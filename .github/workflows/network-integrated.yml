@@ -1,0 +1,71 @@
+name: Integrated bilingual network validation (no deployment)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/network-integrated.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Read existing published site and original source
+        run: |
+          git clone --quiet --depth 1 --branch development/gridflow-visual https://github.com/szokesandor1986/GridFlow-Analytics-v2.git source
+          base=https://szokesandor1986.github.io/GridFlow-Analytics-v2
+          for f in data.json engineer.json frequency.json hupx.json europe.json countries.json status.json; do
+            curl -fsSL --retry 2 "$base/$f" -o "source/$f" || rm -f "source/$f"
+          done
+          test -s source/data.json
+          test -s source/engineer.json
+          sha256sum source/assets/gfmap.js source/assets/gfmap-hu.js source/assets/gfgrid-hu.js source/assets/gfgrid-eu.js > geometry.sha256
+      - name: Render original and CSS-only concept
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --directory source >/tmp/map-http.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const fs=require('fs');
+          const css='';
+          (async()=>{const browser=await chromium.launch();try{
+            for(const width of [1440,390,320])for(const theme of ['dark','light']){
+              const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce',hasTouch:width<600,isMobile:width<600});
+              await page.addInitScript(t=>localStorage.setItem('gf-theme',t),theme);
+              await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+              const map=page.locator('#nowMapBox');
+              await map.locator('.gm-grid-hu path').first().waitFor({state:'attached',timeout:60000});
+              await map.locator('.gm-p').first().waitFor({state:'attached',timeout:60000});
+              await page.evaluate(()=>document.fonts.ready);
+              const geometry=()=>map.locator('.gm-svg path').evaluateAll(a=>a.map(x=>x.getAttribute('d')));
+              await map.locator('.network-inspector').waitFor({state:'attached'});const before=await geometry();
+              await map.screenshot({path:'map-'+width+'-'+theme+'-current.png',animations:'disabled'});
+              await map.locator('.network-inspector').waitFor({state:'attached'});
+              await map.screenshot({path:'map-'+width+'-'+theme+'-concept.png',animations:'disabled'});
+              const inspector=map.locator('.network-inspector');await page.locator('#gfLangBtn').click();await inspector.getByText('Network element technical data',{exact:true}).waitFor();await page.locator('#gfLangBtn').click();await inspector.locator('select').selectOption({index:await inspector.locator('option').count()-1});await inspector.getByText('Alállomás',{exact:true}).waitFor();await inspector.screenshot({path:'map-'+width+'-'+theme+'-substation.png'});await inspector.locator('select').selectOption({index:1});await inspector.screenshot({path:'map-'+width+'-'+theme+'-line.png'});
+              if(JSON.stringify(before)!==JSON.stringify(await geometry()))throw Error('Geometry changed by styling');
+              const details=map.locator('.map-explain');await details.locator('summary').click();if(!await details.locator('#nowLegend').isVisible())throw Error('Legend failed');await details.locator('summary').click();
+              for(const level of await map.locator('.gm-grid-legend li[data-k]').all()){const k=await level.getAttribute('data-k');const initial=await level.getAttribute('aria-pressed');for(let i=0;i<2;i++){await level.click();const on=await level.getAttribute('aria-pressed')==='true';const paths=map.locator('.gm-grid-hu .gm-g-'+k);for(const p of await paths.all()){if(await p.isVisible()!==on)throw Error('Voltage visibility '+k);}if(await map.locator('.gm-svg').evaluate((e,k)=>e.classList.contains('gm-gh-'+k),k)===on)throw Error('Voltage state '+k);}if(await level.getAttribute('aria-pressed')!==initial)throw Error('Restore '+k);}
+              for(const [id,layer] of [['nlFlow','flows'],['nlPlants','plants'],['nlGrid','grid']]){const c=map.locator('#'+id),g=map.locator('.gm-l-'+layer);await c.uncheck();if(await g.isVisible())throw Error('Layer still visible '+layer);await c.check();if(!await g.isVisible())throw Error('Layer hidden '+layer);}
+              await details.locator('summary').click();await map.screenshot({path:'map-'+width+'-'+theme+'-legend.png',animations:'disabled'});await details.locator('summary').click();
+              if(width<600){const svg=map.locator('.gm-svg');await svg.scrollIntoViewIfNeeded();const b=await svg.boundingBox();const cdp=await page.context().newCDPSession(page);const cx=b.x+b.width/2,cy=b.y+b.height/2;await svg.evaluate(e=>{e.addEventListener('pointerdown',p=>console.log('touch pointer',p.pointerId,p.target.tagName),true)});const points=await svg.evaluate(e=>{const r=e.getBoundingClientRect();for(let y=r.top+35;y<r.bottom-35;y+=15)for(let x=r.left+80;x<r.right-80;x+=15){if([x-25,x+25].every(a=>{const t=document.elementFromPoint(a,y);return t&&e.contains(t)&&!t.closest('.gm-p,.gm-sub');}))return {x,y};}throw Error('No clear pinch target');});const px=points.x,py=points.y;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:px-25,y:py,id:1},{x:px+25,y:py,id:2}]});for(const d of [35,45,55,70]){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:px-d,y:py,id:1},{x:px+d,y:py,id:2}]});await page.waitForTimeout(80);}await map.locator('.gm-zoomed').waitFor({state:'attached',timeout:8000});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await map.locator('[data-z="reset"]').click();}
+              for(let i=0;i<3;i++)await map.locator('[data-z="in"]').click();
+              await map.locator('.gm-z3').waitFor({state:'attached'});
+              await map.screenshot({path:'map-'+width+'-'+theme+'-zoom.png',animations:'disabled'});
+              await map.locator('[data-z="reset"]').click();
+              if(await map.locator('[data-z="eu"]').count()){await map.locator('[data-z="eu"]').click();await map.locator('.gm-grid-eu path').first().waitFor({state:'attached',timeout:30000});await map.screenshot({path:'map-'+width+'-'+theme+'-eu.png',animations:'disabled'});}
+              // Geometry checked before interaction; zoom can legitimately change dynamic paths.
+              await page.close();
+            }
+            fs.writeFileSync('concept.css',css);
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-interaction-concept
+          path: |
+            map-*.png
+            concept.css
+            geometry.sha256
