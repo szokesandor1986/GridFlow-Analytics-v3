@@ -104,7 +104,7 @@ jobs:
           test -s dist/assets/gfplant-scenes.js
           test -s dist/plants3.json
 
-      - name: Browser smoke test (desktop and mobile)
+      - name: Browser smoke test (desktop and mobile, dark and light)
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
@@ -114,8 +114,9 @@ jobs:
           (async()=>{
             const browser=await chromium.launch({headless:true});
             try {
-              for(const width of [1440,390]){
+              for(const width of [1440,390]) for(const theme of ['dark','light']){
                 const page=await browser.newPage({viewport:{width,height:900}});
+                await page.addInitScript(theme=>localStorage.setItem('gf-theme',theme),theme);
                 const errors=[];
                 page.on('pageerror',e=>errors.push(e.message));
                 await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
@@ -127,12 +128,14 @@ jobs:
                 if(!await page.locator('#nowDetail').isVisible())throw Error('Details did not open');
                 await page.locator('.now-more summary').click();
                 if(!await page.locator('#nowMix').isVisible())throw Error('Technology details did not open');
+                if(await page.locator('html').getAttribute('data-theme')!==theme)throw Error('Theme mismatch: '+theme);
                 const select=page.locator('#nowDaySelect');
-                if(await select.locator('option').count()>1){await select.selectOption({index:0});await page.locator('#nowDayPower svg').first().waitFor();}
+                const original=await select.inputValue();
+                if(await select.locator('option').count()>1){await select.selectOption({index:(await select.locator('option').first().getAttribute('value'))===original?1:0});await page.locator('#nowDayPower svg').first().waitFor();await select.selectOption(original);if(await select.inputValue()!==original)throw Error('Day restoration failed');}
                 await page.locator('.now-detail summary').click();
                 await page.locator('.now-more summary').click();
                 await page.evaluate(()=>window.scrollTo(0,0));
-                await page.screenshot({path:'gridflow-'+width+'.png',fullPage:true,animations:'disabled'});
+                await page.screenshot({path:'gridflow-'+width+'-'+theme+'.png',fullPage:true,animations:'disabled'});
                 if(errors.length)throw Error(errors.join('\n'));
                 await page.close();
               }
