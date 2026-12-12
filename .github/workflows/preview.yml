@@ -1,0 +1,104 @@
+name: GridFlow v3 – csak olvasható előnézet
+
+# NINCS ütemezett adatgyűjtés. Csak a v2 már közzétett állományait használja.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/preview.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: gridflow-preview-pages
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: A meglévő fejlesztési felület beolvasása (v2, csak olvasás)
+        run: |
+          git clone --quiet --depth 1 --single-branch --branch development/gridflow-visual \
+            https://github.com/szokesandor1986/GridFlow-Analytics-v2.git source
+
+      - name: A meglévő historikus adatok beolvasása (v2 data ág, csak olvasás)
+        run: |
+          git clone --quiet --depth 1 --single-branch --branch data \
+            https://github.com/szokesandor1986/GridFlow-Analytics-v2.git stored
+
+      - name: Az eredeti weboldal összeállítása az eredeti grafikákkal
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          # Az eredeti HTML/CSS/JS/SVG, földrajzi és erőművi geometria megőrzése.
+          # A Python-gyűjtők és a v2 GitHub Actions workflow-k nem kerülnek az előnézetbe.
+          rsync -a source/ dist/ \
+            --exclude='.git/' --exclude='.github/' \
+            --exclude='tests/' --exclude='scripts/' \
+            --exclude='data-src/' --exclude='deploy/' --exclude='docs/' \
+            --exclude='*.py' --exclude='*.sh' --exclude='requirements.txt' \
+            --exclude='README.md'
+          # Az eredeti v2 'data' ágában gyűjtött historikus és időjárási tár.
+          for f in history.json gas.json wxgrid.json aszaly.json aszaly-oras.json aszaly-hist.json; do
+            if [[ -s "stored/$f" ]]; then cp "stored/$f" "dist/$f"; fi
+          done
+          if [[ -d stored/hist ]]; then
+            cp -a stored/hist dist/hist
+            python3 source/scripts/prune_hist.py dist/hist
+          fi
+          if [[ -d stored/wx ]]; then cp -a stored/wx dist/wx; fi
+
+      - name: Az éles v2-oldalon már publikált aktuális adatok átvétele
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://szokesandor1986.github.io/GridFlow-Analytics-v2"
+          for f in data.json engineer.json engineer-status.json europe.json countries.json \
+                   frequency.json weather.json hupx.json hupx_probe.json \
+                   jao_probe.json jao_core.json status.json installed-hu.json; do
+            if curl -fsSL --retry 2 --connect-timeout 10 --max-time 45 \
+              "$base/$f" -o "dist/$f"; then
+              echo "Átvéve: $f"
+            else
+              rm -f "dist/$f"
+              echo "Nem elérhető: $f"
+            fi
+          done
+          # Ne jelenjen meg a fejlesztői előnézet tévesen teljes adatkészlettel.
+          test -s dist/data.json || { echo "::error::Az eredeti oldal data.json állománya nem elérhető."; exit 1; }
+          test -s dist/engineer.json || { echo "::error::Az eredeti oldal engineer.json állománya nem elérhető."; exit 1; }
+
+      - name: Meglévő adatvezérelt elemzési oldalak felépítése
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -s dist/history.json ]]; then
+            python3 source/publish.py --history dist/history.json --out dist/elemzesek --hist dist/hist
+          else
+            echo "Nincs history.json; az elemzesek/ oldalhoz nincs elegendő adat."
+          fi
+          touch dist/.nojekyll
+          printf 'GridFlow preview – v2 development/gridflow-visual, existing v2 data only\n' > dist/preview-source.txt
+          test -s dist/index.html
+          test -s dist/assets/gfmap.js
+          test -s dist/assets/gfgrid-hu.js
+          test -s dist/assets/gfplant-scenes.js
+          test -s dist/plants3.json
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - name: GridFlow v3 előnézet publikálása
+        id: deployment
+        uses: actions/deploy-pages@v4
