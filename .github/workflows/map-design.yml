@@ -31,18 +31,21 @@ jobs:
           const css=`
           #nowMapBox{padding:16px;border-radius:12px}
           #nowMapBox .gm{border-radius:8px}
-          #nowMapBox .gm-gl{opacity:.62}
-          #nowMapBox .gm-g-400{stroke-width:1.55px}
-          #nowMapBox .gm-g-220{stroke-width:1.1px}
-          #nowMapBox .gm-g-110{stroke-width:.65px;opacity:.5}
+          #nowMapBox .gm-gl{opacity:.78}
+          #nowMapBox .gm-g-400{stroke-width:1.8px}
+          #nowMapBox .gm-g-220{stroke-width:1.4px}
+          #nowMapBox .gm-g-110{stroke-width:.75px;opacity:.7}
           #nowMapBox .gm-hl .gm-gl{opacity:.12}
           #nowMapBox .gm-hl-400 .gm-g-400,#nowMapBox .gm-hl-220 .gm-g-220,#nowMapBox .gm-hl-110 .gm-g-110,#nowMapBox .gm-hl-750 .gm-g-750,#nowMapBox .gm-hl-330 .gm-g-330{opacity:1;stroke-width:3px}
-          #nowMapBox .gm-city:not(.gm-cap) text{opacity:.65}
+          #nowMapBox .gm-city:not(.gm-cap) text{opacity:.85}
           #nowMapBox .gm-zoom button{border-radius:7px}
           #nowMapBox .now-ctl{gap:6px 12px}
           #nowMapBox .now-ctl label{border:1px solid var(--grid);border-radius:6px;padding:6px 9px}
           #nowMapBox .gm-grid-legend li{border:1px solid var(--grid);padding:4px 7px;border-radius:5px}
-          #nowMapBox .gm-grid-src{font-size:11px}
+          #nowMapBox .gm-grid-src{font-size:11px;line-height:1.35}
+          #nowMapBox .gm-grid-legend{display:flex;flex-wrap:wrap;gap:4px 8px;margin-block:6px}
+          #nowMapBox .gm-grid-legend li{padding:3px 6px;white-space:nowrap}
+          #nowMapBox .gm-grid-legend li label{white-space:nowrap}
           @media(max-width:600px){#nowMapBox{padding:9px}#nowMapBox .gm-city:not(.gm-cap) text{display:none}#nowMapBox .gm-z3 .gm-city text{display:block}#nowMapBox .gm-grid-legend{font-size:11px;gap:4px}#nowMapBox .now-ctl label{font-size:12px;padding:5px 6px}}
           `;
           (async()=>{const browser=await chromium.launch();try{
@@ -58,7 +61,7 @@ jobs:
               const before=await geometry();
               await map.screenshot({path:'map-'+width+'-'+theme+'-current.png',animations:'disabled'});
               await page.addStyleTag({content:css});
-              await map.screenshot({path:'map-'+width+'-'+theme+'-proposed.png',animations:'disabled'});
+              await map.screenshot({path:'map-'+width+'-'+theme+'-hybrid.png',animations:'disabled'});
               if(JSON.stringify(before)!==JSON.stringify(await geometry()))throw Error('Geometry changed');
               await page.close();
             }
