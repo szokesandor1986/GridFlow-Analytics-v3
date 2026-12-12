@@ -31,7 +31,9 @@ jobs:
             https://github.com/szokesandor1986/GridFlow-Analytics-v2.git source
 
       - name: JavaScript syntax check
-        run: node --check source/assets/gfnow.js
+        run: |
+          node --check source/assets/gfnow.js
+          node source/tests/test_gfnow.js
 
       - name: A meglévő historikus adatok beolvasása (v2 data ág, csak olvasás)
         run: |
