@@ -104,6 +104,45 @@ jobs:
           test -s dist/assets/gfplant-scenes.js
           test -s dist/plants3.json
 
+      - name: Browser smoke test (desktop and mobile)
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --directory dist > /tmp/gridflow-http.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try {
+              for(const width of [1440,390]){
+                const page=await browser.newPage({viewport:{width,height:900}});
+                const errors=[];
+                page.on('pageerror',e=>errors.push(e.message));
+                await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+                await page.locator('#nowDayPower svg').first().waitFor({timeout:60000});
+                for(const id of ['nowMap','dtPano','nowDetail','nowMix','nowDayPrice','nowRelations','nowWatch']){
+                  if(await page.locator('.now #'+id).count()!==1)throw Error('Missing or duplicated dashboard element: '+id);
+                }
+                await page.locator('.now-detail summary').click();
+                if(!await page.locator('#nowDetail').isVisible())throw Error('Details did not open');
+                await page.locator('.now-more summary').click();
+                if(!await page.locator('#nowMix').isVisible())throw Error('Technology details did not open');
+                const select=page.locator('#nowDaySelect');
+                if(await select.locator('option').count()>1){await select.selectOption({index:0});await page.locator('#nowDayPower svg').first().waitFor();}
+                await page.screenshot({path:'gridflow-'+width+'.png',fullPage:true});
+                if(errors.length)throw Error(errors.join('\n'));
+                await page.close();
+              }
+            } finally {await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gridflow-browser-audit
+          path: gridflow-*.png
+          if-no-files-found: ignore
+
       - uses: actions/configure-pages@v5
         with:
           enablement: true
