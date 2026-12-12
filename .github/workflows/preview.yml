@@ -129,7 +129,10 @@ jobs:
                 if(!await page.locator('#nowMix').isVisible())throw Error('Technology details did not open');
                 const select=page.locator('#nowDaySelect');
                 if(await select.locator('option').count()>1){await select.selectOption({index:0});await page.locator('#nowDayPower svg').first().waitFor();}
-                await page.screenshot({path:'gridflow-'+width+'.png',fullPage:true});
+                await page.locator('.now-detail summary').click();
+                await page.locator('.now-more summary').click();
+                await page.evaluate(()=>window.scrollTo(0,0));
+                await page.screenshot({path:'gridflow-'+width+'.png',fullPage:true,animations:'disabled'});
                 if(errors.length)throw Error(errors.join('\n'));
                 await page.close();
               }
