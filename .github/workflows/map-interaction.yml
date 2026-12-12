@@ -1,4 +1,4 @@
-name: 05C map interaction concept (no deployment)
+name: 05C final validation and 05D network preview (no deployment)
 on:
   workflow_dispatch:
   push:
@@ -56,10 +56,18 @@ jobs:
           #nowMapBox .gm-city:not(.gm-cap) text{display:none}
           #nowMapBox .gm-zoomed .gm-city:not(.gm-cap) text{display:block}
           @media(max-width:600px){#nowMapBox .gm-zoomed:not(.gm-z3) .gm-city:not(.gm-cap) text{display:none}#nowMapBox .gm-z3 .gm-city:not(.gm-cap) text{display:block}}
+          #nowMapBox{height:auto;max-height:none;overflow:visible}
+          #nowMapBox .map-explain,#nowMapBox .gm-grid-src{height:auto;max-height:none;overflow:visible;white-space:normal;overflow-wrap:anywhere}
+          #nowMapBox .map-explain summary{display:list-item;min-height:44px}
+          #nowMapBox .gm-grid-legend li[aria-pressed=false]{opacity:.55;border-style:dashed}
+          #nowMapBox .gm-grid-legend li[aria-pressed=true]{border-color:currentColor}
+          #nowMapBox .gm-sub{opacity:.55}
+          #nowMapBox .gm-z3 .gm-sub{opacity:1}
+          @media(max-width:350px){#nowMapBox #nowChips:not([hidden]){grid-template-columns:1fr}}
           `;
           (async()=>{const browser=await chromium.launch();try{
-            for(const width of [1440,390])for(const theme of ['dark','light']){
-              const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});
+            for(const width of [1440,390,320])for(const theme of ['dark','light']){
+              const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce',hasTouch:width<600});
               await page.addInitScript(t=>localStorage.setItem('gf-theme',t),theme);
               await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
               const map=page.locator('#nowMapBox');
@@ -70,16 +78,19 @@ jobs:
               const before=await geometry();
               await map.screenshot({path:'map-'+width+'-'+theme+'-current.png',animations:'disabled'});
               await page.addStyleTag({content:css});
-              await page.evaluate(()=>{const legend=document.querySelector('#nowLegend'),key=document.querySelector('#nowKey');const d=document.createElement('details');d.className='map-explain';const summary=document.createElement('summary');summary.textContent='Erőművi jelmagyarázat és értelmezés';d.append(summary);legend.before(d);d.append(legend,key);const note=document.createElement('p');note.className='gm-key';note.textContent='Narancs: behozatal · zöldeskék: kivitel. Országonkénti fizikai nettó határáramlás, nem vezetékterhelés.';d.before(note);});
+              await page.evaluate(()=>{const legend=document.querySelector('#nowLegend'),key=document.querySelector('#nowKey');const d=document.createElement('details');d.className='map-explain';const summary=document.createElement('summary');summary.textContent='Erőművi jelmagyarázat és értelmezés';d.append(summary);legend.before(d);d.append(legend,key);const note=document.createElement('p');note.className='gm-key';note.textContent='Narancs: behozatal · zöldeskék: kivitel. Országonkénti fizikai nettó határáramlás, nem vezetékterhelés.';d.before(note);const flow=document.querySelector('#nlFlow'),chips=document.querySelector('#nowChips');const sync=()=>{chips.style.display=flow.checked?'':'none'};flow.addEventListener('change',sync);new MutationObserver(sync).observe(chips,{attributes:true,attributeFilter:['hidden']});sync();});
               await map.screenshot({path:'map-'+width+'-'+theme+'-concept.png',animations:'disabled'});
               if(JSON.stringify(before)!==JSON.stringify(await geometry()))throw Error('Geometry changed by styling');
               const details=map.locator('.map-explain');await details.locator('summary').click();if(!await details.locator('#nowLegend').isVisible())throw Error('Legend failed');await details.locator('summary').click();
-              const level=map.locator('.gm-grid-legend li[data-k="110"]');const initial=await level.getAttribute('aria-pressed');await level.click();if(await level.getAttribute('aria-pressed')===initial)throw Error('Voltage toggle failed');await level.click();
-              for(const id of ['nlFlow','nlPlants','nlGrid']){const c=map.locator('#'+id);await c.uncheck();await c.check();}
+              for(const level of await map.locator('.gm-grid-legend li[data-k]').all()){const k=await level.getAttribute('data-k');const initial=await level.getAttribute('aria-pressed');for(let i=0;i<2;i++){await level.click();const on=await level.getAttribute('aria-pressed')==='true';const paths=map.locator('.gm-grid-hu .gm-g-'+k);for(const p of await paths.all()){if(await p.isVisible()!==on)throw Error('Voltage visibility '+k);}if(await map.locator('.gm-svg').evaluate((e,k)=>e.classList.contains('gm-gh-'+k),k)===on)throw Error('Voltage state '+k);}if(await level.getAttribute('aria-pressed')!==initial)throw Error('Restore '+k);}
+              for(const [id,layer] of [['nlFlow','flows'],['nlPlants','plants'],['nlGrid','grid']]){const c=map.locator('#'+id),g=map.locator('.gm-l-'+layer);await c.uncheck();if(await g.isVisible())throw Error('Layer still visible '+layer);await c.check();if(!await g.isVisible())throw Error('Layer hidden '+layer);}
+              await details.locator('summary').click();await map.screenshot({path:'map-'+width+'-'+theme+'-legend.png',animations:'disabled'});await details.locator('summary').click();
+              if(width<600){const svg=map.locator('.gm-svg');await svg.scrollIntoViewIfNeeded();const b=await svg.boundingBox();const cdp=await page.context().newCDPSession(page);const cx=b.x+b.width/2,cy=b.y+b.height/2;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx-25,y:cy,id:1},{x:cx+25,y:cy,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx-70,y:cy,id:1},{x:cx+70,y:cy,id:2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await map.locator('.gm-zoomed').waitFor({state:'attached'});await map.locator('[data-z="reset"]').click();}
               for(let i=0;i<3;i++)await map.locator('[data-z="in"]').click();
               await map.locator('.gm-z3').waitFor({state:'attached'});
               await map.screenshot({path:'map-'+width+'-'+theme+'-zoom.png',animations:'disabled'});
               await map.locator('[data-z="reset"]').click();
+              await map.locator('[data-z="eu"]').click();await map.locator('.gm-grid-eu path').first().waitFor({state:'attached',timeout:30000});await map.screenshot({path:'map-'+width+'-'+theme+'-eu.png',animations:'disabled'});
               // Geometry checked before interaction; zoom can legitimately change dynamic paths.
               await page.close();
             }
