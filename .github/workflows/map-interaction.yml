@@ -1,0 +1,96 @@
+name: 05C map interaction concept (no deployment)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/map-interaction.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Read existing published site and original source
+        run: |
+          git clone --quiet --depth 1 --branch development/gridflow-visual https://github.com/szokesandor1986/GridFlow-Analytics-v2.git source
+          base=https://szokesandor1986.github.io/GridFlow-Analytics-v2
+          for f in data.json engineer.json frequency.json hupx.json europe.json countries.json status.json; do
+            curl -fsSL --retry 2 "$base/$f" -o "source/$f" || rm -f "source/$f"
+          done
+          test -s source/data.json
+          test -s source/engineer.json
+          sha256sum source/assets/gfmap.js source/assets/gfmap-hu.js source/assets/gfgrid-hu.js source/assets/gfgrid-eu.js > geometry.sha256
+      - name: Render original and CSS-only concept
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --directory source >/tmp/map-http.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const fs=require('fs');
+          const css=`
+          #nowMapBox{padding:16px;border-radius:12px}
+          #nowMapBox .gm{border-radius:8px}
+          #nowMapBox .gm-gl{opacity:.78}
+          #nowMapBox .gm-g-400{stroke-width:1.8px}
+          #nowMapBox .gm-g-220{stroke-width:1.4px}
+          #nowMapBox .gm-g-110{stroke-width:.75px;opacity:.7}
+          #nowMapBox .gm-hl .gm-gl{opacity:.12}
+          #nowMapBox .gm-hl-400 .gm-g-400,#nowMapBox .gm-hl-220 .gm-g-220,#nowMapBox .gm-hl-110 .gm-g-110,#nowMapBox .gm-hl-750 .gm-g-750,#nowMapBox .gm-hl-330 .gm-g-330{opacity:1;stroke-width:3px}
+          #nowMapBox .gm-city:not(.gm-cap) text{opacity:.85}
+          #nowMapBox .gm-zoom button{border-radius:7px}
+          #nowMapBox .now-ctl{gap:6px 12px}
+          #nowMapBox .now-ctl label{border:1px solid var(--grid);border-radius:6px;padding:6px 9px}
+          #nowMapBox .gm-grid-legend li{border:1px solid var(--grid);padding:4px 7px;border-radius:5px}
+          #nowMapBox .gm-grid-src{font-size:11px;line-height:1.35}
+          #nowMapBox .gm-grid-legend{display:flex;flex-wrap:wrap;gap:4px 8px;margin-block:6px}
+          #nowMapBox .gm-grid-legend li{padding:3px 6px;white-space:nowrap}
+          #nowMapBox .gm-grid-legend li label{white-space:nowrap}
+          @media(max-width:600px){#nowMapBox{padding:9px}#nowMapBox .gm-city:not(.gm-cap) text{display:none}#nowMapBox .gm-z3 .gm-city text{display:block}#nowMapBox .gm-grid-legend{font-size:11px;gap:4px}#nowMapBox .now-ctl label{font-size:12px;padding:5px 6px}}
+          #nowMapBox .map-explain{margin-top:8px;border-top:1px solid var(--grid);padding-top:8px}
+          #nowMapBox .map-explain summary{cursor:pointer;padding:8px 0;font-weight:600}
+          #nowMapBox .map-explain summary:focus-visible,#nowMapBox .gm-grid-legend li:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+          #nowMapBox .now-ctl label{min-height:40px;display:inline-flex;align-items:center;gap:6px}
+          #nowMapBox .gm-grid-legend li{min-height:32px;display:inline-flex;align-items:center}
+          @media(max-width:600px){#nowMapBox #nowChips:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#nowMapBox #nowChips li{min-width:0;display:grid;grid-template-columns:1fr auto;gap:3px 6px;padding:8px}#nowMapBox #nowChips .cn{grid-column:1/-1;white-space:normal;overflow-wrap:normal;word-break:normal;font-size:12px}#nowMapBox #nowChips .cv{white-space:nowrap;font-size:14px}#nowMapBox #nowChips .cd{font-size:11px}#nowMapBox .now-ctl-h{display:none}}
+          #nowMapBox .gm-city:not(.gm-cap) text{display:none}
+          #nowMapBox .gm-zoomed .gm-city:not(.gm-cap) text{display:block}
+          @media(max-width:600px){#nowMapBox .gm-zoomed:not(.gm-z3) .gm-city:not(.gm-cap) text{display:none}#nowMapBox .gm-z3 .gm-city:not(.gm-cap) text{display:block}}
+          `;
+          (async()=>{const browser=await chromium.launch();try{
+            for(const width of [1440,390])for(const theme of ['dark','light']){
+              const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});
+              await page.addInitScript(t=>localStorage.setItem('gf-theme',t),theme);
+              await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+              const map=page.locator('#nowMapBox');
+              await map.locator('.gm-grid-hu path').first().waitFor({state:'attached',timeout:60000});
+              await map.locator('.gm-p').first().waitFor({state:'attached',timeout:60000});
+              await page.evaluate(()=>document.fonts.ready);
+              const geometry=()=>map.locator('.gm-svg path').evaluateAll(a=>a.map(x=>x.getAttribute('d')));
+              const before=await geometry();
+              await map.screenshot({path:'map-'+width+'-'+theme+'-current.png',animations:'disabled'});
+              await page.addStyleTag({content:css});
+              await page.evaluate(()=>{const legend=document.querySelector('#nowLegend'),key=document.querySelector('#nowKey');const d=document.createElement('details');d.className='map-explain';const summary=document.createElement('summary');summary.textContent='Erőművi jelmagyarázat és értelmezés';d.append(summary);legend.before(d);d.append(legend,key);const note=document.createElement('p');note.className='gm-key';note.textContent='Narancs: behozatal · zöldeskék: kivitel. Országonkénti fizikai nettó határáramlás, nem vezetékterhelés.';d.before(note);});
+              await map.screenshot({path:'map-'+width+'-'+theme+'-concept.png',animations:'disabled'});
+              if(JSON.stringify(before)!==JSON.stringify(await geometry()))throw Error('Geometry changed by styling');
+              const details=map.locator('.map-explain');await details.locator('summary').click();if(!await details.locator('#nowLegend').isVisible())throw Error('Legend failed');await details.locator('summary').click();
+              const level=map.locator('.gm-grid-legend li[data-k="110"]');const initial=await level.getAttribute('aria-pressed');await level.click();if(await level.getAttribute('aria-pressed')===initial)throw Error('Voltage toggle failed');await level.click();
+              for(const id of ['nlFlow','nlPlants','nlGrid']){const c=map.locator('#'+id);await c.uncheck();await c.check();}
+              for(let i=0;i<3;i++)await map.locator('[data-z="in"]').click();
+              await map.locator('.gm-z3').waitFor({state:'attached'});
+              await map.screenshot({path:'map-'+width+'-'+theme+'-zoom.png',animations:'disabled'});
+              await map.locator('[data-z="reset"]').click();
+              // Geometry checked before interaction; zoom can legitimately change dynamic paths.
+              await page.close();
+            }
+            fs.writeFileSync('concept.css',css);
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-interaction-concept
+          path: |
+            map-*.png
+            concept.css
+            geometry.sha256
