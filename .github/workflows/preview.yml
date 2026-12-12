@@ -110,6 +110,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      - name: Wait for Pages artifact metadata propagation
+        run: sleep 20
       - name: GridFlow v3 előnézet publikálása
         id: deployment
         uses: actions/deploy-pages@v4
