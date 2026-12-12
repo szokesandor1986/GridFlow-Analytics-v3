@@ -83,7 +83,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -s dist/history.json ]]; then
-            python3 source/publish.py --history dist/history.json --out dist/elemzesek --hist dist/hist
+            python3 source/publish.py --history dist/history.json --out dist/elemzesek
           else
             echo "Nincs history.json; az elemzesek/ oldalhoz nincs elegendő adat."
           fi
