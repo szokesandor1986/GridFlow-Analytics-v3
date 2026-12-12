@@ -1,0 +1,56 @@
+name: Bilingual UI validation (no deployment)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/language-test.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Read existing published site and original source
+        run: |
+          git clone --quiet --depth 1 --branch development/gridflow-visual https://github.com/szokesandor1986/GridFlow-Analytics-v2.git source
+          base=https://szokesandor1986.github.io/GridFlow-Analytics-v2
+          for f in data.json engineer.json frequency.json hupx.json europe.json countries.json status.json; do
+            curl -fsSL --retry 2 "$base/$f" -o "source/$f" || rm -f "source/$f"
+          done
+          test -s source/data.json
+          test -s source/engineer.json
+          sha256sum source/assets/gfmap.js source/assets/gfmap-hu.js source/assets/gfgrid-hu.js source/assets/gfgrid-eu.js > geometry.sha256
+      - name: Test language switching
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --directory source >/tmp/lang-http.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{const browser=await chromium.launch();try{
+            for(const width of [1440,390])for(const theme of ['dark','light']){
+              const page=await browser.newPage({viewport:{width,height:900}});
+              await page.addInitScript(t=>localStorage.setItem('gf-theme',t),theme);
+              await page.goto('http://127.0.0.1:8765/?lang=hu');
+              const btn=page.locator('#gfLangBtn'),nav=page.locator('#gf-menu a[href="#most"]');
+              await btn.waitFor();assert.equal(await nav.textContent(),'Rendszerkép');
+              await btn.click();await page.waitForFunction(()=>document.documentElement.lang==='en');
+              assert.equal(await nav.textContent(),'System overview');
+              assert.equal(await page.evaluate(()=>GFI18n.locale()),'en-GB');
+              await page.locator('#nowSystemTitle').waitFor({state:'attached',timeout:60000});
+              await page.waitForFunction(()=>document.querySelector('#nowSystemTitle').textContent==='System components');
+              await page.screenshot({path:'language-'+width+'-'+theme+'-en.png'});
+              await page.reload();await page.waitForFunction(()=>document.documentElement.lang==='en');
+              await btn.click();assert.equal(await nav.textContent(),'Rendszerkép');
+              assert.equal(await page.evaluate(()=>localStorage.getItem('gf-lang')),'hu');
+              await page.screenshot({path:'language-'+width+'-'+theme+'-hu.png'});
+              await page.close();
+            }
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilingual-ui
+          path: language-*.png
