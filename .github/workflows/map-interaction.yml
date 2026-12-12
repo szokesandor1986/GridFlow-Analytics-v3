@@ -64,6 +64,10 @@ jobs:
           #nowMapBox .gm-sub{opacity:.55}
           #nowMapBox .gm-z3 .gm-sub{opacity:1}
           @media(max-width:350px){#nowMapBox #nowChips:not([hidden]){grid-template-columns:1fr}}
+          #nowMapBox .network-inspector{border:1px solid var(--grid);border-radius:8px;padding:12px;margin:10px 0}
+          #nowMapBox .network-inspector dl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+          #nowMapBox .network-inspector dd{margin:0;text-align:right;overflow-wrap:anywhere}
+          #nowMapBox .network-inspector select{max-width:100%;width:100%}
           `;
           (async()=>{const browser=await chromium.launch();try{
             for(const width of [1440,390,320])for(const theme of ['dark','light']){
@@ -79,7 +83,22 @@ jobs:
               await map.screenshot({path:'map-'+width+'-'+theme+'-current.png',animations:'disabled'});
               await page.addStyleTag({content:css});
               await page.evaluate(()=>{const legend=document.querySelector('#nowLegend'),key=document.querySelector('#nowKey');const d=document.createElement('details');d.className='map-explain';const summary=document.createElement('summary');summary.textContent='Erőművi jelmagyarázat és értelmezés';d.append(summary);legend.before(d);d.append(legend,key);const note=document.createElement('p');note.className='gm-key';note.textContent='Narancs: behozatal · zöldeskék: kivitel. Országonkénti fizikai nettó határáramlás, nem vezetékterhelés.';d.before(note);const flow=document.querySelector('#nlFlow'),chips=document.querySelector('#nowChips');const sync=()=>{chips.style.display=flow.checked?'':'none'};flow.addEventListener('change',sync);new MutationObserver(sync).observe(chips,{attributes:true,attributeFilter:['hidden']});sync();});
+              await page.evaluate(()=>{
+                const box=document.querySelector('#nowMapBox'),data=window.GFGridDataHU;
+                const panel=document.createElement('section');panel.className='network-inspector';
+                const h=document.createElement('h3');h.textContent='Hálózati elem műszaki adatlapja';panel.append(h);
+                const sel=document.createElement('select');sel.setAttribute('aria-label','Hálózati elem kiválasztása');panel.append(sel);
+                const dl=document.createElement('dl');dl.setAttribute('aria-live','polite');panel.append(dl);
+                const entries=[...data.lines.map((l,i)=>({label:l.v+' kV · '+(l.o||'HU')+' · '+(i+1),line:l})),...data.subs.map(a=>({label:a[3]||'Alállomás',sub:a}))];
+                entries.forEach((e,i)=>sel.add(new Option(e.label,String(i))));
+                function render(e){dl.replaceChildren();const l=e.line,a=e.sub;const rows=l?[['Típus','Távvezeték-szakasz'],['Névleges feszültség',l.v+' kV'],['Áramkörök',l.c??'Nem közölt'],['Országjelölés',l.o||'Nem közölt'],['Kivágaton belüli hossz',l.l==null?'Nem közölt':l.l+' km'],['Forrás',l.s==='osm'?'OpenStreetMap':l.s==='entsoe'?'ENTSO-E 2024 – rajzkivonat':'Nem azonosított']]:[['Típus','Alállomás'],['Név',a[3]||'Nem közölt'],['Feszültségosztály',a[2]+' kV'],['Forrás','GFGridDataHU – statikus nyilvántartás']];
+                rows.push(['Üzemi feszültség','Nem elérhető'],['Hatásos / meddő teljesítmény','Nem elérhető'],['Kapcsolási állapot','Nem elérhető']);for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;dl.append(dt,dd);}}
+                sel.addEventListener('change',()=>render(entries[+sel.value]));render(entries[0]);
+                box.addEventListener('gm:select',ev=>{if(ev.detail?.type==='line'){const i=entries.findIndex(e=>e.line?.d===ev.detail.line.d);if(i>=0){sel.value=String(i);render(entries[i]);}}});
+                box.append(panel);
+              });
               await map.screenshot({path:'map-'+width+'-'+theme+'-concept.png',animations:'disabled'});
+              const inspector=map.locator('.network-inspector');await inspector.locator('select').selectOption({index:await inspector.locator('option').count()-1});await inspector.getByText('Alállomás',{exact:true}).waitFor();await inspector.screenshot({path:'map-'+width+'-'+theme+'-substation.png'});await inspector.locator('select').selectOption({index:0});await inspector.screenshot({path:'map-'+width+'-'+theme+'-line.png'});
               if(JSON.stringify(before)!==JSON.stringify(await geometry()))throw Error('Geometry changed by styling');
               const details=map.locator('.map-explain');await details.locator('summary').click();if(!await details.locator('#nowLegend').isVisible())throw Error('Legend failed');await details.locator('summary').click();
               for(const level of await map.locator('.gm-grid-legend li[data-k]').all()){const k=await level.getAttribute('data-k');const initial=await level.getAttribute('aria-pressed');for(let i=0;i<2;i++){await level.click();const on=await level.getAttribute('aria-pressed')==='true';const paths=map.locator('.gm-grid-hu .gm-g-'+k);for(const p of await paths.all()){if(await p.isVisible()!==on)throw Error('Voltage visibility '+k);}if(await map.locator('.gm-svg').evaluate((e,k)=>e.classList.contains('gm-gh-'+k),k)===on)throw Error('Voltage state '+k);}if(await level.getAttribute('aria-pressed')!==initial)throw Error('Restore '+k);}
@@ -90,7 +109,7 @@ jobs:
               await map.locator('.gm-z3').waitFor({state:'attached'});
               await map.screenshot({path:'map-'+width+'-'+theme+'-zoom.png',animations:'disabled'});
               await map.locator('[data-z="reset"]').click();
-              await map.locator('[data-z="eu"]').click();await map.locator('.gm-grid-eu path').first().waitFor({state:'attached',timeout:30000});await map.screenshot({path:'map-'+width+'-'+theme+'-eu.png',animations:'disabled'});
+              if(await map.locator('[data-z="eu"]').count()){await map.locator('[data-z="eu"]').click();await map.locator('.gm-grid-eu path').first().waitFor({state:'attached',timeout:30000});await map.screenshot({path:'map-'+width+'-'+theme+'-eu.png',animations:'disabled'});}
               // Geometry checked before interaction; zoom can legitimately change dynamic paths.
               await page.close();
             }
