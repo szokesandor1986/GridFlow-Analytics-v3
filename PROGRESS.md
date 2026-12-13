@@ -20,3 +20,9 @@ A GridFlow független, adatvezérelt, magyar–angol villamosenergia-rendszerele
 | 05/H | Teljes térképes audit, integráció és interakciók |
 
 A három térképi nézet az átvett térképmódokban megtalálható. A 05/H teljes eredeti elfogadási listája még nincs igazolva. Az aktuális regresszió és a képernyőképek a további audit kiindulópontjai.
+
+## GitHub- és vizuális ellenőrzés
+
+- A v3 négy, publikálás nélküli ellenőrzése sikeres az átvett alkalmazáson. [05B térképi design](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49144004523), [05C–D térképi interakciók](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49144604036), [kétnyelvűség](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49144004469), [integrált hálózati próba](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49144864486).
+- A tesztek külön célozzák a prototípus és az alkalmazás vezérlőit, elkülönítik a kijelölés vizuális rétegét a hálózati alapgeometriától, és ellenőrzik mindkét alállomási ábrát. A módosítások az ellenőrző workflow-kban vannak, az alkalmazás vizuális és számítási forrása egyezik az átvett integrációs pillanatképpel.
+- A helyi v3 felületen a 390 és 1440 pixeles alállomási nézet, valamint a mobilos térkép képernyőképen is ellenőrizve. A helyi újraszámolt archívummal 2025 júliusára az Adattár 730/744 órát és a hét határra vonatkozó angol forrássort jeleníti meg.
