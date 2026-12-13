@@ -35,3 +35,6 @@ A három térképi nézet az átvett térképmódokban megtalálható. A 05/H te
 
 - A helyi historikus egység- és böngészőteszt, a napi nézet és a panoráma egységtesztje, valamint a statikus oldalszerkezeti teszt sikeres. A próbagenerálás tíz elemzési oldalt készített.
 - Az első Pages-futást a `github-pages` környezet áglistája megállította a runner előtt. A build és a publikálás külön jobba került, a telepítési környezet védelme a publikálási jobra vonatkozik. [Első futás](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49145923729)
+
+- A [v3 Pages buildje](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49146316104) sikeres. A csomag a v3 saját alkalmazásából, a v2 csak olvasott adatpillanatképével készült. A gyorsteszt 320, 390 és 1440 pixelen mindkét témában átment. [Tesztcsomag](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49146316104/artifacts/16689204369) · [Képernyőképek](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49146316104/artifacts/16689499001)
+- Nyitott telepítési feltétel: a v3 `github-pages` környezete jelenleg csak a `main` ágat engedi. A `development/v3-source-port` pontos névvel felvehető a megengedett ágak közé. Ezután a sikertelen publikálási job újraindítható és a nyilvános forrásjelző ellenőrizhető.
