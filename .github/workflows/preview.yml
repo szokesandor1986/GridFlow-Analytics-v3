@@ -7,6 +7,8 @@ on:
     branches: [development/v3-source-port]
     paths:
       - ".github/workflows/preview.yml"
+      - "app/**/*.html"
+      - "app/assets/**"
 
 permissions:
   contents: read
