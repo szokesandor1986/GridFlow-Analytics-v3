@@ -32,3 +32,6 @@ A három térképi nézet az átvett térképmódokban megtalálható. A 05/H te
 - A havi tartaléknézet az archivált GWh-értékeket olvassa. Az éves nézet a rendelkezésre álló havi értékeket összegzi a meglévő 70%-os időbeli súlyküszöb mellett. Hiányzó havi energia esetén nem következtet új értékre a havi átlagteljesítményből. A régi összesítéseket becslésként jelöli, az órás mintaszám ismeretlen marad.
 - Az Adattár állapotsora, a havi forrásfeliratok és a hiányzó archívum üzenete követi a magyar–angol nyelvváltást.
 - A jóváhagyott v3 Pages-tesztkiadás a fejlesztői ág saját `app/` forrásából épül. A kiadás előtt egységteszt és böngészős gyorsteszt fut. A nyilvános forrásjelző rögzíti az alkalmazás és a bemeneti, csak olvasott v2-archívum commitját.
+
+- A helyi historikus egység- és böngészőteszt, a napi nézet és a panoráma egységtesztje, valamint a statikus oldalszerkezeti teszt sikeres. A próbagenerálás tíz elemzési oldalt készített.
+- Az első Pages-futást a `github-pages` környezet áglistája megállította a runner előtt. A build és a publikálás külön jobba került, a telepítési környezet védelme a publikálási jobra vonatkozik. [Első futás](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49145923729)
