@@ -19,7 +19,6 @@ import functools
 import http.server
 import io
 import os
-import socketserver
 import sys
 import threading
 
@@ -46,12 +45,15 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 @contextlib.contextmanager
 def serve():
-    srv = socketserver.TCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    try:
-        yield "http://127.0.0.1:%d" % srv.server_address[1]
-    finally:
-        srv.shutdown()
+    handler = functools.partial(Quiet, directory=ROOT)
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as srv:
+        worker = threading.Thread(target=srv.serve_forever)
+        worker.start()
+        try:
+            yield "http://127.0.0.1:%d" % srv.server_address[1]
+        finally:
+            srv.shutdown()
+            worker.join()
 
 
 def launch(pw):
@@ -284,6 +286,8 @@ def run(base, browser):
     check("havi" in p.pg.inner_text("#msg").lower(), "kiírja, hogy csak havi összesítés van: " + p.pg.inner_text("#msg")[:90])
     check(set(p.opts("res")) <= {"m", "y"}, "csak havi/éves felbontás: %s" % p.opts("res"))
     check(p.has_svg(), "a havi tartalék is kirajzol")
+    p.sel("cat", "net_import")
+    check("óránkénti lefedettsége nem ellenőrizhető" in p.pg.inner_text("#msg"), "a havi nettó import eredete külön jelölve")
     p.sel("per", "full")
     bad = [e for e in p.errs if "404" not in e]    # a hiányzó hist/ 404-e a tartalék működésének kiváltója, nem hiba
     check(not bad, "nincs hiba a tartalék módban (a várt 404-en kívül): %s" % bad[:3])
@@ -312,6 +316,27 @@ def check_embedded_locale(base, browser):
     page.evaluate("GFI18n.set('en')")
     page.wait_for_function("document.querySelector('#adattar #mainSub')?.textContent.includes('Monthly resolution')")
     check("lang=en" in page.url, "a beágyazott adattár megőrzi az URL nyelvét")
+    root.locator("#cat").select_option("load")
+    root.locator("#stat").select_option("energy")
+    page.wait_for_function("document.querySelector('#adattar #srcline')?.textContent.includes('Energy for reported hours')")
+    en = root.locator("#qline").inner_text()
+    check("23 November 2026" in en, "az utolsó adat angol dátumformátumban jelenik meg")
+    check(root.locator("#cmp option[value=none]").inner_text() == "None", "az összehasonlítás alapértéke angol")
+    check(root.locator("#qline .gq-calculated").count() > 0, "a számolt energia minőségcímkéje látható")
+    check("Partial latest period" in en and "hours" in en, "az energia részleges lefedettsége angolul látható")
+    page.evaluate("GFI18n.set('hu')")
+    page.wait_for_function("document.querySelector('#adattar #srcline')?.textContent.includes('A közölt órák energiája.')")
+    check(root.locator("#stat").input_value() == "energy", "nyelvváltáskor az energianézet megmarad")
+    root.locator("#per").select_option("24h")
+    root.locator("#res").select_option("d")
+    page.wait_for_function("document.querySelector('#adattar #qline')?.textContent.includes('15 / 24 óra')")
+    check(root.locator("#qline").inner_text().count("15 / 24") == 1, "a vágott napi nézet a megjelenített nap óraszámát használja")
+    root.locator("#per").select_option("12m")
+    root.locator("#cat").select_option("net_import")
+    page.wait_for_function("document.querySelector('#adattar #msg')?.textContent.includes('mind a hét')")
+    page.evaluate("GFI18n.set('en')")
+    page.wait_for_function("document.querySelector('#adattar #msg')?.textContent.includes('all seven borders')")
+    check(root.locator("#cat").input_value() == "net_import", "a régi nettóimport-adatok lefedettségi figyelmeztetése kétnyelvű")
     page.close()
 
 

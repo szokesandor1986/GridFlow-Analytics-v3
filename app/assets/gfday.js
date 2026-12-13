@@ -138,7 +138,7 @@
   function solarPeak(m) {
     var best = null;
     for (var k = 0; k < m.n; k++) {
-      if (!m.genOk[k] || m.gen.solar[k] === null || !(m.genTotal[k] > 0)) continue;
+      if (!GROUPS.every(function(g){return isNum(m.gen[g][k]);}) || !(m.genTotal[k] > 0)) continue;
       var sh = 100 * m.gen.solar[k] / m.genTotal[k];
       if (best === null || sh > best.pct) best = { pct: sh, k: k };
     }
@@ -184,8 +184,43 @@
     return null;
   }
 
+  // Integrate only unique, valid one-hour slots; never extrapolate missing hours.
+  function energySummary(m) {
+    var counts = new Map();
+    m.ts.forEach(function(t){var k=Date.parse(t);counts.set(k,(counts.get(k)||0)+1);});
+    var out={load:{mwh:0,n:0},solar:{mwh:0,n:0},wind:{mwh:0,n:0},netImport:{mwh:0,n:0},netExport:{mwh:0,n:0},negativePrice:{n:0,valid:0}};
+    m.ts.forEach(function(t,i){
+      var k=Date.parse(t);if(!Number.isFinite(k)||k%H||counts.get(k)!==1)return;
+      [["load",m.load.actual[i]],["solar",m.gen.solar[i]],["wind",m.gen.wind[i]]].forEach(function(p){if(isNum(p[1])){out[p[0]].mwh+=p[1];out[p[0]].n++;}});
+      var v=m.netImport[i];if(isNum(v)){out.netImport.mwh+=Math.max(v,0);out.netExport.mwh+=Math.max(-v,0);out.netImport.n++;out.netExport.n++;}
+      var p=m.price[i];if(isNum(p)){out.negativePrice.valid++;if(p<0)out.negativePrice.n++;}
+    });
+    Object.keys(out).forEach(function(k){if("mwh" in out[k]&&!out[k].n)out[k].mwh=null;});
+    return out;
+  }
+
+  // Per-technology energy and common-hour mix. Partial totals are never extrapolated.
+  function generationSummary(m) {
+    var counts=new Map(), by={}, common=0, total=0, peak=null, low=null, loadN=0;
+    GROUPS.forEach(function(g){by[g]={mwh:0,n:0,commonMwh:0,share:null};});
+    m.ts.forEach(function(t){var k=Date.parse(t);counts.set(k,(counts.get(k)||0)+1);});
+    m.ts.forEach(function(t,i){
+      var k=Date.parse(t);if(!Number.isFinite(k)||k%H||counts.get(k)!==1)return;
+      var l=m.load.actual[i];
+      if(isNum(l)){loadN++;if(!peak||l>peak.mw)peak={mw:l,ts:t};if(!low||l<low.mw)low={mw:l,ts:t};}
+      var all=GROUPS.every(function(g){return isNum(m.gen[g][i])&&m.gen[g][i]>=0;});
+      if(all)common++;
+      GROUPS.forEach(function(g){
+        var v=m.gen[g][i],s=by[g];if(isNum(v)){s.mwh+=v;s.n++;}
+        if(all){s.commonMwh+=v;total+=v;}
+      });
+    });
+    GROUPS.forEach(function(g){var s=by[g];if(!s.n)s.mwh=null;if(!common)s.commonMwh=null;if(total>0)s.share=100*s.commonMwh/total;});
+    return {by:by,commonHours:common,commonTotal:common?total:null,peak:peak,low:low,loadHours:loadN};
+  }
+
   root.GFDay = {
-    GROUPS: GROUPS, localDate: localDate, localHour: localHour, dayIndices: dayIndices, days: days, hourlyPrice: hourlyPrice, netImportHourly: netImportHourly,
+    generationSummary: generationSummary, energySummary: energySummary, GROUPS: GROUPS, localDate: localDate, localHour: localHour, dayIndices: dayIndices, days: days, hourlyPrice: hourlyPrice, netImportHourly: netImportHourly,
     build: build, eveningRamp: eveningRamp, niceTicks: niceTicks, solarPeak: solarPeak, flips: flips, observation: observation, MIN_REF_DAYS: MIN_REF_DAYS,
     minOf: minOf, maxOf: maxOf
   };

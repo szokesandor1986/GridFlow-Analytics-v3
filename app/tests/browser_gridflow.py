@@ -52,10 +52,16 @@ def check(browser, url, width, theme):
     snapshot("#nowWatch", "monitor")
     p.evaluate("GFI18n.set('hu')")
     assert "Nem tervezett kiesés" in loc("#nowWatch").inner_text()
+    assert "érvényes óra" in loc("#nowEnergySummary").inner_text()
+    assert "Napi termelési szerkezet" in loc("#nowGenerationSummary").inner_text()
     assert "névleges" in loc("#nowMap .gm-p").first.get_attribute("aria-label").lower()
     p.evaluate("GFI18n.set('en')")
     settle()
     assert loc("#nowWatch .fg-how").evaluate("d=>d.open")
+    assert loc("#nowEnergySummary > div").count() == 6
+    assert "valid hours" in loc("#nowEnergySummary").inner_text()
+    assert loc("#nowGenerationSummary strong").count() == 8
+    assert "Daily generation mix" in loc("#nowGenerationSummary").inner_text()
     assert "Nameplate" in loc("#nowMap .gm-p").first.get_attribute("aria-label")
     loc('#nowMap .gm-p[data-id="paks"]').press("Enter")
     assert "Last reported output" in loc(".network-mode-data").inner_text()
@@ -94,10 +100,195 @@ def check(browser, url, width, theme):
         if mode == "eu":
             p.wait_for_function("document.querySelector('.network-mode-data').innerText.includes('Countries with prices')")
         settle()
+    p.evaluate("GFSpa.ensure('piac')")
+    loc("#pmRange").wait_for()
+    loc('#prHost [data-t="delta"]').click()
+    interval = loc("#pmRange").input_value()
+    assert "Physical flows and market constraints require separate data." in loc("#pmHelp").inner_text()
+    assert loc("#pmPlay").get_attribute("aria-label") == "Play"
+    p.evaluate("GFI18n.set('hu')")
+    assert "piaci kapacitáskorlátokat" in loc("#pmHelp").inner_text()
+    assert loc('#prHost [data-t="delta"]').get_attribute("aria-pressed") == "true"
+    assert loc("#pmRange").input_value() == interval
+    p.evaluate("GFI18n.set('en')")
+    assert "Countries ranked by price" in loc("#pmRank").inner_text()
+    settle()
+    loc("#wxRange").wait_for()
+    rain = loc('#wxHost [data-l="precipitation"]')
+    rain.click()
+    loc("#wxRange").press("Home")
+    loc("#wxParks").check()
+    plant = loc("#wxMap .gm-p").first
+    plant.press("Enter")
+    selected = loc("#wxPick h3").inner_text()
+    assert loc("#wxMap .gm-p.gm-sel").count() == 1
+    def weather_probe():
+        loc("#wxMap .gm-svg").evaluate("""svg=>{
+          const pin = svg.querySelector(".gm-wxpin");
+          const point = svg.createSVGPoint().matrixTransform(pin.getScreenCTM());
+          svg.dispatchEvent(new PointerEvent("pointermove", {
+            pointerType:"mouse", clientX:point.x, clientY:point.y, bubbles:true
+          }));
+        }""")
+        return loc("#wxMap .gm-tip").inner_text()
+
+    assert "Precipitation:" in weather_probe()
+    assert "Source: synthetic demo data" in loc("#wxSrc").inner_text()
+    assert "Precipitation (mm/h)" in loc("#wxLegend").inner_text()
+    assert loc("#wxRange").get_attribute("aria-label") == "Forecast time"
+    assert "Estimated generation for this hour" in loc("#wxEst").inner_text()
+    p.evaluate("GFI18n.set('hu')")
+    assert "Csapadék (mm/óra)" in loc("#wxLegend").inner_text()
+    assert "Csapadék:" in weather_probe()
+    assert loc("#wxPick h3").inner_text() == selected
+    assert loc("#wxMap .gm-p.gm-sel").count() == 1
+    assert rain.get_attribute("aria-pressed") == "true"
+    assert loc("#wxRange").input_value() == "0"
+    assert loc("#wxParks").is_checked()
+    p.evaluate("GFI18n.set('en')")
+    assert "national average and selected location" in loc("#wxChart svg").get_attribute("aria-label")
+    assert "Precipitation (mm/h)" in loc("#wxLegend").inner_text()
+    settle()
+    snapshot("#wxHost", "weather")
+    loc("#gzRange").wait_for()
+    storage = loc('#gzHost [data-t="storage"]')
+    flows = loc('#gzHost [data-t="flows"]')
+    lng = loc('#gzHost [data-t="lng"]')
+    pipes = loc('#gzHost [data-t="pipes"]')
+    assert "Countries ranked by storage fullness" in loc("#gzRank").inner_text()
+    loc('#gzRank [data-c="DE"]').click()
+    assert loc("#gzSel h3").inner_text() == "Germany"
+    loc("#gzRange").press("ArrowLeft")
+    gas_day = loc("#gzRange").input_value()
+    p.evaluate("GFI18n.set('hu')")
+    assert loc("#gzSel h3").inner_text() == "Németország"
+    assert storage.get_attribute("aria-pressed") == "true"
+    assert loc("#gzRange").input_value() == gas_day
+    p.evaluate("GFI18n.set('en')")
+    assert loc("#gzRange").get_attribute("aria-label") == "Gas day"
+    assert loc('#gzMap .gm-cn[data-c="SK"]').text_content() == "Slovakia"
+    if width < 500:
+        flows.tap()
+    else:
+        flows.click()
+    assert "border points reported data" in loc("#gzSel").inner_text()
+    assert "GWh/day" in loc("#gzSel").inner_text()
+    assert "imports + exports" in loc("#gzChart svg").get_attribute("aria-label")
+    lng.click()
+    assert "terminals reported data" in loc("#gzSel").inner_text()
+    assert loc("#gzMap .gz-lng").count() > 0
+    pipes.click()
+    assert "Actual pipeline flows are unavailable." in loc("#gzSel").inner_text()
+    assert loc("#gzMap .gz-pp").count() > 0
+    assert "Compressor station" in loc("#gzLegend").inner_text()
+    legend = loc("#gzLegend").bounding_box()
+    gas_map = loc("#gzMap").bounding_box()
+    if width <= 560:
+        assert legend["y"] >= gas_map["y"] + gas_map["height"]
+    else:
+        assert legend["y"] < gas_map["y"] + gas_map["height"]
+    assert "synthetic demo data" in loc("#gzSrc").inner_text()
+    settle()
+    snapshot("#gzHost", "gas-pipes")
+    network = loc("#halozat")
+    assert "How the grid balances generation and demand" in network.locator(".sec-sub").inner_text()
+    assert "Generation and demand (ENTSO-E)" in network.locator(".sec-data").inner_text()
+    technical = network.locator('.mod[data-src="muszaki.html"]')
+    technical.locator("#fq_minLegend").get_by_text("Minute mean", exact=True).wait_for()
+    technical.locator('#fq_win [data-k="14"]').click()
+    assert technical.locator("#fq_histLegend").get_by_text("Past 14 days", exact=True).count() == 1
+    stress = network.locator('.mod[data-src="stresszradar.html"]')
+    indicator = stress.locator('[data-id="imb_short_avg"]')
+    p.evaluate("history.replaceState(history.state, '', '#halozat')")
+    indicator.click()
+    assert "bal-ind=imb_short_avg" in p.url and p.url.endswith("#halozat") and "lang=en" in p.url
+    assert stress.locator("#detTitle").inner_text() == "Shortfall imbalance price, daily mean"
+    assert "at least 30 prior days are required" in stress.locator("#cHow").inner_text()
+    network.locator('details.mod-fold').filter(has=loc('.mod[data-src="forgotomeg.html"]')).locator(":scope > summary").click()
+    inertia = network.locator('.mod[data-src="forgotomeg.html"]')
+    inertia.locator("#chE svg").first.wait_for()
+    if width <= 390:
+        assert inertia.locator("#cWin").evaluate("e => getComputedStyle(e).position") == "static"
+    inertia.locator("#dpChips").get_by_role("button", name="1,000 MW").click()
+    assert "inertia-dp=1000" in p.url and "bal-ind=imb_short_avg" in p.url
+    assert "Estimated rotational energy" in inertia.locator("#chE").get_attribute("aria-label")
+    assert "The model uses H = 0 for solar and wind plants." in inertia.locator("#cHow").inner_text()
+    assert inertia.locator(".inertia-age").count() == 0
+    p.evaluate("GFI18n.set('hu')")
+    assert "Percátlag" in technical.locator("#fq_minLegend").inner_text()
+    assert technical.locator('#fq_win [data-k="14"]').get_attribute("aria-pressed") == "true"
+    assert stress.locator("#detTitle").inner_text() == "Hiány-oldali eltérési ár, napi átlag"
+    assert indicator.get_attribute("aria-pressed") == "true"
+    assert "Becsült forgó tömeg" in inertia.locator("#chE").get_attribute("aria-label")
+    assert "A nap- és szélerőművek H értéke nulla." in inertia.locator("#cHow").inner_text()
+    assert "1" in inertia.locator('#dpChips [aria-pressed="true"]').inner_text()
+    p.evaluate("GFI18n.set('en')")
+    assert "Minute mean" in technical.locator("#fq_minLegend").inner_text()
+    assert "Initial RoCoF" in inertia.locator("#chRoc").get_attribute("aria-label")
+    settle()
+    snapshot("#halozat #fq_cMin", "frequency")
+    snapshot('#halozat .mod[data-src="stresszradar.html"] #cDet', "balancing")
+    snapshot('#halozat .mod[data-src="forgotomeg.html"] #cE', "inertia")
+    gas = loc('#gaz .mod[data-src="foldgaz.html"]').locator
+    loc("#gaz details.mod-fold > summary").first.click()
+    gas("#gz_areaChips button").first.wait_for()
+    gas('#gz_cWin [data-k="30"]').click()
+    assert gas("#gz_cWin").evaluate("e => getComputedStyle(e).position") == ("static" if width <= 640 else "sticky")
+    gas("#gz_areaChips").get_by_role("button", name="Germany", exact=True).click()
+    gas("#gz_flowMap > svg[role=img]").wait_for()
+    gas("#gz_mapSlider").press("ArrowLeft")
+    gas_date = gas("#gz_mapSlider").input_value()
+    assert gas("#gz_cSeason h2").inner_text() == "Storage fullness by gas year"
+    assert "Source: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
+    assert gas("#gz_flowTable th").first.inner_text() == "Border point"
+    assert "Demo data" in gas("#meta").inner_text()
+    p.evaluate("GFI18n.set('hu')")
+    assert gas("#gz_cSeason h2").inner_text() == "Töltöttség gázévenként"
+    assert "Forrás: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
+    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Németország"
+    assert gas('#gz_cWin [data-k="30"]').get_attribute("aria-pressed") == "true"
+    assert gas("#gz_mapSlider").input_value() == gas_date
+    p.evaluate("GFI18n.set('en')")
+    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Germany"
+    assert gas("#gz_lngCountries th").first.inner_text() == "Country"
+    assert gas("#gz_cRemit h2").inner_text() == "Gas infrastructure outages reported by HUPX"
+    loc("#gaz .fold-nav[data-auto]").get_by_role("button", name="Storage fullness by gas year").wait_for()
+    settle()
+    snapshot('#gaz .mod[data-src="foldgaz.html"] #gz_cSeason', "gas-year")
+    weather = loc('#idojaras .mod[data-src="idojaras.html"]').locator
+    loc("#idojaras details.mod-fold > summary").first.click()
+    weather("#winChips button").first.wait_for()
+    weather("#winChips button").first.click()
+    weather("#placeChips button").filter(has_text="Budapest").click()
+    assert "Synthetic demo data" in weather("#meta").inner_text()
+    assert "Hungary now and over the next 24 hours" in weather("#cNow h2").inner_text()
+    assert "Global irradiance" in weather("#sunChart svg[tabindex]").get_attribute("aria-label")
+    assert weather("#placeTable th").first.inner_text() == "Location"
+    weather("#relBody .relfig").first.wait_for()
+    relation_year = weather('#relYears [aria-pressed="true"]').inner_text()
+    assert "Weather and electricity system correlations" == weather("#h-rel").inner_text()
+    p.evaluate("GFI18n.set('hu')")
+    assert "±1 nap" == weather('#winChips [aria-pressed="true"]').inner_text()
+    assert weather("#placeChips button").filter(has_text="Budapest").get_attribute("aria-pressed") == "true"
+    assert weather('#relYears [aria-pressed="true"]').inner_text() == relation_year
+    assert weather("#placeTable th").first.inner_text() == "Hely"
+    p.evaluate("GFI18n.set('en')")
+    assert weather('#winChips [aria-pressed="true"]').inner_text() == "±1 day"
+    assert weather("#tempChart svg[tabindex]").get_attribute("aria-label").startswith("Temperature")
+    weather("#relBody").get_by_text("Chart data table", exact=True).first.wait_for()
+    assert weather("#h-rel").inner_text() == "Weather and electricity system correlations"
+    settle()
+    snapshot('#idojaras .mod[data-src="idojaras.html"] #cSun', "weather-analysis")
     for tech in ["ccgt", "nuclear", "wind", "solar", "sub", "battery"]:
         loc(".gf-engineering select").first.select_option(tech)
         assert loc(".gf-engineering svg").first.get_attribute("aria-label")
         settle()
+        if tech == "sub":
+            panel = loc(".gfiso-sub")
+            assert panel.locator("[data-iso-part]").count() == 6
+            assert panel.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+            panel.locator('button[data-id="3"]').click()
+            assert "Circuit breaker" in panel.locator('[aria-live="polite"]').inner_text()
         if tech == "battery":
             assert loc(".gf-engineering [marker-start]").count() == 3
         if width == 1440:

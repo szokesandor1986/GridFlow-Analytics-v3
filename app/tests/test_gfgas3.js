@@ -10,6 +10,11 @@ const dates = ["2024-01-01", "2024-01-02", "2024-01-04", "2024-01-05"];
 ok(G.idxOf(dates, "2024-01-02") === 1 && G.idxOf(dates, "2024-01-03") === 1 && G.idxOf(dates, "2024-01-04") === 2, "dátum -> a legutolsó nem későbbi nap");
 ok(G.idxOf(dates, "2023-12-31") === -1 && G.idxOf(dates, "2030-01-01") === 3 && G.idxOf([], "2024-01-01") === -1 && G.idxOf(null, "x") === -1, "a lista elején túl -1, a végén túl az utolsó, üres: -1");
 ok(G.dateLabel("2026-11-22") === "2026. november 22." && G.dateLabel("2026-03-05") === "2026. március 5.", "magyar dátumcímke");
+ok(G.gasYearDay("2024-03-01") === G.gasYearDay("2025-03-01") &&
+  G.gasYearDay("2024-02-29") + 1 === G.gasYearDay("2025-03-01"), "a szökőnap után azonos naptári napra illeszkednek a gázévek");
+ok(G.gasYearDay("2025-10-01") === 0 && G.gasYearDay("2025-09-30") === 365, "a közös gázéves tengely határai");
+ok(G.gasYearDate(2023, "02-29") === "2024-02-29" && G.gasYearDate(2024, "02-29") === null &&
+  G.gasYearDate(2024, "03-01") === "2025-03-01", "a hiányzó február 29. nem helyettesíthető március 1-jével");
 ok(G.fillColor(null, "dark") === null && G.fillColor(NaN, "dark") === null, "adat nélkül nincs szín");
 const c0 = G.fillColor(0, "dark"), c50 = G.fillColor(50, "dark"), c100 = G.fillColor(100, "dark");
 ok(c0.every((v, i) => v === [27, 37, 48][i]) && c100.every((v, i) => v === [143, 183, 214][i]), "a sötét skála két vége");
@@ -61,6 +66,12 @@ ok(B.entry === 130 && B.exit === 40 && B.stNet === 20 && B.use === 110 && B.n ==
 const B0 = G.dayBalance(fl, 0, null, null);
 ok(B0.entry === 100 && B0.stNet === null && B0.use === null, "tárolói adat nélkül a felhasználás nem számolható (null, nem nulla)");
 ok(G.dayBalance(fl, -1, 1, 2).entry === null && G.dayBalance(null, 0, 1, 2).use === null, "érvénytelen nap vagy hiányzó adat: null");
+const incomplete = G.dayBalance(fl, 0, 5, 25);
+ok(incomplete.entry === 100 && incomplete.exit === 30 && incomplete.use === null, "hiányos jelentésből nem számolható országos felhasználás");
+const zero = G.dayBalance({points: [{side: "entry", gwh: [0]}, {side: "exit", gwh: [null]}]}, 0, 0, 0);
+ok(zero.entry === 0 && zero.exit === null && zero.use === null, "nulla, hiányzó irány és hiányzó mérleg különböznek");
+ok(G.reportedTotal([null, NaN]).value === null && G.reportedTotal([0, null]).value === 0 &&
+  G.reportedTotal([0, 5, null]).count === 2, "csak közölt értékek számítanak az összesítésbe");
 const r0 = G.routeStyle(0, 100), r1 = G.routeStyle(100, 100);
 ok(r0.w < r1.w && r0.dur > r1.dur && G.routeStyle(null, 100).w === r0.w, "nagyobb áramlás: vastagabb és gyorsabb (rövidebb ciklus)");
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);

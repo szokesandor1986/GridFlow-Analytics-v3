@@ -128,8 +128,8 @@ nav.hubjump{margin:14px 0 18px}
     <div class="tbl"><table class="mt">
       <thead><tr><th scope="col">Mennyiség</th><th scope="col">Összevonás az időben</th><th scope="col">Megjegyzés</th></tr></thead>
       <tbody>
-        <tr><td>Termelés, fogyasztás, áramlás, nettó import (MW)</td><td>átlag; a minimum és a maximum külön mezőben</td><td>Az energia az átlag és az időszak tényleges óráinak szorzata. A hiányzó órák nem nullák.</td></tr>
-        <tr><td>Energia (GWh)</td><td>összeg</td><td>Teljesítményből számolt energiánál az órák száma a tényleges, nem 24.</td></tr>
+        <tr><td>Termelés, fogyasztás, áramlás, nettó import (MW)</td><td>átlag; a minimum és a maximum külön mezőben</td><td>Az átlag a közölt órák teljesítményéből készül.</td></tr>
+        <tr><td>Energia (GWh)</td><td>összeg</td><td>A közölt órák átlagteljesítménye szorozva a közölt órák számával. A havi tartalékadatoknál a közölt órák száma nem ismert.</td></tr>
         <tr><td>Day-ahead ár (€/MWh)</td><td>időátlag, egyenlő súllyal</td><td>A negatív árú órák száma külön mutató, nem az átlagból olvasható ki.</td></tr>
         <tr><td>CO₂-intenzitás (g/kWh)</td><td>termeléssel súlyozott átlag</td><td>Nem az óránkénti intenzitások egyszerű átlaga.</td></tr>
         <tr><td>Frekvencia (Hz)</td><td>átlag, szórás, minimum, maximum, a ±50 és ±100 mHz-es sávon kívül töltött idő aránya</td><td>Az átlagos frekvencia önmagában félrevezető, ezért a szélső értékek és a sávon kívüli idő is szerepel.</td></tr>
@@ -141,7 +141,7 @@ nav.hubjump{margin:14px 0 18px}
   <section class="card sec" id="kepletek" aria-labelledby="h-kep">
     <h2 id="h-kep">Számított mutatók képletei</h2>
     <h3>Nettó import</h3>
-    <div class="formula">nettó import = Σ (import a határon − export a határon), a fizikai áramlások szerint<small>Pozitív érték: import. A történeti tárban az óra akkor érvényes, ha a határok legalább 70 %-ának van adata. Az élő pillanatképben az óra csak akkor „teljes”, ha minden aktív határ adata megvan; az utolsó teljes órát mutatjuk.</small></div>
+    <div class="formula">nettó import = Σ (import a határon − export a határon), a fizikai áramlások szerint<small>A pozitív érték nettó importot jelent. Az új historikus számítás minden órában mind a hét fizikai határ mérlegét megköveteli. A korábbi órás és a havi tartalékadatok részösszegeket is tartalmazhatnak. Az Adattár jelzi az eredetet. Az élő pillanatkép az utolsó olyan órát mutatja, amelyre minden aktív határ adata rendelkezésre áll.</small></div>
     <h3>Maradék terhelés</h3>
     <div class="formula">maradék terhelés = fogyasztás − napenergia-termelés − szélerőművi termelés<small>Ha a napenergia vagy a szél adata egy órában hiányzik, a maradék terhelés is hiányzik (nem nulla). Ahol a zóna szélerőművi termelést egyáltalán nem közöl, csak a napenergiát vonjuk le, ezért az érték ott nem teljesen összevethető.</small></div>
     <h3>Esti rámpa és déli minimum</h3>
@@ -289,7 +289,7 @@ nav.hubjump{margin:14px 0 18px}
       <li><b>Percentilis.</b> A vizsgált nap értékét a saját, korábbi napjaihoz mérjük (középrang, legalább 30 korábbi nap). Az alacsony ajánlott teljesítménynél és a többlet-oldali ár minimumánál az alacsony érték a feszesebb, ott a percentilis megfordul.</li>
       <li><b>Jelölések.</b> „emelkedett” (80. percentilis felett) és „kiugró” (95. felett): megjelenítési jelölések, nem műszaki határértékek.</li>
       <li><b>Hiány és késés.</b> A hiányzó közlés üres marad, nem nulla. A legutóbbi napok a közlési késés miatt hiányosak lehetnek.</li>
-      <li><b>Ellenőrzendő.</b> Az eltérés mennyiségének mértékegysége (MW) és a pontos oszlopnevek az első éles futáson ellenőrzendők.</li>
+      <li><b>Ellenőrzendő.</b> Az adattár az eltérés mennyiségét MW-ban jelöli. Az eredeti forrásmezők és a mértékegység megfeleltetését külön kell ellenőrizni.</li>
     </ul>
   </section>
 
@@ -351,7 +351,7 @@ nav.hubjump{margin:14px 0 18px}
     <h2 id="h-kor">Ismert korlátok</h2>
     <div class="warnbox">Az oldal tájékoztató jellegű. Az adatok késve érkeznek, utólag módosulhatnak, és a közlők hibái vagy kimaradásai átöröklődnek.</div>
     <ul>
-      <li><b>Nem minden kategória van meg a történeti tárban.</b> A kiesések és karbantartások története, a szabályozási energia (aFRR, mFRR) története, a frekvencia története és a nem magyar zónák beépített kapacitása nincs a tárban. Ezekből csak a jelenlegi (élő) ablak látszik, és az ezekre épülő elemzések témái „részleges” állapotot kapnak.</li>
+      <li><b>Nem minden kategória van meg a történeti tárban.</b> A magyar eltérés és kiegyenlítő energia az adattárban szerepel, kategóriánként eltérő lefedettséggel. A frekvencia részletes előzményei külön idősorban érhetők el. A kiesések és karbantartások teljes története, valamint a nem magyar zónák beépített kapacitása nincs a historikus adattárban.</li>
       <li><b>Felbontás.</b> A tár óránkénti, a 15 perces felbontás csak Magyarországra és az utolsó két évre áll rendelkezésre. A day-ahead ár 2025 októbere óta 15 perces elszámolási időszakú; az óránkénti tárban ez óránkénti időátlagként szerepel.</li>
       <li><b>Termelési jelentések lefedettsége.</b> A zónák nem egyformán jelentenek (például a kisméretű napelemes termelés egy része nem látszik), ezért a nap- és szélrészarány alulbecsülhet, a maradék terhelés pedig torzulhat.</li>
       <li><b>Előzetes adat.</b> Az utolsó 90 nap adata előzetes. Az ENTSO-E utólag módosíthatja, ezért az ebből számolt értékek is változhatnak.</li>
