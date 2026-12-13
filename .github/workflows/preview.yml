@@ -4,7 +4,7 @@ name: GridFlow v3 – csak olvasható előnézet
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [development/v3-source-port]
     paths:
       - ".github/workflows/preview.yml"
 
@@ -19,25 +19,26 @@ concurrency:
 
 jobs:
   preview:
+    if: github.ref == 'refs/heads/development/v3-source-port'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: A meglévő fejlesztési felület beolvasása (v2, csak olvasás)
-        run: |
-          git clone --quiet --depth 1 --single-branch --branch development/gridflow-visual \
-            https://github.com/szokesandor1986/GridFlow-Analytics-v2.git source
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: JavaScript syntax check
         run: |
-          node --check source/assets/gfnow.js
-          node source/tests/test_gfnow.js
-          node --check source/assets/gfpano.js
-          node source/tests/test_gfpano.js
-          node --check source/assets/gfday.js
-          node --check source/assets/gfchart.js
+          node --check app/assets/gfnow.js
+          node app/tests/test_gfnow.js
+          node --check app/assets/gfpano.js
+          node app/tests/test_gfpano.js
+          node app/tests/test_gfhist.js
+          node --check app/assets/gfday.js
+          node --check app/assets/gfchart.js
 
       - name: A meglévő historikus adatok beolvasása (v2 data ág, csak olvasás)
         run: |
@@ -51,19 +52,19 @@ jobs:
           mkdir -p dist
           # Az eredeti HTML/CSS/JS/SVG, földrajzi és erőművi geometria megőrzése.
           # A Python-gyűjtők és a v2 GitHub Actions workflow-k nem kerülnek az előnézetbe.
-          rsync -a source/ dist/ \
-            --exclude='.git/' --exclude='.github/' \
+          rsync -a app/ dist/ \
+            --exclude='.git/' --exclude='.github/' --exclude='__pycache__/' \
             --exclude='tests/' --exclude='scripts/' \
             --exclude='data-src/' --exclude='deploy/' --exclude='docs/' \
             --exclude='*.py' --exclude='*.sh' --exclude='requirements.txt' \
-            --exclude='README.md'
+            --exclude='README.md' --exclude='AGENTS.md' --exclude='HANDOFF-PARALLEL.md' --exclude='PROGRESS.md'
           # Az eredeti v2 'data' ágában gyűjtött historikus és időjárási tár.
           for f in history.json gas.json wxgrid.json aszaly.json aszaly-oras.json aszaly-hist.json; do
             if [[ -s "stored/$f" ]]; then cp "stored/$f" "dist/$f"; fi
           done
           if [[ -d stored/hist ]]; then
             cp -a stored/hist dist/hist
-            python3 source/scripts/prune_hist.py dist/hist
+            python3 app/scripts/prune_hist.py dist/hist
           fi
           if [[ -d stored/wx ]]; then cp -a stored/wx dist/wx; fi
 
@@ -92,12 +93,12 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -s dist/history.json ]]; then
-            python3 source/publish.py --history dist/history.json --out dist/elemzesek
+            python3 app/publish.py --history dist/history.json --out dist/elemzesek
           else
             echo "Nincs history.json; az elemzesek/ oldalhoz nincs elegendő adat."
           fi
           touch dist/.nojekyll
-          printf 'GridFlow preview – v2 development/gridflow-visual, existing v2 data only\n' > dist/preview-source.txt
+          printf 'GridFlow Analytics v3\nsource=%s\ndata=%s\n' "$GITHUB_SHA" "$(git -C stored rev-parse HEAD)" > dist/preview-source.txt
           test -s dist/index.html
           test -s dist/assets/gfmap.js
           test -s dist/assets/gfgrid-hu.js
@@ -114,13 +115,15 @@ jobs:
           (async()=>{
             const browser=await chromium.launch({headless:true});
             try {
-              for(const width of [1440,390]) for(const theme of ['dark','light']){
+              for(const width of [1440,390,320]) for(const theme of ['dark','light']){
                 const page=await browser.newPage({viewport:{width,height:900}});
                 await page.addInitScript(theme=>localStorage.setItem('gf-theme',theme),theme);
                 const errors=[];
                 page.on('pageerror',e=>errors.push(e.message));
                 await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
                 await page.locator('#nowDayPower svg').first().waitFor({timeout:60000});
+                await page.locator('#nowMapBox .network-modes').waitFor({timeout:60000});
+                if(await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth+2))throw Error('Horizontal page overflow');
                 for(const id of ['nowMap','dtPano','nowDetail','nowMix','nowDayPrice','nowRelations','nowWatch']){
                   if(await page.locator('.now #'+id).count()!==1)throw Error('Missing or duplicated dashboard element: '+id);
                 }

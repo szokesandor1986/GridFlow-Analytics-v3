@@ -8,16 +8,10 @@ A GridFlow Analytics magyar és angol nyelvű mérnöki elemzőfelület a villam
 - A v3 ellenőrző workflow-i a saját fejlesztői ág forrását használják. A historikus integrációs próba a [rögzített v2 adatági pillanatképet](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/fefe7a6587c502fa4bf254100a10eae45de1e85c) olvassa. Az aktuális közlések a már publikált v2 JSON-fájlokból érkeznek.
 - A helyi demós böngészőteszt az `app/` könyvtárból a `python tests/browser_gridflow.py` paranccsal fut. A historikus egységtesztekhez a `python -I tests/test_hist.py` és a `node tests/test_gfhist.js` használható.
 
-## A meglévő Pages-előnézet
+## Nyilvános v3 tesztoldal
 
-A publikus előnézet saját telepítési folyamata jelenleg a v2 `development/gridflow-visual` ágából állítja össze a weboldalt, a v2 `data` ágát és a már publikált v2-pillanatképeket olvasva. A telepítés átállításához külön jóváhagyás szükséges.
+A jóváhagyott v3 Pages-telepítés a `development/v3-source-port` ág `app/` könyvtárából építi a [tesztoldalt](https://szokesandor1986.github.io/GridFlow-Analytics-v3/). A telepítéshez a böngészős gyorstesztnek sikeresen le kell futnia. A `preview-source.txt` rögzíti az alkalmazás és a bemeneti archívum Git-azonosítóját.
 
-## Első aktiválás
-
-1. A v3 repositoryban válaszd: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Válaszd: **Actions → GridFlow v3 – csak olvasható előnézet → Run workflow** (vagy a workflow fájl első push-ja után ellenőrizd az automatikus futást).
-3. Sikeres telepítés után: https://szokesandor1986.github.io/GridFlow-Analytics-v3/
-
-Az oldal egy pillanatfelvétel, **nem valós idejű adatfolyam**. A frissítéshez újrafuttatható az előnézeti workflow. Ha az éles forrásadat nem hozzáférhető, a közzététel hibával leáll, nem helyettesítjük mesterséges értékekkel.
+A tesztoldal a v2 adatágának és a már publikált v2 JSON-fájloknak a pillanatképét olvassa. A frissítéshez a v3 Pages-workflow indítható a fejlesztői ágon.
 
 A harmadik felek adataira és térképeire az eredeti GridFlow forrás- és licencmegjelölései vonatkoznak; az előnézet nem ad új felhasználási engedélyt.

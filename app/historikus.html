@@ -127,6 +127,10 @@
   "Menetrendezett kereskedelmi csere (nettó, + = import Magyarországra)": "Net scheduled exchanges (+ imports)",
   "Nettó import (a fizikai áramlásokból)": "Net physical imports",
   "saját számítás az ENTSO-E 12.1.G adataiból": "GridFlow calculation using ENTSO-E 12.1.G data",
+  "ENTSO-E 16.1.B&C (havi összesítésből)": "ENTSO-E 16.1.B&C (monthly summaries)",
+  "ENTSO-E 6.1.A (havi összesítésből)": "ENTSO-E 6.1.A (monthly summaries)",
+  "ENTSO-E 12.1.D (havi összesítésből)": "ENTSO-E 12.1.D (monthly summaries)",
+  "ENTSO-E 12.1.G (havi összesítésből)": "ENTSO-E 12.1.G (monthly summaries)",
   "Maradék terhelés (fogyasztás − nap − szél)": "Residual demand (demand minus solar and wind)",
   "Napi rámpa-mutatók (maradék terhelés)": "Daily residual-demand ramps",
   "Becsült forgó tömeg (a szinkron termelők mozgási energiája)": "Estimated synchronous kinetic energy",
@@ -368,6 +372,7 @@
     j.setUTCDate(j.getUTCDate() - dow + 1 + (w - 1) * 7); return GFHist.midnight(j.toISOString().slice(0, 10));
   }
   function rowQuality(meta, q, i) {
+    if (q.stat === "energy" && GFHist.mode() === "monthly") return "becsült";
     if (meta.quality === "calculated") return "számított";
     if (meta.quality === "estimated") return "becsült";
     const st = bucketStart(q.res, q.keys[i]), len = q.res === "h" || q.res === "q" ? (q.step || 3600) : (q.h ? q.h[i] * 3600 : 86400);
@@ -409,7 +414,8 @@
       ? tr(" A figyelembe vett órákban mind a hét fizikai határáramlás rendelkezésre áll.", " All seven physical border flows are available for the hours used.")
       : "";
     const energyBasis = q.stat !== "energy" ? "" : GFHist.mode() === "monthly"
-      ? tr(" Havi összesítésekből számolva. A közölt órák száma ismeretlen.", " Derived from monthly summaries. The number of reported hours is unknown.")
+      ? tr(" Havi archív becslés. Az éves érték a rendelkezésre álló havi becslések összege. Az órás lefedettség ismeretlen.",
+           " Archived monthly estimate. Annual values sum available monthly estimates. Hourly coverage is unknown.")
       : q.step
         ? tr(" A közölt időlépések energiája.", " Energy for reported intervals.")
         : tr(" A közölt órák energiája.", " Energy for reported hours.");
@@ -522,19 +528,26 @@
     GFHist.init({ root: ROOT, fallbackUrl: FALLBACK }).then((info) => {
       GF.loaded();
       if (info.mode === "none") {
-        el("mainTitle").textContent = "A történeti adat még nem érhető el";
-        el("chart").innerHTML = '<div class="nodata" style="padding:24px 8px">Sem a <code>hist/</code> tár, sem a <code>history.json</code> nem található. Futtasd a <b>Hosszú távú adatok</b> vagy a <b>Historikus adattár visszatöltése</b> workflow-t, majd indítsd újra az <b>Adatfrissítést</b>.</div>';
+        el("mainTitle").textContent = tr("A történeti adat még nem érhető el", "Historical data is unavailable");
+        el("chart").textContent = tr("Az órás archívum és a havi tartalékadat hiányzik.", "The hourly archive and the monthly fallback data are unavailable.");
         el("ctl").querySelectorAll("select,input").forEach((x) => (x.disabled = true));
         return;
       }
       const man = GFHist.manifest(), demo = DEMO || !!(man && man.demo);
       const st = GF.state({ demo, generatedUtc: man.generated_utc, staleHours: 60, what: "a történeti adattár" });
       GF.banners($("banners"), { demo, generatedUtc: man.generated_utc, staleHours: 60, what: "a történeti adattár", demoText: "A kitalált minta csak az oldal működését mutatja." });
-      el("status").innerHTML = GF.stateTag(st) + `<span><b>Adattár:</b> ${info.mode === "hist" ? "óránkénti és összesített" : "csak havi összesítés"}</span><span><b>Zónák:</b> ${GFHist.zones().length}</span><span><b>Frissítve:</b> ${GF.esc(GF.stamp(man.generated_utc))} (helyi idő)</span>`;
+      function renderStatus() {
+        const archive = info.mode === "hist" ? tr("óránkénti és összesített", "hourly and aggregated") : tr("havi összesítés", "monthly summaries");
+        const timestamp = Date.parse(man.generated_utc);
+        const updated = Number.isFinite(timestamp) ? GF.esc(hourLabel(timestamp / 1000)) : "–";
+        el("status").innerHTML = GF.stateTag(st) + `<span><b>${tr("Adattár:", "Archive:")}</b> ${archive}</span><span><b>${tr("Zónák:", "Zones:")}</b> ${GFHist.zones().length}</span><span><b>${tr("Frissítve:", "Updated:")}</b> ${updated} ${tr("(helyi idő)", "(local time)")}</span>`;
+      }
       bind();
+      renderStatus();
       const controls = el("ctl");
       function updateLanguage() {
         if (!controls.isConnected) return document.removeEventListener("gf-language", updateLanguage);
+        renderStatus();
         render();
       }
       document.addEventListener("gf-language", updateLanguage);

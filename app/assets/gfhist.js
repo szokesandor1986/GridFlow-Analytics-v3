@@ -107,8 +107,9 @@ window.GFHist = (function createReader() {
         else if (stat === "min") v = s.min.slice(i0, i1);
         else if (stat === "max") v = s.max.slice(i0, i1);
         else if (stat === "neg") v = (s.neg || []).slice(i0, i1);
+        else if (stat === "energy" && s.energy) v = s.energy.slice(i0, i1);
         else if (stat === "energy") v = avg.map(function (x, i) {
-          // MW × covered hours = MWh. In monthly fallback, counts are weights for available months.
+          // MW × covered hours = MWh.
           var hours = counts[i];
           return x == null || out.per !== "h" || !Number.isInteger(hours) || hours <= 0 || hours > out.h[i]
             ? null : Math.round(x * hours) / 1000;
@@ -234,25 +235,29 @@ window.GFHist = (function createReader() {
   }
   function fbTier(zone, cat, tier) {
     var ms = fbMonths(), keys = ms.slice(), hrs = keys.map(hoursInMonth), series = {}, F = (CAT.co2 && CAT.co2.factors) || {};
+    var hasEnergy = CAT.cats[cat].unit === "MW";
     function put(id, fn, extra) {
-      var avg = [], min = [], max = [], n = [], neg = [];
+      var avg = [], min = [], max = [], n = [], neg = [], energy = [];
       keys.forEach(function (k, i) {
         var r = fallback.months[k], v = fn(r, hrs[i]);
         var ok = v && v.avg != null && !r.partial;
         avg.push(ok ? Math.round(v.avg * 10) / 10 : null); min.push(ok && v.min != null ? v.min : null); max.push(ok && v.max != null ? v.max : null);
         n.push(ok ? hrs[i] : 0); neg.push(ok && v.neg != null ? v.neg : null);
+        if (hasEnergy) energy.push(v && !r.partial && Number.isFinite(v.energy) ? v.energy : null);
       });
-      series[id] = { avg: avg, min: min, max: max, n: n }; if (extra) series[id].neg = neg;
+      series[id] = { avg: avg, min: min, max: max, n: n };
+      if (extra) series[id].neg = neg;
+      if (hasEnergy) series[id].energy = energy;
     }
     var mw = function (gwh, h) { return gwh == null ? null : gwh * 1000 / h; };
-    if (cat === "generation") Object.keys(CAT.cats.generation.series).forEach(function (g) { put(g, function (r, h) { return r.gen && r.gen[g] != null ? { avg: mw(r.gen[g], h) } : null; }); });
-    else if (cat === "load") put("load", function (r) { return r.load_avg != null ? { avg: r.load_avg, min: r.load_min, max: r.load_peak } : null; });
+    if (cat === "generation") Object.keys(CAT.cats.generation.series).forEach(function (g) { put(g, function (r, h) { return r.gen && r.gen[g] != null ? { avg: mw(r.gen[g], h), energy: r.gen[g] } : null; }); });
+    else if (cat === "load") put("load", function (r) { return r.load_avg != null ? { avg: r.load_avg, min: r.load_min, max: r.load_peak, energy: r.load_gwh } : null; });
     else if (cat === "price_da") put("price", function (r) {
       if (zone === "HU") return r.price ? { avg: r.price.avg, min: r.price.min, max: r.price.max, neg: r.price.neg_h } : null;
       var z = (r.z || {})[zone]; return z && z.avg != null ? { avg: z.avg, neg: z.neg } : null;
     }, true);
-    else if (cat === "flow_physical") Object.keys(CAT.cats.flow_physical.series).forEach(function (b) { put(b, function (r, h) { var v = (r.border || {})[b]; return v != null ? { avg: mw(v, h) } : null; }); });
-    else if (cat === "net_import") put("net", function (r, h) { return r.imp_gwh != null ? { avg: mw(r.imp_gwh, h) } : null; });
+    else if (cat === "flow_physical") Object.keys(CAT.cats.flow_physical.series).forEach(function (b) { put(b, function (r, h) { var v = (r.border || {})[b]; return v != null ? { avg: mw(v, h), energy: v } : null; }); });
+    else if (cat === "net_import") put("net", function (r, h) { return r.imp_gwh != null ? { avg: mw(r.imp_gwh, h), energy: r.imp_gwh } : null; });
     else if (cat === "co2") put("intensity", function (r) {
       if (!r.gen) return null; var num = 0, den = 0; Object.keys(r.gen).forEach(function (g) { if (r.gen[g] != null && F[g] != null) { num += r.gen[g] * F[g]; den += r.gen[g]; } });
       return den > 0 ? { avg: num / den } : null;
@@ -270,12 +275,22 @@ window.GFHist = (function createReader() {
     Object.keys(t.series).forEach(function (id) {
       var s = t.series[id], o = { avg: [], min: [], max: [], n: [] };
       if (s.neg) o.neg = [];
+      if (s.energy) o.energy = [];
       keys.forEach(function (y, yi) {
         var ix = byY[y], num = 0, den = 0, mn = null, mx = null, ng = 0, hasNeg = false;
         ix.forEach(function (i) { if (s.avg[i] != null) { num += s.avg[i] * t.h[i]; den += t.h[i]; if (s.min[i] != null) mn = mn == null ? s.min[i] : Math.min(mn, s.min[i]); if (s.max[i] != null) mx = mx == null ? s.max[i] : Math.max(mx, s.max[i]); if (s.neg && s.neg[i] != null) { ng += s.neg[i]; hasNeg = true; } } });
         var ok = den / out.h[yi] >= MIN_COV && ix.length >= 12;
         o.avg.push(ok ? Math.round(num / den * 10) / 10 : null); o.min.push(ok ? mn : null); o.max.push(ok ? mx : null); o.n.push(den);
         if (s.neg) o.neg.push(ok && hasNeg ? ng : null);
+        if (s.energy) {
+          var energy = 0, energyHours = 0;
+          ix.forEach(function (i) {
+            if (s.energy[i] == null) return;
+            energy += s.energy[i];
+            energyHours += t.h[i];
+          });
+          o.energy.push(ix.length >= 12 && energyHours / out.h[yi] >= MIN_COV ? Math.round(energy * 1000) / 1000 : null);
+        }
       });
       out.series[id] = o;
     });

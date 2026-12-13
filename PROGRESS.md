@@ -26,3 +26,9 @@ A három térképi nézet az átvett térképmódokban megtalálható. A 05/H te
 - A v3 négy, publikálás nélküli ellenőrzése sikeres az átvett alkalmazáson. [05B térképi design](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49144004523), [05C–D térképi interakciók](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49144604036), [kétnyelvűség](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49144004469), [integrált hálózati próba](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/49144864486).
 - A tesztek külön célozzák a prototípus és az alkalmazás vezérlőit, elkülönítik a kijelölés vizuális rétegét a hálózati alapgeometriától, és ellenőrzik mindkét alállomási ábrát. A módosítások az ellenőrző workflow-kban vannak, az alkalmazás vizuális és számítási forrása egyezik az átvett integrációs pillanatképpel.
 - A helyi v3 felületen a 390 és 1440 pixeles alállomási nézet, valamint a mobilos térkép képernyőképen is ellenőrizve. A helyi újraszámolt archívummal 2025 júliusára az Adattár 730/744 órát és a hét határra vonatkozó angol forrássort jeleníti meg.
+
+## V3 tesztkiadás és havi tartalékenergia
+
+- A havi tartaléknézet az archivált GWh-értékeket olvassa. Az éves nézet a rendelkezésre álló havi értékeket összegzi a meglévő 70%-os időbeli súlyküszöb mellett. Hiányzó havi energia esetén nem következtet új értékre a havi átlagteljesítményből. A régi összesítéseket becslésként jelöli, az órás mintaszám ismeretlen marad.
+- Az Adattár állapotsora, a havi forrásfeliratok és a hiányzó archívum üzenete követi a magyar–angol nyelvváltást.
+- A jóváhagyott v3 Pages-tesztkiadás a fejlesztői ág saját `app/` forrásából épül. A kiadás előtt egységteszt és böngészős gyorsteszt fut. A nyilvános forrásjelző rögzíti az alkalmazás és a bemeneti, csak olvasott v2-archívum commitját.

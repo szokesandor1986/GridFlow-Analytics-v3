@@ -288,6 +288,9 @@ def run(base, browser):
     check(p.has_svg(), "a havi tartalék is kirajzol")
     p.sel("cat", "net_import")
     check("óránkénti lefedettsége nem ellenőrizhető" in p.pg.inner_text("#msg"), "a havi nettó import eredete külön jelölve")
+    p.sel("stat", "energy")
+    check("Havi archív becslés" in p.pg.inner_text("#srcline"), "a havi energia eredete látható")
+    check(p.pg.locator("#qline .gq-estimated").count() > 0, "a havi energia becsült minőségű")
     p.sel("per", "full")
     bad = [e for e in p.errs if "404" not in e]    # a hiányzó hist/ 404-e a tartalék működésének kiváltója, nem hiba
     check(not bad, "nincs hiba a tartalék módban (a várt 404-en kívül): %s" % bad[:3])

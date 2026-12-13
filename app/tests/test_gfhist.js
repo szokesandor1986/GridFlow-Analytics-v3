@@ -3,10 +3,11 @@
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm"), assert = require("assert");
 const ROOT = path.resolve(__dirname, "..");
-function load() {
+function load(monthly) {
   const ctx = { console, Intl, Date, Math, Promise, JSON, Object, Array, Number, String, Error, setTimeout };
   ctx.window = ctx;
   ctx.fetch = async (url) => {
+    if (monthly && url === "demo-history.json") return { ok: true, json: async () => monthly };
     const p = path.join(ROOT, url.split("?")[0]);
     if (!fs.existsSync(p)) return { ok: false, status: 404, json: async () => { throw new Error("404"); } };
     return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(p, "utf8")) };
@@ -142,7 +143,26 @@ const rd = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
   assert.strictEqual(hrs, 744);
   assert.ok(Math.abs(g.series.solar[6] - hist.months["2025-07"].gen.solar * 1000 / 744) < 0.06);
   const ge = await H.query({ zone: "HU", cat: "generation", res: "m", from: "2025-01-01", to: "2025-12-31", series: ["solar"], stat: "energy" });
-  assert.ok(Math.abs(ge.series.solar[6] - hist.months["2025-07"].gen.solar) < 0.04);
+  assert.strictEqual(ge.series.solar[6], hist.months["2025-07"].gen.solar);
+  const ly = { zone: "HU", cat: "load", res: "y", from: "2025-01-01", to: "2025-12-31", stat: "energy" };
+  const lm = { ...ly, res: "m" };
+  const loads = await H.query(lm);
+  const months2025 = Object.keys(hist.months).filter(key => key.startsWith("2025-")).sort();
+  same(loads.series.load, months2025.map(key => hist.months[key].load_gwh));
+  const sum = (values) => Math.round(values.reduce((acc, value) => acc + (value ?? 0), 0) * 1000) / 1000;
+  assert.strictEqual((await H.query(ly)).series.load[0], sum(loads.series.load));
+  const fixture = structuredClone(hist);
+  fixture.months["2025-07"].load_gwh = null;
+  assert.ok(Number.isFinite(fixture.months["2025-07"].load_avg));
+  const incomplete = load(fixture);
+  await incomplete.init({ root: "nincs-ilyen/", fallbackUrl: "demo-history.json" });
+  const result = await incomplete.query(lm);
+  assert.strictEqual(result.series.load[6], null, "a havi átlagból nem becsülünk hiányzó energiát");
+  assert.strictEqual((await incomplete.query(ly)).series.load[0], sum(result.series.load));
+  for (const month of months2025.slice(0, 5)) fixture.months[month].load_gwh = null;
+  const sparse = load(fixture);
+  await sparse.init({ root: "nincs-ilyen/", fallbackUrl: "demo-history.json" });
+  assert.strictEqual((await sparse.query(ly)).series.load[0], null, "70% alatti havi súlyból nincs éves energia");
   same(ge.n.solar, Array(12).fill(null), "a havi tartalékból nem következik ismert mintaszám");
   const prices = await H.query({ zone: "HU", cat: "price_da", res: "m", from: "2025-01-01", to: "2025-12-31" });
   const priceId = Object.keys(prices.series)[0];
