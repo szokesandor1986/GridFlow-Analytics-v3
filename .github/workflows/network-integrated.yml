@@ -10,14 +10,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Read existing published site and original source
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read v3 application and existing published data
         run: |
-          git clone --quiet --depth 1 --branch development/gridflow-visual https://github.com/szokesandor1986/GridFlow-Analytics-v2.git source
+          cp -a app source
+          printf 'v3 application source: %s\n' "$(git rev-parse HEAD)"
           base=https://szokesandor1986.github.io/GridFlow-Analytics-v2
           for f in data.json engineer.json frequency.json hupx.json europe.json countries.json status.json jao_core.json; do
             curl -fsSL --retry 2 "$base/$f" -o "source/$f" || rm -f "source/$f"
           done
-          git clone --quiet --depth 1 --branch data https://github.com/szokesandor1986/GridFlow-Analytics-v2.git stored
+          snapshot=fefe7a6587c502fa4bf254100a10eae45de1e85c
+          git init --quiet stored
+          git -C stored fetch --quiet --depth 1 https://github.com/szokesandor1986/GridFlow-Analytics-v2.git "$snapshot"
+          git -C stored checkout --quiet --detach FETCH_HEAD
+          test "$(git -C stored rev-parse HEAD)" = "$snapshot"
+          printf 'Historical input snapshot: %s\n' "$snapshot"
           cp -a stored/hist source/hist
           cp stored/history.json source/history.json
           node --check source/assets/gfengineering.js

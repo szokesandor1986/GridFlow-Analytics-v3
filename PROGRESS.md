@@ -1,0 +1,9 @@
+# GridFlow Analytics v3 – előrehaladás
+
+2026. december 13. · `development/v3-source-port`
+
+- A v3 saját alkalmazásforrása az `app/` könyvtárban van. A [vizuális alap](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/70adae1715ba5f4c1f918efcdc614414568e809e) után külön commitban kerültek be a historikus számítási javítások, majd a [v2 integrációs állapot](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/b542ddac207c2da7dfac60b26aa0c5fd46cfc642) mérnöki és kétnyelvű fejlesztései.
+- A meglévő földrajzi geometria, az interaktív műszaki ábrák, az egyvonalas és axonometrikus alállomási nézet, a napi energetikai adatok, a piaci, időjárási és gáznézet, valamint az Adattár az átvett alkalmazás része. A v3 saját négy ellenőrző workflow-ja és az azokba ágyazott próbák megvannak. Ezek az alkalmazást a v3 checkoutjából futtatják.
+- A historikus integrációs ellenőrzés a rögzített [v2-adatpillanatképet](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/fefe7a6587c502fa4bf254100a10eae45de1e85c) használja. Az adatág és a publikált v2 JSON-ok olvasási bemenetek. A meglévő Pages-konfiguráció a korábbi eljárást használja. Az alkalmazás átvitele során a v2 GitHub Actions automatizmusai nem kerültek át.
+- Helyben sikeres a teljes Python historikus teszt, a GFHist, a 64 napi energetikai ellenőrzés, a statikus oldalszerkezeti teszt és a közös Playwright-regresszió 320, 390 és 1440 pixeles szélességen mindkét témában. Az asztali alállomási ábrát és a mobilos térképet a futás képernyőképein is átnéztem. A forrásfájlok egyezését és a korábbi automatizált próbák tartalmát külön ellenőriztem.
+- A hátralévő termékmunka kiindulópontja az [alkalmazás átadása](app/PROGRESS.md). Következő a havi tartalékadatok és a fennmaradó feliratok rendezése, utána a térképes és műszaki ábrák célzott végellenőrzése.
