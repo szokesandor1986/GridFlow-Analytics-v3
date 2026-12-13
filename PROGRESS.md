@@ -7,3 +7,16 @@
 - A historikus integrációs ellenőrzés a rögzített [v2-adatpillanatképet](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/fefe7a6587c502fa4bf254100a10eae45de1e85c) használja. Az adatág és a publikált v2 JSON-ok olvasási bemenetek. A meglévő Pages-konfiguráció a korábbi eljárást használja. Az alkalmazás átvitele során a v2 GitHub Actions automatizmusai nem kerültek át.
 - Helyben sikeres a teljes Python historikus teszt, a GFHist, a 64 napi energetikai ellenőrzés, a statikus oldalszerkezeti teszt és a közös Playwright-regresszió 320, 390 és 1440 pixeles szélességen mindkét témában. Az asztali alállomási ábrát és a mobilos térképet a futás képernyőképein is átnéztem. A forrásfájlok egyezését és a korábbi automatizált próbák tartalmát külön ellenőriztem.
 - A hátralévő termékmunka kiindulópontja az [alkalmazás átadása](app/PROGRESS.md). Következő a havi tartalékadatok és a fennmaradó feliratok rendezése, utána a térképes és műszaki ábrák célzott végellenőrzése.
+
+## A ChatGPT-vel egyeztetett alapkoncepció
+
+A GridFlow független, adatvezérelt, magyar–angol villamosenergia-rendszerelemző és szakmai publikációs felület. Az egységes rendszerkép a termelés, fogyasztás, piac, hálózat és időjárás összefüggéseit teszi vizsgálhatóvá. A hat fő fejezet a Rendszerkép, az Erőművek, az Energiapiac, a Hálózat, az Elemzések és az Adattár. Az átvétel megőrzi a részletes, szerkeszthető és kattintható műszaki ábrákat, az animációkat és az adatminőségi megkülönböztetéseket.
+
+| Csomag | Ellenőrzési terület |
+| --- | --- |
+| 05/E | Térképi erőművek és fizikai határáramlások |
+| 05/F | JAO hálózati korlátok és kereskedelmi kapacitásjelzések |
+| 05/G | Európai rendszerkép |
+| 05/H | Teljes térképes audit, integráció és interakciók |
+
+A három térképi nézet az átvett térképmódokban megtalálható. A 05/H teljes eredeti elfogadási listája még nincs igazolva. Az aktuális regresszió és a képernyőképek a további audit kiindulópontjai.
