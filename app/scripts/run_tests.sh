@@ -52,3 +52,5 @@ node tests/test_gfnow.js
 node tests/test_gfsystem.js
 node tests/test_gfsankey.js
 node tests/test_gfalert.js
+node tests/test_gfiso.js
+node tests/test_map_replay.js
