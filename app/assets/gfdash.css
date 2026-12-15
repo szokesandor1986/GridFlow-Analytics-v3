@@ -204,8 +204,16 @@ header.site.spa-head .gfbar{gap:10px 20px}
 header.site.spa-head nav.mainnav{display:flex;flex-direction:column;gap:3px;min-width:0}
 header.site.spa-head nav.mainnav ul{flex-wrap:wrap;overflow:visible;gap:2px 4px}
 header.site.spa-head nav.mainnav a{line-height:1.35;padding:7px 9px}
-header.site.spa-head nav.mainnav .nav-context{border-top:1px solid var(--grid);padding-top:3px}
-header.site.spa-head nav.mainnav .nav-context a{font-size:12px;color:var(--hdr-ink2)}
+header.site.spa-head nav.mainnav .nav-more{position:relative}
+header.site.spa-head nav.mainnav .nav-more summary{list-style:none;cursor:pointer;padding:7px 9px;border-radius:8px;font-size:14.5px;line-height:1.35;color:var(--hdr-ink2)}
+header.site.spa-head nav.mainnav .nav-more summary::-webkit-details-marker{display:none}
+header.site.spa-head nav.mainnav .nav-more summary::after{content:"";display:inline-block;margin-inline-start:7px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+header.site.spa-head nav.mainnav .nav-more details[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+header.site.spa-head nav.mainnav .nav-more summary:hover{color:var(--hdr-ink);background:rgba(255,255,255,.1)}
+header.site.spa-head nav.mainnav .nav-more:has(a[aria-current]) summary{color:var(--hdr-ink);font-weight:650;box-shadow:inset 0 -2px 0 var(--brass)}
+header.site.spa-head nav.mainnav .nav-context{position:absolute;z-index:30;top:100%;inset-inline-start:0;min-width:160px;margin-top:6px;padding:6px;flex-direction:column;flex-wrap:nowrap;background:var(--surface);border:1px solid var(--grid);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+header.site.spa-head nav.mainnav .nav-context a{font-size:14px;color:var(--ink)}
+header.site.spa-head nav.mainnav .nav-context a:hover{color:var(--ink);background:var(--grid)}
 header.site.spa-head nav.mainnav a[aria-current]{color:var(--hdr-ink);box-shadow:inset 0 -2px 0 var(--brass)}
 header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .spa .sec-head h2{line-height:1.16;letter-spacing:-.02em}
@@ -215,7 +223,9 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
   header.site.spa-head nav.mainnav.open{display:flex;max-height:60vh;overflow-y:auto}
   header.site.spa-head nav.mainnav ul{flex-direction:column}
   header.site.spa-head nav.mainnav a{padding:10px 8px;min-height:40px}
-  header.site.spa-head nav.mainnav .nav-context a{font-size:14px}
+  header.site.spa-head nav.mainnav .nav-more summary{padding:10px 8px;min-height:40px;display:flex;align-items:center}
+  header.site.spa-head nav.mainnav .nav-context{position:static;margin:0;padding:0 0 0 12px;border:0;box-shadow:none;background:none}
+  header.site.spa-head nav.mainnav .nav-context a{color:var(--hdr-ink2)}
 }
 
 
@@ -291,6 +301,7 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
   header.site.spa-head nav.mainnav ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
   header.site.spa-head nav.mainnav li{min-width:0}
   header.site.spa-head nav.mainnav a{display:flex;align-items:center;min-height:44px;padding:8px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+  header.site.spa-head nav.mainnav .nav-more{grid-column:1/-1}
   header.site.spa-head nav.mainnav .nav-context a{font-size:13px}
 }
 @media (min-width:601px) and (max-width:1100px){
@@ -306,6 +317,6 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .map-replay .timeline{margin:10px 0}.map-replay .timeline[hidden]{display:none}
 .map-replay input[type=range]{flex:1;min-width:100px;accent-color:var(--link)}
 .map-replay time,.map-replay dt,.map-replay p{font-size:.875rem;color:var(--ink2)}
-.map-replay dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:8px 0}
+.map-replay dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:8px 0}.map-replay dl[hidden]{display:none}
 .map-replay dd{font-weight:650;font-variant-numeric:tabular-nums}.map-replay p{margin:6px 0 0}.map-replay p:empty{display:none}
 #pmChart .dl,#pmChart .yl{font-size:12px}

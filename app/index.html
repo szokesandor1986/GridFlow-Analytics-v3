@@ -75,6 +75,13 @@
 <script src="assets/gfnetwork-inspector.js"></script>
 <script src="assets/gfnetwork-modes.js"></script>
 <script src="assets/gfiso-substation.js"></script>
+<script src="assets/gfiso-core.js"></script>
+<script src="assets/gfiso-ccgt.js"></script>
+<script src="assets/gfiso-pwr.js"></script>
+<script src="assets/gfiso-wind.js"></script>
+<script src="assets/gfiso-solar.js"></script>
+<script src="assets/gfiso-bess.js"></script>
+<script src="assets/gfiso-hydro.js"></script>
 <script src="assets/gfengineering.js"></script>
 <script src="assets/gfmap-replay.js"></script>
 <script src="assets/gfnow.js"></script>
@@ -97,11 +104,13 @@
         <li><a href="#halozat">Hálózat</a></li>
         <li><a href="#elemzesek">Elemzések</a></li>
         <li><a href="#adattar">Adattár</a></li>
-      </ul>
-      <ul class="nav-context" aria-label="Kapcsolódó témák">
-        <li><a href="#idojaras">Időjárás</a></li>
-        <li><a href="#gaz">Földgáz</a></li>
-        <li><a href="#modszertan">Módszertan</a></li>
+        <li class="nav-more"><details><summary>További témák</summary>
+          <ul class="nav-context" aria-label="Kapcsolódó témák">
+            <li><a href="#idojaras">Időjárás</a></li>
+            <li><a href="#gaz">Földgáz</a></li>
+            <li><a href="#modszertan">Módszertan</a></li>
+          </ul>
+        </details></li>
       </ul>
     </nav>
     <span class="hdr-live" id="hdrLive" aria-live="off"></span>
@@ -244,7 +253,12 @@
   // menü (mobilon összecsukható) és az aktuális fejezet jelölése
   var tg = $(".menu-toggle"), menu = $("#gf-menu");
   tg.addEventListener("click", function () { var o = tg.getAttribute("aria-expanded") === "true"; tg.setAttribute("aria-expanded", String(!o)); menu.classList.toggle("open", !o); });
-  menu.addEventListener("click", function (e) { if (e.target.closest("a")) { tg.setAttribute("aria-expanded", "false"); menu.classList.remove("open"); } });
+  var more = menu.querySelector(".nav-more details");
+  menu.addEventListener("click", function (e) { if (e.target.closest("a")) { tg.setAttribute("aria-expanded", "false"); menu.classList.remove("open"); if (more) more.open = false; } });
+  if (more) {
+    document.addEventListener("click", function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+    menu.addEventListener("keydown", function (e) { if (e.key === "Escape" && more.open) { more.open = false; more.querySelector("summary").focus(); } });
+  }
   var links = Array.prototype.slice.call(menu.querySelectorAll("a"));
   var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
   function mark() {

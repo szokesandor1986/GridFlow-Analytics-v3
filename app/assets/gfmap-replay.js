@@ -52,6 +52,7 @@
       get("h3").textContent = tr("Órás rendszermérleg","Hourly system balance");
       get(".switch").textContent = archive ? tr("Vissza a pillanatképhez","Back to snapshot") : tr("Archív visszajátszás","Archive replay");
       get(".timeline").hidden = !archive;
+      get("dl").hidden = !archive; // live: the same four values are already in the headline cards above
       date.setAttribute("aria-label",tr("Archív nap","Archive date"));
       range.setAttribute("aria-label",tr("Kiválasztott óra","Selected hour"));
       range.disabled = play.disabled = pending || rows.length < 2;

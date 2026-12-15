@@ -279,7 +279,7 @@ def check(browser, url, width, theme):
     assert weather("#h-rel").inner_text() == "Weather and electricity system correlations"
     settle()
     snapshot('#idojaras .mod[data-src="idojaras.html"] #cSun', "weather-analysis")
-    for tech in ["ccgt", "nuclear", "wind", "solar", "sub", "battery"]:
+    for tech in ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]:
         loc(".gf-engineering select").first.select_option(tech)
         assert loc(".gf-engineering svg").first.get_attribute("aria-label")
         settle()
@@ -289,8 +289,10 @@ def check(browser, url, width, theme):
             assert panel.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
             panel.locator('button[data-id="3"]').click()
             assert "Circuit breaker" in panel.locator('[aria-live="polite"]').inner_text()
-        if tech == "battery":
-            assert loc(".gf-engineering [marker-start]").count() == 3
+        if tech != "sub":
+            parts = {"ccgt": 9, "nuclear": 10, "hydro": 8, "wind": 6, "solar": 6, "battery": 6}[tech]
+            assert loc(".gf-engineering button[data-id]").count() == parts, tech
+            assert loc(".gf-engineering svg[role=group] g[role=button]").count() == parts, tech
         if width == 1440:
             snapshot(".gf-engineering", tech)
     loc("#gfHistoryCompare input").fill("2025")

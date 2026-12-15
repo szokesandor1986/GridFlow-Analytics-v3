@@ -10,7 +10,9 @@ def verify(browser, base, width, output):
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(base + "/#nowMapBox", wait_until="domcontentloaded")
     panel = page.locator(".map-replay")
+    assert panel.locator("dl").is_hidden()  # live snapshot: values are in the headline cards, not repeated
     panel.locator(".switch").click()
+    assert panel.locator("dl").is_visible()
     slider = panel.locator("[type=range]")
     page.wait_for_function("document.querySelector('.map-replay [type=range]')?.max > 0")
     assert slider.is_enabled()
@@ -41,6 +43,7 @@ def verify(browser, base, width, output):
         page.locator("#nowMapBox").screenshot(path=output / f"rendszerkep-{width}.png", animations="disabled")
     panel.locator(".switch").click()
     assert not slider.is_visible()
+    assert panel.locator("dl").is_hidden()
     page.locator("#piac").scroll_into_view_if_needed()
     chart = page.locator("#pmChart svg")
     chart.wait_for()
