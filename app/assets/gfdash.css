@@ -298,3 +298,14 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 }
 /* The root scroll-padding already accounts for the sticky header. */
 main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch),.spa .mod section.card,.spa .fold-nav+.mod section.card{scroll-margin-top:0}
+
+.map-replay{padding:14px 16px;margin:12px 0;border:1px solid var(--panel-line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.map-replay header,.map-replay .timeline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.map-replay header{justify-content:space-between}.map-replay h3,.map-replay dd{margin:0}
+.map-replay button,.map-replay input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--panel-line);padding:6px;border-radius:4px}
+.map-replay .timeline{margin:10px 0}.map-replay .timeline[hidden]{display:none}
+.map-replay input[type=range]{flex:1;min-width:100px;accent-color:var(--link)}
+.map-replay time,.map-replay dt,.map-replay p{font-size:.875rem;color:var(--ink2)}
+.map-replay dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:8px 0}
+.map-replay dd{font-weight:650;font-variant-numeric:tabular-nums}.map-replay p{margin:6px 0 0}.map-replay p:empty{display:none}
+#pmChart .dl,#pmChart .yl{font-size:12px}

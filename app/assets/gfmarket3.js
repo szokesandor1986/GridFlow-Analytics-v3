@@ -264,15 +264,23 @@
     }
 
     // ---- idősor: a kiválasztott ország és Magyarország ára
-    var CW = 640, CH = 126, PL = 6, PR = 6, PT = 12, PB = 22, NS = "http://www.w3.org/2000/svg", chartHost = $("#pmChart"), ccur = null;
+    var CW = 640, CH = 126, PL = 6, PR = 6, PT = 12, PB = 22, chartHost = $("#pmChart"), ccur = null;
     function xOf(i) { return PL + (CW - PL - PR) * i / Math.max(1, n - 1); }
     function series(c) { return ts.map(function (_, i) { var p = P.priceAt(E, c, i); return p ? p.v : null; }); }
     function chart() {
+      CW = chartHost.clientWidth || CW;
       var sv = series(st.sel), hv = series("HU"), all = sv.concat(hv).filter(num), lo = Math.min(0, Math.min.apply(null, all)), hi = Math.max.apply(null, all.concat([10])), pad = (hi - lo) * 0.06; lo = lo < 0 ? lo - pad : 0; hi += pad;
       function yOf(v) { return PT + (CH - PT - PB) * (1 - (v - lo) / (hi - lo)); }
       function path(vals) { var d = "", pen = false; vals.forEach(function (v, i) { if (!num(v)) { pen = false; return; } d += (pen ? "L" : "M") + xOf(i).toFixed(1) + " " + yOf(v).toFixed(1); pen = true; }); return d; }
-      var s = '<svg viewBox="0 0 ' + CW + " " + CH + '" class="wxc" role="img" aria-label="Day-ahead ár ' + esc(cname(st.sel)) + ' és Magyarország szerint">';
-      P.dayStarts(ts).forEach(function (d, k) { var x = xOf(d.i); if (k > 0) s += '<line class="day" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/>'; s += '<text class="dl" x="' + (x + 4).toFixed(1) + '" y="' + (CH - 7) + '">' + esc(P.whenLabel(ts[d.i]).replace(/,?\s*\d\d:\d\d.*$/, "")) + "</text>"; });
+      const title = tr("Másnapi ár", "Day-ahead price") + " · " + cname(st.sel) +
+        (st.sel === "HU" ? "" : " / " + cname("HU")) + " (€/MWh)";
+      var s = '<svg viewBox="0 0 ' + CW + " " + CH + '" class="wxc" role="img" aria-label="' + esc(title) + '">';
+      const dateLabel = new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric", timeZone: "Europe/Budapest" });
+      P.dayStarts(ts).forEach(function (day, k) {
+        const x = xOf(day.i).toFixed(1);
+        if (k) s += '<line class="day" x1="' + x + '" x2="' + x + '" y1="' + PT + '" y2="' + (CH - PB) + '"/>';
+        s += '<text class="dl" x="' + x + '" y="' + (CH - 6) + '">' + esc(dateLabel.format(new Date(ts[day.i]))) + '</text>';
+      });
       if (lo < 0) s += '<line class="zero" x1="' + PL + '" x2="' + (CW - PR) + '" y1="' + yOf(0).toFixed(1) + '" y2="' + yOf(0).toFixed(1) + '"/>';
       var nowX = xOf(st.now); s += '<line class="nowl" x1="' + nowX.toFixed(1) + '" x2="' + nowX.toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/>';
       if (st.sel !== "HU") s += '<path class="pt ref" d="' + path(hv) + '"/>';
@@ -280,8 +288,15 @@
       s += '<text class="yl" x="' + (CW - PR) + '" y="' + (PT + 8) + '" text-anchor="end">' + f(hi, 0) + " €/MWh</text>";
       if (lo < 0) s += '<text class="yl" x="' + (CW - PR) + '" y="' + (CH - PB - 2) + '" text-anchor="end">' + f(lo, 0) + "</text>";
       s += '<g class="cur"><line x1="0" x2="0" y1="' + PT + '" y2="' + (CH - PB) + '"/><circle class="c2" r="3.4"/></g></svg>';
-      s += '<div class="wxc-leg"><i class="k pt"></i> ' + esc(cname(st.sel)) + (st.sel !== "HU" ? ' <i class="k ref"></i> Magyarország' : "") + ' <i class="k nowk"></i> a most</div>';
-      chartHost.innerHTML = s; chartHost._y = yOf; chartHost._v = sv; ccur = chartHost.querySelector(".cur"); cursor();
+      s += '<div class="wxc-leg"><i class="k pt"></i> ' + esc(cname(st.sel)) + (st.sel !== "HU" ? ' <i class="k ref"></i> ' + esc(cname("HU")) : "") + ' <i class="k nowk"></i> ' + tr("Aktuális időszak", "Current interval") + "</div>";
+      chartHost.innerHTML = s;
+      let right = 0;
+      for (const tick of chartHost.querySelectorAll(".dl")) {
+        const x = tick.x.baseVal[0].value, end = x + tick.getComputedTextLength();
+        if (x < right + 4 || end > CW) tick.remove();
+        else right = end;
+      }
+      chartHost._y = yOf; chartHost._v = sv; ccur = chartHost.querySelector(".cur"); cursor();
     }
     function cursor() {
       if (!ccur) return; var x = xOf(st.i), v = chartHost._v[st.i], l = ccur.querySelector("line"); l.setAttribute("x1", x.toFixed(1)); l.setAttribute("x2", x.toFixed(1));
@@ -382,6 +397,12 @@
     document.addEventListener("gf-language", onLanguage);
     labels();
     setTab("price");
+    if (window.ResizeObserver) {
+      const resize = new ResizeObserver(() => {
+        if (chartHost.clientWidth && chartHost.clientWidth !== CW) chart();
+      });
+      resize.observe(chartHost);
+    }
     euReady.then(function () { map.europe(); paint(); drawLabels(); });
   }
 

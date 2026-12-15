@@ -387,7 +387,11 @@
     api.clear = function (layer) { L[layer].innerHTML = ""; };
     api.el = el;
     // képpontméretű elem (nyílhegy, felirat): a g tartalma képpontban értendő, a térkép nagyításától függetlenül
-    api.addFixed = function (g) { fixedEls.push(g); rescale(); return g; };
+    api.addFixed = function (g) {
+      fixedEls.push(g);
+      g.setAttribute("transform", "scale(" + (pxScale() / Z.k).toFixed(4) + ")");
+      return g;
+    };
     api.clearFixed = function () { fixedEls = []; };
     api.pxScale = function () { return pxScale() / Z.k; };
 

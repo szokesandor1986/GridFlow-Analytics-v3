@@ -60,7 +60,7 @@
         p.style.removeProperty("fill");
         p.querySelectorAll("title[data-price]").forEach((t) => t.remove());
       }
-      if (mode === "eu") {
+      if (mode === "eu" && !model?.replay) {
         const P = window.GFMarket3;
         const now = snapshot.demo ? snapshot.nowMs : Date.now();
         const i = E && P ? P.idxOfTs(E.ts, now) : -1;
@@ -106,7 +106,7 @@
         }
       }
       map.clear("cnec");
-      if (mode !== "cnec" || !J) return;
+      if (model?.replay || mode !== "cnec" || !J) return;
       const C = window.GFCnec,
         rows = C.rank(J, "hu"),
         loc = C.makeLocator(window.GFGridDataHU?.subs, (a, b) => map.project(a, b)),
@@ -178,7 +178,7 @@
           row(tr("Erőmű", "Plant"), p.name);
           row(tr("Névleges teljesítmény", "Nameplate capacity"), fmt(p.mw, "MW"));
           row(tr("Állapot", "Status"), GFPlants3.statusText(p.st));
-          row(tr("Utolsó közölt teljesítmény", "Last reported output"), fmt(p.st?.mw, "MW"));
+          row(model?.replay ? tr("Teljesítmény a kiválasztott órában", "Output in the selected hour") : tr("Utolsó közölt teljesítmény", "Last reported output"), fmt(p.st?.mw, "MW"));
           if (p.out) row(tr("Kiesés", "Outage"), GFOutage.markerText(p.out));
           if (p.st?.t != null && Number.isFinite(new Date(p.st.t).getTime()))
             row(
@@ -217,7 +217,9 @@
             tr("Válassz erőművet a térképen.", "Select a plant on the map."),
           );
       }
-      if (mode === "cnec") {
+      if (model?.replay && (mode === "eu" || mode === "cnec"))
+        row(tr("Időszak","Interval"), tr("Ehhez az órához nincs archivált európai réteg.","No archived European overlay for this hour."));
+      if (mode === "cnec" && !model?.replay) {
         row(
           "JAO Core",
           tr(
@@ -286,6 +288,12 @@
     document.addEventListener("gf-theme", render, { signal });
     render();
     return {
+      update(frame, markers) {
+        model = frame;
+        plants = markers;
+        if (mode === "plants" && chosen) map.select(chosen,false);
+        render();
+      },
       plant(id) {
         chosen = id;
         set("plants");

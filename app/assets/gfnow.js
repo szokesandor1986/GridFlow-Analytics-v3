@@ -254,27 +254,31 @@
     var map = root.GFMap.create(mapHost, { label: "Magyarország és Európa térképe határáramlásokkal, erőművekkel és az átviteli hálózattal", cities: "major", world: true });
     if (!map) return;
     var Dm = root.GFMapData;
-    var named = [], networkModes = null, mp = [];
+    var named = [], networkModes = null, mp = [], flowModel = m, currentPlants = [];
     function openPlant(id){ if(root.GFSpa && GFSpa.ensure) GFSpa.ensure("eromuvek"); root.GFPlants3.requestSelect(id); var t=document.getElementById("eromuvek"); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}); }
     function nameLabels(show) { Array.prototype.forEach.call(map.svg.querySelectorAll(".gm-cn"), function (n) { n.style.display = show || named.indexOf(n.getAttribute("data-c")) < 0 ? "" : "none"; }); }
     function drawFlows() {
       map.clear("flows"); map.clearFixed(); named = []; var cards = [], chips = [], chipBox = host.querySelector("#nowChips");
-      if (!m) { return; }
-      m.borders.forEach(function (b) {
+      if (!flowModel) { chipBox.hidden = true; chipBox.replaceChildren(); return; }
+      flowModel.borders.forEach(function (b) {
         var c = Dm.countries[b.code]; if (!c || c.lx == null || b.net == null) return;
         var g = N.flowGeometry(map.hu, [c.lx, c.ly], 46); if (!g) return;
         var imp = b.net >= 0, mw = Math.abs(b.net), a = imp ? g.out : g.entry, z = imp ? g.entry : g.out;
         var sw = root.GFSystem.strokeWidth(mw) || 1.5, sp = root.GFMap.flowSpeed(mw);
-        var p = map.el("path", { d: "M" + a[0].toFixed(1) + "," + a[1].toFixed(1) + "L" + z[0].toFixed(1) + "," + z[1].toFixed(1), class: "gm-flow" + (imp ? "" : " gm-ex") + (sp ? "" : " gm-still"),
-          "vector-effect": "non-scaling-stroke", style: "stroke-width:" + sw.toFixed(1) + "px" + (sp ? ";--d:" + sp.toFixed(2) + "s" : "") }, map.layers.flows);
-        p.setAttribute("aria-hidden", "true");
-        var ang = Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI;
-        var hg = map.el("g", { transform: "translate(" + z[0].toFixed(1) + "," + z[1].toFixed(1) + ") rotate(" + ang.toFixed(1) + ")" }, map.layers.flows);
-        var hi = map.el("g", {}, hg); map.addFixed(hi);
-        map.el("path", { d: "M0,0L-" + (6 + sw * .6).toFixed(1) + "," + (3.4 + sw * .35).toFixed(1) + "L-" + (6 + sw * .6).toFixed(1) + ",-" + (3.4 + sw * .35).toFixed(1) + "Z", class: "gm-head" + (imp ? "" : " gm-ex") }, hi);
+        if (!mw) {
+          map.el("circle", {cx:g.entry[0], cy:g.entry[1], r:3, fill:"var(--muted)"}, map.layers.flows);
+        } else {
+          var p = map.el("path", { d: "M" + a[0].toFixed(1) + "," + a[1].toFixed(1) + "L" + z[0].toFixed(1) + "," + z[1].toFixed(1), class: "gm-flow" + (imp ? "" : " gm-ex") + (sp ? "" : " gm-still"),
+            "vector-effect": "non-scaling-stroke", style: "stroke-width:" + sw.toFixed(1) + "px" + (sp ? ";--d:" + sp.toFixed(2) + "s" : "") }, map.layers.flows);
+          p.setAttribute("aria-hidden", "true");
+          var ang = Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI;
+          var hg = map.el("g", { transform: "translate(" + z[0].toFixed(1) + "," + z[1].toFixed(1) + ") rotate(" + ang.toFixed(1) + ")" }, map.layers.flows);
+          var hi = map.el("g", {}, hg); map.addFixed(hi);
+          map.el("path", { d: "M0,0L-" + (6 + sw * .6).toFixed(1) + "," + (3.4 + sw * .35).toFixed(1) + "L-" + (6 + sw * .6).toFixed(1) + ",-" + (3.4 + sw * .35).toFixed(1) + "Z", class: "gm-head" + (imp ? "" : " gm-ex") }, hi);
+        }
         // kiemelt kártya a nyíl külső végén (ország, irány, MW): képpontméretű, a térkép szélén belül tartva, a nagyítógombok alá nem kerülhet
         var narrow = mapHost.clientWidth < 560, cur = map.pxScale(), pad = 6;
-        var nm = c.name || b.code, cw = Math.max(nm.length * 8.6 + 26, 112), ch = 62, hw = cw / 2 * cur, hh = ch / 2 * cur;
+        var nm = root.GFI18n?.t(c.name) || c.name || b.code, cw = Math.max(nm.length * 8.6 + 26, 112), ch = 62, hw = cw / 2 * cur, hh = ch / 2 * cur;
         var ux = g.u[0], uy = g.u[1], tt = Math.min(Math.abs(ux) < 1e-3 ? 1e9 : hw / Math.abs(ux), Math.abs(uy) < 1e-3 ? 1e9 : hh / Math.abs(uy));
         var cx = g.out[0] + ux * (tt + 9 * cur), cy = g.out[1] + uy * (tt + 9 * cur);
         // keskeny képernyőn a kis térképet nem takarjuk kártyákkal: az országonkénti értékek a térkép alatti sorban állnak
@@ -284,7 +288,7 @@
       placeCards(cards);
       cards.forEach(drawCard);
       chipBox.hidden = !chips.length || !host.querySelector("#nlFlow").checked;
-      chipBox.innerHTML = chips.sort(function (a, b) { return b.mw - a.mw; }).map(function (k) { return '<li class="' + (k.imp ? "ci" : "ce") + '"><span class="cn">' + esc(k.nm) + '</span><span class="cd">' + (k.imp ? "import" : "export") + '</span><span class="cv">' + f0(k.mw) + ' <small>MW</small></span></li>'; }).join("");
+      chipBox.innerHTML = chips.sort(function (a, b) { return b.mw - a.mw; }).map(function (k) { return '<li class="' + (k.imp ? "ci" : "ce") + '"><span class="cn">' + esc(k.nm) + '</span><span class="cd">' + (k.mw === 0 ? tr("egyensúly","balanced") : k.imp ? "import" : "export") + '</span><span class="cv">' + f0(k.mw) + ' <small>MW</small></span></li>'; }).join("");
     }
     // a kártyák ne takarják egymást: egyszerű kölcsönös eltolás, majd a térkép szélén belülre és a nagyítógombok mellé igazítás
     function clampCard(k) {
@@ -314,7 +318,7 @@
       map.el("rect", { x: -cw / 2, y: -ch / 2, width: cw, height: ch, rx: 2, class: "gm-cd-bg" }, li);
       map.el("rect", { x: -cw / 2, y: -ch / 2, width: 3, height: ch, class: "gm-cd-bar" }, li);
       var t0 = map.el("text", { x: -cw / 2 + 12, y: -ch / 2 + 16, class: "gm-cd-n" }, li); t0.textContent = k.nm;
-      var t1 = map.el("text", { x: -cw / 2 + 12, y: -ch / 2 + 30, class: "gm-cd-d" }, li); t1.textContent = k.imp ? "import" : "export";
+      var t1 = map.el("text", { x: -cw / 2 + 12, y: -ch / 2 + 30, class: "gm-cd-d" }, li); t1.textContent = k.mw === 0 ? tr("egyensúly","balanced") : k.imp ? "import" : "export";
       var t2 = map.el("text", { x: -cw / 2 + 12, y: ch / 2 - 9, class: "gm-cd-v" }, li); t2.textContent = f0(k.mw);
       var t3 = map.el("tspan", { dx: 4, class: "gm-cd-u" }, t2); t3.textContent = "MW";
     }
@@ -334,17 +338,42 @@
         o.label = root.GFPlants3.mapText(o).join(". ");
         return o;
       });
+      currentPlants = mp;
       map.setPlants(mp, {
         onSelect: function(id){ if(networkModes) networkModes.plant(id); else openPlant(id); },
         tipHTML: root.GFPlants3.tipHTML
       });
-      document.addEventListener("gf-language", () => root.GFPlants3.refreshLabels(map,mp), {signal});
+      document.addEventListener("gf-language", () => { root.GFPlants3.refreshLabels(map,currentPlants); drawFlows(); nameLabels(!host.querySelector("#nlFlow").checked); }, {signal});
       host.querySelector("#nowLegend").innerHTML = S.P.kinds.map(function (k) { return '<li class="pv-k-' + k.k + '" style="--kc:var(' + root.GFMap.KIND_VAR[k.k] + ')"><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="' + root.GFMap.shapePath(k.k, 6) + '" fill="var(--kc)"/></svg>' + esc(k.l) + "</li>"; }).join("");
     }
     host.querySelector("#nowKey").innerHTML = '<span class="txt">A szaggatott nyíl a fizikai határáramlás összege országonként (nem az egyes távvezetékeket mutatja): <b class="k-imp">narancs = behozatal</b>, <b class="k-exp">zöldeskék = kivitel</b>; a vastagság a MW értékkel nő, a nyíl az energia irányába mozog.</span><span>Az erőműjel kitöltése: teli, gyűrűs = termel; üres = 0 MW; halvány = nincs élő mérés. Pulzáló gyűrű: bejelentett kiesés (narancs: nem tervezett, kék: tervezett).</span>';
     // átviteli hálózat: feszültségszintenként külön szín; a nagyítás Európáig tart (EU gomb)
     var lg = host.querySelector("#nowGridLg"); lg.innerHTML = root.GFMap.gridLegendHTML(); root.GFMap.bindGridLegend(map, lg.querySelector("ul"));
-    Promise.resolve(map.setGrid(true)).then(function(){ if(signal.aborted) return; if(root.GFNetworkInspector) root.GFNetworkInspector.mount(host.querySelector("#nowMapBox"),map,signal); if(root.GFNetworkModes) networkModes=root.GFNetworkModes.mount(host.querySelector("#nowMapBox"),map,m,mp,openPlant,signal,S); });
+    const byPlant = root.GFPlants.matchUnits(mp, E?.units || []).byPlant;
+    const unitHours = new Map((E?.hourly_ts || []).map((ts,i) => [Date.parse(ts),i]));
+    root.GFMapReplay.mount(host.querySelector("#nowMapBox"), S, m, function(frame) {
+      flowModel = frame || m;
+      const i = unitHours.get(Date.parse(frame?.ts));
+      currentPlants = frame ? mp.map(p => {
+        const units = byPlant[p.id] || [];
+        const values = units.map(u => u.mw?.[i]).filter(Number.isFinite);
+        const mw = values.length ? values.reduce((a,b) => a+b, 0) : null;
+        const st = {mw, t:values.length ? frame.ts : null, units, reporting:values.length,
+          partial:values.length > 0 && values.length < units.length,
+          state:mw > 0 ? "producing" : mw === 0 ? "idle" : "nodata"};
+        const item = {...p, st, out:null};
+        item.label = root.GFPlants3.mapText(item).join(". ");
+        return item;
+      }) : mp;
+      const focus = document.activeElement?.closest(".gm-p")?.dataset.id;
+      map.tip.hide();
+      map.setPlants(currentPlants, {onSelect:id => networkModes ? networkModes.plant(id) : openPlant(id), tipHTML:root.GFPlants3.tipHTML});
+      drawFlows();
+      nameLabels(!host.querySelector("#nlFlow").checked);
+      networkModes?.update(flowModel,currentPlants);
+      if (focus) map.svg.querySelector('[data-id="' + CSS.escape(focus) + '"]')?.focus({preventScroll:true});
+    }, signal);
+    Promise.resolve(map.setGrid(true)).then(function(){ if(signal.aborted) return; if(root.GFNetworkInspector) root.GFNetworkInspector.mount(host.querySelector("#nowMapBox"),map,signal); if(root.GFNetworkModes) networkModes=root.GFNetworkModes.mount(host.querySelector("#nowMapBox"),map,flowModel,currentPlants,openPlant,signal,S); });
     host.querySelector("#nlGrid").addEventListener("change", function (e) { map.setGrid(e.target.checked); lg.hidden = !e.target.checked; });
     host.querySelector("#nlFlow").addEventListener("change", function (e) { map.layers.flows.style.display = e.target.checked ? "" : "none"; nameLabels(!e.target.checked); var chips=host.querySelector("#nowChips"); chips.hidden=!e.target.checked || !chips.children.length; });
     host.querySelector("#nlPlants").addEventListener("change", function (e) { map.layers.plants.style.display = e.target.checked ? "" : "none"; });
