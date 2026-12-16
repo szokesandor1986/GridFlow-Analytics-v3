@@ -90,6 +90,9 @@
   // spec: {id, title, lead, variants:[{id,label}], variant, viewBox, alt, layers:[{id,label,color}], parts:{id:{name, group, role, params:[[k,v,basis?]], links:[id], live?:fn}},
   //        (layers lehet függvény is: nézet → réteglista), controls:[{id,label,min,max,step,value,unit,dec,view?}] (view: csak ebben a nézetben látszik a csúszka), scene(vals, variant)->SVG szöveg, calc(vals, variant)->{rows:[[k,v]], formula, assume}, intro, live()->HTML, note}
   P.mount = function (host, spec) {
+    if (root.GFPlantI18n) spec = root.GFPlantI18n.localize(spec);
+    function T(x) { return root.GFPlantI18n ? root.GFPlantI18n.tr(x) : x; }
+    function UI(x) { return root.GFPlantI18n ? root.GFPlantI18n.ui(x) : x; }
     var uid = "pl" + (++UID), variant = spec.variant || (spec.variants && spec.variants[0] && spec.variants[0].id) || "";
     var state = { sel: null, layer: "all", moving: !reduced(), vals: {}, lock: null, speed: 1, zoom: true, tour: false, cam: null, raf: 0 };
     (spec.controls || []).forEach(function (c) { state.vals[c.id] = c.value; });
@@ -97,6 +100,17 @@
 
     function R() { return host.querySelector("#" + uid); }
     function layersOf() { var l = typeof spec.layers === "function" ? spec.layers(variant) : spec.layers; return l || []; }
+    function ctlsOf() { return (spec.controls || []).filter(function (c) { return !c.view || c.view === variant; }); }
+    function numTxt(v, dec) { var t = (+v).toFixed(dec || 0); return root.GFI18n && root.GFI18n.language === "en" ? t : t.replace(".", ","); }
+    function ctlText(c) { return numTxt(state.vals[c.id], c.dec) + "\u00a0" + esc(c.unit || ""); }
+    function calcPanel() {
+      var el = R() && R().querySelector(".pl-calc"); if (!el || !spec.calc) return;
+      var r = spec.calc(state.vals, variant) || {}, h = "";
+      if (r.rows && r.rows.length) h += '<table class="pl-ct"><tbody>' + r.rows.map(function (x) { return "<tr><th scope=\"row\">" + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
+      if (r.formula) h += '<p class="pl-cf">' + r.formula + "</p>";
+      if (r.assume) h += '<p class="pl-ca">' + r.assume + "</p>";
+      el.innerHTML = h; el.hidden = !h;
+    }
     function partsOfView() { return P.sceneParts(spec.scene(state.vals, variant)); }
 
     function build() {
@@ -116,12 +130,19 @@
       h += '<button type="button" class="ex-btn pl-motion" aria-pressed="false"></button>';
       h += '<div class="pl-zoombar" role="group" aria-label="Nagyítás és végigvezetés"><button type="button" class="ex-btn pl-zon" aria-pressed="' + state.zoom + '">Nagyítás kattintásra</button><button type="button" class="ex-btn pl-zreset" hidden>Teljes kép</button><button type="button" class="ex-btn pl-tourbtn" aria-pressed="false">Végigvezetés</button></div></div>';
       h += '<div class="pl-tourbar" hidden><button type="button" class="ex-btn pl-tprev">← Előző</button><span class="pl-tpos" aria-live="polite"></span><button type="button" class="ex-btn pl-tnext">Következő →</button><button type="button" class="ex-btn pl-tend">Kilépés</button></div>';
+      var CT = ctlsOf();
+      if (CT.length) {
+        h += '<div class="pl-ctl" role="group" aria-label="Paraméterek">' + CT.map(function (c) {
+          return '<label class="pl-sl"><span class="pl-sl-t">' + esc(c.label) + '</span><span class="pl-sl-r"><input type="range" data-c="' + esc(c.id) + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + state.vals[c.id] + '"><output data-o="' + esc(c.id) + '">' + ctlText(c) + "</output></span></label>";
+        }).join("") + "</div>";
+      }
       h += '<div class="pl-body"><div class="pl-main"><div class="pl-fig"><svg class="pl-svg" viewBox="' + esc(spec.viewBox || "0 0 1000 620") + '" role="group" aria-label="' + esc(spec.alt || spec.title) + '" preserveAspectRatio="xMidYMid meet"></svg></div>';
+      if (spec.calc) h += '<div class="pl-calc" aria-live="polite"></div>';
       h += '</div><aside class="pl-dos" aria-live="polite"></aside></div>';
       h += '<div class="ex-live pl-live"></div>';
       if (spec.note) h += '<p class="ex-note">' + spec.note + "</p>";
       h += "</section>";
-      host.innerHTML = h;
+      host.innerHTML = UI(h);
     }
 
     function svgEl() { var r = R(); return r && r.querySelector(".pl-svg"); }
@@ -185,7 +206,7 @@
       h += '<details class="pl-idx"><summary>Az ábra elemei (lista)</summary>' + order.map(function (g) {
         return '<p class="pl-ig">' + esc(g) + "</p><ul>" + groups[g].map(function (id) { return '<li><button type="button" class="pl-ib" data-go="' + esc(id) + '"' + (id === state.sel ? ' aria-current="true"' : "") + ">" + esc(spec.parts[id].name) + "</button></li>"; }).join("") + "</ul>";
       }).join("") + "</details>";
-      box.innerHTML = h;
+      box.innerHTML = UI(h);
     }
 
     // ---- kamera: a viewBox sima átmenete egy elemre vagy a teljes képre
@@ -222,7 +243,7 @@
       var r = R(); if (!r) return; var ids = tourIds(), i = ids.indexOf(state.sel);
       r.querySelector(".pl-tourbar").hidden = !state.tour;
       r.querySelector(".pl-tourbtn").setAttribute("aria-pressed", String(state.tour));
-      if (state.tour) { r.querySelector(".pl-tpos").textContent = (i >= 0 ? i + 1 : 0) + " / " + ids.length; r.querySelector(".pl-tprev").disabled = i <= 0; r.querySelector(".pl-tnext").textContent = i >= ids.length - 1 ? "Elölről ↺" : "Következő →"; }
+      if (state.tour) { r.querySelector(".pl-tpos").textContent = (i >= 0 ? i + 1 : 0) + " / " + ids.length; r.querySelector(".pl-tprev").disabled = i <= 0; r.querySelector(".pl-tnext").textContent = T(i >= ids.length - 1 ? "Elölről ↺" : "Következő →"); }
     }
     function select(id, nozoom) {
       if (id && !(spec.parts && spec.parts[id])) return state.sel;
@@ -237,9 +258,9 @@
 
     function motionBtn() {
       var b = R().querySelector(".pl-motion");
-      if (state.lock) { b.textContent = state.lock; b.disabled = true; b.setAttribute("aria-pressed", "true"); R().classList.add("pl-paused"); return; }
+      if (state.lock) { b.textContent = T(state.lock); b.disabled = true; b.setAttribute("aria-pressed", "true"); R().classList.add("pl-paused"); return; }
       b.disabled = false;
-      b.textContent = state.moving ? "❚❚ Mozgás szüneteltetése" : "▶ Mozgás indítása"; b.setAttribute("aria-pressed", String(!state.moving)); R().classList.toggle("pl-paused", !state.moving);
+      b.textContent = T(state.moving ? "❚❚ Mozgás szüneteltetése" : "▶ Mozgás indítása"); b.setAttribute("aria-pressed", String(!state.moving)); R().classList.toggle("pl-paused", !state.moving);
     }
 
     function bind() {
@@ -256,7 +277,14 @@
         else if (b.classList.contains("pl-clear")) select(null);
       });
       r.querySelectorAll(".pl-chip[data-layer]").forEach(function (b) { b.addEventListener("click", function () { state.layer = b.getAttribute("data-layer"); applyLayer(); }); });
-      r.querySelectorAll(".pl-var .ex-chip").forEach(function (b) { b.addEventListener("click", function () { variant = b.getAttribute("data-v"); state.sel = null; state.layer = "all"; state.cam = null; state.tour = false; build(); bind(); draw(); dossier(); live(); motionBtn(); var nb = R().querySelector('.pl-var [data-v="' + variant + '"]'); if (nb) nb.focus(); }); });
+      r.querySelectorAll(".pl-var .ex-chip").forEach(function (b) { b.addEventListener("click", function () { variant = b.getAttribute("data-v"); state.sel = null; state.layer = "all"; state.cam = null; state.tour = false; build(); bind(); draw(); dossier(); live(); calcPanel(); motionBtn(); var nb = R().querySelector('.pl-var [data-v="' + variant + '"]'); if (nb) nb.focus(); }); });
+      r.querySelectorAll(".pl-ctl input[data-c]").forEach(function (inp) {
+        inp.addEventListener("input", function () {
+          var id = inp.getAttribute("data-c"); state.vals[id] = +inp.value;
+          var c = ctlsOf().filter(function (x) { return x.id === id; })[0], o = r.querySelector('output[data-o="' + id + '"]'); if (o && c) o.innerHTML = ctlText(c);
+          draw(); dossier(); calcPanel();
+        });
+      });
       r.querySelector(".pl-motion").addEventListener("click", function () { state.moving = !state.moving; motionBtn(); });
       r.querySelector(".pl-zon").addEventListener("click", function (e) { state.zoom = !state.zoom; e.currentTarget.setAttribute("aria-pressed", String(state.zoom)); if (!state.zoom) flyTo(baseVB()); else if (state.sel) flyTo(camFor(state.sel)); });
       r.querySelector(".pl-zreset").addEventListener("click", function () { flyTo(baseVB()); });
@@ -267,11 +295,11 @@
       r.addEventListener("keydown", function (e) { if (!state.tour || e.target.matches("input,textarea,select")) return; if (e.key === "ArrowRight") { tourGo(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { tourGo(-1); e.preventDefault(); } });
     }
 
-    build(); bind(); draw(); dossier(); live(); motionBtn();
+    build(); bind(); draw(); dossier(); live(); calcPanel(); motionBtn();
     return {
       zoomTo: function (id) { if (spec.parts && spec.parts[id]) flyTo(camFor(id)); }, zoomOut: function () { flyTo(baseVB()); }, tour: function (on) { tourSet(on); }, cam: function () { return state.cam || baseVB(); },
       select: select, selected: function () { return state.sel; }, layer: function (l) { if (l != null) { state.layer = l; applyLayer(); } return state.layer; },
-      set: function (id, v) { state.vals[id] = +v; var inp = R().querySelector('input[data-c="' + id + '"]'); if (inp) inp.value = v; draw(); dossier(); }, value: function (id) { return state.vals[id]; },
+      set: function (id, v) { state.vals[id] = +v; var inp = R().querySelector('input[data-c="' + id + '"]'); if (inp) { inp.value = v; var c = ctlsOf().filter(function (x) { return x.id === id; })[0], o = R().querySelector('output[data-o="' + id + '"]'); if (o && c) o.innerHTML = ctlText(c); } draw(); dossier(); calcPanel(); }, value: function (id) { return state.vals[id]; },
       refreshLive: live, variant: function () { return variant; }, parts: partsOfView,
       // A hívó (valós adat alapján) bekapcsolja vagy leállítja a mozgást; lock = a gomb helyén megjelenő szöveg (a mozgás nem indítható).
       motion: function (on, lock) { state.moving = !!on && !lock; state.lock = lock || null; motionBtn(); },

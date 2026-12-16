@@ -2,7 +2,8 @@
   "use strict";
   const tr = (a, b) => (window.GFI18n?.language === "en" ? b : a);
   const ns = "http://www.w3.org/2000/svg";
-  // Every technology is an axonometric, clickable view (assets/gfiso-*.js). The substation additionally keeps its single-line diagram.
+  // Every technology has two views: the schematic (detailed GFPlant scenes; the substation uses assets/gfblock.js) and the axonometric,
+  // clickable one (assets/gfiso-*.js) with its optional animated equipment view. The axonometric substation also keeps its single-line diagram.
   const types = [
     ["ccgt", "Kombinált ciklusú gázturbinás erőmű", "Combined-cycle gas turbine power plant", "GFIsoCCGT"],
     ["nuclear", "Nyomottvizes atomerőmű", "Pressurised water reactor", "GFIsoPWR"],
@@ -18,6 +19,7 @@
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", tr("Alállomás egyvonalas rajza", "Substation single-line diagram"));
     svg.style.cssText = "width:100%;height:auto;max-height:360px;color:inherit";
+    svg.classList.add("gfiso-one-line");
     const el = (tag, attrs, txt) => {
       const e = document.createElementNS(ns, tag);
       for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -27,20 +29,21 @@
     };
     const line = (d) => el("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2 });
     const label = (x, y, t) => el("text", { x, y, fill: "currentColor", "font-size": 12, "text-anchor": "middle" }, t);
-    line("M80 30H560M320 30V65M320 85V110M320 145V165M320 205V235M80 235H560");
+    line("M80 30H560M320 30V65M320 85V110M320 140V165M320 205V235M80 235H560");
     el("rect", { x: 310, y: 65, width: 20, height: 20, fill: "none", stroke: "currentColor" });
-    line("M320 110L335 130M320 145V140");
+    line("M320 110L335 130");
+    for (const y of [110,140]) el("circle",{cx:320,cy:y,r:3,fill:"currentColor"});
     for (const y of [177, 193])
       el("circle", { cx: 320, cy: y, r: 12, fill: "none", stroke: "currentColor", "stroke-width": 2 });
     label(320, 18, tr("Nagyfeszültségű gyűjtősín", "High-voltage busbar"));
-    label(410, 79, tr("Megszakító", "Circuit breaker"));
-    label(410, 130, tr("Szakaszoló", "Disconnector"));
-    label(420, 190, tr("Transzformátor", "Transformer"));
+    label(430, 79, tr("Megszakító", "Circuit breaker"));
+    label(430, 130, tr("Szakaszoló", "Disconnector"));
+    label(430, 190, tr("Transzformátor", "Transformer"));
     label(320, 255, tr("Kisebb feszültségű gyűjtősín", "Lower-voltage busbar"));
     label(
       320,
       283,
-      tr("Elvi egyvonalas rajz, nem kapcsolási utasítás", "Conceptual single-line diagram, not switching instructions"),
+      tr("Elvi jelképek – nem valós kapcsolási állapot", "Conceptual symbols – not actual switching state"),
     );
     const scroll = document.createElement("div");
     scroll.className = "engineering-scroll";
@@ -55,11 +58,23 @@
     section.className = "gf-engineering";
     host.append(section);
     let selected = "ccgt", cleanup = null;
+    // Séma nézet: a részletes, animált jelenetek (gfplant-scenes*.js); az alállomásnak az egyvonalas rajz (gfblock.js) a sémája.
+    const SCENE = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", wind: "wind", solar: "solar", battery: "storage" };
+    const KEY = "gf-eng-view";
+    let view = "iso";
+    try { view = localStorage.getItem(KEY) === "block" ? "block" : "iso"; } catch (e) { /* nincs tár: marad a térhatású */ }
+    const views = [
+      ["block", "Séma", "Schematic"],
+      ["iso", "Térhatású", "Axonometric"],
+    ];
+    // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
     const defaults={ccgt:"2",nuclear:"1",hydro:"3",wind:"2",solar:"1",sub:"5",battery:"1"};
-    const states=Object.fromEntries(types.map(([id])=>[id,{view:id==="ccgt"?"flow":"original",part:defaults[id],animate:false,direction:"discharge"}]));
+    const states=Object.fromEntries(types.map(([id])=>[id,{view:id==="ccgt"?"flow":"original",part:defaults[id],animate:false,direction:"discharge",param:50}]));
     function render() {
       cleanup?.();cleanup=null;
       section.replaceChildren();
+      const bar = document.createElement("div");
+      bar.className = "gf-eng-bar";
       const select = document.createElement("select");
       select.setAttribute("aria-label", tr("Technológia", "Technology"));
       for (const [id, hu, en] of types) select.add(new Option(tr(hu, en), id));
@@ -69,11 +84,47 @@
         render();
         section.querySelector("select").focus({ preventScroll: true });
       };
-      const toolbar = document.createElement("div");
-      toolbar.className = "engineering-toolbar";
-      toolbar.append(select);
-      section.append(toolbar);
+      bar.classList.add("engineering-toolbar");
+      bar.append(select);
+      const sw = document.createElement("span");
+      sw.className = "gf-eng-view";
+      sw.setAttribute("role", "group");
+      sw.setAttribute("aria-label", tr("Ábra nézete", "Diagram view"));
+      for (const [id, hu, en] of views) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ex-chip";
+        b.dataset.view = id;
+        b.textContent = tr(hu, en);
+        b.setAttribute("aria-pressed", String(id === view));
+        b.onclick = () => {
+          view = id;
+          try { localStorage.setItem(KEY, id); } catch (e) { /* csak a munkamenetre érvényes */ }
+          render();
+          section.querySelector('button[data-view="' + id + '"]').focus({ preventScroll: true });
+        };
+        sw.append(b);
+      }
+      bar.append(sw);
+      section.append(bar);
       const type = types.find((t) => t[0] === selected);
+      const scene = SCENE[selected];
+      const detailed = view === "block" && scene && window.GFPlant && window.GFPlantScenes?.[scene];
+      const spatial = document.createElement("div");
+      if (view === "block") {
+        // Séma: a részletes jelenet saját címet visel
+        if (!detailed) {
+          const h = document.createElement("h3");
+          h.textContent = tr(type[1], type[2]);
+          section.append(h);
+        }
+        section.append(spatial);
+        if (detailed) window.GFPlant.mount(spatial, window.GFPlantScenes[scene]);
+        else if (window.GFBlock) window.GFBlock.mount(spatial, selected);
+        else window[type[3]]?.mount(spatial);
+        return;
+      }
+      // Térhatású nézet (az eredeti ábrák és az animálható berendezésnézet)
       const state=states[selected];
       const h = document.createElement("h3");
       h.textContent = tr(type[1], type[2]);
@@ -98,9 +149,8 @@
           };
           modes.append(btn);
         }
-        toolbar.append(modes);
+        bar.append(modes);
       }
-      const spatial = document.createElement("div");
       section.append(spatial);
       const options={defaultId:state.part,onSelect:id=>{state.part=id;},animate:state.animate,onAnimationChange:on=>{state.animate=on;}};
       if (selected === "ccgt") {
@@ -112,6 +162,7 @@
         window[type[3]]?.mount(spatial,{...options,animated});
         if(animated)cleanup=window.GFIsoMotion.attach(spatial.firstElementChild,{...options,tech:selected,battery:selected==="battery",direction:state.direction,onDirectionChange:id=>{state.direction=id;}});
       }
+      if(state.view==="spatial")window.GFIsoMotion?.parameter(spatial.firstElementChild,selected,{value:state.param,onChange:v=>{state.param=v;}});
       if (selected === "sub") section.append(singleLine());
     }
     function onLanguage() {

@@ -29,15 +29,16 @@
     s+=prism(x+CW,y+3,2,1,7,20,DARK)+prism(x+CW,y+12,2,1,7,20,DARK);
     return s;
   }
-  function cutaway(x,y){
+  function cutaway(x,y,animated){
     const b={x0:x,x1:x+CW,y0:y,y1:y+CD,h:CH};
     let s=K.shell(b,{walls:["#e1e8eb","#9aaab2","#b4c1c7"],floor:["#a5b3ba","#6d7f89","#8596a0"],t:2});
     for(let i=0;i<8;i++){
       const rx=x+3+i*6.3;
       s+=prism(rx,y+2,2,5.2,9,22,["#b9c6cc","#5d717b","#7b8e98"]);
       for(let k=1;k<6;k++)s+=line([P(rx+5.2,y+2.4,2+k*3.6),P(rx+5.2,y+10.6,2+k*3.6)],"rgba(40,58,68,.55)",.7);
-      s+=poly([P(rx+5.2,y+9.4,19),P(rx+5.2,y+10.4,19),P(rx+5.2,y+10.4,20.5),P(rx+5.2,y+9.4,20.5)],"#7ed17a","#3b7a38",.3);
+      if(!animated)s+=poly([P(rx+5.2,y+9.4,19),P(rx+5.2,y+10.4,19),P(rx+5.2,y+10.4,20.5),P(rx+5.2,y+9.4,20.5)],"#7ed17a","#3b7a38",.3);
     }
+    if(animated)s+=M().demo("storage");
     s+=prism(x+CW-8,y+14,2,6,6,16,["#c3b17a","#8a7b4b","#a69660"])+K.frame(b,{t:2,n:3});
     return s;
   }
@@ -46,7 +47,7 @@
   }
   function scene(animated=false){
     GR.reset();
-    let s=defs+prism(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,["#cfd9cf","#86958a","#a1b0a6"]);
+    let s=defs+prism(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,(animated?["#aab8b6","#70827f","#8d9f9b"]:["#cfd9cf","#86958a","#a1b0a6"]));
     s+=poly([P(0,-76,.2),P(250,-76,.2),P(250,-70,.2),P(0,-70,.2)],"#c4c6b6","#9fa393",.4)+poly([P(296,-58,.2),P(372,-58,.2),P(372,16,.2),P(296,16,.2)],"#c9c8b8","#7e8a8f",.9);
     // buried DC, AC and MV cables
     s+=group("3",CY.map(y=>path3([[190,y+11,.4],[206,y+11,.4]],DC,2.8,"6 3")).join(""));
@@ -60,7 +61,7 @@
     }
     // containers, back row then front row
     CY.forEach(y=>{CX.forEach(x=>{
-      if(y===CY[1]&&x===CX[0]){s+=group("1",cutaway(x,y));}
+      if(y===CY[1]&&x===CX[0]){s+=group("1",cutaway(x,y,animated));}
       else{s+=group("1",closed(x,y))+group("2",chillers(x,y,animated));}
       s+=group("2",cyl("z",0,13,x+CW+4,y+3,2,2,U(G.h))+cyl("z",0,13,x+CW+4,y+8,2,2,U(G.h)));
     });});
@@ -96,7 +97,7 @@
     return s;
   }
   function mount(host,options={}){
-    mountScene(host,{cls:"gfiso-bess",title:["Akkumulátoros energiatároló – térbeli berendezésnézet","Battery energy storage – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:null,minWidth:620,defaultId:options.defaultId||"1",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-bess",title:["Akkumulátoros energiatároló – térbeli berendezésnézet","Battery energy storage – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:null,minWidth:620,defaultId:options.defaultId||"1",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet, általános konténeres, hálózati méretű akkumulátoros tároló. Nem konkrét létesítmény, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, generic containerised grid-scale battery storage. Not a specific facility, not operational data and not a switching instruction."]});
   }
   root.GFIsoBESS={mount,scene,parts,viewBox};

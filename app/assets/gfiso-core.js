@@ -85,11 +85,17 @@
       wrap.append(hint);
     }
     const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");
-    const narrow=!!root.matchMedia&&root.matchMedia("(max-width:600px)").matches&&!!o.narrowBox;
+    const fit=!!o.fitMobile;
+    const narrow=!fit&&!!root.matchMedia&&root.matchMedia("(max-width:600px)").matches&&!!o.narrowBox;
     // On phones the empty margins are cropped so the equipment stays large enough to tap; the diagram scrolls sideways.
     sv.setAttribute("viewBox",narrow?o.narrowBox:o.viewBox());sv.setAttribute("role","group");sv.setAttribute("aria-label",title.textContent);
-    sv.style.cssText="width:100%;min-width:"+(narrow?o.narrowMin||600:o.minWidth||620)+"px;height:auto;"+(o.autoZoom===false?"":"max-height:560px");
+    sv.style.cssText="width:100%;min-width:"+(fit?0:narrow?o.narrowMin||600:o.minWidth||620)+"px;height:auto;"+(o.autoZoom===false?"":"max-height:560px");
+    if(fit)sv.style.display="block";
     sv.innerHTML=o.scene();box.append(sv);
+    if(fit){
+      const hint=document.createElement("p");hint.className="gfiso-fit-hint";
+      hint.textContent=tr("A részletek nagyításához válassz berendezést.","Choose a component to zoom in.");wrap.append(hint);
+    }
     const controls=document.createElement("div");controls.style.cssText="display:flex;flex-wrap:wrap;gap:6px";wrap.append(controls);
     const detail=document.createElement("p");detail.setAttribute("aria-live","polite");detail.style.cssText="min-height:3em;margin:10px 0";wrap.append(detail);
     const note=document.createElement("small");note.textContent=tr(o.note[0],o.note[1]);wrap.append(note);
@@ -100,7 +106,7 @@
     const setVB=v=>{cur=v;sv.setAttribute("viewBox",v.map(n=>n.toFixed(1)).join(" "));};
     function flyTo(t){
       root.cancelAnimationFrame&&root.cancelAnimationFrame(anim);
-      if(reduce||!root.requestAnimationFrame){setVB(t);return;}
+      if(reduce||(fit&&(root.GFMotion?.isOff()||root.matchMedia?.("(prefers-reduced-motion: reduce)").matches))||!root.requestAnimationFrame){setVB(t);return;}
       const f=cur.slice(),t0=root.performance.now(),D=380;
       const step=now=>{const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setVB(f.map((v,i)=>v+(t[i]-v)*e));if(k<1)anim=root.requestAnimationFrame(step);};
       anim=root.requestAnimationFrame(step);

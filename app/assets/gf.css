@@ -825,3 +825,18 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 .pl-bound{fill:none;stroke:var(--ink2);stroke-width:2.2;stroke-dasharray:10 5}
 .pl-ghost{fill:none;stroke:var(--ink2);stroke-width:1.4;opacity:.45}
 .pl-wire.pl-dcw{stroke:var(--c5)}
+
+/* GFPlant: paraméter-csúszkák és számítási panel */
+.pl-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 24px;margin:0 0 12px}
+.pl-sl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2)}
+.pl-sl-r{display:flex;align-items:center;gap:12px}
+.pl-sl input[type=range]{flex:1;min-width:0;accent-color:var(--ink);height:28px}
+.pl-sl input[type=range]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pl-sl output{min-width:84px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.pl-calc{margin:12px 0 0;padding:12px 14px;border:1px solid var(--grid);border-radius:8px;background:var(--surface)}
+.pl-ct{border-collapse:collapse;width:100%;font-size:14px}
+.pl-ct th{font-weight:400;text-align:left;color:var(--ink2);padding:4px 12px 4px 0}
+.pl-ct td{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;padding:4px 0;white-space:nowrap}
+.pl-ct tr+tr>*{border-top:1px solid var(--grid)}
+.pl-cf,.pl-ca{margin:8px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.45}
+@media (max-width:520px){.pl-sl output{min-width:72px}.pl-ct th{padding-right:8px}}

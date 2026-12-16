@@ -66,14 +66,15 @@
   // Moving dashes are symbolic flow indicators; direction follows the ordered points.
   function flow(pts,kind,width=1.5){
     const points=pts.map(p=>P(...p).map(v=>v.toFixed(1)).join(",")).join(" ");
-    return '<polyline class="ccgt-current" data-ccgt-route="'+kind+'" points="'+points+'" fill="none" stroke="#fff9db" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 20" pointer-events="none"/>';
+    const M=root.GFIsoMotion||(typeof require!=="undefined"?require("./gfiso-motion.js"):null);
+    return (M?.arrows(pts.map(p=>P(...p)),kind)||"")+'<polyline class="ccgt-current" data-ccgt-route="'+kind+'" points="'+points+'" fill="none" stroke="#fff9db" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 20" pointer-events="none"/>';
   }
   function pipe(pts,col,width=3,kind){
     return path3(pts,"#4c6570",width+1.4)+path3(pts,col,width)+path3(pts,"rgba(244,251,252,.42)",Math.max(.7,width*.23))+(kind?flow(pts,kind,Math.max(1,width*.6)):"");
   }
   function scene(){
     GR.reset();
-    let s=defs+prism(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,["#ebefee","#abb9b8","#c2ccca"]);
+    let s=defs+prism(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,["#aab8b6","#70827f","#8d9f9b"]);
     // buried pipes first, so the machinery covers them
     s+=path3([[85,190,.3],[85,100,.3]],GAS,2.6)+pipe([[395,138,3],[410,138,.4],[410,28,.4],[410,18,13]],WATER,2.4,"condensate")+pipe([[419,16,13],[410,0,.4],[410,-120,.4],[215,-120,.4]],WATER,2.4,"feedwater");
     // HRSG, stack and drums
@@ -193,7 +194,7 @@
     return s;
   }
   function mount(host, options={}){
-    mountScene(host,{cls:"gfiso-ccgt",title:["Kombinált ciklusú erőmű – részletes berendezésnézet","Combined-cycle plant – detailed equipment view"],parts,scene,viewBox,narrowBox:"150 -75 720 548",narrowMin:600,minWidth:620,defaultId:options.defaultId||"2",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:true,cls:"gfiso-ccgt",title:["Kombinált ciklusú erőmű – részletes berendezésnézet","Combined-cycle plant – detailed equipment view"],parts,scene,viewBox,narrowBox:"150 -75 720 548",narrowMin:600,minWidth:620,defaultId:options.defaultId||"2",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet. A lapátsorok száma, forgási és áramlási sebessége nem valós adat. Nem konkrét erőmű és nem kapcsolási utasítás.","Conceptual equipment view, not to scale. Blade-row count, rotation and flow speeds are not real data. Not a specific plant or a switching instruction."]});
     const wrap=host?.querySelector(".gfiso-ccgt");
     if(!wrap)return;
@@ -207,7 +208,7 @@
     const blocked=()=>!!reduced?.matches||!!root.GFMotion?.isOff();
     function sync(){
       if(blocked()&&requested){requested=false;options.onAnimationChange?.(false);}
-      const playing=requested&&visible&&!blocked();
+      const playing=requested&&visible&&!blocked()&&!document.hidden;
       wrap.classList.toggle("ccgt-playing",playing);
       toggle.disabled=blocked();
       toggle.setAttribute("aria-pressed",String(requested));
@@ -220,8 +221,9 @@
     }):null;
     observer?.observe(wrap.querySelector("svg"));
     reduced?.addEventListener?.("change",sync);
+    document.addEventListener("visibilitychange",sync);
     sync();
-    return ()=>{observer?.disconnect();reduced?.removeEventListener?.("change",sync);wrap.classList.remove("ccgt-playing");};
+    return ()=>{document.removeEventListener("visibilitychange",sync);observer?.disconnect();reduced?.removeEventListener?.("change",sync);wrap.classList.remove("ccgt-playing");};
   }
   root.GFIsoCCGTDetailed={mount,scene,parts,viewBox};
   if(typeof module!=="undefined"&&module.exports)module.exports=root.GFIsoCCGTDetailed;

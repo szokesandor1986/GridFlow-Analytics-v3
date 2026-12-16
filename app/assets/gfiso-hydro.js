@@ -77,7 +77,7 @@
     // terrain, banks and water bodies
     s+=prism(-80,-140,-70,230,140,44,EARTH)+prism(262,-140,-70,218,140,36,EARTH);
     s+=prism(-80,-140,-26,230,50,62,GRASS)+prism(262,-140,-34,218,50,40,GRASS);
-    s+=prism(-80,-90,-26,230,90,58,WATER);
+    s+=animated?M().demo("reservoir"):prism(-80,-90,-26,230,90,58,WATER);
     // dam: abutment, spillway, powerhouse with its hall
     s+=prism(150,-140,-70,112,50,106,CONC);
     s+=group("6",prism(150,-90,-70,62,46,100,CONC)+slope()+gates());
@@ -107,7 +107,7 @@
     return s;
   }
   function mount(host,options={}){
-    mountScene(host,{cls:"gfiso-hydro",title:["Vízerőmű – térbeli berendezésnézet és hosszmetszet","Hydropower plant – spatial equipment view and longitudinal section"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:"440 90 340 270",narrowMin:480,minWidth:640,defaultId:options.defaultId||"3",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-hydro",title:["Vízerőmű – térbeli berendezésnézet és hosszmetszet","Hydropower plant – spatial equipment view and longitudinal section"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:"440 90 340 270",narrowMin:480,minWidth:640,defaultId:options.defaultId||"3",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos nézet, általános kis esésű, folyami erőmű függőleges Kaplan-egységgel. A folyó félszélességű metszetét mutatja. Nem konkrét erőmű, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual view, not to scale, generic low-head run-of-river plant with a vertical Kaplan unit. It shows a half-width cut through the river. Not a specific plant, not operational data and not a switching instruction."]});
   }
   root.GFIsoHydro={mount,scene,parts,viewBox};

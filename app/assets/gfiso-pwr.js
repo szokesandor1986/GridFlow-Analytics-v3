@@ -121,7 +121,7 @@
   }
   function scene(animated=false){
     GR.reset();
-    let s=defs+iso(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,["#d0d8d1","#8a9890","#a4b1a8"]);
+    let s=defs+iso(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,(animated?["#aab8b6","#70827f","#8d9f9b"]:["#d0d8d1","#8a9890","#a4b1a8"]));
     // river with its bank, then buried circulating-water pipes
     s+=poly([P(486,GROUND.y0,.2),P(GROUND.x1,GROUND.y0,.2),P(GROUND.x1,GROUND.y1,.2),P(486,GROUND.y1,.2)],"#9ac3d4","#6c99ad",.8);
     for(let i=0;i<10;i++){const y=-280+i*37;s+=line([P(500,y,.4),P(512,y+7,.4),P(524,y,.4),P(536,y+7,.4)],"#cfe5ee",.9);}
@@ -153,7 +153,7 @@
     return s;
   }
   function mount(host,options={}){
-    mountScene(host,{cls:"gfiso-pwr",title:["Nyomottvizes atomerőmű (VVER-440 típus) – térbeli berendezésnézet","Pressurised-water nuclear plant (VVER-440 type) – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:"250 -90 740 480",narrowMin:650,minWidth:660,defaultId:options.defaultId||"1",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-pwr",title:["Nyomottvizes atomerőmű (VVER-440 típus) – térbeli berendezésnézet","Pressurised-water nuclear plant (VVER-440 type) – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:"250 -90 740 480",narrowMin:650,minWidth:660,defaultId:options.defaultId||"1",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet, egy VVER-440 típusú blokk egyszerűsített elrendezése. Nem konkrét blokk, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, simplified arrangement of a VVER-440 type unit. Not a specific unit, not operational data and not a switching instruction."]});
   }
   root.GFIsoPWR={mount,scene,parts,viewBox};
