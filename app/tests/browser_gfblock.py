@@ -1,4 +1,4 @@
-"""Elvi sémák valódi böngészőben: Séma/Térhatású váltó, mind a hét technológia, lépések, kattintás, billentyűzet,
+"""Séma-nézet valódi böngészőben: Séma/Térhatású váltó, mind a hét technológia, lépések, kattintás, billentyűzet,
 HU/EN váltás, sötét/világos téma, 320/390/1440 px, mozgás be és ki, nincs oldalszintű túlcsordulás és oldalhiba.
 Használat: python3 tests/browser_gfblock.py http://127.0.0.1:8765 [--screenshots DIR]"""
 import argparse
@@ -6,7 +6,15 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 TECH = ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]
-NODES = {"ccgt": 12, "nuclear": 10, "hydro": 8, "wind": 6, "solar": 5, "sub": 6, "battery": 6}
+# technológia: (variánsgombok száma, csúszkák száma, angol cím eleje)
+DETAIL = {
+    "ccgt": (2, 2, "Combined-cycle cogeneration plant"),
+    "nuclear": (3, 4, "Nuclear power plant"),
+    "hydro": (0, 3, "Hydropower plant"),
+    "wind": (0, 3, "Wind turbine"),
+    "solar": (0, 3, "Solar power plant"),
+    "battery": (0, 3, "Battery storage"),
+}
 
 
 def open_page(browser, base, width, theme, motion):
@@ -31,102 +39,98 @@ def verify(browser, base, width, theme, motion, output):
     select = eng.locator("select")
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
 
-    # alapértelmezés: a térhatású nézet, a váltó két gombbal, a séma még nincs a DOM-ban
-    views = eng.locator(".gf-eng-view button")
-    assert views.count() == 2
+    # alapértelmezés: térhatású nézet, két gomb, még nincs séma a DOM-ban
+    assert eng.locator(".gf-eng-view button").count() == 2
     assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "iso"
-    assert eng.locator(".gfb").count() == 0 and eng.locator("svg[role=group]").count() >= 1
+    assert eng.locator(".pl, .gfb").count() == 0 and eng.locator("svg[role=group]").count() >= 1
 
     eng.locator('button[data-view="block"]').click()
     assert eng.locator('button[data-view="block"]').get_attribute("aria-pressed") == "true"
-    assert eng.locator(".gfb").count() == 1
 
     for tech in TECH:
         select.select_option(tech)
-        box = eng.locator(".gfb")
-        box.wait_for()
-        assert box.get_attribute("data-scheme") == tech
-        svg = box.locator("svg.gfb-svg")
-        assert svg.get_attribute("aria-label")
-        assert svg.locator("[data-n]").count() == NODES[tech], (tech, svg.locator("[data-n]").count())
-        assert svg.locator("g[role=button][tabindex='0']").count() == NODES[tech], tech
-        assert box.locator(".gfb-legend li").count() >= 1
-        # a „Teljes ábra” szöveg és a lépéslépegetés
-        text = box.locator(".gfb-text")
-        assert len(text.inner_text()) > 40
-        box.locator(".gfb-next").click()
-        assert box.locator("svg.gfb-stepping").count() == 1
-        first = text.inner_text()
-        assert first.startswith("1. "), first
-        assert box.locator("[data-n].gfb-on").count() >= 1 and box.locator("[data-f].gfb-on").count() >= 1
-        box.locator(".gfb-next").click()
-        second = text.inner_text()
-        assert second.startswith("2. ") and second != first
-        box.locator(".gfb-prev").click()
-        assert text.inner_text() == first
-        # a lépésszöveg cseréje, nem halmozása
-        assert text.locator("strong").count() == 1
-        # kattintás egy csomóponton a hozzá tartozó lépésre ugrik
-        node = svg.locator("g[role=button]").nth(NODES[tech] - 1)
-        node.focus()
-        page.keyboard.press("Enter")
-        assert box.locator("[data-n].gfb-on").count() >= 1
-        box.locator(".gfb-all").click()
-        assert box.locator("svg.gfb-stepping").count() == 0
-        # a rajz nem lóg ki az oldalból
+        if tech == "sub":
+            box = eng.locator(".gfb")
+            box.wait_for()
+            assert box.get_attribute("data-scheme") == "sub"
+            assert box.locator("svg.gfb-svg [data-n]").count() == 6
+            box.locator(".gfb-next").click()
+            assert box.locator("svg.gfb-stepping").count() == 1 and box.locator(".gfb-text strong").count() == 1
+            box.locator(".gfb-next").click()
+            box.locator(".gfb-prev").click()
+            node = box.locator("svg g[role=button]").last
+            node.focus()
+            page.keyboard.press("Enter")
+            assert box.locator("[data-n].gfb-on").count() >= 1
+            if output and width in (390, 1440):
+                box.screenshot(path=output / f"sema-sub-{tag}.png", animations="disabled")
+        else:
+            variants, sliders, en_title = DETAIL[tech]
+            pl = eng.locator(".pl")
+            pl.wait_for()
+            assert pl.locator(".pl-svg .pl-part").count() >= 6, tech
+            assert pl.locator(".pl-var button").count() == variants, tech
+            assert pl.locator('input[type="range"]').count() == sliders, (tech, pl.locator('input[type="range"]').count())
+            assert pl.locator(".pl-layers button").count() >= 3
+            # elem kijelölése: az adatlap fejléce változik, a csúszka a számított értéket
+            before = pl.locator(".pl-dos").inner_text()
+            pl.locator(".pl-svg .pl-part").nth(2).dispatch_event("click")
+            assert pl.locator(".pl-dos").inner_text() != before
+            rng = pl.locator('input[type="range"]').first
+            calc_before = pl.inner_text()
+            rng.evaluate("e => { e.value = e.min; e.dispatchEvent(new Event('input', {bubbles: true})); }")
+            assert pl.inner_text() != calc_before, (tech, "a csúszka nem változtat a számításon")
+            assert "<sub>" not in pl.locator(".pl-calc").inner_text(), (tech, "a képlet jelölése szövegként jelent meg")
+            for v in range(variants):
+                pl.locator(".pl-var button").nth(v).click()
+                assert pl.locator(".pl-svg .pl-part").count() >= 4
+            if output and width in (390, 1440):
+                eng.screenshot(path=output / f"sema-{tech}-{tag}.png", animations="disabled")
         assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (tech, "oldal-túlcsordulás")
-        if output and width in (390, 1440) and theme in ("dark", "light"):
-            box.screenshot(path=output / f"sema-{tech}-{tag}.png", animations="disabled")
 
-    # akkumulátor: töltés/kisütés váltó
-    select.select_option("battery")
-    box = eng.locator(".gfb")
-    modes = box.locator(".gfb-mode")
-    assert modes.count() == 2
-    d_before = box.locator('[data-f="d1"] .gfb-pipe').get_attribute("d")
-    modes.nth(1).click()
-    d_after = eng.locator('.gfb [data-f="d1"] .gfb-pipe').get_attribute("d")
-    assert d_before != d_after
-    assert eng.locator('.gfb .gfb-mode[aria-pressed="true"]').inner_text() == "Töltés"
-    if output and width == 1440 and theme == "dark":
-        eng.locator(".gfb").screenshot(path=output / f"sema-battery-toltes-{tag}.png", animations="disabled")
-
-    # mozgás: be → fut az animáció; ki → áll
+    # mozgás: be → a folyamatok mozognak, ki → állnak
     select.select_option("ccgt")
-    name = eng.locator(".gfb [data-f='cg'] .gfb-p").evaluate("e => getComputedStyle(e).animationName")
-    dash = eng.locator(".gfb [data-f='cg'] .gfb-p").evaluate("e => getComputedStyle(e).strokeDasharray")
+    anim = eng.locator(".pl-run").first.evaluate("e => getComputedStyle(e).animationName")
     if motion:
-        assert name == "gfb-dash", name
+        assert anim != "none", anim
     else:
-        assert name == "none" and dash == "none", (name, dash)
+        assert anim == "none", anim
 
-    # HU/EN körút, a váltó és a nézet megmarad
+    # angolul minden szöveg angol, és a nézet megmarad
     page.evaluate("GFI18n.set('en')")
-    assert eng.locator(".gfb-text").inner_text().startswith("Two cycles"), eng.locator(".gfb-text").inner_text()[:60]
+    for tech in TECH:
+        select.select_option(tech)
+        if tech == "sub":
+            eng.locator(".gfb").wait_for()
+            continue
+        pl = eng.locator(".pl")
+        pl.wait_for()
+        assert pl.locator("h3").first.inner_text().startswith(DETAIL[tech][2]), (tech, pl.locator("h3").first.inner_text())
+        text = pl.inner_text() + " " + pl.evaluate("e => [...e.querySelectorAll('.pl-svg text')].map(t => t.textContent).join(' ')")
+        hun = [w for w in text.split() if any(c in "áéíóöőúüű" for c in w.lower())]
+        hun = [w for w in hun if not w.startswith("Kelenföld")]
+        assert not hun, (tech, hun[:8])
+        pl.locator(".pl-svg .pl-part").nth(1).dispatch_event("click")
+        dos = pl.locator(".pl-dos").inner_text()
+        assert not any(c in "áéíóöőúüű" for c in dos.lower()), (tech, dos[:120])
+        if output and width in (390, 1440) and theme == "dark" and motion:
+            eng.screenshot(path=output / f"sema-{tech}-en-{tag}.png", animations="disabled")
     assert eng.locator('button[data-view="block"]').inner_text() == "Schematic"
-    assert eng.locator('button[data-view="iso"]').inner_text() == "Axonometric"
-    assert eng.locator(".gfb-legend li").first.inner_text().strip() == "Air"
-    assert eng.locator(".gfb svg").get_attribute("aria-label") == "Combined-cycle gas turbine power plant"
-    eng.locator(".gfb-next").click()
-    assert eng.locator(".gfb-text").inner_text().startswith("1. Compressing the air")
-    if output and width in (390, 1440) and theme == "dark" and motion:
-        eng.locator(".gfb").screenshot(path=output / f"sema-ccgt-en-{tag}.png", animations="disabled")
     page.evaluate("GFI18n.set('hu')")
-    assert eng.locator(".gfb-text").inner_text().startswith("Két körfolyamat") or eng.locator(".gfb-text").inner_text().startswith("1. Levegő sűrítése")
+    select.select_option("wind")
+    assert eng.locator(".pl h3").first.inner_text().startswith("Szélerőmű")
 
-    # vissza a térhatású nézetre, és a választás megmarad újratöltés után
-    eng.locator('button[data-view="iso"]').click()
-    assert eng.locator(".gfb").count() == 0 and eng.locator("svg[role=group]").count() >= 1
-    eng.locator('button[data-view="block"]').click()
+    # a nézet megmarad újratöltés után
     page.reload(wait_until="networkidle")
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
     assert eng.locator('button[data-view="block"]').get_attribute("aria-pressed") == "true"
-    assert eng.locator(".gfb").count() == 1
+    eng.locator('button[data-view="iso"]').click()
+    assert eng.locator(".pl, .gfb").count() == 0 and eng.locator("svg[role=group]").count() >= 1
 
     assert not errors, errors
     ctx.close()
-    print(f"OK {tag} · váltó, 7 séma, lépések, billentyűzet, HU/EN, mozgás, túlcsordulás", flush=True)
+    print(f"OK {tag} · váltó, 6 részletes séma + alállomás, csúszkák, rétegek, HU/EN, mozgás, túlcsordulás", flush=True)
 
 
 if __name__ == "__main__":

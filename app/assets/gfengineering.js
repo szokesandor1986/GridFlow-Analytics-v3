@@ -19,6 +19,8 @@
     section.className = "gf-engineering";
     host.append(section);
     let selected = "ccgt";
+    // A részletes, animált sémák (gfplant-scenes*.js); az alállomásnak az egyvonalas rajz (gfblock.js) a sémája.
+    const SCENE = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", wind: "wind", solar: "solar", battery: "storage" };
     const KEY = "gf-eng-view";
     let view = "iso";
     try { view = localStorage.getItem(KEY) === "block" ? "block" : "iso"; } catch (e) { /* nincs tár: marad a térhatású */ }
@@ -62,12 +64,17 @@
       bar.append(sw);
       section.append(bar);
       const type = types.find((t) => t[0] === selected);
-      const h = document.createElement("h3");
-      h.textContent = tr(type[1], type[2]);
-      section.append(h);
+      const scene = SCENE[selected];
+      const detailed = view === "block" && scene && window.GFPlant && window.GFPlantScenes?.[scene];
+      if (!detailed) { // a részletes séma saját címet visel
+        const h = document.createElement("h3");
+        h.textContent = tr(type[1], type[2]);
+        section.append(h);
+      }
       const spatial = document.createElement("div");
       section.append(spatial);
-      if (view === "block" && window.GFBlock) window.GFBlock.mount(spatial, selected);
+      if (detailed) window.GFPlant.mount(spatial, window.GFPlantScenes[scene]);
+      else if (view === "block" && window.GFBlock) window.GFBlock.mount(spatial, selected);
       else window[type[3]]?.mount(spatial);
     }
     function onLanguage() {
