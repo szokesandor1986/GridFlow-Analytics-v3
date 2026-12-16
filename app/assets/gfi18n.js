@@ -1570,6 +1570,7 @@
     "Vízkivétel": "Water intake",
     "Zónák:": "Zones:",
     "a határra →": "to the border →",
+    "← a határról": "← from the border",
     "a háztartási méretű rendszerek nélkül": "excluding household-scale systems",
     "a magyar határpontok fizikai gázáramlása": "physical gas flow at the Hungarian border points",
     "a paksi blokkok hálózatra kapcsolásának évei": "years the Paks units were connected to the grid",
