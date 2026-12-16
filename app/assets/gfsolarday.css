@@ -1,0 +1,44 @@
+/* GFSolarDay: napszakos jelenet a naperőmű sémához. A mozgás csak a no-preference blokkban van, így a GFMotion kapcsoló leállítja. */
+.sd{margin:20px 0 0;padding:14px 16px 0;border-top:1px solid var(--grid)}
+.sd-title{margin:0 0 6px;font-size:18px}
+.sd-lead{margin:0 0 12px;max-width:76ch;color:var(--ink2);font-size:14px;line-height:1.5}
+.sd-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 8px}
+.sd-day{flex:1 1 120px;text-align:center;font-weight:600;font-size:14px;min-width:0}
+.sd-bar .ex-btn{min-height:36px}
+.sd-prev,.sd-next{min-width:40px}
+@media (max-width:640px){.sd-now,.sd-play{flex:1 1 auto}.sd-day{order:0}.sd-bar{justify-content:center}}
+.sd-hr{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-size:13px;color:var(--ink2)}
+.sd-hr input{flex:1;min-width:0;accent-color:var(--ink);height:28px}
+.sd-hr input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sd-out{min-width:96px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.sd-main{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.sd-svg{width:100%;height:auto;display:block;cursor:crosshair;touch-action:manipulation}
+.sd-t{fill:var(--ink2);font-size:13px;font-family:inherit}
+.sd-s{font-size:11.5px}
+.sd-h{font-size:13.5px;fill:var(--ink);font-weight:600}
+.sd-big{font-size:16px}
+.sd-narrow .sd-t{font-size:12.5px}.sd-narrow .sd-s{font-size:11.5px}.sd-narrow .sd-h{font-size:12.5px}.sd-narrow .sd-big{font-size:14px}
+.sd-cloud ellipse{fill:var(--ink2);opacity:.55}
+.sd-gen{stroke:var(--c1);stroke-width:2.6;fill:none}
+.sd-fc{stroke:var(--c1);stroke-width:2;stroke-dasharray:6 4;fill:none}
+.sd-cur{pointer-events:none}
+.sd-read{margin:0;padding:10px 12px;border:1px solid var(--grid);border-radius:8px;background:var(--surface);font-size:13px}
+.sd-read>div{display:flex;flex-direction:column;gap:1px;padding:6px 0}
+.sd-read>div+div{border-top:1px solid var(--grid)}
+.sd-read dt{color:var(--ink2);font-size:12px}
+.sd-read dd{margin:0;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.sd-note{color:var(--muted);font-weight:400;font-size:12px}
+.sd-sum{margin:12px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink)}
+.sd-src{margin:10px 0 0;max-width:90ch;font-size:12px;line-height:1.5;color:var(--muted)}
+.sd-tab{margin:10px 0 0;font-size:13px}
+.sd-tab summary{cursor:pointer;color:var(--link)}
+.sd-tw{overflow-x:auto;margin-top:6px}
+.sd-tab table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.sd-tab th,.sd-tab td{padding:3px 10px;text-align:right;border-bottom:1px solid var(--grid)}
+.sd-tab thead th{color:var(--ink2);font-weight:500}
+.sd-tab tbody th{text-align:left;font-weight:500}
+@media (max-width:760px){.sd-main{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){
+  .sd-ray{animation:sdray 1.1s linear infinite}
+  @keyframes sdray{to{stroke-dashoffset:-28}}
+}

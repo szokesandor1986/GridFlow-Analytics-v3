@@ -105,7 +105,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [gfiso, gfblock]
+        test: [gfiso, gfblock, gfsolarday]
     steps:
       - uses: actions/checkout@v4
         with:

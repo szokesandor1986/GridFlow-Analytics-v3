@@ -122,6 +122,7 @@
         if (detailed) window.GFPlant.mount(spatial, window.GFPlantScenes[scene]);
         else if (window.GFBlock) window.GFBlock.mount(spatial, selected);
         else window[type[3]]?.mount(spatial);
+        if (selected === "solar" && window.GFSolarDay) window.GFSolarDay.mount(section);
         return;
       }
       // Térhatású nézet (az eredeti ábrák és az animálható berendezésnézet)
