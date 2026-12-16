@@ -2,7 +2,8 @@
   "use strict";
   const tr = (a, b) => (window.GFI18n?.language === "en" ? b : a);
   const ns = "http://www.w3.org/2000/svg";
-  // Every technology is an axonometric, clickable view (assets/gfiso-*.js). The substation additionally keeps its single-line diagram.
+  // Every technology has two views: the axonometric, clickable one (assets/gfiso-*.js) and the schematic with animated energy flow
+  // and step-by-step explanation (assets/gfblock.js). The substation's schematic view is its single-line diagram.
   const types = [
     ["ccgt", "Kombinált ciklusú gázturbinás erőmű", "Combined-cycle gas turbine power plant", "GFIsoCCGT"],
     ["nuclear", "Nyomottvizes atomerőmű", "Pressurised water reactor", "GFIsoPWR"],
@@ -12,51 +13,23 @@
     ["sub", "Alállomás", "Substation", "GFIsoSubstation"],
     ["battery", "Akkumulátoros tároló", "Battery storage", "GFIsoBESS"],
   ];
-  function singleLine() {
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 640 300");
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", tr("Alállomás egyvonalas rajza", "Substation single-line diagram"));
-    svg.style.cssText = "width:100%;height:auto;max-height:360px;color:inherit";
-    const el = (tag, attrs, txt) => {
-      const e = document.createElementNS(ns, tag);
-      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-      if (txt) e.textContent = txt;
-      svg.append(e);
-      return e;
-    };
-    const line = (d) => el("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2 });
-    const label = (x, y, t) => el("text", { x, y, fill: "currentColor", "font-size": 12, "text-anchor": "middle" }, t);
-    line("M80 30H560M320 30V65M320 85V110M320 145V165M320 205V235M80 235H560");
-    el("rect", { x: 310, y: 65, width: 20, height: 20, fill: "none", stroke: "currentColor" });
-    line("M320 110L335 130M320 145V140");
-    for (const y of [177, 193])
-      el("circle", { cx: 320, cy: y, r: 12, fill: "none", stroke: "currentColor", "stroke-width": 2 });
-    label(320, 18, tr("Nagyfeszültségű gyűjtősín", "High-voltage busbar"));
-    label(410, 79, tr("Megszakító", "Circuit breaker"));
-    label(410, 130, tr("Szakaszoló", "Disconnector"));
-    label(420, 190, tr("Transzformátor", "Transformer"));
-    label(320, 255, tr("Kisebb feszültségű gyűjtősín", "Lower-voltage busbar"));
-    label(
-      320,
-      283,
-      tr("Elvi egyvonalas rajz, nem kapcsolási utasítás", "Conceptual single-line diagram, not switching instructions"),
-    );
-    const scroll = document.createElement("div");
-    scroll.className = "engineering-scroll";
-    scroll.tabIndex = 0;
-    scroll.setAttribute("aria-label", tr("Görgethető műszaki ábra", "Scrollable technical diagram"));
-    scroll.append(svg);
-    return scroll;
-  }
   function mount(host) {
     if (!host || host.querySelector(".gf-engineering")) return;
     const section = document.createElement("section");
     section.className = "gf-engineering";
     host.append(section);
     let selected = "ccgt";
+    const KEY = "gf-eng-view";
+    let view = "iso";
+    try { view = localStorage.getItem(KEY) === "block" ? "block" : "iso"; } catch (e) { /* nincs tár: marad a térhatású */ }
+    const views = [
+      ["block", "Séma", "Schematic"],
+      ["iso", "Térhatású", "Axonometric"],
+    ];
     function render() {
       section.replaceChildren();
+      const bar = document.createElement("div");
+      bar.className = "gf-eng-bar";
       const select = document.createElement("select");
       select.setAttribute("aria-label", tr("Technológia", "Technology"));
       for (const [id, hu, en] of types) select.add(new Option(tr(hu, en), id));
@@ -66,15 +39,36 @@
         render();
         section.querySelector("select").focus({ preventScroll: true });
       };
-      section.append(select);
+      bar.append(select);
+      const sw = document.createElement("span");
+      sw.className = "gf-eng-view";
+      sw.setAttribute("role", "group");
+      sw.setAttribute("aria-label", tr("Ábra nézete", "Diagram view"));
+      for (const [id, hu, en] of views) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ex-chip";
+        b.dataset.view = id;
+        b.textContent = tr(hu, en);
+        b.setAttribute("aria-pressed", String(id === view));
+        b.onclick = () => {
+          view = id;
+          try { localStorage.setItem(KEY, id); } catch (e) { /* csak a munkamenetre érvényes */ }
+          render();
+          section.querySelector('button[data-view="' + id + '"]').focus({ preventScroll: true });
+        };
+        sw.append(b);
+      }
+      bar.append(sw);
+      section.append(bar);
       const type = types.find((t) => t[0] === selected);
       const h = document.createElement("h3");
       h.textContent = tr(type[1], type[2]);
       section.append(h);
       const spatial = document.createElement("div");
       section.append(spatial);
-      window[type[3]]?.mount(spatial);
-      if (selected === "sub") section.append(singleLine());
+      if (view === "block" && window.GFBlock) window.GFBlock.mount(spatial, selected);
+      else window[type[3]]?.mount(spatial);
     }
     function onLanguage() {
       if (!section.isConnected) return document.removeEventListener("gf-language", onLanguage);
