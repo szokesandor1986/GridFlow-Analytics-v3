@@ -213,16 +213,19 @@
     host._nowAbort?.abort();
     const controller = host._nowAbort = new AbortController();
     host.innerHTML = '<div class="now dash">' +
-      '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-when" id="nowWhen"></p></div>' +
-      '<div class="dt-freq" id="dtFreq" aria-live="off"></div></header>' +
+      '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
+      '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div><div class="dt-pano" id="dtPano"></div></header>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
-      '<details class="panel now-detail"><summary id="nowDetailTitle">Részletes rendszerállapot</summary><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></details>' +
-      '<nav class="dash-anchors" aria-label="Ugrás ezen a fejezeten belül"><a href="#nowMapBox">Térkép</a><a href="#nowSystemTitle">Termelés</a><a href="#nowDailyTitle">Napi elemzés</a><a href="#nowWatch">Figyelő</a></nav>' +
-      '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-map-heading"><h2>Magyarország energetikai térképe</h2></div><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
+      '<nav class="dash-anchors" aria-label="Ugrás ezen a fejezeten belül"><a href="#nowMapBox">Térkép</a><a href="#nowNums">Mutatók</a><a href="#nowWatch">Figyelő</a></nav>' +
+      '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
       '<div id="nowMap"></div><ul class="dash-chips" id="nowChips" aria-label="Határáramlások országonként" hidden></ul><div id="nowGridLg"></div><ul class="gm-legend" id="nowLegend" aria-label="Jelmagyarázat"></ul><p class="gm-key" id="nowKey"></p></div>' +
-      '<section class="panel now-system-panel" aria-labelledby="nowSystemTitle"><h2 id="nowSystemTitle">A rendszer összetevői</h2><div class="dt-pano" id="dtPano"></div><details class="now-more"><summary>Termelés és beépített teljesítmény technológiánként</summary><p class="now-detail-note" id="nowMixNote"></p><div class="now-mix" id="nowMix"></div></details></section>' +
+      '<div class="watch panel" id="nowWatch" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div>' +
+      '<details class="panel now-extra"><summary>További elemzések: rendszerállapot, összetevők, napi lefolyás</summary>' +
+      '<details class="panel now-detail"><summary id="nowDetailTitle">Részletes rendszerállapot</summary><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></details>' +
+      '<section class="panel now-system-panel" aria-labelledby="nowSystemTitle"><h2 id="nowSystemTitle">A rendszer összetevői</h2><details class="now-more"><summary>Termelés és beépített teljesítmény technológiánként</summary><p class="now-detail-note" id="nowMixNote"></p><div class="now-mix" id="nowMix"></div></details></section>' +
       '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><div id="nowEnergySummary" class="now-energy-summary"></div><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div id="nowRelations"></div><div id="nowBattery"></div><div id="nowCorrelation"></div></section>' +
-      '<div class="watch panel" id="nowWatch" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div></div>';
+      '</details></div>';
+    host.querySelector(".now-extra").addEventListener("toggle", function () { root.dispatchEvent(new Event("resize")); }, { signal: controller.signal });
     root.GFPlants3.shared().then(function (S) { if (!controller.signal.aborted) build(host, S, controller.signal); });
   };
 
@@ -241,6 +244,7 @@
     } else {
       row("Fogyasztás, termelés, import", "az ENTSO-E adatai most nem érhetők el", null, "");
     }
+    row("Frekvencia", m && m.freq ? "percátlag, " + hm.format(new Date(m.freq.ts)) : "Energy-Charts", m && m.freq ? f3(m.freq.hz) : null, "Hz");
     row("Day-ahead ár (HU)", price ? "HUPX/ENTSO-E, " + hm.format(new Date(price.ts)) : "ENTSO-E", price ? nfmt(2, 2).format(price.v) : null, "€/MWh");
     host.querySelector("#nowNums").innerHTML = rows.join("");
     // Operational values must remain exact throughout rendering; no numeric count-up.
@@ -265,8 +269,9 @@
         num(m.load) ? f0(m.load) : null,
         m.genN ? f0(m.genTotal) : null,
         m.net != null ? f0(m.netComplete ? Math.abs(m.net) : m.net) : null,
+        m.freq ? f3(m.freq.hz) : null,
         price ? nfmt(2, 2).format(price.v) : null
-      ] : [null, price ? nfmt(2, 2).format(price.v) : null];
+      ] : [null, m?.freq ? f3(m.freq.hz) : null, price ? nfmt(2, 2).format(price.v) : null];
       host.querySelectorAll("#nowNums dd").forEach(function (dd, i) {
         if (kpiValues[i] != null && dd.firstChild?.nodeType === 3) dd.firstChild.nodeValue = kpiValues[i];
       });
@@ -277,6 +282,8 @@
         kpi.textContent = price ? deliveryLabel(price) + (num(hour) ? " · " +
           tr("Órás átlag: ", "Hourly average: ") + nfmt(2, 2).format(hour) + " €/MWh" : "") : "ENTSO-E";
       }
+      const fq = host.querySelector("#nowNums > div:nth-last-child(2) dt small");
+      if (fq && m?.freq) fq.textContent = tr("percátlag, ", "minute mean, ") + hm.format(new Date(m.freq.ts));
       const hz = host.querySelector("#dtFreq .dt-fv");
       if (hz && m?.freq) hz.textContent = f3(m.freq.hz);
       const freq = host.querySelector("#dtFreq .dt-fl");

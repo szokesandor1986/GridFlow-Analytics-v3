@@ -14,7 +14,7 @@
     bar.className = "network-modes";
     panel.className = "network-mode-data";
     panel.append(title, body);
-    box.querySelector(".now-ctl").before(bar);
+    box.append(bar);
     box.querySelector("#nowMap").after(panel);
     let mode = "system",
       chosen = null,
