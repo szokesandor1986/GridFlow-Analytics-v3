@@ -1,0 +1,33 @@
+# 16 – Grafikai ötletek a referenciaoldalakról (2026-12-16/17)
+
+A tulajdonos kérésére végignézett oldalak: holanap.hu, holazenergia.hu, holaszel.hu, holatarolo.hu, holaho.hu, holadelej.hu, holagaz.hu.
+Csak megoldási mintákat vettünk át; kód, rajz, szöveg és adat nem került át.
+
+## Beépítve (`assets/gfpulse.js`, `assets/gfpulse.css`)
+
+| Ötlet | Honnan | Nálunk |
+|---|---|---|
+| A nap egy mondatban | holazenergia | a számkártyák alatt: behozatal aránya, legnagyobb hazai forrás, az ár helye a napon belül |
+| Ellátási sáv | holazenergia, holadelej | termelés csoportonként és nettó behozatal egy sávon |
+| Változás az előző órához | holadelej | fogyasztás, termelés, nettó áramlás kártyáján |
+| „Mikor olcsó az áram?” órarács | holanap, holadelej | a térkép alatt, ma és holnap, a 3 legolcsóbb és legdrágább órával |
+| Árnaptár | holanap (negatív árak naptára) | a Piac és határok fejezetben, napi átlagárral |
+| Éjszakai égbolt | holanap, holaszel | a fejléc rajzán, ha a közölt órában alig van naptermelés |
+
+Adatszabályok: hiányzó adat nem nulla; behozatali arány csak mind a hét határ adatával; napi átlag és órarács csak teljes órákból; változás
+csak pontosan egy órával korábbi, azonos lefedettségű adatból. A day-ahead ár nem lakossági tarifa, ezt a felület kiírja.
+
+## Későbbre (adat vagy mérlegelés kell)
+
+- Szélsebesség–termelés pontfelhő és tartóssági görbe (holaszel): a `hist/` és `wx/` tárból számolható.
+- Tárolók töltése és kisütése napon belül (holatarolo): nincs hozzá saját mért adatsorunk.
+- Gáztárolók: hány napra elég (holagaz): a fogyasztási átlag módszerét előbb egyeztetni kell.
+- Fűtési foknap (holaho): a `weather.json` hőmérsékletéből számolható.
+- Paks és a Duna vízállása (holadelej): a mostani adatforrásaink között a vízállás nem szerepel az oldalon.
+- Behozatal forintértéke (holadelej): a fizikai áramlás nem kereskedelmi menetrend, ezért félrevezető lenne „fizetett összegként” mutatni.
+
+## Elrendezés (tulajdonosi döntés, 2026-12-16)
+
+A nyitóoldal és a menü a v2 elrendezését követi. A részletes rendszerállapot, az összetevők és a napi lefolyás a Figyelő alatti
+„További elemzések” blokkban van. Az „Előretekintés és tartalékok” blokk (`assets/gfoutlook.js`) csak akkor látszik, ha van `outlook.json`;
+ezt a v2 `outlook.py` készítené, ami még nincs a v2 `main` ágán.

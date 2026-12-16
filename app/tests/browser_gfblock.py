@@ -26,6 +26,8 @@ def open_page(browser, base, width, theme, motion):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(base + "/", wait_until="networkidle")
+    page.wait_for_selector(".now-extra", state="attached")
+    page.evaluate("document.querySelector('.now-extra').open = true")
     if page.locator("html").get_attribute("data-theme") != theme:
         page.locator("#themeBtn").click()
     assert page.locator("html").get_attribute("data-theme") == theme

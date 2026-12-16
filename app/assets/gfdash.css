@@ -384,3 +384,4 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .spa-now .dash-kpis>div:nth-child(-n+3){border-top:2px solid var(--brass)}
 .now-extra{margin-top:12px}.now-extra>summary{cursor:pointer;padding:12px 16px}
 .spa-now .now-when small{display:block;margin-top:3px}.spa-now .now-when .lag{color:var(--borange);font-weight:600}
+@media(min-width:1101px){header.site.spa-head .gftools{white-space:nowrap}html[lang="en"] header.site.spa-head nav.mainnav a{padding:7px 5px;font-size:13px}html[lang="en"] header.site.spa-head .gfbar{gap:10px 12px}}

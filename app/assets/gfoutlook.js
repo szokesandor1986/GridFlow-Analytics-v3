@@ -141,8 +141,8 @@
   O.mount = function (host) {
     var demo = /[?&]demo\b/.test(root.location.search), state = { horizon: "week" }, json = null;
     function draw() {
+      host.hidden = !json;   // adat nélkül a blokk nem jelenik meg
       if (json) O.render(host, json, state);
-      else host.innerHTML = '<p class="hint">' + tr("Az előretekintés és a tartalékadatok még nem érhetők el.", "Outlook and reserve data are not available yet.") + "</p>";
     }
     root.document.addEventListener("gf-language", draw);
     root.GF.getJson(demo ? "demo-outlook.json" : "outlook.json").then(function (j) { json = j; draw(); }).catch(draw);

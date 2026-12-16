@@ -67,7 +67,7 @@ def audit(browser, args):
     page.evaluate("lang => GFI18n.set(lang)", args.lang)
     page.wait_for_timeout(800)
     # Reveal secondary navigation, including at the narrow viewport.
-    page.evaluate("() => { const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='false') m.click(); document.querySelectorAll('.nav-more details').forEach(d=>d.open=true); }")
+    page.evaluate("() => { const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='false') m.click(); document.querySelectorAll('.nav-more details, .now-extra').forEach(d=>d.open=true); }")
     lang = page.evaluate("GFI18n.language")
     records = page.evaluate(JS)
     coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)

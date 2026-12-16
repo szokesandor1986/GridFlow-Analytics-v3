@@ -693,6 +693,8 @@
     Fejezetek: "Sections",
     "Kapcsolódó témák": "Related topics",
     "Áttekintés": "Overview",
+    "Mutatók": "Key figures",
+    "Olcsó órák": "Cheap hours",
     "További elemzések: rendszerállapot, összetevők, napi lefolyás": "More analysis: system status, components, daily profile",
     "További témák": "More topics",
     "Ugrás a tartalomra": "Skip to content",

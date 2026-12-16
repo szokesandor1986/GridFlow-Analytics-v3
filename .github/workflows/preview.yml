@@ -37,6 +37,10 @@ jobs:
           node --check app/assets/gfpano.js
           node app/tests/test_gfpano.js
           node app/tests/test_gfhist.js
+          node --check app/assets/gfpulse.js
+          node app/tests/test_gfpulse.js
+          node --check app/assets/gfoutlook.js
+          node app/tests/test_gfoutlook.js
           node --check app/assets/gfday.js
           node --check app/assets/gfchart.js
 
@@ -121,10 +125,12 @@ jobs:
                 const errors=[];
                 page.on('pageerror',e=>errors.push(e.message));
                 await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+                await page.locator('.now-extra > summary').click({timeout:60000});
                 await page.locator('#nowDayPower svg').first().waitFor({timeout:60000});
+                await page.locator('#nowPriceClock .pc-grid').first().waitFor({timeout:60000});
                 await page.locator('#nowMapBox .network-modes').waitFor({timeout:60000});
                 if(await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth+2))throw Error('Horizontal page overflow');
-                for(const id of ['nowMap','dtPano','nowDetail','nowMix','nowDayPrice','nowRelations','nowWatch']){
+                for(const id of ['nowMap','dtPano','nowDetail','nowMix','nowDayPrice','nowRelations','nowWatch','nowPulse','nowPriceClock']){
                   if(await page.locator('.now #'+id).count()!==1)throw Error('Missing or duplicated dashboard element: '+id);
                 }
                 await page.locator('.now-detail summary').click();

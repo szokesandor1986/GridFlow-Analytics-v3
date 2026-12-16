@@ -97,6 +97,8 @@
 <script src="assets/gfengineering.js"></script>
 <script src="assets/gfmap-replay.js"></script>
 <script src="assets/gfnow.js"></script>
+<link rel="stylesheet" href="assets/gfpulse.css">
+<script src="assets/gfpulse.js"></script>
 <script src="assets/gfspa.js"></script>
 </head>
 <body data-section="spa" data-page="index.html" data-static>
@@ -176,12 +178,13 @@
     <header class="sec-head"><h2 id="h-piac">Piac és határok</h2><p class="sec-sub">Mennyibe kerül a villamos energia Magyarországon és a szomszédos zónákban, és mennyi lép át a határokon.</p></header>
     <header class="sub-head"><h3>Day-ahead ár Európában és a magyar határokon</h3></header>
     <div id="prHost"><p class="hint">Az árak betöltése…</p></div>
+    <section id="gfPriceCal" data-i18n-ignore hidden></section>
     <details class="mod-fold" open><summary>Európa: árak, termelés és trendek<small>55 zóna, havi trendek, napenergia, kacsagörbe</small></summary>
       <div class="mod" data-notitle data-hide="#cFmap" data-nav data-src="europa.html"></div></details>
     <details class="mod-fold" open><summary>Határkeresztező áramlások részletesen<small>határonként, egyvonalas séma</small></summary>
       <div class="mod" data-notitle data-hide="#heroCard,#cHuPrice,#schCard" data-src="hatarok.html"></div></details>
     <details class="mod-fold"><summary>Nemzetközi összehasonlítás<small>országok táblázata és rangsora</small></summary><div class="mod" data-notitle data-src="nemzetkozi.html"></div></details>
-    <section id="gfOutlook" data-i18n-ignore><p class="hint"></p></section>
+    <section id="gfOutlook" data-i18n-ignore hidden></section>
   </section>
 
   <section id="halozat" class="spa-sec" aria-labelledby="h-halozat">
