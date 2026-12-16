@@ -54,8 +54,11 @@
     const section = document.createElement("section");
     section.className = "gf-engineering";
     host.append(section);
-    let selected = "ccgt";
+    let selected = "ccgt", cleanup = null;
+    const defaults={ccgt:"2",nuclear:"1",hydro:"3",wind:"2",solar:"1",sub:"5",battery:"1"};
+    const states=Object.fromEntries(types.map(([id])=>[id,{view:id==="ccgt"?"flow":"original",part:defaults[id],animate:false,direction:"discharge"}]));
     function render() {
+      cleanup?.();cleanup=null;
       section.replaceChildren();
       const select = document.createElement("select");
       select.setAttribute("aria-label", tr("Technológia", "Technology"));
@@ -66,18 +69,53 @@
         render();
         section.querySelector("select").focus({ preventScroll: true });
       };
-      section.append(select);
+      const toolbar = document.createElement("div");
+      toolbar.className = "engineering-toolbar";
+      toolbar.append(select);
+      section.append(toolbar);
       const type = types.find((t) => t[0] === selected);
+      const state=states[selected];
       const h = document.createElement("h3");
       h.textContent = tr(type[1], type[2]);
-      section.append(h);
+      if (selected !== "ccgt") section.append(h);
+      if (selected === "ccgt" ? window.GFIsoCCGTFlow : window.GFIsoMotion) {
+        const modes = document.createElement("div");
+        modes.className = "engineering-modes";
+        modes.setAttribute("role", "group");
+        modes.setAttribute("aria-label", tr("Műszaki nézet", "Technical view"));
+        const basic=selected==="ccgt"?["flow","Folyamatábra","Flow diagram"]:["original","Eredeti műszaki ábra","Original technical view"];
+        for (const [id, hu, en] of [basic,["spatial","Animálható berendezésnézet","Animatable equipment view"]]) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.engView = id;
+          btn.setAttribute("aria-pressed", String(state.view === id));
+          btn.textContent = tr(hu,en);
+          btn.onclick = () => {
+            if (state.view === id) return;
+            state.view = id;
+            render();
+            section.querySelector('[data-eng-view="'+id+'"]').focus({preventScroll:true});
+          };
+          modes.append(btn);
+        }
+        toolbar.append(modes);
+      }
       const spatial = document.createElement("div");
       section.append(spatial);
-      window[type[3]]?.mount(spatial);
+      const options={defaultId:state.part,onSelect:id=>{state.part=id;},animate:state.animate,onAnimationChange:on=>{state.animate=on;}};
+      if (selected === "ccgt") {
+        const module = state.view === "flow" && window.GFIsoCCGTFlow ? window.GFIsoCCGTFlow : (window.GFIsoCCGTDetailed || window.GFIsoCCGT);
+        const dispose = module?.mount(spatial,options);
+        if(typeof dispose==="function")cleanup=dispose;
+      } else {
+        const animated=state.view==="spatial"&&!!window.GFIsoMotion;
+        window[type[3]]?.mount(spatial,{...options,animated});
+        if(animated)cleanup=window.GFIsoMotion.attach(spatial.firstElementChild,{...options,tech:selected,battery:selected==="battery",direction:state.direction,onDirectionChange:id=>{state.direction=id;}});
+      }
       if (selected === "sub") section.append(singleLine());
     }
     function onLanguage() {
-      if (!section.isConnected) return document.removeEventListener("gf-language", onLanguage);
+      if (!section.isConnected) { cleanup?.();return document.removeEventListener("gf-language", onLanguage); }
       render();
     }
     document.addEventListener("gf-language", onLanguage);

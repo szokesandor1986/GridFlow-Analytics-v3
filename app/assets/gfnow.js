@@ -6,26 +6,43 @@
   var N = {};
   function tr(hu, en) { return root.GFI18n?.language === "en" ? en : hu; }
   function num(v) { return typeof v === 'number' && isFinite(v); }
-  var NF0 = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 });
-  function f0(v) { return num(v) ? NF0.format(Math.round(v)) : "–"; }
-  function f3(v) { return num(v) ? new Intl.NumberFormat("hu-HU", { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(v) : "–"; }
+  // A számformátum a nyelvet követi (magyar: tizedesvessző; angol: tizedespont). A formázókat nyelvenként egyszer hozzuk létre.
+  var NFC = {};
+  function nfmt(lo, hi) { var loc = tr("hu-HU", "en-GB"), k = loc + lo + hi; return NFC[k] || (NFC[k] = new Intl.NumberFormat(loc, { minimumFractionDigits: lo, maximumFractionDigits: hi })); }
+  function f0(v) { return num(v) ? nfmt(0, 0).format(Math.round(v)) : "–"; }
+  function f3(v) { return num(v) ? nfmt(3, 3).format(v) : "–"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var hm = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  var dhm = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  var dateFormatters = {};
+  var dhm = { format: function (date) {
+    var locale = tr("hu-HU", "en-GB");
+    var fmt = dateFormatters[locale] || (dateFormatters[locale] = new Intl.DateTimeFormat(locale, { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
+    return fmt.format(date);
+  } };
 
-  // Magyar day-ahead ár az adott pillanatra (az utolsó rácspont, amely nem későbbi). {v, ts} vagy null.
+  // Delivery cadence changes at the local-day boundary where quarter-hour slots begin.
+  // Never reuse an earlier quote across a missing delivery slot.
   N.priceNow = function (D, nowMs, zone) {
     zone = zone || "HU";
-    var P = D && D.prices; if (!P || !P.ts || !P.zones || !P.zones[zone]) return null;
-    for (var i = Math.min(P.ts.length, P.zones[zone].length) - 1; i >= 0; i--) {
-      var t = Date.parse(P.ts[i]);
-      if (t <= nowMs) {
-        const step = P.ts.some(s => Date.parse(s) % 3600e3) ? 900e3 : 3600e3;
-        return nowMs - t < step && num(P.zones[zone][i]) ? { v: P.zones[zone][i], ts: P.ts[i] } : null;
-      }
-    }
-    return null;
+    var P = D?.prices, T = P?.ts;
+    if (!Number.isFinite(nowMs) || !Array.isArray(T) || !Array.isArray(P.zones?.[zone])) return null;
+    const H = 3600e3, Q = H / 4;
+    const date = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Budapest" });
+    const firstQuarter = T.find(s => Number.isFinite(Date.parse(s)) && Date.parse(s) % H !== 0 && Date.parse(s) % Q === 0);
+    const boundary = firstQuarter ? date.format(new Date(firstQuarter)) : null;
+    const step = boundary && date.format(new Date(nowMs)) >= boundary ? Q : H;
+    const start = Math.floor(nowMs / step) * step;
+    const i = T.findIndex(t => Date.parse(t) === start);
+    if (i < 0 || !num(P.zones[zone][i]) || T.some((t, j) => j !== i && Date.parse(t) === start)) return null;
+    return { v: P.zones[zone][i], ts: T[i], stepMinutes: step / 60000, end: new Date(start + step).toISOString() };
   };
+  function deliveryLabel(price) {
+    const dt = new Intl.DateTimeFormat(tr("hu-HU", "en-GB"), {
+      timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "shortOffset"
+    });
+    return dt.format(new Date(price.ts)) + " – " + dt.format(new Date(price.end)) +
+      " · " + (price.stepMinutes === 15 ? tr("15 perces ár", "15-min price") : tr("órás ár", "Hourly price"));
+  }
   // Árszín-skála: 0..1 a zónák közötti min–max szerint (egyszínű, sötétedő); null, ha nincs ár.
   N.priceScale = function (vals) {
     var a = vals.filter(num); if (!a.length) return function () { return null; };
@@ -56,7 +73,8 @@
   // Számjegyek szépen „beúsznak”: a kijelzett érték hu-HU formátumú szövegből olvasható vissza, és ugyanazzal a tizedesszámmal fut fel.
   // Csak vizuális átmenet a már lekért értékig; a végén mindig az eredeti szöveg áll, így semmilyen közbenső szám nem „adat”.
   N.parseHu = function (t) {
-    var x = String(t == null ? "" : t).replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
+    var raw = String(t == null ? "" : t).replace(/[\s\u00a0\u202f]/g, "");
+    var x = root.GFI18n?.language === "en" ? raw.replace(/,/g, "") : raw.replace(",", ".");
     return /^-?\d+(\.\d+)?$/.test(x) ? { v: parseFloat(x), d: (x.split(".")[1] || "").length } : null;
   };
   N.easeOut = function (t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return 1 - Math.pow(1 - t, 3); };
@@ -65,7 +83,7 @@
     var orig = q.nodeValue, p = N.parseHu(orig); if (!p) return false;
     var mm = root.matchMedia && root.matchMedia("(prefers-reduced-motion: no-preference)"); if (!mm || !mm.matches) return false;
     if (root.document && root.document.hidden) return false;
-    var fmt = new Intl.NumberFormat("hu-HU", { minimumFractionDigits: p.d, maximumFractionDigits: p.d }), t0 = null, done = false;
+    var fmt = nfmt(p.d, p.d), t0 = null, done = false;
     root.setTimeout(function () { done = true; q.nodeValue = orig; }, (ms || 800) + 250); // háttérlapon a rAF áll: az eredeti szöveg mindenképp visszakerül
     function step(ts) {
       if (done) return;
@@ -79,19 +97,131 @@
   };
 
   // ------------------------------------------------------------------ nézet
+  // Controls stay in the daily section; chart calculations are in GFDay.
+  function renderBattery(host, day, opts, selectComplete, demo) {
+    host.querySelectorAll(".chart").forEach(chart => chart._gfc?.ro?.disconnect());
+    host.replaceChildren();
+    function add(parent, tag, content, cls) {
+      const el = document.createElement(tag);
+      if (content != null) el.textContent = content;
+      if (cls) el.className = cls;
+      parent.append(el); return el;
+    }
+    add(host, "h3", tr("Akkumulátoros tárolás · csúcscsökkentés", "Battery storage · peak shaving"));
+    add(host, "p", tr("Számítás a kiválasztott nap közölt nettó terheléséből. Szemléltető forgatókönyv.",
+      "Calculated from the selected day's reported net load. Illustrative scenario.") + (demo ? " · DEMO" : ""), "now-detail-note");
+    const c = root.GFDay.batteryScenario(day, opts.power, opts.power * opts.hours);
+    if (!c) {
+      add(host, "p", tr("A szimulációhoz teljes nap szükséges, előrejelzett vagy hiányzó órák nélkül.",
+        "A complete day is required, without forecast or missing hours."));
+      const b = add(host, "button", tr("Legutóbbi teljes nap kiválasztása", "Select latest complete day"));
+      b.type = "button";
+      b.addEventListener("click", () => { if (!selectComplete()) {
+        b.disabled = true; b.textContent = tr("Nincs teljes nap", "No complete day available");
+      } });
+      return;
+    }
+    const controls = add(host, "div", null, "storage-controls");
+    function control(name, values, key, unit) {
+      const label = add(controls, "label", name);
+      const select = add(label, "select");
+      select.dataset.storage = key;
+      values.forEach(v => {
+        const opt = add(select, "option", v + " " + unit); opt.value = v;
+      });
+      select.value = opts[key];
+      select.addEventListener("change", () => {
+        opts[key] = Number(select.value);
+        renderBattery(host, day, opts, selectComplete, demo);
+        host.querySelector('[data-storage="' + key + '"]').focus({preventScroll:true});
+      });
+    }
+    control(tr("Teljesítmény ", "Power "), [100, 200, 500, 1000], "power", "MW");
+    control(tr("Tárolási idő ", "Duration "), [1, 2, 4, 8], "hours", "h");
+    add(controls, "span", f0(opts.power*opts.hours) + " MWh · " + tr("90% ciklushatásfok","90% round-trip efficiency"));
+    const metrics = add(host, "dl", null, "storage-metrics");
+    const metric = (label, value) => {
+      const cell = add(metrics, "div");
+      add(cell, "dt", label); add(cell, "dd", value);
+    };
+    metric(tr("Nettó terhelési csúcs", "Net load peak"), f0(c.peakBefore) + " → " + f0(c.peakAfter) + " MW");
+    metric(tr("Csúcs mérséklése", "Peak reduction"), f0(Math.max(0,c.peakBefore-c.peakAfter)) + " MW");
+    metric(tr("Töltés / kisütés", "Charge / discharge"), f0(c.charged) + " / " + f0(c.discharged) + " MWh");
+    metric(tr("Energiaveszteség", "Energy losses"), f0(Math.max(0,c.losses)) + " MWh");
+    const labels = day.ts.map(t => hm.format(new Date(t)));
+    const longLabel = i => dhm.format(new Date(day.ts[i])) + " / " + day.ts[i];
+    const charts = add(host,"div",null,"storage-charts");
+    const powerPane = add(charts,"div");
+    add(powerPane,"h4",tr("Órás nettó terhelés","Hourly net load"));
+    const chart = add(powerPane,"div"); chart.id = "nowStoragePower";
+    const series = [
+      {id:"baseline",label:tr("Nettó terhelés","Net load"),values:day.nl.values,color:"#84909d"},
+      {id:"adjusted",label:tr("Tárolóval","With battery"),values:c.residual,color:"#168779"}];
+    const exportLabel = day.day + tr(" · SZIMULÁCIÓ"," · SIMULATION") + (demo?" · DEMO":"");
+    root.GFChart.line(chart,{exportLabel,labels,longLabel,series,unit:"MW",title:tr("Órás nettó terhelés","Hourly net load"),height:215});
+    const socPane = add(charts,"div");
+    add(socPane,"h4",tr("Töltöttség az óra végén","End-of-hour state of charge"));
+    const soc = add(socPane,"div"); soc.id = "nowStorageSOC";
+    root.GFChart.line(soc,{exportLabel,labels,longLabel,series:[
+      {id:"soc",label:tr("Óra végi tárolt energia","End-of-hour stored energy"),values:c.stored,color:"#8170B0"},
+      {id:"capacity",label:tr("Energiakapacitás","Energy capacity"),values:day.ts.map(()=>opts.power*opts.hours),color:"#84909d",dash:"5 4"}
+    ],unit:"MWh",title:tr("Töltöttség","State of charge"),height:215,zero:true});
+    add(host,"p",tr("A modell 50%-os kezdő és záró töltöttséggel dolgozik; a legkisebb megvalósítható órás csúcsot a teljes nap ismeretében keresi. A teljesítmény- és energialimiteket, valamint a 90%-os ciklushatásfokot figyelembe veszi. Hálózati korlátok, tartalékok és piaci költségek nélkül.",
+      "Starts and ends at 50% state of charge; finds the lowest feasible hourly peak using full-day hindsight. Includes power and energy limits and 90% round-trip efficiency. Excludes grid limits, reserves and market costs.") + (demo?" · DEMO":""),"now-detail-note");
+  }
+
+  function renderCapture(host, c) {
+    host.replaceChildren();
+    function add(parent, tag, content) {
+      const el = document.createElement(tag);
+      if (content) el.textContent = content;
+      parent.append(el);
+      return el;
+    }
+    add(host, "h3", tr("Mennyit ért a napenergia a másnapi piacon?", "What was solar generation worth on the day-ahead market?"));
+    const coverage = c.paired + "/" + c.expected + tr(" közös óra", " paired hours");
+    if (c.weighted == null) {
+      add(host, "p", coverage + " · " + (c.paired < c.expected ?
+        tr("Az összehasonlításhoz válassz teljes napot.", "Select a complete day to compare prices.") :
+        tr("Teljes órasor és pozitív napi napenergia-termelés szükséges.", "A complete day with positive solar output is required.")));
+      return;
+    }
+    const fmt = v => nfmt(2, 2).format(Math.abs(v) < 0.005 ? 0 : v) + " €/MWh";
+    const lo = Math.min(0, c.average, c.weighted), hi = Math.max(0, c.average, c.weighted);
+    const scale = v => 100 * (v - lo) / (hi - lo || 1);
+    function row(name, v) {
+      const r = add(host, "div");
+      r.className = "capture-row";
+      add(r, "span", name);
+      const track = add(r, "span");
+      track.setAttribute("aria-hidden", "true");
+      track.style.setProperty("--zero", scale(0) + "%");
+      const bar = add(track, "i");
+      bar.style.left = scale(Math.min(0, v)) + "%";
+      bar.style.width = Math.abs(scale(v) - scale(0)) + "%";
+      add(r, "strong", fmt(v));
+    }
+    row(tr("Napi átlagár", "Daily mean price"), c.average);
+    row(tr("Napenergiával súlyozott ár", "Solar-weighted price"), c.weighted);
+    add(host, "p", tr("Eltérés a napi átlagtól ", "Difference from daily mean ") +
+      (c.delta >= 0.005 ? "+" : "") + fmt(c.delta) + " · " + coverage);
+    add(host, "small", tr("A magyar másnapi piac órás átlagárait a közölt órás naperőművi termeléssel súlyozzuk. A mutató a termelés időzítésének hatását becsüli.",
+      "Hourly Hungarian day-ahead prices are weighted by reported hourly solar output. This estimates the effect of generation timing."));
+  }
+
   N.mount = function (host) {
     host._nowAbort?.abort();
     const controller = host._nowAbort = new AbortController();
     host.innerHTML = '<div class="now dash">' +
-      '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
-      '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div></header>' +
+      '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-when" id="nowWhen"></p></div>' +
+      '<div class="dt-freq" id="dtFreq" aria-live="off"></div></header>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
       '<details class="panel now-detail"><summary id="nowDetailTitle">Részletes rendszerállapot</summary><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></details>' +
       '<nav class="dash-anchors" aria-label="Ugrás ezen a fejezeten belül"><a href="#nowMapBox">Térkép</a><a href="#nowSystemTitle">Termelés</a><a href="#nowDailyTitle">Napi elemzés</a><a href="#nowWatch">Figyelő</a></nav>' +
-      '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-map-heading"><h2>Magyarország energetikai térképe</h2><p>Erőművek · átviteli hálózat · fizikai határáramlások</p></div><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
+      '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-map-heading"><h2>Magyarország energetikai térképe</h2></div><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
       '<div id="nowMap"></div><ul class="dash-chips" id="nowChips" aria-label="Határáramlások országonként" hidden></ul><div id="nowGridLg"></div><ul class="gm-legend" id="nowLegend" aria-label="Jelmagyarázat"></ul><p class="gm-key" id="nowKey"></p></div>' +
       '<section class="panel now-system-panel" aria-labelledby="nowSystemTitle"><h2 id="nowSystemTitle">A rendszer összetevői</h2><div class="dt-pano" id="dtPano"></div><details class="now-more"><summary>Termelés és beépített teljesítmény technológiánként</summary><p class="now-detail-note" id="nowMixNote"></p><div class="now-mix" id="nowMix"></div></details></section>' +
-      '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><div id="nowEnergySummary" class="now-energy-summary"></div><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div id="nowRelations"></div><div id="nowCorrelation"></div></section>' +
+      '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><div id="nowEnergySummary" class="now-energy-summary"></div><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div id="nowRelations"></div><div id="nowBattery"></div><div id="nowCorrelation"></div></section>' +
       '<div class="watch panel" id="nowWatch" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div></div>';
     root.GFPlants3.shared().then(function (S) { if (!controller.signal.aborted) build(host, S, controller.signal); });
   };
@@ -111,16 +241,52 @@
     } else {
       row("Fogyasztás, termelés, import", "az ENTSO-E adatai most nem érhetők el", null, "");
     }
-    row("Day-ahead ár (HU)", price ? "HUPX/ENTSO-E, " + hm.format(new Date(price.ts)) : "ENTSO-E", price ? f0(price.v) : null, "€/MWh");
+    row("Day-ahead ár (HU)", price ? "HUPX/ENTSO-E, " + hm.format(new Date(price.ts)) : "ENTSO-E", price ? nfmt(2, 2).format(price.v) : null, "€/MWh");
     host.querySelector("#nowNums").innerHTML = rows.join("");
     // Operational values must remain exact throughout rendering; no numeric count-up.
     var when = host.querySelector("#nowWhen");
-    if (m) {
-      var lagH = (nowMs - Date.parse(m.ts)) / 36e5;
-      when.innerHTML = "A pillanatkép órája: <b>" + esc(dhm.format(new Date(m.ts))) + "</b> (budapesti idő)." +
-        (lagH > 3.5 ? ' <span class="lag">Az adat ' + Math.round(lagH) + " órával régebbi; a forrás késik.</span>" : " Az ENTSO-E a legutóbbi órát általában 1–2 órás késéssel közli.") +
-        (S.demo ? ' <b>DEMO adat: szintetikus, nem valós mérés.</b>' : "");
-    } else when.textContent = "";
+    function overview() {
+      const dt = new Intl.DateTimeFormat(tr("hu-HU", "en-GB"), {
+        timeZone: "Europe/Budapest", month: "short", day: "numeric", hourCycle: "h23",
+        hour: "2-digit", minute: "2-digit", timeZoneName: "shortOffset"
+      });
+      const missing = tr("nincs adat", "unavailable");
+      const stamp = iso => Number.isFinite(Date.parse(iso)) ? dt.format(new Date(iso)) : missing;
+      const minutes = Math.floor((nowMs - Date.parse(m?.ts)) / 60000);
+      const age = !Number.isFinite(minutes) ? "" : minutes < 0 ? tr("jövőbeli időpont", "future timestamp") :
+        Math.floor(minutes / 60) + tr(" ó ", " h ") + minutes % 60 + tr(" perce", " min ago");
+      const source = S.demo ? tr("DEMO · szintetikus adatok", "DEMO · synthetic data") :
+        S.origin === "v2" ? tr("V2-adatcsomag", "V2 snapshot") : tr("Helyi adatcsomag", "Local snapshot");
+      when.innerHTML = tr("Rendszermérleg", "System balance") + ' <b>' + esc(stamp(m?.ts)) + '</b>' +
+        (age ? ' · <span class="' + (minutes > 210 || minutes < 0 ? "lag" : "") + '">' + age + '</span>' : "") +
+        '<small>' + source + ' · ' + esc(stamp(E?.generated_utc)) + '</small>';
+      // Reformat actual numeric values, not previously formatted text, on language changes.
+      const kpiValues = m ? [
+        num(m.load) ? f0(m.load) : null,
+        m.genN ? f0(m.genTotal) : null,
+        m.net != null ? f0(m.netComplete ? Math.abs(m.net) : m.net) : null,
+        price ? nfmt(2, 2).format(price.v) : null
+      ] : [null, price ? nfmt(2, 2).format(price.v) : null];
+      host.querySelectorAll("#nowNums dd").forEach(function (dd, i) {
+        if (kpiValues[i] != null && dd.firstChild?.nodeType === 3) dd.firstChild.nodeValue = kpiValues[i];
+      });
+      const kpi = host.querySelector("#nowNums > div:last-child dt small");
+      if (kpi) {
+        const hour = price && price.stepMinutes === 15 && root.GFDay
+          ? root.GFDay.hourlyPrice(D, [new Date(Math.floor(Date.parse(price.ts)/3600e3)*3600e3).toISOString()])[0] : null;
+        kpi.textContent = price ? deliveryLabel(price) + (num(hour) ? " · " +
+          tr("Órás átlag: ", "Hourly average: ") + nfmt(2, 2).format(hour) + " €/MWh" : "") : "ENTSO-E";
+      }
+      const hz = host.querySelector("#dtFreq .dt-fv");
+      if (hz && m?.freq) hz.textContent = f3(m.freq.hz);
+      const freq = host.querySelector("#dtFreq .dt-fl");
+      if (freq) freq.textContent = tr("Frekvencia · percátlag", "Frequency · minute mean") + " · " + stamp(m?.freq?.ts) + " · " + (S.frequencyOrigin === "v2" ? tr("V2-adatcsomag", "V2 snapshot") : S.demo ? "DEMO" : tr("Helyi adatcsomag", "Local snapshot"));
+      host.querySelector("#nowMixNote").textContent = m ? dhm.format(new Date(m.ts)) + tr(" (budapesti idő) • ", " (Budapest time) • ") + m.genN + tr("/8 közölt csoport. Kihasználtság = közölt termelés / közölt beépített teljesítmény; nem rendelkezésre állás.", "/8 reported groups. Utilisation = reported generation / reported installed capacity; not availability.") + (S.demo ? " • DEMO" : "") : tr("Nincs megfelelő pillanatkép.", "No suitable snapshot.");
+      const chart = host.querySelector("#dtFreq svg");
+      if (chart) chart.setAttribute("aria-label", tr("Frekvencia percenként, az 50 Hz-es referencia szaggatott vonallal",
+        "Minute frequency values with a dashed 50 Hz reference line"));
+    }
+    document.addEventListener("gf-language", overview, { signal });
 
     // ---- azonos órarácsú számított műszaki mutatók
     var detail = host.querySelector("#nowDetail"), dr = [];
@@ -132,8 +298,8 @@
     var signed = function (v) { return num(v) ? (v > 0 ? "+" : "") + f0(v) : null; };
     metric("Határonkénti nettó behozatal összege", allBorders ? f0(m.imp) : null, "MW", "Pozitív irányú nettó határáramlások összege; 7/7 határ szükséges.");
     metric("Határonkénti nettó kivitel összege", allBorders ? f0(m.exp) : null, "MW", "Negatív irányú nettó határáramlások abszolút összege; 7/7 határ szükséges.");
-    metric("Nettó import / fogyasztás", allBorders && m.load > 0 ? new Intl.NumberFormat("hu-HU",{maximumFractionDigits:1}).format(100*m.net/m.load) : null, "%", "Számított arány; negatív érték nettó exportot jelent.");
-    metric("Közölt termelés / fogyasztás", m && m.genComplete && m.load > 0 ? new Intl.NumberFormat("hu-HU",{maximumFractionDigits:1}).format(100*m.genTotal/m.load) : null, "%", "Számított arány, nem önellátottsági mutató.");
+    metric("Nettó import / fogyasztás", allBorders && m.load > 0 ? nfmt(0,1).format(100*m.net/m.load) : null, "%", "Számított arány; negatív érték nettó exportot jelent.");
+    metric("Közölt termelés / fogyasztás", m && m.genComplete && m.load > 0 ? nfmt(0,1).format(100*m.genTotal/m.load) : null, "%", "Számított arány, nem önellátottsági mutató.");
     metric("Fogyasztási előrejelzés eltérése", m && num(m.load) && num(m.loadForecast) ? signed(m.load-m.loadForecast) : null, "MW", "Tényleges fogyasztás mínusz azonos órára közölt előrejelzés.");
     metric("Közölt adatok mérlegmaradéka", complete && num(m.load) && num(m.genTotal) && num(m.net) ? signed(m.load-m.genTotal-m.net) : null, "MW", "Fogyasztás − termelés − nettó import. Nem mért rendszerszintű szabályozási eltérés.");
     detail.innerHTML = dr.join("");
@@ -145,8 +311,8 @@
 
     // ---- technológiai teljesítmények, azonos pillanatkép
     var mix = host.querySelector("#nowMix");
-    var pct = new Intl.NumberFormat("hu-HU", {maximumFractionDigits:1});
-    host.querySelector("#nowMixNote").textContent = m ? dhm.format(new Date(m.ts)) + " (budapesti idő) • " + m.genN + "/8 közölt csoport. Kihasználtság = közölt termelés / közölt beépített teljesítmény; nem rendelkezésre állás." + (S.demo ? " • DEMO" : "") : "Nincs megfelelő pillanatkép.";
+    var pct = nfmt(0, 1);
+
     mix.innerHTML = m ? m.gen.map(function(g) {
       var cap = num(g.installed) && g.installed > 0 ? g.installed : null;
       var ratio = cap != null && num(g.mw) ? 100*g.mw/cap : null;
@@ -161,6 +327,16 @@
       days.forEach(function(day) { var opt = document.createElement("option"); opt.value = day.day; opt.textContent = day.day; sel.appendChild(opt); });
       sel.value = root.GFDay.localDate(m ? m.ts : new Date(nowMs).toISOString());
       if (!sel.value) sel.selectedIndex = days.length-1;
+      const storageOpts = {power:500,hours:2};
+      function selectComplete() {
+        for (const item of days.slice().reverse()) {
+          const candidate = root.GFDay.build(E,D,item.day);
+          if (root.GFDay.batteryScenario(candidate, storageOpts.power, storageOpts.power*storageOpts.hours)) {
+            sel.value = item.day; drawDay(); return true;
+          }
+        }
+        return false;
+      }
       function drawDay() {
         var tr=function(a,b){return root.GFI18n && root.GFI18n.language==='en'?b:a;};
         var day = root.GFDay.build(E,D,sel.value);
@@ -173,8 +349,10 @@
           {id:"gen",label:tr("Közölt termelés (8/8)","Reported generation (8/8)"),values:total,color:"#168779"},
           {id:"net",label:tr("Nettó import (+) / export (−)","Net imports (+) / exports (−)"),values:day.netImport,color:"#CE9069"}
         ];
-        var expected=0, base=Date.parse(sel.value+"T00:00:00Z");
-        for(var k=-3;k<27;k++){if(root.GFDay.localDate(new Date(base+k*3600000).toISOString())===sel.value)expected++;}
+        const capture = root.GFDay.solarCapture(day);
+        const expected = capture.expected;
+        renderCapture(host.querySelector("#nowSolarValue"), capture);
+        renderBattery(host.querySelector("#nowBattery"), day, storageOpts, selectComplete, S.demo);
         var actualCount=day.load.actual.filter(num).length;
         note.textContent = sel.value+" • "+day.n+"/"+expected+tr(" órás időpont, "," hourly slots, ")+actualCount+tr(" közölt fogyasztási érték"," reported load values")+(day.n<expected||actualCount<expected?tr(" • Részleges nap"," • Partial day"):"")+tr(" • Órás adatok • budapesti idő • hiányzó érték: megszakított görbe • ár: órás átlag"," • Hourly data • Budapest time • missing values: gaps • price: hourly average") + (S.demo ? " • DEMO" : "");
         var energy=root.GFDay.energySummary(day), eh=host.querySelector("#nowEnergySummary");
@@ -234,20 +412,23 @@
     // ---- frekvencia: nagy szám, állapotszöveg és az utolsó órák vonala (percátlagok)
     var dtf = host.querySelector("#dtFreq");
     if (dtf) {
-      var mn = F && F.minute && F.minute.mean, vals = [];
-      if (mn) for (var qi = Math.max(0, mn.length - 240); qi < mn.length; qi++) if (num(mn[qi])) vals.push(mn[qi]);
+      const series = F?.minute?.mean?.slice(-240) || [];
+      const vals = series.filter(num);
       var hz = m && m.freq ? m.freq.hz : null, dev = hz != null ? hz - 50 : null;
       var stTxt = hz == null ? "nincs adat" : Math.abs(dev) <= 0.05 ? "normál sávban" : dev > 0 ? "a normál sáv fölött" : "a normál sáv alatt";
       var sv = "";
       if (vals.length > 3) {
         var lo = Math.min(50 - 0.1, Math.min.apply(null, vals)), hi = Math.max(50 + 0.1, Math.max.apply(null, vals)), W2 = 520, H2 = 44;
-        var pts = vals.map(function (v, i) { return (i * W2 / (vals.length - 1)).toFixed(1) + "," + (H2 - 3 - (v - lo) / (hi - lo) * (H2 - 6)).toFixed(1); }).join(" ");
+        var pts = series.map(function (v, i) {
+          if (!num(v)) return "";
+          return (i && num(series[i - 1]) ? "L" : "M") + (i * W2 / (series.length - 1)).toFixed(1) + "," + (H2 - 3 - (v - lo) / (hi - lo) * (H2 - 6)).toFixed(1); }).join(" ");
         var y50 = (H2 - 3 - (50 - lo) / (hi - lo) * (H2 - 6)).toFixed(1);
-        sv = '<svg class="dt-spark" viewBox="0 0 ' + W2 + " " + H2 + '" preserveAspectRatio="none" role="img" aria-label="A hálózati frekvencia percátlaga az elmúlt ' + Math.round(vals.length / 60) + ' órában"><line x1="0" x2="' + W2 + '" y1="' + y50 + '" y2="' + y50 + '" class="z" vector-effect="non-scaling-stroke"/><polyline points="' + pts + '" vector-effect="non-scaling-stroke"/></svg>';
+        sv = '<svg class="dt-spark" viewBox="0 0 ' + W2 + " " + H2 + '" preserveAspectRatio="none" role="img"><line x1="0" x2="' + W2 + '" y1="' + y50 + '" y2="' + y50 + '" class="z" vector-effect="non-scaling-stroke"/><path d="' + pts + '" vector-effect="non-scaling-stroke"/></svg>';
       }
       dtf.innerHTML = '<div class="dt-fh"><span class="dt-fv' + (hz == null ? " nd" : "") + '">' + (hz != null ? f3(hz) : "–") + '</span><span class="dt-fu">Hz</span><span class="dt-fs' + (hz != null && Math.abs(dev) > 0.05 ? " warn" : "") + '">' + esc(stTxt) + '</span></div>' + sv +
-        '<p class="dt-fl">Frekvencia: a hálózat szívverése; 50 Hz körül kell maradnia (normál sáv ±50 mHz). Vonal: az utolsó órák percátlaga.</p>';
+        '<p class="dt-fl"></p>';
     }
+    overview();
 
     // ---- térkép
     var mapHost = host.querySelector("#nowMap");
@@ -423,14 +604,14 @@
       if (!zones.some(function (z) { return vals[z]; })) { host.innerHTML = '<p class="hint">A zónaárak most nem érhetők el.</p>'; return; }
       var sc = N.priceScale(zones.map(function (z) { return vals[z] && vals[z].v; }));
       var ranked = zones.slice().sort(function (a, b) { return (vals[b] ? vals[b].v : -1e9) - (vals[a] ? vals[a].v : -1e9); });
-      var when = vals.HU ? vals.HU.ts : (zones.map(function (z) { return vals[z] && vals[z].ts; }).filter(Boolean)[0]);
+      var when = vals.HU || zones.map(z => vals[z]).find(Boolean);
       host.innerHTML = '<div class="pr-wrap"><div class="pr-map" id="prMap"></div><div class="pr-side"><ol class="pr-list">' +
         ranked.map(function (z) {
           var t = sc(vals[z] && vals[z].v);
           return '<li class="' + (z === "HU" ? "pr-hu" : "") + '"><span class="pn">' + esc(names[z]) + '</span><span class="pv">' + (vals[z] ? f0(vals[z].v) + "<small>€/MWh</small>" : "nincs adat") + "</span>" +
             '<span class="pb" aria-hidden="true"><i style="width:' + (t == null ? 0 : Math.round(8 + 92 * t)) + '%"></i></span></li>';
         }).join("") + "</ol>" +
-        '<p class="pr-note">Day-ahead ár: a másnapi piacon egy órára előre kialkudott ár; ez nem a mai tényleges költség. Időpont: ' + (when ? esc(dhm.format(new Date(when))) + " (budapesti idő)" : "–") + ". Forrás: ENTSO-E Transparency Platform." +
+        '<p class="pr-note">Day-ahead ár: a másnapi aukció adott szállítási időszakára kialkudott ár; ez nem a lakossági tarifa. Időszak: ' + (when ? esc(deliveryLabel(when)) + " (budapesti idő)" : "–") + ". Forrás: ENTSO-E Transparency Platform." +
         " A színt és a sávot a hat zóna legolcsóbbja és legdrágábbja közé skálázzuk, ezért csak a zónák egymáshoz mért helyzetét mutatják." + (S.demo ? " <b>DEMO adat.</b>" : "") + "</p></div></div>";
       var map = root.GFMap.create(host.querySelector("#prMap"), { label: "Day-ahead zónaárak Magyarország és a szomszédai szerint", cities: false, counties: false, rivers: false });
       if (!map) return;

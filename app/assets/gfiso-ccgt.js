@@ -87,8 +87,8 @@
     [[1,-52,60,68],[2,76,70,52],[3,210,60,62],[4,328,40,52],[5,187,-150,90],[6,360,120,46],[7,215,165,56],[8,415,-6,34],[9,70,170,38]].forEach(a=>{s+=mark(String(a[0]),...a.slice(1));});
     return s;
   }
-  function mount(host){
-    mountScene(host,{cls:"gfiso-ccgt",title:["Kombinált ciklusú erőmű – térbeli berendezésnézet","Combined-cycle plant – spatial equipment view"],parts,scene,viewBox,narrowBox:"150 -75 720 548",narrowMin:600,minWidth:620,defaultId:"2",
+  function mount(host, options={}){
+    mountScene(host,{cls:"gfiso-ccgt",title:["Kombinált ciklusú erőmű – térbeli berendezésnézet","Combined-cycle plant – spatial equipment view"],parts,scene,viewBox,narrowBox:"150 -75 720 548",narrowMin:600,minWidth:620,defaultId:options.defaultId||"2",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet, általános egytengelyes elrendezés. Nem konkrét erőmű, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, generic single-shaft arrangement. Not a specific plant, not operational data and not a switching instruction."]});
   }
   root.GFIsoCCGT={mount,scene,parts,viewBox};

@@ -172,6 +172,65 @@
   }
 };
   var SHORT = { nuclear: "Atomerőmű", gas: "Gáztüzelésű", coal: "Széntüzelésű", solar: "Naperőmű", wind: "Szélerőmű", bio: "Biomassza", hydro: "Vízerőmű", storage: "Tároló", other: "Geotermikus" };
+  // Only the hosted preview can read the sibling site's published JSON.
+  // Never update a single half of the balance; frequency has its own clock.
+  function hostedPreview() {
+    return location.origin === "https://szokesandor1986.github.io" &&
+      location.pathname.startsWith("/GridFlow-Analytics-v3/");
+  }
+
+  async function preferRecent(s) {
+    if (s.demo || !hostedPreview() || !root.GFSystem) return s;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    const read = name => GF.getJson("/GridFlow-Analytics-v2/" + name + ".json", { signal: controller.signal });
+    const stamp = doc => Date.parse(doc?.generated_utc);
+    const now = Date.now();
+    const newer = (doc, old) => !doc?.demo && stamp(doc) <= now &&
+      (!Number.isFinite(stamp(old)) || stamp(doc) > stamp(old));
+    try {
+      // Frequency updates independently from the slower system-balance publication.
+      const pair = read("status").then(status =>
+        newer(status, s.D) && newer(status, s.E)
+          ? Promise.all([read("data").catch(() => null), read("engineer").catch(() => null)])
+          : [null, null]).catch(() => [null, null]);
+      const [[D, E], F] = await Promise.all([pair, read("frequency").catch(() => null)]);
+      const out = { ...s };
+      if (newer(F, s.F) && Array.isArray(F.minute?.mean) && F.minute.step === 60) {
+        const last = f => {
+          const a = f?.minute?.mean;
+          if (!Array.isArray(a)) return -Infinity;
+          for (let i = a.length - 1; i >= 0; i--) {
+            if (Number.isFinite(a[i])) return Date.parse(f.minute.t0) + i * (f.minute.step || 60) * 1000;
+          }
+          return -Infinity;
+        };
+        const end = last(F);
+        if (end > last(s.F) && end <= now) { out.F = F; out.frequencyOrigin = "v2"; }
+      }
+      const validGrid = a => Array.isArray(a) && a.length > 0 &&
+        a.every((t, i) => Number.isFinite(Date.parse(t)) && (!i || Date.parse(t) > Date.parse(a[i-1])));
+      if (!newer(D, s.D) || !newer(E, s.E) || Math.abs(stamp(D) - stamp(E)) > 15 * 60000 ||
+          !validGrid(D.hourly_ts) || !Array.isArray(D.borders) ||
+          !validGrid(D.prices?.ts) || !Array.isArray(D.prices?.zones?.HU) ||
+          D.prices.ts.length !== D.prices.zones.HU.length ||
+          !validGrid(E.hourly_ts) || !Array.isArray(E.load?.actual) ||
+          E.hourly_ts.length !== E.load.actual.length || !E.generation) return out;
+      const before = root.GFSystem.model({ D: s.D, E: s.E, nowMs: now });
+      const next = root.GFSystem.model({ D, E, nowMs: now });
+      if (!next || !(Date.parse(next.ts) <= now) || !D.hourly_ts.includes(next.ts) ||
+          (before && (Date.parse(next.ts) < Date.parse(before.ts) ||
+           next.genN < before.genN || next.netKnown < before.netKnown))) return out;
+      const currentPrice = root.GFNow?.priceNow;
+      if (currentPrice && currentPrice(s.D, now) && !currentPrice(D, now)) return out;
+      return { ...out, D, E, ref: D.generated_utc, origin: "v2" };
+    } catch (_) {
+      return s;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   P3.shared = function () {
     if (cache) return cache;
     var demo = /[?&]demo\b/.test(location.search);
@@ -181,7 +240,9 @@
       var ref = (r[0] && r[0].generated_utc) || (r[1] && r[1].generated_utc);
       var X = r[4]; if (!demo && X && X.demo) X = null; // demo-fájl soha nem jelenhet meg valós módban
       return { D: r[0], E: r[1], F: r[2], H: r[3], X: X, P: r[5], demo: demo || !!((r[0] && r[0].demo) || (r[1] && r[1].demo)), ref: ref, nowMs: demo && ref ? Date.parse(ref) : Date.now() };
-    });
+    }).then(preferRecent);
+    // Later-loaded panels must use the same selected balance as the overview.
+    if (!demo && hostedPreview()) GF.overviewSnapshot = cache;
     return cache;
   };
 

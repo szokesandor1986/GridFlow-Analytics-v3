@@ -23,6 +23,14 @@ ok(N.priceNow(DD, Date.parse("2026-11-24T10:35:00Z"), "AT").v === 99, "másik z�
 ok(N.priceNow(DD, 0, "XX") === null && N.priceNow(null, 0) === null && N.priceNow({}, 0) === null, "ismeretlen zóna vagy hiányzó adat: null");
 ok(N.priceNow({ prices: { ts: T, zones: { HU: [-12, 0, 5, 7] } } }, Date.parse("2026-11-24T10:20:00Z")).v === 0, "a 0 €/MWh valódi ár, nem hiány");
 
+const mixed = {prices:{ts:["2026-11-23T10:00:00Z",...T],zones:{HU:[80,100,110,null,130]}}};
+ok(N.priceNow(mixed,Date.parse("2026-11-23T10:45:00Z")).stepMinutes===60,"régi órás ár nem válik negyedórássá");
+const q=N.priceNow(mixed,Date.parse("2026-11-24T10:20:00Z"));
+ok(q.stepMinutes===15&&Date.parse(q.end)===Date.parse(T[2]),"negyedórás időszak vége");
+ok(N.priceNow({prices:{ts:[T[0],T[0],T[1]],zones:{HU:[1,2,3]}}},Date.parse(T[0]))===null,"duplikált ár nem választható");
+ok(N.priceNow({prices:{ts:[T[0],T[2]],zones:{HU:[1,2]}}},Date.parse(T[1]))===null,"hiányzó negyedóra nem tölthető előző árral");
+ok(N.priceNow(DD,NaN)===null,"érvénytelen lekérdezési időpont");
+
 // ---- árskála
 const sc = N.priceScale([10, 20, null, 30]);
 ok(sc(10) === 0 && sc(30) === 1 && sc(20) === 0.5 && sc(null) === null && sc(undefined) === null, "a skála a legolcsóbb és a legdrágább zóna közé esik, hiányra null");

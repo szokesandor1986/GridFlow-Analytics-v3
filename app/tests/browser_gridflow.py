@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -38,8 +38,47 @@ def check(browser, url, width, theme):
         assert not errors, errors
 
     settle()
+    assert "reported groups" in loc("#nowMixNote").text_content()
+    assert "not availability" in loc("#nowMixNote").text_content()
+    if out:
+        p.evaluate("window.scrollTo(0,0)")
+        p.screenshot(path=str(Path(out) / f"{width}-{theme}-overview-en.png"), animations="disabled")
+    p.evaluate("GFI18n.set('hu')")
+    settle()
+    assert "közölt csoport" in loc("#nowMixNote").text_content()
+    assert "-6,91" in loc("#nowNums > div:last-child dd").text_content()
+    if out:
+        p.evaluate("window.scrollTo(0,0)")
+        p.screenshot(path=str(Path(out) / f"{width}-{theme}-overview-hu.png"), animations="disabled")
+    p.evaluate("GFI18n.set('en')")
+    settle()
+    assert "reported groups" in loc("#nowMixNote").text_content()
+    assert "-6.91" in loc("#nowNums > div:last-child dd").text_content()
     assert "reported generation and unit data" in loc("#eromuvek .sec-sub").first.text_content()
     assert "Gas storage, cross-border gas flows" in loc("#gaz .sec-sub").first.text_content()
+    assert "System balance" in loc("#nowWhen").inner_text()
+    assert "DEMO" in loc("#nowWhen").inner_text()
+    assert "Frequency" in loc("#dtFreq .dt-fl").inner_text()
+    assert "GMT" in loc("#nowNums > div:last-child dt small").inner_text()
+    assert "15-min price" in loc("#nowNums > div:last-child dt small").inner_text()
+    assert "Hourly average" in loc("#nowNums > div:last-child dt small").inner_text()
+    if width == 1440:
+        assert loc("#nowMap").bounding_box()["y"] < 800
+    selected_day = loc("#nowDaySelect").input_value()
+    loc("#nowDaySelect").select_option("2026-11-22")
+    assert loc("#nowSolarValue .capture-row").count() == 2
+    assert "24/24 paired hours" in loc("#nowSolarValue").inner_text()
+    snapshot("#nowSolarValue", "solar-price")
+    assert loc("#nowBattery [data-storage=power]").input_value() == "500"
+    assert loc("#nowStoragePower svg").count() > 0
+    assert "State of charge" in loc("#nowStorageSOC").get_attribute("aria-label")
+    loc("#nowBattery [data-storage=power]").select_option("200")
+    assert "400 MWh" in loc("#nowBattery .storage-controls").inner_text()
+    assert loc("#nowBattery [data-storage=power]").input_value() == "200"
+    settle()
+    snapshot("#nowBattery", "battery")
+    loc("#nowBattery [data-storage=power]").select_option("500")
+    loc("#nowDaySelect").select_option(selected_day)
     snapshot("#nowMapBox", "map")
     loc("#nowWatch summary").first.click()
     p.wait_for_selector("#nowWatch .fg-how", state="attached")
@@ -52,6 +91,9 @@ def check(browser, url, width, theme):
     snapshot("#nowWatch", "monitor")
     p.evaluate("GFI18n.set('hu')")
     assert "Nem tervezett kiesés" in loc("#nowWatch").inner_text()
+    assert "Rendszermérleg" in loc("#nowWhen").inner_text()
+    assert "Frekvencia" in loc("#dtFreq .dt-fl").inner_text()
+    assert "közös óra" in loc("#nowSolarValue").inner_text()
     assert "érvényes óra" in loc("#nowEnergySummary").inner_text()
     assert "Napi termelési szerkezet" in loc("#nowGenerationSummary").inner_text()
     assert "névleges" in loc("#nowMap .gm-p").first.get_attribute("aria-label").lower()
@@ -104,6 +146,8 @@ def check(browser, url, width, theme):
     loc("#pmRange").wait_for()
     loc('#prHost [data-t="delta"]').click()
     interval = loc("#pmRange").input_value()
+    assert "Hourly price" in loc("#pmSel .sub").inner_text()
+    assert "hourly prices" in loc("#pmSrc").inner_text()
     assert "Physical flows and market constraints require separate data." in loc("#pmHelp").inner_text()
     assert loc("#pmPlay").get_attribute("aria-label") == "Play"
     p.evaluate("GFI18n.set('hu')")
@@ -156,12 +200,15 @@ def check(browser, url, width, theme):
     lng = loc('#gzHost [data-t="lng"]')
     pipes = loc('#gzHost [data-t="pipes"]')
     assert "Countries ranked by storage fullness" in loc("#gzRank").inner_text()
+    from playwright.sync_api import expect
+    expect(loc('#gzMap .gm-eun[data-c="GB"]')).to_have_text("United Kingdom")
     loc('#gzRank [data-c="DE"]').click()
     assert loc("#gzSel h3").inner_text() == "Germany"
     loc("#gzRange").press("ArrowLeft")
     gas_day = loc("#gzRange").input_value()
     p.evaluate("GFI18n.set('hu')")
     assert loc("#gzSel h3").inner_text() == "Németország"
+    assert loc('#gzMap .gm-eun[data-c="GB"]').text_content() == "Egyesült Királyság"
     assert storage.get_attribute("aria-pressed") == "true"
     assert loc("#gzRange").input_value() == gas_day
     p.evaluate("GFI18n.set('en')")
@@ -190,6 +237,23 @@ def check(browser, url, width, theme):
     assert "synthetic demo data" in loc("#gzSrc").inner_text()
     settle()
     snapshot("#gzHost", "gas-pipes")
+    gas_link = loc("#gzRelation")
+    gas_link.get_by_role("button", name="Load analysis").click()
+    gas_link.locator("#gzLink-generation svg").first.wait_for()
+    assert "90/90 complete common gas days" in gas_link.inner_text()
+    assert gas_link.locator(".gaslink-grid .chart").count() == 4
+    assert gas_link.locator(".gaslink-table tbody tr").count() == 6
+    settle()
+    snapshot("#gzRelation", "gas-weather-generation")
+    p.evaluate("GFI18n.set('hu')")
+    assert "90/90 teljes közös gáznap" in gas_link.inner_text()
+    assert "Hőmérséklet / nettó kivétel" in gas_link.inner_text()
+    p.evaluate("GFI18n.set('en')")
+    gas_link.locator("select").select_option("30")
+    gas_link.get_by_role("button", name="Load analysis").click()
+    gas_link.locator("#gzLink-generation svg").first.wait_for()
+    assert "30/30 complete common gas days" in gas_link.inner_text()
+    settle()
     network = loc("#halozat")
     assert "How the grid balances generation and demand" in network.locator(".sec-sub").inner_text()
     assert "Generation and demand (ENTSO-E)" in network.locator(".sec-data").inner_text()
@@ -295,6 +359,111 @@ def check(browser, url, width, theme):
             assert loc(".gf-engineering svg[role=group] g[role=button]").count() == parts, tech
         if width == 1440:
             snapshot(".gf-engineering", tech)
+        if tech == "ccgt":
+            assert loc('.gf-engineering [data-eng-view="flow"]').get_attribute("aria-pressed") == "true"
+            panel = loc(".gfiso-ccgt-flow")
+            assert panel.locator("svg g[role=button]").count() == 9
+            assert panel.locator('svg [data-flow="steam"][data-link="steam-turbine-condenser"]').count() == 1
+            assert panel.locator('svg [data-flow="water"][data-link="pumps-hrsg"]').count() == 1
+            panel.locator('button[data-id="5"]').click()
+            assert "Heat recovery steam generator" in panel.locator("[aria-live=polite]").inner_text()
+            assert panel.locator("svg").get_attribute("viewBox") == "0 0 1040 610"
+            if width < 500:
+                assert panel.locator(".iso-flow-scroll").evaluate("e=>e.scrollLeft") > 0
+            settle()
+            snapshot(".gf-engineering", "ccgt-flow-en")
+            p.evaluate("GFI18n.set('hu')")
+            assert loc('.gf-engineering [data-eng-view="flow"]').get_attribute("aria-pressed") == "true"
+            assert panel.locator('button[data-id="5"]').get_attribute("aria-pressed") == "true"
+            assert "Hőhasznosító kazán" in panel.locator("[aria-live=polite]").inner_text()
+            settle()
+            snapshot(".gf-engineering", "ccgt-flow-hu")
+            p.evaluate("GFI18n.set('en')")
+            loc('.gf-engineering [data-eng-view="spatial"]').click()
+            assert loc('.gfiso-ccgt button[data-id="5"]').get_attribute("aria-pressed") == "true"
+            detailed = loc(".ccgt-detailed")
+            toggle = detailed.locator('[data-ccgt-animation="toggle"]')
+            expect(toggle).to_be_disabled()
+            assert detailed.locator('[data-ccgt-rotor="shaft"]').count() == 22
+            assert detailed.locator('[data-ccgt-rotor="fan"]').count() == 1
+            assert detailed.locator('[data-ccgt-route="steam"]').count() == 2
+            settle()
+            if width == 1440:
+                snapshot(".gf-engineering", "ccgt-detailed")
+                p.emulate_media(reduced_motion="no-preference")
+                expect(toggle).to_be_enabled()
+                toggle.click()
+                detailed.locator("svg").scroll_into_view_if_needed()
+                expect(toggle).to_have_attribute("aria-pressed", "true")
+                rotor = detailed.locator('[data-ccgt-rotor="shaft"]').first
+                expect(rotor).to_have_css("animation-play-state", "running")
+                before = rotor.evaluate("e=>getComputedStyle(e).transform")
+                p.wait_for_function("(old)=>getComputedStyle(document.querySelector('[data-ccgt-rotor=shaft]')).transform!==old", arg=before)
+                toggle.click()
+                expect(toggle).to_have_attribute("aria-pressed", "false")
+                expect(rotor).to_have_css("animation-play-state", "paused")
+                p.emulate_media(reduced_motion="reduce")
+                expect(toggle).to_be_disabled()
+            settle()
+        else:
+            assert loc('.gf-engineering [data-eng-view="original"]').get_attribute("aria-pressed") == "true"
+            original = loc(".gf-engineering svg[role=group]")
+            assert original.locator("[data-iso-rotor], [data-iso-route]").count() == 0
+            chosen = loc(".gf-engineering button[data-id]").last
+            part_id = chosen.get_attribute("data-id")
+            chosen.click()
+            loc('.gf-engineering [data-eng-view="spatial"]').click()
+            panel = loc(".gfiso-animated")
+            expect(panel.locator(f'button[data-id="{part_id}"]')).to_have_attribute("aria-pressed", "true")
+            toggle = panel.locator('[data-iso-animation="toggle"]')
+            expect(toggle).to_be_disabled()
+            assert panel.locator('[data-iso-route]').count() > 0
+            rotor_count = {"nuclear": 22, "hydro": 1, "wind": 1, "solar": 2, "sub": 0, "battery": 10}[tech]
+            assert panel.locator('[data-iso-rotor]').count() == rotor_count
+            if tech == "sub":
+                assert loc(".gf-engineering .engineering-scroll svg").get_attribute("viewBox") == "0 0 640 300"
+            if tech == "battery":
+                expect(panel.locator('[data-iso-direction="discharge"]')).to_have_attribute("aria-pressed", "true")
+                panel.locator('[data-iso-direction="charge"]').click()
+                expect(panel).to_have_attribute("data-iso-direction", "charge")
+                expect(panel.locator('[data-iso-direction="charge"]')).to_have_attribute("aria-pressed", "true")
+            settle()
+            if width == 1440:
+                snapshot(".gf-engineering", tech + "-animated")
+                p.evaluate("GFI18n.set('hu')")
+                expect(loc('.gf-engineering [data-eng-view="spatial"]')).to_have_attribute("aria-pressed","true")
+                expect(toggle).to_have_text("Animáció indítása")
+                expect(panel.locator(f'button[data-id="{part_id}"]')).to_have_attribute("aria-pressed","true")
+                if tech == "battery":
+                    expect(panel.locator('[data-iso-direction="charge"]')).to_have_text("Töltés")
+                    expect(panel).to_have_attribute("data-iso-direction","charge")
+                p.evaluate("GFI18n.set('en')")
+                p.emulate_media(reduced_motion="no-preference")
+                expect(toggle).to_be_enabled()
+                toggle.click()
+                panel.locator("svg").scroll_into_view_if_needed()
+                expect(toggle).to_have_attribute("aria-pressed","true")
+                current=panel.locator('[data-iso-route]').first
+                expect(current).to_have_css("animation-play-state","running")
+                expect(current).to_have_css("opacity","1")
+                if tech == "battery":
+                    expect(current).to_have_css("animation-direction","reverse")
+                    panel.locator('[data-iso-direction="discharge"]').click()
+                    expect(current).to_have_css("animation-direction","normal")
+                if rotor_count:
+                    rotor = panel.locator('[data-iso-rotor]').first
+                    expect(rotor).to_have_css("animation-play-state","running")
+                    before = rotor.evaluate("e=>getComputedStyle(e).transform")
+                    p.wait_for_function("(old)=>getComputedStyle(document.querySelector('[data-iso-rotor]')).transform!==old",arg=before)
+                toggle.click()
+                expect(current).to_have_css("animation-play-state","paused")
+                expect(current).to_have_css("opacity","0")
+                p.emulate_media(reduced_motion="reduce")
+                expect(toggle).to_be_disabled()
+            loc('.gf-engineering [data-eng-view="original"]').click()
+            assert original.locator("[data-iso-rotor], [data-iso-route]").count() == 0
+            expect(loc(f'.gf-engineering button[data-id="{part_id}"]')).to_have_attribute("aria-pressed","true")
+            settle()
     loc("#gfHistoryCompare input").fill("2025")
     loc("#gfHistoryCompare > button").click()
     p.wait_for_selector(".history-coverage tr", state="attached")
@@ -335,7 +504,9 @@ def check(browser, url, width, theme):
 if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        browser = pw.chromium.launch(channel=os.getenv("GRIDFLOW_CHROME", "chrome"), headless=True)
+        browser = pw.chromium.launch(
+            executable_path=os.getenv("GRIDFLOW_BROWSER_PATH") or None,
+            channel=os.getenv("GRIDFLOW_CHROME") or None, headless=True)
         for width in (1440, 390, 320):
             for theme in ("dark", "light"):
                 check(browser, f"http://127.0.0.1:{server.server_port}/", width, theme)

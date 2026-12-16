@@ -38,9 +38,11 @@ node tests/test_gfmap.js
 node tests/test_gffield.js
 node tests/test_gfwx3.js
 node tests/test_gfgas3.js
+node tests/test_gfgaslink.js
 node tests/test_gfmarket3.js
 python -I tests/test_gasbuild.py
 node tests/test_gfplants3.js
+node tests/test_gffresh.js
 node tests/test_gfoutage.js
 node tests/test_gfcnec.js
 node tests/test_gftour.js
@@ -53,4 +55,7 @@ node tests/test_gfsystem.js
 node tests/test_gfsankey.js
 node tests/test_gfalert.js
 node tests/test_gfiso.js
+node tests/test_gfiso_ccgt_flow.js
+node tests/test_gfiso_ccgt_detailed.js
+node tests/test_gfiso_motion.js
 node tests/test_map_replay.js
