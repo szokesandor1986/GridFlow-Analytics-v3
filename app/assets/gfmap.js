@@ -410,7 +410,7 @@
         var c = E.countries[k];
         el("path", { d: c.d, class: "gm-eu" + (k === "HU" ? " gm-eu-hu" : ""), "data-c": k }, L.europe);
         if (c.lx == null) return;
-        var t = el("text", { x: c.lx, y: c.ly, class: "gm-eun" + (k === "HU" ? " gm-eun-hu" : ""), "text-anchor": "middle" }, L.labels); t.textContent = c.n;
+        var t = el("text", { x: c.lx, y: c.ly, class: "gm-eun" + (k === "HU" ? " gm-eun-hu" : ""), "data-c": k, "text-anchor": "middle" }, L.labels); t.textContent = c.n;
       });
       gEU = el("g", { class: "gm-grid-eu" }, L.grid); L.grid.insertBefore(gEU, L.grid.firstChild);
       drawLevels(E.levels, gEU);

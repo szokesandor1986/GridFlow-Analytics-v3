@@ -218,6 +218,12 @@
     function iso() { return st.iso || dates[dates.length - 1]; }
 
     // ---- térkép: országok színezése
+    function localiseCountryLabels() {
+      map.svg.querySelectorAll(".gm-cn[data-c], .gm-eun[data-c]").forEach(function (label) {
+        var code = label.dataset.c;
+        label.textContent = country(code, D.countries[code]?.name || root.GFGridDataEU?.countries[code]?.n);
+      });
+    }
     function paintCountries() {
       var th = theme(), A0 = A.series, ai = G.idxOf(dates, iso());
       map.svg.querySelectorAll("path[data-c]").forEach(function (p) {
@@ -568,17 +574,14 @@
         if (button) button.setAttribute("aria-label", tr(z[1], z[2]));
       });
       map.tip.hide();
-      map.svg.querySelectorAll(".gm-cn[data-c]").forEach(function (label) {
-        var code = label.dataset.c;
-        label.textContent = country(code, D.countries[code]?.name);
-      });
+      localiseCountryLabels();
       $("#gzHelp").textContent = tr(...HELP[st.tab]);
       setSrc(); legend(); update();
     }
     document.addEventListener("gf-language", onLanguage);
     setTab("storage");
     onLanguage();
-    euReady.then(function () { paintCountries(); });
+    euReady.then(function () { localiseCountryLabels(); paintCountries(); });
     if (root.GFGasLink) root.GFGasLink.mount($("#gzRelation"), d, demo);
   }
 

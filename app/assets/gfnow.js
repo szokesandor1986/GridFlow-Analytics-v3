@@ -13,7 +13,12 @@
   function f3(v) { return num(v) ? nfmt(3, 3).format(v) : "–"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var hm = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  var dhm = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  var dateFormatters = {};
+  var dhm = { format: function (date) {
+    var locale = tr("hu-HU", "en-GB");
+    var fmt = dateFormatters[locale] || (dateFormatters[locale] = new Intl.DateTimeFormat(locale, { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
+    return fmt.format(date);
+  } };
 
   // Delivery cadence changes at the local-day boundary where quarter-hour slots begin.
   // Never reuse an earlier quote across a missing delivery slot.
@@ -255,6 +260,16 @@
       when.innerHTML = tr("Rendszermérleg", "System balance") + ' <b>' + esc(stamp(m?.ts)) + '</b>' +
         (age ? ' · <span class="' + (minutes > 210 || minutes < 0 ? "lag" : "") + '">' + age + '</span>' : "") +
         '<small>' + source + ' · ' + esc(stamp(E?.generated_utc)) + '</small>';
+      // Reformat actual numeric values, not previously formatted text, on language changes.
+      const kpiValues = m ? [
+        num(m.load) ? f0(m.load) : null,
+        m.genN ? f0(m.genTotal) : null,
+        m.net != null ? f0(m.netComplete ? Math.abs(m.net) : m.net) : null,
+        price ? nfmt(2, 2).format(price.v) : null
+      ] : [null, price ? nfmt(2, 2).format(price.v) : null];
+      host.querySelectorAll("#nowNums dd").forEach(function (dd, i) {
+        if (kpiValues[i] != null && dd.firstChild?.nodeType === 3) dd.firstChild.nodeValue = kpiValues[i];
+      });
       const kpi = host.querySelector("#nowNums > div:last-child dt small");
       if (kpi) {
         const hour = price && price.stepMinutes === 15 && root.GFDay
@@ -266,6 +281,7 @@
       if (hz && m?.freq) hz.textContent = f3(m.freq.hz);
       const freq = host.querySelector("#dtFreq .dt-fl");
       if (freq) freq.textContent = tr("Frekvencia · percátlag", "Frequency · minute mean") + " · " + stamp(m?.freq?.ts) + " · " + (S.frequencyOrigin === "v2" ? tr("V2-adatcsomag", "V2 snapshot") : S.demo ? "DEMO" : tr("Helyi adatcsomag", "Local snapshot"));
+      host.querySelector("#nowMixNote").textContent = m ? dhm.format(new Date(m.ts)) + tr(" (budapesti idő) • ", " (Budapest time) • ") + m.genN + tr("/8 közölt csoport. Kihasználtság = közölt termelés / közölt beépített teljesítmény; nem rendelkezésre állás.", "/8 reported groups. Utilisation = reported generation / reported installed capacity; not availability.") + (S.demo ? " • DEMO" : "") : tr("Nincs megfelelő pillanatkép.", "No suitable snapshot.");
       const chart = host.querySelector("#dtFreq svg");
       if (chart) chart.setAttribute("aria-label", tr("Frekvencia percenként, az 50 Hz-es referencia szaggatott vonallal",
         "Minute frequency values with a dashed 50 Hz reference line"));
@@ -296,7 +312,7 @@
     // ---- technológiai teljesítmények, azonos pillanatkép
     var mix = host.querySelector("#nowMix");
     var pct = nfmt(0, 1);
-    host.querySelector("#nowMixNote").textContent = m ? dhm.format(new Date(m.ts)) + " (budapesti idő) • " + m.genN + "/8 közölt csoport. Kihasználtság = közölt termelés / közölt beépített teljesítmény; nem rendelkezésre állás." + (S.demo ? " • DEMO" : "") : "Nincs megfelelő pillanatkép.";
+
     mix.innerHTML = m ? m.gen.map(function(g) {
       var cap = num(g.installed) && g.installed > 0 ? g.installed : null;
       var ratio = cap != null && num(g.mw) ? 100*g.mw/cap : null;

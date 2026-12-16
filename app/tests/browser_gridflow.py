@@ -38,6 +38,22 @@ def check(browser, url, width, theme):
         assert not errors, errors
 
     settle()
+    assert "reported groups" in loc("#nowMixNote").text_content()
+    assert "not availability" in loc("#nowMixNote").text_content()
+    if out:
+        p.evaluate("window.scrollTo(0,0)")
+        p.screenshot(path=str(Path(out) / f"{width}-{theme}-overview-en.png"), animations="disabled")
+    p.evaluate("GFI18n.set('hu')")
+    settle()
+    assert "közölt csoport" in loc("#nowMixNote").text_content()
+    assert "-6,91" in loc("#nowNums > div:last-child dd").text_content()
+    if out:
+        p.evaluate("window.scrollTo(0,0)")
+        p.screenshot(path=str(Path(out) / f"{width}-{theme}-overview-hu.png"), animations="disabled")
+    p.evaluate("GFI18n.set('en')")
+    settle()
+    assert "reported groups" in loc("#nowMixNote").text_content()
+    assert "-6.91" in loc("#nowNums > div:last-child dd").text_content()
     assert "reported generation and unit data" in loc("#eromuvek .sec-sub").first.text_content()
     assert "Gas storage, cross-border gas flows" in loc("#gaz .sec-sub").first.text_content()
     assert "System balance" in loc("#nowWhen").inner_text()
@@ -184,12 +200,15 @@ def check(browser, url, width, theme):
     lng = loc('#gzHost [data-t="lng"]')
     pipes = loc('#gzHost [data-t="pipes"]')
     assert "Countries ranked by storage fullness" in loc("#gzRank").inner_text()
+    from playwright.sync_api import expect
+    expect(loc('#gzMap .gm-eun[data-c="GB"]')).to_have_text("United Kingdom")
     loc('#gzRank [data-c="DE"]').click()
     assert loc("#gzSel h3").inner_text() == "Germany"
     loc("#gzRange").press("ArrowLeft")
     gas_day = loc("#gzRange").input_value()
     p.evaluate("GFI18n.set('hu')")
     assert loc("#gzSel h3").inner_text() == "Németország"
+    assert loc('#gzMap .gm-eun[data-c="GB"]').text_content() == "Egyesült Királyság"
     assert storage.get_attribute("aria-pressed") == "true"
     assert loc("#gzRange").input_value() == gas_day
     p.evaluate("GFI18n.set('en')")

@@ -57,3 +57,24 @@ jobs:
           name: v3-review-screenshots
           path: review-screenshots/
           if-no-files-found: warn
+      - name: Package local DEMO preview
+        if: success()
+        run: |
+          mkdir -p "$RUNNER_TEMP/gridflow-preview"
+          git archive HEAD:app | tar -xf - -C "$RUNNER_TEMP/gridflow-preview"
+          # Distribute only static frontend and synthetic demo fixtures.
+          find "$RUNNER_TEMP/gridflow-preview" -mindepth 1 -maxdepth 1 \
+            ! -name '*.html' ! -name 'assets' ! -name 'demo-*' \
+            ! -name 'plants*.json' ! -name 'hu-geo.json' \
+            ! -name 'elemzesek' ! -name 'adatelemzesek' \
+            ! -name 'preview_start.py' ! -name 'START-PREVIEW.bat' ! -name 'PREVIEW.md' \
+            -exec rm -rf {} +
+          test -f "$RUNNER_TEMP/gridflow-preview/index.html"
+          test -f "$RUNNER_TEMP/gridflow-preview/demo-data.json"
+          test -f "$RUNNER_TEMP/gridflow-preview/preview_start.py"
+      - name: Upload local DEMO preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: gridflow-v3-local-preview
+          path: ${{ runner.temp }}/gridflow-preview/
+          if-no-files-found: error
