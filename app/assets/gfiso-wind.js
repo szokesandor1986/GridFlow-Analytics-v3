@@ -75,7 +75,7 @@
     return s;
   }
   function mount(host,options={}){
-    mountScene(host,{cls:"gfiso-wind",title:["Szélerőmű – térbeli berendezésnézet","Wind turbine – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:null,minWidth:420,defaultId:options.defaultId||"2",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-wind",title:["Szélerőmű – térbeli berendezésnézet","Wind turbine – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:null,minWidth:420,defaultId:options.defaultId||"2",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet, általános hajtóműves, háromlapátos gép. Nem konkrét típus, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, generic geared three-blade machine. Not a specific model, not operational data and not a switching instruction."]});
   }
   root.GFIsoWind={mount,scene,parts,viewBox};

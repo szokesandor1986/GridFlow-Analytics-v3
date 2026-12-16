@@ -94,7 +94,7 @@
     return s;
   }
   function mount(host,options={}){
-    mountScene(host,{cls:"gfiso-solar",title:["Naperőmű – térbeli berendezésnézet","Solar power plant – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:null,minWidth:620,defaultId:options.defaultId||"1",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-solar",title:["Naperőmű – térbeli berendezésnézet","Solar power plant – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:null,minWidth:620,defaultId:options.defaultId||"1",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet, általános talajra telepített, rögzített dőlésszögű naperőmű. Nem konkrét erőmű, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, generic ground-mounted fixed-tilt solar plant. Not a specific plant, not operational data and not a switching instruction."]});
   }
   root.GFIsoSolar={mount,scene,parts,viewBox};

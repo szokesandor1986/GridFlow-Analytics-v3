@@ -194,7 +194,7 @@
     return s;
   }
   function mount(host, options={}){
-    mountScene(host,{cls:"gfiso-ccgt",title:["Kombinált ciklusú erőmű – részletes berendezésnézet","Combined-cycle plant – detailed equipment view"],parts,scene,viewBox,narrowBox:"150 -75 720 548",narrowMin:600,minWidth:620,defaultId:options.defaultId||"2",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:true,cls:"gfiso-ccgt",title:["Kombinált ciklusú erőmű – részletes berendezésnézet","Combined-cycle plant – detailed equipment view"],parts,scene,viewBox,narrowBox:"150 -75 720 548",narrowMin:600,minWidth:620,defaultId:options.defaultId||"2",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet. A lapátsorok száma, forgási és áramlási sebessége nem valós adat. Nem konkrét erőmű és nem kapcsolási utasítás.","Conceptual equipment view, not to scale. Blade-row count, rotation and flow speeds are not real data. Not a specific plant or a switching instruction."]});
     const wrap=host?.querySelector(".gfiso-ccgt");
     if(!wrap)return;

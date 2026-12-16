@@ -107,7 +107,7 @@
     return s;
   }
   function mount(host,options={}){
-    mountScene(host,{cls:"gfiso-hydro",title:["Vízerőmű – térbeli berendezésnézet és hosszmetszet","Hydropower plant – spatial equipment view and longitudinal section"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:"440 90 340 270",narrowMin:480,minWidth:640,defaultId:options.defaultId||"3",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-hydro",title:["Vízerőmű – térbeli berendezésnézet és hosszmetszet","Hydropower plant – spatial equipment view and longitudinal section"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:"440 90 340 270",narrowMin:480,minWidth:640,defaultId:options.defaultId||"3",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos nézet, általános kis esésű, folyami erőmű függőleges Kaplan-egységgel. A folyó félszélességű metszetét mutatja. Nem konkrét erőmű, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual view, not to scale, generic low-head run-of-river plant with a vertical Kaplan unit. It shows a half-width cut through the river. Not a specific plant, not operational data and not a switching instruction."]});
   }
   root.GFIsoHydro={mount,scene,parts,viewBox};

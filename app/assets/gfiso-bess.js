@@ -97,7 +97,7 @@
     return s;
   }
   function mount(host,options={}){
-    mountScene(host,{cls:"gfiso-bess",title:["Akkumulátoros energiatároló – térbeli berendezésnézet","Battery energy storage – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:null,minWidth:620,defaultId:options.defaultId||"1",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-bess",title:["Akkumulátoros energiatároló – térbeli berendezésnézet","Battery energy storage – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:null,minWidth:620,defaultId:options.defaultId||"1",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet, általános konténeres, hálózati méretű akkumulátoros tároló. Nem konkrét létesítmény, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, generic containerised grid-scale battery storage. Not a specific facility, not operational data and not a switching instruction."]});
   }
   root.GFIsoBESS={mount,scene,parts,viewBox};

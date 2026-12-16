@@ -87,6 +87,8 @@ def verify_parameters(browser, base, width, theme, motion, output):
         slider=panel.locator("[data-iso-parameter]")
         toggle=panel.locator("[data-iso-animation], [data-ccgt-animation]")
         assert toggle.is_disabled()==(not motion)
+        if width<=600 and tech!="sub":
+            assert panel.locator("svg").evaluate("e=>e.getBoundingClientRect().width <= e.parentElement.clientWidth+1"), (tech,width,"full overview fits")
         if tech!="sub":
             assert slider.count()==1
             shape=panel.locator("[data-iso-demo]").first

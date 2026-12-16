@@ -147,3 +147,6 @@ html[data-motion="off"] .gfiso-animated .gfiso-current{opacity:0!important}
 @media(max-width:600px){.gfiso-parameter{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.gfiso-parameter input{grid-column:1/-1;grid-row:2;min-height:32px}.gfiso-param-value{grid-column:2;grid-row:1}}
 .gfiso-flow-track{display:none}
 .gfiso-animated[data-iso-demo-tech="nuclear"] .gfiso-flow-track[data-iso-arrow="steam"],.ccgt-detailed[data-iso-demo-tech="ccgt"] .gfiso-flow-track:is([data-iso-arrow="fuel"],[data-iso-arrow="exhaust"],[data-iso-arrow="steam"]){display:inline;stroke-width:var(--iso-flow-weight,1.6px);opacity:var(--iso-demo-opacity,1)}
+
+.gfiso-fit-hint{display:none;margin:5px 0 8px;color:var(--ink2);font-size:12px}
+@media(max-width:600px){.gfiso-fit-hint{display:block}}

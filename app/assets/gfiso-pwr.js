@@ -153,7 +153,7 @@
     return s;
   }
   function mount(host,options={}){
-    mountScene(host,{cls:"gfiso-pwr",title:["Nyomottvizes atomerőmű (VVER-440 típus) – térbeli berendezésnézet","Pressurised-water nuclear plant (VVER-440 type) – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:"250 -90 740 480",narrowMin:650,minWidth:660,defaultId:options.defaultId||"1",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-pwr",title:["Nyomottvizes atomerőmű (VVER-440 típus) – térbeli berendezésnézet","Pressurised-water nuclear plant (VVER-440 type) – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:"250 -90 740 480",narrowMin:650,minWidth:660,defaultId:options.defaultId||"1",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet, egy VVER-440 típusú blokk egyszerűsített elrendezése. Nem konkrét blokk, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, simplified arrangement of a VVER-440 type unit. Not a specific unit, not operational data and not a switching instruction."]});
   }
   root.GFIsoPWR={mount,scene,parts,viewBox};
