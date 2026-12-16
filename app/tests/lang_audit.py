@@ -62,7 +62,7 @@ def audit(browser, args):
     page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
     for sec in SECTIONS:
         page.evaluate("id => GFSpa.ensure(id)", sec)
-        page.locator("#" + sec).scroll_into_view_if_needed()
+        page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
     page.wait_for_timeout(6500)  # includes the existing deferred card-navigation refresh
     page.evaluate("lang => GFI18n.set(lang)", args.lang)
     page.wait_for_timeout(800)
@@ -70,12 +70,12 @@ def audit(browser, args):
     page.evaluate("() => { const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='false') m.click(); document.querySelectorAll('.nav-more details').forEach(d=>d.open=true); }")
     lang = page.evaluate("GFI18n.language")
     records = page.evaluate(JS)
-    coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.getElementById(id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
+    coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
     overflow = page.evaluate("document.documentElement.scrollWidth > innerWidth+1")
     if args.screenshots:
         args.screenshots.mkdir(parents=True,exist_ok=True)
         for sec in SECTIONS:
-            page.locator("#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
+            page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
             page.screenshot(path=args.screenshots/f"{args.lang}-{args.width}-{args.theme or 'default'}-{sec}.png",animations="disabled")
     page.close()
     hits = [h for h in records if h["accent"]]
