@@ -137,8 +137,12 @@
 
   // ---------------------------------------------------------------- számformátum, escape
   GF.esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var nfd = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 2 });
-  function fmtNum(v) { return nfd.format(v).replace(/^-/, "−"); }
+  var nfdCache = {};
+  function fmtNum(v) {
+    var loc = (window.GFI18n && GFI18n.locale && GFI18n.locale()) || "hu-HU";
+    var nfd = nfdCache[loc] || (nfdCache[loc] = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 }));
+    return nfd.format(v).replace(/^-/, "−");
+  }
   var tz = "Europe/Budapest";
   var fStamp = new Intl.DateTimeFormat("hu-HU", { timeZone: tz, year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
   GF.nf = function (v, d) { if (v == null || Number.isNaN(v)) return "–"; return new Intl.NumberFormat(window.GFI18n?.locale() || "hu-HU", { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }).format(v).replace(/^-/, "−"); };
@@ -263,13 +267,14 @@
   function xText(x) { return x instanceof Date ? GF.stamp(x) : String(x == null ? "" : x); }
   GF.a11y = function (host, o) {
     const tr = (hu,en) => window.GFI18n?.language === "en" ? en : hu;
+    const T = (x) => window.GFI18n?.language === "en" ? GFI18n.t(String(x == null ? "" : x)) : x;
     var S = (o.series || []).filter(function (s) { return s.values && s.values.some(function (v) { return v != null && !Number.isNaN(v); }); });
     if (!host.hasAttribute("data-gf-title")) host.setAttribute("data-gf-title", host.getAttribute("aria-label") || "");
-    var f = o.fmt || fmtNum, u = o.unit ? " " + o.unit : "", title = o.title || host.getAttribute("data-gf-title") || cardTitle(host) || "Ábra";
+    var f = o.fmt || fmtNum, u = o.unit ? " " + o.unit : "", title = T(o.title || host.getAttribute("data-gf-title") || cardTitle(host) || "Ábra");
     var parts = S.slice(0, 6).map(function (s) {
       var lo = null, hi = null, last = null, li = -1, n = 0;
       s.values.forEach(function (v, i) { if (v == null || Number.isNaN(v)) return; n++; if (lo == null || v < lo) lo = v; if (hi == null || v > hi) hi = v; last = v; li = i; });
-      return s.label + tr(": utolsó érték ", ": last value ") + f(last) + u + " (" + xText(o.xs[li]) + tr("), legkisebb ", "), minimum ") + f(lo) + u + tr(", legnagyobb ", ", maximum ") + f(hi) + u;
+      return T(s.label) + tr(": utolsó érték ", ": last value ") + f(last) + u + " (" + T(xText(o.xs[li])) + tr("), legkisebb ", "), minimum ") + f(lo) + u + tr(", legnagyobb ", ", maximum ") + f(hi) + u;
     });
     host.setAttribute("role", host.querySelector("button") ? "group" : "img");
     host.setAttribute("aria-label", title + ". " + (parts.length ? parts.join(". ") + "." : tr("Nincs közölt adat.","No reported data.")) + (S.length > 6 ? tr(" További sorozatok a táblázatnézetben."," More series are available in the table.") : "") + tr(" Az értékek az „Adatok táblázatban” részben olvashatók."," Values are available in the data table."));
@@ -283,7 +288,7 @@
     }
     tv._fill = function () {
       var wrap = tv.querySelector(".tscroll"), n = o.xs.length, max = 1000, step = n > max ? Math.ceil(n / max) : 1;
-      var h = "<table><caption class=\"sr\">" + GF.esc(title) + (o.unit ? " (" + GF.esc(o.unit) + ")" : "") + "</caption><thead><tr><th scope=\"col\">Időpont / sor</th>" + S.map(function (s) { return '<th scope="col" class="r">' + GF.esc(s.label) + "</th>"; }).join("") + "</tr></thead><tbody>";
+      var h = "<table><caption class=\"sr\">" + GF.esc(title) + (o.unit ? " (" + GF.esc(o.unit) + ")" : "") + "</caption><thead><tr><th scope=\"col\">Időpont / sor</th>" + S.map(function (s) { return '<th scope="col" class="r">' + GF.esc(T(s.label)) + "</th>"; }).join("") + "</tr></thead><tbody>";
       for (var i = 0; i < n; i += step) { h += '<tr><th scope="row">' + GF.esc(xText(o.xs[i])) + "</th>" + S.map(function (s) { var v = s.values[i]; return '<td class="r num">' + (v == null || Number.isNaN(v) ? '<span class="nodata">nincs adat</span>' : GF.esc(f(v))) + "</td>"; }).join("") + "</tr>"; }
       wrap.innerHTML = h + "</tbody></table>" + (step > 1 ? '<p class="hint">A táblázat minden ' + step + '. sort mutatja.</p>' : "");
     };

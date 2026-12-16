@@ -6,9 +6,11 @@
   var N = {};
   function tr(hu, en) { return root.GFI18n?.language === "en" ? en : hu; }
   function num(v) { return typeof v === 'number' && isFinite(v); }
-  var NF0 = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 });
-  function f0(v) { return num(v) ? NF0.format(Math.round(v)) : "–"; }
-  function f3(v) { return num(v) ? new Intl.NumberFormat("hu-HU", { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(v) : "–"; }
+  // A számformátum a nyelvet követi (magyar: tizedesvessző; angol: tizedespont). A formázókat nyelvenként egyszer hozzuk létre.
+  var NFC = {};
+  function nfmt(lo, hi) { var loc = tr("hu-HU", "en-GB"), k = loc + lo + hi; return NFC[k] || (NFC[k] = new Intl.NumberFormat(loc, { minimumFractionDigits: lo, maximumFractionDigits: hi })); }
+  function f0(v) { return num(v) ? nfmt(0, 0).format(Math.round(v)) : "–"; }
+  function f3(v) { return num(v) ? nfmt(3, 3).format(v) : "–"; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var hm = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   var dhm = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -56,7 +58,8 @@
   // Számjegyek szépen „beúsznak”: a kijelzett érték hu-HU formátumú szövegből olvasható vissza, és ugyanazzal a tizedesszámmal fut fel.
   // Csak vizuális átmenet a már lekért értékig; a végén mindig az eredeti szöveg áll, így semmilyen közbenső szám nem „adat”.
   N.parseHu = function (t) {
-    var x = String(t == null ? "" : t).replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
+    var raw = String(t == null ? "" : t).replace(/[\s\u00a0\u202f]/g, "");
+    var x = root.GFI18n?.language === "en" ? raw.replace(/,/g, "") : raw.replace(",", ".");
     return /^-?\d+(\.\d+)?$/.test(x) ? { v: parseFloat(x), d: (x.split(".")[1] || "").length } : null;
   };
   N.easeOut = function (t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return 1 - Math.pow(1 - t, 3); };
@@ -65,7 +68,7 @@
     var orig = q.nodeValue, p = N.parseHu(orig); if (!p) return false;
     var mm = root.matchMedia && root.matchMedia("(prefers-reduced-motion: no-preference)"); if (!mm || !mm.matches) return false;
     if (root.document && root.document.hidden) return false;
-    var fmt = new Intl.NumberFormat("hu-HU", { minimumFractionDigits: p.d, maximumFractionDigits: p.d }), t0 = null, done = false;
+    var fmt = nfmt(p.d, p.d), t0 = null, done = false;
     root.setTimeout(function () { done = true; q.nodeValue = orig; }, (ms || 800) + 250); // háttérlapon a rAF áll: az eredeti szöveg mindenképp visszakerül
     function step(ts) {
       if (done) return;
@@ -132,8 +135,8 @@
     var signed = function (v) { return num(v) ? (v > 0 ? "+" : "") + f0(v) : null; };
     metric("Határonkénti nettó behozatal összege", allBorders ? f0(m.imp) : null, "MW", "Pozitív irányú nettó határáramlások összege; 7/7 határ szükséges.");
     metric("Határonkénti nettó kivitel összege", allBorders ? f0(m.exp) : null, "MW", "Negatív irányú nettó határáramlások abszolút összege; 7/7 határ szükséges.");
-    metric("Nettó import / fogyasztás", allBorders && m.load > 0 ? new Intl.NumberFormat("hu-HU",{maximumFractionDigits:1}).format(100*m.net/m.load) : null, "%", "Számított arány; negatív érték nettó exportot jelent.");
-    metric("Közölt termelés / fogyasztás", m && m.genComplete && m.load > 0 ? new Intl.NumberFormat("hu-HU",{maximumFractionDigits:1}).format(100*m.genTotal/m.load) : null, "%", "Számított arány, nem önellátottsági mutató.");
+    metric("Nettó import / fogyasztás", allBorders && m.load > 0 ? nfmt(0,1).format(100*m.net/m.load) : null, "%", "Számított arány; negatív érték nettó exportot jelent.");
+    metric("Közölt termelés / fogyasztás", m && m.genComplete && m.load > 0 ? nfmt(0,1).format(100*m.genTotal/m.load) : null, "%", "Számított arány, nem önellátottsági mutató.");
     metric("Fogyasztási előrejelzés eltérése", m && num(m.load) && num(m.loadForecast) ? signed(m.load-m.loadForecast) : null, "MW", "Tényleges fogyasztás mínusz azonos órára közölt előrejelzés.");
     metric("Közölt adatok mérlegmaradéka", complete && num(m.load) && num(m.genTotal) && num(m.net) ? signed(m.load-m.genTotal-m.net) : null, "MW", "Fogyasztás − termelés − nettó import. Nem mért rendszerszintű szabályozási eltérés.");
     detail.innerHTML = dr.join("");
@@ -145,7 +148,7 @@
 
     // ---- technológiai teljesítmények, azonos pillanatkép
     var mix = host.querySelector("#nowMix");
-    var pct = new Intl.NumberFormat("hu-HU", {maximumFractionDigits:1});
+    var pct = nfmt(0, 1);
     host.querySelector("#nowMixNote").textContent = m ? dhm.format(new Date(m.ts)) + " (budapesti idő) • " + m.genN + "/8 közölt csoport. Kihasználtság = közölt termelés / közölt beépített teljesítmény; nem rendelkezésre állás." + (S.demo ? " • DEMO" : "") : "Nincs megfelelő pillanatkép.";
     mix.innerHTML = m ? m.gen.map(function(g) {
       var cap = num(g.installed) && g.installed > 0 ? g.installed : null;
