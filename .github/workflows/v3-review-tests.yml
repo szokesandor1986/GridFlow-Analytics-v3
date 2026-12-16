@@ -140,10 +140,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {width: 1440, theme: dark}
-          - {width: 390, theme: light}
-          - {width: 320, theme: dark}
+        width: [1440, 390, 320]
+        theme: [dark, light]
     steps:
       - uses: actions/checkout@v4
         with:

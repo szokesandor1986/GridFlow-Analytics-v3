@@ -24,6 +24,13 @@ const pairs = [
   ["N−1: kiesik a(z) Paks elem (MAVIR)", "N−1: outage of Paks (MAVIR)"],
   ["Naperőmű: nincs azonosítható egyedi erőmű", "Solar power plant: no identifiable individual plant"],
   ["Ez a rész most nem érhető el.", "This section is currently unavailable."],
+  ["Alapelvek", "Principles"],
+  ["Demo adat", "Demo data"],
+  ["FCR · AUTOMATIKUS", "FCR · AUTOMATIC"],
+  ["Magyar elemek (15)", "Hungarian elements (15)"],
+  ["ebből 8 magyar (MAVIR); összesen 19,278 figyelt elemből", "of which 8 Hungarian (MAVIR); out of 19,278 monitored elements in total"],
+  ["23 Nov 2026, 13:20 (helyi idő)", "23 Nov 2026, 13:20 (local time)"],
+  ["Ok (a közlés szerint): Planned maintenance", "Reason (as reported): Planned maintenance"],
   ["DEMO egység 19 – Földgáz, nem tervezett: 86 MW nem elérhető, nov. 13. 13:20 – határozatlan ideig (HUPX)",
     "DEMO unit 19 – Natural gas, unplanned: 86 MW unavailable, 13 Nov 13:20 – open-ended (HUPX)"],
 ];

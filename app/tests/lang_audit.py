@@ -73,6 +73,8 @@ def audit(browser, args):
     coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
     overflow = page.evaluate("document.documentElement.scrollWidth > innerWidth+1")
     if args.screenshots:
+        page.evaluate("""() => { document.querySelectorAll('.nav-more details').forEach(d=>d.open=false);
+          const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='true') m.click(); }""")
         args.screenshots.mkdir(parents=True,exist_ok=True)
         for sec in SECTIONS:
             page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
