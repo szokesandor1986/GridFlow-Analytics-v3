@@ -212,7 +212,12 @@
       var cons = { x: 720, y: 98, w: 480, h: 176 };
       box(g, cons.x, cons.y, cons.w, cons.h);
       var cp = pipe(g, "M" + (busX + busW + 6) + "," + (cons.y + cons.h / 2) + " H" + (cons.x - 8), function () { return { x: cons.x, y: cons.y + cons.h / 2, dir: "r" }; }, function () { return "var(--ink2)"; });
-      T(g, (busX + busW + cons.x) / 2, cons.y + cons.h / 2 - 22, "rz-sm rz-mu", tr("elosztóhálózat", "distribution grid"), "middle");
+      T(g, (busX + busW + cons.x) / 2, cons.y + cons.h / 2 - 34, "rz-sm rz-mu", tr("elosztóhálózat", "distribution grid"), "middle");
+      // alállomás: transzformátor-jelkép a nagyfeszültségű átviteli és az elosztóhálózat között (csak jelkép: mért adat nincs mögötte)
+      var tcx = (busX + busW + cons.x) / 2, tcy = cons.y + cons.h / 2;
+      el("circle", { cx: tcx - 8, cy: tcy, r: 14, "class": "rz-tr" }, g); el("circle", { cx: tcx + 8, cy: tcy, r: 14, "class": "rz-tr" }, g);
+      T(g, tcx, tcy + 38, "rz-sm rz-mu", tr("alállomás", "substation"), "middle");
+      T(g, tcx, tcy + 58, "rz-sm rz-mu", tr("120 kV és alatta", "120 kV and below"), "middle"); T(g, tcx, tcy + 76, "rz-sm rz-mu", tr("mérés nem közölt", "not measured"), "middle");
       T(g, cons.x + 20, cons.y + 30, "rz-sm rz-mu", tr("Az ellátás összetevői", "What supplies the load"));
       var bars = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function () { return el("rect", { y: cons.y + 42, height: 18, rx: 3, "class": "rz-seg" }, g); });
       var sl = ["gen", "imp", "res"].map(function (k, j) {
@@ -265,8 +270,11 @@
       var busTop = rowsY - 4, busBot = rowsY + 8 * stepN - 4;
       el("rect", { x: busXn, y: busTop, width: 18, height: busBot - busTop, rx: 9, "class": "rz-bus" }, g);
       T(g, busXn + 9, busTop - 8, "rz-sm rz-mu", tr("átviteli hálózat", "transmission grid"), "end");
-      var consY = busBot + 52; yy = consY;
+      var consY = busBot + 66; yy = consY;
       var cpn = pipe(g, "M" + (busXn + 9) + "," + busBot + " V" + (consY - 6), function () { return { x: busXn + 9, y: consY - 2, dir: "d" }; }, function () { return "var(--ink2)"; });
+      var tyc = busBot + 33;
+      el("circle", { cx: busXn + 9, cy: tyc - 6, r: 10, "class": "rz-tr" }, g); el("circle", { cx: busXn + 9, cy: tyc + 6, r: 10, "class": "rz-tr" }, g);
+      T(g, busXn - 8, tyc + 5, "rz-sm rz-mu", tr("alállomás, 120 kV és alatta", "substation, 120 kV and below"), "end");
       T(g, pad, consY + 22, "rz-lab", tr("Fogyasztás", "Consumption"));
       var ltn = BigNum(g, pad, consY + 64, "rz-big", "MW"); var lnoten = T(g, pad, consY + 86, "rz-sm rz-mu", "");
       var barY = consY + 104;

@@ -55,6 +55,7 @@
 .rz-bn[data-dir="exp"] .rz-box{stroke:var(--rz-exp)}
 .rz-ic{stroke:var(--surface);stroke-width:1}
 .rz-bus{fill:var(--ink2);opacity:.85}
+.rz-tr{fill:var(--surface);stroke:var(--ink2);stroke-width:2.6}
 .rz-lane{stroke:var(--grid);stroke-width:3;stroke-linecap:round}
 
 .rz-svg .rz-bbar{fill:var(--rz-imp)}
