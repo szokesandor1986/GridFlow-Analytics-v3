@@ -6,7 +6,7 @@
   var P = root.GFPano = root.GFPano || {};
   function num(v) { return v != null && isFinite(v); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
-  var NF0 = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 });
+  var NF0 = (root.GF?.numberFormatter?.({ maximumFractionDigits: 0 }) || new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 }));
   function f0(v) { return NF0.format(Math.round(v)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 

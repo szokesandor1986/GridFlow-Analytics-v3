@@ -5,8 +5,8 @@
   var W = {}, F = function () { return root.GFField; };
   var NS = "http://www.w3.org/2000/svg";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function fmt(v, d) { return v == null || !isFinite(v) ? "–" : new Intl.NumberFormat("hu-HU", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); }
-  var dtf = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  function fmt(v, d) { return v == null || !isFinite(v) ? "–" : (root.GF?.numberFormatter?.({ minimumFractionDigits: d, maximumFractionDigits: d }) || new Intl.NumberFormat("hu-HU", { minimumFractionDigits: d, maximumFractionDigits: d })).format(v); }
+  var dtf = (root.GF?.dateFormatter?.({ timeZone: "Europe/Budapest", weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) || new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
   W.when = function (ms) { return dtf.format(new Date(ms)); };
 
   // A térkép legközelebbi városa a (lat, lon) helyhez: "Budapest környéke" (vagy null, ha 40 km-nél távolabb van).

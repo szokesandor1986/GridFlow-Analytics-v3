@@ -75,7 +75,7 @@
       var nom = num(i.nominal_mw) ? +i.nominal_mw : null, av = num(i.avail_mw) ? +i.avail_mw : null;
       var un = num(i.unavail_mw) ? +i.unavail_mw : (nom != null && av != null ? Math.max(0, nom - av) : null);
       L.push({ src: "HUPX", kind: "gen", name: i.name || "", label: label("HUPX", i.name, i.participant), org: i.participant || "", fuel: O.fuelKey("", i.type), planned: i.planned == null ? null : !!i.planned,
-        startMs: s, endMs: e, nominalMw: nom, availMw: av, unavailMw: un, reason: i.reason_hu || i.reason || "", n: 1 });
+        startMs: s, endMs: e, nominalMw: nom, availMw: av, unavailMw: un, reason: i.reason_hu || i.reason || "", reasonEn: i.reason || "", n: 1 });
     });
     return merge(L).map(function (e) { e.state = state(e.startMs, e.endMs, now); return e; });
   }
@@ -99,7 +99,7 @@
       var s = ms(g.start), e = g.open_end ? Infinity : ms(g.end); if (s == null) return; if (e == null) e = Infinity;
       L.push({ src: "HUPX", kind: "gas", facility: g.facility || g.name || "", what: gasWhat(g.event_type), type: String(g.event_type || ""), planned: g.planned == null ? null : !!g.planned,
         unit: g.unit || "", installed: num(g.installed) ? +g.installed : null, unavailable: num(g.unavailable) ? +g.unavailable : null, available: num(g.available) ? +g.available : null,
-        startMs: s, endMs: e, reason: g.reason_hu || g.reason || "", state: state(s, e, now) });
+        startMs: s, endMs: e, reason: g.reason_hu || g.reason || "", reasonEn: g.reason || "", state: state(s, e, now) });
     });
     return L;
   }
@@ -217,9 +217,10 @@
   };
 
   // ------------------------------------------------------------------ megjelenítés
-  var NF0 = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 }), NF1 = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 1 });
-  var DF = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric" });
-  var DH = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  var NF0 = (root.GF?.numberFormatter?.({ maximumFractionDigits: 0 }) || new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 })), NF1 = (root.GF?.numberFormatter?.({ maximumFractionDigits: 1 }) || new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 1 }));
+  var DF = (root.GF?.dateFormatter?.({ timeZone: "Europe/Budapest", month: "short", day: "numeric" }) || new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric" }));
+  var DH = (root.GF?.dateFormatter?.({ timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) || new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }));
+  function reasonText(e) { return root.GFI18n?.language === "en" ? (e.reasonEn || root.GFI18n.t(e.reason)) : e.reason; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function mw(v) { return num(v) ? (Math.abs(v) < 10 && v % 1 ? NF1 : NF0).format(v) : "–"; }
   function dt(t) { return isFinite(t) ? DH.format(new Date(t)) : "határozatlan ideig"; }
@@ -267,7 +268,7 @@
     (e.also || []).forEach(function (a) {
       h += '<p class="ou-al"><span class="ou-so">' + esc(a.src) + "</span> ugyanerről az erőműről: " + (num(a.unavailMw) ? "<b>" + mw(a.unavailMw) + " MW</b> nem elérhető, " : "") + esc(dd(a.startMs)) + " – " + esc(dd(a.endMs)) + " (más bontásban közli, nem adjuk össze)</p>";
     });
-    if (e.reason) h += '<p class="ou-rs">Ok (a közlés szerint): ' + esc(e.reason) + "</p>";
+    if (e.reason) h += '<p class="ou-rs">Ok (a közlés szerint): ' + esc(reasonText(e)) + "</p>";
     return h + "</li>";
   }
 
@@ -413,7 +414,7 @@
         h += '<li class="' + cls(e.planned) + '"><div class="ou-gh"><span>' + esc(e.what) + '</span><span class="ou-kd">' + esc(kindWord(e.planned)) + (e.state === "active" ? ", most érvényes" : ", közelgő") + "</span></div>";
         if (pct != null) h += '<div class="ou-bar" role="img" aria-label="' + esc(NF1.format(e.unavailable) + " " + unitLab(e.unit) + " nem elérhető a " + NF1.format(e.installed) + " " + unitLab(e.unit) + "-ból") + '"><i class="ou-un" style="width:' + pct + '%"></i></div>';
         h += '<p class="ou-d">' + (e.unavailable != null ? "<b>" + NF1.format(e.unavailable) + " " + esc(unitLab(e.unit)) + "</b> nem elérhető" + (e.installed != null ? " a(z) " + NF1.format(e.installed) + " " + esc(unitLab(e.unit)) + "-ból" : "") : "a közlés nem ad meg mennyiséget") +
-          " · " + esc(dd(e.startMs)) + " – " + esc(dd(e.endMs)) + (e.reason ? " · Ok: " + esc(e.reason) : "") + "</p></li>";
+          " · " + esc(dd(e.startMs)) + " – " + esc(dd(e.endMs)) + (e.reason ? " · Ok: " + esc(reasonText(e)) : "") + "</p></li>";
       });
       h += "</ul></section>";
     });

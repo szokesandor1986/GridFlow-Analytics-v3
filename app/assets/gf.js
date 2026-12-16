@@ -144,6 +144,18 @@
 
   // ---------------------------------------------------------------- számformátum, escape
   GF.esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  // UI-only formatters: read the current language when formatting, not when a module loads.
+  // UTC/ISO data keys and source numbers are deliberately untouched.
+  function localizedFormatter(Type, options) {
+    var cache = {};
+    return { format: function (value) {
+      var loc = window.GFI18n?.locale() || "hu-HU";
+      var f = cache[loc] || (cache[loc] = new Type(loc, options));
+      return f.format(value);
+    }};
+  }
+  GF.numberFormatter = function (options) { return localizedFormatter(Intl.NumberFormat, options); };
+  GF.dateFormatter = function (options) { return localizedFormatter(Intl.DateTimeFormat, options); };
   var nfdCache = {};
   function fmtNum(v) {
     var loc = (window.GFI18n && GFI18n.locale && GFI18n.locale()) || "hu-HU";
@@ -151,7 +163,7 @@
     return nfd.format(v).replace(/^-/, "−");
   }
   var tz = "Europe/Budapest";
-  var fStamp = new Intl.DateTimeFormat("hu-HU", { timeZone: tz, year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+  var fStamp = GF.dateFormatter( { timeZone: tz, year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
   GF.nf = function (v, d) { if (v == null || Number.isNaN(v)) return "–"; return new Intl.NumberFormat(window.GFI18n?.locale() || "hu-HU", { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }).format(v).replace(/^-/, "−"); };
   // Adatminőségi címke. Egyetlen nyelv van (assets/gfquality.js): mért, számított, becsült, előrejelzett, hiányzik.
   // A régi „végleges / előzetes” nem külön minőségi osztály, hanem az ENTSO-E mért adat revíziós állapota: a MÉRT címke mellett

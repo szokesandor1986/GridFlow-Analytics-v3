@@ -112,8 +112,8 @@
     return { lo: lo, hi: hi };
   };
   // Budapesti helyi idő szöveggel. A fixed formátum a tesztelhetőség miatt Intl-alapú, de a zónát kimondottan megadjuk.
-  var DT = typeof Intl !== "undefined" ? new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : null;
-  var HM = typeof Intl !== "undefined" ? new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hour12: false }) : null;
+  var DT = typeof Intl !== "undefined" ? (root.GF?.dateFormatter?.({ timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) || new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })) : null;
+  var HM = typeof Intl !== "undefined" ? (root.GF?.dateFormatter?.({ timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hour12: false }) || new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hour12: false })) : null;
   var DAY = typeof Intl !== "undefined" ? new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit" }) : null;
   P.whenLabel = function (iso) { return DT ? DT.format(new Date(iso)) : iso; };
   P.hourLabel = function (iso) { return HM ? HM.format(new Date(iso)) : iso; };

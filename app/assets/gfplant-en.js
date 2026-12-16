@@ -3,6 +3,10 @@
 (function (root) {
   "use strict";
   root.GFPlantEN = {
+"Áll: a típus most nem termel (a mért érték {n} MW vagy kisebb)": "Stopped: this technology is not generating (reported output is {n} MW or less)",
+"Áll: a mért termelés {n} MW": "Stopped: reported generation is {n} MW",
+"Áll: töltési és kisütési mérés nincs": "Stopped: no charge or discharge measurements",
+"Nincs élő mérés: a séma áll": "No current measurement: the schematic is stationary",
 "(hidraulika)": "(hydraulics)",
 "(kétáramú)": "(two-flow)",
 "(nem méretarányos)": "(not to scale)",

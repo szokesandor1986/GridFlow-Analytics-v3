@@ -189,9 +189,9 @@ details.eqd .card{border-top:0;padding-top:8px}
   var FUEL_ORDER = ["nuclear", "gas", "hydro", "coal", "wind", "solar", "other"];
   var NO = '<span class="nodata">nincs adat</span>';
   var j = function (u, o) { return GF.getJson(u, o).catch(function () { return null; }); };
-  var tFmt = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  var tFmt = GF.dateFormatter({ timeZone: "Europe/Budapest", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   var tShort = function (d) { return tFmt.format(d instanceof Date ? d : new Date(d)); };
-  var dFmt = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit" });
+  var dFmt = GF.dateFormatter({ timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit" });
   var nf = GF.nf, esc = GF.esc;
 
   var S = {};       // plants, fuels, E (engineer), states, map, visible, sel
@@ -325,8 +325,8 @@ details.eqd .card{border-top:0;padding-top:8px}
   }
 
   // ------------------------------------------------------------------ termelés időben, technológiánként
-  var dayFmt = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric" });
-  var hFmt = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", hour: "2-digit", hourCycle: "h23" });
+  var dayFmt = GF.dateFormatter({ timeZone: "Europe/Budapest", month: "short", day: "numeric" });
+  var hFmt = GF.dateFormatter({ timeZone: "Europe/Budapest", hour: "2-digit", hourCycle: "h23" });
   function timeCharts() {
     if (!S.T || !window.GFChart) { $("cTime").hidden = true; return; }
     var WINS = [["48 óra", 48], ["7 nap", 168]], sel = S.tw || 168;
