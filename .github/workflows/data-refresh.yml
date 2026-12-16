@@ -6,6 +6,8 @@ name: GridFlow v3 – adatfrissítés indítása (csak ha a v2 adata újabb)
 # éppen nem épül, a development/v3-source-port ágon elindítja a preview.yml-t. Külső adatforrást nem hív,
 # adatot nem gyűjt, a v2-be és az adat-ágakba nem ír, a kódot nem módosítja.
 # Az ütemezett workflow csak az alapértelmezett (main) ágról fut, ezért ez a fájl itt van.
+# 2026-12-16: a GitHub saját ütemezése ennél a tárhelynél alig fut, ezért egy külső időzítő is hívja (workflow_dispatch, kb. 10 percenként);
+# a döntés (kell-e újraépíteni) itt marad.
 on:
   schedule:
     - cron: "21,51 * * * *"
@@ -30,7 +32,7 @@ jobs:
       V3_STATUS: https://szokesandor1986.github.io/GridFlow-Analytics-v3/status.json
       TARGET_REF: development/v3-source-port
       # Ennyi percnél nagyobb v2-előny esetén építünk újra.
-      STALE_MIN: "40"
+      STALE_MIN: "25"
     steps:
       - name: Összevetés, szükség esetén a preview.yml indítása
         run: |
