@@ -23,7 +23,8 @@ def verify(browser, base, width, output):
     page = browser.new_page(viewport={"width": width, "height": 900 if width > 600 else 844}, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.goto(base + "/", wait_until="networkidle")
+    page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
+    page.goto(base + "/index.html?demo&lang=hu", wait_until="networkidle")
     select = page.locator(".gf-engineering select")
     select.scroll_into_view_if_needed()
     for value, cls, count, en_title, hu_title, compact in VIEWS:
@@ -70,6 +71,50 @@ def verify(browser, base, width, output):
     page.close()
     print(f"OK {width}px · axonometric views: chips, click, keyboard, close-up, HU/EN, overflow")
 
+def verify_parameters(browser, base, width, theme, motion, output):
+    page=browser.new_page(viewport={"width":width,"height":900},reduced_motion="no-preference" if motion else "reduce")
+    errors=[]
+    page.on("pageerror",lambda e: errors.append(str(e)))
+    page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
+    page.goto(base+"/index.html?demo&lang=hu")
+    if page.locator("html").get_attribute("data-theme")!=theme:
+        page.locator("#themeBtn").click()
+    eng=page.locator(".gf-engineering")
+    for tech in ["ccgt","nuclear","hydro","wind","solar","battery","sub"]:
+        eng.locator("select").select_option(tech)
+        eng.locator('[data-eng-view="spatial"]').click()
+        panel=eng.locator(".ccgt-detailed, .gfiso-animated")
+        slider=panel.locator("[data-iso-parameter]")
+        toggle=panel.locator("[data-iso-animation], [data-ccgt-animation]")
+        assert toggle.is_disabled()==(not motion)
+        if tech!="sub":
+            assert slider.count()==1
+            shape=panel.locator("[data-iso-demo]").first
+            has_shape=shape.count()>0
+            before=shape.inner_html() if has_shape else panel.evaluate("e=>e.style.getPropertyValue('--iso-flow-weight')")
+            slider.focus()
+            slider.press("End")
+            for _ in range(4): slider.press("ArrowLeft")
+            after=shape.inner_html() if has_shape else panel.evaluate("e=>e.style.getPropertyValue('--iso-flow-weight')")
+            assert before!=after,(tech,before,after)
+            page.evaluate("GFI18n.set('en')")
+            assert slider.input_value()=="80"
+            assert "Relative" in panel.locator(".gfiso-parameter span").inner_text() or tech in ("solar","battery")
+            page.evaluate("GFI18n.set('hu')")
+            assert slider.input_value()=="80"
+        if motion:
+            toggle.click()
+            panel.locator("svg").scroll_into_view_if_needed()
+            page.wait_for_function("document.querySelector('.ccgt-playing,.gfiso-playing')!==null")
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed")=="false"
+        if output:
+            panel.screenshot(path=output/f"parameter-{tech}-{width}-{theme}-{motion}.png",animations="disabled")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),(tech,width,theme)
+    assert not errors,errors
+    page.close()
+    print(f"OK parameter {width} {theme} motion={motion}",flush=True)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -83,4 +128,8 @@ if __name__ == "__main__":
             browser = pw.chromium.launch()
         for width in (320, 390, 1440):
             verify(browser, args.base.rstrip("/"), width, args.screenshots)
+        for width in (320,390,1440):
+            for theme in ("dark","light"):
+                for motion in (False,True):
+                    verify_parameters(browser,args.base.rstrip("/"),width,theme,motion,args.screenshots)
         browser.close()

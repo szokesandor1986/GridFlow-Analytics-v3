@@ -37,9 +37,9 @@
     const p=P(x,y,z);return '<g pointer-events="none"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="10" fill="#263d4c" stroke="#f4f8fa" stroke-width="1.5"/><text x="'+p[0]+'" y="'+(p[1]+3.7)+'" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">'+id+'</text></g>';
   }
   function scene(animated=false){
-    let s=prism(20,7,-4,310,234,4,["#d0d8d1","#8a9890","#a4b1a8"]);
+    let s=prism(20,7,-4,310,234,4,(animated?["#9eadab","#718480","#8a9b97"]:["#d0d8d1","#8a9890","#a4b1a8"]));
     // gravel yard, equipment plinths and perimeter fence
-    s+=poly([P(28,15,.2),P(320,15,.2),P(320,230,.2),P(28,230,.2)],"#b8c5bd","#a5b3aa");
+    s+=poly([P(28,15,.2),P(320,15,.2),P(320,230,.2),P(28,230,.2)],animated?"#9eada7":"#b8c5bd","#a5b3aa");
     for(let i=0;i<7;i++)s+=seg([30+i*46,10,0],[30+i*46,10,19],"#7e9198",1.3);
     for(let i=0;i<5;i++)s+=seg([325,12+i*54,0],[325,12+i*54,19],"#7e9198",1.3);
     s+=line([P(30,10,18),P(325,10,18),P(325,230,18)],"#80949b",1.4);

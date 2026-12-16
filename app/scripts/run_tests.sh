@@ -60,4 +60,5 @@ node tests/test_gfplant_en.js
 node tests/test_gfiso_ccgt_flow.js
 node tests/test_gfiso_ccgt_detailed.js
 node tests/test_gfiso_motion.js
+node tests/test_gfiso_parameters.js
 node tests/test_map_replay.js

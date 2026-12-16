@@ -129,3 +129,21 @@ html[data-motion="off"] .gfiso-animated .gfiso-current{opacity:0!important}
 @media (prefers-reduced-motion:reduce){.gfiso-animated .gfiso-rotor,.gfiso-animated .gfiso-current{animation:none!important}.gfiso-animated .gfiso-current{opacity:0!important}}
 
 .gfiso-motion-info{font-size:12px;color:var(--ink2);margin:0 0 8px}
+
+/* Motion-quality pass: quiet static direction, proportional demonstration controls, no glow. */
+.gfiso-parameter{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1fr) minmax(55px,auto);align-items:center;gap:10px;padding:8px 10px;margin:6px 0 10px;background:var(--panel);border:1px solid var(--grid);border-radius:8px;font-size:12px;color:var(--ink2)}
+.gfiso-parameter input{width:100%;min-width:0;accent-color:#779eaa}
+.gfiso-param-value{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.gfiso-chevron{opacity:.83;stroke-width:1.55px}
+.gfiso-chevron.gfiso-reverse{display:none}
+[data-iso-direction="charge"] .gfiso-chevron.gfiso-forward{display:none}
+[data-iso-direction="charge"] .gfiso-chevron.gfiso-reverse{display:inline}
+.gfiso-animated [data-iso-part][aria-pressed="true"],.ccgt-detailed [data-iso-part][aria-pressed="true"]{filter:drop-shadow(0 0 1px #cfb477)!important}
+.gfiso-animated [data-iso-rotor="wind"]{animation-duration:var(--iso-wind-period,12s)}
+.gfiso-animated[data-iso-demo-tech="wind"] .gfiso-current,.gfiso-animated[data-iso-demo-tech="hydro"] .gfiso-current,.gfiso-animated[data-iso-demo-tech="nuclear"] [data-iso-route="steam"],.ccgt-detailed[data-iso-demo-tech="ccgt"] :is([data-ccgt-route="fuel"],[data-ccgt-route="exhaust"],[data-ccgt-route="steam"]){animation-duration:var(--iso-flow-period,1.4s);stroke-width:var(--iso-flow-weight,1.6px)}
+.gfiso-animated[data-iso-demo-tech="nuclear"] [data-iso-arrow="steam"],.ccgt-detailed[data-iso-demo-tech="ccgt"] :is([data-iso-arrow="fuel"],[data-iso-arrow="exhaust"],[data-iso-arrow="steam"]){stroke-width:var(--iso-flow-weight,1.6px);opacity:var(--iso-demo-opacity,1)}
+.gfiso-animated[data-iso-demo-tech="wind"][data-iso-demo-zero="true"] [data-iso-rotor="wind"]{animation-play-state:paused!important}
+.gfiso-one-line{background:var(--panel);border-radius:8px}
+@media(max-width:600px){.gfiso-parameter{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.gfiso-parameter input{grid-column:1/-1;grid-row:2;min-height:32px}.gfiso-param-value{grid-column:2;grid-row:1}}
+.gfiso-flow-track{display:none}
+.gfiso-animated[data-iso-demo-tech="nuclear"] .gfiso-flow-track[data-iso-arrow="steam"],.ccgt-detailed[data-iso-demo-tech="ccgt"] .gfiso-flow-track:is([data-iso-arrow="fuel"],[data-iso-arrow="exhaust"],[data-iso-arrow="steam"]){display:inline;stroke-width:var(--iso-flow-weight,1.6px);opacity:var(--iso-demo-opacity,1)}

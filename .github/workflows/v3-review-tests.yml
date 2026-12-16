@@ -78,3 +78,56 @@ jobs:
           name: gridflow-v3-local-preview
           path: ${{ runner.temp }}/gridflow-preview/
           if-no-files-found: error
+  full-offline-suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run existing offline test suite
+        working-directory: app
+        run: |
+          echo "Source: $(git rev-parse HEAD)"
+          bash scripts/run_tests.sh
+  engineering-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [gfiso, gfblock]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium test runner
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Test engineering views on synthetic demo only
+        working-directory: app
+        run: |
+          echo "Source: $(git rev-parse HEAD)"
+          mkdir -p "$GITHUB_WORKSPACE/engineering-screenshots"
+          python tests/serve_demo.py 8765 > "$RUNNER_TEMP/gf-demo.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html?demo >/dev/null && break; sleep 1; done
+          python "tests/browser_${{ matrix.test }}.py" http://127.0.0.1:8765 --screenshots "$GITHUB_WORKSPACE/engineering-screenshots"
+      - name: Engineering screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engineering-${{ matrix.test }}-screenshots
+          path: engineering-screenshots/
+          if-no-files-found: warn

@@ -37,7 +37,7 @@
   }
   function scene(animated=false){
     GR.reset();
-    let s=defs+prism(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,["#cfd9cf","#86958a","#a1b0a6"]);
+    let s=defs+prism(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,(animated?["#aab8b6","#70827f","#8d9f9b"]:["#cfd9cf","#86958a","#a1b0a6"]));
     // buried cable to the collector network
     s+=group("5",path3([[4,8,.3],[30,26,.3],[90,60,.3],[128,60,.3]],"#5a6e78",2.2,"6 3")+(animated?M().flow([[4,8,.3],[30,26,.3],[90,60,.3],[128,60,.3]],"energy",1.5):""));
     s+=group("4",cyl("z",0,5,0,0,24,24,U(G.c))+cyl("z",5,8,0,0,13,13,U(G.m)));
@@ -59,6 +59,7 @@
     s+=group("6",path3([[mx,my,NB.z+NB.h],[mx,my,NB.z+NB.h+14]],"#4a5d67",1.4)+path3([[mx-5,my,NB.z+NB.h+14],[mx+5,my,NB.z+NB.h+14]],"#4a5d67",1.1)+poly(ring("y",my,mx-5,NB.z+NB.h+14,1.8),"#d9e2e6","#52656f",.5)+poly(ring("y",my,mx+5,NB.z+NB.h+14,1.8),"#d9e2e6","#52656f",.5)
       +path3([[mx+10,my,NB.z+NB.h+2],[mx+10,my,NB.z+NB.h+10]],"#4a5d67",1.1)+poly([P(mx+10,my,NB.z+NB.h+10),P(mx+19,my-3,NB.z+NB.h+10),P(mx+19,my-3,NB.z+NB.h+6),P(mx+10,my,NB.z+NB.h+4)],"#c18a56","#7d5430",.5));
     s+=group("2",K.frame(NB,{t:2,n:2}));
+    if(animated)s+=M().demo("wind");
     // hub, spinner and blades (nearest to the viewer, drawn last)
     g=cyl("y",YR-8,YR+4,0,ZN,11,11,U(G.m))+cyl("y",YR+4,YR+20,0,ZN,11,1.8,U(G.w));
     if(animated)g+=spinningBlades();else [Math.PI/2,Math.PI/2+2*Math.PI/3,Math.PI/2+4*Math.PI/3].forEach(th=>{g+=blade(th);});

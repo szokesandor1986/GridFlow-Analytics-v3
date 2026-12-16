@@ -37,7 +37,7 @@
   }
   function scene(animated=false){
     GR.reset();
-    let s=defs+pvDefs+prism(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,["#cfd9cf","#86958a","#a1b0a6"]);
+    let s=defs+pvDefs+prism(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,(animated?["#aab8b6","#70827f","#8d9f9b"]:["#cfd9cf","#86958a","#a1b0a6"]));
     // access road and the fenced substation yard
     s+=poly([P(240,GROUND.y1,.2),P(252,GROUND.y1,.2),P(252,-62,.2),P(240,-62,.2)],"#c4c6b6","#9fa393",.5)+poly([P(252,56,.2),P(332,56,.2),P(332,70,.2),P(252,70,.2)],"#c4c6b6","#9fa393",.5);
     s+=poly([P(335,28,.2),P(405,28,.2),P(405,100,.2),P(335,100,.2)],"#c9c8b8","#7e8a8f",.9);
@@ -58,9 +58,10 @@
         s+=M().flow([[2,y0+DEP+1.5,4],[190,y0+DEP+1.5,4],[206,y0+DEP+1.5,4],[206,y0+8,6]],"dc",1.3)
           +M().flow([[210,y0+8,.4],[214,y0+8,.4]],"dc",1.4);
         // Incident light ends on the fixed-tilt tables, not at the weather sensor.
-        for(const x of [44,140])s+=M().flow([[x-12,y0-7,50],[x,y0+DEP/2,(ZHI+ZLO)/2+.4]],"sun",1.5);
+
       }
     });
+    if(animated)s+=M().demo("sun");
     // inverter and transformer station: container with louvres, roof fans, transformer with fins, MV switchgear
     let g=prism(238,-88,0,44,20,19,["#cfdadf","#74878f","#93a5ad"]);
     for(let i=0;i<9;i++)g+=line([P(242+i*4.5,-68,4),P(242+i*4.5,-68,15)],"#566a74",1);

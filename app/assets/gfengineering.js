@@ -19,6 +19,7 @@
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", tr("Alállomás egyvonalas rajza", "Substation single-line diagram"));
     svg.style.cssText = "width:100%;height:auto;max-height:360px;color:inherit";
+    svg.classList.add("gfiso-one-line");
     const el = (tag, attrs, txt) => {
       const e = document.createElementNS(ns, tag);
       for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -28,20 +29,21 @@
     };
     const line = (d) => el("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2 });
     const label = (x, y, t) => el("text", { x, y, fill: "currentColor", "font-size": 12, "text-anchor": "middle" }, t);
-    line("M80 30H560M320 30V65M320 85V110M320 145V165M320 205V235M80 235H560");
+    line("M80 30H560M320 30V65M320 85V110M320 140V165M320 205V235M80 235H560");
     el("rect", { x: 310, y: 65, width: 20, height: 20, fill: "none", stroke: "currentColor" });
-    line("M320 110L335 130M320 145V140");
+    line("M320 110L335 130");
+    for (const y of [110,140]) el("circle",{cx:320,cy:y,r:3,fill:"currentColor"});
     for (const y of [177, 193])
       el("circle", { cx: 320, cy: y, r: 12, fill: "none", stroke: "currentColor", "stroke-width": 2 });
     label(320, 18, tr("Nagyfeszültségű gyűjtősín", "High-voltage busbar"));
-    label(410, 79, tr("Megszakító", "Circuit breaker"));
-    label(410, 130, tr("Szakaszoló", "Disconnector"));
-    label(420, 190, tr("Transzformátor", "Transformer"));
+    label(430, 79, tr("Megszakító", "Circuit breaker"));
+    label(430, 130, tr("Szakaszoló", "Disconnector"));
+    label(430, 190, tr("Transzformátor", "Transformer"));
     label(320, 255, tr("Kisebb feszültségű gyűjtősín", "Lower-voltage busbar"));
     label(
       320,
       283,
-      tr("Elvi egyvonalas rajz, nem kapcsolási utasítás", "Conceptual single-line diagram, not switching instructions"),
+      tr("Elvi jelképek – nem valós kapcsolási állapot", "Conceptual symbols – not actual switching state"),
     );
     const scroll = document.createElement("div");
     scroll.className = "engineering-scroll";
@@ -67,7 +69,7 @@
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
     const defaults={ccgt:"2",nuclear:"1",hydro:"3",wind:"2",solar:"1",sub:"5",battery:"1"};
-    const states=Object.fromEntries(types.map(([id])=>[id,{view:id==="ccgt"?"flow":"original",part:defaults[id],animate:false,direction:"discharge"}]));
+    const states=Object.fromEntries(types.map(([id])=>[id,{view:id==="ccgt"?"flow":"original",part:defaults[id],animate:false,direction:"discharge",param:50}]));
     function render() {
       cleanup?.();cleanup=null;
       section.replaceChildren();
@@ -160,6 +162,7 @@
         window[type[3]]?.mount(spatial,{...options,animated});
         if(animated)cleanup=window.GFIsoMotion.attach(spatial.firstElementChild,{...options,tech:selected,battery:selected==="battery",direction:state.direction,onDirectionChange:id=>{state.direction=id;}});
       }
+      if(state.view==="spatial")window.GFIsoMotion?.parameter(spatial.firstElementChild,selected,{value:state.param,onChange:v=>{state.param=v;}});
       if (selected === "sub") section.append(singleLine());
     }
     function onLanguage() {
