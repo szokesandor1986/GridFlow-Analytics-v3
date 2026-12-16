@@ -75,7 +75,7 @@ jobs:
           base="https://szokesandor1986.github.io/GridFlow-Analytics-v2"
           for f in data.json engineer.json engineer-status.json europe.json countries.json \
                    frequency.json weather.json hupx.json hupx_probe.json \
-                   jao_probe.json jao_core.json status.json installed-hu.json; do
+                   jao_probe.json jao_core.json status.json installed-hu.json outlook.json; do
             if curl -fsSL --retry 2 --connect-timeout 10 --max-time 45 \
               "$base/$f" -o "dist/$f"; then
               echo "Átvéve: $f"
