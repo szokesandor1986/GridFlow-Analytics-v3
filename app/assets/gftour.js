@@ -3,7 +3,7 @@
 (function (root) {
   "use strict";
   var T = root.GFTour = root.GFTour || {};
-  var NF = {}; function nf(v, d) { d = d || 0; var k = d; NF[k] = NF[k] || new Intl.NumberFormat("hu-HU", { minimumFractionDigits: d, maximumFractionDigits: d }); return NF[k].format(v); }
+  var NF = {}; function nf(v, d) { d = d || 0; var k = d; NF[k] = NF[k] || (root.GF?.numberFormatter?.({ minimumFractionDigits: d, maximumFractionDigits: d }) || new Intl.NumberFormat("hu-HU", { minimumFractionDigits: d, maximumFractionDigits: d })); return NF[k].format(v); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 

@@ -794,11 +794,11 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 .pl-dh{margin:0 0 2px;font-size:16px;color:var(--ink);line-height:1.25}
 .pl-dg{margin:0 0 8px;font-size:12px;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
 .pl-dp{margin:0 0 10px;line-height:1.5}
-.pl-pt{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:13px}
-.pl-pt caption{text-align:left;font-size:12px;color:var(--muted);padding:0 0 4px}
+.pl-pt{width:100%;table-layout:fixed;border-collapse:collapse;margin:0 0 10px;font-size:13px}
+.pl-pt caption{overflow-wrap:anywhere;text-align:left;font-size:12px;color:var(--muted);padding:0 0 4px}
 .pl-pt th{text-align:left;font-weight:500;color:var(--ink2);padding:3px 8px 3px 0;vertical-align:top;border-top:1px solid var(--grid);white-space:normal}
-.pl-pt td{padding:3px 0;color:var(--ink);font-variant-numeric:tabular-nums;vertical-align:top;border-top:1px solid var(--grid)}
-.pl-tag{display:inline-block;font-size:11px;font-weight:600;padding:0 7px;border:1px solid var(--grid);border-radius:999px;color:var(--muted);white-space:nowrap}
+.pl-pt td{overflow-wrap:anywhere;white-space:normal;padding:3px 0;color:var(--ink);font-variant-numeric:tabular-nums;vertical-align:top;border-top:1px solid var(--grid)}
+.pl-tag{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-size:11px;font-weight:600;padding:0 7px;border:1px solid var(--grid);border-radius:999px;color:var(--muted);white-space:normal}
 .pl-dl-h{margin:0 0 4px;font-size:12px;color:var(--muted)}
 .pl-dl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .pl-dl .pl-chip{font-size:12px;padding:3px 10px}

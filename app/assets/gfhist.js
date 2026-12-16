@@ -22,8 +22,8 @@ window.GFHist = (function createReader() {
   }
   function addDays(ds, n) { var a = ds.split("-").map(Number), d = new Date(Date.UTC(a[0], a[1] - 1, a[2] + n)); return d.toISOString().slice(0, 10); }
   function dayOf(epoch) { return new Date(epoch * 1000 + offsetMs(epoch * 1000)).toISOString().slice(0, 10); }
-  var fLab = new Intl.DateTimeFormat("hu-HU", { timeZone: TZ, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  var fLong = new Intl.DateTimeFormat("hu-HU", { timeZone: TZ, year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  var fLab = (window.GF?.dateFormatter?.({ timeZone: TZ, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) || new Intl.DateTimeFormat("hu-HU", { timeZone: TZ, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
+  var fLong = (window.GF?.dateFormatter?.({ timeZone: TZ, year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) || new Intl.DateTimeFormat("hu-HU", { timeZone: TZ, year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
   H.labelHour = function (e) { return fLab.format(new Date(e * 1000)).replace(/\s+/g, " "); };
   H.longHour = function (e) { return fLong.format(new Date(e * 1000)); };
   H.hourOfDay = function (e) { return +new Date(e * 1000 + offsetMs(e * 1000)).toISOString().slice(11, 13); };

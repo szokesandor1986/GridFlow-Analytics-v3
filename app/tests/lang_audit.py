@@ -1,65 +1,106 @@
-import json, re, sys
+"""Offline HU/EN inventory of the SPA, including opened lazy sections.
+
+Accent matches are candidates, not an automatic proof of translation quality.
+All visible text/attributes are also retained for reviewing unaccented phrases.
+"""
+import argparse
+import json
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE = sys.argv[1]
-OUT = sys.argv[2]
-WIDTH = int(sys.argv[3]) if len(sys.argv) > 3 else 1440
-HU = re.compile(r"[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]")
-SECTIONS = ["most", "eromuvek", "piac", "halozat", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]
-
+SECTIONS = ["most", "eromuvek", "piac", "halozat", "elemzesek", "adattar", "idojaras", "gaz", "modszertan"]
 JS = r"""
 () => {
   const hu = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/;
-  const skipSel = 'script,style,textarea,code,pre,noscript,[data-i18n-ignore],[lang=hu]';
-  const hits = [];
-  const secOf = el => { const s = el.closest('section[id],main > [id],[data-spa-section],[id]'); return s ? (s.id || '') : ''; };
+  const skip = 'script,style,textarea,code,pre,noscript';
+  const records = [];
+  const visible = el => {
+    if (!el || el.closest(skip + ',[hidden]')) return false;
+    if (el.tagName.toLowerCase() === 'option') el = el.closest('select');
+    if (!el || !el.getClientRects().length) return false;
+    const cs = getComputedStyle(el);
+    return cs.visibility !== 'hidden' && cs.display !== 'none';
+  };
+  const emit = (kind, text, p) => {
+    text = text.trim().replace(/\s+/g,' ');
+    if (!text || !visible(p)) return;
+    const sec = p.closest('main > section.spa-sec');
+    records.push({kind,text,accent:hu.test(text),tag:p.tagName.toLowerCase(),
+      cls:typeof p.className==='string'?p.className:'',sec:sec?.id || 'navigation',
+      module:p.closest('[data-src]')?.getAttribute('data-src') || '',
+      ignored:!!p.closest('[data-i18n-ignore]')});
+  };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let n;
-  while ((n = walker.nextNode())) {
-    const t = n.nodeValue.trim();
-    if (!t || !hu.test(t)) continue;
-    const p = n.parentElement;
-    if (!p || p.closest(skipSel)) continue;
-    hits.push({kind: 'text', text: t, tag: p.tagName.toLowerCase(), cls: (p.className && p.className.baseVal === undefined ? p.className : '') || '', sec: secOf(p)});
+  while ((n = walker.nextNode())) emit('text',n.nodeValue,n.parentElement);
+  const fields=['aria-label','aria-description','aria-valuetext','title','placeholder','alt','data-l','data-tooltip'];
+  for (const el of document.querySelectorAll(fields.map(a=>'['+a+']').join(','))) {
+    for (const a of fields) if (el.hasAttribute(a)) emit(a,el.getAttribute(a),el);
   }
-  for (const el of document.querySelectorAll('[aria-label],[title],[placeholder],[alt],[data-l]')) {
-    if (el.closest(skipSel)) continue;
-    for (const a of ['aria-label', 'title', 'placeholder', 'alt', 'data-l']) {
-      const v = el.getAttribute(a);
-      if (v && hu.test(v)) hits.push({kind: a, text: v, tag: el.tagName.toLowerCase(), cls: (typeof el.className === 'string' ? el.className : ''), sec: secOf(el)});
-    }
-  }
-  return hits;
+  // SVG title/desc may not have a layout box but are announced for the visible parent.
+  for (const el of document.querySelectorAll('svg title,svg desc')) emit(el.tagName,el.textContent,el.parentElement);
+  return records;
 }
 """
 
-with sync_playwright() as pw:
-    b = pw.chromium.launch()
-    page = b.new_page(viewport={"width": WIDTH, "height": 900}, reduced_motion="reduce")
-    errs = []
+def audit(browser, args):
+    page = browser.new_page(viewport={"width": args.width, "height": 900}, reduced_motion="reduce")
+    errs, console_errors = [], []
     page.on("pageerror", lambda e: errs.append(str(e)))
-    page.goto(BASE + "/index.html?demo&lang=en", wait_until="networkidle")
-    for s in SECTIONS:
-        try:
-            page.evaluate("id => window.GFSpa && GFSpa.ensure && GFSpa.ensure(id)", s)
-        except Exception as e:
-            print("ensure fail", s, e)
-    page.wait_for_timeout(800)
+    page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+    base = args.base.rstrip("/")
+    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base+"/") else r.abort())
+    page.goto(base + "/index.html?demo&lang=" + args.lang, wait_until="networkidle")
+    if args.theme and page.locator("html").get_attribute("data-theme") != args.theme:
+        page.locator("#themeBtn").click()
+    # Open only visible disclosure content; then explicitly ensure every section.
     page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
-    h = page.evaluate("document.documentElement.scrollHeight")
-    y = 0
-    while y < h + 900:
-        page.evaluate("y => window.scrollTo(0, y)", y)
-        page.wait_for_timeout(120)
-        y += 700
-        h = page.evaluate("document.documentElement.scrollHeight")
-    page.wait_for_timeout(1200)
-    page.evaluate("() => window.GFI18n && GFI18n.set('en')")
-    page.wait_for_timeout(1000)
-    lang = page.evaluate("() => window.GFI18n && (typeof GFI18n.language === \"function\" ? GFI18n.language() : GFI18n.language)")
-    hits = page.evaluate(JS)
-    b.close()
+    for sec in SECTIONS:
+        page.evaluate("id => GFSpa.ensure(id)", sec)
+    page.evaluate("() => Promise.all(document.querySelectorAll('.mod[data-src]') ? [...document.querySelectorAll('.mod[data-src]')].map(m=>m.__mounted) : [])")
+    # Newly mounted modules can themselves contain disclosures.
+    page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
+    for sec in SECTIONS:
+        page.evaluate("id => GFSpa.ensure(id)", sec)
+        page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
+    page.wait_for_timeout(6500)  # includes the existing deferred card-navigation refresh
+    page.evaluate("lang => GFI18n.set(lang)", args.lang)
+    page.wait_for_timeout(800)
+    # Reveal secondary navigation, including at the narrow viewport.
+    page.evaluate("() => { const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='false') m.click(); document.querySelectorAll('.nav-more details').forEach(d=>d.open=true); }")
+    lang = page.evaluate("GFI18n.language")
+    records = page.evaluate(JS)
+    coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
+    overflow = page.evaluate("document.documentElement.scrollWidth > innerWidth+1")
+    if args.screenshots:
+        page.evaluate("""() => { document.querySelectorAll('.nav-more details').forEach(d=>d.open=false);
+          const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='true') m.click(); }""")
+        args.screenshots.mkdir(parents=True,exist_ok=True)
+        for sec in SECTIONS:
+            page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
+            page.screenshot(path=args.screenshots/f"{args.lang}-{args.width}-{args.theme or 'default'}-{sec}.png",animations="disabled")
+    page.close()
+    hits = [h for h in records if h["accent"]]
+    result = {"lang":lang, "width":args.width, "theme":args.theme, "errors":errs,
+              "console_errors":console_errors, "overflow":overflow, "coverage":coverage,
+              "hits":hits, "records":records}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result,ensure_ascii=False,indent=1),encoding="utf-8")
+    print("lang",lang,"hits",len(hits),"unique",len({(h["sec"],h["kind"],h["text"]) for h in hits}),"pageerrors",len(errs),"overflow",overflow,flush=True)
+    for sec in ["navigation",*SECTIONS]:
+        print(sec,"records",sum(r["sec"]==sec for r in records),"accent candidates",sum(r["sec"]==sec for r in hits),flush=True)
+    assert lang==args.lang and not errs and not overflow, (lang,errs,overflow)
+    assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in coverage.values()),coverage
 
-json.dump({"lang": lang, "errors": errs, "hits": hits}, open(OUT, "w"), ensure_ascii=False, indent=0)
-uniq = {h["kind"] + "|" + h["text"] for h in hits}
-print("lang", lang, "hits", len(hits), "unique", len(uniq), "pageerrors", len(errs))
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("base")
+    p.add_argument("output",type=Path)
+    p.add_argument("width",type=int,nargs="?",default=1440)
+    p.add_argument("--lang",choices=("hu","en"),default="en")
+    p.add_argument("--theme",choices=("dark","light"))
+    p.add_argument("--screenshots",type=Path)
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch()
+        audit(browser,p.parse_args())
+        browser.close()

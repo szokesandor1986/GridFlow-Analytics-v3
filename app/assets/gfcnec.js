@@ -138,9 +138,9 @@
   };
 
   // ---------------------------------------------------------------- kirajzolás
-  var NF0 = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 }), NF1 = new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 1 }), NF3 = new Intl.NumberFormat("hu-HU", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
-  var DH = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-  var DD = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit" });
+  var NF0 = (root.GF?.numberFormatter?.({ maximumFractionDigits: 0 }) || new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 })), NF1 = (root.GF?.numberFormatter?.({ maximumFractionDigits: 1 }) || new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 1 })), NF3 = (root.GF?.numberFormatter?.({ minimumFractionDigits: 2, maximumFractionDigits: 3 }) || new Intl.NumberFormat("hu-HU", { minimumFractionDigits: 2, maximumFractionDigits: 3 }));
+  var DH = (root.GF?.dateFormatter?.({ timeZone: "Europe/Budapest", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) || new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }));
+  var DD = (root.GF?.dateFormatter?.({ timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit" }) || new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit" }));
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function mw(v) { return num(v) ? NF0.format(Math.round(v)).replace(/^-/, "−") + " MW" : "—"; }
   function pct(v) { return num(v) ? NF0.format(Math.round(100 * v)) + " %" : "—"; }

@@ -63,3 +63,5 @@ node tests/test_gfiso_ccgt_detailed.js
 node tests/test_gfiso_motion.js
 node tests/test_gfiso_parameters.js
 node tests/test_map_replay.js
+
+node tests/test_language_coverage.js

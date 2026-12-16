@@ -161,13 +161,13 @@ const BORD = [{k:"AT", n:"Ausztria", c:"--c1"}, {k:"SK", n:"Szlovákia", c:"--c2
 const RAMP = ["#cde2fb","#b7d3f6","#9ec5f4","#86b6ef","#6da7ec","#5598e7","#3987e5","#2a78d6","#256abf","#1c5cab","#184f95","#104281","#0d366b"];
 const MONTHS = ["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
 
-const mkNum = (o) => { const f = new Intl.NumberFormat("hu-HU", o); return {format: v => f.format(v).replace(/^-/, "−")}; };
+const mkNum = (o) => { const f = GF.numberFormatter(o); return {format: v => f.format(v).replace(/^-/, "−")}; };
 const nf0 = mkNum({maximumFractionDigits:0});
 const nf1 = mkNum({minimumFractionDigits:1,maximumFractionDigits:1});
-const fTime = new Intl.DateTimeFormat("hu-HU",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false});
-const fDate = new Intl.DateTimeFormat("hu-HU",{timeZone:TZ,month:"short",day:"numeric"});
-const fFull = new Intl.DateTimeFormat("hu-HU",{timeZone:TZ,year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
-const fWeek = new Intl.DateTimeFormat("hu-HU",{timeZone:TZ,weekday:"long"});
+const fTime = GF.dateFormatter({timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false});
+const fDate = GF.dateFormatter({timeZone:TZ,month:"short",day:"numeric"});
+const fFull = GF.dateFormatter({timeZone:TZ,year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+const fWeek = GF.dateFormatter({timeZone:TZ,weekday:"long"});
 const fParts = new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hour12:false});
 const $ = (id) => document.getElementById(id);
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -216,7 +216,8 @@ async function load(){
   render();
   loadMapExtra();
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(renderCharts, 120); });
-  document.addEventListener("gf-theme", render);   // assets/gf.js: kézi témaváltó és rendszerbeállítás
+  document.addEventListener("gf-theme", render);
+  document.addEventListener("gf-language", render);   // assets/gf.js: kézi témaváltó és rendszerbeállítás
 }
 function firstFree(){ const used = new Set(Object.values(zoneSlot)); for (let i = 0; i < 8; i++) if (!used.has(i)) return i; return 7; }
 
