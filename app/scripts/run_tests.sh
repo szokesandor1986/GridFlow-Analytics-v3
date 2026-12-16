@@ -38,6 +38,7 @@ node tests/test_gfmap.js
 node tests/test_gffield.js
 node tests/test_gfwx3.js
 node tests/test_gfgas3.js
+node tests/test_gfgaslink.js
 node tests/test_gfmarket3.js
 python -I tests/test_gasbuild.py
 node tests/test_gfplants3.js

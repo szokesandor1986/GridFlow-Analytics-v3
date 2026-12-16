@@ -206,7 +206,8 @@
       '<input type="range" class="wx-range" id="gzRange" min="0" max="' + (dates.length - 1) + '" step="1" value="' + st.i + '" aria-label="Nap">' +
       '<p class="wx-help" id="gzHelp"></p></div>' +
       '<aside class="wx-side"><section class="panel gz-sel" id="gzSel" aria-live="polite"></section><section class="panel gz-rank" id="gzRank"></section></aside></div>' +
-      '<p class="wx-src" id="gzSrc"></p>';
+      '<p class="wx-src" id="gzSrc"></p>' +
+      '<section class="panel gaslink" id="gzRelation"></section>';
     var $ = function (s) { return host.querySelector(s); };
     var map = M.create($("#gzMap"), { cities: false, counties: false, rivers: false, world: true, label: "Európa földgázrendszere: tárolók, határpontok és LNG-terminálok" });
     map.setGrid(false);
@@ -578,6 +579,7 @@
     setTab("storage");
     onLanguage();
     euReady.then(function () { paintCountries(); });
+    if (root.GFGasLink) root.GFGasLink.mount($("#gzRelation"), d, demo);
   }
 
   root.GFGas3 = G;

@@ -394,3 +394,20 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .storage-charts h4{margin:12px 0 0}
 @media(max-width:850px){.storage-charts{grid-template-columns:minmax(0,1fr);gap:8px}}
 @media(min-width:360px) and (max-width:420px){.storage-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Gas day analysis reuses the site's chart and panel primitives. */
+.gaslink{margin:14px 0;padding:16px;min-width:0}
+.gaslink h3{margin:0 0 12px}
+.gaslink-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.gaslink-controls select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:8px;max-width:100%}
+.gaslink-grid,.gaslink-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.gaslink-grid>div,.gaslink-stats>div{min-width:0;border:1px solid var(--grid);border-radius:6px;padding:10px}
+.gaslink-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gaslink-grid h4{margin:0 0 6px}
+.gaslink-table{overflow-x:auto;max-width:100%}
+.gaslink-table th,.gaslink-table td{text-align:right;white-space:normal}
+.gaslink-table th:first-child{text-align:left}
+.gaslink-stats dt{color:var(--ink2);font-size:13px}
+.gaslink-stats dd{margin:6px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:850px){.gaslink-grid,.gaslink-stats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.gaslink{padding:10px}}
