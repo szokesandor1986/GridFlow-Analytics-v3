@@ -54,8 +54,9 @@
     const section = document.createElement("section");
     section.className = "gf-engineering";
     host.append(section);
-    let selected = "ccgt", ccgtView = "spatial", ccgtPart = "2";
+    let selected = "ccgt", ccgtView = "flow", ccgtPart = "2", ccgtAnimate = false, cleanup = null;
     function render() {
+      cleanup?.();cleanup=null;
       section.replaceChildren();
       const select = document.createElement("select");
       select.setAttribute("aria-label", tr("Technológia", "Technology"));
@@ -79,7 +80,7 @@
         modes.className = "engineering-modes";
         modes.setAttribute("role", "group");
         modes.setAttribute("aria-label", tr("Műszaki nézet", "Technical view"));
-        for (const [id, hu, en] of [["spatial","Berendezésnézet","Equipment view"],["flow","Folyamatábra","Flow diagram"]]) {
+        for (const [id, hu, en] of [["flow","Folyamatábra","Flow diagram"],["spatial","Animálható berendezésnézet","Animatable equipment view"]]) {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.dataset.engView = id;
@@ -98,13 +99,15 @@
       const spatial = document.createElement("div");
       section.append(spatial);
       if (selected === "ccgt") {
-        const module = ccgtView === "flow" && window.GFIsoCCGTFlow ? window.GFIsoCCGTFlow : window.GFIsoCCGT;
-        module?.mount(spatial,{defaultId:ccgtPart,onSelect:id=>{ccgtPart=id;}});
+        const module = ccgtView === "flow" && window.GFIsoCCGTFlow ? window.GFIsoCCGTFlow : (window.GFIsoCCGTDetailed || window.GFIsoCCGT);
+        const dispose = module?.mount(spatial,{defaultId:ccgtPart,onSelect:id=>{ccgtPart=id;},
+          animate:ccgtAnimate,onAnimationChange:on=>{ccgtAnimate=on;}});
+        if(typeof dispose==="function")cleanup=dispose;
       } else window[type[3]]?.mount(spatial);
       if (selected === "sub") section.append(singleLine());
     }
     function onLanguage() {
-      if (!section.isConnected) return document.removeEventListener("gf-language", onLanguage);
+      if (!section.isConnected) { cleanup?.();return document.removeEventListener("gf-language", onLanguage); }
       render();
     }
     document.addEventListener("gf-language", onLanguage);

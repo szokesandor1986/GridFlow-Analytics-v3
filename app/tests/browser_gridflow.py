@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -360,7 +360,7 @@ def check(browser, url, width, theme):
         if width == 1440:
             snapshot(".gf-engineering", tech)
         if tech == "ccgt":
-            loc('.gf-engineering [data-eng-view="flow"]').click()
+            assert loc('.gf-engineering [data-eng-view="flow"]').get_attribute("aria-pressed") == "true"
             panel = loc(".gfiso-ccgt-flow")
             assert panel.locator("svg g[role=button]").count() == 9
             assert panel.locator('svg [data-flow="steam"][data-link="steam-turbine-condenser"]').count() == 1
@@ -381,6 +381,29 @@ def check(browser, url, width, theme):
             p.evaluate("GFI18n.set('en')")
             loc('.gf-engineering [data-eng-view="spatial"]').click()
             assert loc('.gfiso-ccgt button[data-id="5"]').get_attribute("aria-pressed") == "true"
+            detailed = loc(".ccgt-detailed")
+            toggle = detailed.locator('[data-ccgt-animation="toggle"]')
+            expect(toggle).to_be_disabled()
+            assert detailed.locator('[data-ccgt-rotor="shaft"]').count() == 22
+            assert detailed.locator('[data-ccgt-rotor="fan"]').count() == 1
+            assert detailed.locator('[data-ccgt-route="steam"]').count() == 2
+            settle()
+            if width == 1440:
+                snapshot(".gf-engineering", "ccgt-detailed")
+                p.emulate_media(reduced_motion="no-preference")
+                expect(toggle).to_be_enabled()
+                toggle.click()
+                detailed.locator("svg").scroll_into_view_if_needed()
+                expect(toggle).to_have_attribute("aria-pressed", "true")
+                rotor = detailed.locator('[data-ccgt-rotor="shaft"]').first
+                expect(rotor).to_have_css("animation-play-state", "running")
+                before = rotor.evaluate("e=>getComputedStyle(e).transform")
+                p.wait_for_function("(old)=>getComputedStyle(document.querySelector('[data-ccgt-rotor=shaft]')).transform!==old", arg=before)
+                toggle.click()
+                expect(toggle).to_have_attribute("aria-pressed", "false")
+                expect(rotor).to_have_css("animation-play-state", "paused")
+                p.emulate_media(reduced_motion="reduce")
+                expect(toggle).to_be_disabled()
             settle()
     loc("#gfHistoryCompare input").fill("2025")
     loc("#gfHistoryCompare > button").click()

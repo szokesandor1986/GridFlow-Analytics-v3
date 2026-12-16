@@ -95,3 +95,22 @@
 .iso-flow-hint{display:none;margin:8px 0;color:var(--ink2);font-size:12px}
 .iso-flow-scroll:focus-visible{outline:2px solid var(--c1);outline-offset:2px;border-radius:10px}
 @media(max-width:850px){.iso-flow-hint{display:block}}
+
+/* Detailed CCGT: the schematic is unchanged. Animation is opt-in and illustrative. */
+.ccgt-animation-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.ccgt-animation-toolbar button{min-height:40px}
+.ccgt-animation-toolbar button:disabled{opacity:.55;cursor:not-allowed}
+.ccgt-animation-toolbar button:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.ccgt-animation-status{color:var(--ink2);font-size:12px}
+.ccgt-detailed svg{display:block}
+.ccgt-detailed .ccgt-shaft-rotor,.ccgt-detailed .ccgt-fan-rotor{transform-box:fill-box;transform-origin:center}
+.ccgt-detailed .ccgt-shaft-rotor{animation:gf-ccgt-spin 8s linear infinite paused}
+.ccgt-detailed .ccgt-fan-rotor{animation:gf-ccgt-spin 4s linear infinite paused}
+.ccgt-detailed .ccgt-current{opacity:0;animation:gf-ccgt-current 1.65s linear infinite paused}
+.ccgt-detailed.ccgt-playing .ccgt-shaft-rotor,.ccgt-detailed.ccgt-playing .ccgt-fan-rotor,.ccgt-detailed.ccgt-playing .ccgt-current{animation-play-state:running}
+.ccgt-detailed.ccgt-playing .ccgt-current{opacity:.95}
+@keyframes gf-ccgt-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes gf-ccgt-current{from{stroke-dashoffset:0}to{stroke-dashoffset:-26}}
+html[data-motion="off"] .ccgt-detailed .ccgt-shaft-rotor,html[data-motion="off"] .ccgt-detailed .ccgt-fan-rotor,html[data-motion="off"] .ccgt-detailed .ccgt-current{animation:none!important}
+html[data-motion="off"] .ccgt-detailed .ccgt-current{opacity:0!important}
+@media (prefers-reduced-motion:reduce){.ccgt-detailed .ccgt-shaft-rotor,.ccgt-detailed .ccgt-fan-rotor,.ccgt-detailed .ccgt-current{animation:none!important}.ccgt-detailed .ccgt-current{opacity:0!important}}
