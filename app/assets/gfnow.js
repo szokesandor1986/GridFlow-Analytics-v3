@@ -82,19 +82,58 @@
   };
 
   // ------------------------------------------------------------------ nézet
+  function renderCapture(host, c) {
+    host.replaceChildren();
+    function add(parent, tag, content) {
+      const el = document.createElement(tag);
+      if (content) el.textContent = content;
+      parent.append(el);
+      return el;
+    }
+    add(host, "h3", tr("Mennyit ért a napenergia a másnapi piacon?", "What was solar generation worth on the day-ahead market?"));
+    const coverage = c.paired + "/" + c.expected + tr(" közös óra", " paired hours");
+    if (c.weighted == null) {
+      add(host, "p", coverage + " · " + (c.paired < c.expected ?
+        tr("Az összehasonlításhoz válassz teljes napot.", "Select a complete day to compare prices.") :
+        tr("Teljes órasor és pozitív napi napenergia-termelés szükséges.", "A complete day with positive solar output is required.")));
+      return;
+    }
+    const fmt = v => nfmt(2, 2).format(Math.abs(v) < 0.005 ? 0 : v) + " €/MWh";
+    const lo = Math.min(0, c.average, c.weighted), hi = Math.max(0, c.average, c.weighted);
+    const scale = v => 100 * (v - lo) / (hi - lo || 1);
+    function row(name, v) {
+      const r = add(host, "div");
+      r.className = "capture-row";
+      add(r, "span", name);
+      const track = add(r, "span");
+      track.setAttribute("aria-hidden", "true");
+      track.style.setProperty("--zero", scale(0) + "%");
+      const bar = add(track, "i");
+      bar.style.left = scale(Math.min(0, v)) + "%";
+      bar.style.width = Math.abs(scale(v) - scale(0)) + "%";
+      add(r, "strong", fmt(v));
+    }
+    row(tr("Napi átlagár", "Daily mean price"), c.average);
+    row(tr("Napenergiával súlyozott ár", "Solar-weighted price"), c.weighted);
+    add(host, "p", tr("Eltérés a napi átlagtól ", "Difference from daily mean ") +
+      (c.delta >= 0.005 ? "+" : "") + fmt(c.delta) + " · " + coverage);
+    add(host, "small", tr("A magyar másnapi piac órás átlagárait a közölt órás naperőművi termeléssel súlyozzuk. A mutató a termelés időzítésének hatását becsüli.",
+      "Hourly Hungarian day-ahead prices are weighted by reported hourly solar output. This estimates the effect of generation timing."));
+  }
+
   N.mount = function (host) {
     host._nowAbort?.abort();
     const controller = host._nowAbort = new AbortController();
     host.innerHTML = '<div class="now dash">' +
-      '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
-      '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div></header>' +
+      '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-when" id="nowWhen"></p></div>' +
+      '<div class="dt-freq" id="dtFreq" aria-live="off"></div></header>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
       '<details class="panel now-detail"><summary id="nowDetailTitle">Részletes rendszerállapot</summary><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></details>' +
       '<nav class="dash-anchors" aria-label="Ugrás ezen a fejezeten belül"><a href="#nowMapBox">Térkép</a><a href="#nowSystemTitle">Termelés</a><a href="#nowDailyTitle">Napi elemzés</a><a href="#nowWatch">Figyelő</a></nav>' +
-      '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-map-heading"><h2>Magyarország energetikai térképe</h2><p>Erőművek · átviteli hálózat · fizikai határáramlások</p></div><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
+      '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-map-heading"><h2>Magyarország energetikai térképe</h2></div><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
       '<div id="nowMap"></div><ul class="dash-chips" id="nowChips" aria-label="Határáramlások országonként" hidden></ul><div id="nowGridLg"></div><ul class="gm-legend" id="nowLegend" aria-label="Jelmagyarázat"></ul><p class="gm-key" id="nowKey"></p></div>' +
       '<section class="panel now-system-panel" aria-labelledby="nowSystemTitle"><h2 id="nowSystemTitle">A rendszer összetevői</h2><div class="dt-pano" id="dtPano"></div><details class="now-more"><summary>Termelés és beépített teljesítmény technológiánként</summary><p class="now-detail-note" id="nowMixNote"></p><div class="now-mix" id="nowMix"></div></details></section>' +
-      '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><div id="nowEnergySummary" class="now-energy-summary"></div><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div id="nowRelations"></div><div id="nowCorrelation"></div></section>' +
+      '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><div id="nowEnergySummary" class="now-energy-summary"></div><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div id="nowRelations"></div><div id="nowCorrelation"></div></section>' +
       '<div class="watch panel" id="nowWatch" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div></div>';
     root.GFPlants3.shared().then(function (S) { if (!controller.signal.aborted) build(host, S, controller.signal); });
   };
@@ -118,12 +157,32 @@
     host.querySelector("#nowNums").innerHTML = rows.join("");
     // Operational values must remain exact throughout rendering; no numeric count-up.
     var when = host.querySelector("#nowWhen");
-    if (m) {
-      var lagH = (nowMs - Date.parse(m.ts)) / 36e5;
-      when.innerHTML = "A pillanatkép órája: <b>" + esc(dhm.format(new Date(m.ts))) + "</b> (budapesti idő)." +
-        (lagH > 3.5 ? ' <span class="lag">Az adat ' + Math.round(lagH) + " órával régebbi; a forrás késik.</span>" : " Az ENTSO-E a legutóbbi órát általában 1–2 órás késéssel közli.") +
-        (S.demo ? ' <b>DEMO adat: szintetikus, nem valós mérés.</b>' : "");
-    } else when.textContent = "";
+    function overview() {
+      const dt = new Intl.DateTimeFormat(tr("hu-HU", "en-GB"), {
+        timeZone: "Europe/Budapest", month: "short", day: "numeric", hourCycle: "h23",
+        hour: "2-digit", minute: "2-digit", timeZoneName: "shortOffset"
+      });
+      const missing = tr("nincs adat", "unavailable");
+      const stamp = iso => Number.isFinite(Date.parse(iso)) ? dt.format(new Date(iso)) : missing;
+      const minutes = Math.floor((nowMs - Date.parse(m?.ts)) / 60000);
+      const age = !Number.isFinite(minutes) ? "" : minutes < 0 ? tr("jövőbeli időpont", "future timestamp") :
+        Math.floor(minutes / 60) + tr(" ó ", " h ") + minutes % 60 + tr(" perce", " min ago");
+      const source = S.demo ? tr("DEMO · szintetikus adatok", "DEMO · synthetic data") :
+        S.origin === "v2" ? tr("V2-adatcsomag", "V2 snapshot") : tr("Helyi adatcsomag", "Local snapshot");
+      when.innerHTML = tr("Rendszermérleg", "System balance") + ' <b>' + esc(stamp(m?.ts)) + '</b>' +
+        (age ? ' · <span class="' + (minutes > 210 || minutes < 0 ? "lag" : "") + '">' + age + '</span>' : "") +
+        '<small>' + source + ' · ' + esc(stamp(E?.generated_utc)) + '</small>';
+      const kpi = host.querySelector("#nowNums > div:last-child dt small");
+      if (kpi) kpi.textContent = price ? "HUPX/ENTSO-E · " + stamp(price.ts) : "ENTSO-E";
+      const hz = host.querySelector("#dtFreq .dt-fv");
+      if (hz && m?.freq) hz.textContent = f3(m.freq.hz);
+      const freq = host.querySelector("#dtFreq .dt-fl");
+      if (freq) freq.textContent = tr("Frekvencia · percátlag", "Frequency · minute mean") + " · " + stamp(m?.freq?.ts);
+      const chart = host.querySelector("#dtFreq svg");
+      if (chart) chart.setAttribute("aria-label", tr("Frekvencia percenként, az 50 Hz-es referencia szaggatott vonallal",
+        "Minute frequency values with a dashed 50 Hz reference line"));
+    }
+    document.addEventListener("gf-language", overview, { signal });
 
     // ---- azonos órarácsú számított műszaki mutatók
     var detail = host.querySelector("#nowDetail"), dr = [];
@@ -176,8 +235,9 @@
           {id:"gen",label:tr("Közölt termelés (8/8)","Reported generation (8/8)"),values:total,color:"#168779"},
           {id:"net",label:tr("Nettó import (+) / export (−)","Net imports (+) / exports (−)"),values:day.netImport,color:"#CE9069"}
         ];
-        var expected=0, base=Date.parse(sel.value+"T00:00:00Z");
-        for(var k=-3;k<27;k++){if(root.GFDay.localDate(new Date(base+k*3600000).toISOString())===sel.value)expected++;}
+        const capture = root.GFDay.solarCapture(day);
+        const expected = capture.expected;
+        renderCapture(host.querySelector("#nowSolarValue"), capture);
         var actualCount=day.load.actual.filter(num).length;
         note.textContent = sel.value+" • "+day.n+"/"+expected+tr(" órás időpont, "," hourly slots, ")+actualCount+tr(" közölt fogyasztási érték"," reported load values")+(day.n<expected||actualCount<expected?tr(" • Részleges nap"," • Partial day"):"")+tr(" • Órás adatok • budapesti idő • hiányzó érték: megszakított görbe • ár: órás átlag"," • Hourly data • Budapest time • missing values: gaps • price: hourly average") + (S.demo ? " • DEMO" : "");
         var energy=root.GFDay.energySummary(day), eh=host.querySelector("#nowEnergySummary");
@@ -237,20 +297,23 @@
     // ---- frekvencia: nagy szám, állapotszöveg és az utolsó órák vonala (percátlagok)
     var dtf = host.querySelector("#dtFreq");
     if (dtf) {
-      var mn = F && F.minute && F.minute.mean, vals = [];
-      if (mn) for (var qi = Math.max(0, mn.length - 240); qi < mn.length; qi++) if (num(mn[qi])) vals.push(mn[qi]);
+      const series = F?.minute?.mean?.slice(-240) || [];
+      const vals = series.filter(num);
       var hz = m && m.freq ? m.freq.hz : null, dev = hz != null ? hz - 50 : null;
       var stTxt = hz == null ? "nincs adat" : Math.abs(dev) <= 0.05 ? "normál sávban" : dev > 0 ? "a normál sáv fölött" : "a normál sáv alatt";
       var sv = "";
       if (vals.length > 3) {
         var lo = Math.min(50 - 0.1, Math.min.apply(null, vals)), hi = Math.max(50 + 0.1, Math.max.apply(null, vals)), W2 = 520, H2 = 44;
-        var pts = vals.map(function (v, i) { return (i * W2 / (vals.length - 1)).toFixed(1) + "," + (H2 - 3 - (v - lo) / (hi - lo) * (H2 - 6)).toFixed(1); }).join(" ");
+        var pts = series.map(function (v, i) {
+          if (!num(v)) return "";
+          return (i && num(series[i - 1]) ? "L" : "M") + (i * W2 / (series.length - 1)).toFixed(1) + "," + (H2 - 3 - (v - lo) / (hi - lo) * (H2 - 6)).toFixed(1); }).join(" ");
         var y50 = (H2 - 3 - (50 - lo) / (hi - lo) * (H2 - 6)).toFixed(1);
-        sv = '<svg class="dt-spark" viewBox="0 0 ' + W2 + " " + H2 + '" preserveAspectRatio="none" role="img" aria-label="A hálózati frekvencia percátlaga az elmúlt ' + Math.round(vals.length / 60) + ' órában"><line x1="0" x2="' + W2 + '" y1="' + y50 + '" y2="' + y50 + '" class="z" vector-effect="non-scaling-stroke"/><polyline points="' + pts + '" vector-effect="non-scaling-stroke"/></svg>';
+        sv = '<svg class="dt-spark" viewBox="0 0 ' + W2 + " " + H2 + '" preserveAspectRatio="none" role="img"><line x1="0" x2="' + W2 + '" y1="' + y50 + '" y2="' + y50 + '" class="z" vector-effect="non-scaling-stroke"/><path d="' + pts + '" vector-effect="non-scaling-stroke"/></svg>';
       }
       dtf.innerHTML = '<div class="dt-fh"><span class="dt-fv' + (hz == null ? " nd" : "") + '">' + (hz != null ? f3(hz) : "–") + '</span><span class="dt-fu">Hz</span><span class="dt-fs' + (hz != null && Math.abs(dev) > 0.05 ? " warn" : "") + '">' + esc(stTxt) + '</span></div>' + sv +
-        '<p class="dt-fl">Frekvencia: a hálózat szívverése; 50 Hz körül kell maradnia (normál sáv ±50 mHz). Vonal: az utolsó órák percátlaga.</p>';
+        '<p class="dt-fl"></p>';
     }
+    overview();
 
     // ---- térkép
     var mapHost = host.querySelector("#nowMap");

@@ -113,8 +113,15 @@
   // A ritkán változó statikus fájlok (térképgeometria) a böngésző gyorsítótárát használják.
   var pending = 0, seen = false;
   GF.getJson = function (url, opt) {
+    if (GF.overviewSnapshot && !opt?.signal) {
+      const field = url === "data.json" ? "D" : url === "engineer.json" ? "E" : url === "frequency.json" ? "F" : null;
+      if (field) return GF.overviewSnapshot.then(snapshot => {
+        if (!snapshot[field]) throw new Error("Missing " + url);
+        return structuredClone(snapshot[field]);
+      });
+    }
     pending++; seen = true;
-    return fetch(url, { cache: opt && opt.static ? "default" : "no-cache" })
+    return fetch(url, { cache: opt && opt.static ? "default" : "no-cache", signal: opt?.signal })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) { done(); return GF.sanitizePrices(j); }, function (e) { done(); throw e; });
   };

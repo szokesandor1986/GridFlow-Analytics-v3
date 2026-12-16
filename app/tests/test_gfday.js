@@ -175,4 +175,28 @@ eq(gm.low,{mw:100,ts:mixTs[0]},"közölt fogyasztás minimuma");
 eq(gm.loadHours,2,"fogyasztási lefedettség");
 const emptyMix=G.generationSummary({ts:[],load:{actual:[]},gen:{}});
 eq([emptyMix.commonTotal,emptyMix.by.solar.mwh,emptyMix.by.solar.share,emptyMix.peak],[null,null,null,null],"hiányzó mix nem nulla");
+// solar capture tests
+function sunDay(start, count) {
+  const ts = hours(start, count);
+  return { day:G.localDate(ts[0]), ts, gen:{solar:ts.map((_,i)=>i===10?2:0)}, price:ts.map((_,i)=>i===10?-10:14) };
+}
+const sun=sunDay("2026-01-03T23:00:00Z",24);
+eq(G.solarCapture(sun),{expected:24,paired:24,average:13,weighted:-10,delta:-23},"éjjeli nulla termelés és negatív nappali ár");
+for (const [t,n] of [["2026-03-28T23:00:00Z",23],["2026-10-24T22:00:00Z",25]]) {
+  const day=sunDay(t,n), c=G.solarCapture(day);
+  eq([c.expected,c.paired,c.weighted],[n,n,-10],"óraátállítás, "+n+" óra");
+  day.ts.pop();
+  eq(G.solarCapture(day).delta,null,"rövidebb idősor nem teljes nap");
+}
+for (const [k,v] of [["price",null],["solar",null],["solar",-1],["ts",sun.ts[4]],["ts","bad"]]) {
+  const d=sunDay(sun.ts[0],24);
+  (k==="solar"?d.gen.solar:d[k])[3]=v;
+  eq(G.solarCapture(d).weighted,null,"érvénytelen órasor "+k+" "+v);
+}
+sun.gen.solar.fill(0);
+eq(G.solarCapture(sun).weighted,null,"nulla termelés esetén nincs súlyozott ár");
+sun.gen.solar.fill(1);
+eq(G.solarCapture(sun).delta,0,"egyenletes termelés");
+sun.price.fill(0);
+eq(G.solarCapture(sun).weighted,0,"a nulla ár érvényes");
 console.log("\n%d ellenőrzés rendben", n);

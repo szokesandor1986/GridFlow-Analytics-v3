@@ -40,6 +40,18 @@ def check(browser, url, width, theme):
     settle()
     assert "reported generation and unit data" in loc("#eromuvek .sec-sub").first.text_content()
     assert "Gas storage, cross-border gas flows" in loc("#gaz .sec-sub").first.text_content()
+    assert "System balance" in loc("#nowWhen").inner_text()
+    assert "DEMO" in loc("#nowWhen").inner_text()
+    assert "Frequency" in loc("#dtFreq .dt-fl").inner_text()
+    assert "GMT" in loc("#nowNums > div:last-child dt small").inner_text()
+    if width == 1440:
+        assert loc("#nowMap").bounding_box()["y"] < 800
+    selected_day = loc("#nowDaySelect").input_value()
+    loc("#nowDaySelect").select_option("2026-11-22")
+    assert loc("#nowSolarValue .capture-row").count() == 2
+    assert "24/24 paired hours" in loc("#nowSolarValue").inner_text()
+    snapshot("#nowSolarValue", "solar-price")
+    loc("#nowDaySelect").select_option(selected_day)
     snapshot("#nowMapBox", "map")
     loc("#nowWatch summary").first.click()
     p.wait_for_selector("#nowWatch .fg-how", state="attached")
@@ -52,6 +64,9 @@ def check(browser, url, width, theme):
     snapshot("#nowWatch", "monitor")
     p.evaluate("GFI18n.set('hu')")
     assert "Nem tervezett kiesés" in loc("#nowWatch").inner_text()
+    assert "Rendszermérleg" in loc("#nowWhen").inner_text()
+    assert "Frekvencia" in loc("#dtFreq .dt-fl").inner_text()
+    assert "közös óra" in loc("#nowSolarValue").inner_text()
     assert "érvényes óra" in loc("#nowEnergySummary").inner_text()
     assert "Napi termelési szerkezet" in loc("#nowGenerationSummary").inner_text()
     assert "névleges" in loc("#nowMap .gm-p").first.get_attribute("aria-label").lower()

@@ -219,7 +219,35 @@
     return {by:by,commonHours:common,commonTotal:common?total:null,peak:peak,low:low,loadHours:loadN};
   }
 
+  // UTC órákból ellenőrizzük a teljes budapesti napot, így az ismételt
+  // őszi 02:00 két önálló óra. A 0 MW része az időátlagnak.
+  function solarCapture(day) {
+    const start = Date.parse(day.day + "T00:00:00Z");
+    const slots = new Set();
+    for (let h = -3; h < 27; h++) {
+      const t = start + h * H;
+      if (localDate(t) === day.day) slots.add(t);
+    }
+    const result = { expected: slots.size, paired: 0, average: null, weighted: null, delta: null };
+    let energy = 0, value = 0, sum = 0;
+    day.ts.forEach((iso, i) => {
+      const mw = day.gen.solar[i], price = day.price[i];
+      if (!slots.delete(Date.parse(iso)) || !isNum(mw) || mw < 0 || !isNum(price)) return;
+      result.paired++;
+      energy += mw;
+      value += mw * price;
+      sum += price;
+    });
+    if (day.ts.length === result.expected && result.paired === result.expected && energy > 0) {
+      result.average = sum / result.expected;
+      result.weighted = value / energy;
+      result.delta = result.weighted - result.average;
+    }
+    return result;
+  }
+
   root.GFDay = {
+    solarCapture: solarCapture,
     generationSummary: generationSummary, energySummary: energySummary, GROUPS: GROUPS, localDate: localDate, localHour: localHour, dayIndices: dayIndices, days: days, hourlyPrice: hourlyPrice, netImportHourly: netImportHourly,
     build: build, eveningRamp: eveningRamp, niceTicks: niceTicks, solarPeak: solarPeak, flips: flips, observation: observation, MIN_REF_DAYS: MIN_REF_DAYS,
     minOf: minOf, maxOf: maxOf
