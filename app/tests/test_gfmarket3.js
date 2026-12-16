@@ -29,6 +29,9 @@ ok(P.countries(t0).sort().join() === "AT,DE,HU,IT,LU,NO", "országlista: DE_LU -
 const ts = ["2026-11-22T10:00:00Z", "2026-11-22T11:00:00Z", "2026-11-22T12:00:00Z"];
 ok(P.idxOfTs(ts, Date.parse("2026-11-22T11:30:00Z")) === 1 && P.idxOfTs(ts, Date.parse("2026-11-22T11:00:00Z")) === 1, "a legutolsó nem későbbi óra");
 ok(P.idxOfTs(ts, Date.parse("2026-11-22T09:00:00Z")) === -1 && P.idxOfTs(ts, Date.parse("2027-01-01T00:00:00Z")) === 2 && P.idxOfTs([], 0) === -1 && P.idxOfTs(null, 0) === -1, "szélek");
+ok(P.currentIdx(ts,Date.parse("2026-11-22T11:30:00Z"))===1,"aktuális szállítási óra");
+ok(P.currentIdx(ts,Date.parse("2026-11-22T13:00:00Z"))===-1,"lejárt ár nem aktuális");
+ok(P.currentIdx([ts[0],ts[2]],Date.parse(ts[1]))===-1,"hiányzó óra nem aktuális");
 ok(P.hourLabel("2026-11-22T12:00:00Z") === "13:00", "téli idő: UTC+1 (" + P.hourLabel("2026-11-22T12:00:00Z") + ")");
 ok(P.hourLabel("2026-07-22T12:00:00Z") === "14:00", "nyári idő: UTC+2 (" + P.hourLabel("2026-07-22T12:00:00Z") + ")");
 ok(P.dayKey("2026-11-22T23:30:00Z") === "2026-11-23" && P.dayKey("2026-11-22T10:00:00Z") === "2026-11-22", "a nap a budapesti éjfélnél vált");

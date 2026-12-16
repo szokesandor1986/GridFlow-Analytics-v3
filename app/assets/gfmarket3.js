@@ -51,6 +51,11 @@
     while (hi - lo > 1) { var m = (lo + hi) >> 1; if (Date.parse(ts[m]) <= ms) lo = m; else hi = m; }
     return lo;
   };
+  // An old last quote is not the current delivery interval.
+  P.currentIdx = function (ts, ms) {
+    var i = P.idxOfTs(ts, ms);
+    return i >= 0 && Number.isFinite(ms) && ms - Date.parse(ts[i]) < 3600e3 ? i : -1;
+  };
   // Árszínskála (€/MWh): negatív ár zöldeskék, a nulla közeli sötét, a magas ár borostyán, majd téglavörös. Világos témán halványabb alap.
   var RAMP = {
     dark: [[-60, [46, 118, 122]], [0, [30, 44, 56]], [60, [52, 84, 110]], [110, [112, 128, 138]], [160, [176, 150, 96]], [240, [196, 106, 72]], [360, [168, 64, 60]]],
@@ -145,7 +150,7 @@
   function build(host, E, demo) {
     var M = root.GFMap, ts = E.ts, n = ts.length, names = E.names || {}, pairs = Array.isArray(E.flows) ? E.flows : [];
     var nowMs = demo && E.generated_utc ? Date.parse(E.generated_utc) : Date.now(), i0 = P.idxOfTs(ts, nowMs); if (i0 < 0) i0 = 0;
-    var st = { tab: "price", i: i0, sel: "HU", playing: false, now: i0 };
+    var st = { tab: "price", i: i0, sel: "HU", playing: false, now: P.currentIdx(ts, nowMs) };
     var theme = function () { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; };
     var cname = function (c) { return translate(c === "DE" ? "Németország" : c === "IT" ? "Olaszország" : c === "LU" ? "Luxemburg" : (names[c] || c)); };
     const dtEn = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Budapest",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
@@ -287,13 +292,13 @@
         s += '<text class="dl" x="' + x + '" y="' + (CH - 6) + '">' + esc(dateLabel.format(new Date(ts[day.i]))) + '</text>';
       });
       if (lo < 0) s += '<line class="zero" x1="' + PL + '" x2="' + (CW - PR) + '" y1="' + yOf(0).toFixed(1) + '" y2="' + yOf(0).toFixed(1) + '"/>';
-      var nowX = xOf(st.now); s += '<line class="nowl" x1="' + nowX.toFixed(1) + '" x2="' + nowX.toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/>';
+      if (st.now >= 0) { var nowX = xOf(st.now); s += '<line class="nowl" x1="' + nowX.toFixed(1) + '" x2="' + nowX.toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/>'; }
       if (st.sel !== "HU") s += '<path class="pt ref" d="' + path(hv) + '"/>';
       s += '<path class="pt" d="' + path(sv) + '"/>';
       s += '<text class="yl" x="' + (CW - PR) + '" y="' + (PT + 8) + '" text-anchor="end">' + f(hi, 0) + " €/MWh</text>";
       if (lo < 0) s += '<text class="yl" x="' + (CW - PR) + '" y="' + (CH - PB - 2) + '" text-anchor="end">' + f(lo, 0) + "</text>";
       s += '<g class="cur"><line x1="0" x2="0" y1="' + PT + '" y2="' + (CH - PB) + '"/><circle class="c2" r="3.4"/></g></svg>';
-      s += '<div class="wxc-leg"><i class="k pt"></i> ' + esc(cname(st.sel)) + (st.sel !== "HU" ? ' <i class="k ref"></i> ' + esc(cname("HU")) : "") + ' <i class="k nowk"></i> ' + tr("Aktuális időszak", "Current interval") + "</div>";
+      s += '<div class="wxc-leg"><i class="k pt"></i> ' + esc(cname(st.sel)) + (st.sel !== "HU" ? ' <i class="k ref"></i> ' + esc(cname("HU")) : "") + (st.now >= 0 ? ' <i class="k nowk"></i> ' + tr("Aktuális időszak", "Current interval") : "") + "</div>";
       chartHost.innerHTML = s;
       let right = 0;
       for (const tick of chartHost.querySelectorAll(".dl")) {
@@ -363,7 +368,7 @@
 
     function update(timeOnly) {
       $("#pmWhen").textContent = when(ts[st.i]) + " · " + tr("1 óra", "1 hour");
-      $("#pmKind").textContent = st.tab === "flow" && P.flowIdx(E, st.i) < 0 ? tr("Nincs közölt áramlás erre az időszakra","No reported flow for this interval") : demo ? "DEMO" : (st.i > st.now ? tr("Jövőbeli piaci időszak","Future market interval") : st.i === st.now ? tr("Aktuális időszak","Current interval") : tr("Múltbeli időszak","Past interval"));
+      $("#pmKind").textContent = st.tab === "flow" && P.flowIdx(E, st.i) < 0 ? tr("Nincs közölt áramlás erre az időszakra","No reported flow for this interval") : demo ? "DEMO" : (Date.parse(ts[st.i]) > nowMs ? tr("Jövőbeli piaci időszak","Future market interval") : st.i === st.now ? tr("Aktuális időszak","Current interval") : tr("Múltbeli időszak","Past interval"));
       paint(); drawLabels(); drawFlows(); if (timeOnly) cursor(); else chart(); selPanel(); rankPanel();
     }
     function setTab(t) {
@@ -384,8 +389,8 @@
       map.svg.setAttribute("aria-label", tr("Európai day-ahead árak és határáramlások","European day-ahead prices and cross-border flows"));
       $("#pmHelp").textContent = tr(...HELP[st.tab]);
       $("#pmSrc").textContent = tr(
-        "Forrás: ENTSO-E Transparency Platform (europe.json, órás árak). Negyedórás adatok esetén az órás átlag látható; a főoldali 15 perces ár ettől eltérhet. Többzónás országnál a rendelkezésre álló zónák egyszerű átlaga látszik. A nyilak elhelyezése jelképes.",
-        "Source: ENTSO-E Transparency Platform (europe.json, hourly prices). Where prices have 15-minute resolution, hourly means are shown; the overview’s 15-minute price may differ. For multi-zone countries, colours show the simple mean of available zones. Arrow positions are schematic.") +
+        "Forrás: ENTSO-E Transparency Platform (europe.json, órás árak). Az órás összesítés mögötti negyedórás lefedettséget az adatcsomag nem közli; a főoldali 15 perces ár eltérhet. Többzónás országnál a rendelkezésre álló zónák egyszerű átlaga látszik. A nyilak elhelyezése jelképes.",
+        "Source: ENTSO-E Transparency Platform (europe.json, hourly prices). The feed does not report underlying quarter-hour coverage; the overview’s 15-minute price may differ. For multi-zone countries, colours show the simple mean of available zones. Arrow positions are schematic.") +
         (E.price_excluded?.UA ? tr(" Az ukrán árat hrivnyában közlik.", " Ukrainian prices are published in hryvnia.") : "") +
         (E.generated_utc ? tr(" Letöltve: "," Downloaded: ") + E.generated_utc + "." : "");
     }
