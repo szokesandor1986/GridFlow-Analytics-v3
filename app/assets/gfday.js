@@ -219,15 +219,75 @@
     return {by:by,commonHours:common,commonTotal:common?total:null,peak:peak,low:low,loadHours:loadN};
   }
 
+  // UTC hours in a Budapest delivery day; DST days may have 23 or 25 slots.
+  function deliveryHours(day) {
+    const start = Date.parse(day + "T00:00:00Z");
+    const slots = new Set();
+    if (!Number.isFinite(start)) return slots;
+    for (let h = -3; h < 27; h++) {
+      const t = start + h * H;
+      if (localDate(t) === day) slots.add(t);
+    }
+    return slots;
+  }
+
+  // Illustrative one-day grid-side battery dispatch using only complete reported
+  // hourly residual loads. Find the lowest feasible residual load cap with equal start/end SOC.
+  // Perfect hindsight: not a dispatch forecast, investment case or plant model.
+  function batteryScenario(day, power, capacity, roundTrip = 0.9) {
+    if (![power, capacity, roundTrip].every(isNum) || power <= 0 || capacity <= 0 ||
+        roundTrip <= 0 || roundTrip > 1 || !day?.nl) return null;
+    const slots = [...deliveryHours(day.day)], n = slots.length;
+    const nl = day.nl.values;
+    if (!n || day.ts.length !== n || nl.length !== n ||
+        !day.ts.every((iso,i) => Date.parse(iso) === slots[i] &&
+          day.nl.src[i] === "measured" && isNum(nl[i]))) return null;
+    const eta = Math.sqrt(roundTrip);
+    const start = capacity / 2;
+    function feasible(target) {
+      // Work backwards from the required terminal SOC to find the minimum
+      // stored energy needed before each hour. This reserves energy for later
+      // peaks instead of greedily discharging at the first increase in load.
+      const need = new Array(n + 1);
+      need[n] = start;
+      const epsilon = 1e-8;
+      for (let i = n - 1; i >= 0; i--) {
+        const d = Math.max(0, nl[i] - target);
+        const c = Math.max(0, Math.min(power, target - nl[i]));
+        if (d > power + epsilon) return null;
+        need[i] = Math.max(0, need[i+1] + d / eta - c * eta);
+        if (need[i] > capacity + epsilon) return null;
+      }
+      if (need[0] > start + epsilon) return null;
+      let soc = start, charged = 0, discharged = 0;
+      const residual = [], stored = [], exchange = [];
+      for (let i = 0; i < n; i++) {
+        const d = Math.max(0, Math.min(power, nl[i] - target, soc * eta));
+        const c = Math.max(0, Math.min(power, target - nl[i], (capacity - soc) / eta,
+          (need[i+1] - soc) / eta));
+        soc = Math.max(0, Math.min(capacity, soc + c * eta - d / eta));
+        charged += c; discharged += d;
+        residual.push(nl[i] + c - d); stored.push(soc); exchange.push(c - d);
+      }
+      if (Math.abs(soc - start) > epsilon * 2) return null;
+      return {residual, stored, exchange, charged, discharged, start, end: soc,
+        losses: charged - discharged - (soc - start), target,
+        peakBefore: Math.max(...nl), peakAfter: Math.max(...residual)};
+    }
+    let hi = Math.max(...nl), lo = hi - power, best = feasible(hi);
+    // Find the lowest feasible maximum hourly residual load by bisection.
+    for (let i = 0; i < 55; i++) {
+      const mid = (lo + hi) / 2, candidate = feasible(mid);
+      if (candidate) { hi = mid; best = candidate; }
+      else lo = mid;
+    }
+    return best;
+  }
+
   // UTC órákból ellenőrizzük a teljes budapesti napot, így az ismételt
   // őszi 02:00 két önálló óra. A 0 MW része az időátlagnak.
   function solarCapture(day) {
-    const start = Date.parse(day.day + "T00:00:00Z");
-    const slots = new Set();
-    for (let h = -3; h < 27; h++) {
-      const t = start + h * H;
-      if (localDate(t) === day.day) slots.add(t);
-    }
+    const slots = deliveryHours(day.day);
     const result = { expected: slots.size, paired: 0, average: null, weighted: null, delta: null };
     let energy = 0, value = 0, sum = 0;
     day.ts.forEach((iso, i) => {
@@ -247,7 +307,7 @@
   }
 
   root.GFDay = {
-    solarCapture: solarCapture,
+    solarCapture: solarCapture, batteryScenario: batteryScenario,
     generationSummary: generationSummary, energySummary: energySummary, GROUPS: GROUPS, localDate: localDate, localHour: localHour, dayIndices: dayIndices, days: days, hourlyPrice: hourlyPrice, netImportHourly: netImportHourly,
     build: build, eveningRamp: eveningRamp, niceTicks: niceTicks, solarPeak: solarPeak, flips: flips, observation: observation, MIN_REF_DAYS: MIN_REF_DAYS,
     minOf: minOf, maxOf: maxOf

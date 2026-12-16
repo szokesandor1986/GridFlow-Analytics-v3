@@ -199,4 +199,33 @@ sun.gen.solar.fill(1);
 eq(G.solarCapture(sun).delta,0,"egyenletes termelés");
 sun.price.fill(0);
 eq(G.solarCapture(sun).weighted,0,"a nulla ár érvényes");
+console.log("[akkumulátoros tárolás]");
+function batteryDay(start,n) {
+  const d=sunDay(start,n);
+  d.nl={values:d.ts.map((_,i)=>i<n/2?1000:2000),src:d.ts.map(()=>"measured")};
+  return d;
+}
+for(const [start,count] of [["2026-01-03T23:00:00Z",24],["2026-03-28T23:00:00Z",23],["2026-10-24T22:00:00Z",25]]) {
+  const d=batteryDay(start,count);
+  for(const [power,capacity,eta] of [[100,200,.9],[500,4000,.9],[500,4000,1],[1000,100,.7]]) {
+    const b=G.batteryScenario(d,power,capacity,eta);
+    ok(b && b.residual.length===count,"teljes nap "+count+" órával");
+    near(b.end,b.start,1e-8,"ciklikus SOC");
+    near(b.discharged,b.charged*eta,1e-8,"veszteségek és energiaegyenleg");
+    ok(b.stored.every(v=>v>=0&&v<=capacity),"energiakapacitás korlát");
+    ok(b.exchange.every(v=>Math.abs(v)<=power+1e-8),"teljesítménykorlát");
+    ok(b.residual.every((v,i)=>Math.abs(v-d.nl.values[i]-b.exchange[i])<1e-8),"hálózati teljesítménymérleg");
+    ok(b.peakAfter<=b.peakBefore+1e-8,"csúcs nem növekszik");
+  }
+}
+const batt=batteryDay(sun.ts[0],24);
+const equal=G.batteryScenario(batt,1000,24000,1);
+near(equal.peakAfter,1500,1e-8,"ideális elegendő tárolónál teljes kiegyenlítés");
+batt.nl.src[5]="forecast";eq(G.batteryScenario(batt,100,200),null,"előrejelzés nem számítható mérésként");
+batt.nl.src[5]="measured";batt.nl.values[5]=null;eq(G.batteryScenario(batt,100,200),null,"hiányzó óra kizárva");
+batt.nl.values[5]=1000;batt.ts[5]=batt.ts[4];eq(G.batteryScenario(batt,100,200),null,"duplikált óra kizárva");
+eq(G.batteryScenario(batteryDay(sun.ts[0],24),0,100),null,"érvénytelen teljesítmény elutasítva");
+eq(G.batteryScenario(batteryDay(sun.ts[0],24),100,100,1.1),null,"érvénytelen hatásfok elutasítva");
+const actual=dmods.filter(d=>G.batteryScenario(d,500,1000));
+ok(actual.length>0,"legalább egy teljes demo napon fut a modell");
 console.log("\n%d ellenőrzés rendben", n);

@@ -189,25 +189,13 @@
     const newer = (doc, old) => !doc?.demo && stamp(doc) <= now &&
       (!Number.isFinite(stamp(old)) || stamp(doc) > stamp(old));
     try {
-      const status = await read("status");
-      if (!newer(status, s.D) || !newer(status, s.E)) return s;
-      const [D, E, F] = await Promise.all([read("data"), read("engineer"), read("frequency").catch(() => null)]);
-      const validGrid = a => Array.isArray(a) && a.length > 0 &&
-        a.every((t, i) => Number.isFinite(Date.parse(t)) && (!i || Date.parse(t) > Date.parse(a[i-1])));
-      if (!newer(D, s.D) || !newer(E, s.E) || Math.abs(stamp(D) - stamp(E)) > 15 * 60000 ||
-          !validGrid(D.hourly_ts) || !Array.isArray(D.borders) ||
-          !validGrid(D.prices?.ts) || !Array.isArray(D.prices?.zones?.HU) ||
-          D.prices.ts.length !== D.prices.zones.HU.length ||
-          !validGrid(E.hourly_ts) || !Array.isArray(E.load?.actual) ||
-          E.hourly_ts.length !== E.load.actual.length || !E.generation) return s;
-      const before = root.GFSystem.model({ D: s.D, E: s.E, nowMs: now });
-      const next = root.GFSystem.model({ D, E, nowMs: now });
-      if (!next || !(Date.parse(next.ts) <= now) || !D.hourly_ts.includes(next.ts) ||
-          (before && (Date.parse(next.ts) < Date.parse(before.ts) ||
-           next.genN < before.genN || next.netKnown < before.netKnown))) return s;
-      const currentPrice = root.GFNow?.priceNow;
-      if (currentPrice && currentPrice(s.D, now) && !currentPrice(D, now)) return s;
-      const out = { ...s, D, E, ref: D.generated_utc, origin: "v2" };
+      // Frequency updates independently from the slower system-balance publication.
+      const pair = read("status").then(status =>
+        newer(status, s.D) && newer(status, s.E)
+          ? Promise.all([read("data").catch(() => null), read("engineer").catch(() => null)])
+          : [null, null]).catch(() => [null, null]);
+      const [[D, E], F] = await Promise.all([pair, read("frequency").catch(() => null)]);
+      const out = { ...s };
       if (newer(F, s.F) && Array.isArray(F.minute?.mean) && F.minute.step === 60) {
         const last = f => {
           const a = f?.minute?.mean;
@@ -218,9 +206,24 @@
           return -Infinity;
         };
         const end = last(F);
-        if (end > last(s.F) && end <= now) out.F = F;
+        if (end > last(s.F) && end <= now) { out.F = F; out.frequencyOrigin = "v2"; }
       }
-      return out;
+      const validGrid = a => Array.isArray(a) && a.length > 0 &&
+        a.every((t, i) => Number.isFinite(Date.parse(t)) && (!i || Date.parse(t) > Date.parse(a[i-1])));
+      if (!newer(D, s.D) || !newer(E, s.E) || Math.abs(stamp(D) - stamp(E)) > 15 * 60000 ||
+          !validGrid(D.hourly_ts) || !Array.isArray(D.borders) ||
+          !validGrid(D.prices?.ts) || !Array.isArray(D.prices?.zones?.HU) ||
+          D.prices.ts.length !== D.prices.zones.HU.length ||
+          !validGrid(E.hourly_ts) || !Array.isArray(E.load?.actual) ||
+          E.hourly_ts.length !== E.load.actual.length || !E.generation) return out;
+      const before = root.GFSystem.model({ D: s.D, E: s.E, nowMs: now });
+      const next = root.GFSystem.model({ D, E, nowMs: now });
+      if (!next || !(Date.parse(next.ts) <= now) || !D.hourly_ts.includes(next.ts) ||
+          (before && (Date.parse(next.ts) < Date.parse(before.ts) ||
+           next.genN < before.genN || next.netKnown < before.netKnown))) return out;
+      const currentPrice = root.GFNow?.priceNow;
+      if (currentPrice && currentPrice(s.D, now) && !currentPrice(D, now)) return out;
+      return { ...out, D, E, ref: D.generated_utc, origin: "v2" };
     } catch (_) {
       return s;
     } finally {

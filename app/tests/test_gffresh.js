@@ -49,12 +49,12 @@ async function run(change, location={}, requests=4) {
 (async()=>{
   let n=0;
   async function check(expected,...args){assert.deepEqual(await run(...args),expected);n++;}
-  const local=[false,false], both=[true,true], pair=[true,false];
+  const local=[false,false], both=[true,true], pair=[true,false], freq=[false,true];
   await check(both,()=>{});
   await check(both,(_,o)=>{o.engineer=null;});
   for (const change of [r=>delete r.status,r=>r.status.demo=true,r=>r.status.generated_utc="bad",
     r=>r.status.generated_utc=iso(1),r=>r.status.generated_utc=iso(-135),r=>r.status="timeout"])
-    await check(local,change,{},1);
+    await check(freq,change,{},2);
   for (const loc of [{search:"?demo"},{origin:"http://localhost"},{pathname:"/GridFlow-Analytics-v2/"}])
     await check(local,()=>{},loc,0);
   await check(local,(_,o)=>o.data.demo=true,{},0);
@@ -62,8 +62,11 @@ async function run(change, location={}, requests=4) {
     r=>r.engineer.generated_utc=iso(-45),r=>r.engineer.load.actual=[],r=>r.data.prices.zones.HU=[null],
     r=>delete r.data.borders,r=>r.engineer.hourly_ts.unshift("invalid"),r=>r.data.prices.ts[0]="invalid",r=>delete r.engineer.generation.gas,r=>delete r.engineer.flows.SK,
     r=>r.engineer.hourly_ts[0]=iso(-253),r=>r.engineer.hourly_ts[0]=iso(47),r=>r.data="timeout"])
-    await check(local,change);
+    await check(freq,change);
   for (const change of [r=>delete r.frequency,r=>r.frequency.demo=true,r=>r.frequency.minute.mean=[null],
     r=>r.frequency.minute.t0=iso(-150),r=>r.frequency.minute.t0=iso(2)]) await check(pair,change);
+  await check(local,r=>{r.status="timeout";r.frequency="timeout";},{},2);
+  await check(local,r=>{r.data="timeout";r.frequency.demo=true;});
+  await check(pair,r=>{r.frequency="timeout";},{},4);
   console.log(n+" snapshot cases OK");
 })().catch(err=>{console.error(err);process.exitCode=1;});

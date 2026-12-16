@@ -44,6 +44,8 @@ def check(browser, url, width, theme):
     assert "DEMO" in loc("#nowWhen").inner_text()
     assert "Frequency" in loc("#dtFreq .dt-fl").inner_text()
     assert "GMT" in loc("#nowNums > div:last-child dt small").inner_text()
+    assert "15-min price" in loc("#nowNums > div:last-child dt small").inner_text()
+    assert "Hourly average" in loc("#nowNums > div:last-child dt small").inner_text()
     if width == 1440:
         assert loc("#nowMap").bounding_box()["y"] < 800
     selected_day = loc("#nowDaySelect").input_value()
@@ -51,6 +53,15 @@ def check(browser, url, width, theme):
     assert loc("#nowSolarValue .capture-row").count() == 2
     assert "24/24 paired hours" in loc("#nowSolarValue").inner_text()
     snapshot("#nowSolarValue", "solar-price")
+    assert loc("#nowBattery [data-storage=power]").input_value() == "500"
+    assert loc("#nowStoragePower svg").count() > 0
+    assert "State of charge" in loc("#nowStorageSOC").get_attribute("aria-label")
+    loc("#nowBattery [data-storage=power]").select_option("200")
+    assert "400 MWh" in loc("#nowBattery .storage-controls").inner_text()
+    assert loc("#nowBattery [data-storage=power]").input_value() == "200"
+    settle()
+    snapshot("#nowBattery", "battery")
+    loc("#nowBattery [data-storage=power]").select_option("500")
     loc("#nowDaySelect").select_option(selected_day)
     snapshot("#nowMapBox", "map")
     loc("#nowWatch summary").first.click()
@@ -119,6 +130,8 @@ def check(browser, url, width, theme):
     loc("#pmRange").wait_for()
     loc('#prHost [data-t="delta"]').click()
     interval = loc("#pmRange").input_value()
+    assert "Hourly price" in loc("#pmSel .sub").inner_text()
+    assert "hourly prices" in loc("#pmSrc").inner_text()
     assert "Physical flows and market constraints require separate data." in loc("#pmHelp").inner_text()
     assert loc("#pmPlay").get_attribute("aria-label") == "Play"
     p.evaluate("GFI18n.set('hu')")
@@ -350,7 +363,9 @@ def check(browser, url, width, theme):
 if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        browser = pw.chromium.launch(channel=os.getenv("GRIDFLOW_CHROME", "chrome"), headless=True)
+        browser = pw.chromium.launch(
+            executable_path=os.getenv("GRIDFLOW_BROWSER_PATH") or None,
+            channel=os.getenv("GRIDFLOW_CHROME") or None, headless=True)
         for width in (1440, 390, 320):
             for theme in ("dark", "light"):
                 check(browser, f"http://127.0.0.1:{server.server_port}/", width, theme)

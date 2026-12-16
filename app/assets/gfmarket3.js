@@ -5,7 +5,7 @@
 (function (root) {
   "use strict";
   var P = {};
-  function num(v) { return v != null && isFinite(v); }
+  function num(v) { return typeof v === "number" && Number.isFinite(v); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   const tr = (hu, en) => root.GFI18n?.language === "en" ? en : hu;
   const translate = text => root.GFI18n?.t?.(text) ?? text;
@@ -150,6 +150,11 @@
     var cname = function (c) { return translate(c === "DE" ? "Németország" : c === "IT" ? "Olaszország" : c === "LU" ? "Luxemburg" : (names[c] || c)); };
     const dtEn = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Budapest",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
     const when = iso => tr(P.whenLabel(iso), dtEn.format(new Date(iso)));
+    const delivery = iso => {
+      const dt = new Intl.DateTimeFormat(locale(), {timeZone:"Europe/Budapest", hour:"2-digit",
+        minute:"2-digit", hourCycle:"h23", timeZoneName:"shortOffset"});
+      return when(iso) + " – " + dt.format(new Date(Date.parse(iso) + 3600e3));
+    };
     const priceDelta = d => Math.abs(d) < 0.5 ? tr("közel azonos a magyar árral", "close to the HU price") :
       f(Math.abs(d), 0) + " €/MWh " + (d < 0 ? tr("értékkel alacsonyabb a magyar árnál", "below the HU price") :
         tr("értékkel magasabb a magyar árnál", "above the HU price"));
@@ -328,7 +333,7 @@
       ts.forEach(function (t, i) { if (P.dayKey(t) === dk) { if (a < 0) a = i; b = i; } });
       var ex = P.extremes(sv, a, b), fl = P.flowIdx(E, st.i);
       var note = p.v < 0 ? "Negatív day-ahead ár. Az okok vizsgálatához az ajánlatok és a piaci korlátok ismerete is szükséges." : p.v > 200 ? "Magas day-ahead ár. Az ár önmagában nem mutatja a termelési összetételt." : "";
-      el.innerHTML = "<h3>" + esc(cname(c)) + '</h3><p class="sub">' + esc(when(ts[st.i])) + zoneMean(p) + '</p><p class="mk-big"><b>' + f(p.v, 1) + "</b> <small>€/MWh</small></p>" +
+      el.innerHTML = "<h3>" + esc(cname(c)) + '</h3><p class="sub">' + esc(delivery(ts[st.i])) + " · " + tr("Órás ár", "Hourly price") + zoneMean(p) + '</p><p class="mk-big"><b>' + f(p.v, 1) + "</b> <small>€/MWh</small></p>" +
         (d != null ? '<p class="mk-d ' + (d < 0 ? "dn" : "up") + '">' + priceDelta(d) + "</p>" : "") +
         (ex.lo != null ? '<dl class="mk-ex"><div><dt>' + tr("Napi minimum","Daily minimum") +
           '</dt><dd>' + esc(P.hourLabel(ts[ex.lo])) + " · " + f(sv[ex.lo], 0) +
@@ -357,7 +362,7 @@
     $("#pmRank").addEventListener("pointerleave", clearHl);
 
     function update(timeOnly) {
-      $("#pmWhen").textContent = when(ts[st.i]);
+      $("#pmWhen").textContent = when(ts[st.i]) + " · " + tr("1 óra", "1 hour");
       $("#pmKind").textContent = st.tab === "flow" && P.flowIdx(E, st.i) < 0 ? tr("Nincs közölt áramlás erre az időszakra","No reported flow for this interval") : demo ? "DEMO" : (st.i > st.now ? tr("Jövőbeli piaci időszak","Future market interval") : st.i === st.now ? tr("Aktuális időszak","Current interval") : tr("Múltbeli időszak","Past interval"));
       paint(); drawLabels(); drawFlows(); if (timeOnly) cursor(); else chart(); selPanel(); rankPanel();
     }
@@ -379,8 +384,8 @@
       map.svg.setAttribute("aria-label", tr("Európai day-ahead árak és határáramlások","European day-ahead prices and cross-border flows"));
       $("#pmHelp").textContent = tr(...HELP[st.tab]);
       $("#pmSrc").textContent = tr(
-        "Forrás: ENTSO-E Transparency Platform. Többzónás országnál a rendelkezésre álló zónák egyszerű átlaga látszik. A nyilak elhelyezése jelképes.",
-        "Source: ENTSO-E Transparency Platform. For multi-zone countries, colours show the simple mean of available zones. Arrow positions are schematic.") +
+        "Forrás: ENTSO-E Transparency Platform (europe.json, órás árak). Negyedórás adatok esetén az órás átlag látható; a főoldali 15 perces ár ettől eltérhet. Többzónás országnál a rendelkezésre álló zónák egyszerű átlaga látszik. A nyilak elhelyezése jelképes.",
+        "Source: ENTSO-E Transparency Platform (europe.json, hourly prices). Where prices have 15-minute resolution, hourly means are shown; the overview’s 15-minute price may differ. For multi-zone countries, colours show the simple mean of available zones. Arrow positions are schematic.") +
         (E.price_excluded?.UA ? tr(" Az ukrán árat hrivnyában közlik.", " Ukrainian prices are published in hryvnia.") : "") +
         (E.generated_utc ? tr(" Letöltve: "," Downloaded: ") + E.generated_utc + "." : "");
     }

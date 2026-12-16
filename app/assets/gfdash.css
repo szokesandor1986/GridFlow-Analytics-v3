@@ -375,3 +375,22 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
   .capture-row{grid-template-columns:1fr auto;font-size:13px;margin:12px 0}
   .capture-row span[aria-hidden]{grid-column:1/-1;grid-row:2}
 }
+
+/* Bounded daily battery scenario */
+#nowBattery{margin-block:18px;padding:16px;border:1px solid var(--grid);border-radius:8px;min-width:0}
+#nowBattery h3{margin:0 0 8px;padding:0;border:0}
+.storage-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-block:14px}
+.storage-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.storage-controls select,#nowBattery>button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:8px;max-width:100%}
+.storage-controls span{font-size:13px;color:var(--ink2)}
+.storage-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px;margin-block:14px}
+.storage-metrics>div{border:1px solid var(--grid);border-radius:6px;padding:10px;min-width:0}
+.storage-metrics dt{font-size:13px;color:var(--ink2)}
+.storage-metrics dd{margin:6px 0 0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#nowStoragePower,#nowStorageSOC{margin-block:12px;min-width:0}
+@media(max-width:420px){#nowBattery{padding:10px}.storage-controls{gap:8px}.storage-controls label{justify-content:space-between;width:100%}}
+.storage-charts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
+.storage-charts>div{min-width:0}
+.storage-charts h4{margin:12px 0 0}
+@media(max-width:850px){.storage-charts{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(min-width:360px) and (max-width:420px){.storage-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -15,6 +15,7 @@ ok(P.countryOf("HU") === "HU" && P.countryOf("AT") === "AT" && P.countryOf("GB")
 // ár egy órára
 const t0 = { zones: { DE_LU: [50, 60], IT_NORD: [100, 110], IT_SUD: [80, null], NO_1: [10, 20], NO_2: [30, 40], HU: [95, null], AT: [90, 91] } };
 ok(P.priceAt(t0, "HU", 0).v === 95 && P.priceAt(t0, "HU", 0).n === 1 && P.priceAt(t0, "HU", 0).zone === "HU", "közvetlen zóna");
+ok(P.priceAt({zones:{HU:["100"]}},"HU",0)===null,"szöveg nem érvényes ár");
 ok(P.priceAt(t0, "HU", 1) === null, "hiányzó érték: nincs ár (nem pótoljuk)");
 ok(P.priceAt(t0, "DE", 1).v === 60 && P.priceAt(t0, "LU", 1).v === 60 && P.priceAt(t0, "DE", 1).zone === "DE_LU", "Németország és Luxemburg közös zónaára");
 const it0 = P.priceAt(t0, "IT", 0), it1 = P.priceAt(t0, "IT", 1);
