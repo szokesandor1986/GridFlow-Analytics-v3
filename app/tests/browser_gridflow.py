@@ -63,7 +63,9 @@ def check(browser, url, width, theme):
     assert "15-min price" in loc("#nowNums > div:last-child dt small").inner_text()
     assert "Hourly average" in loc("#nowNums > div:last-child dt small").inner_text()
     if width == 1440:
-        assert loc("#nowMap").bounding_box()["y"] < 800
+        # A fő kép (Rendszerkép) az első képernyőn kezdődik; a korábbi térkép és KPI-sor alatta marad (a térkép helye ezzel lejjebb került, szándékosan).
+        assert loc("#rzHost").bounding_box()["y"] < 800
+        assert loc("#nowMap").bounding_box()["y"] > loc("#rzHost").bounding_box()["y"]
     selected_day = loc("#nowDaySelect").input_value()
     loc("#nowDaySelect").select_option("2026-11-22")
     assert loc("#nowSolarValue .capture-row").count() == 2

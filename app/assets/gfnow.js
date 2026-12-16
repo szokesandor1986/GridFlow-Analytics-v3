@@ -215,6 +215,7 @@
     host.innerHTML = '<div class="now dash">' +
       '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-when" id="nowWhen"></p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div></header>' +
+      '<section class="panel rz-wrap" id="rzHost" aria-labelledby="rzTitle"></section>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
       '<details class="panel now-detail"><summary id="nowDetailTitle">Részletes rendszerállapot</summary><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></details>' +
       '<nav class="dash-anchors" aria-label="Ugrás ezen a fejezeten belül"><a href="#nowMapBox">Térkép</a><a href="#nowSystemTitle">Termelés</a><a href="#nowDailyTitle">Napi elemzés</a><a href="#nowWatch">Figyelő</a></nav>' +
@@ -230,6 +231,7 @@
     var D = S.D, E = S.E, F = S.F, nowMs = S.nowMs;
     var m = root.GFSystem ? root.GFSystem.model({ E: E, D: D, F: F, P: S.P, nowMs: nowMs }) : null;
     var price = N.priceNow(D, nowMs);
+    if (root.GFRendszer) root.GFRendszer.mount(host.querySelector("#rzHost"), S, { signal: signal });
 
     // ---- kulcsszámok
     var rows = [];

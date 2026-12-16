@@ -58,6 +58,7 @@ node tests/test_gfiso.js
 node tests/test_gfblock.js
 node tests/test_gfplant_en.js
 node tests/test_gfsolarday.js
+node tests/test_gfrendszer.js
 node tests/test_gfiso_ccgt_flow.js
 node tests/test_gfiso_ccgt_detailed.js
 node tests/test_gfiso_motion.js
