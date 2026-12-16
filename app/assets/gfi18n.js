@@ -2,6 +2,11 @@
 (function () {
   "use strict";
   const en = Object.freeze({
+    "fel": "up",
+    "le": "down",
+    "fizikai": "physical",
+    "menetrend": "schedule",
+    "magyar villamosenergia-rendszer": "Hungarian electricity system",
     "Demo adat": "Demo data",
     "demo adat": "demo data",
     "Demo adat:": "Demo data:",
