@@ -3,6 +3,7 @@
   "use strict";
   const K=root.GFIsoCore||(typeof require!=="undefined"?require("./gfiso-core.js"):null);
   const {tr,P,line,path3,prism,ring,cyl,bands,G,U,defs,mark,poly,boxOf,mountScene}=K;
+  const M=()=>root.GFIsoMotion||(typeof require!=="undefined"?require("./gfiso-motion.js"):null);
   const STEAM="#c4694a",HOT="#c4694a",COLD="#4f86a0",WATER="#4f86a0";
   const {CONC,STEEL}=K;
   const parts=[
@@ -26,13 +27,13 @@
   const ZC=44,SETS=[-170,-100];                        // turbine shaft height and set axes (y)
   const iso=(x,y,z,w,d,h,c)=>prism(x,y,z,w,d,h,c);
   const shell=(b,left=true)=>K.shell(b,{left}),frame=(b,open=false)=>K.frame(b,{open});
-  function sg(left,yk){
+  function sg(left,yk,animated){
     const xf=left?8:154,xn=left?54:108,a=Math.min(xf,xn),b=Math.max(xf,xn),sgn=left?1:-1;
     const dy=yk-RC.y,nz=[RC.x-sgn*14,RC.y+.35*dy,32],px=left?60:100,py=yk+15;
     let s=cyl("x",a,b,yk,20,9,9,U(G.g))+bands("x",[a+10,a+22,a+34],yk,20,9.4);
     s+=cyl("z",4,27,xn,yk,2.6,2.6,U(G.m))+cyl("z",4,27,xf,yk,2.6,2.6,U(G.m));
-    s+=path3([nz,[px,yk,32],[xn,yk,32],[xn,yk,27]],HOT,3);                          // hot leg: reactor -> steam generator
-    s+=path3([[xf,yk,20],[xf,py,20],[px,py,20],[px,py,16],[RC.x-sgn*14,RC.y+.35*dy+7,16]],COLD,3); // cold leg: steam generator -> pump -> reactor
+    s+=path3([nz,[px,yk,32],[xn,yk,32],[xn,yk,27]],HOT,3)+(animated?M().flow([nz,[px,yk,32],[xn,yk,32],[xn,yk,27]],"primaryHot",1.9):"");                          // hot leg: reactor -> steam generator
+    s+=path3([[xf,yk,20],[xf,py,20],[px,py,20],[px,py,16],[RC.x-sgn*14,RC.y+.35*dy+7,16]],COLD,3)+(animated?M().flow([[xf,yk,20],[xf,py,20],[px,py,20],[px,py,16],[RC.x-sgn*14,RC.y+.35*dy+7,16]],"primaryCold",1.9):""); // cold leg: steam generator -> pump -> reactor
     s+=cyl("z",0,18,px,py,4.6,4.6,U(G.m))+cyl("z",18,30,px,py,3.6,3.6,U(G.g));
     return s;
   }
@@ -66,33 +67,45 @@
     for(let i=0;i<5;i++)s+=poly([P(150,-286+i*11,12),P(150,-280+i*11,12),P(150,-280+i*11,22),P(150,-286+i*11,22)],"#a4b5bb","#6b7e87",.5);
     return s;
   }
-  function steam(){
+  function steam(animated){
     let s="";
     SGY.forEach(y=>{s+=path3([[31,y,29],[31,y,60]],STEAM,2.4)+path3([[131,y,29],[131,y,60]],STEAM,2.4);});
     s+=path3([[31,-105,60],[31,-205,60],[190,-205,60],[202,-205,60]],STEAM,3.4)+path3([[131,-105,60],[131,-205,60]],STEAM,3.4);
     s+=path3([[202,-205,60],[202,SETS[1],60],[202,SETS[1],ZC+12]],STEAM,3)+path3([[202,SETS[0],60],[202,SETS[0],ZC+12]],STEAM,3);
+    if(animated){
+      SGY.forEach(y=>{s+=M().flow([[31,y,29],[31,y,60]],"steam")+M().flow([[131,y,29],[131,y,60]],"steam");});
+      s+=M().flow([[31,-105,60],[31,-205,60],[190,-205,60],[202,-205,60]],"steam",2)
+        +M().flow([[131,-105,60],[131,-205,60]],"steam",2);
+      SETS.forEach(y=>{s+=M().flow([[202,-205,60],[202,y,60],[202,y,ZC+12]],"steam",2);});
+    }
     return s;
   }
-  function set(yc){
+  function set(yc,animated){
     let g=cyl("x",216,296,yc,14,13,13,U(G.b))+bands("x",[236,256,276],yc,14,13.4,"#3c6275")
       +iso(211,yc-9,5,5,18,18,["#c7d5db","#6b7f89","#8b9da5"])+iso(295,yc-9,5,5,18,18,["#c7d5db","#6b7f89","#8b9da5"]);
     const cond=g;
     g=cyl("x",186,238,yc-24,34,6.5,6.5,U(G.m))+bands("x",[200,212,224],yc-24,34,6.9);   // separator-reheater
     g+=path3([[200,yc,58],[200,yc-24,58],[200,yc-24,41]],STEAM,2.4)+path3([[236,yc-24,41],[236,yc-24,64],[235,yc,64],[235,yc,ZC+17]],"#c98a5c",2.4)+path3([[236,yc-24,64],[275,yc-24,64],[275,yc,64],[275,yc,ZC+17]],"#c98a5c",2.4);
-    g+=cyl("x",190,212,yc,ZC,10,10,U(G.m))+bands("x",[196,204],yc,ZC,10.3)+cyl("x",212,218,yc,ZC,4,4,U(G.w))
-      +cyl("x",218,252,yc,ZC,16,16,U(G.m))+bands("x",[226,235,244],yc,ZC,16.3)+cyl("x",252,258,yc,ZC,4,4,U(G.w))
-      +cyl("x",258,292,yc,ZC,16,16,U(G.m))+bands("x",[266,275,284],yc,ZC,16.3)+cyl("x",292,298,yc,ZC,4,4,U(G.w))
+    g+=(animated?M().cutRotorX(190,212,yc,ZC,10,[193,200,209]):cyl("x",190,212,yc,ZC,10,10,U(G.m))+bands("x",[196,204],yc,ZC,10.3))+cyl("x",212,218,yc,ZC,4,4,U(G.w))
+      +(animated?M().cutRotorX(218,252,yc,ZC,16,[221,231,241,250]):cyl("x",218,252,yc,ZC,16,16,U(G.m))+bands("x",[226,235,244],yc,ZC,16.3))+cyl("x",252,258,yc,ZC,4,4,U(G.w))
+      +(animated?M().cutRotorX(258,292,yc,ZC,16,[261,271,281,290]):cyl("x",258,292,yc,ZC,16,16,U(G.m))+bands("x",[266,275,284],yc,ZC,16.3))+cyl("x",292,298,yc,ZC,4,4,U(G.w))
       +cyl("x",298,352,yc,ZC,18,18,U(G.g))+bands("x",[310,322,334,344],yc,ZC,18.4)+cyl("x",352,366,yc,ZC,9,9,U(G.h))+bands("x",[359],yc,ZC,9.4,"#6a4129")
       +iso(322,yc-7,ZC+17,14,14,8,["#cbd7dc","#6c808a","#8a9ca4"]);
+    if(animated){
+      g+=M().flow([[200,yc,58],[200,yc-24,58],[200,yc-24,41]],"steam",1.5)
+        +M().flow([[236,yc-24,41],[236,yc-24,64],[235,yc,64],[235,yc,ZC+17]],"steam",1.5)
+        +M().flow([[236,yc-24,64],[275,yc-24,64],[275,yc,64],[275,yc,ZC+17]],"steam",1.5);
+    }
     return [cond,g];
   }
-  function transformer(yc){
+  function transformer(yc,animated){
     const x=418,y=yc-18;
     let s=path3([[340,yc,ZC+19],[340,yc,ZC+30],[426,yc,ZC+30],[426,yc,36]],"#566a74",4.2)
       +iso(x,y,0,34,36,30,["#b4c6cc","#617c85","#819ba2"]);
     for(let i=0;i<5;i++)s+=iso(x+34,y+4+i*6.4,5,7,3.2,22,["#a2b6bc","#536d77","#779098"]);
     s+=cyl("y",y+3,y+33,x+12,38,3.6,3.6,U(G.m));
     [-9,0,9].forEach(o=>{s+=line([P(x+22,yc+o,30),P(x+22,yc+o,44)],"#4b5f69",3)+poly(ring("z",44,x+22,yc+o,2.6),"#c18a56","#7d5430",.6);});
+    if(animated)s+=M().flow([[340,yc,ZC+19],[340,yc,ZC+30],[426,yc,ZC+30],[426,yc,36]],"energy",2.4);
     return s;
   }
   function diesel(){
@@ -106,7 +119,7 @@
   function viewBox(){
     return boxOf([P(GROUND.x0,GROUND.y0),P(GROUND.x1,GROUND.y0),P(GROUND.x1,GROUND.y1),P(GROUND.x0,GROUND.y1),P(125,-292,150)]);
   }
-  function scene(){
+  function scene(animated=false){
     GR.reset();
     let s=defs+iso(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,["#d0d8d1","#8a9890","#a4b1a8"]);
     // river with its bank, then buried circulating-water pipes
@@ -114,25 +127,33 @@
     for(let i=0;i<10;i++){const y=-280+i*37;s+=line([P(500,y,.4),P(512,y+7,.4),P(524,y,.4),P(536,y+7,.4)],"#cfe5ee",.9);}
     s+=group("8",path3([[216,SETS[0],.3],[216,-20,.3],[478,-20,.3]],WATER,2.6,"6 3")+path3([[302,SETS[0],.3],[302,-8,.3],[478,-8,.3]],WATER,2.6,"6 3")
       +path3([[216,SETS[1],.3],[216,-20,.3]],WATER,2.6,"6 3")+path3([[302,SETS[1],.3],[302,-8,.3]],WATER,2.6,"6 3"));
+    if(animated){
+      // Illustrative cold intake and warmed discharge, without implying actual flow rates.
+      s+=M().flow([[478,-20,.3],[216,-20,.3],[216,SETS[0],.3]],"water",1.7)
+        +M().flow([[302,SETS[0],.3],[302,-8,.3],[478,-8,.3]],"water",1.7)
+        +M().flow([[216,-20,.3],[216,SETS[1],.3]],"water",1.7)
+        +M().flow([[302,SETS[1],.3],[302,-8,.3]],"water",1.7);
+    }
     // reactor building
     s+=group("4",tower()+shell(RB));
-    SGY.forEach(y=>{s+=group("2",sg(true,y));});
+    SGY.forEach(y=>{s+=group("2",sg(true,y,animated));});
     s+=group("1",reactor());
-    SGY.forEach(y=>{s+=group("2",sg(false,y));});
-    s+=group("3",pressuriser())+group("5",pool())+group("6",steam())+group("5",crane())+group("4",frame(RB));
+    SGY.forEach(y=>{s+=group("2",sg(false,y,animated));});
+    s+=group("3",pressuriser())+group("5",pool())+group("6",steam(animated))+group("5",crane())+group("4",frame(RB));
     // turbine hall
     s+=group("7",shell(TH,false));
-    const sets=SETS.map(set);
+    const sets=SETS.map(y=>set(y,animated));
     sets.forEach(([cond,mach])=>{s+=group("8",cond)+group("7",mach);});
     s+=group("7",frame(TH,true));
     s+=group("8",iso(470,-28,0,16,28,16,["#c7d5db","#6b7f89","#8b9da5"])+path3([[478,-20,10],[490,-20,10]],WATER,2.6)+path3([[478,-8,10],[490,-8,10]],WATER,2.6)+iso(473,-24,16,10,8,6,["#d9e2e6","#7d909a","#9aabb2"]));
-    SETS.forEach(y=>{s+=group("9",transformer(y));});
+    if(animated)s+=M().flow([[490,-20,10],[478,-20,10]],"water")+M().flow([[478,-8,10],[490,-8,10]],"water");
+    SETS.forEach(y=>{s+=group("9",transformer(y,animated));});
     s+=group("10",diesel());
     [["1",RC.x,RC.y,92],["2",131,-185,34],["3",80,-96,66],["4",125,-262,152],["5",33,-63,30],["6",131,-205,66],["7",330,-170,70],["8",478,-20,36],["9",437,-170,50],["10",59,65,44]].forEach(a=>{s+=mark(a[0],...a.slice(1));});
     return s;
   }
-  function mount(host){
-    mountScene(host,{cls:"gfiso-pwr",title:["Nyomottvizes atomerőmű (VVER-440 típus) – térbeli berendezésnézet","Pressurised-water nuclear plant (VVER-440 type) – spatial equipment view"],parts,scene,viewBox,narrowBox:"250 -90 740 480",narrowMin:650,minWidth:660,defaultId:"1",
+  function mount(host,options={}){
+    mountScene(host,{cls:"gfiso-pwr",title:["Nyomottvizes atomerőmű (VVER-440 típus) – térbeli berendezésnézet","Pressurised-water nuclear plant (VVER-440 type) – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:"250 -90 740 480",narrowMin:650,minWidth:660,defaultId:options.defaultId||"1",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet, egy VVER-440 típusú blokk egyszerűsített elrendezése. Nem konkrét blokk, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, simplified arrangement of a VVER-440 type unit. Not a specific unit, not operational data and not a switching instruction."]});
   }
   root.GFIsoPWR={mount,scene,parts,viewBox};

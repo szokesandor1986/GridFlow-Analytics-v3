@@ -114,3 +114,18 @@
 html[data-motion="off"] .ccgt-detailed .ccgt-shaft-rotor,html[data-motion="off"] .ccgt-detailed .ccgt-fan-rotor,html[data-motion="off"] .ccgt-detailed .ccgt-current{animation:none!important}
 html[data-motion="off"] .ccgt-detailed .ccgt-current{opacity:0!important}
 @media (prefers-reduced-motion:reduce){.ccgt-detailed .ccgt-shaft-rotor,.ccgt-detailed .ccgt-fan-rotor,.ccgt-detailed .ccgt-current{animation:none!important}.ccgt-detailed .ccgt-current{opacity:0!important}}
+
+/* Optional motion variants: the static scene remains available with its original geometry. */
+.gfiso-animated .gfiso-rotor{transform-box:fill-box;transform-origin:center;animation:gf-ccgt-spin 8s linear infinite paused}
+.gfiso-animated [data-iso-rotor="wind"]{animation-duration:12s}
+.gfiso-animated [data-iso-rotor="fan"]{animation-duration:4s}
+.gfiso-animated .gfiso-current{opacity:0;animation:gfiso-flow 1.4s linear infinite paused}
+.gfiso-animated.gfiso-playing .gfiso-rotor,.gfiso-animated.gfiso-playing .gfiso-current{animation-play-state:running}
+.gfiso-animated.gfiso-playing .gfiso-current{opacity:1}
+.gfiso-animated[data-iso-direction="charge"] .gfiso-current{animation-direction:reverse}
+@keyframes gfiso-flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-16}}
+html[data-motion="off"] .gfiso-animated .gfiso-rotor,html[data-motion="off"] .gfiso-animated .gfiso-current{animation:none!important}
+html[data-motion="off"] .gfiso-animated .gfiso-current{opacity:0!important}
+@media (prefers-reduced-motion:reduce){.gfiso-animated .gfiso-rotor,.gfiso-animated .gfiso-current{animation:none!important}.gfiso-animated .gfiso-current{opacity:0!important}}
+
+.gfiso-motion-info{font-size:12px;color:var(--ink2);margin:0 0 8px}

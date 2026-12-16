@@ -57,4 +57,5 @@ node tests/test_gfalert.js
 node tests/test_gfiso.js
 node tests/test_gfiso_ccgt_flow.js
 node tests/test_gfiso_ccgt_detailed.js
+node tests/test_gfiso_motion.js
 node tests/test_map_replay.js

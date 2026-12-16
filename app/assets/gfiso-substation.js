@@ -1,6 +1,7 @@
 /* Conceptual axonometric substation: editable SVG, no live telemetry or switching state. */
 (function(root){
   "use strict";
+  const M=()=>root.GFIsoMotion||(typeof require!=="undefined"?require("./gfiso-motion.js"):null);
   const tr=(hu,en)=>root.GFI18n?.language==="en"?en:hu;
   const P=(x,y,z=0)=>[245+.96*x-.82*y,102+.43*x+.43*y-z];
   const xy=p=>p.map(v=>v.toFixed(1)).join(",");
@@ -35,7 +36,7 @@
   function mark(id,x,y,z){
     const p=P(x,y,z);return '<g pointer-events="none"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="10" fill="#263d4c" stroke="#f4f8fa" stroke-width="1.5"/><text x="'+p[0]+'" y="'+(p[1]+3.7)+'" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">'+id+'</text></g>';
   }
-  function scene(){
+  function scene(animated=false){
     let s=prism(20,7,-4,310,234,4,["#d0d8d1","#8a9890","#a4b1a8"]);
     // gravel yard, equipment plinths and perimeter fence
     s+=poly([P(28,15,.2),P(320,15,.2),P(320,230,.2),P(28,230,.2)],"#b8c5bd","#a5b3aa");
@@ -46,15 +47,19 @@
     let g=pad(72,20,105,24)+steel(72,22,3,112)+steel(177,22,3,112)+prism(72,22,111,109,5,5);
     for(const x of [72,177])for(let z=18;z<100;z+=19)g+=seg([x,22,z],[x+4,26,z+15],"#526871",1);
     phase.forEach(x=>{g+=ins(x,24,91,20)+seg([x,0,110],[x,24,111],"#546775",2)+seg([x,24,91],[x,54,51],"#ba7540",2);});
+    if(animated)phase.forEach(x=>{g+=M().flow([[x,0,110],[x,24,111]],"energy",1.4,P)+M().flow([[x,24,91],[x,54,51]],"energy",1.4,P);});
     s+=group("1",g);
     g=pad(80,48,91,25);
     phase.forEach(x=>{g+=steel(x-2,54,3,18)+ins(x-6,54,21,26)+ins(x+6,63,21,26)+seg([x-6,54,47],[x+6,63,47],"#ac865c",2.5)+seg([x+6,63,47],[x,84,48],"#ba7540",2);});
+    if(animated)phase.forEach(x=>{g+=M().flow([[x+6,63,47],[x,84,48]],"energy",1.4,P);});
     s+=group("2",g);
     g=pad(80,78,91,27);
     phase.forEach(x=>{g+=steel(x-2,86,3,19)+prism(x-7,81,22,14,12,8,["#b9c9cf","#677e89","#879fa8"])+ins(x-5,82,30,18)+ins(x+5,91,30,18)+seg([x+5,91,48],[x,115,48],"#ba7540",2);});
+    if(animated)phase.forEach(x=>{g+=M().flow([[x+5,91,48],[x,115,48]],"energy",1.4,P);});
     s+=group("3",g);
     g=pad(80,108,91,24);
     phase.forEach(x=>{g+=steel(x-2,116,3,19)+ins(x,116,22,21)+prism(x-6,110,43,12,12,8,["#c5d2d7","#738792","#97a8af"])+seg([x,116,51],[x,153,83],"#ba7540",2);});
+    if(animated)phase.forEach(x=>{g+=M().flow([[x,116,51],[x,153,83]],"energy",1.4,P);});
     s+=group("4",g);
     g=pad(68,147,122,69)+prism(78,158,3,99,47,51,["#a6bdc2","#627e86","#819ca2"]);
     // finned radiators, tank cover, conservator, bushings
@@ -66,6 +71,7 @@
     s+=group("5",g);
     // buried outgoing cable, distinguished from overhead phase conductors
     s+=line([P(178,184,0),P(212,184,0),P(228,184,0)],"#426f83",3);
+    if(animated)s+=M().flow([[178,184,0],[212,184,0],[228,184,0]],"energy",2,P);
     g=pad(213,148,91,70)+prism(222,157,3,72,48,39,["#c8d4d8","#8e9fa8","#a6b6bd"]);
     g+=prism(219,154,42,78,54,3,["#e0e7e8","#8c9ca3","#b2c1c6"]);
     for(let i=0;i<4;i++){let x=229+i*15;g+=poly([P(x,205,6),P(x+11,205,6),P(x+11,205,34),P(x,205,34)],"#657e89","#48616d");g+=seg([x+2,205.2,28],[x+9,205.2,28],"#a4bbc2",1);}
@@ -73,26 +79,27 @@
     [[1,72,22,124],[2,81,58,61],[3,80,89,61],[4,80,119,63],[5,175,190,75],[6,295,205,55]].forEach(a=>{s+=mark(String(a[0]),...a.slice(1));});
     return s;
   }
-  function mount(host){
+  function mount(host,options={}){
     if(!host||host.querySelector(".gfiso-sub"))return;
     const wrap=document.createElement("div");wrap.className="gfiso-sub";
     wrap.style.cssText="margin:12px 0;padding:12px;border:1px solid var(--grid);border-radius:10px";
     const title=document.createElement("h4");title.textContent=tr("Alállomás – térbeli berendezésnézet","Substation – spatial equipment view");wrap.append(title);
     const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");
     sv.setAttribute("viewBox","0 0 610 365");sv.setAttribute("role","group");sv.setAttribute("aria-label",title.textContent);sv.style.cssText="width:100%;height:auto;max-height:430px";
-    sv.innerHTML=scene();wrap.append(sv);
+    sv.innerHTML=scene(!!options.animated);wrap.append(sv);
     const controls=document.createElement("div");controls.style.cssText="display:flex;flex-wrap:wrap;gap:6px";wrap.append(controls);
     const detail=document.createElement("p");detail.setAttribute("aria-live","polite");detail.style.cssText="min-height:3em;margin:10px 0";wrap.append(detail);
     const note=document.createElement("small");note.textContent=tr("Elvi, nem méretarányos berendezésnézet. Nem valós alállomás, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale. Not a real substation, live measurement or switching instruction.");wrap.append(note);
     function select(id){
       const p=parts.find(p=>p[0]===id);if(!p)return;
       detail.textContent=tr(p[1],p[2])+" – "+tr(p[3],p[4]);
+      options.onSelect?.(id);
       controls.querySelectorAll("button").forEach(e=>e.setAttribute("aria-pressed",String(e.dataset.id===id)));
       sv.querySelectorAll("[data-iso-part]").forEach(e=>{e.setAttribute("aria-pressed",String(e.dataset.isoPart===id));e.style.opacity=e.dataset.isoPart===id?"1":".82";});
     }
     parts.forEach(p=>{const btn=document.createElement("button");btn.type="button";btn.className="ex-chip";btn.dataset.id=p[0];btn.textContent=p[0]+" · "+tr(p[1],p[2]);btn.onclick=()=>select(p[0]);controls.append(btn);});
     sv.querySelectorAll("[data-iso-part]").forEach(e=>{e.style.cursor="pointer";e.addEventListener("click",()=>select(e.dataset.isoPart));e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(e.dataset.isoPart);}});});
-    select("5");host.append(wrap);
+    select(options.defaultId||"5");host.append(wrap);
   }
   root.GFIsoSubstation={mount,scene};
   if(typeof module!=="undefined"&&module.exports)module.exports=root.GFIsoSubstation;

@@ -54,7 +54,9 @@
     const section = document.createElement("section");
     section.className = "gf-engineering";
     host.append(section);
-    let selected = "ccgt", ccgtView = "flow", ccgtPart = "2", ccgtAnimate = false, cleanup = null;
+    let selected = "ccgt", cleanup = null;
+    const defaults={ccgt:"2",nuclear:"1",hydro:"3",wind:"2",solar:"1",sub:"5",battery:"1"};
+    const states=Object.fromEntries(types.map(([id])=>[id,{view:id==="ccgt"?"flow":"original",part:defaults[id],animate:false,direction:"discharge"}]));
     function render() {
       cleanup?.();cleanup=null;
       section.replaceChildren();
@@ -72,23 +74,25 @@
       toolbar.append(select);
       section.append(toolbar);
       const type = types.find((t) => t[0] === selected);
+      const state=states[selected];
       const h = document.createElement("h3");
       h.textContent = tr(type[1], type[2]);
       if (selected !== "ccgt") section.append(h);
-      if (selected === "ccgt" && window.GFIsoCCGTFlow) {
+      if (selected === "ccgt" ? window.GFIsoCCGTFlow : window.GFIsoMotion) {
         const modes = document.createElement("div");
         modes.className = "engineering-modes";
         modes.setAttribute("role", "group");
         modes.setAttribute("aria-label", tr("Műszaki nézet", "Technical view"));
-        for (const [id, hu, en] of [["flow","Folyamatábra","Flow diagram"],["spatial","Animálható berendezésnézet","Animatable equipment view"]]) {
+        const basic=selected==="ccgt"?["flow","Folyamatábra","Flow diagram"]:["original","Eredeti műszaki ábra","Original technical view"];
+        for (const [id, hu, en] of [basic,["spatial","Animálható berendezésnézet","Animatable equipment view"]]) {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.dataset.engView = id;
-          btn.setAttribute("aria-pressed", String(ccgtView === id));
+          btn.setAttribute("aria-pressed", String(state.view === id));
           btn.textContent = tr(hu,en);
           btn.onclick = () => {
-            if (ccgtView === id) return;
-            ccgtView = id;
+            if (state.view === id) return;
+            state.view = id;
             render();
             section.querySelector('[data-eng-view="'+id+'"]').focus({preventScroll:true});
           };
@@ -98,12 +102,16 @@
       }
       const spatial = document.createElement("div");
       section.append(spatial);
+      const options={defaultId:state.part,onSelect:id=>{state.part=id;},animate:state.animate,onAnimationChange:on=>{state.animate=on;}};
       if (selected === "ccgt") {
-        const module = ccgtView === "flow" && window.GFIsoCCGTFlow ? window.GFIsoCCGTFlow : (window.GFIsoCCGTDetailed || window.GFIsoCCGT);
-        const dispose = module?.mount(spatial,{defaultId:ccgtPart,onSelect:id=>{ccgtPart=id;},
-          animate:ccgtAnimate,onAnimationChange:on=>{ccgtAnimate=on;}});
+        const module = state.view === "flow" && window.GFIsoCCGTFlow ? window.GFIsoCCGTFlow : (window.GFIsoCCGTDetailed || window.GFIsoCCGT);
+        const dispose = module?.mount(spatial,options);
         if(typeof dispose==="function")cleanup=dispose;
-      } else window[type[3]]?.mount(spatial);
+      } else {
+        const animated=state.view==="spatial"&&!!window.GFIsoMotion;
+        window[type[3]]?.mount(spatial,{...options,animated});
+        if(animated)cleanup=window.GFIsoMotion.attach(spatial.firstElementChild,{...options,tech:selected,battery:selected==="battery",direction:state.direction,onDirectionChange:id=>{state.direction=id;}});
+      }
       if (selected === "sub") section.append(singleLine());
     }
     function onLanguage() {

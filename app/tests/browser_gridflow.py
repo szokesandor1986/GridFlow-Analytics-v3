@@ -405,6 +405,65 @@ def check(browser, url, width, theme):
                 p.emulate_media(reduced_motion="reduce")
                 expect(toggle).to_be_disabled()
             settle()
+        else:
+            assert loc('.gf-engineering [data-eng-view="original"]').get_attribute("aria-pressed") == "true"
+            original = loc(".gf-engineering svg[role=group]")
+            assert original.locator("[data-iso-rotor], [data-iso-route]").count() == 0
+            chosen = loc(".gf-engineering button[data-id]").last
+            part_id = chosen.get_attribute("data-id")
+            chosen.click()
+            loc('.gf-engineering [data-eng-view="spatial"]').click()
+            panel = loc(".gfiso-animated")
+            expect(panel.locator(f'button[data-id="{part_id}"]')).to_have_attribute("aria-pressed", "true")
+            toggle = panel.locator('[data-iso-animation="toggle"]')
+            expect(toggle).to_be_disabled()
+            assert panel.locator('[data-iso-route]').count() > 0
+            rotor_count = {"nuclear": 22, "hydro": 1, "wind": 1, "solar": 2, "sub": 0, "battery": 10}[tech]
+            assert panel.locator('[data-iso-rotor]').count() == rotor_count
+            if tech == "sub":
+                assert loc(".gf-engineering .engineering-scroll svg").get_attribute("viewBox") == "0 0 640 300"
+            if tech == "battery":
+                expect(panel.locator('[data-iso-direction="discharge"]')).to_have_attribute("aria-pressed", "true")
+                panel.locator('[data-iso-direction="charge"]').click()
+                expect(panel).to_have_attribute("data-iso-direction", "charge")
+                expect(panel.locator('[data-iso-direction="charge"]')).to_have_attribute("aria-pressed", "true")
+            settle()
+            if width == 1440:
+                snapshot(".gf-engineering", tech + "-animated")
+                p.evaluate("GFI18n.set('hu')")
+                expect(loc('.gf-engineering [data-eng-view="spatial"]')).to_have_attribute("aria-pressed","true")
+                expect(toggle).to_have_text("Animáció indítása")
+                expect(panel.locator(f'button[data-id="{part_id}"]')).to_have_attribute("aria-pressed","true")
+                if tech == "battery":
+                    expect(panel.locator('[data-iso-direction="charge"]')).to_have_text("Töltés")
+                    expect(panel).to_have_attribute("data-iso-direction","charge")
+                p.evaluate("GFI18n.set('en')")
+                p.emulate_media(reduced_motion="no-preference")
+                expect(toggle).to_be_enabled()
+                toggle.click()
+                panel.locator("svg").scroll_into_view_if_needed()
+                expect(toggle).to_have_attribute("aria-pressed","true")
+                current=panel.locator('[data-iso-route]').first
+                expect(current).to_have_css("animation-play-state","running")
+                expect(current).to_have_css("opacity","1")
+                if tech == "battery":
+                    expect(current).to_have_css("animation-direction","reverse")
+                    panel.locator('[data-iso-direction="discharge"]').click()
+                    expect(current).to_have_css("animation-direction","normal")
+                if rotor_count:
+                    rotor = panel.locator('[data-iso-rotor]').first
+                    expect(rotor).to_have_css("animation-play-state","running")
+                    before = rotor.evaluate("e=>getComputedStyle(e).transform")
+                    p.wait_for_function("(old)=>getComputedStyle(document.querySelector('[data-iso-rotor]')).transform!==old",arg=before)
+                toggle.click()
+                expect(current).to_have_css("animation-play-state","paused")
+                expect(current).to_have_css("opacity","0")
+                p.emulate_media(reduced_motion="reduce")
+                expect(toggle).to_be_disabled()
+            loc('.gf-engineering [data-eng-view="original"]').click()
+            assert original.locator("[data-iso-rotor], [data-iso-route]").count() == 0
+            expect(loc(f'.gf-engineering button[data-id="{part_id}"]')).to_have_attribute("aria-pressed","true")
+            settle()
     loc("#gfHistoryCompare input").fill("2025")
     loc("#gfHistoryCompare > button").click()
     p.wait_for_selector(".history-coverage tr", state="attached")
