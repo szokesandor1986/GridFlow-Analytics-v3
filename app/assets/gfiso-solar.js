@@ -3,6 +3,7 @@
   "use strict";
   const K=root.GFIsoCore||(typeof require!=="undefined"?require("./gfiso-core.js"):null);
   const {tr,P,line,path3,prism,ring,cyl,bands,G,U,defs,mark,poly,boxOf,mountScene}=K;
+  const M=()=>root.GFIsoMotion||(typeof require!=="undefined"?require("./gfiso-motion.js"):null);
   const DC="#c18a56",MV="#5a6e78",HV="#ba7540";
   const parts=[
     ["1","PV-modulok","PV modules","A modulok a napsugárzás energiáját egyenfeszültségű (DC) villamos energiává alakítják. Több, sorba kötött modul alkot egy stringet. A termelés a besugárzástól és a modulok hőmérsékletétől függ.","The modules convert the energy of sunlight into direct-voltage (DC) electrical energy. Several series-connected modules form a string. The output depends on the irradiance and on the module temperature."],
@@ -34,7 +35,7 @@
   function viewBox(){
     return boxOf([P(GROUND.x0,GROUND.y0),P(GROUND.x1,GROUND.y0),P(GROUND.x1,GROUND.y1),P(GROUND.x0,GROUND.y1),P(380,50,60)]);
   }
-  function scene(){
+  function scene(animated=false){
     GR.reset();
     let s=defs+pvDefs+prism(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,["#cfd9cf","#86958a","#a1b0a6"]);
     // access road and the fenced substation yard
@@ -43,10 +44,22 @@
     // buried DC and MV cables
     s+=group("3",path3([[214,-168,.4],[214,-80,.4],[238,-80,.4]],DC,2.8,"6 3"));
     s+=group("5",path3([[292,-80,.4],[322,-80,.4],[322,64,.4],[352,64,.4]],MV,2.6,"6 3"));
+    if(animated){
+      // Both sides of the DC trunk converge at the inverter.
+      s+=M().flow([[214,-168,.4],[214,-80,.4],[238,-80,.4]],"dc",1.8)
+        +path3([[214,-27,.4],[214,-80,.4]],DC,2.8,"6 3")+M().flow([[214,-27,.4],[214,-80,.4],[238,-80,.4]],"dc",1.8)
+        +M().flow([[292,-80,.4],[322,-80,.4],[322,64,.4],[352,64,.4]],"ac",1.6);
+    }
     // panel rows from back to front: piles, rails and string cables, then the module tables
     ROWS.forEach(y0=>{
       TAB.forEach(([x0,x1])=>{s+=group("2",posts(y0,x0,x1))+group("1",table(y0,x0,x1));});
       s+=group("3",path3([[2,y0+DEP+1.5,4],[190,y0+DEP+1.5,4],[206,y0+DEP+1.5,4],[206,y0+8,6]],DC,1.6)+prism(203,y0+5,0,7,7,10,["#c9d5da","#6c808a","#8a9ca4"])+path3([[210,y0+8,.4],[214,y0+8,.4]],DC,2.4));
+      if(animated){
+        s+=M().flow([[2,y0+DEP+1.5,4],[190,y0+DEP+1.5,4],[206,y0+DEP+1.5,4],[206,y0+8,6]],"dc",1.3)
+          +M().flow([[210,y0+8,.4],[214,y0+8,.4]],"dc",1.4);
+        // Incident light ends on the fixed-tilt tables, not at the weather sensor.
+        for(const x of [44,140])s+=M().flow([[x-12,y0-7,50],[x,y0+DEP/2,(ZHI+ZLO)/2+.4]],"sun",1.5);
+      }
     });
     // inverter and transformer station: container with louvres, roof fans, transformer with fins, MV switchgear
     let g=prism(238,-88,0,44,20,19,["#cfdadf","#74878f","#93a5ad"]);
@@ -56,6 +69,7 @@
     for(let i=0;i<4;i++)g+=prism(300,-87+i*5,3,5,2.6,11,["#a2b6bc","#536d77","#779098"]);
     [-85,-79,-73].forEach(y=>{g+=line([P(292,y,16),P(292,y,24)],"#4b5f69",2.4)+poly(ring("z",24,292,y,1.8),"#c18a56","#7d5430",.5);});
     g+=prism(306,-96,0,9,14,13,["#c9d5da","#6c808a","#8a9ca4"]);
+    if(animated)g+=M().fan(P(262,-78,22.2),3.7)+M().fan(P(272,-78,22.2),3.7)+M().flow([[282,-78,8],[284,-78,8]],"ac",1.8);
     s+=group("4",g);
     // weather station: mast, pyranometer plate, cup anemometer and logger cabinet
     g=prism(193,52,0,9,7,11,["#c9d5da","#6c808a","#8a9ca4"])+path3([[212,56,0],[212,56,36]],"#4a5d67",1.6)
@@ -73,12 +87,13 @@
     g+=line([P(348,40,38),P(348,80,38)],"#5d7079",2.4);
     [46,60,74].forEach(y=>{g+=line([P(348,y,38),P(348,y,31)],"#d9e2e6",2.6);});
     g+=path3([[348,60,31],[348,60,38],[420,60,38]],HV,1.6);
+    if(animated)g+=M().flow([[348,60,31],[348,60,38],[420,60,38]],"ac",1.8);
     s+=group("5",g);
     [["1",96,-165,42],["2",1,-18,9],["3",206,-30,24],["4",260,-78,34],["5",364,56,44],["6",212,56,52]].forEach(a=>{s+=mark(a[0],...a.slice(1));});
     return s;
   }
-  function mount(host){
-    mountScene(host,{cls:"gfiso-solar",title:["Naperőmű – térbeli berendezésnézet","Solar power plant – spatial equipment view"],parts,scene,viewBox,narrowBox:null,minWidth:620,defaultId:"1",
+  function mount(host,options={}){
+    mountScene(host,{cls:"gfiso-solar",title:["Naperőmű – térbeli berendezésnézet","Solar power plant – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:null,minWidth:620,defaultId:options.defaultId||"1",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos berendezésnézet, általános talajra telepített, rögzített dőlésszögű naperőmű. Nem konkrét erőmű, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, generic ground-mounted fixed-tilt solar plant. Not a specific plant, not operational data and not a switching instruction."]});
   }
   root.GFIsoSolar={mount,scene,parts,viewBox};

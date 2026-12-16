@@ -455,7 +455,7 @@
       host.appendChild(cap);
       if (window.GF && GF.a11y) {
         var sub = pts.length > 600 ? pts.filter(function (_, i) { return i % Math.ceil(pts.length / 600) === 0; }) : pts;
-        GF.a11y(host, { xs: sub.map(function (p) { return nf(p.x, 1); }), series: [{ label: o.yLabel || "y", values: sub.map(function (p) { return p.y; }) }], unit: o.yUnit, title: (o.title || "Szórásdiagram") + " (" + (o.xLabel || "x") + " szerint)" });
+        GF.a11y(host, { xs: sub.map(function (p) { return nf(p.x, 1); }), series: [{ label: o.yLabel || "y", values: sub.map(function (p) { return p.y; }) }], unit: o.yUnit, title: window.GFI18n && GFI18n.language === "en" ? (o.title || "Scatter plot") + " (by " + (o.xLabel || "x") + ")" : (o.title || "Szórásdiagram") + " (" + (o.xLabel || "x") + " szerint)" });
       }
     }
     st.render = render;

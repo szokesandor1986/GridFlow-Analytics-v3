@@ -320,3 +320,94 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .map-replay dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:8px 0}.map-replay dl[hidden]{display:none}
 .map-replay dd{font-weight:650;font-variant-numeric:tabular-nums}.map-replay p{margin:6px 0 0}.map-replay p:empty{display:none}
 #pmChart .dl,#pmChart .yl{font-size:12px}
+
+/* Rendszerkép: az eltérő adatórák közvetlenül a megfelelő mutató mellett. */
+.spa-now .dash-top{grid-template-columns:1.55fr minmax(0,1fr);gap:10px 24px;padding:14px 18px}
+.spa-now .dash-top h1{max-width:none;font-size:clamp(21px,2.1vw,30px);margin:0 0 6px}
+.spa-now .now-when{margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+.spa-now .now-when small{display:block;color:var(--ink2);font-size:12px;margin-top:3px}
+.spa-now .now-when .lag{color:var(--borange);font-weight:600}
+.spa-now .dt-fv{font-size:26px}
+.spa-now .dt-spark{height:34px;margin-top:2px}
+.spa-now .dt-spark path{fill:none;stroke:var(--link);stroke-width:1.5;stroke-linejoin:round}
+.spa-now .dash-kpis{gap:8px;margin-top:8px}
+.spa-now .dash-kpis>div{padding:10px 12px;display:flex;flex-direction:column}
+.spa-now .dash-kpis dd{margin-top:auto;padding-top:6px}
+.spa-now .dash-kpis dt small{line-height:1.25}
+.spa-now .now-detail{margin:8px 0;padding:0 14px}
+.spa-now .now-detail[open]{padding-bottom:14px}
+.spa-now .now-detail>summary{font-size:16px;padding:10px 0}
+.spa-now .dash-anchors{margin:8px 0;gap:6px}
+.spa-now #nowMapBox{margin:8px 0;padding:12px 14px}
+.spa-now .now-map-heading{margin-bottom:8px}
+.spa-now .now-map-heading h2{font-size:21px;margin:0}
+.spa-now .map-replay{padding:8px 10px;margin:8px 0}
+@media(max-width:850px){
+  .spa-now .dash-top{grid-template-columns:minmax(0,1fr);padding:12px}
+  .spa-now .dt-freq{border-top:1px solid var(--grid);padding-top:8px}
+  .spa-now .dt-spark{height:28px}
+  .spa-now .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spa-now .dash-kpis>div{padding:9px}
+  .spa-now .dash-anchors a{font-size:12px;padding:6px 9px}
+  .spa-now #nowMapBox{padding:9px}
+}
+.spa-now .dash-kpis>div{gap:0}
+@media(min-width:1050px){
+  .spa-now .now-map-heading{float:left;padding:7px 0}
+  .spa-now .network-modes{justify-content:flex-end;margin:0 0 8px}
+  .spa-now #nowMapBox .now-ctl{clear:both;margin:0}
+  .spa-now .map-replay:has(.timeline[hidden]){display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .spa-now .map-replay:has(.timeline[hidden]) header{display:contents}
+  .spa-now .map-replay:has(.timeline[hidden]) button{order:1;margin-left:auto}
+  .spa-now .map-replay:has(.timeline[hidden]) p{margin:0}
+}
+#nowSolarValue{margin:18px 0;padding:14px;background:var(--surface);border:1px solid var(--panel-line);border-radius:8px}
+#nowSolarValue h3{margin:0 0 12px;border:0;padding:0;font-size:17px}
+#nowSolarValue p{margin:10px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+#nowSolarValue small{display:block;color:var(--ink2);margin-top:5px;line-height:1.45}
+.capture-row{display:grid;grid-template-columns:215px 1fr minmax(145px,auto);align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.capture-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.capture-row span[aria-hidden]{height:10px;background:var(--grid);position:relative}
+.capture-row span[aria-hidden]::after{content:"";position:absolute;inset:-3px auto -3px var(--zero);border-left:1px solid var(--ink)}
+.capture-row i{position:absolute;height:100%;background:var(--link)}
+.capture-row+.capture-row i{background:var(--borange)}
+@media(max-width:700px){
+  .capture-row{grid-template-columns:1fr auto;font-size:13px;margin:12px 0}
+  .capture-row span[aria-hidden]{grid-column:1/-1;grid-row:2}
+}
+
+/* Bounded daily battery scenario */
+#nowBattery{margin-block:18px;padding:16px;border:1px solid var(--grid);border-radius:8px;min-width:0}
+#nowBattery h3{margin:0 0 8px;padding:0;border:0}
+.storage-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-block:14px}
+.storage-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.storage-controls select,#nowBattery>button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:8px;max-width:100%}
+.storage-controls span{font-size:13px;color:var(--ink2)}
+.storage-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px;margin-block:14px}
+.storage-metrics>div{border:1px solid var(--grid);border-radius:6px;padding:10px;min-width:0}
+.storage-metrics dt{font-size:13px;color:var(--ink2)}
+.storage-metrics dd{margin:6px 0 0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#nowStoragePower,#nowStorageSOC{margin-block:12px;min-width:0}
+@media(max-width:420px){#nowBattery{padding:10px}.storage-controls{gap:8px}.storage-controls label{justify-content:space-between;width:100%}}
+.storage-charts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
+.storage-charts>div{min-width:0}
+.storage-charts h4{margin:12px 0 0}
+@media(max-width:850px){.storage-charts{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(min-width:360px) and (max-width:420px){.storage-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Gas day analysis reuses the site's chart and panel primitives. */
+.gaslink{margin:14px 0;padding:16px;min-width:0}
+.gaslink h3{margin:0 0 12px}
+.gaslink-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.gaslink-controls select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:8px;max-width:100%}
+.gaslink-grid,.gaslink-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.gaslink-grid>div,.gaslink-stats>div{min-width:0;border:1px solid var(--grid);border-radius:6px;padding:10px}
+.gaslink-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gaslink-grid h4{margin:0 0 6px}
+.gaslink-table{overflow-x:auto;max-width:100%}
+.gaslink-table th,.gaslink-table td{text-align:right;white-space:normal}
+.gaslink-table th:first-child{text-align:left}
+.gaslink-stats dt{color:var(--ink2);font-size:13px}
+.gaslink-stats dd{margin:6px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:850px){.gaslink-grid,.gaslink-stats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.gaslink{padding:10px}}

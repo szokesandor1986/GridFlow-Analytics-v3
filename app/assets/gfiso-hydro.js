@@ -3,6 +3,7 @@
   "use strict";
   const K=root.GFIsoCore||(typeof require!=="undefined"?require("./gfiso-core.js"):null);
   const {tr,P,line,path3,prism,ring,cyl,bands,G,U,defs,mark,poly,boxOf,mountScene}=K;
+  const M=()=>root.GFIsoMotion||(typeof require!=="undefined"?require("./gfiso-motion.js"):null);
   const parts=[
     ["1","Duzzasztómű és felvíz","Dam and headwater","A duzzasztómű felduzzasztja a folyót: a felvíz és az alvíz szintkülönbsége az esés, ez adja a hasznosítható helyzeti energiát. A folyami erőműnél az esés kicsi, a vízhozam nagy. A felvízszintet az engedélyezett tartományban tartják.","The dam raises the river: the level difference between headwater and tailwater is the head, which gives the usable potential energy. A run-of-river plant has a small head and a large flow. The headwater level is held within the permitted range."],
     ["2","Gereb és bevezető zsilip","Trash rack and intake gate","A gereb (rács) a hordalékot, uszadékot és jeget tartja vissza a turbina előtt, a gerebtisztító gép tisztítja. A bevezető zsilip karbantartáskor vagy vészhelyzetben elzárja a turbina vízbevezetését, üzem közben fölemelve áll.","The trash rack holds back debris, floating matter and ice before the turbine and is cleaned by a rake machine. The intake gate closes the turbine water inlet for maintenance or in an emergency and stands raised during operation."],
@@ -43,10 +44,17 @@
     return s+flat([[163,30],[166,30],[166,46],[163,46]],"#8da0a9","#46565f",.7)+line([S(164.5,46),S(164.5,CREST+2)],"#46565f",1.2);
   }
   // stay vanes and wicket gates around the runner, Kaplan runner with hub and adjustable blades
-  function runner(){
+  function runner(animated){
     let s="";
     [[190,18],[190,-1],[220,18],[220,-1]].forEach(([x,z])=>{s+=line([S(x,z),S(x+(x<XC?3:-3),z+(z>0?3:-3))],"#46565f",2.4);});
     s+=flat([[197,10],[213,10],[215,0],[195,0]],"#7f8e97","#46565f",.7);
+    if(animated){
+      // The runner turns about the vertical shaft. Show it obliquely in the opened turbine pit.
+      let disk=poly(M().circle(18),"#789aa9","#46565f",.7);
+      for(let i=0;i<4;i++){const a=i*Math.PI/2;disk+=poly([M().round(4,a-.1),M().round(15,a-.32),M().round(17,a+.15),M().round(6,a+.45)],"#d2e1e6","#46565f",.6);}
+      disk+=poly(M().circle(5),"#aebfc6","#46565f",.7);
+      return s+M().rotor("z",P(XC,0,ZC),"shaft",disk);
+    }
     s+=flat([[198,5.5],[186,9],[186,3],[198,2.5]],"#b8c4ca","#46565f",.7)+flat([[212,5.5],[224,9],[224,3],[212,2.5]],"#b8c4ca","#46565f",.7);
     return s+poly(ring("y",0,XC,ZC,7.4),"url(#gfiso-m)","#46565f",.8);
   }
@@ -63,7 +71,7 @@
     [-14,0,14].forEach(o=>{s+=line([P(x+o,y,50),P(x+o,y,45)],"#d9e2e6",2.4);});
     return s;
   }
-  function scene(){
+  function scene(animated=false){
     GR.reset();
     let s=defs+'<defs><linearGradient id="gfiso-wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d0e2"/><stop offset="1" stop-color="#5f93ae"/></linearGradient></defs>';
     // terrain, banks and water bodies
@@ -80,19 +88,26 @@
     }
     s+=group("1",prism(XU,-44,-70,XD-XU,44,114,CONC));
     s+=group("5",prism(168,-44,44,76,44,26,CONC));
-    s+=group("3",cavWater())+group("4",cavDraft())+group("5",cavAir())+group("2",rack())+group("3",runner())+group("5",shaft()+generator());
+    s+=group("3",cavWater())+group("4",cavDraft())+group("5",cavAir())+group("2",rack())+group("3",runner(animated))+group("5",shaft()+generator());
+    if(animated){
+      // Water enters on the upstream side, passes the runner, then expands into the draft tube.
+      s+=M().flow([[118,0,20],[150,0,20],[176,0,17],[194,0,10]],"water",2.4)
+        +M().flow([[XC,0,-6],[XC,0,-19],[228,0,-24],[262,0,-24]],"water",2.4);
+    }
     // downstream water and the powerhouse transformer deck
     s+=prism(262,-90,-34,218,90,36,WATER);
     let g=prism(246,-40,44,14,16,18,["#b4c6cc","#617c85","#819ba2"]);
     for(let i=0;i<3;i++)g+=prism(260,-39+i*4.6,47,4,2.2,11,["#a2b6bc","#536d77","#779098"]);
     [-37,-33,-29].forEach(y=>{g+=line([P(252,y,62),P(252,y,68)],"#4b5f69",2.2)+poly(ring("z",68,252,y,1.5),"#c18a56","#7d5430",.5);});
     g+=path3([[240,-30,48],[246,-30,48]],"#566a74",3)+pylon(300,-112)+path3([[252,-33,68],[286,-112,50]],"#ba7540",1.4)+path3([[252,-29,68],[300,-112,50]],"#ba7540",1.4)+path3([[252,-37,68],[314,-112,50]],"#ba7540",1.4);
+    if(animated)g+=M().flow([[240,-30,48],[246,-30,48]],"energy",1.7)
+      +M().flow([[252,-33,68],[286,-112,50]],"energy")+M().flow([[252,-29,68],[300,-112,50]],"energy")+M().flow([[252,-37,68],[314,-112,50]],"energy");
     s+=group("8",g);
     [["1",200,-120,44],["2",152,0,38],["3",XC,0,17],["4",236,0,-23],["5",XC,2,72],["6",190,-66,56],["7",300,-124,34],["8",254,-34,78]].forEach(a=>{s+=mark(...a);});
     return s;
   }
-  function mount(host){
-    mountScene(host,{cls:"gfiso-hydro",title:["Vízerőmű – térbeli berendezésnézet és hosszmetszet","Hydropower plant – spatial equipment view and longitudinal section"],parts,scene,viewBox,narrowBox:"440 90 340 270",narrowMin:480,minWidth:640,defaultId:"3",
+  function mount(host,options={}){
+    mountScene(host,{cls:"gfiso-hydro",title:["Vízerőmű – térbeli berendezésnézet és hosszmetszet","Hydropower plant – spatial equipment view and longitudinal section"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:"440 90 340 270",narrowMin:480,minWidth:640,defaultId:options.defaultId||"3",onSelect:options.onSelect,
       note:["Elvi, nem méretarányos nézet, általános kis esésű, folyami erőmű függőleges Kaplan-egységgel. A folyó félszélességű metszetét mutatja. Nem konkrét erőmű, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual view, not to scale, generic low-head run-of-river plant with a vertical Kaplan unit. It shows a half-width cut through the river. Not a specific plant, not operational data and not a switching instruction."]});
   }
   root.GFIsoHydro={mount,scene,parts,viewBox};

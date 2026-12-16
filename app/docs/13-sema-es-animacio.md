@@ -9,6 +9,8 @@
 - **Paraméter-csúszkák és számítás a GFPlant-ben.** A jelenetek `controls` és `calc` mezői eddig nem jelentek meg önálló használatban. Most a rajz fölött csúszkák vannak (pl. szélsebesség, névleges teljesítmény, rotorátmérő), alatta a számított értékek táblázata a képlettel és a feltételezésekkel. A rajz a csúszkával együtt változik.
 - **Teljes angol fordítás a részletes ábrákhoz.** `gfplant-i18n.js` (lokalizáló) és `gfplant-en.js` (szótár, 1006 bejegyzés). A kulcs a magyar szöveg, a számok `{n}` helyőrzővel; a tizedesvessző angolban pont, az ezres elválasztó vessző. A fordítatlan szöveg magyarul marad és bekerül a `GFPlantI18n.missing` listába, nem tűnik el.
 
+- **Összefésülés a PR #4-gyel (2026-12-16).** A PR #4 (CCGT-folyamatábra, animálható térhatású berendezésnézetek) bekerült a `development/v3-source-port` ágba. A két munka együtt él: a „Séma” gomb a részletes GFPlant-ábrát mutatja, a „Térhatású” gomb alatt a PR #4 nézetei vannak (CCGT: Folyamatábra / Animálható berendezésnézet; többi technológia: Eredeti műszaki ábra / Animálható berendezésnézet). A `browser_gfiso.py` a CCGT-nél most az animálható nézetre vált, mert a PR #4 óta az alapnézet a folyamatábra.
+
 ## Szabályok, amelyeket a teszt ellenőriz
 
 - A hat jelenet minden felirata, adatlapja, számított értéke, rétege és csúszkája szerepel a szótárban (minden változatra, minden csúszkaállásra mintavételezve). Angolul nincs magyar ékezetes betű az SVG-ben, az adatlapban és a számításban (a Kelenföld, Paks tulajdonnevek kivételével).

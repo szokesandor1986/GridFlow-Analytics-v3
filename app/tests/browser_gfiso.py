@@ -1,5 +1,6 @@
 """Axonometric plant views in a real browser: chips, clicks, keyboard, close-up zoom, HU/EN, no overflow."""
 import argparse
+import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -28,6 +29,8 @@ def verify(browser, base, width, output):
     for value, cls, count, en_title, hu_title, compact in VIEWS:
         if value != "ccgt":
             select.select_option(value)
+        if value == "ccgt":  # the flow diagram is the default; this test covers the axonometric equipment view
+            page.locator('[data-eng-view="spatial"]').click()
         view = page.locator("." + cls)
         view.wait_for()
         chips = view.locator("button[data-id]")
@@ -49,7 +52,7 @@ def verify(browser, base, width, output):
         page.keyboard.press("Enter")
         assert chips.nth(0).get_attribute("aria-pressed") == "true"
         # close-up on a compact part, back to the full view
-        reset = view.locator("button:not([data-id])")
+        reset = view.locator("button:not([data-id]):not([data-iso-animation])").filter(has_text=re.compile("Teljes nézet|Full view"))
         chips.nth(int(compact) - 1).click()
         zoomed = box(page)
         assert zoomed[2] < full[2] * 0.8 and reset.is_visible(), (cls, zoomed, full)

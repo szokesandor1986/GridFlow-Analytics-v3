@@ -77,11 +77,18 @@
     wrap.style.cssText="margin:12px 0;padding:12px;border:1px solid var(--grid);border-radius:10px";
     const title=document.createElement("h4");title.textContent=tr(o.title[0],o.title[1]);wrap.append(title);
     const box=document.createElement("div");box.style.cssText="overflow-x:auto;max-width:100%";wrap.append(box);
+    if(o.autoZoom===false){
+      box.className="iso-flow-scroll";box.tabIndex=0;
+      box.setAttribute("aria-label",tr("Oldalirányban görgethető folyamatábra","Horizontally scrollable flow diagram"));
+      const hint=document.createElement("p");hint.className="iso-flow-hint";
+      hint.textContent=tr("A teljes ábrához görgess oldalra vagy válassz berendezést a listából.","Scroll sideways for the full diagram or choose equipment from the list.");
+      wrap.append(hint);
+    }
     const sv=document.createElementNS("http://www.w3.org/2000/svg","svg");
     const narrow=!!root.matchMedia&&root.matchMedia("(max-width:600px)").matches&&!!o.narrowBox;
     // On phones the empty margins are cropped so the equipment stays large enough to tap; the diagram scrolls sideways.
     sv.setAttribute("viewBox",narrow?o.narrowBox:o.viewBox());sv.setAttribute("role","group");sv.setAttribute("aria-label",title.textContent);
-    sv.style.cssText="width:100%;min-width:"+(narrow?o.narrowMin||600:o.minWidth||620)+"px;height:auto;max-height:560px";
+    sv.style.cssText="width:100%;min-width:"+(narrow?o.narrowMin||600:o.minWidth||620)+"px;height:auto;"+(o.autoZoom===false?"":"max-height:560px");
     sv.innerHTML=o.scene();box.append(sv);
     const controls=document.createElement("div");controls.style.cssText="display:flex;flex-wrap:wrap;gap:6px";wrap.append(controls);
     const detail=document.createElement("p");detail.setAttribute("aria-live","polite");detail.style.cssText="min-height:3em;margin:10px 0";wrap.append(detail);
@@ -115,6 +122,18 @@
       detail.textContent=tr(p[1],p[2])+" – "+tr(p[3],p[4]);
       controls.querySelectorAll("button[data-id]").forEach(e=>e.setAttribute("aria-pressed",String(e.dataset.id===id)));
       sv.querySelectorAll("[data-iso-part]").forEach(e=>{const on=e.dataset.isoPart===id;e.setAttribute("aria-pressed",String(on));e.style.filter=on?"drop-shadow(0 0 2px #ffd166) drop-shadow(0 0 5px rgba(255,209,102,.75))":"";});
+      if(typeof o.onSelect==="function")o.onSelect(id);
+      if(o.autoZoom===false){
+        // Keep the full process diagram intact; on small screens bring the selected equipment into view.
+        if((!quiet||o.panOnInitial)&&box.scrollWidth>box.clientWidth){
+          const part=sv.querySelector('[data-iso-part="'+id+'"][role="button"]');
+          if(part){
+            const r=part.getBoundingClientRect(),b=box.getBoundingClientRect();
+            box.scrollLeft+=(r.left+r.right-b.left-b.right)/2;
+          }
+        }
+        return;
+      }
       if(quiet)return;
       const t=closeUp(id);
       flyTo(t||full);reset.hidden=!t;

@@ -81,3 +81,51 @@
   #gfHistoryCompare .history-coverage :is(th,td):first-child {width:23%;text-align:left}
   #gfHistoryCompare .history-coverage :is(th,td):last-child {width:23%}
 }
+
+/* CCGT technical view switch; the engineering plate is neutral in both themes. */
+.engineering-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.engineering-toolbar select{flex:0 1 auto;min-width:0}
+.engineering-modes{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--grid);border-radius:8px;background:var(--surface)}
+.engineering-modes button{font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:6px 12px;color:var(--ink2);background:transparent;border:1px solid transparent;border-radius:5px;cursor:pointer}
+.engineering-modes button[aria-pressed="true"]{color:var(--ink);border-color:var(--grid);background:var(--panel)}
+.engineering-modes button:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.gfiso-ccgt-flow svg{display:block;border-radius:10px;font-family:inherit}
+.gfiso-ccgt-flow svg [data-iso-part][aria-pressed="true"]>rect:first-of-type{stroke:#263D4C;stroke-width:2.6}
+@media(max-width:600px){.engineering-toolbar{align-items:stretch;gap:8px}.engineering-toolbar select,.engineering-modes{width:100%;box-sizing:border-box}.engineering-modes button{flex:1;min-height:44px;padding:6px}.gfiso-ccgt-flow .ex-chip{min-height:40px}}
+.iso-flow-hint{display:none;margin:8px 0;color:var(--ink2);font-size:12px}
+.iso-flow-scroll:focus-visible{outline:2px solid var(--c1);outline-offset:2px;border-radius:10px}
+@media(max-width:850px){.iso-flow-hint{display:block}}
+
+/* Detailed CCGT: the schematic is unchanged. Animation is opt-in and illustrative. */
+.ccgt-animation-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.ccgt-animation-toolbar button{min-height:40px}
+.ccgt-animation-toolbar button:disabled{opacity:.55;cursor:not-allowed}
+.ccgt-animation-toolbar button:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.ccgt-animation-status{color:var(--ink2);font-size:12px}
+.ccgt-detailed svg{display:block}
+.ccgt-detailed .ccgt-shaft-rotor,.ccgt-detailed .ccgt-fan-rotor{transform-box:fill-box;transform-origin:center}
+.ccgt-detailed .ccgt-shaft-rotor{animation:gf-ccgt-spin 8s linear infinite paused}
+.ccgt-detailed .ccgt-fan-rotor{animation:gf-ccgt-spin 4s linear infinite paused}
+.ccgt-detailed .ccgt-current{opacity:0;animation:gf-ccgt-current 1.65s linear infinite paused}
+.ccgt-detailed.ccgt-playing .ccgt-shaft-rotor,.ccgt-detailed.ccgt-playing .ccgt-fan-rotor,.ccgt-detailed.ccgt-playing .ccgt-current{animation-play-state:running}
+.ccgt-detailed.ccgt-playing .ccgt-current{opacity:.95}
+@keyframes gf-ccgt-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes gf-ccgt-current{from{stroke-dashoffset:0}to{stroke-dashoffset:-26}}
+html[data-motion="off"] .ccgt-detailed .ccgt-shaft-rotor,html[data-motion="off"] .ccgt-detailed .ccgt-fan-rotor,html[data-motion="off"] .ccgt-detailed .ccgt-current{animation:none!important}
+html[data-motion="off"] .ccgt-detailed .ccgt-current{opacity:0!important}
+@media (prefers-reduced-motion:reduce){.ccgt-detailed .ccgt-shaft-rotor,.ccgt-detailed .ccgt-fan-rotor,.ccgt-detailed .ccgt-current{animation:none!important}.ccgt-detailed .ccgt-current{opacity:0!important}}
+
+/* Optional motion variants: the static scene remains available with its original geometry. */
+.gfiso-animated .gfiso-rotor{transform-box:fill-box;transform-origin:center;animation:gf-ccgt-spin 8s linear infinite paused}
+.gfiso-animated [data-iso-rotor="wind"]{animation-duration:12s}
+.gfiso-animated [data-iso-rotor="fan"]{animation-duration:4s}
+.gfiso-animated .gfiso-current{opacity:0;animation:gfiso-flow 1.4s linear infinite paused}
+.gfiso-animated.gfiso-playing .gfiso-rotor,.gfiso-animated.gfiso-playing .gfiso-current{animation-play-state:running}
+.gfiso-animated.gfiso-playing .gfiso-current{opacity:1}
+.gfiso-animated[data-iso-direction="charge"] .gfiso-current{animation-direction:reverse}
+@keyframes gfiso-flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-16}}
+html[data-motion="off"] .gfiso-animated .gfiso-rotor,html[data-motion="off"] .gfiso-animated .gfiso-current{animation:none!important}
+html[data-motion="off"] .gfiso-animated .gfiso-current{opacity:0!important}
+@media (prefers-reduced-motion:reduce){.gfiso-animated .gfiso-rotor,.gfiso-animated .gfiso-current{animation:none!important}.gfiso-animated .gfiso-current{opacity:0!important}}
+
+.gfiso-motion-info{font-size:12px;color:var(--ink2);margin:0 0 8px}
