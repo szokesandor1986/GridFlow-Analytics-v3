@@ -54,7 +54,7 @@
     const section = document.createElement("section");
     section.className = "gf-engineering";
     host.append(section);
-    let selected = "ccgt";
+    let selected = "ccgt", ccgtView = "spatial", ccgtPart = "2";
     function render() {
       section.replaceChildren();
       const select = document.createElement("select");
@@ -66,14 +66,41 @@
         render();
         section.querySelector("select").focus({ preventScroll: true });
       };
-      section.append(select);
+      const toolbar = document.createElement("div");
+      toolbar.className = "engineering-toolbar";
+      toolbar.append(select);
+      section.append(toolbar);
       const type = types.find((t) => t[0] === selected);
       const h = document.createElement("h3");
       h.textContent = tr(type[1], type[2]);
-      section.append(h);
+      if (selected !== "ccgt") section.append(h);
+      if (selected === "ccgt" && window.GFIsoCCGTFlow) {
+        const modes = document.createElement("div");
+        modes.className = "engineering-modes";
+        modes.setAttribute("role", "group");
+        modes.setAttribute("aria-label", tr("Műszaki nézet", "Technical view"));
+        for (const [id, hu, en] of [["spatial","Berendezésnézet","Equipment view"],["flow","Folyamatábra","Flow diagram"]]) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.engView = id;
+          btn.setAttribute("aria-pressed", String(ccgtView === id));
+          btn.textContent = tr(hu,en);
+          btn.onclick = () => {
+            if (ccgtView === id) return;
+            ccgtView = id;
+            render();
+            section.querySelector('[data-eng-view="'+id+'"]').focus({preventScroll:true});
+          };
+          modes.append(btn);
+        }
+        toolbar.append(modes);
+      }
       const spatial = document.createElement("div");
       section.append(spatial);
-      window[type[3]]?.mount(spatial);
+      if (selected === "ccgt") {
+        const module = ccgtView === "flow" && window.GFIsoCCGTFlow ? window.GFIsoCCGTFlow : window.GFIsoCCGT;
+        module?.mount(spatial,{defaultId:ccgtPart,onSelect:id=>{ccgtPart=id;}});
+      } else window[type[3]]?.mount(spatial);
       if (selected === "sub") section.append(singleLine());
     }
     function onLanguage() {

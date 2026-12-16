@@ -359,6 +359,29 @@ def check(browser, url, width, theme):
             assert loc(".gf-engineering svg[role=group] g[role=button]").count() == parts, tech
         if width == 1440:
             snapshot(".gf-engineering", tech)
+        if tech == "ccgt":
+            loc('.gf-engineering [data-eng-view="flow"]').click()
+            panel = loc(".gfiso-ccgt-flow")
+            assert panel.locator("svg g[role=button]").count() == 9
+            assert panel.locator('svg [data-flow="steam"][data-link="steam-turbine-condenser"]').count() == 1
+            assert panel.locator('svg [data-flow="water"][data-link="pumps-hrsg"]').count() == 1
+            panel.locator('button[data-id="5"]').click()
+            assert "Heat recovery steam generator" in panel.locator("[aria-live=polite]").inner_text()
+            assert panel.locator("svg").get_attribute("viewBox") == "0 0 1040 610"
+            if width < 500:
+                assert panel.locator(".iso-flow-scroll").evaluate("e=>e.scrollLeft") > 0
+            settle()
+            snapshot(".gf-engineering", "ccgt-flow-en")
+            p.evaluate("GFI18n.set('hu')")
+            assert loc('.gf-engineering [data-eng-view="flow"]').get_attribute("aria-pressed") == "true"
+            assert panel.locator('button[data-id="5"]').get_attribute("aria-pressed") == "true"
+            assert "Hőhasznosító kazán" in panel.locator("[aria-live=polite]").inner_text()
+            settle()
+            snapshot(".gf-engineering", "ccgt-flow-hu")
+            p.evaluate("GFI18n.set('en')")
+            loc('.gf-engineering [data-eng-view="spatial"]').click()
+            assert loc('.gfiso-ccgt button[data-id="5"]').get_attribute("aria-pressed") == "true"
+            settle()
     loc("#gfHistoryCompare input").fill("2025")
     loc("#gfHistoryCompare > button").click()
     p.wait_for_selector(".history-coverage tr", state="attached")
