@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-17 · 10/E.4 – Kereshető hálózatielem-lista a térkép adatlapján
+
+- **Probléma:** a térkép alatti adatlapon egyetlen legördülőben 708 elem és egy üres sor volt (26 alállomás, 682 vezetékszakasz). A szakaszok neve „220 kV · AT · 57” alakú, az alállomások a lista végén voltak, keresni nem lehetett.
+- **Javaslat és miért:** keresőmező és alatta a böngésző saját, nyolcsoros listája. Saját ARIA-lista helyett a natív elem marad, így a billentyűzet- és képernyőolvasó-kezelés a böngészőé. Az alállomások elöl, a szakaszok országnévvel.
+- **Megvalósítva:** `assets/gfnetwork-inspector.js`: keresés névre (ékezet és kis-/nagybetű nélkül), feszültségre, országnévre és országkódra (`Intl.DisplayNames`, HU/EN), `#sorszám`-ra pontosan; minden szónak illeszkednie kell, Enter az első találatot választja, találatszám `role=status` elemben. A kiválasztott elem a listában marad; ha a térképen olyan elemet választanak, amelyet a keresés kizárna, a keresés törlődik. `assets/gfnetwork-inspector.css`: a mező és a lista stílusa. Az elemek azonosítói, a térképi kijelölés és az adatlap tartalma nem változott. Tesztek: új `tests/test_gfnetsearch.js` (a `run_tests.sh`-ba is felvéve), `tests/browser_gridflow.py` kereső-lépések.
+- **Teszt és határ:** valódi Chrome (Windows), DEMO: 1280 px-en HU és EN, 390 px-es emulált mobilon HU, nincs oldalhiba és vízszintes túlcsordulás; képernyőképen megnéztem az EN asztali és a HU mobil nézetet sötét témában. Futtatva: az összes `tests/test_*.js` (0 bukás); `browser_gridflow.py`, `browser_gfoutlook.py`, `lang_audit.py` (EN/HU 1440 sötét és világos, EN 390 világos, HU 320 sötét) exit 0. **Nem igazolt:** a CI eredménye; iOS Safari (ott a lista várhatóan rendszerválasztóként jelenik meg); képernyőolvasóval nem próbáltam. A szakaszoknak továbbra sincs végpontneve, mert a forrásadat nem tartalmazza.
+- **Következő feladat:** a CI kiértékelése; megmaradt angol hiányok a nem DEMO adatokon (lang_audit EN jelöltek).
+
 ### 2026-12-17 · 10/B.1 – A négy kulcsszám az Áttekintés fejlécpaneljében
 
 - **Probléma:** az első képernyőn a frekvencia látszott, az országos fogyasztás és termelés viszont nem: a meglévő számsáv (`#nowNums`) 1440×900-on y≈2311 px-nél kezdődött. A másnapi ár csak a panoráma alatti jelenet feliratában, y≈837 px-en jelent meg (DEMO, demó-sávval mérve).

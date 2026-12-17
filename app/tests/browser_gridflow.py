@@ -308,6 +308,18 @@ def check(browser, url, width, theme):
     loc("#nlGrid").uncheck()
     assert sel.input_value() == "-1"
     loc("#nlGrid").check()
+    # 10/E.4: kereshető lista – ékezet nélküli keresés, Enter, találat nélküli keresés, törlés a térképi kiválasztásra.
+    search = loc(".network-inspector input[type=search]")
+    search.fill("pecs")
+    assert sel.locator("option").count() == 2 and "Pécs" in sel.locator("option").nth(1).inner_text()
+    search.press("Enter")
+    assert "Pécs" in loc(".network-inspector dl").inner_text() and sel.input_value() != "-1"
+    search.fill("zzzz")
+    assert loc(".network-inspector .ni-count").inner_text() == "No matches" and sel.locator("option").count() == 2
+    search.fill("austria #1")
+    sub.evaluate("g=>g.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))")
+    search.fill("")
+    assert sel.locator("option").count() == 1 + p.evaluate("GFGridDataHU.lines.length + GFGridDataHU.subs.length")
     loc('#nowMap [data-z="in"]').click()
     if width < 500:
         svg = loc("#nowMap .gm-svg")
