@@ -6,12 +6,44 @@ import xml.etree.ElementTree as ET
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import sync_playwright, expect
 
 
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def check_blocked_language_storage(browser, url, width):
+    """The actual button must work when only the language preference is denied."""
+    p = browser.new_page(viewport={"width": width, "height": 900}, has_touch=True, reduced_motion="reduce")
+    p.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
+    p.add_init_script("""for (const method of ['getItem', 'setItem']) {
+      const original = Storage.prototype[method];
+      Storage.prototype[method] = function(key, ...args) {
+        if (key === 'gf-lang') throw new DOMException('language preference denied', 'SecurityError');
+        return original.call(this, key, ...args);
+      };
+    }""")
+    p.goto(url + "index.html?demo&zone=HU&cat=generation&ser=bio&lang=en#adattar")
+    p.wait_for_function("window.GFI18n && document.documentElement.lang === 'en'")
+    loc = p.locator
+    expect(loc("#gfLangBtn")).to_have_text("HU")
+    for lang, label in (("hu", "EN"), ("en", "HU")):
+        loc("#gfLangBtn").click()
+        expect(loc("html")).to_have_attribute("lang", lang)
+        expect(loc("#gfLangBtn")).to_have_text(label)
+        parsed = urlsplit(p.url)
+        params = parse_qs(parsed.query, keep_blank_values=True)
+        for key, value in (("lang", lang), ("zone", "HU"), ("cat", "generation"), ("ser", "bio")):
+            assert params.get(key) == [value], (key, p.url)
+        assert "demo" in params and parsed.fragment == "adattar", p.url
+        p.reload()
+        expect(loc("html")).to_have_attribute("lang", lang)
+        expect(loc("#gfLangBtn")).to_have_text(label)
+    p.close()
+    print(width, "language-storage blocked OK", flush=True)
 
 
 def check(browser, url, width, theme):
@@ -45,14 +77,14 @@ def check(browser, url, width, theme):
     if out:
         p.evaluate("window.scrollTo(0,0)")
         p.screenshot(path=str(Path(out) / f"{width}-{theme}-overview-en.png"), animations="disabled")
-    p.evaluate("GFI18n.set('hu')")
+    loc("#gfLangBtn").click()
     settle()
     assert "közölt csoport" in loc("#nowMixNote").text_content()
     assert "-6,91" in loc("#nowNums > div:last-child dd").text_content()
     if out:
         p.evaluate("window.scrollTo(0,0)")
         p.screenshot(path=str(Path(out) / f"{width}-{theme}-overview-hu.png"), animations="disabled")
-    p.evaluate("GFI18n.set('en')")
+    loc("#gfLangBtn").click()
     settle()
     assert "reported groups" in loc("#nowMixNote").text_content()
     assert "-6.91" in loc("#nowNums > div:last-child dd").text_content()
@@ -522,6 +554,7 @@ if __name__ == "__main__":
             executable_path=os.getenv("GRIDFLOW_BROWSER_PATH") or None,
             channel=os.getenv("GRIDFLOW_CHROME") or None, headless=True)
         for width in (1440, 390, 320):
+            check_blocked_language_storage(browser, f"http://127.0.0.1:{server.server_port}/", width)
             for theme in ("dark", "light"):
                 check(browser, f"http://127.0.0.1:{server.server_port}/", width, theme)
         browser.close()

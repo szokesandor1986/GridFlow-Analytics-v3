@@ -2165,12 +2165,15 @@
   });
   const originals = new WeakMap(),
     attrs = new WeakMap();
+  // Explicit URL language wins even if the browser blocks storage.
+  const q = new URL(location.href).searchParams.get("lang");
   let lang = "hu";
-  try {
-    const q = new URL(location.href).searchParams.get("lang");
-    const saved = localStorage.getItem("gf-lang");
-    lang = q === "en" || q === "hu" ? q : saved === "en" ? "en" : "hu";
-  } catch (e) {}
+  if (q === "en" || q === "hu") lang = q;
+  else {
+    try {
+      lang = localStorage.getItem("gf-lang") === "en" ? "en" : "hu";
+    } catch (e) {}
+  }
   const patterns = [
     ["^közölt csoportok: (\\d+)/8; hiányzó ≠ nulla$", "Reported groups: $1/8; missing ≠ zero"],
     ["^Az adat (\\d+) órával régebbi; a forrás késik\\.$", "Data is $1 hours old; source delayed."],
@@ -2484,8 +2487,11 @@
   function set(value) {
     if (value !== "hu" && value !== "en") return;
     lang = value;
+    // Storage is optional: still preserve the chosen language in the shareable URL.
     try {
       localStorage.setItem("gf-lang", lang);
+    } catch (e) {}
+    try {
       const u = new URL(location.href);
       u.searchParams.set("lang", lang);
       history.replaceState(history.state, "", u);

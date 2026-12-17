@@ -1,5 +1,9 @@
 # GridFlow v3 – folytatási pont
 
+## 2026. december 17. – külön konszolidációs ág
+
+A `development/v3-konszolidacio` ág aktuális fejlesztési terve és folyamatos átadási naplója: [18-v3-konszolidacio.md](docs/18-v3-konszolidacio.md). A 10/A.1 nyelvi storage/URL-stabilizálás elkészült, a célzott Node-regresszió zöld; a böngészős CI és a teljes 10/A audit még nyitott. Minden további csomag okát, módosítását és tesztjét ott kell rögzíteni. A forráság és a nyilvános preview nem módosítható tulajdonosi jóváhagyás nélkül.
+
 2026. december 13. · `development/gridflow-integration`
 
 - Az integráció megőrzi a vizuális és a párhuzamos fejlesztői ág történetét. Együtt fut rajta a historikus lefedettségjelzés, a beágyazott Adattár nyelvváltása, a napi energiaösszesítés, a termelési szerkezet és az axonometrikus alállomási ábra mellett az egyvonalas nézet.
