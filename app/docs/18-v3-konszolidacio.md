@@ -3,6 +3,15 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-17 · 10/A.8 – A Határok modul színkulcsai kiszivárogtak az egész oldalra (normál frekvenciaállapot piros)
+
+- **Probléma:** az Áttekintésen a frekvencia „Normál sávban” / „Within normal band” állapota a Piac modul betöltése után piros volt, pedig a normál állapot nem figyelmeztetés. A korábbi napló ezt első képernyő-hierarchiai (10/B) kérdésként tartotta nyilván; ez nem az volt.
+- **Gyökérok (mérve, nem feltételezve):** a `.dt-fs` színe a `gfdash.css` 89. sorában `var(--exp)` (sötétben `#6fae9a`, zöldes). A `GFSpa.mount` a modulok `<style>` blokkjait **globálisan** a `<head>`-be fűzi, a `hatarok.html` saját `:root{--imp:#2a78d6;--exp:#e34948}` szabályai (és sötét/világos változatai) pedig ugyanezt a két nevet használták. A Piac modul betöltése után ezért az egész oldalon `--imp`/`--exp` a Határok kék/piros értékére változott: ettől lett piros a frekvenciaállapot, és kapott más színt a gáz- és piaci elemek egy része is. A `gfdash.css` hibátlan volt. Az összes modul HTML-jét átnéztem a globális tokenekre: csak a `hatarok.html` ütközik.
+- **Javaslat és miért:** a modul saját tokenjeit nevezem át (`--hk-imp`, `--hk-exp`), nem az oldal globális értékeit védem külön szabályokkal. Így a Határok kinézete ugyanaz marad, a többi szakasz pedig visszakapja a saját színét.
+- **Megvalósítva:** `hatarok.html`: mind a 36 `--imp`/`--exp` előfordulás átnevezve. A Határok jelenet `.sc-run`/`.sc-arr` elemei eddig a szivárgás miatt a modul kék/piros színét kapták; ezek most modulra szűkített szabályt kapnak ugyanezzel az értékkel (CSS-megjegyzéssel). `tests/lang_audit.py`: új kapu (`token_leaks`) a 13 globális színtokenre (`--imp --exp --brass --link --ink --ink2 --surface --grid --muted --c1..--c4`): a modulok megnyitása előtt és után kiolvassa a `:root` értékét, és bármilyen változásnál elbukik.
+- **Teszt és határ:** a kapu a **régi** `hatarok.html`-en elbukik (`--imp`: `#cf8d5c` → `#3987e5`, `--exp`: `#6fae9a` → `#e66767`), az újon átmegy (`token_leaks {}`); a régi fájlt utána visszaállítottam és `cmp`-pel ellenőriztem. A Határok modul képe 1440 px-en (sötét/világos × HU/EN) a javítás előtt és után pixelre azonos. Szemmel ellenőrizve: az Áttekintés „Within normal band” a Piac betöltése után zöldes. Határ: a kapu csak a felsorolt 13 tokenre figyel, új globális tokent a listába fel kell venni; a modulok más globális szabályait (nem `:root`) nem vizsgálja.
+- **Következő feladat:** a Piac, Gáz és Műszaki szakaszok színeinek szemrevételezése a javítás után (a korábban átszíneződött elemek), majd a 10/B első képernyő-hierarchia.
+
 ### 2026-12-17 · 10/A.7 – Claude Code átvétel: helyi Chromium-mérés, Aszály-mondatok, GFOutlook-ingadozás
 
 - **Átvétel:** a tulajdonos szerint a Codex ma már nem dolgozik, ezért a Claude Code ír erre az ágra (egyetlen író). Kiindulás: `development/v3-konszolidacio` @ `64fdb40` (fetch, status, log ellenőrizve; a PR #13 draft marad, nincs merge/deploy).

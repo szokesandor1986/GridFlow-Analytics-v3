@@ -78,6 +78,12 @@ def audit(browser, args):
     page.goto(base + "/index.html?demo&lang=" + args.lang, wait_until="networkidle")
     if args.theme and page.locator("html").get_attribute("data-theme") != args.theme:
         page.locator("#themeBtn").click()
+    # A.8: egy modul stílusa (pl. :root{--imp,--exp}) nem írhatja át az oldal globális tokenjeit. A tokeneket a modulok
+    # betöltése előtt és után is leolvassuk; a Határok modul korábban a Piac betöltése után az egész oldalon átszínezte az
+    # import/export színt (a normál frekvenciaállapot is piros lett).
+    GLOBAL_TOKENS = ["--imp", "--exp", "--brass", "--link", "--ink", "--ink2", "--surface", "--grid", "--muted", "--c1", "--c2", "--c3", "--c4"]
+    read_tokens = "names => Object.fromEntries(names.map(n => [n, getComputedStyle(document.documentElement).getPropertyValue(n).trim()]))"
+    tokens_before = page.evaluate(read_tokens, GLOBAL_TOKENS)
     # Open only visible disclosure content; then explicitly ensure every section.
     page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
     for sec in SECTIONS:
@@ -140,6 +146,8 @@ def audit(browser, args):
                            if args.lang == "en" and r["text"].startswith((
                                "Lefedettség (napok", "Időszak: ", "A 25 és 0 °C", "Forrás: DEMO", "Source: DEMO – szintetikus",
                                "↔ A térkép szélesebb", "Nedvesség (V/V", "Hőmérséklet (°C)", "Mentés képként"))]
+    tokens_after = page.evaluate(read_tokens, GLOBAL_TOKENS)
+    token_leaks = {n: [tokens_before[n], tokens_after[n]] for n in GLOBAL_TOKENS if tokens_before[n] != tokens_after[n]}
     coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
     overflow = page.evaluate("document.documentElement.scrollWidth > innerWidth+1")
     if args.screenshots:
@@ -164,6 +172,7 @@ def audit(browser, args):
               "installed_type_labels":installed_type_labels,
               "missing_module_labels":missing_module_labels,
               "hungarian_leftovers":hungarian_leftovers,
+              "token_leaks":token_leaks,
               "overflow":overflow, "coverage":coverage,
               "hits":hits, "records":records}
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -178,6 +187,7 @@ def audit(browser, args):
     assert not live_data_requests, ("DEMO requested live snapshot paths", live_data_requests)
     assert not missing_module_labels, ("A.6 module label missing", missing_module_labels)
     assert not hungarian_leftovers, ("A.7 Hungarian sentence left in the English view", hungarian_leftovers)
+    assert not token_leaks, ("A.8 a module changed a global colour token", token_leaks)
     assert installed_type_labels == expected_types[args.lang], (args.lang, installed_type_labels)
     assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in coverage.values()),coverage
 

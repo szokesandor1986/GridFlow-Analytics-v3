@@ -12,9 +12,9 @@
 <script src="assets/gfquality.js"></script>
 <script src="assets/gfscheme.js"></script>
 <style>
-:root{--huwhite:#ffffff; --imp:#2a78d6; --exp:#e34948; --z-AT:#eb6834; --z-SK:#1baf7a; --z-RO:#eda100; --z-HR:#e87ba4; --z-SI:#008300; --z-RS:#6250d6; --z-UA:#e34948;}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--huwhite:#5b5a55; --imp:#3987e5; --exp:#e66767; --z-AT:#d95926; --z-SK:#199e70; --z-RO:#c98500; --z-HR:#d55181; --z-SI:#0ca30c; --z-RS:#9085e9; --z-UA:#e66767;}}
-:root[data-theme="dark"]{--huwhite:#5b5a55; --imp:#3987e5; --exp:#e66767; --z-AT:#d95926; --z-SK:#199e70; --z-RO:#c98500; --z-HR:#d55181; --z-SI:#0ca30c; --z-RS:#9085e9; --z-UA:#e66767;}
+:root{--huwhite:#ffffff; --hk-imp:#2a78d6; --hk-exp:#e34948; --z-AT:#eb6834; --z-SK:#1baf7a; --z-RO:#eda100; --z-HR:#e87ba4; --z-SI:#008300; --z-RS:#6250d6; --z-UA:#e34948;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--huwhite:#5b5a55; --hk-imp:#3987e5; --hk-exp:#e66767; --z-AT:#d95926; --z-SK:#199e70; --z-RO:#c98500; --z-HR:#d55181; --z-SI:#0ca30c; --z-RS:#9085e9; --z-UA:#e66767;}}
+:root[data-theme="dark"]{--huwhite:#5b5a55; --hk-imp:#3987e5; --hk-exp:#e66767; --z-AT:#d95926; --z-SK:#199e70; --z-RO:#c98500; --z-HR:#d55181; --z-SI:#0ca30c; --z-RS:#9085e9; --z-UA:#e66767;}
 .meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;color:var(--muted);font-size:13px}
 .hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px 28px;align-items:center}
 @media (max-width:760px){.hero{grid-template-columns:1fr}}
@@ -41,8 +41,14 @@ td.nm small{color:var(--muted);font-weight:500;margin-left:4px}
 .bar{position:relative;height:18px}
 .bar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted);opacity:.7}
 .bar b{position:absolute;top:2px;bottom:2px;border-radius:3px}
-.bar b.imp{right:50%;background:var(--imp)}
-.bar b.exp{left:50%;background:var(--exp)}
+/* A modul saját import/export színe csak a modulon belül él (korábban a :root-ban a --imp/--exp tokent írta felül az egész oldalon,
+   ezért a Piac betöltése után a vezérlőpult színei és a „normál” frekvenciaállapot is átszíneződött). A gf.css .sc-* szabályai a globális tokent használják. */
+.mod[data-src="hatarok.html"] .sc-run.sc-imp,body[data-page="hatarok.html"] .sc-run.sc-imp{stroke:var(--hk-imp)}
+.mod[data-src="hatarok.html"] .sc-run.sc-exp,body[data-page="hatarok.html"] .sc-run.sc-exp{stroke:var(--hk-exp)}
+.mod[data-src="hatarok.html"] .sc-arr.sc-imp,body[data-page="hatarok.html"] .sc-arr.sc-imp{fill:var(--hk-imp)}
+.mod[data-src="hatarok.html"] .sc-arr.sc-exp,body[data-page="hatarok.html"] .sc-arr.sc-exp{fill:var(--hk-exp)}
+.bar b.imp{right:50%;background:var(--hk-imp)}
+.bar b.exp{left:50%;background:var(--hk-exp)}
 .nodata{color:var(--muted);white-space:nowrap}
 @media (max-width:640px){.hide-sm{display:none}.barcell{min-width:110px}}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
@@ -104,7 +110,7 @@ td.nm small{color:var(--muted);font-weight:500;margin-left:4px}
   <section class="card" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), óránként">
     <h2>Határonkénti áramlás</h2>
     <p class="hint">A nettó érték pozitív importnál, negatív exportnál. Az árak a jelenlegi day-ahead piaci időegységre vonatkoznak.</p>
-    <div class="legend"><span><i style="background:var(--imp)"></i>Import (a szomszédból ide)</span><span><i style="background:var(--exp)"></i>Export (innen a szomszédba)</span></div>
+    <div class="legend"><span><i style="background:var(--hk-imp)"></i>Import (a szomszédból ide)</span><span><i style="background:var(--hk-exp)"></i>Export (innen a szomszédba)</span></div>
     <div id="bordersWrap"></div>
   </section>
 
@@ -112,7 +118,7 @@ td.nm small{color:var(--muted);font-weight:500;margin-left:4px}
     <h2>Nettó import <span id="netTitle">az elmúlt 48 órában</span></h2>
     <p class="hint">Órás átlag, MW. A körvonalas oszlop a fő szám órája, a halvány oszlopokból még hiányzik legalább egy határ adata. Egérrel húzd végig a kívánt szakaszt a nagyításhoz (a két grafikon együtt nagyít), dupla kattintással vissza.</p>
     <div class="chips" id="winNet" role="group" aria-label="Időablak"></div>
-    <div class="legend"><span><i style="background:var(--imp)"></i>Nettó import</span><span><i style="background:var(--exp)"></i>Nettó export</span></div>
+    <div class="legend"><span><i style="background:var(--hk-imp)"></i>Nettó import</span><span><i style="background:var(--hk-exp)"></i>Nettó export</span></div>
     <div class="chart" id="netChart" role="img" aria-label="Nettó import az elmúlt 48 órában, óránként"></div>
   </section>
 
@@ -265,7 +271,7 @@ function schemeCard(){
   g += Sc.box(cx - bwI / 2, yL - bh / 2, bwI, bh, [["Belső hálózat", "sc-b"], [netV == null ? "–" : signed(netV) + " MW", "sc-v"], ["nettó import, számított", "sc-mu"]], "sc-dash");
   host.innerHTML = '<svg class="sc-svg sc-el" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc("Egyvonalas séma a magyar határkeresztező kapcsolatokról, " + hl) + '">' + g + "</svg>";
   const L = (x) => "<p>" + x + "</p>", Q = window.GFQ;
-  $("schLegend").innerHTML = '<span><i style="background:var(--imp)"></i>Import (a szomszédból ide)</span><span><i style="background:var(--exp)"></i>Export (innen a szomszédba)</span><span><i style="background:var(--c3)"></i>Számított egyenleg</span>';
+  $("schLegend").innerHTML = '<span><i style="background:var(--hk-imp)"></i>Import (a szomszédból ide)</span><span><i style="background:var(--hk-exp)"></i>Export (innen a szomszédba)</span><span><i style="background:var(--c3)"></i>Számított egyenleg</span>';
   let ft = Q ? L(Q.chipHTML("measured", "ENTSO-E", hl) + " fizikai határkeresztező áramlás") + L(Q.chipHTML("calculated", "GridFlow", "") + " nettó import = az adattal rendelkező határok nettó áramlásának összege") : "";
   if (miss.length) ft += L("Ebben az órában nincs adat: " + esc(miss.join(", ")) + ". A nettó import ezek nélkül számított, ezért részleges; a hiányzó határ nem nulla áramlás.");
   ft += L("A mozgó vonal vastagsága az elmúlt 7 nap legnagyobb óránkénti határértékéhez (" + nf0.format(maxV) + " MW) viszonyít, ezért órák között összehasonlítható.");
@@ -353,7 +359,7 @@ function hero(){
   const i = M.lastIdx, net = D.net_import_mw[i], isImp = net >= 0;
   const t0 = M.T[i], t1 = new Date(t0.getTime() + 3600e3);
   const hu = (D.prices.zones.HU || [])[M.pIdx];
-  const col = isImp ? "var(--imp)" : "var(--exp)";
+  const col = isImp ? "var(--hk-imp)" : "var(--hk-exp)";
   c.innerHTML =
     '<div class="hero"><div>' +
       '<div class="label">Nettó import / export (órás átlag)</div>' +
@@ -510,13 +516,13 @@ function mapCard(){
     const avg = cn ? sum / cn : null;
     return {code:b.code, name:b.name, net, sub2:avg == null ? "" : "24 ó átlag: " + (avg >= 0 ? "import " : "export ") + nf0.format(Math.abs(avg)) + " MW", sub:price == null ? "" : nf1.format(price) + " €/MWh" + (spread == null ? "" : Math.abs(spread) > 300 ? " · kiugró érték" : " (" + signed(spread, nf1) + ")"),
       tint:spread == null ? null : spread / 60,
-      tip:'<div class="t">' + esc(b.name) + '</div>' + (has ? row("var(--imp)", "Import", nf0.format(imp || 0) + " MW") + row("var(--exp)", "Export", nf0.format(exp || 0) + " MW") + row("var(--ink2)", "Nettó", signed(net) + " MW") + (cn ? row("var(--muted)", "24 óra: átlag nettó", signed(avg) + " MW") + row("var(--muted)", "24 óra: legnagyobb import", nf0.format(mxi) + " MW") + row("var(--muted)", "24 óra: legnagyobb export", nf0.format(mxe) + " MW") : "") : "<div>Nincs adat</div>") +
+      tip:'<div class="t">' + esc(b.name) + '</div>' + (has ? row("var(--hk-imp)", "Import", nf0.format(imp || 0) + " MW") + row("var(--hk-exp)", "Export", nf0.format(exp || 0) + " MW") + row("var(--ink2)", "Nettó", signed(net) + " MW") + (cn ? row("var(--muted)", "24 óra: átlag nettó", signed(avg) + " MW") + row("var(--muted)", "24 óra: legnagyobb import", nf0.format(mxi) + " MW") + row("var(--muted)", "24 óra: legnagyobb export", nf0.format(mxe) + " MW") : "") : "<div>Nincs adat</div>") +
         (price == null ? "" : row("var(--muted)", "Day-ahead ár", nf1.format(price) + " €/MWh") + (spread == null ? "" : row("var(--muted)", "Különbség HU-hoz", signed(spread, nf1) + " €/MWh")))};
   });
   const net = D.net_import_mw[i], gl = genLoadAt(M.T[i]);
-  huFlowMap(host, HUG, rows, {unit:"MW", fmt:nf0, impVar:"--imp", expVar:"--exp", tintLo:"--imp", tintHi:"--exp", huVar:"--ink", aria:"Magyarország és szomszédai: határkeresztező áramlás nyilakkal, zónák színe a day-ahead árkülönbség",
+  huFlowMap(host, HUG, rows, {unit:"MW", fmt:nf0, impVar:"--hk-imp", expVar:"--hk-exp", tintLo:"--hk-imp", tintHi:"--hk-exp", huVar:"--ink", aria:"Magyarország és szomszédai: határkeresztező áramlás nyilakkal, zónák színe a day-ahead árkülönbség",
     center:["Magyarország", "nettó " + (net >= 0 ? "import " : "export ") + nf0.format(Math.abs(net)) + " MW" + (hp == null ? "" : " · " + nf1.format(hp) + " €/MWh")].concat(gl ? ["termelés " + nf0.format(gl.gen) + " MW · fogyasztás " + nf0.format(gl.load) + " MW"] : [])});
-  const lg = $("mapLegend"); if (lg) lg.innerHTML = '<span><svg width="120" height="12"><defs><linearGradient id="mlg"><stop offset="0" stop-color="' + css("--imp") + '"/><stop offset=".5" stop-color="' + css("--neutral") + '"/><stop offset="1" stop-color="' + css("--exp") + '"/></linearGradient></defs><rect width="120" height="12" rx="3" fill="url(#mlg)"/></svg>a szomszéd olcsóbb ← ár a magyarhoz képest → drágább (±60 €/MWh)</span><span><svg width="36" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--imp") + '" stroke-width="2.5"/><polygon points="34,6 27,2 27,10" fill="' + css("--imp") + '"/></svg>import</span><span><svg width="36" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--exp") + '" stroke-width="2.5"/><polygon points="34,6 27,2 27,10" fill="' + css("--exp") + '"/></svg>export</span>';
+  const lg = $("mapLegend"); if (lg) lg.innerHTML = '<span><svg width="120" height="12"><defs><linearGradient id="mlg"><stop offset="0" stop-color="' + css("--hk-imp") + '"/><stop offset=".5" stop-color="' + css("--neutral") + '"/><stop offset="1" stop-color="' + css("--hk-exp") + '"/></linearGradient></defs><rect width="120" height="12" rx="3" fill="url(#mlg)"/></svg>a szomszéd olcsóbb ← ár a magyarhoz képest → drágább (±60 €/MWh)</span><span><svg width="36" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--hk-imp") + '" stroke-width="2.5"/><polygon points="34,6 27,2 27,10" fill="' + css("--hk-imp") + '"/></svg>import</span><span><svg width="36" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--hk-exp") + '" stroke-width="2.5"/><polygon points="34,6 27,2 27,10" fill="' + css("--hk-exp") + '"/></svg>export</span>';
 }
 
 // ---------- a térkép időpontja és a magyar termelés/fogyasztás (engineer.json: ENTSO-E 16.1.B&C és 6.1.A, órás)
@@ -579,7 +585,7 @@ function mapCardOld(){
       el("line", {x1:bx - dx*14, y1:by - dy*14, x2:bx + dx*30, y2:by + dy*30, stroke:muted, "stroke-width":2.5, "stroke-dasharray":"3 5", "stroke-linecap":"round"}, svg);
       tx = bx + dx * 44; ty = by + dy * 44;
     } else {
-      const f = Math.abs(r.net) / maxv, L = 34 + 70 * f, w = 3 + 11 * f, col = r.net >= 0 ? css("--imp") : css("--exp");
+      const f = Math.abs(r.net) / maxv, L = 34 + 70 * f, w = 3 + 11 * f, col = r.net >= 0 ? css("--hk-imp") : css("--hk-exp");
       const s = r.net >= 0 ? -1 : 1;                    // import: a nyíl befelé (−dir), export: kifelé (+dir)
       const hx = bx + s * dx * L / 2, hy = by + s * dy * L / 2, ax = bx - s * dx * L / 2, ay = by - s * dy * L / 2;
       const hl = Math.min(L * .55, 12 + w * 1.1), hw = w * 1.15 + 5;
@@ -628,7 +634,7 @@ function netChart(){
   TT.forEach((t,i) => {
     const v = vals[i]; if (v == null) return;
     const cx = x0 + band * (i + .5), top = Math.min(Y(v), Y(0)), hh = Math.max(1, Math.abs(Y(v) - Y(0)));
-    el("rect", {x:cx - bw/2, y:top, width:bw, height:hh, rx:Math.min(3, bw/3), fill: v >= 0 ? css("--imp") : css("--exp"), opacity: D.complete[i + o] ? 1 : .38,
+    el("rect", {x:cx - bw/2, y:top, width:bw, height:hh, rx:Math.min(3, bw/3), fill: v >= 0 ? css("--hk-imp") : css("--hk-exp"), opacity: D.complete[i + o] ? 1 : .38,
       stroke: i + o === M.lastIdx ? css("--ink") : "none", "stroke-width": 2}, svg);
     const p = localParts(t);
     if (p.h % lstep === 0){
@@ -643,9 +649,9 @@ function netChart(){
     const t = TT[i], t1 = new Date(t.getTime() + 3600e3);
     return {x:x0 + band * (i + .5), html:
       '<div class="t">' + fDate.format(t) + ' ' + fTime.format(t) + '–' + fTime.format(t1) + '</div>' +
-      row(v >= 0 ? css("--imp") : css("--exp"), v >= 0 ? "Nettó import" : "Nettó export", nf0.format(Math.abs(v)) + " MW") +
-      row(css("--imp"), "Import összesen", nf0.format(M.imp[i + o]) + " MW") +
-      row(css("--exp"), "Export összesen", nf0.format(M.exp[i + o]) + " MW") +
+      row(v >= 0 ? css("--hk-imp") : css("--hk-exp"), v >= 0 ? "Nettó import" : "Nettó export", nf0.format(Math.abs(v)) + " MW") +
+      row(css("--hk-imp"), "Import összesen", nf0.format(M.imp[i + o]) + " MW") +
+      row(css("--hk-exp"), "Export összesen", nf0.format(M.exp[i + o]) + " MW") +
       (D.complete[i + o] ? "" : '<div style="color:var(--muted);margin-top:3px">Nem teljes óra: ' + M.cnt[i + o] + " határ adata van</div>")};
   });  dragZoom(svg, W, x0, x1, y0, y1, (xa, xb) => {
     const f = (x) => Math.max(0, Math.min(n - 1, Math.floor((x - x0) / (x1 - x0) * n)));
