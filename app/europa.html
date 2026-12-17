@@ -308,7 +308,7 @@ function mchartCore(host, cfg, R, off){
       const lab = el("text", {x:X(i) - band/2 + 3, y:y0 + 17, "font-size":narrow ? 11 : 12, fill:ink2, "font-weight":650}, svg); lab.textContent = k.slice(0, 4);
     }
     if (!narrow && n <= 40 && mo !== 1 && (mo - 1) % 3 === 0){
-      const lab = el("text", {x:X(i), y:y0 + 17, "text-anchor":"middle", "font-size":11, fill:muted}, svg); lab.textContent = MONTHS[mo - 1].slice(0, 3) + ".";
+      const lab = el("text", {x:X(i), y:y0 + 17, "text-anchor":"middle", "font-size":11, fill:muted}, svg); lab.textContent = GF.dateFormatter({month:"short", timeZone:"UTC"}).format(new Date(Date.UTC(2020, mo - 1, 1)));
     }
   });
   const bw = Math.max(2, band * .78);
@@ -516,7 +516,7 @@ const MAP_METRICS = [
   {k:"price", n:"Ár", u:"€/MWh", kind:"price", f:(v) => nf0.format(v), d:"Day-ahead ár a kiválasztott időablakban."},
   {k:"diff", n:"Különbség a magyar árhoz", u:"€/MWh", kind:"div", hue:"--c2", f:(v) => signed(v, nf0), d:"Narancs: a zóna drágább a magyarnál, kék: olcsóbb."},
   {k:"avg12", n:"Átlagár, 12 hónap", u:"€/MWh", kind:"price", f:(v) => nf0.format(v), d:"Az utolsó 12 lezárt hónap havi átlagainak átlaga."},
-  {k:"neg12", n:"Negatív árú órák, 12 hónap", u:"óra", kind:"seq", hue:"--c2", f:(v) => nf0.format(v), d:"Az utolsó 12 lezárt hónap negatív árú óráinak száma."},
+  {k:"neg12", n:"Negatív árú órák, 12 hónap", get u(){ return window.GFI18n?.language === "en" ? "h" : "óra"; }, kind:"seq", hue:"--c2", f:(v) => nf0.format(v), d:"Az utolsó 12 lezárt hónap negatív árú óráinak száma."},
   {k:"co2", n:"CO₂-intenzitás", u:"g/kWh", kind:"seq", hue:"--c7", f:(v) => nf0.format(v), d:"A termelési mixből számolt életciklus-intenzitás (IPCC AR5 mediánok), a termeléssel súlyozva; az importot nem veszi figyelembe."},
   {k:"res", n:"Megújuló részarány", u:"%", kind:"seq", hue:"--c3", f:(v) => nf0.format(v), d:"Nap, szél, víz és biomassza a közölt termelésen belül (a termeléssel súlyozva). Az óránkénti nézet napközben jóval nagyobb ingadozást mutat, mint a napi átlag."},
   {k:"gen", n:"Termelés", u:"MW", kind:"seq", hue:"--c3", f:(v) => nf0.format(v), d:"A zónában közölt összes termelés a kiválasztott időablakban (átlagteljesítmény)."},
@@ -789,9 +789,11 @@ function mapSection(keep){
   });
   }
 
-  const at = null, winTxt = (M.win && !["avg12", "neg12"].includes(mapMetric)) ? " Időablak: " + M.win.label + "." : "";
-  $("mapNote").textContent = cur.d + (mapMetric === "avg12" || mapMetric === "neg12" ? " (" + (M.span || "") + ")" : "") + winTxt +
-    " A zónák időbeli adata eltérhet, mert a közlők késve töltik fel; az utolsó órák később módosulhatnak. A kiemelt keret a magyar zóna (vagy a kiválasztott ország). Norvégia, Svédország, Dánia és Olaszország ajánlati zónánként látszik (a zónahatárok közelítők, megyék/régiók alapján rajzoltuk). A csíkozott területekhez ehhez a mutatóhoz nincs érték a legutóbbi gyűjtésben. Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatható.";
+  const T = (x) => window.GFI18n ? window.GFI18n.t(x) : x;
+  const tr = (hu, en) => window.GFI18n?.language === "en" ? en : hu;
+  const winTxt = (M.win && !["avg12", "neg12"].includes(mapMetric)) ? tr(" Időablak: ", " Time window: ") + T(M.win.label) + "." : "";
+  $("mapNote").textContent = T(cur.d) + (mapMetric === "avg12" || mapMetric === "neg12" ? " (" + T(M.span || "") + ")" : "") + winTxt +
+    tr(" A zónák időbeli adata eltérhet, mert a közlők késve töltik fel; az utolsó órák később módosulhatnak. A kiemelt keret a magyar zóna (vagy a kiválasztott ország). Norvégia, Svédország, Dánia és Olaszország ajánlati zónánként látszik (a zónahatárok közelítők, megyék/régiók alapján rajzoltuk). A csíkozott területekhez ehhez a mutatóhoz nincs érték a legutóbbi gyűjtésben. Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatható.", " Reporting times may differ across zones because of transmission system operators’ reporting delays; the latest hours may be revised later. The highlighted outline indicates Hungary (or the selected country). Norway, Sweden, Denmark and Italy are shown by bidding zone (approximate boundaries drawn using counties or regions). Hatched areas have no value for this indicator in the latest collection. Zoom with the +/− buttons, Ctrl + scroll wheel, double-click or two-finger pinch; drag to pan.");
   mapPanel(M, nm);
   const miss = !GEO ? [] : zoneList("s").filter(z => !has(vals[z])).map(z => nm(z));
   const mm = $("mapMiss"), ml = ((EU && EU.missing) || []).slice(0, 120), er = ((EU && EU.errors) || []).slice(0, 40);
@@ -1131,7 +1133,7 @@ function zoneSection(){
   legend("zoneLegend", sel.map(z => ({label:names[z] || z, color:col(z), kind:"line"})));
   const mk = (f, skipHU) => sel.filter(z => !(skipHU && z === "HU")).map(z => ({label:names[z] || z, color:col(z), values:zoneVals(z, f), short:sel.length <= 3 ? z.replace("_LU", "") : undefined}));
   mchart($("zAvg"), {series:mk(zz => zz ? zz.avg : null), unit:"€/MWh", fmt:nf1.format});
-  mchart($("zNeg"), {series:mk(zz => zz ? zz.neg : null), unit:"óra"});
+  mchart($("zNeg"), {series:mk(zz => zz ? zz.neg : null), unit:window.GFI18n?.language === "en" ? "h" : "óra"});
   mchart($("zSame"), {series:mk(zz => zz ? zz.same : null, true), unit:"%", fmt:nf1.format, yMax:100, empty:"Válassz ki a magyaron kívül legalább egy zónát."});
 }
 
@@ -1139,7 +1141,7 @@ function zoneSection(){
 function duckSection(){
   legend("duckLegend", [{label:"Déli átlagár (10–16)", color:css("--c4"), kind:"line"}, {label:"Esti átlagár (18–22)", color:css("--c1"), kind:"line"}]);
   mchart($("duckPrice"), {series:[
-    {label:"Déli átlagár", color:css("--c4"), values:R.col(r => r.price ? r.price.mid : null), short:"dél"},
+    {label:"Déli átlagár", color:css("--c4"), values:R.col(r => r.price ? r.price.mid : null), short:window.GFI18n?.language === "en" ? "midday" : "dél"},
     {label:"Esti átlagár", color:css("--c1"), values:R.col(r => r.price ? r.price.eve : null), short:"este"}
   ], unit:"€/MWh", fmt:nf1.format});
   mchart($("resMin"), {series:[{label:"Déli maradék terhelés minimuma", color:css("--c7"), values:R.col(r => r.res_min_mid), kind:"line"}], unit:"MW", empty:"A maradék terheléshez fogyasztás és nap/szél termelés kell."});

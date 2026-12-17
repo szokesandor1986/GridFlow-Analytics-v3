@@ -100,6 +100,29 @@ def audit(browser, args):
         "en": ["Solar", "Fossil gas", "Nuclear", "Fossil brown coal/lignite", "Wind onshore", "Hydro Run-of-River"],
         "hu": ["Napenergia", "Fosszilis földgáz", "Atomenergia", "Fosszilis barnaszén/lignit", "Szárazföldi szélenergia", "Átfolyásos vízenergia"],
     }
+    # A.6: translated content must actually be rendered, not just exist in
+    # the dictionary. Use stable label text and variable map/summary values.
+    module_expectations = {
+        "hu": [
+            ("europa.html", "text", "Day-ahead árak Európában"),
+            ("europa.html", "aria-label", "Egyesült Királyság:"),
+            ("hatarok.html", "text", "Nettó, MW"),
+            ("aszaly.html", "text", "Talajnedvesség 10 cm (V/V %) – mért"),
+        ],
+        "en": [
+            ("europa.html", "text", "Day-ahead prices in Europe"),
+            ("europa.html", "aria-label", "United Kingdom:"),
+            ("europa.html", "aria-label", "Solar share: last value"),
+            ("hatarok.html", "text", "Net, MW"),
+            ("aszaly.html", "text", "Soil moisture 10 cm (V/V %) – measured"),
+        ],
+    }
+    missing_module_labels = [
+        (module, kind, expected) for module, kind, expected in module_expectations[args.lang]
+        if not any(r["module"] == module and r["kind"] == kind
+                   and (r["text"] == expected if kind == "text" else expected in r["text"])
+                   for r in records)
+    ]
     coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
     overflow = page.evaluate("document.documentElement.scrollWidth > innerWidth+1")
     if args.screenshots:
@@ -109,12 +132,20 @@ def audit(browser, args):
         for sec in SECTIONS:
             page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
             page.screenshot(path=args.screenshots/f"{args.lang}-{args.width}-{args.theme or 'default'}-{sec}.png",animations="disabled")
+        # Capture the actual newly translated modules, not just section tops.
+        for module, target in [("europa.html", "#mapChart"), ("hatarok.html", "#netChart"),
+                               ("aszaly.html", "#soilChart")]:
+            chart = page.locator(f'.mod[data-src="{module}"] {target}')
+            if chart.count() == 1 and chart.is_visible():
+                chart.evaluate("e => e.scrollIntoView({block:'center',behavior:'instant'})")
+                page.screenshot(path=args.screenshots/f"{args.lang}-{args.width}-{args.theme or 'default'}-{module[:-5]}-chart.png",animations="disabled")
     page.close()
     hits = [h for h in records if h["accent"]]
     result = {"lang":lang, "width":args.width, "theme":args.theme, "errors":errs,
               "console_errors":console_errors, "http_errors":http_errors,
               "failed_requests":failed_requests, "live_data_requests":live_data_requests,
               "installed_type_labels":installed_type_labels,
+              "missing_module_labels":missing_module_labels,
               "overflow":overflow, "coverage":coverage,
               "hits":hits, "records":records}
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -127,6 +158,7 @@ def audit(browser, args):
               "local failed requests", json.dumps(failed_requests, ensure_ascii=False), flush=True)
     assert lang==args.lang and not errs and not overflow, (lang,errs,overflow)
     assert not live_data_requests, ("DEMO requested live snapshot paths", live_data_requests)
+    assert not missing_module_labels, ("A.6 module label missing", missing_module_labels)
     assert installed_type_labels == expected_types[args.lang], (args.lang, installed_type_labels)
     assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in coverage.values()),coverage
 
@@ -142,3 +174,4 @@ if __name__=="__main__":
         browser=pw.chromium.launch()
         audit(browser,p.parse_args())
         browser.close()
+
