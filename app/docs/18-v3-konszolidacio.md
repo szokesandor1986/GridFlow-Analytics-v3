@@ -3,6 +3,15 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-17 · 10/A.9 – GFOutlook egérfelirat: a diagram a görgetés után kicsúszhat a nézetből
+
+- **Probléma:** a 10/A.7 (`cac8867`) CI-futásában a GFOutlook feladat megint elbukott: [50128125192](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/50128125192) / [154567811725](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/50128125192/job/154567811725), `assert tip.is_visible()`, ezúttal **390 sötét** (korábban 320 sötét, 50112282059). A többi 15 feladat sikeres. A hover-segéd 10/A.7-es változata (stabil hely + 8 újracélzás) nem segített, és nem írt ki újrapróbálkozást: vagy a hely mozgott mind a nyolc körben, vagy az egér nézeten kívülre ment.
+- **Mérés, ami az okot megmutatta:** helyben, valódi Chromiumban, 320 sötét nézeten a diagram 300 ms-mal a nézetbe görgetés után a dokumentumban y≈21 002-n állt (a nézet 844 px magas, `scrollY` 26 723), vagyis a lusta modulok a görgetés után még betöltődtek a diagram fölött, és több ezer képponttal lejjebb tolták. A régi segéd ilyenkor stabil, de nézeten kívüli helyre mozgatta az egeret, és a retry sem görgetett újra.
+- **Javaslat és miért:** a segéd minden próbálkozás előtt újra a nézetbe görget, megvárja a két azonos mérést, és csak akkor mozgat egeret, ha a célpontban (`elementFromPoint`) tényleg a diagram átlátszó érzékelő téglalapja van (a sticky fejléc sem fedi). A kötelező `assert tip.is_visible()` és az elvárt szöveg nem változott, a tűrést nem lazítottam.
+- **Megvalósítva:** `tests/browser_gfoutlook.py` `hover()`: 12 próbálkozás, újragörgetés, célpont-ellenőrzés; újrapróbálkozás esetén kiírja a kiváltó okot (`a hely mozgott` / `a célpontban nem a diagram van: …` / `a felirat nem jelent meg…`), végső hibánál a `hover-hiba:` sorban az utolsó mért állapotot (doboz, `scrollY`, nézetmagasság), hogy a következő CI-hiba már konkrét adattal jöjjön.
+- **Teszt és határ:** a hiba mechanizmusa helyben reprodukálható: egy 150 ms-mal a görgetés után a diagram fölé szúrt 20 000 px magas elemmel a **régi** `hover()` 390 és 320 sötéten is elbukik (`felirat látszik: False`), az **új** mindkettőn átmegy (a 3. próbára). A teljes `browser_gfoutlook.py` helyben kétszer exit 0, 8 változat mindkétszer OK; néhány diagramnál 2. próbára jelent meg a felirat (a görgetés után a hely még mozgott), ez a kiírt megjegyzésekben látszik. **Nem igazolt:** hogy a CI 390 sötét hibája pontosan ez volt (CI-ban nem volt diagnosztika); a mechanizmus és a helyi mérés alapján valószínű. A friss CI-futás mutatja meg; ha újra elbukik, a `hover-hiba:` sor megadja az okot.
+- **Következő feladat:** a friss PR #13 CI (b54f2b9 és ez a commit) kiértékelése; ha a GFOutlook zöld, 3 futáson át figyelni a „megjegyzés” sorokat.
+
 ### 2026-12-17 · 10/E.1 – A főmenü egy sorban asztali szélességen
 
 - **Probléma:** 1280–1440 px-en a kilenc fejezetnév mindkét nyelven két sorba tört (HU: „Módszertan”, EN: „Methodology” került új sorba), a fejléc 85–89 px magas lett, és az első képernyőből sokat elvett. Az EN 1440 sötét első képernyő valódi képén látszott.

@@ -35,25 +35,39 @@ def no_overflow(page, tag):
 
 
 def hover(page, chart_sel):
-    """Egér a diagram fölé. A lusta modulok miatt az ábra még odébb csúszhat a görgetés után (CI-n, 320 px sötét módban
-    egyszer a felirat nem jelent meg). Ezért az egér mozgatása előtt megvárjuk, hogy a hely két mérésben azonos legyen, és ha a
-    felirat mégsem jelenik meg, újra célozunk. A felirat megjelenését a hívó ettől függetlenül kötelezően ellenőrzi; a
-    szükséges újrapróbálkozást kiírjuk, hogy az ingadozás ne maradjon rejtve."""
-    page.locator(chart_sel).scroll_into_view_if_needed()
+    """Egér a diagram fölé. A lusta modulok a görgetés UTÁN is betöltődhetnek a diagram felett, és a diagramot több ezer
+    képponttal lejjebb tolhatják a nézetből (helyben, 320 px sötét módban mérve: a diagram 300 ms-mal a görgetés után még
+    y=21002-n állt, a 844 px-es nézeten kívül; CI-n 320 és 390 px sötét módban a felirat emiatt nem jelent meg). Ezért minden
+    próbálkozás előtt újra a nézetbe görgetünk, megvárjuk, hogy a hely két mérésben azonos legyen, és csak akkor mozgatjuk az
+    egeret, ha a célpontban tényleg a diagram átlátszó érzékelő téglalapja van (nem fedi el a fejléc, és a nézeten belül van).
+    Ha a felirat mégsem jelenik meg, újra célozunk (a diagram újrarajzolásakor a téglalap cserélődik). A felirat megjelenését a
+    hívó ettől függetlenül kötelezően ellenőrzi; a szükséges újrapróbálkozást és a végső hibát okával kiírjuk."""
     rect = page.locator(chart_sel + ' svg rect[fill="transparent"]')
     tip = page.locator(chart_sel + " .tip")
-    for attempt in range(8):
+    last = None
+    for attempt in range(12):
+        page.locator(chart_sel).scroll_into_view_if_needed()
         box = rect.bounding_box()
         page.wait_for_timeout(100)
         if box != rect.bounding_box():
+            last = ("a hely mozgott", box)
             continue
-        page.mouse.move(box["x"] + box["width"] * 0.2, box["y"] + box["height"] * 0.5)
-        page.mouse.move(box["x"] + box["width"] * 0.45, box["y"] + box["height"] * 0.5, steps=3)
+        x, y = box["x"] + box["width"] * 0.2, box["y"] + box["height"] * 0.5
+        hit = page.evaluate("""([x, y]) => { const e = document.elementFromPoint(x, y);
+            return e ? e.tagName.toLowerCase() + (e.getAttribute('fill') ? '[fill=' + e.getAttribute('fill') + ']' : '') : null; }""", [x, y])
+        if hit != "rect[fill=transparent]":
+            last = (f"a célpontban nem a diagram van: {hit}", box, page.evaluate("[scrollY, innerHeight]"))
+            page.wait_for_timeout(250)
+            continue
+        page.mouse.move(x, y)
+        page.mouse.move(box["x"] + box["width"] * 0.45, y, steps=3)
         page.wait_for_timeout(120)
         if tip.is_visible():
             if attempt:
-                print(f"megjegyzés: {chart_sel} egérfelirat csak a(z) {attempt + 1}. próbára jelent meg (elrendezés mozgott)", flush=True)
+                print(f"megjegyzés: {chart_sel} egérfelirat csak a(z) {attempt + 1}. próbára jelent meg ({last[0] if last else 'újrarajzolás'})", flush=True)
             return tip
+        last = ("a felirat nem jelent meg az egérmozgatás után", box)
+    print(f"hover-hiba: {chart_sel}: {last}", flush=True)
     return tip
 
 
