@@ -65,9 +65,17 @@ def check(browser, url, width, theme):
     assert "15-min price" in loc("#nowNums > div:last-child dt small").inner_text()
     assert "Hourly average" in loc("#nowNums > div:last-child dt small").inner_text()
     if width == 1440:
-        # A fő kép (Rendszerkép) az első képernyőn kezdődik; a korábbi térkép és KPI-sor alatta marad (a térkép helye ezzel lejjebb került, szándékosan).
-        assert loc("#rzHost").bounding_box()["y"] < 800
-        assert loc("#nowMap").bounding_box()["y"] > loc("#rzHost").bounding_box()["y"]
+        # A nyitóoldalon két fő kép van: az „Egy nap mozgásban” jelenet (#nowMotion) és a Rendszerkép (#rzHost). A jelenet az első képernyőn kezdődik,
+        # a Rendszerkép közvetlenül utána (a jelenet magassága után, de még az első két képernyőn belül); a térkép és a KPI-sor mindkettő alatt marad.
+        # Ha a jelenet nem látszik (nincs adat), a Rendszerkép kerül előre, és az első képernyőn kezdődik.
+        rz_y = loc("#rzHost").bounding_box()["y"]
+        if loc("#nowMotion").is_visible():
+            scene = loc("#nowMotion").bounding_box()
+            assert scene["y"] < 800 and rz_y >= scene["y"] + scene["height"] - 1, (scene, rz_y)
+            assert rz_y < 2 * 900, rz_y
+        else:
+            assert rz_y < 800, rz_y
+        assert loc("#nowMap").bounding_box()["y"] > rz_y
     selected_day = loc("#nowDaySelect").input_value()
     loc("#nowDaySelect").select_option("2026-11-22")
     assert loc("#nowSolarValue .capture-row").count() == 2

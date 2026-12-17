@@ -57,6 +57,26 @@ const ls = H.hourLabels(mkTs("2026-03-28T23:00:00Z", 23));
 eq(new Set(ls).size, 23, "a 23 órás napon nincs ismétlődő felirat");
 ok(!ls.includes("02:00") && ls.includes("01:00") && ls.includes("03:00"), "a 23 órás napon a 02:00–03:00 óra nem létezik");
 
+// ---- óra-címke: dátum, ha nem a mai nap; megőrzött mérés jelzése
+const nowM = Date.parse("2026-12-17T08:00:00Z");
+const chMod = (ts, E) => H.hourChip({ ts, nowMs: nowM, E });
+let hc = chMod("2026-12-17T07:00:00Z", {});
+ok(hc.k === "ok" && !/dec|Dec/.test(hc.t) && /08:00–09:00/.test(hc.t), "mai óra: nincs dátum, nincs figyelmeztetés");
+hc = chMod("2026-12-16T14:00:00Z", { filled: { load: {}, generation: {} } });
+ok(hc.k === "warn" && /dec/i.test(hc.t) && /15:00–16:00/.test(hc.t) && /megőrzött/.test(hc.t), "tegnapi, pótolt óra: dátum + megőrzött mérés + figyelmeztetés");
+hc = chMod("2026-12-16T14:00:00Z", {});
+ok(hc.k === "warn" && /dec/i.test(hc.t) && !/megőrzött/.test(hc.t), "tegnapi, nem pótolt óra: dátum, de nem állítja, hogy pótolt");
+hc = chMod("2026-12-17T07:00:00Z", { filled: { load: {} } });
+ok(hc.k === "warn" && /megőrzött/.test(hc.t), "mai óra is lehet pótolt");
+ctx.GFI18n = { language: "en" };
+hc = chMod("2026-12-16T14:00:00Z", { filled: { generation: {} } });
+ok(/Hour shown: 16 Dec 15:00–16:00/.test(hc.t) && /previously stored measurement/.test(hc.t) && !ACCENT.test(hc.t), "angol címke: dátum és megőrzött mérés, ékezet nélkül (" + hc.t + ")");
+ctx.GFI18n = { language: "hu" };
+eq(H.dayKey(Date.parse("2026-12-16T23:30:00Z")), "2026-12-17", "a budapesti nap éjfélkor vált (UTC+1)");
+eq(H.dayKey(Date.parse("2026-07-16T22:30:00Z")), "2026-07-17", "nyáron UTC+2");
+hc = H.hourChip({ ts: null, nowMs: nowM });
+eq(hc, null, "óra nélkül nincs címke");
+
 // ---- fájl kora
 eq(H.fileAge("2026-11-23T12:00:00Z", Date.parse("2026-11-23T12:20:00Z")), 20, "20 perces fájl");
 ok(H.fileAge("2026-11-24T00:00:00Z", Date.parse("2026-11-23T12:20:00Z")) < 0, "későbbi időbélyeg negatív kor (demo)");
