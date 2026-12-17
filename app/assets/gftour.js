@@ -1,4 +1,6 @@
 /* GridFlow – vezetett, lépéses jelenet (GFTour): bal oldalt szöveg és számolt érték, jobb oldalt animált rajz, a kamera lépésenként a tárgyalt részre közelít.
+   Guided step-by-step scene: text and a calculated value on the left, an animated drawing on the right; the camera zooms to the part being discussed.
+   A jelenetek nyilvántartásban vannak (GFTour.register / GFTour.scenes); a szélerőmű az első. Minden szöveg magyarul és angolul készül (tr), nyelvváltáskor a jelenet újraépül.
    A fizika tiszta függvény (GFTour.windPhysics), a rajz szemléltető, nem egy konkrét gép adata. */
 (function (root) {
   "use strict";
@@ -6,6 +8,14 @@
   var NF = {}; function nf(v, d) { d = d || 0; var k = d; NF[k] = NF[k] || (root.GF?.numberFormatter?.({ minimumFractionDigits: d, maximumFractionDigits: d }) || new Intl.NumberFormat("hu-HU", { minimumFractionDigits: d, maximumFractionDigits: d })); return NF[k].format(v); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function tr(hu, en) { return root.GFI18n && root.GFI18n.language === "en" ? en : hu; }
+  T.nf = nf; T.tr = tr; T.esc = esc; T.clamp = clamp;
+
+  // ---------------------------------------------------------------- a jelenetek nyilvántartása
+  // Egy jelenet: { id, camBase, cam:{név:[x,y,w,h]}, svg(), steps(st), variants?, variantsLabel?{hu,en}, param, insets?, apply(st, ctx), aria(), src() }
+  var SC = T.scenes = T.scenes || {};
+  T.register = function (id, def) { def.id = id; SC[id] = def; return def; };
+  T.has = function (id) { return !!SC[id]; };
 
   // ---------------------------------------------------------------- fizika (példagép: 2 MW, 90 m rotor)
   var RHO = 1.225, CPE = 0.42, VCI = 3, VCO = 25, LAM = 8;
@@ -24,15 +34,22 @@
   var HUB = [322, 250];
   // A rotor síkja merőleges a képernyőre (oldalnézet): a lapát függőleges, a látszó hossza a forgás szögének koszinuszával változik.
   function blade() { return '<path class="w bw" d="M-8 -16 C-7 -50 -5 -110 -1 -150 C0 -170 0 -186 0 -196 C1 -186 1 -170 2 -150 C5 -110 8 -50 9 -16 Z"/><path class="ln thin" d="M0 -22 L0 -170"/>'; }
-  function windSvg() {
-    var s = "", i, y;
-    s += '<defs><linearGradient id="trG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9bf" stop-opacity=".34"/><stop offset="1" stop-color="#1b2a35" stop-opacity=".5"/></linearGradient>' +
+  // A közös színátmenetek egyszer, láthatatlan SVG-ben kerülnek az oldalra (a CSS url(#trG…) hivatkozásai ide mutatnak; display:none alatt nem működnének).
+  var DEFS = '<defs><linearGradient id="trG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9bf" stop-opacity=".34"/><stop offset="1" stop-color="#1b2a35" stop-opacity=".5"/></linearGradient>' +
       '<linearGradient id="trGm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a9ff" stop-opacity=".32"/><stop offset="1" stop-color="#241f45" stop-opacity=".55"/></linearGradient>' +
       '<linearGradient id="trGo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3f4d"/><stop offset=".5" stop-color="#18262f"/><stop offset="1" stop-color="#0e171d"/></linearGradient>' +
       '<linearGradient id="trGt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16222a"/><stop offset=".32" stop-color="#3a5262"/><stop offset=".7" stop-color="#1a2832"/><stop offset="1" stop-color="#0e171d"/></linearGradient>' +
       '<linearGradient id="trGb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d90a3"/><stop offset=".45" stop-color="#eef3f8"/><stop offset="1" stop-color="#8da0b3"/></linearGradient>' +
       '<linearGradient id="trGg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22343e"/><stop offset="1" stop-color="#0a1318"/></linearGradient>' +
       '<linearGradient id="trGd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f8294" stop-opacity=".0"/><stop offset=".5" stop-color="#9fb4c8" stop-opacity=".22"/><stop offset="1" stop-color="#6f8294" stop-opacity=".0"/></linearGradient></defs>';
+  T.ensureDefs = function () {
+    if (typeof document === "undefined" || document.getElementById("trG")) return;
+    var d = document.createElement("div"); d.className = "tr-defs"; d.setAttribute("aria-hidden", "true");
+    d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden"; d.innerHTML = '<svg width="0" height="0" focusable="false">' + DEFS + '</svg>'; document.body.appendChild(d);
+  };
+  function windSvg() {
+    var s = "", i, y;
+
     s += '<rect class="ground" x="-400" y="585" width="1800" height="400"/><path class="ln thin" d="M-400 585 H1400"/>';
     // szél: a rotor előtt gyors, mögötte lassabb (a rotor energiát vesz ki a szélből)
     for (y = 30; y <= 570; y += 30) {
@@ -42,37 +59,37 @@
     }
     // torony és kábel
     s += '<g data-p="tower"><path class="w o" d="M526 294 H554 L570 585 H510 Z"/><path class="ln thin" d="M540 300 V585"/></g>';
-    s += '<g data-p="ctl"><rect class="w" x="508" y="294" width="64" height="9" rx="2"/><rect class="w" x="514" y="303" width="10" height="8" rx="1"/><rect class="w" x="556" y="303" width="10" height="8" rx="1"/><text x="590" y="304" class="mu">azimutállítás</text>' +
+    s += '<g data-p="ctl"><rect class="w" x="508" y="294" width="64" height="9" rx="2"/><rect class="w" x="514" y="303" width="10" height="8" rx="1"/><rect class="w" x="556" y="303" width="10" height="8" rx="1"/><text x="590" y="304" class="mu">' + tr("azimutállítás", "yaw drive") + '</text>' +
       '<path class="ln thin" d="M566 206 V176"/><g class="spin" style="transform-origin:566px 170px;--rs:1.1s"><path class="ln" d="M566 170 m-11 0 h22 M566 170 m0 -11 v22"/></g><circle class="w" cx="566" cy="170" r="3"/><circle class="w t" cx="555" cy="170" r="2.6"/><circle class="w t" cx="577" cy="170" r="2.6"/>' +
-      '<path class="ln thin" d="M590 206 V184"/><path class="w t" d="M572 186 L606 186 L598 181 M606 186 L598 191"/><text x="588" y="160" class="mu">szél-érzékelő</text></g>';
+      '<path class="ln thin" d="M590 206 V184"/><path class="w t" d="M572 186 L606 186 L598 181 M606 186 L598 191"/><text x="588" y="160" class="mu">' + tr("szél-érzékelő", "wind sensor") + '</text></g>';
     // gondola
     s += '<g data-p="nacelle"><rect class="w o" x="336" y="206" width="270" height="88" rx="14"/></g>';
     // főtengely és csapágy
-    s += '<g data-p="shaft"><rect class="w m" x="388" y="232" width="24" height="36" rx="3"/><path class="ln m" d="M338 250 H448"/><text x="400" y="224" class="mu" text-anchor="middle">főcsapágy</text></g>';
+    s += '<g data-p="shaft"><rect class="w m" x="388" y="232" width="24" height="36" rx="3"/><path class="ln m" d="M338 250 H448"/><text x="400" y="224" class="mu" text-anchor="middle">' + tr("főcsapágy", "main bearing") + '</text></g>';
     // hajtómű, fék, gyors tengely, generátor (hajtóműves)
-    s += '<g data-p="gear" class="gear-only"><rect class="w m" x="448" y="224" width="62" height="52" rx="5"/><circle class="w m t" cx="468" cy="250" r="14"/><circle class="w m t" cx="494" cy="250" r="9"/><text x="479" y="289" class="mu" text-anchor="middle">hajtómű 1 : 100</text>' +
-      '<path class="ln m" d="M510 250 H544"/><rect class="w t" x="522" y="228" width="6" height="44"/><rect class="w t" x="518" y="224" width="14" height="6" rx="1"/><text x="525" y="221" class="mu" text-anchor="middle">fék</text></g>';
-    s += '<g data-p="gen" class="gear-only e"><rect class="w" x="544" y="226" width="52" height="48" rx="6"/><circle class="w t" cx="570" cy="250" r="15"/><path class="ln" d="M562 252 q4 -7 8 0 t8 0"/><text x="570" y="223" class="mu" text-anchor="middle">generátor</text></g>';
+    s += '<g data-p="gear" class="gear-only"><rect class="w m" x="448" y="224" width="62" height="52" rx="5"/><circle class="w m t" cx="468" cy="250" r="14"/><circle class="w m t" cx="494" cy="250" r="9"/><text x="479" y="289" class="mu" text-anchor="middle">' + tr("hajtómű 1 : 100", "gearbox 1 : 100") + '</text>' +
+      '<path class="ln m" d="M510 250 H544"/><rect class="w t" x="522" y="228" width="6" height="44"/><rect class="w t" x="518" y="224" width="14" height="6" rx="1"/><text x="525" y="221" class="mu" text-anchor="middle">' + tr("fék", "brake") + '</text></g>';
+    s += '<g data-p="gen" class="gear-only e"><rect class="w" x="544" y="226" width="52" height="48" rx="6"/><circle class="w t" cx="570" cy="250" r="15"/><path class="ln" d="M562 252 q4 -7 8 0 t8 0"/><text x="570" y="223" class="mu" text-anchor="middle">' + tr("generátor", "generator") + '</text></g>';
     // direkt hajtás
-    s += '<g data-p="gen" class="dir-only e"><path class="ln m" d="M412 250 H424"/><rect class="w" x="424" y="214" width="76" height="72" rx="8"/><ellipse class="w t" cx="462" cy="250" rx="26" ry="26"/><path class="ln" d="M452 252 q5 -8 10 0 t10 0"/><text x="462" y="210" class="mu" text-anchor="middle">gyűrű alakú generátor (nincs hajtómű)</text></g>';
+    s += '<g data-p="gen" class="dir-only e"><path class="ln m" d="M412 250 H424"/><rect class="w" x="424" y="214" width="76" height="72" rx="8"/><ellipse class="w t" cx="462" cy="250" rx="26" ry="26"/><path class="ln" d="M452 252 q5 -8 10 0 t10 0"/><text x="462" y="210" class="mu" text-anchor="middle">' + tr("gyűrű alakú generátor (nincs hajtómű)", "ring generator (no gearbox)") + '</text></g>';
     // kábel a toronyban
     s += '<path class="elb" d="M570 274 V300 H540 V548 H610"/><path class="el gear-only" d="M570 274 V300 H540 V548 H610"/>';
     s += '<path class="elb dir-only" d="M462 286 V302 H540 V548 H610"/><path class="el dir-only" d="M462 286 V302 H540 V548 H610"/>';
     // frekvenciaváltó
-    s += '<g data-p="conv" class="e"><rect class="w" x="610" y="516" width="92" height="64" rx="7"/><path class="ln" d="M622 540 q5 -9 10 0 t10 0"/><path class="ln thin" d="M650 540 h12"/><path class="ln" d="M672 534 h14 M672 542 h14"/><text x="656" y="566" class="k" text-anchor="middle">frekvenciaváltó</text><text x="656" y="510" class="mu" text-anchor="middle">AC → DC → AC</text></g>';
+    s += '<g data-p="conv" class="e"><rect class="w" x="610" y="516" width="92" height="64" rx="7"/><path class="ln" d="M622 540 q5 -9 10 0 t10 0"/><path class="ln thin" d="M650 540 h12"/><path class="ln" d="M672 534 h14 M672 542 h14"/><text x="656" y="566" class="k" text-anchor="middle">' + tr("frekvenciaváltó", "frequency converter") + '</text><text x="656" y="510" class="mu" text-anchor="middle">AC → DC → AC</text></g>';
     // transzformátor és hálózat
     s += '<path class="elb" d="M702 548 H736"/><path class="el" d="M702 548 H736"/>';
-    s += '<g data-p="trafo" class="e"><circle class="w" cx="752" cy="538" r="16"/><circle class="w" cx="752" cy="558" r="16"/><text x="752" y="590" class="mu" text-anchor="middle" dy="14">transzformátor 0,69 / 20 kV</text></g>';
+    s += '<g data-p="trafo" class="e"><circle class="w" cx="752" cy="538" r="16"/><circle class="w" cx="752" cy="558" r="16"/><text x="752" y="590" class="mu" text-anchor="middle" dy="14">' + tr("transzformátor 0,69 / 20 kV", "transformer 0.69 / 20 kV") + '</text></g>';
     s += '<path class="elb" d="M768 548 H850 V474 H900"/><path class="el" d="M768 548 H850 V474 H900"/>';
-    s += '<g data-p="grid"><path class="w t" d="M888 585 L898 440 H902 L912 585"/><path class="ln" d="M870 462 H930 M876 484 H924 M892 520 L908 480 M908 520 L892 480"/><path class="ln thin" d="M870 462 Q820 470 760 458 M930 462 Q990 470 1060 458"/><text x="900" y="428" class="mu" text-anchor="middle">20 kV gyűjtőhálózat</text></g>';
+    s += '<g data-p="grid"><path class="w t" d="M888 585 L898 440 H902 L912 585"/><path class="ln" d="M870 462 H930 M876 484 H924 M892 520 L908 480 M908 520 L892 480"/><path class="ln thin" d="M870 462 Q820 470 760 458 M930 462 Q990 470 1060 458"/><text x="900" y="428" class="mu" text-anchor="middle">' + tr("20 kV gyűjtőhálózat", "20 kV collector grid") + '</text></g>';
     // forgórész: három lapát; a lapátszög a lapát látszó szélességét változtatja
-    s += '<g data-p="blades"><ellipse class="disc" cx="' + HUB[0] + '" cy="' + HUB[1] + '" rx="9" ry="196"/><g class="rot" id="trRot" style="--rs:5s">' +
+    s += '<g data-p="blades"><ellipse class="disc" cx="' + HUB[0] + '" cy="' + HUB[1] + '" rx="9" ry="196"/><g class="rot" data-k="rot" style="--rs:5s">' +
       [0, -0.3333, -0.6667].map(function (ph) { return '<g class="bs" style="--ph:' + ph + ';transform-origin:' + HUB[0] + 'px ' + HUB[1] + 'px"><g transform="translate(' + HUB[0] + " " + HUB[1] + ')"><g class="pi">' + blade() + '</g></g></g>'; }).join("") + '</g></g>';
     s += '<g data-p="hub"><path class="w" d="M306 230 Q284 236 278 250 Q284 264 306 270 Z"/><rect class="w" x="304" y="226" width="36" height="48" rx="9"/><path class="ln thin" d="M322 228 V272"/>' +
       '<path class="pitch-arrow" d="M304 212 q18 -12 36 0 M340 212 l-8 -3 M340 212 l-5 7"/><path class="pitch-arrow" d="M304 288 q18 12 36 0 M340 288 l-8 3 M340 288 l-5 -7"/></g>';
     // méretvonal
-    s += '<g data-p="dim"><path class="ln thin" d="M150 54 V446 M142 54 H158 M142 446 H158"/><text x="140" y="250" text-anchor="middle" transform="rotate(-90 140 250)">rotorátmérő ≈ 90 m</text>' +
-      '<path class="ln thin" d="M960 250 V585 M952 250 H968 M952 585 H968"/><text x="950" y="420" text-anchor="middle" transform="rotate(-90 950 420)">agymagasság ≈ 100 m</text><text x="500" y="604" text-anchor="middle" class="mu">A rajz nem méretarányos: a gondola a láthatóság miatt nagyított.</text></g>';
+    s += '<g data-p="dim"><path class="ln thin" d="M150 54 V446 M142 54 H158 M142 446 H158"/><text x="140" y="250" text-anchor="middle" transform="rotate(-90 140 250)">' + tr("rotorátmérő ≈ 90 m", "rotor diameter ≈ 90 m") + '</text>' +
+      '<path class="ln thin" d="M960 250 V585 M952 250 H968 M952 585 H968"/><text x="950" y="420" text-anchor="middle" transform="rotate(-90 950 420)">' + tr("agymagasság ≈ 100 m", "hub height ≈ 100 m") + '</text><text x="500" y="604" text-anchor="middle" class="mu">' + tr("A rajz nem méretarányos: a gondola a láthatóság miatt nagyított.", "Not to scale: the nacelle is enlarged for visibility.") + '</text></g>';
     return s;
   }
   var CAM = {
@@ -80,112 +97,183 @@
     conv: [500, 452, 300, 186], trafo: [620, 400, 400, 248], ctl: [400, 128, 320, 198]
   };
 
-  // ---------------------------------------------------------------- a lépések (szöveg + a kiemelt elemek + a kamera)
-  function steps(st) {
-    var p = T.windPhysics(st.v), I = p.el * 1e6 / (Math.sqrt(3) * 20e3 * 0.98), dd = st.direct;
+  // ---------------------------------------------------------------- a lépések (szöveg + a kiemelt elemek + a kamera), magyarul és angolul
+  function windSteps(st) {
+    var p = T.windPhysics(st.v), I = p.el * 1e6 / (Math.sqrt(3) * 20e3 * 0.98), dd = st.variant === "direct";
+    var rpmU = tr("1/min", "rpm");
     return [
-      { id: "blades", cam: "blades", on: ["blades", "dim"], inset: "foil", title: "A lapát szárny, nem vitorla", kick: "A szél és a lapátok",
-        text: "<p>A szél nem tolja el a lapátot: körbeáramlik rajta, ahogy a repülőgép szárnyán. A lapát egyik oldalán gyorsabban fut a levegő, mint a másikon, és ez a különbség <b>felhajtóerőt</b> ad, ez forgatja a rotort.</p><p>A szélben sok energia van, és a sebességgel meredeken nő: kétszer erősebb szélben <b>nyolcszor</b> annyi teljesítmény áramlik át a rotoron (P ~ v³). A lapátok ennek csak egy részét veszik ki, ezért mögöttük a szél lassabb.</p>",
-        calc: "A rotorkörön most áthaladó szél teljesítménye: <b>" + nf(p.avail, 2) + " MW</b>, ebből a gép villamos teljesítménye <b>" + nf(p.el, 2) + " MW</b>.<small>P = ½ · ρ · A · v³; ρ = 1,225 kg/m³, A = 6362 m² (90 m átmérő). Példagép, szemléltető.</small>" },
-      { id: "hub", cam: "hub", on: ["hub", "blades"], title: "Az agy forgatja a lapátot a saját tengelye körül", kick: "Agy és lapátszög",
-        text: "<p>Az agyban motorok állítják a lapátszöget. Gyenge szélben a lapát teljes felületével fogja a szelet. <b>Névleges szél fölött</b> kiforgatják, hogy a teljesítmény ne nőjön tovább, vészleállításkor pedig zászló állásba, így a rotor lefékeződik.</p>",
-        calc: p.pitch > 0.05 ? "Ennél a szélnél a gép névleges teljesítményen van, a lapátszög kb. <b>" + nf(p.pitch, 0) + "°</b>.<small>Közelítő képlet, gépenként eltér.</small>" : "Ennél a szélnél a lapátszög <b>0°</b> (teljes teljesítmény felé), a névleges szélsebesség <b>" + nf(p.vr, 1) + " m/s</b>." },
-      { id: "shaft", cam: "shaft", on: ["shaft", "hub", "nacelle"], title: "Lassú, de nagy nyomatékú főtengely", kick: "Főtengely és főcsapágy",
-        text: "<p>A rotor másodpercenként csak ötödfordulatot tesz meg, ezért a főtengely nagy nyomatékot visz. A <b>főcsapágy</b> a rotor súlyát és a szél tolóerejét tartja; a csapágykárok a jellemző hibaforrások közé tartoznak.</p>",
-        calc: "A rotor fordulata most <b>" + nf(p.rpm, 1) + " 1/min</b>, a lapátcsúcs sebessége <b>" + nf(p.tip, 0) + " m/s</b>.<small>λ = 8 gyorsjárási tényezőre és a névleges fordulat korlátjára szemléltetve.</small>" },
-      dd ? { id: "gear", cam: "gen", on: ["shaft", "gen", "nacelle"], title: "Hajtómű nélkül: a generátor a rotor fordulatán forog", kick: "Direkt hajtás",
-        text: "<p>A közvetlen hajtású gépnél nincs hajtómű és nincs gyors tengely. A generátor ezért nagy átmérőjű, sok pólusú gyűrű, amely a lassú fordulatot is képes feldolgozni. Nincs olajkenésű hajtómű, de a generátor nagyobb és nehezebb.</p>",
-        calc: "A generátor fordulata megegyezik a rotoréval: <b>" + nf(p.rpm, 1) + " 1/min</b>." }
-      : { id: "gear", cam: "gear", on: ["gear", "shaft", "nacelle"], title: "Százszoros gyorsítás", kick: "Hajtómű és fék",
-        text: "<p>A hajtómű a lassú tengelyt a generátornak megfelelő, kb. <b>százszoros</b> fordulatra gyorsítja. A gyors tengelyen tárcsafék áll: a szervizelésnél rögzíti a rotort, vészleállításnál segít a lapátszög mellett. A normál fékezést a lapátok kiforgatása végzi.</p>",
-        calc: "A gyors tengely fordulata kb. <b>" + nf(p.rpm * 100, 0) + " 1/min</b> (a rotoré " + nf(p.rpm, 1) + " 1/min).<small>Áttétel 1 : 100, szemléltető.</small>" },
-      { id: "gen", cam: dd ? "gend" : "gen", on: ["gen", "nacelle"], el: true, title: "A forgás villamos energiává alakul", kick: "Generátor",
-        text: "<p>A generátor a forgási energiát <b>villamos energiává</b> alakítja, kb. 690 V kapocsfeszültségen. A fordulata a széllel változik, ezért a frekvenciája nem 50 Hz: ezt oldja meg a következő elem.</p>",
-        calc: "A generátor most <b>" + nf(p.el, 2) + " MW</b> villamos teljesítményt ad.<small>Hűtés: a gondola léghűtő köre viszi el a veszteségi hőt.</small>" },
-      { id: "conv", cam: "conv", on: ["conv", "tower"], el: true, title: "Változó frekvenciából 50 Hz", kick: "Frekvenciaváltó",
-        text: "<p>A kábel a toronyban lefut a frekvenciaváltóhoz. Az egyenirányító és az inverter együtt a változó fordulatú generátor villamos energiáját a hálózat <b>50 Hz-es</b> frekvenciájához és feszültségéhez igazítja. A hálózat és a forgó gép így nem kapcsolódik közvetlenül egymáshoz.</p>",
-        calc: "Kimenet: <b>690 V, 50 Hz</b>, teljesítmény <b>" + nf(p.el, 2) + " MW</b>.<small>A hálózati szabályzat szerinti meddőteljesítmény-szabályozást és a hibán való átvezetést is a konverter adja.</small>" },
-      { id: "trafo", cam: "trafo", on: ["trafo", "grid", "conv"], el: true, title: "Fel a középfeszültségre", kick: "Transzformátor és hálózat",
-        text: "<p>A transzformátor a 690 V-ot a szélpark gyűjtőhálózatának <b>20 kV</b>-os szintjére emeli. A magasabb feszültségen ugyanakkora teljesítményt kisebb árammal lehet szállítani, ezért kisebb a veszteség. A kábel a park alállomásához fut.</p>",
-        calc: "Az áram a 20 kV-os oldalon: <b>" + nf(I, 1) + " A</b>.<small>I = P / (√3 · U · cos φ), cos φ = 0,98.</small>" },
-      { id: "ctl", cam: "ctl", on: ["ctl", "nacelle", "tower"], inset: "curve", title: "A gép maga dönt: forduljon, álljon, leálljon", kick: "Szabályozás",
-        text: "<p>A gondola tetején a szélsebesség- és szélirányjel alapján a vezérlő a gépet a szélbe fordítja (azimutállítás), a lapátszöggel a teljesítményt szabályozza, és <b>25 m/s</b> fölött leállítja. 3 m/s alatt nem indul be, mert nem érné meg.</p>",
-        calc: p.off ? "Ennél a szélnél a gép áll." : "A teljesítménygörbe pontja: <b>" + nf(st.v, 1) + " m/s → " + nf(p.el, 2) + " MW</b>.<small>Névleges szélsebesség: " + nf(p.vr, 1) + " m/s.</small>" }
+      { id: "blades", cam: "blades", on: ["blades", "dim"], inset: "foil",
+        title: tr("A lapát szárny, nem vitorla", "The blade is a wing, not a sail"), kick: tr("A szél és a lapátok", "Wind and blades"),
+        text: tr("<p>A szél nem tolja el a lapátot: körbeáramlik rajta, ahogy a repülőgép szárnyán. A lapát egyik oldalán gyorsabban fut a levegő, mint a másikon, és ez a különbség <b>felhajtóerőt</b> ad, ez forgatja a rotort.</p><p>A szélben sok energia van, és a sebességgel meredeken nő: kétszer erősebb szélben <b>nyolcszor</b> annyi teljesítmény áramlik át a rotoron (P ~ v³). A lapátok ennek csak egy részét veszik ki, ezért mögöttük a szél lassabb.</p>",
+          "<p>The wind does not simply push the blade away: it flows around it, as it does around an aircraft wing. Air runs faster over one side of the blade than over the other, and this difference produces <b>lift</b>, which turns the rotor.</p><p>Wind carries a lot of energy, and it grows steeply with speed: in a wind twice as strong, <b>eight times</b> as much power flows through the rotor (P ~ v³). The blades extract only part of it, which is why the wind behind them is slower.</p>"),
+        calc: tr("A rotorkörön most áthaladó szél teljesítménye: <b>" + nf(p.avail, 2) + " MW</b>, ebből a gép villamos teljesítménye <b>" + nf(p.el, 2) + " MW</b>.<small>P = ½ · ρ · A · v³; ρ = " + nf(RHO, 3) + " kg/m³, A = " + nf(p.A, 0) + " m² (90 m átmérő). Példagép, szemléltető.</small>",
+          "Power of the wind passing through the rotor circle now: <b>" + nf(p.avail, 2) + " MW</b>, of which the machine's electrical output is <b>" + nf(p.el, 2) + " MW</b>.<small>P = ½ · ρ · A · v³; ρ = " + nf(RHO, 3) + " kg/m³, A = " + nf(p.A, 0) + " m² (90 m diameter). Illustrative example machine.</small>") },
+      { id: "hub", cam: "hub", on: ["hub", "blades"],
+        title: tr("Az agy forgatja a lapátot a saját tengelye körül", "The hub turns each blade about its own axis"), kick: tr("Agy és lapátszög", "Hub and pitch angle"),
+        text: tr("<p>Az agyban motorok állítják a lapátszöget. Gyenge szélben a lapát teljes felületével fogja a szelet. <b>Névleges szél fölött</b> kiforgatják, hogy a teljesítmény ne nőjön tovább, vészleállításkor pedig zászló állásba, így a rotor lefékeződik.</p>",
+          "<p>Motors in the hub set the blade pitch angle. In light wind the blade presents its full surface to the wind. <b>Above the rated wind speed</b> it is turned out so that the power stops rising, and in an emergency stop it is turned to the feathered position, which brakes the rotor.</p>"),
+        calc: p.pitch > 0.05
+          ? tr("Ennél a szélnél a gép névleges teljesítményen van, a lapátszög kb. <b>" + nf(p.pitch, 0) + "°</b>.<small>Közelítő képlet, gépenként eltér.</small>", "At this wind speed the machine is at rated power and the pitch angle is about <b>" + nf(p.pitch, 0) + "°</b>.<small>Approximate formula; it differs from machine to machine.</small>")
+          : tr("Ennél a szélnél a lapátszög <b>0°</b> (teljes teljesítmény felé), a névleges szélsebesség <b>" + nf(p.vr, 1) + " m/s</b>.", "At this wind speed the pitch angle is <b>0°</b> (towards full power); the rated wind speed is <b>" + nf(p.vr, 1) + " m/s</b>.") },
+      { id: "shaft", cam: "shaft", on: ["shaft", "hub", "nacelle"],
+        title: tr("Lassú, de nagy nyomatékú főtengely", "A slow main shaft carrying a high torque"), kick: tr("Főtengely és főcsapágy", "Main shaft and main bearing"),
+        text: tr("<p>A rotor másodpercenként csak ötödfordulatot tesz meg, ezért a főtengely nagy nyomatékot visz. A <b>főcsapágy</b> a rotor súlyát és a szél tolóerejét tartja; a csapágykárok a jellemző hibaforrások közé tartoznak.</p>",
+          "<p>The rotor makes only about a fifth of a revolution per second, so the main shaft carries a high torque. The <b>main bearing</b> supports the weight of the rotor and the thrust of the wind; bearing damage is among the typical sources of failure.</p>"),
+        calc: tr("A rotor fordulata most <b>" + nf(p.rpm, 1) + " " + rpmU + "</b>, a lapátcsúcs sebessége <b>" + nf(p.tip, 0) + " m/s</b>.<small>λ = 8 gyorsjárási tényezőre és a névleges fordulat korlátjára szemléltetve.</small>",
+          "The rotor now turns at <b>" + nf(p.rpm, 1) + " " + rpmU + "</b>, and the blade tip moves at <b>" + nf(p.tip, 0) + " m/s</b>.<small>Illustrated for a tip-speed ratio λ = 8 and the rated-speed limit.</small>") },
+      dd ? { id: "gear", cam: "gen", on: ["shaft", "gen", "nacelle"],
+        title: tr("Hajtómű nélkül: a generátor a rotor fordulatán forog", "No gearbox: the generator turns at rotor speed"), kick: tr("Direkt hajtás", "Direct drive"),
+        text: tr("<p>A közvetlen hajtású gépnél nincs hajtómű és nincs gyors tengely. A generátor ezért nagy átmérőjű, sok pólusú gyűrű, amely a lassú fordulatot is képes feldolgozni. Nincs olajkenésű hajtómű, de a generátor nagyobb és nehezebb.</p>",
+          "<p>A direct-drive machine has no gearbox and no high-speed shaft. The generator is therefore a large-diameter ring with many poles that can work at the slow rotor speed. There is no oil-lubricated gearbox, but the generator is larger and heavier.</p>"),
+        calc: tr("A generátor fordulata megegyezik a rotoréval: <b>" + nf(p.rpm, 1) + " " + rpmU + "</b>.", "The generator speed equals the rotor speed: <b>" + nf(p.rpm, 1) + " " + rpmU + "</b>.") }
+      : { id: "gear", cam: "gear", on: ["gear", "shaft", "nacelle"],
+        title: tr("Százszoros gyorsítás", "A hundredfold speed-up"), kick: tr("Hajtómű és fék", "Gearbox and brake"),
+        text: tr("<p>A hajtómű a lassú tengelyt a generátornak megfelelő, kb. <b>százszoros</b> fordulatra gyorsítja. A gyors tengelyen tárcsafék áll: a szervizelésnél rögzíti a rotort, vészleállításnál segít a lapátszög mellett. A normál fékezést a lapátok kiforgatása végzi.</p>",
+          "<p>The gearbox speeds the slow shaft up by roughly <b>a hundred times</b>, to the speed the generator needs. A disc brake sits on the high-speed shaft: it locks the rotor during service and, in an emergency stop, helps the blade pitch. Normal braking is done by turning the blades out of the wind.</p>"),
+        calc: tr("A gyors tengely fordulata kb. <b>" + nf(p.rpm * 100, 0) + " 1/min</b> (a rotoré " + nf(p.rpm, 1) + " 1/min).<small>Áttétel 1 : 100, szemléltető.</small>",
+          "The high-speed shaft turns at about <b>" + nf(p.rpm * 100, 0) + " rpm</b> (the rotor at " + nf(p.rpm, 1) + " rpm).<small>Gear ratio 1 : 100, illustrative.</small>") },
+      { id: "gen", cam: dd ? "gend" : "gen", on: ["gen", "nacelle"], el: true,
+        title: tr("A forgás villamos energiává alakul", "Rotation becomes electrical energy"), kick: tr("Generátor", "Generator"),
+        text: tr("<p>A generátor a forgási energiát <b>villamos energiává</b> alakítja, kb. 690 V kapocsfeszültségen. A fordulata a széllel változik, ezért a frekvenciája nem 50 Hz: ezt oldja meg a következő elem.</p>",
+          "<p>The generator converts the rotational energy into <b>electrical energy</b> at a terminal voltage of about 690 V. Its speed varies with the wind, so its frequency is not 50 Hz; the next element solves that.</p>"),
+        calc: tr("A generátor most <b>" + nf(p.el, 2) + " MW</b> villamos teljesítményt ad.<small>Hűtés: a gondola léghűtő köre viszi el a veszteségi hőt.</small>",
+          "The generator now delivers <b>" + nf(p.el, 2) + " MW</b> of electrical power.<small>Cooling: an air-cooling loop in the nacelle carries away the heat losses.</small>") },
+      { id: "conv", cam: "conv", on: ["conv", "tower"], el: true,
+        title: tr("Változó frekvenciából 50 Hz", "From variable frequency to 50 Hz"), kick: tr("Frekvenciaváltó", "Frequency converter"),
+        text: tr("<p>A kábel a toronyban lefut a frekvenciaváltóhoz. Az egyenirányító és az inverter együtt a változó fordulatú generátor villamos energiáját a hálózat <b>50 Hz-es</b> frekvenciájához és feszültségéhez igazítja. A hálózat és a forgó gép így nem kapcsolódik közvetlenül egymáshoz.</p>",
+          "<p>The cable runs down the tower to the frequency converter. The rectifier and the inverter together adapt the electrical energy of the variable-speed generator to the <b>50 Hz</b> frequency and the voltage of the grid. The grid and the rotating machine are therefore not coupled directly.</p>"),
+        calc: tr("Kimenet: <b>690 V, 50 Hz</b>, teljesítmény <b>" + nf(p.el, 2) + " MW</b>.<small>A hálózati szabályzat szerinti meddőteljesítmény-szabályozást és a hibán való átvezetést is a konverter adja.</small>",
+          "Output: <b>690 V, 50 Hz</b>, power <b>" + nf(p.el, 2) + " MW</b>.<small>Reactive-power control as required by the grid code, and fault ride-through, are also provided by the converter.</small>") },
+      { id: "trafo", cam: "trafo", on: ["trafo", "grid", "conv"], el: true,
+        title: tr("Fel a középfeszültségre", "Up to medium voltage"), kick: tr("Transzformátor és hálózat", "Transformer and grid"),
+        text: tr("<p>A transzformátor a 690 V-ot a szélpark gyűjtőhálózatának <b>20 kV</b>-os szintjére emeli. A magasabb feszültségen ugyanakkora teljesítményt kisebb árammal lehet szállítani, ezért kisebb a veszteség. A kábel a park alállomásához fut.</p>",
+          "<p>The transformer raises the 690 V to the <b>20 kV</b> level of the wind farm's collector network. At the higher voltage the same power can be carried with a smaller current, so the losses are smaller. The cable runs to the farm's substation.</p>"),
+        calc: tr("Az áram a 20 kV-os oldalon: <b>" + nf(I, 1) + " A</b>.<small>I = P / (√3 · U · cos φ), cos φ = 0,98.</small>",
+          "Current on the 20 kV side: <b>" + nf(I, 1) + " A</b>.<small>I = P / (√3 · U · cos φ), cos φ = 0.98.</small>") },
+      { id: "ctl", cam: "ctl", on: ["ctl", "nacelle", "tower"], inset: "curve",
+        title: tr("A gép maga dönt: forduljon, álljon, leálljon", "The machine decides for itself: turn, stand, shut down"), kick: tr("Szabályozás", "Control"),
+        text: tr("<p>A gondola tetején a szélsebesség- és szélirányjel alapján a vezérlő a gépet a szélbe fordítja (azimutállítás), a lapátszöggel a teljesítményt szabályozza, és <b>25 m/s</b> fölött leállítja. 3 m/s alatt nem indul be, mert nem érné meg.</p>",
+          "<p>On top of the nacelle, the controller uses the wind-speed and wind-direction signals to turn the machine into the wind (yaw drive), regulates the power with the blade pitch, and shuts the machine down above <b>25 m/s</b>. Below 3 m/s it does not start, because it would not pay off.</p>"),
+        calc: p.off ? tr("Ennél a szélnél a gép áll.", "At this wind speed the machine is stopped.")
+          : tr("A teljesítménygörbe pontja: <b>" + nf(st.v, 1) + " m/s → " + nf(p.el, 2) + " MW</b>.<small>Névleges szélsebesség: " + nf(p.vr, 1) + " m/s.</small>",
+            "Point on the power curve: <b>" + nf(st.v, 1) + " m/s → " + nf(p.el, 2) + " MW</b>.<small>Rated wind speed: " + nf(p.vr, 1) + " m/s.</small>") }
     ];
   }
 
-  // ---------------------------------------------------------------- a mount
+  // A lapát keresztmetszete és a teljesítménygörbe: a kamera melletti kis ablakok
+  function foilInset() {
+    return '<h4>' + tr("A lapát keresztmetszete", "Blade cross-section") + '</h4><svg viewBox="0 0 230 110"><path d="M20 66 C60 40 110 36 160 48 C190 55 205 62 214 66 C150 78 70 80 20 66 Z" fill="rgba(138,180,255,.14)" stroke="#8ab4ff" stroke-width="1.3"/><path d="M8 40 H60 M8 56 H44 M14 86 H70 M30 96 H120" stroke="#7fc4e6" stroke-width="1" stroke-dasharray="8 6" opacity=".6"/><path d="M100 44 V12" stroke="#f2b84b" stroke-width="1.8"/><path d="M100 12 l-4 8 h8 z" fill="#f2b84b"/><text x="108" y="22" fill="#f2b84b" font-size="11" font-family="inherit">' + tr("felhajtóerő", "lift") + '</text><text x="8" y="106" fill="#a3b6b1" font-size="10.5" font-family="inherit">' + tr("szél →   a felső oldalon gyorsabb az áramlás", "wind →   the flow is faster over the upper side") + '</text></svg>';
+  }
+  function curveInset(st) {
+    var p = T.windPhysics(st.v), x0 = 28, y0 = 10, w = 206, h = 96, px = x0 + w * clamp(st.v, 0, 30) / 30, py = y0 + h - h * p.el / 2, s = "";
+    s += '<path d="M' + x0 + " " + y0 + " V" + (y0 + h) + " H" + (x0 + w) + '" fill="none" stroke="#2a3d45"/>';
+    s += '<path d="' + T.curvePath(2, 90, x0, y0, w, h) + '" fill="none" stroke="#8ab4ff" stroke-width="2"/>';
+    [[VCI, "3"], [p.vr, nf(p.vr, 1)], [VCO, "25"]].forEach(function (q) { var x = x0 + w * q[0] / 30; s += '<path d="M' + x + " " + y0 + " V" + (y0 + h) + '" stroke="#2a3d45" stroke-dasharray="3 3"/><text x="' + x + '" y="' + (y0 + h + 12) + '" text-anchor="middle" fill="#6f8680" font-size="10" font-family="inherit">' + q[1] + "</text>"; });
+    s += '<text x="' + (x0 + w) + '" y="' + (y0 + h + 24) + '" text-anchor="end" fill="#6f8680" font-size="10" font-family="inherit">' + tr("szélsebesség (m/s)", "wind speed (m/s)") + '</text><text x="' + (x0 - 4) + '" y="' + (y0 + 8) + '" text-anchor="end" fill="#6f8680" font-size="10" font-family="inherit">2 MW</text>';
+    s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="5" fill="#f2b84b" stroke="#090f14" stroke-width="2"/>';
+    return '<h4>' + tr("Teljesítménygörbe (szemléltető)", "Power curve (illustrative)") + '</h4><svg viewBox="-12 0 262 130">' + s + '</svg>';
+  }
+
+  // A szél sebessége hajtja a rotort, a légáramot és a lapátszöget (a gondola és a rotor elemei a rajzon)
+  function windApply(st, c) {
+    var p = T.windPhysics(st.v), svg = c.svg, rot = svg.querySelector('[data-k="rot"]');
+    var secs = p.rpm > 0 ? clamp(60 / p.rpm, 1.4, 9) : 0;
+    if (rot) { if (p.rpm > 0) { rot.style.setProperty("--rs", secs.toFixed(2) + "s"); rot.classList.remove("still"); } else rot.classList.add("still"); }
+    var ad = st.v < 0.5 ? 0 : clamp(7 / Math.max(st.v, 1) * 1.6, 0.6, 5);
+    svg.style.setProperty("--ad", ad.toFixed(2) + "s");
+    svg.querySelectorAll(".air").forEach(function (e) { e.style.animationPlayState = st.v < 0.5 || st.paused ? "paused" : ""; });
+    var sx = Math.max(0.28, Math.cos(p.pitch * 1.9 * Math.PI / 180));
+    svg.querySelectorAll(".pi").forEach(function (g) { g.setAttribute("transform", "scale(" + sx.toFixed(3) + " 1)"); });
+  }
+
+  T.register("wind", {
+    camBase: 880, cam: CAM, svg: windSvg, steps: windSteps, apply: windApply,
+    variants: [{ id: "gear", hu: "Hajtóműves", en: "Geared" }, { id: "direct", hu: "Direkt hajtású", en: "Direct drive" }],
+    param: { min: 0, max: 30, step: 0.5, def: 9, hu: "Szélsebesség", en: "Wind speed", fmt: function (v) { return nf(v, 1) + " m/s"; } },
+    insets: [{ id: "foil", pos: "r", html: foilInset }, { id: "curve", pos: "l", w: 250, dyn: true, html: curveInset }],
+    aria: function () { return tr("Szélturbina animált rajza, lépésenként nagyítva", "Animated drawing of a wind turbine, zoomed step by step"); },
+    src: function () { return tr("Szemléltető példagép: 2 MW, 90 m rotor; nem egy konkrét erőmű adata.", "Illustrative example machine: 2 MW, 90 m rotor; not data of a specific plant."); }
+  });
+
+  // ---------------------------------------------------------------- a mount (minden jelenetre közös)
+  // opt: { scene:"wind", v, src: string | függvény, state: közös állapotobjektum (a nézetváltás után is megmarad) }
   T.mount = function (host, opt) {
     opt = opt || {};
-    var st = { i: 0, v: opt.v != null ? opt.v : 9, direct: false, paused: false };
-    var reduce = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) st.paused = true;
-    host.innerHTML = '<div class="tr" id="trRoot"><div class="tr-side"><p class="tr-kick" id="trKick"></p><h3 class="tr-title" id="trTitle"></h3><div class="tr-text" id="trText"></div><div class="tr-calc" id="trCalc"></div>' +
-      '<div class="tr-nav"><button class="tr-btn" id="trPrev" type="button">← Előző</button><button class="tr-btn pri" id="trNext" type="button">Tovább →</button></div><p class="tr-src" id="trSrc"></p></div>' +
-      '<div class="tr-main"><div class="tr-seg" role="group" aria-label="Kivitel"><button type="button" data-d="0" aria-pressed="true">Hajtóműves</button><button type="button" data-d="1" aria-pressed="false">Direkt hajtású</button></div>' +
-      '<svg class="tr-svg" id="trSvg" viewBox="60 0 880 546" role="img" aria-label="Szélturbina animált rajza, lépésenként nagyítva">' + windSvg() + '</svg>' +
-      '<div class="tr-dots" id="trDots" role="group" aria-label="Lépések"></div>' +
-      '<div class="tr-inset" id="trFoil"><h4>A lapát keresztmetszete</h4><svg viewBox="0 0 230 110"><path d="M20 66 C60 40 110 36 160 48 C190 55 205 62 214 66 C150 78 70 80 20 66 Z" fill="rgba(138,180,255,.14)" stroke="#8ab4ff" stroke-width="1.3"/><path d="M8 40 H60 M8 56 H44 M14 86 H70 M30 96 H120" stroke="#7fc4e6" stroke-width="1" stroke-dasharray="8 6" opacity=".6"/><path d="M100 44 V12" stroke="#f2b84b" stroke-width="1.8"/><path d="M100 12 l-4 8 h8 z" fill="#f2b84b"/><text x="108" y="22" fill="#f2b84b" font-size="11" font-family="inherit">felhajtóerő</text><text x="8" y="106" fill="#a3b6b1" font-size="10.5" font-family="inherit">szél →   a felső oldalon gyorsabb az áramlás</text></svg></div>' +
-      '<div class="tr-inset l" id="trCurve" style="width:250px"><h4>Teljesítménygörbe (szemléltető)</h4><svg viewBox="0 0 250 130" id="trCurveSvg"></svg></div>' +
-      '<div class="tr-ctl"><label for="trV">Szélsebesség</label><input id="trV" type="range" min="0" max="30" step="0.5"><b id="trVv"></b></div>' +
-      '<button class="tr-pause" id="trPause" type="button" aria-label="Mozgás szüneteltetése">❚❚</button></div></div>';
-    var $ = function (id) { return host.querySelector("#" + id); };
-    var svg = $("trSvg"), rot = $("trRot"), root_ = $("trRoot");
-    var dots = $("trDots"), n = 8, k;
-    for (k = 0; k < n; k++) { var b = document.createElement("button"); b.type = "button"; b.className = "tr-dot"; b.setAttribute("aria-label", "Lépés " + (k + 1)); b.dataset.i = k; dots.appendChild(b); }
-    if (opt.src) $("trSrc").innerHTML = opt.src;
-
-    // kamera: a viewBox sima átmenete
-    var cam = CAM.all.slice(), target = cam.slice(), raf = 0;
+    var sc = SC[opt.scene || "wind"];
+    if (!sc) return null;
+    T.ensureDefs();
+    var reduce = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var st = opt.state || {};
+    if (st.i == null) st.i = 0;
+    if (st.v == null) st.v = opt.v != null ? opt.v : sc.param.def;
+    if (!st.variant) st.variant = sc.variants ? sc.variants[0].id : "";
+    if (st.paused == null) st.paused = reduce;
+    var srcOver = opt.src, cam = sc.cam.all.slice(), raf = 0, dead = false, n = 0;
+    var $ = function (k) { return host.querySelector('[data-k="' + k + '"]'); };
+    function srcHtml() { var s = srcOver != null ? srcOver : sc.src && sc.src(); return typeof s === "function" ? s() : (s || ""); }
     function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function setCam(svg, c) { cam = c; svg.setAttribute("viewBox", c.map(function (x) { return +x.toFixed(1); }).join(" ")); svg.style.setProperty("--k", (c[2] / sc.camBase).toFixed(3)); }
     function flyTo(c, instant) {
-      if (instant || reduce) { cam = c.slice(); svg.setAttribute("viewBox", cam.join(" ")); svg.style.setProperty("--k", (cam[2] / 880).toFixed(3)); return; }
-      var from = cam.slice(), t0 = performance.now(), dur = 900; cancelAnimationFrame(raf);
-      (function tick(now) { var t = clamp((now - t0) / dur, 0, 1), e = ease(t); cam = from.map(function (a, i) { return a + (c[i] - a) * e; }); svg.setAttribute("viewBox", cam.map(function (x) { return x.toFixed(1); }).join(" ")); svg.style.setProperty("--k", (cam[2] / 880).toFixed(3)); if (t < 1) raf = requestAnimationFrame(tick); })(t0);
+      var svg = $("svg"); cancelAnimationFrame(raf);
+      if (instant || reduce) return setCam(svg, c.slice());
+      var from = cam.slice(), t0 = performance.now(), dur = 900;
+      (function tick(now) { var t = clamp((now - t0) / dur, 0, 1), e = ease(t); setCam(svg, from.map(function (a, i) { return a + (c[i] - a) * e; })); if (t < 1) raf = requestAnimationFrame(tick); })(t0);
     }
-    function physicsUpdate() {
-      var p = T.windPhysics(st.v);
-      var secs = p.rpm > 0 ? clamp(60 / p.rpm, 1.4, 9) : 0;
-      if (p.rpm > 0) { rot.style.setProperty("--rs", secs.toFixed(2) + "s"); rot.classList.remove("still"); } else { rot.classList.add("still"); ; }
-      var ad = st.v < 0.5 ? 0 : clamp(7 / Math.max(st.v, 1) * 1.6, 0.6, 5);
-      svg.style.setProperty("--ad", ad.toFixed(2) + "s");
-      svg.querySelectorAll(".air").forEach(function (e) { e.style.animationPlayState = st.v < 0.5 || st.paused ? "paused" : ""; });
-      var sx = Math.max(0.28, Math.cos(p.pitch * 1.9 * Math.PI / 180));
-      svg.querySelectorAll(".pi").forEach(function (g) { g.setAttribute("transform", "scale(" + sx.toFixed(3) + " 1)"); });
-      $("trVv").textContent = nf(st.v, 1) + " m/s"; $("trV").value = st.v;
-    }
-    function curve() {
-      var p = T.windPhysics(st.v), x0 = 28, y0 = 10, w = 206, h = 96, px = x0 + w * clamp(st.v, 0, 30) / 30, py = y0 + h - h * p.el / 2, s = "";
-      s += '<path d="M' + x0 + " " + y0 + " V" + (y0 + h) + " H" + (x0 + w) + '" fill="none" stroke="#2a3d45"/>';
-      s += '<path d="' + T.curvePath(2, 90, x0, y0, w, h) + '" fill="none" stroke="#8ab4ff" stroke-width="2"/>';
-      [[VCI, "3"], [p.vr, nf(p.vr, 1)], [VCO, "25"]].forEach(function (q) { var x = x0 + w * q[0] / 30; s += '<path d="M' + x + " " + y0 + " V" + (y0 + h) + '" stroke="#2a3d45" stroke-dasharray="3 3"/><text x="' + x + '" y="' + (y0 + h + 12) + '" text-anchor="middle" fill="#6f8680" font-size="10" font-family="inherit">' + q[1] + "</text>"; });
-      s += '<text x="' + (x0 + w) + '" y="' + (y0 + h + 24) + '" text-anchor="end" fill="#6f8680" font-size="10" font-family="inherit">szélsebesség (m/s)</text><text x="' + (x0 - 4) + '" y="' + (y0 + 8) + '" text-anchor="end" fill="#6f8680" font-size="10" font-family="inherit">2 MW</text>';
-      s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="5" fill="#f2b84b" stroke="#090f14" stroke-width="2"/>';
-      $("trCurveSvg").innerHTML = s;
+    function insetsUpdate(all) { (sc.insets || []).forEach(function (o) { var el = host.querySelector('[data-inset="' + o.id + '"]'); if (el && (all || o.dyn)) el.innerHTML = o.html(st); }); }
+    function physics() {
+      var P = sc.param;
+      sc.apply(st, { svg: $("svg") });
+      $("vv").textContent = P.fmt(st.v); $("v").value = st.v;
     }
     function render(instant) {
-      var S = steps(st), cur = S[st.i];
-      $("trKick").innerHTML = "<b>" + (st.i + 1) + " / " + n + "</b> · " + esc(cur.kick);
-      $("trTitle").textContent = cur.title; $("trText").innerHTML = cur.text; $("trCalc").innerHTML = cur.calc;
-      $("trPrev").disabled = st.i === 0; $("trNext").textContent = st.i === n - 1 ? "Elölről ↺" : "Tovább →";
-      dots.querySelectorAll(".tr-dot").forEach(function (d, i) { if (i === st.i) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current"); });
-      svg.setAttribute("class", "tr-svg has-focus" + (st.direct ? " direct" : "") + " s" + (st.i + 1));
-      svg.querySelectorAll("[data-p]").forEach(function (g) { var id = g.getAttribute("data-p"), on = cur.on.indexOf(id) >= 0; g.classList.toggle("on", on); });
-      $("trFoil").classList.toggle("on", cur.inset === "foil"); $("trCurve").classList.toggle("on", cur.inset === "curve");
-      flyTo(CAM[cur.cam], instant); curve();
+      var S = sc.steps(st), cur = S[st.i], svg = $("svg"), dots = host.querySelectorAll(".tr-dot");
+      $("kick").innerHTML = "<b>" + (st.i + 1) + " / " + n + "</b> · " + esc(cur.kick);
+      $("title").textContent = cur.title; $("text").innerHTML = cur.text; $("calc").innerHTML = cur.calc;
+      $("prev").disabled = st.i === 0; $("next").textContent = st.i === n - 1 ? tr("Elölről ↺", "Start over ↺") : tr("Tovább →", "Next →");
+      dots.forEach(function (d, i) { if (i === st.i) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current"); });
+      svg.setAttribute("class", "tr-svg has-focus" + (st.variant ? " v-" + st.variant : "") + " s" + (st.i + 1));
+      svg.querySelectorAll("[data-p]").forEach(function (g) { g.classList.toggle("on", cur.on.indexOf(g.getAttribute("data-p")) >= 0); });
+      (sc.insets || []).forEach(function (o) { var el = host.querySelector('[data-inset="' + o.id + '"]'); if (el) el.classList.toggle("on", cur.inset === o.id); });
+      flyTo(sc.cam[cur.cam], instant);
     }
     function go(i) { st.i = ((i % n) + n) % n; render(); }
-    function refresh() { physicsUpdate(); render(true); if (!st.keep) { /* a kamera marad */ } }
-    $("trPrev").addEventListener("click", function () { go(st.i - 1); });
-    $("trNext").addEventListener("click", function () { go(st.i + 1); });
-    dots.addEventListener("click", function (e) { var b = e.target.closest(".tr-dot"); if (b) go(+b.dataset.i); });
-    $("trV").addEventListener("input", function (e) { st.v = +e.target.value; physicsUpdate(); var S = steps(st), cur = S[st.i]; $("trCalc").innerHTML = cur.calc; curve(); });
-    host.querySelectorAll(".tr-seg button").forEach(function (b) { b.addEventListener("click", function () { st.direct = b.dataset.d === "1"; host.querySelectorAll(".tr-seg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); render(); }); });
-    $("trPause").addEventListener("click", function () { st.paused = !st.paused; root_.classList.toggle("paused", st.paused); $("trPause").textContent = st.paused ? "▶" : "❚❚"; $("trPause").setAttribute("aria-label", st.paused ? "Mozgás indítása" : "Mozgás szüneteltetése"); physicsUpdate(); });
-    root_.setAttribute("tabindex", "0");
-    root_.addEventListener("keydown", function (e) { if (e.target.matches("input")) return; if (e.key === "ArrowRight") { go(st.i + 1); e.preventDefault(); } if (e.key === "ArrowLeft") { go(st.i - 1); e.preventDefault(); } });
-    if (st.paused) { root_.classList.add("paused"); $("trPause").textContent = "▶"; }
-    physicsUpdate(); render(true);
-    return { go: go, set: function (v) { st.v = clamp(+v, 0, 30); physicsUpdate(); render(true); }, state: st };
+    function build() {
+      cancelAnimationFrame(raf);
+      var P = sc.param, S0 = sc.steps(st), k, svgS = sc.svg();
+      n = S0.length; if (st.i >= n) st.i = 0;
+      cam = sc.cam.all.slice();
+      var variants = sc.variants ? '<div class="tr-seg" role="group" aria-label="' + esc(sc.variantsLabel ? tr(sc.variantsLabel.hu, sc.variantsLabel.en) : tr("Kivitel", "Design")) + '">' + sc.variants.map(function (v) { return '<button type="button" data-d="' + v.id + '" aria-pressed="' + (v.id === st.variant) + '">' + esc(tr(v.hu, v.en)) + '</button>'; }).join("") + '</div>' : "";
+      var insets = (sc.insets || []).map(function (o) { return '<div class="tr-inset' + (o.pos === "l" ? " l" : "") + '" data-inset="' + o.id + '"' + (o.w ? ' style="width:' + o.w + 'px"' : "") + '></div>'; }).join("");
+      host.innerHTML = '<div class="tr" data-k="root" tabindex="0"><div class="tr-side"><div aria-live="polite"><p class="tr-kick" data-k="kick"></p><h3 class="tr-title" data-k="title"></h3><div class="tr-text" data-k="text"></div></div><div class="tr-calc" data-k="calc"></div>' +
+        '<div class="tr-nav"><button class="tr-btn" data-k="prev" type="button">' + tr("← Előző", "← Previous") + '</button><button class="tr-btn pri" data-k="next" type="button"></button></div><p class="tr-src" data-k="src"></p></div>' +
+        '<div class="tr-main">' + variants +
+        '<svg class="tr-svg" data-k="svg" viewBox="' + cam.join(" ") + '" role="img" aria-label="' + esc(sc.aria()) + '">' + svgS + '</svg>' +
+        '<div class="tr-dots" data-k="dots" role="group" aria-label="' + esc(tr("Lépések", "Steps")) + '"></div>' + insets +
+        '<div class="tr-ctl"><label><span>' + esc(tr(P.hu, P.en)) + '</span><input data-k="v" type="range" min="' + P.min + '" max="' + P.max + '" step="' + P.step + '"></label><b data-k="vv"></b></div>' +
+        '<button class="tr-pause" data-k="pause" type="button"></button></div></div>';
+      var dots = $("dots");
+      for (k = 0; k < n; k++) { var b = document.createElement("button"); b.type = "button"; b.className = "tr-dot"; b.setAttribute("aria-label", tr("Lépés ", "Step ") + (k + 1)); b.dataset.i = k; dots.appendChild(b); }
+      $("src").innerHTML = srcHtml();
+      var root_ = $("root"); root_.classList.toggle("paused", st.paused);
+      var pb = $("pause"), pbLabel = function () { pb.textContent = st.paused ? "▶" : "❚❚"; pb.setAttribute("aria-label", st.paused ? tr("Mozgás indítása", "Start motion") : tr("Mozgás szüneteltetése", "Pause motion")); pb.setAttribute("aria-pressed", String(st.paused)); };
+      pbLabel();
+      $("prev").addEventListener("click", function () { go(st.i - 1); });
+      $("next").addEventListener("click", function () { go(st.i + 1); });
+      dots.addEventListener("click", function (e) { var d = e.target.closest(".tr-dot"); if (d) go(+d.dataset.i); });
+      $("v").addEventListener("input", function (e) { st.v = +e.target.value; physics(); $("calc").innerHTML = sc.steps(st)[st.i].calc; insetsUpdate(false); });
+      host.querySelectorAll(".tr-seg button").forEach(function (bt) { bt.addEventListener("click", function () { st.variant = bt.dataset.d; host.querySelectorAll(".tr-seg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === bt)); }); render(); physics(); }); });
+      pb.addEventListener("click", function () { st.paused = !st.paused; root_.classList.toggle("paused", st.paused); pbLabel(); physics(); });
+      root_.addEventListener("keydown", function (e) { if (e.target.matches("input")) return; if (e.key === "ArrowRight") { go(st.i + 1); e.preventDefault(); } if (e.key === "ArrowLeft") { go(st.i - 1); e.preventDefault(); } });
+      insetsUpdate(true); physics(); render(true);
+    }
+    function onLang() { if (dead) return; if (!host.isConnected) return destroy(); build(); }
+    function destroy() { dead = true; cancelAnimationFrame(raf); document.removeEventListener("gf-language", onLang); }
+    document.addEventListener("gf-language", onLang);
+    build();
+    return {
+      go: go, destroy: destroy, state: st,
+      set: function (v) { st.v = clamp(+v, sc.param.min, sc.param.max); physics(); $("calc").innerHTML = sc.steps(st)[st.i].calc; insetsUpdate(false); },
+      src: function (s) { srcOver = s; var e = $("src"); if (e) e.innerHTML = srcHtml(); }
+    };
   };
 })(typeof window !== "undefined" ? window : globalThis);

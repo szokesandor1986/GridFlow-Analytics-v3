@@ -429,18 +429,20 @@
     sceneBox.hidden = false; sceneBox.innerHTML = "";
     var tourHost = null;
     if (id === "wind" && root.GFTour) {
-      sceneBox.innerHTML = '<div class="tr-host"></div><h4 class="tr-det">Részletek: kattintható rajz az elemek adatlapjaival</h4><div class="tr-scene"></div>';
+      sceneBox.innerHTML = '<div class="tr-host"></div><h4 class="tr-det">' + tr("Részletek: kattintható rajz az elemek adatlapjaival", "Details: clickable drawing with data sheets of the parts") + '</h4><div class="tr-scene"></div>';
       tourHost = sceneBox.querySelector(".tr-host"); sceneBox = sceneBox.querySelector(".tr-scene");
     }
     var inst = root.GFPlant.mount(sceneBox, spec);
     if (tourHost) {
-      var tour = root.GFTour.mount(tourHost, { v: 9, src: "Szemléltető példagép: 2 MW, 90 m rotor; nem egy konkrét erőmű adata." });
+      var tour = root.GFTour.mount(tourHost, { scene: "wind", v: 9 });
+      root.document.addEventListener("gf-language", function relabel() { var h = sceneBox && sceneBox.parentNode && sceneBox.parentNode.querySelector(".tr-det"); if (!h || !h.isConnected) return root.document.removeEventListener("gf-language", relabel); h.textContent = tr("Részletek: kattintható rajz az elemek adatlapjaival", "Details: clickable drawing with data sheets of the parts"); });
       var demoW = /[?&]demo\b/.test(location.search);
       GF.getJson(demoW ? "demo-weather.json" : "weather.json").then(function (W) {
         var w = P3.windNow(W, p.lat, p.lon, ctx.nowMs != null ? ctx.nowMs : Date.now());
         if (!w) return;
         tour.set(Math.max(0, Math.min(30, Math.round(w.v * 2) / 2)));
-        tourHost.querySelector("#trSrc").innerHTML = "Szemléltető példagép: 2 MW, 90 m rotor. A szélsebesség a legközelebbi időjárási pont (" + esc(w.place) + ", kb. " + Math.round(w.km) + " km) <b>előrejelzett</b> értéke 120 m magasságban: " + nf(w.v, 1) + " m/s (Open-Meteo, CC BY 4.0). Modellérték, nem az erőmű mérése.";
+        tour.src(function () { return tr("Szemléltető példagép: 2 MW, 90 m rotor. A szélsebesség a legközelebbi időjárási pont (" + esc(w.place) + ", kb. " + Math.round(w.km) + " km) <b>előrejelzett</b> értéke 120 m magasságban: " + nf(w.v, 1) + " m/s (Open-Meteo, CC BY 4.0). Modellérték, nem az erőmű mérése.",
+          "Illustrative example machine: 2 MW, 90 m rotor. The wind speed is the <b>forecast</b> value of the nearest weather point (" + esc(w.place) + ", about " + Math.round(w.km) + " km away) at 120 m height: " + nf(w.v, 1) + " m/s (Open-Meteo, CC BY 4.0). A model value, not a measurement at the plant."); });
       }).catch(function () {});
     }
     inst.motion(L.run === true, L.run === true ? null : (L.run === false ? (L.basis === "kind" ? "Áll: a típus most nem termel (a mért érték 0 MW vagy kisebb)" : "Áll: a mért termelés 0 MW") : (p.kind === "storage" ? "Áll: töltési és kisütési mérés nincs" : "Nincs élő mérés: a séma áll")));
