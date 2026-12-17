@@ -65,7 +65,9 @@ def check(browser, url, width, theme):
     assert "15-min price" in loc("#nowNums > div:last-child dt small").inner_text()
     assert "Hourly average" in loc("#nowNums > div:last-child dt small").inner_text()
     if width == 1440:
-        assert loc("#nowMap").bounding_box()["y"] < 800
+        # A fő kép (Rendszerkép) az első képernyőn kezdődik; a korábbi térkép és KPI-sor alatta marad (a térkép helye ezzel lejjebb került, szándékosan).
+        assert loc("#rzHost").bounding_box()["y"] < 800
+        assert loc("#nowMap").bounding_box()["y"] > loc("#rzHost").bounding_box()["y"]
     selected_day = loc("#nowDaySelect").input_value()
     loc("#nowDaySelect").select_option("2026-11-22")
     assert loc("#nowSolarValue .capture-row").count() == 2
@@ -260,6 +262,8 @@ def check(browser, url, width, theme):
     assert "How the grid balances generation and demand" in network.locator(".sec-sub").inner_text()
     assert "Generation and demand (ENTSO-E)" in network.locator(".sec-data").inner_text()
     technical = network.locator('.mod[data-src="muszaki.html"]')
+    # A modulok a képernyő közelébe érve töltődnek (GFSpa, IntersectionObserver): a látogató a szakaszhoz görget, a teszt is.
+    technical.scroll_into_view_if_needed()
     technical.locator("#fq_minLegend").get_by_text("Minute mean", exact=True).wait_for()
     technical.locator('#fq_win [data-k="14"]').click()
     assert technical.locator("#fq_histLegend").get_by_text("Past 14 days", exact=True).count() == 1

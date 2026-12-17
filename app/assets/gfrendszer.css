@@ -1,0 +1,91 @@
+/* GridFlow – Rendszerkép (GFRendszer): a magyar villamosenergia-rendszer folyamatábrája. A mozgás csak a statikus
+   @media (prefers-reduced-motion: no-preference) blokkban él, ezért a GFMotion kapcsoló leállítja. */
+.rz-wrap{padding:0;overflow:hidden}
+.rz{--rz-imp:var(--c1);--rz-exp:var(--borange);padding:18px 18px 10px}
+.rz-head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}
+.rz-ttl{flex:1 1 320px;min-width:0}
+.rz-ttl h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+.rz-sub{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.5;max-width:68ch}
+.rz-when{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.rz-clock{font-size:clamp(28px,4.4vw,46px);font-weight:700;line-height:1.05;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rz-date{font-size:14px;color:var(--ink2);margin-top:2px}
+.rz-chips{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;margin:12px 0 0;padding:0}
+.rz-chip{font-size:13px;line-height:1.35;padding:3px 10px;border:1px solid var(--grid);border-radius:999px;background:var(--neutral);color:var(--ink)}
+.rz-c-demo{background:var(--demo-bg);color:var(--demo-ink);border-color:transparent;font-weight:650}
+.rz-c-lag{background:var(--warn-bg);color:var(--warn-ink);border-color:transparent}
+.rz-c-gap{border-style:dashed;border-color:var(--muted)}
+.rz-c-arch{border-color:var(--ink2)}
+.rz-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 10px}
+.rz-b{min-height:40px;padding:6px 14px;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--ink2);border-radius:8px;cursor:pointer}
+.rz-b:hover:not(:disabled){background:var(--neutral)}
+.rz-b:disabled{opacity:.45;cursor:default}
+.rz-play{font-weight:650}
+.rz-sl{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:180px;font-size:14px;color:var(--ink2)}
+.rz-sl input{flex:1;min-width:0;height:34px;accent-color:var(--link)}
+.rz-b:focus-visible,.rz-sl input:focus-visible,.rz-tab summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.rz-fig{margin:4px -4px 0}
+.rz-svg{display:block;width:100%;height:auto;overflow:visible}
+.rz-svg.rz-narrow{max-width:640px;margin:0 auto}
+.rz-key{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--muted);max-width:90ch}
+.rz-tab{margin:10px 0 6px}
+.rz-tab summary{cursor:pointer;color:var(--link);font-size:14px;padding:6px 0}
+.rz-tbl{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+.rz-tbl th,.rz-tbl td{padding:6px 8px;border-top:1px solid var(--grid);vertical-align:top;text-align:left}
+.rz-tbl th{font-weight:500;color:var(--ink2);width:52%}
+.rz-tbl td{font-variant-numeric:tabular-nums}
+
+/* SVG */
+.rz-t{fill:var(--ink);font-family:inherit}
+.rz-lab{font-size:17px;font-weight:600;fill:var(--ink2)}
+.rz-sm{font-size:15px}
+.rz-mu{fill:color-mix(in srgb,var(--muted) 72%,var(--ink))}
+.rz-n{font-size:16.5px}
+.rz-v{font-size:23px;font-weight:650;font-variant-numeric:tabular-nums}
+.rz-v2{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.rz-big{font-size:46px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.rz-big2{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.rz-un{font-size:18px;font-weight:500;fill:color-mix(in srgb,var(--muted) 72%,var(--ink))}
+.rz-neg{fill:var(--rz-exp);font-weight:650}
+.rz-narrow .rz-lab{font-size:15px}.rz-narrow .rz-sm{font-size:13.5px}.rz-narrow .rz-n{font-size:15px}
+.rz-narrow .rz-v{font-size:17px}.rz-narrow .rz-v2{font-size:16px}.rz-narrow .rz-big{font-size:36px}.rz-narrow .rz-big2{font-size:27px}.rz-narrow .rz-un{font-size:15px}
+.rz-box{fill:color-mix(in srgb,var(--ink) 3.5%,var(--surface));stroke:var(--grid);stroke-width:1.5}
+.rz-dash{stroke-dasharray:6 5}
+.rz-row[data-gap="1"] .rz-box,.rz-bn[data-gap="1"] .rz-box{stroke-dasharray:4 4;stroke:var(--muted)}
+.rz-bn[data-dir="imp"] .rz-box{stroke:var(--rz-imp)}
+.rz-bn[data-dir="exp"] .rz-box{stroke:var(--rz-exp)}
+.rz-ic{stroke:var(--surface);stroke-width:1}
+.rz-bus{fill:var(--ink2);opacity:.85}
+.rz-tr{fill:var(--surface);stroke:var(--ink2);stroke-width:2.6}
+.rz-lane{stroke:var(--grid);stroke-width:3;stroke-linecap:round}
+
+.rz-svg .rz-bbar{fill:var(--rz-imp)}
+.rz-pb{fill:none;stroke-linejoin:round}
+.rz-pr{fill:none;stroke-dasharray:9 15;stroke-linecap:round;stroke-linejoin:round}
+.rz-pipe[data-s="on"] .rz-pb{opacity:.28}
+.rz-pipe[data-s="gap"] .rz-pb{stroke:var(--muted);stroke-width:2px;stroke-dasharray:2 7;opacity:.85}
+.rz-pipe[data-s="zero"] .rz-pb{stroke:var(--muted);stroke-width:2px;opacity:.7}
+.rz-pipe:not([data-s="on"]) .rz-pr,.rz-pipe:not([data-s="on"]) .rz-ph{display:none}
+.rz-seg{fill:var(--ink2)}
+.rz-sg-imp{fill:var(--rz-imp)}
+.rz-sg-res{fill:var(--muted);opacity:.55}
+.rz-hide{display:none}
+.rz-gtrack{fill:var(--grid)}
+.rz-gband{fill:color-mix(in srgb,var(--bgreen) 40%,transparent)}
+.rz-gmid{stroke:var(--ink2);stroke-width:1.5}
+.rz-gdot{fill:var(--ink);stroke:var(--surface);stroke-width:2}
+
+@media (prefers-reduced-motion: no-preference){
+  .rz-pb,.rz-pr{transition:stroke-width .7s ease}
+  .rz-pipe[data-s="on"] .rz-pr{animation:rzrun 2.4s linear infinite}
+  .rz-pipe[data-v="1"] .rz-pr{animation-duration:3.8s}
+  .rz-pipe[data-v="3"] .rz-pr{animation-duration:1.4s}
+  .rz.rz-rest .rz-pipe[data-s="on"] .rz-pr,.rz.rz-off .rz-pipe[data-s="on"] .rz-pr{animation-play-state:paused}
+  @keyframes rzrun{to{stroke-dashoffset:-24}}
+}
+@media (max-width:560px){
+  .rz{padding:14px 12px 8px}
+  .rz-when{align-items:flex-start;text-align:left}
+  .rz-bar .rz-b{flex:1 1 calc(50% - 8px)}
+  .rz-sl{flex:1 1 100%;order:-1}
+  .rz-tbl th{width:46%}
+}
