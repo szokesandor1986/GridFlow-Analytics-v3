@@ -57,6 +57,12 @@ def check_language_scroll(browser, url, width):
       for (const section of document.querySelectorAll('main > section[id]')) GFSpa.ensure(section.id);
       await Promise.all([...document.querySelectorAll('.mod[data-src]')].map(e=>e.__mounted).filter(Boolean));
     }""")
+    # Mount completion covers the embedded HTML and script invocation, not the
+    # asynchronous data rendering inside those scripts. GFSpa also schedules
+    # card-nav refreshes 700/2500/6000 ms after a module mounts. Let those
+    # pre-existing layout changes settle before testing the LANGUAGE change.
+    p.wait_for_load_state("networkidle")
+    p.wait_for_timeout(6500)
     # Deterministic late reflow above the reader, even in a browser which would
     # normally compensate through native scroll anchoring. No production data.
     p.add_style_tag(content="html, body { overflow-anchor: none !important; }")
@@ -72,15 +78,34 @@ def check_language_scroll(browser, url, width):
     # Cancel the initial hash hold, just as a reader does before scrolling.
     p.keyboard.press("Shift")
     for section, lang in (("adattar", "en"), ("elemzesek", "hu")):
-        offset = p.evaluate("""id => {
+        # Establish a stable, actually visible starting anchor. Repositioning
+        # is only allowed BEFORE clicking; the production helper alone must
+        # correct the subsequent injected shift. Require 600 ms of stable
+        # geometry rather than trusting a single synchronous measurement.
+        initial = p.evaluate("""async id => {
           const heading = document.getElementById('h-' + id);
           const header = document.querySelector('header.site');
-          window.scrollBy({top: heading.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 8,
-                           behavior: 'instant'});
-          return heading.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+          const offset = () => heading.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+          const started = performance.now();
+          let stable = 0, previous = offset(), measurements = [];
+          while (performance.now() - started < 12000) {
+            const now = offset();
+            if (Math.abs(now - 8) > 2) {
+              window.scrollBy({top: now - 8, behavior: 'instant'});
+              stable = 0;
+            } else if (Math.abs(now - previous) <= 1) {
+              stable += 1;
+              if (stable >= 6) return {offset: now, measurements};
+            } else stable = 0;
+            previous = now;
+            measurements.push(Math.round(now));
+            if (measurements.length > 12) measurements.shift();
+            await new Promise(resolve => setTimeout(resolve, 100));
+          }
+          return {offset: offset(), unstable: true, measurements};
         }""", section)
-        assert abs(offset - 8) <= 2, (section, offset)
-        p.evaluate("""() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))""")
+        assert not initial.get("unstable") and abs(initial["offset"] - 8) <= 2, (width, section, initial)
+        offset = initial["offset"]
         before = p.evaluate("""id => {
           const h = document.querySelector('header.site').getBoundingClientRect().bottom;
           const main = document.querySelector('main').getBoundingClientRect();
@@ -99,6 +124,7 @@ def check_language_scroll(browser, url, width):
           return {offset: document.getElementById('h-'+id).getBoundingClientRect().top - h,
                   y: scrollY, header: h, spacer: document.getElementById('scroll-regression-fixture').getBoundingClientRect().height};
         }""", section)
+        assert abs(after["spacer"] - (280 if lang == "en" else 0)) <= 1, (width, section, lang, after)
         assert abs(after["offset"] - offset) <= 12, (width, section, lang, before, after)
         expect(p.locator('#gf-menu a[aria-current="location"]')).to_have_attribute("href", "#" + section)
         assert urlsplit(p.url).fragment == "adattar", p.url

@@ -6,6 +6,7 @@ All visible text/attributes are also retained for reviewing unaccented phrases.
 import argparse
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 SECTIONS = ["most", "eromuvek", "piac", "halozat", "elemzesek", "adattar", "idojaras", "gaz", "modszertan"]
@@ -27,7 +28,7 @@ JS = r"""
     const sec = p.closest('main > section.spa-sec');
     records.push({kind,text,accent:hu.test(text),tag:p.tagName.toLowerCase(),
       cls:typeof p.className==='string'?p.className:'',sec:sec?.id || 'navigation',
-      module:p.closest('[data-src]')?.getAttribute('data-src') || '',
+      module:p.closest('.mod[data-src]')?.getAttribute('data-src') || '',
       ignored:!!p.closest('[data-i18n-ignore]')});
   };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -49,6 +50,19 @@ def audit(browser, args):
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
     base = args.base.rstrip("/")
+    http_errors, failed_requests = [], []
+    # Only local fixture requests: intentional blocking of external resources
+    # is not an application 404. Keep paths, not full URLs/query parameters.
+    def http_response(response):
+        if response.url.startswith(base+"/") and response.status >= 400:
+            http_errors.append({"path": urlsplit(response.url).path, "status": response.status,
+                                "resource_type": response.request.resource_type})
+    def request_failure(request):
+        if request.url.startswith(base+"/"):
+            failed_requests.append({"path": urlsplit(request.url).path, "failure": request.failure,
+                                    "resource_type": request.resource_type})
+    page.on("response", http_response)
+    page.on("requestfailed", request_failure)
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base+"/") else r.abort())
     page.goto(base + "/index.html?demo&lang=" + args.lang, wait_until="networkidle")
     if args.theme and page.locator("html").get_attribute("data-theme") != args.theme:
@@ -82,13 +96,17 @@ def audit(browser, args):
     page.close()
     hits = [h for h in records if h["accent"]]
     result = {"lang":lang, "width":args.width, "theme":args.theme, "errors":errs,
-              "console_errors":console_errors, "overflow":overflow, "coverage":coverage,
+              "console_errors":console_errors, "http_errors":http_errors,
+              "failed_requests":failed_requests, "overflow":overflow, "coverage":coverage,
               "hits":hits, "records":records}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=1),encoding="utf-8")
     print("lang",lang,"hits",len(hits),"unique",len({(h["sec"],h["kind"],h["text"]) for h in hits}),"pageerrors",len(errs),"overflow",overflow,flush=True)
     for sec in ["navigation",*SECTIONS]:
         print(sec,"records",sum(r["sec"]==sec for r in records),"accent candidates",sum(r["sec"]==sec for r in hits),flush=True)
+    if http_errors or failed_requests:
+        print("local HTTP errors", json.dumps(http_errors, ensure_ascii=False),
+              "local failed requests", json.dumps(failed_requests, ensure_ascii=False), flush=True)
     assert lang==args.lang and not errs and not overflow, (lang,errs,overflow)
     assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in coverage.values()),coverage
 
