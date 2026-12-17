@@ -104,11 +104,20 @@ def verify_demo(browser, base, width, theme, shots):
     assert page.locator("#olGen svg text", has_text="now").count() == 1, (tag, "most -> now")
     assert "up" in tiles.nth(0).inner_text() and "frekvenciatartási" not in host.inner_text(), tag
     assert "DEMO" in host.inner_text() and "synthetic" in host.inner_text(), tag
+    summaries = host.locator("details.tview > summary")
+    assert summaries.count() == 5, (tag, summaries.all_inner_texts())
+    assert all(t.startswith("Data table (") for t in summaries.all_inner_texts()), (tag, summaries.all_inner_texts())
+    summaries.first.click()
+    assert host.locator("details.tview[open] thead th").first.inner_text() == "Time / row", tag
     tip = hover(page, "#olBal")
     assert "published points" in tip.inner_text(), (tag, tip.inner_text())
     page.evaluate("GFI18n.set('hu')")
     page.wait_for_timeout(300)
     assert "Előretekintés és tartalékok" in host.inner_text(), tag
+    assert summaries.count() == 5 and all(t.startswith("Adatok táblázatban (") for t in summaries.all_inner_texts()), (tag, summaries.all_inner_texts())
+    if not summaries.first.locator("..").evaluate("(el) => el.open"):
+        summaries.first.click()
+    assert host.locator("details.tview[open] thead th").first.inner_text() == "Időpont / sor", tag
 
     no_overflow(page, tag)
     assert not errors, (tag, errors)

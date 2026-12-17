@@ -289,7 +289,9 @@
     const T = (x) => window.GFI18n?.language === "en" ? GFI18n.t(String(x == null ? "" : x)) : x;
     var S = (o.series || []).filter(function (s) { return s.values && s.values.some(function (v) { return v != null && !Number.isNaN(v); }); });
     if (!host.hasAttribute("data-gf-title")) host.setAttribute("data-gf-title", host.getAttribute("aria-label") || "");
-    var f = o.fmt || fmtNum, u = o.unit ? " " + o.unit : "", title = T(o.title || host.getAttribute("data-gf-title") || cardTitle(host) || "Ábra");
+    var f = o.fmt || fmtNum, u = o.unit ? " " + o.unit : "";
+    function currentTitle() { return T(o.title || host.getAttribute("data-gf-title") || cardTitle(host) || "Ábra"); }
+    var title = currentTitle();
     var parts = S.slice(0, 6).map(function (s) {
       var lo = null, hi = null, last = null, li = -1, n = 0;
       s.values.forEach(function (v, i) { if (v == null || Number.isNaN(v)) return; n++; if (lo == null || v < lo) lo = v; if (hi == null || v > hi) hi = v; last = v; li = i; });
@@ -300,18 +302,29 @@
     var tv = host._tv;
     if (!tv) {
       tv = document.createElement("details"); tv.className = "tview";
-      var sm = document.createElement("summary"); sm.textContent = "Adatok táblázatban"; tv.appendChild(sm);
+      var sm = document.createElement("summary"); sm.textContent = tr("Adatok táblázatban", "Data table"); tv.appendChild(sm);
       var wrap = document.createElement("div"); wrap.className = "tscroll"; tv.appendChild(wrap);
       host.parentNode.insertBefore(tv, host.nextSibling); host._tv = tv;
       tv.addEventListener("toggle", function () { if (tv.open) tv._fill(); });
     }
     tv._fill = function () {
       var wrap = tv.querySelector(".tscroll"), n = o.xs.length, max = 1000, step = n > max ? Math.ceil(n / max) : 1;
-      var h = "<table><caption class=\"sr\">" + GF.esc(title) + (o.unit ? " (" + GF.esc(o.unit) + ")" : "") + "</caption><thead><tr><th scope=\"col\">Időpont / sor</th>" + S.map(function (s) { return '<th scope="col" class="r">' + GF.esc(T(s.label)) + "</th>"; }).join("") + "</tr></thead><tbody>";
-      for (var i = 0; i < n; i += step) { h += '<tr><th scope="row">' + GF.esc(xText(o.xs[i])) + "</th>" + S.map(function (s) { var v = s.values[i]; return '<td class="r num">' + (v == null || Number.isNaN(v) ? '<span class="nodata">nincs adat</span>' : GF.esc(f(v))) + "</td>"; }).join("") + "</tr>"; }
-      wrap.innerHTML = h + "</tbody></table>" + (step > 1 ? '<p class="hint">A táblázat minden ' + step + '. sort mutatja.</p>' : "");
+      var h = "<table><caption class=\"sr\">" + GF.esc(currentTitle()) + (o.unit ? " (" + GF.esc(o.unit) + ")" : "") + '</caption><thead><tr><th scope="col">' + tr("Időpont / sor", "Time / row") + "</th>" + S.map(function (s) { return '<th scope="col" class="r">' + GF.esc(T(s.label)) + "</th>"; }).join("") + "</tr></thead><tbody>";
+      for (var i = 0; i < n; i += step) { h += '<tr><th scope="row">' + GF.esc(T(xText(o.xs[i]))) + "</th>" + S.map(function (s) { var v = s.values[i]; return '<td class="r num">' + (v == null || Number.isNaN(v) ? '<span class="nodata">' + tr("nincs adat", "No data") + "</span>" : GF.esc(f(v))) + "</td>"; }).join("") + "</tr>"; }
+      wrap.innerHTML = h + "</tbody></table>" + (step > 1 ? '<p class="hint">' + tr("A táblázat minden " + step + ". sort mutatja.", "The table displays one of every " + step + " source rows.") + "</p>" : "");
     };
-    if (tv.open) tv._fill();
-    tv.firstChild.textContent = "Adatok táblázatban (" + S.length + " sorozat, " + o.xs.length + " pont)";
+    // Common labels must be localised at source: several chart hosts opt out
+    // of the global DOM translator. Keep the existing details and open state.
+    tv._relabel = function () {
+      tv.firstChild.textContent = tr(
+        "Adatok táblázatban (" + S.length + " sorozat, " + o.xs.length + " pont)",
+        "Data table (" + S.length + " series, " + o.xs.length + " points)"
+      );
+      if (tv.open) tv._fill();
+    };
+    tv._relabel();
   };
+  document.addEventListener("gf-language", function () {
+    document.querySelectorAll("details.tview").forEach(function (tv) { tv._relabel?.(); });
+  });
 })();
