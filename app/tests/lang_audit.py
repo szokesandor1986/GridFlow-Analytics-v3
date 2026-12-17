@@ -156,6 +156,16 @@ def audit(browser, args):
       if(!ul || !ul.getClientRects().length) return null;
       const a=[...ul.querySelectorAll('a')].filter(x=>x.getClientRects().length);
       return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size}; }""")
+    # E.3: a kisebb laptopok sávja (1101–1279 px) is egy sor; asztali futásban átméretezve mérjük, majd visszaállítjuk.
+    nav_narrow = {}
+    if args.width >= 1280:
+        for w in (1101, 1180):
+            page.set_viewport_size({"width":w,"height":900}); page.wait_for_timeout(500)
+            nav_narrow[w] = page.evaluate("""() => { const h=document.querySelector('header.site');
+              const a=[...h.querySelectorAll('nav.mainnav ul a')].filter(x=>x.getClientRects().length);
+              return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size,
+                      fit:h.getAttribute('data-nav-fit'), overflow:document.documentElement.scrollWidth > innerWidth+1}; }""")
+        page.set_viewport_size({"width":args.width,"height":900}); page.wait_for_timeout(500)
     if args.screenshots:
         page.evaluate("""() => { document.querySelectorAll('.nav-more details').forEach(d=>d.open=false);
           const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='true') m.click(); }""")
@@ -179,7 +189,7 @@ def audit(browser, args):
               "missing_module_labels":missing_module_labels,
               "hungarian_leftovers":hungarian_leftovers,
               "token_leaks":token_leaks,
-              "overflow":overflow, "nav_rows":nav_rows, "coverage":coverage,
+              "overflow":overflow, "nav_rows":nav_rows, "nav_narrow":nav_narrow, "coverage":coverage,
               "hits":hits, "records":records}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=1),encoding="utf-8")
@@ -195,6 +205,7 @@ def audit(browser, args):
     assert not hungarian_leftovers, ("A.7 Hungarian sentence left in the English view", hungarian_leftovers)
     assert not token_leaks, ("A.8 a module changed a global colour token", token_leaks)
     assert not (args.width >= 1280 and nav_rows and nav_rows["rows"] != 1), ("E.1 the main menu wraps to several rows", args.width, nav_rows)
+    assert all(v["links"] == 9 and v["rows"] == 1 and not v["overflow"] for v in nav_narrow.values()), ("E.3 the main menu wraps between 1101 and 1279 px", nav_narrow)
     assert installed_type_labels == expected_types[args.lang], (args.lang, installed_type_labels)
     assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in coverage.values()),coverage
 

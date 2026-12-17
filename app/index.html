@@ -264,11 +264,11 @@
   // téma: sötét az alap, a választás megmarad
   var TXT = { dark: "Téma: sötét", light: "Téma: világos" };
   function theme() { return root.getAttribute("data-theme") === "light" ? "light" : "dark"; }
-  var tb = $("#themeBtn"); tb.textContent = TXT[theme()];
+  var tb = $("#themeBtn"); tb.textContent = tb.title = TXT[theme()];
   tb.addEventListener("click", function () {
     var n = theme() === "dark" ? "light" : "dark"; root.setAttribute("data-theme", n);
     try { localStorage.setItem(KEY, n); } catch (e) {}
-    tb.textContent = TXT[n]; document.dispatchEvent(new Event("gf-theme"));
+    tb.textContent = tb.title = TXT[n]; document.dispatchEvent(new Event("gf-theme"));
   });
 
   // a korábbi változat horgonyai: a régi hivatkozások az új fejezetekre mutatnak

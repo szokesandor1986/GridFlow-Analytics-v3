@@ -200,11 +200,18 @@ header.site.spa-head nav.mainnav a{line-height:1.35;padding:7px 9px}
   header.site.spa-head nav.mainnav a{padding:7px 6px}
   header.site.spa-head .gftools .themebtn{padding-inline:7px}
   header.site.spa-head .bs{font-size:11px}
-  /* Szélesebb rendszerbetűnél a gf.js két fokozatban szűkít (data-nav-fit); a html[lang] az angol külön szabály fölé emeli a súlyt. */
+  /* Szélesebb rendszerbetűnél a gf.js három fokozatban szűkít (data-nav-fit); a html[lang] az angol külön szabály fölé emeli a súlyt. */
   html[lang] header.site.spa-head[data-nav-fit="1"] nav.mainnav a{padding:7px 3px}
   html[lang] header.site.spa-head[data-nav-fit="1"] .gfbar{gap:10px 6px}
-  html[lang] header.site.spa-head[data-nav-fit="2"] nav.mainnav a{padding:7px 2px;font-size:12px}
-  html[lang] header.site.spa-head[data-nav-fit="2"] .gfbar{gap:10px 4px}
+  html[lang] header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) nav.mainnav a{padding:7px 2px;font-size:12px}
+  html[lang] header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) .gfbar{gap:10px 4px}
+  /* 3. fokozat (pl. angol felirat, széles betű, 1101–1220 px): a téma és a mozgás gomb ikon. A szöveg a DOM-ban marad
+     (akadálymentes név), a title mutatja egérrel; a content második sora az ikont kihagyja a felolvasott névből. */
+  header.site.spa-head[data-nav-fit="3"] :is(#themeBtn,#motionBtn){font-size:0;min-width:32px}
+  header.site.spa-head[data-nav-fit="3"] :is(#themeBtn,#motionBtn)::before{font-size:13px;line-height:normal}
+  header.site.spa-head[data-nav-fit="3"] #themeBtn::before{content:"◐";content:"◐" / ""}
+  header.site.spa-head[data-nav-fit="3"] #motionBtn::before{content:"⏸";content:"⏸" / ""}
+  header.site.spa-head[data-nav-fit="3"] #motionBtn[aria-pressed="true"]::before{content:"▶";content:"▶" / ""}
 }
 header.site.spa-head nav.mainnav .nav-more{position:relative}
 header.site.spa-head nav.mainnav .nav-more summary{list-style:none;cursor:pointer;padding:7px 9px;border-radius:8px;font-size:14.5px;line-height:1.35;color:var(--hdr-ink2)}
