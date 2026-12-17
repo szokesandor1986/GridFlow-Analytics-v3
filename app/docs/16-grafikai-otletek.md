@@ -31,3 +31,20 @@ csak pontosan egy órával korábbi, azonos lefedettségű adatból. A day-ahead
 A nyitóoldal és a menü a v2 elrendezését követi. A részletes rendszerállapot, az összetevők és a napi lefolyás a Figyelő alatti
 „További elemzések” blokkban van. Az „Előretekintés és tartalékok” blokk (`assets/gfoutlook.js`) csak akkor látszik, ha van `outlook.json`;
 ezt a v2 `outlook.py` készítené, ami még nincs a v2 `main` ágán.
+
+## Animált jelenet: „Egy nap mozgásban” (`assets/gfscene.js`, 2026-12-17)
+
+A tulajdonos a referenciaoldalak animált grafikáit kérte. Megnéztük, milyen mozgásokat használnak (forgó turbinák, füst, világító ablakok,
+vezetéken futó energia, napszak-lejátszás, lüktető frekvenciajel); a jelenet, a rajzok és a kód saját készítés.
+
+- Az utolsó 24 közölt óra lejátszása; órát a csúszkával is lehet választani, a lejátszás megállítható, képernyőn kívül megáll.
+- A számok a `GFSystem.model()`-ből és a `GFDay.hourlyPrice()`-ból jönnek. A forgás, a füst, a panelek fénye, az ablakok és a pontok
+  sűrűsége ezekhez igazodik (nem méretarányos). A nap helye számított, a felhő díszítés. Hiányzó adatnál az elem áll.
+- A „Mozgás” kapcsoló és a `prefers-reduced-motion` esetén álló kép, lejátszás nélkül.
+- A fejléc frekvenciavonalán lüktető pont és végigfutó fénycsík (csak engedélyezett mozgásnál).
+
+## Ha az ENTSO-E nem ad adatot (`scripts/fill_gaps.py`)
+
+2026-12-17 04:22-kor az ENTSO-E időtúllépést és 527/599-es hibát adott; a v2 gyűjtő a sikeres részekből írt új `engineer.json`-t, így a
+fogyasztás és a termelés eltűnt mindkét oldalról. A v3 építése azóta a teljesen hiányzó adatsorokat az előző közzétett fájlból, majd a
+történeti tárból pótolja, időbélyeg szerint, és a felület kiírja, melyik óráról van szó. A v2 gyűjtőjében a hiba még megvan.

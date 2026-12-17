@@ -695,6 +695,7 @@
     "Áttekintés": "Overview",
     "Mutatók": "Key figures",
     "Olcsó órák": "Cheap hours",
+    "Egy nap mozgásban": "A day in motion",
     "További elemzések: rendszerállapot, összetevők, napi lefolyás": "More analysis: system status, components, daily profile",
     "További témák": "More topics",
     "Ugrás a tartalomra": "Skip to content",
