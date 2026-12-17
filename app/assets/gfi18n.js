@@ -2744,6 +2744,87 @@
     [/^(\d{4}-\d{2}-\d{2}) napi átlag \(archívum\)$/, "$1 daily average (archive)"],
     [/^Talajszelvény, (.+?)\. ((?:\d+ cm: .+))$/, (m,n,rest) => "Soil profile, " + stationLabel(n) + ". " + rest.replace(/ V\/V % nedvesség/g, " V/V % moisture").replace(/nincs nedvességadat/g,"no moisture data").replace(/nincs hőmérséklet/g,"no temperature data")],
   );
+  // 10/A.10: valós (nem DEMO) adatnál megjelenő mondatok. Számfüggetlen minták, mert a konkrét számra kötött
+  // szótárbejegyzés a következő gyűjtésnél már nem illeszkedik. Teszt: tests/test_i18n_realdata.js.
+  {
+    const N = "([+−\\-]?\\d[\\d.,\\u00a0\\u202f]*)";
+    const re = (s) => new RegExp("^" + s + "$");
+    const age = (unit) => (/^perc/.test(unit) ? " min" : " h");
+    // A kiesés hátralévő ideje (GFOutage.rel); a sor végén áll, a többi rész már lefordítva érkezhet.
+    const relEN = (s) => s
+      .replace(/kb\. (\d+) óra múlva véget ér/g, "ends in about $1 h")
+      .replace(/kb\. (\d+) nap múlva véget ér/g, "ends in about $1 days")
+      .replace(/1 órán belül véget ér/g, "ends within 1 hour")
+      .replace(/véget ért/g, "ended");
+    const errorText = (s) => s
+      .replace(/időkeret \((\d+) s\) lejárt, kihagyott lekérdezések: (\d+)/g, "time limit ($1 s) reached, queries skipped: $2")
+      .replace(/az időkeret lejárt, kihagyott kérések: (\d+)/g, "time limit reached, requests skipped: $1");
+    patterns.unshift(
+      [/^(?:\(Imax (.+?) A\) )?– a legnagyobb megengedett terhelés\.$/, (m, a) => (a ? "(Imax " + a + " A) " : "") + "– the maximum permitted loading."],
+      [/^ugyanerről az erőműről:$/, "on the same plant:"],
+      [/^ugyanerről az erőműről: (.+) \(más bontásban közli, nem adjuk össze\)$/, "on the same plant: $1 (reported with a different breakdown; not added up)"],
+      [/^nem elérhető, (.+) \(más bontásban közli, nem adjuk össze\)$/, "unavailable, $1 (reported with a different breakdown; not added up)"],
+      [/^\+ (\d+) további közlés nem fér ki az ábrára\.$/, "+ $1 more notices do not fit on the chart."],
+      [/^Egyenes vonal köti össze az elem két végpontját, .+? kiesett eleme\. Nem rajzolható \(a végpont helye nem biztos\): (.+)\.$/,
+        "A straight line connects the two end points of the element; its colour is tight, medium or wider according to the RAM/Fmax ratio; the dashed line is the failed element of the selected contingency case. Not drawn (end-point location uncertain): $1."],
+      [/^A listában szereplő elemek végpontjait nem tudjuk biztosan elhelyezni a térképen(?:: (.+))?\.$/,
+        (m, list) => "The end points of the listed elements cannot be placed on the map with certainty" + (list ? ": " + list : "") + "."],
+      [/^ENTSO-E egység$/, "ENTSO-E unit"],
+      [/^nincs hozzá erőmű a nyilvántartásban$/, "no matching plant in the register"],
+      [/^Hibák: (.*)$/, (m, rest) => "Errors: " + errorText(rest)],
+      [/^(?:Forrás|Source): (.+) \(nem valós idejű\)$/, "Source: $1 (not real time)"],
+      [re("(Valós adat|Elavult adat), frissítve " + N + " (perce|órája)"),
+        (m, kind, n, unit) => (kind === "Valós adat" ? "Live data" : "Stale data") + ", updated " + n + age(unit) + " ago"],
+      [re("Késő forrásadat, a forrás " + N + " (perc|óra) késéssel közöl"), (m, n, unit) => "Delayed source data, reported " + n + age(unit) + " late"],
+      [re("Nem közölt rész " + N + " MW \\(számított\\)"), "Unreported part $1 MW (calculated)"],
+      [re("Nem közölt rész \\(számított\\): " + N + " MW( \\(számított különbözet\\))?"),
+        (m, n, diff) => "Unreported part (calculated): " + n + " MW" + (diff ? " (calculated difference)" : "")],
+      [/^nem közölt rész = fogyasztás − közölt termelés − nettó import \(kis termelők, háztartási napelemek, veszteség\)$/,
+        "unreported part = demand − reported generation − net import (small producers, household solar, losses)"],
+      [re("nettó " + N + " MW (import|export)"), "net $1 MW $2"],
+      [re("([▨◇●○]) esti rámpa " + N + " MW / (\\d+) óra"), "$1 evening ramp $2 MW / $3 h"],
+      [re("A kiválasztott napon (?:a mért fogyasztás legnagyobb óránkénti átlaga " + N + " MW \\((.+?)\\)|mért fogyasztás nincs)" +
+          "(?:; a day-ahead ár óránkénti átlaga " + N + " €/MWh, legalacsonyabb " + N + ", legmagasabb " + N + " €/MWh \\((\\d+) óra\\))?\\."),
+        (m, max, at, avg, lo, hi, n) => "On the selected day " + (max ? "the highest hourly average of measured demand is " + max + " MW (" + at + ")" : "there is no measured demand") +
+          (avg ? "; the hourly average day-ahead price is " + avg + " €/MWh, lowest " + lo + ", highest " + hi + " €/MWh (" + n + " hours)" : "") + "."],
+      [re("Az esti nettó terhelés-emelkedés " + N + " MW (\\d\\d:\\d\\d) és (\\d\\d:\\d\\d) között \\(átlag " + N + " MW/h\\), nagyobb, mint az előző (\\d+) teljes nap bármelyikén\\."),
+        "The evening net-load rise is $1 MW between $2 and $3 (average $4 MW/h), larger than on any of the previous $5 complete days."],
+      [re("A napenergia részaránya (\\d\\d:\\d\\d)-kor " + N + " % a jelentett termelésben, ez magasabb, mint az előző (\\d+) napon\\."),
+        "The share of solar in reported generation is $2 % at $1, higher than on the previous $3 days."],
+      [/^A nettó import iránya (\d+) alkalommal vált; (\d\d:\d\d)-tól (import|export) irányú\.$/,
+        "The direction of net flow changes $1 times; from $2 it is $3."],
+      [re("Napi terhelés, termelés és ár, (.+?): (?:a mért fogyasztás legnagyobb óránkénti átlaga " + N + " MW|mért fogyasztás nincs)" +
+          "(?:; esti rámpa " + N + " MW három óra alatt \\((.+?)\\))?(?:; negatív ár is van, legalacsonyabb " + N + " €/MWh)?\\."),
+        (m, day, max, ramp, quality, neg) => "Daily load, generation and price, " + day.replace(/^(\d{1,2})\. (\d{1,2})\.$/, (x, mo, d) => +d + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][mo - 1]) + ": " +
+          (max ? "the highest hourly average of measured demand is " + max + " MW" : "there is no measured demand") +
+          (ramp ? "; evening ramp " + ramp + " MW in three hours (" + t(quality) + ")" : "") +
+          (neg ? "; there is also a negative price, the lowest being " + neg + " €/MWh" : "") + "."],
+      [/^(?:A rangsor Magyarországot, a szomszédokat és a nagy rendszereket mutatja \((\d+) további zóna az országválasztóval nézhető meg\)\. )?Az átlag a kiválasztott időablak azon óráiból készül, amelyekre az adott országnál a termelés minden közölt típusa megvan, .+ nincs benne\.$/,
+        (m, hidden) => (hidden ? "The ranking shows Hungary, its neighbours and the large systems (" + hidden + " more zones are available from the country selector). " : "") +
+          "The average uses the hours of the selected time window for which every reported generation type of the country is present, weighted by generation (less accurate for countries with lower operator coverage). The factors are the same everywhere, so differences between countries come only from the generation mix; the effect of electricity trade (imports) is not included."],
+      [/^(aFRR|mFRR): az ENTSO-E erre az időszakra nem közölt aktivált teljesítményt \(GL EB 12\.3\.E aggregált ajánlatok\)\.$/,
+        "$1: ENTSO-E reported no activated power for this period (GL EB 12.3.E aggregated bids)."],
+      [/^(aFRR|mFRR): az aktivált energia ára nem érhető el \(17\.1\.F\)\.$/, "$1: the price of activated energy is unavailable (17.1.F)."],
+      [/^(.+)\. Ezek nem nullával szerepelnek, hanem hiányoznak; ha törzszóna hiányzik, a területi érték is üres marad\.$/,
+        "$1. These are not shown as zero; they are missing. If a core zone is missing, the area value also stays empty."],
+      [re("(.+) \\(a gyűjtéskor " + N + " órája\\) ·"), (m, d, n) => anyDate(d) + " (" + n + " hours old at collection) ·"],
+      [/^(\d+) ismeretlen állomásazonosító az adatokban \(nincs a getstations listában\), kihagyva\.$/,
+        "$1 unknown station IDs in the data (not in the getstations list), skipped."],
+      // A közlés indoka több soros lehet, ezért [\s\S].
+      [re("nem elérhető a\\(z\\) " + N + " (GWh(?:/nap)?|MW)-ból · ([\\s\\S]+)"),
+        (m, n, unit, rest) => "unavailable out of " + n + " " + unit.replace("/nap", "/day") + " · " + relEN(rest).replace(/(^|· )Ok: /, "$1Reason: ")],
+      [/^Részben hiányos adat$/, "Partial data"],
+      [re("A nyári esti rámpa (\\d{4}) és (\\d{4}) között " + N + " MW/h-ról " + N + " MW/h-ra nőtt\\.( Az elemzés együtt mutatja a naperőművi termelést, a maradék terhelést, a negatív árú órákat és az importot\\.)?"),
+        (m, y1, y2, v1, v2, tail) => "The summer evening ramp increased from " + v1 + " to " + v2 + " MW/h between " + y1 + " and " + y2 + "." +
+          (tail ? " The analysis brings together solar generation, residual load, negative-price hours and imports." : "")],
+      [re("A nyári esti rámpa (\\d{4})-ban " + N + " MW/h volt\\."), "The summer evening ramp was $2 MW/h in $1."],
+    );
+    // Általános végződések: a meglévő, pontosabb minták után.
+    patterns.push(
+      [re("(.+) \\(" + N + " (perce|órája)\\)"), (m, x, n, unit) => x + " (" + n + age(unit) + " ago)"],
+      [/^(.+) – (friss|késik|régi|nincs adat)$/, (m, name, state) => stationLabel(name) + " – " + { friss: "fresh", "késik": "late", "régi": "old", "nincs adat": "no data" }[state]],
+    );
+  }
   const known = (k) => Object.hasOwn(en, k) || patterns.some(([p]) => p.test(k));
   const t = (key) => {
     if (lang !== "en") return key;

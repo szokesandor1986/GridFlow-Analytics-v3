@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-17 · 10/A.10 – Angol fordítás a valós adatnál megjelenő mondatokra
+
+- **Probléma:** a nyelvi audit DEMO adaton fut, ezért nem látta azokat a mondatokat, amelyek csak valós adatnál jelennek meg (kiesési közlések, adatállapot, másnapi összefoglaló, CNEC-térkép magyarázata, aszályállomások, gáztárolói közlések). Ezek az angol nézetben magyarul maradtak.
+- **Javaslat és miért:** számfüggetlen minták a `gfi18n.js`-ben, mert a konkrét számra kötött szótárbejegyzés a következő gyűjtésnél már nem illeszkedik. A mondatok több modulban keletkeznek; egy helyen, teszttel rögzítve kisebb a beavatkozás, mint modulonként átírni őket. Új szövegeknél továbbra is a modulon belüli `tr(hu, en)` az elsődleges.
+- **Megvalósítva:** `assets/gfi18n.js`: új mintablokk (10/A.10) a fenti mondatokra, a kiesés hátralévő idejére és az angol feliratban magyarul maradt „12. 17.” dátumra. Tulajdonnevek (erőművek, szabályozási központok) és a közlők saját, angol nyelvű indoklásai változatlanok. A magyar szöveg nem változott, a „részleges fordítás” jelzés marad. Új teszt: `tests/test_i18n_realdata.js` (39 mondat, a `run_tests.sh`-ba is felvéve).
+- **Teszt és határ:** angol nézet valós adattal (a v2 nyilvános pillanatképei, csak memóriában), valódi Chrome (Windows), 0 oldalhiba: a „csak valós adatnál” magyarnak jelölt szövegek száma 60-ról 36-ra csökkent; a mondatgyanús maradékban erőmű- és egységneveket találtam. Ez szűrőn alapuló vizsgálat, nem teljes átolvasás: ékezet nélküli, egyszavas magyar feliratot nem feltétlenül jelez. Futtatva: az összes `tests/test_*.js` (0 bukás); `browser_gridflow.py`, `browser_gfoutlook.py`, `lang_audit.py` (EN/HU 1440 sötét és világos, EN 390 világos, HU 320 sötét) exit 0; a dátumjavítás után ebből a Node-tesztek, a `browser_gridflow.py` és az EN 1440 sötét audit futott újra. **Nem igazolt:** a CI eredménye; más napok adataiban előforduló, most meg nem jelent mondatok; képernyőképes átnézés nem készült.
+- **Következő feladat:** a CI kiértékelése; a tulajdonosra váró döntések (PR #13 egyesítése, v3 előnézet frissítése).
+
 ### 2026-12-17 · 10/E.4 – Kereshető hálózatielem-lista a térkép adatlapján
 
 - **Probléma:** a térkép alatti adatlapon egyetlen legördülőben 708 elem és egy üres sor volt (26 alállomás, 682 vezetékszakasz). A szakaszok neve „220 kV · AT · 57” alakú, az alállomások a lista végén voltak, keresni nem lehetett.
