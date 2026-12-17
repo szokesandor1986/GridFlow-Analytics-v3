@@ -79,6 +79,8 @@
 <link rel="stylesheet" href="assets/gfsolarday.css">
 <link rel="stylesheet" href="assets/gfrendszer.css">
 <link rel="stylesheet" href="assets/gfhero.css">
+<link rel="stylesheet" href="assets/gfoutlook.css">
+<script src="assets/gfoutlook.js" defer></script>
 <script src="assets/gfnetwork-inspector.js"></script>
 <script src="assets/gfnetwork-modes.js"></script>
 <script src="assets/gfiso-substation.js"></script>
@@ -99,6 +101,8 @@
 <script src="assets/gfengineering.js"></script>
 <script src="assets/gfmap-replay.js"></script>
 <script src="assets/gfnow.js"></script>
+<link rel="stylesheet" href="assets/gfpulse.css">
+<script src="assets/gfpulse.js"></script>
 <script src="assets/gfspa.js"></script>
 </head>
 <body data-section="spa" data-page="index.html" data-static>
@@ -112,19 +116,15 @@
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="gf-menu">Menü</button>
     <nav class="mainnav" id="gf-menu" aria-label="Fejezetek">
       <ul>
-        <li><a href="#most">Rendszerkép</a></li>
+        <li><a href="#most">Áttekintés</a></li>
         <li><a href="#eromuvek">Erőművek</a></li>
-        <li><a href="#piac">Energiapiac</a></li>
+        <li><a href="#piac">Piac és határok</a></li>
         <li><a href="#halozat">Hálózat</a></li>
+        <li><a href="#idojaras">Időjárás</a></li>
+        <li><a href="#gaz">Földgáz</a></li>
         <li><a href="#elemzesek">Elemzések</a></li>
         <li><a href="#adattar">Adattár</a></li>
-        <li class="nav-more"><details><summary>További témák</summary>
-          <ul class="nav-context" aria-label="Kapcsolódó témák">
-            <li><a href="#idojaras">Időjárás</a></li>
-            <li><a href="#gaz">Földgáz</a></li>
-            <li><a href="#modszertan">Módszertan</a></li>
-          </ul>
-        </details></li>
+        <li><a href="#modszertan">Módszertan</a></li>
       </ul>
     </nav>
     <span class="hdr-live" id="hdrLive" aria-live="off"></span>
@@ -182,11 +182,13 @@
     <header class="sec-head"><h2 id="h-piac">Piac és határok</h2><p class="sec-sub">Mennyibe kerül a villamos energia Magyarországon és a szomszédos zónákban, és mennyi lép át a határokon.</p></header>
     <header class="sub-head"><h3>Day-ahead ár Európában és a magyar határokon</h3></header>
     <div id="prHost"><p class="hint">Az árak betöltése…</p></div>
+    <section id="gfPriceCal" data-i18n-ignore hidden></section>
     <details class="mod-fold" open><summary>Európa: árak, termelés és trendek<small>55 zóna, havi trendek, napenergia, kacsagörbe</small></summary>
       <div class="mod" data-notitle data-hide="#cFmap" data-nav data-src="europa.html"></div></details>
     <details class="mod-fold" open><summary>Határkeresztező áramlások részletesen<small>határonként, egyvonalas séma</small></summary>
       <div class="mod" data-notitle data-hide="#heroCard,#cHuPrice,#schCard" data-src="hatarok.html"></div></details>
     <details class="mod-fold"><summary>Nemzetközi összehasonlítás<small>országok táblázata és rangsora</small></summary><div class="mod" data-notitle data-src="nemzetkozi.html"></div></details>
+    <section id="gfOutlook" data-i18n-ignore hidden></section>
   </section>
 
   <section id="halozat" class="spa-sec" aria-labelledby="h-halozat">

@@ -26,6 +26,8 @@ def open_page(browser, base, width, theme, motion):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.goto(base + "/", wait_until="networkidle")
+    page.wait_for_selector(".now-extra", state="attached")
+    page.evaluate("document.querySelectorAll('.now-extra, .now-extra details').forEach(d => { d.open = true; })")
     if page.locator("html").get_attribute("data-theme") != theme:
         page.locator("#themeBtn").click()
     assert page.locator("html").get_attribute("data-theme") == theme
@@ -122,6 +124,8 @@ def verify(browser, base, width, theme, motion, output):
 
     # a nézet megmarad újratöltés után
     page.reload(wait_until="networkidle")
+    page.wait_for_selector(".now-extra", state="attached")
+    page.evaluate("document.querySelectorAll('.now-extra, .now-extra details').forEach(d => { d.open = true; })")
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
     assert eng.locator('button[data-view="block"]').get_attribute("aria-pressed") == "true"

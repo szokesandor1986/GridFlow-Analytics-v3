@@ -178,22 +178,10 @@ details.mod-fold>.mod{padding:0 16px 14px}
 
 
 /* Visual refinement: scoped to the existing overview, no chart or map geometry changes. */
-.spa-now .dash-top{gap:16px 28px;padding:clamp(16px,2vw,26px)}
-.spa-now .dash-top h1{max-width:24ch;line-height:1.16;letter-spacing:-.025em}
-.spa-now .dash-top .now-lead{line-height:1.6}
-.spa-now .dash-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
-.spa-now .dash-kpis>div{min-width:0;padding:16px;border-radius:8px}
-.spa-now .dash-kpis dd{font-size:clamp(24px,2.4vw,32px);line-height:1.15;overflow-wrap:anywhere}
-.spa-now .dash-kpis dt{line-height:1.4}
-.spa-now .dash-kpis dt small{line-height:1.45}
 .spa-now .dash-anchors a{min-height:36px;display:inline-flex;align-items:center;line-height:1.3}
 .spa-now .dash-anchors a:focus-visible,.spa-now button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .spa-now .dash-map .now-ctl{flex-wrap:wrap;row-gap:8px}
 @media(max-width:600px){
-  .spa-now .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .spa-now .dash-kpis>div{padding:12px 10px}
-  .spa-now .dash-kpis dd{font-size:clamp(20px,5vw,26px)}
-  .spa-now .dash-kpis dd small{display:inline-block;margin-left:4px}
   .spa-now .dash-map{padding:10px}
 }
 @media(max-width:340px){.spa-now .dash-kpis{grid-template-columns:minmax(0,1fr)}}
@@ -236,8 +224,6 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 .spa-now .now-system-panel{padding:clamp(12px,2vw,22px);margin:14px 0;min-width:0}
 .spa-now .now-system-panel .dt-pano{min-width:0;width:100%;margin-top:12px}
 .spa-now .dash-map{scroll-margin-top:160px}
-.spa-now .dash-kpis>div{border-top:2px solid var(--panel-line)}
-.spa-now .dash-kpis>div:nth-child(-n+3){border-top-color:var(--brass)}
 @media(max-width:600px){.spa-now .now-map-heading{margin-bottom:10px}}
 
 /* Stage 04B: calculated technical indicators, scoped to overview. */
@@ -286,9 +272,6 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 
 /* 04G mobile audit: compact existing heading and legend without hiding information. */
 @media(max-width:600px){
- .spa-now .dash-top{padding:12px;gap:8px}
- .spa-now .dt-title h1{font-size:clamp(20px,5.5vw,25px);line-height:1.15;margin-bottom:6px}
- .spa-now .now-lead{font-size:12px;line-height:1.35;margin-block:4px}
  .spa-now .gm-legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;line-height:1.3}
  .spa-now .gm-legend li{margin:0}
  .spa-now .now-ctl-h{font-size:11px;line-height:1.3}
@@ -322,18 +305,9 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 #pmChart .dl,#pmChart .yl{font-size:12px}
 
 /* Rendszerkép: az eltérő adatórák közvetlenül a megfelelő mutató mellett. */
-.spa-now .dash-top{grid-template-columns:1.55fr minmax(0,1fr);gap:10px 24px;padding:14px 18px}
-.spa-now .dash-top h1{max-width:none;font-size:clamp(21px,2.1vw,30px);margin:0 0 6px}
-.spa-now .now-when{margin:0;font-size:14px;font-variant-numeric:tabular-nums}
-.spa-now .now-when small{display:block;color:var(--ink2);font-size:12px;margin-top:3px}
-.spa-now .now-when .lag{color:var(--borange);font-weight:600}
 .spa-now .dt-fv{font-size:26px}
 .spa-now .dt-spark{height:34px;margin-top:2px}
 .spa-now .dt-spark path{fill:none;stroke:var(--link);stroke-width:1.5;stroke-linejoin:round}
-.spa-now .dash-kpis{gap:8px;margin-top:8px}
-.spa-now .dash-kpis>div{padding:10px 12px;display:flex;flex-direction:column}
-.spa-now .dash-kpis dd{margin-top:auto;padding-top:6px}
-.spa-now .dash-kpis dt small{line-height:1.25}
 .spa-now .now-detail{margin:8px 0;padding:0 14px}
 .spa-now .now-detail[open]{padding-bottom:14px}
 .spa-now .now-detail>summary{font-size:16px;padding:10px 0}
@@ -343,15 +317,10 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .spa-now .now-map-heading h2{font-size:21px;margin:0}
 .spa-now .map-replay{padding:8px 10px;margin:8px 0}
 @media(max-width:850px){
-  .spa-now .dash-top{grid-template-columns:minmax(0,1fr);padding:12px}
-  .spa-now .dt-freq{border-top:1px solid var(--grid);padding-top:8px}
   .spa-now .dt-spark{height:28px}
-  .spa-now .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .spa-now .dash-kpis>div{padding:9px}
   .spa-now .dash-anchors a{font-size:12px;padding:6px 9px}
   .spa-now #nowMapBox{padding:9px}
 }
-.spa-now .dash-kpis>div{gap:0}
 @media(min-width:1050px){
   .spa-now .now-map-heading{float:left;padding:7px 0}
   .spa-now .network-modes{justify-content:flex-end;margin:0 0 8px}
@@ -411,3 +380,8 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .gaslink-stats dd{margin:6px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
 @media(max-width:850px){.gaslink-grid,.gaslink-stats{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.gaslink{padding:10px}}
+
+.spa-now .dash-kpis>div:nth-child(-n+3){border-top:2px solid var(--brass)}
+.now-extra{margin-top:12px}.now-extra>summary{cursor:pointer;padding:12px 16px}
+.spa-now .now-when small{display:block;margin-top:3px}.spa-now .now-when .lag{color:var(--borange);font-weight:600}
+@media(min-width:1101px){header.site.spa-head .gftools{white-space:nowrap}html[lang="en"] header.site.spa-head nav.mainnav a{padding:7px 5px;font-size:13px}html[lang="en"] header.site.spa-head .gfbar{gap:10px 12px}}

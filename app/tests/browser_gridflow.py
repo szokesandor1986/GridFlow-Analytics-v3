@@ -23,6 +23,8 @@ def check(browser, url, width, theme):
     p.goto(url + "index.html?demo&lang=en")
     loc = p.locator
     p.wait_for_selector(".network-inspector")
+    p.wait_for_selector(".now-extra", state="attached")
+    p.evaluate("document.querySelector('.now-extra').open = true")
     if loc("html").get_attribute("data-theme") != theme:
         loc("#themeBtn").click()
     assert loc("html").get_attribute("data-theme") == theme

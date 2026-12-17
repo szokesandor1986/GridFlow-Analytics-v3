@@ -32,7 +32,7 @@
     const panel = document.createElement("section");
     panel.className = "map-replay";
     panel.innerHTML = '<header><h3></h3><button type="button" class="switch"></button></header><div class="timeline" hidden><input type="date"><button type="button" class="play"></button><input type="range" min="0" step="1"></div><time></time><dl></dl><p></p>';
-    box.querySelector("#nowMap").before(panel);
+    box.append(panel);
     const get = selector => panel.querySelector(selector);
     const date = get('[type="date"]'), range = get('[type="range"]'), play = get(".play");
     const reader = GFHist.createReader();

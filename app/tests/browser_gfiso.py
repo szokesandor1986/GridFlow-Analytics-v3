@@ -25,6 +25,8 @@ def verify(browser, base, width, output):
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
     page.goto(base + "/index.html?demo&lang=hu", wait_until="networkidle")
+    page.wait_for_selector(".now-extra", state="attached")
+    page.evaluate("document.querySelector('.now-extra').open = true")
     select = page.locator(".gf-engineering select")
     select.scroll_into_view_if_needed()
     for value, cls, count, en_title, hu_title, compact in VIEWS:
@@ -77,6 +79,8 @@ def verify_parameters(browser, base, width, theme, motion, output):
     page.on("pageerror",lambda e: errors.append(str(e)))
     page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
     page.goto(base+"/index.html?demo&lang=hu")
+    page.wait_for_selector(".now-extra", state="attached")
+    page.evaluate("document.querySelector('.now-extra').open = true")
     if page.locator("html").get_attribute("data-theme")!=theme:
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
