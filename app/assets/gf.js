@@ -334,7 +334,7 @@
    A mobil menünél (≤1100 px) nincs mit mérni, ott a jelölés törlődik. */
 (function () {
   "use strict";
-  if (typeof document.querySelector !== "function" || typeof window.addEventListener !== "function") return; // nem böngésző (egységteszt): nincs fejléc
+  if (typeof document.querySelector !== "function" || typeof window.addEventListener !== "function" || typeof requestAnimationFrame !== "function") return; // nem böngésző (egységteszt): nincs fejléc
   var raf = 0;
   function rows(ul) {
     var tops = {}, n = 0;
