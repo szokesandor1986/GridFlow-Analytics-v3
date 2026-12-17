@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind"]
+WITH_TOUR = ["wind", "hydro"]
 ALL = ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]
 ACC = "áéíóöőúüű"
 
@@ -37,6 +37,80 @@ def open_page(browser, base, width, theme, motion):
 
 def no_overflow(page, what):
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (what, "oldal-túlcsordulás")
+
+
+def verify_generic(page, eng, tech, width, theme, motion, output, tag):
+    """Minden jelenetre közös ellenőrzés (a szélerőműnek van külön, kivitelváltós vizsgálata)."""
+    eng.locator("select").select_option(tech)
+    eng.locator('button[data-view="tour"]').click()
+    tr = eng.locator(".tr")
+    tr.wait_for()
+    n = tr.locator(".tr-dot").count()
+    assert 6 <= n <= 10, (tech, n)
+    refs = page.evaluate("""() => { const out = new Set(); document.querySelectorAll('.tr-svg .w, .tr-svg .bw, .tr-svg .ground').forEach(e => { const m = /url\\(["']?#([^"')]+)/.exec(getComputedStyle(e).fill); if (m) out.add(m[1]); }); return [...out].map(id => [id, !!document.getElementById(id)]); }""")
+    assert refs and all(ok for _, ok in refs), (tech, "hiányzó színátmenet", refs)
+    titles, boxes = [], set()
+    for i in range(n):
+        tr.locator(".tr-dot").nth(i).click()
+        assert tr.locator(".tr-kick").inner_text().startswith(f"{i + 1} / {n}"), (tech, i)
+        assert tr.locator("svg.tr-svg [data-p].on").count() >= 1, (tech, i)
+        titles.append(tr.locator(".tr-title").inner_text())
+        page.wait_for_timeout(950 if motion else 50)
+        boxes.add(tr.locator("svg.tr-svg").get_attribute("viewBox"))
+        if output and width in (390, 1440) and theme == "dark" and motion and not tr.evaluate("e => e.classList.contains('x')"):
+            eng.screenshot(path=output / f"tour-{tech}-hu-{width}-{i + 1}.png", animations="disabled")
+    assert len(set(titles)) == n, (tech, "a lépéscímek nem egyediek", titles)
+    assert len(boxes) >= n - 2, (tech, "a kamera nem mozog lépésenként", boxes)
+    assert tr.locator('[data-k="next"]').inner_text().startswith("Elölről")
+    # csúszka: a kijelzés és a számolt érték követi; a legkisebb állásnál a gép áll
+    rng = tr.locator('[data-k="v"]')
+    mn, mx = rng.get_attribute("min"), rng.get_attribute("max")
+    tr.locator(".tr-dot").nth(4).click()
+    before = tr.locator('[data-k="calc"]').inner_text()
+    rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mx)
+    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), "110"), tr.locator('[data-k="vv"]').inner_text()
+    assert tr.locator('[data-k="calc"]').inner_text() != before, (tech, "a csúszka nem változtat a számoláson")
+    rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mn)
+    assert "áll" in tr.locator('[data-k="calc"]').inner_text(), (tech, "legkisebb állásnál nem áll a gép", tr.locator('[data-k="calc"]').inner_text())
+    rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", rng.get_attribute("value") or "70")
+    # mozgás: lejátszva fut, szünetre áll; csökkentett mozgásnál nincs animáció
+    pause = tr.locator('[data-k="pause"]')
+    if motion:
+        assert pause.get_attribute("aria-pressed") == "false"
+        assert tr.locator(".air").first.evaluate("e => getComputedStyle(e).animationName") != "none"
+    else:
+        for sel in (".air", ".bsx", ".pole"):
+            assert tr.locator(sel).first.evaluate("e => getComputedStyle(e).animationName") == "none", (tech, sel)
+    no_overflow(page, tech + " magyar")
+    box = tr.bounding_box()
+    assert box["x"] >= -1 and box["x"] + box["width"] <= width + 1, (tech, "a kártya kilóg", box)
+    # nézetváltás és nyelv: az állapot megmarad, angolul nincs magyar maradék
+    tr.locator(".tr-dot").nth(2).click()
+    eng.locator('button[data-view="iso"]').click()
+    assert eng.locator(".tr").count() == 0
+    eng.locator('button[data-view="tour"]').click()
+    tr = eng.locator(".tr")
+    assert tr.locator(".tr-kick").inner_text().startswith(f"3 / {n}"), (tech, tr.locator(".tr-kick").inner_text())
+    page.evaluate("GFI18n.set('en')")
+    tr = eng.locator(".tr")
+    tr.wait_for()
+    assert tr.locator(".tr-kick").inner_text().startswith(f"3 / {n}")
+    for i in range(n):
+        tr.locator(".tr-dot").nth(i).click()
+        text = tr.inner_text() + " " + tr.evaluate("e => [...e.querySelectorAll('svg text, .tr-inset')].map(t => t.textContent).join(' ')")
+        assert not hungarian(text), (tech, i, hungarian(text)[:8])
+    assert tr.locator('[data-k="next"]').inner_text().startswith("Start over")
+    assert tr.locator("svg.tr-svg").get_attribute("aria-label").startswith("Animated")
+    assert tr.locator(".tr-dot").first.get_attribute("aria-label") == "Step 1"
+    no_overflow(page, tech + " angol")
+    if output and width in (390, 1440) and theme == "dark" and motion:
+        tr.locator(".tr-dot").nth(4).click()
+        page.wait_for_timeout(1100)
+        eng.screenshot(path=output / f"tour-{tech}-en-{width}.png", animations="disabled")
+    page.evaluate("GFI18n.set('hu')")
+    eng.locator(".tr").wait_for()
+    assert eng.locator('button[data-view="tour"]').inner_text() == "Vezetett animáció"
+    eng.locator('button[data-view="iso"]').click()
 
 
 def verify(browser, base, width, theme, motion, output):
@@ -193,6 +267,9 @@ def verify(browser, base, width, theme, motion, output):
     assert eng.locator('button[data-view="tour"]').get_attribute("aria-pressed") == "true"
     eng.locator(".tr").wait_for()
     eng.locator('button[data-view="iso"]').click()
+
+    for other in [t for t in WITH_TOUR if t != "wind"]:
+        verify_generic(page, eng, other, width, theme, motion, output, tag)
 
     assert not errors, errors
     ctx.close()

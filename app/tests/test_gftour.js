@@ -7,7 +7,7 @@ const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, I
 ctx.GF = { esc: s => String(s), nf: x => String(x),
   numberFormatter: o => ({ format: v => new Intl.NumberFormat(ctx.GFI18n && ctx.GFI18n.language === "en" ? "en-GB" : "hu-HU", o).format(v) }) };
 vm.createContext(ctx);
-["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
+["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
 const T = ctx.GFTour, P3 = ctx.GFPlants3;
 let n = 0, fail = 0;
 function ok(c, m) { n++; if (!c) { fail++; console.log("  HIBA " + m); } }
@@ -45,6 +45,32 @@ ok(typeof T.mount === "function" && T.mount({}, { scene: "nincs-ilyen" }) === nu
 const ACC = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/;
 const text = h => String(h).replace(/<[^>]*>/g, " ");
 
+console.log("[minden jelenet: lépések, kamera, kiemelt elemek, kétnyelvűség]");
+function samples(sc) { const P = sc.param, out = new Set([P.min, P.def, P.max, (P.min + P.max) / 2, P.min + P.step]); return [...out].map(v => Math.min(P.max, Math.max(P.min, v))); }
+for (const id of Object.keys(SC)) {
+  const sc = SC[id];
+  ok(sc.camBase > 0 && sc.cam && sc.cam.all && typeof sc.svg === "function" && typeof sc.steps === "function" && typeof sc.apply === "function" && sc.param && sc.param.max > sc.param.min, `${id}: a jelenet minden kötelező mezője megvan`);
+  const asp = sc.cam.all[2] / sc.cam.all[3];
+  ok(Object.entries(sc.cam).every(([k, c]) => c.length === 4 && Math.abs(c[2] / c[3] - asp) < 0.01), `${id}: minden kamera azonos képarányú (nincs torzulás repülés közben)`);
+  for (const lang of ["hu", "en"]) for (const variant of (sc.variants ? sc.variants.map(x => x.id) : [""])) for (const v of samples(sc)) {
+    ctx.GFI18n = { language: lang };
+    const S = sc.steps({ v, variant, i: 0, paused: false }), svg = sc.svg(), tag = `${id}/${lang}/${variant}/${v}`;
+    const ids = new Set([...svg.matchAll(/data-p="([a-z]+)"/g)].map(m => m[1]));
+    ok(S.length >= 6 && S.length <= 10, `${tag}: 6–10 lépés (${S.length})`);
+    ok(S.every(st => st.on.length && st.on.every(i => ids.has(i))), `${tag}: minden kiemelt elem létezik a rajzon`);
+    ok(S.every(st => sc.cam[st.cam]), `${tag}: minden lépés kamerája létezik`);
+    ok(S.every(st => st.title && st.kick && st.text && st.calc), `${tag}: nincs üres szövegmező`);
+    ok(S.every(st => !st.inset || (sc.insets || []).some(o => o.id === st.inset)), `${tag}: az inset-hivatkozások léteznek`);
+    ok(S.every(st => !/NaN|undefined|Infinity/.test(st.title + st.text + st.calc)), `${tag}: nincs NaN / undefined a szövegben`);
+    ok(new Set(S.map(st => st.title)).size === S.length, `${tag}: minden lépés címe egyedi`);
+    if (lang === "en") ok(![svg, sc.aria(), sc.src(), ...S.flatMap(st => [st.title, st.kick, text(st.text), text(st.calc)]), ...(sc.insets || []).map(o => text(o.html({ v })))].some(t => ACC.test(t)), `${tag}: angolul nincs magyar ékezetes betű`);
+  }
+  ctx.GFI18n = { language: "hu" };
+  const h = SC[id].steps({ v: SC[id].param.def, variant: sc.variants ? sc.variants[0].id : "" }), e = (ctx.GFI18n = { language: "en" }, SC[id].steps({ v: SC[id].param.def, variant: sc.variants ? sc.variants[0].id : "" }));
+  ok(h.every((st, i) => st.title !== e[i].title && st.text !== e[i].text && st.kick !== e[i].kick), `${id}: mindkét nyelven más a szöveg`);
+  ctx.GFI18n = { language: "hu" };
+}
+
 console.log("[szélerőmű: lépések, kamera, kiemelt elemek, mindkét kivitel és nyelv]");
 function stepsFor(lang, variant, v) { ctx.GFI18n = { language: lang }; return SC.wind.steps({ v, variant, i: 0, paused: false }); }
 for (const lang of ["hu", "en"]) for (const variant of ["gear", "direct"]) for (const v of [0, 3, 9, 14, 30]) {
@@ -71,6 +97,26 @@ ok(p14.pitch > 0.05 && c14.includes(Math.round(p14.pitch) + "°") && /rated powe
 ok(/stopped/.test(text(stepsFor("en", "gear", 30)[7].calc)) && /áll/.test(text(stepsFor("hu", "gear", 30)[7].calc)), "25 m/s felett a szabályozás-lépés leállást mutat, mindkét nyelven");
 ctx.GFI18n = { language: "hu" };
 ok(SC.wind.param.fmt(7.5).endsWith("m/s") && SC.wind.param.min === 0 && SC.wind.param.max === 30, "a csúszka 0–30 m/s, a kijelzés mértékegységgel");
+
+console.log("[vízerőmű: fizika és szöveg]");
+const h0 = T.hydroPhysics(0), h70 = T.hydroPhysics(70), h110 = T.hydroPhysics(110), h10 = T.hydroPhysics(10);
+ok(T.has("hydro") && SC.hydro.id === "hydro", "a vízerőmű-jelenet regisztrálva van");
+ok(h0.el === 0 && h0.hyd === 0 && h0.rpm === 0 && h0.off, "nulla vízhozam: nincs teljesítmény, a gép áll");
+ok(h10.off && h10.el === 0 && h10.hyd > 0, "a legkisebb üzemi hozam alatt a gép áll, de a hidraulikus teljesítmény nem nulla");
+const hyd70 = 1000 * 9.81 * 70 * 9 / 1e6;
+ok(Math.abs(h70.hyd - hyd70) < 1e-9 && Math.abs(h70.el - 0.9 * hyd70) < 1e-9, "P = η · ρ · g · Q · H (70 m³/s, 9 m, η = 0,90)");
+ok(Math.abs(h70.el + h70.loss - h70.hyd) < 1e-9 && h70.loss > 0, "a hidraulikus teljesítmény = villamos + veszteség");
+ok(h70.el < h110.el && Math.abs(T.hydroPhysics(110).el / T.hydroPhysics(55).el - 2) < 1e-9, "a teljesítmény a vízhozammal egyenesen arányos");
+ok(Math.abs(T.hydroPhysics(70, 12).el / h70.el - 12 / 9) < 1e-9, "a teljesítmény az eséssel egyenesen arányos");
+ok(h70.rpm === 75 && Math.abs(h70.f - 50) < 1e-9, "a fordulatszám 75 1/min, 40 póluspár → 50 Hz (szinkron, a hozamtól független)");
+ok(T.hydroPhysics(30).rpm === h110.rpm, "a fordulatszám nem függ a vízhozamtól");
+ok(Math.abs(h70.eKJ - 88.29) < 0.01 && Math.abs(h70.eKWh - 88.29 / 3600) < 1e-6, "1 m³ víz 9 m esésen 88,29 kJ ≈ 0,0245 kWh");
+ok(Math.abs(h70.iG / h70.iN - 120 / 6.3) < 1e-9, "az áram a feszültséggel fordítva arányos (6,3 kV ↔ 120 kV)");
+ctx.GFI18n = { language: "hu" };
+ok(/lassú|Lassú/.test(SC.hydro.steps({ v: 70 }).map(x => x.title).join(" ")) && /A gép áll/.test(text(SC.hydro.steps({ v: 5 })[2].calc)), "alacsony hozamnál a számolt érték a leállást mondja ki");
+ctx.GFI18n = { language: "en" };
+ok(/The unit is stopped/.test(text(SC.hydro.steps({ v: 5 })[2].calc)), "angolul is");
+ctx.GFI18n = { language: "hu" };
 
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);

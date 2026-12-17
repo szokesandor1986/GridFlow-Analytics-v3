@@ -74,9 +74,21 @@
 .tr-svg [data-p]{filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
 .tr-svg [data-p="dim"],.tr-svg [data-p="grid"]{filter:none}
 @keyframes tr-side{0%{transform:scaleY(1)}6.25%{transform:scaleY(.9239)}12.5%{transform:scaleY(.7071)}18.75%{transform:scaleY(.3827)}25%{transform:scaleY(0)}31.25%{transform:scaleY(-.3827)}37.5%{transform:scaleY(-.7071)}43.75%{transform:scaleY(-.9239)}50%{transform:scaleY(-1)}56.25%{transform:scaleY(-.9239)}62.5%{transform:scaleY(-.7071)}68.75%{transform:scaleY(-.3827)}75%{transform:scaleY(0)}81.25%{transform:scaleY(.3827)}87.5%{transform:scaleY(.7071)}93.75%{transform:scaleY(.9239)}100%{transform:scaleY(1)}}
+@keyframes tr-sidex{0%{transform:scaleX(1)}6.25%{transform:scaleX(.9239)}12.5%{transform:scaleX(.7071)}18.75%{transform:scaleX(.3827)}25%{transform:scaleX(0)}31.25%{transform:scaleX(-.3827)}37.5%{transform:scaleX(-.7071)}43.75%{transform:scaleX(-.9239)}50%{transform:scaleX(-1)}56.25%{transform:scaleX(-.9239)}62.5%{transform:scaleX(-.7071)}68.75%{transform:scaleX(-.3827)}75%{transform:scaleX(0)}81.25%{transform:scaleX(.3827)}87.5%{transform:scaleX(.7071)}93.75%{transform:scaleX(.9239)}100%{transform:scaleX(1)}}
 .tr-inset.l{left:14px;right:auto;top:12px;bottom:auto}
 @media (max-width:820px){.tr{grid-template-columns:1fr;min-height:0}.tr-side{order:2;border-right:0;border-top:1px solid var(--tr-line)}.tr-main{display:block}
 .tr-seg{top:8px;right:8px;transform:scale(.92);transform-origin:top right}.tr-inset{display:none}.tr-dots{position:static;transform:none;flex-direction:row;justify-content:center;padding:10px 0 0}
 .tr-ctl{position:static;margin:8px 12px 0;border-radius:12px;flex-wrap:wrap}.tr-ctl label{flex:1}.tr-ctl input{flex:1;min-width:120px}.tr-pause{position:static;margin:8px 12px 12px;display:block}}
 
 .tr.wk{min-height:0;margin-top:18px}
+
+/* vízerőmű-jelenet (gftour-hydro.js) */
+.tr-svg .wtr{fill:rgba(127,196,230,.14);stroke:var(--tr-air);stroke-width:1;stroke-opacity:.55;vector-effect:non-scaling-stroke}
+.tr-svg .wtr-ch{fill:none;stroke:rgba(127,196,230,.14);stroke-width:16;stroke-linecap:round}
+.tr-svg .vane{transform-box:fill-box;transform-origin:50% 50%;transform:rotate(var(--va,0deg));transition:transform .6s}
+.tr-svg .vane.r{transform:rotate(calc(var(--va,0deg) * -1))}
+.tr-svg .ctl{stroke-dasharray:3 4}
+.tr-svg .pole{fill:none;stroke:var(--tr-mech);stroke-width:4;stroke-dasharray:5 9;vector-effect:non-scaling-stroke;animation:tr-flow var(--rs,1.6s) linear infinite}
+.tr-svg .bsx{transform-box:view-box;animation:tr-sidex var(--rs,1.6s) linear infinite;animation-delay:calc(var(--rs,1.6s) * var(--ph,0))}
+.tr-svg .rot.still .bsx,.tr.paused .bsx,.tr.paused .pole,.tr-svg .rot.still ~ .pole{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.tr-svg .bsx,.tr-svg .pole{animation:none}.tr-svg .vane{transition:none}}
