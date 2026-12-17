@@ -1,5 +1,5 @@
 /* GridFlow – GFPulse: a nap egy pillantásra.
-   Egymondatos összefoglaló, ellátási sáv, változás az előző órához, „mikor olcsó az áram” órarács, árnaptár, éjszakai égbolt.
+   Egymondatos összefoglaló, ellátási sáv, változás az előző órához, „mikor olcsó a villamos energia” órarács, árnaptár, éjszakai égbolt.
    Hiányzó adat nem nulla: amiről nincs adat, arról nem állítunk semmit. A szövegek itt, két nyelven élnek (data-i18n-ignore). */
 (function (root) {
   "use strict";
@@ -155,7 +155,7 @@
     if (!text && !mix) return "";
     var html = '<p class="pu-say">' + text + "</p>";
     if (mix) {
-      var title = tr("Miből jött az áram", "Where the power came from") + " · " + clock(s.m.ts) +
+      var title = tr("Miből jött a villamos energia", "Where the power came from") + " · " + clock(s.m.ts) +
         (mix.complete ? "" : " · " + tr("csak a közölt csoportok", "reported groups only")) +
         (mix.netComplete ? "" : " · " + tr("behozatal nélkül (hiányos határadat)", "imports omitted (incomplete border data)"));
       html += '<div class="pu-mix"><p class="pu-cap">' + title + '</p><div class="pu-bar" role="img" aria-label="' +
@@ -193,7 +193,7 @@
     var key = ["low", "mid", "high", "neg"].map(function (k) {
       return '<li><span class="pc-dot pc-' + k + '"></span>' + { low: tr("olcsó óra", "cheap hour"), mid: tr("átlagos", "average"), high: tr("drága óra", "expensive hour"), neg: tr("negatív ár", "negative price") }[k] + "</li>";
     }).join("");
-    return '<header class="pc-head"><h2>' + tr("Mikor olcsó az áram?", "When is power cheap?") + "</h2><p>" +
+    return '<header class="pc-head"><h2>' + tr("Mikor olcsó a villamos energia?", "When is power cheap?") + "</h2><p>" +
       tr("Másnapi (day-ahead) nagykereskedelmi ár órás átlaga, €/MWh. A színek az adott napon belül hasonlítanak; ez nem a lakossági tarifa.",
         "Hourly mean of the day-ahead wholesale price, €/MWh. Colours compare hours within the same day; this is not a household tariff.") +
       '</p><ul class="pc-key">' + key + "</ul></header>" +

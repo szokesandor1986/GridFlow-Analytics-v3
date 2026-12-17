@@ -138,7 +138,7 @@
   Scene.prototype.texts = function () {
     var h = this.host, f = this.frames;
     h.querySelector("h2").textContent = tr("Egy nap mozgásban", "A day in motion");
-    h.querySelector(".sc-head p").textContent = tr("Az utolsó " + f.length + " közölt óra lejátszva: ki termelt, mennyit fogyasztottunk, és mikor kellett áram a határon túlról.",
+    h.querySelector(".sc-head p").textContent = tr("Az utolsó " + f.length + " közölt óra lejátszva: ki termelt, mennyit fogyasztottunk, és mikor kellett villamos energia a határon túlról.",
       "The last " + f.length + " reported hours replayed: who generated, how much was used, and when power came from abroad.");
     h.querySelector(".sc-note").textContent = tr("Szemléltető rajz, nem térkép. A számok közölt mérések; a forgás, a füst, a fény és a pontok sűrűsége ezekhez igazodik (nem méretarányos). Az ablakok a 24 óra legnagyobb fogyasztásához viszonyítanak. A nap helye számított, a felhő díszítés.",
       "Illustrative drawing, not a map. Figures are reported measurements; rotation, smoke, light and dot density follow them (not to scale). Windows are relative to the 24-hour demand peak. The sun position is calculated; clouds are decoration.");

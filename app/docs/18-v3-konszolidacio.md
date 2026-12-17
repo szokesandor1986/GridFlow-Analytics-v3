@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-17 · 10/A.11 – „Áram” helyett „villamos energia”; tulajdonosi jóváhagyás a v3 oldalra
+
+- **Probléma:** az Áttekintés három felületi szövege az energiát „áram”-nak nevezte („Mikor olcsó az áram?”, „Miből jött az áram”, „mikor kellett áram a határon túlról”), a szóhasználati szabály ellenére.
+- **Javaslat és miért:** csak ezek javítása. A többi „áram” előfordulás a forrásban elektromos áramot jelent (A-ban mért érték, egyenáram, váltakozó áram, áramváltó), ott a szó helyes.
+- **Megvalósítva:** `assets/gfpulse.js` (két cím és egy megjegyzés), `assets/gfscene.js` (bevezető mondat). Az angol szöveg nem változott. A tulajdonos 2026-12-17-én jóváhagyta, hogy a PR #13 tartalma a `development/v3-source-port` ágba kerüljön és a v3 Pages-oldal frissüljön (előző közzétett forrás: `efc34ae`). A `main` és a v2 oldal nem változik.
+- **Teszt és határ:** az összes `tests/test_*.js` (0 bukás); `browser_gridflow.py`, `browser_gfoutlook.py`, `lang_audit.py` (EN/HU 1440, EN 390, HU 320) exit 0; a két új címet DEMO nézetben, képernyőképen ellenőriztem. **Nem igazolt** a commit pillanatában: a CI és a telepítés eredménye.
+- **Következő feladat:** CI, egyesítés, a kikerült oldal ellenőrzése.
+
 ### 2026-12-17 · 10/A.10 – Angol fordítás a valós adatnál megjelenő mondatokra
 
 - **Probléma:** a nyelvi audit DEMO adaton fut, ezért nem látta azokat a mondatokat, amelyek csak valós adatnál jelennek meg (kiesési közlések, adatállapot, másnapi összefoglaló, CNEC-térkép magyarázata, aszályállomások, gáztárolói közlések). Ezek az angol nézetben magyarul maradtak.
