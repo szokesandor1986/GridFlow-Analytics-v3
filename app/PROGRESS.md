@@ -2,7 +2,7 @@
 
 ## 2026. december 17. – külön konszolidációs ág
 
-A `development/v3-konszolidacio` ág aktuális fejlesztési terve és folyamatos átadási naplója: [18-v3-konszolidacio.md](docs/18-v3-konszolidacio.md). A 10/A.1 nyelvi storage/URL-stabilizálás elkészült, a célzott Node-regresszió zöld; a böngészős CI és a teljes 10/A audit még nyitott. Minden további csomag okát, módosítását és tesztjét ott kell rögzíteni. A forráság és a nyilvános preview nem módosítható tulajdonosi jóváhagyás nélkül.
+A `development/v3-konszolidacio` ág aktuális fejlesztési terve és folyamatos átadási naplója: [18-v3-konszolidacio.md](docs/18-v3-konszolidacio.md). A 10/A.1 nyelvi storage/URL-stabilizálás a [50086279468](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/50086279468) mind a 16 CI-feladatán sikeres. A 10/A.2 az erőművi részletes sémák nyelvváltáskori állapotmegőrzését implementálja; a helyi JS tesztek sikeresek, a friss böngésző-CI és a teljes 10/A audit még nyitott. Minden további csomag okát, módosítását és tesztjét ott kell rögzíteni. A forráság és a nyilvános preview nem módosítható tulajdonosi jóváhagyás nélkül.
 
 2026. december 13. · `development/gridflow-integration`
 

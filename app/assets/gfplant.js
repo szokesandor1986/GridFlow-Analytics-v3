@@ -89,8 +89,14 @@
 
   // spec: {id, title, lead, variants:[{id,label}], variant, viewBox, alt, layers:[{id,label,color}], parts:{id:{name, group, role, params:[[k,v,basis?]], links:[id], live?:fn}},
   //        (layers lehet függvény is: nézet → réteglista), controls:[{id,label,min,max,step,value,unit,dec,view?}] (view: csak ebben a nézetben látszik a csúszka), scene(vals, variant)->SVG szöveg, calc(vals, variant)->{rows:[[k,v]], formula, assume}, intro, live()->HTML, note}
-  P.mount = function (host, spec) {
-    if (root.GFPlantI18n) spec = root.GFPlantI18n.localize(spec);
+  P.mount = function (host, spec, options) {
+    // Always relocalise the original specification, never a translated copy.
+    var sourceSpec = spec;
+    options = options || {};
+    function localizedSpec() { return root.GFPlantI18n ? root.GFPlantI18n.localize(sourceSpec) : sourceSpec; }
+    spec = localizedSpec();
+    // Plant names are proper names. Translate the generic title before replacing its prefix.
+    function title() { return options.plantName ? options.plantName + " – " + spec.title.replace(/^[^–]*– /, "") : spec.title; }
     function T(x) { return root.GFPlantI18n ? root.GFPlantI18n.tr(x) : x; }
     function UI(x) { return root.GFPlantI18n ? root.GFPlantI18n.ui(x) : x; }
     var uid = "pl" + (++UID), variant = spec.variant || (spec.variants && spec.variants[0] && spec.variants[0].id) || "";
@@ -115,7 +121,7 @@
 
     function build() {
       var h = '<section class="pl' + (state.moving ? "" : " pl-paused") + '" id="' + uid + '" aria-labelledby="' + uid + 't">';
-      h += '<header class="pl-head"><h3 id="' + uid + 't">' + esc(spec.title) + "</h3>";
+      h += '<header class="pl-head"><h3 id="' + uid + 't">' + esc(title()) + "</h3>";
       if (spec.lead) h += '<p class="ex-lead">' + esc(spec.lead) + "</p>";
       h += "</header>";
       h += '<div class="pl-bar">';
@@ -136,7 +142,7 @@
           return '<label class="pl-sl"><span class="pl-sl-t">' + esc(c.label) + '</span><span class="pl-sl-r"><input type="range" data-c="' + esc(c.id) + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + state.vals[c.id] + '"><output data-o="' + esc(c.id) + '">' + ctlText(c) + "</output></span></label>";
         }).join("") + "</div>";
       }
-      h += '<div class="pl-body"><div class="pl-main"><div class="pl-fig"><svg class="pl-svg" viewBox="' + esc(spec.viewBox || "0 0 1000 620") + '" role="group" aria-label="' + esc(spec.alt || spec.title) + '" preserveAspectRatio="xMidYMid meet"></svg></div>';
+      h += '<div class="pl-body"><div class="pl-main"><div class="pl-fig"><svg class="pl-svg" viewBox="' + esc(spec.viewBox || "0 0 1000 620") + '" role="group" aria-label="' + esc(spec.alt || title()) + '" preserveAspectRatio="xMidYMid meet"></svg></div>';
       if (spec.calc) h += '<div class="pl-calc" aria-live="polite"></div>';
       h += '</div><aside class="pl-dos" aria-live="polite"></aside></div>';
       h += '<div class="ex-live pl-live"></div>';
@@ -295,12 +301,26 @@
       r.addEventListener("keydown", function (e) { if (!state.tour || e.target.matches("input,textarea,select")) return; if (e.key === "ArrowRight") { tourGo(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { tourGo(-1); e.preventDefault(); } });
     }
 
+    function refreshLanguage() {
+      if (!R()) return; // the caller may have already removed this scene
+      var indexOpen = R().querySelector(".pl-idx")?.open;
+      spec = localizedSpec();
+      // Re-render all translatable text and SVG from the new language while
+      // keeping the existing state (variant, values, selection, layer, motion,
+      // speed, zoom and tour). A running camera transition settles at its target.
+      cancelAnimationFrame(state.raf);
+      build(); bind(); draw(); dossier(); live(); calcPanel(); motionBtn();
+      if (state.cam) flyTo(state.cam, true);
+      tourUi();
+      if (indexOpen) R().querySelector(".pl-idx").open = true;
+    }
+
     build(); bind(); draw(); dossier(); live(); calcPanel(); motionBtn();
     return {
       zoomTo: function (id) { if (spec.parts && spec.parts[id]) flyTo(camFor(id)); }, zoomOut: function () { flyTo(baseVB()); }, tour: function (on) { tourSet(on); }, cam: function () { return state.cam || baseVB(); },
       select: select, selected: function () { return state.sel; }, layer: function (l) { if (l != null) { state.layer = l; applyLayer(); } return state.layer; },
       set: function (id, v) { state.vals[id] = +v; var inp = R().querySelector('input[data-c="' + id + '"]'); if (inp) { inp.value = v; var c = ctlsOf().filter(function (x) { return x.id === id; })[0], o = R().querySelector('output[data-o="' + id + '"]'); if (o && c) o.innerHTML = ctlText(c); } draw(); dossier(); calcPanel(); }, value: function (id) { return state.vals[id]; },
-      refreshLive: live, variant: function () { return variant; }, parts: partsOfView,
+      refreshLive: live, refreshLanguage: refreshLanguage, variant: function () { return variant; }, parts: partsOfView,
       // A hívó (valós adat alapján) bekapcsolja vagy leállítja a mozgást; lock = a gomb helyén megjelenő szöveg (a mozgás nem indítható).
       motion: function (on, lock) { state.moving = !!on && !lock; state.lock = lock || null; motionBtn(); },
       speed: function (f) { state.speed = P.clamp(f, 0.25, 4); applySpeed(); }

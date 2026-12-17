@@ -57,7 +57,7 @@
     const section = document.createElement("section");
     section.className = "gf-engineering";
     host.append(section);
-    let selected = "ccgt", cleanup = null;
+    let selected = "ccgt", cleanup = null, blockScene = null;
     // Séma nézet: a részletes, animált jelenetek (gfplant-scenes*.js); az alállomásnak az egyvonalas rajz (gfblock.js) a sémája.
     const SCENE = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", wind: "wind", solar: "solar", battery: "storage" };
     // Vezetett animáció: a GFTour jelenetei (assets/gftour.js); csak ott jelenik meg a gomb, ahol a technológiához már van jelenet.
@@ -77,6 +77,7 @@
     const states=Object.fromEntries(types.map(([id])=>[id,{view:id==="ccgt"?"flow":"original",part:defaults[id],animate:false,direction:"discharge",param:50}]));
     function render() {
       cleanup?.();cleanup=null;
+      blockScene = null;
       section.replaceChildren();
       const bar = document.createElement("div");
       bar.className = "gf-eng-bar";
@@ -133,7 +134,7 @@
           section.append(h);
         }
         section.append(spatial);
-        if (detailed) window.GFPlant.mount(spatial, window.GFPlantScenes[scene]);
+        if (detailed) blockScene = window.GFPlant.mount(spatial, window.GFPlantScenes[scene]);
         else if (window.GFBlock) window.GFBlock.mount(spatial, selected);
         else window[type[3]]?.mount(spatial);
         if (selected === "solar" && window.GFSolarDay) window.GFSolarDay.mount(section);
@@ -182,7 +183,24 @@
     }
     function onLanguage() {
       if (!section.isConnected) { cleanup?.();return document.removeEventListener("gf-language", onLanguage); }
-      render();
+      // The detailed schematic owns its view/slider/selection state. Do not
+      // remount it (or the solar-day replay) solely to change toolbar labels.
+      if (blockScene) {
+        const bar = section.querySelector(".gf-eng-bar");
+        const select = bar.querySelector("select");
+        select.setAttribute("aria-label", tr("Technológia", "Technology"));
+        for (const [id, hu, en] of types) {
+          const opt = Array.from(select.options).find(o => o.value === id);
+          if (opt) opt.textContent = tr(hu, en);
+        }
+        const sw = bar.querySelector(".gf-eng-view");
+        sw.setAttribute("aria-label", tr("Ábra nézete", "Diagram view"));
+        for (const [id, hu, en] of views) {
+          const b = sw.querySelector('[data-view="' + id + '"]');
+          if (b) b.textContent = tr(hu, en);
+        }
+        blockScene.refreshLanguage();
+      } else render();
     }
     document.addEventListener("gf-language", onLanguage);
     render();

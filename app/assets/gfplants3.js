@@ -419,7 +419,6 @@
     }
     var bl = P3.blocks(p, unitsLive);
     var base = SC[id], spec = {}; for (var k in base) spec[k] = base[k];
-    spec.title = p.name + " – " + base.title.replace(/^[^–]*– /, "");
     var vw = P3.sceneVariant(p);
     if (vw && base.variants) { spec.variants = base.variants.filter(function (v) { return v.id === vw; }); spec.variant = vw; if (base.single && base.single[vw]) { spec.lead = base.single[vw].lead; spec.intro = base.single[vw].intro; } }
     if (id === "nuclear" && L.basis === "unit" && L.frac != null) {
@@ -432,7 +431,7 @@
       sceneBox.innerHTML = '<div class="tr-host"></div><h4 class="tr-det">' + tr("Részletek: kattintható rajz az elemek adatlapjaival", "Details: clickable drawing with data sheets of the parts") + '</h4><div class="tr-scene"></div>';
       tourHost = sceneBox.querySelector(".tr-host"); sceneBox = sceneBox.querySelector(".tr-scene");
     }
-    var inst = root.GFPlant.mount(sceneBox, spec);
+    var inst = root.GFPlant.mount(sceneBox, spec, { plantName: p.name });
     if (tourHost) {
       var tour = root.GFTour.mount(tourHost, { scene: "wind", v: 9 });
       root.document.addEventListener("gf-language", function relabel() { var h = sceneBox && sceneBox.parentNode && sceneBox.parentNode.querySelector(".tr-det"); if (!h || !h.isConnected) return root.document.removeEventListener("gf-language", relabel); h.textContent = tr("Részletek: kattintható rajz az elemek adatlapjaival", "Details: clickable drawing with data sheets of the parts"); });
@@ -635,7 +634,7 @@
     var ctx = { doc: doc, ST: ST, kindBy: kindBy, nowMs: nowMs };
     let sceneInstance;
     var sceneHead = host.querySelector("#pvSceneHead");
-    function hideScene() { sceneBox.hidden = true; sceneBox.innerHTML = ""; sceneHead.hidden = true; }
+    function hideScene() { sceneInstance = null; sceneBox.hidden = true; sceneBox.innerHTML = ""; sceneHead.hidden = true; }
     function showScene(p) { sceneBox.hidden = false; sceneHead.hidden = false; sceneBox.innerHTML = ""; var inst = sceneInstance = P3.renderScene(sceneBox, p, ctx); if (!inst) hideScene(); return inst; }
     // Alapnézet: kijelölés nélkül is mindig látszik egy működő séma (a paksi atomerőmű), hogy az animáció ne rejtőzzön el.
     function showFeatured() { var p = byId[selected] || byId[FEATURED] || plants.filter(function (q) { return P3.sceneFor(q, root.GFPlantScenes); })[0]; if (p) showScene(p); else hideScene(); }
@@ -662,7 +661,7 @@
     function language() {
       if (!host.isConnected || !mp.isConnected) return document.removeEventListener("gf-language", language);
       P3.refreshLabels(map, mapPlants);
-      sceneInstance?.refreshLive?.();
+      sceneInstance?.refreshLanguage?.();
       filters();
       if (side.querySelector(".pv-d") && byId[selected]) detail(byId[selected]);
       else renderList(true);
