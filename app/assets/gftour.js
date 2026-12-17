@@ -34,15 +34,22 @@
   var HUB = [322, 250];
   // A rotor síkja merőleges a képernyőre (oldalnézet): a lapát függőleges, a látszó hossza a forgás szögének koszinuszával változik.
   function blade() { return '<path class="w bw" d="M-8 -16 C-7 -50 -5 -110 -1 -150 C0 -170 0 -186 0 -196 C1 -186 1 -170 2 -150 C5 -110 8 -50 9 -16 Z"/><path class="ln thin" d="M0 -22 L0 -170"/>'; }
-  function windSvg() {
-    var s = "", i, y;
-    s += '<defs><linearGradient id="trG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9bf" stop-opacity=".34"/><stop offset="1" stop-color="#1b2a35" stop-opacity=".5"/></linearGradient>' +
+  // A közös színátmenetek egyszer, láthatatlan SVG-ben kerülnek az oldalra (a CSS url(#trG…) hivatkozásai ide mutatnak; display:none alatt nem működnének).
+  var DEFS = '<defs><linearGradient id="trG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9bf" stop-opacity=".34"/><stop offset="1" stop-color="#1b2a35" stop-opacity=".5"/></linearGradient>' +
       '<linearGradient id="trGm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8a9ff" stop-opacity=".32"/><stop offset="1" stop-color="#241f45" stop-opacity=".55"/></linearGradient>' +
       '<linearGradient id="trGo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3f4d"/><stop offset=".5" stop-color="#18262f"/><stop offset="1" stop-color="#0e171d"/></linearGradient>' +
       '<linearGradient id="trGt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16222a"/><stop offset=".32" stop-color="#3a5262"/><stop offset=".7" stop-color="#1a2832"/><stop offset="1" stop-color="#0e171d"/></linearGradient>' +
       '<linearGradient id="trGb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d90a3"/><stop offset=".45" stop-color="#eef3f8"/><stop offset="1" stop-color="#8da0b3"/></linearGradient>' +
       '<linearGradient id="trGg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22343e"/><stop offset="1" stop-color="#0a1318"/></linearGradient>' +
       '<linearGradient id="trGd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f8294" stop-opacity=".0"/><stop offset=".5" stop-color="#9fb4c8" stop-opacity=".22"/><stop offset="1" stop-color="#6f8294" stop-opacity=".0"/></linearGradient></defs>';
+  T.ensureDefs = function () {
+    if (typeof document === "undefined" || document.getElementById("trG")) return;
+    var d = document.createElement("div"); d.className = "tr-defs"; d.setAttribute("aria-hidden", "true");
+    d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden"; d.innerHTML = '<svg width="0" height="0" focusable="false">' + DEFS + '</svg>'; document.body.appendChild(d);
+  };
+  function windSvg() {
+    var s = "", i, y;
+
     s += '<rect class="ground" x="-400" y="585" width="1800" height="400"/><path class="ln thin" d="M-400 585 H1400"/>';
     // szél: a rotor előtt gyors, mögötte lassabb (a rotor energiát vesz ki a szélből)
     for (y = 30; y <= 570; y += 30) {
@@ -189,13 +196,13 @@
   });
 
   // ---------------------------------------------------------------- a mount (minden jelenetre közös)
-  var UID = 0;
   // opt: { scene:"wind", v, src: string | függvény, state: közös állapotobjektum (a nézetváltás után is megmarad) }
   T.mount = function (host, opt) {
     opt = opt || {};
     var sc = SC[opt.scene || "wind"];
     if (!sc) return null;
-    var uid = ++UID, reduce = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    T.ensureDefs();
+    var reduce = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
     var st = opt.state || {};
     if (st.i == null) st.i = 0;
     if (st.v == null) st.v = opt.v != null ? opt.v : sc.param.def;
@@ -232,7 +239,7 @@
     function go(i) { st.i = ((i % n) + n) % n; render(); }
     function build() {
       cancelAnimationFrame(raf);
-      var P = sc.param, S0 = sc.steps(st), k, svgS = sc.svg().replace(/trG/g, "trG" + uid);
+      var P = sc.param, S0 = sc.steps(st), k, svgS = sc.svg();
       n = S0.length; if (st.i >= n) st.i = 0;
       cam = sc.cam.all.slice();
       var variants = sc.variants ? '<div class="tr-seg" role="group" aria-label="' + esc(tr("Kivitel", "Design")) + '">' + sc.variants.map(function (v) { return '<button type="button" data-d="' + v.id + '" aria-pressed="' + (v.id === st.variant) + '">' + esc(tr(v.hu, v.en)) + '</button>'; }).join("") + '</div>' : "";

@@ -62,6 +62,9 @@ def verify(browser, base, width, theme, motion, output):
     tr.wait_for()
     assert tr.locator(".tr-dot").count() == 8
     assert tr.locator("svg.tr-svg [data-p]").count() >= 10
+    # a CSS színátmeneteire (fill: url(#trG…)) mutató hivatkozások mind léteznek: a hiányzó hivatkozás átlátszó alakzatot adna
+    refs = page.evaluate("""() => { const out = new Set(); document.querySelectorAll('.tr-svg .w, .tr-svg .bw, .tr-svg .ground, .tr-svg .disc').forEach(e => { const m = /url\\(["']?#([^"')]+)/.exec(getComputedStyle(e).fill); if (m) out.add(m[1]); }); return [...out].map(id => [id, !!document.getElementById(id)]); }""")
+    assert refs and all(ok for _, ok in refs), ("hiányzó színátmenet", refs)
     assert tr.locator(".tr-kick").inner_text().startswith("1 / 8"), tr.locator(".tr-kick").inner_text()
     assert tr.locator('[data-k="prev"]').is_disabled()
     title1 = tr.locator(".tr-title").inner_text()
