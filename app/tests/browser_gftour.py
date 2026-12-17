@@ -1,0 +1,215 @@
+"""Vezetett animáció (GFTour) a „Műszaki nézet” váltóban, valódi böngészőben: harmadik nézet a Séma és a Térhatású mellett,
+8 lépés, csúszka, hajtóműves/direkt váltás, billentyűzet, szünet, HU/EN (nincs magyar maradék az angolban), az állapot megmarad
+nézet- és nyelvváltáskor, 1440/390/320 px, sötét/világos, mozgás be és ki, nincs oldalszintű túlcsordulás és oldalhiba.
+Használat: python3 tests/browser_gftour.py http://127.0.0.1:8765 [--screenshots DIR]
+Az alapértelmezett nézet nem változik (térhatású); a vezetett animáció csak ott kínálja fel a gombot, ahol a technológiához van jelenet."""
+import argparse
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+# azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
+WITH_TOUR = ["wind"]
+ALL = ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]
+ACC = "áéíóöőúüű"
+
+
+def hungarian(text):
+    return [w for w in text.split() if any(c in ACC for c in w.lower())]
+
+
+def open_page(browser, base, width, theme, motion):
+    ctx = browser.new_context(
+        viewport={"width": width, "height": 900 if width > 600 else 844},
+        reduced_motion="no-preference" if motion else "reduce",
+    )
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("console", lambda m: errors.append("console: " + m.text) if m.type == "error" else None)
+    page.goto(base + "/", wait_until="networkidle")
+    page.wait_for_selector(".now-extra", state="attached")
+    page.evaluate("document.querySelectorAll('.now-extra, .now-extra details').forEach(d => { d.open = true; })")
+    if page.locator("html").get_attribute("data-theme") != theme:
+        page.locator("#themeBtn").click()
+    assert page.locator("html").get_attribute("data-theme") == theme
+    return ctx, page, errors
+
+
+def no_overflow(page, what):
+    assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (what, "oldal-túlcsordulás")
+
+
+def verify(browser, base, width, theme, motion, output):
+    ctx, page, errors = open_page(browser, base, width, theme, motion)
+    eng = page.locator(".gf-engineering")
+    eng.scroll_into_view_if_needed()
+    select = eng.locator("select")
+    tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
+
+    # alapértelmezés: térhatású nézet; a vezetett animáció gombja csak a jelenettel rendelkező technológiánál van
+    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "iso"
+    for tech in ALL:
+        select.select_option(tech)
+        want = 3 if tech in WITH_TOUR else 2
+        assert eng.locator(".gf-eng-view button").count() == want, (tech, eng.locator(".gf-eng-view button").count())
+        assert eng.locator('button[data-view="tour"]').count() == (1 if tech in WITH_TOUR else 0), tech
+        assert eng.locator(".tr").count() == 0, (tech, "a vezetett jelenet nem kérésre jelent meg")
+
+    select.select_option("wind")
+    eng.locator('button[data-view="tour"]').click()
+    assert eng.locator('button[data-view="tour"]').get_attribute("aria-pressed") == "true"
+    tr = eng.locator(".tr")
+    tr.wait_for()
+    assert tr.locator(".tr-dot").count() == 8
+    assert tr.locator("svg.tr-svg [data-p]").count() >= 10
+    assert tr.locator(".tr-kick").inner_text().startswith("1 / 8"), tr.locator(".tr-kick").inner_text()
+    assert tr.locator('[data-k="prev"]').is_disabled()
+    title1 = tr.locator(".tr-title").inner_text()
+    assert title1 == "A lapát szárny, nem vitorla", title1
+    assert tr.locator("svg.tr-svg").get_attribute("aria-label").startswith("Szélturbina")
+    assert tr.locator('[data-inset="foil"].on').count() == 1 and tr.locator('[data-inset="curve"].on').count() == 0
+
+    # lépések: tovább gombbal végig, a kamera (viewBox) és a kiemelés változik, a végén „Elölről”
+    boxes = set()
+    for i in range(1, 8):
+        tr.locator('[data-k="next"]').click()
+        assert tr.locator(".tr-kick").inner_text().startswith(f"{i + 1} / 8")
+        assert tr.locator(".tr-dot[aria-current=step]").get_attribute("data-i") == str(i)
+        assert tr.locator("svg.tr-svg [data-p].on").count() >= 1
+        page.wait_for_timeout(950 if motion else 50)
+        boxes.add(tr.locator("svg.tr-svg").get_attribute("viewBox"))
+    assert len(boxes) >= 6, ("a kamera nem mozog lépésenként", boxes)
+    assert tr.locator('[data-k="next"]').inner_text().startswith("Elölről")
+    assert tr.locator('[data-inset="curve"].on').count() == 1
+    tr.locator('[data-k="next"]').click()
+    assert tr.locator(".tr-kick").inner_text().startswith("1 / 8")
+
+    # billentyűzet
+    tr.focus()
+    page.keyboard.press("ArrowRight")
+    assert tr.locator(".tr-kick").inner_text().startswith("2 / 8")
+    page.keyboard.press("ArrowLeft")
+    assert tr.locator(".tr-kick").inner_text().startswith("1 / 8")
+
+    # csúszka: a számolt érték és a kijelzés változik; 25 m/s fölött a gép leáll
+    tr.locator(".tr-dot").nth(0).click()
+    calc0 = tr.locator('[data-k="calc"]').inner_text()
+    rng = tr.locator('[data-k="v"]')
+    rng.evaluate("e => { e.value = 14; e.dispatchEvent(new Event('input', {bubbles: true})); }")
+    assert tr.locator('[data-k="vv"]').inner_text() == "14,0 m/s", tr.locator('[data-k="vv"]').inner_text()
+    assert tr.locator('[data-k="calc"]').inner_text() != calc0
+    tr.locator(".tr-dot").nth(7).click()
+    rng.evaluate("e => { e.value = 28; e.dispatchEvent(new Event('input', {bubbles: true})); }")
+    assert "áll" in tr.locator('[data-k="calc"]').inner_text()
+    rng.evaluate("e => { e.value = 9; e.dispatchEvent(new Event('input', {bubbles: true})); }")
+
+    # hajtóműves / direkt hajtású
+    tr.locator(".tr-dot").nth(3).click()
+    assert tr.locator(".tr-title").inner_text() == "Százszoros gyorsítás"
+    tr.locator('.tr-seg button[data-d="direct"]').click()
+    assert tr.locator("svg.tr-svg.v-direct").count() == 1 and tr.locator('.tr-seg button[data-d="direct"]').get_attribute("aria-pressed") == "true"
+    assert tr.locator(".tr-title").inner_text().startswith("Hajtómű nélkül")
+    vis = tr.evaluate("e => [...e.querySelectorAll('svg.tr-svg .dir-only, svg.tr-svg .gear-only')].map(n => [n.classList.contains('dir-only'), getComputedStyle(n).display])")
+    assert all((d == "none") != is_dir for is_dir, d in vis), vis
+
+    # szünet: a mozgás leáll / elindul, a gomb állapota és felirata követi
+    pause = tr.locator('[data-k="pause"]')
+    if motion:
+        assert pause.get_attribute("aria-pressed") == "false" and "szüneteltetése" in pause.get_attribute("aria-label")
+        pause.click()
+        assert pause.get_attribute("aria-pressed") == "true" and tr.evaluate("e => e.classList.contains('paused')")
+        anim = tr.locator(".air").first.evaluate("e => getComputedStyle(e).animationPlayState")
+        assert anim == "paused", anim
+        pause.click()
+    else:
+        assert pause.get_attribute("aria-pressed") == "true" and tr.evaluate("e => e.classList.contains('paused')"), "csökkentett mozgásnál a jelenet áll"
+        # a CSS a csökkentett mozgásnál az animációt el sem indítja (animation: none)
+        for sel in (".air", ".el", ".bs"):
+            assert tr.locator(sel).first.evaluate("e => getComputedStyle(e).animationName") == "none", sel
+
+    # nézetváltás: a lépés és a kivitel megmarad, a váltó a többi nézetet is kiszolgálja
+    tr.locator(".tr-dot").nth(5).click()
+    eng.locator('button[data-view="iso"]').click()
+    assert eng.locator(".tr").count() == 0 and eng.locator("svg[role=group]").count() >= 1
+    eng.locator('button[data-view="block"]').click()
+    eng.locator(".pl").wait_for()
+    eng.locator('button[data-view="tour"]').click()
+    tr = eng.locator(".tr")
+    assert tr.locator(".tr-kick").inner_text().startswith("6 / 8"), tr.locator(".tr-kick").inner_text()
+    assert tr.locator("svg.tr-svg.v-direct").count() == 1
+    no_overflow(page, "magyar, vezetett nézet")
+    box = tr.bounding_box()
+    assert box["x"] >= -1 and box["x"] + box["width"] <= width + 1, ("a kártya kilóg", box)
+    if output and width in (390, 1440):
+        page.wait_for_timeout(1100)
+        eng.screenshot(path=output / f"tour-wind-hu-{tag}.png", animations="disabled")
+
+    # angolul: nincs magyar maradék; a lépés, a kivitel és a nézet megmarad; vissza magyarra ugyanígy
+    page.evaluate("GFI18n.set('en')")
+    tr = eng.locator(".tr")
+    tr.wait_for()
+    assert eng.locator('button[data-view="tour"]').inner_text() == "Guided animation"
+    assert tr.locator(".tr-kick").inner_text().startswith("6 / 8"), tr.locator(".tr-kick").inner_text()
+    assert tr.locator("svg.tr-svg.v-direct").count() == 1
+    for i in range(8):
+        tr.locator(".tr-dot").nth(i).click()
+        text = tr.inner_text() + " " + tr.evaluate("e => [...e.querySelectorAll('svg text, .tr-inset')].map(t => t.textContent).join(' ')")
+        assert not hungarian(text), (i, hungarian(text)[:8])
+    assert tr.locator('[data-k="next"]').inner_text().startswith("Start over")
+    assert tr.locator('[data-k="vv"]').inner_text() == "9.0 m/s", tr.locator('[data-k="vv"]').inner_text()
+    assert tr.locator('.tr-seg button[data-d="direct"]').inner_text() == "Direct drive"
+    assert tr.locator("svg.tr-svg").get_attribute("aria-label").startswith("Animated drawing")
+    assert tr.locator(".tr-dot").first.get_attribute("aria-label") == "Step 1"
+    assert "Illustrative example machine" in tr.locator('[data-k="src"]').inner_text()
+    tr.locator(".tr-dot").nth(0).click()
+    assert tr.locator(".tr-title").inner_text() == "The blade is a wing, not a sail"
+    tr.locator(".tr-dot").nth(2).click()
+    assert " rpm" in tr.locator('[data-k="calc"]').inner_text()
+    no_overflow(page, "angol, vezetett nézet")
+    if output and width in (390, 1440) and theme == "dark" and motion:
+        tr.locator(".tr-dot").nth(3).click()
+        page.wait_for_timeout(1100)  # a kamera átmenete (900 ms) után készül a kép
+        eng.screenshot(path=output / f"tour-wind-en-{tag}.png", animations="disabled")
+    page.evaluate("GFI18n.set('hu')")
+    tr = eng.locator(".tr")
+    tr.wait_for()
+    assert eng.locator('button[data-view="tour"]').inner_text() == "Vezetett animáció"
+    assert tr.locator(".tr-kick").inner_text().startswith("3 / 8") or tr.locator(".tr-kick").inner_text().startswith("4 / 8")
+    assert tr.locator('[data-k="next"]').inner_text().startswith("Tovább")
+
+    # a tárolt nézet: újratöltés után az alapértelmezett technológiánál (nincs jelenet) a térhatású jelenik meg, hiba nélkül;
+    # a szélerőműnél újra a vezetett animáció van
+    page.reload(wait_until="networkidle")
+    page.wait_for_selector(".now-extra", state="attached")
+    page.evaluate("document.querySelectorAll('.now-extra, .now-extra details').forEach(d => { d.open = true; })")
+    eng = page.locator(".gf-engineering")
+    eng.scroll_into_view_if_needed()
+    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "iso"
+    assert eng.locator(".tr").count() == 0
+    eng.locator("select").select_option("wind")
+    assert eng.locator('button[data-view="tour"]').get_attribute("aria-pressed") == "true"
+    eng.locator(".tr").wait_for()
+    eng.locator('button[data-view="iso"]').click()
+
+    assert not errors, errors
+    ctx.close()
+    print(f"OK {tag} · harmadik nézet, 8 lépés, kamera, csúszka, kivitel, szünet, HU/EN, állapot, túlcsordulás", flush=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("base")
+    ap.add_argument("--screenshots", type=Path)
+    a = ap.parse_args()
+    if a.screenshots:
+        a.screenshots.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch(channel="chrome")
+        except Exception:
+            browser = pw.chromium.launch()
+        for width in (1440, 390, 320):
+            for theme in ("dark", "light"):
+                verify(browser, a.base.rstrip("/"), width, theme, True, a.screenshots)
+        verify(browser, a.base.rstrip("/"), 1440, "dark", False, a.screenshots)
+        browser.close()

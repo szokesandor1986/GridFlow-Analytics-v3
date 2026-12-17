@@ -60,12 +60,17 @@
     let selected = "ccgt", cleanup = null;
     // Séma nézet: a részletes, animált jelenetek (gfplant-scenes*.js); az alállomásnak az egyvonalas rajz (gfblock.js) a sémája.
     const SCENE = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", wind: "wind", solar: "solar", battery: "storage" };
+    // Vezetett animáció: a GFTour jelenetei (assets/gftour.js); csak ott jelenik meg a gomb, ahol a technológiához már van jelenet.
+    const TOUR = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", wind: "wind", solar: "solar", sub: "substation", battery: "battery" };
+    const hasTour = (id) => !!(TOUR[id] && window.GFTour?.has?.(TOUR[id]));
+    const tourStates = {};
     const KEY = "gf-eng-view";
     let view = "iso";
-    try { view = localStorage.getItem(KEY) === "block" ? "block" : "iso"; } catch (e) { /* nincs tár: marad a térhatású */ }
+    try { const v = localStorage.getItem(KEY); view = v === "block" || v === "tour" ? v : "iso"; } catch (e) { /* nincs tár: marad a térhatású */ }
     const views = [
       ["block", "Séma", "Schematic"],
       ["iso", "Térhatású", "Axonometric"],
+      ["tour", "Vezetett animáció", "Guided animation"],
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
     const defaults={ccgt:"2",nuclear:"1",hydro:"3",wind:"2",solar:"1",sub:"5",battery:"1"};
@@ -90,13 +95,15 @@
       sw.className = "gf-eng-view";
       sw.setAttribute("role", "group");
       sw.setAttribute("aria-label", tr("Ábra nézete", "Diagram view"));
+      const shown = view === "tour" && !hasTour(selected) ? "iso" : view;
       for (const [id, hu, en] of views) {
+        if (id === "tour" && !hasTour(selected)) continue;
         const b = document.createElement("button");
         b.type = "button";
         b.className = "ex-chip";
         b.dataset.view = id;
         b.textContent = tr(hu, en);
-        b.setAttribute("aria-pressed", String(id === view));
+        b.setAttribute("aria-pressed", String(id === shown));
         b.onclick = () => {
           view = id;
           try { localStorage.setItem(KEY, id); } catch (e) { /* csak a munkamenetre érvényes */ }
@@ -111,6 +118,13 @@
       const scene = SCENE[selected];
       const detailed = view === "block" && scene && window.GFPlant && window.GFPlantScenes?.[scene];
       const spatial = document.createElement("div");
+      if (shown === "tour") {
+        // Vezetett animáció: lépések, kamera, számolt érték; az állapot (lépés, érték, kivitel) a nézetváltás után is megmarad
+        section.append(spatial);
+        const t = window.GFTour.mount(spatial, { scene: TOUR[selected], state: (tourStates[selected] = tourStates[selected] || {}) });
+        cleanup = () => t?.destroy();
+        return;
+      }
       if (view === "block") {
         // Séma: a részletes jelenet saját címet visel
         if (!detailed) {
