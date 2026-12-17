@@ -179,13 +179,13 @@
     host.onblur = hide;
   }
 
-  function axesY(svg, m, W, H, sc, unit, dec) {
+  function axesY(svg, m, W, H, sc, unit, dec, yfmt) {
     var g = el("g", null, svg), plotH = H - m.t - m.b;
     var d = dec != null ? dec : decimalsFor(sc.step);
     sc.ticks.forEach(function (v) {
       var y = m.t + plotH * (1 - (v - sc.lo) / (sc.hi - sc.lo));
       el("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, style: "stroke:var(--grid);stroke-width:" + (v === 0 ? 1.5 : 1) }, g);
-      var t = el("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", style: "fill:var(--ink2);font-size:12px" }, g); t.textContent = nf(v, d);
+      var t = el("text", { x: m.l - 8, y: y + 4, "text-anchor": "end", style: "fill:var(--ink2);font-size:12px" }, g); t.textContent = yfmt ? yfmt(v) : nf(v, d);
     });
     if (unit) { var u = el("text", { x: 2, y: 12, style: "fill:var(--ink2);font-size:12px" }, g); u.textContent = unit; }
   }
@@ -203,6 +203,18 @@
     });
     el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, style: "stroke:var(--muted)" }, g);
   }
+  // Függőleges jelölő vonal felirattal (pl. „most”). marks: [{i: index (lehet tört), label}], X: index -> x; a sorozatok alá rajzolódik.
+  function drawMarks(svg, m, W, H, X, marks, n) {
+    (marks || []).forEach(function (mk) {
+      if (mk == null || mk.i == null || isNaN(mk.i) || mk.i < -0.5 || mk.i > n - 0.5) return;
+      var x = X(mk.i);
+      el("line", { x1: x, x2: x, y1: m.t, y2: H - m.b, style: "stroke:var(--ink2);stroke-width:1;stroke-dasharray:2 3" }, svg);
+      if (mk.label) {
+        var end = x > W - m.r - 44;      // a jobb szélen a felirat a vonaltól balra áll, hogy ne vágódjon le
+        var t = el("text", { x: end ? x - 4 : x + 4, y: m.t + 11, "text-anchor": end ? "end" : "start", style: "fill:var(--ink2);font-size:12px" }, svg); t.textContent = mk.label;
+      }
+    });
+  }
   function extent(vis, stacked, zeroBase) {
     var lo = Infinity, hi = -Infinity, n = vis[0] ? vis[0].s.values.length : 0, i;
     if (stacked) {
@@ -219,7 +231,7 @@
   }
   function fmtv(o) { return o.vfmt || function (v) { return nf(v, o.dec); }; }
 
-  // ---- vonaldiagram. o: {labels:[str], series:[{id,label,values,color,dash}], unit, dec, height, zero, ticks, longLabel(i), title, vfmt, bands}
+  // ---- vonaldiagram. o: {labels:[str], series:[{id,label,values,color,dash}], unit, dec, height, zero, ticks, longLabel(i), title, vfmt, yfmt, bands, ranges, marks:[{i,label}], noTotal (a tükrözött fel/le oszlopoknál nincs értelmes összeg)}
   GFChart.line = function (host, o) {
     build(host, o, function (ctx) {
       var vis = ctx.vis, W = ctx.W, H = o.height || (W < 520 ? 240 : 300), m = { l: 56, r: 12, t: 22, b: 28 }, n = o.labels.length;
@@ -227,10 +239,11 @@
       if (!vis.length || !isFinite(ex[0])) return noData(ctx);
       var sc = niceScale(o.yMin != null ? o.yMin : ex[0], o.yMax != null ? o.yMax : ex[1], 5);
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "presentation" }, ctx.wrap); svg.style.cssText = "display:block;width:100%;height:auto;overflow:visible";
-      axesY(svg, m, W, H, sc, o.unit, o.dec);
+      axesY(svg, m, W, H, sc, o.unit, o.dec, o.yfmt);
       axisX(svg, m, W, H, n, function (i) { return o.labels[i]; }, o, false);
       var pw = W - m.l - m.r, ph = H - m.t - m.b;
       var X = function (i) { return m.l + (n > 1 ? pw * i / (n - 1) : pw / 2); }, Y = function (v) { return m.t + ph * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
+      drawMarks(svg, m, W, H, X, o.marks, n);
       (o.bands || []).forEach(function (b) { el("rect", { x: m.l, width: pw, y: Y(b.hi), height: Math.max(0, Y(b.lo) - Y(b.hi)), style: "fill:var(--neutral);opacity:.55" }, svg); });
       // ranges: [{of: sorozat-id, lo:[...], hi:[...]}] – a sorozat körüli sáv (pl. érzékenységi forgatókönyv); a hiányzó érték megszakítja a sávot, a rejtett sorozat sávja nem látszik
       (o.ranges || []).forEach(function (r) {
@@ -287,7 +300,7 @@
       if (!vis.length || !isFinite(ex[1])) return noData(ctx);
       var sc = niceScale(ex[0], ex[1], 5);
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "presentation" }, ctx.wrap); svg.style.cssText = "display:block;width:100%;height:auto;overflow:visible";
-      axesY(svg, m, W, H, sc, o.unit, o.dec);
+      axesY(svg, m, W, H, sc, o.unit, o.dec, o.yfmt);
       axisX(svg, m, W, H, n, function (i) { return o.labels[i]; }, o, false);
       var pw = W - m.l - m.r, ph = H - m.t - m.b;
       var X = function (i) { return m.l + (n > 1 ? pw * i / (n - 1) : pw / 2); }, Y = function (v) { return m.t + ph * (1 - (v - sc.lo) / (sc.hi - sc.lo)); };
@@ -336,11 +349,12 @@
       if (o.max != null && ex[1] <= o.max * (1 + 1e-6)) ex[1] = o.max;      // pl. 100 %-ra normált halmozás: a tengely ne lépje túl a 100-at
       var sc = niceScale(ex[0], ex[1], 5);
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "presentation" }, ctx.wrap); svg.style.cssText = "display:block;width:100%;height:auto;overflow:visible";
-      axesY(svg, m, W, H, sc, o.unit, o.dec);
+      axesY(svg, m, W, H, sc, o.unit, o.dec, o.yfmt);
       axisX(svg, m, W, H, n, function (i) { return o.labels[i]; }, o, true);
       var pw = W - m.l - m.r, ph = H - m.t - m.b, slot = pw / n, gap = Math.min(2, slot * 0.12);
       var Y = function (v) { return m.t + ph * (1 - (v - sc.lo) / (sc.hi - sc.lo)); }, gw = Math.max(1, slot - 2 * gap), k = vis.length;
       var bw = o.stacked ? gw : Math.max(1, gw / k - (k > 1 ? 1 : 0));
+      drawMarks(svg, m, W, H, function (i) { return m.l + (i + 0.5) * slot; }, o.marks, n);
       var pos = new Array(n).fill(0), neg = new Array(n).fill(0), rects = [];
       vis.forEach(function (x, j) {
         for (var i = 0; i < n; i++) {
@@ -357,7 +371,7 @@
         svg: svg, plot: { l: m.l, t: m.t, w: pw, h: ph }, count: n, kind: "bars",
         at: function (i) {
           var rows = vis.map(function (x) { var v = x.s.values[i]; return { label: x.s.label, color: color(x.i, x.s), text: v == null || isNaN(v) ? '<span class="nodata">nincs adat</span>' : GF.esc(vf(v)) + " " + GF.esc(o.unit || "") }; });
-          if (o.stacked && vis.length > 1) { var t = 0; vis.forEach(function (x) { var v = x.s.values[i]; if (v != null && !isNaN(v)) t += v; }); rows.push({ label: "Összesen", color: "transparent", text: GF.esc(vf(t)) + " " + GF.esc(o.unit || "") }); }
+          if (o.stacked && vis.length > 1 && !o.noTotal) { var t = 0; vis.forEach(function (x) { var v = x.s.values[i]; if (v != null && !isNaN(v)) t += v; }); rows.push({ label: "Összesen", color: "transparent", text: GF.esc(vf(t)) + " " + GF.esc(o.unit || "") }); }
           return { x: m.l + (i + 0.5) * slot, head: (o.longLabel ? o.longLabel(i) : o.labels[i]), rows: rows };
         },
         mark: function (i) { if (i < 0) { hl.style.display = "none"; return; } hl.setAttribute("x", m.l + i * slot); hl.setAttribute("width", slot); hl.style.display = ""; }
