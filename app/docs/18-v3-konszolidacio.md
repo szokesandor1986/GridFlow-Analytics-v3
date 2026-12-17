@@ -3,6 +3,13 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-17 · v3 előnézet frissítve (`b3b80f4`)
+
+- **Jóváhagyás:** a tulajdonos 2026-12-17-én kérte a feltöltést, és megerősítette, hogy az a v3 nyilvános oldala.
+- **Tényleges változás:** `development/v3-source-port` előretekeréssel `efc34ae` → `b3b80f4`; a Pages-workflow (build és deploy) sikeres. A `main` és a v2 oldal nem változott.
+- **Ellenőrzés:** a commit 16 CI-ellenőrzése hibátlan; a közzétett `preview-source.txt` a `b3b80f4` forrást jelzi; a nyilvános oldalon valós adattal (magyar nézet, egy ablakméret) a négy kulcsszám, a kereső és a javított szövegek megjelennek, konzolhiba nincs. **Nem igazolt:** a többi oldal és az angol nézet átnézése a nyilvános oldalon; mobil eszköz.
+- **Következő feladat:** a tulajdonos visszajelzése. A további munka a fejlesztői ágon folytatódik, új PR-ral; az egyesítés és a telepítés újra jóváhagyást kér. Visszaállítási pont: `efc34ae`.
+
 ### 2026-12-17 · 10/A.11 – „Áram” helyett „villamos energia”; tulajdonosi jóváhagyás a v3 oldalra
 
 - **Probléma:** az Áttekintés három felületi szövege az energiát „áram”-nak nevezte („Mikor olcsó az áram?”, „Miből jött az áram”, „mikor kellett áram a határon túlról”), a szóhasználati szabály ellenére.
