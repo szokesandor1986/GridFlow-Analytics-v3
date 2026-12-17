@@ -2486,6 +2486,7 @@
   }
   function set(value) {
     if (value !== "hu" && value !== "en") return;
+    if (value !== lang) document.dispatchEvent(new CustomEvent("gf-language-before", { detail: { lang: value, previousLang: lang } }));
     lang = value;
     // Storage is optional: still preserve the chosen language in the shareable URL.
     try {

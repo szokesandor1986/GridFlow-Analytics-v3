@@ -46,6 +46,51 @@ def check_blocked_language_storage(browser, url, width):
     print(width, "language-storage blocked OK", flush=True)
 
 
+def check_language_scroll(browser, url, width):
+    """Preserve the visible heading, even when the previous deep link is stale."""
+    p = browser.new_page(viewport={"width": width, "height": 900}, has_touch=True, reduced_motion="reduce")
+    p.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
+    p.goto(url + "index.html?demo&zone=HU&cat=generation&lang=hu#adattar")
+    p.wait_for_selector(".network-inspector")
+    p.wait_for_selector("#gfHistoryCompare input", state="attached")
+    p.evaluate("""async () => {
+      for (const section of document.querySelectorAll('main > section[id]')) GFSpa.ensure(section.id);
+      await Promise.all([...document.querySelectorAll('.mod[data-src]')].map(e=>e.__mounted).filter(Boolean));
+    }""")
+    # Deterministic late reflow above the reader, even in a browser which would
+    # normally compensate through native scroll anchoring. No production data.
+    p.add_style_tag(content="html, body { overflow-anchor: none !important; }")
+    p.evaluate("""() => {
+      const spacer = document.createElement('div');
+      spacer.id = 'scroll-regression-fixture';
+      document.querySelector('#demoBanner').append(spacer);
+      document.addEventListener('gf-language', e => setTimeout(() => {
+        spacer.style.height = e.detail.lang === 'en' ? '280px' : '0px';
+        spacer.dataset.lang = e.detail.lang;
+      }, 120));
+    }""")
+    # Cancel the initial hash hold, just as a reader does before scrolling.
+    p.keyboard.press("Shift")
+    for section, lang in (("adattar", "en"), ("elemzesek", "hu")):
+        offset = p.evaluate("""id => {
+          const heading = document.getElementById('h-' + id);
+          const header = document.querySelector('header.site');
+          window.scrollBy({top: heading.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 8,
+                           behavior: 'instant'});
+          return heading.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+        }""", section)
+        assert abs(offset - 8) <= 2, (section, offset)
+        p.locator("#gfLangBtn").click()
+        expect(p.locator("html")).to_have_attribute("lang", lang)
+        expect(p.locator("#scroll-regression-fixture")).to_have_attribute("data-lang", lang)
+        p.wait_for_function("""([id, old]) => Math.abs(document.getElementById('h-'+id).getBoundingClientRect().top
+          - document.querySelector('header.site').getBoundingClientRect().bottom - old) <= 12""", arg=[section, offset])
+        expect(p.locator('#gf-menu a[aria-current="location"]')).to_have_attribute("href", "#" + section)
+        assert urlsplit(p.url).fragment == "adattar", p.url
+    p.close()
+    print(width, "language reading-position OK", flush=True)
+
+
 def check(browser, url, width, theme):
     p = browser.new_page(viewport={"width": width, "height": 900}, has_touch=True, reduced_motion="reduce")
     errors = []
@@ -646,6 +691,7 @@ if __name__ == "__main__":
             channel=os.getenv("GRIDFLOW_CHROME") or None, headless=True)
         for width in (1440, 390, 320):
             check_blocked_language_storage(browser, f"http://127.0.0.1:{server.server_port}/", width)
+            check_language_scroll(browser, f"http://127.0.0.1:{server.server_port}/", width)
             for theme in ("dark", "light"):
                 check(browser, f"http://127.0.0.1:{server.server_port}/", width, theme)
         browser.close()

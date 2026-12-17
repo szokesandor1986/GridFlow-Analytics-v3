@@ -112,6 +112,7 @@
 <link rel="stylesheet" href="assets/gfpulse.css">
 <script src="assets/gfpulse.js"></script>
 <script src="assets/gfspa.js"></script>
+<script src="assets/gfreading.js"></script>
 </head>
 <body data-section="spa" data-page="index.html" data-static>
 <a class="skip" href="#most">Ugrás a tartalomra</a>
@@ -308,16 +309,24 @@
   GFSpa.lazy(document);
   GFSpa.tagSections(document);
   // a fejezetek tartalma betöltés közben nő: amíg az olvasó nem görget, a célfejezet a helyén marad
-  var holdT = 0, holdRO = null;
+  var holdT = 0, holdRO = null, holdStop = null, readingStop = null;
   function hold(el) {
-    if (holdRO) holdRO.disconnect(); clearTimeout(holdT);
+    if (holdStop) holdStop();
     if (!window.ResizeObserver || !el) return;
-    var stop = function () { if (holdRO) holdRO.disconnect(); holdRO = null; clearTimeout(holdT); ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { removeEventListener(t, stop); }); };
+    var stop = function () { if (holdRO) holdRO.disconnect(); holdRO = null; holdStop = null; clearTimeout(holdT); ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { removeEventListener(t, stop); }); };
+    holdStop = stop;
     holdRO = new ResizeObserver(function () { el.scrollIntoView(); });
     holdRO.observe(document.body);
     ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { addEventListener(t, stop, { passive: true, once: true }); });
     holdT = setTimeout(stop, 5000);
   }
+  document.addEventListener("gf-language-before", function () {
+    // Capture before translated content changes height. The reader may already
+    // be elsewhere than location.hash, so don't re-run jump() on language change.
+    if (holdStop) holdStop();
+    if (readingStop) readingStop();
+    readingStop = window.GFReading.preserve($("#main"), $("header.site"), mark);
+  });
   function jump() {
     var raw = location.hash.slice(1), id = raw && target(raw); if (!id) return;
     GFSpa.ensure(id); openFoldIn(document.getElementById(id));

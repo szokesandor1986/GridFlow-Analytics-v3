@@ -18,7 +18,7 @@ function boot({ query = "", saved = null, denyRead = false, denyWrite = false })
   const document = {
     readyState: "complete", documentElement: {}, body: null,
     getElementById(id) { return id === "gfLangBtn" ? button : id === "gfLangNote" ? note : null; },
-    dispatchEvent(e) { events.push([e.type, e.detail.lang]); }
+    dispatchEvent(e) { events.push([e.type, e.detail.lang, window.GFI18n.language, e.detail.previousLang]); }
   };
   const localStorage = {
     getItem() { if (denyRead) throw Error("storage read blocked"); return saved; },
@@ -43,8 +43,10 @@ function boot({ query = "", saved = null, denyRead = false, denyWrite = false })
     assert.equal(note.hidden, expected !== "en");
   }
   function click(expected) {
+    const previous = lang();
     handlers.click();
     verify(expected);
+    assert.deepEqual(events.at(-2), ["gf-language-before", expected, previous, previous]);
     const u = new URL(location.href);
     assert.equal(u.searchParams.get("lang"), expected);
     assert.equal(u.searchParams.get("zone"), "HU");
