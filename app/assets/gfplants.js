@@ -21,6 +21,32 @@
     return [KX * lon + BX, BY - KY * m];
   };
 
+  // Display only: keep Energy-Charts/ENTSO-E's raw type, group and series
+  // ID untouched for matching, filtering and calculations. Render a canonical
+  // HU label that the existing reversible GFI18n layer translates to EN.
+  var SOURCE_TYPE = {
+    "solar": "Napenergia",
+    "nuclear": "Atomenergia",
+    "fossil gas": "Fosszilis földgáz",
+    "fossil brown coal/lignite": "Fosszilis barnaszén/lignit",
+    "fossil hard coal": "Fosszilis feketekőszén",
+    "wind onshore": "Szárazföldi szélenergia",
+    "hydro run-of-river": "Átfolyásos vízenergia",
+    "hydro run-of-river and pondage": "Átfolyásos és duzzasztós vízenergia",
+    "gas": "Földgáz",
+    "coal": "Szén és lignit",
+    "wind": "Szélenergia",
+    "hydro": "Vízenergia",
+    "bio": "Biomassza",
+    "other": "Egyéb termelők"
+  };
+  P.sourceTypeLabel = function (type, group) {
+    var raw = type == null || !String(type).trim() ? group : type;
+    if (raw == null || !String(raw).trim()) return "nincs adat";
+    var key = String(raw).trim().toLowerCase();
+    return Object.prototype.hasOwnProperty.call(SOURCE_TYPE, key) ? SOURCE_TYPE[key] : String(raw);
+  };
+
   // ------------------------------------------------------------------ párosítás
   P.norm = function (s) { return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); };
   var COMPAT = {          // nyilvántartási tüzelőanyag -> elfogadható ENTSO-E csoportok (a tényleges típus a panelen látszik)

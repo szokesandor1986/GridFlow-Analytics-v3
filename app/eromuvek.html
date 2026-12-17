@@ -257,7 +257,7 @@ details.eqd .card{border-top:0;padding-top:8px}
     if (st.units.length) {
       h += "<h4>ENTSO-E egységek</h4><div class=\"tbl\"><table class=\"pt\"><thead><tr><th scope=\"col\">Egység</th><th scope=\"col\">Típus</th><th scope=\"col\">Utolsó, MW</th><th scope=\"col\">Kapacitás, MW</th><th scope=\"col\">Terhelés</th></tr></thead><tbody>";
       st.units.forEach(function (x) {
-        h += "<tr><td>" + esc(x.unit.name) + '</td><td>' + esc(x.unit.type || x.unit.group) + '</td><td class="num">' + (x.latest ? nf(x.latest.mw, 0) : NO) + '</td><td class="num">' + (x.cap != null ? nf(x.cap, 0) : NO) + '</td><td class="num">' + (x.frac != null ? nf(x.frac * 100, 0) + " %" : NO) + "</td></tr>";
+        h += "<tr><td>" + esc(x.unit.name) + '</td><td>' + esc(GFPlants.sourceTypeLabel(x.unit.type, x.unit.group)) + '</td><td class="num">' + (x.latest ? nf(x.latest.mw, 0) : NO) + '</td><td class="num">' + (x.cap != null ? nf(x.cap, 0) : NO) + '</td><td class="num">' + (x.frac != null ? nf(x.frac * 100, 0) + " %" : NO) + "</td></tr>";
       });
       h += "</tbody></table></div>";
       h += '<h4>Termelési görbe (utolsó ~72 óra)</h4><div id="pchart" class="chart"></div>';
@@ -393,8 +393,8 @@ details.eqd .card{border-top:0;padding-top:8px}
     if (!un.length && !amb.length) { box.innerHTML = "<p class=\"hint\">Minden egység párosítva.</p>"; return; }
     var ts = S.E.hourly_ts, lim = S.now + 36e5, h = '<table class="pt"><thead><tr><th scope="col">ENTSO-E egység</th><th scope="col">Típus</th><th scope="col">Beépített, MW</th><th scope="col">Utolsó, MW</th><th scope="col">Megjegyzés</th></tr></thead><tbody>';
     var UC = S.E.unit_capacity || [], cap = function (u) { var k = GFPlants.norm(u.name), m = UC.filter(function (c) { return GFPlants.norm(c.name) === k && c.group === u.group; }); return m.length === 1 ? '<td class="num">' + nf(m[0].mw, 0) + "</td>" : '<td class="num">' + NO + "</td>"; };
-    un.forEach(function (u) { var l = GFPlants.latest(u, ts, lim); h += "<tr><td>" + esc(u.name) + "</td><td>" + esc(u.type || u.group) + "</td>" + cap(u) + '<td class="num">' + (l ? nf(l.mw, 0) : NO) + "</td><td>nincs hozzá erőmű a nyilvántartásban</td></tr>"; });
-    amb.forEach(function (a) { var l = GFPlants.latest(a.unit, ts, lim); h += "<tr><td>" + esc(a.unit.name) + "</td><td>" + esc(a.unit.type || a.unit.group) + "</td>" + cap(a.unit) + '<td class="num">' + (l ? nf(l.mw, 0) : NO) + "</td><td>kétértelmű: " + esc(a.plants.join(" / ")) + "</td></tr>"; });
+    un.forEach(function (u) { var l = GFPlants.latest(u, ts, lim); h += "<tr><td>" + esc(u.name) + "</td><td>" + esc(GFPlants.sourceTypeLabel(u.type, u.group)) + "</td>" + cap(u) + '<td class="num">' + (l ? nf(l.mw, 0) : NO) + "</td><td>nincs hozzá erőmű a nyilvántartásban</td></tr>"; });
+    amb.forEach(function (a) { var l = GFPlants.latest(a.unit, ts, lim); h += "<tr><td>" + esc(a.unit.name) + "</td><td>" + esc(GFPlants.sourceTypeLabel(a.unit.type, a.unit.group)) + "</td>" + cap(a.unit) + '<td class="num">' + (l ? nf(l.mw, 0) : NO) + "</td><td>kétértelmű: " + esc(a.plants.join(" / ")) + "</td></tr>"; });
     box.innerHTML = h + "</tbody></table>";
   }
   function allTable() {
@@ -446,12 +446,12 @@ details.eqd .card{border-top:0;padding-top:8px}
         en = E[cls[0]]; x.sum = sum;
       }
       var cmp = ok && en != null && x.sum ? nf((x.sum / en - 1) * 100, 0) + " %" : "–";
-      rows += "<tr><td>" + esc(x.name) + '</td><td class="num">' + (x.mw != null ? nf(x.mw, 0) + " MW" : (x.raw != null ? nf(x.raw, 1) + " " + esc(u || "") : "–")) + "</td><td>" + (x.li >= 0 ? esc(I.periods[x.li]) : "–") + '</td><td class="num">' + (ok && en != null ? nf(en, 0) + " MW" : "–") + '</td><td class="num">' + cmp + "</td></tr>";
+      rows += "<tr><td>" + esc(GFPlants.sourceTypeLabel(x.name)) + '</td><td class="num">' + (x.mw != null ? nf(x.mw, 0) + " MW" : (x.raw != null ? nf(x.raw, 1) + " " + esc(u || "") : "–")) + "</td><td>" + (x.li >= 0 ? esc(I.periods[x.li]) : "–") + '</td><td class="num">' + (ok && en != null ? nf(en, 0) + " MW" : "–") + '</td><td class="num">' + cmp + "</td></tr>";
     });
     if (ok) $("instTbl").innerHTML = '<table class="itbl"><thead><tr><th>Típus (Energy-Charts)</th><th class="num">Energy-Charts</th><th>Időszak</th><th class="num">ENTSO-E országos</th><th class="num">Eltérés</th></tr></thead><tbody>' + rows + "</tbody></table>";
     var top = ser.filter(function (x) { return x.mw != null; }).sort(function (a, b) { return b.mw - a.mw; }).slice(0, 6);
     if (ok && top.length && I.periods.length > 1 && window.GFChart) {
-      GFChart.line($("instChart"), { labels: I.periods, series: top.map(function (x) { return { id: x.id, label: x.name, values: x.values.map(function (v) { return toMW(v, u); }) }; }), unit: "MW", dec: 0, height: 260, zero: true, title: "Beépített teljesítmény, MW (Energy-Charts)" });
+      GFChart.line($("instChart"), { labels: I.periods, series: top.map(function (x) { return { id: x.id, label: GFPlants.sourceTypeLabel(x.name), values: x.values.map(function (v) { return toMW(v, u); }) }; }), unit: "MW", dec: 0, height: 260, zero: true, title: "Beépített teljesítmény, MW (Energy-Charts)" });
     } else $("instChart").innerHTML = "";
     $("instNote").textContent = "Az eltérés nem mutatja meg, melyik forrás a pontosabb: a két adatbázis lefedettsége és definíciója eltérhet (például a kisebb napelemes erőművek közlése). Az időbélyeg az időszakot jelöli, az érték a végén érvényes beépített teljesítmény. A hiányzó érték üres marad, nem nulla.";
   }

@@ -9,7 +9,7 @@ function context(lang) {
     documentElement: {getAttribute() { return null; }, setAttribute() {}, removeAttribute() {} } };
   const ctx = vm.createContext({ window, document, URL, location: {href: "https://example.test/?lang=" + lang},
     localStorage: {getItem: () => null} });
-  for (const file of ["gf.js","gfi18n.js","gfplant-en.js","gfplant-i18n.js"]) vm.runInContext(assets(file), ctx);
+  for (const file of ["gf.js","gfi18n.js","gfplants.js","gfplant-en.js","gfplant-i18n.js"]) vm.runInContext(assets(file), ctx);
   return window;
 }
 const en = context("en"), hu = context("hu");
@@ -44,6 +44,28 @@ for (const [original, expected] of pairs) {
   assert.equal(hu.GFI18n.t(original), original);
   assert.doesNotMatch(expected, /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/);
 }
+const categoryLabels = [
+  ["Solar", "Napenergia", "Solar"],
+  ["Nuclear", "Atomenergia", "Nuclear"],
+  ["Fossil Gas", "Fosszilis földgáz", "Fossil gas"],
+  ["Fossil Brown coal/Lignite", "Fosszilis barnaszén/lignit", "Fossil brown coal/lignite"],
+  ["Fossil hard coal", "Fosszilis feketekőszén", "Fossil hard coal"],
+  ["Wind onshore", "Szárazföldi szélenergia", "Wind onshore"],
+  ["Hydro Run-of-River", "Átfolyásos vízenergia", "Hydro Run-of-River"],
+  ["Hydro Run-of-River and pondage", "Átfolyásos és duzzasztós vízenergia", "Hydro run-of-river and pondage"],
+];
+for (const [source, canonical, localized] of categoryLabels) {
+  const raw = {type: source, group:"other", id:"untouched"};
+  const label = hu.GFPlants.sourceTypeLabel(raw.type,raw.group);
+  assert.equal(label,canonical,source);
+  assert.equal(hu.GFI18n.t(label),canonical,source);
+  assert.equal(en.GFI18n.t(label),localized,source);
+  assert.equal(raw.type,source); assert.equal(raw.id,"untouched");
+}
+assert.equal(hu.GFPlants.sourceTypeLabel("unknown source category","gas"),"unknown source category");
+assert.equal(hu.GFPlants.sourceTypeLabel("","gas"),"Földgáz");
+assert.equal(hu.GFPlants.sourceTypeLabel(null,null),"nincs adat");
+assert.equal(hu.GFPlants.sourceTypeLabel("__proto__"),"__proto__");
 for (const name of ["Gönyű", "Paksi Atomerőmű", "MVM Mátra Energia Zrt.", "Kecskemét"]) assert.equal(en.GFI18n.t(name), name);
 const locks = [
   ["Áll: a típus most nem termel (a mért érték 0,25 MW vagy kisebb)", "Stopped: this technology is not generating (reported output is 0.25 MW or less)"],

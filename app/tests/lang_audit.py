@@ -95,6 +95,11 @@ def audit(browser, args):
     page.evaluate("() => { const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='false') m.click(); document.querySelectorAll('.nav-more details, .now-extra').forEach(d=>d.open=true); }")
     lang = page.evaluate("GFI18n.language")
     records = page.evaluate(JS)
+    installed_type_labels = page.locator('#eromuvek .mod[data-src="eromuvek.html"] #instTbl tbody td:first-child').all_text_contents()
+    expected_types = {
+        "en": ["Solar", "Fossil gas", "Nuclear", "Fossil brown coal/lignite", "Wind onshore", "Hydro Run-of-River"],
+        "hu": ["Napenergia", "Fosszilis földgáz", "Atomenergia", "Fosszilis barnaszén/lignit", "Szárazföldi szélenergia", "Átfolyásos vízenergia"],
+    }
     coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
     overflow = page.evaluate("document.documentElement.scrollWidth > innerWidth+1")
     if args.screenshots:
@@ -109,6 +114,7 @@ def audit(browser, args):
     result = {"lang":lang, "width":args.width, "theme":args.theme, "errors":errs,
               "console_errors":console_errors, "http_errors":http_errors,
               "failed_requests":failed_requests, "live_data_requests":live_data_requests,
+              "installed_type_labels":installed_type_labels,
               "overflow":overflow, "coverage":coverage,
               "hits":hits, "records":records}
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -121,6 +127,7 @@ def audit(browser, args):
               "local failed requests", json.dumps(failed_requests, ensure_ascii=False), flush=True)
     assert lang==args.lang and not errs and not overflow, (lang,errs,overflow)
     assert not live_data_requests, ("DEMO requested live snapshot paths", live_data_requests)
+    assert installed_type_labels == expected_types[args.lang], (args.lang, installed_type_labels)
     assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in coverage.values()),coverage
 
 if __name__=="__main__":

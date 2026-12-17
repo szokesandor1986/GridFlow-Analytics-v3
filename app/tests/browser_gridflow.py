@@ -673,6 +673,26 @@ def check(browser, url, width, theme):
         assert loc("html").get_attribute("lang") == "en"
         assert loc("html").get_attribute("data-theme") == theme
     p.evaluate("GFSpa.ensure('eromuvek');GFPlants3.requestSelect('paks')")
+    # Energy-Charts types must be localized from the source vocabulary without
+    # changing the series ID or its visibility state. The outer module is open
+    # but the source-comparison disclosure is initially closed.
+    source = loc('#eromuvek .mod[data-src="eromuvek.html"] #cInst')
+    source.locator("#instTbl tbody tr").first.wait_for(state="attached")
+    source_fold = source.locator("..")
+    if not source_fold.evaluate("e=>e.open"):
+        source_fold.locator(":scope > summary").click()
+    labels = {
+        "en": ["Solar", "Fossil gas", "Nuclear", "Fossil brown coal/lignite", "Wind onshore", "Hydro Run-of-River"],
+        "hu": ["Napenergia", "Fosszilis földgáz", "Atomenergia", "Fosszilis barnaszén/lignit", "Szárazföldi szélenergia", "Átfolyásos vízenergia"],
+    }
+    def verify_source_types(lang, gas_visible):
+        expect(source.locator("#instTbl tbody td:first-child")).to_have_text(labels[lang])
+        expect(source.locator("#instChart .chips .chip")).to_have_text(labels[lang])
+        gas_chip = source.locator("#instChart").get_by_role("button", name=labels[lang][1], exact=True)
+        expect(gas_chip).to_have_attribute("aria-pressed", "true" if gas_visible else "false")
+        return gas_chip
+    verify_source_types("en", True).click()
+    verify_source_types("en", False)
     p.wait_for_selector("#pvSide .pv-state",state="attached")
     assert "Last reported" in loc("#pvSide .pv-state").text_content()
     scene = loc("#pvScene .pl")
@@ -683,6 +703,7 @@ def check(browser, url, width, theme):
     assert "Utolsó közlés" in loc("#pvSide .pv-state").text_content()
     expect(scene.locator(".pl-dh")).to_have_text("Kattints egy elemre")
     assert "részletes séma" in scene.locator(".pl-head h3").inner_text()
+    verify_source_types("hu", False)
 
     # With a non-default view, changed slider, layer and guided-tour state,
     # rebuilding the scene for a new language must not reset its interaction.
@@ -712,6 +733,7 @@ def check(browser, url, width, theme):
         loc("#gfLangBtn").click()
         expect(loc("html")).to_have_attribute("lang", lang)
         expect(scene).to_have_attribute("id", scene_id)
+        verify_source_types(lang, False)
         expect(variant).to_have_attribute("aria-pressed", "true")
         expect(layer).to_have_attribute("aria-pressed", "true")
         expect(slider).to_have_value("40")
@@ -736,6 +758,8 @@ def check(browser, url, width, theme):
             assert "Reaktor hőteljesítménye" in scene.locator(".pl-calc").inner_text()
             expect(scene.locator(".pl-dh")).to_have_text(dossier_hu)
         settle()
+    verify_source_types("en", False).click()
+    verify_source_types("en", True)
     scene.locator(".pl-tend").click()
     expect(scene.locator(".pl-dh")).to_have_text("Click an element")
     loc("#gfLangBtn").click()
