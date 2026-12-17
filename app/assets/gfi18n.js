@@ -284,6 +284,9 @@
     "DEMO – szintetikus adat, nem valós közlemény": "DEMO – synthetic data, not an actual notice",
     "DEMO – szintetikus adat, nem valós mérés (az OVF Aszálymonitoring adatainak szerkezetét utánzó, kitalált értékek)": "DEMO – synthetic data, not actual measurements (fabricated values following the structure of OVF drought monitoring data)",
     "Erőművek: OpenStreetMap-közösségi adatok (ODbL) és ENTSO-E egységszerkezet. A névleges teljesítmény tájékoztató; élő értékek csak az ENTSO-E egységszintű adatából jönnek (100 MW feletti egységek).": "Power plants: OpenStreetMap community data (ODbL) and ENTSO-E unit structure. Nameplate capacity is indicative; current values come only from ENTSO-E unit-level data (units above 100 MW).",
+    "↔ A térkép szélesebb a kijelzőnél: húzd oldalra a teljes képhez.": "↔ The map is wider than the screen: drag sideways to see the whole picture.",
+    "Nedvesség (V/V %)": "Moisture (V/V %)",
+    "Hőmérséklet (°C)": "Temperature (°C)",
     "alállomás, elosztóhálózat": "substation, distribution network",
     "120 kV és alatta, mérés nem közölt": "120 kV and below, measurement not reported",
     "a töltés és kisütés nem mért": "charging and discharging not measured",
@@ -2470,7 +2473,7 @@
     Import: "Import",
     Export: "Export",
   });
-  const termList = (s) => s.split(": ").map((x) => TERMS[x] || x).join(": ");
+  const termList = (s) => (Object.hasOwn(en, s) ? en[s] : s.split(": ").map((x) => TERMS[x] || x).join(": "));
   patterns.push(
     [/^(Forrás|Felhasználás): (.+)$/, (m, p, rest) => (p === "Forrás" ? "Source" : "Use") + ": " + termList(rest)],
     [/^(Import|Export): (.+)$/, (m, p, rest) => p + ": " + termList(rest)],
@@ -2716,6 +2719,12 @@
     [/^(\d+) állomásnak nincs adata a lekért időszakban: (.+)$/, (m,n,list) => n + " stations have no data for the queried period: " + list.split(", ").map(stationLabel).join(", ")],
     [/^Frissítve \(gyűjtés ideje\): (.+) · Forrás: OVF Aszálymonitoring API · a minőség az OVF közlése szerint tájékoztató \(az adatsorok egy része még nem feldolgozott\)\. A hiányzó érték nem nulla\.$/, (m,d) => "Updated (collection time): " + anyDate(d) + " · Source: OVF Aszálymonitoring API · OVF reports that quality is indicative (some series have not yet been processed). Missing values are not zero."],
     [/^· utolsó mérés: (.+) ·$/, (m,d) => "· latest observation: " + anyDate(d) + " ·"],
+    [/^Lefedettség \(napok, amelyekre van érték\): (.+?)\.(?: (A talajparaméterek, a hőmérséklet és a csapadék napi értékét a gyűjtés az óraadatból számolja .+))?$/,
+      (m, parts, derived) => "Coverage (days with a value): " + parts.split(", ").map(x => x.replace(/^(.*?) (\d+) \/ (\d+) nap$/, (mm, lab, k, n) => lab.replace(/^Demó állomás (\d+)(:?)$/, "Demo station $1$2") + " " + k + " / " + n + " days")).join(", ") + "." + (derived ? " " + t(derived) : "")],
+    [/^Időszak: (\S+) – (\S+), (\d+) nap \(az OVF napi sora 90 napot tart\)\. Az OVF állomásainak egyszerű átlaga, nem népességgel súlyozott; az ENTSO-E napi átlagos fogyasztása MW-ban\. (?:Pearson r = (.+?) \(n = (\d+)\)\.|Pearson r: nincs \(n = (\d+), legalább 20 kell\)\.)$/,
+      (m, a, b, days, r, n, nMissing) => "Period: " + a + " – " + b + ", " + days + " days (the OVF daily series covers 90 days). Simple average of the OVF stations, not population-weighted; ENTSO-E daily mean electricity demand in MW. " + (r != null ? "Pearson r = " + r + " (n = " + n + ")." : "Pearson r: not available (n = " + nMissing + ", at least 20 required).")],
+    [/^A 25 és 0 °C saját, tájékoztató küszöb, nem hivatalos hőségriasztási fokozat\. (A vizsgált 90 napban nem volt hőségnap, ezért ilyen napokra nincs összevetés\. )?(A vizsgált 90 napban nem volt fagyos nap\. )?Kevés nap \(n < 5\) esetén a medián csak tájékoztató\.$/,
+      (m, noHot, noCold) => "The 25 and 0 °C limits are GridFlow's own indicative thresholds, not an official heat-alert level. " + (noHot ? "There was no hot day in the 90 days examined, so there is no comparison for such days. " : "") + (noCold ? "There was no frost day in the 90 days examined. " : "") + "With few days (n < 5) the median is indicative only."],
     [/^([\d.,]+) … ([\d.,]+) V\/V % \(rögzített skála, állomások között összevethető\)$/, "$1 … $2 V/V % (fixed scale, comparable across stations)"],
     [/^Típus: mért \(OVF\) · minőség: tájékoztató · frissítve: (.+) · forrás: OVF Aszálymonitoring API\.$/, (m,d) => "Type: measured (OVF) · quality: indicative · updated: " + anyDate(d) + " · source: OVF Aszálymonitoring API."],
     [/^(Vízhiány \d+ cm|Demó állomás \d+) \(számított, OVF\)$/, (m,s) => soilParam(stationLabel(s)) + " (calculated, OVF)"],

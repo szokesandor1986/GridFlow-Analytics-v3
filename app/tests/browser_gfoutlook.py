@@ -35,11 +35,26 @@ def no_overflow(page, tag):
 
 
 def hover(page, chart_sel):
+    """Egér a diagram fölé. A lusta modulok miatt az ábra még odébb csúszhat a görgetés után (CI-n, 320 px sötét módban
+    egyszer a felirat nem jelent meg). Ezért az egér mozgatása előtt megvárjuk, hogy a hely két mérésben azonos legyen, és ha a
+    felirat mégsem jelenik meg, újra célozunk. A felirat megjelenését a hívó ettől függetlenül kötelezően ellenőrzi; a
+    szükséges újrapróbálkozást kiírjuk, hogy az ingadozás ne maradjon rejtve."""
     page.locator(chart_sel).scroll_into_view_if_needed()
-    box = page.locator(chart_sel + ' svg rect[fill="transparent"]').bounding_box()
-    page.mouse.move(box["x"] + box["width"] * 0.45, box["y"] + box["height"] * 0.5)
-    page.wait_for_timeout(120)
-    return page.locator(chart_sel + " .tip")
+    rect = page.locator(chart_sel + ' svg rect[fill="transparent"]')
+    tip = page.locator(chart_sel + " .tip")
+    for attempt in range(8):
+        box = rect.bounding_box()
+        page.wait_for_timeout(100)
+        if box != rect.bounding_box():
+            continue
+        page.mouse.move(box["x"] + box["width"] * 0.2, box["y"] + box["height"] * 0.5)
+        page.mouse.move(box["x"] + box["width"] * 0.45, box["y"] + box["height"] * 0.5, steps=3)
+        page.wait_for_timeout(120)
+        if tip.is_visible():
+            if attempt:
+                print(f"megjegyzés: {chart_sel} egérfelirat csak a(z) {attempt + 1}. próbára jelent meg (elrendezés mozgott)", flush=True)
+            return tip
+    return tip
 
 
 def verify_demo(browser, base, width, theme, shots):

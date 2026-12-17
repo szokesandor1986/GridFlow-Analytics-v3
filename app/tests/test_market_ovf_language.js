@@ -43,6 +43,24 @@ const pairs = [
   ["Demó állomás 87 – talajnedvesség mélységek szerint (óránként) (V/V %)","Demo station 87 – soil moisture by depth (hourly) (V/V %)"],
   ["Talajszelvény, Kőbánya. 10 cm: 25.1 V/V % nedvesség; 20 cm: nincs nedvességadat. 10 cm: 4.1 °C.","Soil profile, Kőbánya. 10 cm: 25.1 V/V % moisture; 20 cm: no moisture data. 10 cm: 4.1 °C."],
   ["3 állomásnak nincs adata a lekért időszakban: Demó állomás 01, Kötegyán, Pécs","3 stations have no data for the queried period: Demo station 01, Kötegyán, Pécs"],
+  // A.7: az Aszály modul összetett mondatai (a mérési audit az EN nézetben magyarul találta őket)
+  ["Forrás: DEMO – szintetikus adat, nem valós mérés (az OVF Aszálymonitoring adatainak szerkezetét utánzó, kitalált értékek)",
+    "Source: DEMO – synthetic data, not actual measurements (fabricated values following the structure of OVF drought monitoring data)"],
+  ["Lefedettség (napok, amelyekre van érték): Demó állomás 01: 29 / 30 nap, Kötegyán: 12 / 30 nap. A talajparaméterek, a hőmérséklet és a csapadék napi értékét a gyűjtés az óraadatból számolja (saját számítás, legalább 18 órás napokra); a korábbi napok az egyszeri visszatöltéssel vagy a gyűjtés előrehaladtával pótlódnak.",
+    "Coverage (days with a value): Demo station 01: 29 / 30 days, Kötegyán: 12 / 30 days. Daily soil parameters, temperature and precipitation are calculated from hourly data by GridFlow (days with at least 18 hours of data); earlier days are added through the one-off backfill or as collection progresses."],
+  ["Lefedettség (napok, amelyekre van érték): 10 cm: 7 / 30 nap.","Coverage (days with a value): 10 cm: 7 / 30 days."],
+  ["Időszak: 2026-08-26 – 2026-11-22, 89 nap (az OVF napi sora 90 napot tart). Az OVF állomásainak egyszerű átlaga, nem népességgel súlyozott; az ENTSO-E napi átlagos fogyasztása MW-ban. Pearson r = −0.58 (n = 89).",
+    "Period: 2026-08-26 – 2026-11-22, 89 days (the OVF daily series covers 90 days). Simple average of the OVF stations, not population-weighted; ENTSO-E daily mean electricity demand in MW. Pearson r = −0.58 (n = 89)."],
+  ["Időszak: 2026-09-01 – 2026-09-12, 12 nap (az OVF napi sora 90 napot tart). Az OVF állomásainak egyszerű átlaga, nem népességgel súlyozott; az ENTSO-E napi átlagos fogyasztása MW-ban. Pearson r: nincs (n = 12, legalább 20 kell).",
+    "Period: 2026-09-01 – 2026-09-12, 12 days (the OVF daily series covers 90 days). Simple average of the OVF stations, not population-weighted; ENTSO-E daily mean electricity demand in MW. Pearson r: not available (n = 12, at least 20 required)."],
+  ["A 25 és 0 °C saját, tájékoztató küszöb, nem hivatalos hőségriasztási fokozat. A vizsgált 90 napban nem volt hőségnap, ezért ilyen napokra nincs összevetés. A vizsgált 90 napban nem volt fagyos nap. Kevés nap (n < 5) esetén a medián csak tájékoztató.",
+    "The 25 and 0 °C limits are GridFlow's own indicative thresholds, not an official heat-alert level. There was no hot day in the 90 days examined, so there is no comparison for such days. There was no frost day in the 90 days examined. With few days (n < 5) the median is indicative only."],
+  ["↔ A térkép szélesebb a kijelzőnél: húzd oldalra a teljes képhez.","↔ The map is wider than the screen: drag sideways to see the whole picture."],
+  ["Nedvesség (V/V %)","Moisture (V/V %)"],
+  ["Hőmérséklet (°C)","Temperature (°C)"],
+  ["Mentés képként (PNG)","Save as image (PNG)"],
+  ["A 25 és 0 °C saját, tájékoztató küszöb, nem hivatalos hőségriasztási fokozat. Kevés nap (n < 5) esetén a medián csak tájékoztató.",
+    "The 25 and 0 °C limits are GridFlow's own indicative thresholds, not an official heat-alert level. With few days (n < 5) the median is indicative only."],
 ];
 for (const [raw, translated] of pairs) {
   assert.equal(en(raw), translated, raw);

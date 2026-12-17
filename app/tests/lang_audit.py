@@ -91,6 +91,17 @@ def audit(browser, args):
     page.wait_for_timeout(6500)  # includes the existing deferred card-navigation refresh
     page.evaluate("lang => GFI18n.set(lang)", args.lang)
     page.wait_for_timeout(800)
+    # A nyelvi esemény után a modulok újrarajzolnak, a fordító pedig a következő képkockában dolgozza fel az új csomópontokat.
+    # Egy fix várakozás lassú gépen kevés lehet (a mérés ilyenkor még magyar feliratot látott), ezért addig várunk,
+    # amíg a lap 700 ms-ig már nem változik (legfeljebb 12 s).
+    page.evaluate("""() => new Promise(done => {
+      let timer = 0; const t0 = performance.now();
+      const finish = () => { observer.disconnect(); done(); };
+      const arm = () => { clearTimeout(timer); timer = setTimeout(finish, performance.now() - t0 > 12000 ? 0 : 700); };
+      const observer = new MutationObserver(arm);
+      observer.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true});
+      arm();
+    })""")
     # Reveal secondary navigation, including at the narrow viewport.
     page.evaluate("() => { const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='false') m.click(); document.querySelectorAll('.nav-more details, .now-extra').forEach(d=>d.open=true); }")
     lang = page.evaluate("GFI18n.language")
@@ -123,6 +134,12 @@ def audit(browser, args):
                    and (r["text"] == expected if kind == "text" else expected in r["text"])
                    for r in records)
     ]
+    # A.7: mondatok és feliratok, amelyek az angol nézetben korábban (az audit szerint) magyarul maradtak: az Aszály
+    # összetett dinamikus mondatai, a keskeny nézet térképjelzése és tengelyfeliratai, valamint a PNG-mentés gomb.
+    hungarian_leftovers = [(r["module"], r["kind"], r["text"][:90]) for r in records
+                           if args.lang == "en" and r["text"].startswith((
+                               "Lefedettség (napok", "Időszak: ", "A 25 és 0 °C", "Forrás: DEMO", "Source: DEMO – szintetikus",
+                               "↔ A térkép szélesebb", "Nedvesség (V/V", "Hőmérséklet (°C)", "Mentés képként"))]
     coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
     overflow = page.evaluate("document.documentElement.scrollWidth > innerWidth+1")
     if args.screenshots:
@@ -146,6 +163,7 @@ def audit(browser, args):
               "failed_requests":failed_requests, "live_data_requests":live_data_requests,
               "installed_type_labels":installed_type_labels,
               "missing_module_labels":missing_module_labels,
+              "hungarian_leftovers":hungarian_leftovers,
               "overflow":overflow, "coverage":coverage,
               "hits":hits, "records":records}
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -159,6 +177,7 @@ def audit(browser, args):
     assert lang==args.lang and not errs and not overflow, (lang,errs,overflow)
     assert not live_data_requests, ("DEMO requested live snapshot paths", live_data_requests)
     assert not missing_module_labels, ("A.6 module label missing", missing_module_labels)
+    assert not hungarian_leftovers, ("A.7 Hungarian sentence left in the English view", hungarian_leftovers)
     assert installed_type_labels == expected_types[args.lang], (args.lang, installed_type_labels)
     assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in coverage.values()),coverage
 
