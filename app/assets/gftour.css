@@ -112,3 +112,8 @@
 @keyframes tr-glow{from{opacity:calc(var(--fl,1) * .35)}to{opacity:calc(var(--fl,1) * .8)}}
 .tr.paused .glow{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.tr-svg .glow{animation:none}}
+
+/* naperőművi jelenet (gftour-solar.js) */
+.tr-svg .air.sun{stroke:#ffd166;opacity:.8;stroke-width:1.6}
+.tr-svg .el.dc{stroke:#ff9f6b}
+.tr-svg .elb.dc{stroke:#ff9f6b}

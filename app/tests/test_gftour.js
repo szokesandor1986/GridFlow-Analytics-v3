@@ -7,7 +7,7 @@ const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, I
 ctx.GF = { esc: s => String(s), nf: x => String(x),
   numberFormatter: o => ({ format: v => new Intl.NumberFormat(ctx.GFI18n && ctx.GFI18n.language === "en" ? "en-GB" : "hu-HU", o).format(v) }) };
 vm.createContext(ctx);
-["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
+["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-solar.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
 const T = ctx.GFTour, P3 = ctx.GFPlants3;
 let n = 0, fail = 0;
 function ok(c, m) { n++; if (!c) { fail++; console.log("  HIBA " + m); } }
@@ -165,6 +165,33 @@ ctx.GFI18n = { language: "en" };
 ok(/The unit is stopped/.test(text(SC.nuclear.steps({ v: 10 })[4].calc)) && /still needs cooling/.test(text(SC.nuclear.steps({ v: 10 })[7].calc)), "angolul is");
 ctx.GFI18n = { language: "hu" };
 ok(SC.nuclear.param.min === 0 && SC.nuclear.param.max === 100 && SC.nuclear.param.fmt(100).endsWith("%"), "a csúszka 0–100 %, a kijelzés mértékegységgel");
+
+console.log("[naperőmű: fizika és szöveg]");
+const s0 = T.solarPhysics(0), s10 = T.solarPhysics(10), s20 = T.solarPhysics(20), s200 = T.solarPhysics(200), s800 = T.solarPhysics(800), s1000 = T.solarPhysics(1000), s1100 = T.solarPhysics(1100);
+ok(T.has("solar") && SC.solar.id === "solar", "a naperőművi jelenet regisztrálva van");
+ok(s0.off && s10.off && s0.ac === 0 && s10.dc === 0 && s10.pStr === 0 && !s20.off && s20.ac > 0, "20 W/m² alatt az erőmű áll, 20 W/m²-től termel");
+ok(Math.abs(s800.tm - 50) < 1e-9 && Math.abs(s1000.tm - 56.25) < 1e-9, "T_modul = 25 °C + G · 25 / 800");
+ok(Math.abs(s800.ac - 5 * 0.8 * (1 - 0.0035 * 25) * 0.96 * 0.98) < 1e-9 && Math.abs(s1000.ac - 5 * (1 - 0.0035 * 31.25) * 0.96 * 0.98) < 1e-9, "P_AC = P_n · G/1000 · (1 − 0,0035 · (T − 25)) · 0,96 · 0,98");
+ok(Math.abs(s800.dcM - s800.dc - s800.lossSys) < 1e-9 && Math.abs(s800.dc - s800.ac - s800.lossInv) < 1e-9 && Math.abs(s800.lossSys / s800.dcM - 0.04) < 1e-9 && Math.abs(s800.lossInv / s800.dc - 0.02) < 1e-9, "energiamérleg: modul = inverter-bemenet + 4 % rendszerveszteség, inverter-bemenet = kimenet + 2 % veszteség");
+ok(Math.abs(s800.tempPct - (-0.35 * 25)) < 1e-9 && Math.abs(s800.share - s800.ac / 5) < 1e-12, "a hőmérséklet hatása −0,35 %/K, a névleges teljesítmény hányada P_AC / P_n");
+let monoP = true, prevP = -1; for (let g = 50; g <= 1100; g += 50) { const q = T.solarPhysics(g); monoP = monoP && q.ac > prevP; prevP = q.ac; }
+ok(monoP, "a teljesítmény a besugárzással nő (a melegedés mellett is)");
+ok(s800.nStr === 325 && Math.abs(s800.pStr - 28 * 0.55 * 0.73) < 1e-9, "kb. 325 string, egy string 28 · 550 W_p · relatív teljesítmény");
+ok(Math.abs(s800.uMpp * s800.iMpp - s800.pStr * 1000) < 1e-6 && s800.iSc > s800.iMpp && s800.uOc > s800.uMpp, "U_mpp · I_mpp = a string teljesítménye, I_sc > I_mpp, U_oc > U_mpp");
+let uOk = true, uCellOk = true; for (let g = 20; g <= 1100; g += 20) { const q = T.solarPhysics(g); uOk = uOk && q.uOc < 1500 && q.uOc > q.uMpp && q.uMpp > 800; uCellOk = uCellOk && q.uCellMpp > 0.4 && q.uCellMpp < 0.65 && q.uCellOc > q.uCellMpp; }
+ok(uOk && uCellOk, "a nyitott feszültség minden üzemi pontban a 1500 V-os határ alatt, a cellafeszültség 0,4–0,65 V");
+ok(Math.abs(s800.iDC * s800.uMpp - s800.dc * 1e6) < 1e-3, "I_DC = P_DC / U");
+ok(Math.abs(s800.iLV / s800.iMV - 20000 / 690) < 1e-9 && Math.abs(s800.iMV - s800.ac * 1e6 / (Math.sqrt(3) * 20000)) < 1e-9, "áramarány 20000 / 690, I = P / (√3 · U)");
+ok(s800.pr > 0.8 && s800.pr < 0.9 && Math.abs(s800.pr - s800.ac / (5 * 0.8)) < 1e-12, "teljesítményarány: P_AC / (P_n · G / 1000), kb. 86 %");
+ok(s800.pu.length === 49 && s800.pu0.length === 49 && Math.abs(Math.max(...s800.pu.map(q => q[1])) - s800.pStr) < 1e-9 && Math.abs(Math.max(...s800.pu0.map(q => q[1])) - 15.4) < 1e-9, "a P–U görbe csúcsa a számolt (és a STC-beli 15,4 kW) teljesítmény");
+ok(Math.abs(s1100.G - 1100) < 1e-9 && T.solarPhysics(5000).G === 1100 && T.solarPhysics(-3).G === 0, "a besugárzás 0–1100 W/m² közé szorítva");
+ctx.GFI18n = { language: "hu" };
+ok(/A naperőmű áll/.test(text(SC.solar.steps({ v: 10 })[4].calc)) && /A naperőmű áll/.test(text(SC.solar.steps({ v: 0 })[0].calc)), "20 W/m² alatt a számolt érték a leállást mondja ki");
+ok(!/áramrendszer|áramot termel/.test(SC.solar.steps({ v: 800 }).map(x => text(x.text) + text(x.calc)).join(" ")) && /villamosenergia-rendszer/.test(SC.solar.steps({ v: 800 })[5].text), "nincs „áramrendszer” / „áramot termel”, a „villamosenergia-rendszer” szerepel");
+ctx.GFI18n = { language: "en" };
+ok(/The plant is stopped/.test(text(SC.solar.steps({ v: 10 })[4].calc)), "angolul is");
+ctx.GFI18n = { language: "hu" };
+ok(SC.solar.param.min === 0 && SC.solar.param.max === 1100 && SC.solar.param.def === 800 && SC.solar.param.fmt(800).endsWith("W/m²"), "a csúszka 0–1100 W/m², kijelzés mértékegységgel");
 
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);
