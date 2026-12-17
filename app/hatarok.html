@@ -162,7 +162,7 @@ function nice(min, max, n){
 let D = null, M = null, NOW = new Date(), selected = new Set(["AT","SK"]);
 
 async function load(){
-  const demo = new URLSearchParams(location.search).get("demo");
+  const demo = new URLSearchParams(location.search).has("demo");
   try{
     D = await GF.getJson(demo ? "demo-data.json" : "data.json");
   }catch(e){
@@ -521,7 +521,7 @@ function mapCard(){
 
 // ---------- a térkép időpontja és a magyar termelés/fogyasztás (engineer.json: ENTSO-E 16.1.B&C és 6.1.A, órás)
 let MAPI = null, ENG = null, mapTimer = null;
-async function loadEng(){ try{ ENG = await GF.getJson(new URLSearchParams(location.search).get("demo") ? "demo-engineer.json" : "engineer.json"); if (M && HUG) mapCard(); }catch(e){ ENG = false; } }
+async function loadEng(){ try{ ENG = await GF.getJson(new URLSearchParams(location.search).has("demo") ? "demo-engineer.json" : "engineer.json"); if (M && HUG) mapCard(); }catch(e){ ENG = false; } }
 function genLoadAt(t){
   if (!ENG || !ENG.hourly_ts) return null;
   const k = ENG.hourly_ts.indexOf(t.toISOString().replace(".000Z", "Z")); if (k < 0) return null;
@@ -544,7 +544,7 @@ function stopPlay(){ if (mapTimer){ clearInterval(mapTimer); mapTimer = null; } 
 let EUZ = null;
 async function loadEuZones(){
   try{
-    const E = await GF.getJson(new URLSearchParams(location.search).get("demo") ? "demo-europe.json" : "europe.json");
+    const E = await GF.getJson(new URLSearchParams(location.search).has("demo") ? "demo-europe.json" : "europe.json");
     if (!E || !E.ts || !E.zones) return;
     const idx = new Map(); E.ts.forEach((t, k) => idx.set(Math.floor(new Date(t).getTime() / 3600e3), k));
     EUZ = {};

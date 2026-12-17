@@ -195,7 +195,7 @@ const stamp = (iso) => iso ? fStamp.format(new Date(iso)) : "–";
 function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 const col = (v) => /^var\(/.test(v) ? css(v.slice(4, -1)) : v;
 const SRC = "Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API.";
-const DEMO_Q = new URLSearchParams(location.search).get("demo");
+const DEMO_Q = new URLSearchParams(location.search).has("demo");
 
 let M = null, ORA = null, ORA_STATE = "wait", HIST = null, HIST_STATE = "wait", G = null, NOW = new Date(), REFMS = Date.now();
 const REL = {load:null, gen:null, state:"wait"};

@@ -50,7 +50,18 @@ def audit(browser, args):
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
     base = args.base.rstrip("/")
-    http_errors, failed_requests = [], []
+    http_errors, failed_requests, live_data_requests = [], [], []
+    # ?demo is a presence flag, even with no value. None of these live
+    # snapshot endpoints may be requested by the offline DEMO modules.
+    live_names = {"aszaly.json", "aszaly-oras.json", "aszaly-hist.json",
+                  "history.json", "europe.json", "data.json", "engineer.json",
+                  "countries.json", "frequency.json"}
+    def record_request(request):
+        if request.url.startswith(base+"/"):
+            path = urlsplit(request.url).path
+            if path.rsplit("/", 1)[-1] in live_names:
+                live_data_requests.append(path)
+    page.on("request", record_request)
     # Only local fixture requests: intentional blocking of external resources
     # is not an application 404. Keep paths, not full URLs/query parameters.
     def http_response(response):
@@ -97,7 +108,8 @@ def audit(browser, args):
     hits = [h for h in records if h["accent"]]
     result = {"lang":lang, "width":args.width, "theme":args.theme, "errors":errs,
               "console_errors":console_errors, "http_errors":http_errors,
-              "failed_requests":failed_requests, "overflow":overflow, "coverage":coverage,
+              "failed_requests":failed_requests, "live_data_requests":live_data_requests,
+              "overflow":overflow, "coverage":coverage,
               "hits":hits, "records":records}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=1),encoding="utf-8")
@@ -108,6 +120,7 @@ def audit(browser, args):
         print("local HTTP errors", json.dumps(http_errors, ensure_ascii=False),
               "local failed requests", json.dumps(failed_requests, ensure_ascii=False), flush=True)
     assert lang==args.lang and not errs and not overflow, (lang,errs,overflow)
+    assert not live_data_requests, ("DEMO requested live snapshot paths", live_data_requests)
     assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in coverage.values()),coverage
 
 if __name__=="__main__":

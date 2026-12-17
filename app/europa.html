@@ -197,7 +197,7 @@ let zoneSel = ["HU", "DE_LU", "AT", "RO"], zoneSlot = {};
 
 const getJson = (url, opt) => GF.getJson(url, opt);   // assets/gf.js: feltételes kérés (ETag), betöltésjelző
 async function load(){
-  const demo = new URLSearchParams(location.search).get("demo");
+  const demo = new URLSearchParams(location.search).has("demo");
   const [h, e] = await Promise.all([
     getJson(demo ? "demo-history.json" : "history.json").catch(() => null),
     getJson(demo ? "demo-europe.json" : "europe.json").catch(() => null)
@@ -801,7 +801,7 @@ function mapSection(keep){
     (er.length ? '<p>Hibák: ' + esc(er.join("; ")) + '</p>' : "") + '</details>' : "";
 }
 async function loadMapExtra(){
-  const demo = new URLSearchParams(location.search).get("demo");
+  const demo = new URLSearchParams(location.search).has("demo");
   const g = (f) => getJson((demo ? "demo-" : "") + f).catch(() => null);
   const [c, e, d, geo, fq] = await Promise.all([g("countries.json"), g("engineer.json"), g("data.json"), getJson("europe-geo.json", {static:true}).catch(() => null), g("frequency.json")]);
   FREQ = fq;
