@@ -7,7 +7,7 @@ const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, I
 ctx.GF = { esc: s => String(s), nf: x => String(x),
   numberFormatter: o => ({ format: v => new Intl.NumberFormat(ctx.GFI18n && ctx.GFI18n.language === "en" ? "en-GB" : "hu-HU", o).format(v) }) };
 vm.createContext(ctx);
-["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
+["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
 const T = ctx.GFTour, P3 = ctx.GFPlants3;
 let n = 0, fail = 0;
 function ok(c, m) { n++; if (!c) { fail++; console.log("  HIBA " + m); } }
@@ -142,6 +142,29 @@ ctx.GFI18n = { language: "en" };
 ok(/The unit is stopped/.test(text(SC.ccgt.steps({ v: 10 })[4].calc)), "angolul is");
 ctx.GFI18n = { language: "hu" };
 ok(SC.ccgt.param.min === 0 && SC.ccgt.param.max === 100 && SC.ccgt.param.fmt(80).endsWith("%"), "a csúszka 0–100 %, a kijelzés mértékegységgel");
+
+console.log("[atomerőmű: fizika és szöveg]");
+const n0 = T.nuclearPhysics(0), n25 = T.nuclearPhysics(25), n30 = T.nuclearPhysics(30), n65 = T.nuclearPhysics(65), n100 = T.nuclearPhysics(100);
+ok(T.has("nuclear") && SC.nuclear.id === "nuclear", "az atomerőművi jelenet regisztrálva van");
+ok(n0.off && n0.th === 0 && n0.rpm === 0 && n25.off && n25.el === 0 && !n30.off, "30 % alatt a blokk áll, 30 %-nál üzemel");
+ok(Math.abs(n100.th - 1400) < 1e-9 && Math.abs(n65.th - 910) < 1e-9 && Math.abs(n100.el - 448) < 1e-9, "P_th = névleges × százalék, P_el = 0,32 · P_th (448 MW)");
+ok(Math.abs(n65.th - n65.el - n65.waste) < 1e-9 && Math.abs(n100.waste - 952) < 1e-9, "a hulladékhő = hőteljesítmény − villamos teljesítmény (952 MW)");
+ok(Math.abs(n100.fiss * 3.204e-11 / 1e6 - 1400) < 1e-6 && n100.fiss > 4.3e19 && n100.fiss < 4.5e19, "a hasadások száma × 200 MeV = hőteljesítmény (kb. 4,4 · 10¹⁹ / s)");
+ok(n100.kgDay > 1.3 && n100.kgDay < 1.7 && Math.abs(n65.kgDay / n100.kgDay - 0.65) < 1e-9, "kb. 1,5 kg hasadó anyag naponta, a teljesítménnyel arányosan");
+ok(Math.abs(n100.dTcore - 30.02) < 0.05 && Math.abs(n65.dTcore / n100.dTcore - 0.65) < 1e-9 && Math.abs(n100.tHot - n100.tCold - n100.dTcore) < 1e-9, "a primer víz felmelegedése 30 K teljes teljesítményen, arányos, a forró ág = hideg ág + ΔT");
+let safeMargin = true; for (let q = 30; q <= 100; q += 5) safeMargin = safeMargin && T.nuclearPhysics(q).margin > 20;
+ok(safeMargin, "a primer víz minden üzemi pontban messze a telítési hőmérséklet alatt marad");
+ok(Math.abs(n100.steam - 1400e3 / 1830) < 1e-9 && n100.steam > 700 && n100.steam < 800, "gőzmennyiség = P_th / Δh (kb. 765 kg/s)");
+ok(Math.abs(n100.dTcond - 952e6 / (1000 * 4186 * 25)) < 1e-9 && n100.dTcond > 8 && n100.dTcond < 10, "a hűtővíz felmelegedése ΔT = Q / (ρ · c · V̇), kb. 9 K");
+ok(n100.decay0 > n100.decay1h && n100.decay1h > n100.decay1d && Math.abs(n100.decay0 - 91) < 1e-9 && Math.abs(T.nuclearPhysics(50).decay0 / n100.decay0 - 0.5) < 1e-9, "a maradékhő idővel csökken, és a leállítás előtti teljesítménnyel arányos");
+ok(n100.rpm === 3000 && Math.abs(n100.f - 50) < 1e-9, "3000 1/min → 50 Hz");
+ctx.GFI18n = { language: "hu" };
+ok(/A blokk áll/.test(text(SC.nuclear.steps({ v: 10 })[4].calc)) && /áll, de/.test(text(SC.nuclear.steps({ v: 10 })[7].calc)), "30 % alatt a számolt érték a leállást mondja ki, a biztonság-lépés a maradékhőt");
+ok(!/áramrendszer|áramot termel/.test(SC.nuclear.steps({ v: 80 }).map(x => text(x.text) + text(x.calc)).join(" ")), "nincs „áramrendszer” / „áramot termel” szóhasználat");
+ctx.GFI18n = { language: "en" };
+ok(/The unit is stopped/.test(text(SC.nuclear.steps({ v: 10 })[4].calc)) && /still needs cooling/.test(text(SC.nuclear.steps({ v: 10 })[7].calc)), "angolul is");
+ctx.GFI18n = { language: "hu" };
+ok(SC.nuclear.param.min === 0 && SC.nuclear.param.max === 100 && SC.nuclear.param.fmt(100).endsWith("%"), "a csúszka 0–100 %, a kijelzés mértékegységgel");
 
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);

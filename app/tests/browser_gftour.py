@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "ccgt"]
+WITH_TOUR = ["wind", "hydro", "ccgt", "nuclear"]
 ALL = ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]
 ACC = "áéíóöőúüű"
 
@@ -79,7 +79,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
         assert pause.get_attribute("aria-pressed") == "false"
         assert tr.locator(".air").first.evaluate("e => getComputedStyle(e).animationName") != "none"
     else:
-        for sel in (".air", ".bsx", ".bs", ".pole", ".flame"):
+        for sel in (".air", ".bsx", ".bs", ".pole", ".flame", ".glow"):
             if tr.locator(sel).count():
                 assert tr.locator(sel).first.evaluate("e => getComputedStyle(e).animationName") == "none", (tech, sel)
     no_overflow(page, tech + " magyar")

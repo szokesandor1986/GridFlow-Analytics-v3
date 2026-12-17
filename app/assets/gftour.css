@@ -106,3 +106,9 @@
 @keyframes tr-flick{from{transform:scale(.9,.82)}to{transform:scale(1.06,1.12)}}
 @media (prefers-reduced-motion:reduce){.tr-svg .flame{animation:none}}
 .tr-svg text.xs{font-size:calc(10.5px * var(--k,1))}
+
+/* atomerőművi jelenet (gftour-nuclear.js) */
+.tr-svg .glow{fill:#ffb36b;stroke:none;opacity:calc(var(--fl,1) * .6);animation:tr-glow 1.8s ease-in-out infinite alternate}
+@keyframes tr-glow{from{opacity:calc(var(--fl,1) * .35)}to{opacity:calc(var(--fl,1) * .8)}}
+.tr.paused .glow{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.tr-svg .glow{animation:none}}
