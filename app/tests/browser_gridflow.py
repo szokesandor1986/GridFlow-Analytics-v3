@@ -611,6 +611,10 @@ def check(browser, url, width, theme):
     # The independent technical schematic below the plant view must also
     # retain its own mounted instance and changed controls on language change.
     engineering = loc(".gf-engineering")
+    # The desktop coverage check above reloads the document; the extra
+    # overview panel starts collapsed after that reload. Open it like a user.
+    if not loc(".now-extra").evaluate("e => e.open"):
+        loc(".now-extra > summary").click()
     engineering.locator("select").select_option("nuclear")
     engineering.locator('[data-view="block"]').click()
     schem = engineering.locator(".pl")
