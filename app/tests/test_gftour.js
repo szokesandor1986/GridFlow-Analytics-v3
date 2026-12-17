@@ -7,7 +7,7 @@ const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, I
 ctx.GF = { esc: s => String(s), nf: x => String(x),
   numberFormatter: o => ({ format: v => new Intl.NumberFormat(ctx.GFI18n && ctx.GFI18n.language === "en" ? "en-GB" : "hu-HU", o).format(v) }) };
 vm.createContext(ctx);
-["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-solar.js", "assets/gftour-substation.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
+["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-solar.js", "assets/gftour-substation.js", "assets/gftour-battery.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
 const T = ctx.GFTour, P3 = ctx.GFPlants3;
 let n = 0, fail = 0;
 function ok(c, m) { n++; if (!c) { fail++; console.log("  HIBA " + m); } }
@@ -220,6 +220,34 @@ ctx.GFI18n = { language: "en" };
 ok(/stands idle/.test(text(SC.substation.steps({ v: 0 })[4].calc)), "angolul is");
 ctx.GFI18n = { language: "hu" };
 ok(SC.substation.param.min === 0 && SC.substation.param.max === 120 && SC.substation.param.def === 70 && SC.substation.param.fmt(70).endsWith("%"), "a csúszka 0–120 %, kijelzés mértékegységgel");
+
+console.log("[akkumulátoros tároló: fizika és szöveg]");
+const q0 = T.batteryPhysics(0, "dis"), q60 = T.batteryPhysics(60, "dis"), q100 = T.batteryPhysics(100, "dis"), bc60 = T.batteryPhysics(60, "chg"), bc100 = T.batteryPhysics(100, "chg");
+ok(T.has("battery") && SC.battery.id === "battery", "az akkumulátoros jelenet regisztrálva van");
+ok(q0.off && q0.pMv === 0 && q0.loss === 0 && q0.tMin === null && !q60.off && q60.chg === false && bc60.chg === true, "0 % = készenlét (nincs teljesítmény, nincs időbecslés); az üzemmód a „chg” változattól függ");
+ok(Math.abs(q100.pMv - 20) < 1e-9 && Math.abs(q60.pMv - 12) < 1e-9, "a teljesítmény a névleges 20 MW százaléka");
+const bETR = 0.995, bEPCS = 0.985, bEtaB1 = 0.96;
+ok(Math.abs(q100.pAc - 20 / bETR) < 1e-9 && Math.abs(q100.pDc - 20 / bETR / bEPCS) < 1e-9 && Math.abs(q100.pChem - 20 / bETR / bEPCS / bEtaB1) < 1e-9, "kisütés: a cellák a hálózati teljesítménynél többet adnak (trafó, inverter, cella veszteség)");
+ok(Math.abs(bc100.pAc - 20 * bETR) < 1e-9 && Math.abs(bc100.pDc - 20 * bETR * bEPCS) < 1e-9 && Math.abs(bc100.pChem - 20 * bETR * bEPCS * bEtaB1) < 1e-9, "töltés: a cellákba a hálózati teljesítménynél kevesebb jut");
+ok(Math.abs((q60.pChem - q60.pMv) - q60.loss) < 1e-9 && Math.abs((bc60.pMv - bc60.pChem) - bc60.loss) < 1e-9, "energiamérleg: a hálózati és a cellateljesítmény különbsége = trafó + inverter + cella veszteség");
+ok(Math.abs(q100.loss - (q100.lossTr + q100.lossPcs + q100.lossBat)) < 1e-12 && q100.lossBat > q100.lossPcs && q100.lossPcs > q100.lossTr, "a veszteség három tagból áll; a cellák vesztesége a legnagyobb");
+ok(Math.abs(q100.rt - Math.pow(bETR * bEPCS * bEtaB1, 2)) < 1e-12 && q100.rt > 0.85 && q100.rt < 0.92 && T.batteryPhysics(30, "dis").rt > q100.rt, "a körfolyamat-hatásfok (η_trafó · η_inverter · η_cella)², kisebb teljesítménynél jobb");
+ok(Math.abs(q100.iDc * 1331.2 - q100.pDc * 1e6) < 1e-3 && Math.abs(q100.iStr * 110 - q100.iDc) < 1e-9, "I_DC = P_DC / 1331,2 V; rackenként 110 egyenlő rész");
+ok(Math.abs(q100.cRate - q100.pDc / 41.0) < 0.01 && Math.abs(q100.pCell - q100.iStr * 3.2) < 1e-9, "C-ráta = P_DC / E (kb. 0,5 C); egy cella teljesítménye = I · 3,2 V");
+ok(Math.abs(q100.iMv - 20e6 / (Math.sqrt(3) * 20e3)) < 1e-6 && Math.abs(q100.iMvUnit * 4 - q100.iMv) < 1e-9 && Math.abs(q100.iAcUnit - q100.pAc / 4 * 1e6 / (Math.sqrt(3) * 690)) < 1e-6, "I = P / (√3 · U) a 20 kV-os és a 0,69 kV-os oldalon, 4 egységre osztva");
+ok(Math.abs(q60.tMin - (0.60 - 0.10) * 41.0 * 60 / q60.pChem) < 0.5 && Math.abs(bc60.tMin - (0.90 - 0.60) * 41.0 * 60 / bc60.pChem) < 0.5, "a hátralévő idő = ΔSoC · E / P_cella (kisütés: 60 → 10 %, töltés: 60 → 90 %)");
+ok(Math.abs(q100.tCell - 33) < 1e-9 && q0.tCell === 25 && Math.abs(q100.pAux - (0.05 + q100.qBat / 3)) < 1e-12, "a cellamag hőmérséklete 25 °C + 8 K · terhelés²; a segédüzem 0,05 MW + hő / 3");
+let monoB = true, prevB = -1; for (let q = 0; q <= 100; q += 10) { const w = T.batteryPhysics(q, "dis"); monoB = monoB && w.pChem > prevB; prevB = w.pChem; }
+ok(monoB && T.batteryPhysics(500, "dis").pct === 100 && T.batteryPhysics(-4, "chg").pct === 0, "a teljesítmény 0–100 % közé szorítva, a cellateljesítmény a beállítással nő");
+ctx.GFI18n = { language: "hu" };
+ok(/áll/.test(text(SC.battery.steps({ v: 0, variant: "dis" })[4].calc)) && /áll/.test(text(SC.battery.steps({ v: 0, variant: "chg" })[0].calc)), "0 %-nál a számolt érték a készenlétet mondja ki");
+const hDis = SC.battery.steps({ v: 60, variant: "dis" }).map(x => text(x.text) + text(x.calc)).join(" "), hChg = SC.battery.steps({ v: 60, variant: "chg" }).map(x => text(x.text) + text(x.calc)).join(" ");
+ok(/ad a hálózatnak/.test(hDis) && /vesz fel a hálózatból/.test(hChg) && hDis !== hChg, "a kisütés és a töltés szövege eltér");
+ok(!/áramrendszer|áramot termel|áramot tárol/.test(hDis + hChg) && /villamosenergia-rendszer/.test(SC.battery.steps({ v: 60, variant: "dis" })[0].text), "nincs „áramrendszer” / „áramot termel”, a „villamosenergia-rendszer” szerepel");
+ctx.GFI18n = { language: "en" };
+ok(/stands by/.test(text(SC.battery.steps({ v: 0, variant: "dis" })[4].calc)) && /feeds into the grid/.test(text(SC.battery.steps({ v: 60, variant: "dis" })[0].calc)) && /takes from the grid/.test(text(SC.battery.steps({ v: 60, variant: "chg" })[0].calc)), "angolul is");
+ctx.GFI18n = { language: "hu" };
+ok(SC.battery.param.min === 0 && SC.battery.param.max === 100 && SC.battery.param.def === 60 && SC.battery.param.fmt(60).endsWith("%") && SC.battery.variants.length === 2 && SC.battery.variants[0].id === "dis", "a csúszka 0–100 %, kijelzés mértékegységgel; két üzemmód (kisütés az alapértelmezett)");
 
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);

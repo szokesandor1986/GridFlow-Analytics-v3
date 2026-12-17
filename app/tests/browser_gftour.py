@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "ccgt", "nuclear", "solar", "sub"]
+WITH_TOUR = ["wind", "hydro", "ccgt", "nuclear", "solar", "sub", "battery"]
 ALL = ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]
 ACC = "áéíóöőúüű"
 
@@ -73,6 +73,20 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mn)
     assert "áll" in tr.locator('[data-k="calc"]').inner_text(), (tech, "legkisebb állásnál nem áll a gép", tr.locator('[data-k="calc"]').inner_text())
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", rng.get_attribute("value") or "70")
+    # akkumulátoros tároló: a töltés / kisütés váltó (két gomb, hozzáférhető név) más szöveget és megfordított áramlást ad
+    if tech == "battery":
+        seg = tr.locator(".tr-seg")
+        assert seg.locator("button").count() == 2 and seg.get_attribute("aria-label") == "Üzemmód", (tech, seg.get_attribute("aria-label"))
+        tr.locator(".tr-dot").nth(0).click()
+        dis = tr.locator('[data-k="calc"]').inner_text()
+        assert tr.locator(".el").first.evaluate("e => e.style.animationDirection") == "", (tech, "kisütéskor az áramlás iránya az alap")
+        seg.locator("button").nth(1).click()
+        chg = tr.locator('[data-k="calc"]').inner_text()
+        assert "ad a hálózatnak" in dis and "vesz fel a hálózatból" in chg and dis != chg, (tech, dis, chg)
+        assert tr.locator(".el").first.evaluate("e => e.style.animationDirection") == "reverse", (tech, "töltéskor az áramlás iránya megfordul")
+        seg.locator("button").nth(0).click()
+        assert tr.locator('[data-k="calc"]').inner_text() == dis and tr.locator(".el").first.evaluate("e => e.style.animationDirection") == "", (tech, "visszaváltás")
+        tr.locator(".tr-dot").nth(4).click()
     # mozgás: lejátszva fut, szünetre áll; csökkentett mozgásnál nincs animáció
     pause = tr.locator('[data-k="pause"]')
     if motion:

@@ -12,7 +12,7 @@
   T.nf = nf; T.tr = tr; T.esc = esc; T.clamp = clamp;
 
   // ---------------------------------------------------------------- a jelenetek nyilvántartása
-  // Egy jelenet: { id, camBase, cam:{név:[x,y,w,h]}, svg(), steps(st), variants?, param, insets?, apply(st, ctx), aria(), src() }
+  // Egy jelenet: { id, camBase, cam:{név:[x,y,w,h]}, svg(), steps(st), variants?, variantsLabel?{hu,en}, param, insets?, apply(st, ctx), aria(), src() }
   var SC = T.scenes = T.scenes || {};
   T.register = function (id, def) { def.id = id; SC[id] = def; return def; };
   T.has = function (id) { return !!SC[id]; };
@@ -242,7 +242,7 @@
       var P = sc.param, S0 = sc.steps(st), k, svgS = sc.svg();
       n = S0.length; if (st.i >= n) st.i = 0;
       cam = sc.cam.all.slice();
-      var variants = sc.variants ? '<div class="tr-seg" role="group" aria-label="' + esc(tr("Kivitel", "Design")) + '">' + sc.variants.map(function (v) { return '<button type="button" data-d="' + v.id + '" aria-pressed="' + (v.id === st.variant) + '">' + esc(tr(v.hu, v.en)) + '</button>'; }).join("") + '</div>' : "";
+      var variants = sc.variants ? '<div class="tr-seg" role="group" aria-label="' + esc(sc.variantsLabel ? tr(sc.variantsLabel.hu, sc.variantsLabel.en) : tr("Kivitel", "Design")) + '">' + sc.variants.map(function (v) { return '<button type="button" data-d="' + v.id + '" aria-pressed="' + (v.id === st.variant) + '">' + esc(tr(v.hu, v.en)) + '</button>'; }).join("") + '</div>' : "";
       var insets = (sc.insets || []).map(function (o) { return '<div class="tr-inset' + (o.pos === "l" ? " l" : "") + '" data-inset="' + o.id + '"' + (o.w ? ' style="width:' + o.w + 'px"' : "") + '></div>'; }).join("");
       host.innerHTML = '<div class="tr" data-k="root" tabindex="0"><div class="tr-side"><div aria-live="polite"><p class="tr-kick" data-k="kick"></p><h3 class="tr-title" data-k="title"></h3><div class="tr-text" data-k="text"></div></div><div class="tr-calc" data-k="calc"></div>' +
         '<div class="tr-nav"><button class="tr-btn" data-k="prev" type="button">' + tr("← Előző", "← Previous") + '</button><button class="tr-btn pri" data-k="next" type="button"></button></div><p class="tr-src" data-k="src"></p></div>' +
