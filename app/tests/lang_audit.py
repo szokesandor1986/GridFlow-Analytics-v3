@@ -150,6 +150,12 @@ def audit(browser, args):
     token_leaks = {n: [tokens_before[n], tokens_after[n]] for n in GLOBAL_TOKENS if tokens_before[n] != tokens_after[n]}
     coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
     overflow = page.evaluate("document.documentElement.scrollWidth > innerWidth+1")
+    # E.1: asztali szélességen (a mobil menü 1100 px-ig tart; a sáv 1280 px-től éri el a teljes 1280 px-t) a fejezetek menüje
+    # egy sorban van. A sor kiderül a menüpontok felső koordinátájából; keskeny nézetben a mobil menü nem ez a sor.
+    nav_rows = page.evaluate("""() => { const ul=document.querySelector('header.site nav.mainnav ul');
+      if(!ul || !ul.getClientRects().length) return null;
+      const a=[...ul.querySelectorAll('a')].filter(x=>x.getClientRects().length);
+      return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size}; }""")
     if args.screenshots:
         page.evaluate("""() => { document.querySelectorAll('.nav-more details').forEach(d=>d.open=false);
           const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='true') m.click(); }""")
@@ -173,7 +179,7 @@ def audit(browser, args):
               "missing_module_labels":missing_module_labels,
               "hungarian_leftovers":hungarian_leftovers,
               "token_leaks":token_leaks,
-              "overflow":overflow, "coverage":coverage,
+              "overflow":overflow, "nav_rows":nav_rows, "coverage":coverage,
               "hits":hits, "records":records}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=1),encoding="utf-8")
@@ -188,6 +194,7 @@ def audit(browser, args):
     assert not missing_module_labels, ("A.6 module label missing", missing_module_labels)
     assert not hungarian_leftovers, ("A.7 Hungarian sentence left in the English view", hungarian_leftovers)
     assert not token_leaks, ("A.8 a module changed a global colour token", token_leaks)
+    assert not (args.width >= 1280 and nav_rows and nav_rows["rows"] != 1), ("E.1 the main menu wraps to several rows", args.width, nav_rows)
     assert installed_type_labels == expected_types[args.lang], (args.lang, installed_type_labels)
     assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in coverage.values()),coverage
 

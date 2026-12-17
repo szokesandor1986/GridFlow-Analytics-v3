@@ -3,6 +3,16 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-17 · 10/E.1 – A főmenü egy sorban asztali szélességen
+
+- **Probléma:** 1280–1440 px-en a kilenc fejezetnév mindkét nyelven két sorba tört (HU: „Módszertan”, EN: „Methodology” került új sorba), a fejléc 85–89 px magas lett, és az első képernyőből sokat elvett. Az EN 1440 sötét első képernyő valódi képén látszott.
+- **Mérés (valódi Chromium):** a fejlécsáv 1280 px-es (≥1280 px-es nézeten), a menüterület 737 px, a menüpontok együttes szélessége HU 702 px, EN 721 px, plusz a köztük lévő hézag: HU kb. 50, EN kb. 45 px-szel hosszabb volt a rendelkezésre álló helynél.
+- **Javaslat és miért:** nem a feliratokat rövidítem és nem a mobil menüt tolom följebb, hanem az asztali sávon belüli üres helyet szűkítem: belső tér, hézag és a gombok margója. Így a magyar és angol feliratok változatlanok, a mobil menü (≤1100 px) érintetlen.
+- **Megvalósítva:** `assets/gfdash.css`, `@media (min-width:1101px)`: a sáv hézaga 10×8 px, a menüpontok belső tere 7×6 px, a téma gomb vízszintes belső tere 7 px, a márka alcíme 11 px; a már meglévő EN-specifikus szabály (`html[lang="en"]`, 13 px / 5 px) 12,5 px betűre és 4 px belső térre szűkült. Új kapu a `tests/lang_audit.py`-ban (`nav_rows`): 1280 px-es vagy szélesebb nézeten a kilenc menüpont felső koordinátái egyetlen sort adnak, különben az audit elbukik.
+- **Teszt és határ:** a menüsor mérése HU/EN × 1280/1348/1440 px: mind `rows: 1`, fejlécmagasság 54 px (előtte 85–89 px). A kapu a **régi** CSS-en elbukik (HU 1440: `rows: 2`), az újon átmegy (EN 1440 sötét, HU 1280 világos, EN 1280 sötét). Valódi képernyőképen megnéztem a HU és EN fejlécet 1440 px-en: egy sor, olvasható. **Határ:** 1101–1279 px között (mért: 1180 px) a menü továbbra is két sorban marad (menüterület 665–670 px, a feliratok 702/721 px), mert ott a sáv szélessége a nézetszélesség; az angol feliratok betűje 12,5 px és szűkebb a belső tér, tehát sűrűbb, mint előtte.
+- **Teljes ellenőrzés a 10/A.8 és 10/E.1 együttes állapotán:** `bash scripts/run_tests.sh` exit 0; `python3 tests/browser_gridflow.py` exit 0 mind a hat méret–téma kombinációban (olvasási pozíció és blokkolt storage is); `python3 tests/browser_gfoutlook.py` exit 0; `lang_audit.py` exit 0: EN 1440 sötét, 390 világos, 320 sötét, HU 1440 sötét (0 pageerror, 0 HTTP-hiba, `token_leaks {}`, nincs túlcsordulás).
+- **Következő feladat:** a 1101–1279 px közötti sáv (kisebb laptop): vagy a „Mozgás” gomb felirata rövidül, vagy a menü kerül a mobil menübe már 1280 px alatt; 10/B első képernyő-hierarchia; a 709 elemes térképelem-keresés.
+
 ### 2026-12-17 · 10/A.8 – A Határok modul színkulcsai kiszivárogtak az egész oldalra (normál frekvenciaállapot piros)
 
 - **Probléma:** az Áttekintésen a frekvencia „Normál sávban” / „Within normal band” állapota a Piac modul betöltése után piros volt, pedig a normál állapot nem figyelmeztetés. A korábbi napló ezt első képernyő-hierarchiai (10/B) kérdésként tartotta nyilván; ez nem az volt.
