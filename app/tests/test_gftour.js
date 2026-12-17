@@ -7,7 +7,7 @@ const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, I
 ctx.GF = { esc: s => String(s), nf: x => String(x),
   numberFormatter: o => ({ format: v => new Intl.NumberFormat(ctx.GFI18n && ctx.GFI18n.language === "en" ? "en-GB" : "hu-HU", o).format(v) }) };
 vm.createContext(ctx);
-["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-solar.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
+["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-solar.js", "assets/gftour-substation.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
 const T = ctx.GFTour, P3 = ctx.GFPlants3;
 let n = 0, fail = 0;
 function ok(c, m) { n++; if (!c) { fail++; console.log("  HIBA " + m); } }
@@ -192,6 +192,34 @@ ctx.GFI18n = { language: "en" };
 ok(/The plant is stopped/.test(text(SC.solar.steps({ v: 10 })[4].calc)), "angolul is");
 ctx.GFI18n = { language: "hu" };
 ok(SC.solar.param.min === 0 && SC.solar.param.max === 1100 && SC.solar.param.def === 800 && SC.solar.param.fmt(800).endsWith("W/m²"), "a csúszka 0–1100 W/m², kijelzés mértékegységgel");
+
+console.log("[alállomás: fizika és szöveg]");
+const b0 = T.subPhysics(0), b3 = T.subPhysics(3), b10 = T.subPhysics(10), b70 = T.subPhysics(70), b100 = T.subPhysics(100), b120 = T.subPhysics(120);
+ok(T.has("substation") && SC.substation.id === "substation", "az alállomási jelenet regisztrálva van");
+ok(b0.off && b3.off && !b10.off && b70.s === 28 && Math.abs(b100.s - 40) < 1e-9, "5 % alatt üresjárás; S = névleges × terhelés (70 % → 28 MVA)");
+ok(Math.abs(b70.p - 28 * 0.95) < 1e-9 && Math.abs(b70.q - 28 * Math.sqrt(1 - 0.95 * 0.95)) < 1e-9, "P = S · cos φ, Q = S · sin φ");
+ok(Math.abs(b70.iH - 28e6 / (Math.sqrt(3) * 120e3)) < 1e-9 && Math.abs(b70.iL / b70.iH - 6) < 1e-9, "I = S / (√3 · U); az áramarány 120 / 20 = 6");
+ok(Math.abs(b70.uPh - 120 / Math.sqrt(3)) < 1e-9 && Math.abs(b70.iCT - b70.iH / 300) < 1e-12, "fázisfeszültség = U / √3; az áramváltó másodlagos árama = I / 300");
+ok(Math.abs(b70.p0 - 25) < 1e-9 && Math.abs(b70.pcu - 150 * 0.49) < 1e-9 && Math.abs(b70.ploss - (25 + 150 * 0.49)) < 1e-9, "veszteség = üresjárási 25 kW + 150 kW · terhelés²");
+ok(Math.abs(b70.eta - b70.p / (b70.p + b70.ploss / 1000)) < 1e-12 && b70.eta > 0.99 && b70.eta < 1, "hatásfok = P / (P + veszteség), 99 % felett");
+ok(b0.ploss === 25 && b0.pcu === 0 && b0.eta === 0, "üresjárásban csak az állandó veszteség marad, hatásfokot nem számolunk");
+ok(Math.abs(b0.top - 20 - 55 * Math.pow(1 / 7, 0.8)) < 1e-9 && Math.abs(b100.top - 75) < 1e-9, "az olaj tetejének hőmérséklete: 20 + 55 · ((1 + 6 · K²) / 7)^0,8 (névleges terhelésnél 75 °C)");
+let monoT = true, prevT = -1; for (let q = 0; q <= 120; q += 10) { const w = T.subPhysics(q); monoT = monoT && w.top > prevT; prevT = w.top; }
+ok(monoT, "az olajhőmérséklet a terheléssel nő");
+const ux = Math.sqrt(144 - (100 * 0.15 / 40) ** 2);
+ok(Math.abs(b70.dU - 0.7 * ((100 * 0.15 / 40) * 0.95 + ux * Math.sqrt(1 - 0.95 * 0.95))) < 1e-9, "ΔU ≈ K · (u_r · cos φ + u_x · sin φ)");
+ok(b70.steps === Math.round(b70.dU / 1.25) && b100.steps === Math.min(10, Math.round(b100.dU / 1.25)) && b120.steps <= 10 && b0.steps === 0, "a fokozatkapcsoló lépésszáma = ΔU / 1,25 %, legfeljebb 10");
+ok(Math.abs(b70.uReg - 20 * (1 - b70.dU / 100 + b70.steps * 1.25 / 100)) < 1e-9 && Math.abs(b70.uReg - 20) < Math.abs(b70.uNoTap - 20) && b70.tapPos === 11 + b70.steps, "a szabályozás a sín feszültségét a névleges felé viszi; a 21 állás közepe a 11.");
+ok(Math.abs(b70.iFeed * 6 - b70.iL) < 1e-9 && Math.abs(b70.pFeed * 6 - b70.p) < 1e-9, "6 egyforma leágazás: az áram és a teljesítmény hatodolva");
+ok(T.subPhysics(500).pct === 120 && T.subPhysics(-4).pct === 0, "a terhelés 0–120 % közé szorítva");
+ctx.GFI18n = { language: "hu" };
+ok(/áll/.test(text(SC.substation.steps({ v: 0 })[4].calc)) && /áll/.test(text(SC.substation.steps({ v: 3 })[0].calc)), "5 % alatt a számolt érték az üresjárást mondja ki");
+ok(!/áramrendszer|áramot termel/.test(SC.substation.steps({ v: 70 }).map(x => text(x.text) + text(x.calc)).join(" ")) && /villamos energi/.test(SC.substation.steps({ v: 70 })[0].text), "nincs „áramrendszer” / „áramot termel”, a „villamos energia” szerepel");
+ok(!/zárlati áram[^.]*\d+ kA/.test(SC.substation.steps({ v: 70 }).map(x => text(x.calc)).join(" ")), "zárlati áram értéket nem találunk ki");
+ctx.GFI18n = { language: "en" };
+ok(/stands idle/.test(text(SC.substation.steps({ v: 0 })[4].calc)), "angolul is");
+ctx.GFI18n = { language: "hu" };
+ok(SC.substation.param.min === 0 && SC.substation.param.max === 120 && SC.substation.param.def === 70 && SC.substation.param.fmt(70).endsWith("%"), "a csúszka 0–120 %, kijelzés mértékegységgel");
 
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);

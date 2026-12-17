@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "ccgt", "nuclear", "solar"]
+WITH_TOUR = ["wind", "hydro", "ccgt", "nuclear", "solar", "sub"]
 ALL = ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]
 ACC = "áéíóöőúüű"
 
