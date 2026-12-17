@@ -156,9 +156,27 @@
     if (c.demo) o.push({ k: "demo", t: tr("DEMO – szintetikus adat, nem valós mérés", "DEMO – synthetic data, not a real measurement") });
     return o;
   }
-  function hourChip(c) {
-    return c.ts ? { k: "ok", t: tr("Az ábra órája: ", "Hour shown: ") + hhmm(Date.parse(c.ts)) + "–" + hhmm(Date.parse(c.ts) + 3600e3) + " " + tr("(budapesti idő)", "(Budapest time)") } : null;
+  // Budapesti naptári nap (ÉÉÉÉ-HH-NN) és a rövid, olvasható dátum. Ha az ábra órája nem a mai napé, a dátum is kiíródik: a tegnapi óra ne látsszon mainak.
+  var DAYF = {};
+  function dayKey(ms) {
+    var f = DAYF.k || (DAYF.k = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }));
+    return f.format(new Date(ms));
   }
+  function dayLabel(ms) {
+    var l = tr("hu-HU", "en-GB"), f = DAYF[l] || (DAYF[l] = new Intl.DateTimeFormat(l, { timeZone: TZ, day: "numeric", month: "short" }));
+    return f.format(new Date(ms));
+  }
+  H.dayKey = dayKey;
+  H.dayLabel = dayLabel;
+  // Az E.filled jelzi, hogy a gyűjtő hiányzó adatsorát korábban megőrzött mérés pótolta (fill_gaps.py).
+  function heldData(c) { var f = c.E && c.E.filled; return !!(f && (f.load || f.generation)); }
+  function hourChip(c) {
+    if (!c.ts) return null;
+    var ms = Date.parse(c.ts), old = isFinite(c.nowMs) && dayKey(ms) !== dayKey(c.nowMs);
+    return { k: old || heldData(c) ? "warn" : "ok", t: tr("Az ábra órája: ", "Hour shown: ") + (old ? dayLabel(ms) + " " : "") + hhmm(ms) + "–" + hhmm(ms + 3600e3) + " " + tr("(budapesti idő)", "(Budapest time)") +
+      (heldData(c) ? tr(" – korábban megőrzött mérés", " – previously stored measurement") : "") };
+  }
+  H.hourChip = function (c) { return hourChip(c); };
   function noData(c, ttl, sub) {
     return { ttl: ttl, sub: sub, key: "", chips: chipsBase(c).concat([{ k: "gap", t: tr("Ehhez az ábrához most nincs elég adat.", "There is not enough data for this picture right now.") }]), rows: [[ttl, tr("nincs adat", "no data")]],
       wide: function (g) { T(g, 0, 40, "gh-n gh-mu", tr("nincs adat (ez nem nulla)", "no data (this is not zero)")); return 60; }, narrow: function (g) { T(g, 0, 28, "gh-n gh-mu", tr("nincs adat (ez nem nulla)", "no data (this is not zero)")); return 50; } };
@@ -312,7 +330,7 @@
     if (!f.known) return noData(c, ttl, sub);
     var prices = s.ts.map(function (t) { return H.zonePrice(c.D, "HU", t); }), negN = prices.filter(function (v) { return v != null && v < 0; }).length, priceN = prices.filter(function (v) { return v != null; }).length;
     var labs = H.hourLabels(s.ts), lbl = function (i) { return labs[i]; };
-    var rows = [[tr("Időszak", "Period"), lbl(0) + " – " + lbl(s.ts.length - 1) + " " + tr("(budapesti idő)", "(Budapest time)") + ", " + f.known + "/" + f.n + " " + tr("óra teljes adattal", "hours with complete data")],
+    var rows = [[tr("Időszak", "Period"), dayLabel(Date.parse(s.ts[0])) + " " + lbl(0) + " – " + dayLabel(Date.parse(s.ts[s.ts.length - 1])) + " " + lbl(s.ts.length - 1) + " " + tr("(budapesti idő)", "(Budapest time)") + ", " + f.known + "/" + f.n + " " + tr("óra teljes adattal", "hours with complete data")],
       [tr("Legalacsonyabb maradék terhelés", "Lowest residual load"), fmt(s.res[f.lo], 0) + " MW, " + lbl(f.lo)], [tr("Legmagasabb maradék terhelés", "Highest residual load"), fmt(s.res[f.hi], 0) + " MW, " + lbl(f.hi)]];
     if (f.rise) rows.push([tr("Emelkedés a mélypont után a csúcsig", "Rise from the low to the later peak"), sgn(f.rise.mw, 0) + " MW (" + lbl(f.rise.from) + " → " + lbl(f.rise.to) + ")"]);
     rows.push([tr("Negatív day-ahead árú órák (HU)", "Hours with a negative day-ahead price (HU)"), priceN ? negN + " / " + priceN + " " + tr("óra, amelyre van ár", "hours with a price") : tr("nincs adat", "no data")]);
