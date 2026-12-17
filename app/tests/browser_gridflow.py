@@ -49,6 +49,8 @@ def check_blocked_language_storage(browser, url, width):
 def check_language_scroll(browser, url, width):
     """Preserve the visible heading, even when the previous deep link is stale."""
     p = browser.new_page(viewport={"width": width, "height": 900}, has_touch=True, reduced_motion="reduce")
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
     p.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
     p.goto(url + "index.html?demo&zone=HU&cat=generation&lang=hu#adattar")
     p.wait_for_selector(".network-inspector")
@@ -74,6 +76,42 @@ def check_language_scroll(browser, url, width):
         spacer.style.height = e.detail.lang === 'en' ? '280px' : '0px';
         spacer.dataset.lang = e.detail.lang;
       }, 120));
+    }""")
+    # Capture the actual event-time geometry and any JS scroll calls. The
+    # diagnostic distinguishes wrong anchor capture, premature cancellation,
+    # and later layout movement without altering scroll behavior.
+    p.evaluate("""() => {
+      const trace = window.__readingTrace = {events: [], scrolls: []};
+      const sample = type => {
+        if (!trace.section) return;
+        const h = document.querySelector('header.site').getBoundingClientRect().bottom;
+        const el = document.getElementById('h-' + trace.section);
+        trace.events.push({type, ms: Math.round(performance.now()), y: scrollY, offset: el.getBoundingClientRect().top - h,
+                           size: [innerWidth, innerHeight]});
+        if (trace.events.length > 30) trace.events.splice(8, 1);
+      };
+      for (const name of ['gf-language-before','gf-language']) document.addEventListener(name, () => sample(name), true);
+      for (const name of ['pointerdown','mousedown','touchstart','keydown','hashchange','popstate','resize']) addEventListener(name, () => sample(name), true);
+      const originalPreserve = GFReading.preserve;
+      GFReading.preserve = function(...args) {
+        sample('preserve');
+        const stop = originalPreserve.apply(this, args);
+        return (...stopArgs) => {sample('explicit stop'); return stop(...stopArgs);};
+      };
+      const record = (method, args, before) => {
+        if (!trace.section) return;
+        trace.scrolls.push({method, args, before, after: scrollY, ms: Math.round(performance.now()),
+                           caller: String(new Error().stack).split('\\n').slice(2,5).join(' | ')});
+        if (trace.scrolls.length > 25) trace.scrolls.splice(8,1);
+      };
+      for (const method of ['scrollBy','scrollTo']) {
+        const original = window[method];
+        window[method] = function(...args) {const y = scrollY; const out = original.apply(this,args); record(method,args,y); return out;};
+      }
+      const si = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function(...args) {
+        const y = scrollY; const out = si.apply(this,args); record('scrollIntoView', [this.id, ...args], y); return out;
+      };
     }""")
     # Cancel the initial hash hold, just as a reader does before scrolling.
     p.keyboard.press("Shift")
@@ -113,7 +151,15 @@ def check_language_scroll(browser, url, width):
                   y: scrollY, header: h, hit: document.elementsFromPoint((main.left+main.right)/2,h+24).slice(0,6).map(e=>e.tagName+'#'+e.id+'.'+e.className)};
         }""", section)
         assert abs(before["offset"] - offset) <= 2, (section, before)
-        p.locator("#gfLangBtn").click()
+        p.evaluate("""section => {const t = window.__readingTrace; t.section = section; t.events.length = 0; t.scrolls.length = 0;}""", section)
+        # Click the visible sticky control at its actual viewport coordinates.
+        # Locator.click can itself scroll an element into view before dispatch
+        # (an artificial change to the reading position in this specific test).
+        box = p.locator("#gfLangBtn").bounding_box()
+        assert box, (width, section, "language button not visible")
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        assert p.evaluate("([x,y])=>!!document.elementFromPoint(x,y)?.closest('#gfLangBtn')", [x,y]), (width, section, box)
+        p.mouse.click(x, y)
         expect(p.locator("html")).to_have_attribute("lang", lang)
         expect(p.locator("#scroll-regression-fixture")).to_have_attribute("data-lang", lang)
         # Allow the bounded correction to finish, then report actual geometry
@@ -124,8 +170,12 @@ def check_language_scroll(browser, url, width):
           return {offset: document.getElementById('h-'+id).getBoundingClientRect().top - h,
                   y: scrollY, header: h, spacer: document.getElementById('scroll-regression-fixture').getBoundingClientRect().height};
         }""", section)
+        trace = p.evaluate("window.__readingTrace")
+        event_before = [e for e in trace["events"] if e["type"] == "gf-language-before"]
+        assert len(event_before) == 1 and abs(event_before[0]["offset"] - offset) <= 2, (width, section, before, trace)
+        assert not errors, (width, section, errors, trace)
         assert abs(after["spacer"] - (280 if lang == "en" else 0)) <= 1, (width, section, lang, after)
-        assert abs(after["offset"] - offset) <= 12, (width, section, lang, before, after)
+        assert abs(after["offset"] - offset) <= 12, (width, section, lang, before, after, trace)
         expect(p.locator('#gf-menu a[aria-current="location"]')).to_have_attribute("href", "#" + section)
         assert urlsplit(p.url).fragment == "adattar", p.url
     p.close()
