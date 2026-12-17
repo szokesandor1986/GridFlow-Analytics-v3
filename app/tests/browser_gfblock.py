@@ -41,8 +41,8 @@ def verify(browser, base, width, theme, motion, output):
     select = eng.locator("select")
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
 
-    # alapértelmezés: térhatású nézet, két gomb, még nincs séma a DOM-ban
-    assert eng.locator(".gf-eng-view button").count() == 2
+    # alapértelmezés: térhatású nézet, három gomb (Séma, Térhatású, Vezetett animáció: a gázturbinás erőműnek van jelenete), még nincs séma a DOM-ban
+    assert eng.locator(".gf-eng-view button").count() == 3
     assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "iso"
     assert eng.locator(".pl, .gfb").count() == 0 and eng.locator("svg[role=group]").count() >= 1
 

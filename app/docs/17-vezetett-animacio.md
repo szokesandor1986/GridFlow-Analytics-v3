@@ -8,7 +8,8 @@
 |---|---|
 | Szélerőmű | kész (8 lépés, hajtóműves és direkt hajtású kivitel, csúszka 0–30 m/s) |
 | Vízerőmű | kész (8 lépés, Kaplan-turbinaegység, csúszka 0–110 m³/s, teljesítménygörbe 6/9/12 m esésnél; `assets/gftour-hydro.js`) |
-| Kombinált ciklusú gázturbinás erőmű, atomerőmű, naperőmű, alállomás, akkumulátoros tároló | még nincs; egyesével készülnek |
+| Kombinált ciklusú gázturbinás erőmű | kész (9 lépés: levegő és kompresszor, égőtér, gázturbina, hőhasznosító kazán, gőzturbina, kondenzátor és hűtés, transzformátor, terhelés és hatásfok; csúszka 0–100 % terhelés, hatásfokgörbe; `assets/gftour-ccgt.js`) |
+| Atomerőmű, naperőmű, alállomás, akkumulátoros tároló | még nincs; egyesével készülnek |
 
 A szélerőmű-jelenet a v2 „Hogyan működik?” animáció mintájára épül, de a v3 saját kódja: a rajz, a lépések szövege, a számolás és a kamera mind a `GFTour` modulban van; a v2 csak ötletforrás volt.
 
@@ -22,13 +23,15 @@ A szélerőmű-jelenet a v2 „Hogyan működik?” animáció mintájára épü
 
 ## Adat és fizika
 
+A gázturbinás jelenet **szemléltető példagép**: egy 420 MW-os blokk (280 MW gázturbina + 140 MW gőzturbina, külön tengelyen), hűtőtornyos kondenzációs üzem, η = 58 % teljes terhelésen (generátorkapcson mért, bruttó, alsó fűtőértékre), a részterhelési hatásfok közelítő képlet (η(L) = η₀ · (1 − 0,22 · (1 − L)^1,5)), legkisebb stabil terhelés 40 %. A számolás a `GFTour.ccgtPhysics` tiszta függvény (`assets/gftour-ccgt.js`); a kémény- és egyéb veszteség a tüzelőanyag-teljesítmény rögzített hányada, a kompresszor a turbinamunka felét viszi el. Nem egy konkrét erőmű adata, és ezt a kártya alján is kimondja.
+
 A vízerőmű-jelenet is **szemléltető példagép**: egy Kaplan-turbinaegység, 9 m esés, névleges vízhozam 110 m³/s, η = 0,90, 75 1/min, 40 póluspár (50 Hz), 6,3 kV generátorfeszültség, 120 kV hálózat; a számolás a `GFTour.hydroPhysics` tiszta függvény (`assets/gftour-hydro.js`). Nem egy konkrét erőmű adata, és ezt a kártya alján is kimondja.
 
 A szélerőmű-jelenet **szemléltető példagép** (2 MW, 90 m rotor, ρ = 1,225 kg/m³, cₚ ≈ 0,42, be 3 m/s, ki 25 m/s, λ = 8), nem egy konkrét erőmű adata; ezt a kártya alján is kimondja. A számolt értékek (szélteljesítmény, villamos teljesítmény, fordulat, lapátcsúcs-sebesség, lapátszög, áram a 20 kV oldalon) a `GFTour.windPhysics` tiszta függvényből jönnek. Az Erőművek oldal szélerőmű-adatlapján a szélsebesség a legközelebbi időjárási pont **előrejelzett** 120 m-es értéke (Open-Meteo), modellértékként megjelölve; a Műszaki nézetben a csúszka alapértéke 9 m/s.
 
 ## Tesztek
 
-- `node tests/test_gftour.js`: 376 ellenőrzés. Minden bejegyzett jelenetre közös blokk (kötelező mezők, egyforma képarány, 6–10 lépés, a kiemelt elemek és kamerák léteznek, nincs üres vagy NaN érték, egyedi címek, angolul nincs magyar ékezetes betű a rajzban, a feliratokban és a beszúrt ábrákban sem, a magyar és angol szöveg eltér), emellett szélfizika (leállás 25 m/s fölött, lapátszög) és vízfizika (P = η·ρ·g·Q·H, veszteség, arányosság, 50 Hz, 88,29 kJ/m³, áramarány 120/6,3 kV, leállás a legkisebb vízhozam alatt).
+- `node tests/test_gftour.js`: 472 ellenőrzés. Minden bejegyzett jelenetre közös blokk (kötelező mezők, egyforma képarány, 6–10 lépés, a kiemelt elemek és kamerák léteznek, nincs üres vagy NaN érték, egyedi címek, angolul nincs magyar ékezetes betű a rajzban, a feliratokban és a beszúrt ábrákban sem, a magyar és angol szöveg eltér), emellett szélfizika (leállás 25 m/s fölött, lapátszög) vízfizika (P = η·ρ·g·Q·H, veszteség, arányosság, 50 Hz, 88,29 kJ/m³, áramarány 120/6,3 kV, leállás a legkisebb vízhozam alatt) és a gázturbinás blokk számolása (energiamérleg: tüzelőanyag = villamos + kondenzátor + kémény + egyéb veszteség, a hatásfok a terheléssel nő és mindig a gázturbina egyedül fölött van, hűtővíz-felmelegedés, 3000 1/min → 50 Hz, leállás 40 % alatt).
 - `python3 tests/browser_gftour.py <url> --screenshots <könyvtár>`: 1440/390/320 px, sötét és világos, plusz 1440 sötét csökkentett mozgással; gombok technológiánként, 8 lépés és kamera, csúszka, kivitelváltás, szünet, billentyűzet, nézetváltás utáni állapot, HU→EN→HU (nincs magyar maradék, az angol rajzfeliratokban sem), újratöltés utáni nézet, oldalszintű túlcsordulás és oldalhiba nélkül. A CI `engineering-browser` mátrixában fut.
 
 ## Ismert hiányosságok

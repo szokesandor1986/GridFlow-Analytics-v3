@@ -92,3 +92,17 @@
 .tr-svg .bsx{transform-box:view-box;animation:tr-sidex var(--rs,1.6s) linear infinite;animation-delay:calc(var(--rs,1.6s) * var(--ph,0))}
 .tr-svg .rot.still .bsx,.tr.paused .bsx,.tr.paused .pole,.tr-svg .rot.still ~ .pole{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.tr-svg .bsx,.tr-svg .pole{animation:none}.tr-svg .vane{transition:none}}
+
+/* gázturbinás (kombinált ciklusú) jelenet (gftour-ccgt.js) */
+.tr-svg .air.gas{stroke:#7fd6a5;opacity:.8}
+.tr-svg .air.hot{stroke:#ff9f6b;opacity:.75;stroke-width:1.6}
+.tr-svg .air.stm{stroke:#e9f1ee;opacity:.6}
+.tr-svg .air.wat{stroke:#5aa8ff;opacity:.75}
+.tr-svg .air.cw{stroke:#4fd1c5;opacity:.7}
+.tr-svg .air.vap{stroke:#cfd8dc;opacity:.4}
+.tr-svg .ln.bl{stroke:var(--tr-wire);stroke-width:1.5;opacity:.85}
+.tr-svg .flame{fill:#ff9f6b;stroke:#ffd9a8;stroke-width:.8;vector-effect:non-scaling-stroke;opacity:var(--fl,1);transform-box:fill-box;transform-origin:50% 100%;animation:tr-flick .55s ease-in-out infinite alternate}
+.tr-svg .rot.still .bs,.tr-svg .rot.still .pole,.tr.paused .flame{animation-play-state:paused}
+@keyframes tr-flick{from{transform:scale(.9,.82)}to{transform:scale(1.06,1.12)}}
+@media (prefers-reduced-motion:reduce){.tr-svg .flame{animation:none}}
+.tr-svg text.xs{font-size:calc(10.5px * var(--k,1))}

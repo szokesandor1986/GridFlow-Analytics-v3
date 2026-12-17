@@ -7,7 +7,7 @@ const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, I
 ctx.GF = { esc: s => String(s), nf: x => String(x),
   numberFormatter: o => ({ format: v => new Intl.NumberFormat(ctx.GFI18n && ctx.GFI18n.language === "en" ? "en-GB" : "hu-HU", o).format(v) }) };
 vm.createContext(ctx);
-["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
+["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
 const T = ctx.GFTour, P3 = ctx.GFPlants3;
 let n = 0, fail = 0;
 function ok(c, m) { n++; if (!c) { fail++; console.log("  HIBA " + m); } }
@@ -117,6 +117,31 @@ ok(/lassú|Lassú/.test(SC.hydro.steps({ v: 70 }).map(x => x.title).join(" ")) &
 ctx.GFI18n = { language: "en" };
 ok(/The unit is stopped/.test(text(SC.hydro.steps({ v: 5 })[2].calc)), "angolul is");
 ctx.GFI18n = { language: "hu" };
+
+console.log("[gázturbinás erőmű: fizika és szöveg]");
+const c0 = T.ccgtPhysics(0), c39 = T.ccgtPhysics(39), c40 = T.ccgtPhysics(40), c80 = T.ccgtPhysics(80), c100 = T.ccgtPhysics(100);
+ok(T.has("ccgt") && SC.ccgt.id === "ccgt", "a gázturbinás jelenet regisztrálva van");
+ok(c0.off && c0.P === 0 && c0.F === 0 && c0.rpm === 0 && c39.off && c39.P === 0 && !c40.off, "40 % alatt a blokk áll, 40 %-nál üzemel");
+ok(Math.abs(c100.P - 420) < 1e-9 && Math.abs(c80.P - 336) < 1e-9, "a teljesítmény a terhelés és a névleges 420 MW szorzata");
+ok(Math.abs(c80.Pgt + c80.Pst - c80.P) < 1e-9 && Math.abs(c80.Pgt / c80.Pst - 2) < 1e-9, "a gáz- és a gőzturbina teljesítménye 2 : 1, együtt a blokk teljesítménye");
+ok(Math.abs(c100.eta - 0.58) < 1e-9 && Math.abs(c100.F - 420 / 0.58) < 1e-9, "teljes terhelésen η = 58 %, F = P / η");
+ok(Math.abs(c80.F - (c80.P + c80.Qcond + c80.Qstack + c80.Qloss)) < 1e-9, "energiamérleg: tüzelőanyag = villamos + kondenzátor + kémény + egyéb veszteség");
+ok(Math.abs(c80.Qrec - c80.Pst - 0.010 * c80.F - c80.Qcond) < 1e-9, "a hasznosított hő = gőzturbina + gőzköri veszteség + kondenzátorhő");
+let mono = true, below = true; for (let l = 40; l < 100; l += 5) { mono = mono && T.ccgtPhysics(l + 5).eta > T.ccgtPhysics(l).eta; below = below && T.ccgtPhysics(l).etaGT < T.ccgtPhysics(l).eta; }
+ok(mono && below, "a hatásfok a terheléssel nő, és a kombinált ciklus mindig a gázturbina egyedül fölött van");
+ok(c40.eta > 0.5 && c40.eta < c100.eta, "részterhelésen a hatásfok kisebb, de nem omlik össze");
+ok(Math.abs(c100.Qcond * 1e6 / (1000 * 4186 * 7) - c100.dT) < 1e-9 && c100.dT > 5 && c100.dT < 12, "a hűtővíz felmelegedése ΔT = Q / (ρ · c · V̇), a szokásos 5–12 K között");
+ok(c100.rpm === 3000 && Math.abs(c100.f - 50) < 1e-9, "kétpólusú generátor: 3000 1/min → 50 Hz");
+ok(Math.abs(c80.gas / 3600 * 34 - c80.F) < 1e-9, "a földgáz térfogatárama × 34 MJ/m³ = tüzelőanyag-teljesítmény");
+ok(Math.abs(c100.iBus / c100.iNet - 400 / 15.75) < 1e-9, "az áram a feszültséggel fordítva arányos (15,75 kV ↔ 400 kV)");
+ok(c100.air > c40.air && c100.air === 650 && Math.abs(c80.Wcomp - c80.Pgt) < 1e-9, "a légáram a terheléssel nő; a kompresszor a turbinamunka felét viszi el");
+ctx.GFI18n = { language: "hu" };
+ok(/A blokk áll/.test(text(SC.ccgt.steps({ v: 10 })[4].calc)) && /A blokk áll/.test(text(SC.ccgt.steps({ v: 0 })[0].calc)), "40 % alatt a számolt érték a leállást mondja ki");
+ok(/villamos energi/.test(text(SC.ccgt.steps({ v: 80 })[0].text)) && !/áramrendszer|áramot termel/.test(SC.ccgt.steps({ v: 80 }).map(x => text(x.text) + text(x.calc)).join(" ")), "a szöveg „villamos energia” szóhasználatot követ");
+ctx.GFI18n = { language: "en" };
+ok(/The unit is stopped/.test(text(SC.ccgt.steps({ v: 10 })[4].calc)), "angolul is");
+ctx.GFI18n = { language: "hu" };
+ok(SC.ccgt.param.min === 0 && SC.ccgt.param.max === 100 && SC.ccgt.param.fmt(80).endsWith("%"), "a csúszka 0–100 %, a kijelzés mértékegységgel");
 
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);

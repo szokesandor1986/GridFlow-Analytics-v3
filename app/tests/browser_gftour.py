@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro"]
+WITH_TOUR = ["wind", "hydro", "ccgt"]
 ALL = ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]
 ACC = "áéíóöőúüű"
 
@@ -68,7 +68,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     tr.locator(".tr-dot").nth(4).click()
     before = tr.locator('[data-k="calc"]').inner_text()
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mx)
-    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), "110"), tr.locator('[data-k="vv"]').inner_text()
+    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ",")), tr.locator('[data-k="vv"]').inner_text()
     assert tr.locator('[data-k="calc"]').inner_text() != before, (tech, "a csúszka nem változtat a számoláson")
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mn)
     assert "áll" in tr.locator('[data-k="calc"]').inner_text(), (tech, "legkisebb állásnál nem áll a gép", tr.locator('[data-k="calc"]').inner_text())
@@ -79,8 +79,9 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
         assert pause.get_attribute("aria-pressed") == "false"
         assert tr.locator(".air").first.evaluate("e => getComputedStyle(e).animationName") != "none"
     else:
-        for sel in (".air", ".bsx", ".pole"):
-            assert tr.locator(sel).first.evaluate("e => getComputedStyle(e).animationName") == "none", (tech, sel)
+        for sel in (".air", ".bsx", ".bs", ".pole", ".flame"):
+            if tr.locator(sel).count():
+                assert tr.locator(sel).first.evaluate("e => getComputedStyle(e).animationName") == "none", (tech, sel)
     no_overflow(page, tech + " magyar")
     box = tr.bounding_box()
     assert box["x"] >= -1 and box["x"] + box["width"] <= width + 1, (tech, "a kártya kilóg", box)
@@ -261,8 +262,10 @@ def verify(browser, base, width, theme, motion, output):
     page.evaluate("document.querySelectorAll('.now-extra, .now-extra details').forEach(d => { d.open = true; })")
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
-    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "iso"
-    assert eng.locator(".tr").count() == 0
+    # az alapértelmezett technológia a gázturbinás erőmű: ha van jelenete, a tárolt vezetett animáció jelenik meg, különben a térhatású
+    default_has_tour = "ccgt" in WITH_TOUR
+    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == ("tour" if default_has_tour else "iso")
+    assert eng.locator(".tr").count() == (1 if default_has_tour else 0)
     eng.locator("select").select_option("wind")
     assert eng.locator('button[data-view="tour"]').get_attribute("aria-pressed") == "true"
     eng.locator(".tr").wait_for()
