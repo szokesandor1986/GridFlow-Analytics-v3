@@ -28,6 +28,10 @@ node tests/test_gfwx.js
 python -I tests/test_wxhist.py
 python -I tests/test_status.py
 python -I tests/test_fill_gaps.py
+node tests/test_gfpulse.js
+node tests/test_gfoutlook.js
+node tests/test_gfdatagap.js
+node tests/test_gfscene.js
 python -I tests/test_collector_errors.py
 python -I tests/test_inertia.py
 python -I tests/test_fingrid.py

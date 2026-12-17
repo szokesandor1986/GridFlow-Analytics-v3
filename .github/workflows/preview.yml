@@ -40,6 +40,9 @@ jobs:
           python3 -I app/tests/test_fill_gaps.py
           node --check app/assets/gfpulse.js
           node app/tests/test_gfpulse.js
+          node --check app/assets/gfscene.js
+          node app/tests/test_gfscene.js
+          node app/tests/test_gfdatagap.js
           node --check app/assets/gfoutlook.js
           node app/tests/test_gfoutlook.js
           node --check app/assets/gfday.js

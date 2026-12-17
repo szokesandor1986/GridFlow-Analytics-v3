@@ -239,10 +239,11 @@
       '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div><div class="dt-pano" id="dtPano"></div></header>' +
       '<p class="data-note" id="nowDataNote" role="status" data-i18n-ignore hidden></p>' +
+      '<section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section>' +
       '<section class="panel rz-wrap" id="rzHost" aria-labelledby="rzTitle"></section>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
       '<section id="nowPulse" class="panel now-pulse" data-i18n-ignore hidden></section>' +
-      '<nav class="dash-anchors" aria-label="Ugrás ezen a fejezeten belül"><a href="#nowMapBox">Térkép</a><a href="#nowNums">Mutatók</a><a href="#nowPriceClock">Olcsó órák</a><a href="#nowWatch">Figyelő</a></nav>' +
+      '<nav class="dash-anchors" aria-label="Ugrás ezen a fejezeten belül"><a href="#nowMotion">Egy nap mozgásban</a><a href="#nowMapBox">Térkép</a><a href="#nowNums">Mutatók</a><a href="#nowPriceClock">Olcsó órák</a><a href="#nowWatch">Figyelő</a></nav>' +
       '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
       '<div id="nowMap"></div><ul class="dash-chips" id="nowChips" aria-label="Határáramlások országonként" hidden></ul><div id="nowGridLg"></div><ul class="gm-legend" id="nowLegend" aria-label="Jelmagyarázat"></ul><p class="gm-key" id="nowKey"></p></div>' +
       '<section id="nowPriceClock" class="panel" data-i18n-ignore hidden></section>' +
@@ -261,6 +262,7 @@
     var m = root.GFSystem ? root.GFSystem.model({ E: E, D: D, F: F, P: S.P, nowMs: nowMs }) : null;
     var price = N.priceNow(D, nowMs);
     if (root.GFRendszer) root.GFRendszer.mount(host.querySelector("#rzHost"), S, { signal: signal });
+    if (root.GFScene) root.GFScene.mount(host.querySelector("#nowMotion"), { E: E, D: D, F: F, nowMs: nowMs, signal: signal });
 
     // ---- kulcsszámok
     var freq = m && m.freq ? m.freq : root.GFSystem && root.GFSystem.latestFreq ? root.GFSystem.latestFreq(F) : null;
@@ -470,7 +472,8 @@
           if (!num(v)) return "";
           return (i && num(series[i - 1]) ? "L" : "M") + (i * W2 / (series.length - 1)).toFixed(1) + "," + (H2 - 3 - (v - lo) / (hi - lo) * (H2 - 6)).toFixed(1); }).join(" ");
         var y50 = (H2 - 3 - (50 - lo) / (hi - lo) * (H2 - 6)).toFixed(1);
-        sv = '<svg class="dt-spark" viewBox="0 0 ' + W2 + " " + H2 + '" preserveAspectRatio="none" role="img"><line x1="0" x2="' + W2 + '" y1="' + y50 + '" y2="' + y50 + '" class="z" vector-effect="non-scaling-stroke"/><path d="' + pts + '" vector-effect="non-scaling-stroke"/></svg>';
+        var lastPt = pts.trim().split(" ").pop().slice(1);
+        sv = '<svg class="dt-spark" viewBox="0 0 ' + W2 + " " + H2 + '" preserveAspectRatio="none" role="img"><line x1="0" x2="' + W2 + '" y1="' + y50 + '" y2="' + y50 + '" class="z" vector-effect="non-scaling-stroke"/><path d="' + pts + '" vector-effect="non-scaling-stroke"/><path class="sweep" d="' + pts + '" vector-effect="non-scaling-stroke"/><path class="beat" d="M' + lastPt + 'h0.01" vector-effect="non-scaling-stroke"/></svg>';
       }
       dtf.innerHTML = '<div class="dt-fh"><span class="dt-fv' + (hz == null ? " nd" : "") + '">' + (hz != null ? f3(hz) : "–") + '</span><span class="dt-fu">Hz</span><span class="dt-fs' + (hz != null && Math.abs(dev) > 0.05 ? " warn" : "") + '">' + esc(stTxt) + '</span></div>' + sv +
         '<p class="dt-fl"></p>';
