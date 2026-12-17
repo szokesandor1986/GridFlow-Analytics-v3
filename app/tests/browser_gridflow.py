@@ -80,11 +80,26 @@ def check_language_scroll(browser, url, width):
           return heading.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
         }""", section)
         assert abs(offset - 8) <= 2, (section, offset)
+        p.evaluate("""() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))""")
+        before = p.evaluate("""id => {
+          const h = document.querySelector('header.site').getBoundingClientRect().bottom;
+          const main = document.querySelector('main').getBoundingClientRect();
+          return {offset: document.getElementById('h-'+id).getBoundingClientRect().top - h,
+                  y: scrollY, header: h, hit: document.elementsFromPoint((main.left+main.right)/2,h+24).slice(0,6).map(e=>e.tagName+'#'+e.id+'.'+e.className)};
+        }""", section)
+        assert abs(before["offset"] - offset) <= 2, (section, before)
         p.locator("#gfLangBtn").click()
         expect(p.locator("html")).to_have_attribute("lang", lang)
         expect(p.locator("#scroll-regression-fixture")).to_have_attribute("data-lang", lang)
-        p.wait_for_function("""([id, old]) => Math.abs(document.getElementById('h-'+id).getBoundingClientRect().top
-          - document.querySelector('header.site').getBoundingClientRect().bottom - old) <= 12""", arg=[section, offset])
+        # Allow the bounded correction to finish, then report actual geometry
+        # rather than hiding a regression behind a generic timeout.
+        p.wait_for_timeout(1000)
+        after = p.evaluate("""id => {
+          const h = document.querySelector('header.site').getBoundingClientRect().bottom;
+          return {offset: document.getElementById('h-'+id).getBoundingClientRect().top - h,
+                  y: scrollY, header: h, spacer: document.getElementById('scroll-regression-fixture').getBoundingClientRect().height};
+        }""", section)
+        assert abs(after["offset"] - offset) <= 12, (width, section, lang, before, after)
         expect(p.locator('#gf-menu a[aria-current="location"]')).to_have_attribute("href", "#" + section)
         assert urlsplit(p.url).fragment == "adattar", p.url
     p.close()

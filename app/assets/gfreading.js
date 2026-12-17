@@ -15,6 +15,14 @@
       return el !== main && main.contains(el) && el.closest("main > section[id]");
     });
     if (!hit) return [];
+    // A heading partly visible at the top is a more stable semantic anchor
+    // than a nested decoration or the section's changing padded boundary.
+    var section = hit.closest("main > section[id]");
+    var heading = section.querySelector?.(":scope > .sec-head h2");
+    if (heading) {
+      var hr = heading.getBoundingClientRect();
+      if (hr.top >= h - 4 && hr.top <= y && hr.bottom > y) hit = heading;
+    }
     // The top-level page scroll, not a local chart coordinate or sticky toolbar.
     var svg = hit.closest("svg");
     if (svg) hit = svg.parentElement;
@@ -45,7 +53,7 @@
   A.preserve = function (main, header, onRestore) {
     var anchors = capture(main, header);
     if (!anchors.length) return function () {};
-    var ended = false, frame = 0, timer = 0, observer = null, started = false;
+    var ended = false, frame = 0, timer = 0, started = false;
     var width = root.innerWidth, height = root.innerHeight;
     var events = ["wheel", "touchstart", "pointerdown", "mousedown", "keydown", "hashchange", "popstate", "resize"];
     function stop(e) {
@@ -54,7 +62,6 @@
       if (e?.type === "resize" && root.innerWidth === width && root.innerHeight === height) return;
       if (ended) return;
       ended = true; root.cancelAnimationFrame(frame); root.clearTimeout(timer);
-      if (observer) observer.disconnect();
       events.forEach(function (type) { root.removeEventListener(type, stop, true); });
     }
     function schedule() {
@@ -68,24 +75,20 @@
         var el = resolve(a, main);
         if (!el) continue;
         var delta = el.getBoundingClientRect().top - h - a.offset;
-        if (Math.abs(delta) > 1) root.scrollBy({ top: delta, behavior: "instant" });
-        if (onRestore) onRestore();
+        if (Math.abs(delta) > 1) {
+          root.scrollBy({ top: delta, behavior: "instant" });
+          if (onRestore) onRestore();
+        }
         break;
       }
       if (!started) {
         started = true;
-        // Start the bound after the first frame; language handlers may perform
-        // synchronous work before the browser can paint. Catch one more frame
-        // plus late layout changes, without keeping the scroll locked.
-        if (root.ResizeObserver) {
-          observer = new root.ResizeObserver(schedule);
-          observer.observe(main);
-          observer.observe(header);
-          observer.observe(root.document.body);
-        }
+        // Start the bound after the first frame. Layout can move an anchor
+        // without changing the overall size of main/body/header, so a resize
+        // observer alone cannot guarantee detection of late reflow.
         timer = root.setTimeout(stop, 800);
-        schedule();
       }
+      schedule();
     }
     events.forEach(function (type) { root.addEventListener(type, stop, { capture: true, passive: true }); });
     schedule();
