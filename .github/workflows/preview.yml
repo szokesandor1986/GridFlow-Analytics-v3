@@ -37,6 +37,7 @@ jobs:
           node --check app/assets/gfpano.js
           node app/tests/test_gfpano.js
           node app/tests/test_gfhist.js
+          python3 -I app/tests/test_fill_gaps.py
           node --check app/assets/gfpulse.js
           node app/tests/test_gfpulse.js
           node --check app/assets/gfoutlook.js
@@ -77,6 +78,10 @@ jobs:
         run: |
           set -euo pipefail
           base="https://szokesandor1986.github.io/GridFlow-Analytics-v2"
+          # Az éppen közzétett v3 mérnöki fájlja: ha a friss példányból adatsor hiányzik, innen pótoljuk (fill_gaps.py).
+          mkdir -p prev
+          curl -fsSL --retry 2 --connect-timeout 10 --max-time 45 \
+            "https://szokesandor1986.github.io/GridFlow-Analytics-v3/engineer.json" -o prev/engineer.json || rm -f prev/engineer.json
           for f in data.json engineer.json engineer-status.json europe.json countries.json \
                    frequency.json weather.json hupx.json hupx_probe.json \
                    jao_probe.json jao_core.json status.json installed-hu.json outlook.json; do
@@ -91,6 +96,9 @@ jobs:
           # Ne jelenjen meg a fejlesztői előnézet tévesen teljes adatkészlettel.
           test -s dist/data.json || { echo "::error::Az eredeti oldal data.json állománya nem elérhető."; exit 1; }
           test -s dist/engineer.json || { echo "::error::Az eredeti oldal engineer.json állománya nem elérhető."; exit 1; }
+
+      - name: Hiányzó mérnöki adatsorok pótlása (előző fájl, majd történeti tár)
+        run: python3 app/scripts/fill_gaps.py --engineer dist/engineer.json --prev prev/engineer.json --hist stored/hist
 
       - name: Meglévő adatvezérelt elemzési oldalak felépítése
         shell: bash

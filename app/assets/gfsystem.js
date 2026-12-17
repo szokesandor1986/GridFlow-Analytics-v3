@@ -68,6 +68,14 @@
     return out;
   };
 
+  // A legutóbbi mért percátlag a frekvenciasorból; az ENTSO-E adatoktól független forrás. null, ha nincs mért perc.
+  S.latestFreq = function (F) {
+    var mn = F && F.minute;
+    if (!mn || !mn.mean || !mn.t0) return null;
+    var k = lastIdx(mn.mean, function (i) { return num(mn.mean[i]); });
+    return k < 0 ? null : { hz: mn.mean[k], ts: new Date(Date.parse(mn.t0) + k * (mn.step || 60) * 1000).toISOString() };
+  };
+
   // A teljes modell az ábrához. Visszatérés: null, ha nincs fogyasztási és termelési adat.
   S.K_HZ = 15000; // MW/Hz, a kontinentális szinkronövezet névleges frekvenciatényezője (ENTSO-E üzemi kézikönyv)
   S.model = function (o) {

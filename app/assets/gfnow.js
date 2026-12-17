@@ -36,6 +36,29 @@
     if (i < 0 || !num(P.zones[zone][i]) || T.some((t, j) => j !== i && Date.parse(t) === start)) return null;
     return { v: P.zones[zone][i], ts: T[i], stepMinutes: step / 60000, end: new Date(start + step).toISOString() };
   };
+  // A legutóbbi teljes óra fizikai nettó határárama (data.json); null, ha nincs teljes, nem jövőbeli óra. + import, − export.
+  N.latestNet = function (D, nowMs) {
+    var T = D && D.hourly_ts, V = D && D.net_import_mw;
+    if (!Array.isArray(T) || !Array.isArray(V)) return null;
+    for (var i = T.length - 1; i >= 0; i--) {
+      if (Date.parse(T[i]) <= nowMs && num(V[i]) && D.complete && D.complete[i] === true) return { net: V[i], ts: T[i] };
+    }
+    return null;
+  };
+  // Mit írjon ki az oldal, ha az ENTSO-E a gyűjtéskor nem adott fogyasztási és termelési adatot; üres, ha minden rendben.
+  N.outageNote = function (E, m, stamp, t) {
+    if (!E || E.demo) return "";
+    var f = E.filled, held = f && (f.load || f.generation);
+    var lacking = !E.load || !Array.isArray(E.load.actual) || !E.generation;
+    if (!held && !(lacking && !m)) return "";
+    var head = t("Az ENTSO-E a legutóbbi gyűjtéskor (", "At the last collection (") + stamp(E.generated_utc) +
+      t(") nem adta át a fogyasztási és termelési adatokat.", ") ENTSO-E did not return demand and generation data.");
+    if (held && m) return head + " " + t("Az itt látható értékek korábban megőrzött mérések; a rendszerkép órája: ",
+      "The values shown are previously stored measurements; the system picture is for ") + stamp(m.ts) +
+      t(". A frekvencia és az ár frissebb, a saját időpontjával.", ". Frequency and price are newer and carry their own timestamps.");
+    return head + " " + t("A frekvencia, a határáramlás és az ár látszik; a többi a következő sikeres gyűjtéssel tér vissza.",
+      "Frequency, border flows and price are shown; the rest returns with the next successful collection.");
+  };
   function deliveryLabel(price) {
     const dt = new Intl.DateTimeFormat(tr("hu-HU", "en-GB"), {
       timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "shortOffset"
@@ -215,6 +238,7 @@
     host.innerHTML = '<div class="now dash">' +
       '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div><div class="dt-pano" id="dtPano"></div></header>' +
+      '<p class="data-note" id="nowDataNote" role="status" data-i18n-ignore hidden></p>' +
       '<section class="panel rz-wrap" id="rzHost" aria-labelledby="rzTitle"></section>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
       '<section id="nowPulse" class="panel now-pulse" data-i18n-ignore hidden></section>' +
@@ -239,6 +263,8 @@
     if (root.GFRendszer) root.GFRendszer.mount(host.querySelector("#rzHost"), S, { signal: signal });
 
     // ---- kulcsszámok
+    var freq = m && m.freq ? m.freq : root.GFSystem && root.GFSystem.latestFreq ? root.GFSystem.latestFreq(F) : null;
+    var flowNet = m ? null : N.latestNet(D, nowMs);
     var rows = [];
     function row(label, sub, val, unit) { rows.push('<div><dt>' + esc(label) + (sub ? "<small>" + esc(sub) + "</small>" : "") + '</dt><dd' + (val == null ? ' class="nd"' : "") + ">" + (val == null ? "nincs adat" : esc(val) + "<small>" + esc(unit) + "</small>") + "</dd></div>"); }
     if (m) {
@@ -246,9 +272,11 @@
       row("Termelés", m.genComplete ? "mért, mind a 8 csoport" : "közölt csoportok: " + m.genN + "/8; hiányzó ≠ nulla", m.genN ? f0(m.genTotal) : null, "MW");
       row(!m.netComplete ? "Közölt nettó határáramlás" : m.net < 0 ? "Nettó export" : "Nettó import", m.netComplete ? "fizikai áramlás, minden határ" : "csak a közlő határok", m.net != null ? f0(m.netComplete ? Math.abs(m.net) : m.net) : null, "MW");
     } else {
-      row("Fogyasztás, termelés, import", "az ENTSO-E adatai most nem érhetők el", null, "");
+      row("Fogyasztás", "az ENTSO-E most nem közli", null, "MW");
+      row("Termelés", "az ENTSO-E most nem közli", null, "MW");
+      row(flowNet && flowNet.net < 0 ? "Nettó export" : "Nettó import", flowNet ? "fizikai áramlás, " + hm.format(new Date(flowNet.ts)) : "nincs teljes óra", flowNet ? f0(Math.abs(flowNet.net)) : null, "MW");
     }
-    row("Frekvencia", m && m.freq ? "percátlag, " + hm.format(new Date(m.freq.ts)) : "Energy-Charts", m && m.freq ? f3(m.freq.hz) : null, "Hz");
+    row("Frekvencia", freq ? "percátlag, " + hm.format(new Date(freq.ts)) : "Energy-Charts", freq ? f3(freq.hz) : null, "Hz");
     row("Day-ahead ár (HU)", price ? "HUPX/ENTSO-E, " + hm.format(new Date(price.ts)) : "ENTSO-E", price ? nfmt(2, 2).format(price.v) : null, "€/MWh");
     host.querySelector("#nowNums").innerHTML = rows.join("");
     // Operational values must remain exact throughout rendering; no numeric count-up.
@@ -273,9 +301,9 @@
         num(m.load) ? f0(m.load) : null,
         m.genN ? f0(m.genTotal) : null,
         m.net != null ? f0(m.netComplete ? Math.abs(m.net) : m.net) : null,
-        m.freq ? f3(m.freq.hz) : null,
+        freq ? f3(freq.hz) : null,
         price ? nfmt(2, 2).format(price.v) : null
-      ] : [null, m?.freq ? f3(m.freq.hz) : null, price ? nfmt(2, 2).format(price.v) : null];
+      ] : [null, null, flowNet ? f0(Math.abs(flowNet.net)) : null, freq ? f3(freq.hz) : null, price ? nfmt(2, 2).format(price.v) : null];
       host.querySelectorAll("#nowNums dd").forEach(function (dd, i) {
         if (kpiValues[i] != null && dd.firstChild?.nodeType === 3) dd.firstChild.nodeValue = kpiValues[i];
       });
@@ -287,12 +315,18 @@
           tr("Órás átlag: ", "Hourly average: ") + nfmt(2, 2).format(hour) + " €/MWh" : "") : "ENTSO-E";
       }
       const fq = host.querySelector("#nowNums > div:nth-last-child(2) dt small");
-      if (fq && m?.freq) fq.textContent = tr("percátlag, ", "minute mean, ") + hm.format(new Date(m.freq.ts));
+      if (fq && freq) fq.textContent = tr("percátlag, ", "minute mean, ") + hm.format(new Date(freq.ts));
       const hz = host.querySelector("#dtFreq .dt-fv");
-      if (hz && m?.freq) hz.textContent = f3(m.freq.hz);
-      const freq = host.querySelector("#dtFreq .dt-fl");
-      if (freq) freq.textContent = tr("Frekvencia · percátlag", "Frequency · minute mean") + " · " + stamp(m?.freq?.ts) + " · " + (S.frequencyOrigin === "v2" ? tr("V2-adatcsomag", "V2 snapshot") : S.demo ? "DEMO" : tr("Helyi adatcsomag", "Local snapshot"));
+      if (hz && freq) hz.textContent = f3(freq.hz);
+      const fl = host.querySelector("#dtFreq .dt-fl");
+      if (fl) fl.textContent = tr("Frekvencia · percátlag", "Frequency · minute mean") + " · " + stamp(freq?.ts) + " · " + (S.frequencyOrigin === "v2" ? tr("V2-adatcsomag", "V2 snapshot") : S.demo ? "DEMO" : tr("Helyi adatcsomag", "Local snapshot"));
       host.querySelector("#nowMixNote").textContent = m ? dhm.format(new Date(m.ts)) + tr(" (budapesti idő) • ", " (Budapest time) • ") + m.genN + tr("/8 közölt csoport. Kihasználtság = közölt termelés / közölt beépített teljesítmény; nem rendelkezésre állás.", "/8 reported groups. Utilisation = reported generation / reported installed capacity; not availability.") + (S.demo ? " • DEMO" : "") : tr("Nincs megfelelő pillanatkép.", "No suitable snapshot.");
+      const note = host.querySelector("#nowDataNote");
+      if (note) {
+        const text = N.outageNote(E, m, stamp, tr);
+        note.textContent = text;
+        note.hidden = !text;
+      }
       const chart = host.querySelector("#dtFreq svg");
       if (chart) chart.setAttribute("aria-label", tr("Frekvencia percenként, az 50 Hz-es referencia szaggatott vonallal",
         "Minute frequency values with a dashed 50 Hz reference line"));
@@ -420,14 +454,14 @@
 
     // ---- fejléc élő sora
     var hl = document.getElementById("hdrLive");
-    if (hl) hl.innerHTML = (m && m.freq ? 'Frekvencia <b>' + f3(m.freq.hz) + " Hz</b>" : "") + (m ? '<span class="hl-t">Adat: <b>' + esc(hm.format(new Date(m.ts))) + "</b></span>" : "");
+    if (hl) hl.innerHTML = (freq ? 'Frekvencia <b>' + f3(freq.hz) + " Hz</b>" : "") + (m ? '<span class="hl-t">Adat: <b>' + esc(hm.format(new Date(m.ts))) + "</b></span>" : "");
 
     // ---- frekvencia: nagy szám, állapotszöveg és az utolsó órák vonala (percátlagok)
     var dtf = host.querySelector("#dtFreq");
     if (dtf) {
       const series = F?.minute?.mean?.slice(-240) || [];
       const vals = series.filter(num);
-      var hz = m && m.freq ? m.freq.hz : null, dev = hz != null ? hz - 50 : null;
+      var hz = freq ? freq.hz : null, dev = hz != null ? hz - 50 : null;
       var stTxt = hz == null ? "nincs adat" : Math.abs(dev) <= 0.05 ? "normál sávban" : dev > 0 ? "a normál sáv fölött" : "a normál sáv alatt";
       var sv = "";
       if (vals.length > 3) {
