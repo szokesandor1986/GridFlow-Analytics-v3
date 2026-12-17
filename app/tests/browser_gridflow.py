@@ -234,7 +234,7 @@ def check(browser, url, width, theme):
     assert "Hourly average" in loc("#nowNums > div:last-child dt small").inner_text()
     if width == 1440:
         # A nyitóoldalon két fő kép van: az „Egy nap mozgásban” jelenet (#nowMotion) és a Rendszerkép (#rzHost). A jelenet az első képernyőn kezdődik,
-        # a Rendszerkép közvetlenül utána (a jelenet magassága után, de még az első két képernyőn belül); a térkép és a KPI-sor mindkettő alatt marad.
+        # a Rendszerkép közvetlenül utána (a jelenet magassága után, de még az első két képernyőn belül); a térkép mindkettő alatt marad. A négy kulcsszám (10/B.1) a fejlécpanelben, a jelenet fölött van.
         # Ha a jelenet nem látszik (nincs adat), a Rendszerkép kerül előre, és az első képernyőn kezdődik.
         rz_y = loc("#rzHost").bounding_box()["y"]
         if loc("#nowMotion").is_visible():
@@ -244,6 +244,12 @@ def check(browser, url, width, theme):
         else:
             assert rz_y < 800, rz_y
         assert loc("#nowMap").bounding_box()["y"] > rz_y
+    # 10/B.1: a négy kulcsszám a fejlécpanelben van; asztali nézetben teljesen az első képernyőn.
+    assert loc("header.dash-top #nowNums > div").count() == 4
+    if width == 1440:
+        p.evaluate("window.scrollTo(0,0)")
+        kpis = loc("#nowNums").bounding_box()
+        assert kpis["y"] + kpis["height"] < 800, kpis
     selected_day = loc("#nowDaySelect").input_value()
     loc("#nowDaySelect").select_option("2026-11-22")
     assert loc("#nowSolarValue .capture-row").count() == 2

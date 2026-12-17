@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-17 · 10/B.1 – A négy kulcsszám az Áttekintés fejlécpaneljében
+
+- **Probléma:** az első képernyőn a frekvencia látszott, az országos fogyasztás és termelés viszont nem: a meglévő számsáv (`#nowNums`) 1440×900-on y≈2311 px-nél kezdődött. A másnapi ár csak a panoráma alatti jelenet feliratában, y≈837 px-en jelent meg (DEMO, demó-sávval mérve).
+- **Javaslat és miért:** a meglévő sáv kerüljön a cím alá, a panoráma elé. Nem kell új adat vagy új számítás. A sáv frekvencia csempéje elmarad, mert a fejléc saját frekvenciamutatója ugyanazt adja (hiányzó adatnál „nincs adat”), így nincs ismételt mutató. A tulajdonos képernyőképes javaslat alapján 2026-12-17-én jóváhagyta.
+- **Megvalósítva:** `assets/gfnow.js`: a `#nowNums` a `header.dash-top` része, négy csempével (fogyasztás, termelés, nettó határáramlás, másnapi ár); a frekvencia csempéhez tartozó kód törölve. `assets/gfdash.css`: a fejlécen belül tömörebb csempék, 820 px alatt két, 340 px alatt egy oszlop. Tesztek: `tests/browser_gridflow.py` új kapu (négy csempe a fejlécpanelben; 1440 px-en a sáv 800 px fölött ér véget), a megjegyzés frissítve; a jelenet helyére vonatkozó korábbi állítások változatlanok. `tests/test_spa.py`: négy csempe (ez a teszt nincs a CI-ben, és most nem futtattam).
+- **Teszt és határ:** valódi Chrome (Windows), DEMO, HU/EN × 1440, 1101, 900, 390, 320 px, a gép betűjével és DejaVu Sans-szal: nincs vízszintes vagy csempén belüli túlcsordulás. 1440×900-on a jelenet y=745–788 px-nél kezdődik (a teszt korlátja 800 px, a legszűkebb eset EN DejaVu Sans, 12 px tartalék). Valódi képernyőképen megnéztem 1280×720 és 390×844 px-en magyarul, sötét témában: mind a négy szám az első képernyőn van. Futtatva: az összes `tests/test_*.js` (0 bukás); `browser_gridflow.py`, `browser_gfoutlook.py`, `lang_audit.py` (EN/HU 1440 sötét és világos, EN 390 világos, HU 320 sötét) exit 0. A Python-egységteszteket nem futtattam újra, Python-forrás nem változott. **Nem igazolt:** a CI eredménye; 320 px-en a sáv nem fér az első képernyőre; a valós (nem DEMO) adatokkal vett nézet.
+- **Következő feladat:** a CI kiértékelése; 10/E kereshető térképelem-lista.
+
 ### 2026-12-17 · 10/E.3 – A főmenü egy sorban 1101–1279 px között is (harmadik illesztési fokozat)
 
 - **Probléma:** a 10/E.2 után kisebb laptopon, angol felirattal és széles rendszerbetűvel (DejaVu Sans) a menü még két sorba tört: 1101, 1140 és 1180 px-en a fejléc 83 px volt. Ugyanezen a gépen a saját betűvel (Segoe UI) és magyarul DejaVu Sans-szal a 10/E.2 már elég volt.

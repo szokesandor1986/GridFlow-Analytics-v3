@@ -237,11 +237,12 @@
     const controller = host._nowAbort = new AbortController();
     host.innerHTML = '<div class="now dash">' +
       '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
-      '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div><div class="dt-pano" id="dtPano"></div></header>' +
+      '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div>' +
+      '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
+      '<div class="dt-pano" id="dtPano"></div></header>' +
       '<p class="data-note" id="nowDataNote" role="status" data-i18n-ignore hidden></p>' +
       '<section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section>' +
       '<section class="panel rz-wrap" id="rzHost" aria-labelledby="rzTitle"></section>' +
-      '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
       '<section id="nowPulse" class="panel now-pulse" data-i18n-ignore hidden></section>' +
       '<nav class="dash-anchors" aria-label="Ugrás ezen a fejezeten belül"><a href="#nowMotion">Egy nap mozgásban</a><a href="#nowMapBox">Térkép</a><a href="#nowNums">Mutatók</a><a href="#nowPriceClock">Olcsó órák</a><a href="#nowWatch">Figyelő</a></nav>' +
       '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
@@ -278,7 +279,6 @@
       row("Termelés", "az ENTSO-E most nem közli", null, "MW");
       row(flowNet && flowNet.net < 0 ? "Nettó export" : "Nettó import", flowNet ? "fizikai áramlás, " + hm.format(new Date(flowNet.ts)) : "nincs teljes óra", flowNet ? f0(Math.abs(flowNet.net)) : null, "MW");
     }
-    row("Frekvencia", freq ? "percátlag, " + hm.format(new Date(freq.ts)) : "Energy-Charts", freq ? f3(freq.hz) : null, "Hz");
     row("Day-ahead ár (HU)", price ? "HUPX/ENTSO-E, " + hm.format(new Date(price.ts)) : "ENTSO-E", price ? nfmt(2, 2).format(price.v) : null, "€/MWh");
     host.querySelector("#nowNums").innerHTML = rows.join("");
     // Operational values must remain exact throughout rendering; no numeric count-up.
@@ -303,9 +303,8 @@
         num(m.load) ? f0(m.load) : null,
         m.genN ? f0(m.genTotal) : null,
         m.net != null ? f0(m.netComplete ? Math.abs(m.net) : m.net) : null,
-        freq ? f3(freq.hz) : null,
         price ? nfmt(2, 2).format(price.v) : null
-      ] : [null, null, flowNet ? f0(Math.abs(flowNet.net)) : null, freq ? f3(freq.hz) : null, price ? nfmt(2, 2).format(price.v) : null];
+      ] : [null, null, flowNet ? f0(Math.abs(flowNet.net)) : null, price ? nfmt(2, 2).format(price.v) : null];
       host.querySelectorAll("#nowNums dd").forEach(function (dd, i) {
         if (kpiValues[i] != null && dd.firstChild?.nodeType === 3) dd.firstChild.nodeValue = kpiValues[i];
       });
@@ -316,8 +315,6 @@
         kpi.textContent = price ? deliveryLabel(price) + (num(hour) ? " · " +
           tr("Órás átlag: ", "Hourly average: ") + nfmt(2, 2).format(hour) + " €/MWh" : "") : "ENTSO-E";
       }
-      const fq = host.querySelector("#nowNums > div:nth-last-child(2) dt small");
-      if (fq && freq) fq.textContent = tr("percátlag, ", "minute mean, ") + hm.format(new Date(freq.ts));
       const hz = host.querySelector("#dtFreq .dt-fv");
       if (hz && freq) hz.textContent = f3(freq.hz);
       const fl = host.querySelector("#dtFreq .dt-fl");
