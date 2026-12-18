@@ -489,7 +489,8 @@
       '<div class="pv-wrap"><div class="pv-mapcol"><div id="pvMap" aria-label="Erőművek térképe"></div><div class="pv-jump" role="group" aria-label="Térképnézet"><button type="button" data-j="all">Egész ország</button><button type="button" data-j="bp">Budapest és környéke</button><button type="button" data-j="eu">Európa</button><label class="pv-gridchk"><input type="checkbox" id="pvGrid"> Átviteli hálózat</label></div><div id="pvGridLg" hidden></div>' +
       '<p class="gm-key" id="pvKey"></p></div>' +
       '<div class="pv-side" id="pvSide" aria-live="polite"></div></div>' +
-      '<div class="pv-scenehead" id="pvSceneHead" hidden><h3>Működés közben</h3><p>A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat a térképen vagy a listán választhatsz.</p></div>' +
+      '<div class="pv-scenehead" id="pvSceneHead" hidden><h3>Működés közben</h3><p>A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat a térképen, a listán vagy az alábbi gombokkal választhatsz.</p>' +
+      '<div class="pv-scenetypes" id="pvSceneTypes" role="group" aria-label="Erőműtípus a rajzhoz"></div></div>' +
       '<div class="pv-scenebox" id="pvScene" hidden></div>' +
       '<div class="pv-cov" id="pvCov"></div>';
 
@@ -635,16 +636,49 @@
     let sceneInstance;
     var sceneHead = host.querySelector("#pvSceneHead");
     function hideScene() { sceneInstance = null; sceneBox.hidden = true; sceneBox.innerHTML = ""; sceneHead.hidden = true; }
-    function showScene(p) { sceneBox.hidden = false; sceneHead.hidden = false; sceneBox.innerHTML = ""; var inst = sceneInstance = P3.renderScene(sceneBox, p, ctx); if (!inst) hideScene(); return inst; }
+    function showScene(p) { sceneBox.hidden = false; sceneHead.hidden = false; sceneBox.innerHTML = ""; var inst = sceneInstance = P3.renderScene(sceneBox, p, ctx); if (!inst) hideScene(); else markSceneKind(p.kind); return inst; }
+    // Típusgombok a „Működés közben” rajzhoz: térkép nélkül is váltható az erőműtípus. Típusonként a legnagyobb mért (különben névleges)
+    // teljesítményű erőmű jelenik meg, amelyhez van séma.
+    var sceneTypes = host.querySelector("#pvSceneTypes"), sceneKind = null;
+    var SCENE_BTN = { nuclear: ["Atomerőmű", "Nuclear"], gas: ["Gáz", "Gas"], coal: ["Szén", "Coal"], solar: ["Naperőmű", "Solar"], wind: ["Szélerőmű", "Wind"],
+      bio: ["Biomassza", "Biomass"], hydro: ["Vízerőmű", "Hydro"], storage: ["Tároló", "Storage"], other: ["Geotermikus", "Geothermal"] };
+    function sceneKinds() { return doc.kinds.filter(function (k) { return plants.some(function (q) { return q.kind === k.k && P3.sceneFor(q, root.GFPlantScenes); }); }); }
+    function repFor(kind) {
+      var c = plants.filter(function (q) { return q.kind === kind && P3.sceneFor(q, root.GFPlantScenes); });
+      var key = function (q) { var m = (ST[q.id] || {}).mw; return [num(m) ? m : -1, q.mw != null ? q.mw : -1]; };
+      c.sort(function (a, b) { var x = key(a), y = key(b); return y[0] - x[0] || y[1] - x[1]; });
+      return c[0] || null;
+    }
+    function renderSceneTypes() {
+      sceneTypes.innerHTML = sceneKinds().map(function (k) {
+        var sl = SCENE_BTN[k.k];
+        return '<button type="button" class="ex-chip" data-sk="' + k.k + '" aria-pressed="' + String(k.k === sceneKind) + '">' + esc(sl ? tr(sl[0], sl[1]) : translate(k.l)) + "</button>";
+      }).join("");
+    }
+    function markSceneKind(kind) {
+      sceneKind = kind;
+      sceneTypes.querySelectorAll("[data-sk]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.sk === kind)); });
+    }
+    sceneTypes.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sk]"); if (!b) return;
+      var q = repFor(b.dataset.sk); if (!q) return;
+      // A gombsor fölött (részletlap, lista) típusonként más a magasság: a gombsort a képernyőn ugyanazon a helyen tartjuk,
+      // különben a kattintott gomb elugrik az egér alól (az atomerőműnél akár több ezer pixelt).
+      var y0 = sceneTypes.getBoundingClientRect().top;
+      function hold() { var d = sceneTypes.getBoundingClientRect().top - y0; if (Math.abs(d) > 1) window.scrollBy({ top: d, left: 0, behavior: "instant" }); }
+      select(q.id, false, true); hold();
+      if (root.requestAnimationFrame) root.requestAnimationFrame(function () { hold(); root.requestAnimationFrame(hold); });
+      var nb = sceneTypes.querySelector('[data-sk="' + b.dataset.sk + '"]'); if (nb) nb.focus({ preventScroll: true });
+    });
     // Alapnézet: kijelölés nélkül is mindig látszik egy működő séma (a paksi atomerőmű), hogy az animáció ne rejtőzzön el.
     function showFeatured() { var p = byId[selected] || byId[FEATURED] || plants.filter(function (q) { return P3.sceneFor(q, root.GFPlantScenes); })[0]; if (p) showScene(p); else hideScene(); }
     side.addEventListener("click", function (e) { if (e.target.closest(".pv-toscene")) sceneBox.scrollIntoView({ block: "start", behavior: "smooth" }); });
 
-    function select(id, zoom) {
+    function select(id, zoom, keepView) {
       if (!byId[id]) return;
       if (!active[byId[id].kind]) { active[byId[id].kind] = true; T.querySelector('[data-k="' + byId[id].kind + '"]').setAttribute("aria-pressed", "true"); map.setVisible(function (i) { return active[byId[i].kind]; }); }
       selected = id; detail(byId[id]); showScene(byId[id]); map.select(id, !!zoom);
-      var sd = host.querySelector(".pv-side"); if (sd && sd.getBoundingClientRect().top < 0) sd.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      var sd = host.querySelector(".pv-side"); if (!keepView && sd && sd.getBoundingClientRect().top < 0) sd.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
     // ---- lefedettség és kiesések
@@ -657,10 +691,12 @@
       }).join("") + "</tbody></table>" +
       '<p class="pv-note">Az országos adat az ENTSO-E 14.1.A táblázatából jön, a térképi a közösségi OpenStreetMap-adatokból; a két forrás definíciója eltér, ezért a különbség tájékoztató. A háztartási és kis napelemek jórészt nem szerepelnek a térképen. Az ENTSO-E „egyéb” csoportjában (' + mwTxt(E.installed_mw && E.installed_mw.other) + " MW) túlnyomórészt gyűjtő (szabályozási központ) tételek vannak, ezeket nem tudjuk erőműhöz kötni.</p>";
 
+    renderSceneTypes();
     renderList();
     function language() {
       if (!host.isConnected || !mp.isConnected) return document.removeEventListener("gf-language", language);
       P3.refreshLabels(map, mapPlants);
+      renderSceneTypes(); markSceneKind(sceneKind);
       sceneInstance?.refreshLanguage?.();
       filters();
       if (side.querySelector(".pv-d") && byId[selected]) detail(byId[selected]);

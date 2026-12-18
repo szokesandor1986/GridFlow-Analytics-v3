@@ -4,6 +4,7 @@ Használat: python3 tests/browser_gfblock.py http://127.0.0.1:8765 [--screenshot
 import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from eng_helper import Tech
 
 TECH = ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]
 # technológia: (variánsgombok száma, csúszkák száma, angol cím eleje)
@@ -38,7 +39,7 @@ def verify(browser, base, width, theme, motion, output):
     ctx, page, errors = open_page(browser, base, width, theme, motion)
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
-    select = eng.locator("select")
+    select = Tech(eng)
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
 
     # alapértelmezés: térhatású nézet, három gomb (Séma, Térhatású, Vezetett animáció: a gázturbinás erőműnek van jelenete), még nincs séma a DOM-ban

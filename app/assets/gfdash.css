@@ -144,6 +144,12 @@ details.mod-fold>.mod{padding:0 16px 14px}
 .pv-scenehead{margin:26px 0 8px;border-left:3px solid var(--brass);padding-left:14px}
 .pv-scenehead h3{margin:0 0 4px;font:600 22px/1.2 var(--serif-gf);letter-spacing:0;text-transform:none}
 .pv-scenehead p{margin:0;font:400 15px/1.5 var(--sans);color:var(--ink2);max-width:70ch}
+/* Típusváltó gombok a „Működés közben” rajzhoz és a műszaki rajzoknál (Erőművek fejezet): egyszerű gombsor, térkép nélkül is */
+.pv-scenetypes,.gf-eng-types{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.gf-eng-types{flex:1 1 100%;margin:0}
+.pv-scenetypes .ex-chip,.gf-eng-types .ex-chip{min-height:36px}
+@media(max-width:600px){.pv-scenetypes .ex-chip,.gf-eng-types .ex-chip{min-height:44px;padding-inline:12px}}
+.eng-host{padding:clamp(12px,2vw,22px);margin:10px 0 26px;min-width:0}
 .pv-gridchk{display:inline-flex;align-items:center;gap:6px;font:500 13.5px/1 var(--sans);margin-left:10px;cursor:pointer}
 .pv-gridchk input{accent-color:var(--link)}
 .pv-types{border-top:0;gap:8px}

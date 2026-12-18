@@ -3,6 +3,7 @@ import argparse
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from eng_helper import Tech
 
 # (select value, class, parts, EN title start, HU title start, compact part used for the close-up check)
 VIEWS = [
@@ -27,7 +28,7 @@ def verify(browser, base, width, output):
     page.goto(base + "/index.html?demo&lang=hu", wait_until="networkidle")
     page.wait_for_selector(".now-extra", state="attached")
     page.evaluate("document.querySelector('.now-extra').open = true")
-    select = page.locator(".gf-engineering select")
+    select = Tech(page.locator(".gf-engineering"))
     select.scroll_into_view_if_needed()
     for value, cls, count, en_title, hu_title, compact in VIEWS:
         if value != "ccgt":
@@ -85,7 +86,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     for tech in ["ccgt","nuclear","hydro","wind","solar","battery","sub"]:
-        eng.locator("select").select_option(tech)
+        Tech(eng).select_option(tech)
         eng.locator('[data-eng-view="spatial"]').click()
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
         slider=panel.locator("[data-iso-parameter]")
