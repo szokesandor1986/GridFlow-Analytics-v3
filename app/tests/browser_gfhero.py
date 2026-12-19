@@ -11,8 +11,8 @@ import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-IDS = ["eromuvek", "piac", "elemzesek", "adattar", "idojaras", "gaz", "modszertan"]
-TITLE_HU = {"eromuvek": "Az erőművek most", "piac": "Ár és áramlás a határokon", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", "adattar": "Az adatok útja",
+IDS = ["eromuvek", "elemzesek", "adattar", "idojaras", "gaz", "modszertan"]
+TITLE_HU = {"eromuvek": "Az erőművek most", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", "adattar": "Az adatok útja",
             "idojaras": "Időjárás és termelés egy órán", "gaz": "A földgáz útja a villamos energiáig", "modszertan": "Honnan tudjuk, mennyire biztos egy szám"}
 ACC = "áéíóöőúüű"
 NOISE = ("404", "accounts.google.com", "ERR_BLOCKED", "Failed to load resource")
@@ -90,16 +90,10 @@ def verify(browser, base, width, theme, motion, output):
         det.locator("summary").click()
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (tag, "oldal-túlcsordulás")
 
-    # hiányzó ≠ nulla: Ukrajna zónaára és áramlása a demóban nincs
-    ua = page.locator("#gh-piac .gh-bn").filter(has_text="Ukrajna")
-    assert ua.get_attribute("data-gap") == "1" and "nincs adat" in ua.text_content() and not re.search(r"(^|\s)0 MW", ua.text_content()), "Ukrajna: nincs adat"
     # negatív ár: a kacsagörbén jelölve (a demóban van negatív árú óra)
     assert page.locator("#gh-elemzesek .gh-negp").count() >= 1, "negatív árú órák jelölve"
     # a közölt 0 érték nem hiány: a gázbesajtolás 0 GWh/nap "zero" állapotú cső, nem "gap"
     assert page.locator('#gh-gaz .gh-pipe[data-s="zero"]').count() >= 1, "közölt 0: zero állapot"
-    if width >= 1000:
-        assert page.locator('#gh-piac .gh-pipe[data-s="gap"]').count() >= 1, "hiányzó adat: gap állapotú cső"
-    assert page.locator('#gh-piac .gh-bn[data-dir="gap"]').count() >= 1, "hiányzó áramlás: gap irány a csomóponton"
     # transzformátor-jelkép az alállomásnál
     assert page.locator("#gh-eromuvek .gh-trafo").count() == 1 and page.locator("#rzHost .rz-tr").count() >= 2, "transzformátor-jelkép"
 

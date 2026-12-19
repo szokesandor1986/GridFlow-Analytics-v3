@@ -164,14 +164,15 @@
       en.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); go(e.target); } });
     }, { rootMargin: "1400px 0px" }) : null;
     mods.forEach(function (m) {
-      var fold = m.closest("details.mod-fold");
+      var fold = m.closest("details.mod-fold"), tabp = m.closest("[role=tabpanel][hidden]");
+      if (tabp) { tabp.addEventListener("gf-tab-show", function () { go(m); }, { once: true }); return; }   // rejtett fül: az első megnyitáskor tölt (rejtve a méretek 0-k lennének)
       if (fold && !fold.open) { fold.addEventListener("toggle", function () { if (fold.open) go(m); }); return; }
       if (io) io.observe(m); else go(m);
     });
     // horgonyra ugrás: a célszakasz moduljai azonnal betöltődnek
     S.ensure = function (sectionId) {
       var sec = document.getElementById(sectionId); if (!sec) return;
-      Array.prototype.forEach.call(sec.querySelectorAll(".mod[data-src]"), function (m) { var f = m.closest("details.mod-fold"); if (!f || f.open) go(m); });
+      Array.prototype.forEach.call(sec.querySelectorAll(".mod[data-src]"), function (m) { var f = m.closest("details.mod-fold"); if ((!f || f.open) && !m.closest("[role=tabpanel][hidden]")) go(m); });
     };
     return { go: go, mods: mods };
   };

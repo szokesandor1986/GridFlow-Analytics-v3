@@ -246,81 +246,7 @@
       } };
   }
 
-  // ---- Energiapiac: a magyar zóna és a hét szomszéd, zónaár és fizikai nettó áramlás
-  function specMarket(c) {
-    var ttl = tr("Ár és áramlás a határokon", "Price and flow at the borders"), sub = tr("Magyarország és a hét szomszéd: day-ahead zónaár az óra átlagára, a cső a fizikai nettó áramlást mutatja.", "Hungary and its seven neighbours: day-ahead zone price as the hourly average; the pipe shows the physical net flow.");
-    var m = c.m; if (!m) return noData(c, ttl, sub);
-    var hu = H.zonePrice(c.D, "HU", c.ts);
-    var nb = m.borders.map(function (b) {
-      var p = H.zonePrice(c.D, b.code, c.ts);
-      return { code: b.code, name: borderName(b.code, b.name), net: b.net, price: p, delta: p != null && hu != null ? p - hu : null };
-    });
-    var rows = [[tr("Magyarország, day-ahead ár (az óra átlaga)", "Hungary, day-ahead price (hourly average)"), hu == null ? tr("nincs adat", "no data") : fmt(hu, 2) + " €/MWh" + (hu < 0 ? " (" + tr("negatív ár", "negative price") + ")" : hu === 0 ? " (" + tr("nulla ár", "zero price") + ")" : "")]];
-    nb.forEach(function (n) {
-      rows.push([n.name, tr("zónaár: ", "zone price: ") + (n.price == null ? tr("nincs adat", "no data") : fmt(n.price, 2) + " €/MWh") + (n.delta != null ? ", " + tr("különbség a HU-hoz: ", "difference to HU: ") + sgn(n.delta, 2) + " €/MWh" : "") + "; " + tr("fizikai nettó áramlás: ", "physical net flow: ") + (n.net == null ? tr("nincs adat", "no data") : sgn(n.net, 0) + " MW (" + (n.net > 0 ? tr("import", "import") : n.net < 0 ? tr("export", "export") : tr("nulla", "zero")) + ")")]);
-    });
-    rows.push([tr("Nettó határáramlás (+ import, − export)", "Net cross-border flow (+ import, − export)"), m.net == null ? tr("nincs adat", "no data") : sgn(m.net, 0) + " MW" + (m.netComplete ? "" : " (" + m.netKnown + "/7 " + tr("határ", "borders") + ")")]);
-    var chips = chipsBase(c), hc = hourChip(c); if (hc) chips.push(hc);
-    var missP = nb.filter(function (n) { return n.price == null; }).map(function (n) { return n.name; });
-    if (missP.length) chips.push({ k: "gap", t: tr("Nincs zónaár: ", "No zone price: ") + missP.join(", ") + " (" + tr("hiányzó ≠ nulla", "missing ≠ zero") + ")" });
-    var missF = nb.filter(function (n) { return n.net == null; }).map(function (n) { return n.name; });
-    if (missF.length) chips.push({ k: "gap", t: tr("Nincs áramlásadat: ", "No flow data: ") + missF.join(", ") });
-    function link(g, n, x0, y0, x1, y1, headDir) {
-      var d = "M" + x0 + "," + y0 + " C" + ((x0 + x1) / 2) + "," + y0 + " " + ((x0 + x1) / 2) + "," + y1 + " " + x1 + "," + y1;
-      return d;
-    }
-    function node(g, n, x, y, w, h, cx, narrow) {
-      var gap = n.price == null && n.net == null, nd = el("g", { "class": "gh-bn", "data-gap": gap ? "1" : "0", "data-dir": n.net == null ? "gap" : n.net > 0 ? "imp" : n.net < 0 ? "exp" : "zero" }, g);
-      el("title", null, nd, rows[nb.indexOf(n) + 1][0] + ": " + rows[nb.indexOf(n) + 1][1]);
-      box(nd, x, y, w, h, { rx: 9, gap: gap });
-      T(nd, x + 12, y + 22, "gh-n", n.name);
-      T(nd, x + w - 12, y + 22, "gh-v2", n.price == null ? tr("nincs adat", "no data") : fmt(n.price, 2), "end");
-      T(nd, x + 12, y + h - 10, "gh-sm gh-mu", n.delta != null ? tr("különbség a HU-hoz: ", "diff. to HU: ") + sgn(n.delta, 2) : n.price == null ? tr("nincs zónaár", "no zone price") : tr("a HU ára nincs", "HU price missing"), "start");
-      return nd;
-    }
-    return { ttl: ttl, sub: sub, rows: rows, chips: chips,
-      key: tr("Olvasás: a cső vastagsága a fizikai nettó áramlással nő, a nyíl az irányt mutatja, az előjel és a szó is kiírva: + import (▲ be), − export (▼ ki). A zónaár €/MWh, az óra átlaga, csak négy negyedórából számolva. A fizikai áramlás nem kereskedelmi menetrend. Ahol nincs adat, ott „nincs adat” áll, nem nulla.",
-        "How to read: pipe width grows with the physical net flow, the arrow shows the direction, and the sign and word are written out: + import (▲ in), − export (▼ out). Zone price is in €/MWh, the hourly mean, computed only from four quarter-hours. Physical flow is not a commercial schedule. Where data is missing it says “no data”, not zero."),
-      wide: function (g) {
-        var L = ["AT", "SI", "HR"], Rr = ["SK", "UA", "RO", "RS"], byc = {}; nb.forEach(function (n) { byc[n.code] = n; });
-        var ly = [28, 130, 232], ry = [12, 96, 180, 264], hx0 = 430, hx1 = 770, hy0 = 64, hh = 192;
-        var hb = el("g", { "class": "gh-hub" }, g);
-        box(hb, hx0, hy0, hx1 - hx0, hh, { rx: 14, cls: "gh-hubbox" });
-        T(hb, (hx0 + hx1) / 2, hy0 + 34, "gh-lab", tr("Magyarország", "Hungary"), "middle");
-        T2(hb, (hx0 + hx1) / 2, hy0 + 92, "gh-big", hu == null ? tr("nincs adat", "no data") : fmt(hu, 2), hu == null ? "" : "€/MWh", "middle");
-        T(hb, (hx0 + hx1) / 2, hy0 + 122, "gh-sm gh-mu", tr("day-ahead ár, az óra átlaga", "day-ahead price, hourly average"), "middle");
-        T(hb, (hx0 + hx1) / 2, hy0 + 156, "gh-n", tr("Nettó ", "Net ") + (m.net == null ? tr("nincs adat", "no data") : (m.net >= 0 ? tr("import ", "import ") : tr("export ", "export ")) + sgn(m.net, 0) + " MW" + (m.netComplete ? "" : " · " + m.netKnown + "/7 " + tr("határ", "borders"))), "middle");
-        if (hu != null && hu < 0) T(hb, (hx0 + hx1) / 2, hy0 + 178, "gh-sm gh-neg", tr("negatív ár", "negative price"), "middle");
-        var drawSide = function (list, ys, side) {
-          list.forEach(function (cd, i) {
-            var n = byc[cd], x = side === "l" ? 20 : 940, w = 240, y = ys[i], h = 56, yc = y + h / 2, ty = Math.max(hy0 + 30, Math.min(hy0 + hh - 30, yc));
-            var xs = side === "l" ? x + w : x, xt = side === "l" ? hx0 : hx1;
-            var imp = n.net != null && n.net > 0, d = imp ? "M" + xs + "," + yc + " C" + ((xs + xt) / 2) + "," + yc + " " + ((xs + xt) / 2) + "," + ty + " " + xt + "," + ty : "M" + xt + "," + ty + " C" + ((xs + xt) / 2) + "," + ty + " " + ((xs + xt) / 2) + "," + yc + " " + xs + "," + yc;
-            var hd = imp ? { x: xt + (side === "l" ? -2 : 2), y: ty, dir: side === "l" ? "r" : "l" } : { x: xs + (side === "l" ? 2 : -2), y: yc, dir: side === "l" ? "l" : "r" };
-            pipe(g, d, n.net == null ? null : Math.abs(n.net), n.net != null && n.net < 0 ? EXP : IMP, hd);
-            node(g, n, x, y, w, h, 0);
-            var mid = (xs + xt) / 2;
-            T(g, mid, (yc + ty) / 2 - 10, "gh-sm gh-flab", n.net == null ? tr("nincs adat", "no data") : n.net === 0 ? "0 MW" : sgn(n.net, 0) + " MW " + (n.net > 0 ? "▲" : "▼"), "middle");
-          });
-        };
-        drawSide(L, ly, "l"); drawSide(Rr, ry, "r");
-        return 330;
-      },
-      narrow: function (g, W) {
-        var hb = el("g", { "class": "gh-hub" }, g);
-        box(hb, 0, 0, W, 104, { rx: 12, cls: "gh-hubbox" });
-        T(hb, 14, 26, "gh-lab", tr("Magyarország", "Hungary"));
-        T2(hb, 14, 70, "gh-big2", hu == null ? tr("nincs adat", "no data") : fmt(hu, 2), hu == null ? "" : "€/MWh");
-        T(hb, 14, 92, "gh-sm gh-mu", tr("day-ahead, az óra átlaga", "day-ahead, hourly average") + (hu != null && hu < 0 ? " · " + tr("negatív ár", "negative price") : ""));
-        var bmax = Math.max(40, W - 24 - 200);
-        nb.forEach(function (n, i) {
-          var y = 120 + i * 78, nd = node(g, n, 0, y, W, 70, 0, true);
-          T(nd, 12, y + 44, "gh-sm" + (n.net == null ? " gh-mu" : ""), n.net == null ? tr("áramlás: nincs adat", "flow: no data") : n.net === 0 ? tr("áramlás: 0 MW", "flow: 0 MW") : sgn(n.net, 0) + " MW " + (n.net > 0 ? "▲ import" : "▼ export"), "start");
-          if (n.net != null && n.net !== 0) { var w = 4 + (bmax - 4) * Math.min(1, Math.sqrt(Math.abs(n.net) / 2000)); var b = el("rect", { x: W - 12 - w, y: y + 36, width: w, height: 6, rx: 3, "class": "gh-flowbar", style: "fill:" + (n.net > 0 ? IMP : EXP) }, nd); b.setAttribute("aria-hidden", "true"); }
-        });
-        return 120 + 7 * 78 + 4;
-      } };
-  }
+  // (10/K.3: az „Energiapiac / Ár és áramlás a határokon” hero a tulajdonosi döntés szerint kikerült: a Piac és határok fejezet árképe és a határáramlási nézetek ugyanezt mutatják.)
 
   // ---- Elemzések: kacsagörbe az elmúlt 24 órából (fogyasztás, nap + szél, maradék terhelés), negatív árú órák jelölve
   function specAnalysis(c) {
@@ -592,7 +518,7 @@
   }
 
   // ------------------------------------------------------------ szakaszok, beillesztés, újrarajzolás
-  var SPECS = { eromuvek: specPlants, piac: specMarket, elemzesek: specAnalysis, adattar: specData, idojaras: specWeather, gaz: specGas, modszertan: specMethod };
+  var SPECS = { eromuvek: specPlants, elemzesek: specAnalysis, adattar: specData, idojaras: specWeather, gaz: specGas, modszertan: specMethod };
   H.SPECS = SPECS; H.context = function (S, X) { return context(S, X); };
   H.IDS = Object.keys(SPECS);
 

@@ -117,10 +117,7 @@ for (const lang of ["hu", "en"]) {
   }
 }
 ctx.GFI18n = { language: "hu" };
-// hiányzó adat az ábrákon: Ukrajna és Szerbia ára nincs a demóban
-const mk = H.SPECS.piac(H.context(S, X));
-ok(mk.rows.some((r) => /Ukrajna/.test(r[0]) && /zónaár: nincs adat/.test(r[1])), "Ukrajna zónaára: nincs adat (nem 0)");
-ok(!mk.rows.some((r) => /Ukrajna/.test(r[0]) && /zónaár: 0/.test(r[1])), "a hiányzó zónaár nem jelenik meg nullaként");
+// hiányzó adat az ábrákon (10/K.3: a Piac hero kikerült; a hiányzó zónaár ≠ 0 az árképen van tesztelve)
 const gs = H.SPECS.gaz(H.context(S, { gas: null, weather: W }));
 ok(gs.rows.some((r) => /tárolók töltöttsége/.test(r[0]) && /nincs adat/.test(r[1])), "gázfájl nélkül: tárolótöltöttség nincs adat");
 const ws = H.SPECS.idojaras(H.context(S, { gas: G, weather: null }));

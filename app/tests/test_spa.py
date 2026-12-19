@@ -160,6 +160,19 @@ def main():
         nrank = pg.evaluate("document.querySelectorAll('#prHost .mk-rank li').length")
         check(pg.evaluate("document.querySelectorAll('#prHost .gm-svg').length") == 1 and nrank >= 6, "Piac: zónaár-térkép és az országok ár szerinti rangsora (%d sor, legalább a hat demo-zóna)" % nrank)
 
+        # 10/K.3: az árkép teljes szélességű (akkora, mint az Európa-fül térképe), alapból a jelenlegi órát mutatja, a címblokk nincs
+        mw = pg.evaluate("document.querySelector('#prHost #pmMap').getBoundingClientRect().width")
+        check(mw >= 1000, "Piac: az árkép teljes szélességű (%d px)" % mw)
+        check(pg.evaluate("document.querySelectorAll('#piac .gh, #piac [data-hero=piac]').length") == 0, "Piac: nincs „Ár és áramlás a határokon” hero-blokk")
+        check("13:00" in pg.evaluate("document.querySelector('#pmWhen').textContent") and "nov. 23" in pg.evaluate("document.querySelector('#pmWhen').textContent").lower(), "Piac: alapból a jelenlegi óra áll beállítva (a demó „most” = nov. 23. 13:20 → 13:00-s óra)")
+        check(pg.evaluate("document.querySelector('#tabPiacHu').getAttribute('aria-selected')") == "true" and pg.evaluate("document.getElementById('piacEu').hidden"), "Piac: két fül, alapból az Ár és határok")
+        check(pg.evaluate("document.querySelectorAll('#piac details.mod-fold > summary').length") == 2, "Piac: az Európa már nem lenyíló (külön fül)")
+        pg.locator("#tabPiacEu").click(); pg.wait_for_timeout(5000)
+        check(pg.evaluate("!document.getElementById('piacEu').hidden && document.getElementById('piacHu').hidden"), "Piac: az Európa fül megnyílik, az Ár és határok elrejtőzik")
+        ew = pg.evaluate("(()=>{const m=document.querySelector('#piacEu #cFmap');return m?m.getBoundingClientRect().width:0})()")
+        check(ew >= 600, "Piac/Európa: az európai térkép látszik, nincs becsukva (%d px)" % ew)
+        pg.locator("#tabPiacHu").click(); pg.wait_for_timeout(300)
+
         # --- a részletes modulok nyitáskor betöltődnek
         scroll_all(pg)
         check(pg.evaluate("document.querySelectorAll('svg').length") > 100, "az ábrák kirajzolódtak (%d svg)" % pg.evaluate("document.querySelectorAll('svg').length"))

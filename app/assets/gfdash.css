@@ -436,3 +436,11 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}
 .now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
 .now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}
+
+/* 10/K.3: fülsor a Piac és határok fejezetben */
+.sec-tabs{display:flex;gap:6px;margin:14px 0 18px;border-bottom:1px solid var(--panel-line)}
+.sec-tabs [role=tab]{font:600 16px/1.2 var(--sans);color:var(--ink2);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 18px;min-height:44px;cursor:pointer}
+.sec-tabs [role=tab]:hover{color:var(--ink)}
+.sec-tabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--brass)}
+.sec-tabs [role=tab]:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:6px}
+[role=tabpanel][hidden]{display:none}
