@@ -240,12 +240,14 @@ def check(browser, url, width, theme):
         rz_y = loc("#rzHost").bounding_box()["y"]
         if loc("#nowMotion").is_visible():
             scene = loc("#nowMotion").bounding_box()
-            # 10/J (tulajdonosi döntés: a rendkívüli állapotjelzés látszik a főoldalon): a Figyelő panel a fejlécpanel alatt van; ha jelzést mutat, a jelenet
-            # pontosan a panel magasságával lejjebb kezdődik. Az eredeti határ (800 px) a jelzés nélküli állapotra marad; a jelenet így is az első két képernyőn belül van.
+            # 10/J (tulajdonosi döntés: a rendkívüli állapotjelzés látszik a főoldalon): jelzés esetén a Figyelő panel a lap tetején áll, és a teljes
+            # tartalom a panel magasságával lejjebb kezdődik. A jelenet változatlanul közvetlenül a fejlécpanel után jön (legfeljebb 60 px hézaggal), és az első
+            # képernyő + a jelzés magasságán belül kezdődik; jelzés nélkül az eredeti 800 px a határ.
             watch_h = loc("#nowWatch").bounding_box()["height"] if loc("#nowWatch").get_attribute("data-state") == "alert" else 0
-            assert scene["y"] < 800 + watch_h and rz_y >= scene["y"] + scene["height"] - 1, (scene, rz_y, watch_h)
-            assert scene["y"] < 900 + 40, scene["y"]   # a jelzéssel együtt sem csúszhat az első képernyő alá
-            assert rz_y < 2 * 900 + watch_h, (rz_y, watch_h)
+            head = loc("header.dash-top").bounding_box()
+            assert scene["y"] - (head["y"] + head["height"]) < 60, (scene, head)
+            assert scene["y"] < 800 + watch_h + 60 and rz_y >= scene["y"] + scene["height"] - 1, (scene, rz_y, watch_h)
+            assert rz_y < 2 * 900 + watch_h + 60, (rz_y, watch_h)
         else:
             assert rz_y < 800, rz_y
         assert loc("#nowMap").bounding_box()["y"] > rz_y

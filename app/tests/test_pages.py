@@ -44,18 +44,13 @@ for _n in ("adatok", "rendszerkep", "stilus", "hatarok", "muszaki", "europa", "i
 MENU = ["index.html", "elemzesek.html", "adatok.html"]                       # három főmenüpont: Főoldal, Elemzések, Adatok
 DATAMENU = ["rendszerkep.html", "historikus.html", "eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]
 SUBMENU = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]      # az aktuális rendszerkép nézetei
-NSMENU = ["Főoldal", "Elemzések", "Adatok: aktuális rendszerkép", "Historikus adatok", "Erőművek és termelőegységek", "Hogyan működik?", "Időjárási adatok", "Aszály és talaj", "Forgó tömeg", "Stresszradar",
+NSMENU = ["Főoldal", "Elemzések", "Adatok: aktuális rendszerkép", "Historikus adatok", "Erőművek és termelőegységek", "Hogyan működik?", "Időjárási adatok", "Aszály és talaj", "Forgó tömeg", "Kiegyenlítő energia",
           "Földgáz és tárolók", "Nemzetközi összehasonlítás", "Módszertan és adatforrások", "Rólunk"]
 VIEW = [("asztali", {"width": 1280, "height": 900}), ("mobil", {"width": 390, "height": 800})]
 FAIL = []
 KNOWN_FAIL = []
 # Ismert, indokolt, még nem javított eltérések (az állítás megmarad, csak a bukása nem töri meg a csomagot; váratlan zöldnél bukik).
 KNOWN = {
-    "rendszerkép / desktop: mindhárom időadat látható": "ugyanez; a Rendszerkép #meta az „Utolsó közölt óra … az óra vége N perce volt” szöveget adja",
-    "rendszerkép / mobil: mindhárom időadat látható": "ugyanez",
-    "JavaScript nélkül / adatok.html: a tartalék főmenü látszik": "névkövetkezetesség: az adatok.html tartalék menüje már „Kiegyenlítő energia” (mint a gf.js menü és a lap címe), a másik 34 oldalé még „Stresszradar”; tulajdonosi döntés kell az egységes névről",
-    "Figyelő / főoldal / asztali: a jelzés az oldal tetején": "a figyelő a v3 egyoldalas elrendezésében az Áttekintés alsó része (#nowWatch, kb. 4700 px), nem az oldal teteje; a rendkívüli jelzés görgetés nélkül nem látszik; tulajdonosi döntés kell",
-    "Figyelő / főoldal / mobil: a jelzés az oldal tetején": "ugyanez (mobilon kb. 6500 px)",
 }
 
 
@@ -720,7 +715,12 @@ def test_magyarazo(browser, base):
     # a vízerőmű műszaki metszetében nincs forgó elem; a mozgás a vízáramlás, annak kell mind megállnia (a futó napelemábráé nem)
     states = lambda k: pg.evaluate("[...document.querySelectorAll('#x_%s .ex-run, #x_%s .ex-spin')].map(e => getComputedStyle(e).animationPlayState)" % (k, k))
     check(len(states("hydro")) > 0 and set(states("hydro")) == {"paused"} and "running" in states("solar"), "szünet: az ábra mozgó elemeinek animációja is megáll")
-    pg.wait_for_timeout(7900)
+    # Az automata léptetés időzítője a látható ábránál indul; lassú CI-gépen a rögzített 7,9 s kevés lehet (a 10/I.5 utáni CI-futásban a napelemábra még az 1. lépésen állt).
+    # Ezért a lépésváltást megvárjuk (legfeljebb 25 s), a feltétel ugyanaz marad: a futó ábra lép, a szüneteltetett nem.
+    try:
+        pg.wait_for_function("document.querySelector('#x_solar .ex').getAttribute('data-step') !== '1'", timeout=25000)
+    except Exception:
+        pass
     sol = pg.evaluate("document.querySelector('#x_solar .ex').getAttribute('data-step')"); hyd = pg.evaluate("document.querySelector('#x_hydro .ex').getAttribute('data-step')")
     check(sol != "1" and hyd == "1", "automata léptetés: a lejátszó ábra továbblép (%s), a szüneteltetett nem (%s)" % (sol, hyd))
 
@@ -775,10 +775,19 @@ def test_magyarazo(browser, base):
     pg = browser.new_page(viewport={"width": 1280, "height": 900}); pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
     pg.goto("%s/index.html?demo=1#magyarazo" % base); pg.wait_for_timeout(9000)
     # 2026-12-16 óta nincs külön „Hogyan működik?” szakasz és menüpont: a hat ábra megmaradt az oldalon, a régi horgony a Hálózatra visz
-    figs = pg.evaluate("['wind','solar','gas','nuclear','balance','hydro'].map(k => document.querySelectorAll('#x_' + k + ' .ex').length)")
-    check(figs == [1] * 6 and not errs, "egyoldalas nézet: a Hogyan működik? mind a hat ábrája betöltődik %s %s" % (figs, errs[:2]))
     nav = pg.evaluate("({top: document.getElementById('halozat').getBoundingClientRect().top, current: [...document.querySelectorAll('nav.mainnav a[aria-current]')].map(a => a.getAttribute('href')), n: document.querySelectorAll('nav.mainnav a').length})")
     check(0 <= nav["top"] < 200 and nav["current"] == ["#halozat"] and nav["n"] == 9, "egyoldalas nézet: a régi #magyarazo horgony a Hálózat szakaszra visz, a menü kilenc szakasz %s" % nav)
+    # 10/J: a részletes modulok alapból zárva vannak, és a fejezetre ugrás nem nyitja meg őket; az ábrák a lenyíló valódi megnyitására töltődnek be
+    FIGQ = "['wind','solar','gas','nuclear','balance','hydro'].map(k => document.querySelectorAll('#x_' + k + ' .ex').length)"
+    check(pg.evaluate(FIGQ) == [0] * 6, "egyoldalas nézet: a Hogyan működik? ábrái alapból zárt lenyílókban vannak, a fejezetre ugrás nem tölti be őket")
+    for sec in ("halozat", "eromuvek"):
+        n = pg.locator("#%s details.mod-fold > summary" % sec).count()
+        for i in range(n):
+            d = pg.locator("#%s details.mod-fold" % sec).nth(i)
+            if not d.evaluate("e => e.open"): d.locator(":scope > summary").click()
+    pg.wait_for_timeout(7000)
+    figs = pg.evaluate(FIGQ)
+    check(figs == [1] * 6 and not errs, "egyoldalas nézet: a Hogyan működik? mind a hat ábrája betöltődik a lenyílók megnyitása után %s %s" % (figs, errs[:2]))
     pg.close()
 
 
