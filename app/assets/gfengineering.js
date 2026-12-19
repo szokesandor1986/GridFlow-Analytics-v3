@@ -13,6 +13,11 @@
     ["sub", "Alállomás", "Substation", "GFIsoSubstation"],
     ["battery", "Akkumulátoros tároló", "Battery storage", "GFIsoBESS"],
   ];
+  // Rövid gombfeliratok a típusváltó gombsorhoz (a hosszú név a rajz címe marad).
+  const shortLabel = {
+    ccgt: ["Gázerőmű", "Gas plant"], nuclear: ["Atomerőmű", "Nuclear"], hydro: ["Vízerőmű", "Hydro"], wind: ["Szélerőmű", "Wind"],
+    solar: ["Naperőmű", "Solar"], sub: ["Alállomás", "Substation"], battery: ["Tároló", "Storage"],
+  };
   function singleLine() {
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 640 300");
@@ -69,7 +74,7 @@
     try { const v = localStorage.getItem(KEY); view = v === "block" || v === "tour" ? v : "iso"; } catch (e) { /* nincs tár: marad a térhatású */ }
     const views = [
       ["block", "Séma", "Schematic"],
-      ["iso", "Térhatású", "Axonometric"],
+      ["iso", "3D térhatású", "3D axonometric"],
       ["tour", "Vezetett animáció", "Guided animation"],
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
@@ -81,17 +86,28 @@
       section.replaceChildren();
       const bar = document.createElement("div");
       bar.className = "gf-eng-bar";
-      const select = document.createElement("select");
-      select.setAttribute("aria-label", tr("Technológia", "Technology"));
-      for (const [id, hu, en] of types) select.add(new Option(tr(hu, en), id));
-      select.value = selected;
-      select.onchange = () => {
-        selected = select.value;
-        render();
-        section.querySelector("select").focus({ preventScroll: true });
-      };
       bar.classList.add("engineering-toolbar");
-      bar.append(select);
+      // Technológiaváltó: egy-egy gomb típusonként (nem csak a térképre kattintva vagy legördülő listából lehet váltani).
+      const tg = document.createElement("span");
+      tg.className = "gf-eng-types";
+      tg.setAttribute("role", "group");
+      tg.setAttribute("aria-label", tr("Technológia", "Technology"));
+      for (const [id] of types) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ex-chip";
+        b.dataset.tech = id;
+        b.textContent = tr(shortLabel[id][0], shortLabel[id][1]);
+        b.setAttribute("aria-pressed", String(id === selected));
+        b.onclick = () => {
+          if (selected === id) return;
+          selected = id;
+          render();
+          section.querySelector('button[data-tech="' + id + '"]').focus({ preventScroll: true });
+        };
+        tg.append(b);
+      }
+      bar.append(tg);
       const sw = document.createElement("span");
       sw.className = "gf-eng-view";
       sw.setAttribute("role", "group");
@@ -187,11 +203,11 @@
       // remount it (or the solar-day replay) solely to change toolbar labels.
       if (blockScene) {
         const bar = section.querySelector(".gf-eng-bar");
-        const select = bar.querySelector("select");
-        select.setAttribute("aria-label", tr("Technológia", "Technology"));
-        for (const [id, hu, en] of types) {
-          const opt = Array.from(select.options).find(o => o.value === id);
-          if (opt) opt.textContent = tr(hu, en);
+        const tg = bar.querySelector(".gf-eng-types");
+        tg.setAttribute("aria-label", tr("Technológia", "Technology"));
+        for (const [id] of types) {
+          const b = tg.querySelector('[data-tech="' + id + '"]');
+          if (b) b.textContent = tr(shortLabel[id][0], shortLabel[id][1]);
         }
         const sw = bar.querySelector(".gf-eng-view");
         sw.setAttribute("aria-label", tr("Ábra nézete", "Diagram view"));
@@ -206,4 +222,9 @@
     render();
   }
   window.GFEngineering = { mount };
+  // Az Erőművek fejezetben a data-gf-engineering jelölésű elembe magától beépül (adatbetöltéstől függetlenül, a rajzok elviek).
+  function auto() { document.querySelectorAll("[data-gf-engineering]").forEach(mount); }
+  if (typeof document !== "undefined" && typeof document.querySelectorAll === "function") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auto); else auto();
+  }
 })();

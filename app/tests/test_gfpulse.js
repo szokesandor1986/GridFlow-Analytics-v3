@@ -1,5 +1,6 @@
 "use strict";
 const D = require("../assets/gfday.js").GFDay;
+globalThis.document = globalThis.document || {}; // a megjelenítő függvények DOM nélkül is hívhatók
 require("../assets/gfpulse.js");
 const P = globalThis.GFPulse;
 let fail = 0;
@@ -50,4 +51,44 @@ check(cal.length === 2 && cal[0].mean === 100 && cal[0].negative === 0, "teljes 
 check(cal[1].mean === null && cal[1].negative === 12, "hiányos napnak nincs átlaga, a negatív órák látszanak");
 
 check(P.isNight(0, 22) && !P.isNight(0, 12) && !P.isNight(null, 22) && !P.isNight(500, 7) && P.isNight(28, 19), "éjszaka csak alig mérhető, közölt naptermelésnél");
+
+// ---- árállapotok: teljes, részleges, holnapi-csak, hiányzó magyar ár, nincs ársor (a 2026-12-18/19-i preview-hibák reprodukciója)
+const NOW = Date.parse("2026-12-19T00:42:00Z"); // 01:42 budapesti idő: a helyi nap 2026-12-19
+function mk(fill) { // negyedórás rács 12-18 – 12-20 helyi napokra, HU értékét a fill(ts) adja; AT mindig teljes
+  const o = { prices: { ts: [], zones: { HU: [], AT: [] } } };
+  for (let t = Date.parse("2026-12-17T23:00:00Z"); t < Date.parse("2026-12-20T23:00:00Z"); t += 9e5) {
+    const ts = new Date(t).toISOString().replace(".000Z", "Z"); o.prices.ts.push(ts); o.prices.zones.HU.push(fill(t)); o.prices.zones.AT.push(50);
+  }
+  return o;
+}
+const dayOf = t => D.localDate(new Date(t).toISOString());
+const st = (data, now = NOW) => P.priceState(data, now, D.localDate, D.hourlyPrice);
+check(st(mk(() => 80)).state === "full" && st(mk(() => 80)).missing === 0, "teljes mai ár: full");
+check(st(mk(t => dayOf(t) === "2026-12-19" && new Date(t).getUTCHours() === 5 ? null : 80)).state === "partial", "egy hiányzó óra: partial");
+check(st(mk(t => dayOf(t) === "2026-12-19" && new Date(t).getUTCHours() === 5 ? null : 80)).missing === 1, "a hiányzó órák száma pontos");
+check(st(mk(t => dayOf(t) === "2026-12-19" ? null : 80)).state === "tomorrow", "mára nincs, holnapra van: tomorrow");
+const noneData = mk(t => dayOf(t) === "2026-12-19" || dayOf(t) === "2026-12-20" ? null : 80);
+check(st(noneData).state === "none" && st(noneData).missing === 24, "se mára, se holnapra: none, 24 hiányzó óra");
+const noHu = mk(() => 80); delete noHu.prices.zones.HU;
+check(st(noHu).state === "none", "hiányzó HU zóna (más zónák megvannak): none, nem nulla");
+check(st({}).state === "nosource" && st(null).state === "nosource" && st({ prices: { ts: [], zones: {} } }).state === "nosource", "ársor nélkül: nosource");
+check(st(mk(() => 80), NaN).state === "nosource", "érvénytelen idő: nosource");
+check(st(mk(() => 80), Date.parse("2026-12-18T21:14:00Z")).today.day === "2026-12-18", "a „ma” budapesti nap (2026-12-18 22:14)");
+// a hiányzó nem nulla: sehol nem lesz 0 ár
+check(st(noneData).today.values.every(v => v === null), "hiányzó ár null marad");
+
+// ---- a megjelenítés (document nélkül is hívható): mindig van magyarázat, hiányban nincs rács
+const E = state => { const r = st(state.data); return P.clockHtml({ today: r.today, tomorrow: r.tomorrow, nowMs: NOW }); };
+const hFull = E({ data: mk(() => 80) });
+check((hFull.match(/class="pc-grid"/g) || []).length === 2 && !hFull.includes("pc-nd\">Mára"), "teljes ár: mai és holnapi rács");
+const hPart = E({ data: mk(t => dayOf(t) === "2026-12-19" && new Date(t).getUTCHours() === 5 ? null : 80) });
+check(hPart.includes("pc-nd") && hPart.includes("1 órának nincs ára"), "részleges nap: üres óra és kimondott hiány");
+const hTom = E({ data: mk(t => dayOf(t) === "2026-12-19" ? null : 80) });
+check((hTom.match(/class="pc-grid"/g) || []).length === 1 && hTom.includes("Mára még nincs közzétett magyar másnapi ár"), "mára nincs, holnapra van: magyarázat + holnapi rács");
+const hNone = E({ data: noneData });
+check(!hNone.includes("pc-grid") && hNone.includes("Mára még nincs közzétett magyar másnapi ár") && hNone.includes("A holnapi árak még nem jelentek meg"), "ár nélkül: nincs rács, de van magyarázat");
+check(!/>0<\/span><span class="vh"/.test(hNone) && !hNone.includes("0 €/MWh"), "a hiány nem jelenik meg nullaként");
+const hNoSrc = P.clockHtml({ today: null, tomorrow: null, nowMs: NOW });
+check(hNoSrc.includes("nincs másnapi ársor") && !hNoSrc.includes("pc-grid"), "ársor nélkül: kimondja, hogy nincs");
+
 process.exit(fail ? 1 : 0);

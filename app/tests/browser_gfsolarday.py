@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from eng_helper import Tech
 
 ACC = "áéíóöőúüű"
 
@@ -27,7 +28,7 @@ def verify(browser, base, width, theme, motion, output):
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
     eng.locator('button[data-view="block"]').click()
-    eng.locator("select").select_option("solar")
+    Tech(eng).select_option("solar")
     sd = eng.locator(".sd")
     sd.locator(".sd-svg path").first.wait_for(timeout=15000)
     assert sd.locator(".sd-title").count() == 1

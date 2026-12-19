@@ -6,6 +6,7 @@ Az alapértelmezett nézet nem változik (térhatású); a vezetett animáció c
 import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
 WITH_TOUR = ["wind", "hydro", "ccgt", "nuclear", "solar", "sub", "battery"]
@@ -41,7 +42,7 @@ def no_overflow(page, what):
 
 def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     """Minden jelenetre közös ellenőrzés (a szélerőműnek van külön, kivitelváltós vizsgálata)."""
-    eng.locator("select").select_option(tech)
+    Tech(eng).select_option(tech)
     eng.locator('button[data-view="tour"]').click()
     tr = eng.locator(".tr")
     tr.wait_for()
@@ -132,7 +133,7 @@ def verify(browser, base, width, theme, motion, output):
     ctx, page, errors = open_page(browser, base, width, theme, motion)
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
-    select = eng.locator("select")
+    select = Tech(eng)
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
 
     # alapértelmezés: térhatású nézet; a vezetett animáció gombja csak a jelenettel rendelkező technológiánál van
@@ -280,7 +281,7 @@ def verify(browser, base, width, theme, motion, output):
     default_has_tour = "ccgt" in WITH_TOUR
     assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == ("tour" if default_has_tour else "iso")
     assert eng.locator(".tr").count() == (1 if default_has_tour else 0)
-    eng.locator("select").select_option("wind")
+    Tech(eng).select_option("wind")
     assert eng.locator('button[data-view="tour"]').get_attribute("aria-pressed") == "true"
     eng.locator(".tr").wait_for()
     eng.locator('button[data-view="iso"]').click()

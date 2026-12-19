@@ -125,48 +125,17 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
           python3 -m http.server 8765 --directory dist > /tmp/gridflow-http.log 2>&1 &
-          node <<'JS'
-          const {chromium}=require('playwright');
-          (async()=>{
-            const browser=await chromium.launch({headless:true});
-            try {
-              for(const width of [1440,390,320]) for(const theme of ['dark','light']){
-                const page=await browser.newPage({viewport:{width,height:900}});
-                await page.addInitScript(theme=>localStorage.setItem('gf-theme',theme),theme);
-                const errors=[];
-                page.on('pageerror',e=>errors.push(e.message));
-                await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
-                await page.locator('.now-extra > summary').click({timeout:60000});
-                await page.locator('#nowDayPower svg').first().waitFor({timeout:60000});
-                await page.locator('#nowPriceClock .pc-grid').first().waitFor({timeout:60000});
-                await page.locator('#nowMapBox .network-modes').waitFor({timeout:60000});
-                if(await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth+2))throw Error('Horizontal page overflow');
-                for(const id of ['nowMap','dtPano','nowDetail','nowMix','nowDayPrice','nowRelations','nowWatch','nowPulse','nowPriceClock']){
-                  if(await page.locator('.now #'+id).count()!==1)throw Error('Missing or duplicated dashboard element: '+id);
-                }
-                await page.locator('.now-detail summary').click();
-                if(!await page.locator('#nowDetail').isVisible())throw Error('Details did not open');
-                await page.locator('.now-more summary').click();
-                if(!await page.locator('#nowMix').isVisible())throw Error('Technology details did not open');
-                if(await page.locator('html').getAttribute('data-theme')!==theme)throw Error('Theme mismatch: '+theme);
-                const select=page.locator('#nowDaySelect');
-                const original=await select.inputValue();
-                if(await select.locator('option').count()>1){await select.selectOption({index:(await select.locator('option').first().getAttribute('value'))===original?1:0});await page.locator('#nowDayPower svg').first().waitFor();await select.selectOption(original);if(await select.inputValue()!==original)throw Error('Day restoration failed');}
-                await page.locator('.now-detail summary').click();
-                await page.locator('.now-more summary').click();
-                await page.evaluate(()=>window.scrollTo(0,0));
-                await page.screenshot({path:'gridflow-'+width+'-'+theme+'.png',fullPage:true,animations:'disabled'});
-                if(errors.length)throw Error(errors.join('\n'));
-                await page.close();
-              }
-            } finally {await browser.close();}
-          })().catch(e=>{console.error(e);process.exit(1)});
-          JS
+          sleep 2
+          # A teljes ellenőrzés az app/tests/preview_audit.js-ben van (helyben is futtatható). Minden méret/téma párra menti
+          # a képernyőképet és a konzolnaplót, hibánál a hiba pillanatának képét és az árpanel HTML-jét is.
+          node app/tests/preview_audit.js --base http://127.0.0.1:8765/ --out gridflow-audit
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: gridflow-browser-audit
-          path: gridflow-*.png
+          path: |
+            gridflow-audit/
+            /tmp/gridflow-http.log
           if-no-files-found: ignore
 
       - uses: actions/configure-pages@v5

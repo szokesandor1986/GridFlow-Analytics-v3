@@ -8,6 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import sync_playwright, expect
+from eng_helper import Tech
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -544,7 +545,7 @@ def check(browser, url, width, theme):
     settle()
     snapshot('#idojaras .mod[data-src="idojaras.html"] #cSun', "weather-analysis")
     for tech in ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]:
-        loc(".gf-engineering select").first.select_option(tech)
+        Tech(loc(".gf-engineering").first).select_option(tech)
         assert loc(".gf-engineering svg").first.get_attribute("aria-label")
         settle()
         if tech == "sub":
@@ -786,6 +787,43 @@ def check(browser, url, width, theme):
     expect(scene.locator(".pl-dh")).to_have_text("Click an element")
     settle()
 
+    # 10/F.1: a Hálózat fejezet az Áttekintés után van, a „Működés közben” rajz erőműtípus-gombokkal is váltható (térképre kattintás nélkül),
+    # és a műszaki rajzok (séma, 3D térhatású, vezetett animáció) az Erőművek fejezetben vannak, lenyíló nélkül.
+    assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)")[:4] == ["most", "halozat", "eromuvek", "piac"]
+    assert loc("nav.mainnav a").evaluate_all("els => els.map(a => a.getAttribute('href'))")[:4] == ["#most", "#halozat", "#eromuvek", "#piac"]
+    kinds = loc("#pvSceneTypes [data-sk]").evaluate_all("els => els.map(b => b.dataset.sk)")
+    assert {"nuclear", "gas", "coal", "solar", "wind", "hydro", "storage"} <= set(kinds), kinds
+    seen_scenes = set()
+    # a közvetlenül előtte lefutott nyelvváltás olvasási pozíciót állít vissza; ezt megvárjuk, különben visszagörgeti az oldalt a mérés alatt
+    p.wait_for_timeout(2500)
+    settle()
+    for kind in kinds:
+        # a gombot a nézet közepére hozzuk (azonnali görgetés), hogy a kattintás ne görgessen: így a mérés csak a váltás hatását mutatja
+        loc('#pvSceneTypes [data-sk="%s"]' % kind).evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})")
+        p.wait_for_timeout(500)
+        y_before = loc("#pvSceneTypes").evaluate("e => e.getBoundingClientRect().top")
+        loc('#pvSceneTypes [data-sk="%s"]' % kind).click()
+        expect(loc('#pvSceneTypes [data-sk="%s"]' % kind)).to_have_attribute("aria-pressed", "true")
+        p.wait_for_timeout(500)
+        # a gombsor a képernyőn ugyanott marad (a fölötte lévő részletlap magassága típusonként más, ez korábban elugrasztotta)
+        y_after = loc("#pvSceneTypes").evaluate("e => e.getBoundingClientRect().top")
+        assert abs(y_after - y_before) <= 3, (kind, y_before, y_after)
+        expect(loc("#pvSceneTypes [aria-pressed=true]")).to_have_count(1)
+        sid = loc("#pvScene .pl").first.get_attribute("id")
+        assert sid and sid not in seen_scenes, (kind, sid)
+        seen_scenes.add(sid)
+        assert loc("#pvSide .pv-d").count() == 1, kind
+    loc('#pvSceneTypes [data-sk="nuclear"]').click()
+    assert loc("#engHost").evaluate("e => !e.closest('details')"), "a műszaki rajzok nem lehetnek lenyílóban"
+    for view in ("block", "iso", "tour"):
+        btn = loc('#engHost .gf-eng-view [data-view="%s"]' % view)
+        if view == "tour" and btn.count() == 0:
+            Tech(loc("#engHost")).select_option("nuclear")
+            btn = loc('#engHost .gf-eng-view [data-view="tour"]')
+        btn.click()
+        expect(btn).to_have_attribute("aria-pressed", "true")
+        settle()
+
     # The independent technical schematic below the plant view must also
     # retain its own mounted instance and changed controls on language change.
     engineering = loc(".gf-engineering")
@@ -793,7 +831,7 @@ def check(browser, url, width, theme):
     # overview panel starts collapsed after that reload. Open it like a user.
     if not loc(".now-extra").evaluate("e => e.open"):
         loc(".now-extra > summary").click()
-    engineering.locator("select").select_option("nuclear")
+    Tech(engineering).select_option("nuclear")
     engineering.locator('[data-view="block"]').click()
     schem = engineering.locator(".pl")
     expect(schem.locator(".pl-dh")).to_have_text("Click an element")
@@ -807,7 +845,7 @@ def check(browser, url, width, theme):
         loc("#gfLangBtn").click()
         expect(loc("html")).to_have_attribute("lang", lang)
         expect(engineering.locator('[data-view="block"]')).to_have_text(label)
-        expect(engineering.locator("select")).to_have_value("nuclear")
+        expect(engineering.locator('.gf-eng-types [data-tech="nuclear"]')).to_have_attribute("aria-pressed", "true")
         expect(schem).to_have_attribute("id", eng_id)
         expect(eng_variant).to_have_attribute("aria-pressed", "true")
         expect(eng_slider).to_have_value("35")
