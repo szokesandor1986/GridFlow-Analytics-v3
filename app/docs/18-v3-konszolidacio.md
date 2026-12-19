@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-19 · 10/I.3 – A „Hogyan működik?” oldal mobil túlcsordulásának javítása
+
+- **Probléma:** `magyarazo.html?modul=1` 390 px-en vízszintesen túlcsordult (10/H-ban Linuxon 67 px; itt Windows betűkkel 36 px, 320 px-en 106 px). A három számítási tábla (`.pl-ct`) közül a reaktoré 376 px széles volt egy 320 px-es dobozban.
+- **Gyökérok (mérve):** az általános `th{white-space:nowrap}` szabály (`assets/gf.css`) a `.pl-ct` címkecelláira is érvényes volt, ezért a hosszú címke nem tudott tördelni.
+- **Javaslat és miért:** egyetlen deklaráció a `.pl-ct th` szabályban; az értékcellák (`td`) továbbra sem törnek, a felület nem változik.
+- **Tényleges változás:** `assets/gf.css`: `.pl-ct th{…;white-space:normal}`. `tests/test_pages.py`: a két „magyarazo / mobil” bejegyzés kikerült a `KNOWN` listából.
+- **Teszt és határ:** helyi Playwright Chromium, Windows, DEMO: 390 és 320 px HU/EN beállítással 0 px túlcsordulás (a táblák 290 és 220 px), 1280 px-en változatlanul 680 px. A `test_pages.py` két érintett ellenőrzése zöld (0 px, világos és sötét). Képernyőképen megnéztem a reaktor táblát 390 px sötét és 320 px világos témában. A CI eredménye a 10/I.5-ben.
+
 ### 2026-12-19 · 10/I.1 – Az élő v3 előnézet ellenőrzése (12:19–12:22 UTC)
 
 - **Probléma:** a 10/H felhős környezete nem érte el a github.io-t, ezért az élő oldal a `4327c8d` élesítése óta nem volt képernyőképpel ellenőrizve.

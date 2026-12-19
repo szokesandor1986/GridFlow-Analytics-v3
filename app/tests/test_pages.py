@@ -55,8 +55,6 @@ KNOWN = {
     "főoldal / mobil: mindhárom időadat látható": "ugyanez",
     "rendszerkép / desktop: mindhárom időadat látható": "ugyanez; a Rendszerkép #meta az „Utolsó közölt óra … az óra vége N perce volt” szöveget adja",
     "rendszerkép / mobil: mindhárom időadat látható": "ugyanez",
-    "magyarazo / mobil / light: nincs vízszintes túlcsordulás": "valódi regresszió az 1afa14c (PR #4 összefésülés, 2026-12-16) óta: a .pl-ct tábla 407 px egy 390 px-es képernyőn, csak a különálló modul=1 oldalon; az egyoldalas nézetben nincs túlcsordulás",
-    "magyarazo / mobil / dark: nincs vízszintes túlcsordulás": "ugyanez (.pl-ct tábla, 1afa14c)",
 }
 
 
