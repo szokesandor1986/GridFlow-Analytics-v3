@@ -1,4 +1,4 @@
-/* GridFlow Analytics – Rendszerkép (GFRendszer): a magyar villamosenergia-rendszer egyetlen, műszaki folyamatábrája óránkénti visszajátszással.
+/* GridFlow Analytics – Rendszerkép (GFRendszer): a magyar villamosenergia-rendszer egyetlen, műszaki folyamatábrája óránkénti léptetéssel.
    Termelés technológiánként → átviteli hálózat → fogyasztás; a határoknál import/export; day-ahead ár, frekvencia, tárolás.
    A szám mindig a GFSystem.model()-ből jön (tesztelt: fogyasztás, termelés, határok, frekvencia), az ár a GFDay.hourlyPrice()-ból.
    Szabályok: a hiányzó érték „nincs adat”, soha nem nulla; a valódi 0 MW „0 MW”; az előjel-konvenció változatlan
@@ -406,7 +406,7 @@
       host.innerHTML = '<h2 id="rzTitle">' + esc(tr("Rendszerkép", "System picture")) + '</h2><p class="nodata">' + esc(tr("A rendszerkép most nem készíthető el: nincs elég közölt fogyasztási és termelési adat.", "The system picture cannot be drawn now: there is not enough reported consumption and generation data.")) + "</p>";
       return null;
     }
-    var pk = root.GFSystem.pickIdx(E, S.nowMs), latestPos = Math.max(0, idxs.indexOf(pk) >= 0 ? idxs.indexOf(pk) : idxs.length - 1), pos = latestPos, dup = R.ambiguousSet(E, idxs), timer = null, drawn = null, mode = null, restTimer = null, abort = new AbortController();
+    var pk = root.GFSystem.pickIdx(E, S.nowMs), latestPos = Math.max(0, idxs.indexOf(pk) >= 0 ? idxs.indexOf(pk) : idxs.length - 1), pos = latestPos, dup = R.ambiguousSet(E, idxs), drawn = null, mode = null, restTimer = null, abort = new AbortController();
     var snapCache = {};
     function snap(p) { var i = idxs[p]; if (!snapCache[i]) { var s = R.snapshot(base, i); if (s) s.amb = R.isAmbiguous(E, i, dup); snapCache[i] = s; } return snapCache[i]; }
 
@@ -416,7 +416,7 @@
         '<header class="rz-head"><div class="rz-ttl"><h2 id="rzTitle"></h2><p class="rz-sub" id="rzSub"></p></div>' +
         '<div class="rz-when" aria-live="polite"><span class="rz-clock" id="rzClock"></span><span class="rz-date" id="rzDate"></span></div></header>' +
         '<ul class="rz-chips" id="rzChips"></ul>' +
-        '<div class="rz-bar" role="group" id="rzBar"><button type="button" class="rz-b" id="rzPrev"></button><button type="button" class="rz-b rz-play" id="rzPlay"></button><button type="button" class="rz-b" id="rzNext"></button>' +
+        '<div class="rz-bar" role="group" id="rzBar"><button type="button" class="rz-b" id="rzPrev"></button><button type="button" class="rz-b" id="rzNext"></button>' +
         '<label class="rz-sl"><span id="rzSlL"></span><input type="range" id="rzRange" min="0" step="1"></label>' +
         '<button type="button" class="rz-b" id="rzNow"></button><button type="button" class="rz-b rz-mv" id="rzMove" aria-pressed="false"></button></div>' +
         '<div class="rz-fig" id="rzFig"></div>' +
@@ -425,20 +425,18 @@
         "</div>";
       var $ = function (id) { return host.querySelector("#" + id); };
       var r = $("rzRange"); r.max = String(idxs.length - 1);
-      r.addEventListener("input", function () { stop(); go(+r.value); }, { signal: abort.signal });
-      $("rzPrev").addEventListener("click", function () { stop(); go(Math.max(0, pos - 1)); }, { signal: abort.signal });
-      $("rzNext").addEventListener("click", function () { stop(); go(Math.min(idxs.length - 1, pos + 1)); }, { signal: abort.signal });
-      $("rzNow").addEventListener("click", function () { stop(); go(latestPos); }, { signal: abort.signal });
-      $("rzPlay").addEventListener("click", function () { timer ? stop() : play(); }, { signal: abort.signal });
+      r.addEventListener("input", function () { go(+r.value); }, { signal: abort.signal });
+      $("rzPrev").addEventListener("click", function () { go(Math.max(0, pos - 1)); }, { signal: abort.signal });
+      $("rzNext").addEventListener("click", function () { go(Math.min(idxs.length - 1, pos + 1)); }, { signal: abort.signal });
+      $("rzNow").addEventListener("click", function () { go(latestPos); }, { signal: abort.signal });
       $("rzMove").addEventListener("click", function () { var rest = host.querySelector(".rz").classList.toggle("rz-rest"); clearTimeout(restTimer); labelsOnly(); if (!rest) armRest(); }, { signal: abort.signal });
       mode = null; drawn = null;
     }
     function labelsOnly() {
       var $ = function (id) { return host.querySelector("#" + id); }, rest = host.querySelector(".rz").classList.contains("rz-rest");
       $("rzTitle").textContent = tr("Rendszerkép", "System picture");
-      $("rzSub").textContent = tr("A magyar villamosenergia-rendszer egy órája: mennyit termelünk, mennyit fogyasztunk, és merre mennek a határon át. Válaszd ki az órát, vagy játszd vissza az elmúlt napokat.", "One hour of the Hungarian electricity system: how much is generated and consumed, and which way the power crosses the borders. Pick an hour or replay the last days.");
+      $("rzSub").textContent = tr("A magyar villamosenergia-rendszer egy órája: mennyit termelünk, mennyit fogyasztunk, és merre mennek a határon át. Válaszd ki az órát az elmúlt napok közül.", "One hour of the Hungarian electricity system: how much is generated and consumed, and which way the power crosses the borders. Pick an hour from the last days.");
       $("rzPrev").textContent = "◀ " + tr("Előző óra", "Previous hour"); $("rzNext").textContent = tr("Következő óra", "Next hour") + " ▶";
-      $("rzPlay").textContent = timer ? "❚❚ " + tr("Szünet", "Pause") : "▶ " + tr("Visszajátszás", "Replay");
       $("rzNow").textContent = tr("Legutóbbi teljes óra", "Latest complete hour");
       $("rzSlL").textContent = tr("Óra", "Hour");
       $("rzMove").textContent = rest ? tr("Mozgás folytatása", "Resume motion") : tr("Mozgás szüneteltetése", "Pause motion");
@@ -465,17 +463,6 @@
       $("rzTbody").innerHTML = R.rows(v).map(function (x) { return '<tr><th scope="row">' + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("");
     }
     function go(p) { pos = p; refresh(); }
-    function stop() { if (timer) { clearInterval(timer); timer = null; labelsOnly(); } }
-    function play() {
-      if (pos >= idxs.length - 1) pos = 0;
-      timer = setInterval(function () {
-        if (!host.isConnected) { stop(); return; }
-        if (pos >= idxs.length - 1) { stop(); return; }
-        go(pos + 1);
-        if (pos >= idxs.length - 1) stop();
-      }, 900);
-      refresh();
-    }
     // A cső mozgása nem végtelen: 45 mp látható idő után megáll, a gomb folytatja; képernyőn kívül magától áll.
     function armRest() { clearTimeout(restTimer); restTimer = setTimeout(function () { var rz = host.querySelector(".rz"); if (rz) { rz.classList.add("rz-rest"); labelsOnly(); } }, 45000); }
 
@@ -488,7 +475,7 @@
     var ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(function () { var fig = host.querySelector("#rzFig"); if (!fig) return; var w = fig.clientWidth, m = w >= 900 ? "wide" : "n" + Math.round(Math.max(300, Math.min(640, w))); if (m !== mode) refresh(); }) : null;
     if (ro) ro.observe(host);
     document.addEventListener("gf-language", function () { snapCache = {}; mode = null; refresh(); }, { signal: abort.signal });
-    host.__rzOff = function () { abort.abort(); clearInterval(timer); clearTimeout(restTimer); if (io) io.disconnect(); if (ro) ro.disconnect(); };
+    host.__rzOff = function () { abort.abort(); clearTimeout(restTimer); if (io) io.disconnect(); if (ro) ro.disconnect(); };
     if (opts && opts.signal) opts.signal.addEventListener("abort", host.__rzOff, { once: true });
     return { go: go, count: idxs.length };
   };

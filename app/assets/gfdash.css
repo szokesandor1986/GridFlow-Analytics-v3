@@ -249,7 +249,6 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 .spa-now .now-map-heading h2,.spa-now .now-system-panel>h2{font:600 clamp(20px,2.1vw,28px)/1.2 var(--sans);color:var(--ink);margin:0 0 5px;letter-spacing:-.02em}
 .spa-now .now-map-heading p{margin:0;color:var(--ink2);font:400 13px/1.5 var(--sans)}
 .spa-now .now-system-panel{padding:clamp(12px,2vw,22px);margin:14px 0;min-width:0}
-.spa-now .now-system-panel .dt-pano{min-width:0;width:100%;margin-top:12px}
 .spa-now .dash-map{scroll-margin-top:160px}
 @media(max-width:600px){.spa-now .now-map-heading{margin-bottom:10px}}
 
@@ -422,3 +421,18 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .now-extra{margin-top:12px}.now-extra>summary{cursor:pointer;padding:12px 16px}
 .spa-now .now-when small{display:block;margin-top:3px}.spa-now .now-when .lag{color:var(--borange);font-weight:600}
 @media(min-width:1101px){header.site.spa-head .gftools{white-space:nowrap}html[lang="en"] header.site.spa-head nav.mainnav a{padding:7px 4px;font-size:12.5px}html[lang="en"] header.site.spa-head .gfbar{gap:10px 8px}}
+/* 10/J.3: a három időadat kompakt, egymás alatti sorokban az Áttekintés fejlécében */
+.dt-time .tm-h{font-weight:700}.dt-time .tm-src{display:inline;margin-left:6px}
+.dt-time .time-meta.tm-compact{display:flex;flex-direction:column;gap:1px;margin-top:4px}
+.dt-time .time-meta.tm-compact>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 8px;border-left:0;padding-left:0;text-align:right}
+.dt-time .time-meta.tm-compact dt{font-size:11.5px}.dt-time .time-meta.tm-compact dd{margin:0;font-size:12.5px}
+.dt-time .time-meta.tm-compact dd.lag{color:var(--borange);font-weight:600}
+@media (max-width:760px){.dt-time .time-meta.tm-compact>div{justify-content:flex-start}}
+/* 10/J.4: a rendkívüli állapotjelzés (Figyelő) az Áttekintés tetején; aktív jelzésnél erős keret, a szöveg és a ◇ jel is hordozza (nem csak szín) */
+.now .watch{margin:12px 0}
+/* rendkívüli állapotjelzés: az Áttekintés legtetején (a cím és a mutatók fölött); nyugodt állapotban a fejlécpanel alatt marad */
+.now.dash{display:flex;flex-direction:column;gap:0}
+.now.dash>*{align-self:stretch;min-width:0}
+.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}
+.now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
+.now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}

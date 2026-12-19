@@ -112,7 +112,7 @@ function mutatePrices(json, how) {
 
         await page.locator("#nowMapBox .network-modes").waitFor({ timeout: 60000 });
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) throw Error("Horizontal page overflow");
-        for (const id of ["nowMap", "dtPano", "nowDetail", "nowMix", "nowDayPrice", "nowRelations", "nowWatch", "nowPulse", "nowPriceClock"]) {
+        for (const id of ["nowMap", "nowDetail", "nowMix", "nowDayPrice", "nowRelations", "nowWatch", "nowPulse", "nowPriceClock"]) {
           if (await page.locator(".now #" + id).count() !== 1) throw Error("Missing or duplicated dashboard element: " + id);
         }
         await page.locator(".now-detail summary").click();

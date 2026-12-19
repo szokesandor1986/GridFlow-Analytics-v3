@@ -230,15 +230,20 @@
   };
   GF.timeMetaHTML = function (o) {
     o = o || {};
-    var t = GF.timeMeta(o), span = o.dataSpanH == null ? 1 : o.dataSpanH, period = "nincs adat";
+    var en = window.GFI18n && GFI18n.language === "en", tr = function (hu, eng) { return en ? eng : hu; };
+    var dur = function (h) { if (!en) return GF.durText(h); var m = Math.round(h * 60); return m < 90 ? m + " min" : fmtNum(Math.round(h * 10) / 10) + " h"; };
+    var t = GF.timeMeta(o), span = o.dataSpanH == null ? 1 : o.dataSpanH, period = tr("nincs adat", "no data");
     if (t.dataUtc) period = GF.stamp(t.dataUtc) + " – " + GF.stamp(new Date(Date.parse(t.dataUtc) + span * 36e5));
-    var run = t.generatedUtc ? GF.stamp(t.generatedUtc) + " · " + (t.collectionAgeH < 1 / 60 ? "most" : GF.ageText(t.collectionAgeH)) : "nem érhető el";
-    var lag = t.sourceLagH == null ? "nem számítható" : t.sourceLagH < 1 / 60 ? "kevesebb mint 1 perc" : GF.durText(t.sourceLagH);
-    return '<dl class="time-meta" aria-label="Adatok időzítése">' +
-      '<div><dt>Adat időszaka · budapesti idő</dt><dd>' + GF.esc(period) + '</dd></div>' +
-      '<div><dt>Gyűjtőfutás indulása</dt><dd>' + GF.esc(run) + '</dd></div>' +
-      '<div><dt>Forráskésés a futáskor</dt><dd>' + GF.esc(lag) + '</dd></div>' +
-      '</dl><p class="time-meta-note">A forráskésés a közölt időszak vége és a gyűjtőfutás indulása közti idő. A Pages-közzététel ezután történik.</p>';
+    var age = t.collectionAgeH == null ? "" : t.collectionAgeH < 1 / 60 ? tr("most", "now") :
+      en ? (function () { var m = Math.round(t.collectionAgeH * 60); return m < 90 ? m + " min ago" : fmtNum(Math.round(t.collectionAgeH * 10) / 10) + " h ago"; })() : GF.ageText(t.collectionAgeH);
+    var run = t.generatedUtc ? GF.stamp(t.generatedUtc) + " · " + age : tr("nem érhető el", "unavailable");
+    var lag = t.sourceLagH == null ? tr("nem számítható", "not calculable") : t.sourceLagH < 1 / 60 ? tr("kevesebb mint 1 perc", "under 1 minute") : dur(t.sourceLagH);
+    return '<dl class="time-meta" aria-label="' + tr("Adatok időzítése", "Data timing") + '">' +
+      '<div><dt>' + tr("Adat időszaka · budapesti idő", "Data period · Budapest time") + '</dt><dd>' + GF.esc(period) + '</dd></div>' +
+      '<div><dt>' + tr("Gyűjtőfutás indulása", "Collection run started") + '</dt><dd>' + GF.esc(run) + '</dd></div>' +
+      '<div><dt>' + tr("Forráskésés a futáskor", "Source delay at run") + '</dt><dd>' + GF.esc(lag) + '</dd></div>' +
+      '</dl><p class="time-meta-note">' + tr("A forráskésés a közölt időszak vége és a gyűjtőfutás indulása közti idő. A Pages-közzététel ezután történik.",
+        "Source delay is the time between the end of the reported period and the start of the collection run. Publication to Pages happens afterwards.") + '</p>';
   };
   // A legkésőbbi óra az engineer.json-ban, amelyre van közölt termelés vagy fogyasztás (a hiányzó érték nem számít).
   GF.lastDataTs = function (E) {

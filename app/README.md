@@ -118,8 +118,8 @@ python -I tests/test_historikus.py  # a Historikus adatok oldal böngészős pr�
 node tests/test_gfinertia.js       # a forgó tömeg számítási rétege: RoCoF, érzékenységi sáv, összevetés, zónasorrend
 python -I tests/test_inertia.py      # a becslés képlete, érvényesség, területi összeg, tagság, gyűjtés és összesítés kitalált klienssel
 python -I tests/test_fingrid.py      # a Fingrid-letöltő: lapozás, hiány, kulcs nélküli kilépés
-python -I tests/test_spa.py         # az egyoldalas felület: nyolc fejezet, kezdőképernyő, erőműnézet, árak, régi horgonyok, mobil menü, hibamentesség (Playwright; CI-ben nincs)
-python -I tests/test_pages.py       # minden oldal böngészős próbája (Playwright; az Aszály és talaj oldalé külön tesztet kap): mobil, sötét, alútvonal, JavaScript nélkül, adatállapotok, erőművi térkép
+python -I tests/test_spa.py         # az egyoldalas felület: nyolc fejezet, kezdőképernyő, erőműnézet, árak, régi horgonyok, mobil menü, hibamentesség (Playwright; CI: „single-page-browser” job; három ISMERT tervezési eltérés a fájl KNOWN listájában)
+python -I tests/test_pages.py       # minden oldal böngészős próbája (Playwright; az Aszály és talaj oldalé külön tesztet kap): mobil, sötét, alútvonal, JavaScript nélkül, adatállapotok, erőművi térkép (CI: „single-page-browser” job; az ISMERT eltérések a fájl KNOWN listájában)
 ```
 
 A gyűjtők tesztjei (`test_collector.py`, `test_freq.py`, `test_hupx.py`, `test_jao.py`, `test_weather.py`, `test_gas.py`, `test_history.py`) változatlanok. A böngészős tesztekhez: `pip install playwright` és `playwright install chromium` (vagy `CHROME_PATH=/usr/bin/google-chrome`); Playwright nélkül kihagyják magukat. Az `update.yml` a böngésző nélküli teszteket futtatja a közzététel előtt.
@@ -405,7 +405,8 @@ Az alábbi kis modulok az egyoldalas felület (`index.html`) fejezeteibe kerüln
 
 **Közös elvek.** Mértékegységek pontosan (MW, MWh, €/MWh); a villamos energia „villamos energia” (a szóhasználatot a `tests/test_site.py` és a modulok tesztjei ellenőrzik); minden ábrának van szöveges alternatívája vagy táblázatnézete; a színnel kódolt jelentés mellett mindig szó is áll.
 
-A teljes tesztcsomag: `bash scripts/run_tests.sh`.
+A teljes tesztcsomag: `bash scripts/run_tests.sh`. A tesztek listája egyetlen helyen él: `tests/suite.txt` (csoportok: `offline`, `browser`, `ci-yaml`, `excluded`, a kizártnak indok kell). A helyi futtató és a GitHub CI (`.github/workflows/v3-review-tests.yml`) ugyanezt használja; a `tests/test_suite_manifest.py` bukik, ha egy teszt kimarad, vagy a CI saját listát kezd vezetni. Kapcsolók: `--node` (csak a node tesztek), `--browser` (önálló Playwright-tesztek), `--all`. Új tesztet a `suite.txt`-be írunk, nem a futtatóba és nem a workflow-ba. A futtató nem áll meg az első hibánál, a végén felsorolja a bukókat.
+Egy teszt „ISMERT” eltérése (`KNOWN` lista a `test_spa.py`-ban és a `test_pages.py`-ban) nem enyhített állítás: a bukás indokolt és dokumentált, nem töri meg a csomagot, de ha az eltérés megszűnik, a teszt „VÁRATLANUL ZÖLD” hibával kéri a lista frissítését.
 
 ## Átviteli hálózat a térképen (ENTSO-E 2024 térkép alapján)
 

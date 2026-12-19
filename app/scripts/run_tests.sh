@@ -1,76 +1,66 @@
 #!/usr/bin/env bash
-# Az automatikus tesztek (gyűjtők kitalált klienssel, hálózat nélkül; a böngészős kódrészek Node-ban). Az update.yml hívja.
-# Új teszt felvétele: ide írjuk, nem a workflow-fájlba.
-set -e
+# Az automatikus tesztek futtatója. A tesztek listája EGYETLEN helyen él: tests/suite.txt (csoportok és indokok).
+# Új teszt felvétele: oda írjuk, nem ebbe a fájlba és nem a workflow-ba (a tests/test_suite_manifest.py ezt ellenőrzi).
+#
+#   bash scripts/run_tests.sh              offline csoport (python -I és node; hálózat és böngésző nélkül)
+#   bash scripts/run_tests.sh --node       az offline csoport csak node fájljai (nem kell hozzá Python-csomag)
+#   bash scripts/run_tests.sh --browser    önálló Playwright-tesztek (saját szervert indítanak)
+#   bash scripts/run_tests.sh --all        offline + browser
+#
+# Nem áll meg az első hibánál: minden tesztet lefuttat, a végén kiírja a bukókat, és 1-gyel lép ki, ha volt bukás.
+set -u
 cd "$(dirname "$0")/.."
-python -I tests/test_collector.py
-python -I tests/test_freq.py
-python -I tests/test_energycharts.py
-python -I tests/test_hupx.py
-python -I tests/test_ovf.py
-node tests/test_gfovf.js
-node tests/test_gfscheme.js
-node tests/test_gfexplain.js
-node tests/test_gfplant.js
-python -I tests/test_jao.py
-python -I tests/test_jao_core.py
-python -I tests/test_weather.py
-python -I tests/test_wxgrid.py
-python -I tests/test_publish.py
-python -I tests/test_site.py
-python -I tests/test_plants.py
-python -I tests/test_tokens.py
-node tests/test_gfplants.js
-node tests/test_gfhome.js
-node tests/test_gfquality.js
-node tests/test_gfday.js
-node tests/test_gfwx.js
-python -I tests/test_wxhist.py
-python -I tests/test_status.py
-python -I tests/test_fill_gaps.py
-node tests/test_gfpulse.js
-node tests/test_gfoutlook.js
-node tests/test_gfdatagap.js
-node tests/test_gfscene.js
-python -I tests/test_collector_errors.py
-python -I tests/test_inertia.py
-python -I tests/test_fingrid.py
-node tests/test_gfinertia.js
-node tests/test_gfhist.js
-node tests/test_gfhomefb.js
-node tests/test_gfan.js
-node tests/test_gfmap.js
-node tests/test_gffield.js
-node tests/test_gfwx3.js
-node tests/test_gfgas3.js
-node tests/test_gfgaslink.js
-node tests/test_gfmarket3.js
-python -I tests/test_gasbuild.py
-node tests/test_gfplants3.js
-node tests/test_gffresh.js
-node tests/test_gfoutage.js
-node tests/test_gfcnec.js
-node tests/test_gftour.js
-node tests/test_gfsecdata.js
-node tests/test_gfpano.js
-node tests/test_gfmotion.js
-python -I tests/test_entsoe_pdf.py
-node tests/test_gfnow.js
-node tests/test_gfsystem.js
-node tests/test_gfsankey.js
-node tests/test_gfalert.js
-node tests/test_gfiso.js
-node tests/test_gfblock.js
-node tests/test_gfplant_en.js
-node tests/test_gfsolarday.js
-node tests/test_gfrendszer.js
-node tests/test_gfhero.js
-node tests/test_gfiso_ccgt_flow.js
-node tests/test_gfiso_ccgt_detailed.js
-node tests/test_gfiso_motion.js
-node tests/test_gfiso_parameters.js
-node tests/test_map_replay.js
-node tests/test_gfnetsearch.js
-node tests/test_i18n_realdata.js
 
-node tests/test_language_coverage.js
+mode="offline"
+case "${1:-}" in
+  "" ) ;;
+  --node ) mode="node" ;;
+  --browser ) mode="browser" ;;
+  --all ) mode="all" ;;
+  * ) echo "ismeretlen kapcsoló: $1 (használat: run_tests.sh [--node|--browser|--all])" >&2; exit 2 ;;
+esac
+
+# A suite.txt sorai: csoport fájl [# megjegyzés]. A megjegyzést és az üres sorokat kihagyjuk.
+select_files() {
+  awk -v want="$1" '$0 !~ /^[[:space:]]*(#|$)/ && $1 == want { print $2 }' tests/suite.txt
+}
+
+case "$mode" in
+  offline ) files="$(select_files offline)" ;;
+  node )    files="$(select_files offline | grep '\.js$' || true)" ;;
+  browser ) files="$(select_files browser)" ;;
+  all )     files="$(select_files offline; select_files browser)" ;;
+esac
+
+if [ -z "$files" ]; then
+  echo "HIBA: a tests/suite.txt nem ad futtatandó tesztet ($mode)" >&2
+  exit 2
+fi
+
+failed=()
+count=0
+for f in $files; do
+  count=$((count + 1))
+  [ -f "$f" ] || { echo "HIBA: hiányzik a fájl: $f"; failed+=("$f (hiányzik)"); continue; }
+  case "$f" in
+    *.py ) cmd=(python -I "$f") ;;
+    *.js ) cmd=(node "$f") ;;
+    * )    echo "HIBA: ismeretlen típus: $f"; failed+=("$f (ismeretlen típus)"); continue ;;
+  esac
+  [ -n "${GITHUB_ACTIONS:-}" ] && echo "::group::$f"
+  echo ">>> ${cmd[*]}"
+  if ! "${cmd[@]}"; then
+    failed+=("$f")
+    [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error::$f elbukott"
+  fi
+  [ -n "${GITHUB_ACTIONS:-}" ] && echo "::endgroup::"
+done
+
+echo
+if [ "${#failed[@]}" -eq 0 ]; then
+  echo "MINDEN TESZT ZÖLD ($count fájl, csoport: $mode)"
+  exit 0
+fi
+echo "${#failed[@]} / $count TESZT BUKOTT (csoport: $mode):"
+printf '  - %s\n' "${failed[@]}"
+exit 1

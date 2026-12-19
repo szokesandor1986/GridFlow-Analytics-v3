@@ -43,6 +43,6 @@ ok(!/NaN|undefined/.test(h), "a kirajzolásban nincs NaN/undefined");
 ok(!/villamos áram|áramtermel|áramrendszer/i.test(fs.readFileSync(path.join(ROOT, "assets/gfpano.js"), "utf8")), "nincs „áram” az energia helyén");
 const idx = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), now = fs.readFileSync(path.join(ROOT, "assets/gfnow.js"), "utf8");
 ok(/gfpano\.js/.test(idx) && idx.indexOf("gfpano.js") < idx.indexOf("gfnow.js"), "az index.html a gfnow.js előtt tölti be a panorámát");
-ok(/id="dtPano"/.test(now) && /GFPano\.mount/.test(now), "a gfnow a fejlécbe rakja a panorámát");
+ok(!/id="dtPano"/.test(now) && !/GFPano\.mount/.test(now), "a gfnow nem rakja a panorámát a fejlécbe (10/J.7: ugyanazt mutatta, mint az „Egy nap mozgásban” jelenet)");
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);

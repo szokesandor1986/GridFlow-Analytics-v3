@@ -19,7 +19,6 @@
 .rz-b{min-height:40px;padding:6px 14px;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--ink2);border-radius:8px;cursor:pointer}
 .rz-b:hover:not(:disabled){background:var(--neutral)}
 .rz-b:disabled{opacity:.45;cursor:default}
-.rz-play{font-weight:650}
 .rz-sl{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:180px;font-size:14px;color:var(--ink2)}
 .rz-sl input{flex:1;min-width:0;height:34px;accent-color:var(--link)}
 .rz-b:focus-visible,.rz-sl input:focus-visible,.rz-tab summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}

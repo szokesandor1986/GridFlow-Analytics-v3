@@ -72,7 +72,7 @@
 </style>
 </head>
 <body data-section="adatok" data-page="rendszerkep.html">
-<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Stresszradar</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav></noscript>
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Kiegyenlítő energia</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav></noscript>
 <main>
   <div id="banners"></div>
   <header>
@@ -94,7 +94,7 @@
   </section>
   <section class="card rk-card" id="skCard" aria-label="Energiamérleg: honnan jön és hová megy a villamos energia">
     <h2>Energiamérleg: honnan jön és hová megy</h2>
-    <p class="sub">Balra a hazai termelés és az import, jobbra a hazai fogyasztás és az export, ugyanarra az órára, amelyet a fenti ábra és az Időgép mutat. A sáv szélessége a teljesítménnyel arányos.</p>
+    <p class="sub">Balra a hazai termelés és az import, jobbra a hazai fogyasztás és az export, ugyanarra az órára, amelyet a rendszerkép (alapból a legutóbbi közölt óra) mutat. A sáv szélessége a teljesítménnyel arányos.</p>
     <div id="sk"></div>
     <div class="rk-foot" id="skFoot"></div>
     <details class="how"><summary>Az energiamérleg értékei szövegesen</summary><div id="skText"></div></details>
@@ -132,7 +132,8 @@
         var when = GF.stamp(m.ts), hm = function (x) { var q = /(\d{1,2}:\d{2})/.exec(x); return q ? q[1] : x; };
         var lag = GF.lagH(m.ts, nowMs), lagTxt = lag != null && lag >= 0.5 ? " <span>(az óra vége " + GF.esc(GF.ageText(lag)) + " volt)</span>" : "";
         if (!past) GF.banners($("banners"), Object.assign({}, bOpt, { dataUtc: m.ts, now: nowMs }));
-        $("meta").innerHTML = "<span><b>" + (past ? "Visszajátszás, a megjelenített óra:" : "Utolsó közölt óra:") + "</b> " + GF.esc(when) + (past ? "" : lagTxt) + "</span><span>Forrás: ENTSO-E Transparency Platform, Energy-Charts (frekvencia)</span>";
+        $("meta").innerHTML = "<span><b>" + (past ? "Visszajátszás, a megjelenített óra:" : "Utolsó közölt óra:") + "</b> " + GF.esc(when) + (past ? "" : lagTxt) + "</span><span>Forrás: ENTSO-E Transparency Platform, Energy-Charts (frekvencia)</span>" +
+          (past ? "" : GF.timeMetaHTML({ dataUtc: m.ts, generatedUtc: (E && E.generated_utc) || (D && D.generated_utc), now: nowMs }));
         var L = function (x) { return "<p>" + x + "</p>"; };
         var foot = L(Q.chipHTML("measured", "ENTSO-E", hm(when)) + " termelés, fogyasztás, határáramlás");
         foot += L(Q.chipHTML("calculated", "GridFlow", "") + " nettó import, nem közölt rész (= fogyasztás − közölt termelés − nettó import)");
