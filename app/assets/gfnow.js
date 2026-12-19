@@ -240,6 +240,7 @@
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
       '<div class="dt-pano" id="dtPano"></div></header>' +
+      '<div class="watch panel" id="nowWatch" data-state="pending" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div>' +
       '<p class="data-note" id="nowDataNote" role="status" data-i18n-ignore hidden></p>' +
       '<section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section>' +
       '<section class="panel rz-wrap" id="rzHost" aria-labelledby="rzTitle"></section>' +
@@ -248,7 +249,6 @@
       '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
       '<div id="nowMap"></div><ul class="dash-chips" id="nowChips" aria-label="Határáramlások országonként" hidden></ul><div id="nowGridLg"></div><ul class="gm-legend" id="nowLegend" aria-label="Jelmagyarázat"></ul><p class="gm-key" id="nowKey"></p></div>' +
       '<section id="nowPriceClock" class="panel" data-i18n-ignore hidden></section>' +
-      '<div class="watch panel" id="nowWatch" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div>' +
       '<details class="panel now-extra"><summary>További elemzések: rendszerállapot, összetevők, napi lefolyás</summary>' +
       '<details class="panel now-detail"><summary id="nowDetailTitle">Részletes rendszerállapot</summary><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></details>' +
       '<section class="panel now-system-panel" aria-labelledby="nowSystemTitle"><h2 id="nowSystemTitle">A rendszer összetevői</h2><details class="now-more"><summary>Termelés és beépített teljesítmény technológiánként</summary><p class="now-detail-note" id="nowMixNote"></p><div class="now-mix" id="nowMix"></div></details></section>' +
@@ -295,9 +295,27 @@
         Math.floor(minutes / 60) + tr(" ó ", " h ") + minutes % 60 + tr(" perce", " min ago");
       const source = S.demo ? tr("DEMO · szintetikus adatok", "DEMO · synthetic data") :
         S.origin === "v2" ? tr("V2-adatcsomag", "V2 snapshot") : tr("Helyi adatcsomag", "Local snapshot");
-      when.innerHTML = tr("Rendszermérleg", "System balance") + ' <b>' + esc(stamp(m?.ts)) + '</b>' +
-        (age ? ' · <span class="' + (minutes > 210 || minutes < 0 ? "lag" : "") + '">' + age + '</span>' : "") +
-        '<small>' + source + ' · ' + esc(stamp(E?.generated_utc)) + '</small>';
+      // A három időadat kompakt formában (10/J.3): az adat időszaka, a gyűjtőfutás indulása és a forráskésés a futáskor.
+      // A hiányzó időadat „nincs adat”, soha nem 0. A késés = a gyűjtőfutás indulása − a közölt óra vége.
+      const hm = new Intl.DateTimeFormat(tr("hu-HU", "en-GB"), { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+      const durTxt = hours => {
+        if (!Number.isFinite(hours)) return missing;
+        const mm = Math.round(hours * 60);
+        return mm < 1 ? tr("kevesebb mint 1 perc", "under 1 min") : mm < 90 ? mm + tr(" perc", " min") : (Math.round(hours * 10) / 10).toLocaleString(tr("hu-HU", "en-GB")) + tr(" óra", " h");
+      };
+      const dataMs = Date.parse(m?.ts), genMs = Date.parse(E?.generated_utc);
+      const period = Number.isFinite(dataMs) ? stamp(m.ts) + "–" + hm.format(new Date(dataMs + 36e5)) : missing;
+      const collectAge = Number.isFinite(genMs) ? Math.max(0, (nowMs - genMs) / 36e5) : null;
+      const collected = !Number.isFinite(genMs) ? missing : stamp(E.generated_utc) + " · " + (collectAge < 1 / 60 ? tr("most", "now") : durTxt(collectAge) + tr(" ezelőtt", " ago"));
+      const sourceLag = Number.isFinite(dataMs) && Number.isFinite(genMs) ? durTxt(Math.max(0, (genMs - dataMs - 36e5) / 36e5)) : missing;
+      const timeItem = (label, value, cls) => "<div><dt>" + label + "</dt><dd" + (cls ? ' class="' + cls + '"' : "") + ">" + esc(value) + "</dd></div>";
+      when.innerHTML = '<span class="tm-h">' + tr("Rendszermérleg", "System balance") + '</span> <small class="tm-src">' + source + "</small>" +
+        '<dl class="time-meta tm-compact" aria-label="' + tr("Adatok időzítése", "Data timing") + '" title="' + esc(tr(
+          "A forráskésés a közölt időszak vége és a gyűjtőfutás indulása közti idő. A Pages-közzététel ezután történik.",
+          "Source delay is the time between the end of the reported interval and the start of the collection run. Publishing to Pages happens afterwards.")) + '">' +
+        timeItem(tr("Adat időszaka", "Data period"), period, minutes > 210 || minutes < 0 ? "lag" : "") +
+        timeItem(tr("Gyűjtőfutás indulása", "Collection run started"), collected, "") +
+        timeItem(tr("Forráskésés a futáskor", "Source delay at run"), sourceLag, "") + "</dl>";
       // Reformat actual numeric values, not previously formatted text, on language changes.
       const kpiValues = m ? [
         num(m.load) ? f0(m.load) : null,
@@ -617,6 +635,7 @@
           report = root.GFAlert.detect({D, E, F, H:S.H, X:S.X, nowMs});
       } catch (error) { console.warn("GFAlert", error); }
       const w = N.watchModel(report);
+      wEl.dataset.state = w.state;   // alert | calm | nodata: az oldal tetején lévő jelzés kerete ebből színeződik
       const html = [];
       if (w.state === "nodata") {
         html.push(tr("Nincs elegendő friss adat az ellenőrzéshez. A rendszer állapota nem ítélhető meg.",
