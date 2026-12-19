@@ -32,7 +32,8 @@ def open_page(browser, base, width, theme, motion, path="/?demo"):
 
 
 def setv(page, root, value):
-    root.locator("#rzRange").evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", value)
+    # 10/K.2: a felületen nincs óraválasztó; a tesztkapu (host.__rz) csak a különböző órák állapotának vizsgálatához való
+    root.evaluate("(e, v) => e.parentElement.__rz.go(v)", value)
 
 
 def text_of(root):
@@ -83,9 +84,8 @@ SYNTH_JS = """
   const api = GFRendszer.mount(host, { E, D, F: null, P: null, nowMs, demo: true });
   const idxs = GFSystem.replayIdxs(E, nowMs, 48);
   const rows = [], seen = new Set(); let pos = {neg: 0, zero: 0, none: 0}, wrongPrice = 0;
-  const rng = host.querySelector('#rzRange');
   idxs.forEach((idx, p) => {
-    rng.value = p; rng.dispatchEvent(new Event('input', { bubbles: true }));
+    api.go(p);
     const clock = host.querySelector('#rzClock').textContent, date = host.querySelector('#rzDate').textContent;
     seen.add(date + '|' + clock); rows.push(clock);
     const tag = [...host.querySelectorAll('.rz-svg text')].map(t => t.textContent).join('|');
@@ -95,7 +95,7 @@ SYNTH_JS = """
     else if (want === 0) { pos.zero++; if (!/nulla ár/.test(tag) || big !== '0,00') wrongPrice++; }
     else { pos.none++; if (big !== 'nincs adat') wrongPrice++; }
   });
-  rng.value = idxs.length - 1; rng.dispatchEvent(new Event('input', { bubbles: true }));
+  api.go(idxs.length - 1);
   const svg = host.querySelector('.rz-svg'), q = (s) => [...svg.querySelectorAll(s)];
   const rowByName = (n) => q('.rz-row').find(r => r.textContent.includes(n));
   const wind = rowByName('Szélenergia'), solar = rowByName('Napenergia');
@@ -147,58 +147,37 @@ def verify(browser, base, width, theme, motion, output):
     assert mn >= 11, ("túl kicsi felirat", mn, who)
     contrast_ok(page, tag)
 
-    # óraválasztó: csúszka, előző/következő, legutóbbi teljes óra
-    n = int(rz.locator("#rzRange").get_attribute("max")) + 1
-    assert 24 <= n <= 48, n
-    latest = int(rz.locator("#rzRange").input_value())
-    setv(page, rz, 0)
+    # 10/K.2 (tulajdonosi döntés): a Rendszerképnek nincs óraválasztója és nincs mozgás-vezérlője; mindig a legutóbbi teljes órát mutatja
+    for sel in ("#rzRange", "#rzPrev", "#rzNext", "#rzNow", "#rzMove", "#rzPlay", ".rz-bar", "input[type=range]", "#rzHost button"):
+        assert rz.locator(sel).count() == 0, ("nem lehet vezérlő a Rendszerképben", sel)
+    api = page.evaluate("(() => { const a = document.querySelector('#rzHost').__rz; return {n: a.count, pos: a.pos(), latest: a.latest}; })()")
+    assert 24 <= api["n"] <= 48 and api["pos"] == api["latest"], api
+    setv(page, rz, 0)                       # tesztkapu: egy archív óra állapotának vizsgálata
     first_clock = rz.locator("#rzClock").inner_text()
-    assert first_clock != clock0 and rz.locator("#rzPrev").is_disabled()
+    assert first_clock != clock0
     assert any("Archív" in c for c in rz.locator(".rz-chip").all_inner_texts())
-    rz.locator("#rzNext").click()
-    assert int(rz.locator("#rzRange").input_value()) == 1
-    rz.locator("#rzPrev").click()
-    assert rz.locator("#rzClock").inner_text() == first_clock
-    rz.locator("#rzNow").click()
-    assert int(rz.locator("#rzRange").input_value()) == latest and rz.locator("#rzClock").inner_text() == clock0
-    assert any("Legutóbbi teljes óra" in c for c in rz.locator(".rz-chip").all_inner_texts())
+    setv(page, rz, api["latest"])
+    assert rz.locator("#rzClock").inner_text() == clock0
 
     # hiányzó adat nem nulla (demo: Ukrajna nem közöl)
     ua = svg.locator(".rz-bn").filter(has_text="Ukrajna")
     assert ua.get_attribute("data-gap") == "1" and "nincs adat" in ua.text_content() and "0 MW" not in ua.text_content()
 
-    # mozgás: be/ki, szünet gomb
+    # mozgás: mindig megy, nincs szünet gomb és nincs időzített megállás
     run = svg.locator('.rz-pipe[data-s="on"] .rz-pr').first
     anim = run.evaluate("e => getComputedStyle(e).animationName")
-    mv = rz.locator("#rzMove")
     if motion:
         assert anim != "none", anim
-        mv.click()
-        assert rz.evaluate("e => e.classList.contains('rz-rest')") and mv.get_attribute("aria-pressed") == "true"
-        assert run.evaluate("e => getComputedStyle(e).animationPlayState") == "paused"
-        mv.click()
         assert run.evaluate("e => getComputedStyle(e).animationPlayState") == "running"
+        if width == 1440 and theme == "dark":
+            rz.scroll_into_view_if_needed()
+            page.wait_for_timeout(47000)     # a korábbi 45 s-os megállás után is fut
+            assert not rz.evaluate("e => e.classList.contains('rz-rest')")
+            assert run.evaluate("e => getComputedStyle(e).animationPlayState") == "running"
     else:
         assert anim == "none", anim
         assert svg.locator(".rz-pipe[data-s=\"on\"] .rz-ph").first.get_attribute("points"), "mozgás nélkül is van nyílhegy"
-
-    # 10/J.8 (tulajdonosi döntés): a Rendszerkép alatt nincs külön visszajátszás; az órát a léptetők és a csúszka választják, a 24 órás visszajátszás az „Egy nap mozgásban” jelenetben van
-    setv(page, rz, 0)
     assert rz.locator("#rzPlay").count() == 0, "nincs lejátszógomb a Rendszerképben"
-    page.wait_for_timeout(1500)
-    assert int(rz.locator("#rzRange").input_value()) == 0, "az óra magától nem lép"
-
-    # billentyűzet: fókuszgyűrű és nyílbillentyű a csúszkán
-    setv(page, rz, 3)                      # a „Előző óra” gomb a legrégebbi órán tiltott, a fókusz csak engedélyezett gombra kerülhet
-    rz.locator("#rzPrev").focus()
-    page.keyboard.press("Tab")
-    ring = rz.locator("#rzNext").evaluate("e => [e.matches(':focus-visible'), getComputedStyle(e).outlineStyle, parseFloat(getComputedStyle(e).outlineWidth)]")
-    assert ring[0] and ring[1] != "none" and ring[2] >= 2, ring
-    rz.locator("#rzRange").focus()
-    before = int(rz.locator("#rzRange").input_value())
-    page.keyboard.press("ArrowLeft")
-    assert int(rz.locator("#rzRange").input_value()) == before - 1
-    assert rz.locator("#rzRange").get_attribute("aria-valuetext")
 
     # HU → EN → HU: az óra és a kiválasztás nem változik
     setv(page, rz, 5)
@@ -210,11 +189,11 @@ def verify(browser, base, width, theme, motion, output):
     rz = page.locator("#rzHost .rz")
     rz.locator(".rz-svg").wait_for()
     assert rz.locator("#rzClock").inner_text() == c5, "a nyelvváltás nem változtatja az órát"
-    assert int(rz.locator("#rzRange").input_value()) == 5
+    assert page.evaluate("document.querySelector('#rzHost').__rz.pos()") == 5
     txt = text_of(rz)
     hun = [w for w in txt.split() if any(c in ACC for c in w.lower())]
     assert not hun, hun[:10]
-    assert "System picture" in rz.locator("#rzTitle").inner_text() and "Previous hour" in rz.locator("#rzPrev").inner_text()
+    assert "System picture" in rz.locator("#rzTitle").inner_text()
     assert rz.locator("#rzDate").inner_text() != d5 and "2026" in rz.locator("#rzDate").inner_text()
     contrast_ok(page, tag + "-en")
     if output and width in (390, 1440) and theme == "dark" and motion:
@@ -243,7 +222,7 @@ def verify(browser, base, width, theme, motion, output):
         assert info["pipes"]["gap"] >= 1 and info["pipes"]["zero"] >= 2 and info["pipes"]["on"] >= 6, info["pipes"]
         assert info["net"].startswith("Nettó export") and "−710" in info["net"], info["net"]
     ctx.close()
-    print(f"OK {tag} · Rendszerkép: kompozíció, óraválasztó, visszajátszás, HU/EN/HU, mozgás/szünet, hiányzó ≠ nulla, kontraszt, fókusz, linkek, konzol", flush=True)
+    print(f"OK {tag} · Rendszerkép: kompozíció, nincs vezérlő, mindig animált, HU/EN/HU, hiányzó ≠ nulla, kontraszt, fókusz, linkek, konzol", flush=True)
 
 
 def verify_pages_path(browser, app_dir):
