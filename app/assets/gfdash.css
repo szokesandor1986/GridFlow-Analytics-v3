@@ -249,7 +249,6 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 .spa-now .now-map-heading h2,.spa-now .now-system-panel>h2{font:600 clamp(20px,2.1vw,28px)/1.2 var(--sans);color:var(--ink);margin:0 0 5px;letter-spacing:-.02em}
 .spa-now .now-map-heading p{margin:0;color:var(--ink2);font:400 13px/1.5 var(--sans)}
 .spa-now .now-system-panel{padding:clamp(12px,2vw,22px);margin:14px 0;min-width:0}
-.spa-now .now-system-panel .dt-pano{min-width:0;width:100%;margin-top:12px}
 .spa-now .dash-map{scroll-margin-top:160px}
 @media(max-width:600px){.spa-now .now-map-heading{margin-bottom:10px}}
 
@@ -432,7 +431,8 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 /* 10/J.4: a rendkívüli állapotjelzés (Figyelő) az Áttekintés tetején; aktív jelzésnél erős keret, a szöveg és a ◇ jel is hordozza (nem csak szín) */
 .now .watch{margin:12px 0}
 /* rendkívüli állapotjelzés: az Áttekintés legtetején (a cím és a mutatók fölött); nyugodt állapotban a fejlécpanel alatt marad */
-.now.dash{display:flex;flex-direction:column}
-.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 -18px;align-self:stretch;width:auto;padding:12px 20px}
+.now.dash{display:flex;flex-direction:column;gap:0}
+.now.dash>*{align-self:stretch;min-width:0}
+.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}
 .now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
 .now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}

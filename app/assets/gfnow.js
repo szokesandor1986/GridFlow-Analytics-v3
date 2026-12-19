@@ -239,7 +239,7 @@
       '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
-      '<div class="dt-pano" id="dtPano"></div></header>' +
+      '</header>' +
       '<div class="watch panel" id="nowWatch" data-state="pending" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div>' +
       '<p class="data-note" id="nowDataNote" role="status" data-i18n-ignore hidden></p>' +
       '<section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section>' +
@@ -369,9 +369,8 @@
     detail.innerHTML = dr.join("");
     host.querySelector("#nowDetailTime").textContent = m ? "Számított mutatók • " + dhm.format(new Date(m.ts)) + " (budapesti idő) • " + m.genN + "/8 termelési csoport, " + m.netKnown + "/7 határ" + (S.demo ? " • DEMO" : "") : "A számításokhoz nincs megfelelő pillanatkép.";
 
-    // ---- fejléc-panoráma: szemléltető rajz a pillanatkép órájának termeléséből
+    // 10/J.7: a fejléc-panoráma (GFPano) innen kikerült: ugyanazt a termelési összetételt mutatta, mint az animált „Egy nap mozgásban” jelenet és a Rendszerkép.
     // A műszaki rajzok (séma, 3D, vezetett animáció) az Erőművek fejezetben vannak (#engHost, gfengineering.js).
-    if (root.GFPano) { var pn = host.querySelector("#dtPano"); root.GFPano.mount(pn, m, { when: m ? dhm.format(new Date(m.ts)) : "" }); if (root.GFQ && root.GFQ.pauseOffscreen) root.GFQ.pauseOffscreen(pn); }
 
     // ---- technológiai teljesítmények, azonos pillanatkép
     var mix = host.querySelector("#nowMix");
