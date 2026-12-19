@@ -182,24 +182,17 @@ def verify(browser, base, width, theme, motion, output):
         assert anim == "none", anim
         assert svg.locator(".rz-pipe[data-s=\"on\"] .rz-ph").first.get_attribute("points"), "mozgás nélkül is van nyílhegy"
 
-    # visszajátszás: lépteti az órát, szünet megállítja (felhasználó indítja, ezért mozgás nélkül is működik)
+    # 10/J.8 (tulajdonosi döntés): a Rendszerkép alatt nincs külön visszajátszás; az órát a léptetők és a csúszka választják, a 24 órás visszajátszás az „Egy nap mozgásban” jelenetben van
     setv(page, rz, 0)
-    play = rz.locator("#rzPlay")
-    play.click()
-    page.wait_for_timeout(2300)
-    v1 = int(rz.locator("#rzRange").input_value())
-    assert v1 >= 2, v1
-    assert "Szünet" in play.inner_text()
-    play.click()
-    v2 = int(rz.locator("#rzRange").input_value())
-    page.wait_for_timeout(1300)
-    assert int(rz.locator("#rzRange").input_value()) == v2, "a szünet megállítja"
-    assert "Visszajátszás" in play.inner_text()
+    assert rz.locator("#rzPlay").count() == 0, "nincs lejátszógomb a Rendszerképben"
+    page.wait_for_timeout(1500)
+    assert int(rz.locator("#rzRange").input_value()) == 0, "az óra magától nem lép"
 
     # billentyűzet: fókuszgyűrű és nyílbillentyű a csúszkán
+    setv(page, rz, 3)                      # a „Előző óra” gomb a legrégebbi órán tiltott, a fókusz csak engedélyezett gombra kerülhet
     rz.locator("#rzPrev").focus()
     page.keyboard.press("Tab")
-    ring = rz.locator("#rzPlay").evaluate("e => [e.matches(':focus-visible'), getComputedStyle(e).outlineStyle, parseFloat(getComputedStyle(e).outlineWidth)]")
+    ring = rz.locator("#rzNext").evaluate("e => [e.matches(':focus-visible'), getComputedStyle(e).outlineStyle, parseFloat(getComputedStyle(e).outlineWidth)]")
     assert ring[0] and ring[1] != "none" and ring[2] >= 2, ring
     rz.locator("#rzRange").focus()
     before = int(rz.locator("#rzRange").input_value())
@@ -221,7 +214,7 @@ def verify(browser, base, width, theme, motion, output):
     txt = text_of(rz)
     hun = [w for w in txt.split() if any(c in ACC for c in w.lower())]
     assert not hun, hun[:10]
-    assert "System picture" in rz.locator("#rzTitle").inner_text() and "Previous hour" in rz.locator("#rzPrev").inner_text() and "Replay" in rz.locator("#rzPlay").inner_text()
+    assert "System picture" in rz.locator("#rzTitle").inner_text() and "Previous hour" in rz.locator("#rzPrev").inner_text()
     assert rz.locator("#rzDate").inner_text() != d5 and "2026" in rz.locator("#rzDate").inner_text()
     contrast_ok(page, tag + "-en")
     if output and width in (390, 1440) and theme == "dark" and motion:
