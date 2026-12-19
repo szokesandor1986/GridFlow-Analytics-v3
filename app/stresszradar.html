@@ -190,9 +190,9 @@ ul.lim li{margin:3px 0}
     const host = $("cNow"), ds = [...new Set(Object.values(EV).map((e) => e.idx).filter((x) => x != null))];
     const chips = GFQ.chipHTML("measured", SRC, tr("közölt érték, napi összesítés (helyi nap)", "reported value, daily aggregation (local day)")) + GFQ.chipHTML("calculated", tr("saját percentilis-számítás", "calculated percentile"), tr("a 2024 óta mért napokhoz képest", "relative to reported days since 2024"));
     const days = ds.map((x) => KEYS[x]).sort();
-    const title = days.length ? tr("Mutatók – ", "Indicators – ") + (days.length === 1 ? days[0] : days[0] + " … " + days[days.length - 1]) : tr("Mutatók", "Indicators");
+    const title = days.length ? tr("Stresszradar – ", "Stress radar – ") + (days.length === 1 ? days[0] : days[0] + " … " + days[days.length - 1]) : tr("Stresszradar", "Stress radar");
     const groups = [...new Set(GS.INDICATORS.map((i) => i.group))];
-    let html = "<h2>" + esc(title) + '</h2><div class="gqrow">' + chips + '</div><p class="hint">' + tr("Minden kártya a saját korábbi értékeihez viszonyít. Eltérő jelentési nap esetén a kártya jelzi a dátumot.","Each card compares with its own history and labels any earlier reporting date.") + '</p>';
+    let html = "<h2>" + esc(title) + '</h2><div class="gqrow">' + chips + '</div><p class="hint">' + tr("A Stresszradar nem maga a kiegyenlítő energia: a közölt napi mutatók (eltérési ár, eltérés, aktiválás) helyét mutatja a saját korábbi napjaikhoz képest. Minden kártya a saját korábbi értékeihez viszonyít. Eltérő jelentési nap esetén a kártya jelzi a dátumot.","The Stress radar is not balancing energy itself: it shows where the reported daily indicators (imbalance price, imbalance, activation) stand against their own earlier days. Each card compares with its own history and labels any earlier reporting date.") + '</p>';
     groups.forEach((g) => {
       html += '<div class="grp-h">' + esc(t(g)) + '</div><div class="grid">';
       GS.INDICATORS.filter((i) => i.group === g).forEach((i) => {
