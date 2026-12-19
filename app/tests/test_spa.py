@@ -42,11 +42,16 @@ def settle(pg, quiet=700, limit=20000):
         last = cur
         if still >= quiet: break
 
+class Server(socketserver.ThreadingTCPServer):
+    """Többszálú, nagyobb várakozási sorral: egyszálú szerveren a böngésző párhuzamos kérései elutasításba futhatnak."""
+    daemon_threads = True
+    request_queue_size = 64
+
 @contextlib.contextmanager
 def serve():
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
-    s = socketserver.TCPServer(("127.0.0.1", 0), functools.partial(Q, directory=ROOT))
+    s = Server(("127.0.0.1", 0), functools.partial(Q, directory=ROOT))
     threading.Thread(target=s.serve_forever, daemon=True).start()
     try: yield "http://127.0.0.1:%d" % s.server_address[1]
     finally: s.shutdown()

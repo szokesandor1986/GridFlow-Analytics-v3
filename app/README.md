@@ -119,7 +119,7 @@ node tests/test_gfinertia.js       # a forgó tömeg számítási rétege: RoCoF
 python -I tests/test_inertia.py      # a becslés képlete, érvényesség, területi összeg, tagság, gyűjtés és összesítés kitalált klienssel
 python -I tests/test_fingrid.py      # a Fingrid-letöltő: lapozás, hiány, kulcs nélküli kilépés
 python -I tests/test_spa.py         # az egyoldalas felület: nyolc fejezet, kezdőképernyő, erőműnézet, árak, régi horgonyok, mobil menü, hibamentesség (Playwright; CI: „single-page-browser” job; három ISMERT tervezési eltérés a fájl KNOWN listájában)
-python -I tests/test_pages.py       # minden oldal böngészős próbája (Playwright; az Aszály és talaj oldalé külön tesztet kap): mobil, sötét, alútvonal, JavaScript nélkül, adatállapotok, erőművi térkép (NINCS a csomagban: a `tests/suite.txt`-ben `excluded`, indokkal: összeomlik, és több korábban nem látott hiba osztályozatlan; kézzel futtatható)
+python -I tests/test_pages.py       # minden oldal böngészős próbája (Playwright; az Aszály és talaj oldalé külön tesztet kap): mobil, sötét, alútvonal, JavaScript nélkül, adatállapotok, erőművi térkép (CI: „single-page-browser” job; az ISMERT eltérések a fájl KNOWN listájában)
 ```
 
 A gyűjtők tesztjei (`test_collector.py`, `test_freq.py`, `test_hupx.py`, `test_jao.py`, `test_weather.py`, `test_gas.py`, `test_history.py`) változatlanok. A böngészős tesztekhez: `pip install playwright` és `playwright install chromium` (vagy `CHROME_PATH=/usr/bin/google-chrome`); Playwright nélkül kihagyják magukat. Az `update.yml` a böngésző nélküli teszteket futtatja a közzététel előtt.

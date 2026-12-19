@@ -3,6 +3,35 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-19 · 10/I.5 – A teljes csomag helyi futtatása
+
+- **Eredmény (helyben, Windows, Python 3.12, Node 18, Playwright Chromium; a CI Linuxon, Node 22-vel fut):**
+  - Offline csoport (`run_tests.sh`): 83/84 zöld. A `test_history.py` a `budget_s=0` esetben bukik: a határidő-ellenőrzés `time.monotonic() > deadline`, a Windows órája pedig kb. 15 ms-os lépésekben jár. Ugyanez a teszt finomabb órával (fájlmódosítás nélkül) végig zöld; a gyűjtőkódhoz nem nyúltam.
+  - `test_pages.py`: 1418 ok, 0 hiba, 7 ISMERT. `test_historikus.py`: 104 ok. `browser_gridflow.py`: mind a 12 eset OK (1440/390/320 px, sötét/világos, nyelvi tárolás és olvasási hely), exit 0.
+  - `test_spa.py`: 132 ok, 3 ISMERT, **1 hiba** („a régi #historikus horgony az új #adattar fejezetre visz”). Az első futás `ERR_CONNECTION_REFUSED` hibáit a teszt egyszálú szervere okozta; ezt javítottam (többszálú `Server`, mint a `test_pages.py`-ban).
+- **Valódi, meglévő hiba (nem javítva):** üres gyorsítótárral megnyitva az `#adattar` és a `#historikus` link a szakasz előtt áll meg és ott marad: helyben 1280 px-en 2137 px-szel, az élő előnézeten (`4327c8d`) 1440 px-en 2135 px-szel, 390 px-en 3219–3903 px-szel. A `859ff54` állapot ugyanígy viselkedik, tehát nem a 10/I okozta. A valószínű ok (nem igazolt): a görgetés utánállítása véget ér, mielőtt az utolsó lusta modulok betöltődnek. A 10/H-ban Linuxon ugyanez az ellenőrzés zöld volt.
+- **Nem igazolt / hátravan:** a CI ezen az állapoton nem futott. Innen nem indítható (nincs GitHub-bejelentkezés); az utolsó ismert futás `50482698555` a `f256426`-on (18/18).
+
+### 2026-12-19 · 10/I.2 – A preview audit artefaktum átnézése: nem történt meg
+
+- A `gridflow-browser-audit` artefaktum (id `17304158823`, 43,8 MB, futás `50475535867`, `4327c8d`, 2027-03-19-ig él) a nyilvános API szerint megvan.
+- A letöltéshez GitHub-bejelentkezés kell, a helyi környezet böngészőjében nem volt. A képernyőképeket és a konzolnaplót **nem láttam**. Teendő: a zip letöltése bejelentkezve, majd átnézés.
+
+### 2026-12-19 · 10/I.4 – A `test_pages.py` bukásainak osztályozása, felvétel a `browser` csoportba
+
+- **Probléma:** a 10/H-ban 11 osztályozatlan bukás és a `test_magyarazo` összeomlása (`getComputedStyle`) maradt; a mögötte lévő tesztek nem futottak, ezért a fájl `excluded` volt.
+- **Javaslat és miért:** minden bukást a jelenlegi oldalon mérve osztályozni; az elavult elvárást a mért állapotra cserélni úgy, hogy ugyanazt a tulajdonságot (vagy szigorúbbat) ellenőrizze; az eltérést, amiről a tulajdonos dönt, változatlan állítással `KNOWN`-ként jelölni.
+- **Osztályozás:**
+  - *Elavult elvárás, frissítve:* „jelenleg nem érhető el” szöveg (Forgó tömeg, Stresszradar, Időjárás); „adattár is szükséges” (Összefüggések); percentilis felirat (Stresszradar); „Közös órák száma” (Fingrid-összevetés); magyar típusnevek (Erőművek, `5bf49e9`); „Jelleg nélkül” + „Nem tervezett: N” (gázkiesések); figyelő nyugodt és adathiányos mondata; aszály területi összevetés (a `.tr` választó sosem létezett: most két 10 elemű lista és a sorrendjük); gázturbina-ábra (a kazán felirata „HRSG”, magyarul az alternatív szöveg nevezi meg); a vízerőmű metszetében nincs forgó elem (a vízáramlás megállását ellenőrzi); a rejtett végigvezetés-gombokat csak indítás után méri; az egyoldalas nézetben nincs külön `#magyarazo` és `#figyelo` szakasz; a `#historikus` cím `#adattar`-ra vált.
+  - *Teszt-időzítés:* billentyűzetes ugrás az Adattárra (a görgetés még tartott; `settle()`). A teszt szervere egyszálú volt, most többszálú.
+  - *Ismert tervezési eltérés, az állítás változatlan, „ISMERT”:* a három időadat (4 ellenőrzés, régi); **a figyelő jelzése nem látszik az oldal tetején** (2 ellenőrzés; `#nowWatch` asztalin kb. 4700 px, mobilon kb. 6500 px).
+  - *Kisebb valódi következetlenség, nem javítva, „ISMERT”:* a JavaScript nélküli menüben az `adatok.html` „Kiegyenlítő energia”, a többi 34 oldal „Stresszradar” nevet ír.
+  - *Más valódi regresszió:* a 10/I.3-ban javított mobil túlcsorduláson kívül nem találtam.
+- **Tényleges változás:** `tests/test_pages.py`; `tests/suite.txt` (`test_pages.py` `excluded` → `browser`); `.github/workflows/v3-review-tests.yml` (`single-page-browser` időkerete 20 → 40 perc); `README.md` egy sora.
+- **Teszt és határ:** helyi Playwright Chromium, Windows, DEMO: `test_pages.py` mind a 35 vizsgálata **1418 ok, 0 hiba, 7 ISMERT**. A helyi futásban a 100 KB-nál nagyobb fájlokat egy (repository-n kívüli) burkoló lemezről adta a böngészőnek, mert a gépen futó vírusirtó webpajzsa a helyi kapcsolaton is elvágta a nagy válaszok végét (747 149 bájtból kb. 720 445 érkezett). A CI eredménye a 10/I.5-ben.
+- **Pontosítás az időzítéshez:** a billentyűzetes ugrás itt gyorsítótárazott oldalról indul és jó helyre ér; ugyanez a horgony üres gyorsítótárral rövidebben áll meg (lásd 10/I.5), ez tehát nem csak teszt-időzítés.
+- **Fennmaradó teendő (tulajdonosi döntés):** kell-e a rendkívüli jelzés az oldal tetejére; egységes név („Kiegyenlítő energia” vagy „Stresszradar”).
+
 ### 2026-12-19 · 10/I.3 – A „Hogyan működik?” oldal mobil túlcsordulásának javítása
 
 - **Probléma:** `magyarazo.html?modul=1` 390 px-en vízszintesen túlcsordult (10/H-ban Linuxon 67 px; itt Windows betűkkel 36 px, 320 px-en 106 px). A három számítási tábla (`.pl-ct`) közül a reaktoré 376 px széles volt egy 320 px-es dobozban.
