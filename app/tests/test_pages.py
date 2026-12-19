@@ -51,8 +51,6 @@ FAIL = []
 KNOWN_FAIL = []
 # Ismert, indokolt, még nem javított eltérések (az állítás megmarad, csak a bukása nem töri meg a csomagot; váratlan zöldnél bukik).
 KNOWN = {
-    "főoldal / desktop: mindhárom időadat látható": "a GF.timeMetaHTML három soros blokkja a v3 első commitja (6d06788) óta nincs bekötve; az Áttekintés (#nowWhen) óra + életkor + forrás szöveget ad, a külön „Forráskésés a futáskor” sor nincs kiírva; tulajdonosi döntés kell",
-    "főoldal / mobil: mindhárom időadat látható": "ugyanez",
     "rendszerkép / desktop: mindhárom időadat látható": "ugyanez; a Rendszerkép #meta az „Utolsó közölt óra … az óra vége N perce volt” szöveget adja",
     "rendszerkép / mobil: mindhárom időadat látható": "ugyanez",
 }

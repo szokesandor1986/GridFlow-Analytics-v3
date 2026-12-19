@@ -240,8 +240,12 @@ def check(browser, url, width, theme):
         rz_y = loc("#rzHost").bounding_box()["y"]
         if loc("#nowMotion").is_visible():
             scene = loc("#nowMotion").bounding_box()
-            assert scene["y"] < 800 and rz_y >= scene["y"] + scene["height"] - 1, (scene, rz_y)
-            assert rz_y < 2 * 900, rz_y
+            # 10/J (tulajdonosi döntés: a rendkívüli állapotjelzés látszik a főoldalon): a Figyelő panel a fejlécpanel alatt van; ha jelzést mutat, a jelenet
+            # pontosan a panel magasságával lejjebb kezdődik. Az eredeti határ (800 px) a jelzés nélküli állapotra marad; a jelenet így is az első két képernyőn belül van.
+            watch_h = loc("#nowWatch").bounding_box()["height"] if loc("#nowWatch").get_attribute("data-state") == "alert" else 0
+            assert scene["y"] < 800 + watch_h and rz_y >= scene["y"] + scene["height"] - 1, (scene, rz_y, watch_h)
+            assert scene["y"] < 900 + 40, scene["y"]   # a jelzéssel együtt sem csúszhat az első képernyő alá
+            assert rz_y < 2 * 900 + watch_h, (rz_y, watch_h)
         else:
             assert rz_y < 800, rz_y
         assert loc("#nowMap").bounding_box()["y"] > rz_y
@@ -456,21 +460,29 @@ def check(browser, url, width, theme):
     network = loc("#halozat")
     assert "How the grid balances generation and demand" in network.locator(".sec-sub").inner_text()
     assert "Generation and demand (ENTSO-E)" in network.locator(".sec-data").inner_text()
+    def open_fold(src):
+        # 10/J: a részletes modulok alapból összecsukva vannak; a látogató a fejlécre kattintva nyitja meg (a kattintás a valódi úton történik)
+        fold = network.locator("details.mod-fold").filter(has=loc('.mod[data-src="%s"]' % src))
+        if not fold.evaluate("d => d.open"):
+            fold.locator(":scope > summary").click()
+        assert fold.evaluate("d => d.open")
     technical = network.locator('.mod[data-src="muszaki.html"]')
+    open_fold("muszaki.html")
     # A modulok a képernyő közelébe érve töltődnek (GFSpa, IntersectionObserver): a látogató a szakaszhoz görget, a teszt is.
     technical.scroll_into_view_if_needed()
     technical.locator("#fq_minLegend").get_by_text("Minute mean", exact=True).wait_for()
     technical.locator('#fq_win [data-k="14"]').click()
     assert technical.locator("#fq_histLegend").get_by_text("Past 14 days", exact=True).count() == 1
     stress = network.locator('.mod[data-src="stresszradar.html"]')
+    open_fold("stresszradar.html")
     indicator = stress.locator('[data-id="imb_short_avg"]')
     p.evaluate("history.replaceState(history.state, '', '#halozat')")
     indicator.click()
     assert "bal-ind=imb_short_avg" in p.url and p.url.endswith("#halozat") and "lang=en" in p.url
     assert stress.locator("#detTitle").inner_text() == "Shortfall imbalance price, daily mean"
     assert "at least 30 prior days are required" in stress.locator("#cHow").inner_text()
-    network.locator('details.mod-fold').filter(has=loc('.mod[data-src="forgotomeg.html"]')).locator(":scope > summary").click()
     inertia = network.locator('.mod[data-src="forgotomeg.html"]')
+    open_fold("forgotomeg.html")
     inertia.locator("#chE svg").first.wait_for()
     if width <= 390:
         assert inertia.locator("#cWin").evaluate("e => getComputedStyle(e).position") == "static"
@@ -693,8 +705,12 @@ def check(browser, url, width, theme):
         assert loc("html").get_attribute("data-theme") == theme
     p.evaluate("GFSpa.ensure('eromuvek');GFPlants3.requestSelect('paks')")
     # Energy-Charts types must be localized from the source vocabulary without
-    # changing the series ID or its visibility state. The outer module is open
-    # but the source-comparison disclosure is initially closed.
+    # changing the series ID or its visibility state. The outer module is opened above
+    # and the source-comparison disclosure is initially closed.
+    # 10/J: a „Termelés típusonként és egységenként” lenyíló alapból zárva van; a látogatóhoz hasonlóan a fejlécre kattintva nyitjuk
+    plants_fold = loc("#eromuvek details.mod-fold").filter(has=loc('.mod[data-src="eromuvek.html"]'))
+    if not plants_fold.evaluate("d => d.open"):
+        plants_fold.locator(":scope > summary").click()
     source = loc('#eromuvek .mod[data-src="eromuvek.html"] #cInst')
     source.locator("#instTbl tbody tr").first.wait_for(state="attached")
     source_fold = source.locator("..")

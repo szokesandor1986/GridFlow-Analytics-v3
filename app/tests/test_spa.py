@@ -18,10 +18,8 @@ KNOWN_FAIL = []
 SECS = ["most", "halozat", "eromuvek", "piac", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]
 
 # Ismert, indokolt eltérések (kulcs: az ellenőrzés szövegének eleje). Új elemet csak tulajdonosi döntéssel vagy mérés alapján veszünk fel.
+# Jelenleg üres: a 10/J (2026-12-19, tulajdonosi döntés: rövidebb oldal, fő vizualizációk látszanak) a hat nyitott lenyílót összecsukta.
 KNOWN = {
-    "az oldal alapból rövid": "a v3 index.html hat modult szándékosan nyitva hagy (details.mod-fold[open]), az oldal ~47 000 px; tervezési döntés kell",
-    "a részletes modulok alapból összecsukva": "ugyanez: hat nyitott lenyíló (Hálózat 3, Erőművek 1, Piac 2), csak 7 van összecsukva",
-    "a fejezetre ugrás nem nyit meg lenyílót": "ugyanez: alapból hat lenyíló nyitva van, és az oldal ~47 000 px",
 }
 
 def check(c, m):
@@ -80,9 +78,11 @@ def main():
         check(links == SECS, "a menü pontosan a kilenc fejezetre mutat, ugyanabban a sorrendben")
         check(pg.evaluate("document.querySelectorAll('.sec-head .num').length") == 0, "nincs számozott fejezetjelölő")
 
-        # --- alapállapot: az oldal rövid, a részletek összecsukva (a régi, ~65 000 px-es oldal helyett)
+        # --- alapállapot: az oldal rövid, a részletek összecsukva. A határ (BUDGET) a 10/J tulajdonosi döntéséből jön: a fő vizualizációk (Rendszerkép, térképek, erőműnézetek,
+        #   árak) láthatók maradnak, ezért a régi 16 000 px nem érhető el; a 2026-12-19-i mérés ~28 500 px, a korábbi 64 000 px helyett. Ennél hosszabb oldalra a teszt bukik.
         H = pg.evaluate("document.body.scrollHeight")
-        check(H < 16000, "az oldal alapból rövid (%d px)" % H)
+        BUDGET = 30000
+        check(H < BUDGET, "az oldal alapból rövid (%d px, határ %d)" % (H, BUDGET))
         check(pg.evaluate("document.querySelectorAll('details.mod-fold:not([open])').length") >= 8, "a részletes modulok alapból összecsukva")
 
         # --- Most: kulcsszámok, egy térkép, határáramlások, erőművek, figyelő sor
@@ -183,7 +183,7 @@ def main():
             cur = pg.evaluate("(document.querySelector('header nav.mainnav a[aria-current]')||{getAttribute:()=>null}).getAttribute('href')")
             check(cur == "#" + sec, "a menü a látott fejezetet jelöli: #%s (jelölt: %s)" % (sec, cur))
         nopen = pg.evaluate("document.querySelectorAll('details.mod-fold[open]').length"); H2 = pg.evaluate("document.body.scrollHeight")
-        check(nopen == 0 and H2 < 16000, "a fejezetre ugrás nem nyit meg lenyílót és az oldal rövid marad (%d nyitott, %d px)" % (nopen, H2))
+        check(nopen == 0 and H2 < BUDGET + 2000, "a fejezetre ugrás nem nyit meg lenyílót és az oldal rövid marad (%d nyitott, %d px, határ %d: a lusta modulok betöltődése miatt +2000)" % (nopen, H2, BUDGET + 2000))
         pg.close()
         for old, new in (("rendszerallapot", "most"), ("terkepek", "piac"), ("magyarazo", "halozat"), ("historikus", "adattar")):
             pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.goto(base + "/index.html?demo=1#" + old); pg.wait_for_timeout(1500); settle(pg)
