@@ -1,8 +1,8 @@
-"""Vezetett animáció (GFTour) a „Műszaki nézet” váltóban, valódi böngészőben: harmadik nézet a Séma és a Térhatású mellett,
+"""Vezetett animáció (GFTour) a „Műszaki nézet” váltóban, valódi böngészőben: második animált nézet a 3D animáció mellett,
 8 lépés, csúszka, hajtóműves/direkt váltás, billentyűzet, szünet, HU/EN (nincs magyar maradék az angolban), az állapot megmarad
 nézet- és nyelvváltáskor, 1440/390/320 px, sötét/világos, mozgás be és ki, nincs oldalszintű túlcsordulás és oldalhiba.
 Használat: python3 tests/browser_gftour.py http://127.0.0.1:8765 [--screenshots DIR]
-Az alapértelmezett nézet nem változik (térhatású); a vezetett animáció csak ott kínálja fel a gombot, ahol a technológiához van jelenet."""
+Az alapértelmezett nézet az animált 3D (nincs álló séma és álló 3D); a vezetett animáció csak ott kínálja fel a gombot, ahol a technológiához van jelenet."""
 import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -140,7 +140,7 @@ def verify(browser, base, width, theme, motion, output):
     assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "iso"
     for tech in ALL:
         select.select_option(tech)
-        want = 3 if tech in WITH_TOUR else 2
+        want = 2 if tech in WITH_TOUR else 1      # 10/K.4: „3D animáció” és (ahol van jelenet) „Vezetett animáció”; nincs séma és nincs álló 3D
         assert eng.locator(".gf-eng-view button").count() == want, (tech, eng.locator(".gf-eng-view button").count())
         assert eng.locator('button[data-view="tour"]').count() == (1 if tech in WITH_TOUR else 0), tech
         assert eng.locator(".tr").count() == 0, (tech, "a vezetett jelenet nem kérésre jelent meg")
@@ -224,8 +224,7 @@ def verify(browser, base, width, theme, motion, output):
     tr.locator(".tr-dot").nth(5).click()
     eng.locator('button[data-view="iso"]').click()
     assert eng.locator(".tr").count() == 0 and eng.locator("svg[role=group]").count() >= 1
-    eng.locator('button[data-view="block"]').click()
-    eng.locator(".pl").wait_for()
+    assert eng.locator('button[data-view="block"]').count() == 0, "10/K.4: nincs álló séma nézet"
     eng.locator('button[data-view="tour"]').click()
     tr = eng.locator(".tr")
     assert tr.locator(".tr-kick").inner_text().startswith("6 / 8"), tr.locator(".tr-kick").inner_text()
@@ -270,19 +269,17 @@ def verify(browser, base, width, theme, motion, output):
     assert tr.locator(".tr-kick").inner_text().startswith("3 / 8") or tr.locator(".tr-kick").inner_text().startswith("4 / 8")
     assert tr.locator('[data-k="next"]').inner_text().startswith("Tovább")
 
-    # a tárolt nézet: újratöltés után az alapértelmezett technológiánál (nincs jelenet) a térhatású jelenik meg, hiba nélkül;
-    # a szélerőműnél újra a vezetett animáció van
+    # 10/K.4: a nézet nincs eltárolva; újratöltés után mindig az animált 3D nézet jelenik meg, a vezetett animáció kérésre
     page.reload(wait_until="networkidle")
     page.wait_for_selector(".now-extra", state="attached")
     page.evaluate("document.querySelectorAll('.now-extra, .now-extra details').forEach(d => { d.open = true; })")
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
-    # az alapértelmezett technológia a gázturbinás erőmű: ha van jelenete, a tárolt vezetett animáció jelenik meg, különben a térhatású
-    default_has_tour = "ccgt" in WITH_TOUR
-    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == ("tour" if default_has_tour else "iso")
-    assert eng.locator(".tr").count() == (1 if default_has_tour else 0)
+    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "iso"
+    assert eng.locator(".tr").count() == 0
     Tech(eng).select_option("wind")
-    assert eng.locator('button[data-view="tour"]').get_attribute("aria-pressed") == "true"
+    assert eng.locator('button[data-view="tour"]').get_attribute("aria-pressed") == "false"
+    eng.locator('button[data-view="tour"]').click()
     eng.locator(".tr").wait_for()
     eng.locator('button[data-view="iso"]').click()
 
@@ -291,7 +288,7 @@ def verify(browser, base, width, theme, motion, output):
 
     assert not errors, errors
     ctx.close()
-    print(f"OK {tag} · harmadik nézet, 8 lépés, kamera, csúszka, kivitel, szünet, HU/EN, állapot, túlcsordulás", flush=True)
+    print(f"OK {tag} · második animált nézet, 8 lépés, kamera, csúszka, kivitel, szünet, HU/EN, állapot, túlcsordulás", flush=True)
 
 
 if __name__ == "__main__":

@@ -2,8 +2,8 @@
   "use strict";
   const tr = (a, b) => (window.GFI18n?.language === "en" ? b : a);
   const ns = "http://www.w3.org/2000/svg";
-  // Every technology has two views: the schematic (detailed GFPlant scenes; the substation uses assets/gfblock.js) and the axonometric,
-  // clickable one (assets/gfiso-*.js) with its optional animated equipment view. The axonometric substation also keeps its single-line diagram.
+  // 10/K.4: every technology shows only animated views: the axonometric (3D) equipment view (assets/gfiso-*.js, animation on) and, where a
+  // scene exists, the guided animation (assets/gftour.js). The static schematic and the static 3D drawing were removed by owner decision.
   const types = [
     ["ccgt", "Kombinált ciklusú gázturbinás erőmű", "Combined-cycle gas turbine power plant", "GFIsoCCGT"],
     ["nuclear", "Nyomottvizes atomerőmű", "Pressurised water reactor", "GFIsoPWR"],
@@ -18,71 +18,28 @@
     ccgt: ["Gázerőmű", "Gas plant"], nuclear: ["Atomerőmű", "Nuclear"], hydro: ["Vízerőmű", "Hydro"], wind: ["Szélerőmű", "Wind"],
     solar: ["Naperőmű", "Solar"], sub: ["Alállomás", "Substation"], battery: ["Tároló", "Storage"],
   };
-  function singleLine() {
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 640 300");
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", tr("Alállomás egyvonalas rajza", "Substation single-line diagram"));
-    svg.style.cssText = "width:100%;height:auto;max-height:360px;color:inherit";
-    svg.classList.add("gfiso-one-line");
-    const el = (tag, attrs, txt) => {
-      const e = document.createElementNS(ns, tag);
-      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-      if (txt) e.textContent = txt;
-      svg.append(e);
-      return e;
-    };
-    const line = (d) => el("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2 });
-    const label = (x, y, t) => el("text", { x, y, fill: "currentColor", "font-size": 12, "text-anchor": "middle" }, t);
-    line("M80 30H560M320 30V65M320 85V110M320 140V165M320 205V235M80 235H560");
-    el("rect", { x: 310, y: 65, width: 20, height: 20, fill: "none", stroke: "currentColor" });
-    line("M320 110L335 130");
-    for (const y of [110,140]) el("circle",{cx:320,cy:y,r:3,fill:"currentColor"});
-    for (const y of [177, 193])
-      el("circle", { cx: 320, cy: y, r: 12, fill: "none", stroke: "currentColor", "stroke-width": 2 });
-    label(320, 18, tr("Nagyfeszültségű gyűjtősín", "High-voltage busbar"));
-    label(430, 79, tr("Megszakító", "Circuit breaker"));
-    label(430, 130, tr("Szakaszoló", "Disconnector"));
-    label(430, 190, tr("Transzformátor", "Transformer"));
-    label(320, 255, tr("Kisebb feszültségű gyűjtősín", "Lower-voltage busbar"));
-    label(
-      320,
-      283,
-      tr("Elvi jelképek – nem valós kapcsolási állapot", "Conceptual symbols – not actual switching state"),
-    );
-    const scroll = document.createElement("div");
-    scroll.className = "engineering-scroll";
-    scroll.tabIndex = 0;
-    scroll.setAttribute("aria-label", tr("Görgethető műszaki ábra", "Scrollable technical diagram"));
-    scroll.append(svg);
-    return scroll;
-  }
   function mount(host) {
     if (!host || host.querySelector(".gf-engineering")) return;
     const section = document.createElement("section");
     section.className = "gf-engineering";
     host.append(section);
-    let selected = "ccgt", cleanup = null, blockScene = null;
-    // Séma nézet: a részletes, animált jelenetek (gfplant-scenes*.js); az alállomásnak az egyvonalas rajz (gfblock.js) a sémája.
-    const SCENE = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", wind: "wind", solar: "solar", battery: "storage" };
+    let selected = "ccgt", cleanup = null;
     // Vezetett animáció: a GFTour jelenetei (assets/gftour.js); csak ott jelenik meg a gomb, ahol a technológiához már van jelenet.
     const TOUR = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", wind: "wind", solar: "solar", sub: "substation", battery: "battery" };
     const hasTour = (id) => !!(TOUR[id] && window.GFTour?.has?.(TOUR[id]));
     const tourStates = {};
-    const KEY = "gf-eng-view";
+    // 10/K.4 (tulajdonosi döntés): nincs álló séma és nincs álló 3D kép; csak az animált nézetek maradnak:
+    // a térhatású (3D) berendezésnézet mozgó animációval, és ahol van jelenet, a vezetett animáció.
     let view = "iso";
-    try { const v = localStorage.getItem(KEY); view = v === "block" || v === "tour" ? v : "iso"; } catch (e) { /* nincs tár: marad a térhatású */ }
     const views = [
-      ["block", "Séma", "Schematic"],
-      ["iso", "3D térhatású", "3D axonometric"],
+      ["iso", "3D animáció", "3D animation"],
       ["tour", "Vezetett animáció", "Guided animation"],
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
     const defaults={ccgt:"2",nuclear:"1",hydro:"3",wind:"2",solar:"1",sub:"5",battery:"1"};
-    const states=Object.fromEntries(types.map(([id])=>[id,{view:id==="ccgt"?"flow":"original",part:defaults[id],animate:false,direction:"discharge",param:50}]));
+    const states=Object.fromEntries(types.map(([id])=>[id,{view:"spatial",part:defaults[id],animate:true,direction:"discharge",param:50}]));
     function render() {
       cleanup?.();cleanup=null;
-      blockScene = null;
       section.replaceChildren();
       const bar = document.createElement("div");
       bar.className = "gf-eng-bar";
@@ -110,6 +67,7 @@
       bar.append(tg);
       const sw = document.createElement("span");
       sw.className = "gf-eng-view";
+      sw.hidden = !hasTour(selected);       // egyetlen animált nézetnél nincs mit választani
       sw.setAttribute("role", "group");
       sw.setAttribute("aria-label", tr("Ábra nézete", "Diagram view"));
       const shown = view === "tour" && !hasTour(selected) ? "iso" : view;
@@ -123,7 +81,6 @@
         b.setAttribute("aria-pressed", String(id === shown));
         b.onclick = () => {
           view = id;
-          try { localStorage.setItem(KEY, id); } catch (e) { /* csak a munkamenetre érvényes */ }
           render();
           section.querySelector('button[data-view="' + id + '"]').focus({ preventScroll: true });
         };
@@ -132,8 +89,6 @@
       bar.append(sw);
       section.append(bar);
       const type = types.find((t) => t[0] === selected);
-      const scene = SCENE[selected];
-      const detailed = view === "block" && scene && window.GFPlant && window.GFPlantScenes?.[scene];
       const spatial = document.createElement("div");
       if (shown === "tour") {
         // Vezetett animáció: lépések, kamera, számolt érték; az állapot (lépés, érték, kivitel) a nézetváltás után is megmarad
@@ -142,51 +97,15 @@
         cleanup = () => t?.destroy();
         return;
       }
-      if (view === "block") {
-        // Séma: a részletes jelenet saját címet visel
-        if (!detailed) {
-          const h = document.createElement("h3");
-          h.textContent = tr(type[1], type[2]);
-          section.append(h);
-        }
-        section.append(spatial);
-        if (detailed) blockScene = window.GFPlant.mount(spatial, window.GFPlantScenes[scene]);
-        else if (window.GFBlock) window.GFBlock.mount(spatial, selected);
-        else window[type[3]]?.mount(spatial);
-        if (selected === "solar" && window.GFSolarDay) window.GFSolarDay.mount(section);
-        return;
-      }
       // Térhatású nézet (az eredeti ábrák és az animálható berendezésnézet)
       const state=states[selected];
       const h = document.createElement("h3");
       h.textContent = tr(type[1], type[2]);
       if (selected !== "ccgt") section.append(h);
-      if (selected === "ccgt" ? window.GFIsoCCGTFlow : window.GFIsoMotion) {
-        const modes = document.createElement("div");
-        modes.className = "engineering-modes";
-        modes.setAttribute("role", "group");
-        modes.setAttribute("aria-label", tr("Műszaki nézet", "Technical view"));
-        const basic=selected==="ccgt"?["flow","Folyamatábra","Flow diagram"]:["original","Eredeti műszaki ábra","Original technical view"];
-        for (const [id, hu, en] of [basic,["spatial","Animálható berendezésnézet","Animatable equipment view"]]) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.dataset.engView = id;
-          btn.setAttribute("aria-pressed", String(state.view === id));
-          btn.textContent = tr(hu,en);
-          btn.onclick = () => {
-            if (state.view === id) return;
-            state.view = id;
-            render();
-            section.querySelector('[data-eng-view="'+id+'"]').focus({preventScroll:true});
-          };
-          modes.append(btn);
-        }
-        bar.append(modes);
-      }
       section.append(spatial);
       const options={defaultId:state.part,onSelect:id=>{state.part=id;},animate:state.animate,onAnimationChange:on=>{state.animate=on;}};
       if (selected === "ccgt") {
-        const module = state.view === "flow" && window.GFIsoCCGTFlow ? window.GFIsoCCGTFlow : (window.GFIsoCCGTDetailed || window.GFIsoCCGT);
+        const module = window.GFIsoCCGTDetailed || window.GFIsoCCGT;
         const dispose = module?.mount(spatial,options);
         if(typeof dispose==="function")cleanup=dispose;
       } else {
@@ -195,28 +114,12 @@
         if(animated)cleanup=window.GFIsoMotion.attach(spatial.firstElementChild,{...options,tech:selected,battery:selected==="battery",direction:state.direction,onDirectionChange:id=>{state.direction=id;}});
       }
       if(state.view==="spatial")window.GFIsoMotion?.parameter(spatial.firstElementChild,selected,{value:state.param,onChange:v=>{state.param=v;}});
-      if (selected === "sub") section.append(singleLine());
+      if (selected === "solar" && window.GFSolarDay) window.GFSolarDay.mount(section);   // a nap menete: animált visszajátszás
     }
     function onLanguage() {
       if (!section.isConnected) { cleanup?.();return document.removeEventListener("gf-language", onLanguage); }
-      // The detailed schematic owns its view/slider/selection state. Do not
-      // remount it (or the solar-day replay) solely to change toolbar labels.
-      if (blockScene) {
-        const bar = section.querySelector(".gf-eng-bar");
-        const tg = bar.querySelector(".gf-eng-types");
-        tg.setAttribute("aria-label", tr("Technológia", "Technology"));
-        for (const [id] of types) {
-          const b = tg.querySelector('[data-tech="' + id + '"]');
-          if (b) b.textContent = tr(shortLabel[id][0], shortLabel[id][1]);
-        }
-        const sw = bar.querySelector(".gf-eng-view");
-        sw.setAttribute("aria-label", tr("Ábra nézete", "Diagram view"));
-        for (const [id, hu, en] of views) {
-          const b = sw.querySelector('[data-view="' + id + '"]');
-          if (b) b.textContent = tr(hu, en);
-        }
-        blockScene.refreshLanguage();
-      } else render();
+      render();
+
     }
     document.addEventListener("gf-language", onLanguage);
     render();

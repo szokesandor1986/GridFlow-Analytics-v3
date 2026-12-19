@@ -577,26 +577,16 @@ def check(browser, url, width, theme):
         if width == 1440:
             snapshot(".gf-engineering", tech)
         if tech == "ccgt":
-            assert loc('.gf-engineering [data-eng-view="flow"]').get_attribute("aria-pressed") == "true"
-            panel = loc(".gfiso-ccgt-flow")
+            # 10/K.4: nincs külön folyamatábra és nincs álló nézet; az animált 3D berendezésnézet az alap
+            assert loc(".gfiso-ccgt-flow").count() == 0 and loc("[data-eng-view]").count() == 0
+            panel = loc(".gfiso-ccgt")
             assert panel.locator("svg g[role=button]").count() == 9
-            assert panel.locator('svg [data-flow="steam"][data-link="steam-turbine-condenser"]').count() == 1
-            assert panel.locator('svg [data-flow="water"][data-link="pumps-hrsg"]').count() == 1
             panel.locator('button[data-id="5"]').click()
             assert "Heat recovery steam generator" in panel.locator("[aria-live=polite]").inner_text()
-            assert panel.locator("svg").get_attribute("viewBox") == "0 0 1040 610"
-            if width < 500:
-                assert panel.locator(".iso-flow-scroll").evaluate("e=>e.scrollLeft") > 0
-            settle()
-            snapshot(".gf-engineering", "ccgt-flow-en")
             p.evaluate("GFI18n.set('hu')")
-            assert loc('.gf-engineering [data-eng-view="flow"]').get_attribute("aria-pressed") == "true"
             assert panel.locator('button[data-id="5"]').get_attribute("aria-pressed") == "true"
             assert "Hőhasznosító kazán" in panel.locator("[aria-live=polite]").inner_text()
-            settle()
-            snapshot(".gf-engineering", "ccgt-flow-hu")
             p.evaluate("GFI18n.set('en')")
-            loc('.gf-engineering [data-eng-view="spatial"]').click()
             assert loc('.gfiso-ccgt button[data-id="5"]').get_attribute("aria-pressed") == "true"
             detailed = loc(".ccgt-detailed")
             toggle = detailed.locator('[data-ccgt-animation="toggle"]')
@@ -623,13 +613,10 @@ def check(browser, url, width, theme):
                 expect(toggle).to_be_disabled()
             settle()
         else:
-            assert loc('.gf-engineering [data-eng-view="original"]').get_attribute("aria-pressed") == "true"
-            original = loc(".gf-engineering svg[role=group]")
-            assert original.locator("[data-iso-rotor], [data-iso-route]").count() == 0
+            assert loc("[data-eng-view]").count() == 0, "10/K.4: nincs álló nézet és nincs nézetváltó"
             chosen = loc(".gf-engineering button[data-id]").last
             part_id = chosen.get_attribute("data-id")
             chosen.click()
-            loc('.gf-engineering [data-eng-view="spatial"]').click()
             panel = loc(".gfiso-animated")
             expect(panel.locator(f'button[data-id="{part_id}"]')).to_have_attribute("aria-pressed", "true")
             toggle = panel.locator('[data-iso-animation="toggle"]')
@@ -638,7 +625,7 @@ def check(browser, url, width, theme):
             rotor_count = {"nuclear": 22, "hydro": 1, "wind": 1, "solar": 2, "sub": 0, "battery": 10}[tech]
             assert panel.locator('[data-iso-rotor]').count() == rotor_count
             if tech == "sub":
-                assert loc(".gf-engineering .engineering-scroll svg").get_attribute("viewBox") == "0 0 640 300"
+                assert loc(".gf-engineering .engineering-scroll").count() == 0, "10/K.4: az álló egyvonalas rajz kikerült"
             if tech == "battery":
                 expect(panel.locator('[data-iso-direction="discharge"]')).to_have_attribute("aria-pressed", "true")
                 panel.locator('[data-iso-direction="charge"]').click()
@@ -648,7 +635,6 @@ def check(browser, url, width, theme):
             if width == 1440:
                 snapshot(".gf-engineering", tech + "-animated")
                 p.evaluate("GFI18n.set('hu')")
-                expect(loc('.gf-engineering [data-eng-view="spatial"]')).to_have_attribute("aria-pressed","true")
                 expect(toggle).to_have_text("Animáció indítása")
                 expect(panel.locator(f'button[data-id="{part_id}"]')).to_have_attribute("aria-pressed","true")
                 if tech == "battery":
@@ -677,8 +663,6 @@ def check(browser, url, width, theme):
                 expect(current).to_have_css("opacity","0")
                 p.emulate_media(reduced_motion="reduce")
                 expect(toggle).to_be_disabled()
-            loc('.gf-engineering [data-eng-view="original"]').click()
-            assert original.locator("[data-iso-rotor], [data-iso-route]").count() == 0
             expect(loc(f'.gf-engineering button[data-id="{part_id}"]')).to_have_attribute("aria-pressed","true")
             settle()
     loc("#gfHistoryCompare input").fill("2025")
@@ -835,7 +819,8 @@ def check(browser, url, width, theme):
         assert loc("#pvSide .pv-d").count() == 1, kind
     loc('#pvSceneTypes [data-sk="nuclear"]').click()
     assert loc("#engHost").evaluate("e => !e.closest('details')"), "a műszaki rajzok nem lehetnek lenyílóban"
-    for view in ("block", "iso", "tour"):
+    assert loc('#engHost [data-view="block"]').count() == 0, "10/K.4: nincs álló séma nézet"
+    for view in ("iso", "tour"):
         btn = loc('#engHost .gf-eng-view [data-view="%s"]' % view)
         if view == "tour" and btn.count() == 0:
             Tech(loc("#engHost")).select_option("nuclear")
@@ -844,31 +829,21 @@ def check(browser, url, width, theme):
         expect(btn).to_have_attribute("aria-pressed", "true")
         settle()
 
-    # The independent technical schematic below the plant view must also
-    # retain its own mounted instance and changed controls on language change.
+    # 10/K.4: the technical drawings below the plant view are animated only; a language change keeps the chosen type and view.
     engineering = loc(".gf-engineering")
     # The desktop coverage check above reloads the document; the extra
     # overview panel starts collapsed after that reload. Open it like a user.
     if not loc(".now-extra").evaluate("e => e.open"):
         loc(".now-extra > summary").click()
     Tech(engineering).select_option("nuclear")
-    engineering.locator('[data-view="block"]').click()
-    schem = engineering.locator(".pl")
-    expect(schem.locator(".pl-dh")).to_have_text("Click an element")
-    eng_id = schem.get_attribute("id")
-    eng_variant = schem.locator('[data-v="el"]')
-    eng_slider = schem.locator('input[data-c="pct"]')
-    eng_variant.click()
-    eng_slider.press("Home")
-    eng_slider.press("ArrowRight")
-    for lang, label in (("hu", "Séma"), ("en", "Schematic")):
+    assert engineering.locator(".pl, .gfb").count() == 0, "nincs álló séma"
+    engineering.locator('[data-view="iso"]').click()
+    for lang, label in (("hu", "3D animáció"), ("en", "3D animation")):
         loc("#gfLangBtn").click()
         expect(loc("html")).to_have_attribute("lang", lang)
-        expect(engineering.locator('[data-view="block"]')).to_have_text(label)
+        expect(engineering.locator('[data-view="iso"]')).to_have_text(label)
         expect(engineering.locator('.gf-eng-types [data-tech="nuclear"]')).to_have_attribute("aria-pressed", "true")
-        expect(schem).to_have_attribute("id", eng_id)
-        expect(eng_variant).to_have_attribute("aria-pressed", "true")
-        expect(eng_slider).to_have_value("35")
+        expect(engineering.locator('[data-view="iso"]')).to_have_attribute("aria-pressed", "true")
         settle()
     p.close()
     print(width, theme, "OK", flush=True)

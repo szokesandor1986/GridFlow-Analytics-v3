@@ -33,8 +33,7 @@ def verify(browser, base, width, output):
     for value, cls, count, en_title, hu_title, compact in VIEWS:
         if value != "ccgt":
             select.select_option(value)
-        if value == "ccgt":  # the flow diagram is the default; this test covers the axonometric equipment view
-            page.locator('[data-eng-view="spatial"]').click()
+        # 10/K.4: the axonometric equipment view is the default animated view of every type (no static schematic/3D any more)
         view = page.locator("." + cls)
         view.wait_for()
         chips = view.locator("button[data-id]")
@@ -87,7 +86,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
     eng=page.locator(".gf-engineering")
     for tech in ["ccgt","nuclear","hydro","wind","solar","battery","sub"]:
         Tech(eng).select_option(tech)
-        eng.locator('[data-eng-view="spatial"]').click()
+        assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
         slider=panel.locator("[data-iso-parameter]")
         toggle=panel.locator("[data-iso-animation], [data-ccgt-animation]")
@@ -110,11 +109,18 @@ def verify_parameters(browser, base, width, theme, motion, output):
             page.evaluate("GFI18n.set('hu')")
             assert slider.input_value()=="80"
         if motion:
-            toggle.click()
-            panel.locator("svg").scroll_into_view_if_needed()
-            page.wait_for_function("document.querySelector('.ccgt-playing,.gfiso-playing')!==null")
+            # 10/K.4: the animation runs by default; the layout above may still shift, so the drawing is scrolled into view again until it plays
+            for _ in range(20):
+                panel.locator("svg").scroll_into_view_if_needed()
+                if page.evaluate("document.querySelector('.ccgt-playing,.gfiso-playing')!==null"):
+                    break
+                page.wait_for_timeout(500)
+            page.wait_for_function("document.querySelector('.ccgt-playing,.gfiso-playing')!==null", timeout=5000)
+            assert toggle.get_attribute("aria-pressed")=="true"
             toggle.click()
             assert toggle.get_attribute("aria-pressed")=="false"
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed")=="true"
         if output:
             panel.screenshot(path=output/f"parameter-{tech}-{width}-{theme}-{motion}.png",animations="disabled")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),(tech,width,theme)
