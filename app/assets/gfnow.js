@@ -239,7 +239,7 @@
       '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
-      '</header>' +
+      '<div class="dt-pano" id="dtPano"></div></header>' +
       '<div class="watch panel" id="nowWatch" data-state="pending" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div>' +
       '<p class="data-note" id="nowDataNote" role="status" data-i18n-ignore hidden></p>' +
       '<section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section>' +
@@ -252,7 +252,7 @@
       '<details class="panel now-extra"><summary>További elemzések: rendszerállapot, összetevők, napi lefolyás</summary>' +
       '<details class="panel now-detail"><summary id="nowDetailTitle">Részletes rendszerállapot</summary><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></details>' +
       '<section class="panel now-system-panel" aria-labelledby="nowSystemTitle"><h2 id="nowSystemTitle">A rendszer összetevői</h2><details class="now-more"><summary>Termelés és beépített teljesítmény technológiánként</summary><p class="now-detail-note" id="nowMixNote"></p><div class="now-mix" id="nowMix"></div></details></section>' +
-      '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><div id="nowEnergySummary" class="now-energy-summary"></div><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div id="nowRelations"></div><div id="nowBattery"></div><div id="nowCorrelation"></div></section>' +
+      '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div id="nowRelations"></div><div id="nowBattery"></div><div id="nowCorrelation"></div></section>' +
       '</details></div>';
     host.querySelector(".now-extra").addEventListener("toggle", function () { root.dispatchEvent(new Event("resize")); }, { signal: controller.signal });
     root.GFPlants3.shared().then(function (S) { if (!controller.signal.aborted) build(host, S, controller.signal); });
@@ -269,18 +269,13 @@
     var freq = m && m.freq ? m.freq : root.GFSystem && root.GFSystem.latestFreq ? root.GFSystem.latestFreq(F) : null;
     var flowNet = m ? null : N.latestNet(D, nowMs);
     var rows = [];
-    function row(label, sub, val, unit) { rows.push('<div><dt>' + esc(label) + (sub ? "<small>" + esc(sub) + "</small>" : "") + '</dt><dd' + (val == null ? ' class="nd"' : "") + ">" + (val == null ? "nincs adat" : esc(val) + "<small>" + esc(unit) + "</small>") + "</dd></div>"); }
-    if (m) {
-      row("Fogyasztás", "mért, ENTSO-E", num(m.load) ? f0(m.load) : null, "MW");
-      row("Termelés", m.genComplete ? "mért, mind a 8 csoport" : "közölt csoportok: " + m.genN + "/8; hiányzó ≠ nulla", m.genN ? f0(m.genTotal) : null, "MW");
-      row(!m.netComplete ? "Közölt nettó határáramlás" : m.net < 0 ? "Nettó export" : "Nettó import", m.netComplete ? "fizikai áramlás, minden határ" : "csak a közlő határok", m.net != null ? f0(m.netComplete ? Math.abs(m.net) : m.net) : null, "MW");
-    } else {
-      row("Fogyasztás", "az ENTSO-E most nem közli", null, "MW");
-      row("Termelés", "az ENTSO-E most nem közli", null, "MW");
-      row(flowNet && flowNet.net < 0 ? "Nettó export" : "Nettó import", flowNet ? "fizikai áramlás, " + hm.format(new Date(flowNet.ts)) : "nincs teljes óra", flowNet ? f0(Math.abs(flowNet.net)) : null, "MW");
-    }
+    function row(label, sub, val, unit) { rows.push('<div class="nk-price"><dt>' + esc(label) + (sub ? "<small>" + esc(sub) + "</small>" : "") + '</dt><dd' + (val == null ? ' class="nd"' : "") + ">" + (val == null ? "nincs adat" : esc(val) + "<small>" + esc(unit) + "</small>") + "</dd></div>"); }
+    // 10/K: a fejlécben a napi összesítő kártyák állnak (fogyasztás, termelés, nap, szél, nettó import/export a kiválasztott napra); az aktuális órát a rajz és a Rendszerkép mutatja.
+    // Az aktuális day-ahead ár kártyaként marad az utolsó helyen.
     row("Day-ahead ár (HU)", price ? "HUPX/ENTSO-E, " + hm.format(new Date(price.ts)) : "ENTSO-E", price ? nfmt(2, 2).format(price.v) : null, "€/MWh");
-    host.querySelector("#nowNums").innerHTML = rows.join("");
+    var priceCard = rows.join("");
+    var nowNums = host.querySelector("#nowNums");
+    nowNums.innerHTML = '<div class="nk-wait"><dt>Napi adatok betöltése…</dt><dd class="nd">–</dd></div>' + priceCard;
     // Operational values must remain exact throughout rendering; no numeric count-up.
     var when = host.querySelector("#nowWhen");
     function overview() {
@@ -316,16 +311,9 @@
         timeItem(tr("Adat időszaka", "Data period"), period, minutes > 210 || minutes < 0 ? "lag" : "") +
         timeItem(tr("Gyűjtőfutás indulása", "Collection run started"), collected, "") +
         timeItem(tr("Forráskésés a futáskor", "Source delay at run"), sourceLag, "") + "</dl>";
-      // Reformat actual numeric values, not previously formatted text, on language changes.
-      const kpiValues = m ? [
-        num(m.load) ? f0(m.load) : null,
-        m.genN ? f0(m.genTotal) : null,
-        m.net != null ? f0(m.netComplete ? Math.abs(m.net) : m.net) : null,
-        price ? nfmt(2, 2).format(price.v) : null
-      ] : [null, null, flowNet ? f0(Math.abs(flowNet.net)) : null, price ? nfmt(2, 2).format(price.v) : null];
-      host.querySelectorAll("#nowNums dd").forEach(function (dd, i) {
-        if (kpiValues[i] != null && dd.firstChild?.nodeType === 3) dd.firstChild.nodeValue = kpiValues[i];
-      });
+      // Reformat the actual numeric price, not previously formatted text, on language changes.
+      const priceDd = host.querySelector("#nowNums .nk-price dd");
+      if (price && priceDd && priceDd.firstChild?.nodeType === 3) priceDd.firstChild.nodeValue = nfmt(2, 2).format(price.v);
       const kpi = host.querySelector("#nowNums > div:last-child dt small");
       if (kpi) {
         const hour = price && price.stepMinutes === 15 && root.GFDay
@@ -369,8 +357,8 @@
     detail.innerHTML = dr.join("");
     host.querySelector("#nowDetailTime").textContent = m ? "Számított mutatók • " + dhm.format(new Date(m.ts)) + " (budapesti idő) • " + m.genN + "/8 termelési csoport, " + m.netKnown + "/7 határ" + (S.demo ? " • DEMO" : "") : "A számításokhoz nincs megfelelő pillanatkép.";
 
-    // 10/J.7: a fejléc-panoráma (GFPano) innen kikerült: ugyanazt a termelési összetételt mutatta, mint az animált „Egy nap mozgásban” jelenet és a Rendszerkép.
-    // A műszaki rajzok (séma, 3D, vezetett animáció) az Erőművek fejezetben vannak (#engHost, gfengineering.js).
+    // ---- fejléc-panoráma: szemléltető rajz a pillanatkép órájának termeléséből (animált erőművek és az értékek; 10/K: visszakerült a négy mutatókártya helyett)
+    if (root.GFPano) { var pn = host.querySelector("#dtPano"); root.GFPano.mount(pn, m, { when: m ? dhm.format(new Date(m.ts)) : "" }); if (root.GFQ && root.GFQ.pauseOffscreen) root.GFQ.pauseOffscreen(pn); }
 
     // ---- technológiai teljesítmények, azonos pillanatkép
     var mix = host.querySelector("#nowMix");
@@ -418,16 +406,23 @@
         renderBattery(host.querySelector("#nowBattery"), day, storageOpts, selectComplete, S.demo);
         var actualCount=day.load.actual.filter(num).length;
         note.textContent = sel.value+" • "+day.n+"/"+expected+tr(" órás időpont, "," hourly slots, ")+actualCount+tr(" közölt fogyasztási érték"," reported load values")+(day.n<expected||actualCount<expected?tr(" • Részleges nap"," • Partial day"):"")+tr(" • Órás adatok • budapesti idő • hiányzó érték: megszakított görbe • ár: órás átlag"," • Hourly data • Budapest time • missing values: gaps • price: hourly average") + (S.demo ? " • DEMO" : "");
-        var energy=root.GFDay.energySummary(day), eh=host.querySelector("#nowEnergySummary");
-        eh.replaceChildren();
-        eh.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:12px 0";
-        [[tr("Fogyasztás","Consumption"),energy.load],[tr("Napenergia","Solar energy"),energy.solar],[tr("Szélenergia","Wind energy"),energy.wind],[tr("Nettó importórák energiája","Energy in net import hours"),energy.netImport],[tr("Nettó exportórák energiája","Energy in net export hours"),energy.netExport],[tr("Negatív árú órák","Negative-price hours"),{mwh:energy.negativePrice.valid?energy.negativePrice.n:null,n:energy.negativePrice.valid,hours:true}]].forEach(function(pair){
-          var card=document.createElement("div");card.style.cssText="border:1px solid var(--grid);border-radius:8px;padding:12px;min-width:0";
-          var label=document.createElement("div");label.textContent=pair[0];
-          var value=document.createElement("strong");value.style.cssText="display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;margin:6px 0";value.textContent=pair[1].mwh===null?"—":f0(pair[1].mwh)+(pair[1].hours?" h":" MWh");
-          var coverage=document.createElement("small");coverage.textContent=pair[1].n+"/"+expected+tr(" érvényes óra"," valid hours")+(pair[1].n!==expected?tr(" · részleges"," · partial"):"");
-          card.append(label,value,coverage);eh.append(card);
-        });
+        // 10/K: a napi összesítő kártyák a fejlécben (korábban a zárt „További elemzések” lenyílóban voltak). Csak egyedi, érvényes órás értékek összege; hiányzó ≠ nulla: a hiányzó óra nem kerül az összegbe, a kártya „nincs adat”-ot ír.
+        var energy=root.GFDay.energySummary(day);
+        var dayCard=function(label,q,unit){
+          var val=q.mwh===null||q.mwh===undefined?null:f0(q.mwh);
+          return '<div class="nk-day"><dt>'+esc(label)+'<small>'+esc(sel.value+" · "+q.n+"/"+expected+tr(" érvényes óra"," valid hours")+(q.n!==expected?tr(" · részleges"," · partial"):""))+'</small></dt><dd'+(val===null?' class="nd"':"")+'>'+(val===null?esc(tr("nincs adat","no data")):esc(val)+"<small>"+esc(unit)+"</small>")+"</dd></div>";
+        };
+        var mixNow=root.GFDay.generationSummary(day);
+        var numsHost=host.querySelector("#nowNums");
+        numsHost.querySelectorAll(".nk-day,.nk-wait").forEach(function(e){e.remove();});   // az ár kártya marad, a nyelvváltás utáni feliratát az overview() állítja
+        numsHost.insertAdjacentHTML("afterbegin",[
+          dayCard(tr("Napi fogyasztás","Daily consumption"),energy.load,"MWh"),
+          dayCard(tr("Napi termelés (mind a 8 csoport)","Daily generation (all 8 groups)"),{mwh:mixNow.commonTotal,n:mixNow.commonHours},"MWh"),
+          dayCard(tr("Napenergia","Solar energy"),energy.solar,"MWh"),
+          dayCard(tr("Szélenergia","Wind energy"),energy.wind,"MWh"),
+          dayCard(tr("Nettó import (órák energiája)","Net import (energy of import hours)"),energy.netImport,"MWh"),
+          dayCard(tr("Nettó export (órák energiája)","Net export (energy of export hours)"),energy.netExport,"MWh"),
+          dayCard(tr("Negatív árú órák","Negative-price hours"),{mwh:energy.negativePrice.valid?energy.negativePrice.n:null,n:energy.negativePrice.valid},"h")].join(""));
         var mix=root.GFDay.generationSummary(day), mh=host.querySelector("#nowGenerationSummary");
         mh.replaceChildren();
         var mt=document.createElement("h3");mt.textContent=tr("Napi termelési szerkezet","Daily generation mix");mh.append(mt);

@@ -27,7 +27,6 @@ def verify(browser, base, width, theme, motion, output):
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
-    eng.locator('button[data-view="block"]').click()
     Tech(eng).select_option("solar")
     sd = eng.locator(".sd")
     sd.locator(".sd-svg path").first.wait_for(timeout=15000)

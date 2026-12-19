@@ -121,7 +121,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [gfiso, gfblock, gfsolarday, gfrendszer, gfhero, gfoutlook, gftour, map_replay]
+        test: [gfiso, gfsolarday, gfrendszer, gfhero, gfoutlook, gftour, map_replay]
     steps:
       - uses: actions/checkout@v4
         with:

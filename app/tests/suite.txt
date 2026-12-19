@@ -106,7 +106,6 @@ browser   tests/test_pages.py      # mind a különálló oldalak; ISMERT tervez
 # --- ci-yaml: a workflow-ban futnak
 ci-yaml   tests/browser_gridflow.py   # CI job: browser (saját lépés)
 ci-yaml   tests/browser_gfiso.py   # CI job: engineering-browser (matrix)
-ci-yaml   tests/browser_gfblock.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gfsolarday.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gfrendszer.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gfhero.py   # CI job: engineering-browser (matrix)

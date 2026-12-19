@@ -250,7 +250,7 @@
   }
 
   function deltas(host, m, prev) {
-    var d = P.delta(m, prev), cards = host.querySelectorAll("#nowNums > div");
+    var d = P.delta(m, prev), cards = host.querySelectorAll("#nowNums > .nk-live");   // 10/K: a napi összesítő kártyákon nincs óránkénti változás; csak az aktuális órát mutató kártyákon
     [d.load, d.gen, d.net].forEach(function (v, i) {
       var card = cards[i];
       if (!card) return;

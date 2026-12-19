@@ -535,6 +535,10 @@
     "Európa: árak, termelés és trendek": "Europe: prices, generation and trends",
     "55 zóna, havi trendek, napenergia, kacsagörbe": "55 zones, monthly trends, solar power and the duck curve",
     "Határkeresztező áramlások részletesen": "Cross-border flows in detail",
+    "Ár és határok": "Prices and borders",
+    "Piac nézetei": "Market views",
+    "Az európai nézet betöltése…": "Loading the European view…",
+    "Európa": "Europe",
     "határonként, egyvonalas séma": "By border, with a single-line diagram",
     "Töltöttség gázévenként": "Storage fullness by gas year",
     "A gázév október 1-jén kezdődik és szeptember 30-án ér véget. A görbék a tározók töltöttségét (a munkagáz-kapacitás százalékában) mutatják a gázév napjai szerint, így egy adott nap értéke közvetlenül összevethető a korábbi évekével.": "The gas year runs from 1 October to 30 September. The curves compare storage fullness, as a percentage of working gas capacity, for the same calendar date across gas years.",
@@ -1030,9 +1034,9 @@
     "A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat a térképen, a listán vagy az alábbi gombokkal választhatsz.":
       "The diagram shows the selected plant (Paks by default). Select another plant from the map, the list or the buttons below. See the diagram for the data used to drive motion.",
     "Erőműtípus a rajzhoz": "Plant type for the diagram",
-    "Erőműtípusok működése: séma, 3D rajz, animáció": "How each plant type works: schematic, 3D drawing, animation",
-    "Válassz típust a gombokkal, majd nézetet: a séma, a térhatású (3D) rajz és a vezetett animáció külön-külön is megnyitható. Elvi rajzok, nem mérési adat és nem valós kapcsolási állapot.":
-      "Pick a type with the buttons, then a view: the schematic, the axonometric (3D) drawing and the guided animation can each be opened on their own. Conceptual drawings, not measured data and not an actual switching state.",
+    "Erőműtípusok működése: animáció": "How each plant type works: animation",
+    "Válassz típust a gombokkal: a térhatású (3D) rajz mozog, a vezetett animáció pedig lépésről lépésre mutatja a működést. Elvi rajzok, nem mérési adat és nem valós kapcsolási állapot.":
+      "Pick a type with the buttons: the axonometric (3D) drawing is animated, and the guided animation shows the operation step by step. Conceptual drawings, not measured data and not an actual switching state.",
     "Mennyit mutat a térkép az országos kapacitásból?": "How much national capacity is mapped?",
     Típus: "Type",
     "ENTSO-E beépített, MW": "ENTSO-E installed, MW",

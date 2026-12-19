@@ -93,7 +93,8 @@ def main():
         # --- Most: kulcsszámok, egy térkép, határáramlások, erőművek, figyelő sor
         pg.wait_for_timeout(1500)
         check(pg.evaluate("document.querySelectorAll('#most h1').length") == 1 and "villamosenergia" in pg.evaluate("document.querySelector('#most h1').textContent"), "Most: egyetlen főcím")
-        check(pg.evaluate("document.querySelectorAll('header #nowNums > div').length") == 4, "Most: négy kulcsszám a fejlécpanelben (fogyasztás, termelés, nettó import/export, ár)")
+        check(pg.evaluate("document.querySelectorAll('header #nowNums > .nk-day').length") == 7 and pg.evaluate("document.querySelectorAll('header #nowNums > .nk-price').length") == 1, "Most: hét napi összesítő kártya és az aktuális ár a fejlécpanelben (10/K)")
+        check(pg.evaluate("document.querySelectorAll('header #dtPano svg').length") >= 1, "Most: az animált panoráma a fejlécben van (10/K)")
         check(pg.evaluate("document.querySelectorAll('#nowMap svg.gm-svg').length") == 1, "Most: egyetlen térkép")
         check(pg.evaluate("document.querySelectorAll('#nowMap .gm-flow').length") >= 5, "Most: a határáramlások nyilai rajzolva (%d)" % pg.evaluate("document.querySelectorAll('#nowMap .gm-flow').length"))
         nP = pg.evaluate("document.querySelectorAll('#nowMap .gm-p').length")
@@ -158,6 +159,19 @@ def main():
         pg.evaluate("document.getElementById('piac').scrollIntoView()"); pg.wait_for_timeout(1000)
         nrank = pg.evaluate("document.querySelectorAll('#prHost .mk-rank li').length")
         check(pg.evaluate("document.querySelectorAll('#prHost .gm-svg').length") == 1 and nrank >= 6, "Piac: zónaár-térkép és az országok ár szerinti rangsora (%d sor, legalább a hat demo-zóna)" % nrank)
+
+        # 10/K.3: az árkép teljes szélességű (akkora, mint az Európa-fül térképe), alapból a jelenlegi órát mutatja, a címblokk nincs
+        mw = pg.evaluate("document.querySelector('#prHost #pmMap').getBoundingClientRect().width")
+        check(mw >= 1000, "Piac: az árkép teljes szélességű (%d px)" % mw)
+        check(pg.evaluate("document.querySelectorAll('#piac .gh, #piac [data-hero=piac]').length") == 0, "Piac: nincs „Ár és áramlás a határokon” hero-blokk")
+        check("13:00" in pg.evaluate("document.querySelector('#pmWhen').textContent") and "nov. 23" in pg.evaluate("document.querySelector('#pmWhen').textContent").lower(), "Piac: alapból a jelenlegi óra áll beállítva (a demó „most” = nov. 23. 13:20 → 13:00-s óra)")
+        check(pg.evaluate("document.querySelector('#tabPiacHu').getAttribute('aria-selected')") == "true" and pg.evaluate("document.getElementById('piacEu').hidden"), "Piac: két fül, alapból az Ár és határok")
+        check(pg.evaluate("document.querySelectorAll('#piac details.mod-fold > summary').length") == 2, "Piac: az Európa már nem lenyíló (külön fül)")
+        pg.locator("#tabPiacEu").click(); pg.wait_for_timeout(5000)
+        check(pg.evaluate("!document.getElementById('piacEu').hidden && document.getElementById('piacHu').hidden"), "Piac: az Európa fül megnyílik, az Ár és határok elrejtőzik")
+        ew = pg.evaluate("(()=>{const m=document.querySelector('#piacEu #cFmap');return m?m.getBoundingClientRect().width:0})()")
+        check(ew >= 600, "Piac/Európa: az európai térkép látszik, nincs becsukva (%d px)" % ew)
+        pg.locator("#tabPiacHu").click(); pg.wait_for_timeout(300)
 
         # --- a részletes modulok nyitáskor betöltődnek
         scroll_all(pg)

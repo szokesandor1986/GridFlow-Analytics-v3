@@ -167,7 +167,7 @@
   <section id="eromuvek" class="spa-sec" aria-labelledby="h-eromuvek">
     <header class="sec-head"><h2 id="h-eromuvek">Erőművek</h2><p class="sec-sub">Minden erőműtípus egy térképen: ki termel most, mennyit, és mit tudunk az egységeiről.</p></header>
     <div id="pvHost"><p class="hint">Az erőművek betöltése…</p></div>
-    <header class="sub-head" id="engHead"><h3>Erőműtípusok működése: séma, 3D rajz, animáció</h3><p class="sec-sub">Válassz típust a gombokkal, majd nézetet: a séma, a térhatású (3D) rajz és a vezetett animáció külön-külön is megnyitható. Elvi rajzok, nem mérési adat és nem valós kapcsolási állapot.</p></header>
+    <header class="sub-head" id="engHead"><h3>Erőműtípusok működése: animáció</h3><p class="sec-sub">Válassz típust a gombokkal: a térhatású (3D) rajz mozog, a vezetett animáció pedig lépésről lépésre mutatja a működést. Elvi rajzok, nem mérési adat és nem valós kapcsolási állapot.</p></header>
     <div id="engHost" class="panel eng-host" data-gf-engineering></div>
     <header class="sub-head"><h3>Kiesések és korlátozások</h3><p class="sec-sub">Bejelentett erőművi kapacitáskiesések, korlátozások és várható visszatérési időpontok. A bejelentett tervezett és nem tervezett kiesések az ENTSO-E és a HUPX közléseiből.</p></header>
     <div class="net" id="net">
@@ -202,15 +202,22 @@
 
   <section id="piac" class="spa-sec" aria-labelledby="h-piac">
     <header class="sec-head"><h2 id="h-piac">Piac és határok</h2><p class="sec-sub">Mennyibe kerül a villamos energia Magyarországon és a szomszédos zónákban, és mennyi lép át a határokon.</p></header>
+    <div class="sec-tabs" role="tablist" aria-label="Piac nézetei">
+      <button type="button" role="tab" id="tabPiacHu" aria-selected="true" aria-controls="piacHu">Ár és határok</button>
+      <button type="button" role="tab" id="tabPiacEu" aria-selected="false" aria-controls="piacEu" tabindex="-1">Európa</button>
+    </div>
+    <div id="piacHu" role="tabpanel" aria-labelledby="tabPiacHu">
     <header class="sub-head"><h3>Day-ahead ár Európában és a magyar határokon</h3></header>
     <div id="prHost"><p class="hint">Az árak betöltése…</p></div>
     <section id="gfPriceCal" data-i18n-ignore hidden></section>
-    <details class="mod-fold"><summary>Európa: árak, termelés és trendek<small>55 zóna, havi trendek, napenergia, kacsagörbe</small></summary>
-      <div class="mod" data-notitle data-hide="#cFmap" data-nav data-src="europa.html"></div></details>
     <details class="mod-fold"><summary>Határkeresztező áramlások részletesen<small>határonként, egyvonalas séma</small></summary>
       <div class="mod" data-notitle data-hide="#heroCard,#cHuPrice,#schCard" data-src="hatarok.html"></div></details>
     <details class="mod-fold"><summary>Nemzetközi összehasonlítás<small>országok táblázata és rangsora</small></summary><div class="mod" data-notitle data-src="nemzetkozi.html"></div></details>
     <section id="gfOutlook" data-i18n-ignore hidden></section>
+    </div>
+    <div id="piacEu" role="tabpanel" aria-labelledby="tabPiacEu" hidden>
+      <div class="mod" data-notitle data-nav data-src="europa.html"><p class="hint">Az európai nézet betöltése…</p></div>
+    </div>
   </section>
 
   <section id="idojaras" class="spa-sec" aria-labelledby="h-idojaras">
@@ -388,6 +395,27 @@
       GFCnec.mount(host, { J: J, nowMs: demo && J && J.generated_utc ? Date.parse(J.generated_utc) : Date.now(), demo: demo, map: map, detail: $("#netDetail") });
       if (!J) $("#net").classList.add("net-nocn");
     });
+  });
+  // 10/K.3: a Piac és határok fejezet két füle (Ár és határok / Európa); a rejtett fül modulja az első megnyitáskor tölt be
+  run("piacTabs", function () {
+    var tabs = [].slice.call(document.querySelectorAll("#piac .sec-tabs [role=tab]"));
+    function show(t, focus) {
+      tabs.forEach(function (b) {
+        var on = b === t; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
+        var pn = document.getElementById(b.getAttribute("aria-controls")); if (pn) pn.hidden = !on;
+        if (on && pn) pn.dispatchEvent(new Event("gf-tab-show"));
+      });
+      if (focus) t.focus();
+      window.dispatchEvent(new Event("resize"));      // a most láthatóvá váló ábrák méretüket újra mérik
+    }
+    tabs.forEach(function (b, i) {
+      b.addEventListener("click", function () { show(b); });
+      b.addEventListener("keydown", function (e) {
+        var k = e.key, j = k === "ArrowRight" ? (i + 1) % tabs.length : k === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : -1;
+        if (j >= 0) { e.preventDefault(); show(tabs[j], true); }
+      });
+    });
+    if (location.hash === "#europa") show(tabs[1]);
   });
   run("prHost", function () { GFMarket3.mount($("#prHost")).then(function (okk) { if (!okk) GFNow.mountPrices($("#prHost")); }, function () { GFNow.mountPrices($("#prHost")); }); });
 })();

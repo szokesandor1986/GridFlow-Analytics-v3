@@ -86,6 +86,10 @@ def audit(browser, args):
     tokens_before = page.evaluate(read_tokens, GLOBAL_TOKENS)
     # Open only visible disclosure content; then explicitly ensure every section.
     page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
+    # 10/K.3: az Európa a Piac fejezet külön füle; a rejtett fül az első megnyitáskor tölt, ezért egyszer megnyitjuk, majd visszaváltunk
+    page.evaluate("() => { document.getElementById('tabPiacEu').click(); }")
+    page.wait_for_function("() => document.querySelector('#piacEu #mapChart') !== null", timeout=30000)
+    page.evaluate("() => { document.getElementById('tabPiacHu').click(); }")
     for sec in SECTIONS:
         page.evaluate("id => GFSpa.ensure(id)", sec)
     page.evaluate("() => Promise.all(document.querySelectorAll('.mod[data-src]') ? [...document.querySelectorAll('.mod[data-src]')].map(m=>m.__mounted) : [])")
@@ -112,6 +116,11 @@ def audit(browser, args):
     page.evaluate("() => { const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='false') m.click(); document.querySelectorAll('.nav-more details, .now-extra').forEach(d=>d.open=true); }")
     lang = page.evaluate("GFI18n.language")
     records = page.evaluate(JS)
+    # 10/K.3: az Európa fül tartalma csak a fül megnyitása után látható; ezt is auditáljuk (csak a fül saját rekordjait fűzzük hozzá)
+    page.evaluate("() => document.getElementById('tabPiacEu').click()")
+    page.wait_for_timeout(1500)
+    records += [r for r in page.evaluate(JS) if r["module"] == "europa.html"]
+    page.evaluate("() => document.getElementById('tabPiacHu').click()")
     installed_type_labels = page.locator('#eromuvek .mod[data-src="eromuvek.html"] #instTbl tbody td:first-child').all_text_contents()
     expected_types = {
         "en": ["Solar", "Fossil gas", "Nuclear", "Fossil brown coal/lignite", "Wind onshore", "Hydro Run-of-River"],

@@ -151,6 +151,7 @@
     var M = root.GFMap, ts = E.ts, n = ts.length, names = E.names || {}, pairs = Array.isArray(E.flows) ? E.flows : [];
     var nowMs = demo && E.generated_utc ? Date.parse(E.generated_utc) : Date.now(), i0 = P.idxOfTs(ts, nowMs); if (i0 < 0) i0 = 0;
     var st = { tab: "price", i: i0, sel: "HU", playing: false, now: P.currentIdx(ts, nowMs) };
+    if (st.now >= 0) st.i = st.now;   // 10/K.3: alapból a jelenlegi (futó) óra értékei; ha az utolsó ár már régi, az utolsó közölt óra marad
     var theme = function () { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; };
     var cname = function (c) { return translate(c === "DE" ? "Németország" : c === "IT" ? "Olaszország" : c === "LU" ? "Luxemburg" : (names[c] || c)); };
     const dtEn = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/Budapest",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
