@@ -3,6 +3,13 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-19 · v3 előnézet frissítve (`4327c8d`), 10/G és 10/F élesítve az előnézeten
+
+- **Jóváhagyás:** a tulajdonos 2026-12-19-én a chatben kifejezetten engedélyt adott a #14-es pull request beolvasztására és az előnézet újraépítésére („csináljuk, kapsz engedélyt mindenre”). A `main` ágba nem olvasztottam be semmit.
+- **Lépések:** PR #14 (`development/v3-konszolidacio` → `development/v3-source-port`), a PR ellenőrzése (V3 review checks) 16/16 zöld; beolvasztva, a merge commit `4327c8d`; a „GridFlow v3 – csak olvasható előnézet” futás `50475535867` (push): `build` és `deploy` sikeres.
+- **Ellenőrzés az élő előnézeten (valós adat, böngészőből olvasva):** a `status.json` `generated_utc` értéke 2026-12-19T09:52:32Z (előtte 2026-12-18T16:03:26Z); a fejezetsorrend `most, halozat, eromuvek, piac`; az „Mikor olcsó a villamos energia?” panel látszik, `data-pc-state="none"`, a szöveg kimondja, hogy mára nincs közzétett magyar ár az ENTSO-E-ben, rács nincs, nulla ár nincs; az Erőműtípus-gombsor 9 gombot ad. **Nem ellenőriztem:** a futás `gridflow-browser-audit` artefaktumát (a letöltési cím innen nem érhető el), a build-napló nem tartalmazza a szkript soronkénti kimenetét a keresett formában.
+- **Fennmaradó teendő:** külső időzítő és token (tulajdonos); ha az ENTSO-E közli a hiányzó árat, a következő gyűjtés után a rács magától megjelenik.
+
 ### 2026-12-19 · 10/G – A preview és az adatfrissítés stabilizálása (futások 50389718728, 50420028362, 50450723651)
 
 - **Probléma:** a „GridFlow v3 – csak olvasható előnézet” három egymás utáni építése (2026-12-18 21:14, 2026-12-19 00:42 és 05:47 UTC, mind `b3b80f4`, a `build` feladat) ugyanazzal bukott: `locator('#nowPriceClock .pc-grid') … Timeout 60000ms`. A `deploy` kimaradt, ezért a v3 előnézet adata 2026-12-18 16:03 UTC-n ragadt (2026-12-19 09:43 UTC-kor 17,7 órás, miközben a v2 8 perces).
