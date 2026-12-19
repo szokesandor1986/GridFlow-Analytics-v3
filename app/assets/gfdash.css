@@ -407,7 +407,7 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 @media(max-width:850px){.gaslink-grid,.gaslink-stats{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.gaslink{padding:10px}}
 
-.spa-now .dash-kpis>div:nth-child(-n+3){border-top:2px solid var(--brass)}
+.spa-now .dash-kpis>.nk-day{border-top:2px solid var(--brass)}
 /* 10/B.1: a négy kulcsszám a fejlécpanelben, a panoráma fölött, hogy az első képernyőn látsszon. A frekvencia a fejléc saját mutatója. */
 .spa-now .dash-top .dash-kpis{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
 .spa-now .dash-top .dash-kpis>div{min-width:0;padding:8px 12px}

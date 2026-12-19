@@ -93,7 +93,8 @@ def main():
         # --- Most: kulcsszámok, egy térkép, határáramlások, erőművek, figyelő sor
         pg.wait_for_timeout(1500)
         check(pg.evaluate("document.querySelectorAll('#most h1').length") == 1 and "villamosenergia" in pg.evaluate("document.querySelector('#most h1').textContent"), "Most: egyetlen főcím")
-        check(pg.evaluate("document.querySelectorAll('header #nowNums > div').length") == 4, "Most: négy kulcsszám a fejlécpanelben (fogyasztás, termelés, nettó import/export, ár)")
+        check(pg.evaluate("document.querySelectorAll('header #nowNums > .nk-day').length") == 7 and pg.evaluate("document.querySelectorAll('header #nowNums > .nk-price').length") == 1, "Most: hét napi összesítő kártya és az aktuális ár a fejlécpanelben (10/K)")
+        check(pg.evaluate("document.querySelectorAll('header #dtPano svg').length") >= 1, "Most: az animált panoráma a fejlécben van (10/K)")
         check(pg.evaluate("document.querySelectorAll('#nowMap svg.gm-svg').length") == 1, "Most: egyetlen térkép")
         check(pg.evaluate("document.querySelectorAll('#nowMap .gm-flow').length") >= 5, "Most: a határáramlások nyilai rajzolva (%d)" % pg.evaluate("document.querySelectorAll('#nowMap .gm-flow').length"))
         nP = pg.evaluate("document.querySelectorAll('#nowMap .gm-p').length")

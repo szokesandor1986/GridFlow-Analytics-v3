@@ -3,6 +3,17 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-19 · 10/K – Az előnézet alapján kért átalakítások (fejléc-rajz, napi kártyák, Rendszerkép, Piac, erőműtípusok)
+
+- **Ág és író:** `development/v3-felulet` (a `development/v3-source-port` 10/J-s állapotából, `9b9a105`). Egy író: én. A `main` és a v2 érintetlen.
+- **Tulajdonosi kérés (2026-12-19, az élő előnézet képernyőképe után):** a régi animált fejléc-rajz kerüljön vissza a négy mutatókártya helyett; a napi fogyasztás és termelés kártyaként látsszon; a Rendszerkép mindig menjen vezérlők nélkül; a Piac árképe nagyobb és az aktuális értéket mutassa; a „Ár és áramlás a határokon” cím fölösleges; az Európa külön fülre kerüljön, nyitott térképpel; az erőműtípusoknál csak az animált nézet maradjon.
+- **Probléma:** a napi összesítő (fogyasztás, termelés, nap, szél, nettó import/export, negatív árú órák) a zárt „Napon belüli teljesítmény és ár” lenyílóban volt, ezért nem látszott; a fejlécben a négy aktuális érték kártya ismételte azt, amit a rajz és a Rendszerkép is mutat.
+- **Javaslat és miért:** a fejléc kártyasora a napi összesítő lesz (hét kártya a kiválasztott napra) és az aktuális day-ahead ár; a 10/J.7-ben kivett panoráma (`GFPano`) visszakerül alá. Így az aktuális órás értékek a rajzon vannak, a napi energiák kártyán.
+- **Tényleges változás:**
+  - 10/K.1: `gfnow.js` – `#dtPano` + `GFPano.mount` vissza a fejlécbe; a `#nowNums` a `drawDay()` után hét `.nk-day` kártyát kap (napi fogyasztás, napi termelés mind a 8 csoportból, napenergia, szélenergia, nettó import- és exportórák energiája, negatív árú órák) és az aktuális day-ahead árat (`.nk-price`). Minden kártya kiírja az érvényes órák számát (`n/24`) és a „részleges” jelzést; hiányzó érték „nincs adat”, nem nulla. A régi `#nowEnergySummary` blokk kikerült a lenyílóból (a napi termelési szerkezet marad). `gfpulse.js` – az „1 óra alatt” változássor csak az aktuális órás (`.nk-live`) kártyákra kerül, a napi összegekre nem (az félrevezető lett volna). `gfdash.css` – a napi kártyák arany felső sávot kapnak.
+- **Teszt és határ:** `test_spa.py` (hét napi + egy ár kártya, panoráma a fejlécben), `browser_gridflow.py` (ugyanez, a napi kártyák száma és „valid hours” felirata EN-ben), `test_gfpano.js` (a gfnow mountolja a panorámát) – állítás nem gyengült, a régi „négy kártya” állítás helyét a pontosabb új vette át. A napi kártyák a **kiválasztott** napra szólnak; a demo adat napja részleges (13/24 óra), ez a kártyán látszik.
+- **Következő feladat:** 10/K.2 Rendszerkép vezérlők nélkül, 10/K.3 Piac árkép + Európa-fül, 10/K.4 erőműtípusok csak animációval.
+
 ### 2026-12-19 · 10/J – Felületi konszolidáció: rövidebb oldal, látható rendkívüli jelzés, kompakt időadatok
 
 - **Ág és írók:** `development/v3-felulet` (a `development/v3-konszolidacio` 10/I.5 állapotából indul, `4381d42` beolvasztva). Egy ágon egy író: ezen az ágon én írok, a `development/v3-konszolidacio` ágon az asztali Claude Code csak ellenőriz. A `main` és a v2 változatlan.

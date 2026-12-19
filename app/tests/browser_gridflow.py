@@ -251,8 +251,10 @@ def check(browser, url, width, theme):
         else:
             assert rz_y < 800, rz_y
         assert loc("#nowMap").bounding_box()["y"] > rz_y
-    # 10/B.1: a négy kulcsszám a fejlécpanelben van; asztali nézetben teljesen az első képernyőn.
-    assert loc("header.dash-top #nowNums > div").count() == 4
+    # 10/K: a fejlécpanelben a hét napi összesítő kártya és az aktuális day-ahead ár áll, alatta az animált panoráma; asztali nézetben a kártyák az első képernyőn.
+    assert loc("header.dash-top #nowNums > .nk-day").count() == 7
+    assert loc("header.dash-top #nowNums > .nk-price").count() == 1
+    assert loc("header.dash-top #dtPano svg").count() >= 1
     if width == 1440:
         p.evaluate("window.scrollTo(0,0)")
         kpis = loc("#nowNums").bounding_box()
@@ -287,14 +289,14 @@ def check(browser, url, width, theme):
     assert "Rendszermérleg" in loc("#nowWhen").inner_text()
     assert "Frekvencia" in loc("#dtFreq .dt-fl").inner_text()
     assert "közös óra" in loc("#nowSolarValue").inner_text()
-    assert "érvényes óra" in loc("#nowEnergySummary").inner_text()
+    assert "érvényes óra" in loc("#nowNums").inner_text()
     assert "Napi termelési szerkezet" in loc("#nowGenerationSummary").inner_text()
     assert "névleges" in loc("#nowMap .gm-p").first.get_attribute("aria-label").lower()
     p.evaluate("GFI18n.set('en')")
     settle()
     assert loc("#nowWatch .fg-how").evaluate("d=>d.open")
-    assert loc("#nowEnergySummary > div").count() == 6
-    assert "valid hours" in loc("#nowEnergySummary").inner_text()
+    assert loc("#nowNums > .nk-day").count() == 7
+    assert "valid hours" in loc("#nowNums").inner_text()
     assert loc("#nowGenerationSummary strong").count() == 8
     assert "Daily generation mix" in loc("#nowGenerationSummary").inner_text()
     assert "Nameplate" in loc("#nowMap .gm-p").first.get_attribute("aria-label")
