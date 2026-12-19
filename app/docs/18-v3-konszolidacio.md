@@ -3,6 +3,20 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-19 · 10/I.5 – A teljes csomag helyi futtatása
+
+- **Eredmény (helyben, Windows, Python 3.12, Node 18, Playwright Chromium; a CI Linuxon, Node 22-vel fut):**
+  - Offline csoport (`run_tests.sh`): 83/84 zöld. A `test_history.py` a `budget_s=0` esetben bukik: a határidő-ellenőrzés `time.monotonic() > deadline`, a Windows órája pedig kb. 15 ms-os lépésekben jár. Ugyanez a teszt finomabb órával (fájlmódosítás nélkül) végig zöld; a gyűjtőkódhoz nem nyúltam.
+  - `test_pages.py`: 1418 ok, 0 hiba, 7 ISMERT. `test_historikus.py`: 104 ok. `browser_gridflow.py`: mind a 12 eset OK (1440/390/320 px, sötét/világos, nyelvi tárolás és olvasási hely), exit 0.
+  - `test_spa.py`: 132 ok, 3 ISMERT, **1 hiba** („a régi #historikus horgony az új #adattar fejezetre visz”). Az első futás `ERR_CONNECTION_REFUSED` hibáit a teszt egyszálú szervere okozta; ezt javítottam (többszálú `Server`, mint a `test_pages.py`-ban).
+- **Valódi, meglévő hiba (nem javítva):** üres gyorsítótárral megnyitva az `#adattar` és a `#historikus` link a szakasz előtt áll meg és ott marad: helyben 1280 px-en 2137 px-szel, az élő előnézeten (`4327c8d`) 1440 px-en 2135 px-szel, 390 px-en 3219–3903 px-szel. A `859ff54` állapot ugyanígy viselkedik, tehát nem a 10/I okozta. A valószínű ok (nem igazolt): a görgetés utánállítása véget ér, mielőtt az utolsó lusta modulok betöltődnek. A 10/H-ban Linuxon ugyanez az ellenőrzés zöld volt.
+- **Nem igazolt / hátravan:** a CI ezen az állapoton nem futott. Innen nem indítható (nincs GitHub-bejelentkezés); az utolsó ismert futás `50482698555` a `f256426`-on (18/18).
+
+### 2026-12-19 · 10/I.2 – A preview audit artefaktum átnézése: nem történt meg
+
+- A `gridflow-browser-audit` artefaktum (id `17304158823`, 43,8 MB, futás `50475535867`, `4327c8d`, 2027-03-19-ig él) a nyilvános API szerint megvan.
+- A letöltéshez GitHub-bejelentkezés kell, a helyi környezet böngészőjében nem volt. A képernyőképeket és a konzolnaplót **nem láttam**. Teendő: a zip letöltése bejelentkezve, majd átnézés.
+
 ### 2026-12-19 · 10/I.4 – A `test_pages.py` bukásainak osztályozása, felvétel a `browser` csoportba
 
 - **Probléma:** a 10/H-ban 11 osztályozatlan bukás és a `test_magyarazo` összeomlása (`getComputedStyle`) maradt; a mögötte lévő tesztek nem futottak, ezért a fájl `excluded` volt.
