@@ -431,5 +431,8 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 @media (max-width:760px){.dt-time .time-meta.tm-compact>div{justify-content:flex-start}}
 /* 10/J.4: a rendkívüli állapotjelzés (Figyelő) az Áttekintés tetején; aktív jelzésnél erős keret, a szöveg és a ◇ jel is hordozza (nem csak szín) */
 .now .watch{margin:12px 0}
+/* rendkívüli állapotjelzés: az Áttekintés legtetején (a cím és a mutatók fölött); nyugodt állapotban a fejlécpanel alatt marad */
+.now.dash{display:flex;flex-direction:column}
+.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 -18px;align-self:stretch;width:auto;padding:12px 20px}
 .now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
 .now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}
