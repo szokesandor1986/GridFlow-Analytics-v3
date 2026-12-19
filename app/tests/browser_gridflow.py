@@ -242,11 +242,11 @@ def check(browser, url, width, theme):
             scene = loc("#nowMotion").bounding_box()
             # 10/J (tulajdonosi döntés: a rendkívüli állapotjelzés látszik a főoldalon): jelzés esetén a Figyelő panel a lap tetején áll, és a teljes
             # tartalom a panel magasságával lejjebb kezdődik. A jelenet változatlanul közvetlenül a fejlécpanel után jön (legfeljebb 60 px hézaggal), és az első
-            # képernyő + a jelzés magasságán belül kezdődik; jelzés nélkül az eredeti 800 px a határ.
+            # képernyő + a jelzés magasságán belül kezdődik; jelzés nélkül 960 px a határ (10/K: a fejlécpanelben a panoráma és a napi kártyák is állnak; a korábbi 800 px a panoráma nélküli fejlécre szólt).
             watch_h = loc("#nowWatch").bounding_box()["height"] if loc("#nowWatch").get_attribute("data-state") == "alert" else 0
             head = loc("header.dash-top").bounding_box()
             assert scene["y"] - (head["y"] + head["height"]) < 60, (scene, head)
-            assert scene["y"] < 800 + watch_h + 60 and rz_y >= scene["y"] + scene["height"] - 1, (scene, rz_y, watch_h)
+            assert scene["y"] < 960 + watch_h + 60 and rz_y >= scene["y"] + scene["height"] - 1, (scene, rz_y, watch_h)
             assert rz_y < 2 * 900 + watch_h + 60, (rz_y, watch_h)
         else:
             assert rz_y < 800, rz_y
