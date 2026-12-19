@@ -3,6 +3,19 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-19 · 10/I.1 – Az élő v3 előnézet ellenőrzése (12:19–12:22 UTC)
+
+- **Probléma:** a 10/H felhős környezete nem érte el a github.io-t, ezért az élő oldal a `4327c8d` élesítése óta nem volt képernyőképpel ellenőrizve.
+- **Javaslat és miért:** a nyilvános oldalt valódi böngészőben, a két méreten és két nyelven megnyitni, az állapotot a DOM-ból és a JSON-fájlokból kiolvasni; kódot nem kell módosítani.
+- **Eredmény (mérve):**
+  - `preview-source.txt`: `source=4327c8d3afbd49a901750365babfca377d038640`, `data=09102d5…` – egyezik a várttal.
+  - **`status.json` `generated_utc`: 2026-12-19T09:52:32Z**, az ellenőrzéskor **2 óra 27 perces** – ez a build pillanatképe, a 10/G-ben rögzített érték óta nem épült újra. A megjelenített számok ennél frissebbek, mert az előnézet szándékosan a v2 oldal frissebb pillanatképét olvassa (`gfplants3.js`, `GFPlants3.shared()`): a v2 `status.json` ekkor 11:05:45Z (76 perces).
+  - „Mikor olcsó a villamos energia?”: `data-pc-state="none"`, 0 rács, nulla ár nincs; HU: „Mára még nincs közzétett magyar másnapi ár az adatforrásban (ENTSO-E). Becslést nem mutatunk, a hiányzó ár nem nulla. A holnapi árak még nem jelentek meg.”, az EN szöveg ennek megfelelője. A `price_da_hu` utolsó időbélyege mindkét `status.json`-ban 2026-12-18T22:45:00Z, tehát az `none` a várt állapot.
+  - Fejezetsorrend mind a négy változatban: `most, halozat, eromuvek, piac` (a menüben is ez), utána `idojaras, gaz, elemzesek, adattar, modszertan`.
+  - Vízszintes túlcsordulás nincs (1440/1440, 390/390 px); konzolhiba, oldalhiba, sikertelen vagy 4xx/5xx kérés nem volt. Oldalmagasság: 1440 px-en 47 644 px (HU), 390 px-en 67 193 px (HU).
+- **Teszt és határ:** helyi Playwright Chromium, Windows, sötét téma, valós adat. Képernyőképen megnéztem mind a négy változatot (1440/390 × HU/EN): első képernyő és árpanel; a Hálózat, Erőművek, Piac fejezet eleje mintavétellel (HU 1440 Hálózat és Piac, EN 1440 Erőművek, HU 390 Hálózat és Piac, EN 390 Erőművek). **Nem igazolt:** a teljes oldal átnézése elejétől a végéig, világos téma, mobil eszköz, képernyőolvasó.
+- **Fennmaradó teendő:** a külső időzítő és tokenje továbbra is a tulajdonosnál van.
+
 ### 2026-12-19 · 10/H – Repository és tesztelési konszolidáció
 
 - **Ágak eltérése (kiinduló állapot):** `development/v3-konszolidacio` `b5d238e`, `development/v3-source-port` `4327c8d`; közös ős `d0f24f7`. A source-port csak a PR #14 merge commitját (`4327c8d`) tartalmazza többletként; a konszolidációs ág csak az élesítésről szóló naplóbejegyzést (`b5d238e`, 1 fájl, 7 sor). A bejegyzés megmaradt (lent változatlanul). Semmit nem olvasztottam be sehova; a `main` (`a4b3827`) érintetlen.
