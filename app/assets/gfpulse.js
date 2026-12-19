@@ -105,6 +105,20 @@
     });
   };
 
+  /* A „Mikor olcsó?” panel állapota a magyar másnapi árból. Hiányzó ár nem nulla: az állapot mondja meg, mit lehet kimondani.
+     nosource = nincs ársor egyáltalán; none = se mára, se holnapra nincs magyar ár; tomorrow = mára nincs, holnapra van;
+     partial = mára van, de nem minden órára; full = mára minden órára van. A holnapi nap hiánya külön nem állapot (az normális a közzététel előtt). */
+  P.priceState = function (D, nowMs, localDate, hourlyPrice) {
+    var Z = D && D.prices && D.prices.zones, none = { state: "nosource", today: null, tomorrow: null, missing: 0 };
+    if (!Z || !D.prices.ts || !D.prices.ts.length || typeof localDate !== "function" || typeof hourlyPrice !== "function" || !num(nowMs)) return none;
+    function block(day) { var hours = P.dayHours(day, localDate); return { day: day, hours: hours, values: hourlyPrice(D, hours) }; }
+    var day = localDate(new Date(nowMs).toISOString());
+    var today = block(day), tomorrow = block(localDate(new Date(Date.parse(day + "T12:00:00Z") + 24 * H).toISOString()));
+    var have = today.values.filter(num).length, tHave = tomorrow.values.some(num);
+    var state = have === today.values.length && have > 0 ? "full" : have > 0 ? "partial" : tHave ? "tomorrow" : "none";
+    return { state: state, today: today, tomorrow: tomorrow, missing: today.values.length - have };
+  };
+
   /* Éjszaka: csillagok és holdsarló a fejléc rajzán. Szemléltetés: a közölt órában alig van naptermelés (50 MW alatt), és a helyi óra reggel 9 előtti vagy 15 utáni. */
   P.isNight = function (solarMw, localHour) { return num(solarMw) && solarMw < 50 && (localHour < 9 || localHour >= 15); };
 
@@ -170,9 +184,12 @@
     return html;
   }
 
-  function dayBlock(title, d, nowMs) {
+  function dayBlock(title, d, nowMs, isToday) {
     var cls = P.classify(d.values);
-    if (!d.values.some(num)) return '<div class="pc-day"><h3>' + esc(title) + '</h3><p class="pc-nd">' + tr("Erre a napra még nincs teljes árlista.", "No complete price list for this day yet.") + "</p></div>";
+    if (!d.values.some(num)) return '<div class="pc-day"><h3>' + esc(title) + '</h3><p class="pc-nd">' + (isToday
+      ? tr("Mára még nincs közzétett magyar másnapi ár az adatforrásban (ENTSO-E). Becslést nem mutatunk, a hiányzó ár nem nulla.",
+        "No Hungarian day-ahead price for today has been published in the data source (ENTSO-E) yet. No estimate is shown; a missing price is not zero.")
+      : tr("Erre a napra még nincs teljes árlista.", "No complete price list for this day yet.")) + "</p></div>";
     var names = { low: tr("olcsó", "cheap"), mid: tr("átlagos", "average"), high: tr("drága", "expensive"), neg: tr("negatív ár", "negative price") };
     var cells = d.hours.map(function (iso, i) {
       var v = d.values[i], now = nowMs >= Date.parse(iso) && nowMs < Date.parse(iso) + H;
@@ -184,21 +201,28 @@
     var lo = P.window(d.values, 3, true), hi = P.window(d.values, 3, false);
     var best = lo && hi ? '<p class="pc-best"><span><span class="pc-dot pc-low"></span>' + tr("Legolcsóbb 3 óra: ", "Cheapest 3 hours: ") + "<b>" + span(lo) + "</b> (" + fmt(lo.mean) + " €/MWh)</span>" +
       '<span><span class="pc-dot pc-high"></span>' + tr("Legdrágább: ", "Most expensive: ") + "<b>" + span(hi) + "</b> (" + fmt(hi.mean) + " €/MWh)</span></p>" : "";
-    return '<div class="pc-day"><h3>' + esc(title) + '</h3><ol class="pc-grid">' + cells + "</ol>" + best + "</div>";
+    var miss = d.values.filter(function (v) { return !num(v); }).length;
+    var gap = miss ? '<p class="pc-nd">' + tr(miss + " órának nincs ára az adatforrásban; ezek üresek (szaggatott keret), nem nullák.",
+      miss + " hour(s) have no price in the data source; they are left empty (dashed border), not zero.") + "</p>" : "";
+    return '<div class="pc-day"><h3>' + esc(title) + '</h3><ol class="pc-grid">' + cells + "</ol>" + gap + best + "</div>";
   }
 
   function clockHtml(s) {
-    if (!s.today) return "";
+    var head = function (key) {
+      return '<header class="pc-head"><h2>' + tr("Mikor olcsó a villamos energia?", "When is power cheap?") + "</h2><p>" +
+        tr("Másnapi (day-ahead) nagykereskedelmi ár órás átlaga, €/MWh. A színek az adott napon belül hasonlítanak; ez nem a lakossági tarifa.",
+          "Hourly mean of the day-ahead wholesale price, €/MWh. Colours compare hours within the same day; this is not a household tariff.") + "</p>" + (key || "") + "</header>";
+    };
+    if (!s.today) return head("") + '<p class="pc-nd">' + tr("Ehhez a nézethez nincs másnapi ársor az adatcsomagban, ezért nem mutatunk árat.",
+      "The data package has no day-ahead price series for this view, so no price is shown.") + "</p>";
     var tomorrowHas = s.tomorrow && s.tomorrow.values.some(num);
-    var key = ["low", "mid", "high", "neg"].map(function (k) {
+    var key = '<ul class="pc-key">' + ["low", "mid", "high", "neg"].map(function (k) {
       return '<li><span class="pc-dot pc-' + k + '"></span>' + { low: tr("olcsó óra", "cheap hour"), mid: tr("átlagos", "average"), high: tr("drága óra", "expensive hour"), neg: tr("negatív ár", "negative price") }[k] + "</li>";
-    }).join("");
-    return '<header class="pc-head"><h2>' + tr("Mikor olcsó a villamos energia?", "When is power cheap?") + "</h2><p>" +
-      tr("Másnapi (day-ahead) nagykereskedelmi ár órás átlaga, €/MWh. A színek az adott napon belül hasonlítanak; ez nem a lakossági tarifa.",
-        "Hourly mean of the day-ahead wholesale price, €/MWh. Colours compare hours within the same day; this is not a household tariff.") +
-      '</p><ul class="pc-key">' + key + "</ul></header>" +
-      dayBlock(tr("Ma", "Today") + " · " + dayName(s.today.hours[0], true), s.today, s.nowMs) +
-      (tomorrowHas ? dayBlock(tr("Holnap", "Tomorrow") + " · " + dayName(s.tomorrow.hours[0], true), s.tomorrow, s.nowMs)
+    }).join("") + "</ul>";
+    var todayHas = s.today.values.some(num);
+    return head(todayHas || tomorrowHas ? key : "") +
+      dayBlock(tr("Ma", "Today") + " · " + dayName(s.today.hours[0], true), s.today, s.nowMs, true) +
+      (tomorrowHas ? dayBlock(tr("Holnap", "Tomorrow") + " · " + dayName(s.tomorrow.hours[0], true), s.tomorrow, s.nowMs, false)
         : '<p class="pc-nd">' + tr("A holnapi árak még nem jelentek meg.", "Tomorrow's prices have not been published yet.") + "</p>");
   }
 
@@ -258,23 +282,20 @@
     svg.insertBefore(g, svg.firstChild);
   }
 
+  P.clockHtml = clockHtml; // a tesztek hívják (document nélküli környezetben is)
+
   P.mount = function (o) {
     var doc = root.document, host = o.host, D = o.D, m = o.m;
     var pulse = host.querySelector("#nowPulse"), priceClock = host.querySelector("#nowPriceClock"), cal = doc.getElementById("gfPriceCal");
     var prev = m && root.GFSystem && m.idx > 0 ? root.GFSystem.model({ E: o.E, D: D, F: o.F, P: o.plants, idx: m.idx - 1 }) : null;
-    var today = null, tomorrow = null;
-    if (root.GFDay && D && D.prices) {
-      var day = root.GFDay.localDate(new Date(o.nowMs).toISOString());
-      today = dayPrices(D, day);
-      tomorrow = dayPrices(D, root.GFDay.localDate(new Date(Date.parse(day + "T12:00:00Z") + 24 * H).toISOString()));
-      if (!today.values.some(num)) today = null;
-    }
+    var ps = root.GFDay && D ? P.priceState(D, o.nowMs, root.GFDay.localDate, root.GFDay.hourlyPrice) : { state: "nosource", today: null, tomorrow: null, missing: 0 };
+    var today = ps.today, tomorrow = ps.tomorrow;
     var calendar = root.GFDay && D ? P.calendar(D, root.GFDay.localDate, root.GFDay.hourlyPrice) : [];
-    function show(el, html) { if (!el) return; el.innerHTML = html; el.hidden = !html; }
+    function show(el, html, state) { if (!el) return; el.innerHTML = html; el.hidden = !html; if (state) el.setAttribute("data-pc-state", state); }
     function draw() {
       var s = { m: m, price: o.price, today: today, tomorrow: tomorrow, nowMs: o.nowMs };
       show(pulse, pulseHtml(s));
-      show(priceClock, clockHtml(s));
+      show(priceClock, D ? clockHtml(s) : "", ps.state);
       show(cal, calendarHtml(calendar));
       deltas(host, m, prev);
     }
