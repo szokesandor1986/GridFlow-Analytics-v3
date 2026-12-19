@@ -715,13 +715,17 @@ def test_magyarazo(browser, base):
     # a vízerőmű műszaki metszetében nincs forgó elem; a mozgás a vízáramlás, annak kell mind megállnia (a futó napelemábráé nem)
     states = lambda k: pg.evaluate("[...document.querySelectorAll('#x_%s .ex-run, #x_%s .ex-spin')].map(e => getComputedStyle(e).animationPlayState)" % (k, k))
     check(len(states("hydro")) > 0 and set(states("hydro")) == {"paused"} and "running" in states("solar"), "szünet: az ábra mozgó elemeinek animációja is megáll")
-    # Az automata léptetés időzítője a látható ábránál indul; lassú CI-gépen a rögzített 7,9 s kevés lehet (a 10/I.5 utáni CI-futásban a napelemábra még az 1. lépésen állt).
-    # Ezért a lépésváltást megvárjuk (legfeljebb 25 s), a feltétel ugyanaz marad: a futó ábra lép, a szüneteltetett nem.
+    # Az automata léptetés csak a látható ábránál fut (IntersectionObserver). A Linuxos CI rendszer-Chrome-jában a 5200 px magas ablak nem biztos, hogy végig látszik
+    # (a 10/J utáni CI-futásban a napelemábra 25 s után is az 1. lépésen állt), ezért az ábrát külön a látótérbe görgetjük, mielőtt a lépést várjuk.
+    # Az állítás ugyanaz: a futó ábra továbblép, a szüneteltetett nem; a szüneteltetettet is látótérben, 8 s-ig figyeljük.
+    pg.locator("#x_solar").scroll_into_view_if_needed()
     try:
         pg.wait_for_function("document.querySelector('#x_solar .ex').getAttribute('data-step') !== '1'", timeout=25000)
     except Exception:
         pass
-    sol = pg.evaluate("document.querySelector('#x_solar .ex').getAttribute('data-step')"); hyd = pg.evaluate("document.querySelector('#x_hydro .ex').getAttribute('data-step')")
+    sol = pg.evaluate("document.querySelector('#x_solar .ex').getAttribute('data-step')")
+    pg.locator("#x_hydro").scroll_into_view_if_needed(); pg.wait_for_timeout(8000)
+    hyd = pg.evaluate("document.querySelector('#x_hydro .ex').getAttribute('data-step')")
     check(sol != "1" and hyd == "1", "automata léptetés: a lejátszó ábra továbblép (%s), a szüneteltetett nem (%s)" % (sol, hyd))
 
     # ---- billentyűzet
