@@ -101,6 +101,7 @@ offline   tests/test_suite_manifest.py
 # --- browser (Playwright, saját szerver)
 browser   tests/test_spa.py        # egyoldalas szerkezet; három ISMERT tervezési eltérés a fájl KNOWN listájában
 browser   tests/test_historikus.py
+browser   tests/test_pages.py      # mind a különálló oldalak; ISMERT tervezési eltérések a fájl KNOWN listájában (10/I.4)
 
 # --- ci-yaml: a workflow-ban futnak
 ci-yaml   tests/browser_gridflow.py   # CI job: browser (saját lépés)
@@ -114,4 +115,3 @@ ci-yaml   tests/browser_gftour.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_map_replay.py   # CI job: engineering-browser (matrix)
 
 # --- excluded (csak indokkal kerülhet ide teszt; kézzel futtatható: python -I <fájl>)
-excluded  tests/test_pages.py   # ismerten hibás (10/H): a test_time_meta összeomlását és 3 Rendszerkép-elvárást javítottam, de 11 korábban sosem látott bukás osztályozatlan, és a test_magyarazo (getComputedStyle) összeomlik; a mögötte lévő tesztek elérhetetlenek; külön csomag
