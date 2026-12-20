@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/O.2 – A gyűjtő titkainak és kapcsolójának neve a v3-ban
+
+- **Probléma:** a v3 gyűjtője a v2 `main` kulcsneveit használja. A tulajdonos a kulcsok értékét maga adja meg. Addig a v3 a v2 már közzétett adatait olvassa, ahogy eddig (`preview.yml`, `data-refresh.yml`).
+- **Javaslat és indok:** a kulcsok neve ugyanaz marad, mint a v2-ben, így a workflow-kat nem kell átírni. Értéket nem kértem el, nem írtam be sehova, és nem hoztam létre titkot a tárban.
+- **Tényleges változás:** csak dokumentáció. A v3 tár Settings → Secrets and variables → Actions oldalán kell létrehozni (a tulajdonos): **Titkok (Secrets):** `ENTSOE_TOKEN` (kötelező: minden ENTSO-E gyűjtés, `gyujto-update`, `-hist-*`, `-history`, `-outlook-update`), `GIE_API_KEY` (gáz, `gyujto-gas`), `HUPX_KEY` (HUPX kiesések, `gyujto-update`; nélküle a kiesések kártyája nem jelenik meg), `FINGRID_API_KEY` (Fingrid referencia, `gyujto-hist-*`; nélküle a lépés nem csinál semmit). **Változó (Variables, nem titok):** `GF_COLLECT_ENABLED` = `true`, ez kapcsolja be a gyűjtést. Kulcs nélkül dolgozik: Energy-Charts (frekvencia, beépített teljesítmény), Open-Meteo (időjárás), OVF (aszály), JAO. Az `ovf-update`, `wx-update` és `wxgrid` workflow-nak nincs titka.
+- **Teszt és határ:** a nevek a `gyujto-*.yml` fájlok `secrets.` hivatkozásaiból származnak, egyezésük a v2 `main` workflow-ival ellenőrizve. Nem futtattam semmit, mert az értékek nincsenek beállítva, és a kapcsoló alapból kikapcsolt. A kulcsok helyességét csak az első kézi próbafutás mutatja meg.
+- **Következő feladat:** a tulajdonos beállítja a titkokat, majd külön döntés a `data` ág feltöltéséről és az első kézi próbafutásról (`GF_COLLECT_ENABLED=true`). Addig az adat a v2-ből jön.
+
 ### 2026-12-20 · 10/O.1 – A v2 adatgyűjtő átmásolása a v3-ba (kikapcsolva)
 
 - **Probléma:** a v3 felülete a v2 már közzétett adatait olvassa, a v3-nak nincs saját gyűjtője. A tulajdonos kérése: a gyűjtés a v3-ban is meglegyen, hogy később a v2-től függetlenül működjön.
