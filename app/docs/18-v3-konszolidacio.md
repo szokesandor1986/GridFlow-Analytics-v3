@@ -5,7 +5,7 @@
 
 ### 2026-12-20 · 10/M.9 – Az új vezérlők vizuális és nyelvi lezárása
 
-- Az erőműtípus-kártyák három rövid angol címe bekerült a szótárba, külön böngészős ellenőrzéssel. A rámpa lejátszásgombja meglévő GridFlow-gombstílust használ.
+- Az erőműtípus-kártyák három rövid angol címe bekerült a szótárba, külön böngészős ellenőrzéssel. A rámpa lejátszásgombja meglévő GridFlow-gombstílust használ. A gombstílus saját megjelenítési módja felülírta a böngésző rejtett alapállapotát; a rámpa gombja csökkentett mozgásnál ismét rejtve marad.
 - Felülvizsgálati ág: `development/v3-engineering-review`, draft PR: #17, alap: `fea99f0`. A teljes képernyőképes teszt a PR ellenőrzései között fut. A helyi célzott futás mind a 12 méret–nyelv–téma kombinációt, illetve a 2026-12-13-i, mentett valós adatokkal a rámpa lejátszását ellenőrizte.
 
 ### 2026-12-20 · 10/M.8 – A rámpa határáramlási lefedettsége

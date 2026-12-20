@@ -453,6 +453,7 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .ramp-controls:not([hidden]),.ramp-controls label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ramp-controls label{font-size:.875rem}
 .ramp-controls button{min-height:44px}
+.ramp-controls button[hidden]{display:none}
 
 #gzLinkPair{display:block;max-width:100%;margin:6px 0 12px}
 #gzLinkScatter{margin-bottom:10px}
