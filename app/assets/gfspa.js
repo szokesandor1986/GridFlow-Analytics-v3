@@ -134,22 +134,26 @@
   };
 
   // Gyors ugrás a hosszú részeken: a modul látható kártyáiból (cím szerint) gombsor készül; a kártyák aszinkron töltődnek, ezért többször frissül.
-  S.navLabel = function (t) {
-    t = String(t || "").replace(/\s+/g, " ").trim().split(/ [–-] |: /)[0].replace(/[?.]+$/, "");
+  S.navLabel = function (t, full) {
+    t = String(t || "").replace(/\s+/g, " ").trim();
+    if (full) return t;
+    t = t.split(/ [–-] |: /)[0].replace(/[?.]+$/, "");
     return t.length > 30 ? t.slice(0, 29) + "…" : t;
   };
   S.nav = function (box) {
+    var full = box.getAttribute("data-nav") === "full";
     var cards = Array.prototype.filter.call(box.querySelectorAll("section.card[id], .card[id]"), function (c) {
       if (c.closest("[hidden]") || c.hidden || !c.offsetHeight || c.offsetHeight < 120) return false;
-      var h = c.querySelector("h2, h3"); return h && S.navLabel(h.textContent);
+      var h = c.querySelector("h2, h3"); return h && S.navLabel(h.textContent, full);
     });
     var prev = box.previousElementSibling, nav = prev && prev.classList && prev.classList.contains("fold-nav") && prev.hasAttribute("data-auto") ? prev : null;
     if (cards.length < 4) { if (nav) nav.remove(); return; }
     if (!nav) { nav = document.createElement("nav"); nav.className = "fold-nav"; nav.setAttribute("data-auto", ""); box.parentNode.insertBefore(nav, box); nav.addEventListener("click", function (e) { var b = e.target.closest("button[data-goto]"); if (!b) return; var t = Array.from(box.querySelectorAll("[id]")).find(function (card) { return card.id === b.getAttribute("data-goto"); }); if (!t) return; var rm = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches; t.scrollIntoView({ behavior: rm ? "auto" : "smooth", block: "start" }); }); }
     nav.setAttribute("aria-label", root.GFI18n?.t("Ugrás a részhez") || "Ugrás a részhez");
+    nav.toggleAttribute("data-full-labels", full);
     var seen = {}, html = "";
     cards.forEach(function (c) {
-      var l = S.navLabel(c.querySelector("h2, h3").textContent); if (seen[l]) return; seen[l] = 1;
+      var l = S.navLabel(c.querySelector("h2, h3").textContent, full); if (seen[l]) return; seen[l] = 1;
       html += '<button type="button" data-goto="' + c.id.replace(/"/g, "") + '">' + l.replace(/[&<>]/g, "") + "</button>";
     });
     if (nav.__html !== html) { nav.innerHTML = html; nav.__html = html; }

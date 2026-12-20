@@ -190,7 +190,7 @@
 
   <section id="forgotomeg" class="spa-sec" aria-labelledby="h-forgotomeg">
     <header class="sec-head"><h2 id="h-forgotomeg">Forgó tömeg</h2><p class="sec-sub">A szinkrongépek forgórészeiben tárolt becsült energia és a frekvencia kezdeti változása hirtelen kiesés után.</p></header>
-    <div class="mod" data-notitle data-nav data-src="forgotomeg.html"><p class="hint">A forgótömeg-becslés betöltése…</p></div>
+    <div class="mod" data-notitle data-nav="full" data-src="forgotomeg.html"><p class="hint">A forgótömeg-becslés betöltése…</p></div>
   </section>
 
   <section id="eromuvek" class="spa-sec" aria-labelledby="h-eromuvek">
@@ -224,7 +224,7 @@
   <section id="europa" class="spa-sec" aria-labelledby="h-europa">
     <header class="sec-head"><h2 id="h-europa">Európa</h2><p class="sec-sub">Árak, határáramlások és termelési szerkezet az európai villamosenergia-piacon.</p></header>
     <div id="piacEu">
-      <div class="mod" data-notitle data-nav data-src="europa.html"><p class="hint">Az európai nézet betöltése…</p></div>
+      <div class="mod" data-notitle data-nav="full" data-src="europa.html"><p class="hint">Az európai nézet betöltése…</p></div>
     </div>
   </section>
 
@@ -417,7 +417,7 @@
 </script>
 <script>
 document.addEventListener("click", function (e) {
-  var b = e.target.closest("[data-goto]"); if (!b) return;
+  var b = e.target.closest("[data-goto]"); if (!b || b.closest(".fold-nav[data-auto]")) return;
   var t = document.getElementById(b.getAttribute("data-goto")); if (!t) return;
   var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   t.scrollIntoView({ behavior: rm ? "auto" : "smooth", block: "start" });

@@ -3,6 +3,13 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/N.5 – Olvasható fejezeten belüli navigáció
+
+- **Probléma:** mobilon az Európa és a Forgó tömeg hosszabb ugrógombjai három ponttal végződtek. A Hálózat két külön Forgó tömeg hivatkozása miatt a böngészős próba nem tudta kiválasztani, melyikre kattintson.
+- **Változás és indok:** az új fejezetek ugrógombjai a teljes, lefordított kártyacímet mutatják. Keskeny kijelzőn két oszlopba törnek, legalább 44 px magasak. A modulon belüli ugrás a saját kártyát keresi, így az azonos azonosítójú kártyák más modulokban nem térítik el. A próba a Hálózat gyorsnavigációjából lép tovább, és a forgótömeg-becslés módszertani kártyájához ugrik.
+- **Teszt és határ:** a böngészős próba ellenőrzi a teljes feliratot és a célkártya helyzetét a fejléc alatt. A mért és becsült értékek számítása érintetlen.
+- **Következő feladat:** az új PR-futtatás és a friss képernyőképek ellenőrzése.
+
 ### 2026-12-20 · 10/N.4 – Adatkésés és szolgáltatói API-korlátok
 
 - **Probléma, mérve:** 09:20 UTC-kor a már közzétett V2 és V3 `status.json` időbélyege egyezett (05:45:26 UTC). A legutóbbi teljes fizikai határáramlási óra 04:00 UTC-kor kezdődött. A V3 Pages 08:56 UTC-kor épült újra, de ugyanaz az adat volt rajta. Az adatgyűjtési workflow utolsó 20 látható futásából 5 volt ütemezett. Két sikeres ütemezett indítás, 00:40:43 és 05:39:38 UTC, között 4 óra 58 perc 55 másodperc telt el a névleges 20 perces cron ellenére. Ez futáskimaradást mutat. A szolgáltatói limit elérését ebből nem lehet megállapítani. [V2 korábbi futás](https://github.com/szokesandor1986/GridFlow-Analytics-v2/actions/runs/50560622695) · [V2 következő ütemezett futás](https://github.com/szokesandor1986/GridFlow-Analytics-v2/actions/runs/50587044024) · [GitHub ütemezési szabályok](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)

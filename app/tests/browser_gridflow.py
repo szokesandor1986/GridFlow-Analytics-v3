@@ -506,9 +506,16 @@ def check(browser, url, width, theme):
     assert stress.locator("#detTitle").inner_text() == "Shortfall imbalance price, daily mean"
     assert "at least 30 prior days are required" in stress.locator("#cHow").inner_text()
     inertia = loc('#forgotomeg .mod[data-src="forgotomeg.html"]')
-    network.locator('a[href="#forgotomeg"]').click()
+    network.locator('.hubjump a[href="#forgotomeg"]').click()
     p.wait_for_url("**#forgotomeg")
     inertia.locator("#chE svg").first.wait_for()
+    inertia_jump = loc('#forgotomeg .fold-nav button[data-goto="cHow"]')
+    expect(inertia_jump).to_have_text(inertia.locator("#cHow h2").inner_text())
+    inertia_jump.click()
+    p.wait_for_function("""() => {
+        const top = document.querySelector('#forgotomeg #cHow').getBoundingClientRect().top;
+        return top >= document.querySelector('header.site').getBoundingClientRect().bottom && top < innerHeight / 2;
+    }""")
     if width <= 390:
         assert inertia.locator("#cWin").evaluate("e => getComputedStyle(e).position") == "static"
     inertia.locator("#dpChips").get_by_role("button", name="1,000 MW").click()
