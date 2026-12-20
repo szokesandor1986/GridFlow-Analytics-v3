@@ -1,0 +1,206 @@
+# A v3 saját adatgyűjtője (a v2 main 464ec4e workflow-jának másolata, a v3-hoz igazítva).
+# BIZTONSÁGI KAPCSOLÓ: csak kézzel indítható (nincs ütemezés, nincs push-indítás), és a munka csak akkor fut,
+# ha a tár változói között GF_COLLECT_ENABLED = true. Alapból KI van kapcsolva: nem gyűjt, nem ír a data ágra, nem tesz közzé.
+# A kódot az app/ mappa tartalmazza, ezért a futtatás itt app/-ban történik.
+name: v3 gyűjtő – Adatfrissítés és közzététel
+
+# Az ENTSO-E adatai óránként frissülnek, ezért 20 percenként futtatni bőven elég.
+# A GitHub az ütemezett futásokat késleltetheti; ez normális.
+# Feltöltéskor (push) is lefut, de GYORS módban: csak a teszteket futtatja, az oldalakat teszi közzé, az élő adatfájlokat
+# pedig az éppen élő oldalról másolja át. Külső adatforrást (ENTSO-E, Energy-Charts, Open-Meteo, HUPX, JAO) csak az ütemezett
+# és a kézi (workflow_dispatch) futás hív meg. Így egy feltöltés után pár perc alatt kint van az új oldal. Ha egymás után több feltöltés érkezik
+# (pl. előbb az oldalfájlok, utána a .github mappa), az újabb megszakítja a régebbit, és csak az utolsó gyűjt adatot.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: app
+
+# Egyszerre csak egy közzététel fusson. Az ütemezett futást nem szakítjuk meg, de egy feltöltés által indított
+# futást igen, ha közben újabb feltöltés érkezik.
+concurrency:
+  group: gridflow-gyujto
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ vars.GF_COLLECT_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Függőségek
+        run: pip install -r requirements.txt
+
+      - name: Gyűjtő tesztje (kitalált klienssel, hálózat nélkül; a v3 offline tesztcsomagja)
+        run: bash scripts/run_tests.sh
+
+      # A gáz-, a havi és a többéves óránkénti adat a "data" ágon él (a gyűjtő workflow-k oda mentenek); ha még nincs, a main példánya marad.
+      # A hist/ mappa a historikus adattár (óránkénti és összesített); nélküle a Historikus adatok oldal a havi history.json-ra esik vissza.
+      - name: Tárolt adatok betöltése (data ág)
+        run: bash scripts/load_data.sh history.json gas.json wxgrid.json hist wx aszaly.json aszaly-oras.json aszaly-hist.json outlook.json
+
+      # Az oldalak másolása az adatgyűjtés ELŐTT történik, és a gyűjtés hibája nem állítja meg a közzétételt:
+      # ha az ENTSO-E átmenetileg nem ad adatot, az élő oldal előző data.json fájlja marad.
+      - name: Oldalak előkészítése (a v3 app/ mappájából, a saját data ág adataival)
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          rsync -a ./ dist/ \
+            --exclude='/dist/' --exclude='.git/' --exclude='__pycache__/' \
+            --exclude='tests/' --exclude='scripts/' --exclude='data-src/' --exclude='deploy/' --exclude='docs/' \
+            --exclude='*.py' --exclude='*.sh' --exclude='requirements.txt' \
+            --exclude='README.md' --exclude='AGENTS.md' --exclude='HANDOFF-PARALLEL.md' --exclude='PROGRESS.md' \
+            --exclude='/history.json' --exclude='/gas.json' --exclude='/wxgrid.json' --exclude='/outlook.json' \
+            --exclude='/aszaly*.json' --exclude='/hist/' --exclude='/wx/'
+          cp history.json gas.json wxgrid.json dist/ 2>/dev/null || true
+          cp outlook.json dist/ 2>/dev/null || true
+          cp aszaly.json aszaly-oras.json aszaly-hist.json dist/ 2>/dev/null || true
+          cp -r hist dist/hist 2>/dev/null || true
+          # a nagy óránkénti forgó tömeg partíciókból csak a HU, a CE és a NORD kerül ki
+          if [ -d dist/hist ]; then python scripts/prune_hist.py dist/hist; fi
+          cp -r wx dist/wx 2>/dev/null || true
+          touch dist/.nojekyll
+
+      - name: Adatgyűjtés az ENTSO-E-ről
+        continue-on-error: true
+        env:
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
+        run: |
+          # Az előző élő fájlok visszahozása: a gyűjtő hiba esetén "nem írja felül" a fájlt, de ez csak akkor igaz,
+          # ha az előző példány itt van. Nélküle egy sikertelen gyűjtés után a fájl végleg eltűnik az élő oldalról.
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          for f in data.json engineer.json engineer-status.json europe.json countries.json; do
+            curl -fsS --max-time 30 "$base/$f" -o "dist/$f" || rm -f "dist/$f"
+          done
+          mkdir -p prev
+          cp dist/engineer.json prev/engineer.json 2>/dev/null || true
+          # Kímélet a forrással: 25 percen belül nem gyűjtünk újra (a többi adatgyűjtő workflow is elindítja ezt a futást),
+          # az európai árak és az országadatok (a kérések többsége) pedig legfeljebb kétóránként frissülnek.
+          python freshness.py dist/data.json 25 || python collector.py --out dist/data.json --wide-every 120
+
+      # Ha az ENTSO-E egy-egy adatkörre nem válaszol, a gyűjtő a sikeres részekből ír új engineer.json-t; a teljesen hiányzó
+      # adatsorokat ezért az előző élő fájlból, majd a történeti tárból pótoljuk (csak korábban közölt érték, a saját órájára).
+      # Külön lépés, hogy a gyűjtő hibás leállása (teljes kiesés) esetén is lefusson.
+      - name: Hiányzó mérnöki adatsorok pótlása
+        continue-on-error: true
+        run: python scripts/fill_gaps.py --engineer dist/engineer.json --prev prev/engineer.json --hist hist
+
+      # Elemzések (publikációk): a havi history.json lezárt hónapjaiból, statikus HTML-ként. Ha a history.json még nincs meg
+      # vagy a generálás hibázik, a közzététel akkor is megtörténik (a Kezdőlap és az Elemzések oldal ilyenkor üzenetet mutat).
+      - name: Elemzések építése
+        continue-on-error: true
+        run: |
+          if [ -f history.json ]; then python publish.py --history history.json --out dist/elemzesek; else echo "Nincs history.json: az elemzések még nem épülnek."; fi
+
+      # Hálózati frekvencia (Energy-Charts, kulcs nélkül). Az előző állapotot (napi összesítések) az élő oldalról
+      # töltjük le, így nem kell a repóba commitolni. Hiba esetén a közzététel akkor is megtörténik.
+      - name: Frekvencia (Energy-Charts)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          mkdir -p dist
+          curl -fsS --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/frequency.json" -o dist/frequency.json || rm -f dist/frequency.json
+          python freq.py --out dist/frequency.json --max-fetch 3
+
+      # Beépített teljesítmény (Energy-Charts, kulcs nélkül, CC BY 4.0). Az előző állapotot az élő oldalról töltjük le;
+      # hiba esetén a fájl nem íródik felül. A frekvencia-lépés kérései után kell várni (2 kérés/perc korlát).
+      - name: Beépített teljesítmény (Energy-Charts)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          mkdir -p dist
+          curl -fsS --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/installed-hu.json" -o dist/installed-hu.json || rm -f dist/installed-hu.json
+          # a beépített teljesítmény ritkán változik: naponta egyszer elég
+          python freshness.py dist/installed-hu.json 1440 || { sleep 60; python energycharts.py --out dist/installed-hu.json; }
+
+      # Időjárás (Open-Meteo, kulcs nélkül, nem kereskedelmi használat, CC BY 4.0). Hiba esetén az előző fájl marad az élő oldalról.
+      - name: Időjárás (Open-Meteo)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          mkdir -p dist
+          curl -fsS --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/weather.json" -o dist/weather.json || rm -f dist/weather.json
+          python freshness.py dist/weather.json 55 || python weather.py --out dist/weather.json
+
+      # REMIT-kiesések a HUPX Inside Information Platformról (kulcs: HUPX_KEY secret). Kulcs vagy hiba esetén a
+      # kártya egyszerűen nem jelenik meg, a közzététel megtörténik.
+      - name: HUPX kiesések (REMIT)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          HUPX_KEY: ${{ secrets.HUPX_KEY }}
+        run: |
+          # Az előző élő hupx.json visszahozása: ha a kulcs hiányzik vagy a HUPX átmenetileg nem válaszol, a kiesések kártyája
+          # nem tűnhet el az oldalról (a hupx.py sikertelen lekérésnél nem ír fájlt). Siker esetén a friss fájl felülírja.
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          curl -fsS --max-time 30 "$base/hupx.json" -o dist/hupx.json || rm -f dist/hupx.json
+          python hupx.py --out dist/hupx.json
+
+      # HUPX felderítő próba (gáz és szűrő nélküli szerkezet): csak mezőneveket és darabszámokat ír a hupx_probe.json-ba, nevet nem.
+      # Ebből építjük meg a gáz-közlések valódi feldolgozását. Hiba esetén nem akadályoz.
+      - name: HUPX felderítő próba (gáz)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          HUPX_KEY: ${{ secrets.HUPX_KEY }}
+        run: |
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          curl -fsS --max-time 30 "$base/hupx_probe.json" -o dist/hupx_probe.json || rm -f dist/hupx_probe.json
+          # felderítő próba: naponta egyszer elég
+          python freshness.py dist/hupx_probe.json 1440 || { sleep 2; python hupx.py --probe --out dist/hupx_probe.json; }
+
+      # JAO (Core flow-based) felderítő próba: a mezőneveket a logban és a jao_probe.json-ban rögzíti. Hiba esetén nem akadályoz.
+      - name: JAO felderítő próba
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          curl -fsS --max-time 30 "$base/jao_probe.json" -o dist/jao_probe.json || rm -f dist/jao_probe.json
+          # felderítő próba: naponta egyszer elég
+          python freshness.py dist/jao_probe.json 1440 || python jao.py --out dist/jao_probe.json
+
+      # JAO Core: a korlátozó hálózati elemek (CNEC), a nettó pozíciók és a MaxBex egy órára (jao_core.json). Óránként legfeljebb egyszer kérdez
+      # (ha az előző élő fájl már erre az órára vonatkozik, nem hív), és nem ír felül semmit, ha a CNEC-rész nem érkezik meg.
+      - name: JAO Core (korlátozó hálózati elemek)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          curl -fsS --max-time 30 "$base/jao_core.json" -o dist/jao_core.json || rm -f dist/jao_core.json
+          python jao.py --core --out dist/jao_core.json --prev dist/jao_core.json
+
+      # Adatfrissesség-napló (status.json): melyik adatkör utolsó értéke mikorra vonatkozik, és mennyi a késése. Az előző élő példányból
+      # folytatódik a rövid napló (nincs commit). Csak a már összegyűjtött fájlokat olvassa; hiba esetén a közzététel megtörténik.
+      - name: Adatfrissesség-napló
+        continue-on-error: true
+        run: |
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          [ -f dist/status.json ] || curl -fsS --max-time 30 "$base/status.json" -o dist/status.json || rm -f dist/status.json
+          python status.py --dir dist
+
+      - name: Közzétett fájlok listája (diagnosztika)
+        run: |
+          echo "== dist gyökér =="; ls -la dist | head -60
+          echo "== dist/adatelemzesek =="; ls -la dist/adatelemzesek || echo "HIÁNYZIK a dist/adatelemzesek mappa"
+          echo "== elemzesek.html: nap-es-szel említés =="; grep -c "nap-es-szel" dist/elemzesek.html || true
+
+      # NINCS közzététel: a felépített oldal csak letölthető artifact (3 napig). A közzététel külön, tulajdonosi döntés.
+      - name: A felépített oldal mentése artifactként (nem közzététel)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gridflow-v3-dist
+          path: app/dist
+          retention-days: 3
+          include-hidden-files: true

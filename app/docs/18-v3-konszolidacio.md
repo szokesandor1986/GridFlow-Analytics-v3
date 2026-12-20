@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/O.1 – A v2 adatgyűjtő átmásolása a v3-ba (kikapcsolva)
+
+- **Probléma:** a v3 felülete a v2 már közzétett adatait olvassa, a v3-nak nincs saját gyűjtője. A tulajdonos kérése: a gyűjtés a v3-ban is meglegyen, hogy később a v2-től függetlenül működjön.
+- **Javaslat és indok:** a v2 `main` (464ec4e) gyűjtőjét másoltam, nem a v3 `app/` régi másolatait, mert azok elmaradtak (hiányzott a `freshness.py`, az `outlook.py`, a kérésszabályozás). A `main` és a v3 alapja (`gridflow-visual`) közös őse a 48c0530. Csak azt vettem át a `main`-ből, amit a `main` ez óta változtatott, a v3 saját javításait (`aggregate.py`, `hist_store.py`, `backfill.py`: negyedórás ár, hétszeres határ) nem érintettem. Először rossz alapverzióval (70adae1) fésültem össze, ez a `hist_store.py` javításait kitörölte volna. Ezt a helyi ellenőrzésnél észrevettem, és az alap cseréjével kijavítottam, mielőtt bármi felkerült volna. A workflow-k csak kézzel indíthatók, és minden munka a `GF_COLLECT_ENABLED` tárváltozóhoz kötött, amely alapból nincs beállítva. A fő `gyujto-update.yml` nem tesz közzé, csak 3 napig letölthető artifactot ad.
+- **Tényleges változás:** frissítve `collector.py` (kérésszabályozás, leállítás HTTP 429 után) és `scripts/build_dist.sh`. Új: `freshness.py`, `outlook.py`, `tests/fake_outlook_client.py`, `tests/test_gentle.py`, `tests/test_outlook.py` (a `suite.txt`-ben is). A `scripts/load_data.sh` az app/ almappából is a tár gyökeréről olvassa a `data` ágat. Új workflow-k: `gyujto-update`, `-gas`, `-hist-update`, `-hist-backfill`, `-history`, `-outlook-update`, `-ovf-update`, `-wx-update`, `-wxgrid`. Nem másoltam: a szívverés (ütemezés-pótló), az `osm-*` (a `main`-be pusholnának), a v2 felülete.
+- **Teszt és határ:** a gyűjtő Python-tesztjei kitalált klienssel zöldek (24 fájl), a Node-csoport zöld (58 fájl), a workflow-k YAML-je érvényes, a betöltő script almappában kipróbálva. Valódi ENTSO-E-lekérdezést nem futtattam, a workflow-kat nem indítottam. A v3 `data` ág még nem létezik: a történeti adatok átvitele külön, tulajdonosi jóváhagyással történik. A `gyujto-update.yml` első valódi futása csak akkor ad teljes oldalt, ha az ENTSO-E token titok be van állítva.
+- **Következő feladat:** a tulajdonos állítsa be a `ENTSOE_TOKEN` titkot és (ha kell) a `HUPX_KEY`, `GIE_API_KEY`, `FINGRID_API_KEY` titkokat, majd külön döntés a `data` ág feltöltéséről, az első kézi próbafutásról (`GF_COLLECT_ENABLED=true`) és a közzétételről.
+
 ### 2026-12-20 · 10/M.11 – Az Adattár első látható tartalma
 
 - **Probléma:** a 390 px-es angol képernyőképen a forrásábra a fejezet fejléce és az Adattár vezérlői közé került. Az adatböngészőt csak az ábra után lehetett elérni.
