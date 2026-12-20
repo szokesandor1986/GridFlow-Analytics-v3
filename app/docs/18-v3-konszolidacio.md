@@ -3,6 +3,24 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/N.4 – Adatkésés és szolgáltatói API-korlátok
+
+- **Probléma, mérve:** 09:20 UTC-kor a már közzétett V2 és V3 `status.json` időbélyege egyezett (05:45:26 UTC). A legutóbbi teljes fizikai határáramlási óra 04:00 UTC-kor kezdődött. A V3 Pages 08:56 UTC-kor épült újra, de ugyanaz az adat volt rajta. Az adatgyűjtési workflow utolsó 20 látható futásából 5 volt ütemezett. Két sikeres ütemezett indítás, 00:40:43 és 05:39:38 UTC, között 4 óra 58 perc 55 másodperc telt el a névleges 20 perces cron ellenére. Ez futáskimaradást mutat. A szolgáltatói limit elérését ebből nem lehet megállapítani. [V2 korábbi futás](https://github.com/szokesandor1986/GridFlow-Analytics-v2/actions/runs/50560622695) · [V2 következő ütemezett futás](https://github.com/szokesandor1986/GridFlow-Analytics-v2/actions/runs/50587044024) · [GitHub ütemezési szabályok](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+
+| Forrás | Igazolt korlát | Frissítési terv |
+| --- | --- | --- |
+| ENTSO-E Transparency Platform | R3 400 kérés/perc fiókonként. Az azonos fiókot használó futások összeadódnak. | A magyar fogyasztás, termelés és fizikai határok élvezzenek elsőbbséget. Kezdésként legfeljebb 120 kérés/perc közös ütemezővel, mérés alapján hangolva. Az országos historikus visszatöltés külön idősávban fusson. [ENTSO-E rate limit](https://transparencyplatform.zendesk.com/hc/en-us/articles/12783148966036-API-Rate-Limit-Part-1) |
+| Energy-Charts | Alapból 2 kérés/perc, 4-es burst. Az ár végponton a burst is 2. | A frekvenciát egyetlen megosztott lekérdezés frissítse. A böngészők a meglévő közös pillanatképet használják. [Energy-Charts API](https://api.energy-charts.info/) |
+| Open-Meteo | Ingyenes, nem kereskedelmi hozzáférésnél 600/perc, 5000/óra, 10 000/nap. A szolgáltató az összetett lekérdezések elszámolását is közli. | A modellfrissítésekhez illesztett időzítés, közös időablak és pontok összevonása az elszámolást figyelembe véve. [Open-Meteo limitek](https://open-meteo.com/en/pricing) |
+| GIE AGSI+ / ALSI | 60 kérés/perc. A szolgáltatói útmutató napi közzétételt jelez. | Közzététel utáni frissítés és célzott pótlási próba. Azonos gáznap és lapozott válasz újrahasználható. [GIE API útmutató](https://www.gie.eu/transparency-platform/GIE_API_documentation_v007.pdf#page=17) |
+| ENTSOG | 60 másodperces szerveroldali végrehajtási korlát kérésenként; az idézett aktuális útmutató nem közöl percenkénti kvótát. | Határpont-, indikátor- és időablak-szűrés, lépcsőzetes újrapróbálkozás. [ENTSOG API útmutató](https://transparency.entsog.eu/api/archiveDirectories/8/api-manual/ENTSOG_TP_API_UserManual_v3.0.pdf#page=2) |
+| JAO Publication Tool | 100 kérés/perc munkamenetenként vagy IP-nként; az érintett `Take` paraméter legfeljebb 100 000 rekord. | Közzétételi metaadat lekérdezése, utána célzott órák és lapozás. [JAO lekérési ütem](https://www.jao.eu/news/publication-tool-access-parameters) · [JAO rekordkorlát](https://www.jao.eu/news/publication-tool-configuration-update-api-19112026) |
+| Fingrid | Alapból egy kérés két másodpercenként előfizetésenként, napi 10 000 hívás. | Az északi referenciaméréshez szűkített időablak, meglévő gyorsítótár és késleltetett újrapróbálkozás. [Fingrid FAQ](https://data.fingrid.fi/en/faq) |
+| HUPX Labs | 50 000 rekord kérésenként, ami a Labs termékre vonatkozik. A nyilvános REMIT és a piaci adatcsomag használati feltételei eltérnek. | A piaci adatcsomag bevezetése hozzáférés és közzétételi jog ellenőrzése után tervezhető. [Labs technikai feltételek](https://labs.hupx.hu/Appendix_3_Technical_requirements.pdf) · [HUPX Data & Reporting](https://hupx.hu/data-reporting) |
+
+- **Javaslat és határ:** először a tényleges indítások közötti rést és a legutóbbi mért időpont korát kell figyelni. Csak az új közzétételhez szükséges lekérdezéseket érdemes indítani; a 429 válasznál szolgáltatói várakozási idő vagy visszalépés kell, az üres eredmény hiányként marad. Ez olvasási vizsgálat. Adatgyűjtés, kulcs, workflow és publikálás nem változott.
+- **Következő feladat:** névre szóló jóváhagyás után külön V2 draft PR a futásütem és a hívások biztonságos korlátozásának javítására, offline próbával. Az éles próba külön jóváhagyást igényel.
+
 ### 2026-12-20 · 10/N.3 – Közvetlen fejezetugrás
 
 - **Probléma:** nagyobb, lustán betöltődő fejezetnél az új menüpont kattintása után az aktív kijelölés átmenetileg az előző fejezeten maradhatott. A Hálózat fejlécében még szerepelt az elköltözött becslés címkéje.
