@@ -505,9 +505,17 @@ def check(browser, url, width, theme):
     assert "bal-ind=imb_short_avg" in p.url and p.url.endswith("#halozat") and "lang=en" in p.url
     assert stress.locator("#detTitle").inner_text() == "Shortfall imbalance price, daily mean"
     assert "at least 30 prior days are required" in stress.locator("#cHow").inner_text()
-    inertia = network.locator('.mod[data-src="forgotomeg.html"]')
-    open_fold("forgotomeg.html")
+    inertia = loc('#forgotomeg .mod[data-src="forgotomeg.html"]')
+    network.locator('.hubjump a[href="#forgotomeg"]').click()
+    p.wait_for_url("**#forgotomeg")
     inertia.locator("#chE svg").first.wait_for()
+    inertia_jump = loc('#forgotomeg .fold-nav button[data-goto="cHow"]')
+    expect(inertia_jump).to_have_text(inertia.locator("#cHow h2").inner_text())
+    inertia_jump.click()
+    p.wait_for_function("""() => {
+        const top = document.querySelector('#forgotomeg #cHow').getBoundingClientRect().top;
+        return top >= document.querySelector('header.site').getBoundingClientRect().bottom && top < innerHeight / 2;
+    }""")
     if width <= 390:
         assert inertia.locator("#cWin").evaluate("e => getComputedStyle(e).position") == "static"
     inertia.locator("#dpChips").get_by_role("button", name="1,000 MW").click()
@@ -529,7 +537,7 @@ def check(browser, url, width, theme):
     settle()
     snapshot("#halozat #fq_cMin", "frequency")
     snapshot('#halozat .mod[data-src="stresszradar.html"] #cDet', "balancing")
-    snapshot('#halozat .mod[data-src="forgotomeg.html"] #cE', "inertia")
+    snapshot('#forgotomeg .mod[data-src="forgotomeg.html"] #cE', "inertia")
     gas = loc('#gaz .mod[data-src="foldgaz.html"]').locator
     loc("#gaz details.mod-fold > summary").first.click()
     gas("#gz_areaChips button").first.wait_for()
@@ -580,6 +588,10 @@ def check(browser, url, width, theme):
     assert weather("#h-rel").inner_text() == "Weather and electricity system correlations"
     settle()
     snapshot('#idojaras .mod[data-src="idojaras.html"] #cSun', "weather-analysis")
+    expect(loc('.gf-engineering [data-view="schematic"]')).to_have_attribute("aria-pressed","true")
+    expect(loc(".gf-engineering .tr-overview svg")).to_be_visible()
+    snapshot(".gf-engineering .tr-overview", "schematic")
+    loc('.gf-engineering [data-view="iso"]').click()
     for tech in ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]:
         Tech(loc(".gf-engineering").first).select_option(tech)
         assert loc(".gf-engineering svg").first.get_attribute("aria-label")
@@ -816,8 +828,9 @@ def check(browser, url, width, theme):
 
     # 10/F.1: a Hálózat fejezet az Áttekintés után van, a „Működés közben” rajz erőműtípus-gombokkal is váltható (térképre kattintás nélkül),
     # és a műszaki rajzok (séma, 3D térhatású, vezetett animáció) az Erőművek fejezetben vannak, lenyíló nélkül.
-    assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)")[:4] == ["most", "halozat", "eromuvek", "piac"]
-    assert loc("nav.mainnav a").evaluate_all("els => els.map(a => a.getAttribute('href'))")[:4] == ["#most", "#halozat", "#eromuvek", "#piac"]
+    chapters = ["most", "halozat", "forgotomeg", "eromuvek", "piac", "europa", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]
+    assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)") == chapters
+    assert loc("nav.mainnav a").evaluate_all("els => els.map(a => a.getAttribute('href'))") == ["#" + chapter for chapter in chapters]
     kinds = loc("#pvSceneTypes [data-sk]").evaluate_all("els => els.map(b => b.dataset.sk)")
     assert {"nuclear", "gas", "coal", "solar", "wind", "hydro", "storage"} <= set(kinds), kinds
     seen_scenes = set()
@@ -842,8 +855,7 @@ def check(browser, url, width, theme):
         assert loc("#pvSide .pv-d").count() == 1, kind
     loc('#pvSceneTypes [data-sk="nuclear"]').click()
     assert loc("#engHost").evaluate("e => !e.closest('details')"), "a műszaki rajzok nem lehetnek lenyílóban"
-    assert loc('#engHost [data-view="block"]').count() == 0, "10/K.4: nincs álló séma nézet"
-    for view in ("iso", "tour"):
+    for view in ("schematic", "iso", "tour"):
         btn = loc('#engHost .gf-eng-view [data-view="%s"]' % view)
         if view == "tour" and btn.count() == 0:
             Tech(loc("#engHost")).select_option("nuclear")
@@ -852,14 +864,16 @@ def check(browser, url, width, theme):
         expect(btn).to_have_attribute("aria-pressed", "true")
         settle()
 
-    # 10/K.4: the technical drawings below the plant view are animated only; a language change keeps the chosen type and view.
+    # A language change keeps the chosen plant type and view.
     engineering = loc(".gf-engineering")
     # The desktop coverage check above reloads the document; the extra
     # overview panel starts collapsed after that reload. Open it like a user.
     if not loc(".now-extra").evaluate("e => e.open"):
         loc(".now-extra > summary").click()
     Tech(engineering).select_option("nuclear")
-    assert engineering.locator(".pl, .gfb").count() == 0, "nincs álló séma"
+    engineering.locator('[data-view="schematic"]').click()
+    expect(engineering.locator(".tr-overview .tr-svg")).to_be_visible()
+    assert engineering.locator(".pl, .gfb").count() == 0, "a térképi sémák saját helyükön maradnak"
     engineering.locator('[data-view="iso"]').click()
     for lang, label in (("hu", "3D animáció"), ("en", "3D animation")):
         loc("#gfLangBtn").click()

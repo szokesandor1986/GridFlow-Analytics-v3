@@ -780,7 +780,7 @@ def test_magyarazo(browser, base):
     pg.goto("%s/index.html?demo=1#magyarazo" % base); pg.wait_for_timeout(9000)
     # 2026-12-16 óta nincs külön „Hogyan működik?” szakasz és menüpont: a hat ábra megmaradt az oldalon, a régi horgony a Hálózatra visz
     nav = pg.evaluate("({top: document.getElementById('halozat').getBoundingClientRect().top, current: [...document.querySelectorAll('nav.mainnav a[aria-current]')].map(a => a.getAttribute('href')), n: document.querySelectorAll('nav.mainnav a').length})")
-    check(0 <= nav["top"] < 200 and nav["current"] == ["#halozat"] and nav["n"] == 9, "egyoldalas nézet: a régi #magyarazo horgony a Hálózat szakaszra visz, a menü kilenc szakasz %s" % nav)
+    check(0 <= nav["top"] < 200 and nav["current"] == ["#halozat"] and nav["n"] == 11, "egyoldalas nézet: a régi #magyarazo horgony a Hálózat szakaszra visz, a menü tizenegy szakasz %s" % nav)
     # 10/J: a részletes modulok alapból zárva vannak, és a fejezetre ugrás nem nyitja meg őket; az ábrák a lenyíló valódi megnyitására töltődnek be
     FIGQ = "['wind','solar','gas','nuclear','balance','hydro'].map(k => document.querySelectorAll('#x_' + k + ' .ex').length)"
     check(pg.evaluate(FIGQ) == [0] * 6, "egyoldalas nézet: a Hogyan működik? ábrái alapból zárt lenyílókban vannak, a fejezetre ugrás nem tölti be őket")
@@ -1927,7 +1927,7 @@ def test_aszaly(browser, base):
     pg.wait_for_timeout(1500)
     check(pg.evaluate("document.querySelectorAll('#aszaly section.card.ovf').length") == 5, "Aszály / egyoldalas felület: mind az öt kártya betöltődik az #aszaly horgonyra")
     check(pg.evaluate("document.getElementById('aszaly').closest('section#idojaras') !== null"), "Aszály / egyoldalas felület: a modul az Időjárás szakaszban van (nincs új főmenüpont)")
-    check(pg.evaluate("document.querySelectorAll('header.site nav.mainnav a').length") == 9, "Aszály / egyoldalas felület: a menü kilenc szakasz (a Hogyan működik? az Erőművek után)")
+    check(pg.evaluate("document.querySelectorAll('header.site nav.mainnav a').length") == 11, "Aszály / egyoldalas felület: a menü tizenegy szakasz (a Hogyan működik? az Erőművek után)")
     check(not errs, "Aszály / egyoldalas felület: nincs JS- vagy konzolhiba %s" % errs[:2])
     # a modul CSS-e nem ront el más modulokat: minden szabálya az .ovf osztályra van leszűkítve (az egyoldalas felületen a stílusok közösek)
     check(pg.evaluate("""(() => { const st = [...document.querySelectorAll('style[data-spa-mod]')].find(s => s.textContent.includes('.ovf .ctl'));

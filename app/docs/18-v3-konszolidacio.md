@@ -3,6 +3,66 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/N.7 – Az erőművi áttekintő feliratai mobilon
+
+- **Probléma:** a teljes oldalas 320 px-es angol képernyőképen a hosszabb technológianevek és a MW-értékek egymásra kerültek.
+- **Változás és indok:** a keskeny grafikon külön sorba helyezi a technológianevet és a teljesítményt, a kihasználtság a saját sávja végén olvasható. A méretezés és a hiány jelölése továbbra is ugyanabból az adatból készül.
+- **Teszt és határ:** a célzott Chromium-próba dobozkoordinátákból ellenőrzi a név, a teljesítmény és a kihasználtság helyét HU és EN nyelven 320/390 px-en.
+- **Következő feladat:** az új mobilképek és a PR-ellenőrzés felülvizsgálata.
+
+### 2026-12-20 · 10/N.6 – A teljes fejezetsorrend regressziós próbája
+
+- **Probléma:** az egyik böngészős próba a két új fejezet beillesztése után még a korábbi első négy fejezetet várta.
+- **Változás és indok:** a próba az új sorrendben mind a tizenegy fejezetet és az összes hozzá tartozó főmenü-hivatkozást ellenőrzi.
+- **Teszt és határ:** a külön SPA-próba és a hét technológia helyi, 1440/390/320 px-es, két témájú és két nyelvű Chromium-próbája átment. A módosított teljes böngészős próba eredménye a PR-ellenőrzésben jelenik meg.
+- **Következő feladat:** az élesítés nélküli ellenőrzés eredményének felülvizsgálata.
+
+### 2026-12-20 · 10/N.5 – Olvasható fejezeten belüli navigáció
+
+- **Probléma:** mobilon az Európa és a Forgó tömeg hosszabb ugrógombjai három ponttal végződtek. A Hálózat két külön Forgó tömeg hivatkozása miatt a böngészős próba nem tudta kiválasztani, melyikre kattintson.
+- **Változás és indok:** az új fejezetek ugrógombjai a teljes, lefordított kártyacímet mutatják. Keskeny kijelzőn két oszlopba törnek, legalább 44 px magasak. A modulon belüli ugrás a saját kártyát keresi, így az azonos azonosítójú kártyák más modulokban nem térítik el. A próba a Hálózat gyorsnavigációjából lép tovább, és a forgótömeg-becslés módszertani kártyájához ugrik.
+- **Teszt és határ:** a böngészős próba ellenőrzi a teljes feliratot és a célkártya helyzetét a fejléc alatt. A mért és becsült értékek számítása érintetlen.
+- **Következő feladat:** az új PR-futtatás és a friss képernyőképek ellenőrzése.
+
+### 2026-12-20 · 10/N.4 – Adatkésés és szolgáltatói API-korlátok
+
+- **Probléma, mérve:** 09:20 UTC-kor a már közzétett V2 és V3 `status.json` időbélyege egyezett (05:45:26 UTC). A legutóbbi teljes fizikai határáramlási óra 04:00 UTC-kor kezdődött. A V3 Pages 08:56 UTC-kor épült újra, de ugyanaz az adat volt rajta. Az adatgyűjtési workflow utolsó 20 látható futásából 5 volt ütemezett. Két sikeres ütemezett indítás, 00:40:43 és 05:39:38 UTC, között 4 óra 58 perc 55 másodperc telt el a névleges 20 perces cron ellenére. Ez futáskimaradást mutat. A szolgáltatói limit elérését ebből nem lehet megállapítani. [V2 korábbi futás](https://github.com/szokesandor1986/GridFlow-Analytics-v2/actions/runs/50560622695) · [V2 következő ütemezett futás](https://github.com/szokesandor1986/GridFlow-Analytics-v2/actions/runs/50587044024) · [GitHub ütemezési szabályok](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+
+| Forrás | Igazolt korlát | Frissítési terv |
+| --- | --- | --- |
+| ENTSO-E Transparency Platform | R3 400 kérés/perc fiókonként. Az azonos fiókot használó futások összeadódnak. | A magyar fogyasztás, termelés és fizikai határok élvezzenek elsőbbséget. Kezdésként legfeljebb 120 kérés/perc közös ütemezővel, mérés alapján hangolva. Az országos historikus visszatöltés külön idősávban fusson. [ENTSO-E rate limit](https://transparencyplatform.zendesk.com/hc/en-us/articles/12783148966036-API-Rate-Limit-Part-1) |
+| Energy-Charts | Alapból 2 kérés/perc, 4-es burst. Az ár végponton a burst is 2. | A frekvenciát egyetlen megosztott lekérdezés frissítse. A böngészők a meglévő közös pillanatképet használják. [Energy-Charts API](https://api.energy-charts.info/) |
+| Open-Meteo | Ingyenes, nem kereskedelmi hozzáférésnél 600/perc, 5000/óra, 10 000/nap. A szolgáltató az összetett lekérdezések elszámolását is közli. | A modellfrissítésekhez illesztett időzítés, közös időablak és pontok összevonása az elszámolást figyelembe véve. [Open-Meteo limitek](https://open-meteo.com/en/pricing) |
+| GIE AGSI+ / ALSI | 60 kérés/perc. A szolgáltatói útmutató napi közzétételt jelez. | Közzététel utáni frissítés és célzott pótlási próba. Azonos gáznap és lapozott válasz újrahasználható. [GIE API útmutató](https://www.gie.eu/transparency-platform/GIE_API_documentation_v007.pdf#page=17) |
+| ENTSOG | 60 másodperces szerveroldali végrehajtási korlát kérésenként; az idézett aktuális útmutató nem közöl percenkénti kvótát. | Határpont-, indikátor- és időablak-szűrés, lépcsőzetes újrapróbálkozás. [ENTSOG API útmutató](https://transparency.entsog.eu/api/archiveDirectories/8/api-manual/ENTSOG_TP_API_UserManual_v3.0.pdf#page=2) |
+| JAO Publication Tool | 100 kérés/perc munkamenetenként vagy IP-nként; az érintett `Take` paraméter legfeljebb 100 000 rekord. | Közzétételi metaadat lekérdezése, utána célzott órák és lapozás. [JAO lekérési ütem](https://www.jao.eu/news/publication-tool-access-parameters) · [JAO rekordkorlát](https://www.jao.eu/news/publication-tool-configuration-update-api-19112026) |
+| Fingrid | Alapból egy kérés két másodpercenként előfizetésenként, napi 10 000 hívás. | Az északi referenciaméréshez szűkített időablak, meglévő gyorsítótár és késleltetett újrapróbálkozás. [Fingrid FAQ](https://data.fingrid.fi/en/faq) |
+| HUPX Labs | 50 000 rekord kérésenként, ami a Labs termékre vonatkozik. A nyilvános REMIT és a piaci adatcsomag használati feltételei eltérnek. | A piaci adatcsomag bevezetése hozzáférés és közzétételi jog ellenőrzése után tervezhető. [Labs technikai feltételek](https://labs.hupx.hu/Appendix_3_Technical_requirements.pdf) · [HUPX Data & Reporting](https://hupx.hu/data-reporting) |
+
+- **Javaslat és határ:** először a tényleges indítások közötti rést és a legutóbbi mért időpont korát kell figyelni. Csak az új közzétételhez szükséges lekérdezéseket érdemes indítani; a 429 válasznál szolgáltatói várakozási idő vagy visszalépés kell, az üres eredmény hiányként marad. Ez olvasási vizsgálat. Adatgyűjtés, kulcs, workflow és publikálás nem változott.
+- **Következő feladat:** névre szóló jóváhagyás után külön V2 draft PR a futásütem és a hívások biztonságos korlátozásának javítására, offline próbával. Az éles próba külön jóváhagyást igényel.
+
+### 2026-12-20 · 10/N.3 – Közvetlen fejezetugrás
+
+- **Probléma:** nagyobb, lustán betöltődő fejezetnél az új menüpont kattintása után az aktív kijelölés átmenetileg az előző fejezeten maradhatott. A Hálózat fejlécében még szerepelt az elköltözött becslés címkéje.
+- **Megoldás és változás:** a horgonyugrás a ragadós fejléc alá azonnal igazítja a célt. A betöltéskor fellépő átméretezésnél ugyanoda igazít és frissíti a kijelölést. A forgótömeg becslésjelölése az új fejezetben, az európai piaci minőségjelölés pedig az Európán szerepel.
+- **Teszt és határ:** a SPA-teszt mindkét új fejezet tartalmát és tényleges aktív kijelölését ellenőrzi. Az olvasási pozíció és a régi Adattár-horgony regressziói megmaradtak.
+- **Következő feladat:** az offline és képernyőképes PR-ellenőrzés.
+
+### 2026-12-20 · 10/N.2 – Egységes erőművi sémarajzok
+
+- **Probléma:** az animált 3D és a végigvezetés között hiányzott a disztraktor nélküli teljes elvi nézet.
+- **Megoldás és változás:** mind a hét technológia az álló sémával indul. A sima és a végigvezetett nézet ugyanabból az SVG-jelenetből épül fel, a víz- és szélerőmű közös színeivel, elemkiemelésével és kamerájával. Az álló nézet a teljes berendezést és a folyamat elemeit mutatja, animáció nélkül. A végigvezetés kivitele, lépése és beállított példabeli értéke megmarad váltáskor. A korábbi 3D animáció külön gombon elérhető, a térkép melletti GFPlant-jelenetek változatlanok.
+- **Teszt és határ:** a GFTour Node-csomag 933 állítása sikeres. A böngészős teszt mind a hét álló nézeten ellenőrzi a rajzot és a mozgás hiányát, és az eredeti 3D- és vezetett funkciókat is végigpróbálja. A sémák jelölt, elvi példaberendezéseket ábrázolnak.
+- **Következő feladat:** az offline PR-ellenőrzés és a mobilos képernyőképek. A régi panelek regressziós próbáin a 3D nézetet most a látogatóhoz hasonlóan külön kiválasztjuk.
+
+### 2026-12-20 · 10/N.1 – Európa és Forgó tömeg a főmenüben
+
+- **Probléma:** az európai piaci térképet egy másodlagos fül, a tehetetlenségi becslést egy hálózati lenyíló rejtette.
+- **Megoldás és változás:** mindkettő önálló fejezet és főmenüpont. A Piac és határok és a Hálózat indító linket kapott. Az eredeti modulok, így az ár- és határáramlási térkép, a forgási energia becslése és a RoCoF-nézet ugyanazzal az adatforrással működnek. A régi európai panelhorgony és a különálló moduloldalak az új fejezetekhez vezetnek.
+- **Teszt és határ:** a statikus oldalszerkezet rendben. A SPA-próba az új útvonalakon nyitott európai térképet, aktív menüpontot és betöltött tehetetlenségi ábrát ellenőriz. Az eredeti fejezetek magasságkorlátja megmarad, és az új szakaszok magasságát külön számolja.
+- **Következő feladat:** az egységes erőművi sémák felülvizsgálata és a 320/390/1440 px-es HU/EN képernyőképek ellenőrzése.
+
 ### 2026-12-20 · 10/M.11 – Az Adattár első látható tartalma
 
 - **Probléma:** a 390 px-es angol képernyőképen a forrásábra a fejezet fejléce és az Adattár vezérlői közé került. Az adatböngészőt csak az ábra után lehetett elérni.

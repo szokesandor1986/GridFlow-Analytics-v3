@@ -28,6 +28,7 @@ def verify(browser, base, width, theme, motion, output):
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
     Tech(eng).select_option("solar")
+    eng.locator('button[data-view="iso"]').click()
     sd = eng.locator(".sd")
     sd.locator(".sd-svg path").first.wait_for(timeout=15000)
     assert sd.locator(".sd-title").count() == 1

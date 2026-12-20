@@ -1,4 +1,4 @@
-"""Vezetett animáció (GFTour) a „Műszaki nézet” váltóban, valódi böngészőben: második animált nézet a 3D animáció mellett,
+"""Álló és végigvezetett sémarajz (GFTour), valamint a 3D animációba váltás valódi böngészőben,
 8 lépés, csúszka, hajtóműves/direkt váltás, billentyűzet, szünet, HU/EN (nincs magyar maradék az angolban), az állapot megmarad
 nézet- és nyelvváltáskor, 1440/390/320 px, sötét/világos, mozgás be és ki, nincs oldalszintű túlcsordulás és oldalhiba.
 Használat: python3 tests/browser_gftour.py http://127.0.0.1:8765 [--screenshots DIR]
@@ -125,7 +125,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
         eng.screenshot(path=output / f"tour-{tech}-en-{width}.png", animations="disabled")
     page.evaluate("GFI18n.set('hu')")
     eng.locator(".tr").wait_for()
-    assert eng.locator('button[data-view="tour"]').inner_text() == "Vezetett animáció"
+    assert eng.locator('button[data-view="tour"]').inner_text() == "Végigvezetett sémarajz"
     eng.locator('button[data-view="iso"]').click()
 
 
@@ -136,14 +136,17 @@ def verify(browser, base, width, theme, motion, output):
     select = Tech(eng)
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
 
-    # alapértelmezés: térhatású nézet; a vezetett animáció gombja csak a jelenettel rendelkező technológiánál van
-    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "iso"
+    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "schematic"
     for tech in ALL:
         select.select_option(tech)
-        want = 2 if tech in WITH_TOUR else 1      # 10/K.4: „3D animáció” és (ahol van jelenet) „Vezetett animáció”; nincs séma és nincs álló 3D
+        want = 3 if tech in WITH_TOUR else 1
         assert eng.locator(".gf-eng-view button").count() == want, (tech, eng.locator(".gf-eng-view button").count())
-        assert eng.locator('button[data-view="tour"]').count() == (1 if tech in WITH_TOUR else 0), tech
-        assert eng.locator(".tr").count() == 0, (tech, "a vezetett jelenet nem kérésre jelent meg")
+        overview = eng.locator(".tr-overview")
+        assert overview.locator("svg.tr-svg [data-p]").count() > 0
+        assert overview.locator(".tr-overview-parts li").count() >= 4
+        assert overview.locator("button, input, .tr-dot").count() == 0
+        assert overview.locator("svg [data-p]").evaluate_all("parts => parts.every(p => [p, ...p.querySelectorAll('*')].every(e => getComputedStyle(e).animationName === 'none'))")
+        assert eng.locator(".tr-nav").count() == 0, (tech, "a végigvezetés csak kérésre jelenik meg")
 
     select.select_option("wind")
     eng.locator('button[data-view="tour"]').click()
@@ -240,7 +243,7 @@ def verify(browser, base, width, theme, motion, output):
     page.evaluate("GFI18n.set('en')")
     tr = eng.locator(".tr")
     tr.wait_for()
-    assert eng.locator('button[data-view="tour"]').inner_text() == "Guided animation"
+    assert eng.locator('button[data-view="tour"]').inner_text() == "Guided schematic"
     assert tr.locator(".tr-kick").inner_text().startswith("6 / 8"), tr.locator(".tr-kick").inner_text()
     assert tr.locator("svg.tr-svg.v-direct").count() == 1
     for i in range(8):
@@ -265,18 +268,18 @@ def verify(browser, base, width, theme, motion, output):
     page.evaluate("GFI18n.set('hu')")
     tr = eng.locator(".tr")
     tr.wait_for()
-    assert eng.locator('button[data-view="tour"]').inner_text() == "Vezetett animáció"
+    assert eng.locator('button[data-view="tour"]').inner_text() == "Végigvezetett sémarajz"
     assert tr.locator(".tr-kick").inner_text().startswith("3 / 8") or tr.locator(".tr-kick").inner_text().startswith("4 / 8")
     assert tr.locator('[data-k="next"]').inner_text().startswith("Tovább")
 
-    # 10/K.4: a nézet nincs eltárolva; újratöltés után mindig az animált 3D nézet jelenik meg, a vezetett animáció kérésre
+    # Újratöltés után a teljes, álló sémarajz jelenik meg.
     page.reload(wait_until="networkidle")
     page.wait_for_selector(".now-extra", state="attached")
     page.evaluate("document.querySelectorAll('.now-extra, .now-extra details').forEach(d => { d.open = true; })")
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
-    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "iso"
-    assert eng.locator(".tr").count() == 0
+    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "schematic"
+    assert eng.locator(".tr-overview").count() == 1
     Tech(eng).select_option("wind")
     assert eng.locator('button[data-view="tour"]').get_attribute("aria-pressed") == "false"
     eng.locator('button[data-view="tour"]').click()
