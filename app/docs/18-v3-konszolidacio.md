@@ -3,6 +3,11 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.8 – A rámpa határáramlási lefedettsége
+
+- A gyűjtő teljes jelzője az aktív határokra vonatkozik. A rámpa országos nettóimport-változásához mindkét végponton mind a hét fizikai határáramlás szükséges. A számítás a rendszerkép meglévő határérték-választását használja. Az Adattár angol módszertani hivatkozásának mondata javítva.
+- Teszt igazolja a hét határ összegét és azt, hogy egy teljesnek jelölt, hat határt tartalmazó óra nem alkalmas a rámpa kísérő adatának.
+
 ### 2026-12-20 · 10/M.7 – Az integrált térkép betöltésének javítása
 
 - A böngészős regresszióban az új statikus horgony áthelyezése rossz függvényhatókörben futott, ezért a térkép inicializálása megállt. A horgony az áttekintés DOM-jának felépítésekor kerül a térkép elé, a modul adatbetöltése előtt.

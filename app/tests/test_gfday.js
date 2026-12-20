@@ -6,6 +6,7 @@ const ROOT = path.resolve(__dirname, "..");
 const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, Intl, isFinite, parseInt };
 ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "assets/gfday.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(ROOT, "assets/gfsystem.js"), "utf8"), ctx);
 const G = ctx.GFDay;
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; console.log("  ok   " + m); };
@@ -234,7 +235,7 @@ const rampCase = {
   load: {actual: [1000, 1000, 1050, 1100], forecast: [900, 920, 930, 1000]},
   gen: {solar: [300, 240, 150, 100], wind: [20, 20, 20, 20], gas: [30, 40, 50, 60]},
   fc: {solar: [200, 150, 100, 0], wind: [2, 2, 2, 2]},
-  netImport: [100, 110, 150, null], price: [-10, -5, 0, 0]
+  fullNetImport: [100, 110, 150, null], price: [-10, -5, 0, 0]
 };
 let parts = G.rampComponents(rampCase);
 eq(parts.values.map(v=>v+0), [100, 200, 0, 300], "esti rámpa: fogyasztás, mínusz nap és szél, összeg");
@@ -248,4 +249,16 @@ parts = G.rampComponents(rampCase);
 eq(parts.source, "forecast", "előrejelzés megjelölve");
 eq(parts.values.map(v=>v+0), [100, 200, 0, 300], "előrejelzett idősorok adják a felbontást");
 eq(G.rampComponents({ramp:null}), null, "hiányzó rámpából nincs felbontás");
+const testGrid = {
+  hourly_ts: hours("2026-01-03T11:00:00Z", 11),
+  load: {actual: Array.from({length:11}, (_, i) => 5000 + 100*i)},
+  generation: {solar: Array(11).fill(0), wind: Array(11).fill(0), gas: Array(11).fill(800)},
+  flows: Object.fromEntries(ctx.GFSystem.BORDERS.map(([code]) => [code,
+    {phys_net: Array.from({length:11}, (_, i) => 10*i)}
+  ]))
+};
+const activeBordersTotal = {hourly_ts:testGrid.hourly_ts, net_import_mw:Array(11).fill(10), complete:Array(11).fill(true)};
+eq(G.rampComponents(G.build(testGrid, activeBordersTotal, "2026-01-03")).context.imports, 210, "nettó import válasza hét közölt határból");
+delete testGrid.flows.RO;
+eq(G.rampComponents(G.build(testGrid, activeBordersTotal, "2026-01-03")).context.imports, null, "aktív határok teljes jelzője nem pótolja a hetedik határt");
 console.log("\n%d ellenőrzés rendben", n);

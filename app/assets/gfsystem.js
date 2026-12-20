@@ -78,6 +78,17 @@
 
   // A teljes modell az ábrához. Visszatérés: null, ha nincs fogyasztási és termelési adat.
   S.K_HZ = 15000; // MW/Hz, a kontinentális szinkronövezet névleges frekvenciatényezője (ENTSO-E üzemi kézikönyv)
+  S.borderValues = function (E, D, idx, di) {
+    return S.BORDERS.map(function (b) {
+      var v = null;
+      if (E.flows && E.flows[b[0]] && E.flows[b[0]].phys_net && num(E.flows[b[0]].phys_net[idx])) v = E.flows[b[0]].phys_net[idx];
+      else if (D && D.borders && di >= 0) {
+        var x = D.borders.filter(function (y) { return y.code === b[0]; })[0];
+        if (x && x.import_mw && x.export_mw && num(x.import_mw[di]) && num(x.export_mw[di])) v = x.import_mw[di] - x.export_mw[di];
+      }
+      return { code: b[0], name: b[1], net: v };
+    });
+  };
   S.model = function (o) {
     var E = o && o.E, D = o && o.D, F = o && o.F, idx = o && o.idx != null ? o.idx : S.pickIdx(E, o && o.nowMs);
     if (idx < 0 || !E || !E.hourly_ts || idx >= E.hourly_ts.length || !E.load || !num(E.load.actual && E.load.actual[idx])) return null;
@@ -94,15 +105,7 @@
     m.loadForecast = E.load.forecast && num(E.load.forecast[idx]) ? E.load.forecast[idx] : null;
     // határok: fizikai nettó áramlás (pozitív: import). Előbb az engineer.json (azonos órarács), ennek hiányában a data.json.
     var di = D && D.hourly_ts ? D.hourly_ts.indexOf(ts) : -1;
-    m.borders = S.BORDERS.map(function (b) {
-      var v = null;
-      if (E.flows && E.flows[b[0]] && E.flows[b[0]].phys_net && num(E.flows[b[0]].phys_net[idx])) v = E.flows[b[0]].phys_net[idx];
-      else if (D && D.borders && di >= 0) {
-        var x = D.borders.filter(function (y) { return y.code === b[0]; })[0];
-        if (x && x.import_mw && x.export_mw && num(x.import_mw[di]) && num(x.export_mw[di])) v = x.import_mw[di] - x.export_mw[di];
-      }
-      return { code: b[0], name: b[1], net: v };
-    });
+    m.borders = S.borderValues(E, D, idx, di);
     var known = m.borders.filter(function (b) { return b.net != null; });
     m.netKnown = known.length; m.netComplete = known.length === m.borders.length;
     m.net = known.length ? known.reduce(function (a, b) { return a + b.net; }, 0) : null;

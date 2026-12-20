@@ -91,6 +91,16 @@
     m.price = hourlyPrice(D, ts);
     m.netImport = netImportHourly(D, ts);
     m.ramp = eveningRamp(m);
+    // Collector completeness is relative to active borders. The ramp
+    // comparison requires reported flows on all seven borders.
+    if (m.ramp && root.GFSystem) {
+      m.fullNetImport = ts.map(function (t, i) {
+        if (i < m.ramp.from || i > m.ramp.to) return null;
+        const di = D?.hourly_ts?.indexOf(t) ?? -1;
+        const flows = root.GFSystem.borderValues(E, D, idx[i], di);
+        return flows.every(b => isNum(b.net)) ? flows.reduce((sum,b) => sum + b.net, 0) : null;
+      });
+    }
     return m;
   }
 
@@ -131,7 +141,7 @@
     };
     const source = day.nl.src[from];
     const uniform = day.nl.src.slice(from, to + 1).every(s => s === source);
-    const context = {gas: delta(day.gen.gas), imports: delta(day.netImport), price: delta(day.price)};
+    const context = {gas: delta(day.gen.gas), imports: delta(day.fullNetImport), price: delta(day.price)};
     if (!uniform || !["measured", "forecast"].includes(source)) return {source: null, context};
     const gen = source === "measured" ? day.gen : day.fc;
     const load = delta(source === "measured" ? day.load.actual : day.load.forecast);
