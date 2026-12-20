@@ -3,6 +3,13 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.10 – Árva sémabetöltések
+
+- **Probléma:** a 10/K az elvi blokkábra nézetét kivette, de az index továbbra is betöltötte a motorját és a stíluslapját.
+- **Megoldás:** a két hivatkozás kivehető, mert a `GFBlock` modult az alkalmazás felülete már nem hívja. A `GFPlant` motor, a kétnyelvűség és a térképhez tartozó jelenetek továbbra is szükségesek.
+- **Változás és próba:** az indexből kikerült a `gfblock.js` és a `gfblock.css`. A SPA-próba igazolja, hogy egyik sem töltődik be, és a meglévő próbák továbbra is végigjárják az erőművi jeleneteket. 58 Node-teszt és a statikus oldalszerkezeti teszt sikeres. A szerkesztés a #17-es felülvizsgálati ágon készült, a `fea99f0` alapból.
+- **Következő feladat:** az angol és magyar teljes oldalas felvételek ellenőrzése és az offline GitHub CI.
+
 ### 2026-12-20 · 10/M.9 – Az új vezérlők vizuális és nyelvi lezárása
 
 - Az erőműtípus-kártyák három rövid angol címe bekerült a szótárba, külön böngészős ellenőrzéssel. A rámpa lejátszásgombja meglévő GridFlow-gombstílust használ. A gombstílus saját megjelenítési módja felülírta a böngésző rejtett alapállapotát; a rámpa gombja csökkentett mozgásnál ismét rejtve marad.

@@ -103,6 +103,12 @@ def main():
         check(pg.evaluate("document.getElementById('hdrLive').textContent.length") > 3, "a fejléc élő sora kitöltődik")
         check(pg.evaluate("[...document.querySelectorAll('#most .gm-p')].every(g => g.getAttribute('aria-label'))"), "Most: minden erőműjelnek szöveges megnevezése van")
 
+        check(pg.evaluate(r"""() => {
+            const unused = /(?:^|\/)gfblock\.(?:js|css)(?:[?#]|$)/;
+            const resources = performance.getEntriesByType('resource').map(e => e.name);
+            return !resources.some(url => unused.test(url)) && !window.GFBlock;
+        }"""), "az elhagyott rajzmotor és stílusa nem töltődik be")
+
         # --- Erőművek: egyetlen térkép, típusok, lista; kijelölés; egyféle animáció
         pg.evaluate("document.getElementById('eromuvek').scrollIntoView()"); pg.wait_for_timeout(1200)
         check(pg.evaluate("document.querySelectorAll('#pvHost .pv-t').length") == 9, "Erőművek: kilenc erőműtípus (atom, gáz, szén, nap, szél, biomassza, víz, tároló, geotermikus)")
