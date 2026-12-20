@@ -58,7 +58,7 @@ offline   tests/test_gfgaslink.js
 offline   tests/test_gfmarket3.js
 offline   tests/test_gasbuild.py
 offline   tests/test_gfplants3.js
-offline   tests/test_gffresh.js
+offline   tests/test_gfself.js
 offline   tests/test_gfoutage.js
 offline   tests/test_gfcnec.js
 offline   tests/test_gftour.js

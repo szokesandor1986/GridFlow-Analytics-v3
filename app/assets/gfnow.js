@@ -379,7 +379,7 @@
       const age = !Number.isFinite(minutes) ? "" : minutes < 0 ? tr("jövőbeli időpont", "future timestamp") :
         Math.floor(minutes / 60) + tr(" ó ", " h ") + minutes % 60 + tr(" perce", " min ago");
       const source = S.demo ? tr("DEMO · szintetikus adatok", "DEMO · synthetic data") :
-        S.origin === "v2" ? tr("V2-adatcsomag", "V2 snapshot") : tr("Helyi adatcsomag", "Local snapshot");
+        tr("Helyi adatcsomag", "Local snapshot");
       // A három időadat kompakt formában (10/J.3): az adat időszaka, a gyűjtőfutás indulása és a forráskésés a futáskor.
       // A hiányzó időadat „nincs adat”, soha nem 0. A késés = a gyűjtőfutás indulása − a közölt óra vége.
       const hm = new Intl.DateTimeFormat(tr("hu-HU", "en-GB"), { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -414,7 +414,7 @@
       const hz = host.querySelector("#dtFreq .dt-fv");
       if (hz && freq) hz.textContent = f3(freq.hz);
       const fl = host.querySelector("#dtFreq .dt-fl");
-      if (fl) fl.textContent = tr("Frekvencia · percátlag", "Frequency · minute mean") + " · " + stamp(freq?.ts) + " · " + (S.frequencyOrigin === "v2" ? tr("V2-adatcsomag", "V2 snapshot") : S.demo ? "DEMO" : tr("Helyi adatcsomag", "Local snapshot"));
+      if (fl) fl.textContent = tr("Frekvencia · percátlag", "Frequency · minute mean") + " · " + stamp(freq?.ts) + " · " + (S.demo ? "DEMO" : tr("Helyi adatcsomag", "Local snapshot"));
       host.querySelector("#nowMixNote").textContent = m ? dhm.format(new Date(m.ts)) + tr(" (budapesti idő) • ", " (Budapest time) • ") + m.genN + tr("/8 közölt csoport. Kihasználtság = közölt termelés / közölt beépített teljesítmény; nem rendelkezésre állás.", "/8 reported groups. Utilisation = reported generation / reported installed capacity; not availability.") + (S.demo ? " • DEMO" : "") : tr("Nincs megfelelő pillanatkép.", "No suitable snapshot.");
       const note = host.querySelector("#nowDataNote");
       if (note) {

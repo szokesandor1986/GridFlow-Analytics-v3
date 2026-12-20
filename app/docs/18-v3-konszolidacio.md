@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/R.3 – A v2-adatátvétel (`preferRecent`) kivezetése, védőteszt
+
+- **Probléma:** az előnézeti időszakból megmaradt a `gfplants3.js` `preferRecent` függvénye: a v3 oldal minden betöltéskor megpróbálta a v2 Pages újabb `status/data/engineer/frequency` fájljait olvasni (3 s időkorláttal). A v2 lekapcsolása (10/R.2) után ez csak felesleges, mindig hibázó kérés, és fenntartaná a függést a leállított oldaltól.
+- **Javaslat és indok:** a v3 kizárólag a saját közzétett adatait használja. A függvényt, a `hostedPreview()`-t és a hozzá tartozó `GF.overviewSnapshot` ágat (`gf.js`), valamint a „V2-adatcsomag” feliratágat (`gfnow.js`) kivezettem, mert a v2 eredet soha többé nem állhat elő.
+- **Tényleges változás:** `assets/gfplants3.js` (−63 sor), `assets/gf.js` (−7), `assets/gfnow.js` (két felirat-ág). A régi `tests/test_gffresh.js` (a kivezetett viselkedést tesztelte) törölve; helyette `tests/test_gfself.js`: négy környezetben (előnézeti útvonal, gyökér, localhost, demo) ellenőrzi, hogy minden adatkérés saját, relatív fájlra megy, egyik sem a v2 címre, a közös ígéret egyszer jön létre, és a saját `data/engineer/frequency` marad az eredmény. `suite.txt` frissítve.
+- **Teszt és határ:** `test_gfself.js` zöld; mutációs próbával ellenőriztem, hogy egy beszúrt `/GridFlow-Analytics-v2/…` kérést elkap (AssertionError), a visszaállítás után zöld. A Node-csoport (58 fájl), `test_spa.py` és `test_suite_manifest.py` zöld. A `browser_gridflow.py` helyben 450 s alatt nem fejeződött be (időtúllépés a saját futtatásomban), eredménye a CI-ból látszik. Nem ellenőriztem: a változás utáni képi megjelenést.
+- **Következő feladat:** a CI-eredmény megnézése; az első ütemezett gyűjtések megfigyelése.
+
 ### 2026-12-20 · 10/R.2 – A v2 oldalának lekapcsolása előtt a v2 címre mutató hivatkozások átírása
 
 - **Probléma:** a tulajdonos a v2 oldalát le akarja kapcsolni (nem átirányítást kér). A v3 `index.html` canonical/Open Graph címe, a Rólunk oldal hivatkozásai és a három régi ellenőrző workflow adatforrása még a v2 Pages-re mutatott.
