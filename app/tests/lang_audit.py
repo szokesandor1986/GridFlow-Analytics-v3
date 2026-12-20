@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-SECTIONS = ["most", "eromuvek", "piac", "europa", "halozat", "forgotomeg", "elemzesek", "adattar", "idojaras", "gaz", "modszertan"]
+SECTIONS = ["most", "eromuvek", "piac", "europa", "halozat", "elemzesek", "adattar", "idojaras", "gaz", "modszertan", "forgotomeg"]
 JS = r"""
 () => {
   const hu = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/;

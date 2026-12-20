@@ -828,7 +828,7 @@ def check(browser, url, width, theme):
 
     # 10/F.1: a Hálózat fejezet az Áttekintés után van, a „Működés közben” rajz erőműtípus-gombokkal is váltható (térképre kattintás nélkül),
     # és a műszaki rajzok (séma, 3D térhatású, vezetett animáció) az Erőművek fejezetben vannak, lenyíló nélkül.
-    chapters = ["most", "halozat", "forgotomeg", "eromuvek", "piac", "europa", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]
+    chapters = ["most", "halozat", "eromuvek", "piac", "europa", "idojaras", "gaz", "elemzesek", "adattar", "modszertan", "forgotomeg"]
     assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)") == chapters
     assert loc("nav.mainnav a").evaluate_all("els => els.map(a => a.getAttribute('href'))") == ["#" + chapter for chapter in chapters]
     kinds = loc("#pvSceneTypes [data-sk]").evaluate_all("els => els.map(b => b.dataset.sk)")

@@ -11,8 +11,8 @@ import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-IDS = ["eromuvek", "elemzesek", "adattar", "idojaras", "gaz", "modszertan"]
-TITLE_HU = {"eromuvek": "Az erőművek most", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", "adattar": "Az adatok útja",
+IDS = ["eromuvek", "elemzesek", "idojaras", "gaz", "modszertan"]
+TITLE_HU = {"eromuvek": "Az erőművek most", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", 
             "idojaras": "Időjárás és termelés egy órán", "gaz": "A földgáz útja a villamos energiáig", "modszertan": "Honnan tudjuk, mennyire biztos egy szám"}
 ACC = "áéíóöőúüű"
 NOISE = ("404", "accounts.google.com", "ERR_BLOCKED", "Failed to load resource")
@@ -74,15 +74,32 @@ def check_plant_label_spacing(page, width):
     assert not overlaps, (width, "a technológia neve, teljesítménye és kihasználtsága külön helyen", overlaps)
 
 
+def ensure_fold_open(page):
+    # a mozgás-kapcsoló újratölti az oldalt, ilyenkor a Módszertan ábrája (alapértelmezés szerint) ismét összecsukott
+    fold = page.locator("#gh-fold-modszertan")
+    if fold.get_attribute("open") is None:
+        fold.locator(":scope > summary").scroll_into_view_if_needed()
+        fold.locator(":scope > summary").click()
+        page.locator("#gh-modszertan .gh-svg").wait_for(timeout=15000)
+
+
 def verify(browser, base, width, theme, motion, output):
     ctx, page, errors, failed = open_page(browser, base, width, theme, motion)
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
     for id_ in IDS:
         sel = f"#gh-{id_}"
         fig = page.locator(sel)
+        if id_ == "modszertan":
+            # a Módszertan ábrája alapból összecsukott; a lenyitó gomb szövege az ábra címe
+            fold = page.locator("#gh-fold-modszertan")
+            fold.locator(":scope > summary").scroll_into_view_if_needed()
+            assert fold.get_attribute("open") is None and not fig.is_visible(), (tag, "a módszertani ábra alapból zárt")
+            assert fold.locator(":scope > summary").inner_text() == TITLE_HU[id_], (tag, fold.locator(":scope > summary").inner_text())
+            fold.locator(":scope > summary").click()
+            assert fold.get_attribute("open") is not None, tag
         fig.scroll_into_view_if_needed()
         fig.locator(".gh-svg").wait_for(timeout=15000)
-        assert fig.locator(".gh-ttl").inner_text() == TITLE_HU[id_], (id_, fig.locator(".gh-ttl").inner_text())
+        assert fig.locator(".gh-ttl").text_content() == TITLE_HU[id_], (id_, fig.locator(".gh-ttl").text_content())
         svg = fig.locator(".gh-svg")
         vb = [float(x) for x in svg.get_attribute("viewBox").split()]
         if width >= 1000:
@@ -101,13 +118,7 @@ def verify(browser, base, width, theme, motion, output):
         det.locator("summary").click()
         assert det.get_attribute("open") is not None
         det.locator("summary").click()
-    assert page.locator("#adattar").evaluate("""e => {
-        const ids = [...e.children].map(c => c.id);
-        const browser = ids.indexOf('archive-browser');
-        const comparison = ids.indexOf('gfHistoryCompare');
-        const provenance = ids.indexOf('gh-adattar');
-        return browser >= 0 && browser < comparison && comparison < provenance;
-    }"""), (tag, "az adatböngésző és az éves árprofil megelőzi a forrásábrát")
+    assert page.locator("#gh-adattar").count() == 0 and page.locator("#adattar .gh").count() == 0, (tag, "az Adattárban nincs forrásábra („Az adatok útja”)")
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (tag, "oldal-túlcsordulás")
 
     # negatív ár: a kacsagörbén jelölve (a demóban van negatív árú óra)
@@ -135,6 +146,7 @@ def verify(browser, base, width, theme, motion, output):
 
     if output and width in (390, 1440):
         output.mkdir(parents=True, exist_ok=True)
+        ensure_fold_open(page)
         for id_ in IDS:
             page.locator(f"#gh-{id_}").screenshot(path=output / f"fejlec-{id_}-hu-{tag}.png", animations="disabled")
 
@@ -147,18 +159,22 @@ def verify(browser, base, width, theme, motion, output):
         txt = fig.inner_text() + " " + fig.locator(".gh-svg").evaluate("e => e.textContent + ' ' + (e.getAttribute('aria-label')||'')") + " " + fig.locator("details.gh-tab").text_content()
         hun = [w for w in txt.split() if any(c in ACC for c in w.lower())]
         assert not hun, (tag, id_, hun[:8])
-        assert fig.locator(".gh-ttl").inner_text() != TITLE_HU[id_]
+        assert fig.locator(".gh-ttl").text_content() != TITLE_HU[id_]
+        if id_ == "modszertan":
+            sm = page.locator("#gh-fold-modszertan > summary").inner_text()
+            assert sm != TITLE_HU[id_] and not [w for w in sm.split() if any(c in ACC for c in w.lower())], (tag, "a lenyitó gomb szövege EN", sm)
         for name, ratio in page.evaluate(CONTRAST_JS, f"#gh-{id_}"):
             assert ratio >= 4.5, (tag, id_, "EN kontraszt", name, ratio)
         assert fig.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), (tag, id_, "EN: túlcsordul")
     if output and width in (390, 1440) and theme == "dark" and motion:
+        ensure_fold_open(page)
         for id_ in IDS:
             page.locator(f"#gh-{id_}").screenshot(path=output / f"fejlec-{id_}-en-{tag}.png", animations="disabled")
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (tag, "oldal-túlcsordulás EN")
     page.evaluate("GFI18n.set('hu')")
     page.wait_for_timeout(300)
     for id_ in IDS:
-        assert page.locator(f"#gh-{id_} .gh-ttl").inner_text() == TITLE_HU[id_], id_
+        assert page.locator(f"#gh-{id_} .gh-ttl").text_content() == TITLE_HU[id_], id_
     assert not [u for u in failed if "gfhero" in u], failed
     assert not errors, errors
     ctx.close()
@@ -174,13 +190,13 @@ def verify_pages_path(browser, app_dir):
             time.sleep(1.2)
             ctx, page, errors, failed = open_page(browser, f"http://127.0.0.1:{port}", 1440, "dark", True, path="/GridFlow-Analytics-v3/index.html?demo")
             for id_ in IDS:
-                page.locator(f"#gh-{id_} .gh-svg").wait_for(timeout=15000)
+                page.locator(f"#gh-{id_} .gh-svg").wait_for(state="attached" if id_ == "modszertan" else "visible", timeout=15000)  # a Módszertan ábrája alapból összecsukott
             assert not [u for u in failed if re.search(r"gf(hero|rendszer|system)\.|demo-(gas|weather)", u)], failed
             assert not errors, errors
             ctx.close()
         finally:
             srv.terminate()
-    print("OK pages-útvonal · /GridFlow-Analytics-v3/ alatt mind a hét fejléc-ábra betöltődik", flush=True)
+    print("OK pages-útvonal · /GridFlow-Analytics-v3/ alatt mind az öt fejléc-ábra betöltődik", flush=True)
 
 
 if __name__ == "__main__":

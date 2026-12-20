@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/P.1 – Forgó tömeg a végére, „Az adatok útja” kivezetve, módszertani ábra összecsukva
+
+- **Probléma:** a tulajdonos három kérése: (1) a Forgó tömeg legyen az utolsó a menüben és az oldalon, (2) „Az adatok útja” ne jelenjen meg, (3) a Módszertan „Honnan tudjuk, mennyire biztos egy szám” része legyen összecsukva.
+- **Javaslat és indok:** (1) szó szerint a legvégére tettem, a Módszertan elé nem, így a sorrend: …, Adattár, Módszertan, Forgó tömeg. Ha a Módszertan maradjon az utolsó, egy sor cserével átállítható. (2) az Adattár ábrája (`specData` és a `FILES` lista a `gfhero.js`-ben) törölve, nem csak elrejtve, hogy ne maradjon halott kód. A `fileAge` marad, mert önálló tesztje van. (3) a módszertani ábra egy `details.mod-fold.gh-fold` elembe került, alapból zárva, a lenyitó gomb szövege az ábra címe (HU/EN váltással követi).
+- **Tényleges változás:** `index.html` (menüpont és szakasz sorrendje), `assets/gfhero.js`, `assets/gfhero.css`, `AGENTS.md`. Tesztek: `browser_gfhero.py` (öt ábra, a módszertani ábra zárt indulása, lenyitás, EN gomb-szöveg, nincs Adattár-ábra), `browser_gridflow.py`, `test_spa.py`, `lang_audit.py` (új fejezetsorrend).
+- **Teszt és határ:** helyben zöld: node-csoport (58 fájl), `test_spa.py`, `browser_gfhero.py` (minden szélesség, téma, HU/EN). Valódi képernyőképen megnéztem a menüt (1440 px), a zárt és nyitott módszertani ábrát (1440 és 390 px), az Adattárat. A `noscript` menü régi oldallistája nem változott. A teljes CI-t a PR futtatja.
+- **Következő feladat:** a tulajdonos jóváhagyása a beolvasztásra; a PR #19 (gyűjtő) docs-bejegyzésével ennek a bejegyzésnek a tetején összefésülési ütközés lesz, azt kézzel kell feloldani.
+
 ### 2026-12-20 · 10/O.4 – A v3 `data` ága, a 400-as hibák magyarázata, ütemezések a gyűjtőkre
 
 - **Probléma:** a v3-nak nem volt `data` ága, ezért nem volt `history.json`, és az elemzések nem épültek. Az első futás két 400-as hibát és 254 kihagyott országlekérdezést jelzett, az ütemezés pedig nem létezett.
@@ -34,6 +42,7 @@
 - **Tényleges változás:** frissítve `collector.py` (kérésszabályozás, leállítás HTTP 429 után) és `scripts/build_dist.sh`. Új: `freshness.py`, `outlook.py`, `tests/fake_outlook_client.py`, `tests/test_gentle.py`, `tests/test_outlook.py` (a `suite.txt`-ben is). A `scripts/load_data.sh` az app/ almappából is a tár gyökeréről olvassa a `data` ágat. Új workflow-k: `gyujto-update`, `-gas`, `-hist-update`, `-hist-backfill`, `-history`, `-outlook-update`, `-ovf-update`, `-wx-update`, `-wxgrid`. Nem másoltam: a szívverés (ütemezés-pótló), az `osm-*` (a `main`-be pusholnának), a v2 felülete.
 - **Teszt és határ:** a gyűjtő Python-tesztjei kitalált klienssel zöldek (24 fájl), a Node-csoport zöld (58 fájl), a workflow-k YAML-je érvényes, a betöltő script almappában kipróbálva. Valódi ENTSO-E-lekérdezést nem futtattam, a workflow-kat nem indítottam. A v3 `data` ág még nem létezik: a történeti adatok átvitele külön, tulajdonosi jóváhagyással történik. A `gyujto-update.yml` első valódi futása csak akkor ad teljes oldalt, ha az ENTSO-E token titok be van állítva.
 - **Következő feladat:** a tulajdonos állítsa be a `ENTSOE_TOKEN` titkot és (ha kell) a `HUPX_KEY`, `GIE_API_KEY`, `FINGRID_API_KEY` titkokat, majd külön döntés a `data` ág feltöltéséről, az első kézi próbafutásról (`GF_COLLECT_ENABLED=true`) és a közzétételről.
+
 
 ### 2026-12-20 · 10/N.7 – Az erőművi áttekintő feliratai mobilon
 
