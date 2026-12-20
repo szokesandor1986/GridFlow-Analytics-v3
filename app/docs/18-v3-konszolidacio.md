@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/R.1 – A v3 élesítése: saját adatfrissítés és közzététel, a v2 leváltása
+
+- **Probléma:** a tulajdonos döntése (2026-12-20): „indítsd el és a v2-t állítsuk le”. A v3 gyűjtője eddig nem tett közzé (artifact), az előnézet a v2 adatait másolta.
+- **Javaslat és indok:** a v3 a v2 `update.yml` mintájára közzétesz a saját Pages-ére (`upload-pages-artifact` + `deploy-pages`), 20 percenkénti ütemezéssel és a v2-ből másolt szívveréssel (`gyujto-heartbeat.yml`: a GitHub sűrű cron-ját megbízhatatlanul indítja, a szívverés elindítja a kimaradt gyűjtést). Sorrend: előbb a v3 élesedik és ellenőrzött, a v2 csak utána áll le, hogy ne legyen kiesés. A v2 oldala (utolsó állapotában) megmarad, nem törlöm.
+- **Tényleges változás:** `gyujto-update.yml`: ütemezés (7,27,47 perc), `pages: write`, `id-token: write`, concurrency csoport `pages`, Pages-kiadás (a 10/O.1 artifact-lépés helyett), `deploy` job; új `gyujto-heartbeat.yml`; a nyolc többi `gyujto-*` láncolt indítása visszakapcsolva (a 10/Q.3 kikapcsolása visszavonva, mert a frissességi ellenőrzés a saját közzétett fájlra már működik). A régi `preview.yml` és `data-refresh.yml` letiltva, hogy ne írják felül az élő oldalt.
+- **Teszt és határ:** a workflow-k YAML-ja betöltődik, a gyűjtő és a tesztek offline futása korábban zöld. Az élő közzététel eredménye a futás után ebben a bejegyzésben alább egészül ki. Nem ellenőriztem: a v2 `osm-*` workflow-it (a térképadat frissítése, a `main`-re ír) — ezek a v2 leállításával nem kerülnek át a v3-ba.
+- **Következő feladat:** az élő oldal ellenőrzése, a v2 workflow-k letiltása, a v2 oldalának átirányítása vagy jelölése a v3-ra (külön döntés).
+
 ### 2026-12-20 · 10/Q.3 – A gyűjtők láncolt fő-gyűjtő indítása kikapcsolva (közös ENTSO-E kulcs védelme)
 
 - **Probléma:** a `main`-ről kézzel indított `gyujto-wxgrid` próbafutása (Open-Meteo, sikeres, a `data` ágra írt) a „Közzététel indítása” lépésben elindította a `gyujto-update.yml`-t, ami a teljes ENTSO-E gyűjtést futtatja. A v2-ben ez a lánc friss adatnál kihagyja a lekérdezést, mert a saját közzétett fájlt vizsgálja; a v3 nem tesz közzé, így nála a „frissesség” soha nem teljesül, és minden ütemezett gyűjtő (napi több) teljes ENTSO-E futást indítana, a v2 20 percenkénti futásai mellé, ugyanazon a kulcson.
