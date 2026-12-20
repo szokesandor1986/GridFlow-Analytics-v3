@@ -195,6 +195,30 @@
     src: function () { return tr("Szemléltető példagép: 2 MW, 90 m rotor; nem egy konkrét erőmű adata.", "Illustrative example machine: 2 MW, 90 m rotor; not data of a specific plant."); }
   });
 
+  // The guided view and the overview draw the same equipment, pipes and cables.
+  function sceneSvg(sc, camera, label, variant) {
+    return '<svg class="tr-svg' + (variant ? ' v-' + esc(variant) : '') +
+      '" data-k="svg" viewBox="' + camera.join(" ") + '" role="img" aria-label="' + esc(label) + '">' + sc.svg() + '</svg>';
+  }
+
+  T.mountOverview = function (host, opt) {
+    var sc = SC[opt.scene];
+    if (!sc) return;
+    T.ensureDefs();
+    var st = { i: 0, v: opt.state?.v ?? sc.param.def,
+      variant: opt.state?.variant || sc.variants?.[0]?.id || "", paused: true };
+    var src = sc.src ? sc.src() : "";
+    var parts = [...new Set(sc.steps(st).map(function (step) { return step.kick; }))];
+    var legend = '<ol class="tr-overview-parts" aria-label="' + esc(tr("A folyamat elemei", "Process components")) + '">' +
+      parts.map(function (part) { return "<li>" + esc(part) + "</li>"; }).join("") + "</ol>";
+    host.innerHTML = '<figure class="tr tr-overview paused"><figcaption class="tr-overview-caption"><h3>' +
+      esc(opt.label) + '</h3><p class="tr-src">' + src + '</p></figcaption><div class="tr-main">' +
+      sceneSvg(sc, sc.cam.all, opt.label, st.variant) + '</div>' + legend + '</figure>';
+    var svg = host.querySelector(".tr-svg");
+    svg.style.setProperty("--k", (sc.cam.all[2] / sc.camBase).toFixed(3));
+    sc.apply(st, { svg: svg });
+  };
+
   // ---------------------------------------------------------------- a mount (minden jelenetre közös)
   // opt: { scene:"wind", v, src: string | függvény, state: közös állapotobjektum (a nézetváltás után is megmarad) }
   T.mount = function (host, opt) {
@@ -239,7 +263,7 @@
     function go(i) { st.i = ((i % n) + n) % n; render(); }
     function build() {
       cancelAnimationFrame(raf);
-      var P = sc.param, S0 = sc.steps(st), k, svgS = sc.svg();
+      var P = sc.param, S0 = sc.steps(st), k;
       n = S0.length; if (st.i >= n) st.i = 0;
       cam = sc.cam.all.slice();
       var variants = sc.variants ? '<div class="tr-seg" role="group" aria-label="' + esc(sc.variantsLabel ? tr(sc.variantsLabel.hu, sc.variantsLabel.en) : tr("Kivitel", "Design")) + '">' + sc.variants.map(function (v) { return '<button type="button" data-d="' + v.id + '" aria-pressed="' + (v.id === st.variant) + '">' + esc(tr(v.hu, v.en)) + '</button>'; }).join("") + '</div>' : "";
@@ -247,7 +271,7 @@
       host.innerHTML = '<div class="tr" data-k="root" tabindex="0"><div class="tr-side"><div aria-live="polite"><p class="tr-kick" data-k="kick"></p><h3 class="tr-title" data-k="title"></h3><div class="tr-text" data-k="text"></div></div><div class="tr-calc" data-k="calc"></div>' +
         '<div class="tr-nav"><button class="tr-btn" data-k="prev" type="button">' + tr("← Előző", "← Previous") + '</button><button class="tr-btn pri" data-k="next" type="button"></button></div><p class="tr-src" data-k="src"></p></div>' +
         '<div class="tr-main">' + variants +
-        '<svg class="tr-svg" data-k="svg" viewBox="' + cam.join(" ") + '" role="img" aria-label="' + esc(sc.aria()) + '">' + svgS + '</svg>' +
+        sceneSvg(sc, cam, sc.aria(), st.variant) +
         '<div class="tr-dots" data-k="dots" role="group" aria-label="' + esc(tr("Lépések", "Steps")) + '"></div>' + insets +
         '<div class="tr-ctl"><label><span>' + esc(tr(P.hu, P.en)) + '</span><input data-k="v" type="range" min="' + P.min + '" max="' + P.max + '" step="' + P.step + '"></label><b data-k="vv"></b></div>' +
         '<button class="tr-pause" data-k="pause" type="button"></button></div></div>';

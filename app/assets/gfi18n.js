@@ -16,6 +16,12 @@
     "A forgótömeg-becslés betöltése…": "Loading grid inertia estimates…",
     "Piaci nézetek": "Market views",
     "Árak, határáramlások és termelési szerkezet az európai villamosenergia-piacon.": "Prices, cross-border flows and the generation mix across the European electricity market.",
+    "Sémarajz": "Schematic",
+    "Végigvezetett sémarajz": "Guided schematic",
+    "Működési sémák": "Operating diagrams",
+    "Erőműtípusok működése": "How power plant technologies work",
+    "A sémarajz az egész berendezést mutatja. A végigvezetett nézet a fő elemeket és az energia útját járja végig. Az ábrák működési elveket szemléltetnek.": "The schematic shows the complete equipment. The guided view walks through its main components and the energy path. The drawings illustrate operating principles.",
+    "A folyamat elemei": "Process components",
     // Market, borders and OVF: rendered-language audit (10/A.6).
     "Day-ahead ár a kiválasztott időablakban.": "Day-ahead price for the selected time window.",
     "Narancs: a zóna drágább a magyarnál, kék: olcsóbb.": "Orange: the zone is more expensive than Hungary; blue: cheaper.",

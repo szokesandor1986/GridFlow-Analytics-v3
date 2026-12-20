@@ -3,6 +3,13 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/N.2 – Egységes erőművi sémarajzok
+
+- **Probléma:** az animált 3D és a végigvezetés között hiányzott a disztraktor nélküli teljes elvi nézet.
+- **Megoldás és változás:** mind a hét technológia az álló sémával indul. A sima és a végigvezetett nézet ugyanabból az SVG-jelenetből épül fel, a víz- és szélerőmű közös színeivel, elemkiemelésével és kamerájával. Az álló nézet a teljes berendezést és a folyamat elemeit mutatja, animáció nélkül. A végigvezetés kivitele, lépése és beállított példabeli értéke megmarad váltáskor. A korábbi 3D animáció külön gombon elérhető, a térkép melletti GFPlant-jelenetek változatlanok.
+- **Teszt és határ:** a GFTour Node-csomag 933 állítása sikeres. A böngészős teszt mind a hét álló nézeten ellenőrzi a rajzot és a mozgás hiányát, és az eredeti 3D- és vezetett funkciókat is végigpróbálja. A sémák jelölt, elvi példaberendezéseket ábrázolnak.
+- **Következő feladat:** az offline PR-ellenőrzés és a mobilos képernyőképek. A régi panelek regressziós próbáin a 3D nézetet most a látogatóhoz hasonlóan külön kiválasztjuk.
+
 ### 2026-12-20 · 10/N.1 – Európa és Forgó tömeg a főmenüben
 
 - **Probléma:** az európai piaci térképet egy másodlagos fül, a tehetetlenségi becslést egy hálózati lenyíló rejtette.

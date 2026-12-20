@@ -30,10 +30,11 @@ def verify(browser, base, width, output):
     page.evaluate("document.querySelector('.now-extra').open = true")
     select = Tech(page.locator(".gf-engineering"))
     select.scroll_into_view_if_needed()
+    page.locator('.gf-engineering button[data-view="iso"]').click()
     for value, cls, count, en_title, hu_title, compact in VIEWS:
         if value != "ccgt":
             select.select_option(value)
-        # 10/K.4: the axonometric equipment view is the default animated view of every type (no static schematic/3D any more)
+        # The axonometric equipment view stays accessible for every type.
         view = page.locator("." + cls)
         view.wait_for()
         chips = view.locator("button[data-id]")
@@ -84,6 +85,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
     if page.locator("html").get_attribute("data-theme")!=theme:
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
+    eng.locator('button[data-view="iso"]').click()
     for tech in ["ccgt","nuclear","hydro","wind","solar","battery","sub"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"

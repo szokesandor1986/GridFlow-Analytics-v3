@@ -1,9 +1,6 @@
 (function () {
   "use strict";
   const tr = (a, b) => (window.GFI18n?.language === "en" ? b : a);
-  const ns = "http://www.w3.org/2000/svg";
-  // 10/K.4: every technology shows only animated views: the axonometric (3D) equipment view (assets/gfiso-*.js, animation on) and, where a
-  // scene exists, the guided animation (assets/gftour.js). The static schematic and the static 3D drawing were removed by owner decision.
   const types = [
     ["ccgt", "Kombinált ciklusú gázturbinás erőmű", "Combined-cycle gas turbine power plant", "GFIsoCCGT"],
     ["nuclear", "Nyomottvizes atomerőmű", "Pressurised water reactor", "GFIsoPWR"],
@@ -24,16 +21,14 @@
     section.className = "gf-engineering";
     host.append(section);
     let selected = "ccgt", cleanup = null;
-    // Vezetett animáció: a GFTour jelenetei (assets/gftour.js); csak ott jelenik meg a gomb, ahol a technológiához már van jelenet.
     const TOUR = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", wind: "wind", solar: "solar", sub: "substation", battery: "battery" };
-    const hasTour = (id) => !!(TOUR[id] && window.GFTour?.has?.(TOUR[id]));
+    const hasScene = (id) => !!window.GFTour?.has?.(TOUR[id]);
     const tourStates = {};
-    // 10/K.4 (tulajdonosi döntés): nincs álló séma és nincs álló 3D kép; csak az animált nézetek maradnak:
-    // a térhatású (3D) berendezésnézet mozgó animációval, és ahol van jelenet, a vezetett animáció.
-    let view = "iso";
+    let view = "schematic";
     const views = [
+      ["schematic", "Sémarajz", "Schematic"],
+      ["tour", "Végigvezetett sémarajz", "Guided schematic"],
       ["iso", "3D animáció", "3D animation"],
-      ["tour", "Vezetett animáció", "Guided animation"],
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
     const defaults={ccgt:"2",nuclear:"1",hydro:"3",wind:"2",solar:"1",sub:"5",battery:"1"};
@@ -67,12 +62,12 @@
       bar.append(tg);
       const sw = document.createElement("span");
       sw.className = "gf-eng-view";
-      sw.hidden = !hasTour(selected);       // egyetlen animált nézetnél nincs mit választani
+      sw.hidden = !hasScene(selected);
       sw.setAttribute("role", "group");
       sw.setAttribute("aria-label", tr("Ábra nézete", "Diagram view"));
-      const shown = view === "tour" && !hasTour(selected) ? "iso" : view;
+      const shown = hasScene(selected) ? view : "iso";
       for (const [id, hu, en] of views) {
-        if (id === "tour" && !hasTour(selected)) continue;
+        if (id !== "iso" && !hasScene(selected)) continue;
         const b = document.createElement("button");
         b.type = "button";
         b.className = "ex-chip";
@@ -90,6 +85,11 @@
       section.append(bar);
       const type = types.find((t) => t[0] === selected);
       const spatial = document.createElement("div");
+      if (shown === "schematic") {
+        section.append(spatial);
+        window.GFTour.mountOverview(spatial, {scene: TOUR[selected], state: tourStates[selected], label: tr(type[1], type[2])});
+        return;
+      }
       if (shown === "tour") {
         // Vezetett animáció: lépések, kamera, számolt érték; az állapot (lépés, érték, kivitel) a nézetváltás után is megmarad
         section.append(spatial);

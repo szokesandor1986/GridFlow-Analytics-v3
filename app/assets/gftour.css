@@ -117,3 +117,12 @@
 .tr-svg .air.sun{stroke:#ffd166;opacity:.8;stroke-width:1.6}
 .tr-svg .el.dc{stroke:#ff9f6b}
 .tr-svg .elb.dc{stroke:#ff9f6b}
+
+/* Full equipment drawing with the same materials and process paths as the guided views. */
+.tr.tr-overview{display:block;min-height:0;margin:0}
+.tr-overview .tr-overview-caption{padding:14px 18px;background:var(--tr-panel);border-bottom:1px solid var(--tr-line)}
+.tr-overview h3{margin:0;color:var(--tr-ink);font:650 clamp(16px,2.4vw,23px)/1.2 var(--sans,system-ui)}
+.tr-overview .tr-src{margin:5px 0 0;color:var(--tr-ink2)}
+.tr-overview .tr-svg{aspect-ratio:auto;max-height:620px}
+.tr-overview .tr-svg *{animation:none!important;transition:none!important}
+.tr-overview-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:5px 24px;margin:0;padding:10px 24px 12px 38px;border-top:1px solid var(--tr-line);color:var(--tr-ink2);font-size:.875rem}
