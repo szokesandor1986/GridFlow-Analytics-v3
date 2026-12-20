@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/R.2 – A v2 oldalának lekapcsolása előtt a v2 címre mutató hivatkozások átírása
+
+- **Probléma:** a tulajdonos a v2 oldalát le akarja kapcsolni (nem átirányítást kér). A v3 `index.html` canonical/Open Graph címe, a Rólunk oldal hivatkozásai és a három régi ellenőrző workflow adatforrása még a v2 Pages-re mutatott.
+- **Javaslat és indok:** minden futásidejű és megosztási hivatkozás a v3 címére mutasson, mert a lekapcsolt v2 oldal 404-et adna (rossz canonical a keresőkben, a régi ellenőrzők `data.json` letöltése hibázna).
+- **Tényleges változás:** `app/index.html` (canonical, `og:url`, `og:image`), `app/rolunk.html` (idézési cím és a hibabejelentő hivatkozás a v3 tár Issues oldalára), `app/assets/gfi18n.js` (az idézési sor magyar és angol fordítása), `language-test.yml`, `map-interaction.yml`, `map-design.yml` (adatforrás a v3 Pages).
+- **Teszt és határ:** `test_spa.py` és a Node-csoport (58 fájl) zöld. Nem változtattam: `assets/gfplants3.js` `preferRecent` függvényét, amely az előnézeten a v2 újabb adatait próbálja olvasni; hiba esetén csendben a v3 saját adatával dolgozik (3 s időkorlát), ezért a v2 lekapcsolása nem törik tőle, de felesleges kérés. A `test_gffresh.js` ezt a viselkedést várja, a törlése külön csomag.
+- **Következő feladat:** a `preferRecent` kivezetése teszttel együtt.
+
 ### 2026-12-20 · 10/R.1 – A v3 élesítése: saját adatfrissítés és közzététel, a v2 leváltása
 
 - **Probléma:** a tulajdonos döntése (2026-12-20): „indítsd el és a v2-t állítsuk le”. A v3 gyűjtője eddig nem tett közzé (artifact), az előnézet a v2 adatait másolta.

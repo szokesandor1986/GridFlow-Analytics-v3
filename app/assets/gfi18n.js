@@ -331,7 +331,7 @@
     "Vízerőmű": "Hydroelectric power plant",
     "Erőművek és koordináták.": "Power plants and coordinates.",
     "(CC BY 4.0) és": "(CC BY 4.0) and",
-    ". szokesandor1986.github.io/GridFlow-Analytics-v2. Letöltve:": ". szokesandor1986.github.io/GridFlow-Analytics-v2. Retrieved:",
+    ". szokesandor1986.github.io/GridFlow-Analytics-v3. Letöltve:": ". szokesandor1986.github.io/GridFlow-Analytics-v3. Retrieved:",
     "ENTSO-E A73; a párosítás becslés": "ENTSO-E A73; matching is estimated",
     "határozatlan ideig": "open-ended",
     "nincs MW-érték": "MW value not reported",
