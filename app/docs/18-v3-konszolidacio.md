@@ -3,6 +3,13 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/N.3 – Közvetlen fejezetugrás
+
+- **Probléma:** nagyobb, lustán betöltődő fejezetnél az új menüpont kattintása után az aktív kijelölés átmenetileg az előző fejezeten maradhatott. A Hálózat fejlécében még szerepelt az elköltözött becslés címkéje.
+- **Megoldás és változás:** a horgonyugrás a ragadós fejléc alá azonnal igazítja a célt. A betöltéskor fellépő átméretezésnél ugyanoda igazít és frissíti a kijelölést. A forgótömeg becslésjelölése az új fejezetben, az európai piaci minőségjelölés pedig az Európán szerepel.
+- **Teszt és határ:** a SPA-teszt mindkét új fejezet tartalmát és tényleges aktív kijelölését ellenőrzi. Az olvasási pozíció és a régi Adattár-horgony regressziói megmaradtak.
+- **Következő feladat:** az offline és képernyőképes PR-ellenőrzés.
+
 ### 2026-12-20 · 10/N.2 – Egységes erőművi sémarajzok
 
 - **Probléma:** az animált 3D és a végigvezetés között hiányzott a disztraktor nélküli teljes elvi nézet.

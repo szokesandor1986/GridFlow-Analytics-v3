@@ -333,7 +333,10 @@
     if (!window.ResizeObserver || !el) return;
     var stop = function () { if (holdRO) holdRO.disconnect(); holdRO = null; holdStop = null; clearTimeout(holdT); ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { removeEventListener(t, stop); }); };
     holdStop = stop;
-    holdRO = new ResizeObserver(function () { el.scrollIntoView(); });
+    holdRO = new ResizeObserver(function () {
+      el.scrollIntoView({ behavior: "instant", block: "start" });
+      mark();
+    });
     holdRO.observe(document.body);
     ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { addEventListener(t, stop, { passive: true, once: true }); });
     holdT = setTimeout(stop, 5000);
@@ -349,7 +352,11 @@
     var raw = location.hash.slice(1), id = raw && target(raw); if (!id) return;
     var el = document.getElementById(id);
     openFoldIn(el); GFSpa.ensure(id);
-    if (el) { if (id !== raw) el.scrollIntoView(); hold(el); }
+    if (el) {
+      el.scrollIntoView({ behavior: "instant", block: "start" });
+      mark();
+      hold(el);
+    }
   }
   // a célba ágyazott, még zárt rész (pl. #aszaly) a hivatkozásra kinyílik
   // (a fejezet maga nem nyit meg semmit: csak a benne lévő, nem fejezet-szintű célt tartalmazó rész nyílik)

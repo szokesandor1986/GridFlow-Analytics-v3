@@ -182,10 +182,12 @@ def main():
         pg.locator("#europa #cFmap").wait_for(state="visible")
         ew = pg.locator("#europa #cFmap").bounding_box()["width"]
         check(ew >= 600 and pg.locator("#piac #prHost").is_visible(), "Európa: az önálló fejezet térképe nyitva, a piac egyidejűleg elérhető (%d px)" % ew)
+        pg.wait_for_selector('#gf-menu a[href="#europa"][aria-current="location"]')
         check(pg.locator('#gf-menu a[href="#europa"]').get_attribute("aria-current") == "location", "Európa: saját aktív főmenüpont")
         pg.locator('#gf-menu a[href="#forgotomeg"]').click()
         pg.wait_for_url("**#forgotomeg")
         pg.locator("#forgotomeg #chE svg").first.wait_for()
+        pg.wait_for_selector('#gf-menu a[href="#forgotomeg"][aria-current="location"]')
         check(pg.locator('#gf-menu a[href="#forgotomeg"]').get_attribute("aria-current") == "location", "Forgó tömeg: saját aktív főmenüpont és betöltött idősor")
 
         # --- a részletes modulok nyitáskor betöltődnek

@@ -209,7 +209,9 @@
   S.SEC_DATA = {
     eromuvek: [["measured", "ENTSO-E blokkszintű termelés, a 100 MW feletti egységekről"], ["estimated", "a többi erőmű mozgása a típus átlagos kihasználtságából jön, nem saját mérés"]],
     piac: [["measured", "ENTSO-E: day-ahead zónaár és fizikai határáramlás"], ["calculated", "nettó import, rangsorok és havi trendek az ENTSO-E adatokból"]],
-    halozat: [["measured", "termelés és fogyasztás (ENTSO-E), frekvencia (Energy-Charts, Fraunhofer ISE)"], ["estimated", "a forgó tömeg becslés, a feltevések közölve"], ["calculated", "az egyensúly és a stresszmutatók a mért adatokból"]],
+    europa: [["measured", "ENTSO-E: day-ahead zónaár és fizikai határáramlás"], ["calculated", "nettó import, rangsorok és havi trendek az ENTSO-E adatokból"]],
+    halozat: [["measured", "termelés és fogyasztás (ENTSO-E), frekvencia (Energy-Charts, Fraunhofer ISE)"], ["calculated", "az egyensúly és a stresszmutatók a mért adatokból"]],
+    forgotomeg: [["estimated", "a forgó tömeg becslés, a feltevések közölve"]],
     idojaras: [["forecast", "Open-Meteo modell: a jövőbeli órák előrejelzés, a múltbeliek modellértékek, nem műszeres mérés"], ["measured", "aszály és talajnedvesség: OVF mérőállomások"]],
     gaz: [["measured", "tárolók töltöttsége (GIE AGSI+, ALSI) és határponti áramlás (ENTSOG), napi adat; a hazai vezetékrendszer rajza OpenStreetMap-adat, nem hatósági térkép"]],
     elemzesek: [["calculated", "valódi adatokból számolt válaszok; az előzetes vagy végleges állapot az alapadatból öröklődik"]],
