@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/Q.3 – A gyűjtők láncolt fő-gyűjtő indítása kikapcsolva (közös ENTSO-E kulcs védelme)
+
+- **Probléma:** a `main`-ről kézzel indított `gyujto-wxgrid` próbafutása (Open-Meteo, sikeres, a `data` ágra írt) a „Közzététel indítása” lépésben elindította a `gyujto-update.yml`-t, ami a teljes ENTSO-E gyűjtést futtatja. A v2-ben ez a lánc friss adatnál kihagyja a lekérdezést, mert a saját közzétett fájlt vizsgálja; a v3 nem tesz közzé, így nála a „frissesség” soha nem teljesül, és minden ütemezett gyűjtő (napi több) teljes ENTSO-E futást indítana, a v2 20 percenkénti futásai mellé, ugyanazon a kulcson.
+- **Javaslat és indok:** a láncolt indítást addig kikapcsoltam, amíg a v3 közzététele nincs jóváhagyva, mert a futás eredménye (3 napos artifact) most semmire sem kell, a terhelése viszont valós. A fő gyűjtő kézzel továbbra is indítható.
+- **Tényleges változás:** a nyolc `gyujto-*` workflow „Közzététel indítása” lépése csak üzenetet ír ki (a lépés neve jelzi, hogy kikapcsolt). A már elindult, felesleges fő gyűjtő futást (50665809496) leállítottam.
+- **Teszt és határ:** a `gyujto-wxgrid` kézi próbafutása a `main`-ről sikeres volt (adatbetöltés a `data` ágról, gyűjtés, mentés a `data` ágra: `wxgrid.json`). Nem ellenőriztem: a többi gyűjtő saját futását (a GitHub ezen a tárban késleltetve indítja az ütemezett futásokat, a meglévő őrszem is csak néhány óránként fut), és a v2–v3 közös kulcs terhelését.
+- **Következő feladat:** a közzététel és a láncolás újrakapcsolása a közzététel jóváhagyásakor; addig a fő gyűjtő indítása kézi.
+
 ### 2026-12-20 · 10/Q.2 – A kivezetett hálózati teszt hiányzó ellenőrzései új tesztben
 
 - **Probléma:** a 10/Q.1-ben kivezetett `network-integrated.yml` ellenőrzéseit összevetettem a meglévő tesztekkel. A `browser_gridflow.py` fedi az elemválasztót, a rácsot, a nagyítást, a módokat és a rétegkapcsolókat; nem volt lefedve: a hálózat geometriájának változatlansága kijelölés és nyelvváltás közben, az elemválasztó angol fejléce, a jelmagyarázat megnyitása, a feszültségszintek ki-/bekapcsolása (rajz és állapotosztály együtt, visszaállítással), a mobil pinch-zoom (`gm-zoomed`), az EU-nézet.
