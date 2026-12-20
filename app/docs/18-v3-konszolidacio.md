@@ -3,6 +3,12 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.4 – Az esti nettóterhelési rámpa órás felbontása
+
+- A meglévő napi elemzés oszlopdiagramja a fogyasztás, a nap- és a széltermelés előjeles hozzájárulását mutatja a már kiválasztott háromórás rámpához. Lépésenként vagy lejátszással vizsgálható, rögzített skálán. Csökkentett mozgással a kézi vezérlés marad.
+- A gázerőművi termelés, a nettó import és a day-ahead ár ugyanezen órák közölt végpontjainak változása. Külön jelölést kap a közlésekből számolt és az előrejelzett felbontás. Vegyes forrású ablaknál a felbontás kimarad, egy hiányzó végpontból nem lesz nulla.
+- Ellenőrzés: a `test_gfday.js` 176 állítása sikeres, a böngészős regresszióban külön próba ellenőrzi a csúszka billentyűzetes kezelését és a csökkentett mozgást.
+
 ### 2026-12-20 · 10/M.3 – Termelés és beépített teljesítmény
 
 - A típuskártyák külön mutatják az ENTSO-E órás termelését, az országos beépített teljesítményt és a számított kihasználtságot. A közlés időpontja budapesti időben látható. A megjelenítés megőrzi a közölt nullát és a 100% feletti számított arányt is.

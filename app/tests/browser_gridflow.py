@@ -264,6 +264,17 @@ def check(browser, url, width, theme):
     assert loc("#nowSolarValue .capture-row").count() == 2
     assert "24/24 paired hours" in loc("#nowSolarValue").inner_text()
     snapshot("#nowSolarValue", "solar-price")
+    ramp = loc("#nowRampComponents")
+    slider = ramp.get_by_role("slider", name="Hourly replay")
+    expect(slider).to_be_visible()
+    expect(ramp.get_by_role("button", name="Play", include_hidden=True)).to_be_hidden()
+    full_window = slider.get_attribute("aria-valuetext")
+    slider.press("Home")
+    assert slider.get_attribute("aria-valuetext") != full_window
+    slider.press("End")
+    expect(slider).to_have_attribute("aria-valuetext", full_window)
+    expect(ramp.locator("dl > div")).to_have_count(3)
+    snapshot("#nowRampComponents", "ramp")
     assert loc("#nowBattery [data-storage=power]").input_value() == "500"
     assert loc("#nowStoragePower svg").count() > 0
     assert "State of charge" in loc("#nowStorageSOC").get_attribute("aria-label")

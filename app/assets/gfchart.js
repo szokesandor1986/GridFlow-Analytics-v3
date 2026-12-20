@@ -346,6 +346,7 @@
       var vis = ctx.vis, W = ctx.W, H = o.height || (W < 520 ? 250 : 300), m = { l: 56, r: 12, t: 22, b: 28 }, n = o.labels.length;
       var ex = extent(vis, !!o.stacked, true);
       if (!vis.length || !isFinite(ex[0])) return noData(ctx);
+      if (Number.isFinite(o.min)) ex[0] = Math.min(ex[0], o.min);
       if (o.max != null && ex[1] <= o.max * (1 + 1e-6)) ex[1] = o.max;      // pl. 100 %-ra normált halmozás: a tengely ne lépje túl a 100-at
       var sc = niceScale(ex[0], ex[1], 5);
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "presentation" }, ctx.wrap); svg.style.cssText = "display:block;width:100%;height:auto;overflow:visible";

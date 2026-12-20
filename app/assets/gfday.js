@@ -120,6 +120,26 @@
     return best;
   }
 
+  // Decompose the selected ramp using one basis across all four hours.
+  // Gas, net imports and price are parallel observations for the same endpoints.
+  function rampComponents(day, end = day.ramp?.to) {
+    if (!day.ramp || !Number.isInteger(end) || end <= day.ramp.from || end > day.ramp.to) return null;
+    const from = day.ramp.from, to = end;
+    const delta = series => {
+      const first = series?.[from], last = series?.[to];
+      return isNum(first) && isNum(last) ? last - first : null;
+    };
+    const source = day.nl.src[from];
+    const uniform = day.nl.src.slice(from, to + 1).every(s => s === source);
+    const context = {gas: delta(day.gen.gas), imports: delta(day.netImport), price: delta(day.price)};
+    if (!uniform || !["measured", "forecast"].includes(source)) return {source: null, context};
+    const gen = source === "measured" ? day.gen : day.fc;
+    const load = delta(source === "measured" ? day.load.actual : day.load.forecast);
+    const solar = delta(gen.solar), wind = delta(gen.wind);
+    if (![load, solar, wind].every(isNum)) return {source: null, context};
+    return {source, values: [load, -solar, -wind, delta(day.nl.values)], context};
+  }
+
   // Mértékletes tengelyléptékek.
   function niceTicks(lo, hi, count) {
     if (!(hi > lo)) hi = lo + 1;
@@ -309,7 +329,7 @@
   root.GFDay = {
     solarCapture: solarCapture, batteryScenario: batteryScenario,
     generationSummary: generationSummary, energySummary: energySummary, GROUPS: GROUPS, localDate: localDate, localHour: localHour, dayIndices: dayIndices, days: days, hourlyPrice: hourlyPrice, netImportHourly: netImportHourly,
-    build: build, eveningRamp: eveningRamp, niceTicks: niceTicks, solarPeak: solarPeak, flips: flips, observation: observation, MIN_REF_DAYS: MIN_REF_DAYS,
+    build: build, eveningRamp: eveningRamp, rampComponents: rampComponents, niceTicks: niceTicks, solarPeak: solarPeak, flips: flips, observation: observation, MIN_REF_DAYS: MIN_REF_DAYS,
     minOf: minOf, maxOf: maxOf
   };
 })(typeof window !== "undefined" ? window : this);

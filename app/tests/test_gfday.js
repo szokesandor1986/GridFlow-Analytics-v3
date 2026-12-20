@@ -228,4 +228,24 @@ eq(G.batteryScenario(batteryDay(sun.ts[0],24),0,100),null,"érvénytelen teljes�
 eq(G.batteryScenario(batteryDay(sun.ts[0],24),100,100,1.1),null,"érvénytelen hatásfok elutasítva");
 const actual=dmods.filter(d=>G.batteryScenario(d,500,1000));
 ok(actual.length>0,"legalább egy teljes demo napon fut a modell");
+const rampCase = {
+  ramp: {from: 0, to: 3, delta: 300},
+  nl: {src: Array(4).fill("measured"), values: [680, 740, 880, 980]},
+  load: {actual: [1000, 1000, 1050, 1100], forecast: [900, 920, 930, 1000]},
+  gen: {solar: [300, 240, 150, 100], wind: [20, 20, 20, 20], gas: [30, 40, 50, 60]},
+  fc: {solar: [200, 150, 100, 0], wind: [2, 2, 2, 2]},
+  netImport: [100, 110, 150, null], price: [-10, -5, 0, 0]
+};
+let parts = G.rampComponents(rampCase);
+eq(parts.values.map(v=>v+0), [100, 200, 0, 300], "esti rámpa: fogyasztás, mínusz nap és szél, összeg");
+eq(parts.context, {gas:30, imports:null, price:10}, "nettó import hiánya és érvényes nulla ár");
+eq(G.rampComponents(rampCase, 1).values.map(v=>v+0), [0, 60, 0, 60], "visszajátszás: változás az első óra végéig");
+eq(G.rampComponents(rampCase, 4), null, "intervallumon kívüli lépés elutasítva");
+rampCase.nl.src[2] = "forecast";
+eq(G.rampComponents(rampCase).source, null, "vegyes adatbázis nem bontható fel");
+rampCase.nl.src.fill("forecast");
+parts = G.rampComponents(rampCase);
+eq(parts.source, "forecast", "előrejelzés megjelölve");
+eq(parts.values.map(v=>v+0), [100, 200, 0, 300], "előrejelzett idősorok adják a felbontást");
+eq(G.rampComponents({ramp:null}), null, "hiányzó rámpából nincs felbontás");
 console.log("\n%d ellenőrzés rendben", n);
