@@ -10,6 +10,8 @@
     "Adattári nézetek": "Archive views",
     "Historikus adatböngésző": "Historical data explorer",
     "Éves árprofilok": "Annual price profiles",
+    "A színek a JAO Core másnapi piaci kapacitásának RAM/Fmax arányát jelzik. A mért vezetékterhelés külön mennyiség.": "Colours show the JAO Core day-ahead market capacity ratio RAM/Fmax. Measured line loading is a separate quantity.",
+    "ENTSO-E és HUPX: tervezett és nem tervezett kapacitáskiesések, várható visszatérés.": "ENTSO-E and HUPX: planned and unplanned capacity outages and expected return.",
     // Market, borders and OVF: rendered-language audit (10/A.6).
     "Day-ahead ár a kiválasztott időablakban.": "Day-ahead price for the selected time window.",
     "Narancs: a zóna drágább a magyarnál, kék: olcsóbb.": "Orange: the zone is more expensive than Hungary; blue: cheaper.",

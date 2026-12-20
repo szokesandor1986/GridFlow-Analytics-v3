@@ -3,6 +3,11 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.2 – A hálózati korlátok helye
+
+- A JAO-elemek, az erőművi és határkiesések térképi rétegei, a jelmagyarázat és a térképi adatlap együtt kerültek a Hálózat szakaszba. Az Erőművekben közvetlenül elérhető maradt a kiesési lista és annak erőmű-kiválasztása. Megmaradt a közös térképi példány és a meglévő elem- és erőműazonosító.
+- A célzott SPA-regresszió ellenőrzi a térképek helyét és a JAO-réteg ki- és visszakapcsolását. A változás nem érinti az adatforrásokat és a generált geometriát.
+
 ### 2026-12-20 · 10/M.1 – Erőművi és adattári navigáció
 
 - Kiindulás: `development/v3-source-port` (`fea99f0`), áttekintési ág: `development/v3-engineering-review`. A 10/L `17a32e1` az elérhető GitHub-repóban és a helyi patchfájlok között nem volt elérhető.

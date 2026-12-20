@@ -163,18 +163,7 @@
     <details class="mod-fold"><summary>Hogyan működik az egyensúly és a frekvencia?<small>lépésenként</small></summary><div class="mod" data-notitle data-only="#x_balance" data-src="magyarazo.html"></div></details>
     <details class="mod-fold"><summary>Rendszer-tehetetlenség<small>becsült mozgási energia és RoCoF</small></summary><div class="mod" data-notitle data-nav data-src="forgotomeg.html"></div></details>
     <details class="mod-fold"><summary>Kiegyenlítő energia és Stresszradar<small>aFRR, mFRR, eltérési ár, és hol áll ez a korábbi napokhoz képest</small></summary><div class="mod" data-notitle data-src="stresszradar.html"></div></details>
-  </section>
-
-  <section id="eromuvek" class="spa-sec" aria-labelledby="h-eromuvek">
-    <header class="sec-head"><h2 id="h-eromuvek">Erőművek</h2><p class="sec-sub">Minden erőműtípus egy térképen: ki termel most, mennyit, és mit tudunk az egységeiről.</p></header>
-    <nav class="hubjump" aria-label="Erőművi nézetek"><a href="#plant-production">Termelési adatok</a><a href="#outHost">Közölt kiesések</a><a href="#engHead">Működési animációk</a></nav>
-    <details class="mod-fold" id="plant-production"><summary>Termelés típusonként és egységenként<small>diagramok, termelő egységek</small></summary>
-      <div class="mod" data-notitle data-only="#cTech,#cTime,#cInst" data-src="eromuvek.html"></div>
-      <div class="mod" data-notitle data-only="#cUnits" data-src="muszaki.html"></div></details>
-    <div id="pvHost"><p class="hint">Az erőművek betöltése…</p></div>
-    <header class="sub-head" id="engHead"><h3>Erőműtípusok működése: animáció</h3><p class="sec-sub">Válassz típust a gombokkal: a térhatású (3D) rajz mozog, a vezetett animáció pedig lépésről lépésre mutatja a működést. Elvi rajzok, nem mérési adat és nem valós kapcsolási állapot.</p></header>
-    <div id="engHost" class="panel eng-host" data-gf-engineering></div>
-    <header class="sub-head"><h3>Kiesések és korlátozások</h3><p class="sec-sub">Bejelentett erőművi kapacitáskiesések, korlátozások és várható visszatérési időpontok. A bejelentett tervezett és nem tervezett kiesések az ENTSO-E és a HUPX közléseiből.</p></header>
+    <header class="sub-head"><h3>Kiesések és korlátozások</h3></header>
     <div class="net" id="net">
       <aside class="net-side" id="netSide">
         <div class="net-ctl" id="netCtl" role="group" aria-label="A térkép rétegei">
@@ -194,12 +183,23 @@
         <div class="cn-dw net-detail" id="netDetail" aria-live="polite"><p class="cn-hint">Kattints egy korlátozó elemre (színes vonal) a térképen vagy a listában: itt látod a részleteit.</p></div>
       </aside>
       <div class="net-main">
-        <div id="outHost" class="ou"><p class="hint">A kiesések betöltése…</p></div>
-        <header class="sub-head"><h3>Korlátozó hálózati elemek</h3><p class="sec-sub">Melyik vezeték vagy transzformátor szabja meg, mennyi villamos energia mehet át a magyar határokon: a Core régió napi előre számított kapacitása, elemenként. A térképen a színes vonalak a RAM/Fmax arányt jelzik, nem a mért fizikai terheltséget.</p></header>
+        <header class="sub-head"><h4>Korlátozó hálózati elemek</h4><p class="sec-sub">A színek a JAO Core másnapi piaci kapacitásának RAM/Fmax arányát jelzik. A mért vezetékterhelés külön mennyiség.</p></header>
         <div id="cnHost" class="cn"><p class="hint">A korlátozó elemek betöltése…</p></div>
       </div>
     </div>
+  </section>
 
+  <section id="eromuvek" class="spa-sec" aria-labelledby="h-eromuvek">
+    <header class="sec-head"><h2 id="h-eromuvek">Erőművek</h2><p class="sec-sub">Minden erőműtípus egy térképen: ki termel most, mennyit, és mit tudunk az egységeiről.</p></header>
+    <nav class="hubjump" aria-label="Erőművi nézetek"><a href="#plant-production">Termelési adatok</a><a href="#outHost">Közölt kiesések</a><a href="#engHead">Működési animációk</a></nav>
+    <details class="mod-fold" id="plant-production"><summary>Termelés típusonként és egységenként<small>diagramok, termelő egységek</small></summary>
+      <div class="mod" data-notitle data-only="#cTech,#cTime,#cInst" data-src="eromuvek.html"></div>
+      <div class="mod" data-notitle data-only="#cUnits" data-src="muszaki.html"></div></details>
+    <div id="pvHost"><p class="hint">Az erőművek betöltése…</p></div>
+    <header class="sub-head" id="engHead"><h3>Erőműtípusok működése: animáció</h3><p class="sec-sub">Válassz típust a gombokkal: a térhatású (3D) rajz mozog, a vezetett animáció pedig lépésről lépésre mutatja a működést. Elvi rajzok, nem mérési adat és nem valós kapcsolási állapot.</p></header>
+    <div id="engHost" class="panel eng-host" data-gf-engineering></div>
+    <header class="sub-head"><h3>Közölt kiesések</h3><p class="sec-sub">ENTSO-E és HUPX: tervezett és nem tervezett kapacitáskiesések, várható visszatérés.</p></header>
+    <div id="outHost" class="ou"><p class="hint">A kiesések betöltése…</p></div>
 
   </section>
 
