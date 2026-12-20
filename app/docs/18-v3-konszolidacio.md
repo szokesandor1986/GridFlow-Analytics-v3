@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/O.4 – A v3 `data` ága, a 400-as hibák magyarázata, ütemezések a gyűjtőkre
+
+- **Probléma:** a v3-nak nem volt `data` ága, ezért nem volt `history.json`, és az elemzések nem épültek. Az első futás két 400-as hibát és 254 kihagyott országlekérdezést jelzett, az ütemezés pedig nem létezett.
+- **Javaslat és indok:** (1) a v2 `data` ág (58d297e) tartalmát egyszeri átvitellel a v3 `data` ágára tettem (egyetlen commit, a v2 változatlan), mert a gyűjtő története így azonnal megvan, és nem terheljük újra az ENTSO-E-t az éveket visszamenő letöltéssel. (2) A két 400-as hiba a régi 17.1.E „szabályozási energia” tartalék-lekérdezésé (A83/A16, aFRR A96 és mFRR A97): az ENTSO-E szerint a paraméterkombináció érvénytelen vagy nincs adat. A kód ezt tartaléknak szánja (`collector.py` 757. sor körül), az elsődleges 12.3.E adat megjött (`afrr_up/down`, `mfrr_up/down` és az ajánlati mennyiségek), tehát adatvesztés nincs. A `collector.py` bájtra azonos a v2 main-nel, így a v2-ben is ugyanez a kérés megy ki; ezt a v2 saját naplójából nem tudtam összevetni, mert az utolsó v2 futás „friss” adat miatt nem kérdezett (a forrás nem lett lekérdezve). (3) A 254 kihagyott lekérdezés az országadatok időkeretéből jön (`--countries-budget 420`, a v2-vel azonos beállítás); ezt nem emeltem, mert a közös ENTSO-E kulcs kérésszámát nem akarom növelni.
+- **Tényleges változás:** új `data` ág a v3 tárban (73c1944, 1841 fájl, benne `history.json`: 96 hónap, 7 lezárt év, 2026-12-14). A `gyujto-gas`, `-hist-update`, `-history`, `-outlook-update`, `-ovf-update`, `-wx-update`, `-wxgrid` workflow-k `schedule:` blokkot kaptak a v2 ritmusa szerint, 11 perccel eltolva (közös ENTSO-E kulcs). A `gyujto-update` (20 percenkénti fő gyűjtő) és a `gyujto-hist-backfill` továbbra is csak kézi indítású.
+- **Teszt és határ:** az ütemezés a GitHub szabálya szerint csak az alapértelmezett (`main`) ágról indul, ezért addig nem fut, amíg a workflow-fájlok nem kerülnek a `main`-re (külön jóváhagyás). Ott is csak `GF_COLLECT_ENABLED = true` mellett dolgoznak. Nem ellenőriztem: a v2 és a v3 közös kulcsának együttes terhelését éles ütemezéssel; az átvitt adat frissülését a v3 saját futásával.
+- **Következő feladat:** a `main`-re kerülés és az éles ütemezés külön döntése; a közzététel (előnézet helyett éles Pages) külön döntés.
+
 ### 2026-12-20 · 10/O.3 – A v3 gyűjtő első valódi futása (közzététel nélkül)
 
 - **Probléma:** a tulajdonos beállította a titkokat (`ENTSOE_TOKEN`, `FINGRID_API_KEY`, `GIE_API_KEY`, `HUPX_KEY`), és kérte a gyűjtés elindítását a v3-ban. Az első indítás „kihagyva” lett, mert a `GF_COLLECT_ENABLED` változó nem volt beállítva. A workflow-fájlok a `main`-en nincsenek, ezért a GitHub csak egy átmeneti push-trigger után ismerte fel őket.
