@@ -149,8 +149,8 @@ jobs:
           DATA_MSG: hist/ visszatöltés
           DATA_SQUASH: "1"
         run: bash scripts/save_data.sh hist
-      - name: Közzététel indítása (kikapcsolva: a v3 még nem tesz közzé)
+      - name: "Közzététel indítása (kikapcsolva, a v3 még nem tesz közzé)"
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "A fő gyűjtő láncolt indítása ki van kapcsolva, amíg a v3 közzététele nincs jóváhagyva; kézzel indítható: gyujto-update.yml."
+        run: echo "A fő gyűjtő láncolt indítása ki van kapcsolva, amíg a v3 közzététele nincs jóváhagyva (kézzel indítható a gyujto-update.yml)."

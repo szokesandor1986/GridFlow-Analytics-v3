@@ -59,8 +59,8 @@ jobs:
         run: |
           if [ -f wxgrid.json ]; then bash scripts/save_data.sh wxgrid.json; else echo "Nincs wxgrid.json, nincs mit menteni."; fi
 
-      - name: Közzététel indítása (kikapcsolva: a v3 még nem tesz közzé)
+      - name: "Közzététel indítása (kikapcsolva, a v3 még nem tesz közzé)"
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "A fő gyűjtő láncolt indítása ki van kapcsolva, amíg a v3 közzététele nincs jóváhagyva; kézzel indítható: gyujto-update.yml."
+        run: echo "A fő gyűjtő láncolt indítása ki van kapcsolva, amíg a v3 közzététele nincs jóváhagyva (kézzel indítható a gyujto-update.yml)."
