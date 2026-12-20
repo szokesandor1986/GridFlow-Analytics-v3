@@ -3,6 +3,12 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.3 – Termelés és beépített teljesítmény
+
+- A típuskártyák külön mutatják az ENTSO-E órás termelését, az országos beépített teljesítményt és a számított kihasználtságot. A közlés időpontja budapesti időben látható. A megjelenítés megőrzi a közölt nullát és a 100% feletti számított arányt is.
+- Az erőmű-adatlapon a jelenlegi egységidősor mellé a már egyértelműen párosított beépített teljesítmény és az azonos órára számolt kihasználtság került, a további párosított egységek önálló sorban jelennek meg. A nem azonos órában közlő egységek nem kerülnek a blokk összegébe. A sémákhoz és animációkhoz nem nyúltunk.
+- Ellenőrzés: `node --preserve-symlinks-main app/tests/test_gfplants3.js`, a meglévő próbák mellett a 100% feletti arány és a kapacitás nélküli termelési adat külön tesztet kapott.
+
 ### 2026-12-20 · 10/M.2 – A hálózati korlátok helye
 
 - A JAO-elemek, az erőművi és határkiesések térképi rétegei, a jelmagyarázat és a térképi adatlap együtt kerültek a Hálózat szakaszba. Az Erőművekben közvetlenül elérhető maradt a kiesési lista és annak erőmű-kiválasztása. Megmaradt a közös térképi példány és a meglévő elem- és erőműazonosító.

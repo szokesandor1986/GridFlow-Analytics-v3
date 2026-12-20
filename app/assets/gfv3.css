@@ -265,3 +265,11 @@ details.mod-fold>summary::before{content:none}
 .gm-op .gm-outpulse{stroke:var(--c1)}
 @keyframes gmOutPulse{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.gm-outpulse{animation:none;opacity:.5}}
+
+/* Keep the capacity and utilisation readable on narrow plant detail cards. */
+.pv-block .pv-u{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,115px)}
+.pv-block .pv-u .un,.pv-block .pv-u .uw{overflow-wrap:anywhere;white-space:normal}
+@media(max-width:480px){
+  .pv-block .pv-u{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
+  .pv-block .pv-u>span:nth-child(2){grid-area:2/1/3/3}
+}
