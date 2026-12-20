@@ -207,6 +207,9 @@ details.mod-fold>.mod{padding-bottom:10px}
 .pr-list .pr-hu .pn{color:var(--ink);font-weight:650}
 .pr-list .pv{font:600 26px/1 var(--serif-gf);font-variant-numeric:lining-nums tabular-nums;text-align:right;color:var(--ink);white-space:nowrap}
 .pr-list .pv small{font:400 12.5px system-ui,sans-serif;color:var(--muted);margin-left:5px}
+.pr-list .pd{font:400 12.5px system-ui,sans-serif;color:var(--muted);margin-left:6px;white-space:nowrap}
+.gm-fl-s.pr-sub{font-size:10.5px}
+#prMap.gm-eu-view .gm-l-flows{display:inline}
 .pr-list .pb{grid-column:1/-1;height:3px;background:var(--grid);position:relative}
 .pr-list .pb i{position:absolute;left:0;top:0;bottom:0;background:var(--s-price)}
 .pr-note{font-size:13px;color:var(--muted);line-height:1.45;margin:12px 0 0}

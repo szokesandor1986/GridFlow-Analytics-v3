@@ -102,6 +102,24 @@ console.log("[idő szövegek]");
 ok(/napon|nap múlva/.test(O.rel(NOW + 17 * D, NOW)) && O.rel(NOW + 30 * 60e3, NOW) === "1 órán belül véget ér" && O.rel(NOW - 1, NOW) === "véget ért" && O.rel(Infinity, NOW) === "a vége nem ismert", "a hátralévő idő szövege");
 ok(O.until(NOW + 5 * 36e5, NOW) === "kb. 5 óra" && O.until(NOW + 10 * D, NOW) === "kb. 10 nap", "a visszatérés szövege");
 
+console.log("[sok ismétlődő közlés egy forrásból]");
+{
+  const mk = (src, mwv, s, e) => ({ src, unavailMw: mwv, startMs: s, endMs: e });
+  const many = []; for (let i = 0; i < 14; i++) many.push(mk("ENTSO-E", 170 + i * 10, NOW + 1 * D, NOW + 1 * D + 36e5));
+  many.push(mk("ENTSO-E", 479, NOW - 22 * D, NOW + 1 * D));
+  const html = O.alsoHTML(many);
+  ok((html.match(/<p class="ou-al"/g) || []).length === 16, "egy összegző sor + a lenyíló részben mind a 15 tétel (összesen 16 sor)");
+  ok(/<b>15 közlés<\/b>/.test(html) && /170–479 MW/.test(html), "az összegző sor darabszámot és MW-tartományt ad");
+  const head = html.split("<details")[0];
+  ok((head.match(/<p class="ou-al"/g) || []).length === 1, "a lenyíló rész előtt csak egy sor látszik (nem 15)");
+  ok(/<details class="ou-more"><summary>A közlések részletei \(15\)/.test(html), "a tételek lenyíló részben vannak");
+  const few = O.alsoHTML([mk("HUPX", 253, NOW, NOW + D), mk("ENTSO-E", 240, NOW, NOW + D)]);
+  ok(!/<details/.test(few) && (few.match(/<p class="ou-al"/g) || []).length === 2, "kevés közlésnél minden sor kiírva, lenyíló rész nélkül");
+  ok(O.alsoHTML([]) === "" && O.alsoHTML(undefined) === "", "nincs másik forrás: üres");
+  const mixed = O.alsoHTML(many.concat([mk("HUPX", 253, NOW, NOW + D)]));
+  ok(/HUPX<\/span> ugyanerről/.test(mixed) && !/<b>1 közlés/.test(mixed), "a másik forrás külön csoport, a kevés tétel nem összegződik");
+}
+
 console.log("[két forrás, egy erőmű]");
 {
   const C = O.collect(E, X, NOW), sm = O.summary(C.gen), view = O.dedupe(C.gen);

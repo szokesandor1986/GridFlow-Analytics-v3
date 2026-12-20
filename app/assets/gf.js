@@ -126,7 +126,7 @@
       if (!j || typeof j !== "object") return j;
       var cut = function (o) { var any = false; Object.keys(GF.NON_EUR).forEach(function (z) { if (o && o[z]) { delete o[z]; any = true; } }); return any; };
       if (j.prices && j.prices.zones && cut(j.prices.zones)) j.price_excluded = GF.NON_EUR;
-      if (j.ts && j.zones && j.names && j.zones.HU && j.zones.HU.length === j.ts.length && cut(j.zones)) j.price_excluded = GF.NON_EUR;   // europe.json
+      if (j.ts && j.zones && !Array.isArray(j.zones) && j.names && cut(j.zones)) j.price_excluded = GF.NON_EUR;   // europe.json (a HU-sor megléte nem feltétel: hiányos gyűjtésnél is ki kell hagyni a nem eurós árat)
       // A szél- és napenergia ENTSO-E termelési sorában az éjszakai/szélcsendes órákban kis negatív érték is előfordul (a park saját fogyasztása).
       // Termelésként ez 0 MW; mindenhol ugyanazt az értéket mutatjuk (a nyers adat a forrásban marad).
       var g = j.generation; if (g && typeof g === "object") ["wind", "solar"].forEach(function (k) { if (Array.isArray(g[k])) g[k] = g[k].map(function (v) { return typeof v === "number" && v < 0 ? 0 : v; }); });

@@ -256,6 +256,28 @@
     return h + "</div>";
   }
 
+  // A másik forrás ugyanarra az erőműre vonatkozó közlései. Néhány sor kiírható; ha egy forrás sok közlést ad (az ENTSO-E egy erőműre
+  // gyakran tucatnyi, időszeletenként bontott tételt), a kártyán egyetlen összegző sor áll (darabszám, MW-tartomány, időszak),
+  // a tételek pedig lenyíló részben vannak. Az összegek nem adódnak össze, mert a bontások nem párosíthatók.
+  O.ALSO_INLINE = 2;
+  function alsoLine(a) {
+    return '<p class="ou-al"><span class="ou-so">' + esc(a.src) + "</span> ugyanerről az erőműről: " + (num(a.unavailMw) ? "<b>" + mw(a.unavailMw) + " MW</b> nem elérhető, " : "") + esc(dd(a.startMs)) + " – " + esc(dd(a.endMs)) + " (más bontásban közli, nem adjuk össze)</p>";
+  }
+  O.alsoHTML = function (also) {
+    var list = also || [], groups = [], idx = {}, h = "";
+    list.forEach(function (a) { var g = idx[a.src]; if (!g) { g = idx[a.src] = { src: a.src, items: [] }; groups.push(g); } g.items.push(a); });
+    groups.forEach(function (g) {
+      if (g.items.length <= O.ALSO_INLINE) { g.items.forEach(function (a) { h += alsoLine(a); }); return; }
+      var v = g.items.map(function (a) { return a.unavailMw; }).filter(num), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+      var st = g.items.map(function (a) { return a.startMs; }).filter(isFinite), en = g.items.map(function (a) { return a.endMs; }).filter(isFinite);
+      var range = v.length ? "<b>" + (lo === hi ? mw(hi) : mw(lo) + "–" + mw(hi)) + " MW</b> nem elérhető, " : "";
+      h += '<p class="ou-al"><span class="ou-so">' + esc(g.src) + "</span> ugyanerről az erőműről: <b>" + g.items.length + " közlés</b>, " + range +
+        esc(st.length ? dd(Math.min.apply(null, st)) : "nyitott") + " – " + esc(en.length === g.items.length ? dd(Math.max.apply(null, en)) : "nyitott") + " (más bontásban közli, nem adjuk össze)</p>" +
+        '<details class="ou-more"><summary>A közlések részletei (' + g.items.length + ")</summary>" + g.items.map(alsoLine).join("") + "</details>";
+    });
+    return h;
+  };
+
   function activeItem(e, maxNom, now) {
     var nom = num(e.nominalMw) ? e.nominalMw : (num(e.unavailMw) ? e.unavailMw : null), w = nom != null && maxNom > 0 ? Math.max(8, Math.round(100 * nom / maxNom)) : 40;
     var un = num(e.unavailMw) ? e.unavailMw : null, pct = nom && un != null ? Math.min(100, Math.round(100 * un / nom)) : null;
@@ -265,9 +287,7 @@
     if (un != null) h += '<div class="ou-bar" style="width:' + w + '%" role="img" aria-label="' + esc(mw(un) + " MW nem elérhető" + (nom != null ? " a(z) " + mw(nom) + " MW-ból" : "")) + '"><i class="ou-un" style="width:' + (pct == null ? 100 : pct) + '%"></i></div>';
     h += '<p class="ou-d">' + (un != null ? "<b>" + mw(un) + " MW</b> nem elérhető" + (nom != null && nom !== un ? " a(z) " + mw(nom) + " MW-ból" : "") : "a közlés nem ad meg MW-értéket") +
       (e.n > 1 ? " (" + e.n + " közlés összevonva)" : "") + " · " + esc(dd(e.startMs)) + " – " + esc(dd(e.endMs)) + ", " + esc(O.rel(e.endMs, now)) + ' · <span class="ou-so">' + esc(e.src) + "</span></p>";
-    (e.also || []).forEach(function (a) {
-      h += '<p class="ou-al"><span class="ou-so">' + esc(a.src) + "</span> ugyanerről az erőműről: " + (num(a.unavailMw) ? "<b>" + mw(a.unavailMw) + " MW</b> nem elérhető, " : "") + esc(dd(a.startMs)) + " – " + esc(dd(a.endMs)) + " (más bontásban közli, nem adjuk össze)</p>";
-    });
+    h += O.alsoHTML(e.also);
     if (e.reason) h += '<p class="ou-rs">Ok (a közlés szerint): ' + esc(reasonText(e)) + "</p>";
     return h + "</li>";
   }

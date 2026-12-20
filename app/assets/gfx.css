@@ -339,6 +339,9 @@ button.ou-nm:hover{color:var(--link);text-decoration-color:var(--link)}
 @media (max-width:560px){.cn-row{grid-template-columns:minmax(0,1fr) 84px}.cn-row .cn-bar{grid-column:1/-1;grid-row:2}.cn-big{font-size:32px}}
 @media (max-width:560px){.cn-nl,.cn-nv,.cn-xl{font-size:16px}.cn-vl{font-size:16px}.cn-ax{font-size:15px}.cn-bx{table-layout:fixed;font-size:12.5px}.cn-bx th{white-space:normal;font-size:11.5px;padding:0 4px 6px}.cn-bx tbody th{width:27%;white-space:normal}.cn-bx td{min-width:0;padding:7px 4px}.cn-bx td b{font-size:12.5px}}
 .ou-al{margin:5px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.ou-more{margin:4px 0 0;font-size:13.5px;color:var(--ink2)}
+.ou-more>summary{cursor:pointer;color:var(--muted)}
+.ou-more[open]>summary{margin-bottom:2px}
 .ou-top .ou-sum{max-width:760px}
 /* ---- Gyors ugrás egy kinyitott rész adataihoz */
 .fold-nav{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}

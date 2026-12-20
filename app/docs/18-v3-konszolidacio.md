@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/R.6 – Hiányos Európa-adat: eltűnt áramlási térkép, béna ártérkép, ismétlődő PA_gép3 sorok
+
+- **Probléma:** a tulajdonos három hibát jelzett: (1) az „Európai áramlási térkép” kártya eltűnt, (2) a „PA_gép3” kártya ~20 ismétlődő ENTSO-E sort írt ki, (3) a „Day-ahead ár Európában és a magyar határokon” térkép használhatatlan volt. Közös gyökér: a `europe.json` 2026-12-20 20:07 UTC-kor ENTSO-E időtúllépések (45 s) miatt hiányosan készült (18 zóna, HU/AT/SK/RO/HR/SI/RS ár nélkül, `flows` üres), de a gyűjtő `--wide-every 120` miatt 2 órán át „frissnek” számított.
+- **Javaslat és indok:** a gyűjtő ismerje fel a hiányos eredményt és hamar próbálkozzon újra, ne írjon felül jobb fájlt rosszabbal; a felület a hiányt mondja ki, ne tüntesse el a kártyát; az ártérkép a hiányos adatból is használható legyen; az ukrán ár hrivnyában (UAH/MWh) érkezik, ezért nem hasonlítható és nem kerülhet a skálára.
+- **Tényleges változás:** `collector.py` (`europe_quality`, `europe_degraded`, `europe_worse`, `--wide-retry` 30 perc; 360 percnél fiatalabb jobb fájlt rosszabb nem ír felül), `assets/gf.js` (az UA kizárása HU-ár nélkül is), `europa.html` (a kártya marad, kimondja az okát), `assets/gfoutage.js` + `gfx.css` + `gfi18n.js` (egy forrás több közléséből egy összegző sor és lenyitható részletek), `assets/gfnow.js` + `gfv3.css` (az ártérkép tartalék ága: közép-európai kivágás, a szomszédok körvonala, szín a magyar árhoz mért eltérésről, azonos ár: semleges, zónánként ár, Δ és határnettó MW; telefonon rövidebb felirat; az átviteli hálózat vonalai itt rejtve).
+- **Teszt és határ:** `test_wide_retry.py` (12), `test_gfsanitize.js` (7; a régi `gf.js`-en elbukik), `test_gfoutage.js` (55), `test_gfnow.js` (69), `browser_price_map.py` (1440/390/320 px, sötét/világos, angol nézet, a felirat látható, nincs UA, az Európa-oldali hibaüzenet); a Node-csoport (59 fájl), `test_spa.py`, `test_suite_manifest.py`, `test_language_coverage.js` zöld. A képernyőképeket megnéztem (1440 sötét, 390 világos). **Határ:** az élő `europe.json` addig hiányos, amíg a következő `gyujto-update` futás nem gyűjt újra; az ENTSO-E újra időtúlléphet. Az UA-t nem váltjuk át euróra (nincs megbízható árfolyamforrás), kimarad.
+- **Következő feladat:** a `main` előreléptetése (tulajdonosi jóváhagyás), `gyujto-update` futtatása, majd az élő `europe.json` (HU-zóna, `flows`) és az Európa-oldal ellenőrzése.
+
 ### 2026-12-20 · 10/R.5 – Láthatóság, tárleírás, régi README jelölése, az első ütemezett futások
 
 - **Probléma:** a tulajdonos döntése: a v3 nyilvános marad, a v2 és a v1 tár privát legyen. A v3 GitHub-oldalán nem volt leírás és téma, a régi `app/README.md` v2-nek mutatta magát.

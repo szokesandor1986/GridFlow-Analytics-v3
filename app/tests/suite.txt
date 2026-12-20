@@ -44,6 +44,7 @@ offline   tests/test_gfoutlook.js
 offline   tests/test_gfdatagap.js
 offline   tests/test_gfscene.js
 offline   tests/test_collector_errors.py
+offline   tests/test_wide_retry.py
 offline   tests/test_inertia.py
 offline   tests/test_fingrid.py
 offline   tests/test_gfinertia.js
@@ -90,6 +91,7 @@ offline   tests/test_demo_query.js
 offline   tests/test_gfcap.js
 offline   tests/test_gfi18n.js
 offline   tests/test_gflag.js
+offline   tests/test_gfsanitize.js
 offline   tests/test_gfstress.js
 offline   tests/test_language_switch.js
 offline   tests/test_market_ovf_language.js
@@ -115,5 +117,6 @@ ci-yaml   tests/browser_gfoutlook.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gftour.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_map_replay.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_map_interaction.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_price_map.py   # CI job: engineering-browser (matrix)
 
 # --- excluded (csak indokkal kerülhet ide teszt; kézzel futtatható: python -I <fájl>)

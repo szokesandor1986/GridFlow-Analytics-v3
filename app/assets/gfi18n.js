@@ -975,6 +975,7 @@
     "Korlátozó hálózati elemek": "Critical network elements",
     "Piac és határok": "Market and borders",
     "Day-ahead ár Európában és a magyar határokon": "Day-ahead prices in Europe and across Hungarian borders",
+    "Az áramlási adat most nem érhető el: az ENTSO-E a legutóbbi gyűjtéskor nem válaszolt időben. A gyűjtő hamarosan újra próbálkozik, ekkor a térkép visszatér.": "Flow data is not available right now: ENTSO-E did not respond in time at the last collection. The collector will retry shortly and the map will return.",
     "Kiesések a gázrendszerben": "Gas system outages",
     "Konkrét kérdések, valódi adatokból számolt válaszokkal.": "Specific questions answered using real data.",
     "Időszak, felbontás, összehasonlítás és letöltés.": "Time range, resolution, comparison and download.",
@@ -2798,6 +2799,8 @@
     patterns.unshift(
       [/^(?:\(Imax (.+?) A\) )?– a legnagyobb megengedett terhelés\.$/, (m, a) => (a ? "(Imax " + a + " A) " : "") + "– the maximum permitted loading."],
       [/^ugyanerről az erőműről:$/, "on the same plant:"],
+      [/^(\d+) közlés$/, "$1 notices"],
+      [/^A közlések részletei \((\d+)\)$/, "Notice details ($1)"],
       [/^ugyanerről az erőműről: (.+) \(más bontásban közli, nem adjuk össze\)$/, "on the same plant: $1 (reported with a different breakdown; not added up)"],
       [/^nem elérhető, (.+) \(más bontásban közli, nem adjuk össze\)$/, "unavailable, $1 (reported with a different breakdown; not added up)"],
       [/^\+ (\d+) további közlés nem fér ki az ábrára\.$/, "+ $1 more notices do not fit on the chart."],

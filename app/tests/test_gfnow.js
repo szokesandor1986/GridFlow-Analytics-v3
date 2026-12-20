@@ -71,5 +71,20 @@ const src = fs.readFileSync(path.join(ROOT, "assets/gfnow.js"), "utf8");
 ok(!/villamos áram|áramtermel|áramfogyaszt|áramrendszer|áramár/i.test(src), "a szövegekben nincs „áram” az energia helyén");
 ok(/nincs adat/.test(src) && /hiányzó ≠ nulla/.test(src), "a hiányt kimondja a felület („nincs adat”, „hiányzó ≠ nulla”)");
 ok(N.watchModel({alerts:[],checks:[{state:"nodata"}]}).state==="nodata","hiányzó ellenőrzések nem jelentenek nyugodt állapotot");
+// --- ártérkép: határonkénti nettó és színezés ---
+(function () {
+  var now = Date.parse("2026-12-20T12:30:00Z");
+  var D = { hourly_ts: ["2026-12-20T10:00:00Z", "2026-12-20T11:00:00Z", "2026-12-20T13:00:00Z"], complete: [true, true, true],
+    borders: [{ code: "AT", import_mw: [100, 300, 999], export_mw: [50, 100, 0] }, { code: "SK", import_mw: [10, 20, 30], export_mw: [null, null, null] }] };
+  var r = N.borderNetAt(D, now);
+  ok(r && r.ts === "2026-12-20T11:00:00Z", "a nettó a legutóbbi teljes, nem jövőbeli órára vonatkozik");
+  ok(r.byCode.AT === 200, "nettó = import − export (pozitív: import)");
+  ok(!("SK" in r.byCode), "hiányzó exportsor nem lesz nulla");
+  ok(N.borderNetAt({ hourly_ts: ["2026-12-20T11:00:00Z"], complete: [false], borders: [] }, now) === null, "nem teljes órából nincs nettó");
+  ok(N.priceTint(80, 80).side === "eq", "azonos ár: semleges");
+  ok(N.priceTint(100, 80).side === "hi" && N.priceTint(60, 80).side === "lo", "drágább / olcsóbb oldal");
+  ok(N.priceTint(80 + 120, 80).t === 1 && N.priceTint(80 + 1000, 80).t === 1, "a skála ±120 €/MWh felett telít");
+  ok(N.priceTint(null, 80) === null && N.priceTint(80, null) === null, "hiányzó ár nem kap színt");
+})();
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);

@@ -1153,6 +1153,36 @@ def write_json(path, data):
     os.replace(tmp, path)
 
 
+def europe_quality(doc):
+    """Az europe.json sikerességének mérőszáma: (az árral rendelkező zónák száma, az áramlásadatos határpárok száma)."""
+    try:
+        return len(doc.get("zones") or {}), len(doc.get("flows") or [])
+    except AttributeError:
+        return 0, 0
+
+
+def europe_degraded(doc):
+    """Hiányos-e az europe.json: a zónák kevesebb mint 80 %-ára van ár, vagy egyetlen határpárra sincs áramlás.
+    Ilyen fájl nem tekinthető „frissnek” a teljes --wide-every időtartamig (egy ENTSO-E időtúllépés órákra eltüntetné az áramlási térképet)."""
+    z, f = europe_quality(doc)
+    return z < int(0.8 * len(ALL_ZONES)) or (f == 0 and bool(EUROPE_PAIRS))
+
+
+def europe_worse(new, old):
+    """Rosszabb-e az új europe.json a meglévőnél (kevesebb zóna vagy kevesebb áramlásos határpár): ilyenkor a meglévő fájlt megtartjuk."""
+    nz, nf = europe_quality(new)
+    oz, of = europe_quality(old)
+    return nz < oz or nf < of
+
+
+def _load_json(path):
+    try:
+        with open(path, encoding="utf-8-sig") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return None
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", default="data.json")
@@ -1164,6 +1194,7 @@ def main():
     p.add_argument("--workers", type=int, default=12, help="egyszerre ennyi ENTSO-E kérés fut")
     p.add_argument("--per-minute", type=int, default=200, help="legfeljebb ennyi ENTSO-E kérés percenként (a korlát 400)")
     p.add_argument("--wide-every", type=int, default=0, help="az európai és országadatokat csak akkor kéri újra, ha a meglévő fájl ennyi percnél régebbi")
+    p.add_argument("--wide-retry", type=int, default=30, help="hiányos európai fájl (kevés zóna vagy nincs áramlás) esetén ennyi perc után kéri újra, a --wide-every helyett")
     p.add_argument("--budget", type=int, default=240, help="a fő és a mérnöki rész időkerete külön-külön, másodpercben")
     args = p.parse_args()
 
@@ -1189,11 +1220,19 @@ def main():
 
     eu_out = os.path.join(os.path.dirname(os.path.abspath(args.out)), "europe.json")
     try:
-        if args.wide_every and freshness.is_fresh(eu_out, args.wide_every):
-            print(f"Európai árak: a meglévő fájl {args.wide_every} percnél frissebb, nem kérdezzük újra.")
+        eu_old = _load_json(eu_out)
+        eu_wait = args.wide_every
+        if args.wide_every and eu_old is not None and europe_degraded(eu_old):
+            eu_wait = min(args.wide_every, args.wide_retry)    # hiányos fájl: hamarabb újra
+        if args.wide_every and freshness.is_fresh(eu_out, eu_wait):
+            print(f"Európai árak: a meglévő fájl {eu_wait} percnél frissebb, nem kérdezzük újra.")
         elif (eu := collect_europe(client, budget_s=min(args.budget, 240), workers=args.workers))["zones"]:
-            write_json(eu_out, eu)
-            print(f"Kész: {eu_out} | zónák: {sorted(eu['zones'])} | hibák: {len(eu['errors'])}")
+            eu_age = freshness.age_minutes(eu_out)
+            if eu_old is not None and eu_age is not None and eu_age < 360 and europe_worse(eu, eu_old):
+                print(f"FIGYELEM: az új europe.json rosszabb a meglévőnél (zónák/áramlások {europe_quality(eu)} < {europe_quality(eu_old)}); a meglévőt megtartjuk.")
+            else:
+                write_json(eu_out, eu)
+                print(f"Kész: {eu_out} | zónák: {sorted(eu['zones'])} | áramlásos párok: {len(eu['flows'])} | hibák: {len(eu['errors'])}")
         else:
             print("FIGYELEM: az európai árakra semmi sem érkezett; az europe.json nem íródik felül.")
     except (Exception, SystemExit) as exc:  # noqa: BLE001

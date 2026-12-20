@@ -816,8 +816,16 @@ async function loadMapExtra(){
 let fmIdx = null, fmFocus = null;
 function fmapSection(){
   const card = $("cFmap");
+  const slRow = $("fmSlider").parentElement;
+  if (EU && GEO && (!EU.flows || !EU.flows.length)){
+    // Az áramlási adat hiányzik (pl. az ENTSO-E nem válaszolt időben): a kártya nem tűnhet el nyom nélkül, jelezzük az okát.
+    card.style.display = ""; slRow.style.display = "none";
+    $("fmChart").innerHTML = '<div class="nodata">Az áramlási adat most nem érhető el: az ENTSO-E a legutóbbi gyűjtéskor nem válaszolt időben. A gyűjtő hamarosan újra próbálkozik, ekkor a térkép visszatér.</div>';
+    $("fmLegend").innerHTML = ""; $("fmNote").textContent = "";
+    return;
+  }
   if (!EU || !EU.flows || !EU.flows.length || !GEO){ card.style.display = "none"; return; }
-  card.style.display = "";
+  card.style.display = ""; slRow.style.display = "";
   const ts = EU.flow_ts.map(t => new Date(t)), n = ts.length, FL = EU.flows, names = EU.names || {}, nm = (z) => names[z] || FALLBACK_NAMES[z] || z;
   const cnt = (i) => FL.filter(f => has(f.mw[i])).length, best = Math.max(0, ...ts.map((_, i) => cnt(i)));
   if (fmIdx == null || fmIdx >= n){ fmIdx = -1; for (let i = 0; i < n; i++) if (ts[i] <= NOW && cnt(i) >= best * .7) fmIdx = i; if (fmIdx < 0) fmIdx = n - 1; }
