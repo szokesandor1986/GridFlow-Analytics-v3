@@ -3,6 +3,12 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.1 – Erőművi és adattári navigáció
+
+- Kiindulás: `development/v3-source-port` (`fea99f0`), áttekintési ág: `development/v3-engineering-review`. A 10/L `17a32e1` az elérhető GitHub-repóban és a helyi patchfájlok között nem volt elérhető.
+- Az elsődleges historikus adatböngésző előre került az Adattárban, külön horgonnyal. Az éves árprofil, a régi Adattár-horgony és az archívumszűrők megmaradtak. Az erőművi szakasz tetején a típus- és egységszintű termelés, a kiesések és az animációk közvetlenül elérhetők. A lenyíló mélylinkje a modul indítása előtt megnyitja a tartalmat.
+- Ellenőrzés: `node --preserve-symlinks-main app/tests/test_language_coverage.js` és `git diff --check` sikeres. A böngészős ellenőrzés eredménye a következő ellenőrzőpontban szerepel.
+
 ### 2026-12-19 · 10/K – Az előnézet alapján kért átalakítások (fejléc-rajz, napi kártyák, Rendszerkép, Piac, erőműtípusok)
 
 - **Ág és író:** `development/v3-felulet` (a `development/v3-source-port` 10/J-s állapotából, `9b9a105`). Egy író: én. A `main` és a v2 érintetlen.

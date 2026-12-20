@@ -155,6 +155,7 @@
 
   <section id="halozat" class="spa-sec" aria-labelledby="h-halozat">
     <header class="sec-head"><h2 id="h-halozat">Hálózat</h2><p class="sec-sub">Hogyan tartja egyensúlyban a rendszer a termelést és a fogyasztást, és mi történik, ha ez megbillen.</p></header>
+    <nav class="hubjump" aria-label="Hálózati nézetek"><a href="#nowMapBox">Integrált térkép</a><a href="#net">Kiesések és korlátozások</a></nav>
     <div class="mod" data-notitle data-only="#skCard" data-src="rendszerkep.html"><p class="hint">Az energiamérleg betöltése…</p></div>
     <div class="mod" id="napigorbek" data-notitle data-hide="#kpis,#nowhint" data-src="fooldal.html"><p class="hint">A napi görbék betöltése…</p></div>
     <details class="mod-fold"><summary>Részletes rendszerállapot<small>termelés, fogyasztás, frekvencia, határáramlás, egyensúly</small></summary>
@@ -166,6 +167,10 @@
 
   <section id="eromuvek" class="spa-sec" aria-labelledby="h-eromuvek">
     <header class="sec-head"><h2 id="h-eromuvek">Erőművek</h2><p class="sec-sub">Minden erőműtípus egy térképen: ki termel most, mennyit, és mit tudunk az egységeiről.</p></header>
+    <nav class="hubjump" aria-label="Erőművi nézetek"><a href="#plant-production">Termelési adatok</a><a href="#outHost">Közölt kiesések</a><a href="#engHead">Működési animációk</a></nav>
+    <details class="mod-fold" id="plant-production"><summary>Termelés típusonként és egységenként<small>diagramok, termelő egységek</small></summary>
+      <div class="mod" data-notitle data-only="#cTech,#cTime,#cInst" data-src="eromuvek.html"></div>
+      <div class="mod" data-notitle data-only="#cUnits" data-src="muszaki.html"></div></details>
     <div id="pvHost"><p class="hint">Az erőművek betöltése…</p></div>
     <header class="sub-head" id="engHead"><h3>Erőműtípusok működése: animáció</h3><p class="sec-sub">Válassz típust a gombokkal: a térhatású (3D) rajz mozog, a vezetett animáció pedig lépésről lépésre mutatja a működést. Elvi rajzok, nem mérési adat és nem valós kapcsolási állapot.</p></header>
     <div id="engHost" class="panel eng-host" data-gf-engineering></div>
@@ -195,9 +200,7 @@
       </div>
     </div>
 
-    <details class="mod-fold"><summary>Termelés típusonként és egységenként<small>diagramok, termelő egységek</small></summary>
-      <div class="mod" data-notitle data-only="#cTech,#cTime,#cInst" data-src="eromuvek.html"></div>
-      <div class="mod" data-notitle data-only="#cUnits" data-src="muszaki.html"></div></details>
+
   </section>
 
   <section id="piac" class="spa-sec" aria-labelledby="h-piac">
@@ -243,8 +246,9 @@
 
   <section id="adattar" class="spa-sec" aria-labelledby="h-adattar">
     <header class="sec-head"><h2 id="h-adattar">Adattár</h2><p class="sec-sub">Időszak, felbontás, összehasonlítás és letöltés.</p></header>
+    <nav class="hubjump" aria-label="Adattári nézetek"><a href="#archive-browser">Historikus adatböngésző</a><a href="#gfHistoryCompare">Éves árprofilok</a></nav>
+    <div id="archive-browser"><div class="mod" data-src="historikus.html"><p class="hint">A historikus adatok betöltése…</p></div></div>
     <section class="panel" id="gfHistoryCompare"></section>
-    <div class="mod" data-src="historikus.html"><p class="hint">A historikus adatok betöltése…</p></div>
   </section>
 
   <section id="modszertan" class="spa-sec" aria-labelledby="h-modszertan">
@@ -338,8 +342,8 @@
   });
   function jump() {
     var raw = location.hash.slice(1), id = raw && target(raw); if (!id) return;
-    GFSpa.ensure(id); openFoldIn(document.getElementById(id));
     var el = document.getElementById(id);
+    openFoldIn(el); GFSpa.ensure(id);
     if (el) { if (id !== raw) el.scrollIntoView(); hold(el); }
   }
   // a célba ágyazott, még zárt rész (pl. #aszaly) a hivatkozásra kinyílik
@@ -356,7 +360,7 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href^='#']"); if (!a) return;
     var raw = a.getAttribute("href").slice(1), id = raw && target(raw); if (!id) return;
-    GFSpa.ensure(id); openFoldIn(document.getElementById(id));
+    openFoldIn(document.getElementById(id)); GFSpa.ensure(id);
     if (id !== raw) { e.preventDefault(); document.getElementById(id).scrollIntoView({ behavior: "smooth" }); }
   });
 

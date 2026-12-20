@@ -2,6 +2,14 @@
 (function () {
   "use strict";
   const en = Object.freeze({
+    "Erőművi nézetek": "Plant views",
+    "Termelési adatok": "Generation data",
+    "Működési animációk": "Technology animations",
+    "Hálózati nézetek": "Network views",
+    "Integrált térkép": "Integrated map",
+    "Adattári nézetek": "Archive views",
+    "Historikus adatböngésző": "Historical data explorer",
+    "Éves árprofilok": "Annual price profiles",
     // Market, borders and OVF: rendered-language audit (10/A.6).
     "Day-ahead ár a kiválasztott időablakban.": "Day-ahead price for the selected time window.",
     "Narancs: a zóna drágább a magyarnál, kék: olcsóbb.": "Orange: the zone is more expensive than Hungary; blue: cheaper.",
