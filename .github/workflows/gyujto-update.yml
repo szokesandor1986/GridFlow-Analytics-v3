@@ -12,6 +12,11 @@ name: v3 gyűjtő – Adatfrissítés és közzététel
 # (pl. előbb az oldalfájlok, utána a .github mappa), az újabb megszakítja a régebbit, és csak az utolsó gyűjt adatot.
 on:
   workflow_dispatch:
+  # ELSŐ INDÍTÁS (átmeneti): a main-en még nincs meg a fájl, ezért a GitHub csak egy push után ismeri fel és indíthatja kézzel.
+  # Csak ennek a fájlnak a módosítása indítja, és a GF_COLLECT_ENABLED kapcsoló ekkor is kell. Az első futás után ki kell venni.
+  push:
+    branches: [development/v3-adatgyujtes]
+    paths: ['.github/workflows/gyujto-update.yml']
 
 permissions:
   contents: read
