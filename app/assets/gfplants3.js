@@ -262,7 +262,7 @@
       var g = k.entsoe, inst = g && E && E.installed_mw && num(E.installed_mw[g]) ? E.installed_mw[g] : null;
       var gen = g && E && E.generation && E.generation[g] && idx >= 0 && num(E.generation[g][idx]) ? E.generation[g][idx] : null;
       return { k: k.k, label: k.l, n: list.length, mapped: sum(list, function (p) { return p.mw; }), unknownMw: list.filter(function (p) { return !num(p.mw); }).length, installed: inst, gen: gen, group: g,
-        frac: inst && gen != null && inst > 0 ? Math.max(0, Math.min(1.5, gen / inst)) : null };
+        frac: inst && gen != null && inst > 0 ? gen / inst : null };
     });
   };
 
@@ -483,8 +483,7 @@
     var upTo = Math.min(nowMs, E.generated_utc ? Date.parse(E.generated_utc) + 36e5 : nowMs);
 
     host.innerHTML =
-      '<p class="pv-intro">Egy erőmű kijelölésekor megjelennek az egységei, a mért teljesítmény és a kiesések. ' +
-      'Élő érték csak azoknál az egységeknél van, amelyekről az ENTSO-E egységszintű adatot közöl (100 MW felett); a többinél a névleges teljesítményt mutatjuk, és jelezzük, hogy nincs mérés.</p>' +
+      '<p class="pv-intro" id="pvTypeTime"></p>' +
       '<div class="pv-types" id="pvTypes" role="group" aria-label="Erőműtípusok szűrése"></div>' +
       '<div class="pv-wrap"><div class="pv-mapcol"><div id="pvMap" aria-label="Erőművek térképe"></div><div class="pv-jump" role="group" aria-label="Térképnézet"><button type="button" data-j="all">Egész ország</button><button type="button" data-j="bp">Budapest és környéke</button><button type="button" data-j="eu">Európa</button><label class="pv-gridchk"><input type="checkbox" id="pvGrid"> Átviteli hálózat</label></div><div id="pvGridLg" hidden></div>' +
       '<p class="gm-key" id="pvKey"></p></div>' +
@@ -497,13 +496,22 @@
     // ---- típusösszesítő (egyben szűrő)
     var T = host.querySelector("#pvTypes");
     function filters() {
+    var typeTime = idx >= 0 ? new Date(E.hourly_ts[idx]) : null;
+    host.querySelector("#pvTypeTime").textContent = tr("Országos termelés és beépített teljesítmény az ENTSO-E közléséből.", "National generation and installed capacity as reported by ENTSO-E.") +
+      (typeTime ? " " + tr("Termelési óra (budapesti idő): ", "Generation hour (Budapest time): ") + when(typeTime) + "." : "") +
+      (S.demo ? " · DEMO" : "");
     T.innerHTML = KS.filter(function (k) { return k.n > 0; }).map(function (k) {
-      var showGen = k.gen != null && k.installed != null;
+      var reported = num(k.gen), hasCapacity = num(k.installed);
+      var output = k.group ? (reported ? mwTxt(k.gen) + "<small>MW " + tr("termelés", "generation") + "</small>" : tr("Nincs adat", "No data")) :
+        mwTxt(k.mapped) + "<small>MW " + tr("névleges", "nameplate") + "</small>";
+      var capacity = k.group ? tr("Beépítve: ", "Installed: ") + (hasCapacity ? mwTxt(k.installed) + " MW" : tr("nincs adat", "no data")) :
+        k.n + tr(" erőmű a térképen", " mapped plants");
       return '<button type="button" class="pv-t pv-k-' + k.k + '" aria-pressed="true" data-k="' + k.k + '">' +
-        '<span class="pn">' + symSvg(k.k, 6) + esc(SHORT[k.k] || k.label) + '</span>' +
-        '<span class="pv">' + (showGen ? mwTxt(k.gen) + "<small>MW most</small>" : mwTxt(k.mapped) + "<small>MW névleges</small>") + "</span>" +
-        '<span class="ps">' + (showGen ? tr("beépítve ","installed ") + mwTxt(k.installed) + " MW (ENTSO-E)" : k.n + tr(" erőmű a térképen"," mapped plants") + (k.installed != null ? tr(", ENTSO-E beépített: ",", ENTSO-E installed: ") + mwTxt(k.installed) + " MW" : "")) + "</span>" +
-        (showGen ? '<span class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * Math.min(1, k.frac)) + '%"></i></span>' : '<span class="bar" aria-hidden="true"></span>') + "</button>";
+        '<span class="pn">' + symSvg(k.k, 6) + esc(translate(SHORT[k.k] || k.label)) + '</span>' +
+        '<span class="pv">' + output + "</span>" +
+        '<span class="ps">' + capacity + "</span>" +
+        (num(k.frac) ? '<span class="ps">' + tr("Számított kihasználtság: ", "Calculated utilisation: ") + mwTxt(100 * k.frac) + '%</span>' +
+          '<span class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * Math.max(0, Math.min(1, k.frac))) + '%"></i></span>' : "") + "</button>";
     }).join("");
     T.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(active[b.dataset.k])));
     }
@@ -572,26 +580,40 @@
         .replace("gázturbina","Gas turbine").replace("gőzturbina","Steam turbine").replace("gép ","unit ");
     }
     function unitBlock(p, st) {
-      if (!p.units || !p.units.length) return "";
-      var unitsLive = {}; (st.units || []).forEach(function (x) { unitsLive[x.unit.name] = x; });
-      var groups = P3.group(p.units), out = "";
-      groups.forEach(function (g) {
-        var body = g.units.map(function (u) {
-          var x = unitsLive[u.n], lat = x && x.latest, ser = x ? P3.series(x.unit, E.hourly_ts || [], upTo, 72) : null;
-          var mw = lat && +lat.t === +st.t && st.state !== "stale" ? lat.mw : null;
-          return '<li class="pv-u pv-k-' + p.kind + '"><span class="un">' + esc(unitLabel(u.l)) + "<small>" + esc(u.n) + "</small></span>" +
-            "<span>" + flowLine(mw, p.kind, ser && ser.max ? ser.max : null) +
-            (ser ? '<svg class="pv-spark" viewBox="0 0 200 34" preserveAspectRatio="none" role="img" aria-label="' + esc(unitLabel(u.l)) + tr(": az elmúlt " + ser.v.length + " óra teljesítménye", ": output over the last " + ser.v.length + " hours") + '"><line class="z" x1="0" y1="32" x2="200" y2="32" vector-effect="non-scaling-stroke"/><path d="' + P3.sparkPath(ser.v, 200, 34, ser.max) + '"/></svg>' : "") + "</span>" +
-            '<span class="uw">' + (mw != null ? mwTxt(mw) + " MW" : "nincs adat") + "<small>" + (ser ? tr("csúcs ","peak ") + mwTxt(ser.max) + " MW" : "nem közölt") + "</small></span></li>";
-        }).join("");
-        var blockSum = 0, any = true;
-        g.units.forEach(function (u) { var x = unitsLive[u.n]; if (x?.latest && +x.latest.t === +st.t && st.state !== "stale") blockSum += x.latest.mw; else any = false; });
-        out += '<div class="pv-block">' + (g.b != null ? '<p class="bh">' + tr(g.b + ". blokk", "Unit " + g.b) + (any ? ": " + mwTxt(blockSum) + " MW" + (blockSum === 0 ? tr(", közölt nulla",", reported zero") : "") : "") + "</p>" : "") + '<ul class="pv-units" role="list">' + body + "</ul></div>";
+      var catalog = p.units || [], assigned = st.units || [];
+      if (!catalog.length && !assigned.length) return "";
+      var unitsLive = new Map(assigned.map(function (x) { return [x.unit.name, x]; }));
+      var extra = assigned.filter(function (x) {
+        return !catalog.some(function (u) { return u.n === x.unit.name; });
       });
-      var matched = Object.keys(unitsLive).length;
-      var extra = (st.units || []).filter(function (x) { return !p.units.some(function (u) { return u.n === x.unit.name; }); });
-      if (extra.length) out += '<p class="pv-note">' + tr('További párosított ENTSO-E egységek: ', 'Additional matched ENTSO-E units: ') + extra.map(function (x) { return esc(x.unit.name) + " (" + (x.latest && +x.latest.t === +st.t && st.state !== "stale" ? mwTxt(x.latest.mw) + " MW" : "nincs adat") + ")"; }).join(", ") + ".</p>";
-      return '<h4 class="pv-h">Egységek (ENTSO-E, óránként)</h4>' + out + (matched ? "" : '<p class="pv-note">Ehhez az erőműhöz most nincs párosítható egységszintű mérés.</p>');
+      var groups = P3.group(catalog);
+      var referencesOnly = extra.length && !catalog.some(function (u) { return unitsLive.has(u.n); });
+      var reportedGroups = extra.length ? [{ b: null, units: extra.map(function (x) { return { n: x.unit.name }; }) }] : [];
+      function atPlantHour(u) {
+        var latest = unitsLive.get(u.n)?.latest;
+        return latest && +latest.t === +st.t && st.state !== "stale" && num(latest.mw) ? latest.mw : null;
+      }
+      function unitGroups(list) { return list.map(function (g) {
+        var body = g.units.map(function (u) {
+          var x = unitsLive.get(u.n), ser = x ? P3.series(x.unit, E.hourly_ts || [], upTo, 72) : null;
+          var mw = atPlantHour(u), cap = num(x?.cap) && x.cap > 0 ? x.cap : null, label = u.l ? unitLabel(u.l) : u.n;
+          return '<li class="pv-u pv-k-' + p.kind + '"><span class="un">' + esc(label) + (u.l ? "<small>" + esc(u.n) + "</small>" : "") + "</span>" +
+            "<span>" + flowLine(mw, p.kind, ser?.max) +
+            (ser ? '<svg class="pv-spark" viewBox="0 0 200 34" preserveAspectRatio="none" role="img" aria-label="' + esc(label) + tr(": az elmúlt " + ser.v.length + " óra teljesítménye", ": output over the last " + ser.v.length + " hours") + '"><line class="z" x1="0" y1="32" x2="200" y2="32" vector-effect="non-scaling-stroke"/><path d="' + P3.sparkPath(ser.v, 200, 34, ser.max) + '"/></svg>' : "") + "</span>" +
+            '<span class="uw">' + (mw != null ? mwTxt(mw) + " MW" : tr("nincs adat", "no data")) +
+            (cap != null ? "<small>" + tr("Beépítve: ", "Installed: ") + mwTxt(cap) + " MW</small>" : "") +
+            (cap != null && mw != null ? "<small>" + tr("Számított: ", "Calculated: ") + mwTxt(100 * mw / cap) + "%</small>" : "") +
+            (ser ? "<small>" + tr("Csúcs: ", "Peak: ") + mwTxt(ser.max) + " MW</small>" : "") + "</span></li>";
+        }).join("");
+        var values = g.units.map(atPlantHour);
+        var blockSum = values.every(num) ? values.reduce(function (a, b) { return a + b; }, 0) : null;
+        return '<div class="pv-block">' + (g.b != null ? '<p class="bh">' + tr(g.b + ". blokk", "Unit " + g.b) + (blockSum != null ? ": " + mwTxt(blockSum) + " MW" + (blockSum === 0 ? tr(", közölt nulla", ", reported zero") : "") : "") + "</p>" : "") + '<ul class="pv-units" role="list">' + body + "</ul></div>";
+      }).join(""); }
+      var catalogRows = unitGroups(groups);
+      if (referencesOnly && catalogRows) catalogRows = '<details class="pv-unit-reference"><summary>' +
+        tr("Nyilvántartott egységek közlés nélkül", "Listed units without reported data") + '</summary>' + catalogRows + '</details>';
+      return '<h4 class="pv-h">' + tr("Egységek (ENTSO-E, óránként)", "Generating units (ENTSO-E, hourly)") + '</h4>' + unitGroups(reportedGroups) + catalogRows +
+        '<p class="pv-note">' + tr("A beépített teljesítmény és a számított kihasználtság az egyértelműen egyeztetett egységeknél látható.", "Installed capacity and calculated utilisation are shown for uniquely matched units.") + '</p>';
     }
 
     function detail(p) {

@@ -242,7 +242,7 @@
             tr("Állapot", "Status"),
             loading ? tr("Betöltés", "Loading") : tr("Adat nem elérhető", "Data unavailable"),
           );
-        link("halozat", "Részletes JAO elemzés", "Detailed JAO analysis");
+        link("cnHost", "Részletes JAO elemzés", "Detailed JAO analysis");
       }
       paint();
     }

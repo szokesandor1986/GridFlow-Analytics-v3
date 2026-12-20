@@ -3,6 +3,69 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.11 – Az Adattár első látható tartalma
+
+- **Probléma:** a 390 px-es angol képernyőképen a forrásábra a fejezet fejléce és az Adattár vezérlői közé került. Az adatböngészőt csak az ábra után lehetett elérni.
+- **Megoldás és változás:** az Adattár forrásábrája a historikus böngésző és az éves árprofil után jelenik meg. A sorrend az indexben megadott beszúrási ponthoz kötött. Az ábra és szöveges megfelelője továbbra is az Adattárban érhető el.
+- **Teszt és határ:** a statikus oldalszerkezeti teszt és a GFHero 66 Node-ellenőrzése sikeres. A böngészős GFHero-teszt mindhárom szélességen ellenőrzi a sorrendet. A teljes oldalas felvételek DEMO-adattal készülnek.
+- **Következő feladat:** az offline PR-ellenőrzés és a képernyőképek áttekintése. Az alapértelmezett `main` nem tartalmazza a `v3-review-tests.yml` fájlt, ezért ezt a CI-t a draft PR szinkronizálása indítja.
+
+### 2026-12-20 · 10/M.10 – Árva sémabetöltések
+
+- **Probléma:** a 10/K az elvi blokkábra nézetét kivette, de az index továbbra is betöltötte a motorját és a stíluslapját.
+- **Megoldás:** a két hivatkozás kivehető, mert a `GFBlock` modult az alkalmazás felülete már nem hívja. A `GFPlant` motor, a kétnyelvűség és a térképhez tartozó jelenetek továbbra is szükségesek.
+- **Változás és próba:** az indexből kikerült a `gfblock.js` és a `gfblock.css`. A SPA-próba igazolja, hogy egyik sem töltődik be, és a meglévő próbák továbbra is végigjárják az erőművi jeleneteket. 58 Node-teszt és a statikus oldalszerkezeti teszt sikeres. A szerkesztés a #17-es felülvizsgálati ágon készült, a `fea99f0` alapból.
+- **Következő feladat:** az angol és magyar teljes oldalas felvételek ellenőrzése és az offline GitHub CI.
+
+### 2026-12-20 · 10/M.9 – Az új vezérlők vizuális és nyelvi lezárása
+
+- Az erőműtípus-kártyák három rövid angol címe bekerült a szótárba, külön böngészős ellenőrzéssel. A rámpa lejátszásgombja meglévő GridFlow-gombstílust használ. A gombstílus saját megjelenítési módja felülírta a böngésző rejtett alapállapotát; a rámpa gombja csökkentett mozgásnál ismét rejtve marad.
+- Felülvizsgálati ág: `development/v3-engineering-review`, draft PR: #17, alap: `fea99f0`. A teljes képernyőképes teszt a PR ellenőrzései között fut. A helyi célzott futás mind a 12 méret–nyelv–téma kombinációt, illetve a 2026-12-13-i, mentett valós adatokkal a rámpa lejátszását ellenőrizte.
+
+### 2026-12-20 · 10/M.8 – A rámpa határáramlási lefedettsége
+
+- A gyűjtő teljes jelzője az aktív határokra vonatkozik. A rámpa országos nettóimport-változásához mindkét végponton mind a hét fizikai határáramlás szükséges. A számítás a rendszerkép meglévő határérték-választását használja. Az Adattár angol módszertani hivatkozásának mondata javítva.
+- Teszt igazolja a hét határ összegét és azt, hogy egy teljesnek jelölt, hat határt tartalmazó óra nem alkalmas a rámpa kísérő adatának.
+
+### 2026-12-20 · 10/M.7 – Az integrált térkép betöltésének javítása
+
+- A böngészős regresszióban az új statikus horgony áthelyezése rossz függvényhatókörben futott, ezért a térkép inicializálása megállt. A horgony az áttekintés DOM-jának felépítésekor kerül a térkép elé, a modul adatbetöltése előtt.
+
+### 2026-12-20 · 10/M.6 – Mobilos vizuális ellenőrzés és korrekciók
+
+- A 320 px-es képernyőképen az automatikus tengelyfeliratozás kettőt kihagyott a rámpa négy összetevőjéből. Mind a négy rövid címke elfér; a lejátszás rögzített skálája a tényleges előjeles tartományt használja.
+- Ha egy erőműnél csak a más néven közölt termelőegységek illeszthetők, elsőként ezek látszanak, a közlés nélküli nyilvántartott egységek egy lenyílóban maradnak elérhetők.
+- A helyi célzott Chromium-mátrix 320, 390 és 1440 px-en, sötét és világos témákkal továbbra is az Adattár-mélylinket, a valódi nyelvi kapcsolót, az erőműválasztást és a hálózati réteg kapcsolását ellenőrzi.
+
+### 2026-12-20 · 10/M.5 – A gáznapok szórásdiagramja és exportja
+
+- A meglévő gáz–időjárás–termelés elemzésben három tengelypár között lehet váltani. A szórásdiagram ugyanazokat a teljes közös gáznapokat mutatja, amelyekből a Pearson-együtthatók és a hőmérsékleti sávok készülnek. A pontokhoz nap és mértékegység tartozik, a napok exportálhatók CSV-be. Nem indul további adatlekérés.
+- A helyi SPA-ellenőrzés által jelzett statikus térképhorgony és a böngészőteszt importja javítva. A szórásdiagram csomaghoz tengelyváltást, nyelvi állapotmegőrzést és letöltést ellenőrző teszt került.
+- A `test_gfgaslink.js` minden, összesen 16 adatminőségi ellenőrzése sikeres.
+
+### 2026-12-20 · 10/M.4 – Az esti nettóterhelési rámpa órás felbontása
+
+- A meglévő napi elemzés oszlopdiagramja a fogyasztás, a nap- és a széltermelés előjeles hozzájárulását mutatja a már kiválasztott háromórás rámpához. Lépésenként vagy lejátszással vizsgálható, rögzített skálán. Csökkentett mozgással a kézi vezérlés marad.
+- A gázerőművi termelés, a nettó import és a day-ahead ár ugyanezen órák közölt végpontjainak változása. Külön jelölést kap a közlésekből számolt és az előrejelzett felbontás. Vegyes forrású ablaknál a felbontás kimarad, egy hiányzó végpontból nem lesz nulla.
+- Ellenőrzés: a `test_gfday.js` 176 állítása sikeres, a böngészős regresszióban külön próba ellenőrzi a csúszka billentyűzetes kezelését és a csökkentett mozgást.
+
+### 2026-12-20 · 10/M.3 – Termelés és beépített teljesítmény
+
+- A típuskártyák külön mutatják az ENTSO-E órás termelését, az országos beépített teljesítményt és a számított kihasználtságot. A közlés időpontja budapesti időben látható. A megjelenítés megőrzi a közölt nullát és a 100% feletti számított arányt is.
+- Az erőmű-adatlapon a jelenlegi egységidősor mellé a már egyértelműen párosított beépített teljesítmény és az azonos órára számolt kihasználtság került, a további párosított egységek önálló sorban jelennek meg. A nem azonos órában közlő egységek nem kerülnek a blokk összegébe. A sémákhoz és animációkhoz nem nyúltunk.
+- Ellenőrzés: `node --preserve-symlinks-main app/tests/test_gfplants3.js`, a meglévő próbák mellett a 100% feletti arány és a kapacitás nélküli termelési adat külön tesztet kapott.
+
+### 2026-12-20 · 10/M.2 – A hálózati korlátok helye
+
+- A JAO-elemek, az erőművi és határkiesések térképi rétegei, a jelmagyarázat és a térképi adatlap együtt kerültek a Hálózat szakaszba. Az Erőművekben közvetlenül elérhető maradt a kiesési lista és annak erőmű-kiválasztása. Megmaradt a közös térképi példány és a meglévő elem- és erőműazonosító.
+- A célzott SPA-regresszió ellenőrzi a térképek helyét és a JAO-réteg ki- és visszakapcsolását. A változás nem érinti az adatforrásokat és a generált geometriát.
+
+### 2026-12-20 · 10/M.1 – Erőművi és adattári navigáció
+
+- Kiindulás: `development/v3-source-port` (`fea99f0`), áttekintési ág: `development/v3-engineering-review`. A 10/L `17a32e1` az elérhető GitHub-repóban és a helyi patchfájlok között nem volt elérhető.
+- Az elsődleges historikus adatböngésző előre került az Adattárban, külön horgonnyal. Az éves árprofil, a régi Adattár-horgony és az archívumszűrők megmaradtak. Az erőművi szakasz tetején a típus- és egységszintű termelés, a kiesések és az animációk közvetlenül elérhetők. A lenyíló mélylinkje a modul indítása előtt megnyitja a tartalmat.
+- Ellenőrzés: `node --preserve-symlinks-main app/tests/test_language_coverage.js` és `git diff --check` sikeres. A böngészős ellenőrzés eredménye a következő ellenőrzőpontban szerepel.
+
 ### 2026-12-19 · 10/K – Az előnézet alapján kért átalakítások (fejléc-rajz, napi kártyák, Rendszerkép, Piac, erőműtípusok)
 
 - **Ág és író:** `development/v3-felulet` (a `development/v3-source-port` 10/J-s állapotából, `9b9a105`). Egy író: én. A `main` és a v2 érintetlen.

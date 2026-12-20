@@ -166,7 +166,7 @@
     maximumFractionDigits:d,minimumFractionDigits:d}).format(v):"–";
 
   G.mount = function(host,gas,demo) {
-    let result=null, state="idle", request=0, days=90;
+    let result=null, state="idle", request=0, days=90, pair="tempWithdrawal";
     const cache=new Map();
     function node(parent,tag,value,cls) {
       const el=document.createElement(tag);if(value!=null)el.textContent=value;
@@ -231,11 +231,42 @@
       }
       node(body,"h4",tr("Együttjárás a teljes közös gáznapokon","Association on complete common gas days"));
       const stats=node(body,"dl",null,"gaslink-stats");
-      for(const [key,name] of [["tempWithdrawal",tr("Hőmérséklet / nettó kivétel","Temperature / net withdrawal")],
-        ["tempGeneration",tr("Hőmérséklet / gázerőművi termelés","Temperature / gas-fired generation")],
-        ["generationWithdrawal",tr("Termelés / nettó kivétel","Generation / net withdrawal")]]) {
-        const d=node(stats,"div");node(d,"dt",name);node(d,"dd",finite(r.stats[key])?"r = "+fmt(r.stats[key],2):tr("Nem számítható","Not computable"));
+      const temp = [tr("Hőmérséklet", "Temperature"), "°C"];
+      const withdrawal = [tr("Nettó tárolói kivétel", "Net storage withdrawal"), "GWh"];
+      const generation = [tr("Gázerőművi villamos energia", "Gas-fired electricity"), "GWh"];
+      const pairs = [
+        ["tempWithdrawal", "temp", "withdrawal", temp, withdrawal],
+        ["tempGeneration", "temp", "generation", temp, generation],
+        ["generationWithdrawal", "generation", "withdrawal", generation, withdrawal]
+      ];
+      const pairLabel = node(body, "label", tr("Szórásdiagram tengelyei", "Scatter plot axes"));
+      pairLabel.htmlFor = "gzLinkPair";
+      const picker = node(body, "select");
+      picker.id = pairLabel.htmlFor;
+      const scatter = node(body, "div");
+      scatter.id = "gzLinkScatter";
+      for (const [key, , , x, y] of pairs) {
+        const name = x[0] + " / " + y[0], row = node(stats, "div");
+        node(row, "dt", name);
+        node(row, "dd", finite(r.stats[key]) ? "r = " + fmt(r.stats[key], 2) : tr("Nem számítható", "Not computable"));
+        node(picker, "option", name).value = key;
       }
+      picker.value = pair;
+      function drawPair() {
+        const [, x, y, xAxis, yAxis] = pairs.find(p => p[0] === pair);
+        root.GFChart.scatter(scatter, {
+          points: r.common.map(d => ({x:d[x], y:d[y], day:d.day})),
+          xLabel:xAxis[0], xUnit:xAxis[1], yLabel:yAxis[0], yUnit:yAxis[1],
+          title:yAxis[0], pointLabel:p=>p.day, trend:false
+        });
+      }
+      picker.addEventListener("change", () => { pair = picker.value; drawPair(); });
+      drawPair();
+      const exportButton = node(body, "button", tr("Közös gáznapok letöltése (CSV)", "Download common gas days (CSV)"), "chip");
+      exportButton.type = "button";
+      exportButton.onclick = () => root.GFChart.csv("gridflow-gas-" + r.from + "-" + r.to + (demo ? "-DEMO" : "") + ".csv",
+        [tr("Gáznap", "Gas day"), tr("Órák", "Hours"), ...[temp, withdrawal, generation].map(a=>a[0]+" ("+a[1]+")")],
+        r.common.map(d => [d.day, d.hours, d.temp, d.withdrawal, d.generation]), {dec: tr(",", ".")});
       node(body,"h4",tr("Napi energiamennyiségek hőmérsékleti sávonként","Daily energy by temperature band"));
       const tbl=node(body,"div",null,"tbl gaslink-table"), table=node(tbl,"table");
       const head=node(node(table,"thead"),"tr");

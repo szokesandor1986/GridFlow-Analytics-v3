@@ -444,3 +444,16 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .sec-tabs [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--brass)}
 .sec-tabs [role=tab]:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:6px}
 [role=tabpanel][hidden]{display:none}
+
+.ramp-components{margin:12px 0 24px;min-width:0}
+.ramp-components dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:8px 0}
+.ramp-components dl>div{border:1px solid var(--panel-line);border-radius:8px;padding:8px 10px}
+.ramp-components dt{color:var(--ink2);font-size:.875rem}
+.ramp-components dd{margin:3px 0 0;font-weight:650;font-variant-numeric:tabular-nums}
+.ramp-controls:not([hidden]),.ramp-controls label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ramp-controls label{font-size:.875rem}
+.ramp-controls button{min-height:44px}
+.ramp-controls button[hidden]{display:none}
+
+#gzLinkPair{display:block;max-width:100%;margin:6px 0 12px}
+#gzLinkScatter{margin-bottom:10px}

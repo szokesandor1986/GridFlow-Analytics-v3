@@ -77,6 +77,13 @@ ok(K("gas").gen === null && K("gas").frac === null, "ha az óra termelése hián
 ok(K("storage").installed === null && K("storage").gen === null, "a tárolónak nincs ENTSO-E csoportja: nincs kitalált érték");
 ok(K("other").installed === null, "a geotermikus erőmű nem veszi át az ENTSO-E „egyéb” aggregátumot");
 ok(KS.length === doc.kinds.length && KS.every(x => x.n === byKind(x.k).length), "a darabszámok a táblából jönnek");
+const capacityCases = P3.kindSummary(doc, {
+  installed_mw: { nuclear: 100 },
+  generation: { nuclear: [0, 170], wind: [0, 45] }
+}, 1);
+ok(capacityCases.find(k => k.k === "nuclear").frac === 1.7, "az eltérő közlések 100% feletti aránya látható");
+const windCapacity = capacityCases.find(k => k.k === "wind");
+ok(windCapacity.gen === 45 && windCapacity.installed === null && windCapacity.frac === null, "közölt termelés beépített teljesítmény nélkül is megmarad");
 const KS2 = P3.kindSummary(doc, null, -1);
 ok(KS2.every(x => x.installed === null && x.gen === null), "ENTSO-E adat nélkül minden érték null");
 const COV = P3.coverage(doc, E);

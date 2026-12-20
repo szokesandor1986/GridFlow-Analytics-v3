@@ -542,7 +542,8 @@
     var sec = document.getElementById(id), head0 = sec && sec.querySelector(".sec-head");
     if (!sec || !head0 || sec.querySelector(".gh")) return null;
     var fig = document.createElement("figure"); fig.className = "gh"; fig.id = "gh-" + id; fig.setAttribute("data-hero", id);
-    head0.insertAdjacentElement("afterend", fig);
+    var after = sec.querySelector(":scope > [data-hero-after]") || head0;
+    after.insertAdjacentElement("afterend", fig);
     var mode = null, io = null, ro = null, restTimer = null;
     function render() {
       var spec = SPECS[id](context(S, X)), w = fig.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1200), narrow = w < 900, W = Math.max(300, Math.min(640, w - 36));

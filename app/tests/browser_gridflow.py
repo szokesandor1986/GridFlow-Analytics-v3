@@ -264,6 +264,19 @@ def check(browser, url, width, theme):
     assert loc("#nowSolarValue .capture-row").count() == 2
     assert "24/24 paired hours" in loc("#nowSolarValue").inner_text()
     snapshot("#nowSolarValue", "solar-price")
+    ramp = loc("#nowRampComponents")
+    slider = ramp.get_by_role("slider", name="Hourly replay")
+    expect(slider).to_be_visible()
+    expect(ramp.get_by_role("button", name="Play", include_hidden=True)).to_be_hidden()
+    full_window = slider.get_attribute("aria-valuetext")
+    slider.press("Home")
+    assert slider.get_attribute("aria-valuetext") != full_window
+    slider.press("End")
+    expect(slider).to_have_attribute("aria-valuetext", full_window)
+    expect(ramp.locator("dl > div")).to_have_count(3)
+    for label in ("Load", "− Solar", "− Wind", "Net"):
+        expect(ramp.locator(".ramp-bars svg text").get_by_text(label, exact=True)).to_be_visible()
+    snapshot("#nowRampComponents", "ramp")
     assert loc("#nowBattery [data-storage=power]").input_value() == "500"
     assert loc("#nowStoragePower svg").count() > 0
     assert "State of charge" in loc("#nowStorageSOC").get_attribute("aria-label")
@@ -407,7 +420,6 @@ def check(browser, url, width, theme):
     lng = loc('#gzHost [data-t="lng"]')
     pipes = loc('#gzHost [data-t="pipes"]')
     assert "Countries ranked by storage fullness" in loc("#gzRank").inner_text()
-    from playwright.sync_api import expect
     expect(loc('#gzMap .gm-eun[data-c="GB"]')).to_have_text("United Kingdom")
     loc('#gzRank [data-c="DE"]').click()
     assert loc("#gzSel h3").inner_text() == "Germany"
@@ -450,19 +462,27 @@ def check(browser, url, width, theme):
     assert "90/90 complete common gas days" in gas_link.inner_text()
     assert gas_link.locator(".gaslink-grid .chart").count() == 4
     assert gas_link.locator(".gaslink-table tbody tr").count() == 6
+    expect(gas_link.locator("#gzLinkScatter svg circle")).to_have_count(90)
+    gas_link.locator("#gzLinkPair").select_option("generationWithdrawal")
+    expect(gas_link.locator("#gzLinkScatter svg")).to_contain_text("Gas-fired electricity")
+    expect(gas_link.locator("#gzLinkScatter circle title").first).to_contain_text("2026-")
+    with p.expect_download() as downloaded:
+        gas_link.get_by_role("button", name="Download common gas days (CSV)").click()
+    assert downloaded.value.suggested_filename.endswith("-DEMO.csv")
     settle()
     snapshot("#gzRelation", "gas-weather-generation")
     p.evaluate("GFI18n.set('hu')")
     assert "90/90 teljes közös gáznap" in gas_link.inner_text()
-    assert "Hőmérséklet / nettó kivétel" in gas_link.inner_text()
+    assert "Hőmérséklet / Nettó tárolói kivétel" in gas_link.inner_text()
+    expect(gas_link.locator("#gzLinkPair")).to_have_value("generationWithdrawal")
     p.evaluate("GFI18n.set('en')")
-    gas_link.locator("select").select_option("30")
+    gas_link.locator("#gzLinkDays").select_option("30")
     gas_link.get_by_role("button", name="Load analysis").click()
     gas_link.locator("#gzLink-generation svg").first.wait_for()
     assert "30/30 complete common gas days" in gas_link.inner_text()
     settle()
     network = loc("#halozat")
-    assert "How the grid balances generation and demand" in network.locator(".sec-sub").inner_text()
+    assert "How the grid balances generation and demand" in network.locator(":scope > header .sec-sub").inner_text()
     assert "Generation and demand (ENTSO-E)" in network.locator(".sec-data").inner_text()
     def open_fold(src):
         # 10/J: a részletes modulok alapból összecsukva vannak; a látogató a fejlécre kattintva nyitja meg (a kattintás a valódi úton történik)
@@ -692,6 +712,9 @@ def check(browser, url, width, theme):
         assert loc("html").get_attribute("lang") == "en"
         assert loc("html").get_attribute("data-theme") == theme
     p.evaluate("GFSpa.ensure('eromuvek');GFPlants3.requestSelect('paks')")
+    expect(loc('#pvTypes [data-k="gas"] .pn')).to_have_text("Gas-fired")
+    expect(loc('#pvTypes [data-k="coal"] .pn')).to_have_text("Coal-fired")
+    expect(loc('#pvTypes [data-k="storage"] .pn')).to_have_text("Storage")
     # Energy-Charts types must be localized from the source vocabulary without
     # changing the series ID or its visibility state. The outer module is opened above
     # and the source-comparison disclosure is initially closed.

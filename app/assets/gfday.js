@@ -91,6 +91,16 @@
     m.price = hourlyPrice(D, ts);
     m.netImport = netImportHourly(D, ts);
     m.ramp = eveningRamp(m);
+    // Collector completeness is relative to active borders. The ramp
+    // comparison requires reported flows on all seven borders.
+    if (m.ramp && root.GFSystem) {
+      m.fullNetImport = ts.map(function (t, i) {
+        if (i < m.ramp.from || i > m.ramp.to) return null;
+        const di = D?.hourly_ts?.indexOf(t) ?? -1;
+        const flows = root.GFSystem.borderValues(E, D, idx[i], di);
+        return flows.every(b => isNum(b.net)) ? flows.reduce((sum,b) => sum + b.net, 0) : null;
+      });
+    }
     return m;
   }
 
@@ -118,6 +128,26 @@
     }
     best.maxHourly = maxH;
     return best;
+  }
+
+  // Decompose the selected ramp using one basis across all four hours.
+  // Gas, net imports and price are parallel observations for the same endpoints.
+  function rampComponents(day, end = day.ramp?.to) {
+    if (!day.ramp || !Number.isInteger(end) || end <= day.ramp.from || end > day.ramp.to) return null;
+    const from = day.ramp.from, to = end;
+    const delta = series => {
+      const first = series?.[from], last = series?.[to];
+      return isNum(first) && isNum(last) ? last - first : null;
+    };
+    const source = day.nl.src[from];
+    const uniform = day.nl.src.slice(from, to + 1).every(s => s === source);
+    const context = {gas: delta(day.gen.gas), imports: delta(day.fullNetImport), price: delta(day.price)};
+    if (!uniform || !["measured", "forecast"].includes(source)) return {source: null, context};
+    const gen = source === "measured" ? day.gen : day.fc;
+    const load = delta(source === "measured" ? day.load.actual : day.load.forecast);
+    const solar = delta(gen.solar), wind = delta(gen.wind);
+    if (![load, solar, wind].every(isNum)) return {source: null, context};
+    return {source, values: [load, -solar, -wind, delta(day.nl.values)], context};
   }
 
   // Mértékletes tengelyléptékek.
@@ -309,7 +339,7 @@
   root.GFDay = {
     solarCapture: solarCapture, batteryScenario: batteryScenario,
     generationSummary: generationSummary, energySummary: energySummary, GROUPS: GROUPS, localDate: localDate, localHour: localHour, dayIndices: dayIndices, days: days, hourlyPrice: hourlyPrice, netImportHourly: netImportHourly,
-    build: build, eveningRamp: eveningRamp, niceTicks: niceTicks, solarPeak: solarPeak, flips: flips, observation: observation, MIN_REF_DAYS: MIN_REF_DAYS,
+    build: build, eveningRamp: eveningRamp, rampComponents: rampComponents, niceTicks: niceTicks, solarPeak: solarPeak, flips: flips, observation: observation, MIN_REF_DAYS: MIN_REF_DAYS,
     minOf: minOf, maxOf: maxOf
   };
 })(typeof window !== "undefined" ? window : this);

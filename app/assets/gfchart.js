@@ -346,6 +346,7 @@
       var vis = ctx.vis, W = ctx.W, H = o.height || (W < 520 ? 250 : 300), m = { l: 56, r: 12, t: 22, b: 28 }, n = o.labels.length;
       var ex = extent(vis, !!o.stacked, true);
       if (!vis.length || !isFinite(ex[0])) return noData(ctx);
+      if (Number.isFinite(o.min)) ex[0] = Math.min(ex[0], o.min);
       if (o.max != null && ex[1] <= o.max * (1 + 1e-6)) ex[1] = o.max;      // pl. 100 %-ra normált halmozás: a tengely ne lépje túl a 100-at
       var sc = niceScale(ex[0], ex[1], 5);
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "presentation" }, ctx.wrap); svg.style.cssText = "display:block;width:100%;height:auto;overflow:visible";
@@ -455,12 +456,23 @@
       var gx = el("g", null, svg);
       sx.ticks.forEach(function (v) { var x = X(v); el("line", { x1: x, x2: x, y1: m.t, y2: H - m.b, style: "stroke:var(--grid)" }, gx); var t = el("text", { x: x, y: H - m.b + 16, "text-anchor": "middle", style: "fill:var(--ink2);font-size:12px" }, gx); t.textContent = nf(v, decimalsFor(sx.step)); });
       var xl = el("text", { x: m.l + pw / 2, y: H - 4, "text-anchor": "middle", style: "fill:var(--ink2);font-size:12px" }, svg); xl.textContent = (o.xLabel || "") + (o.xUnit ? " (" + o.xUnit + ")" : "");
-      pts.forEach(function (p) { el("circle", { cx: X(p.x), cy: Y(p.y), r: 2.4, style: "fill:var(--c1);opacity:.45" }, svg); });
+      pts.forEach(function (p) {
+        var dot = el("circle", { cx: X(p.x), cy: Y(p.y), r: o.pointLabel ? 3.5 : 2.4, style: "fill:var(--c1);opacity:.55" }, svg);
+        if (o.pointLabel) el("title", {}, dot).textContent = o.pointLabel(p) + " · " +
+          nf(p.x, 1) + " " + (o.xUnit || "") + " / " + nf(p.y, 1) + " " + (o.yUnit || "");
+      });
       var n = pts.length, mx = xs.reduce(function (a, b) { return a + b; }, 0) / n, my = ys.reduce(function (a, b) { return a + b; }, 0) / n, sxy = 0, sxx = 0, syy = 0;
       pts.forEach(function (p) { sxy += (p.x - mx) * (p.y - my); sxx += (p.x - mx) * (p.x - mx); syy += (p.y - my) * (p.y - my); });
       const enough = n >= (o.minCorrelationPoints || 3);
       var r = enough && sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
-      if (r != null) { var b1 = sxy / sxx, b0 = my - b1 * mx; el("line", { x1: X(sx.lo), y1: Y(b0 + b1 * sx.lo), x2: X(sx.hi), y2: Y(b0 + b1 * sx.hi), style: "stroke:var(--c2);stroke-width:2" }, svg); }
+      if (r != null && o.trend !== false) {
+        var b1 = sxy / sxx, b0 = my - b1 * mx, left = sx.lo, right = sx.hi;
+        if (b1) {
+          var rim = [(sy.lo - b0) / b1, (sy.hi - b0) / b1].sort(function (a,b) { return a-b; });
+          left = Math.max(left, rim[0]); right = Math.min(right, rim[1]);
+        }
+        if (left <= right) el("line", { x1: X(left), y1: Y(b0 + b1 * left), x2: X(right), y2: Y(b0 + b1 * right), style: "stroke:var(--c2);stroke-width:2" }, svg);
+      }
       var cap = document.createElement("p"); cap.className = "hint"; cap.style.margin = "6px 0 0";
       const en = window.GFI18n?.language === "en";
       cap.textContent = n + (en ? " paired observations." : " közös adatpont.") +
@@ -469,7 +481,7 @@
       host.appendChild(cap);
       if (window.GF && GF.a11y) {
         var sub = pts.length > 600 ? pts.filter(function (_, i) { return i % Math.ceil(pts.length / 600) === 0; }) : pts;
-        GF.a11y(host, { xs: sub.map(function (p) { return nf(p.x, 1); }), series: [{ label: o.yLabel || "y", values: sub.map(function (p) { return p.y; }) }], unit: o.yUnit, title: window.GFI18n && GFI18n.language === "en" ? (o.title || "Scatter plot") + " (by " + (o.xLabel || "x") + ")" : (o.title || "Szórásdiagram") + " (" + (o.xLabel || "x") + " szerint)" });
+        GF.a11y(host, { xs: sub.map(function (p) { return (o.pointLabel ? o.pointLabel(p) + " · " : "") + nf(p.x, 1); }), series: [{ label: o.yLabel || "y", values: sub.map(function (p) { return p.y; }) }], unit: o.yUnit, title: window.GFI18n && GFI18n.language === "en" ? (o.title || "Scatter plot") + " (by " + (o.xLabel || "x") + ")" : (o.title || "Szórásdiagram") + " (" + (o.xLabel || "x") + " szerint)" });
       }
     }
     st.render = render;

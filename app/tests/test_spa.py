@@ -103,11 +103,22 @@ def main():
         check(pg.evaluate("document.getElementById('hdrLive').textContent.length") > 3, "a fejléc élő sora kitöltődik")
         check(pg.evaluate("[...document.querySelectorAll('#most .gm-p')].every(g => g.getAttribute('aria-label'))"), "Most: minden erőműjelnek szöveges megnevezése van")
 
+        check(pg.evaluate(r"""() => {
+            const unused = /(?:^|\/)gfblock\.(?:js|css)(?:[?#]|$)/;
+            const resources = performance.getEntriesByType('resource').map(e => e.name);
+            return !resources.some(url => unused.test(url)) && !window.GFBlock;
+        }"""), "az elhagyott rajzmotor és stílusa nem töltődik be")
+
         # --- Erőművek: egyetlen térkép, típusok, lista; kijelölés; egyféle animáció
         pg.evaluate("document.getElementById('eromuvek').scrollIntoView()"); pg.wait_for_timeout(1200)
         check(pg.evaluate("document.querySelectorAll('#pvHost .pv-t').length") == 9, "Erőművek: kilenc erőműtípus (atom, gáz, szén, nap, szél, biomassza, víz, tároló, geotermikus)")
         check(pg.evaluate("document.querySelectorAll('#pvHost .gm-p').length") == nP, "Erőművek: ugyanannyi erőmű, mint a Most térképén (%d)" % nP)
-        check(pg.evaluate("[...document.querySelectorAll('#eromuvek svg.gm-svg')].map(s => s.parentElement.id).sort().join()") == "netMap,pvMap" and pg.evaluate("document.querySelectorAll('#pvHost svg.gm-svg').length") == 1, "Erőművek: egyetlen erőműtérkép (#pvMap); a másik térkép a hálózati elemek térképe (#netMap), régi második erőműtérkép nincs")
+        check(pg.evaluate("[...document.querySelectorAll('#eromuvek svg.gm-svg')].map(s => s.parentElement.id).join()") == "pvMap", "Erőművek: egyetlen erőműtérkép (#pvMap)")
+        check(pg.evaluate("[...document.querySelectorAll('#halozat svg.gm-svg')].filter(s => s.parentElement.id === 'netMap').length") == 1, "Hálózat: a kiesések és JAO-elemek megőrzött közös térképe")
+        pg.locator("#netCtl [data-ly='cnec']").click()
+        check(pg.locator("#netCtl [data-ly='cnec']").get_attribute("aria-pressed") == "false" and pg.locator("#netMap .gm-l-cnec").evaluate("el => el.style.display") == "none", "a JAO-réteg kikapcsolható")
+        pg.locator("#netCtl [data-ly='cnec']").click()
+        check(pg.locator("#netCtl [data-ly='cnec']").get_attribute("aria-pressed") == "true", "a JAO-réteg újra bekapcsolható")
         pg.click("#pvHost .pv-li"); pg.wait_for_timeout(500)
         check(pg.evaluate("!!document.querySelector('#pvSide .pv-d h3') && document.querySelectorAll('#pvSide .pv-u').length") >= 1 or pg.evaluate("!!document.querySelector('#pvSide .pv-d h3')"), "Erőművek: kijelöléskor megjelenik az erőmű adatlapja")
         pg.click("#pvHost .pv-back"); pg.wait_for_timeout(300)
