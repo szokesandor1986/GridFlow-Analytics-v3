@@ -322,6 +322,7 @@
   N.mount = function (host) {
     host._nowAbort?.abort();
     const controller = host._nowAbort = new AbortController();
+    const mapAnchor = host.querySelector("#integrated-map");
     host.innerHTML = '<div class="now dash">' +
       '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div>' +
@@ -578,6 +579,7 @@
     overview();
 
     // ---- térkép
+    if (mapAnchor) host.querySelector("#nowMapBox").before(mapAnchor);
     var mapHost = host.querySelector("#nowMap");
     var map = root.GFMap.create(mapHost, { label: "Magyarország és Európa térképe határáramlásokkal, erőművekkel és az átviteli hálózattal", cities: "major", world: true });
     if (!map) return;

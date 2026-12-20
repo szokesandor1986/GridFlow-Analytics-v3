@@ -3,6 +3,12 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.5 – A gáznapok szórásdiagramja és exportja
+
+- A meglévő gáz–időjárás–termelés elemzésben három tengelypár között lehet váltani. A szórásdiagram ugyanazokat a teljes közös gáznapokat mutatja, amelyekből a Pearson-együtthatók és a hőmérsékleti sávok készülnek. A pontokhoz nap és mértékegység tartozik, a napok exportálhatók CSV-be. Nem indul további adatlekérés.
+- A helyi SPA-ellenőrzés által jelzett statikus térképhorgony és a böngészőteszt importja javítva. A szórásdiagram csomaghoz tengelyváltást, nyelvi állapotmegőrzést és letöltést ellenőrző teszt került.
+- A `test_gfgaslink.js` minden, összesen 16 adatminőségi ellenőrzése sikeres.
+
 ### 2026-12-20 · 10/M.4 – Az esti nettóterhelési rámpa órás felbontása
 
 - A meglévő napi elemzés oszlopdiagramja a fogyasztás, a nap- és a széltermelés előjeles hozzájárulását mutatja a már kiválasztott háromórás rámpához. Lépésenként vagy lejátszással vizsgálható, rögzített skálán. Csökkentett mozgással a kézi vezérlés marad.

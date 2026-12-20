@@ -418,7 +418,6 @@ def check(browser, url, width, theme):
     lng = loc('#gzHost [data-t="lng"]')
     pipes = loc('#gzHost [data-t="pipes"]')
     assert "Countries ranked by storage fullness" in loc("#gzRank").inner_text()
-    from playwright.sync_api import expect
     expect(loc('#gzMap .gm-eun[data-c="GB"]')).to_have_text("United Kingdom")
     loc('#gzRank [data-c="DE"]').click()
     assert loc("#gzSel h3").inner_text() == "Germany"
@@ -461,13 +460,21 @@ def check(browser, url, width, theme):
     assert "90/90 complete common gas days" in gas_link.inner_text()
     assert gas_link.locator(".gaslink-grid .chart").count() == 4
     assert gas_link.locator(".gaslink-table tbody tr").count() == 6
+    expect(gas_link.locator("#gzLinkScatter svg circle")).to_have_count(90)
+    gas_link.locator("#gzLinkPair").select_option("generationWithdrawal")
+    expect(gas_link.locator("#gzLinkScatter svg")).to_contain_text("Gas-fired electricity")
+    expect(gas_link.locator("#gzLinkScatter circle title").first).to_contain_text("2026-")
+    with p.expect_download() as downloaded:
+        gas_link.get_by_role("button", name="Download common gas days (CSV)").click()
+    assert downloaded.value.suggested_filename.endswith("-DEMO.csv")
     settle()
     snapshot("#gzRelation", "gas-weather-generation")
     p.evaluate("GFI18n.set('hu')")
     assert "90/90 teljes közös gáznap" in gas_link.inner_text()
-    assert "Hőmérséklet / nettó kivétel" in gas_link.inner_text()
+    assert "Hőmérséklet / Nettó tárolói kivétel" in gas_link.inner_text()
+    expect(gas_link.locator("#gzLinkPair")).to_have_value("generationWithdrawal")
     p.evaluate("GFI18n.set('en')")
-    gas_link.locator("select").select_option("30")
+    gas_link.locator("#gzLinkDays").select_option("30")
     gas_link.get_by_role("button", name="Load analysis").click()
     gas_link.locator("#gzLink-generation svg").first.wait_for()
     assert "30/30 complete common gas days" in gas_link.inner_text()
