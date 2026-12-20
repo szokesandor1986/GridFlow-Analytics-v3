@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/Q.2 – A kivezetett hálózati teszt hiányzó ellenőrzései új tesztben
+
+- **Probléma:** a 10/Q.1-ben kivezetett `network-integrated.yml` ellenőrzéseit összevetettem a meglévő tesztekkel. A `browser_gridflow.py` fedi az elemválasztót, a rácsot, a nagyítást, a módokat és a rétegkapcsolókat; nem volt lefedve: a hálózat geometriájának változatlansága kijelölés és nyelvváltás közben, az elemválasztó angol fejléce, a jelmagyarázat megnyitása, a feszültségszintek ki-/bekapcsolása (rajz és állapotosztály együtt, visszaállítással), a mobil pinch-zoom (`gm-zoomed`), az EU-nézet.
+- **Javaslat és indok:** egy kicsi, célzott `tests/browser_map_interaction.py`, ugyanazon a demo szerveren, mint a többi mérnöki böngészőteszt, hogy a lefedettség ne a törölt prototípus-szkript egyetlen hosszú sorában éljen.
+- **Tényleges változás:** új `tests/browser_map_interaction.py` (1440/390/320 px, sötét/világos), felvéve a `tests/suite.txt`-be (`ci-yaml`) és a `v3-review-tests.yml` `engineering-browser` mátrixába (`map_interaction`). A `test_suite_manifest.py` zöld.
+- **Teszt és határ:** helyben lefutott mind a hat méret–téma kombináció, hiba nélkül; a CI-futás a push után látszik. A régi teszt két ellenőrzését szándékosan nem vittem át: a „JAO Core” módfelirat és a „Válassz erőművet” felirat már a `browser_gridflow.py` szövegellenőrzéseiben van, az erőművi szerkezet pedig a `browser_gfiso.py`-ban. Nem ellenőriztem: képi felülvizsgálatot (képernyőképek készülnek, de nem néztem át őket).
+- **Következő feladat:** a CI-futás eredményének megnézése.
+
 ### 2026-12-20 · 10/Q.1 – Két elavult prototípus-ellenőrző rendezése (nyelvi teszt javítva, hálózati kivezetve)
 
 - **Probléma:** a v3 `main`-be olvasztás után két régi, csak a saját fájljuk módosításakor induló ellenőrző pirosat jelzett: `language-test.yml` és `network-integrated.yml`. A fejlesztői ágon utoljára 12-13-án, illetve 12-15-én futottak, azóta az app változott.
