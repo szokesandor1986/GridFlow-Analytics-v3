@@ -343,6 +343,7 @@
       '<section class="panel now-system-panel" aria-labelledby="nowSystemTitle"><h2 id="nowSystemTitle">A rendszer összetevői</h2><details class="now-more"><summary>Termelés és beépített teljesítmény technológiánként</summary><p class="now-detail-note" id="nowMixNote"></p><div class="now-mix" id="nowMix"></div></details></section>' +
       '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div class="ramp-components" id="nowRampComponents" data-i18n-ignore hidden><p class="ramp-basis now-detail-note"></p><div class="ramp-controls"><label><span></span><input type="range"></label><button type="button"></button></div><p class="ramp-window now-detail-note"></p><div class="ramp-bars"></div><p class="ramp-context now-detail-note"></p><dl></dl></div><div id="nowRelations"></div><div id="nowBattery"></div><div id="nowCorrelation"></div></section>' +
       '</details></div>';
+    if (mapAnchor) host.querySelector("#nowMapBox").before(mapAnchor);
     host.querySelector(".now-extra").addEventListener("toggle", function () { root.dispatchEvent(new Event("resize")); }, { signal: controller.signal });
     root.GFPlants3.shared().then(function (S) { if (!controller.signal.aborted) build(host, S, controller.signal); });
   };
@@ -580,7 +581,6 @@
     overview();
 
     // ---- térkép
-    if (mapAnchor) host.querySelector("#nowMapBox").before(mapAnchor);
     var mapHost = host.querySelector("#nowMap");
     var map = root.GFMap.create(mapHost, { label: "Magyarország és Európa térképe határáramlásokkal, erőművekkel és az átviteli hálózattal", cities: "major", world: true });
     if (!map) return;

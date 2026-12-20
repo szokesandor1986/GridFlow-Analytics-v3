@@ -3,6 +3,10 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.7 – Az integrált térkép betöltésének javítása
+
+- A böngészős regresszióban az új statikus horgony áthelyezése rossz függvényhatókörben futott, ezért a térkép inicializálása megállt. A horgony az áttekintés DOM-jának felépítésekor kerül a térkép elé, a modul adatbetöltése előtt.
+
 ### 2026-12-20 · 10/M.6 – Mobilos vizuális ellenőrzés és korrekciók
 
 - A 320 px-es képernyőképen az automatikus tengelyfeliratozás kettőt kihagyott a rámpa négy összetevőjéből. Mind a négy rövid címke elfér; a lejátszás rögzített skálája a tényleges előjeles tartományt használja.
