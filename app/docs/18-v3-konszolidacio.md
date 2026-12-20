@@ -3,6 +3,38 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/O.4 – A v3 `data` ága, a 400-as hibák magyarázata, ütemezések a gyűjtőkre
+
+- **Probléma:** a v3-nak nem volt `data` ága, ezért nem volt `history.json`, és az elemzések nem épültek. Az első futás két 400-as hibát és 254 kihagyott országlekérdezést jelzett, az ütemezés pedig nem létezett.
+- **Javaslat és indok:** (1) a v2 `data` ág (58d297e) tartalmát egyszeri átvitellel a v3 `data` ágára tettem (egyetlen commit, a v2 változatlan), mert a gyűjtő története így azonnal megvan, és nem terheljük újra az ENTSO-E-t az éveket visszamenő letöltéssel. (2) A két 400-as hiba a régi 17.1.E „szabályozási energia” tartalék-lekérdezésé (A83/A16, aFRR A96 és mFRR A97): az ENTSO-E szerint a paraméterkombináció érvénytelen vagy nincs adat. A kód ezt tartaléknak szánja (`collector.py` 757. sor körül), az elsődleges 12.3.E adat megjött (`afrr_up/down`, `mfrr_up/down` és az ajánlati mennyiségek), tehát adatvesztés nincs. A `collector.py` bájtra azonos a v2 main-nel, így a v2-ben is ugyanez a kérés megy ki; ezt a v2 saját naplójából nem tudtam összevetni, mert az utolsó v2 futás „friss” adat miatt nem kérdezett (a forrás nem lett lekérdezve). (3) A 254 kihagyott lekérdezés az országadatok időkeretéből jön (`--countries-budget 420`, a v2-vel azonos beállítás); ezt nem emeltem, mert a közös ENTSO-E kulcs kérésszámát nem akarom növelni.
+- **Tényleges változás:** új `data` ág a v3 tárban (73c1944, 1841 fájl, benne `history.json`: 96 hónap, 7 lezárt év, 2026-12-14). A `gyujto-gas`, `-hist-update`, `-history`, `-outlook-update`, `-ovf-update`, `-wx-update`, `-wxgrid` workflow-k `schedule:` blokkot kaptak a v2 ritmusa szerint, 11 perccel eltolva (közös ENTSO-E kulcs). A `gyujto-update` (20 percenkénti fő gyűjtő) és a `gyujto-hist-backfill` továbbra is csak kézi indítású.
+- **Teszt és határ:** az ütemezés a GitHub szabálya szerint csak az alapértelmezett (`main`) ágról indul, ezért addig nem fut, amíg a workflow-fájlok nem kerülnek a `main`-re (külön jóváhagyás). Ott is csak `GF_COLLECT_ENABLED = true` mellett dolgoznak. Nem ellenőriztem: a v2 és a v3 közös kulcsának együttes terhelését éles ütemezéssel; az átvitt adat frissülését a v3 saját futásával.
+- **Következő feladat:** a `main`-re kerülés és az éles ütemezés külön döntése; a közzététel (előnézet helyett éles Pages) külön döntés.
+
+### 2026-12-20 · 10/O.3 – A v3 gyűjtő első valódi futása (közzététel nélkül)
+
+- **Probléma:** a tulajdonos beállította a titkokat (`ENTSOE_TOKEN`, `FINGRID_API_KEY`, `GIE_API_KEY`, `HUPX_KEY`), és kérte a gyűjtés elindítását a v3-ban. Az első indítás „kihagyva” lett, mert a `GF_COLLECT_ENABLED` változó nem volt beállítva. A workflow-fájlok a `main`-en nincsenek, ezért a GitHub csak egy átmeneti push-trigger után ismerte fel őket.
+- **Javaslat és indok:** a változót a tulajdonos kérésére a GitHub beállító oldalán állítottam `true`-ra (csak ezt a változót, titkot nem érintettem és nem olvastam). A fő gyűjtőt kézzel indítottam a `development/v3-adatgyujtes` ágról, közzététel nélkül. Az átmeneti push-triggert utána kivettem.
+- **Tényleges változás:** a `gyujto-update.yml` neve pontosabb („nincs közzététel”), a push-trigger kivéve. Beállítás a tárban: `GF_COLLECT_ENABLED = true`.
+- **Teszt és határ:** a futás (id 50649669677) sikeres, 26 perc. Az offline tesztek zöldek, az ENTSO-E gyűjtés lefutott: `data.json` mind a 7 határral, 0 hibával, plusz `engineer.json`, `europe.json`, `countries.json`. Korlátok: (1) a `data` ág nincs, ezért nincs `history.json`, `hist/`, `gas.json`, `wxgrid.json`: az elemzések nem épülnek, a mérnöki adatok előzmény nélküliek. (2) Az ENTSO-E két szabályozási energia lekérdezése (aFRR, mFRR) 400-as hibát adott. Hogy ez a v2-ben is így van-e, nem ellenőriztem. (3) Az országadatoknál a 420 s időkeret lejárt, 254 lekérdezés kimaradt. (4) A felépített oldal csak letölthető artifact, a v3 előnézet változatlan.
+- **Következő feladat:** a `data` ág feltöltése (v2 `data` ágából átvitellel, vagy `gyujto-history` / `gyujto-hist-backfill` futtatásával), külön jóváhagyással. Utána az ütemezés és a közzététel eldöntése.
+
+### 2026-12-20 · 10/O.2 – A gyűjtő titkainak és kapcsolójának neve a v3-ban
+
+- **Probléma:** a v3 gyűjtője a v2 `main` kulcsneveit használja. A tulajdonos a kulcsok értékét maga adja meg. Addig a v3 a v2 már közzétett adatait olvassa, ahogy eddig (`preview.yml`, `data-refresh.yml`).
+- **Javaslat és indok:** a kulcsok neve ugyanaz marad, mint a v2-ben, így a workflow-kat nem kell átírni. Értéket nem kértem el, nem írtam be sehova, és nem hoztam létre titkot a tárban.
+- **Tényleges változás:** csak dokumentáció. A v3 tár Settings → Secrets and variables → Actions oldalán kell létrehozni (a tulajdonos): **Titkok (Secrets):** `ENTSOE_TOKEN` (kötelező: minden ENTSO-E gyűjtés, `gyujto-update`, `-hist-*`, `-history`, `-outlook-update`), `GIE_API_KEY` (gáz, `gyujto-gas`), `HUPX_KEY` (HUPX kiesések, `gyujto-update`; nélküle a kiesések kártyája nem jelenik meg), `FINGRID_API_KEY` (Fingrid referencia, `gyujto-hist-*`; nélküle a lépés nem csinál semmit). **Változó (Variables, nem titok):** `GF_COLLECT_ENABLED` = `true`, ez kapcsolja be a gyűjtést. Kulcs nélkül dolgozik: Energy-Charts (frekvencia, beépített teljesítmény), Open-Meteo (időjárás), OVF (aszály), JAO. Az `ovf-update`, `wx-update` és `wxgrid` workflow-nak nincs titka.
+- **Teszt és határ:** a nevek a `gyujto-*.yml` fájlok `secrets.` hivatkozásaiból származnak, egyezésük a v2 `main` workflow-ival ellenőrizve. Nem futtattam semmit, mert az értékek nincsenek beállítva, és a kapcsoló alapból kikapcsolt. A kulcsok helyességét csak az első kézi próbafutás mutatja meg.
+- **Következő feladat:** a tulajdonos beállítja a titkokat, majd külön döntés a `data` ág feltöltéséről és az első kézi próbafutásról (`GF_COLLECT_ENABLED=true`). Addig az adat a v2-ből jön.
+
+### 2026-12-20 · 10/O.1 – A v2 adatgyűjtő átmásolása a v3-ba (kikapcsolva)
+
+- **Probléma:** a v3 felülete a v2 már közzétett adatait olvassa, a v3-nak nincs saját gyűjtője. A tulajdonos kérése: a gyűjtés a v3-ban is meglegyen, hogy később a v2-től függetlenül működjön.
+- **Javaslat és indok:** a v2 `main` (464ec4e) gyűjtőjét másoltam, nem a v3 `app/` régi másolatait, mert azok elmaradtak (hiányzott a `freshness.py`, az `outlook.py`, a kérésszabályozás). A `main` és a v3 alapja (`gridflow-visual`) közös őse a 48c0530. Csak azt vettem át a `main`-ből, amit a `main` ez óta változtatott, a v3 saját javításait (`aggregate.py`, `hist_store.py`, `backfill.py`: negyedórás ár, hétszeres határ) nem érintettem. Először rossz alapverzióval (70adae1) fésültem össze, ez a `hist_store.py` javításait kitörölte volna. Ezt a helyi ellenőrzésnél észrevettem, és az alap cseréjével kijavítottam, mielőtt bármi felkerült volna. A workflow-k csak kézzel indíthatók, és minden munka a `GF_COLLECT_ENABLED` tárváltozóhoz kötött, amely alapból nincs beállítva. A fő `gyujto-update.yml` nem tesz közzé, csak 3 napig letölthető artifactot ad.
+- **Tényleges változás:** frissítve `collector.py` (kérésszabályozás, leállítás HTTP 429 után) és `scripts/build_dist.sh`. Új: `freshness.py`, `outlook.py`, `tests/fake_outlook_client.py`, `tests/test_gentle.py`, `tests/test_outlook.py` (a `suite.txt`-ben is). A `scripts/load_data.sh` az app/ almappából is a tár gyökeréről olvassa a `data` ágat. Új workflow-k: `gyujto-update`, `-gas`, `-hist-update`, `-hist-backfill`, `-history`, `-outlook-update`, `-ovf-update`, `-wx-update`, `-wxgrid`. Nem másoltam: a szívverés (ütemezés-pótló), az `osm-*` (a `main`-be pusholnának), a v2 felülete.
+- **Teszt és határ:** a gyűjtő Python-tesztjei kitalált klienssel zöldek (24 fájl), a Node-csoport zöld (58 fájl), a workflow-k YAML-je érvényes, a betöltő script almappában kipróbálva. Valódi ENTSO-E-lekérdezést nem futtattam, a workflow-kat nem indítottam. A v3 `data` ág még nem létezik: a történeti adatok átvitele külön, tulajdonosi jóváhagyással történik. A `gyujto-update.yml` első valódi futása csak akkor ad teljes oldalt, ha az ENTSO-E token titok be van állítva.
+- **Következő feladat:** a tulajdonos állítsa be a `ENTSOE_TOKEN` titkot és (ha kell) a `HUPX_KEY`, `GIE_API_KEY`, `FINGRID_API_KEY` titkokat, majd külön döntés a `data` ág feltöltéséről, az első kézi próbafutásról (`GF_COLLECT_ENABLED=true`) és a közzétételről.
+
 ### 2026-12-20 · 10/N.7 – Az erőművi áttekintő feliratai mobilon
 
 - **Probléma:** a teljes oldalas 320 px-es angol képernyőképen a hosszabb technológianevek és a MW-értékek egymásra kerültek.
@@ -62,6 +94,7 @@
 - **Megoldás és változás:** mindkettő önálló fejezet és főmenüpont. A Piac és határok és a Hálózat indító linket kapott. Az eredeti modulok, így az ár- és határáramlási térkép, a forgási energia becslése és a RoCoF-nézet ugyanazzal az adatforrással működnek. A régi európai panelhorgony és a különálló moduloldalak az új fejezetekhez vezetnek.
 - **Teszt és határ:** a statikus oldalszerkezet rendben. A SPA-próba az új útvonalakon nyitott európai térképet, aktív menüpontot és betöltött tehetetlenségi ábrát ellenőriz. Az eredeti fejezetek magasságkorlátja megmarad, és az új szakaszok magasságát külön számolja.
 - **Következő feladat:** az egységes erőművi sémák felülvizsgálata és a 320/390/1440 px-es HU/EN képernyőképek ellenőrzése.
+
 
 ### 2026-12-20 · 10/M.11 – Az Adattár első látható tartalma
 

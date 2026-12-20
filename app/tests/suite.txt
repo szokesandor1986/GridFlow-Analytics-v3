@@ -37,6 +37,8 @@ offline   tests/test_gfwx.js
 offline   tests/test_wxhist.py
 offline   tests/test_status.py
 offline   tests/test_fill_gaps.py
+offline   tests/test_gentle.py
+offline   tests/test_outlook.py
 offline   tests/test_gfpulse.js
 offline   tests/test_gfoutlook.js
 offline   tests/test_gfdatagap.js
