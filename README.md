@@ -1,17 +1,94 @@
 # GridFlow Analytics v3
 
-A GridFlow Analytics magyar és angol nyelvű mérnöki elemzőfelület a villamosenergia-rendszerhez. Az alkalmazás forrása az [app/](app/) alatt található. Az [alapkoncepció és műszaki követelmények](app/AGENTS.md) rögzítik a térképek, mérnöki ábrák és adatok kezelését.
+**Live site:** <https://szokesandor1986.github.io/GridFlow-Analytics-v3/>
 
-## Forrás és ellenőrzés
+GridFlow Analytics is an independent, non-commercial engineering dashboard for the Hungarian electricity system (the power system of Hungary and its seven physical borders). It shows what the system is doing now, how it got there, and how it compares with its neighbours, in Hungarian and English, for engineers, researchers and interested non-specialists.
 
-- Az alkalmazás alapja a [v2 vizuális pillanatképe](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/70adae1715ba5f4c1f918efcdc614414568e809e). Az adatminőségi, mérnöki és kétnyelvű fejlesztéseket a [v2 integrációs pillanatképéből](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/b542ddac207c2da7dfac60b26aa0c5fd46cfc642) vittük át.
-- A v3 ellenőrző workflow-i a saját fejlesztői ág forrását használják. A historikus integrációs próba a [rögzített v2 adatági pillanatképet](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/fefe7a6587c502fa4bf254100a10eae45de1e85c) olvassa. Az aktuális közlések a már publikált v2 JSON-fájlokból érkeznek.
-- A helyi demós böngészőteszt az `app/` könyvtárból a `python tests/browser_gridflow.py` paranccsal fut. A historikus egységtesztekhez a `python -I tests/test_hist.py` és a `node tests/test_gfhist.js` használható.
+The site is a static single page. Data is collected on a schedule by GitHub Actions, stored on the `data` branch and published to GitHub Pages. The browser only reads finished files: it holds no secrets and calls no third-party API.
 
-## Nyilvános v3 tesztoldal
+> Unofficial. Not affiliated with, endorsed by or operated by ENTSO-E, MAVIR, HUPX, JAO, GIE or any other data provider.
 
-A jóváhagyott v3 Pages-telepítés a `development/v3-source-port` ág `app/` könyvtárából építi a [tesztoldalt](https://szokesandor1986.github.io/GridFlow-Analytics-v3/). A telepítéshez a böngészős gyorstesztnek sikeresen le kell futnia. A `preview-source.txt` rögzíti az alkalmazás és a bemeneti archívum Git-azonosítóját.
+## What it shows
 
-A tesztoldal a v2 adatágának és a már publikált v2 JSON-fájloknak a pillanatképét olvassa. A frissítéshez a v3 Pages-workflow indítható a fejlesztői ágon.
+One page, with the following sections in the menu:
 
-A harmadik felek adataira és térképeire az eredeti GridFlow forrás- és licencmegjelölései vonatkoznak; az előnézet nem ad új felhasználási engedélyt.
+| Section | Contents |
+|---|---|
+| Overview | The current state of the system: generation by technology, consumption, physical cross-border flows, day-ahead price, frequency, and an hourly replay of the last 48 hours |
+| Power plants | A map of Hungarian power plants (about 114 plants, 9 technologies) with status, a 24-hour curve and unit-level data where ENTSO-E publishes it |
+| Market and borders | Day-ahead prices, bidding-zone map and ranking, border flows, balancing indicators |
+| Grid | An interactive map of the transmission network (substations and lines by voltage level, an inspector, a European price view) |
+| Weather | Hourly weather and its relation to generation, plus drought and soil-moisture data from the Hungarian water authority (OVF) |
+| Gas | Storage fill levels, LNG and Hungarian border points |
+| Analyses | Data-driven analyses built from the historical store |
+| Data library | The historical store (hourly, from 2019, 10 bidding zones), downloads, data lineage |
+| Methodology | Sources, formulas, data-quality labels, limits |
+| Rotating mass | An estimate of the kinetic energy of the synchronous areas, with a sensitivity band |
+
+Technical illustrations of seven plant and grid technologies (combined-cycle gas, nuclear, hydro, wind, solar, substation, battery) are available in animated views.
+
+## Data principles
+
+- **Real data only.** Missing is not zero. A missing value is shown as "no data", never as 0 or as an estimate presented as a measurement.
+- **Quality labels.** Measured, calculated, estimated, forecast and missing values are marked differently (see the Methodology section and `app/stilus.html`).
+- **Units.** Power in MW, energy in MWh, voltage in kV, frequency in Hz. Positive net flow means import.
+- **Physical flows are not commercial schedules.** Cross-border physical flows (ENTSO-E 12.1.G) are not market capacity. National balances require complete coverage of all seven borders.
+- **Time.** Stored in UTC, shown in Europe/Budapest; 23- and 25-hour days are handled; hourly and quarter-hour data are not mixed without checking the coverage.
+- **Freshness is visible.** The site shows when data was collected and how late the source itself is. `status.json` is published next to the data.
+
+## Data sources
+
+ENTSO-E Transparency Platform (generation, load, flows, prices, outages, balancing), Energy-Charts, Open-Meteo, GIE AGSI (gas storage), ENTSOG, HUPX, JAO, Fingrid, OVF (drought monitoring), OpenStreetMap, Wikidata and Natural Earth (maps). Each source keeps its own licence and terms; this repository's licence does not cover their data. Attribution is given in the Methodology section.
+
+## How it works
+
+```
+collectors (Python, GitHub Actions)  ->  `data` branch  ->  processing  ->  static site (GitHub Pages)
+collector.py, weather.py, gas.py,        data.json,          aggregate.py,    index.html, assets/
+hupx.py, jao.py, freq.py, backfill.py    hist/, ...          publish.py
+```
+
+- The application lives in [`app/`](app/). The workflows are in [`.github/workflows/`](.github/workflows/).
+- **Collectors** are the `gyujto-*` workflows: the main update-and-publish run (planned every 20 minutes), gas (twice a day), weather and gridded weather, drought data, outlook and reserves (every 3 hours), the historical store (daily) and long-term monthly data (weekly). Each writes its result to the `data` branch. `gyujto-update` then builds the site and deploys it to GitHub Pages.
+- **Scheduling.** GitHub's own cron is best-effort and, on this repository, has been delayed or skipped. A heartbeat workflow and an external hourly trigger therefore start collectors that are overdue. Treat the planned intervals as targets, not guarantees; the live site shows the real age of each dataset.
+- **Kill switch.** Collection only runs while the repository variable `GF_COLLECT_ENABLED` is `true`.
+- **Secrets** (Settings > Secrets and variables > Actions): `ENTSOE_TOKEN` (required), `GIE_API_KEY` (gas), `FINGRID_API_KEY` (Fingrid), `HUPX_KEY` (optional). Keys never enter the code or the browser.
+- The **historical store** (`hist/` on the `data` branch) is hourly, from 2019, for HU, AT, SK, RO, RS, HR, SI, UA, DE_LU and CZ, and quarter-hourly for Hungary for the last two years. The one-off backfill is the manual workflow `gyujto-hist-backfill`.
+- **Demo mode.** Every page works with synthetic data when opened with `?demo=1`. It is clearly labelled and is used by the tests.
+
+## Run and test locally
+
+```bash
+cd app
+python3 tests/serve_demo.py 8766        # serves the site with demo data
+# then open http://127.0.0.1:8766/?demo=1
+
+bash scripts/run_tests.sh --node        # unit tests (Node)
+python3 -I tests/test_spa.py            # page structure and menu
+python3 -I tests/test_suite_manifest.py # every test file is registered
+```
+
+Browser tests (Playwright) are run in CI by the `v3-review-tests` workflow on every change; locally they are started against the demo server, for example `python3 tests/browser_map_interaction.py http://127.0.0.1:8766`. Some of them take several minutes.
+
+## Status and limits
+
+- **Languages.** The interface is Hungarian and English. The translation is still partial; the site says so, and the notice stays until a full audit passes.
+- **Not an operational tool.** The numbers are from public sources, often with a delay of two hours or more. Do not use the site for operational or trading decisions.
+- **Estimates are labelled.** The rotating-mass figure, for example, is an estimate with a sensitivity band, not a measurement.
+- **Coverage.** Wind and many small solar plants have no reliable open coordinates; the plant map says what it does not cover instead of inventing markers.
+- **v2.** The site was developed from GridFlow Analytics v2, which is switched off. v3 collects and publishes its own data and no longer reads anything from v2.
+
+## Documentation
+
+- [`app/AGENTS.md`](app/AGENTS.md): project rules, data semantics and the checklist for changes (English).
+- [`app/docs/`](app/docs/): audit, data architecture, design notes and the development log. The newest entries are at the top of [`app/docs/18-v3-konszolidacio.md`](app/docs/18-v3-konszolidacio.md). Most of this material is in Hungarian.
+- [`PROGRESS.md`](PROGRESS.md): history of the migration.
+- [`app/README.md`](app/README.md): the older Hungarian module-by-module description. It predates v3 in parts, so this file takes precedence where they differ.
+
+## Licence
+
+Source code: MIT. Own texts, analyses and figures: CC BY 4.0. See [`app/LICENSE`](app/LICENSE). Third-party data and map material remain under the licences and terms of their providers (including ENTSO-E, OpenStreetMap under ODbL, Natural Earth, Open-Meteo); this repository grants no additional rights to them.
+
+## Contact
+
+Szőke Sándor, electrical engineer. Bug reports and questions: open an issue in this repository.

@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/R.4 – Angol tárleírás (README) és óránkénti külső időzítő
+
+- **Probléma:** a tulajdonos döntése: a v3 forráskódja nyilvános marad (a privát tár a GitHub Pro 3000 perces Actions-keretét ~4–5 nap alatt kimerítené, a költségkeret most 0 dollár, a használat blokkolva), ezért kell egy jó, aktuális angol leírás. A gyökér `README.md` magyar volt és elavult: még azt írta, hogy az oldal a v2 adatait olvassa. A GitHub saját cron-ja közben egyik `gyujto-*` workflow-ra és a szívverésre sem indított ütemezett futást.
+- **Javaslat és indok:** új angol `README.md`: mit mutat az oldal, adatelvek, források, működés (gyűjtők, `data` ág, Pages), helyi futtatás és tesztek, ismert korlátok, licenc. Az ütemezés megbízhatatlanságát a leírás nyíltan közli. Az indítás megbízhatóságához óránkénti külső időzítő (ütemezett Claude-feladat) indítja a gyűjtőket, ha esedékesek.
+- **Tényleges változás:** `README.md` (teljes újraírás angolul), ez a bejegyzés. Az időzítő a tárban nem jelenik meg: csak `workflow_dispatch`-et ad ki a `main`-en az esedékes `gyujto-*` workflow-kra (a `hist-backfill` és a szívverés kivételével); esedékességi időközök: update 50, wxgrid/ovf/outlook 160, gas 650, hist-update 1300, history és wx-update 9000 perc; fájlt, ágat, titkot nem módosít.
+- **Teszt és határ:** a README szövegét a tár tényleges állapotával vetettem össze (workflow-k, titkok nevei, tesztparancsok, licenc). **Nem ellenőriztem:** az időzítő első futását (a következő 22:53 UTC), és a README minden állítását futtatással (pl. az „114 erőmű, 9 típus” a régebbi dokumentáción alapul). A privát tárra váltás perckeret-becslése a számlázási oldal 95 dolláros nyers használatából számolt becslés, nem mért percszám.
+- **Következő feladat:** az időzítő első futásának és az első ütemezett `gyujto-*` futásoknak a megfigyelése; az `app/README.md` (régi, magyar) kivezetése vagy frissítése; a tár „About” leírásának és témáinak beállítása a GitHubon.
+
 ### 2026-12-20 · 10/R.3 – A v2-adatátvétel (`preferRecent`) kivezetése, védőteszt
 
 - **Probléma:** az előnézeti időszakból megmaradt a `gfplants3.js` `preferRecent` függvénye: a v3 oldal minden betöltéskor megpróbálta a v2 Pages újabb `status/data/engineer/frequency` fájljait olvasni (3 s időkorláttal). A v2 lekapcsolása (10/R.2) után ez csak felesleges, mindig hibázó kérés, és fenntartaná a függést a leállított oldaltól.
