@@ -3,6 +3,13 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/N.1 – Európa és Forgó tömeg a főmenüben
+
+- **Probléma:** az európai piaci térképet egy másodlagos fül, a tehetetlenségi becslést egy hálózati lenyíló rejtette.
+- **Megoldás és változás:** mindkettő önálló fejezet és főmenüpont. A Piac és határok és a Hálózat indító linket kapott. Az eredeti modulok, így az ár- és határáramlási térkép, a forgási energia becslése és a RoCoF-nézet ugyanazzal az adatforrással működnek. A régi európai panelhorgony és a különálló moduloldalak az új fejezetekhez vezetnek.
+- **Teszt és határ:** a statikus oldalszerkezet rendben. A SPA-próba az új útvonalakon nyitott európai térképet, aktív menüpontot és betöltött tehetetlenségi ábrát ellenőriz. Az eredeti fejezetek magasságkorlátja megmarad, és az új szakaszok magasságát külön számolja.
+- **Következő feladat:** az egységes erőművi sémák felülvizsgálata és a 320/390/1440 px-es HU/EN képernyőképek ellenőrzése.
+
 ### 2026-12-20 · 10/M.11 – Az Adattár első látható tartalma
 
 - **Probléma:** a 390 px-es angol képernyőképen a forrásábra a fejezet fejléce és az Adattár vezérlői közé került. Az adatböngészőt csak az ábra után lehetett elérni.

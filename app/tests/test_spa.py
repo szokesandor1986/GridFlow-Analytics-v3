@@ -15,7 +15,7 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAIL = []
 KNOWN_FAIL = []
-SECS = ["most", "halozat", "eromuvek", "piac", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]
+SECS = ["most", "halozat", "forgotomeg", "eromuvek", "piac", "europa", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]
 
 # Ismert, indokolt eltérések (kulcs: az ellenőrzés szövegének eleje). Új elemet csak tulajdonosi döntéssel vagy mérés alapján veszünk fel.
 # Jelenleg üres: a 10/J (2026-12-19, tulajdonosi döntés: rövidebb oldal, fő vizualizációk látszanak) a hat nyitott lenyílót összecsukta.
@@ -78,9 +78,9 @@ def main():
         errs, bad = [], []
         pg = page(b, base, 1280, errs, bad)
         ids = pg.evaluate("[...document.querySelectorAll('main > section[id]')].map(s=>s.id)")
-        check(ids == SECS, "a kilenc fejezet megvan, a megadott sorrendben %s" % ids)
+        check(ids == SECS, "a tizenegy fejezet megvan, a megadott sorrendben %s" % ids)
         links = pg.evaluate("[...document.querySelectorAll('header nav.mainnav a[href^=\"#\"], .spa-head nav a[href^=\"#\"]')].map(a=>a.getAttribute('href').slice(1))")
-        check(links == SECS, "a menü pontosan a kilenc fejezetre mutat, ugyanabban a sorrendben")
+        check(links == SECS, "a menü pontosan a tizenegy fejezetre mutat, ugyanabban a sorrendben")
         check(pg.evaluate("document.querySelectorAll('.sec-head .num').length") == 0, "nincs számozott fejezetjelölő")
 
         # --- alapállapot: az oldal rövid, a részletek összecsukva. A határ (BUDGET) a 10/J tulajdonosi döntéséből jön: a fő vizualizációk (Rendszerkép, térképek, erőműnézetek,
@@ -176,13 +176,17 @@ def main():
         check(mw >= 1000, "Piac: az árkép teljes szélességű (%d px)" % mw)
         check(pg.evaluate("document.querySelectorAll('#piac .gh, #piac [data-hero=piac]').length") == 0, "Piac: nincs „Ár és áramlás a határokon” hero-blokk")
         check("13:00" in pg.evaluate("document.querySelector('#pmWhen').textContent") and "nov. 23" in pg.evaluate("document.querySelector('#pmWhen').textContent").lower(), "Piac: alapból a jelenlegi óra áll beállítva (a demó „most” = nov. 23. 13:20 → 13:00-s óra)")
-        check(pg.evaluate("document.querySelector('#tabPiacHu').getAttribute('aria-selected')") == "true" and pg.evaluate("document.getElementById('piacEu').hidden"), "Piac: két fül, alapból az Ár és határok")
-        check(pg.evaluate("document.querySelectorAll('#piac details.mod-fold > summary').length") == 2, "Piac: az Európa már nem lenyíló (külön fül)")
-        pg.locator("#tabPiacEu").click(); pg.wait_for_timeout(5000)
-        check(pg.evaluate("!document.getElementById('piacEu').hidden && document.getElementById('piacHu').hidden"), "Piac: az Európa fül megnyílik, az Ár és határok elrejtőzik")
-        ew = pg.evaluate("(()=>{const m=document.querySelector('#piacEu #cFmap');return m?m.getBoundingClientRect().width:0})()")
-        check(ew >= 600, "Piac/Európa: az európai térkép látszik, nincs becsukva (%d px)" % ew)
-        pg.locator("#tabPiacHu").click(); pg.wait_for_timeout(300)
+        check(pg.locator("#piac details.mod-fold > summary").count() == 2, "Piac: a részletes határáramlás és összehasonlítás megmaradt")
+        pg.locator('#gf-menu a[href="#europa"]').click()
+        pg.wait_for_url("**#europa")
+        pg.locator("#europa #cFmap").wait_for(state="visible")
+        ew = pg.locator("#europa #cFmap").bounding_box()["width"]
+        check(ew >= 600 and pg.locator("#piac #prHost").is_visible(), "Európa: az önálló fejezet térképe nyitva, a piac egyidejűleg elérhető (%d px)" % ew)
+        check(pg.locator('#gf-menu a[href="#europa"]').get_attribute("aria-current") == "location", "Európa: saját aktív főmenüpont")
+        pg.locator('#gf-menu a[href="#forgotomeg"]').click()
+        pg.wait_for_url("**#forgotomeg")
+        pg.locator("#forgotomeg #chE svg").first.wait_for()
+        check(pg.locator('#gf-menu a[href="#forgotomeg"]').get_attribute("aria-current") == "location", "Forgó tömeg: saját aktív főmenüpont és betöltött idősor")
 
         # --- a részletes modulok nyitáskor betöltődnek
         scroll_all(pg)
@@ -213,7 +217,8 @@ def main():
             cur = pg.evaluate("(document.querySelector('header nav.mainnav a[aria-current]')||{getAttribute:()=>null}).getAttribute('href')")
             check(cur == "#" + sec, "a menü a látott fejezetet jelöli: #%s (jelölt: %s)" % (sec, cur))
         nopen = pg.evaluate("document.querySelectorAll('details.mod-fold[open]').length"); H2 = pg.evaluate("document.body.scrollHeight")
-        check(nopen == 0 and H2 < BUDGET + 2000, "a fejezetre ugrás nem nyit meg lenyílót és az oldal rövid marad (%d nyitott, %d px, határ %d: a lusta modulok betöltődése miatt +2000)" % (nopen, H2, BUDGET + 2000))
+        added = pg.evaluate("['europa','forgotomeg'].reduce((sum,id)=>sum+document.getElementById(id).offsetHeight,0)")
+        check(nopen == 0 and H2 - added < BUDGET + 2000, "a korábbi fejezetek magasságkerete megmaradt az új fejezetek mellett (%d nyitott, %d px, új fejezetek %d px)" % (nopen,H2,added))
         pg.close()
         for old, new in (("rendszerallapot", "most"), ("terkepek", "piac"), ("magyarazo", "halozat"), ("historikus", "adattar")):
             pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.goto(base + "/index.html?demo=1#" + old); pg.wait_for_timeout(1500); settle(pg)

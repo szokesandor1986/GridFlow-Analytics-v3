@@ -333,10 +333,10 @@
     document.querySelectorAll("details.tview").forEach(function (tv) { tv._relabel?.(); });
   });
 })();
-/* 10/E.1: a főmenü kilenc pontja asztali szélességen egy sorban marad, a rendszerbetűtípustól függetlenül. A lap system-ui betűt
+/* 10/E.1: a főmenü pontjai asztali szélességen egy sorban marad, a rendszerbetűtípustól függetlenül. A lap system-ui betűt
    használ, aminek a szélessége gépenként más (a mérésben Inter-rel elfért, a szélesebb DejaVu Sans-szal két sorba tört). A kód a mért
    sorok száma alapján három fokozatban szűkít a CSS-ben (data-nav-fit="1" | "2" | "3"; a 3. a téma és a mozgás gombot ikonra váltja);
-   ha így sem fér el, a menü a szokásos módon tördelődik.
+   ha így sem fér el, a menü önálló sorba kerül.
    A mobil menünél (≤1100 px) nincs mit mérni, ott a jelölés törlődik. */
 (function () {
   "use strict";
@@ -354,6 +354,7 @@
     h.removeAttribute("data-nav-fit");
     if (!ul || !ul.getClientRects().length) return;
     for (var step = 1; step <= 3 && rows(ul) > 1; step++) h.setAttribute("data-nav-fit", String(step));
+    if (window.innerWidth > 1100 && rows(ul) > 1) h.setAttribute("data-nav-fit", "4");
   }
   function schedule() { if (!raf) raf = requestAnimationFrame(fit); }
   window.addEventListener("resize", schedule);

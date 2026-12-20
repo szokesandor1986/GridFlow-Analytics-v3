@@ -162,7 +162,7 @@
             "Positive: net imports; negative: net exports.",
           ),
         );
-        if (mode === "eu") link("piac", "Európai árak és piac", "European prices and market");
+        if (mode === "eu") link("europa", "Európai árak és piac", "European prices and market");
       }
       if (mode === "grid")
         row(

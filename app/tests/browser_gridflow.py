@@ -505,8 +505,9 @@ def check(browser, url, width, theme):
     assert "bal-ind=imb_short_avg" in p.url and p.url.endswith("#halozat") and "lang=en" in p.url
     assert stress.locator("#detTitle").inner_text() == "Shortfall imbalance price, daily mean"
     assert "at least 30 prior days are required" in stress.locator("#cHow").inner_text()
-    inertia = network.locator('.mod[data-src="forgotomeg.html"]')
-    open_fold("forgotomeg.html")
+    inertia = loc('#forgotomeg .mod[data-src="forgotomeg.html"]')
+    network.locator('a[href="#forgotomeg"]').click()
+    p.wait_for_url("**#forgotomeg")
     inertia.locator("#chE svg").first.wait_for()
     if width <= 390:
         assert inertia.locator("#cWin").evaluate("e => getComputedStyle(e).position") == "static"
@@ -529,7 +530,7 @@ def check(browser, url, width, theme):
     settle()
     snapshot("#halozat #fq_cMin", "frequency")
     snapshot('#halozat .mod[data-src="stresszradar.html"] #cDet', "balancing")
-    snapshot('#halozat .mod[data-src="forgotomeg.html"] #cE', "inertia")
+    snapshot('#forgotomeg .mod[data-src="forgotomeg.html"] #cE', "inertia")
     gas = loc('#gaz .mod[data-src="foldgaz.html"]').locator
     loc("#gaz details.mod-fold > summary").first.click()
     gas("#gz_areaChips button").first.wait_for()
