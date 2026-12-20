@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/R.5 – Láthatóság, tárleírás, régi README jelölése, az első ütemezett futások
+
+- **Probléma:** a tulajdonos döntése: a v3 nyilvános marad, a v2 és a v1 tár privát legyen. A v3 GitHub-oldalán nem volt leírás és téma, a régi `app/README.md` v2-nek mutatta magát.
+- **Javaslat és indok:** a v1 és a v2 privátra állítása nem fogyaszt Actions-percet (mindkettőben minden workflow le van tiltva, a v2 Pages-e már korábban le lett véve). A v3 leírása és témái a GitHub beállítóján, az `app/README.md` elejére jelzés kerül, hogy a gyökér README az aktuális.
+- **Tényleges változás:** a v2 (`GridFlow-Analytics-v2`) és a v1 (`GridFlow-Analytics`) privát a GitHub beállítóján (a v2 előtt a GitHub jelszó-megerősítését a tulajdonos hagyta jóvá). A v3 „About”: angol leírás, a Pages-cím mint honlap, témák: electricity, power-grid, energy, hungary, entsoe, dashboard, data-visualization, github-pages. `app/README.md`: kétnyelvű jelzés az elején.
+- **Teszt és határ:** a tárlista szerint v2 és v1 „Private”, a v3 „Public”. A GitHub-oldalon a v3 README-je az új angol szöveg. **Megfigyelés:** 21:49 UTC-tól ütemezett (`schedule`) futások indultak (wxgrid, ovf, outlook, gas), tehát az ütemezés elindult; a `gyujto-update` és a szívverés ütemezett futása még nem látszott 22:00-ig (ezeket az óránkénti külső időzítő fedi, első futás 22:53 UTC). Nem ellenőriztem: a v1 saját Pages-oldala megszűnt-e.
+- **Következő feladat:** a `gyujto-update` ütemezett futásának és az időzítő első futásának megfigyelése.
+
 ### 2026-12-20 · 10/R.4 – Angol tárleírás (README) és óránkénti külső időzítő
 
 - **Probléma:** a tulajdonos döntése: a v3 forráskódja nyilvános marad (a privát tár a GitHub Pro 3000 perces Actions-keretét ~4–5 nap alatt kimerítené, a költségkeret most 0 dollár, a használat blokkolva), ezért kell egy jó, aktuális angol leírás. A gyökér `README.md` magyar volt és elavult: még azt írta, hogy az oldal a v2 adatait olvassa. A GitHub saját cron-ja közben egyik `gyujto-*` workflow-ra és a szívverésre sem indított ütemezett futást.
