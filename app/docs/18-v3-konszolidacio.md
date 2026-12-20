@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/P.1 – Forgó tömeg a végére, „Az adatok útja” kivezetve, módszertani ábra összecsukva
+
+- **Probléma:** a tulajdonos három kérése: (1) a Forgó tömeg legyen az utolsó a menüben és az oldalon, (2) „Az adatok útja” ne jelenjen meg, (3) a Módszertan „Honnan tudjuk, mennyire biztos egy szám” része legyen összecsukva.
+- **Javaslat és indok:** (1) szó szerint a legvégére tettem, a Módszertan elé nem, így a sorrend: …, Adattár, Módszertan, Forgó tömeg. Ha a Módszertan maradjon az utolsó, egy sor cserével átállítható. (2) az Adattár ábrája (`specData` és a `FILES` lista a `gfhero.js`-ben) törölve, nem csak elrejtve, hogy ne maradjon halott kód. A `fileAge` marad, mert önálló tesztje van. (3) a módszertani ábra egy `details.mod-fold.gh-fold` elembe került, alapból zárva, a lenyitó gomb szövege az ábra címe (HU/EN váltással követi).
+- **Tényleges változás:** `index.html` (menüpont és szakasz sorrendje), `assets/gfhero.js`, `assets/gfhero.css`, `AGENTS.md`. Tesztek: `browser_gfhero.py` (öt ábra, a módszertani ábra zárt indulása, lenyitás, EN gomb-szöveg, nincs Adattár-ábra), `browser_gridflow.py`, `test_spa.py`, `lang_audit.py` (új fejezetsorrend).
+- **Teszt és határ:** helyben zöld: node-csoport (58 fájl), `test_spa.py`, `browser_gfhero.py` (minden szélesség, téma, HU/EN). Valódi képernyőképen megnéztem a menüt (1440 px), a zárt és nyitott módszertani ábrát (1440 és 390 px), az Adattárat. A `noscript` menü régi oldallistája nem változott. A teljes CI-t a PR futtatja.
+- **Következő feladat:** a tulajdonos jóváhagyása a beolvasztásra; a PR #19 (gyűjtő) docs-bejegyzésével ennek a bejegyzésnek a tetején összefésülési ütközés lesz, azt kézzel kell feloldani.
+
 ### 2026-12-20 · 10/N.7 – Az erőművi áttekintő feliratai mobilon
 
 - **Probléma:** a teljes oldalas 320 px-es angol képernyőképen a hosszabb technológianevek és a MW-értékek egymásra kerültek.

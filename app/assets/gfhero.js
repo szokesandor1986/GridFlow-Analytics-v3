@@ -308,59 +308,6 @@
       } };
   }
 
-  // ---- Adattár: melyik forrásból melyik fájlba, mikor frissült, és melyik szakasz használja
-  var FILES = [
-    { f: "data.json", src: ["ENTSO-E Transparency Platform", "ENTSO-E Transparency Platform"], use: ["Rendszerkép, Energiapiac", "System picture, Market"], k: "D" },
-    { f: "engineer.json", src: ["ENTSO-E Transparency Platform", "ENTSO-E Transparency Platform"], use: ["Rendszerkép, Erőművek, Hálózat, Elemzések", "System picture, Plants, Grid, Analyses"], k: "E" },
-    { f: "frequency.json", src: ["Energy-Charts (Fraunhofer ISE)", "Energy-Charts (Fraunhofer ISE)"], use: ["Rendszerkép, Hálózat", "System picture, Grid"], k: "F" },
-    { f: "hupx.json", src: ["HUPX", "HUPX"], use: ["Energiapiac, kiesések", "Market, outages"], k: "X" },
-    { f: "history.json", src: ["historikus archívum", "historical archive"], use: ["Adattár, Elemzések", "Data library, Analyses"], k: "H" },
-    { f: "gas.json", src: ["GIE AGSI+, ALSI, ENTSOG", "GIE AGSI+, ALSI, ENTSOG"], use: ["Földgáz", "Natural gas"], k: "G" },
-    { f: "weather.json", src: ["Open-Meteo", "Open-Meteo"], use: ["Időjárás", "Weather"], k: "W" }
-  ];
-  function specData(c) {
-    var ttl = tr("Az adatok útja", "Where the data comes from"), sub = tr("Melyik forrásból melyik fájl lesz, mikor készült, és melyik szakasz használja.", "Which source becomes which file, when it was made, and which section uses it.");
-    var X = c.X || {}, src = { D: c.D, E: c.E, F: c.S && c.S.F, X: c.S && c.S.X, H: c.S && c.S.H, G: X.gas, W: X.weather };
-    var items = FILES.map(function (d) {
-      var j = src[d.k], age = j ? H.fileAge(j.generated_utc, c.nowMs) : null;
-      return { d: d, ok: !!j, gen: j && j.generated_utc, age: age, demo: !!(j && j.demo) };
-    });
-    function ageText(a) {
-      if (a == null) return tr("nincs időbélyeg", "no timestamp");
-      if (a < 0) return tr("az időbélyeg későbbi, mint a referenciaidő (demo)", "timestamp is later than the reference time (demo)");
-      var h = Math.floor(a / 60), mm = a % 60; return tr((h ? h + " ó " : "") + mm + " perce készült", "made " + (h ? h + " h " : "") + mm + " min ago");
-    }
-    var rows = items.map(function (x) { return [x.d.f, x.ok ? stampOf(x.gen) + " (" + ageText(x.age) + ")" + (x.demo ? " – DEMO" : "") + "; " + tr("forrás: ", "source: ") + x.d.src[lang() === "en" ? 1 : 0] + "; " + tr("használja: ", "used by: ") + x.d.use[lang() === "en" ? 1 : 0] : tr("a fájl nem érhető el", "the file is not available")]; });
-    var chips = chipsBase(c), miss = items.filter(function (x) { return !x.ok; }).map(function (x) { return x.d.f; });
-    chips.push({ k: miss.length ? "gap" : "ok", t: tr("Elérhető fájl: ", "Available files: ") + (items.length - miss.length) + "/" + items.length + (miss.length ? " (" + tr("hiányzik: ", "missing: ") + miss.join(", ") + ")" : "") });
-    return { ttl: ttl, sub: sub, rows: rows, chips: chips,
-      key: tr("Olvasás: balról jobbra a forrás, a közzétett fájl és az a szakasz, amelyik használja. A szaggatott vékony vonal azt jelzi, hogy a fájl nem érhető el. Az időbélyeg a fájl készítésének ideje, nem az adat időpontja.", "How to read: from left to right the source, the published file and the sections that use it. A thin dashed line means the file is not available. The timestamp is when the file was made, not the time the data refers to."),
-      wide: function (g) {
-        items.forEach(function (x, i) {
-          var y = 8 + i * 44, row = el("g", { "class": "gh-row", "data-gap": x.ok ? "0" : "1" }, g);
-          el("title", null, row, rows[i][0] + ": " + rows[i][1]);
-          box(row, 0, y, 280, 38, { rx: 8 }); T(row, 14, y + 25, "gh-n", x.d.src[lang() === "en" ? 1 : 0]);
-          pipe(row, "M280," + (y + 19) + " H372", x.ok ? 1 : null, "var(--ink2)", { x: 380, y: y + 19, dir: "r" }, { w: 3, gap: !x.ok });
-          box(row, 382, y, 400, 38, { rx: 8, gap: !x.ok }); T(row, 396, y + 25, "gh-n gh-mono", x.d.f);
-          T(row, 770, y + 25, "gh-sm" + (x.ok ? "" : " gh-mu"), x.ok ? (x.age != null && x.age >= 0 ? ageText(x.age) : stampOf(x.gen)) + (x.demo ? " · DEMO" : "") : tr("nem érhető el", "not available"), "end");
-          pipe(row, "M782," + (y + 19) + " H850", x.ok ? 1 : null, "var(--ink2)", { x: 858, y: y + 19, dir: "r" }, { w: 3, gap: !x.ok });
-          T(row, 868, y + 25, "gh-sm", x.d.use[lang() === "en" ? 1 : 0]);
-        });
-        return 8 + items.length * 44 + 4;
-      },
-      narrow: function (g, W) {
-        items.forEach(function (x, i) {
-          var y = i * 82, row = el("g", { "class": "gh-row", "data-gap": x.ok ? "0" : "1" }, g);
-          el("title", null, row, rows[i][0] + ": " + rows[i][1]);
-          box(row, 0, y, W, 74, { rx: 9, gap: !x.ok });
-          T(row, 12, y + 21, "gh-sm gh-mu", x.d.src[lang() === "en" ? 1 : 0]);
-          T(row, 12, y + 43, "gh-n gh-mono", x.d.f); T(row, W - 12, y + 43, "gh-sm", x.ok ? (x.demo ? "DEMO" : tr("elérhető", "available")) : tr("nem érhető el", "not available"), "end");
-          T(row, 12, y + 64, "gh-sm", (x.ok ? (x.age != null && x.age >= 0 ? ageText(x.age) : stampOf(x.gen)) : "") + (x.ok ? " · " : "") + x.d.use[lang() === "en" ? 1 : 0]);
-        });
-        return items.length * 82;
-      } };
-  }
-
   // ---- Időjárás: a magyar átlagos időjárás és a mért termelés/fogyasztás egymás mellett, ugyanarra az órára
   function specWeather(c) {
     var ttl = tr("Időjárás és termelés egy órán", "Weather and generation in one hour"), sub = tr("A magyarországi átlagos időjárási érték és ugyanennek az órának a mért termelése vagy fogyasztása.", "The Hungarian average weather value and the measured generation or consumption of the same hour.");
@@ -518,7 +465,7 @@
   }
 
   // ------------------------------------------------------------ szakaszok, beillesztés, újrarajzolás
-  var SPECS = { eromuvek: specPlants, elemzesek: specAnalysis, adattar: specData, idojaras: specWeather, gaz: specGas, modszertan: specMethod };
+  var SPECS = { eromuvek: specPlants, elemzesek: specAnalysis, idojaras: specWeather, gaz: specGas, modszertan: specMethod };
   H.SPECS = SPECS; H.context = function (S, X) { return context(S, X); };
   H.IDS = Object.keys(SPECS);
 
@@ -543,13 +490,19 @@
     if (!sec || !head0 || sec.querySelector(".gh")) return null;
     var fig = document.createElement("figure"); fig.className = "gh"; fig.id = "gh-" + id; fig.setAttribute("data-hero", id);
     var after = sec.querySelector(":scope > [data-hero-after]") || head0;
-    after.insertAdjacentElement("afterend", fig);
+    // A Módszertan ábrája („Honnan tudjuk, mennyire biztos egy szám”) alapból összecsukott; a lenyitás gombja a címe.
+    var fold = null, foldSum = null;
+    if (id === "modszertan") {
+      fold = document.createElement("details"); fold.className = "mod-fold gh-fold"; fold.id = "gh-fold-" + id;
+      foldSum = document.createElement("summary"); fold.appendChild(foldSum); fold.appendChild(fig);
+      after.insertAdjacentElement("afterend", fold);
+    } else after.insertAdjacentElement("afterend", fig);
     var mode = null, io = null, ro = null, restTimer = null;
     function render() {
       var spec = SPECS[id](context(S, X)), w = fig.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1200), narrow = w < 900, W = Math.max(300, Math.min(640, w - 36));
       fig.innerHTML = '<div class="gh-top"><div class="gh-hd"><p class="gh-ttl"></p><p class="gh-sub"></p></div><ul class="gh-chips"></ul></div><div class="gh-fig"></div>' +
         '<p class="gh-key"></p><details class="gh-tab"><summary></summary><table class="gh-tbl"><tbody></tbody></table></details>';
-      fig.querySelector(".gh-ttl").textContent = spec.ttl; fig.querySelector(".gh-sub").textContent = spec.sub;
+      fig.querySelector(".gh-ttl").textContent = spec.ttl; if (foldSum) foldSum.textContent = spec.ttl; fig.querySelector(".gh-sub").textContent = spec.sub;
       fig.querySelector(".gh-chips").innerHTML = spec.chips.map(function (c) { return '<li class="gh-chip gh-c-' + c.k + '">' + esc(c.t) + "</li>"; }).join("");
       var host = fig.querySelector(".gh-fig"), svg = el("svg", { "class": "gh-svg" + (narrow ? " gh-narrow" : ""), role: "img", preserveAspectRatio: "xMidYMin meet" }, host);
       var ti = el("title", null, svg, spec.ttl), g = el("g", null, svg);
@@ -571,7 +524,7 @@
     }
     var onLang = function () { render(); };
     document.addEventListener("gf-language", onLang);
-    return { id: id, fig: fig, render: render, destroy: function () { document.removeEventListener("gf-language", onLang); if (io) io.disconnect(); if (ro) ro.disconnect(); clearTimeout(restTimer); fig.remove(); } };
+    return { id: id, fig: fig, render: render, destroy: function () { document.removeEventListener("gf-language", onLang); if (io) io.disconnect(); if (ro) ro.disconnect(); clearTimeout(restTimer); fig.remove(); if (fold) fold.remove(); } };
   };
 
   H.mountAll = function () {

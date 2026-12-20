@@ -89,3 +89,7 @@
   .gh-chips{justify-content:flex-start}
   .gh-tbl th{width:46%}
 }
+
+/* Módszertan: az összecsukott ábra a többi lenyitható modullal egy sorban; a cím a lenyitó gomb szövege */
+details.gh-fold>.gh{margin:0;padding:0 2px 12px;border:0;background:none}
+details.gh-fold .gh-ttl{display:none}

@@ -15,7 +15,7 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAIL = []
 KNOWN_FAIL = []
-SECS = ["most", "halozat", "forgotomeg", "eromuvek", "piac", "europa", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]
+SECS = ["most", "halozat", "eromuvek", "piac", "europa", "idojaras", "gaz", "elemzesek", "adattar", "modszertan", "forgotomeg"]
 
 # Ismert, indokolt eltérések (kulcs: az ellenőrzés szövegének eleje). Új elemet csak tulajdonosi döntéssel vagy mérés alapján veszünk fel.
 # Jelenleg üres: a 10/J (2026-12-19, tulajdonosi döntés: rövidebb oldal, fő vizualizációk látszanak) a hat nyitott lenyílót összecsukta.
