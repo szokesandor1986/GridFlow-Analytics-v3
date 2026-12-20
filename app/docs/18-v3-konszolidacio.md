@@ -3,6 +3,13 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/N.6 – A teljes fejezetsorrend regressziós próbája
+
+- **Probléma:** az egyik böngészős próba a két új fejezet beillesztése után még a korábbi első négy fejezetet várta.
+- **Változás és indok:** a próba az új sorrendben mind a tizenegy fejezetet és az összes hozzá tartozó főmenü-hivatkozást ellenőrzi.
+- **Teszt és határ:** a külön SPA-próba és a hét technológia helyi, 1440/390/320 px-es, két témájú és két nyelvű Chromium-próbája átment. A módosított teljes böngészős próba eredménye a PR-ellenőrzésben jelenik meg.
+- **Következő feladat:** az élesítés nélküli ellenőrzés eredményének felülvizsgálata.
+
 ### 2026-12-20 · 10/N.5 – Olvasható fejezeten belüli navigáció
 
 - **Probléma:** mobilon az Európa és a Forgó tömeg hosszabb ugrógombjai három ponttal végződtek. A Hálózat két külön Forgó tömeg hivatkozása miatt a böngészős próba nem tudta kiválasztani, melyikre kattintson.
