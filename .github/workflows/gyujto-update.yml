@@ -2,7 +2,7 @@
 # BIZTONSÁGI KAPCSOLÓ: csak kézzel indítható (nincs ütemezés, nincs push-indítás), és a munka csak akkor fut,
 # ha a tár változói között GF_COLLECT_ENABLED = true. Alapból KI van kapcsolva: nem gyűjt, nem ír a data ágra, nem tesz közzé.
 # A kódot az app/ mappa tartalmazza, ezért a futtatás itt app/-ban történik.
-name: v3 gyűjtő – Adatfrissítés és közzététel
+name: v3 gyűjtő – Adatfrissítés (nincs közzététel)
 
 # Az ENTSO-E adatai óránként frissülnek, ezért 20 percenként futtatni bőven elég.
 # A GitHub az ütemezett futásokat késleltetheti; ez normális.
@@ -12,11 +12,6 @@ name: v3 gyűjtő – Adatfrissítés és közzététel
 # (pl. előbb az oldalfájlok, utána a .github mappa), az újabb megszakítja a régebbit, és csak az utolsó gyűjt adatot.
 on:
   workflow_dispatch:
-  # ELSŐ INDÍTÁS (átmeneti): a main-en még nincs meg a fájl, ezért a GitHub csak egy push után ismeri fel és indíthatja kézzel.
-  # Csak ennek a fájlnak a módosítása indítja, és a GF_COLLECT_ENABLED kapcsoló ekkor is kell. Az első futás után ki kell venni.
-  push:
-    branches: [development/v3-adatgyujtes]
-    paths: ['.github/workflows/gyujto-update.yml']
 
 permissions:
   contents: read

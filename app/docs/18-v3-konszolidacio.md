@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/O.3 – A v3 gyűjtő első valódi futása (közzététel nélkül)
+
+- **Probléma:** a tulajdonos beállította a titkokat (`ENTSOE_TOKEN`, `FINGRID_API_KEY`, `GIE_API_KEY`, `HUPX_KEY`), és kérte a gyűjtés elindítását a v3-ban. Az első indítás „kihagyva” lett, mert a `GF_COLLECT_ENABLED` változó nem volt beállítva. A workflow-fájlok a `main`-en nincsenek, ezért a GitHub csak egy átmeneti push-trigger után ismerte fel őket.
+- **Javaslat és indok:** a változót a tulajdonos kérésére a GitHub beállító oldalán állítottam `true`-ra (csak ezt a változót, titkot nem érintettem és nem olvastam). A fő gyűjtőt kézzel indítottam a `development/v3-adatgyujtes` ágról, közzététel nélkül. Az átmeneti push-triggert utána kivettem.
+- **Tényleges változás:** a `gyujto-update.yml` neve pontosabb („nincs közzététel”), a push-trigger kivéve. Beállítás a tárban: `GF_COLLECT_ENABLED = true`.
+- **Teszt és határ:** a futás (id 50649669677) sikeres, 26 perc. Az offline tesztek zöldek, az ENTSO-E gyűjtés lefutott: `data.json` mind a 7 határral, 0 hibával, plusz `engineer.json`, `europe.json`, `countries.json`. Korlátok: (1) a `data` ág nincs, ezért nincs `history.json`, `hist/`, `gas.json`, `wxgrid.json`: az elemzések nem épülnek, a mérnöki adatok előzmény nélküliek. (2) Az ENTSO-E két szabályozási energia lekérdezése (aFRR, mFRR) 400-as hibát adott. Hogy ez a v2-ben is így van-e, nem ellenőriztem. (3) Az országadatoknál a 420 s időkeret lejárt, 254 lekérdezés kimaradt. (4) A felépített oldal csak letölthető artifact, a v3 előnézet változatlan.
+- **Következő feladat:** a `data` ág feltöltése (v2 `data` ágából átvitellel, vagy `gyujto-history` / `gyujto-hist-backfill` futtatásával), külön jóváhagyással. Utána az ütemezés és a közzététel eldöntése.
+
 ### 2026-12-20 · 10/O.2 – A gyűjtő titkainak és kapcsolójának neve a v3-ban
 
 - **Probléma:** a v3 gyűjtője a v2 `main` kulcsneveit használja. A tulajdonos a kulcsok értékét maga adja meg. Addig a v3 a v2 már közzétett adatait olvassa, ahogy eddig (`preview.yml`, `data-refresh.yml`).
