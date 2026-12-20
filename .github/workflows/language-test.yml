@@ -38,15 +38,15 @@ jobs:
               await page.addInitScript(t=>localStorage.setItem('gf-theme',t),theme);
               await page.goto('http://127.0.0.1:8765/?lang=hu');
               const btn=page.locator('#gfLangBtn'),nav=page.locator('#gf-menu a[href="#most"]');
-              await btn.waitFor();assert.equal(await nav.textContent(),'Rendszerkép');
+              await btn.waitFor();assert.equal(await nav.textContent(),'Áttekintés');
               await btn.click();await page.waitForFunction(()=>document.documentElement.lang==='en');
-              assert.equal(await nav.textContent(),'System overview');
+              assert.equal(await nav.textContent(),'Overview');
               assert.equal(await page.evaluate(()=>GFI18n.locale()),'en-GB');
               await page.locator('#nowSystemTitle').waitFor({state:'attached',timeout:60000});
               await page.waitForFunction(()=>document.querySelector('#nowSystemTitle').textContent==='System components');
               await page.screenshot({path:'language-'+width+'-'+theme+'-en.png'});
               await page.reload();await page.waitForFunction(()=>document.documentElement.lang==='en');
-              await btn.click();assert.equal(await nav.textContent(),'Rendszerkép');
+              await btn.click();assert.equal(await nav.textContent(),'Áttekintés');
               assert.equal(await page.evaluate(()=>localStorage.getItem('gf-lang')),'hu');
               await page.screenshot({path:'language-'+width+'-'+theme+'-hu.png'});
               await page.close();
