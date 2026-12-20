@@ -74,6 +74,15 @@ def check_plant_label_spacing(page, width):
     assert not overlaps, (width, "a technológia neve, teljesítménye és kihasználtsága külön helyen", overlaps)
 
 
+def ensure_fold_open(page):
+    # a mozgás-kapcsoló újratölti az oldalt, ilyenkor a Módszertan ábrája (alapértelmezés szerint) ismét összecsukott
+    fold = page.locator("#gh-fold-modszertan")
+    if fold.get_attribute("open") is None:
+        fold.locator(":scope > summary").scroll_into_view_if_needed()
+        fold.locator(":scope > summary").click()
+        page.locator("#gh-modszertan .gh-svg").wait_for(timeout=15000)
+
+
 def verify(browser, base, width, theme, motion, output):
     ctx, page, errors, failed = open_page(browser, base, width, theme, motion)
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
@@ -137,6 +146,7 @@ def verify(browser, base, width, theme, motion, output):
 
     if output and width in (390, 1440):
         output.mkdir(parents=True, exist_ok=True)
+        ensure_fold_open(page)
         for id_ in IDS:
             page.locator(f"#gh-{id_}").screenshot(path=output / f"fejlec-{id_}-hu-{tag}.png", animations="disabled")
 
@@ -157,6 +167,7 @@ def verify(browser, base, width, theme, motion, output):
             assert ratio >= 4.5, (tag, id_, "EN kontraszt", name, ratio)
         assert fig.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), (tag, id_, "EN: túlcsordul")
     if output and width in (390, 1440) and theme == "dark" and motion:
+        ensure_fold_open(page)
         for id_ in IDS:
             page.locator(f"#gh-{id_}").screenshot(path=output / f"fejlec-{id_}-en-{tag}.png", animations="disabled")
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (tag, "oldal-túlcsordulás EN")
