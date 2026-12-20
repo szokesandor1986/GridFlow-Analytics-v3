@@ -1,0 +1,150 @@
+"""Axonometric plant views in a real browser: chips, clicks, keyboard, close-up zoom, HU/EN, no overflow."""
+import argparse
+import re
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from eng_helper import Tech
+
+# (select value, class, parts, EN title start, HU title start, compact part used for the close-up check)
+VIEWS = [
+    ("ccgt", "gfiso-ccgt", 9, "Combined-cycle", "Kombinált", "9"),
+    ("nuclear", "gfiso-pwr", 10, "Pressurised-water", "Nyomottvizes", "1"),
+    ("wind", "gfiso-wind", 6, "Wind turbine", "Szélerőmű", "2"),
+    ("solar", "gfiso-solar", 6, "Solar power plant", "Naperőmű", "4"),
+    ("battery", "gfiso-bess", 6, "Battery energy", "Akkumulátoros", "3"),
+    ("hydro", "gfiso-hydro", 8, "Hydropower plant", "Vízerőmű", "3"),
+]
+
+
+def box(page):
+    return [float(v) for v in page.locator(".gf-engineering svg[role=group]").first.get_attribute("viewBox").split()]
+
+
+def verify(browser, base, width, output):
+    page = browser.new_page(viewport={"width": width, "height": 900 if width > 600 else 844}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
+    page.goto(base + "/index.html?demo&lang=hu", wait_until="networkidle")
+    page.wait_for_selector(".now-extra", state="attached")
+    page.evaluate("document.querySelector('.now-extra').open = true")
+    select = Tech(page.locator(".gf-engineering"))
+    select.scroll_into_view_if_needed()
+    page.locator('.gf-engineering button[data-view="iso"]').click()
+    for value, cls, count, en_title, hu_title, compact in VIEWS:
+        if value != "ccgt":
+            select.select_option(value)
+        # The axonometric equipment view stays accessible for every type.
+        view = page.locator("." + cls)
+        view.wait_for()
+        chips = view.locator("button[data-id]")
+        assert chips.count() == count, (cls, chips.count())
+        assert view.locator("h4").inner_text().startswith(hu_title)
+        full = box(page)
+        # every chip selects its part and moves the highlight
+        for i in range(1, count + 1):
+            chips.nth(i - 1).click()
+            assert chips.nth(i - 1).get_attribute("aria-pressed") == "true"
+            assert view.locator("button[data-id][aria-pressed=true]").count() == 1
+            lit = view.locator("[data-iso-part]").evaluate_all("g => g.filter(e => e.style.filter).map(e => e.dataset.isoPart)")
+            assert lit and set(lit) == {str(i)}, (cls, i, lit)
+            assert view.locator("p[aria-live]").inner_text().strip() != ""
+        # direct click on the drawing and keyboard activation
+        view.locator('[data-iso-part="3"]').first.dispatch_event("click")
+        assert chips.nth(2).get_attribute("aria-pressed") == "true"
+        view.locator('g[role=button][data-iso-part="1"]').focus()
+        page.keyboard.press("Enter")
+        assert chips.nth(0).get_attribute("aria-pressed") == "true"
+        # close-up on a compact part, back to the full view
+        reset = view.locator("button:not([data-id]):not([data-iso-animation])").filter(has_text=re.compile("Teljes nézet|Full view"))
+        chips.nth(int(compact) - 1).click()
+        zoomed = box(page)
+        assert zoomed[2] < full[2] * 0.8 and reset.is_visible(), (cls, zoomed, full)
+        reset.click()
+        assert box(page) == full and not reset.is_visible()
+        # language round trip
+        page.evaluate("GFI18n.set('en')")
+        assert page.locator("." + cls + " h4").inner_text().startswith(en_title)
+        page.evaluate("GFI18n.set('hu')")
+        assert page.locator("." + cls + " h4").inner_text().startswith(hu_title)
+        assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), "page overflow"
+        if output and width in (390, 1440):
+            page.locator("." + cls).screenshot(path=output / f"{cls}-{width}.png", animations="disabled")
+    assert not errors, errors
+    page.close()
+    print(f"OK {width}px · axonometric views: chips, click, keyboard, close-up, HU/EN, overflow")
+
+def verify_parameters(browser, base, width, theme, motion, output):
+    page=browser.new_page(viewport={"width":width,"height":900},reduced_motion="no-preference" if motion else "reduce")
+    errors=[]
+    page.on("pageerror",lambda e: errors.append(str(e)))
+    page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
+    page.goto(base+"/index.html?demo&lang=hu")
+    page.wait_for_selector(".now-extra", state="attached")
+    page.evaluate("document.querySelector('.now-extra').open = true")
+    if page.locator("html").get_attribute("data-theme")!=theme:
+        page.locator("#themeBtn").click()
+    eng=page.locator(".gf-engineering")
+    eng.locator('button[data-view="iso"]').click()
+    for tech in ["ccgt","nuclear","hydro","wind","solar","battery","sub"]:
+        Tech(eng).select_option(tech)
+        assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
+        panel=eng.locator(".ccgt-detailed, .gfiso-animated")
+        slider=panel.locator("[data-iso-parameter]")
+        toggle=panel.locator("[data-iso-animation], [data-ccgt-animation]")
+        assert toggle.is_disabled()==(not motion)
+        if width<=600 and tech!="sub":
+            assert panel.locator("svg").evaluate("e=>e.getBoundingClientRect().width <= e.parentElement.clientWidth+1"), (tech,width,"full overview fits")
+        if tech!="sub":
+            assert slider.count()==1
+            shape=panel.locator("[data-iso-demo]").first
+            has_shape=shape.count()>0
+            before=shape.inner_html() if has_shape else panel.evaluate("e=>e.style.getPropertyValue('--iso-flow-weight')")
+            slider.focus()
+            slider.press("End")
+            for _ in range(4): slider.press("ArrowLeft")
+            after=shape.inner_html() if has_shape else panel.evaluate("e=>e.style.getPropertyValue('--iso-flow-weight')")
+            assert before!=after,(tech,before,after)
+            page.evaluate("GFI18n.set('en')")
+            assert slider.input_value()=="80"
+            assert "Relative" in panel.locator(".gfiso-parameter span").inner_text() or tech in ("solar","battery")
+            page.evaluate("GFI18n.set('hu')")
+            assert slider.input_value()=="80"
+        if motion:
+            # 10/K.4: the animation runs by default; the layout above may still shift, so the drawing is scrolled into view again until it plays
+            for _ in range(20):
+                panel.locator("svg").scroll_into_view_if_needed()
+                if page.evaluate("document.querySelector('.ccgt-playing,.gfiso-playing')!==null"):
+                    break
+                page.wait_for_timeout(500)
+            page.wait_for_function("document.querySelector('.ccgt-playing,.gfiso-playing')!==null", timeout=5000)
+            assert toggle.get_attribute("aria-pressed")=="true"
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed")=="false"
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed")=="true"
+        if output:
+            panel.screenshot(path=output/f"parameter-{tech}-{width}-{theme}-{motion}.png",animations="disabled")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),(tech,width,theme)
+    assert not errors,errors
+    page.close()
+    print(f"OK parameter {width} {theme} motion={motion}",flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("base")
+    parser.add_argument("--screenshots", type=Path)
+    args = parser.parse_args()
+    with sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch(channel="chrome")
+        except Exception:
+            browser = pw.chromium.launch()
+        for width in (320, 390, 1440):
+            verify(browser, args.base.rstrip("/"), width, args.screenshots)
+        for width in (320,390,1440):
+            for theme in ("dark","light"):
+                for motion in (False,True):
+                    verify_parameters(browser,args.base.rstrip("/"),width,theme,motion,args.screenshots)
+        browser.close()

@@ -10,9 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Read existing published site and original source
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read v3 application and existing published data
         run: |
-          git clone --quiet --depth 1 --branch development/gridflow-visual https://github.com/szokesandor1986/GridFlow-Analytics-v2.git source
+          cp -a app source
+          printf 'v3 application source: %s\n' "$(git rev-parse HEAD)"
           base=https://szokesandor1986.github.io/GridFlow-Analytics-v2
           for f in data.json engineer.json frequency.json hupx.json europe.json countries.json status.json; do
             curl -fsSL --retry 2 "$base/$f" -o "source/$f" || rm -f "source/$f"

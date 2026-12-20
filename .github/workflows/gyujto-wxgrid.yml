@@ -1,0 +1,66 @@
+# A v3 saját adatgyűjtője (a v2 main 464ec4e workflow-jának másolata, a v3-hoz igazítva).
+# BIZTONSÁGI KAPCSOLÓ: nincs push-indítás; az ütemezés csak a main ágon indul (ott sem, amíg a fájl nincs rajta), és a munka csak akkor fut,
+# ha a tár változói között GF_COLLECT_ENABLED = true. Alapból KI van kapcsolva: nem gyűjt, nem ír a data ágra, nem tesz közzé.
+# A kódot az app/ mappa tartalmazza, ezért a futtatás itt app/-ban történik.
+name: v3 gyűjtő – Rácsos időjárás
+
+# A szél-, csapadék-, napsugárzás- és hőmérséklet-térképek rácsos adata az Open-Meteo-ról (wxgrid.json), háromóránként.
+# Kézzel is indítható: Actions -> Rácsos időjárás -> Run workflow.
+# Az eredmény a repó "data" ágára kerül (nem a main-re), mentés után a workflow elindítja az Adatfrissítést, ami közzéteszi.
+# Az Open-Meteo ingyenes API-ja csak nem kereskedelmi célra használható; az adat CC BY 4.0 (forrásmegjelölés az oldalon).
+on:
+  # Ütemezés: a v2 ritmusa, 11 perccel eltolva (közös ENTSO-E kulcs, ne ütközzenek). A GitHub az ütemezést csak az alapértelmezett (main) ágon futtatja,
+  # ezért ez addig nem indul el, amíg a fájl nem kerül a main-re; ott is csak GF_COLLECT_ENABLED = true mellett dolgozik.
+  schedule:
+    - cron: "28 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+defaults:
+  run:
+    working-directory: app
+
+concurrency:
+  group: wxgrid
+  cancel-in-progress: false
+
+jobs:
+  wxgrid:
+    if: ${{ vars.GF_COLLECT_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Függőségek
+        run: pip install -r requirements.txt
+
+      - name: Teszt (kitalált klienssel, hálózat nélkül)
+        run: python -I tests/test_wxgrid.py
+
+      - name: Korábbi adat betöltése (data ág)
+        run: bash scripts/load_data.sh wxgrid.json
+
+      - name: Adatgyűjtés (Open-Meteo)
+        run: python wxgrid.py --out wxgrid.json
+
+      - name: Mentés a data ágra
+        env:
+          DATA_MSG: wxgrid.json frissítése
+        run: |
+          if [ -f wxgrid.json ]; then bash scripts/save_data.sh wxgrid.json; else echo "Nincs wxgrid.json, nincs mit menteni."; fi
+
+      - name: Közzététel indítása
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run gyujto-update.yml --ref "$GITHUB_REF_NAME"

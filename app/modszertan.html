@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#modszertan");}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módszertan – adatforrások, képletek, minőségi címkék és korlátok | GridFlow Analytics</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="A GridFlow Analytics módszertana: adatforrások, az adatminőségi címkék jelentése, az időkezelés és az összesítés szabályai, a számított mutatók képletei, a publikációk készítése és az ismert korlátok.">
+<link rel="stylesheet" href="assets/gf.css">
+<script src="assets/gf.js"></script>
+<script src="assets/gfquality.js"></script>
+<style>
+.doc{max-width:960px}
+.doc h2{font-size:22px;margin:0 0 8px}
+.doc h3{font-size:16px;margin:18px 0 6px;color:var(--ink)}
+.doc p,.doc li{font-size:15.5px;line-height:1.6;color:var(--ink2);max-width:80ch}
+.doc p{margin:8px 0}
+.doc ul,.doc ol{margin:8px 0;padding-left:22px}
+.doc li{margin:4px 0}
+.doc code{font-size:.92em;background:var(--neutral);border-radius:4px;padding:1px 5px}
+.doc .formula{margin:8px 0;padding:10px 14px;background:var(--neutral);border-radius:8px;font-size:15px;color:var(--ink);overflow-x:auto;max-width:80ch}
+.doc .formula small{display:block;color:var(--ink2);font-size:13px;margin-top:4px}
+.tbl{overflow-x:auto;max-width:100%}
+table.mt{min-width:620px;margin:10px 0}
+table.mt th{font-size:13px;text-align:left;padding:8px 10px;border-bottom:2px solid var(--grid);color:var(--ink2);vertical-align:bottom}
+table.mt .num{text-align:right;font-variant-numeric:tabular-nums}
+table.mt td{padding:9px 10px;vertical-align:top;font-size:14.5px;color:var(--ink2);border-bottom:1px solid var(--grid)}
+table.mt td:first-child{color:var(--ink);font-weight:650;white-space:nowrap}
+nav.hubjump{margin:14px 0 18px}
+.doc section.card{scroll-margin-top:14px}
+.warnbox{margin:12px 0;padding:10px 14px;border-radius:8px;background:var(--warn-bg);color:var(--warn-ink);font-size:14.5px;max-width:80ch}
+@media (max-width:640px){table.mt td:first-child{white-space:normal}}
+</style>
+</head>
+<body data-section="adatok" data-page="modszertan.html" data-static>
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Kiegyenlítő energia</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav></noscript>
+<main class="doc">
+  <header>
+    <h1>Módszertan</h1>
+    <p class="sub">Honnan származnak az adatok, mit jelentenek az adatminőségi címkék, hogyan készülnek az összesítések és a számított mutatók, és hol vannak a korlátok. Az oldal célja, hogy minden számot vissza lehessen vezetni a forrására és a képletére.</p>
+    <nav class="hubjump" aria-label="Ugrás a fejezetekhez">
+      <a href="#alapelvek">Alapelvek</a><a href="#forrasok">Adatforrások</a><a href="#minoseg">Adatminőség</a><a href="#idokezeles">Időkezelés és összesítés</a><a href="#kepletek">Képletek</a><a href="#publikaciok">Publikációk</a><a href="#nemzetkozi">Nemzetközi összehasonlítás</a><a href="#eromuvek">Erőművi térkép</a><a href="#idojaras-energia">Időjárás–energia</a><a href="#aszaly-talaj">Aszály és talaj</a><a href="#forgo-tomeg">Rendszer-tehetetlenség</a><a href="#stresszradar">Kiegyenlítő energia</a><a href="#magyarazo-ismerteto">Hogyan működik?</a><a href="#semak">Műszaki sémák</a><a href="#korlatok">Korlátok</a><a href="#frissites">Frissítés</a>
+    </nav>
+  </header>
+
+  <section class="card" id="alapelvek" aria-labelledby="h-alap">
+    <h2 id="h-alap">Alapelvek</h2>
+    <ul>
+      <li><b>Független és nem hivatalos.</b> A GridFlow Analytics nem rendszerirányító, nem hatóság és nem kereskedelmi adatszolgáltató. Az oldal tájékoztató jellegű, nem alkalmas üzemi vagy kereskedési döntés alapjául.</li>
+      <li><b>Nem valós idejű.</b> Az adatközlők késve publikálnak, ezért az „utolsó adat” nem a pillanatnyi állapot. Minden értéknél látszik az időbélyege.</li>
+      <li><b>A hiányzó adat nem nulla.</b> Ha nincs közölt érték, a mező üres, a grafikonon szakadás van, a táblázatban „nincs adat” áll. Hiányt sem becsléssel, sem nullával nem pótolunk.</li>
+      <li><b>Pontos mértékegységek.</b> A teljesítmény MW-ban, a villamos energia MWh-ban vagy GWh-ban, az ár €/MWh-ban, a frekvencia Hz-ben szerepel. Az energia és a teljesítmény nem keveredik: az energia a teljesítmény és az idő szorzata.</li>
+      <li><b>Nincs titok a böngészőben.</b> Az API-kulcsok kizárólag a GitHub Secrets tárolóban vannak, és csak az adatgyűjtő futásakor érhetők el. Az oldal a kész, statikus adatfájlokat olvassa, külső szolgáltatást nem hív.</li>
+      <li><b>Nyomon követhető.</b> A publikációkban minden szám a háttéradatból számolt, kézzel beírt érték nincs. A számítás szabályai ezen az oldalon vannak leírva.</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="forrasok" aria-labelledby="h-forras">
+    <h2 id="h-forras">Adatforrások</h2>
+    <div class="tbl"><table class="mt">
+      <thead><tr><th scope="col">Forrás</th><th scope="col">Mit használunk belőle</th><th scope="col">Megjegyzés</th></tr></thead>
+      <tbody>
+        <tr><td>ENTSO-E Transparency Platform</td><td>tényleges fogyasztás (6.1.A) és day-ahead előrejelzése (6.1.B); termelés típusonként (16.1.B&amp;C); nap- és szélerőművi előrejelzés; day-ahead árak (12.1.D); fizikai és menetrendezett határkeresztező áramlás; kiesések; beépített kapacitás; kiegyenlítés</td><td>Az elsődleges forrás. Az ENTSO-E nem jelöli az adat véglegességét; a címkékről lásd az <a href="#minoseg">Adatminőség</a> fejezetet. A felhasználási feltételek az ENTSO-E oldalán olvashatók.</td></tr>
+        <tr><td>Energy-Charts (Fraunhofer ISE)</td><td>a kontinentális európai szinkronterület hálózati frekvenciája, másodperces mérésből percre és napra összesítve</td><td>CC BY 4.0, forrás: energy-charts.info. A nyers másodperces adatot nem tároljuk.</td></tr>
+        <tr><td>Energy-Charts (Fraunhofer ISE), beépített teljesítmény (/installed_power)</td><td>a magyar beépített teljesítmény típusonként, havi lépésben; az Erőművek oldalon az ENTSO-E országos értékével összevetve</td><td>CC BY 4.0, forrás: energy-charts.info. Típusnevek és mértékegység a közlés szerint; az összevetés csak egyértelműen megfeleltethető típusokra (atom, gáz, szén, nap, szél) készül.</td></tr>
+        <tr><td>Open-Meteo</td><td>óránkénti időjárás: hőmérséklet, szélsebesség, napsugárzás, felhőzet, csapadék; az összefüggés-ábrákhoz a Historical Weather API (2019-től, ERA5-alapú modell-újraelemzés, 100 m-es szél)</td><td>CC BY 4.0. Az ingyenes szolgáltatás csak nem kereskedelmi célra használható; kereskedelmi felhasználáshoz az Open-Meteo előfizetése kell.</td></tr>
+        <tr><td>Országos Vízügyi Főigazgatóság (OVF), Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API</td><td>137 mérőállomás talajnedvessége és talajhőmérséklete hat mélységben, levegőhőmérséklet, relatív páratartalom, óránkénti csapadék, valamint az OVF által számított aszályindex és 35 és 80 cm-es vízhiány; óránkénti adat 2018-tól, napi 2010-től</td><td>Kulcs nélkül elérhető. Az adatok az OVF közlése szerint tájékoztató jellegűek, a forrás megjelölésével módosítás nélkül közölhetők; a nyers adat kereskedelmi értékesítése tilos. A részleteket lásd az <a href="#aszaly-talaj">Aszály és talaj</a> fejezetben.</td></tr>
+        <tr><td>GIE AGSI+ és ALSI</td><td>földgáztárolók töltöttsége, LNG-terminálok készlete és kiadása</td><td>Ingyenes személyes kulcs (GitHub Secret). Napi adat.</td></tr>
+        <tr><td>ENTSOG Transparency Platform</td><td>a magyar határpontok fizikai gázáramlása</td><td>Kulcs nélkül elérhető. Napi adat.</td></tr>
+        <tr><td>HUPX (REMIT, Inside Information Platform)</td><td>villamosenergia-kiesésekről és földgáz-infrastruktúra (tároló, betáplálás) kiesésekről szóló közlemények; a gázközlések a Földgáz oldalon, a közölt mennyiséggel és mértékegységgel, átváltás nélkül</td><td>Kulcs szükséges (GitHub Secret); ha nem érhető el, a megfelelő kártya nem jelenik meg.</td></tr>
+        <tr><td>JAO Publication Tool (Core flow-based piacösszekapcsolás)</td><td>a Core-régió napi előre számított kapacitása: a korlátozó hálózati elemek (CNEC: Fmax, FRM, F₀, AMR, RAM, PTDF), a Core-zónák nettó pozíciója és a magyar határok legnagyobb kétoldalú cseréje (MaxBex); óránként egy időszak</td><td>Kulcs nélkül elérhető. A számított érték, nem mért terhelés: a RAM az Fmax − FRM − F₀ + AMR − Fltn − CVA − IVA képlettel adódik, amit a JAO egy teljes órájának mind a 19 278 során ellenőriztünk. A felhasználási feltételek a JAO oldalán olvashatók, a forrást megjelöljük. A sorokat a gyűjtő a végleges tartományt meghatározó („presolved”) elemekre szűri.</td></tr>
+        <tr><td>ENTSO-E blokkszintű termelés (A73) és egységenkénti beépített teljesítmény (A71)</td><td>a 100 MW feletti erőművi egységek óránkénti átlagtermelése és névleges teljesítménye; erőművi kiesések</td><td>Az Erőművek és termelőegységek oldal tényleges termelése ebből jön, névegyeztetéssel. A kisebb egységek termelése nem közölt.</td></tr>
+        <tr><td>OpenStreetMap (Overpass-lekérdezés, 2026. december 6.) és Wikidata</td><td>az erőművi térkép erőműveinek neve, helye, típusa, névleges teljesítménye (<code>plant:output:electricity</code>), üzemeltetője és üzembe helyezési éve; a Wikidata-azonosító a hivatkozáshoz</td><td>© OpenStreetMap contributors, ODbL; a Wikidata CC0. Közösségi adat: a névleges teljesítmény <b>tájékoztató</b>, nem hatósági, és nem teljes. Az adatbázis a <code>plants3.json</code>, előállítása a <code>scripts/build_plants3.py</code>.</td></tr>
+        <tr><td>Natural Earth (1:10 millió, közkincs)</td><td>az országhatárok, megyehatárok, a tavak és a folyók a térképen; a térkép Lambert-féle kúpvetületű, a vetületet a <code>scripts/build_map.py</code> és a <code>assets/gfmap.js</code> ugyanazokkal a paraméterekkel számolja</td><td>Közkincs, forrásmegjelölés nem kötelező, de megadjuk. A határ egyszerűsített rajz, nem földmérési adat.</td></tr>
+        <tr><td>MVM Mátra Energia Zrt. egységes környezethasználati engedélye (Heves Vármegyei Kormányhivatal, KVO 95-7/2024)</td><td>a Mátrai Erőmű blokkjainak adatai</td><td>Nyilvános hatósági irat. Az ENTSO-E egységnevek és a blokkok közötti megfeleltetést nem állítjuk.</td></tr>
+        <tr><td>Euronuclear e-news 50 (2016); World Nuclear Association reaktoradatbázis</td><td>a paksi blokkok hálózatra kapcsolásának évei</td><td>A turbógenerátorok blokkokhoz rendelése (1–2, 3–4, 5–6, 7–8) a számozásból következik, becslés; az oldalon is annak van jelölve.</td></tr>
+        <tr><td>WRI Global Power Plant Database; JRC Hydropower database</td><td>a korábbi erőművi nyilvántartás (<code>plants.json</code>, 22 erőmű) forrása; az új erőműnézet már nem ezt használja, csak a régi, összecsukott Erőművek-modul</td><td>Mindkettő CC BY 4.0. Régebbi állapotot tükröznek, Magyarországon nem teljesek.</td></tr>
+        <tr><td>ENTSO-E Transparency Platform, kiegyenlítő energia (17.1.F, 17.1.G, 17.1.H, 12.3.E)</td><td>a „Kiegyenlítő energia” oldal mutatói: eltérési ár, eltérés mennyisége, aFRR és mFRR aktivált és ajánlott teljesítmény, aktivált energia ára (HU, 2024-től)</td><td>Publikus adat, <code>ENTSOE_TOKEN</code> kell hozzá; a számítás leírása a <a href="#stresszradar">Stresszradar</a> szakaszban.</td></tr>
+        <tr><td>ENTSO-E, Inertia and RoCoF (rendszerjelentés)</td><td>a típusonkénti tehetetlenségi állandó (H) és terhelési tényező (LF) a forgó tömeg becsléséhez; a CE referencia-kiesés</td><td>Publikus jelentés; a számítás leírása a <a href="#forgo-tomeg">Forgó tömeg</a> szakaszban.</td></tr>
+        <tr><td>Fingrid Open Data</td><td>az északi rendszer mozgási energiája (260. adatkészlet), a saját becslés ellenőrzéséhez</td><td>CC BY 4.0. Ingyenes személyes API-kulcs (GitHub Secret: FINGRID_API_KEY); kulcs nélkül az ellenőrzés a Fingrid által közölt jellemző sávhoz viszonyít.</td></tr>
+        <tr><td>IPCC AR5 WG3 Annex III</td><td>a CO₂-intenzitás számításához az életciklus-szemléletű medián-tényezők</td><td>gCO₂eq/kWh: atom 12, gáz 490, szén 820, nap 48, szél 11, biomassza és hulladék 230, víz 24; az „egyéb” csoport 700 (becslés).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="card sec" id="minoseg" aria-labelledby="h-min">
+    <h2 id="h-min">Adatminőségi címkék</h2>
+    <p>Az értékek mellett szó és jel is mutatja a minőségüket, nem csak szín vagy minta. A címke az értékre vonatkozik, nem a forrásra általában.</p>
+<div class="tbl"><table class="mt">
+      <thead><tr><th scope="col">Címke</th><th scope="col">Jelentése</th></tr></thead>
+      <tbody>
+        <tr><td><span class="gq gq-measured"><span class="sw" aria-hidden="true"></span>MÉRT</span></td><td>Közvetlenül mért vagy hivatalosan közölt érték, például az ENTSO-E tény-termelés és -fogyasztás, vagy a day-ahead zónaár.</td></tr>
+        <tr><td><span class="gq gq-calculated"><span class="sw" aria-hidden="true"></span>SZÁMÍTOTT</span></td><td>A GridFlow számolta a közölt adatokból, például a nettó importot, a nettó terhelést vagy az esti rámpát. A képlet a <a href="#kepletek">Képletek</a> fejezetben van.</td></tr>
+        <tr><td><span class="gq gq-estimated"><span class="sw" aria-hidden="true"></span>BECSÜLT</span></td><td>Becsült tényezőt vagy feltevést tartalmazó számítás, például a termelés-alapú CO₂-intenzitás. A feltevések közölve vannak.</td></tr>
+        <tr><td><span class="gq gq-forecast"><span class="sw" aria-hidden="true"></span>ELŐREJELZETT</span></td><td>Még be nem következett időszakra szóló előrejelzés, például az ENTSO-E day-ahead terhelés- és termelés-előrejelzése. Az ábrákon szaggatott, a jövő árnyékolt.</td></tr>
+        <tr><td><span class="gq gq-missing"><span class="sw" aria-hidden="true"></span>NINCS ADAT</span></td><td>Nincs közölt adat. Az érték üres, <b>nem nulla</b>, és nem is becsült; a görbe megszakad, az összegekben nullaként nem szerepel.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Végleges és előzetes: az ENTSO-E adat revíziós állapota</h3>
+    <p>Ez nem külön minőségi osztály, hanem a MÉRT adat mellett álló szó. Az ENTSO-E nem jelöli a véglegességet, ezért ez a GridFlow konvenciója.</p>
+    <div class="tbl"><table class="mt">
+      <thead><tr><th scope="col">Címke</th><th scope="col">Jelentése</th></tr></thead>
+      <tbody>
+        <tr><td><span class="gq gq-measured"><span class="sw" aria-hidden="true"></span>MÉRT<span class="gqrev">· végleges</span></span></td><td>Az ENTSO-E közlése, amely 90 napnál régebbi. Ennyi idő után az utólagos módosítás már ritka.</td></tr>
+        <tr><td><span class="gq gq-measured"><span class="sw" aria-hidden="true"></span>MÉRT<span class="gqrev">· előzetes</span></span></td><td>Az ENTSO-E közlése az utolsó 90 napból. Később még módosulhat, ezért a belőle számolt értékek is változhatnak.</td></tr>
+      </tbody>
+    </table></div>
+    <p>A számított értékek (például az elemzések) a revíziós állapotot az alapadatukból öröklik: „SZÁMÍTOTT · előzetes” azt jelenti, hogy a számítás előzetes adatokból készült.</p>
+    <p>A diagramokban a minőséget a kitöltés és a vonal stílusa is jelzi: a mért tömör, a számított vonalkázott, a becsült pontozott, az előrejelzett szaggatott kontúrú, a hiányzó adat megszakítja a görbét. A színek, a jelölések és a mozgás szabályait a <a href="stilus.html">Vizuális nyelv</a> oldal rögzíti.</p>
+    <h3>Adatállapot az oldalak tetején</h3>
+    <ul>
+      <li><b>Valós adat:</b> a legutóbbi gyűjtés a megadott időn belüli, a szükséges források elérhetők voltak.</li>
+      <li><b>Elavult adat:</b> az adatfájl a megengedettnél régebben frissült, ezért az értékek nem a legfrissebb állapotot mutatják.</li>
+      <li><b>Részben hiányos adat:</b> egyes források vagy időszakok hiányoznak; az érintett részek üresen maradnak.</li>
+      <li><b>Demo adat:</b> kitalált, szintetikus minta (<code>?demo=1</code>), amely csak az oldal működését mutatja, valós mérést nem.</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="idokezeles" aria-labelledby="h-ido">
+    <h2 id="h-ido">Időkezelés és összesítés</h2>
+    <ul>
+      <li><b>UTC rács.</b> A történeti tár idősorai mindig UTC-ben, szabályos rácson vannak (óránkénti, Magyarországon az utolsó két évre negyedórás is). A nyári és téli időszámítás váltása így nem sérti az adatot.</li>
+      <li><b>Budapesti helyi nap.</b> A napi, heti, havi és éves csoportosítás minden zónára az Europe/Budapest idő szerint történik, hogy az értékek összevethetők legyenek. A 23 és 25 órás napok a tényleges óraszámmal számolnak. Az Ukrajna, Románia és más keleti zónák helyi ideje egy órával eltér; ez a csoportosítást nem érinti.</li>
+      <li><b>Lefedettség.</b> Egy időszak összesítése csak akkor érvényes, ha az elemi értékek legalább 70 %-a megvan. Ennél kisebb lefedettségnél az összesítés üres (nem becsült, nem nulla). Minden összesítés rögzíti, hány elemi értékből készült.</li>
+    </ul>
+    <h3>Összevonási szabályok</h3>
+    <div class="tbl"><table class="mt">
+      <thead><tr><th scope="col">Mennyiség</th><th scope="col">Összevonás az időben</th><th scope="col">Megjegyzés</th></tr></thead>
+      <tbody>
+        <tr><td>Termelés, fogyasztás, áramlás, nettó import (MW)</td><td>átlag; a minimum és a maximum külön mezőben</td><td>Az átlag a közölt órák teljesítményéből készül.</td></tr>
+        <tr><td>Energia (GWh)</td><td>összeg</td><td>A közölt órák átlagteljesítménye szorozva a közölt órák számával. A havi tartalékadatoknál a közölt órák száma nem ismert.</td></tr>
+        <tr><td>Day-ahead ár (€/MWh)</td><td>időátlag, egyenlő súllyal</td><td>A negatív árú órák száma külön mutató, nem az átlagból olvasható ki.</td></tr>
+        <tr><td>CO₂-intenzitás (g/kWh)</td><td>termeléssel súlyozott átlag</td><td>Nem az óránkénti intenzitások egyszerű átlaga.</td></tr>
+        <tr><td>Frekvencia (Hz)</td><td>átlag, szórás, minimum, maximum, a ±50 és ±100 mHz-es sávon kívül töltött idő aránya</td><td>Az átlagos frekvencia önmagában félrevezető, ezért a szélső értékek és a sávon kívüli idő is szerepel.</td></tr>
+        <tr><td>Beépített teljesítmény (MW)</td><td>éves állapot</td><td>Nem átlagolható.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="card sec" id="kepletek" aria-labelledby="h-kep">
+    <h2 id="h-kep">Számított mutatók képletei</h2>
+    <h3>Nettó import</h3>
+    <div class="formula">nettó import = Σ (import a határon − export a határon), a fizikai áramlások szerint<small>A pozitív érték nettó importot jelent. Az új historikus számítás minden órában mind a hét fizikai határ mérlegét megköveteli. A korábbi órás és a havi tartalékadatok részösszegeket is tartalmazhatnak. Az Adattár jelzi az eredetet. Az élő pillanatkép az utolsó olyan órát mutatja, amelyre minden aktív határ adata rendelkezésre áll.</small></div>
+    <h3>Maradék terhelés</h3>
+    <div class="formula">maradék terhelés = fogyasztás − napenergia-termelés − szélerőművi termelés<small>Ha a napenergia vagy a szél adata egy órában hiányzik, a maradék terhelés is hiányzik (nem nulla). Ahol a zóna szélerőművi termelést egyáltalán nem közöl, csak a napenergiát vonjuk le, ezért az érték ott nem teljesen összevethető.</small></div>
+    <h3>Esti rámpa és déli minimum</h3>
+    <div class="formula">déli minimum = a maradék terhelés napi minimuma 9 és 16 óra között (budapesti idő)<br>esti rámpa = a maradék terhelés legnagyobb pozitív egyórás változása 15 és 21 óra között<small>Egy nap csak akkor számít, ha a déli ablakban legalább 6 az 8 órából, az esti ablakban legalább 4 a 7 óraváltásból érvényes. A Rendszerkép G szakaszának „déli minimum” és „esti maximum” értékei a maradék terhelés szintjei más ablakkal (10–15, illetve 17–21 óra), ezért nem azonosak a tár rámpa-mutatójával.</small></div>
+    <h3>Termelési részarány</h3>
+    <div class="formula">egy csoport részaránya = a csoport energiája / a jelentett csoportok energiájának összege<small>Az összeg a zóna által ténylegesen jelentett csoportokból áll. Az a hónap, amelyben a jelentett csoportok közül bármelyiknek hiányzik az adata, kimarad a részarányból.</small></div>
+    <h3>Termelés-alapú CO₂-intenzitás</h3>
+    <div class="formula">intenzitás = Σ (csoport termelése × csoport életciklus-tényezője) / Σ (csoport termelése)<small>Az importált villamos energia kibocsátása nincs benne, ezért ez nem a fogyasztás szén-dioxid-lábnyoma. A tényezők az IPCC AR5 medián-értékei, az „egyéb” csoport 700 g/kWh becslés.</small></div>
+    <h3>Importfüggés és nem-szinkron részarány</h3>
+    <div class="formula">importfüggés = max(nettó import; 0) / fogyasztás × 100 %<br>nem-szinkron részarány = (nap + szél) / (fogyasztás + max(−nettó import; 0)) × 100 %<small>Az utóbbi a megújuló, inverteres termelés részarányának közelítése a rendszeren belül. Pontos üzemi mutatónak nem tekinthető.</small></div>
+    <h3>Negatív árak</h3>
+    <div class="formula">negatív órák aránya = a negatív day-ahead árú órák száma / az érvényes ár-órák száma × 100 %</div>
+    <h3>Korreláció</h3>
+    <p>Ahol a szöveg korrelációt említ, az a havi értékek Pearson-féle együtthatója az adott időszakban. A korreláció összefüggést jelez, nem bizonyít okságot, és a szövegek ennek megfelelően fogalmaznak.</p>
+  </section>
+
+  <section class="card sec" id="publikaciok" aria-labelledby="h-pub">
+    <h2 id="h-pub">Hogyan készülnek az elemzések?</h2>
+    <ol>
+      <li>Az elemzések a havi történeti adatból készülnek, <b>csak lezárt hónapokból és lezárt évekből</b>. A folyamatban lévő hónap nem kerül bele az évi összesítésekbe.</li>
+      <li>Minden oldal rögzített, tízrészes szerkezetű: Kérdés, Rövid összefoglaló, Adatok, Módszer, Elemzés, Ábrák, Értelmezés, Következtetések, Korlátok, Források.</li>
+      <li>A szövegben szereplő minden szám az adatból számolt. A mondatokat a számított értékek választják ki (nőtt, csökkent, változatlan), és a szöveg az okokról nem állít többet, mint amit az adat megenged.</li>
+      <li>Ami az adatból nem számolható (hiányzó hónapok, hiányzó adatsor), azt a Korlátok rész kimondja. Ha egy téma nem készíthető el, az oldal „adatra vár” állapotot kap.</li>
+      <li>Az oldalak építése determinisztikus: ugyanabból az adatból azonos fájl jön létre, ezért csak a ténylegesen változott oldalak cserélődnek.</li>
+      <li>Az ábrák a böngészőben rajzolódnak, JavaScript nélkül ugyanaz az adat táblázatban olvasható.</li>
+    </ol>
+  </section>
+
+  <section class="card sec" id="nemzetkozi" aria-labelledby="h-nk">
+    <h2 id="h-nk">Nemzetközi összehasonlítás szabályai</h2>
+    <ul>
+      <li><b>Ajánlati zóna és ország külön azonosító.</b> A kulcs az ENTSO-E zónakódja (például <code>DE_LU</code>); az ország csak megjelenítési csoport. A közös német–luxemburgi ajánlati zóna nem azonos Németországgal.</li>
+      <li><b>Csak azonos definíciójú mutató kerül egymás mellé:</b> day-ahead átlagár, negatív árú órák aránya, nap- és szélrészarány, CO₂-intenzitás, esti rámpa a fogyasztás átlagának százalékában. A fogyasztás abszolút értékét nem rangsoroljuk, mert az ENTSO-E közlésének tartalma a rendszerirányítók között eltérhet.</li>
+      <li><b>Lefedettség.</b> Egy zóna értéke az időszakra csak akkor jelenik meg, ha az időszak hónapjainak legalább 80 %-ában van elég adat. A részleges lefedettséget † jel jelzi.</li>
+      <li><b>Ukrajna.</b> Az ENTSO-E-n az ukrán adatközlés 2022 óta hiányos; ami hiányzik, az üresen marad.</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="eromuvek" aria-labelledby="h-erm">
+    <h2 id="h-erm">Erőművi térkép és egységadatok</h2>
+    <ul>
+      <li><b>Mit mutat a térkép.</b> Egy jel egy erőmű. A hely, a típus és a névleges teljesítmény az OpenStreetMap közösségi adataiból származik (114 erőmű: 1 atom-, 1 szén-, 18 gáz-, 16 víz-, 13 szél-, 50 nap-, 8 biomassza-, 6 tároló- és 1 geotermikus erőmű). Ami nincs benne, az nincs a térképen, és nem pótoljuk kitalált jellel; a napelemparkoknak például csak töredéke van felvéve. A lefedettségi táblázat típusonként megmutatja, mennyi látszik az ENTSO-E országos beépített teljesítményéből.</li>
+      <li><b>Egyféle animáció.</b> A mozgó szaggatott vonal azt jelzi, hogy van közölt, nem nulla teljesítmény: a határkeresztező áramlásnál a közölt fizikai áramlás irányát és (a sebességgel) nagyságrendjét, az erőműnél a termelő egységeit. Más mozgás nincs a térképen. A mozgás nem a villamos energia tényleges sebességét ábrázolja.</li>
+      <li><b>Tényleges termelés.</b> Csak az ENTSO-E blokkszintű adatából (A73, 100 MW feletti egységek), óránkénti átlagteljesítményként (MW). Az ENTSO-E összesített termelési adatából blokkszintű termelést nem lehet megállapítani, ezért a térkép azt nem is állítja. A 100 MW alatti erőművek jele „csak névleges teljesítmény”: ez nem jelenti, hogy az erőmű áll.</li>
+      <li><b>Párosítás.</b> Egy ENTSO-E egység akkor tartozik egy erőműhöz, ha az ékezetmentesített neve tartalmazza az erőmű szócsonkját, és az energiaforrás-csoportjuk összeférhető. Pontosan egy erőműhöz kell illeszkednie: a nem illeszkedő és a kétértelmű egységek külön táblázatban láthatók, nem találgatunk. Tíz erőműhöz (köztük Paks, Mátra, Dunamenti, Csepel, Kelenföld) van rögzítve az egységek szerkezete; élő érték csak annyihoz jelenik meg, amennyihez az ENTSO-E aznap közöl adatot.</li>
+      <li><b>Állapotok.</b> <i>Termel</i>: az utolsó közölt órában az egységek összege pozitív. <i>0 MW</i>: az utolsó közölt érték nulla. <i>Nem friss</i>: az utolsó közölt érték hat óránál régebbi a valós időhöz képest. <i>Csak névleges teljesítmény</i>: nincs hozzá ellenőrzött egységadat. Az üzemállapotot sehol nem becsüljük.</li>
+      <li><b>Terhelés és energia.</b> A terhelés a termelés és az ENTSO-E egységkapacitás (A71) hányadosa, csak ha minden párosított egység kapacitása egyértelmű. A 24 órás energia az órás átlagteljesítmények összege (MW × 1 h = MWh), legalább 20 érvényes óra esetén; a hiányzó óra nem nulla, kimarad.</li>
+      <li><b>Színek.</b> Az erőműtípusok színe a térképen, a szűrőgombokban és a diagramokon azonos (<code>--s-*</code> tokenek). A színt mindig szöveges címke is kíséri, mert a világos témában a nap, a szél és az „egyéb” színe halvány, a szén (piros) és a biomassza (zöld) pedig színtévesztőknek közel esik egymáshoz.</li>
+      <li><b>Idő.</b> Az adat UTC-ben tárolódik; az oldal budapesti időben mutatja.</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="idojaras-energia" aria-labelledby="h-ie">
+    <h2 id="h-ie">Időjárás–energia összefüggések</h2>
+    <p>Az Időjárás oldal összefüggés-ábrái az ENTSO-E óránkénti adatát (jelentett nap- és szélerőművi termelés, fogyasztás) párosítják az Open-Meteo időjárási múlt-adatával, ugyanazon az óránkénti rácson (UTC, a budapesti naptári év szerinti partíciók).</p>
+    <ul>
+      <li><b>Az időjárás becsült, nem mért.</b> Az adat modell-újraelemzés (kb. 10–25 km-es rács), nem helyszíni mérés, ezért BECSÜLT címkét kap. A szél az archívumban 100 m-es magasságú (az előrejelzés 120 m-es), ezért az összefüggés-ábrák végig 100 m-es szelet használnak.</li>
+      <li><b>Országos érték.</b> A hat magyar hely (Budapest, Győr, Pécs, Szeged, Debrecen, Miskolc) egyszerű átlaga, legalább négy helyből. A szélerőművek és a napelemparkok tényleges helye nincs benne (szélerőmű az erőmű-nyilvántartásban még nincs), a hőmérséklet nincs népességgel súlyozva.</li>
+      <li><b>Sávmedián.</b> A pontokat sávokba soroljuk (napsugárzás: 50 W/m², szél: 1 m/s, hőmérséklet: 2 °C), és sávonként medián és kvartilisek készülnek (SZÁMÍTOTT). Sáv csak legalább 30 óra (hőmérsékletnél hétköznapra 8, hétvégére 4 nap) esetén kap értéket; kevesebből a görbe megszakad, nulla nem kerül a helyére.</li>
+      <li><b>Napi párok.</b> A hőmérséklet–fogyasztás ábra helyi napokat használ, és csak azt a napot, amelyen legalább 20 órában mindkét érték megvan. A munkaszüneti napok nincsenek külön kezelve; a hétvége szombat és vasárnap.</li>
+      <li><b>Nem ok-okozat.</b> A termelést a telepített kapacitás növekedése, a hálózati korlátozások és a piaci helyzet is alakítja; az ábrák ezért csak az együttmozgást mutatják. A jelentett nap-termelés nem tartalmazza a háztartási méretű kiserőművek (HMKE) jelentős részét.</li>
+      <li><b>Frissítés.</b> Az időjárási múlt-adattár hetente frissül (az utolsó 20 nap újraletöltésével, mert az újraelemzés kb. 5 napot késik és utólag javulhat).</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="aszaly-talaj" aria-labelledby="h-at">
+    <h2 id="h-at">Aszály és talaj (OVF Aszálymonitoring)</h2>
+    <p>Az Aszály és talaj oldal az Országos Vízügyi Főigazgatóság (OVF) Operatív Vízhiány Értékelő és Előrejelző Rendszerének Aszálymonitoring API-jából épül. Forrás minden nézeten: <i>Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API.</i></p>
+    <h3>Felhasználási feltételek és a származtatott adat jelölése</h3>
+    <ul>
+      <li>Az OVF közlése szerint az adatok a forrás megjelölésével, <b>módosítás nélkül</b> közölhetők, és szabadon feldolgozhatók, elemezhetők. Kereskedelmi felhasználás csak származtatott adatra lehetséges; a nyers adat értékesítése és továbbadása szigorúan tilos. Az oldal nem kereskedelmi, nyers adatot nem kínál letöltésre.</li>
+      <li>A származtatott adat önálló feldolgozás eredménye, <b>nem az OVF eredeti adata</b>; ennek tartalmáért, pontosságáért és felhasználásáért az OVF nem vállal felelősséget. Az oldalon ezért háromféle érték van, és mindig jelölve: <b>mért</b> (óránkénti állomásmérés, módosítás nélkül), <b>számított (OVF)</b> (az aszályindex és a vízhiány 35 és 80 cm, ahogy az OVF közli) és <b>számított (saját)</b> (napi átlag és összeg, országos összesítés, csapadékösszeg, korreláció).</li>
+      <li>Az adatok az OVF szerint tájékoztató jellegűek, mert az adatsorok egy része még nem feldolgozott. Hivatalos eljáráshoz az OVF feldolgozott és ellenőrzött adatsora kérhető.</li>
+    </ul>
+    <h3>Mit építünk be</h3>
+    <ul>
+      <li><b>Paraméterek (18).</b> Levegőhőmérséklet (°C), relatív páratartalom (%), csapadék (Csapadek60, mm, óránként), talajhőmérséklet 10, 20, 30, 45, 60 és 75 cm-en (°C), talajnedvesség ugyanezeken a mélységeken (V/V %), aszályindex (az OVF jelölése szerint számított, mértékegység nélkül), vízhiány 35 és 80 cm-en (mm, számított). A paraméterek listáját, a mélységet, a mértékegységet és a számított jelölést az API <code>getvariables</code> hívásából vesszük; a gyűjtő a nevük és a szintjük alapján azonosítja őket. Az ismeretlen paraméter az <code>extra_variables</code> mezőbe kerül, és nem jelenik meg az oldalon.</li>
+      <li><b>Állomások.</b> Az API <code>getstations</code> listájából (jelenleg 137 állomás). Az állomás helye EOV-koordináta (eovx = északi X, eovy = keleti Y), amit a gyűjtő WGS84-re számít át; az átszámítás a pyproj eredményétől legfeljebb 0,65 m-re tér el. Érvénytelen koordinátájú állomás nem kerül a térképre, de az országos összesítésben szerepel, és a minőségi panel megnevezi.</li>
+      <li><b>Lekérdezés.</b> Minden kérés POST, kifejezetten megadott helyi idejű időszakkal (legfeljebb 10 napos darabokban), paraméterenként az összes állomásra; az állomásonkénti csoportosítás megmarad. A telemetria nyáron 2, télen 6 óránként küld adatot, és az adat legalább 1 órával a mérés után jelenik meg, ezért a gyűjtés 3 óránként fut (GitHub Actions), a „friss” határ az évszakhoz igazodik (nyáron 4, télen 8 óra).</li>
+      <li><b>Gyorsítótár.</b> Az előző <code>aszaly.json</code> alapján a gyűjtő 150 percen belül nem kérdez újra (a kézi indítás ezt felülbírálja). A gyűjtés a már összegyűjtött napokat megőrzi és egyesíti az újjal. Ha a lekérés egészében nem sikerül, az előző fájl marad meg; a részleges hibákat a fájl <code>errors</code> mezője rögzíti, és az oldal tetején is látszanak.</li>
+      <li><b>Fájlok.</b> <code>aszaly.json</code> (legutóbbi értékek és 90 napi napi sor), <code>aszaly-oras.json</code> (az utolsó 3 nap óraadata, az idősorhoz), <code>aszaly-hist.json</code> (az aszályindex és a vízhiány országos napi összesítése 2010-től, kézi indítással).</li>
+    </ul>
+    <h3>Számítások</h3>
+    <ul>
+      <li><b>Napi érték.</b> Az óraadatból helyi (budapesti) naptári napra átlag (hőmérséklet, páratartalom, talaj) vagy összeg (csapadék), csak legalább 18 értékes órából álló napra; különben a nap hiányzik, nem nulla. Az OVF közvetlenül napi felbontásban csak az aszályindexet és a vízhiányt adja, ezeket változtatás nélkül mutatjuk.</li>
+      <li><b>Visszatöltés.</b> A saját napi sor a gyűjtéssel naponta egy nappal nő; az első futásnál ritka lehet, ezért a munkafolyamat kézi indításakor a <i>feltoltes = igen</i> bemenet 60 napot tölt vissza. Az oldal kimondja, ha egy állomásnál kevesebb napra van adat.</li>
+      <li><b>Csapadékösszeg.</b> Az utolsó 7, 30 és 90 nap összege, csak ha az időszak napjainak legalább 80%-ára van érték; különben „nincs elég adat”. A hiányzó nap nem nulla.</li>
+      <li><b>Országos összesítés.</b> Napi medián, 10. és 90. percentilis az állomások napi értékéből: a 90 napos sorban legalább 5, a 2010-től számolt hosszú sorban legalább 3 állomásból (a korai években kevesebb állomás volt, ezért az állomásszám az ábra egérmutatós és táblázatos nézetében látszik). Az állomások egyszerű összesítése, nem terület- vagy népességsúlyozott.</li>
+      <li><b>Aszályindex és vízhiány.</b> Az OVF számítja, és a közölt értéket mutatjuk, értelmezés nélkül. Az OVF oldalai a skála és az előjel jelentését nem határozzák meg (a vízhiány értéke negatív is lehet), ezért az oldal sem sorol be sávokba, és nem nevez egy értéket „száraznak” vagy „súlyosnak”. A területi összevetés a nagyság szerinti sorrendet adja, minősítés nélkül.</li>
+      <li><b>Óraváltás.</b> Az óraadat dátuma helyi idő; az őszi óraátállítás ismétlődő órájának az első előfordulását vesszük, a második nem külön óra. Ez legfeljebb egy órát érint évente.</li>
+    </ul>
+    <h3>Összefüggések a villamosenergia-rendszerrel</h3>
+    <ul>
+      <li><b>Hőmérséklet és fogyasztás.</b> Az OVF állomásainak napi átlaghőmérsékletéből országos egyszerű átlag készül (legalább 5 állomás), ezt az ENTSO-E napi átlagos fogyasztásával (legalább 20 órás napok) párosítjuk helyi napokra, hétköznapra és hétvégére külön, 2 °C-os sávmediánnal (hétköznapra legalább 5, hétvégére legalább 3 nap). A hőségnap (országos átlag ≥ 25 °C) és a fagyos nap (≤ 0 °C) saját, tájékoztató küszöb, nem hivatalos hőségriasztási fokozat; a medián csak n ≥ 5 esetén tájékoztató.</li>
+      <li><b>Aszályindex, vízhiány és termelés, fogyasztás.</b> Az országos napi medián és az ENTSO-E napi átlagok Pearson-korrelációja, legalább 30 közös napból; a táblázat a nyers értéket és a naptári hónap átlagának levonása utáni értéket is mutatja, mert az évszak mindkét oldalt egyszerre mozgatja. Ahol a közös időszak rövidebb, vagy az egyik sor állandó, az oldal ezt kimondja, és nem számol.</li>
+      <li><b>Nem ok-okozat.</b> A korreláció együttmozgást jelent. A fogyasztást a hőmérséklet mellett a naptár és a gazdaság, a vízerőművi termelést a vízjárás mellett az üzemeltetési döntések és a hálózati igények is alakítják; az aszályindex és a vízhiány ezekhez csak közvetetten kapcsolódik.</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="forgo-tomeg" aria-labelledby="h-ft">
+    <h2 id="h-ft">Rendszer-tehetetlenség (mozgási energia) becslése</h2>
+    <p>A <a href="forgotomeg.html">Rendszer-tehetetlenség</a> oldal a szinkron termelők mozgási energiáját becsüli az ENTSO-E által közölt termelésből, az ENTSO-E „Inertia and RoCoF” rendszerjelentésének 5.2.3.1 pontja („offline” becslés) szerint. Minden érték BECSÜLT címkét kap.</p>
+    <ul>
+      <li><b>Képlet.</b> Típusonként a közölt óránkénti teljesítményből (P) a gépek látszólagos teljesítménye S = P / LF, a mozgási energia E = Σ H · S, MW·s-ban; az oldal GWs-ban ad meg (1 GWs = 1000 MWs = 1 GJ). H a tipikus tehetetlenségi állandó (s), LF a tipikus terhelési tényező. A nap- és szélerőművek (inverteresek) H értéke nulla.</li>
+      <li><b>Területek.</b> A kontinentális-európai (CE) terület a tagzónák becsléseinek összege. A tagság időben változik: Ukrajna és Moldova 2022. március 16-tól, Észtország, Lettország és Litvánia 2025. február 9-től számít; Albánia, Bosznia-Hercegovina, Montenegró, Észak-Macedónia és Koszovó nem törzszóna. Törökország nincs benne (nincs közlése az ENTSO-E adatai között). Az olasz országos adat Szardíniát is tartalmazza, amely egyenáramú kapcsolaton csatlakozik. Az északi (NORD) terület: Finnország, Svédország (SE1–SE4), Norvégia (NO1–NO5), Kelet-Dánia (DK2).</li>
+      <li><b>Érvényes óra.</b> Egy zóna egy órája akkor érvényes, ha az adott zóna „jelentett típusainak” (amelyeknek a lekért időszak óráinak legalább felében van értéke) legalább 80 %-a megvan. A terület órája csak akkor érvényes, ha az adott időpontban már tag minden törzszónája érvényes; a nem törzszónák hozzáadódnak, ha van adatuk. Ami nem érvényes, az üres (nem nulla, nem pótolt). Negatív termelési érték nullára vágva számít; az ismeretlen típus nem kerül az E-be, de a közölt összes termelésbe igen.</li>
+      <li><b>Alsó becslés.</b> A fogyasztók (motorok, szivattyúk) mozgási energiáját nem számoljuk; az ENTSO-E-n nem közölt kis egységek hiányoznak; a szivattyús-tározós erőművek szivattyúzó üzemét nem számoljuk, csak a turbinaüzemet. A H és az LF típusátlag, nem egységenkénti érték, és a forrás számszerű bizonytalanságot nem ad.</li>
+      <li><b>Érzékenységi sáv.</b> Paraméteres forgatókönyv, <b>nem konfidencia-intervallum</b>: minden H értéket (1 − s)-sel szorozunk és minden LF értéket (1 + s)-sel (alsó szél), illetve fordítva (felső szél), így az alsó határ E · (1 − s) / (1 + s), a felső E · (1 + s) / (1 − s). Alapértelmezés s = 10 %, az oldalon 0–30 % között állítható.</li>
+      <li><b>Kezdeti RoCoF.</b> RoCoF = ΔP · f<sub>0</sub> / (2 · E), f<sub>0</sub> = 50 Hz. Ez a kiesés utáni első pillanat csillapítatlan értéke: a terhelés frekvenciafüggését és a szabályozást nem tartalmazza. A CE referencia-kiesése 3000 MW (az oldal ezt az alapértelmezést használja); az északi területnél az 1000 MW csak példa-kiesés, nem a terület referenciaeseménye. Az ENTSO-E jelentése szerint a 0,5 Hz/s alatti események védelmi rendszerekkel átvészelhetők voltak, az 1 Hz/s fölötti eseményeket a rendszervédelmek nem kezelik; ezek a jelentés megállapításai, nem a GridFlow határértékei.</li>
+      <li><b>Hosszú távú és havi nézetek.</b> A napi, havi és éves összesítés az érvényes órák átlaga (és legkisebb értéke); ha az időszak óráinak kevesebb mint 70 %-a érvényes, az érték üres. A zónánkénti nézet minden zónát a saját érvényes óráiból átlagol, ezért a zónák összege nem egyezik pontosan a területi átlaggal.</li>
+      <li><b>Ellenőrzés a Fingrid becslésével.</b> A Fingrid nyílt adatként közli az északi rendszer mozgási energiáját (becslés, CC BY 4.0, 260. adatkészlet). Módszere nem azonos a miénkkel, ezért az eltérés nem hiba; az összevetés tájékoztató. A Fingrid lekéréséhez API-kulcs kell (GitHub Secret, FINGRID_API_KEY); amíg nincs, az oldal a Fingrid által közölt jellemző sávhoz (120–280 GWs) viszonyít.</li>
+      <li><b>Adattár.</b> A zónánkénti és területi óránkénti sorozat 2 tizedesjegy pontosságú (GWs). A közzétett oldalon az óránkénti részletes partíció csak Magyarországra és a két területre érhető el; a többi zónához napi, heti, havi és éves összesítés tartozik.</li>
+    </ul>
+    <h3>Tehetetlenségi állandó (H) és terhelési tényező (LF) típusonként</h3>
+    <p class="note">Forrás: ENTSO-E, Inertia and RoCoF (RG-CE rendszerjelentés), 5.2.3.1, 1. táblázat. Az inverteres típusok (napenergia, szárazföldi és tengeri szél) H értéke 0.</p>
+    <div class="tbl"><table class="mt">
+      <thead><tr><th scope="col">Típus</th><th scope="col">ENTSO-E megnevezés</th><th scope="col" class="num">H (s)</th><th scope="col" class="num">LF</th></tr></thead>
+      <tbody>
+          <tr><td>Atomerőmű</td><td><code>Nuclear</code></td><td class="num">5,9</td><td class="num">0,96</td></tr>
+          <tr><td>Barnaszén és lignit</td><td><code>Fossil Brown coal/Lignite</code></td><td class="num">3,8</td><td class="num">0,81</td></tr>
+          <tr><td>Tőzeg</td><td><code>Fossil Peat</code></td><td class="num">3,8</td><td class="num">0,59</td></tr>
+          <tr><td>Kőszén</td><td><code>Fossil Hard coal</code></td><td class="num">4,2</td><td class="num">0,7</td></tr>
+          <tr><td>Olajpala</td><td><code>Fossil Oil shale</code></td><td class="num">4,3</td><td class="num">0,4</td></tr>
+          <tr><td>Földgáz</td><td><code>Fossil Gas</code></td><td class="num">4,2</td><td class="num">0,6</td></tr>
+          <tr><td>Szénből származó gáz</td><td><code>Fossil Coal-derived gas</code></td><td class="num">4,2</td><td class="num">0,54</td></tr>
+          <tr><td>Átfolyásos és duzzasztós víz</td><td><code>Hydro Run-of-river and poundage</code></td><td class="num">2,7</td><td class="num">0,61</td></tr>
+          <tr><td>Tározós víz</td><td><code>Hydro Water Reservoir</code></td><td class="num">3,7</td><td class="num">0,56</td></tr>
+          <tr><td>Szivattyús-tározós víz (turbinaüzem)</td><td><code>Hydro Pumped Storage</code></td><td class="num">3,5</td><td class="num">0,46</td></tr>
+          <tr><td>Biomassza</td><td><code>Biomass</code></td><td class="num">3,3</td><td class="num">0,7</td></tr>
+          <tr><td>Hulladék</td><td><code>Waste</code></td><td class="num">3,8</td><td class="num">0,28</td></tr>
+          <tr><td>Olaj</td><td><code>Fossil Oil</code></td><td class="num">4,3</td><td class="num">0,4</td></tr>
+          <tr><td>Egyéb megújuló</td><td><code>Other renewable</code></td><td class="num">3,5</td><td class="num">0,5</td></tr>
+          <tr><td>Geotermikus</td><td><code>Geothermal</code></td><td class="num">3,5</td><td class="num">0,83</td></tr>
+          <tr><td>Egyéb</td><td><code>Other</code></td><td class="num">3,8</td><td class="num">0,56</td></tr>
+          <tr><td>Tengeri (hullám, árapály)</td><td><code>Marine</code></td><td class="num">3,8</td><td class="num">0,5</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="card sec" id="stresszradar" aria-labelledby="h-sr">
+    <h2 id="h-sr">Kiegyenlítő energia</h2>
+    <p>A <a href="stresszradar.html">Kiegyenlítő energia</a> oldal a magyar ajánlati zóna kiegyenlítő energiájának mutatóit mutatja a 2024 óta közölt adatokból: eltérési ár (ENTSO-E 17.1.G), az eltérés mennyisége (17.1.H), az aFRR és mFRR aktivált és ajánlott teljesítménye (12.3.E, A51 és A47 folyamat), valamint az aktivált szabályozási energia ára (17.1.F). A negyedórás közlésekből óránkénti, majd napi összesítés készül (az árak időarányos átlaggal).</p>
+    <ul>
+      <li><b>Nincs összetett index.</b> Minden mutató külön áll, súlyozás és összegzés nélkül.</li>
+      <li><b>Percentilis.</b> A vizsgált nap értékét a saját, korábbi napjaihoz mérjük (középrang, legalább 30 korábbi nap). Az alacsony ajánlott teljesítménynél és a többlet-oldali ár minimumánál az alacsony érték a feszesebb, ott a percentilis megfordul.</li>
+      <li><b>Jelölések.</b> „emelkedett” (80. percentilis felett) és „kiugró” (95. felett): megjelenítési jelölések, nem műszaki határértékek.</li>
+      <li><b>Hiány és késés.</b> A hiányzó közlés üres marad, nem nulla. A legutóbbi napok a közlési késés miatt hiányosak lehetnek.</li>
+      <li><b>Ellenőrzendő.</b> Az adattár az eltérés mennyiségét MW-ban jelöli. Az eredeti forrásmezők és a mértékegység megfeleltetését külön kell ellenőrizni.</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="rendkivuli" aria-labelledby="h-rk">
+    <h2 id="h-rk">Rendkívüli jelenségek jelzése</h2>
+    <p>Az oldal tetején lévő jelző azt mutatja, hogy a már közölt adatok szerint van-e szélsőséges jelenség. Nem előrejelzés, nem hivatalos riasztás és nem ok-okozati magyarázat: rögzített, itt közölt küszöbökhöz hasonlítja a közölt vagy mért értékeket. A küszöbök a <code>assets/gfalert.js</code> elejének <code>CFG</code> objektumában vannak, egy helyen, és a jelzés ugyanezeket a számokat használja.</p>
+    <div class="tbl"><table class="mt">
+      <thead><tr><th scope="col">Mutató</th><th scope="col">Jelzés szabálya</th><th scope="col">Honnan a küszöb</th></tr></thead>
+      <tbody>
+        <tr><td>Day-ahead ár (HU), ma és holnap</td><td>a nap legmagasabb ára ≥ 300 (Figyelem), ≥ 500 (Magas), ≥ 800 (Rendkívüli) €/MWh</td><td>A 2019. január és 2026. október közötti 94 teljes hónap csúcs-óraárának medián értéke kb. 290, 75. percentilise kb. 460, 90. percentilise kb. 700 €/MWh (a történeti tár 2026. novemberi állapota szerint).</td></tr>
+        <tr><td>Negatív day-ahead ár</td><td>a nap legalacsonyabb ára ≤ −100 (Figyelem), ≤ −300 (Magas) €/MWh</td><td>Az enyhén negatív ár tavasszal és nyáron havonta több tíz órán át előfordul, ezért nem jelzés. A 94 teljes hónapból 6-ban volt a havi legalacsonyabb óraár −100 €/MWh vagy ennél alacsonyabb.</td></tr>
+        <tr><td>Hálózati frekvencia</td><td>az utolsó 24 óra percátlagának eltérése az 50 Hz-től ≥ 100 mHz (Magas), ≥ 200 mHz (Rendkívüli)</td><td>A kontinentális Európa szinkronterületén a szabványos frekvenciasáv ±50 mHz, a megengedett legnagyobb állandósult eltérés 200 mHz (a 2017/1485 EU-rendelet, SO GL paraméterei). A percátlag a rövid kilengést elsimítja.</td></tr>
+        <tr><td>Eltérési ár</td><td>az utolsó 24 óra legmagasabb értéke ≥ 700 (Figyelem), ≥ 1500 (Magas) €/MWh</td><td>Még nem kalibrált: az utolsó vizsgált héten a napi legmagasabb eltérési ár 315 és 414 €/MWh között volt. A küszöb az éles adatok alapján módosítható.</td></tr>
+        <tr><td>Nem tervezett kiesés</td><td>a most érvényes, névvel azonosítható termelői egységek közölt, nem tervezett kiesésének összege ≥ 200 (Figyelem), ≥ 500 (Magas) MW; két forrásból (ENTSO-E és HUPX IIP) a nagyobbik összeg számít</td><td>Egy nagy gáz- vagy atomerőművi egység kiesésének nagyságrendje. A tervezett kiesés, a nem termelői közlés (átviteli, fogyasztói) és a kódnevű, nem azonosítható tétel nem számít bele.</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>A hiány nem nyugalom.</b> Ha egy mutatóhoz nincs friss adat, az „nincs adat” állapotot kap, és az állapotsor kimondja. Ha egyik adatfájl sem érhető el, a jelző nem állítja, hogy minden rendben van.</li>
+      <li><b>A másnapi ár közölt érték.</b> A day-ahead ár az aukció eredménye, nem előrejelzés. Az ENTSO-E az aukció után, a kora délutáni órákban közli, az oldal adatai pedig kb. 20 percenként frissülnek, ezért a jelzés ennyi késéssel követi a közlést.</li>
+      <li><b>Felbontás.</b> A day-ahead ár 2025. október 1. óta 15 perces. A jelző a 15 perces csúcsot mutatja, a történeti összevetés viszont óránkénti átlaggal számol, mert a történeti tár óránkénti, és a havi csúcsok is óránkénti átlagok. Az összevetésben a folyamatban lévő, részleges hónap nincs benne.</li>
+      <li><b>Együttjárás, nem ok.</b> Az ár jelzésénél az ugyanabban az időpontban látható adatok szerepelnek: szomszédos zónák ára, az atomerőmű bejelentett rendelkezésre állása és a kiesések összege, a magyar nap- és szélerőművi előrejelzés, a day-ahead menetrend szerinti nettó import. Ezek nem magyarázzák meg az árat. A piaci ajánlatok, a hőmérséklet okozta fogyasztás és a határkeresztmetszeti korlátok (NTC) nem szerepelnek az adatainkban, mert az ENTSO-E az NTC-t jelenleg nem közli, ezért a határkapacitás telítődése nem mutatható ki.</li>
+      <li><b>Nettó import és export.</b> Ennek jelzése szándékosan nincs: a <code>data.json</code> csak kb. egy hétnyi órát tart, ebből nem állapítható meg megbízhatóan, mi szokatlan. Hosszabb, óránkénti összehasonlító sorral pótolható.</li>
+      <li><b>Nem tervezett kiesés: két forrás.</b> Az ENTSO-E kiesési dokumentumai mellett a HUPX Inside Information Platform (REMIT) közléseit is figyeljük, mert a piaci szereplők ide teszik közzé a nem tervezett kiesést is, gyakran előbb és részletesebben, ugyanakkor az ENTSO-E-ből gyűjtött adatunk 2026. december 1-jei ellenőrzött állapotában a 108 kiesési tétel közül egy sem volt nem tervezett. A két forrás egységei nem párosíthatók (az ENTSO-E-tételnek nincs azonosítókódja), ezért az összegeket nem adjuk össze, hanem a nagyobbat mutatjuk, és két forrásnál „legalább” szerepel. Ha a HUPX-fájl hat óránál régebbi vagy hiányzik, ezt kimondjuk, és csak az ENTSO-E-re támaszkodunk. A közzététel ideje nem az esemény ideje, és a közlés megléte nem bizonyítja az árra gyakorolt hatást.</li>
+      <li><b>Késő forrásadat.</b> A Rendszerállapot és a hozzá kapcsolódó oldalak külön jelzik, ha az adatfájl friss, de az utolsó közölt adat vége több mint 3 órával ezelőtti. A jelzés a gyűjtéskori forráskésésre vonatkozik: az ENTSO-E vagy a rendszerirányító jelentése 4 óránál többet késik (a szokásos késés kb. 2–2,5 óra). Külön jelez az oldal, ha a gyűjtés csúszik, vagyis az adatfájl 1,5 óránál régebbi (az ütemezett futások késnek vagy kimaradtak). Az értékek ilyenkor nem a mostani állapotot mutatják. A késés adatkörönként a <code>status.json</code> fájlban olvasható (<code>lag_at_collection_h</code>: a forrás késése, <code>file_age_h</code>: a gyűjtés csúszása).</li>
+      <li><b>Nincs napló.</b> A jelző a jelenlegi állapotot mutatja, a korábbi jelzéseket nem őrzi meg.</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="magyarazo-ismerteto" aria-labelledby="h-mm">
+    <h2 id="h-mm">Hogyan működik? Az animált magyarázó ábrák</h2>
+    <p>A <a href="magyarazo.html">Hogyan működik?</a> oldal hat ábrát tartalmaz: szélerőmű, napelem, gázturbina, atomerőmű, vízerőmű, rendszeregyensúly és frekvencia. Az ábrák az általános fizikai elvet mutatják lépésenként; nem egy konkrét erőmű vagy gép rajzai.</p>
+    <ul>
+      <li><b>Szemléltető értékek.</b> A rajzolt arányok, a fordulatszám és a mozgás sebessége szemléltetők. Konkrét nyomás-, hőmérséklet- vagy típusadat nincs bennük; ezeket a gép műszaki dokumentációja tartalmazza.</li>
+      <li><b>Élő érték külön.</b> Az ábra alatti sáv a legutóbbi közölt értéket mutatja a meglévő forrásokból (ENTSO-E termelési és blokkszintű adat, Energy-Charts frekvencia), minőségjelölővel (mért, számított) és a közlés idejével. Az ábra mozgását az érték nem vezérli. Hiányzó adatnál ez ki van mondva, nulla nincs helyette.</li>
+      <li><b>Mozgás és hozzáférhetőség.</b> Szünet gomb mindig van; csökkentett mozgás beállításnál az ábra áll, és nem lép magától tovább, a lépések gombbal, pöttyökkel és nyílbillentyűvel így is végigjárhatók. Minden lépés szövege mozgás nélkül is teljes.</li>
+      <li><b>Mit nem mutat.</b> A Duna vízállását, vízhőmérsékletét és vízhozamát a Paks-hűtés ábra még nem tartalmazza: az OVF a használatot engedélyezte, a gyűjtés külön lépésben készül.</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="semak" aria-labelledby="h-sem">
+    <h2 id="h-sem">Műszaki sémák: villamos egyvonalas rajz, gázrendszeri térkép</h2>
+    <p>A számok mellett két rajz is segít az értelmezésben: a Határkeresztező oldalon a határkeresztező kapcsolatok villamos egyvonalas rajza, a Földgáz fejezetben pedig a magyar gázrendszer animált térképe (csővezetékek, kompresszor- és tárolóhelyek, a napi határpont-áramlások iránya). Mindkettő a már meglévő adatfájlokból rajzol (<code>data.json</code>, illetve <code>gas.json</code>), új adatforrás és új gyűjtés nélkül.</p>
+    <h3>Mit mutat, és mit nem</h3>
+    <ul>
+      <li><b>Gáz.</b> A határpontok országonként összesített napi nettó fizikai áramlása (ENTSOG) és a magyar tározók napi besajtolása, kivétele és töltöttsége (GIE AGSI+) egy jelképes szállítórendszerhez kapcsolva. A „Felhasználás” doboz számított közelítés: nettó import és tározói nettó kivétel összege, a hazai kitermelés nélkül, ezért nem mért fogyasztás.</li>
+      <li><b>Villamos.</b> A szomszédok óránkénti fizikai nettó áramlása (ENTSO-E 12.1.G) egy jelképes átviteli gyűjtősínre kapcsolva. A „Belső hálózat” doboz a nettó import számított összege: az adattal rendelkező határok összege. Ha egy határ adata hiányzik, az az óra részleges, ezt a rajz kiírja.</li>
+      <li><b>Jelképek.</b> A szelepek, a kompresszor, a megszakítók és a szakaszolók jelképes elemek: <b>nem mutatnak üzemállapotot</b>, kapcsolási állapotot vagy nyomást. A rajz nem tartalmaz vezetéknyomvonalat, feszültségszintet vagy hálózati topológiát, és nem állítja, hogy ilyen berendezés a megjelölt helyen van.</li>
+    </ul>
+    <h3>Hogyan olvasható</h3>
+    <ul>
+      <li>A cső vagy vezeték teste állandó vastagságú. A benne futó vonal vastagsága a mennyiséggel nő (négyzetgyökös skála), az elmúlt 365 nap (gáz), illetve 7 nap (villamos) legnagyobb értékéhez viszonyítva, ezért napok és órák között összehasonlítható. Az irányt a vonal közepén álló nyílhegy mutatja akkor is, ha a mozgás ki van kapcsolva (csökkentett mozgás beállításnál nincs animáció).</li>
+      <li>A mozgás sebessége csak szemléltet, a mérték a vastagság és a kiírt szám. Kék: a magyar rendszerbe érkező, narancs (gáz) vagy piros (villamos): onnan kilépő energia. A zöld pontozott vonal számított érték.</li>
+      <li>A hiányzó adat szaggatott, mozdulatlan vezeték „nincs adat” felirattal, nem nulla. A tároló szintje hiányzó adatnál nem jelenik meg. Minden ábra mellett szöveges (táblázatos) változat van.</li>
+      <li>A gázábra alapnapja a legutóbbi nap, amelyre a tározók adata is megvan (az AGSI általában késik a határpontokhoz képest); a csúszkával a határpontok utolsó napjáig és vissza lehet lépni, a lejátszás napokat, illetve órákat léptet.</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="korlatok" aria-labelledby="h-kor">
+    <h2 id="h-kor">Ismert korlátok</h2>
+    <div class="warnbox">Az oldal tájékoztató jellegű. Az adatok késve érkeznek, utólag módosulhatnak, és a közlők hibái vagy kimaradásai átöröklődnek.</div>
+    <ul>
+      <li><b>Nem minden kategória van meg a történeti tárban.</b> A magyar eltérés és kiegyenlítő energia az adattárban szerepel, kategóriánként eltérő lefedettséggel. A frekvencia részletes előzményei külön idősorban érhetők el. A kiesések és karbantartások teljes története, valamint a nem magyar zónák beépített kapacitása nincs a historikus adattárban.</li>
+      <li><b>Felbontás.</b> A tár óránkénti, a 15 perces felbontás csak Magyarországra és az utolsó két évre áll rendelkezésre. A day-ahead ár 2025 októbere óta 15 perces elszámolási időszakú; az óránkénti tárban ez óránkénti időátlagként szerepel.</li>
+      <li><b>Termelési jelentések lefedettsége.</b> A zónák nem egyformán jelentenek (például a kisméretű napelemes termelés egy része nem látszik), ezért a nap- és szélrészarány alulbecsülhet, a maradék terhelés pedig torzulhat.</li>
+      <li><b>Előzetes adat.</b> Az utolsó 90 nap adata előzetes. Az ENTSO-E utólag módosíthatja, ezért az ebből számolt értékek is változhatnak.</li>
+      <li><b>Termelés-alapú CO₂.</b> Az import kibocsátása nincs benne, a tényezők medián-értékek, nem erőművenkénti mérések.</li>
+      <li><b>Erőművi térkép.</b> Az OpenStreetMap közösségi adat: hiányos lehet, a névleges teljesítmény tájékoztató, a nap- és szélerőművek nagy része hiányzik. A blokkszintű termelés a 100 MW feletti egységekre áll rendelkezésre, és a névpárosítás tévedhet, ha az ENTSO-E átnevez egy egységet; ilyenkor az egység a nem párosított táblázatban jelenik meg. A paksi turbógenerátorok blokkokhoz rendelése becslés. A térkép határai egyszerűsítettek: egy-két határmenti erőmű jele a vonalon kívülre eshet.</li>
+      <li><b>Aszály és talaj.</b> Az OVF adatai tájékoztatók, az adatsorok egy része nem feldolgozott. Az aszályindex és a vízhiány skálája és előjele nincs meghatározva, ezért értelmezés nélkül közöljük. A napi talaj-, hőmérséklet- és csapadékérték saját számítás az óraadatból, a visszatöltésig rövid lehet. A koordináta EOV-ból átszámított. Az országos összesítés az állomások egyszerű átlaga, nem területsúlyozott.</li>
+      <li><b>Külső források elérhetősége.</b> Ha egy forrás nem érhető el, az érintett rész üresen marad, a többi működik tovább. A hiba az oldal tetején is látszik.</li>
+    </ul>
+  </section>
+
+  <section class="card sec" id="frissites" aria-labelledby="h-fr">
+    <h2 id="h-fr">Frissítés</h2>
+    <ul>
+      <li>Az élő ablak (határáramlások, árak, termelés, fogyasztás, frekvencia, időjárás) kb. 20 percenként frissül; a közzététel ütemezett GitHub Actions futásokból történik.</li>
+      <li>A történeti tár naponta egyszer frissül, az utolsó napokat újraszámolja; a teljes visszatöltés külön, kézzel indított futás.</li>
+      <li>A földgáz-adatok naponta kétszer frissülnek.</li>
+      <li>Az OVF aszály- és talajadatok 3 óránként frissülnek (a telemetria nyáron 2, télen 6 óránként küld); a 2010-től számolt országos összesítés kézi indítású futás.</li>
+      <li>Az elemzések minden adatfrissítéssel újraszámolódnak, de csak a ténylegesen változott oldalak cserélődnek.</li>
+    </ul>
+    <p>Hibát találtál, vagy kérdésed van egy számmal kapcsolatban? Lásd a <a href="rolunk.html#kapcsolat">Rólunk</a> oldalt.</p>
+  </section>
+</main>
+</body>
+</html>

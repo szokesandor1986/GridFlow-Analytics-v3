@@ -1,21 +1,17 @@
-# GridFlow Analytics v3 – fejlesztői előnézet
+# GridFlow Analytics v3
 
-Ez a repository a GridFlow Analytics **különálló, tesztelhető előnézeti környezete**.
+A GridFlow Analytics magyar és angol nyelvű mérnöki elemzőfelület a villamosenergia-rendszerhez. Az alkalmazás forrása az [app/](app/) alatt található. Az [alapkoncepció és műszaki követelmények](app/AGENTS.md) rögzítik a térképek, mérnöki ábrák és adatok kezelését.
 
-- Az éles projekt: [GridFlow-Analytics-v2](https://github.com/szokesandor1986/GridFlow-Analytics-v2).
-- A felület forrása: a v2 `development/gridflow-visual` ága.
-- A historikus állományok forrása: a v2 `data` ága.
-- Az aktuális közölt adatok forrása: a már közzétett v2 GitHub Pages-oldal.
-- Az előnézet **nem gyűjt új ENTSO-E, HUPX, JAO vagy időjárási adatot**.
-- A v2 eredeti forrásfájljait, térképeit, erőművi grafikáit, adatcsatornáit nem módosítja.
-- A v2 automatizmusait nem másolja át futó workflow-ként.
+## Forrás és ellenőrzés
 
-## Első aktiválás
+- Az alkalmazás alapja a [v2 vizuális pillanatképe](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/70adae1715ba5f4c1f918efcdc614414568e809e). Az adatminőségi, mérnöki és kétnyelvű fejlesztéseket a [v2 integrációs pillanatképéből](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/b542ddac207c2da7dfac60b26aa0c5fd46cfc642) vittük át.
+- A v3 ellenőrző workflow-i a saját fejlesztői ág forrását használják. A historikus integrációs próba a [rögzített v2 adatági pillanatképet](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/fefe7a6587c502fa4bf254100a10eae45de1e85c) olvassa. Az aktuális közlések a már publikált v2 JSON-fájlokból érkeznek.
+- A helyi demós böngészőteszt az `app/` könyvtárból a `python tests/browser_gridflow.py` paranccsal fut. A historikus egységtesztekhez a `python -I tests/test_hist.py` és a `node tests/test_gfhist.js` használható.
 
-1. A v3 repositoryban válaszd: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Válaszd: **Actions → GridFlow v3 – csak olvasható előnézet → Run workflow** (vagy a workflow fájl első push-ja után ellenőrizd az automatikus futást).
-3. Sikeres telepítés után: https://szokesandor1986.github.io/GridFlow-Analytics-v3/
+## Nyilvános v3 tesztoldal
 
-Az oldal egy pillanatfelvétel, **nem valós idejű adatfolyam**. A frissítéshez újrafuttatható az előnézeti workflow. Ha az éles forrásadat nem hozzáférhető, a közzététel hibával leáll, nem helyettesítjük mesterséges értékekkel.
+A jóváhagyott v3 Pages-telepítés a `development/v3-source-port` ág `app/` könyvtárából építi a [tesztoldalt](https://szokesandor1986.github.io/GridFlow-Analytics-v3/). A telepítéshez a böngészős gyorstesztnek sikeresen le kell futnia. A `preview-source.txt` rögzíti az alkalmazás és a bemeneti archívum Git-azonosítóját.
+
+A tesztoldal a v2 adatágának és a már publikált v2 JSON-fájloknak a pillanatképét olvassa. A frissítéshez a v3 Pages-workflow indítható a fejlesztői ágon.
 
 A harmadik felek adataira és térképeire az eredeti GridFlow forrás- és licencmegjelölései vonatkoznak; az előnézet nem ad új felhasználási engedélyt.

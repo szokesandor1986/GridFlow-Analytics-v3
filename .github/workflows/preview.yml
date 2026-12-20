@@ -4,40 +4,49 @@ name: GridFlow v3 – csak olvasható előnézet
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [development/v3-source-port]
     paths:
       - ".github/workflows/preview.yml"
+      - "app/**/*.html"
+      - "app/assets/**"
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: gridflow-preview-pages
   cancel-in-progress: true
 
 jobs:
-  preview:
+  build:
+    if: github.ref == 'refs/heads/development/v3-source-port'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: read
     steps:
-      - name: A meglévő fejlesztési felület beolvasása (v2, csak olvasás)
-        run: |
-          git clone --quiet --depth 1 --single-branch --branch development/gridflow-visual \
-            https://github.com/szokesandor1986/GridFlow-Analytics-v2.git source
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: JavaScript syntax check
         run: |
-          node --check source/assets/gfnow.js
-          node source/tests/test_gfnow.js
-          node --check source/assets/gfpano.js
-          node source/tests/test_gfpano.js
-          node --check source/assets/gfday.js
-          node --check source/assets/gfchart.js
+          node --check app/assets/gfnow.js
+          node app/tests/test_gfnow.js
+          node --check app/assets/gfpano.js
+          node app/tests/test_gfpano.js
+          node app/tests/test_gfhist.js
+          python3 -I app/tests/test_fill_gaps.py
+          node --check app/assets/gfpulse.js
+          node app/tests/test_gfpulse.js
+          node --check app/assets/gfscene.js
+          node app/tests/test_gfscene.js
+          node app/tests/test_gfdatagap.js
+          node --check app/assets/gfoutlook.js
+          node app/tests/test_gfoutlook.js
+          node --check app/assets/gfday.js
+          node --check app/assets/gfchart.js
 
       - name: A meglévő historikus adatok beolvasása (v2 data ág, csak olvasás)
         run: |
@@ -51,19 +60,19 @@ jobs:
           mkdir -p dist
           # Az eredeti HTML/CSS/JS/SVG, földrajzi és erőművi geometria megőrzése.
           # A Python-gyűjtők és a v2 GitHub Actions workflow-k nem kerülnek az előnézetbe.
-          rsync -a source/ dist/ \
-            --exclude='.git/' --exclude='.github/' \
+          rsync -a app/ dist/ \
+            --exclude='.git/' --exclude='.github/' --exclude='__pycache__/' \
             --exclude='tests/' --exclude='scripts/' \
             --exclude='data-src/' --exclude='deploy/' --exclude='docs/' \
             --exclude='*.py' --exclude='*.sh' --exclude='requirements.txt' \
-            --exclude='README.md'
+            --exclude='README.md' --exclude='AGENTS.md' --exclude='HANDOFF-PARALLEL.md' --exclude='PROGRESS.md'
           # Az eredeti v2 'data' ágában gyűjtött historikus és időjárási tár.
           for f in history.json gas.json wxgrid.json aszaly.json aszaly-oras.json aszaly-hist.json; do
             if [[ -s "stored/$f" ]]; then cp "stored/$f" "dist/$f"; fi
           done
           if [[ -d stored/hist ]]; then
             cp -a stored/hist dist/hist
-            python3 source/scripts/prune_hist.py dist/hist
+            python3 app/scripts/prune_hist.py dist/hist
           fi
           if [[ -d stored/wx ]]; then cp -a stored/wx dist/wx; fi
 
@@ -72,9 +81,13 @@ jobs:
         run: |
           set -euo pipefail
           base="https://szokesandor1986.github.io/GridFlow-Analytics-v2"
+          # Az éppen közzétett v3 mérnöki fájlja: ha a friss példányból adatsor hiányzik, innen pótoljuk (fill_gaps.py).
+          mkdir -p prev
+          curl -fsSL --retry 2 --connect-timeout 10 --max-time 45 \
+            "https://szokesandor1986.github.io/GridFlow-Analytics-v3/engineer.json" -o prev/engineer.json || rm -f prev/engineer.json
           for f in data.json engineer.json engineer-status.json europe.json countries.json \
                    frequency.json weather.json hupx.json hupx_probe.json \
-                   jao_probe.json jao_core.json status.json installed-hu.json; do
+                   jao_probe.json jao_core.json status.json installed-hu.json outlook.json; do
             if curl -fsSL --retry 2 --connect-timeout 10 --max-time 45 \
               "$base/$f" -o "dist/$f"; then
               echo "Átvéve: $f"
@@ -87,17 +100,20 @@ jobs:
           test -s dist/data.json || { echo "::error::Az eredeti oldal data.json állománya nem elérhető."; exit 1; }
           test -s dist/engineer.json || { echo "::error::Az eredeti oldal engineer.json állománya nem elérhető."; exit 1; }
 
+      - name: Hiányzó mérnöki adatsorok pótlása (előző fájl, majd történeti tár)
+        run: python3 app/scripts/fill_gaps.py --engineer dist/engineer.json --prev prev/engineer.json --hist stored/hist
+
       - name: Meglévő adatvezérelt elemzési oldalak felépítése
         shell: bash
         run: |
           set -euo pipefail
           if [[ -s dist/history.json ]]; then
-            python3 source/publish.py --history dist/history.json --out dist/elemzesek
+            python3 app/publish.py --history dist/history.json --out dist/elemzesek
           else
             echo "Nincs history.json; az elemzesek/ oldalhoz nincs elegendő adat."
           fi
           touch dist/.nojekyll
-          printf 'GridFlow preview – v2 development/gridflow-visual, existing v2 data only\n' > dist/preview-source.txt
+          printf 'GridFlow Analytics v3\nsource=%s\ndata=%s\n' "$GITHUB_SHA" "$(git -C stored rev-parse HEAD)" > dist/preview-source.txt
           test -s dist/index.html
           test -s dist/assets/gfmap.js
           test -s dist/assets/gfgrid-hu.js
@@ -109,54 +125,35 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
           python3 -m http.server 8765 --directory dist > /tmp/gridflow-http.log 2>&1 &
-          node <<'JS'
-          const {chromium}=require('playwright');
-          (async()=>{
-            const browser=await chromium.launch({headless:true});
-            try {
-              for(const width of [1440,390]) for(const theme of ['dark','light']){
-                const page=await browser.newPage({viewport:{width,height:900}});
-                await page.addInitScript(theme=>localStorage.setItem('gf-theme',theme),theme);
-                const errors=[];
-                page.on('pageerror',e=>errors.push(e.message));
-                await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
-                await page.locator('#nowDayPower svg').first().waitFor({timeout:60000});
-                for(const id of ['nowMap','dtPano','nowDetail','nowMix','nowDayPrice','nowRelations','nowWatch']){
-                  if(await page.locator('.now #'+id).count()!==1)throw Error('Missing or duplicated dashboard element: '+id);
-                }
-                await page.locator('.now-detail summary').click();
-                if(!await page.locator('#nowDetail').isVisible())throw Error('Details did not open');
-                await page.locator('.now-more summary').click();
-                if(!await page.locator('#nowMix').isVisible())throw Error('Technology details did not open');
-                if(await page.locator('html').getAttribute('data-theme')!==theme)throw Error('Theme mismatch: '+theme);
-                const select=page.locator('#nowDaySelect');
-                const original=await select.inputValue();
-                if(await select.locator('option').count()>1){await select.selectOption({index:(await select.locator('option').first().getAttribute('value'))===original?1:0});await page.locator('#nowDayPower svg').first().waitFor();await select.selectOption(original);if(await select.inputValue()!==original)throw Error('Day restoration failed');}
-                await page.locator('.now-detail summary').click();
-                await page.locator('.now-more summary').click();
-                await page.evaluate(()=>window.scrollTo(0,0));
-                await page.screenshot({path:'gridflow-'+width+'-'+theme+'.png',fullPage:true,animations:'disabled'});
-                if(errors.length)throw Error(errors.join('\n'));
-                await page.close();
-              }
-            } finally {await browser.close();}
-          })().catch(e=>{console.error(e);process.exit(1)});
-          JS
+          sleep 2
+          # A teljes ellenőrzés az app/tests/preview_audit.js-ben van (helyben is futtatható). Minden méret/téma párra menti
+          # a képernyőképet és a konzolnaplót, hibánál a hiba pillanatának képét és az árpanel HTML-jét is.
+          node app/tests/preview_audit.js --base http://127.0.0.1:8765/ --out gridflow-audit
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: gridflow-browser-audit
-          path: gridflow-*.png
+          path: |
+            gridflow-audit/
+            /tmp/gridflow-http.log
           if-no-files-found: ignore
 
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
-      - name: Wait for Pages artifact metadata propagation (stage 04F)
-        run: sleep 20
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/development/v3-source-port'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: GridFlow v3 előnézet publikálása
         id: deployment
         uses: actions/deploy-pages@v4

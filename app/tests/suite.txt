@@ -1,0 +1,118 @@
+# GridFlow tesztlista: az EGYETLEN hely, ahol a tesztek csoportba sorolása él (10/H).
+# A helyi futtató (scripts/run_tests.sh) és a GitHub CI (.github/workflows/v3-review-tests.yml) ugyanezt a fájlt használja,
+# a tests/test_suite_manifest.py pedig bukik, ha egy teszt kimarad vagy a CI saját listát kezd vezetni.
+#
+# Sor:  csoport  fájl  [# megjegyzés / indok]
+#
+# csoport:
+#   offline   hálózat és böngésző nélkül fut (.py: python -I, .js: node). Alap futtatás: bash scripts/run_tests.sh
+#             (--node: csak a node fájlok; ez a CI "javascript" jobja). CI: "full-offline-suite" job.
+#   browser   önálló Playwright-teszt, saját szervert indít. Futtatás: bash scripts/run_tests.sh --browser. CI: "single-page-browser" job.
+#   ci-yaml   a parancssora a workflow-ban él (serve_demo.py + URL, vagy saját lépés); a manifest-teszt ellenőrzi a hivatkozást.
+#   excluded  ismerten hibás vagy nem futtatható; a megjegyzés (indok) kötelező. Kézzel: python -I <fájl>
+
+# --- offline: a korábbi run_tests.sh sorrendjében, utána a 10/H-ban felvettek
+offline   tests/test_collector.py
+offline   tests/test_freq.py
+offline   tests/test_energycharts.py
+offline   tests/test_hupx.py
+offline   tests/test_ovf.py
+offline   tests/test_gfovf.js
+offline   tests/test_gfscheme.js
+offline   tests/test_gfexplain.js
+offline   tests/test_gfplant.js
+offline   tests/test_jao.py
+offline   tests/test_jao_core.py
+offline   tests/test_weather.py
+offline   tests/test_wxgrid.py
+offline   tests/test_publish.py
+offline   tests/test_site.py
+offline   tests/test_plants.py
+offline   tests/test_tokens.py
+offline   tests/test_gfplants.js
+offline   tests/test_gfhome.js
+offline   tests/test_gfquality.js
+offline   tests/test_gfday.js
+offline   tests/test_gfwx.js
+offline   tests/test_wxhist.py
+offline   tests/test_status.py
+offline   tests/test_fill_gaps.py
+offline   tests/test_gentle.py
+offline   tests/test_outlook.py
+offline   tests/test_gfpulse.js
+offline   tests/test_gfoutlook.js
+offline   tests/test_gfdatagap.js
+offline   tests/test_gfscene.js
+offline   tests/test_collector_errors.py
+offline   tests/test_inertia.py
+offline   tests/test_fingrid.py
+offline   tests/test_gfinertia.js
+offline   tests/test_gfhist.js
+offline   tests/test_gfhomefb.js
+offline   tests/test_gfan.js
+offline   tests/test_gfmap.js
+offline   tests/test_gffield.js
+offline   tests/test_gfwx3.js
+offline   tests/test_gfgas3.js
+offline   tests/test_gfgaslink.js
+offline   tests/test_gfmarket3.js
+offline   tests/test_gasbuild.py
+offline   tests/test_gfplants3.js
+offline   tests/test_gffresh.js
+offline   tests/test_gfoutage.js
+offline   tests/test_gfcnec.js
+offline   tests/test_gftour.js
+offline   tests/test_gfsecdata.js
+offline   tests/test_gfpano.js
+offline   tests/test_gfmotion.js
+offline   tests/test_entsoe_pdf.py
+offline   tests/test_gfnow.js
+offline   tests/test_gfsystem.js
+offline   tests/test_gfsankey.js
+offline   tests/test_gfalert.js
+offline   tests/test_gfiso.js
+offline   tests/test_gfblock.js
+offline   tests/test_gfplant_en.js
+offline   tests/test_gfsolarday.js
+offline   tests/test_gfrendszer.js
+offline   tests/test_gfhero.js
+offline   tests/test_gfiso_ccgt_flow.js
+offline   tests/test_gfiso_ccgt_detailed.js
+offline   tests/test_gfiso_motion.js
+offline   tests/test_gfiso_parameters.js
+offline   tests/test_map_replay.js
+offline   tests/test_gfnetsearch.js
+offline   tests/test_i18n_realdata.js
+offline   tests/test_language_coverage.js
+# --- offline: korábban nem futtatott (CI csak a .js-eket futtatta); 10/H-ban felvéve, mind zöld
+offline   tests/test_a11y_table_language.js
+offline   tests/test_demo_query.js
+offline   tests/test_gfcap.js
+offline   tests/test_gfi18n.js
+offline   tests/test_gflag.js
+offline   tests/test_gfstress.js
+offline   tests/test_language_switch.js
+offline   tests/test_market_ovf_language.js
+offline   tests/test_reading_position.js
+offline   tests/test_balancing.py
+offline   tests/test_gas.py
+offline   tests/test_hist.py
+offline   tests/test_history.py
+offline   tests/test_suite_manifest.py
+
+# --- browser (Playwright, saját szerver)
+browser   tests/test_spa.py        # egyoldalas szerkezet; három ISMERT tervezési eltérés a fájl KNOWN listájában
+browser   tests/test_historikus.py
+browser   tests/test_pages.py      # mind a különálló oldalak; ISMERT tervezési eltérések a fájl KNOWN listájában (10/I.4)
+
+# --- ci-yaml: a workflow-ban futnak
+ci-yaml   tests/browser_gridflow.py   # CI job: browser (saját lépés)
+ci-yaml   tests/browser_gfiso.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_gfsolarday.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_gfrendszer.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_gfhero.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_gfoutlook.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_gftour.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_map_replay.py   # CI job: engineering-browser (matrix)
+
+# --- excluded (csak indokkal kerülhet ide teszt; kézzel futtatható: python -I <fájl>)

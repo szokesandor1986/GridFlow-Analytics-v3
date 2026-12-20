@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Az automatikus tesztek futtatója. A tesztek listája EGYETLEN helyen él: tests/suite.txt (csoportok és indokok).
+# Új teszt felvétele: oda írjuk, nem ebbe a fájlba és nem a workflow-ba (a tests/test_suite_manifest.py ezt ellenőrzi).
+#
+#   bash scripts/run_tests.sh              offline csoport (python -I és node; hálózat és böngésző nélkül)
+#   bash scripts/run_tests.sh --node       az offline csoport csak node fájljai (nem kell hozzá Python-csomag)
+#   bash scripts/run_tests.sh --browser    önálló Playwright-tesztek (saját szervert indítanak)
+#   bash scripts/run_tests.sh --all        offline + browser
+#
+# Nem áll meg az első hibánál: minden tesztet lefuttat, a végén kiírja a bukókat, és 1-gyel lép ki, ha volt bukás.
+set -u
+cd "$(dirname "$0")/.."
+
+mode="offline"
+case "${1:-}" in
+  "" ) ;;
+  --node ) mode="node" ;;
+  --browser ) mode="browser" ;;
+  --all ) mode="all" ;;
+  * ) echo "ismeretlen kapcsoló: $1 (használat: run_tests.sh [--node|--browser|--all])" >&2; exit 2 ;;
+esac
+
+# A suite.txt sorai: csoport fájl [# megjegyzés]. A megjegyzést és az üres sorokat kihagyjuk.
+select_files() {
+  awk -v want="$1" '$0 !~ /^[[:space:]]*(#|$)/ && $1 == want { print $2 }' tests/suite.txt
+}
+
+case "$mode" in
+  offline ) files="$(select_files offline)" ;;
+  node )    files="$(select_files offline | grep '\.js$' || true)" ;;
+  browser ) files="$(select_files browser)" ;;
+  all )     files="$(select_files offline; select_files browser)" ;;
+esac
+
+if [ -z "$files" ]; then
+  echo "HIBA: a tests/suite.txt nem ad futtatandó tesztet ($mode)" >&2
+  exit 2
+fi
+
+failed=()
+count=0
+for f in $files; do
+  count=$((count + 1))
+  [ -f "$f" ] || { echo "HIBA: hiányzik a fájl: $f"; failed+=("$f (hiányzik)"); continue; }
+  case "$f" in
+    *.py ) cmd=(python -I "$f") ;;
+    *.js ) cmd=(node "$f") ;;
+    * )    echo "HIBA: ismeretlen típus: $f"; failed+=("$f (ismeretlen típus)"); continue ;;
+  esac
+  [ -n "${GITHUB_ACTIONS:-}" ] && echo "::group::$f"
+  echo ">>> ${cmd[*]}"
+  if ! "${cmd[@]}"; then
+    failed+=("$f")
+    [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error::$f elbukott"
+  fi
+  [ -n "${GITHUB_ACTIONS:-}" ] && echo "::endgroup::"
+done
+
+echo
+if [ "${#failed[@]}" -eq 0 ]; then
+  echo "MINDEN TESZT ZÖLD ($count fájl, csoport: $mode)"
+  exit 0
+fi
+echo "${#failed[@]} / $count TESZT BUKOTT (csoport: $mode):"
+printf '  - %s\n' "${failed[@]}"
+exit 1

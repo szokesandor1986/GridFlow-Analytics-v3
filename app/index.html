@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="hu" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GridFlow Analytics – a magyar villamosenergia-rendszer most</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Cpath d='M5 20h6l3-9 4 13 3-8h6' fill='none' stroke='%238fb3d6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://szokesandor1986.github.io/GridFlow-Analytics-v2/">
+<meta name="theme-color" content="#0d1117">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:site_name" content="GridFlow Analytics">
+<meta property="og:title" content="GridFlow Analytics – a magyar villamosenergia-rendszer most">
+<meta property="og:description" content="Független, nem hivatalos elemzések nyilvános adatokból: termelés, fogyasztás, határáramlás, erőművek, piac, időjárás és földgáz.">
+<meta property="og:url" content="https://szokesandor1986.github.io/GridFlow-Analytics-v2/">
+<meta property="og:image" content="https://szokesandor1986.github.io/GridFlow-Analytics-v2/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GridFlow Analytics: a magyar villamosenergia-rendszer most">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Független, adatvezérelt elemzőplatform a magyar villamosenergia-rendszerről: a rendszer mostani állapota, az erőművek egyenként, a piac és a határok, az időjárás és a földgáz.">
+<script>window.__GF_SPA = true;</script>
+<link rel="stylesheet" href="assets/gf.css">
+<link rel="stylesheet" href="assets/gfspa.css">
+<link rel="stylesheet" href="assets/gfv3.css">
+<link rel="stylesheet" href="assets/gfdash.css">
+<link rel="stylesheet" href="assets/gfx.css">
+<link rel="stylesheet" href="assets/gftour.css">
+<script src="assets/gf.js"></script>
+<script src="assets/gfquality.js"></script>
+<script src="assets/gfi18n.js" defer></script>
+<script>try { if (!localStorage.getItem("gf-theme")) document.documentElement.setAttribute("data-theme", "dark"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }</script>
+<script src="assets/gfmotion.js"></script>
+<script src="assets/gfchart.js"></script>
+<script src="assets/gfpub.js"></script>
+<script src="assets/gfhist.js"></script>
+<script src="assets/gfhistory-compare.js" defer></script>
+<script src="assets/gfhomefb.js"></script>
+<script src="assets/gfday.js"></script>
+<script src="assets/gfstage.js"></script>
+<script src="assets/gfan.js"></script>
+<script src="assets/gfhome.js"></script>
+<script src="assets/gfplants.js"></script>
+<script src="assets/gfcap.js"></script>
+<script src="assets/gfalert.js"></script>
+<script src="assets/gfsystem.js"></script>
+<script src="assets/gfsankey.js"></script>
+<script src="assets/gfwx.js"></script>
+<script src="assets/gfwxchart.js"></script>
+<script src="assets/gfovf.js"></script>
+<script src="assets/gfscheme.js"></script>
+<script src="assets/gfexplain.js"></script>
+<script src="assets/gfexplain-scenes.js"></script>
+<script src="assets/gfplant-en.js"></script>
+<script src="assets/gfplant-i18n.js"></script>
+<script src="assets/gfplant.js"></script>
+<script src="assets/gftour.js"></script>
+<script src="assets/gftour-hydro.js"></script>
+<script src="assets/gftour-ccgt.js"></script>
+<script src="assets/gftour-nuclear.js"></script>
+<script src="assets/gftour-solar.js"></script>
+<script src="assets/gftour-substation.js"></script>
+<script src="assets/gftour-battery.js"></script>
+<script src="assets/gfplant-scenes.js"></script>
+<script src="assets/gfplant-scenes2.js"></script>
+<script src="assets/gfplant-scenes3.js"></script>
+<script src="assets/gfplant-ke.js"></script>
+<script src="assets/gfstress.js"></script>
+<script src="assets/gfinertia.js"></script>
+<script src="assets/gfmap-hu.js"></script>
+<script src="assets/gfmap.js"></script>
+<script src="assets/gffield.js"></script>
+<script src="assets/gfwxmap.js"></script>
+<script src="assets/gfwx3.js"></script>
+<script src="assets/gfgrid-gas.js"></script>
+<script src="assets/gfgaslink.js"></script>
+<script src="assets/gfgas3.js"></script>
+<script src="assets/gfmarket3.js"></script>
+<script src="assets/gfplants3.js"></script>
+<script src="assets/gfpano.js"></script>
+<script src="assets/gfoutage.js"></script>
+<script src="assets/gfcnec.js"></script>
+<link rel="stylesheet" href="assets/gfnetwork-inspector.css">
+<link rel="stylesheet" href="assets/gfsolarday.css">
+<link rel="stylesheet" href="assets/gfrendszer.css">
+<link rel="stylesheet" href="assets/gfhero.css">
+<link rel="stylesheet" href="assets/gfoutlook.css">
+<script src="assets/gfoutlook.js" defer></script>
+<script src="assets/gfnetwork-inspector.js"></script>
+<script src="assets/gfnetwork-modes.js"></script>
+<script src="assets/gfiso-substation.js"></script>
+<script src="assets/gfiso-core.js"></script>
+<script src="assets/gfiso-motion.js"></script>
+<script src="assets/gfiso-ccgt.js"></script>
+<script src="assets/gfiso-ccgt-detailed.js"></script>
+<script src="assets/gfiso-ccgt-flow.js"></script>
+<script src="assets/gfiso-pwr.js"></script>
+<script src="assets/gfiso-wind.js"></script>
+<script src="assets/gfiso-solar.js"></script>
+<script src="assets/gfiso-bess.js"></script>
+<script src="assets/gfiso-hydro.js"></script>
+<script src="assets/gfsolarday.js"></script>
+<script src="assets/gfrendszer.js"></script>
+<script src="assets/gfhero.js"></script>
+<script src="assets/gfengineering.js"></script>
+<script src="assets/gfmap-replay.js"></script>
+<link rel="stylesheet" href="assets/gfscene.css">
+<script src="assets/gfscene.js"></script>
+<script src="assets/gfnow.js"></script>
+<link rel="stylesheet" href="assets/gfpulse.css">
+<script src="assets/gfpulse.js"></script>
+<script src="assets/gfspa.js"></script>
+<script src="assets/gfreading.js"></script>
+</head>
+<body data-section="spa" data-page="index.html" data-static>
+<a class="skip" href="#most">Ugrás a tartalomra</a>
+<header class="site spa-head">
+  <div class="gfbar">
+    <a class="brand" href="#most" aria-label="GridFlow Analytics – az oldal teteje">
+      <svg class="logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 20h6l3-9 4 13 3-8h6" fill="none" stroke="var(--turq)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="bt"><span class="bn">GridFlow Analytics</span><span class="bs">Safety first. Power always.</span></span>
+    </a>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="gf-menu">Menü</button>
+    <nav class="mainnav" id="gf-menu" aria-label="Fejezetek">
+      <ul>
+        <li><a href="#most">Áttekintés</a></li>
+        <li><a href="#halozat">Hálózat</a></li>
+        <li><a href="#eromuvek">Erőművek</a></li>
+        <li><a href="#piac">Piac és határok</a></li>
+        <li><a href="#europa">Európa</a></li>
+        <li><a href="#idojaras">Időjárás</a></li>
+        <li><a href="#gaz">Földgáz</a></li>
+        <li><a href="#elemzesek">Elemzések</a></li>
+        <li><a href="#adattar">Adattár</a></li>
+        <li><a href="#modszertan">Módszertan</a></li>
+        <li><a href="#forgotomeg">Forgó tömeg</a></li>
+      </ul>
+    </nav>
+    <span class="hdr-live" id="hdrLive" aria-live="off"></span>
+    <span class="gftools"><button type="button" class="themebtn" id="themeBtn">Téma: sötét</button> <button type="button" class="themebtn" id="gfLangBtn" aria-label="Switch to English (partial translation)">EN</button></span>
+  </div>
+</header>
+<p id="gfLangNote" lang="en" hidden style="margin:8px auto;padding:0 12px;max-width:1240px;font-size:.85rem">English preview: some technical content and charts are still in Hungarian.</p>
+
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Kiegyenlítő energia</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav><p class="nsmsg">Az elemzőplatform JavaScripttel működik. Az egyedi elemzések: <a href="adatelemzesek/napenergia-es-arak.html">napenergia és árak</a>, <a href="adatelemzesek/nap-es-szel.html">nap és szél</a>, <a href="adatelemzesek/importfuggoseg-2020-2026.html">importfüggőség</a>, <a href="adatelemzesek/termelesi-mix-2020-2026.html">termelési mix</a>. Az adatforrások és a módszertan: <a href="modszertan.html?modul=1">Módszertan</a>.</p></noscript>
+<noscript><ul><li><a href="elemzesek/importfuggoseg.html">Importfüggőség</a></li><li><a href="elemzesek/napenergia-reszarany.html">Napenergia részaránya</a></li><li><a href="elemzesek/napenergia-es-esti-rampa.html">Napenergia és esti rámpa</a></li><li><a href="elemzesek/negativ-arak.html">Negatív HUPX-árak</a></li><li><a href="elemzesek/szomszedos-zonak-arai.html">Szomszédos zónák árai</a></li><li><a href="elemzesek/termelesi-mix.html">Termelési mix átalakulása</a></li><li><a href="elemzesek/megujulok-es-szabalyozas.html">Megújulók és szabályozás</a></li><li><a href="elemzesek/kiesesek-es-importigeny.html">Kiesések és importigény</a></li><li><a href="elemzesek/co2-intenzitas.html">CO₂-intenzitás</a></li><li><a href="elemzesek/szezonalis-trendek.html">Szezonális trendek</a></li></ul></noscript>
+
+<main id="main" tabindex="-1" class="spa">
+  <div id="demoBanner"></div>
+
+  <section id="most" class="spa-sec spa-now" aria-label="A magyar villamosenergia-rendszer most">
+    <div id="nowHost"><div id="integrated-map"></div><p class="hint">A rendszerállapot betöltése…</p></div>
+
+  </section>
+
+  <section id="halozat" class="spa-sec" aria-labelledby="h-halozat">
+    <header class="sec-head"><h2 id="h-halozat">Hálózat</h2><p class="sec-sub">Hogyan tartja egyensúlyban a rendszer a termelést és a fogyasztást, és mi történik, ha ez megbillen.</p></header>
+    <nav class="hubjump" aria-label="Hálózati nézetek"><a href="#integrated-map">Integrált térkép</a><a href="#net">Kiesések és korlátozások</a><a href="#forgotomeg">Forgó tömeg</a></nav>
+    <div class="mod" data-notitle data-only="#skCard" data-src="rendszerkep.html"><p class="hint">Az energiamérleg betöltése…</p></div>
+    <div class="mod" id="napigorbek" data-notitle data-hide="#kpis,#nowhint" data-src="fooldal.html"><p class="hint">A napi görbék betöltése…</p></div>
+    <details class="mod-fold"><summary>Részletes rendszerállapot<small>termelés, fogyasztás, frekvencia, határáramlás, egyensúly</small></summary>
+      <div class="mod" data-notitle data-hide="#snap,#cUnits,#cOut,#cHupx" data-nav data-src="muszaki.html"></div></details>
+    <details class="mod-fold"><summary>Hogyan működik az egyensúly és a frekvencia?<small>lépésenként</small></summary><div class="mod" data-notitle data-only="#x_balance" data-src="magyarazo.html"></div></details>
+    <details class="mod-fold"><summary>Kiegyenlítő energia és Stresszradar<small>aFRR, mFRR, eltérési ár, és hol áll ez a korábbi napokhoz képest</small></summary><div class="mod" data-notitle data-src="stresszradar.html"></div></details>
+    <header class="sub-head"><h3>Kiesések és korlátozások</h3></header>
+    <div class="net" id="net">
+      <aside class="net-side" id="netSide">
+        <div class="net-ctl" id="netCtl" role="group" aria-label="A térkép rétegei">
+          <button type="button" data-ly="plants" aria-pressed="true">Erőmű-kiesések</button>
+          <button type="button" data-ly="flows" aria-pressed="true">Határ-kiesések</button>
+          <button type="button" data-ly="cnec" aria-pressed="true">Korlátozó elemek</button>
+        </div>
+        <div class="net-map" id="netMap"></div>
+        <ul class="net-key" aria-label="Jelmagyarázat">
+          <li><i class="nk nk-t"></i>szűk (a RAM az Fmax kevesebb mint fele)</li>
+          <li><i class="nk nk-m"></i>közepes</li>
+          <li><i class="nk nk-l"></i>tágabb</li>
+          <li><i class="nk nk-u"></i>nem tervezett határ-kiesés</li>
+          <li><i class="nk nk-p"></i>tervezett határ-kiesés</li>
+        </ul>
+        <p class="ou-mapnote" id="netNote"></p>
+        <div class="cn-dw net-detail" id="netDetail" aria-live="polite"><p class="cn-hint">Kattints egy korlátozó elemre (színes vonal) a térképen vagy a listában: itt látod a részleteit.</p></div>
+      </aside>
+      <div class="net-main">
+        <header class="sub-head"><h4>Korlátozó hálózati elemek</h4><p class="sec-sub">A színek a JAO Core másnapi piaci kapacitásának RAM/Fmax arányát jelzik. A mért vezetékterhelés külön mennyiség.</p></header>
+        <div id="cnHost" class="cn"><p class="hint">A korlátozó elemek betöltése…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="eromuvek" class="spa-sec" aria-labelledby="h-eromuvek">
+    <header class="sec-head"><h2 id="h-eromuvek">Erőművek</h2><p class="sec-sub">Minden erőműtípus egy térképen: ki termel most, mennyit, és mit tudunk az egységeiről.</p></header>
+    <nav class="hubjump" aria-label="Erőművi nézetek"><a href="#plant-production">Termelési adatok</a><a href="#outHost">Közölt kiesések</a><a href="#engHead">Működési sémák</a></nav>
+    <details class="mod-fold" id="plant-production"><summary>Termelés típusonként és egységenként<small>diagramok, termelő egységek</small></summary>
+      <div class="mod" data-notitle data-only="#cTech,#cTime,#cInst" data-src="eromuvek.html"></div>
+      <div class="mod" data-notitle data-only="#cUnits" data-src="muszaki.html"></div></details>
+    <div id="pvHost"><p class="hint">Az erőművek betöltése…</p></div>
+    <header class="sub-head" id="engHead"><h3>Erőműtípusok működése</h3><p class="sec-sub">A sémarajz az egész berendezést mutatja. A végigvezetett nézet a fő elemeket és az energia útját járja végig. Az ábrák működési elveket szemléltetnek.</p></header>
+    <div id="engHost" class="panel eng-host" data-gf-engineering></div>
+    <header class="sub-head"><h3>Közölt kiesések</h3><p class="sec-sub">ENTSO-E és HUPX: tervezett és nem tervezett kapacitáskiesések, várható visszatérés.</p></header>
+    <div id="outHost" class="ou"><p class="hint">A kiesések betöltése…</p></div>
+
+  </section>
+
+  <section id="piac" class="spa-sec" aria-labelledby="h-piac">
+    <header class="sec-head"><h2 id="h-piac">Piac és határok</h2><p class="sec-sub">Mennyibe kerül a villamos energia Magyarországon és a szomszédos zónákban, és mennyi lép át a határokon.</p></header>
+    <nav class="hubjump" aria-label="Piaci nézetek"><a href="#europa">Európai piac</a></nav>
+    <div id="piacHu">
+    <header class="sub-head"><h3>Day-ahead ár Európában és a magyar határokon</h3></header>
+    <div id="prHost"><p class="hint">Az árak betöltése…</p></div>
+    <section id="gfPriceCal" data-i18n-ignore hidden></section>
+    <details class="mod-fold"><summary>Határkeresztező áramlások részletesen<small>határonként, egyvonalas séma</small></summary>
+      <div class="mod" data-notitle data-hide="#heroCard,#cHuPrice,#schCard" data-src="hatarok.html"></div></details>
+    <details class="mod-fold"><summary>Nemzetközi összehasonlítás<small>országok táblázata és rangsora</small></summary><div class="mod" data-notitle data-src="nemzetkozi.html"></div></details>
+    <section id="gfOutlook" data-i18n-ignore hidden></section>
+    </div>
+  </section>
+
+  <section id="europa" class="spa-sec" aria-labelledby="h-europa">
+    <header class="sec-head"><h2 id="h-europa">Európa</h2><p class="sec-sub">Árak, határáramlások és termelési szerkezet az európai villamosenergia-piacon.</p></header>
+    <div id="piacEu">
+      <div class="mod" data-notitle data-nav="full" data-src="europa.html"><p class="hint">Az európai nézet betöltése…</p></div>
+    </div>
+  </section>
+
+  <section id="idojaras" class="spa-sec" aria-labelledby="h-idojaras">
+    <header class="sec-head"><h2 id="h-idojaras">Időjárás</h2><p class="sec-sub">Az időjárás befolyásolja a szél- és napenergia-termelést, valamint a villamosenergia-fogyasztást. Válassz réteget, húzd az időcsúszkát, kattints egy helyre a térképen.</p></header>
+    <div id="wxHost"><p class="hint">Az időjárás-térkép betöltése…</p></div>
+    <details class="mod-fold"><summary>Időjárás, termelés és fogyasztás együtt<small>hőmérséklet, napsugárzás, szél a mért termeléssel</small></summary><div class="mod" data-notitle data-nav data-src="idojaras.html"></div></details>
+    <div id="aszaly"><details class="mod-fold"><summary>Aszály és talajnedvesség<small>OVF állomások</small></summary><div class="mod" data-notitle data-nav data-src="aszaly.html"></div></details></div>
+  </section>
+
+  <section id="gaz" class="spa-sec" aria-labelledby="h-gaz">
+    <header class="sec-head"><h2 id="h-gaz">Földgáz</h2><p class="sec-sub">A földgáz a szabályozható villamosenergia-termelés és a fűtés fontos energiahordozója: tározók, határpontok és a hazai vezetékrendszer.</p></header>
+    <div id="gzHost"><p class="hint">A gázadatok betöltése…</p></div>
+    <header class="sub-head"><h3>Kiesések a gázrendszerben</h3><p class="sec-sub">Tárolók, besajtolási és kitermelési kapacitások: mi nem elérhető a HUPX REMIT-közlései szerint.</p></header>
+    <div id="gzOutHost" class="ou"><p class="hint">A gázrendszeri kiesések betöltése…</p></div>
+    <details class="mod-fold"><summary>Földgáz részletesen: tározók, áramlások, a rendszer sémája<small>GIE AGSI+, ENTSOG, ALSI</small></summary><div class="mod" data-notitle data-nav data-src="foldgaz.html"></div></details>
+  </section>
+
+  <section id="elemzesek" class="spa-sec" aria-labelledby="h-elemzesek">
+    <header class="sec-head"><h2 id="h-elemzesek">Elemzések</h2><p class="sec-sub">Konkrét kérdések, valódi adatokból számolt válaszokkal.</p></header>
+    <div class="mod" data-src="elemzesek.html"><p class="hint">Az elemzések betöltése…</p></div>
+    <div class="reader" id="anReader" hidden aria-live="polite"></div>
+  </section>
+
+  <section id="adattar" class="spa-sec" aria-labelledby="h-adattar">
+    <header class="sec-head"><h2 id="h-adattar">Adattár</h2><p class="sec-sub">Időszak, felbontás, összehasonlítás és letöltés.</p></header>
+    <nav class="hubjump" aria-label="Adattári nézetek"><a href="#archive-browser">Historikus adatböngésző</a><a href="#gfHistoryCompare">Éves árprofilok</a></nav>
+    <div id="archive-browser"><div class="mod" data-src="historikus.html"><p class="hint">A historikus adatok betöltése…</p></div></div>
+    <section class="panel" id="gfHistoryCompare" data-hero-after></section>
+  </section>
+
+  <section id="modszertan" class="spa-sec" aria-labelledby="h-modszertan">
+    <header class="sec-head"><h2 id="h-modszertan">Módszertan</h2><p class="sec-sub">Források, számítások és az adatok korlátai.</p></header>
+    <details class="mod-fold"><summary>Módszertan és adatforrások</summary><div class="mod" data-src="modszertan.html"></div></details>
+    <details class="mod-fold"><summary>Rólunk</summary><div class="mod" data-src="rolunk.html"></div></details>
+  </section>
+
+  <section id="forgotomeg" class="spa-sec" aria-labelledby="h-forgotomeg">
+    <header class="sec-head"><h2 id="h-forgotomeg">Forgó tömeg</h2><p class="sec-sub">A szinkrongépek forgórészeiben tárolt becsült energia és a frekvencia kezdeti változása hirtelen kiesés után.</p></header>
+    <div class="mod" data-notitle data-nav="full" data-src="forgotomeg.html"><p class="hint">A forgótömeg-becslés betöltése…</p></div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="gfin">
+    <p><b>GridFlow Analytics</b> – független, nem hivatalos, nem kereskedelmi elemzések a magyar villamosenergia-rendszerről. <i>Safety first. Power always.</i></p>
+    <p>Adatforrások: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ és ALSI, ENTSOG, HUPX, JAO Publication Tool, Országos Vízügyi Főigazgatóság (OVF) Aszálymonitoring, Global Power Plant Database. Térkép és erőművek: Natural Earth (közkincs), © OpenStreetMap contributors (ODbL), Wikidata (CC0). Az oldal tájékoztató jellegű, nem valós idejű, és nem hivatalos forrás. Oldalverzió: v3 · 2026-12-12.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var root0 = window;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var demo = new URLSearchParams(location.search).has("demo");
+  var KEY = "gf-theme", root = document.documentElement;
+  if (demo) $("#demoBanner").innerHTML = '<div class="banner demo" role="status"><b>DEMO ADAT</b> – szintetikus, nem valós mérés. A kitalált minta csak az oldal működését mutatja. <a href="' + location.pathname + '" style="color:inherit;text-decoration:underline;font-weight:600">Kilépés a valós adatokhoz</a></div>';
+
+  // téma: sötét az alap, a választás megmarad
+  var TXT = { dark: "Téma: sötét", light: "Téma: világos" };
+  function theme() { return root.getAttribute("data-theme") === "light" ? "light" : "dark"; }
+  var tb = $("#themeBtn"); tb.textContent = tb.title = TXT[theme()];
+  tb.addEventListener("click", function () {
+    var n = theme() === "dark" ? "light" : "dark"; root.setAttribute("data-theme", n);
+    try { localStorage.setItem(KEY, n); } catch (e) {}
+    tb.textContent = tb.title = TXT[n]; document.dispatchEvent(new Event("gf-theme"));
+  });
+
+  // a korábbi változat horgonyai: a régi hivatkozások az új fejezetekre mutatnak
+  var ALIAS = { rendszerallapot: "most", figyelo: "most", reszletes: "halozat", terkepek: "piac", magyarazo: "halozat", historikus: "adattar", tabPiacEu: "europa", tabPiacHu: "piac" };
+  function target(id) { return document.getElementById(id) ? id : (ALIAS[id] || null); }
+
+  // menü (mobilon összecsukható) és az aktuális fejezet jelölése
+  var tg = $(".menu-toggle"), menu = $("#gf-menu");
+  tg.addEventListener("click", function () { var o = tg.getAttribute("aria-expanded") === "true"; tg.setAttribute("aria-expanded", String(!o)); menu.classList.toggle("open", !o); });
+  var more = menu.querySelector(".nav-more details");
+  menu.addEventListener("click", function (e) { if (e.target.closest("a")) { tg.setAttribute("aria-expanded", "false"); menu.classList.remove("open"); if (more) more.open = false; } });
+  if (more) {
+    document.addEventListener("click", function (e) { if (more.open && !more.contains(e.target)) more.open = false; });
+    menu.addEventListener("keydown", function (e) { if (e.key === "Escape" && more.open) { more.open = false; more.querySelector("summary").focus(); } });
+  }
+  var links = Array.prototype.slice.call(menu.querySelectorAll("a"));
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function mark() {
+    var cur = 0, best = -Infinity;
+    var limit = Math.max(160, $("header.site").getBoundingClientRect().bottom + 24);
+    secs.forEach(function (s, i) {
+      if (!s) return;
+      var top = s.getBoundingClientRect().top;
+      if (top <= limit && top >= best) { best = top; cur = i; }
+    });
+    links.forEach(function (a, i) { if (i === cur) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+  }
+  var tick = false; window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; mark(); }); } }, { passive: true });
+  mark();
+  // a fejezetek betöltés közben nőnek: a jelölés görgetés nélkül is frissüljön (különben a betöltés előtti állapot ragad meg)
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; mark(); }); } }).observe(document.body);
+
+  // a menü tényleges magassága: a rögzített szűrősávok (időablak, ország) ez alatt tapadnak meg
+  function navH() { var h = $("header.site"); document.documentElement.style.setProperty("--nav-h", (h ? Math.ceil(h.getBoundingClientRect().height) : 64) + "px"); }
+  navH(); addEventListener("resize", navH); addEventListener("load", navH); if (window.ResizeObserver && $("header.site")) new ResizeObserver(navH).observe($("header.site"));
+
+  // modulok betöltése; fejezetre ugrásnál a cél moduljai azonnal betöltődnek
+  GFSpa.lazy(document);
+  GFSpa.tagSections(document);
+  // a fejezetek tartalma betöltés közben nő: amíg az olvasó nem görget, a célfejezet a helyén marad
+  var holdT = 0, holdRO = null, holdStop = null, readingStop = null;
+  function hold(el) {
+    if (holdStop) holdStop();
+    if (!window.ResizeObserver || !el) return;
+    var stop = function () { if (holdRO) holdRO.disconnect(); holdRO = null; holdStop = null; clearTimeout(holdT); ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { removeEventListener(t, stop); }); };
+    holdStop = stop;
+    holdRO = new ResizeObserver(function () {
+      el.scrollIntoView({ behavior: "instant", block: "start" });
+      mark();
+    });
+    holdRO.observe(document.body);
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (t) { addEventListener(t, stop, { passive: true, once: true }); });
+    holdT = setTimeout(stop, 5000);
+  }
+  document.addEventListener("gf-language-before", function () {
+    // Capture before translated content changes height. The reader may already
+    // be elsewhere than location.hash, so don't re-run jump() on language change.
+    if (holdStop) holdStop();
+    if (readingStop) readingStop();
+    readingStop = window.GFReading.preserve($("#main"), $("header.site"), mark);
+  });
+  function jump() {
+    var raw = location.hash.slice(1), id = raw && target(raw); if (!id) return;
+    var el = document.getElementById(id);
+    openFoldIn(el); GFSpa.ensure(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "instant", block: "start" });
+      mark();
+      hold(el);
+    }
+  }
+  // a célba ágyazott, még zárt rész (pl. #aszaly) a hivatkozásra kinyílik
+  // (a fejezet maga nem nyit meg semmit: csak a benne lévő, nem fejezet-szintű célt tartalmazó rész nyílik)
+  function openFoldIn(el) {
+    if (!el) return;
+    var f = el.closest("details.mod-fold");
+    if (!f && !el.matches("main > section[id]")) f = el.querySelector("details.mod-fold");
+    if (f && !f.open) f.open = true;
+  }
+  window.addEventListener("hashchange", jump); jump();
+  links.forEach(function (a) { a.addEventListener("click", function () { GFSpa.ensure(a.getAttribute("href").slice(1)); }); });
+  GFSpa.reader($("#elemzesek"), $("#anReader"));
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href^='#']"); if (!a) return;
+    var raw = a.getAttribute("href").slice(1), id = raw && target(raw); if (!id) return;
+    openFoldIn(document.getElementById(id)); GFSpa.ensure(id);
+    if (id !== raw) { e.preventDefault(); document.getElementById(id).scrollIntoView({ behavior: "smooth" }); }
+  });
+
+  // az új nézetek: kezdőképernyő, erőműnézet, árak térképen
+  function run(name, fn) { try { fn(); } catch (e) { if (window.console) console.error("[gf] " + name + ": ", e); var h = document.getElementById(name); if (h) h.innerHTML = '<p class="nodata" role="alert">Ez a rész most nem érhető el.</p>'; } }
+  run("nowHost", function () { GFNow.mount($("#nowHost")); });
+  run("pvHost", function () { GFPlants3.mount($("#pvHost")); });
+  run("wxHost", function () { GFWx3.mount($("#wxHost")); });
+  run("gzHost", function () { GFGas3.mount($("#gzHost")); });
+  // közös hálózati térkép: a kiesések és a korlátozó elemek ugyanazon a térképen
+  var netReady = new Promise(function (res) {
+    try {
+      var box = $("#netMap"), map = root0.GFMap && root0.GFMap.create && root0.GFMap.create(box, { label: "Kiesések és korlátozó hálózati elemek a magyar hálózati térképen", cities: false, counties: false, rivers: false, neighbours: true, zoomControls: true });
+      if (!map) { res(null); return; }
+      Promise.resolve(map.setGrid ? map.setGrid(true) : null).then(function () { try { map.setGridLevel("110", false); map.setGridLevel("220", false); } catch (e) {} res(map); }, function () { res(map); });
+      $("#netCtl").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-ly]"); if (!b) return;
+        var ly = b.getAttribute("data-ly"), on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(on)); map.layers[ly].style.display = on ? "" : "none";
+        map.__hide = map.__hide || {}; map.__hide[ly === "flows" ? "outtx" : ly] = !on;
+      });
+    } catch (e) { res(null); }
+  });
+  run("outHost", function () {
+    var host = $("#outHost"), gh = $("#gzOutHost");
+    Promise.all([GFPlants3.shared(), netReady]).then(function (a) {
+      var S = a[0], map = a[1];
+      GFOutage.mount(host, { E: S.E, X: S.X, P: S.P, nowMs: S.nowMs, map: map, mapNote: $("#netNote"), onSelectPlant: function (id) { GFSpa.ensure("eromuvek"); GFPlants3.requestSelect(id); var t = document.getElementById("eromuvek"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); } });
+      GFOutage.mountGas(gh, { E: S.E, X: S.X, nowMs: S.nowMs });
+    }).catch(function () { host.innerHTML = '<p class="nodata" role="alert">A kiesések most nem érhetők el.</p>'; gh.innerHTML = ""; });
+  });
+  run("cnHost", function () {
+    var host = $("#cnHost"), demo = /[?&]demo\b/.test(location.search);
+    Promise.all([GF.getJson(demo ? "demo-jao-core.json" : "jao_core.json").catch(function () { return null; }), netReady]).then(function (a) {
+      var J = a[0], map = a[1];
+      GFCnec.mount(host, { J: J, nowMs: demo && J && J.generated_utc ? Date.parse(J.generated_utc) : Date.now(), demo: demo, map: map, detail: $("#netDetail") });
+      if (!J) $("#net").classList.add("net-nocn");
+    });
+  });
+  run("prHost", function () { GFMarket3.mount($("#prHost")).then(function (okk) { if (!okk) GFNow.mountPrices($("#prHost")); }, function () { GFNow.mountPrices($("#prHost")); }); });
+})();
+</script>
+<script>
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-goto]"); if (!b || b.closest(".fold-nav[data-auto]")) return;
+  var t = document.getElementById(b.getAttribute("data-goto")); if (!t) return;
+  var rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  t.scrollIntoView({ behavior: rm ? "auto" : "smooth", block: "start" });
+});
+</script>
+</body>
+</html>

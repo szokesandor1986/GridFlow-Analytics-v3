@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#halozat");}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rendszerkép – a magyar villamosenergia-rendszer összetevői | GridFlow Analytics</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="A magyar villamosenergia-rendszer összetevői egyetlen műszaki ábrán: termelés technológiánként, átviteli és elosztóhálózat, fogyasztás, import és export, rendszeregyensúly, tárolás.">
+<link rel="stylesheet" href="assets/gf.css">
+<script src="assets/gf.js"></script>
+<script src="assets/gfquality.js"></script>
+<script src="assets/gfhomefb.js" defer></script>
+<script src="assets/gfplants.js" defer></script>
+<script src="assets/gfsystem.js" defer></script>
+<script src="assets/gfsankey.js" defer></script>
+<style>
+.rk-card{padding:18px 18px 14px}
+.sk-svg{display:block;width:100%;max-width:1100px;height:auto;margin:6px auto 0}
+.sk-link{fill:none;opacity:.4;transition:opacity .2s}
+.sk-hl .sk-link{opacity:.1}.sk-hl .sk-link.sk-on{opacity:.8}
+.sk-t{fill:var(--ink);font:500 13.5px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.sk-v{font-weight:700;font-variant-numeric:tabular-nums}
+.sk-bar{rx:2}
+.sk-mid{fill:var(--ink2);opacity:.5}
+.sk-midt{fill:var(--ink2);font:700 12px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.03em}
+.sk-node{cursor:default;outline:none}.sk-node:focus-visible .sk-bar{stroke:var(--ink);stroke-width:2}
+.sk-node:hover .sk-t,.sk-node:focus .sk-t{text-decoration:underline}
+#skCard h2{margin:0 0 4px;font-size:19px}
+#skCard .sub{margin:0 0 6px}
+.rk-svg{max-width:1100px;margin:0 auto}
+.rk-t{fill:var(--ink);font:500 14px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.rk-h{fill:var(--ink2);font-size:12px;font-weight:700;letter-spacing:.09em}
+.rk-n{font-size:14.5px;fill:var(--ink)}
+.rk-sm{font-size:12px}
+.rk-mu{fill:var(--muted)}
+.rk-v{font-size:21px;font-weight:700;fill:var(--ink);font-variant-numeric:tabular-nums}
+.rk-v2{font-size:16px;font-weight:700;fill:var(--ink);font-variant-numeric:tabular-nums}
+.rk-big{font-size:44px;font-weight:700;letter-spacing:-.02em;fill:var(--ink);font-variant-numeric:tabular-nums}
+.rk-bigm{font-size:34px;font-weight:700;letter-spacing:-.02em;fill:var(--ink);font-variant-numeric:tabular-nums}
+.rk-box{fill:var(--surface);stroke:var(--grid);stroke-width:1.2}
+.rk-box.rk-dash{fill:none;stroke:var(--muted);stroke-dasharray:5 5}
+.rk-bus{fill:var(--ink2)}
+.rk-tr{fill:none;stroke:var(--ink2);stroke-width:2}
+.rk-lane{stroke:var(--ink2);stroke-width:3;stroke-linecap:round}
+.rk-wire{fill:none;stroke:var(--grid);stroke-width:2}
+.rk-wire.rk-thin{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:3 5}
+.rk-pipe,.rk-run{fill:none;stroke-linecap:butt}
+.rk-run{stroke-dasharray:9 13}
+.rk-run.rk-anim{animation:rkflow linear infinite}
+@keyframes rkflow{to{stroke-dashoffset:-22}}
+.rk-gtrack{fill:var(--neutral)}
+.rk-gband{fill:var(--ink2);opacity:.35}
+.rk-gmid{stroke:var(--ink);stroke-width:1.5}
+.rk-gdot{fill:var(--ink);stroke:var(--surface);stroke-width:2.5}
+.rk-foot{margin:12px 0 0;font-size:13px;color:var(--ink2)}
+.rk-foot p{margin:4px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.rk-leg{display:inline-flex;align-items:center;gap:6px}
+.rk-leg i{display:inline-block;width:22px;height:0;border-top:4px dashed currentColor}
+.rk-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.rk-tbl th,.rk-tbl td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:left}
+.rk-tbl td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.rk-tm{display:flex;align-items:center;gap:12px;max-width:1100px;margin:10px auto 0;padding:8px 12px;border:1px solid var(--grid);border-radius:12px;background:linear-gradient(180deg,var(--surface),transparent)}
+.rk-tm[hidden]{display:none}
+.rk-tm button{font:600 13px var(--sans,system-ui);color:var(--ink);background:var(--surface);border:1px solid var(--grid);border-radius:999px;padding:6px 12px;cursor:pointer;min-width:40px}
+.rk-tm button:hover{border-color:var(--ink2)}
+.rk-tm input[type=range]{flex:1;min-width:80px;accent-color:var(--brass,#d6a85a)}
+.rk-tm output{font:600 13px var(--sans,system-ui);font-variant-numeric:tabular-nums;color:var(--ink);min-width:150px;text-align:right}
+.rk-tm .tm-past{color:var(--brass,#d6a85a)}
+@media (max-width:640px){.rk-tm{flex-wrap:wrap}.rk-tm output{min-width:0;flex:1 1 100%;text-align:left;order:3}}
+@media (prefers-reduced-motion:reduce){.rk-run{animation:none!important}}
+</style>
+</head>
+<body data-section="adatok" data-page="rendszerkep.html">
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Kiegyenlítő energia</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav></noscript>
+<main>
+  <div id="banners"></div>
+  <header>
+    <h1>Rendszerkép</h1>
+    <p class="sub">A magyar villamosenergia-rendszer összetevői és kapcsolataik az utolsó közölt órában. A vonal vastagsága a teljesítménnyel nő, a mozgás és a nyílhegy az energia irányát mutatja.</p>
+    <div class="meta" id="meta"></div>
+  </header>
+  <noscript><p class="card plain">A rendszerábra böngészőben, JavaScripttel jelenik meg. Az értékek a Részletes rendszerállapotban táblázatos formában is elérhetők.</p></noscript>
+  <section class="card rk-card" id="rkCard" aria-label="A villamosenergia-rendszer összetevői">
+    <div id="rk"><p class="hint">A rendszerábra betöltése…</p></div>
+    <div class="rk-tm" id="rkTm" role="group" aria-label="Időgép: az elmúlt órák visszajátszása" hidden>
+      <button type="button" id="tmPlay" aria-label="Visszajátszás indítása">▶ Lejátszás</button>
+      <input type="range" id="tmRange" min="0" max="0" step="1" value="0" aria-label="A megjelenített óra">
+      <output id="tmLbl" for="tmRange" aria-live="polite"></output>
+      <button type="button" id="tmNow" aria-label="Vissza a legutóbbi közölt órához">Legutóbbi</button>
+    </div>
+    <div class="rk-foot" id="rkFoot"></div>
+    <details class="how"><summary>Az ábra értékei szövegesen</summary><div id="rkText"></div></details>
+  </section>
+  <section class="card rk-card" id="skCard" aria-label="Energiamérleg: honnan jön és hová megy a villamos energia">
+    <h2>Energiamérleg: honnan jön és hová megy</h2>
+    <p class="sub">Balra a hazai termelés és az import, jobbra a hazai fogyasztás és az export, ugyanarra az órára, amelyet a rendszerkép (alapból a legutóbbi közölt óra) mutat. A sáv szélessége a teljesítménnyel arányos.</p>
+    <div id="sk"></div>
+    <div class="rk-foot" id="skFoot"></div>
+    <details class="how"><summary>Az energiamérleg értékei szövegesen</summary><div id="skText"></div></details>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var demo = new URLSearchParams(location.search).has("demo");
+  var j = function (u) { return GF.getJson(u).catch(function () { return null; }); };
+
+  function start() {
+    if (!window.GFSystem || !window.GFSankey || !window.GFQ || !window.GFHomeFb) { setTimeout(start, 20); return; }
+    var Q = window.GFQ;
+    Promise.all([j(demo ? "demo-engineer.json" : "engineer.json"), j(demo ? "demo-data.json" : "data.json"), j(demo ? "demo-frequency.json" : "frequency.json"), GF.getJson("plants3.json", { static: true }).catch(function () { return null; })]).then(function (r) {
+      GF.loaded();
+      var E = r[0], D = r[1], F = r[2], P = r[3], ref = (E && E.generated_utc) || (D && D.generated_utc);
+      var bOpt = { demo: demo || !!((E && E.demo) || (D && D.demo)), generatedUtc: ref, staleHours: 3, collectHours: 1.5, what: "a rendszerábra adatai", demoText: "A kitalált minta csak az oldal működését mutatja." };
+      GF.banners($("banners"), bOpt);
+      var nowMs = demo && E && E.generated_utc ? Date.parse(E.generated_utc) : Date.now();
+      // Ha a friss rendszerirányítói fájl hiányzik vagy nem friss, a történeti tár óránkénti adata a tartalék (mint a Részletes rendszerállapotban).
+      var need = !GFHomeFb.usable(E, nowMs, 3);
+      (need ? GFHomeFb.fromHist({ nowMs: nowMs, root: demo ? "demo-hist/" : "hist/" }) : Promise.resolve(null)).then(function (f) {
+        var Em = E, Dm = D, note = "";
+        if (f && f.E) {
+          var cur = GFSystem.pickIdx(E, nowMs), alt = GFSystem.pickIdx(f.E, nowMs);
+          if (alt >= 0 && (cur < 0 || Date.parse(f.E.hourly_ts[alt]) > Date.parse(E.hourly_ts[cur]))) { Em = f.E; Dm = f.D || D; note = "A friss rendszerirányítói fájl most nem érhető el vagy nem friss: az érték a történeti tárból származik, határonkénti bontás nélkül."; }
+        }
+        var defIdx = null;
+        function show(idx) {
+        var past = idx != null && idx !== defIdx;
+        var m = GFSystem.mount($("rk"), { E: Em, D: Dm, F: F, P: P, nowMs: nowMs, idx: idx });
+        if (!m) { $("meta").textContent = ""; return null; }
+        var when = GF.stamp(m.ts), hm = function (x) { var q = /(\d{1,2}:\d{2})/.exec(x); return q ? q[1] : x; };
+        var lag = GF.lagH(m.ts, nowMs), lagTxt = lag != null && lag >= 0.5 ? " <span>(az óra vége " + GF.esc(GF.ageText(lag)) + " volt)</span>" : "";
+        if (!past) GF.banners($("banners"), Object.assign({}, bOpt, { dataUtc: m.ts, now: nowMs }));
+        $("meta").innerHTML = "<span><b>" + (past ? "Visszajátszás, a megjelenített óra:" : "Utolsó közölt óra:") + "</b> " + GF.esc(when) + (past ? "" : lagTxt) + "</span><span>Forrás: ENTSO-E Transparency Platform, Energy-Charts (frekvencia)</span>" +
+          (past ? "" : GF.timeMetaHTML({ dataUtc: m.ts, generatedUtc: (E && E.generated_utc) || (D && D.generated_utc), now: nowMs }));
+        var L = function (x) { return "<p>" + x + "</p>"; };
+        var foot = L(Q.chipHTML("measured", "ENTSO-E", hm(when)) + " termelés, fogyasztás, határáramlás");
+        foot += L(Q.chipHTML("calculated", "GridFlow", "") + " nettó import, nem közölt rész (= fogyasztás − közölt termelés − nettó import)");
+        foot += L(m.freq ? Q.chipHTML("measured", "Energy-Charts", hm(GF.stamp(m.freq.ts))) + " frekvencia" : (past ? "Frekvencia: erre az órára nincs adat (a percenkénti frekvenciasor csak az elmúlt 24 órát fedi)." : "Frekvencia: nincs adat"));
+        if (m.balance) foot += L(Q.chipHTML("calculated", "GridFlow", "") + " a hiányzó vagy felesleges teljesítmény = (50 Hz − mért frekvencia) × 15 000 MW/Hz. Az egész európai (kontinentális) szinkronrendszerre érvényes becslés, nem magyar mérés; a tényleges frekvenciatényező ennél eltérhet.");
+        if (m.storage) foot += L("Tárolás: a nyilvános telephelylista (OpenStreetMap) akkumulátoros tárolóinak névleges teljesítménye. A pillanatnyi töltésről és kisütésről nincs nyilvános adat.");
+        if (m.silent && m.silent.length) foot += L("Nem közölt határ az egész időszakban: " + GF.esc(m.silent.join(", ")) + ". A nettó import ezek nélkül számított.");
+        if (!m.genComplete) foot += L("Nem minden termelési csoport közölt ebben az órában, ezért a közölt termelés összege alsó érték.");
+        if (note) foot += L(GF.esc(note));
+        $("rkFoot").innerHTML = foot;
+        var h = '<table class="rk-tbl"><tbody>' + GFSystem.textRows(m).map(function (x) { return "<tr><th scope=\"row\">" + GF.esc(x[0]) + "</th><td>" + GF.esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
+        $("rkText").innerHTML = h;
+        // ---- energiamérleg (Sankey) ugyanarra az órára
+        var lay = GFSankey.mount($("sk"), m), sf = "";
+        sf += L(Q.chipHTML("measured", "ENTSO-E", hm(when)) + " termelés, fogyasztás, fizikai nettó határáramlás (az óra átlagteljesítménye)");
+        if (m.residual != null) sf += L(Q.chipHTML("calculated", "GridFlow", "") + " nem közölt rész = fogyasztás − közölt termelés − nettó import (kis termelők, háztartási napelemek, veszteség)");
+        else if (lay && lay.gap >= 1) sf += L("Nem minden termelési csoport vagy határ közölt ebben az órában, ezért a két oldal összege nem egyenlő (a különbség " + GF.esc(GF.nf(lay.gap, 0)) + " MW): a hiányzó adat nem nulla, csak nem ismert.");
+        $("skFoot").innerHTML = sf;
+        $("skText").innerHTML = '<table class="rk-tbl"><tbody>' + GFSankey.rows(m).map(function (x) { return "<tr><th scope=\"row\">" + GF.esc(x[0]) + "</th><td>" + GF.esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
+        return m;
+        }
+        var m0 = show(null); if (!m0) return;
+        defIdx = m0.idx;
+        // ---- Időgép: az elmúlt 48 közölt óra visszajátszása ugyanazon az ábrán (csak a közölt, valós órák)
+        var ix = GFSystem.replayIdxs(Em, nowMs, 48);
+        if (ix.length >= 3) {
+          var tm = $("rkTm"), rg = $("tmRange"), lb = $("tmLbl"), pl = $("tmPlay"), nw = $("tmNow"), timer = null, pos = Math.max(0, ix.indexOf(defIdx));
+          tm.hidden = false; rg.max = String(ix.length - 1);
+          var label = function () {
+            var k = +rg.value, isNow = ix[k] === defIdx;
+            lb.innerHTML = GF.esc(GF.stamp(Em.hourly_ts[ix[k]])) + (isNow ? "" : ' <span class="tm-past">· visszajátszás</span>');
+            nw.disabled = isNow;
+          };
+          var go = function (k) { rg.value = String(k); label(); show(ix[k] === defIdx ? null : ix[k]); };
+          var stop = function () { if (timer) { clearInterval(timer); timer = null; } pl.textContent = "▶ Lejátszás"; pl.setAttribute("aria-label", "Visszajátszás indítása"); };
+          rg.value = String(pos); label();
+          rg.addEventListener("input", function () { stop(); go(+rg.value); });
+          nw.addEventListener("click", function () { stop(); go(Math.max(0, ix.indexOf(defIdx))); });
+          pl.addEventListener("click", function () {
+            if (timer) { stop(); return; }
+            if (+rg.value >= ix.length - 1) go(0);
+            pl.textContent = "❚❚ Szünet"; pl.setAttribute("aria-label", "Visszajátszás szüneteltetése");
+            timer = setInterval(function () { var k = +rg.value + 1; if (k >= ix.length) { stop(); return; } go(k); }, 750);
+          });
+        }
+      });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+</body>
+</html>

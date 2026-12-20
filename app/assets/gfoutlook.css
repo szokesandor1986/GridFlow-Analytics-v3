@@ -1,0 +1,26 @@
+#gfOutlook{margin-top:18px}
+#gfOutlook h4{margin:22px 0 8px}
+#gfOutlook h4 small{font-weight:400;color:var(--muted)}
+#gfOutlook .ol-chart{min-width:0}
+#gfOutlook .tview{margin:6px 0 4px}
+.ol-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+@media (max-width:900px){.ol-pair{grid-template-columns:minmax(0,1fr)}}
+.ol-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.ol-tiles button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:10px 12px;cursor:pointer;min-width:0}
+.ol-tiles button b{font-size:17px}
+.ol-tiles button small{font-size:12px;color:var(--muted)}
+.ol-tiles button[aria-pressed="true"]{border-color:var(--ink2);box-shadow:inset 0 0 0 1px var(--ink2)}
+.ol-tiles button[disabled]{cursor:default;opacity:.7}
+.ol-tiles .ol-v{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);margin-top:2px}
+.ol-tiles .ol-v i{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.ol-tiles .ol-v em{font-style:normal;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.ol-tiles .ol-at{margin-top:4px}
+.ol-ctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ol-ctl button{font:500 13px var(--sans);color:var(--ink);background:transparent;border:1px solid var(--panel-line);border-radius:6px;padding:6px 12px;cursor:pointer}
+.ol-ctl button[aria-pressed="true"]{border-color:var(--ink2);font-weight:650}
+.ol-stamp,.ol-nd,.ol-note{font-size:12px;color:var(--muted)}
+.ol-note{margin:6px 0 0}
+.ol-margin{margin:12px 0 0}
+.ol-warn{font-size:13px;margin:8px 0;padding:7px 10px;border-left:4px solid var(--borange);background:var(--warn-bg);color:var(--warn-ink);border-radius:0 6px 6px 0}
+#gfOutlook button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (forced-colors:active){.ol-tiles button[aria-pressed="true"],.ol-ctl button[aria-pressed="true"]{outline:2px solid CanvasText}}

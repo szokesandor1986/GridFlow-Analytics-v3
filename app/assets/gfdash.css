@@ -1,0 +1,460 @@
+/* GridFlow – saját arculat (a gfv3.css után töltődik be, csak kiegészít/felülír).
+   1. Térkép: átviteli hálózat feszültségszintenként, Európa-nézet, nagyítás.
+   2. Arculat: sötét grafit alap, halvány, tompa színek (nincs fényhatás), rendszer-sans szöveg és számok, mondatkezdő nagybetűs feliratok. */
+
+/* ================================================================ 1. térkép: átviteli hálózat */
+:root{
+  --gv-750:#b5176b; --gv-400:#b07d00; --gv-330:#2e8b57; --gv-220:#1565c0; --gv-110:#6b7785;
+}
+:root[data-theme="dark"]{
+  --gv-750:#e5609f; --gv-400:#f0c040; --gv-330:#5fcf8a; --gv-220:#4da3f0; --gv-110:#aeb8c4;
+}
+.gm-gl{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.92;pointer-events:none}
+.gm-g-750{stroke:var(--gv-750);stroke-width:calc(2.6px*var(--gm-gk,1))}
+.gm-g-400{stroke:var(--gv-400);stroke-width:calc(2.1px*var(--gm-gk,1))}
+.gm-g-330{stroke:var(--gv-330);stroke-width:calc(1.8px*var(--gm-gk,1))}
+.gm-g-220{stroke:var(--gv-220);stroke-width:calc(1.5px*var(--gm-gk,1))}
+.gm-g-110{stroke:var(--gv-110);stroke-width:calc(.9px*var(--gm-gk,1));opacity:.75}
+.gm-gh-750 .gm-g-750,.gm-gh-400 .gm-g-400,.gm-gh-330 .gm-g-330,.gm-gh-220 .gm-g-220,.gm-gh-110 .gm-g-110,.gm-gh-110 .gm-sg-110{display:none}
+.gm-grid-legend li.off{opacity:.45;text-decoration:line-through}.gm-grid-legend li{cursor:pointer}
+/* egy szint kiemelése a jelmagyarázatra állva */
+.gm-hl .gm-gl{opacity:.12}
+.gm-hl-750 .gm-g-750,.gm-hl-400 .gm-g-400,.gm-hl-330 .gm-g-330,.gm-hl-220 .gm-g-220,.gm-hl-110 .gm-g-110{opacity:1;stroke-width:calc(3px*var(--gm-gk,1))}
+/* alállomások: csak nagyítva */
+.gm-sub{display:none;cursor:default}
+.gm-z3 .gm-sub{display:block}
+.gm-sub-c{fill:var(--gm-sea);stroke:var(--gv-400);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.gm-sg-750 .gm-sub-c{stroke:var(--gv-750)}.gm-sg-330 .gm-sub-c{stroke:var(--gv-330)}.gm-sg-220 .gm-sub-c{stroke:var(--gv-220)}.gm-sg-110 .gm-sub-c{stroke:var(--gv-110)}
+/* Európa: országalak, felirat; Európa-nézetben a magyar részletek (megyék, folyók, erőművek, nyilak) elbújnak */
+.gm-eu{vector-effect:non-scaling-stroke;fill:var(--gm-nb);stroke:var(--gm-county);stroke-width:.6;stroke-linejoin:round}
+.gm-eu-hu{fill:var(--gm-hu);stroke:var(--gm-line);stroke-width:1}
+.gm-has-eu .gm-nb{display:none}
+.gm-eun{display:none;fill:var(--gm-lbl);font:italic 400 var(--gm-fs,11px)/1 var(--serif-gf);letter-spacing:.05em;paint-order:stroke;stroke:var(--gm-nb);stroke-width:.27em;pointer-events:none}
+.gm-eun-hu{fill:var(--ink);font-style:normal;font-weight:600}
+.gm-eu-view .gm-eun{display:block}
+.gm-eu-view .gm-cn,.gm-eu-view .gm-city,.gm-eu-view .gm-county,.gm-eu-view .gm-river,.gm-eu-view .gm-lake,.gm-eu-view .gm-l-flows,.gm-eu-view .gm-l-plants,.gm-eu-view .gm-hu-line{display:none}
+/* nagyítás: csípés, húzás, tippek */
+.gm-svg{touch-action:pan-y}
+.gm-zoomed .gm-svg,.gm-eu-view .gm-svg{touch-action:none;cursor:grab}
+.gm-zoomed .gm-svg:active,.gm-eu-view .gm-svg:active{cursor:grabbing}
+.gm-zoom button.gm-txt{font:600 11.5px/1 system-ui,sans-serif;letter-spacing:.04em}
+.gm-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:color-mix(in srgb,var(--surface) 94%,transparent);color:var(--ink);border:1px solid var(--grid);border-radius:6px;padding:6px 12px;font:400 12.5px/1.3 system-ui,sans-serif;pointer-events:none;z-index:5}
+/* jelmagyarázat a hálózatrétegnek */
+.gm-grid-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink2);line-height:1.3}
+.gm-grid-legend li{display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:2px 4px;border-radius:4px}
+.gm-grid-legend li:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.gm-grid-legend i{display:inline-block;width:26px;height:0;border-top:2.4px solid var(--c);border-radius:2px}
+.gm-grid-legend .l-750{--c:var(--gv-750)}.gm-grid-legend .l-400{--c:var(--gv-400)}.gm-grid-legend .l-330{--c:var(--gv-330)}.gm-grid-legend .l-220{--c:var(--gv-220)}.gm-grid-legend .l-110{--c:var(--gv-110)}
+.gm-grid-legend .l-750 i{border-top-width:3.4px}.gm-grid-legend .l-400 i{border-top-width:2.8px}.gm-grid-legend .l-110 i{border-top-width:1.6px}
+.gm-grid-src{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
+
+/* ================================================================ 2. arculat
+   Sötét grafit alap, kékes árnyalattal; a színek halványak és tompák, nincs fény- és izzáshatás.
+   A címek Garamond (mondatkezdő nagybetű), a szöveg és a számok rendszer-sans; a behozatal agyagszín, a kivitel zsálya-zöld, a „most" sárgaréz. */
+:root{
+  --imp:#b8703f; --exp:#3f8f7c; --brass:#a9823c; --panel:#fcfcfb; --panel-line:var(--grid);
+  --serif-gf:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+:root[data-theme="dark"]{
+  --page:#0e1319; --surface:#141a21; --ink:#e5e9ed; --ink2:#a8b3be; --muted:#7c8894; --grid:#232c36; --neutral:#1b232c;
+  --link:#8fb3d6; --focus:#8fb3d6; --turq:#8fb3d6; --hdr-ink:#e5e9ed; --hdr-ink2:#93a0ad; --bgreen:#6fae9a; --borange:#c9a066;
+  --gm-sea:#0b1015; --gm-nb:#10171d; --gm-hu:#18212a; --gm-county:#27313c; --gm-line:#9db4c9; --gm-water:#4d6f8f; --gm-lbl:#8793a0;
+  --imp:#cf8d5c; --exp:#6fae9a; --brass:#c9a066; --panel:#161d25; --panel-line:#252f3a;
+  --c1:#5f90c4; --c2:#c47a4e; --c3:#53a08a; --c4:#c7a24f; --c5:#b57792; --c6:#7fa35c; --c7:#8d86c3; --c8:#b46f6f;
+  --f-bio:var(--s-bio); --f-nuclear:var(--s-nuclear); --f-gas:var(--s-gas); --f-hydro:var(--s-hydro); --f-coal:var(--s-coal); --f-wind:var(--s-wind); --f-solar:var(--s-solar); --f-other:var(--s-other);
+}
+:root[data-theme="dark"],:root[data-theme="dark"] body{background-color:#0e1319}
+:root[data-theme="dark"] body{background-image:linear-gradient(180deg,#111820 0,#0e1319 420px);background-repeat:no-repeat}
+/* fejléc */
+:root[data-theme="dark"] header.site.spa-head{background:rgba(14,19,25,.94);border-bottom:1px solid #1f2933;box-shadow:none}
+.spa-head .bn{font:600 18px/1.1 var(--serif-gf);letter-spacing:.01em}
+.spa-head .bs{font:400 12px/1.2 var(--sans);letter-spacing:0;white-space:nowrap}
+.spa-head .logo{color:var(--brass)}
+header.site.spa-head nav.mainnav a{font:500 14px/1 var(--sans);letter-spacing:0;padding:9px 10px;border:0;border-radius:6px}
+header.site.spa-head nav.mainnav a:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.spa-head .mainnav a[aria-current]{background:none;color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--brass);border-radius:0}
+.spa-head .hdr-live b{font:600 14px/1 var(--sans);font-variant-numeric:tabular-nums}
+.spa-head .themebtn{font:500 12.5px/1 var(--sans);border-radius:6px}
+/* panel */
+.panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;box-shadow:none}
+/* Most: fejlécpanel, horgonysor, térképpanel, mutatócsempék */
+.now.dash{display:block;padding:18px 0 0}
+.dash-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) auto;gap:10px 28px;align-items:center;padding:18px 22px}
+.dash-top h1{font:600 clamp(26px,3.2vw,38px)/1.12 var(--serif-gf);letter-spacing:0;margin:0 0 8px;color:var(--ink)}
+.dash-top h1 .q{color:var(--brass)}
+.dash-top .now-lead{font:400 15px/1.5 var(--sans);color:var(--ink2);margin:0;max-width:46ch}
+.dt-fh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dt-fv{font:600 34px/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}.dt-fv.nd{color:var(--muted)}
+.dt-fu{font:400 14px/1 var(--sans);color:var(--muted)}
+.dt-fs{font:600 13px/1 var(--sans);color:var(--exp)}.dt-fs.warn{color:var(--borange)}
+.dt-spark{display:block;width:100%;height:44px;margin:6px 0 0}
+.dt-spark polyline{fill:none;stroke:var(--link);stroke-width:1.5;stroke-linejoin:round}
+.dt-spark .z{stroke:var(--grid);stroke-width:1;stroke-dasharray:3 4}
+.dt-fl{margin:4px 0 0;font:400 12.5px/1.35 var(--sans);color:var(--muted)}
+.dt-time .now-when{margin:0;max-width:34ch}
+.dt-time .time-meta{grid-template-columns:minmax(0,1fr);gap:7px}
+.dt-time .time-meta>div{text-align:right}
+.dt-time .time-meta-note{text-align:right}
+.dash-anchors{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.dash-anchors a{font:500 13.5px/1 var(--sans);color:var(--ink);text-decoration:none;border:1px solid var(--panel-line);border-radius:999px;padding:8px 14px;background:var(--panel)}
+.dash-anchors a:hover{border-color:var(--link);color:var(--link)}
+.dash-map{padding:12px 14px 14px;position:relative}
+.dash-map .now-ctl{align-items:center;font:500 13.5px/1.2 var(--sans);margin:0 0 10px}
+.dash-map .now-ctl input{accent-color:var(--link)}
+.dash-map .now-ctl-h{margin-left:auto;font:400 12.5px/1.2 var(--sans);color:var(--muted)}
+.dash-map .gm{border:1px solid var(--panel-line);border-radius:6px}
+.dash-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:10px;margin:12px 0 0;padding:0;border:0}
+.dash-kpis>div{display:block;background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:13px 15px}
+.dash-kpis dt{font:500 13.5px/1.25 var(--sans);color:var(--ink2)}
+.dash-kpis dt small{display:block;font:400 12.5px/1.3 var(--sans);color:var(--muted);margin-top:3px}
+.dash-kpis dd{margin:8px 0 0;font:600 30px/1 var(--sans);text-align:left;color:var(--ink);font-variant-numeric:tabular-nums}
+.dash-kpis dd small{font:400 13px/1 var(--sans);color:var(--muted);margin-left:6px}
+.dash-kpis .nd{font:400 15px/1.2 var(--sans);color:var(--muted)}
+/* a határkártyák a térképen */
+.gm-cd-bg{fill:rgba(14,19,25,.9);stroke:var(--imp);stroke-width:1.2}
+.gm-ce .gm-cd-bg{stroke:var(--exp)}
+.gm-cd-bar{fill:var(--imp)}.gm-ce .gm-cd-bar{fill:var(--exp)}
+.gm-cd-n{font:500 11.5px/1 var(--sans);fill:var(--ink2)}
+.gm-cd-d{font:400 11px/1 var(--sans);fill:var(--imp)}.gm-ce .gm-cd-d{fill:var(--exp)}
+.gm-cd-v{font:600 21px/1 var(--sans);fill:var(--imp);font-variant-numeric:tabular-nums}.gm-ce .gm-cd-v{fill:var(--exp)}
+.gm-cd-u{font:400 11px/1 var(--sans);fill:var(--muted)}
+:root[data-theme="light"] .gm-cd-bg{fill:rgba(255,255,255,.94)}
+.gm-flow{stroke:var(--imp);opacity:1}.gm-flow.gm-ex{stroke:var(--exp);opacity:1}
+.gm-head{fill:var(--imp)}.gm-head.gm-ex{fill:var(--exp)}
+:root[data-theme="dark"] .gm-hu-line{stroke-width:1.3}
+.gm-cn{font:italic 400 var(--gm-fs,11px)/1 var(--serif-gf);letter-spacing:.04em}
+.gm-city text{font:400 var(--gm-fs,11px)/1 var(--sans)}
+.gm-eun{font:italic 400 var(--gm-fs,11px)/1 var(--serif-gf)}
+/* fejezetek, címek, lenyitók */
+.sec-head h2,.now-live-h h2,.watch h2{font:600 clamp(30px,4vw,44px)/1.1 var(--serif-gf);letter-spacing:0;text-transform:none;color:var(--ink)}
+.sec-head{border-left:0;padding-left:0;margin-bottom:24px}
+.sec-head .sec-sub{font:400 17px/1.5 var(--sans);color:var(--ink2);max-width:62ch}
+.sub-head h3{font:600 20px/1.2 var(--serif-gf);letter-spacing:0;text-transform:none}
+details.mod-fold{border:1px solid var(--panel-line);border-radius:8px;background:var(--panel);margin:10px 0}
+details.mod-fold:last-of-type{border-bottom:1px solid var(--panel-line)}
+details.mod-fold>summary{font:600 16px/1.3 var(--sans);letter-spacing:0;text-transform:none;padding:14px 16px}
+details.mod-fold>summary small{font:400 13px/1.3 var(--sans);color:var(--muted)}
+details.mod-fold>.mod{padding:0 16px 14px}
+.now-live{margin:12px 0 0;padding:18px 20px 20px}
+.now-live-h{margin:0 0 12px}
+.now-live-h h2{margin:0 0 6px;font-size:clamp(22px,2.4vw,28px)}
+.now-live-h p{margin:0;font:400 15px/1.5 var(--sans);color:var(--ink2);max-width:72ch}
+.watch{padding:16px 20px;margin:12px 0 0;border-top:1px solid var(--panel-line);border-bottom:1px solid var(--panel-line)}
+.watch h2{font-size:20px}
+.pv-scenehead{margin:26px 0 8px;border-left:3px solid var(--brass);padding-left:14px}
+.pv-scenehead h3{margin:0 0 4px;font:600 22px/1.2 var(--serif-gf);letter-spacing:0;text-transform:none}
+.pv-scenehead p{margin:0;font:400 15px/1.5 var(--sans);color:var(--ink2);max-width:70ch}
+/* Típusváltó gombok a „Működés közben” rajzhoz és a műszaki rajzoknál (Erőművek fejezet): egyszerű gombsor, térkép nélkül is */
+.pv-scenetypes,.gf-eng-types{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.gf-eng-types{flex:1 1 100%;margin:0}
+.pv-scenetypes .ex-chip,.gf-eng-types .ex-chip{min-height:36px}
+@media(max-width:600px){.pv-scenetypes .ex-chip,.gf-eng-types .ex-chip{min-height:44px;padding-inline:12px}}
+.eng-host{padding:clamp(12px,2vw,22px);margin:10px 0 26px;min-width:0}
+.pv-gridchk{display:inline-flex;align-items:center;gap:6px;font:500 13.5px/1 var(--sans);margin-left:10px;cursor:pointer}
+.pv-gridchk input{accent-color:var(--link)}
+.pv-types{border-top:0;gap:8px}
+.pv-t{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;padding:11px 12px 12px}
+.pv-t .pn{font:500 13.5px/1.2 var(--sans)}
+.pv-t .pv{font:600 22px/1.05 var(--sans)}
+.pv-intro{font:400 15px/1.5 var(--sans)}
+@media (max-width:980px){
+  .dash-top{grid-template-columns:minmax(0,1fr);gap:10px}
+  .dt-time .now-when{max-width:none}
+  .dt-time .time-meta>div,.dt-time .time-meta-note{text-align:left}
+  .dash-map .now-ctl-h{display:none}
+}
+.k-imp{color:var(--imp);font-weight:600}.k-exp{color:var(--exp);font-weight:600}
+@media (max-width:1500px){.spa-head .hdr-live{display:none}}
+.gm-key .txt{display:block}
+.pv-t .pv,.pv-li .mw,.pv-state .big,.pv-u .uw,.pr-list .pv,.spa .tile .n,.spa .kpi .n{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums}
+.pv-d h3,.pv-scenebox .pl-head h3,.spa .card h2,.spa .sub-head h2,.spa .sub-head h3{font-family:var(--serif-gf);font-weight:600;letter-spacing:0}
+.pv-state .big{font-size:32px}
+.pv-li .mw{font-size:15px}
+/* keskeny képernyő: országonkénti határáramlás a térkép alatt, kompakt sorban */
+.dash-chips{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dash-chips li{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n v" "d v";align-items:center;column-gap:8px;padding:6px 10px;border-left:3px solid var(--imp);background:var(--panel);border-radius:4px}
+.dash-chips li.ce{border-left-color:var(--exp)}
+.dash-chips .cn{grid-area:n;font:500 12px/1.2 var(--sans);color:var(--ink2);min-width:0;overflow-wrap:anywhere}
+.dash-chips .cd{grid-area:d;font:400 11.5px/1.2 var(--sans);color:var(--imp)}
+.dash-chips li.ce .cd{color:var(--exp)}
+.dash-chips .cv{grid-area:v;font:600 17px/1 var(--sans);color:var(--imp);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dash-chips li.ce .cv{color:var(--exp)}
+.dash-chips small{font:400 11px/1 var(--sans);color:var(--muted)}
+:root[data-theme="light"] .dash-chips li{background:#fff;box-shadow:0 0 0 1px #d4dde4}
+
+
+/* Visual refinement: scoped to the existing overview, no chart or map geometry changes. */
+.spa-now .dash-anchors a{min-height:36px;display:inline-flex;align-items:center;line-height:1.3}
+.spa-now .dash-anchors a:focus-visible,.spa-now button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.spa-now .dash-map .now-ctl{flex-wrap:wrap;row-gap:8px}
+@media(max-width:600px){
+  .spa-now .dash-map{padding:10px}
+}
+@media(max-width:340px){.spa-now .dash-kpis{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Stage 02: navigation hierarchy; preserve map, chart and scene styles. */
+header.site.spa-head .gfbar{gap:10px 20px}
+header.site.spa-head nav.mainnav{display:flex;flex-direction:column;gap:3px;min-width:0}
+header.site.spa-head nav.mainnav ul{flex-wrap:wrap;overflow:visible;gap:2px 4px}
+header.site.spa-head nav.mainnav a{line-height:1.35;padding:7px 9px}
+/* 10/E.1: asztali szélességen (a mobil menü 1100 px-ig tart) a kilenc fejezet egy sorban elférjen. A mérés szerint a 1280 px-es
+   fejlécsávban a felirat ~50 (HU) illetve ~45 px-szel (EN) hosszabb volt a rendelkezésre álló helynél, ezért a „Módszertan” új sorba tört. */
+@media (min-width:1101px){
+  header.site.spa-head .gfbar{gap:10px 8px}
+  header.site.spa-head nav.mainnav ul{gap:2px 2px}
+  header.site.spa-head nav.mainnav a{padding:7px 6px}
+  header.site.spa-head .gftools .themebtn{padding-inline:7px}
+  header.site.spa-head .bs{font-size:11px}
+  /* Szélesebb rendszerbetűnél a gf.js három fokozatban szűkít (data-nav-fit); a html[lang] az angol külön szabály fölé emeli a súlyt. */
+  html[lang] header.site.spa-head[data-nav-fit="1"] nav.mainnav a{padding:7px 3px}
+  html[lang] header.site.spa-head[data-nav-fit="1"] .gfbar{gap:10px 6px}
+  html[lang] header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) nav.mainnav a{padding:7px 2px;font-size:12px}
+  html[lang] header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) .gfbar{gap:10px 4px}
+  /* 3. fokozat (pl. angol felirat, széles betű, 1101–1220 px): a téma és a mozgás gomb ikon. A szöveg a DOM-ban marad
+     (akadálymentes név), a title mutatja egérrel; a content második sora az ikont kihagyja a felolvasott névből. */
+  header.site.spa-head[data-nav-fit="3"] :is(#themeBtn,#motionBtn){font-size:0;min-width:32px}
+  header.site.spa-head[data-nav-fit="3"] :is(#themeBtn,#motionBtn)::before{font-size:13px;line-height:normal}
+  header.site.spa-head[data-nav-fit="3"] #themeBtn::before{content:"◐";content:"◐" / ""}
+  header.site.spa-head[data-nav-fit="3"] #motionBtn::before{content:"⏸";content:"⏸" / ""}
+  header.site.spa-head[data-nav-fit="3"] #motionBtn[aria-pressed="true"]::before{content:"▶";content:"▶" / ""}
+}
+header.site.spa-head nav.mainnav .nav-more{position:relative}
+header.site.spa-head nav.mainnav .nav-more summary{list-style:none;cursor:pointer;padding:7px 9px;border-radius:8px;font-size:14.5px;line-height:1.35;color:var(--hdr-ink2)}
+header.site.spa-head nav.mainnav .nav-more summary::-webkit-details-marker{display:none}
+header.site.spa-head nav.mainnav .nav-more summary::after{content:"";display:inline-block;margin-inline-start:7px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+header.site.spa-head nav.mainnav .nav-more details[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+header.site.spa-head nav.mainnav .nav-more summary:hover{color:var(--hdr-ink);background:rgba(255,255,255,.1)}
+header.site.spa-head nav.mainnav .nav-more:has(a[aria-current]) summary{color:var(--hdr-ink);font-weight:650;box-shadow:inset 0 -2px 0 var(--brass)}
+header.site.spa-head nav.mainnav .nav-context{position:absolute;z-index:30;top:100%;inset-inline-start:0;min-width:160px;margin-top:6px;padding:6px;flex-direction:column;flex-wrap:nowrap;background:var(--surface);border:1px solid var(--grid);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+header.site.spa-head nav.mainnav .nav-context a{font-size:14px;color:var(--ink)}
+header.site.spa-head nav.mainnav .nav-context a:hover{color:var(--ink);background:var(--grid)}
+header.site.spa-head nav.mainnav a[aria-current]{color:var(--hdr-ink);box-shadow:inset 0 -2px 0 var(--brass)}
+header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.spa .sec-head h2{line-height:1.16;letter-spacing:-.02em}
+.spa .sec-head .sec-sub{line-height:1.6}
+@media(max-width:980px){
+  header.site.spa-head nav.mainnav{display:none;flex-basis:100%}
+  header.site.spa-head nav.mainnav.open{display:flex;max-height:60vh;overflow-y:auto}
+  header.site.spa-head nav.mainnav ul{flex-direction:column}
+  header.site.spa-head nav.mainnav a{padding:10px 8px;min-height:40px}
+  header.site.spa-head nav.mainnav .nav-more summary{padding:10px 8px;min-height:40px;display:flex;align-items:center}
+  header.site.spa-head nav.mainnav .nav-context{position:static;margin:0;padding:0 0 0 12px;border:0;box-shadow:none;background:none}
+  header.site.spa-head nav.mainnav .nav-context a{color:var(--hdr-ink2)}
+}
+
+
+/* Stage 04A: overview hierarchy, existing map and panorama retained. */
+.spa-now .now-map-heading{margin:0 0 14px}
+.spa-now .now-map-heading h2,.spa-now .now-system-panel>h2{font:600 clamp(20px,2.1vw,28px)/1.2 var(--sans);color:var(--ink);margin:0 0 5px;letter-spacing:-.02em}
+.spa-now .now-map-heading p{margin:0;color:var(--ink2);font:400 13px/1.5 var(--sans)}
+.spa-now .now-system-panel{padding:clamp(12px,2vw,22px);margin:14px 0;min-width:0}
+.spa-now .dash-map{scroll-margin-top:160px}
+@media(max-width:600px){.spa-now .now-map-heading{margin-bottom:10px}}
+
+/* Stage 04B: calculated technical indicators, scoped to overview. */
+.spa-now .now-detail{margin:14px 0;padding:clamp(12px,2vw,22px)}
+.spa-now .now-detail h2{font:600 clamp(20px,2vw,26px)/1.2 var(--sans);margin:0 0 6px}
+.spa-now .now-detail-note{font-size:13px;color:var(--ink2);margin:0 0 14px}
+.spa-now .now-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.spa-now .now-detail-grid>div{border:1px solid var(--panel-line);border-radius:6px;padding:12px;min-width:0}
+.spa-now .now-detail-grid dt{font-size:13px;color:var(--ink2);line-height:1.4}
+.spa-now .now-detail-grid dd{font:600 clamp(20px,2vw,28px)/1.3 var(--sans);font-variant-numeric:tabular-nums;margin:6px 0;overflow-wrap:anywhere}
+.spa-now .now-detail-grid dd small{font-size:12px;color:var(--muted)}
+.spa-now .now-detail-grid p{font-size:12px;color:var(--ink2);margin:0;line-height:1.45}
+@media(max-width:850px){.spa-now .now-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.spa-now .now-detail-grid{grid-template-columns:1fr}}
+
+/* Stage 04C: technology capacity cards below the original animated SVG. */
+.spa-now .now-mix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.spa-now .now-mix-item{min-width:0;padding:12px;border:1px solid var(--panel-line,var(--grid));border-top:3px solid var(--tech);border-radius:6px}
+.spa-now .now-mix-item h4{margin:0 0 10px;font-size:15px}
+.spa-now .now-mix-item dl{margin:0;display:grid;gap:8px}
+.spa-now .now-mix-item dt{font-size:12px;color:var(--ink2)}
+.spa-now .now-mix-item dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.spa-now .now-mix-item dl>div:first-child dd{font-size:clamp(20px,2vw,27px)}
+.spa-now .now-mix-track{height:6px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:12px}
+.spa-now .now-mix-track i{display:block;height:100%;background:var(--tech)}
+.spa-now .now-mix-item p{font-size:12px;color:var(--ink2)}
+@media(max-width:1000px){.spa-now .now-mix{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.spa-now .now-mix{grid-template-columns:1fr}}
+
+/* Stage 04D: daily chart panel. */
+.spa-now .now-daily{margin:14px 0;padding:clamp(12px,2vw,22px);min-width:0}
+.spa-now .now-daily h2{font:600 clamp(20px,2vw,26px)/1.2 var(--sans);margin:0 0 12px}
+.spa-now .now-daily select{max-width:100%;margin:0 0 12px 6px;padding:7px;color:var(--ink);background:var(--surface);border:1px solid var(--grid);border-radius:5px}
+.spa-now #nowDayPower,.spa-now #nowDayPrice{min-width:0;margin-top:12px}
+.spa-now #nowDayPrice{border-top:1px solid var(--grid);padding-top:12px}
+
+/* Stage 04F: consistent hierarchy and progressive disclosure. */
+.spa-now :is(.now-detail,.now-system-panel,.now-daily,.dash-map){margin-block:14px;padding:clamp(12px,2vw,22px)}
+.spa-now :is(.now-detail,.now-more)>summary{cursor:pointer;font-weight:600;line-height:1.4;padding:8px 0}
+.spa-now .now-detail>summary{font-size:clamp(18px,2vw,24px)}
+.spa-now .now-more{margin-top:12px;border-top:1px solid var(--grid)}
+.spa-now details[open]>summary{margin-bottom:10px}
+.spa-now summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch){scroll-margin-top:calc(var(--nav-h,100px) + 16px)}
+.spa-now .now-daily h3{margin-top:24px;padding-top:16px;border-top:1px solid var(--grid)}
+
+/* 04G mobile audit: compact existing heading and legend without hiding information. */
+@media(max-width:600px){
+ .spa-now .gm-legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;line-height:1.3}
+ .spa-now .gm-legend li{margin:0}
+ .spa-now .now-ctl-h{font-size:11px;line-height:1.3}
+}
+
+/* UI refinement: align the navigation breakpoint with the shared header and keep chapter jumps compact. */
+@media (max-width:1100px){
+  header.site.spa-head nav.mainnav{display:none;flex-basis:100%}
+  header.site.spa-head nav.mainnav.open{display:flex;max-height:60vh;overflow-y:auto}
+  header.site.spa-head nav.mainnav ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  header.site.spa-head nav.mainnav li{min-width:0}
+  header.site.spa-head nav.mainnav a{display:flex;align-items:center;min-height:44px;padding:8px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+  header.site.spa-head nav.mainnav .nav-more{grid-column:1/-1}
+  header.site.spa-head nav.mainnav .nav-context a{font-size:13px}
+}
+@media (min-width:601px) and (max-width:1100px){
+  header.site.spa-head nav.mainnav ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* The root scroll-padding already accounts for the sticky header. */
+main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch),.spa .mod section.card,.spa .fold-nav+.mod section.card{scroll-margin-top:0}
+
+.map-replay{padding:14px 16px;margin:12px 0;border:1px solid var(--panel-line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.map-replay header,.map-replay .timeline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.map-replay header{justify-content:space-between}.map-replay h3,.map-replay dd{margin:0}
+.map-replay button,.map-replay input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--panel-line);padding:6px;border-radius:4px}
+.map-replay .timeline{margin:10px 0}.map-replay .timeline[hidden]{display:none}
+.map-replay input[type=range]{flex:1;min-width:100px;accent-color:var(--link)}
+.map-replay time,.map-replay dt,.map-replay p{font-size:.875rem;color:var(--ink2)}
+.map-replay dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:8px 0}.map-replay dl[hidden]{display:none}
+.map-replay dd{font-weight:650;font-variant-numeric:tabular-nums}.map-replay p{margin:6px 0 0}.map-replay p:empty{display:none}
+#pmChart .dl,#pmChart .yl{font-size:12px}
+
+/* Rendszerkép: az eltérő adatórák közvetlenül a megfelelő mutató mellett. */
+.spa-now .dt-fv{font-size:26px}
+.spa-now .dt-spark{height:34px;margin-top:2px}
+.spa-now .dt-spark path{fill:none;stroke:var(--link);stroke-width:1.5;stroke-linejoin:round}
+.spa-now .now-detail{margin:8px 0;padding:0 14px}
+.spa-now .now-detail[open]{padding-bottom:14px}
+.spa-now .now-detail>summary{font-size:16px;padding:10px 0}
+.spa-now .dash-anchors{margin:8px 0;gap:6px}
+.spa-now #nowMapBox{margin:8px 0;padding:12px 14px}
+.spa-now .now-map-heading{margin-bottom:8px}
+.spa-now .now-map-heading h2{font-size:21px;margin:0}
+.spa-now .map-replay{padding:8px 10px;margin:8px 0}
+@media(max-width:850px){
+  .spa-now .dt-spark{height:28px}
+  .spa-now .dash-anchors a{font-size:12px;padding:6px 9px}
+  .spa-now #nowMapBox{padding:9px}
+}
+@media(min-width:1050px){
+  .spa-now .now-map-heading{float:left;padding:7px 0}
+  .spa-now .network-modes{justify-content:flex-end;margin:0 0 8px}
+  .spa-now #nowMapBox .now-ctl{clear:both;margin:0}
+  .spa-now .map-replay:has(.timeline[hidden]){display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .spa-now .map-replay:has(.timeline[hidden]) header{display:contents}
+  .spa-now .map-replay:has(.timeline[hidden]) button{order:1;margin-left:auto}
+  .spa-now .map-replay:has(.timeline[hidden]) p{margin:0}
+}
+#nowSolarValue{margin:18px 0;padding:14px;background:var(--surface);border:1px solid var(--panel-line);border-radius:8px}
+#nowSolarValue h3{margin:0 0 12px;border:0;padding:0;font-size:17px}
+#nowSolarValue p{margin:10px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+#nowSolarValue small{display:block;color:var(--ink2);margin-top:5px;line-height:1.45}
+.capture-row{display:grid;grid-template-columns:215px 1fr minmax(145px,auto);align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.capture-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.capture-row span[aria-hidden]{height:10px;background:var(--grid);position:relative}
+.capture-row span[aria-hidden]::after{content:"";position:absolute;inset:-3px auto -3px var(--zero);border-left:1px solid var(--ink)}
+.capture-row i{position:absolute;height:100%;background:var(--link)}
+.capture-row+.capture-row i{background:var(--borange)}
+@media(max-width:700px){
+  .capture-row{grid-template-columns:1fr auto;font-size:13px;margin:12px 0}
+  .capture-row span[aria-hidden]{grid-column:1/-1;grid-row:2}
+}
+
+/* Bounded daily battery scenario */
+#nowBattery{margin-block:18px;padding:16px;border:1px solid var(--grid);border-radius:8px;min-width:0}
+#nowBattery h3{margin:0 0 8px;padding:0;border:0}
+.storage-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-block:14px}
+.storage-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.storage-controls select,#nowBattery>button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:8px;max-width:100%}
+.storage-controls span{font-size:13px;color:var(--ink2)}
+.storage-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px;margin-block:14px}
+.storage-metrics>div{border:1px solid var(--grid);border-radius:6px;padding:10px;min-width:0}
+.storage-metrics dt{font-size:13px;color:var(--ink2)}
+.storage-metrics dd{margin:6px 0 0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#nowStoragePower,#nowStorageSOC{margin-block:12px;min-width:0}
+@media(max-width:420px){#nowBattery{padding:10px}.storage-controls{gap:8px}.storage-controls label{justify-content:space-between;width:100%}}
+.storage-charts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
+.storage-charts>div{min-width:0}
+.storage-charts h4{margin:12px 0 0}
+@media(max-width:850px){.storage-charts{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(min-width:360px) and (max-width:420px){.storage-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Gas day analysis reuses the site's chart and panel primitives. */
+.gaslink{margin:14px 0;padding:16px;min-width:0}
+.gaslink h3{margin:0 0 12px}
+.gaslink-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.gaslink-controls select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:8px;max-width:100%}
+.gaslink-grid,.gaslink-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.gaslink-grid>div,.gaslink-stats>div{min-width:0;border:1px solid var(--grid);border-radius:6px;padding:10px}
+.gaslink-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gaslink-grid h4{margin:0 0 6px}
+.gaslink-table{overflow-x:auto;max-width:100%}
+.gaslink-table th,.gaslink-table td{text-align:right;white-space:normal}
+.gaslink-table th:first-child{text-align:left}
+.gaslink-stats dt{color:var(--ink2);font-size:13px}
+.gaslink-stats dd{margin:6px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:850px){.gaslink-grid,.gaslink-stats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.gaslink{padding:10px}}
+
+.spa-now .dash-kpis>.nk-day{border-top:2px solid var(--brass)}
+/* 10/B.1: a négy kulcsszám a fejlécpanelben, a panoráma fölött, hogy az első képernyőn látsszon. A frekvencia a fejléc saját mutatója. */
+.spa-now .dash-top .dash-kpis{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.spa-now .dash-top .dash-kpis>div{min-width:0;padding:8px 12px}
+.spa-now .dash-top .dash-kpis dt{font-size:13px}
+.spa-now .dash-top .dash-kpis dt small{font-size:11.5px;margin-top:2px}
+.spa-now .dash-top .dash-kpis dd{margin-top:5px;font-size:26px}
+.spa-now .dash-top .dash-kpis .nd{font-size:15px}
+.spa-now .dash-top .dash-kpis .kpi-delta{margin:4px 0 0}
+@media(max-width:820px){.spa-now .dash-top .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.spa-now .dash-top .dash-kpis dd{font-size:22px}}
+@media(max-width:340px){.spa-now .dash-top .dash-kpis{grid-template-columns:minmax(0,1fr)}}
+.now-extra{margin-top:12px}.now-extra>summary{cursor:pointer;padding:12px 16px}
+.spa-now .now-when small{display:block;margin-top:3px}.spa-now .now-when .lag{color:var(--borange);font-weight:600}
+@media(min-width:1101px){header.site.spa-head .gftools{white-space:nowrap}html[lang="en"] header.site.spa-head nav.mainnav a{padding:7px 4px;font-size:12.5px}html[lang="en"] header.site.spa-head .gfbar{gap:10px 8px}}
+/* 10/J.3: a három időadat kompakt, egymás alatti sorokban az Áttekintés fejlécében */
+.dt-time .tm-h{font-weight:700}.dt-time .tm-src{display:inline;margin-left:6px}
+.dt-time .time-meta.tm-compact{display:flex;flex-direction:column;gap:1px;margin-top:4px}
+.dt-time .time-meta.tm-compact>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 8px;border-left:0;padding-left:0;text-align:right}
+.dt-time .time-meta.tm-compact dt{font-size:11.5px}.dt-time .time-meta.tm-compact dd{margin:0;font-size:12.5px}
+.dt-time .time-meta.tm-compact dd.lag{color:var(--borange);font-weight:600}
+@media (max-width:760px){.dt-time .time-meta.tm-compact>div{justify-content:flex-start}}
+/* 10/J.4: a rendkívüli állapotjelzés (Figyelő) az Áttekintés tetején; aktív jelzésnél erős keret, a szöveg és a ◇ jel is hordozza (nem csak szín) */
+.now .watch{margin:12px 0}
+/* rendkívüli állapotjelzés: az Áttekintés legtetején (a cím és a mutatók fölött); nyugodt állapotban a fejlécpanel alatt marad */
+.now.dash{display:flex;flex-direction:column;gap:0}
+.now.dash>*{align-self:stretch;min-width:0}
+.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}
+.now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
+.now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}
+
+/* 10/K.3: fülsor a Piac és határok fejezetben */
+@media (min-width:1101px){
+  header.site.spa-head[data-nav-fit="4"] .gfbar{flex-wrap:wrap;justify-content:space-between}
+  header.site.spa-head[data-nav-fit="4"] nav.mainnav{flex:1 0 100%;order:5}
+  header.site.spa-head[data-nav-fit="4"] nav.mainnav ul{justify-content:space-between}
+}
+
+[role=tabpanel][hidden]{display:none}
+
+.ramp-components{margin:12px 0 24px;min-width:0}
+.ramp-components dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:8px 0}
+.ramp-components dl>div{border:1px solid var(--panel-line);border-radius:8px;padding:8px 10px}
+.ramp-components dt{color:var(--ink2);font-size:.875rem}
+.ramp-components dd{margin:3px 0 0;font-weight:650;font-variant-numeric:tabular-nums}
+.ramp-controls:not([hidden]),.ramp-controls label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ramp-controls label{font-size:.875rem}
+.ramp-controls button{min-height:44px}
+.ramp-controls button[hidden]{display:none}
+
+#gzLinkPair{display:block;max-width:100%;margin:6px 0 12px}
+#gzLinkScatter{margin-bottom:10px}
