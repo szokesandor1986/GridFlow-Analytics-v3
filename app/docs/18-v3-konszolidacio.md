@@ -3,6 +3,12 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.6 – Mobilos vizuális ellenőrzés és korrekciók
+
+- A 320 px-es képernyőképen az automatikus tengelyfeliratozás kettőt kihagyott a rámpa négy összetevőjéből. Mind a négy rövid címke elfér; a lejátszás rögzített skálája a tényleges előjeles tartományt használja.
+- Ha egy erőműnél csak a más néven közölt termelőegységek illeszthetők, elsőként ezek látszanak, a közlés nélküli nyilvántartott egységek egy lenyílóban maradnak elérhetők.
+- A helyi célzott Chromium-mátrix 320, 390 és 1440 px-en, sötét és világos témákkal továbbra is az Adattár-mélylinket, a valódi nyelvi kapcsolót, az erőműválasztást és a hálózati réteg kapcsolását ellenőrzi.
+
 ### 2026-12-20 · 10/M.5 – A gáznapok szórásdiagramja és exportja
 
 - A meglévő gáz–időjárás–termelés elemzésben három tengelypár között lehet váltani. A szórásdiagram ugyanazokat a teljes közös gáznapokat mutatja, amelyekből a Pearson-együtthatók és a hőmérsékleti sávok készülnek. A pontokhoz nap és mértékegység tartozik, a napok exportálhatók CSV-be. Nem indul további adatlekérés.

@@ -583,15 +583,17 @@
       var catalog = p.units || [], assigned = st.units || [];
       if (!catalog.length && !assigned.length) return "";
       var unitsLive = new Map(assigned.map(function (x) { return [x.unit.name, x]; }));
-      var groups = P3.group(catalog), extra = assigned.filter(function (x) {
+      var extra = assigned.filter(function (x) {
         return !catalog.some(function (u) { return u.n === x.unit.name; });
       });
-      if (extra.length) groups.push({ b: null, units: extra.map(function (x) { return { n: x.unit.name }; }) });
+      var groups = P3.group(catalog);
+      var referencesOnly = extra.length && !catalog.some(function (u) { return unitsLive.has(u.n); });
+      var reportedGroups = extra.length ? [{ b: null, units: extra.map(function (x) { return { n: x.unit.name }; }) }] : [];
       function atPlantHour(u) {
         var latest = unitsLive.get(u.n)?.latest;
         return latest && +latest.t === +st.t && st.state !== "stale" && num(latest.mw) ? latest.mw : null;
       }
-      var out = groups.map(function (g) {
+      function unitGroups(list) { return list.map(function (g) {
         var body = g.units.map(function (u) {
           var x = unitsLive.get(u.n), ser = x ? P3.series(x.unit, E.hourly_ts || [], upTo, 72) : null;
           var mw = atPlantHour(u), cap = num(x?.cap) && x.cap > 0 ? x.cap : null, label = u.l ? unitLabel(u.l) : u.n;
@@ -606,8 +608,11 @@
         var values = g.units.map(atPlantHour);
         var blockSum = values.every(num) ? values.reduce(function (a, b) { return a + b; }, 0) : null;
         return '<div class="pv-block">' + (g.b != null ? '<p class="bh">' + tr(g.b + ". blokk", "Unit " + g.b) + (blockSum != null ? ": " + mwTxt(blockSum) + " MW" + (blockSum === 0 ? tr(", közölt nulla", ", reported zero") : "") : "") + "</p>" : "") + '<ul class="pv-units" role="list">' + body + "</ul></div>";
-      }).join("");
-      return '<h4 class="pv-h">' + tr("Egységek (ENTSO-E, óránként)", "Generating units (ENTSO-E, hourly)") + '</h4>' + out +
+      }).join(""); }
+      var catalogRows = unitGroups(groups);
+      if (referencesOnly && catalogRows) catalogRows = '<details class="pv-unit-reference"><summary>' +
+        tr("Nyilvántartott egységek közlés nélkül", "Listed units without reported data") + '</summary>' + catalogRows + '</details>';
+      return '<h4 class="pv-h">' + tr("Egységek (ENTSO-E, óránként)", "Generating units (ENTSO-E, hourly)") + '</h4>' + unitGroups(reportedGroups) + catalogRows +
         '<p class="pv-note">' + tr("A beépített teljesítmény és a számított kihasználtság az egyértelműen egyeztetett egységeknél látható.", "Installed capacity and calculated utilisation are shown for uniquely matched units.") + '</p>';
     }
 

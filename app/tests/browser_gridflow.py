@@ -274,6 +274,8 @@ def check(browser, url, width, theme):
     slider.press("End")
     expect(slider).to_have_attribute("aria-valuetext", full_window)
     expect(ramp.locator("dl > div")).to_have_count(3)
+    for label in ("Load", "− Solar", "− Wind", "Net"):
+        expect(ramp.locator(".ramp-bars svg text").get_by_text(label, exact=True)).to_be_visible()
     snapshot("#nowRampComponents", "ramp")
     assert loc("#nowBattery [data-storage=power]").input_value() == "500"
     assert loc("#nowStoragePower svg").count() > 0
@@ -480,7 +482,7 @@ def check(browser, url, width, theme):
     assert "30/30 complete common gas days" in gas_link.inner_text()
     settle()
     network = loc("#halozat")
-    assert "How the grid balances generation and demand" in network.locator(".sec-sub").inner_text()
+    assert "How the grid balances generation and demand" in network.locator(":scope > header .sec-sub").inner_text()
     assert "Generation and demand (ENTSO-E)" in network.locator(".sec-data").inner_text()
     def open_fold(src):
         # 10/J: a részletes modulok alapból összecsukva vannak; a látogató a fejlécre kattintva nyitja meg (a kattintás a valódi úton történik)

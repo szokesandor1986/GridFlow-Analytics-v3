@@ -212,7 +212,8 @@
     const context = host.querySelector("dl");
     const {from, to} = day.ramp;
     const steps = info.source ? Array.from({length:to - from}, (_, i) => root.GFDay.rampComponents(day, from + i + 1)) : [];
-    const bound = Math.max(1, ...steps.flatMap(step => step.values.map(Math.abs)));
+    const values = steps.flatMap(step => step.values);
+    const lower = Math.min(0, ...values), upper = Math.max(lower < 0 ? 0 : 1, ...values);
     const reduced = root.matchMedia("(prefers-reduced-motion: reduce)");
     const playLabel = tr("Lejátszás", "Play");
     let timer;
@@ -242,9 +243,9 @@
         const title = tr("Az esti rámpa összetevői", "Evening ramp components") + " · " + windowLabel;
         root.GFChart.bars(chart, {
           title, exportLabel: day.day + " · " + title + (demo ? " · DEMO" : ""),
-          labels: [tr("Fogyasztás", "Load"), tr("− Nap", "− Solar"), tr("− Szél", "− Wind"), tr("Nettó terhelés", "Net load")],
+          labels: [tr("Terhelés", "Load"), tr("− Nap", "− Solar"), tr("− Szél", "− Wind"), tr("Nettó", "Net")],
           series: [{id:"contribution", label:tr("Számított változás", "Calculated change"), values:current.values, color:"#168779"}],
-          unit:"MW", height:220, min:-bound, max:bound, noLegend:true
+          unit:"MW", height:220, min:lower, max:upper, tickPx:46, noLegend:true
         });
       }
       context.replaceChildren();
