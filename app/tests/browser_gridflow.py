@@ -712,6 +712,9 @@ def check(browser, url, width, theme):
         assert loc("html").get_attribute("lang") == "en"
         assert loc("html").get_attribute("data-theme") == theme
     p.evaluate("GFSpa.ensure('eromuvek');GFPlants3.requestSelect('paks')")
+    expect(loc('#pvTypes [data-k="gas"] .pn')).to_have_text("Gas-fired")
+    expect(loc('#pvTypes [data-k="coal"] .pn')).to_have_text("Coal-fired")
+    expect(loc('#pvTypes [data-k="storage"] .pn')).to_have_text("Storage")
     # Energy-Charts types must be localized from the source vocabulary without
     # changing the series ID or its visibility state. The outer module is opened above
     # and the source-comparison disclosure is initially closed.
