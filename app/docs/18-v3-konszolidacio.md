@@ -9,6 +9,7 @@
 - **Javaslat és indok:** minden futásidejű és megosztási hivatkozás a v3 címére mutasson, mert a lekapcsolt v2 oldal 404-et adna (rossz canonical a keresőkben, a régi ellenőrzők `data.json` letöltése hibázna).
 - **Tényleges változás:** `app/index.html` (canonical, `og:url`, `og:image`), `app/rolunk.html` (idézési cím és a hibabejelentő hivatkozás a v3 tár Issues oldalára), `app/assets/gfi18n.js` (az idézési sor magyar és angol fordítása), `language-test.yml`, `map-interaction.yml`, `map-design.yml` (adatforrás a v3 Pages).
 - **Teszt és határ:** `test_spa.py` és a Node-csoport (58 fájl) zöld. Nem változtattam: `assets/gfplants3.js` `preferRecent` függvényét, amely az előnézeten a v2 újabb adatait próbálja olvasni; hiba esetén csendben a v3 saját adatával dolgozik (3 s időkorlát), ezért a v2 lekapcsolása nem törik tőle, de felesleges kérés. A `test_gffresh.js` ezt a viselkedést várja, a törlése külön csomag.
+- **Lekapcsolás:** a tulajdonos kérésére a v2 GitHub Pages-e a GitHub beállítóján („Unpublish site”) le lett véve 2026-12-20-án (20:4x UTC, a v3 ellenőrzött élesítése és a v2 workflow-k letiltása után); a v2 címe azóta nem érhető el. A v2 tár, a kódja és a `data` ága megmaradt. Visszakapcsolás: a v2 `update.yml` újra engedélyezése és egy futtatása (Pages-forrás: GitHub Actions).
 - **Következő feladat:** a `preferRecent` kivezetése teszttel együtt.
 
 ### 2026-12-20 · 10/R.1 – A v3 élesítése: saját adatfrissítés és közzététel, a v2 leváltása
