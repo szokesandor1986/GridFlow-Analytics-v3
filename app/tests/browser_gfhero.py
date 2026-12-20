@@ -88,6 +88,13 @@ def verify(browser, base, width, theme, motion, output):
         det.locator("summary").click()
         assert det.get_attribute("open") is not None
         det.locator("summary").click()
+    assert page.locator("#adattar").evaluate("""e => {
+        const ids = [...e.children].map(c => c.id);
+        const browser = ids.indexOf('archive-browser');
+        const comparison = ids.indexOf('gfHistoryCompare');
+        const provenance = ids.indexOf('gh-adattar');
+        return browser >= 0 && browser < comparison && comparison < provenance;
+    }"""), (tag, "az adatböngésző és az éves árprofil megelőzi a forrásábrát")
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (tag, "oldal-túlcsordulás")
 
     # negatív ár: a kacsagörbén jelölve (a demóban van negatív árú óra)

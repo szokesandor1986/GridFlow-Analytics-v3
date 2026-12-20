@@ -3,6 +3,13 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/M.11 – Az Adattár első látható tartalma
+
+- **Probléma:** a 390 px-es angol képernyőképen a forrásábra a fejezet fejléce és az Adattár vezérlői közé került. Az adatböngészőt csak az ábra után lehetett elérni.
+- **Megoldás és változás:** az Adattár forrásábrája a historikus böngésző és az éves árprofil után jelenik meg. A sorrend az indexben megadott beszúrási ponthoz kötött. Az ábra és szöveges megfelelője továbbra is az Adattárban érhető el.
+- **Teszt és határ:** a statikus oldalszerkezeti teszt és a GFHero 66 Node-ellenőrzése sikeres. A böngészős GFHero-teszt mindhárom szélességen ellenőrzi a sorrendet. A teljes oldalas felvételek DEMO-adattal készülnek.
+- **Következő feladat:** az offline PR-ellenőrzés és a képernyőképek áttekintése. Az alapértelmezett `main` nem tartalmazza a `v3-review-tests.yml` fájlt, ezért ezt a CI-t a draft PR szinkronizálása indítja.
+
 ### 2026-12-20 · 10/M.10 – Árva sémabetöltések
 
 - **Probléma:** a 10/K az elvi blokkábra nézetét kivette, de az index továbbra is betöltötte a motorját és a stíluslapját.
