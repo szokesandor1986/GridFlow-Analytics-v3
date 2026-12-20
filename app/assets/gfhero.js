@@ -220,18 +220,18 @@
         return 322;
       },
       narrow: function (g, W) {
-        var rh = 54, bx = W - 20;
+        var rh = 72, bx = W - 20;
         tech.forEach(function (x, i) {
           var y = i * rh, gap = x.mw == null, row = el("g", { "class": "gh-row", "data-gap": gap ? "1" : "0" }, g);
           el("title", null, row, rows[i][0] + ": " + rows[i][1]);
-          medal(row, x.t.key, 20, y + 24, 17, gap);
+          medal(row, x.t.key, 20, y + 32, 17, gap);
           T(row, 46, y + 19, "gh-n", techName(x.t));
-          T2(row, W - 106, y + 20, "gh-v", gap ? tr("nincs adat", "no data") : fmt(x.mw, 0), gap ? "" : "MW", "end");
-          var bw = W - 46 - 106;
-          el("rect", { x: 46, y: y + 32, width: bw, height: 7, rx: 3.5, "class": "gh-track" }, row);
-          if (x.u != null) el("rect", { x: 46, y: y + 32, width: Math.max(3, bw * Math.min(1, x.u)), height: 7, rx: 3.5, style: "fill:" + colour(x), "class": "gh-fill" }, row);
-          T(row, W - 106, y + 40, "gh-sm", x.u != null ? fmt(x.u * 100, 0) + " %" : tr("nincs adat", "no data"), "end");
-          pipe(row, "M" + (W - 98) + "," + (y + 14) + " H" + (bx - 8), x.mw, colour(x), { x: bx - 2, y: y + 14, dir: "r" });
+          T2(row, 46, y + 46, "gh-v", gap ? tr("nincs adat", "no data") : fmt(x.mw, 0), gap ? "" : "MW");
+          var bw = W - 46 - 32 - 80;
+          el("rect", { x: 46, y: y + 56, width: bw, height: 7, rx: 3.5, "class": "gh-track" }, row);
+          if (x.u != null) el("rect", { x: 46, y: y + 56, width: Math.max(3, bw * Math.min(1, x.u)), height: 7, rx: 3.5, style: "fill:" + colour(x), "class": "gh-fill" }, row);
+          T(row, W - 32, y + 63, "gh-sm", x.u != null ? fmt(x.u * 100, 0) + " %" : tr("nincs adat", "no data"), "end");
+          pipe(row, "M" + (W - 98) + "," + (y + 38) + " H" + (bx - 8), x.mw, colour(x), { x: bx - 2, y: y + 38, dir: "r" });
         });
         var bh = 8 * rh - 20;
         el("rect", { x: bx, y: 0, width: 14, height: bh, rx: 6, "class": "gh-bus" }, g);

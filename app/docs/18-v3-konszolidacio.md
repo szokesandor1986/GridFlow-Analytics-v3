@@ -3,6 +3,13 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/N.7 – Az erőművi áttekintő feliratai mobilon
+
+- **Probléma:** a teljes oldalas 320 px-es angol képernyőképen a hosszabb technológianevek és a MW-értékek egymásra kerültek.
+- **Változás és indok:** a keskeny grafikon külön sorba helyezi a technológianevet és a teljesítményt, a kihasználtság a saját sávja végén olvasható. A méretezés és a hiány jelölése továbbra is ugyanabból az adatból készül.
+- **Teszt és határ:** a célzott Chromium-próba dobozkoordinátákból ellenőrzi a név, a teljesítmény és a kihasználtság helyét HU és EN nyelven 320/390 px-en.
+- **Következő feladat:** az új mobilképek és a PR-ellenőrzés felülvizsgálata.
+
 ### 2026-12-20 · 10/N.6 – A teljes fejezetsorrend regressziós próbája
 
 - **Probléma:** az egyik böngészős próba a két új fejezet beillesztése után még a korábbi első négy fejezetet várta.

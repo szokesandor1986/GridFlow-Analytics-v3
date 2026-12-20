@@ -61,6 +61,19 @@ CONTRAST_JS = """
 """
 
 
+def check_plant_label_spacing(page, width):
+    if width > 390:
+        return
+    overlaps = page.locator("#gh-eromuvek .gh-row").evaluate_all("""rows => rows.filter(row => {
+        const name = row.querySelector('.gh-n').getBoundingClientRect();
+        const value = row.querySelector('.gh-v').getBoundingClientRect();
+        const bar = row.querySelector('.gh-track').getBoundingClientRect();
+        const utilisation = row.querySelector('.gh-sm').getBoundingClientRect();
+        return name.bottom > value.top || bar.right > utilisation.left;
+    }).map(row => row.querySelector('title').textContent)""")
+    assert not overlaps, (width, "a technológia neve, teljesítménye és kihasználtsága külön helyen", overlaps)
+
+
 def verify(browser, base, width, theme, motion, output):
     ctx, page, errors, failed = open_page(browser, base, width, theme, motion)
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
@@ -103,6 +116,7 @@ def verify(browser, base, width, theme, motion, output):
     assert page.locator('#gh-gaz .gh-pipe[data-s="zero"]').count() >= 1, "közölt 0: zero állapot"
     # transzformátor-jelkép az alállomásnál
     assert page.locator("#gh-eromuvek .gh-trafo").count() == 1 and page.locator("#rzHost .rz-tr").count() >= 2, "transzformátor-jelkép"
+    check_plant_label_spacing(page, width)
 
     # mozgás: be/ki és a GFMotion kapcsoló
     run = page.locator('#gh-eromuvek .gh-pipe[data-s="on"] .gh-pr').first
@@ -127,6 +141,7 @@ def verify(browser, base, width, theme, motion, output):
     # HU → EN → HU
     page.evaluate("GFI18n.set('en')")
     page.wait_for_timeout(300)
+    check_plant_label_spacing(page, width)
     for id_ in IDS:
         fig = page.locator(f"#gh-{id_}")
         txt = fig.inner_text() + " " + fig.locator(".gh-svg").evaluate("e => e.textContent + ' ' + (e.getAttribute('aria-label')||'')") + " " + fig.locator("details.gh-tab").text_content()
