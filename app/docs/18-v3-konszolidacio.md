@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-20 · 10/Q.1 – Két elavult prototípus-ellenőrző rendezése (nyelvi teszt javítva, hálózati kivezetve)
+
+- **Probléma:** a v3 `main`-be olvasztás után két régi, csak a saját fájljuk módosításakor induló ellenőrző pirosat jelzett: `language-test.yml` és `network-integrated.yml`. A fejlesztői ágon utoljára 12-13-án, illetve 12-15-én futottak, azóta az app változott.
+- **Javaslat és indok:** a nyelvi teszt egyetlen állítása elavult: az első menüpont címe „Rendszerkép” helyett „Áttekintés” (EN: „Overview”), ez szándékos átnevezés, ezért az elvárást frissítettem (az állítás ugyanolyan szigorú). A hálózati teszt több helyen a lusta betöltés előtti szerkezetet feltételezi: a hálózati elemválasztóban az alállomások az elejére kerültek (az utolsó opció már vezetékszakasz), az „Erőművek” mérnöki szakasza (`.gf-engineering`) pedig csak a fejezet megnyitásakor töltődik be. Ennek foltozása újabb és újabb elavult állítást hozna elő, a lefedettséget pedig a `v3-review-tests` adja (`test_map_replay.js`, `test_gfiso*.js`, `test_gfrendszer.js`, `browser_gfiso.py`, `browser_gfrendszer.py`, `browser_gridflow.py`), ezért a régi workflow-t kivezettem.
+- **Tényleges változás:** `language-test.yml`: `Rendszerkép` → `Áttekintés`, `System overview` → `Overview`. `network-integrated.yml` törölve. A `map-design.yml` és `map-interaction.yml` változatlan (zöldek).
+- **Teszt és határ:** a nyelvi teszt javított változata helyben (demo szerveren, a workflow szkriptjével) hiba nélkül lefutott, a CI-futása a push után látszik. Nem ellenőriztem: hogy a törölt teszt minden egyes ellenőrzése (pl. a „JAO Core” felirat, a rétegkapcsolók) szó szerint megvan-e az újakban; ezt egy külön lefedettség-összevetés mondhatja meg.
+- **Következő feladat:** a törölt teszt ellenőrzéseinek összevetése a `v3-review-tests` tartalmával, és a hiányzók pótlása.
+
 ### 2026-12-20 · 10/P.1 – Forgó tömeg a végére, „Az adatok útja” kivezetve, módszertani ábra összecsukva
 
 - **Probléma:** a tulajdonos három kérése: (1) a Forgó tömeg legyen az utolsó a menüben és az oldalon, (2) „Az adatok útja” ne jelenjen meg, (3) a Módszertan „Honnan tudjuk, mennyire biztos egy szám” része legyen összecsukva.
