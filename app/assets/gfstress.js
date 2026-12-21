@@ -9,7 +9,7 @@
   var ELEV = 80, HIGH = 95;                // jelölési küszöbök (percentilis)
   var isNum = function (v) { return typeof v === "number" && isFinite(v); };
 
-  // Mutatók: id, cat, series, stat (a napi szint melyik értéke), dir: "high" (a magas érték a feszesebb), "low" (az alacsony a feszesebb), abs (előjel nélküli csúcs)
+  // Mutatók: id, cat, series, stat (a napi szint melyik értéke), dir: "high" (felső eloszlási szél), "low" (alsó eloszlási szél), abs (előjel nélküli csúcs)
   var INDICATORS = [
     { id: "imb_short_avg", group: "Eltérési ár", label: "Hiány-oldali eltérési ár, napi átlag", cat: "imb_price", series: "short", stat: "avg", dir: "high", unit: "€/MWh", dec: 0, help: "Amikor a rendszer hiányban van, ennyit fizet, aki a menetrendjénél kevesebbet termelt vagy többet fogyasztott." },
     { id: "imb_short_max", group: "Eltérési ár", label: "Hiány-oldali eltérési ár, napi csúcs", cat: "imb_price", series: "short", stat: "max", dir: "high", unit: "€/MWh", dec: 0, help: "A nap legmagasabb negyedórás eltérési ára." },
@@ -17,10 +17,10 @@
     { id: "imb_vol_peak", group: "Eltérés", label: "Rendszer-eltérés, napi csúcs (előjel nélkül)", cat: "imb_volume", series: "volume", stat: "absmax", dir: "high", unit: "MW", dec: 0, help: "A nap legnagyobb negyedórás eltérése, irány nélkül. A mértékegység az első éles futáson ellenőrzendő." },
     { id: "afrr_up", group: "aFRR", label: "aFRR felfelé aktivált teljesítmény, napi átlag", cat: "bal_afrr", series: "up", stat: "avg", dir: "high", unit: "MW", dec: 0, help: "Automatikus frekvenciaszabályozás: mennyit kellett felfelé (többlet villamos energia a rendszerbe) aktiválni." },
     { id: "afrr_down", group: "aFRR", label: "aFRR lefelé aktivált teljesítmény, napi átlag", cat: "bal_afrr", series: "down", stat: "avg", dir: "high", unit: "MW", dec: 0, help: "Mennyit kellett lefelé aktiválni." },
-    { id: "afrr_up_off", group: "aFRR", label: "aFRR felfelé ajánlott teljesítmény, napi átlag", cat: "bal_afrr", series: "up_offered", stat: "avg", dir: "low", unit: "MW", dec: 0, help: "A rendelkezésre álló felfelé tartalék ajánlata; az alacsony ajánlat szűkebb tartalékot jelent." },
+    { id: "afrr_up_off", group: "aFRR", label: "aFRR felfelé ajánlott teljesítmény, napi átlag", cat: "bal_afrr", series: "up_offered", stat: "avg", dir: "low", unit: "MW", dec: 0, help: "A közölt felfelé aFRR energiaajánlat mennyisége; nem azonos a ténylegesen rendelkezésre álló vagy lekötött tartalékkal." },
     { id: "mfrr_up", group: "mFRR", label: "mFRR felfelé aktivált teljesítmény, napi átlag", cat: "bal_mfrr", series: "up", stat: "avg", dir: "high", unit: "MW", dec: 0, help: "Kézi frekvenciaszabályozás: felfelé aktivált teljesítmény." },
     { id: "mfrr_down", group: "mFRR", label: "mFRR lefelé aktivált teljesítmény, napi átlag", cat: "bal_mfrr", series: "down", stat: "avg", dir: "high", unit: "MW", dec: 0, help: "Lefelé aktivált teljesítmény." },
-    { id: "mfrr_up_off", group: "mFRR", label: "mFRR felfelé ajánlott teljesítmény, napi átlag", cat: "bal_mfrr", series: "up_offered", stat: "avg", dir: "low", unit: "MW", dec: 0, help: "A rendelkezésre álló felfelé ajánlat; az alacsony ajánlat szűkebb tartalékot jelent." },
+    { id: "mfrr_up_off", group: "mFRR", label: "mFRR felfelé ajánlott teljesítmény, napi átlag", cat: "bal_mfrr", series: "up_offered", stat: "avg", dir: "low", unit: "MW", dec: 0, help: "A közölt felfelé mFRR energiaajánlat mennyisége; nem azonos a ténylegesen rendelkezésre álló vagy lekötött tartalékkal." },
     { id: "afrr_up_price", group: "Aktivált energia ára", label: "aFRR felfelé aktivált energia ára, napi csúcs", cat: "bal_price", series: "afrr_up", stat: "max", dir: "high", unit: "€/MWh", dec: 0, help: "A felfelé aktivált aFRR energia legmagasabb ára a napon." },
     { id: "mfrr_up_price", group: "Aktivált energia ára", label: "mFRR felfelé aktivált energia ára, napi csúcs", cat: "bal_price", series: "mfrr_up", stat: "max", dir: "high", unit: "€/MWh", dec: 0, help: "A felfelé aktivált mFRR energia legmagasabb ára a napon." }
   ];
@@ -34,7 +34,7 @@
     h.forEach(function (v) { if (v < x) lt++; else if (v === x) eq++; });
     return 100 * (lt + eq / 2) / h.length;
   }
-  // Szélsőség-irányú pontszám: "high": a percentilis; "low": 100 − percentilis (alacsony érték = feszesebb); "abs" mint "high".
+  // Szélsőség-irányú pontszám: "high": a percentilis; "low": 100 − percentilis (alsó eloszlási szél); "abs" mint "high".
   function stressScore(p, dir) { return p == null ? null : dir === "low" ? 100 - p : p; }
   function stateOf(score) {
     if (score == null) return "nincs adat";

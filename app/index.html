@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="assets/gfx.css">
 <link rel="stylesheet" href="assets/gftour.css">
 <link rel="stylesheet" href="assets/gfflex.css">
+<link rel="stylesheet" href="assets/gfreg.css">
 <script src="assets/gf.js"></script>
 <script src="assets/gfquality.js"></script>
 <script src="assets/gfi18n.js" defer></script>
@@ -41,6 +42,7 @@
 <script src="assets/gfstage.js"></script>
 <script src="assets/gfan.js"></script>
 <script src="assets/gfflex.js"></script>
+<script src="assets/gfreg.js"></script>
 <script src="assets/gfhome.js"></script>
 <script src="assets/gfplants.js"></script>
 <script src="assets/gfcap.js"></script>
@@ -243,6 +245,7 @@
   <section id="elemzesek" class="spa-sec" aria-labelledby="h-elemzesek">
     <header class="sec-head"><h2 id="h-elemzesek">Elemzések</h2><p class="sec-sub">Konkrét kérdések, valódi adatokból számolt válaszokkal.</p></header>
     <div id="flexHost" data-i18n-ignore></div>
+    <div id="regHost" data-i18n-ignore></div>
     <div class="mod" data-src="elemzesek.html"><p class="hint">Az elemzések betöltése…</p></div>
     <div class="reader" id="anReader" hidden aria-live="polite"></div>
   </section>
@@ -383,6 +386,7 @@
   function run(name, fn) { try { fn(); } catch (e) { if (window.console) console.error("[gf] " + name + ": ", e); var h = document.getElementById(name); if (h) h.innerHTML = '<p class="nodata" role="alert">Ez a rész most nem érhető el.</p>'; } }
   run("nowHost", function () { GFNow.mount($("#nowHost")); });
   run("flexHost", function () { GFFlex.lazy($("#flexHost")); });
+  run("regHost", function () { GFReg.lazy($("#regHost")); });
   run("pvHost", function () { GFPlants3.mount($("#pvHost")); });
   run("wxHost", function () { GFWx3.mount($("#wxHost")); });
   run("gzHost", function () { GFGas3.mount($("#gzHost")); });

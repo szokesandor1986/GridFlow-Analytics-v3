@@ -51,6 +51,7 @@ offline   tests/test_gfhist.js
 offline   tests/test_gfhomefb.js
 offline   tests/test_gfan.js
 offline   tests/test_gfflex.js
+offline   tests/test_gfreg.js
 offline   tests/test_gfmap.js
 offline   tests/test_gffield.js
 offline   tests/test_gfwx3.js
@@ -105,6 +106,7 @@ offline   tests/test_suite_manifest.py
 browser   tests/test_spa.py        # egyoldalas szerkezet; három ISMERT tervezési eltérés a fájl KNOWN listájában
 browser   tests/test_historikus.py
 browser   tests/test_flex_browser.py
+browser   tests/test_reg_browser.py
 browser   tests/test_pages.py      # mind a különálló oldalak; ISMERT tervezési eltérések a fájl KNOWN listájában (10/I.4)
 
 # --- ci-yaml: a workflow-ban futnak
