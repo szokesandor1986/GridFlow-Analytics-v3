@@ -23,6 +23,19 @@ UTC ablak: 2026-12-18 17:00 (beleértve) – 2026-12-21 17:00 (kizárva), 72 ór
 
 DK1, 2026-12-18 22:00 UTC (23:00 dán idő): SolarPower 13,244667 MWh egy órában, 13,244667 MW átlag. Ez a szolgáltató éjszakai PV-adathibájával egyezik; nem fizikai termelésként interpretáljuk. A november 1–4-i, ENTSO-E archívummal átfedő minta HTTP 429 miatt nem lett letöltve. Az átfedésre nincs igazolt számszerű összehasonlítás. Nyers válaszok nem kerültek a repóba.
 
+## Az engedélyezett ENTSO-E célzott próba tényleges eredménye
+
+[50881720976 – olvasási diagnosztika](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/50881720976), [157054763778 job](https://github.com/szokesandor1986/GridFlow-Analytics-v3/actions/runs/50881720976/job/157054763778): a meglévő konfigurált titokkal mindkét zóna lekérdezése megtörtént 2026-12-18 17:00 UTC – 2026-12-21 17:00 UTC (72 óra). A workflow sikeresen befejeződött, de **ez nem jelent sikeres adatlekérést**.
+
+| Zóna | Válasz | Ok | Érvényes órák | Energinet órák |
+| --- | --- | --- | ---: | ---: |
+| DK_1 | nodata | NoMatchingDataError | 0/72 | 72/72 |
+| DK_2 | nodata | NoMatchingDataError | 0/72 | 72/72 |
+
+Ez igazolja, hogy a GridFlow a vizsgált ablakban nem kapott a lekérdezéshez illő finom termelési adatot; nem igazolja az upstream hiány okát vagy a teljes november-decemberi időszak állapotát. A data ág vonatkozó 2026-os `inv_gen` és `inertia` partícióiban ugyanerre az ablakra mindkét zónában 0/72 érvényes óra van; így nincs összehasonlítható órás ENTSO-E referencia. Az Energinet forrásminőségi aggályai miatt nem történik automatikus pótlás. A kizárólag státuszt és lefedettséget tartalmazó workflow artifact elkészült.
+
+A #22-es teljes ellenőrző futás 50876756001 közben sikeresen lezárult.
+
 ## Beépített fejlesztés, miért
 
 - `app/energinet.py`: önálló, kulcs nélküli, korlátozott 1–72 órás lekérő; a metadata szerződés ellenőrzése (felbontás, oszlop, egység), státusz és forrásfigyelmeztetés, DK1/DK2, UTC-rács (DST), null/0 elkülönítés, duplikált óra és ismeretlen revízió elutasítása, a közölt termelési kategóriák és szél+hálózati PV külön órás idősorai. Csak új diagnosztikai JSON-ba ír, nem a hist/ tárba. A jelentés mögötti két adatforrás eltérő definícióit a mezők nevei őrzik; csak közös időpontok különbségét számítja, nem tölti fel egyik forrás hiányát sem. A JSON tartalmazza a forrás URL-t, licencet, revíziókat, figyelmeztetést, rácsot és lefedettséget. `eligible_for_entsoe_fallback=false`, `eligible_for_inertia=false` a jelentésben mindenkor. Nincs automatizált forráscsere, éles kliensoldali API-hívás vagy felületmódosítás.
