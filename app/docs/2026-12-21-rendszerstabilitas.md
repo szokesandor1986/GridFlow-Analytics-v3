@@ -140,3 +140,43 @@ demonstráció miatt van, nem tároló-méretezési ajánlás.
   böngészős eredménye a következő PR-futásban ellenőrzendő.
 - Nincs új adatforrás vagy adatági/gyűjtő módosítás; a DK1 elmaradás oka
   továbbra is nyitott. A szakasz egyelőre az oldal végén marad.
+
+
+## Adatminőségi diagnosztika – 2026-12-21, csak olvasás
+
+A data ág 2026-12-21 11:24:39 UTC manifestje (ae291b4be28b295bea90a0e89ec6bf3c452762f9)
+és az órás partíciók megerősítik: CE és DK_1 utolsó érvényes E órája
+2026-11-04 07:00 UTC, DK_2 ugyanakkor állt meg, NORD utolsó pontja 2026-11-02
+(a többi törzszóna óránként külön ellenőrizhető). HU és DE_LU utolsó
+archív pontja 2026-12-21 10:00 UTC. Az új coreFreshness a manifest
+zónánkénti utolsó adatpontját listázza, ha legalább 24 órával elmaradt
+vagy időpontja nem ismert. Ez nem igazol forráshibát és nem tesz érvényessé részösszeget.
+
+Az update run 50731713553 jobja 156546921975 szerint (2026-12-21 UTC):
+- 05:05:08: DK_1 utolsó 14 nap: ok 0, nincs adat 1, hiba 0, kihagyva 0, fájl 0.
+- 05:06:06: DK_2 ugyanígy. Nem downstream render/aggregálási hiba: a gen_fine
+  kérés nem szolgáltatott feldolgozható értéket. Collector.NO_DATA azonban
+  NoMatchingDataError mellett InvalidBusinessParameterError és InvalidPSRTypeError
+  esetet is egyformán nodata-ként jelöl, üres válasz esetén is. Így API-hibakód
+  üzemi naplóból nem állapítható meg. Ne változtassuk a core feltételeket!
+- Több zóna, például HU és DE_LU, a „Hydro Run-of-river and pondage” típust
+  ismeretlenként naplózza. Az inertia.TYPES jelenleg „Hydro Run-of-river and
+  poundage” kulcsot tartalmaz; compute() ezért a helyes pondage elnevezést
+  az E-ből kihagyja, de a teljes közölt termelésbe beleszámolja. Az ENTSO-E
+  Manual of Procedures v2r1 8. fejezete a pondage írásmódot használja:
+  https://www.entsoe.eu/Documents/MC%20documents/Transparency%20Platform/MOP/00_ENTSO-E%20Manual%20of%20Procedures_V2R1.pdf
+  Az ENTSO-E inertia jelentés Table 1 H=2,7 s, LF=0,61. A két alias egységesítése
+  indokolt, duplikált oszlop esetén külön kezeléssel, és a collector.GROUPS
+  típusmegfeleltetését is ellenőrizni kell. Az Energy storage ismeretlen
+  elnevezéshez nem szabad önkényes H/LF értéket rendelni.
+- A történeti CE példa becslései emiatt előzetesek: az érintett órák vagy
+  torzítás nagysága a származtatott adatokból nem bizonyítható. A valós
+  összehasonlítókártya külön figyelmeztetést kap; demóban nem jelenik meg.
+- Következő, tulajdonossal egyeztetett adatjavítási csomag: névnormalizálás
+  és offline regresszió, specifikus DK diagnosztika (nincs adat / hibás
+  paraméter külön naplózva), Energinet Energi Data Service forrás szemantikai,
+  klaszter-/licenc és időbontás auditja, szükség esetén célzott javított
+  visszatöltés elkülönített tesztarchívumba. A nyers finom típusbontású
+  termelés nincs megőrizve a származtatott archívumban, ezért nem szabad
+  az órás E-ket becsléssel utólag kozmetikázni. Nincs adatági írás vagy
+  gyűjtési lekérés e csomagban.
