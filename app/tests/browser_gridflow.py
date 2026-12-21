@@ -516,20 +516,39 @@ def check(browser, url, width, theme):
         const top = document.querySelector('#forgotomeg #cHow').getBoundingClientRect().top;
         return top >= document.querySelector('header.site').getBoundingClientRect().bottom && top < innerHeight / 2;
     }""")
-    if width <= 390:
-        assert inertia.locator("#cWin").evaluate("e => getComputedStyle(e).position") == "static"
+    assert inertia.locator("#cWin").evaluate("e => getComputedStyle(e).position") == "static"
     inertia.locator("#dpChips").get_by_role("button", name="1,000 MW").click()
     assert "inertia-dp=1000" in p.url and "bal-ind=imb_short_avg" in p.url
     assert "Estimated rotational energy" in inertia.locator("#chE").get_attribute("aria-label")
-    assert "The model uses H = 0 for solar and wind plants." in inertia.locator("#cHow").inner_text()
+    assert "The model assigns H = 0 to solar and wind generation" in inertia.locator("#cHow").inner_text()
     assert inertia.locator(".inertia-age").count() == 0
+    pair = inertia.locator("#cCompare")
+    expect(pair.locator("h2")).to_have_text("Comparable generation, different inertia")
+    expect(pair.locator(".pair-hour")).to_have_count(2)
+    assert "DEMO · synthetic hours" in pair.inner_text()
+    assert "not actual frequency events" in pair.inner_text()
+    assert "all points and Pearson correlation use the full valid sample" in inertia.locator("#invCoverage").inner_text()
+    expected_points = int(inertia.locator("#invCoverage").inner_text().split(" · ")[-1].split("/")[0])
+    expect(inertia.locator("#chInv svg circle")).to_have_count(expected_points)
+    before = pair.locator(".pair-legend").inner_text()
+    pair.locator("#pairDp").get_by_role("button", name="3,000 MW").click()
+    assert "inertia-dp=3000" in p.url and before != pair.locator(".pair-legend").inner_text()
+    assert inertia.locator('#dpChips [aria-pressed="true"]').inner_text() == "3,000 MW"
+    pair.locator("#pairDp").get_by_role("button", name="1,000 MW").click()
+    assert "inertia-dp=1000" in p.url
+    assert pair.evaluate("e => e.scrollWidth <= e.clientWidth + 2"), "pair layout overflow"
+    snapshot('#forgotomeg #cCompare', "inertia-comparison-en")
     p.evaluate("GFI18n.set('hu')")
     assert "Percátlag" in technical.locator("#fq_minLegend").inner_text()
     assert technical.locator('#fq_win [data-k="14"]').get_attribute("aria-pressed") == "true"
     assert stress.locator("#detTitle").inner_text() == "Hiány-oldali eltérési ár, napi átlag"
     assert indicator.get_attribute("aria-pressed") == "true"
     assert "Becsült forgó tömeg" in inertia.locator("#chE").get_attribute("aria-label")
-    assert "A nap- és szélerőművek H értéke nulla." in inertia.locator("#cHow").inner_text()
+    expect(pair.locator("h2")).to_have_text("Azonos nagyságrendű termelés, eltérő tehetetlenség")
+    assert "DEMÓ · szintetikus órák" in pair.inner_text()
+    assert "Szinkronkompenzátor" in pair.inner_text()
+    snapshot('#forgotomeg #cCompare', "inertia-comparison-hu")
+    assert "A modell nap- és széltermeléshez H = 0 értéket rendel" in inertia.locator("#cHow").inner_text()
     assert "1" in inertia.locator('#dpChips [aria-pressed="true"]').inner_text()
     p.evaluate("GFI18n.set('en')")
     assert "Minute mean" in technical.locator("#fq_minLegend").inner_text()
