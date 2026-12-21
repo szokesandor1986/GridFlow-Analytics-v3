@@ -1,0 +1,27 @@
+/* Shared zero line, common signed MW scale, no decorative widgets. */
+.gf-flex{border:1px solid var(--grid,#344252);border-radius:12px;padding:clamp(12px,2.4vw,24px);margin:14px 0 24px;min-width:0;background:var(--surface,transparent)}
+.gf-flex header h3{margin:0 0 4px;font-size:1.28rem}
+.gf-flex header p{margin:0 0 10px}
+.gf-flex-ctl{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0}
+.gf-flex-ctl label{display:grid;gap:4px;flex:1 1 190px;min-width:0}
+.gf-flex-ctl label span{font-size:.84rem;font-weight:600}
+.gf-flex-ctl input,.gf-flex-ctl select{width:100%;min-width:0;max-width:100%;font:inherit;color:inherit;background:var(--page,#182432);border:1px solid var(--grid,#526071);border-radius:6px;padding:8px;box-sizing:border-box;color-scheme:dark}
+[data-theme="light"] .gf-flex-ctl input,[data-theme="light"] .gf-flex-ctl select{color-scheme:light}
+.gf-flex-ctl :focus-visible{outline:2px solid var(--focus,#469bc7);outline-offset:2px}
+.gf-flex-total{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 0 18px;font-variant-numeric:tabular-nums}
+.gf-flex-total strong{font-size:clamp(1.65rem,4vw,2.55rem);line-height:1.2}
+.gf-flex-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,32px);align-items:start}
+.gf-flex-side{min-width:0}
+.gf-flex-side h4{font-size:1rem;margin:0 0 8px;min-height:2.6em}
+.gf-flex-axis{display:flex;justify-content:space-between;font-size:.73rem;font-variant-numeric:tabular-nums;gap:4px}
+.gf-flex-row{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 8px;margin:9px 0;font-size:.88rem;align-items:baseline}
+.gf-flex-row strong{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.83rem}
+.gf-flex-track{position:relative;grid-column:1/-1;height:14px;border:1px solid var(--grid,#526071);border-radius:3px;overflow:hidden}
+.gf-flex-track:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid currentColor;opacity:.72}
+.gf-flex-bar{position:absolute;height:100%;top:0}
+.gf-flex-bar.positive{background:var(--c1,#2187b5)}
+.gf-flex-bar.negative{background:repeating-linear-gradient(135deg,var(--c4,#ca873e) 0,var(--c4,#ca873e) 4px,transparent 4px,transparent 6px)}
+.gf-flex-note{margin-top:16px}
+@media(max-width:660px){.gf-flex-sides{grid-template-columns:minmax(0,1fr)}.gf-flex-side h4{min-height:0}.gf-flex-ctl{gap:7px}.gf-flex-row{margin:7px 0}}
+
+#flexHost:empty{min-height:64px}
