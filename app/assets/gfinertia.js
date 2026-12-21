@@ -117,6 +117,23 @@
     return best;
   }
 
+  // Kontrollált demonstráció, nem technológiai vagy üzembiztonsági modell.
+  // P_support lineárisan nő a delay után, ramp alatt peak MW-ig. Az
+  // integrál analitikus (MWs), E GWs, 0 <= t <= 2 s. Nincs túlpótlás.
+  function supportAt(e, dp, peak, delay, ramp, t) {
+    if (![e, dp, peak, delay, ramp, t].every(isNum) || e <= 0 ||
+        dp <= 0 || peak < 0 || peak > dp || delay < 0 || delay > 2 ||
+        ramp <= 0 || ramp > 2 || t < 0 || t > 2) return null;
+    var active = Math.max(0, t - delay), rise = Math.min(active, ramp);
+    var power = peak * rise / ramp;
+    var energy = peak * (rise * rise / (2 * ramp) + Math.max(0, active - ramp));
+    var deficit = dp - power;
+    return { t: t, power: power, energyMWh: energy / 3600, deficit: deficit,
+      frequency: F0 - F0 * (dp * t - energy) / (2000 * e),
+      baseline: F0 - F0 * dp * t / (2000 * e),
+      rocof: deficit === 0 ? 0 : -F0 * deficit / (2000 * e) };
+  }
+
   // Összevetés a rendszerüzemeltető becslésével (Fingrid): csak ahol mindkét érték érvényes és a referencia pozitív.
   // Eredmény: n, medián és kvartilis arány (a mi becslésünk / referencia), korreláció, az alatta lévő párok aránya, és a jellemző sávban lévő referencia-értékek aránya.
   function compare(est, ref, typical) {
@@ -147,6 +164,6 @@
   root.GFInertia = { REF_INCIDENT_MW: REF_INCIDENT_MW, F0: F0, SENS: SENS, SENS_MAX: SENS_MAX, NORD_TYPICAL: NORD_TYPICAL, RELIEF: RELIEF, CLASSES: CLASSES, LABELS: LABELS,
     clampSens: clampSens, band: band, bandSeries: bandSeries, rocof: rocof, reliefZone: reliefZone, eAtRocof: eAtRocof, share: share, shareSeries: shareSeries,
     range: range, column: column, epochs: epochs, lastValid: lastValid, stats: stats, quantile: quantile, pearson: pearson, compare: compare,
-    typicalPosition: typicalPosition, zoneRows: zoneRows, pairedHours: pairedHours, comparableHours: comparableHours };
+    typicalPosition: typicalPosition, zoneRows: zoneRows, pairedHours: pairedHours, comparableHours: comparableHours, supportAt: supportAt };
   if (typeof module !== "undefined" && module.exports) module.exports = root.GFInertia;
 })(typeof window !== "undefined" ? window : this);
