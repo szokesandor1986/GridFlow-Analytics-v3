@@ -122,3 +122,4 @@ ci-yaml   tests/browser_map_replay.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_map_interaction.py   # CI job: engineering-browser (matrix)
 
 # --- excluded (csak indokkal kerülhet ide teszt; kézzel futtatható: python -I <fájl>)
+offline   tests/test_css_braces.py
