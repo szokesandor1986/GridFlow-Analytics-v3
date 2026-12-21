@@ -87,7 +87,7 @@ ul.lim li{margin:3px 0}
     <h2 id="h-how">Hogyan számoljuk, és mit nem tud</h2>
     <ul class="lim">
       <li><b>Percentilis.</b> A vizsgált nap értékét a saját, <b>korábbi</b> napjaihoz mérjük (2024 óta, a vizsgált nap nem szerepel a saját történetében). Ha az érték egyezik korábbiakkal, azok fele számít. Legalább 30 korábbi nap kell hozzá; kevesebbnél „nincs adat” áll.</li>
-      <li><b>Irány.</b> A legtöbb mutatónál a magas érték a feszesebb. Az ajánlott tartalékoknál és a többlet-oldali ár minimumánál az alacsony érték a feszesebb, ezeknél a megjelenített percentilis megfordul (100 − percentilis), ezt a kártya jelzi.</li>
+      <li><b>Irány.</b> A legtöbb mutatónál a felső eloszlási szélt, az energiaajánlatoknál és a többlet-oldali ár minimumánál az alsó szélt jelöljük (100 − percentilis). A kis ajánlati mennyiség önmagában nem bizonyít tartalékhiányt.</li>
       <li><b>Jelölések.</b> „emelkedett”: legalább a 80., „kiugró”: legalább a 95. percentilis. Ezek megjelenítési jelölések, <b>nem műszaki határértékek</b>.</li>
       <li><b>Nem index.</b> A mutatók között nincs súlyozás és összegzés. Az, hogy egyszerre több is kiugró, érdekes, de nem bizonyít okot: a mutatók részben ugyanabból a rendszerhelyzetből erednek (együttjárás, nem ok-okozat).</li>
       <li><b>Hiányzó adat.</b> Ha egy közlés hiányzik, a nap üres marad, nem nulla. A napi érték a közölt negyedórákból készül.</li>
@@ -197,13 +197,13 @@ ul.lim li{margin:3px 0}
       html += '<div class="grp-h">' + esc(t(g)) + '</div><div class="grid">';
       GS.INDICATORS.filter((i) => i.group === g).forEach((i) => {
         const e = EV[i.id], on = S.ind === i.id, cls = e.state === "kiugró" ? "hi" : e.state === "emelkedett" ? "el" : "";
-        const dir = i.dir === "low" ? tr(" · alacsony = feszesebb", " · lower means tighter") : "";
+        const dir = i.dir === "low" ? tr(" · alsó eloszlási szél", " · lower tail") : "";
         html += '<button type="button" class="ind" data-id="' + i.id + '" aria-pressed="' + on + '"><div class="k">' + esc(t(i.label)) + "</div>";
         if (e.value == null) html += '<div class="n">–</div><div class="s">' + tr("Nincs adat: ", "No data: ") + (VALS[i.id] ? tr("a vizsgált napra nincs közlés (nem nulla)", "no report for the selected day") : tr("ez a sorozat még nincs az adattárban", "this series is unavailable in the archive")) + '</div><span class="st">' + t("nincs adat") + '</span>';
         else {
           html += '<div class="n num">' + nf(e.value, i.dec) + " <small>" + esc(i.unit) + "</small></div>";
           if (e.p == null) html += '<div class="s">' + tr("Kevés előzmény (", "Insufficient history (") + e.n + tr(" nap, legalább ", " days, minimum ") + GS.MIN_DAYS + ')</div><span class="st">' + t("nincs adat") + '</span>';
-          else html += '<div class="pbar" aria-hidden="true"><i class="f" style="width:' + nf(e.score, 0) + '%"></i><i class="m" style="left:' + GS.ELEV + '%"></i><i class="m" style="left:' + GS.HIGH + '%"></i></div><div class="s">' + tr("Percentilis a feszesebb irányban: ", "Percentile towards tighter conditions: ") + nf(e.score, 0) + esc(dir) + (e.idx != null && KEYS[e.idx] !== days[days.length - 1] ? " · " + esc(KEYS[e.idx]) : "") + '</div><span class="st ' + cls + '">' + esc(t(e.state)) + "</span>";
+          else html += '<div class="pbar" aria-hidden="true"><i class="f" style="width:' + nf(e.score, 0) + '%"></i><i class="m" style="left:' + GS.ELEV + '%"></i><i class="m" style="left:' + GS.HIGH + '%"></i></div><div class="s">' + tr("Percentilis a jelölt eloszlási szél felé: ", "Percentile toward the selected tail: ") + nf(e.score, 0) + esc(dir) + (e.idx != null && KEYS[e.idx] !== days[days.length - 1] ? " · " + esc(KEYS[e.idx]) : "") + '</div><span class="st ' + cls + '">' + esc(t(e.state)) + "</span>";
         }
         html += "</button>";
       });
