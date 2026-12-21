@@ -43,6 +43,18 @@ const tie=G.comparableHours([hours[0],hours[1],{...hours[1],t:7200}]);
 ok(tie.high.t===3600,"azonos különbségnél kronológiai tie-break");
 ok(G.comparableHours([{...hours[0],share:5},{...hours[1],share:5}])===null,"azonos részarány nem szemléltet összehasonlítást");
 
+console.log("[gyors frekvenciatámogatás – tiszta demonstráció]");
+const at=(t, peak=1500)=>G.supportAt(1000,3000,peak,0.2,0.5,t);
+ok(near(at(0).frequency,50) && at(0).power===0 && at(0).energyMWh===0, "kezdeti 50 Hz, támogatás még nincs");
+ok(at(0.1).power===0 && near(at(0.1).frequency,at(0.1).baseline), "késleltetés előtt azonos pálya");
+ok(near(at(0.45).power,750) && near(at(0.45).energyMWh,93.75/3600), "lineáris ramp és háromszög-integrál");
+ok(near(at(0.7).power,1500) && near(at(0.7).energyMWh,375/3600), "ramp végpont folytonos");
+ok(near(at(2).energyMWh,2325/3600) && near(at(2).deficit,1500), "tartott támogatás, integrált energia és maradék hiány");
+ok(near(at(2).frequency,49.908125) && near(at(2).baseline,49.85), "energiaegyensúly alapján f(t)");
+ok(near(at(2,0).frequency,at(2,0).baseline) && at(2,0).energyMWh===0 && at(2,0).power===0, "nulla támogatás: azonos görbe");
+ok(at(2,3000).deficit===0 && at(2,3000).rocof===0 && near(at(1,3000).frequency,at(2,3000).frequency), "teljes pótlás: a további esés megáll a leegyszerűsített modellben");
+ok([G.supportAt(0,3000,100,0.2,0.5,2),G.supportAt(1000,3000,3100,0.2,0.5,2),G.supportAt(1000,3000,10,0.2,0,2),G.supportAt(1000,3000,10,0.2,0.5,3)].every(x=>x===null), "érvénytelen paraméter, extrapoláció nincs");
+
 console.log("[partíció]");
 const p = { t0: 1000000, step: 3600, n: 6, series: { total: [10, null, 12, 13, null, null], nuclear: [1, 1, 1, 1, 1, 1] } };
 ok(J(G.range(p, 1000000 + 3600, 1000000 + 4 * 3600)) === "[1,4]", "időablak -> index-tartomány");
