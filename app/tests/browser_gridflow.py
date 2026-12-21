@@ -538,6 +538,49 @@ def check(browser, url, width, theme):
     assert "inertia-dp=1000" in p.url
     assert pair.evaluate("e => e.scrollWidth <= e.clientWidth + 2"), "pair layout overflow"
     snapshot('#forgotomeg #cCompare', "inertia-comparison-en")
+    support = inertia.locator("#cSupport")
+    expect(support.locator("h2")).to_have_text("Frequency support: physical and controlled response")
+    expect(support.locator(".support-tech svg")).to_have_count(4)
+    assert "DEMO · synthetic hour" in support.inner_text()
+    assert "not measured or contracted reserve" in support.inner_text()
+    expect(support.locator("#supportPlay")).to_be_disabled()  # reduced motion
+    expect(support.locator("#supportTime")).to_have_value("2")
+    support.locator("#supportPct").press("Home")
+    expect(support.locator("#supportPower")).to_have_text("0 MW")
+    assert support.locator("#supportFrequency").inner_text() == support.locator("#supportBaseline").inner_text()
+    support.locator("#supportPct").press("End")
+    expect(support.locator("#supportDeficit")).to_have_text("0 MW")
+    assert support.locator("#supportFrequency").inner_text() != support.locator("#supportBaseline").inner_text()
+    support.locator("#supportTime").press("Home")
+    expect(support.locator("#supportFrequency")).to_have_text("50.000 Hz")
+    expect(support.locator("#supportPower")).to_have_text("0 MW")
+    support.locator("#supportTime").press("End")
+    support.locator("#supportPct").press("ArrowLeft")
+    support.locator("#supportPct").press("ArrowLeft")
+    expect(support.locator("#supportPct")).to_have_value("50")
+    assert support.evaluate("e => e.scrollWidth <= e.clientWidth + 2"), "support layout overflow"
+    expect(support.locator("#supportDelay")).to_have_value("0.2")
+    # Előre-hátra állítható késleltetés, a teljesítmény integrálja változik.
+    before_energy = support.locator("#supportEnergy").inner_text()
+    support.locator("#supportDelay").press("End")
+    assert support.locator("#supportEnergy").inner_text() != before_energy
+    support.locator("#supportDelay").press("Home")
+    support.locator("#supportDelay").press("ArrowRight")
+    snapshot('#forgotomeg #cSupport', "inertia-support-en")
+    if width == 1440 and theme == "dark":
+        p.emulate_media(reduced_motion="no-preference")
+        try:
+            support.locator("#supportTime").press("Home")
+            expect(support.locator("#supportPlay")).to_be_enabled()
+            support.locator("#supportPlay").click()
+            expect(support.locator("#supportPlay")).to_have_attribute("aria-pressed", "true")
+            p.wait_for_function("Number(document.querySelector('#supportTime').value) >= 0.2")
+            support.locator("#supportPlay").click()
+            expect(support.locator("#supportPlay")).to_have_attribute("aria-pressed", "false")
+        finally:
+            p.emulate_media(reduced_motion="reduce")
+            support.locator("#supportTime").press("End")
+        expect(support.locator("#supportPlay")).to_be_disabled()
     p.evaluate("GFI18n.set('hu')")
     assert "Percátlag" in technical.locator("#fq_minLegend").inner_text()
     assert technical.locator('#fq_win [data-k="14"]').get_attribute("aria-pressed") == "true"
@@ -546,7 +589,12 @@ def check(browser, url, width, theme):
     assert "Becsült forgó tömeg" in inertia.locator("#chE").get_attribute("aria-label")
     expect(pair.locator("h2")).to_have_text("Azonos nagyságrendű termelés, eltérő tehetetlenség")
     assert "DEMÓ · szintetikus órák" in pair.inner_text()
-    assert "Szinkronkompenzátor" in pair.inner_text()
+    assert "Szinkronkompenzátor" in support.inner_text()
+    expect(support.locator("h2")).to_have_text("Frekvenciatámogatás: fizikai és szabályozott válasz")
+    expect(support.locator("#supportPct")).to_have_value("50")
+    expect(support.locator("#supportDelay")).to_have_value("0.2")
+    expect(support.locator("#supportTime")).to_have_value("2")
+    snapshot('#forgotomeg #cSupport', "inertia-support-hu")
     snapshot('#forgotomeg #cCompare', "inertia-comparison-hu")
     assert "A modell nap- és széltermeléshez H = 0 értéket rendel" in inertia.locator("#cHow").inner_text()
     assert "1" in inertia.locator('#dpChips [aria-pressed="true"]').inner_text()
