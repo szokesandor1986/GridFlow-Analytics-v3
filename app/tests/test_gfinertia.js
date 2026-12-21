@@ -55,6 +55,12 @@ ok(near(at(2,0).frequency,at(2,0).baseline) && at(2,0).energyMWh===0 && at(2,0).
 ok(at(2,3000).deficit===0 && at(2,3000).rocof===0 && near(at(1,3000).frequency,at(2,3000).frequency), "teljes pótlás: a további esés megáll a leegyszerűsített modellben");
 ok([G.supportAt(0,3000,100,0.2,0.5,2),G.supportAt(1000,3000,3100,0.2,0.5,2),G.supportAt(1000,3000,10,0.2,0,2),G.supportAt(1000,3000,10,0.2,0.5,3)].every(x=>x===null), "érvénytelen paraméter, extrapoláció nincs");
 
+console.log("[törzszóna archívumfrissesség]");
+const now=2e9, m={zones:{A:{cats:{inertia:{last:now-3600}}}, B:{cats:{inertia:{last:now-3600-2*86400}}}, C:{cats:{inertia:{last:null}}}, D:{cats:{inertia:{last:now+3600}}}}};
+const lag=G.coreFreshness(m,["A","B","C","D","E"],now);
+ok(J(lag.map(x=>[x.code,x.days]))==='[["B",2],["C",null],["D",null],["E",null]]', "késő és ismeretlen zóna elkülönítve; jövőidejű metaadat nem érvényes");
+ok(G.coreFreshness({...m,demo:true},["B"],now).length===0 && G.coreFreshness(null,["B"],now).length===0, "demó és hiányzó manifest nem valós adatriasztás");
+
 console.log("[partíció]");
 const p = { t0: 1000000, step: 3600, n: 6, series: { total: [10, null, 12, 13, null, null], nuclear: [1, 1, 1, 1, 1, 1] } };
 ok(J(G.range(p, 1000000 + 3600, 1000000 + 4 * 3600)) === "[1,4]", "időablak -> index-tartomány");
