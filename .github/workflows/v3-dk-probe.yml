@@ -1,0 +1,44 @@
+name: V3 Danish one-shot diagnostic (read-only, no deployment)
+# Only this precise development branch and this file addition/update can start the probe.
+# No schedule, no main/data push, no Pages actions, no pull_request_target.
+on:
+  push:
+    branches: [development/v3-energinet-diagnosztika]
+    paths: ['.github/workflows/v3-dk-probe.yml']
+permissions:
+  contents: read
+jobs:
+  dk-entsoe:
+    if: github.ref == 'refs/heads/development/v3-energinet-diagnosztika'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing project dependencies
+        run: python -m pip install -r app/requirements.txt
+      - name: Two Danish zone requests in approved 72-hour UTC interval
+        env:
+          ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dk-probe" "$RUNNER_TEMP/dk-summary"
+          python app/dk_probe.py --start 2026-12-18T17:00:00Z --end 2026-12-21T17:00:00Z --output "$RUNNER_TEMP/dk-probe/entsoe.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          report = json.loads((root / "dk-probe/entsoe.json").read_text())
+          report.pop("reference", None)  # only request and coverage statistics leave the runner
+          (root / "dk-summary/entsoe-summary.json").write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dk-entsoe-diagnostic-summary
+          path: ${{ runner.temp }}/dk-summary/entsoe-summary.json
+          retention-days: 7
+          if-no-files-found: error
