@@ -83,6 +83,40 @@
     return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
   }
 
+  // Az órák azonos UTC-rácsról érkeznek; a hiány nem nulla. Azonos zónaszám
+  // nem bizonyít azonos zónaösszetételt. A kiválasztás a részaránykülönbséget
+  // maximalizálja, nem a RoCoF-ot vagy az energia különbségét.
+  function pairedHours(d, core) {
+    if (!d) return [];
+    return d.t.reduce(function (a, t, i) {
+      var e = d.total[i], g = d.gen[i], v = d.inv[i], n = d.nAll[i];
+      if (isNum(t) && isNum(e) && e > 0 && isNum(g) && g > 0 &&
+          isNum(v) && v >= 0 && v <= g && Number.isInteger(n) && n >= core &&
+          d.nCore[i] === core) a.push({ t: t, e: e, gen: g, inv: v, share: 100 * v / g, zones: n });
+      return a;
+    }, []).sort(function (a, b) { return a.t - b.t; });
+  }
+  function comparableHours(hours) {
+    var best = null, maxGap = 0;
+    for (var i = 0; i < hours.length; i++) {
+      var a = hours[i];
+      for (var j = i + 1; j < hours.length; j++) {
+        var b = hours[j], dt = b.t - a.t;
+        if (dt > 14 * 86400) break;
+        if (dt <= 0 || a.zones !== b.zones) continue;
+        var diff = 2 * Math.abs(a.gen - b.gen) / (a.gen + b.gen);
+        if (diff > 0.02) continue;
+        var gap = Math.abs(a.share - b.share);
+        // Chronological first pair wins a tie.
+        if (gap > maxGap) {
+          maxGap = gap;
+          best = { low: a.share < b.share ? a : b, high: a.share < b.share ? b : a, genDiff: diff };
+        }
+      }
+    }
+    return best;
+  }
+
   // Összevetés a rendszerüzemeltető becslésével (Fingrid): csak ahol mindkét érték érvényes és a referencia pozitív.
   // Eredmény: n, medián és kvartilis arány (a mi becslésünk / referencia), korreláció, az alatta lévő párok aránya, és a jellemző sávban lévő referencia-értékek aránya.
   function compare(est, ref, typical) {
@@ -113,6 +147,6 @@
   root.GFInertia = { REF_INCIDENT_MW: REF_INCIDENT_MW, F0: F0, SENS: SENS, SENS_MAX: SENS_MAX, NORD_TYPICAL: NORD_TYPICAL, RELIEF: RELIEF, CLASSES: CLASSES, LABELS: LABELS,
     clampSens: clampSens, band: band, bandSeries: bandSeries, rocof: rocof, reliefZone: reliefZone, eAtRocof: eAtRocof, share: share, shareSeries: shareSeries,
     range: range, column: column, epochs: epochs, lastValid: lastValid, stats: stats, quantile: quantile, pearson: pearson, compare: compare,
-    typicalPosition: typicalPosition, zoneRows: zoneRows };
+    typicalPosition: typicalPosition, zoneRows: zoneRows, pairedHours: pairedHours, comparableHours: comparableHours };
   if (typeof module !== "undefined" && module.exports) module.exports = root.GFInertia;
 })(typeof window !== "undefined" ? window : this);
