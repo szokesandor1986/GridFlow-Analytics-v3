@@ -27,6 +27,7 @@ import hist_store as hs
 import balancing
 import inertia
 from collector import Batch
+from production_types import normalize_hydro_aliases, mask_conflict_hours, CONFLICT_ATTR
 from hist_store import BORDERS, BUD, COLLECT_ZONES, INERTIA_ONLY, ZONES
 
 HOME = col.HOME
@@ -47,6 +48,7 @@ def frame_of(obj, name):
 def gen_groups(df, quarter=False):
     """ENTSO-E termelési tábla -> típuscsoportonként egy oszlop (UTC rács); a szivattyúzási (fogyasztási) oszlopokat kihagyja.
     Egy csoportban a típusok összege; csak akkor hiányzó, ha minden típusa hiányzik."""
+    df, conflicts = normalize_hydro_aliases(df)
     by, native = {}, None
     for c in df.columns:
         name, kind = (c[0], c[-1]) if isinstance(c, tuple) else (c, "Actual Aggregated")
@@ -61,7 +63,13 @@ def gen_groups(df, quarter=False):
         g = col.TYPE_TO_GROUP.get(name, "other")
         by.setdefault(g, []).append(s)
     out = {g: pd.concat(v, axis=1).sum(axis=1, min_count=1) for g, v in by.items()}
-    return (pd.DataFrame(out) if out else None), native
+    if not out:
+        return None, native
+    if "hydro" in out:
+        out["hydro"] = mask_conflict_hours(out["hydro"], conflicts)
+    frame = pd.DataFrame(out)
+    frame.attrs[CONFLICT_ATTR] = conflicts
+    return frame, native
 
 
 def net_frame(a, b):
@@ -124,6 +132,7 @@ def collect(client, zones, ranges, now, root, workers=8, budget_s=2600, q_years=
     for z, tag, keys, q in plan:
         got = {n: B.get(k) for n, k in keys.items()}
         files, problems = 0, []
+        fine_valid_hours = None
 
         def one(cat, raw, name):
             nonlocal files
@@ -144,12 +153,19 @@ def collect(client, zones, ranges, now, root, workers=8, budget_s=2600, q_years=
         if got.get("generation") is not None:
             g, _ = gen_groups(got["generation"])
             files += store(root, z, "generation", g)
+            if g is not None and g.attrs.get(CONFLICT_ATTR):
+                print(f"    {z} {tag}: B11 névütközés (nettó termelés), érintett nyers időpontok: {len(g.attrs[CONFLICT_ATTR])}", flush=True)
             if q:
                 gq, nat = gen_groups(got["generation"], quarter=True)
                 files += store(root, z, "generation", gq, 900, nat)
         if got.get("gen_fine") is not None:
             n_in, info = inertia.store(root, z, inertia.fine_hourly(got["gen_fine"]))
             files += n_in
+            fine_valid_hours = info["valid_hours"]
+            if fine_valid_hours == 0:
+                print(f"    gen_fine {z} {tag}: a válasz feldolgozható, de nincs érvényes tehetetlenségi óra", flush=True)
+            if info["hydro_alias_conflict_hours"]:
+                print(f"    {z} {tag}: B11 névütközés; érvénytelen tehetetlenségi órák: {info['hydro_alias_conflict_hours']}", flush=True)
             if info["unknown"]:
                 problems.append("ismeretlen termelési típus: " + ", ".join(info["unknown"]))
                 print(f"    {z} {tag}: ismeretlen termelési típus (az E-be nem számít): {', '.join(info['unknown'])}", flush=True)
@@ -167,7 +183,13 @@ def collect(client, zones, ranges, now, root, workers=8, budget_s=2600, q_years=
             files += balancing.store(root, bf, store)
         st = {n: B.status(k) for n, k in keys.items()}
         cnt = {s: sum(1 for v in st.values() if v == s) for s in ("ok", "nodata", "err", "skip")}
-        report.append({"zone": z, "range": tag, "files": files, **cnt})
+        fine_status = st.get("gen_fine")
+        fine_reason = B.no_data_reason(keys["gen_fine"]) if fine_status == "nodata" else None
+        report.append({"zone": z, "range": tag, "files": files, **cnt,
+                       "gen_fine_status": fine_status, "gen_fine_nodata_reason": fine_reason,
+                       "gen_fine_valid_hours": fine_valid_hours})
+        if fine_status != "ok":
+            print(f"    gen_fine {z} {tag}: {fine_status}" + (f" ({fine_reason})" if fine_reason else ""), flush=True)
         print(f"  {z} {tag}: ok {cnt['ok']}, nincs adat {cnt['nodata']}, hiba {cnt['err']}, kihagyva {cnt['skip']} | módosult fájl: {files}", flush=True)
     B.close()
     for n in B.notes() + B.errors[:20]:
