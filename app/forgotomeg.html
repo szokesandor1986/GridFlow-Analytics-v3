@@ -70,12 +70,35 @@ ul.lim li{margin:3px 0}
 #cCompare .pair-legend span+span i{border-color:var(--c2);border-top-style:dashed}
 #cCompare .pair-dp{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:8px 0}
 #cCompare .pair-dp .chips{margin:0}
-#cCompare .pair-tech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-top:12px}
-#cCompare .pair-tech article{border-top:1px solid var(--grid);padding-top:8px}
-#cCompare .pair-tech h3{margin:0 0 4px;color:var(--ink)}
-#cCompare .pair-tech p{margin:0;font-size:13px;color:var(--ink2)}
 #cNow .inertia-age{border-left:3px solid var(--c2);padding:8px 12px;background:var(--surface);color:var(--ink2);max-width:none}
-@media(max-width:540px){#cCompare .pair-layout,#cCompare .pair-tech{grid-template-columns:1fr}#cCompare .pair-hour{padding:10px}}
+@media(max-width:540px){#cCompare .pair-layout,
+#cSupport .support-tech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+#cSupport .support-tech article{border:1px solid var(--grid);border-radius:12px;background:var(--surface);padding:12px;min-width:0}
+#cSupport .support-tech h3{margin:0 0 8px;color:var(--ink);font-size:15px}
+#cSupport .support-tech p{margin:6px 0 0;font-size:13px;color:var(--ink2)}
+#cSupport .tech-svg{display:block;width:100%;height:auto;max-width:360px;margin:auto}
+#cSupport .tech-flow{font-size:12px;font-weight:600;color:var(--ink2);text-align:center;line-height:1.4}
+#cSupport .support-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#cSupport .support-controls label,#cSupport .support-time label{font-size:13px;color:var(--ink2);display:block}
+#cSupport input[type=range]{width:100%;max-width:100%;accent-color:var(--c1);margin:8px 0;display:block}
+#cSupport output{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+#cSupport .support-chart{max-width:680px;margin:12px auto 0}
+#cSupport .support-chart svg{width:100%;height:auto;display:block}
+#cSupport .support-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;justify-content:center}
+#cSupport .support-legend i{display:inline-block;width:18px;border-top:3px dashed var(--c2);margin-right:5px;vertical-align:middle}
+#cSupport .support-legend span+span i{border-top:3px solid var(--c1)}
+#cSupport .support-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+#cSupport .support-summary div{border:1px solid var(--grid);border-radius:9px;padding:8px;background:var(--surface);min-width:0}
+#cSupport .support-summary small{display:block;color:var(--ink2);font-size:12px;line-height:1.4}
+#cSupport .support-summary strong{display:block;color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#cSupport .support-time{max-width:680px;margin:10px auto}
+#cSupport .support-time .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+#cSupport .support-time button{min-height:36px}
+#cSupport .support-balance{display:flex;height:12px;border-radius:4px;background:var(--grid);overflow:hidden}
+#cSupport .support-balance i{display:block;height:100%;background:var(--c1)}
+#cSupport .support-balance i+i{background:var(--c2)}
+#cSupport .support-balance-label{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:4px 0}
+@media(max-width:640px){#cSupport .support-tech,#cSupport .support-controls{grid-template-columns:1fr}#cSupport .support-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body data-section="adatok" data-page="forgotomeg.html">
@@ -102,6 +125,12 @@ ul.lim li{margin:3px 0}
   <section class="card" id="cCompare" data-src="GridFlow: ENTSO-E historikus órák és típusátlagos H/LF becslés" data-src-en="GridFlow: ENTSO-E historical hours and plant-type H/LF estimates">
     <h2>Azonos nagyságrendű termelés, eltérő tehetetlenség</h2>
     <div id="pairBody" data-i18n-ignore aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="cSupport" data-src="GridFlow szemléltető modell; ENTSO-E 2020 tehetetlenség, ENTSO-E 2025 GFM műszaki jelentés" data-src-en="GridFlow illustrative model; ENTSO-E 2020 inertia and ENTSO-E 2025 GFM technical report">
+    <h2>Frekvenciatámogatás: fizikai és szabályozott válasz</h2>
+    <div id="supportTech" data-i18n-ignore></div>
+    <div id="supportLab" data-i18n-ignore></div>
   </section>
 
   <section class="card" id="cAnim" data-src="Saját számítás a becsült forgó tömegből: df/dt = −ΔP · f0 / (2 · E); csillapítatlan, első másodpercek" data-src-en="Calculated from estimated rotational energy: df/dt = −ΔP · f0 / (2 · E); undamped, first seconds">
@@ -310,7 +339,7 @@ ul.lim li{margin:3px 0}
   function renderFast(reset = true) {
     if (!D) return;
     resetSeries = reset;
-    renderNow(); renderPair(); renderAnim(); renderE(); renderMix(); renderRoc();
+    renderNow(); renderPair(); renderSupport(); renderAnim(); renderE(); renderMix(); renderRoc();
   }
   // A teljes, közös órasor ugyanazt a forrást használja, mint a szórásdiagram.
   const window90 = () => D90 ? stampOf(D90.from) + " – " + stampOf(D90.to - 3600) + tr(" (budapesti idő)", " (Budapest time)") : "";
@@ -330,7 +359,7 @@ ul.lim li{margin:3px 0}
     const hour = (r,label,cls) => '<article class="pair-hour ' + cls + '"><h3>' + label + '</h3><div class="pair-date">' + esc(stampOf(r.t)) + ' · ' + r.zones + tr(" zóna", " zones") + '</div>' + metrics(r) + '</article>';
     const factor = rcB/rcA;
     // 0–2 s, ugyanazon skála, tisztán a kezdeti érintő (nem dinamikus hálózati modell).
-    const W=520,H=210,L=56,R=14,T=16,B=32, sec=2, min=50-Math.max(rcA,rcB)*sec*1.12;
+    const W=innerWidth<=540?290:520,H=innerWidth<=540?190:210,L=54,R=17,T=24,B=32, sec=2, min=50-Math.max(rcA,rcB)*sec*1.12;
     const x=(t)=>L+t/sec*(W-L-R), y=(f)=>T+(50-f)/(50-min)*(H-T-B);
     let g="";
     for(let i=0;i<=4;i++) {
@@ -339,22 +368,111 @@ ul.lim li{margin:3px 0}
     }
     for(let i=0;i<=4;i++) g+='<text x="'+x(i/2)+'" y="'+(H-9)+'" text-anchor="middle" fill="var(--ink2)" font-size="12">'+nf(i/2,1)+' s</text>';
     const line=(r,c,d)=>'<path d="M'+x(0)+','+y(50)+' L'+x(sec)+','+y(50-r*sec)+'" fill="none" stroke="'+c+'" stroke-width="3" '+d+'/>';
-    const tech=[
-      [tr("Szinkrongép", "Synchronous machine"), tr("A közvetlenül hálózatra kapcsolt forgórész saját mozgási energiája azonnal részt vesz a frekvenciaválaszban.", "A directly coupled rotor immediately contributes its kinetic energy to the frequency response.")],
-      [tr("Hálózatkövető inverter", "Grid-following inverter"), tr("A PV-nek nincs forgórésze; a szélrotor energiája jellemzően szabályozott átalakítón keresztül érhető el. Gyors frekvenciatámogatás megfelelő vezérléssel és energiatartalékkal lehetséges.", "PV has no rotor; wind rotor energy is typically accessed through a controlled converter. Fast frequency support is possible with suitable controls and available energy.")],
-      [tr("Hálózatformáló inverter", "Grid-forming inverter"), tr("Feszültség- és frekvenciareferenciát képezhet, gyors teljesítményválaszt adhat; ezt energiatárolás, tartalék és áramkorlát határolja.", "Can establish voltage and frequency and deliver rapid power response, constrained by available energy, headroom and current limits.")],
-      [tr("Szinkronkompenzátor", "Synchronous condenser"), tr("Aktív termelés nélkül is adhat fizikai tehetetlenséget és feszültségtámogatást. A termelési adatokból képzett becslés ezt nem mutatja.", "Can provide physical inertia and voltage support without active generation. This is not captured by a generation-based estimate.")]
-    ];
     host.innerHTML = '<p class="hint">' + tr("Két történeti óra – közel azonos közölt össztermelés, azonos kiesési feltételezés.", "Two historical hours – nearly equal reported total generation, the same assumed outage.") + '</p>' +
       '<p class="note">' + (DEMO ? tr("DEMÓ · szintetikus órák", "DEMO · synthetic hours") : tr("ENTSO-E történeti termelés · számított becslés", "ENTSO-E historical generation · calculated estimate")) + ' · ' + esc(window90()) + ' · ' + HOURS.length + '/' + D90.t.length + tr(" használható óra", " usable hours") + '</p>' +
       '<div class="pair-layout">' + hour(a,tr("A · kisebb nap–szél részarány", "A · lower solar–wind share"),"pair-a") + hour(b,tr("B · nagyobb nap–szél részarány", "B · higher solar–wind share"),"pair-b") + '</div>' +
       '<div class="pair-dp"><span>' + tr("Mindkét órára feltételezett kiesés:", "Assumed loss in both hours:") + '</span><div class="chips" id="pairDp" role="group" aria-label="'+tr("Példa-kiesés", "Example loss")+'"></div></div>' +
       '<div class="pair-result">' + tr("Össztermelés eltérése: ", "Total generation difference: ") + '<b>' + nf(PAIR.genDiff*100,2) + '%</b> · ' + tr("B/A kezdeti RoCoF: ", "B/A initial RoCoF: ") + '<b>' + nf(factor,2) + '×</b></div>' +
-      '<div class="pair-response"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+tr("Két kezdeti frekvenciaérintő, Hz, nulla és két másodperc között", "Two initial frequency tangents in Hz, zero to two seconds")+'"><text x="5" y="12" font-size="11" fill="var(--ink2)">Hz</text>'+g+line(rcA,"var(--c1)","")+line(rcB,"var(--c2)",'stroke-dasharray="7 4"')+'</svg><div class="pair-legend"><span><i></i>A · '+nf(-rcA,3)+' Hz/s</span><span><i></i>B · '+nf(-rcB,3)+' Hz/s</span></div></div>' +
+      '<div class="pair-response"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+tr("Két kezdeti frekvenciaérintő, Hz, nulla és két másodperc között", "Two initial frequency tangents in Hz, zero to two seconds")+'"><text x="5" y="12" font-size="12" fill="var(--ink2)">Hz</text>'+g+line(rcA,"var(--c1)","")+line(rcB,"var(--c2)",'stroke-dasharray="7 4"')+'</svg><div class="pair-legend"><span><i></i>A · '+nf(-rcA,3)+' Hz/s</span><span><i></i>B · '+nf(-rcB,3)+' Hz/s</span></div></div>' +
       '<p class="hint">' + tr("A görbék a központi H/LF becslés kezdeti érintői (0–2 s); az érzékenységi sáv a többi diagramon látható; nincs szabályozás, terhelési csillapítás vagy hálózati dinamika. Nem tényleges frekvenciaesemények, nem frekvenciaminimum- vagy üzembiztonsági előrejelzések.", "The lines show initial tangents of the central H/LF estimate (0–2 s); sensitivity bands are shown in the other charts; no control response, load damping or network dynamics. They are not actual frequency events, frequency nadir or operational security forecasts.") + '</p>' +
-      '<p class="note">' + tr("Kiválasztás: legnagyobb nap–szél részaránykülönbség 14 napon belül, legfeljebb 2% össztermelés-eltérés, azonos közlő zónaszám és valamennyi törzszóna érvényes. Szándékosan szemléletes szélsőpár, nem reprezentatív minta. Azonos termelés nem azonos fogyasztás, azonos zónaszám nem feltétlenül azonos zónalista.", "Selection: maximum solar–wind share difference within 14 days, at most 2% total generation difference, equal reporting zone count and all core zones valid. Deliberately illustrative extreme pair, not a representative sample. Equal generation is not equal demand; equal zone count does not guarantee identical zone membership.") + '</p>' +
-      '<h3>' + tr("Mivel biztosítható a frekvenciatámogatás?", "What can provide frequency support?") + '</h3><div class="pair-tech">' + tech.map(([a,b])=>'<article><h3>'+esc(a)+'</h3><p>'+esc(b)+'</p></article>').join("") + '</div>';
+      '<p class="note">' + tr("Kiválasztás: legnagyobb nap–szél részaránykülönbség 14 napon belül, legfeljebb 2% össztermelés-eltérés, azonos közlő zónaszám és valamennyi törzszóna érvényes. Szándékosan szemléletes szélsőpár, nem reprezentatív minta. Azonos termelés nem azonos fogyasztás, azonos zónaszám nem feltétlenül azonos zónalista.", "Selection: maximum solar–wind share difference within 14 days, at most 2% total generation difference, equal reporting zone count and all core zones valid. Deliberately illustrative extreme pair, not a representative sample. Equal generation is not equal demand; equal zone count does not guarantee identical zone membership.") + '</p>';
     DPS.forEach(v=>chip($("pairDp"), nf(v,0)+" MW", S.dp===v, ()=>{ S.dp=v; writeUrl(); controls(); renderFast(); $("pairDp")?.querySelector('[aria-pressed="true"]')?.focus(); }));
+  }
+
+  // ------------------------------------------------------------ frekvenciatámogatás: saját, egyszerű kapcsolási ábrák
+  // Ábrák nem létesítményspecifikusak; a mért/üzemi válasz nem ismert.
+  function supportSchemes() {
+    const host=$("supportTech"); if(!host) return;
+    const frame=(body)=>'<svg class="tech-svg" viewBox="0 0 320 112" aria-hidden="true" focusable="false"><g fill="none" stroke="var(--ink2)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">'+body+'</g></svg>';
+    const arrow=(x,y,x2,c="var(--c1)")=>'<path d="M'+x+' '+y+'H'+x2+'m-8 -5 8 5-8 5" stroke="'+c+'" stroke-width="3"/>';
+    const bus='<path d="M289 21V91M296 21V91M275 41H296M275 71H296" stroke="var(--ink2)" stroke-width="3"/><path d="M300 37q4 0 6-5t6 0 6-5M300 67q4 0 6-5t6 0 6-5" stroke="var(--c1)"/>';
+    const rotor=(x,y,c)=>'<circle cx="'+x+'" cy="'+y+'" r="26" fill="var(--surface)"/><circle cx="'+x+'" cy="'+y+'" r="17" stroke="'+c+'" stroke-width="5"/><path d="M'+(x-12)+' '+(y-12)+'l24 24m-24 0 24-24" stroke="'+c+'" stroke-width="4"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="'+c+'"/>';
+    const converter=(x,y)=>'<rect x="'+x+'" y="'+y+'" width="66" height="52" rx="6" fill="var(--surface)" stroke="var(--ink2)"/><path d="M'+(x+10)+' '+(y+18)+'h14m-14 8h14M'+(x+31)+' '+(y+6)+'v40M'+(x+39)+' '+(y+27)+'q5 -10 10 0t10 0" stroke="var(--c1)"/>';
+    const battery='<rect x="14" y="34" width="72" height="44" rx="5" fill="var(--surface)"/><path d="M86 46h6v20h-6M29 56h11m-5.5 -5.5v11m23 -5.5h11" stroke="var(--c1)" stroke-width="3"/>';
+    const solarWind='<path d="M14 54l42-3 9 23-45 3zM28 52l7 24m9 -25 7 24m-33 -12 43-3M35 77v8m-12 0h24"/><path d="M76 74V34m0 0-15-13m15 13 8-20m-8 20 18 7" stroke="var(--c1)"/><circle cx="76" cy="34" r="3" fill="var(--c1)"/>';
+    const items=[
+      [tr("Szinkrongenerátor","Synchronous generator"),frame('<rect x="20" y="21" width="100" height="70" rx="9" stroke="var(--grid)" fill="var(--surface)"/>'+rotor(70,56,"var(--c1)")+'<path d="M96 56h70m-46 -12v24m12 -24v24m12 -24v24" stroke="var(--ink2)"/><path d="M166 56q8 -17 16 0t16 0 16 0" stroke="var(--c1)"/>'+arrow(214,56,275)+bus),tr("Forgórész · szinkron csatolás · hálózat","Rotor · synchronous coupling · grid"),tr("A közvetlenül szinkronkapcsolt forgórész saját mozgási energiája azonnal részt vesz a frekvenciaválaszban.","A directly synchronised rotor immediately contributes its stored kinetic energy to the frequency response.")],
+      [tr("Hálózatkövető inverter (GFL)","Grid-following inverter (GFL)"),frame(solarWind+arrow(98,56,132)+converter(136,30)+arrow(205,56,275)+bus+'<path d="M280 83H170V85" stroke="var(--c2)" stroke-dasharray="4 4"/><path d="M170 83v-1" stroke="var(--c2)"/><path d="M170 91v-9m-4 5 4-5 4 5" stroke="var(--c2)"/>'),tr("PV / szél · átalakító · hálózati referencia","PV / wind · converter · grid reference"),tr("A PV-nek nincs forgórésze; a szélrotor energiája jellemzően szabályozott átalakítón keresztül érhető el. Gyors támogatás megfelelő vezérléssel és energiatartalékkal lehetséges.","PV has no rotor; wind rotor energy is typically accessed through a controlled converter. Fast support is possible with suitable controls and available energy.")],
+      [tr("Hálózatformáló inverter (GFM)","Grid-forming inverter (GFM)"),frame(battery+arrow(95,56,132)+converter(136,30)+arrow(205,56,275)+bus+'<rect x="150" y="4" width="40" height="16" rx="4" stroke="var(--c2)" fill="var(--surface)"/><path d="M156 12q5 -6 10 0t10 0 8 0M170 20v9" stroke="var(--c2)" stroke-dasharray="3 2"/>'),tr("Energiaforrás · saját referencia · hálózat","Energy source · own reference · grid"),tr("Feszültségreferenciát képezhet és gyors teljesítményválaszt adhat; az energia, tartalék és áramkorlát határolja. A tároló itt csak példa.","Can establish a voltage reference and deliver rapid power response, constrained by available energy, headroom and current limits. Storage is an example.")],
+      [tr("Szinkronkompenzátor","Synchronous condenser"),frame('<rect x="20" y="21" width="100" height="70" rx="9" stroke="var(--grid)" fill="var(--surface)"/>'+rotor(70,56,"var(--c1)")+'<path d="M96 56h70m-46 -12v24m12 -24v24m12 -24v24"/><path d="M166 56q8 -17 16 0t16 0 16 0" stroke="var(--c1)"/>'+arrow(216,49,275)+'<path d="M275 64H216m7 -5-7 5 7 5" stroke="var(--c2)" stroke-width="3"/>'+bus),tr("Forgórész · kétirányú energiacsere · hálózat","Rotor · bidirectional energy exchange · grid"),tr("Aktív termelés nélkül adhat fizikai tehetetlenséget és feszültségtámogatást. A termelési adatokból képzett becslés ezt nem mutatja.","Can provide physical inertia and voltage support without active generation. This is not captured by a generation-based estimate.")]
+    ];
+    host.innerHTML='<div class="support-tech">'+items.map(([a,svg,flow,p])=>'<article><h3>'+esc(a)+'</h3>'+svg+'<div class="tech-flow">'+esc(flow)+'</div><p>'+esc(p)+'</p></article>').join("")+'</div>';
+  }
+
+  let supportPct=50, supportDelay=0.2, supportTime=2, supportToken=0;
+  const supportRamp=0.5;
+  function renderSupport() {
+    supportSchemes();
+    const host=$("supportLab"); if(!host)return;
+    ++supportToken;
+    const row=PAIR?.high || (LAST && {t:LAST.t,e:LAST.v});
+    if(!row || !Number.isFinite(row.e) || row.e<=0){
+      host.innerHTML='<div class="nodata">'+tr("Nincs érvényes tehetetlenségi becslés a szimulációhoz. A kapcsolási ábrák ettől függetlenül használhatók.","No valid inertia estimate for the simulation. The diagrams remain available.")+'</div>';return;
+    }
+    const label=(hu,en)=>esc(tr(hu,en));
+    const metric=(id,hu,en)=>'<div><small>'+label(hu,en)+'</small><strong id="'+id+'">–</strong></div>';
+    host.innerHTML='<h3>'+label("Mi változik gyors teljesítménypótlással?","How does rapid power support change the response?")+'</h3>'+
+      '<p class="hint">'+label("Szemléltető szimuláció · az adott órához becsült mozgási energia, változatlan tehetetlenség. A feltételezett támogatás késleltetés után 0,5 s alatt lineárisan nő; nem mért vagy lekötött tartalék, nem konkrét GFL/GFM válasz.","Illustrative simulation · kinetic energy estimated for the selected hour, constant inertia. Assumed support ramps linearly over 0.5 s after a delay; not measured or contracted reserve, nor a specific GFL/GFM response.")+'</p>'+
+      '<p class="note">'+(DEMO?label("DEMÓ · szintetikus óra","DEMO · synthetic hour"):label("ENTSO-E történeti becslés","ENTSO-E historical estimate"))+' · '+(PAIR?label("B óra","Hour B"):label("Legutóbbi érvényes óra","Latest valid hour"))+' · '+esc(stampOf(row.t))+' · E = '+nf(row.e,0)+' GWs · ΔP = '+nf(S.dp,0)+' MW</p>'+
+      '<div class="support-controls"><div><label for="supportPct">'+label("Feltételezett maximális pótlás","Assumed maximum support")+' · <output id="supportPctOut" for="supportPct"></output></label><input id="supportPct" type="range" min="0" max="100" step="25" value="'+supportPct+'"></div>'+
+      '<div><label for="supportDelay">'+label("Késleltetés","Delay")+' · <output id="supportDelayOut" for="supportDelay"></output></label><input id="supportDelay" type="range" min="0.1" max="0.5" step="0.1" value="'+supportDelay+'"></div></div>'+
+      '<div class="support-chart" id="supportPlot"></div><div class="support-legend"><span><i></i>'+label("Pótlás nélkül","Without support")+'</span><span><i></i>'+label("Feltételezett pótlással","With assumed support")+'</span></div>'+
+      '<div class="support-time"><div class="row"><label for="supportTime">'+label("Kiesés óta eltelt idő","Time since loss")+' · <output id="supportTimeOut" for="supportTime"></output></label><button class="btn" type="button" id="supportPlay" aria-pressed="false"></button></div><input id="supportTime" type="range" min="0" max="2" step="0.05" value="'+supportTime+'"></div>'+
+      '<div class="support-balance-label"><span>'+label("Pótlás","Support")+' · <output id="supportPower"></output></span><span>'+label("Maradék hiány","Residual deficit")+' · <output id="supportDeficit"></output></span></div><div class="support-balance" aria-hidden="true"><i id="supportPowerBar"></i><i id="supportDeficitBar"></i></div>'+
+      '<div class="support-summary">'+metric("supportBaseline","Frekvencia pótlás nélkül","Frequency without support")+metric("supportFrequency","Frekvencia pótlással","Frequency with support")+metric("supportEnergy","Eddig beadott energia","Energy delivered so far")+metric("supportRoc","Pillanatnyi df/dt a modellben","Instantaneous model df/dt")+'</div>'+
+      '<p class="note">'+label("A frekvencia a teljesítményhiány időintegráljából adódik (lineáris közelítés, 50 Hz). Nem modellezzük a terhelési csillapítást, FCR-t, áramkorlátot, hálózati feszültséget, szögstabilitást vagy az energiatartalék kimerülését. Sem biztonsági határ, sem tényleges zavarlefolyás nem olvasható ki belőle.","Frequency follows the time integral of the power deficit (linear approximation, 50 Hz). Load damping, FCR, current limits, network voltage, angle stability and exhaustion of stored energy are not modelled. This is neither an operational security margin nor an actual disturbance trajectory.")+'</p>';
+    let geometry=null;
+    const model=t=>GI.supportAt(row.e,S.dp,S.dp*supportPct/100,supportDelay,supportRamp,t);
+    const reduced=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const stop=()=>{++supportToken;const b=$("supportPlay");if(!b)return;b.setAttribute("aria-pressed","false");b.disabled=!!reduced();b.textContent=reduced()?tr("Kézi léptetés","Manual stepping"):tr("Lejátszás","Play");};
+    const updateTime=t=>{
+      supportTime=Math.max(0,Math.min(2,t));
+      const q=model(supportTime);if(!q||!geometry)return;
+      $("supportTime").value=String(Math.round(supportTime*20)/20);
+      $("supportTimeOut").textContent=nf(supportTime,2)+" s";
+      $("supportBaseline").textContent=nf(q.baseline,3)+" Hz";
+      $("supportFrequency").textContent=nf(q.frequency,3)+" Hz";
+      $("supportEnergy").textContent=nf(q.energyMWh,3)+" MWh";
+      $("supportRoc").textContent=nf(q.rocof,3)+" Hz/s";
+      $("supportPower").textContent=nf(q.power,0)+" MW";
+      $("supportDeficit").textContent=nf(q.deficit,0)+" MW";
+      $("supportPowerBar").style.width=(100*q.power/S.dp)+"%";
+      $("supportDeficitBar").style.width=(100*q.deficit/S.dp)+"%";
+      const x=geometry.x(supportTime);
+      $("supportCursor").setAttribute("x1",x);$("supportCursor").setAttribute("x2",x);
+      [["supportDot1",q.baseline],["supportDot2",q.frequency]].forEach(([id,v])=>{$(id).setAttribute("cx",x);$(id).setAttribute("cy",geometry.y(v));});
+    };
+    function plot() {
+      $("supportPctOut").textContent=supportPct+"% · "+nf(S.dp*supportPct/100,0)+" MW";
+      $("supportDelayOut").textContent=nf(supportDelay,1)+" s";
+      const W=innerWidth<=540?290:520,H=innerWidth<=540?190:230,L=54,R=17,T=24,B=32;
+      const min=50-(50-model(2).baseline)*1.12,x=t=>L+t/2*(W-L-R),y=v=>T+(50-v)/(50-min)*(H-T-B);
+      geometry={x,y};let g='<text x="5" y="12" font-size="12" fill="var(--ink2)">Hz</text>';
+      for(let i=0;i<=4;i++){const f=50-(50-min)*i/4;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(f)+'" y2="'+y(f)+'" stroke="var(--grid)"/><text x="'+(L-5)+'" y="'+(y(f)+4)+'" text-anchor="end" fill="var(--ink2)" font-size="12">'+nf(f,3)+'</text>';
+        g+='<text x="'+x(i/2)+'" y="'+(H-9)+'" text-anchor="middle" fill="var(--ink2)" font-size="12">'+nf(i/2,1)+' s</text>';}
+      const times=Array.from({length:41},(_,i)=>i/20);
+      const path=key=>times.map((t,i)=>(i?'L':'M')+x(t)+','+y(model(t)[key])).join(' ');
+      $("supportPlot").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+label("Szemléltető frekvenciagörbék, támogatással és anélkül, 0–2 másodperc","Illustrative frequency curves with and without support, 0–2 seconds")+'">'+g+'<path d="'+path("frequency")+'" stroke="var(--c1)" stroke-width="3" fill="none"/><path d="'+path("baseline")+'" stroke="var(--c2)" stroke-width="2.6" stroke-dasharray="6 4" fill="none"/><line id="supportCursor" y1="'+T+'" y2="'+y(min)+'" stroke="var(--ink2)" stroke-dasharray="2 3"/><circle id="supportDot1" r="4" fill="var(--c2)" stroke="var(--surface)" stroke-width="1"/><circle id="supportDot2" r="4" fill="var(--c1)" stroke="var(--surface)" stroke-width="1"/></svg>';
+      updateTime(supportTime);
+    }
+    $("supportPct").oninput=e=>{stop();supportPct=+e.target.value;plot();};
+    $("supportDelay").oninput=e=>{stop();supportDelay=+e.target.value;plot();};
+    $("supportTime").oninput=e=>{stop();updateTime(+e.target.value);};
+    $("supportPlay").onclick=()=>{
+      if(reduced()){stop();return;}
+      if($("supportPlay").getAttribute("aria-pressed")==="true"){stop();return;}
+      const me=++supportToken, origin=performance.now(), len=4000;
+      $("supportPlay").setAttribute("aria-pressed","true");$("supportPlay").textContent=tr("Szünet","Pause");
+      updateTime(0);
+      const tick=now=>{
+        if(me!==supportToken || !host.isConnected || reduced()){if(me===supportToken&&host.isConnected)stop();return;}
+        const t=Math.min(2,2*(now-origin)/len);
+        updateTime(t);
+        if(t<2)requestAnimationFrame(tick);else stop();
+      };
+      requestAnimationFrame(tick);
+    };
+    stop();plot();
   }
 
   // ------------------------------------------------------------ animáció: csillapítatlan kezdeti frekvenciacsökkenés
@@ -589,13 +707,14 @@ ul.lim li{margin:3px 0}
   async function start() {
     const tok = ++token; controls();
     D = null; D90 = null; PAIR = null; HOURS = []; LAST = null;
+    renderSupport();
     $("pairBody").textContent = tr("Betöltés…", "Loading…"); $("invCoverage").textContent = ""; $("chInv").textContent = "";
     const a = GFHist.avail(S.area, "inertia");
     if (!a) return;
     try {
       const latest = await lastHour(S.area);
       if (tok !== token) return;
-      if (!latest) { LAST = null; D = null; D90 = null; renderPair(); renderInv(); $("cNow").innerHTML = '<h2>' + tr("Legutóbbi érték", "Latest value") + '</h2><div class="nodata">' + tr("A kiválasztott területnek még nincs érvényes órája.", "No valid hours for the selected area.") + '</div>'; return; }
+      if (!latest) { LAST = null; D = null; D90 = null; renderPair(); renderSupport(); renderInv(); $("cNow").innerHTML = '<h2>' + tr("Legutóbbi érték", "Latest value") + '</h2><div class="nodata">' + tr("A kiválasztott területnek még nincs érvényes órája.", "No valid hours for the selected area.") + '</div>'; return; }
       const w = WINS.find((x) => x[0] === S.win) || WINS[1], to = latest.t + 3600;
       const [windowData, recentData] = await Promise.all([loadWindow(S.area, to - w[2] * 3600, to), loadWindow(S.area, to - 2160 * 3600, to)]);
       if (tok !== token) return;
@@ -604,7 +723,7 @@ ul.lim li{margin:3px 0}
       renderFast(); renderInv(); renderLong(); renderHeat(); renderZones(); renderRef();
     } catch (err) {
       if (tok !== token) return;
-      renderPair(); renderInv();
+      renderPair(); renderSupport(); renderInv();
       $("cNow").innerHTML = '<h2>' + tr("Legutóbbi érték", "Latest value") + '</h2><div class="err"><b>' + tr("Az adat nem tölthető be.", "Data could not be loaded.") + '</b> (' + esc(err.message) + ")</div>";
     }
   }
@@ -613,7 +732,7 @@ ul.lim li{margin:3px 0}
     if (!availabilityKnown) return;
     const ok = manifest && Object.keys(AREAS).some((k) => GFHist.avail(k, "inertia"));
     if (!ok) {
-      renderPair(); renderInv();
+      renderPair(); renderSupport(); renderInv();
       msg("cNow", tr("A forgó tömeg adata jelenleg nem érhető el.", "Rotational energy data is currently unavailable."));
       $("cWin").hidden = true;
       return;
@@ -629,8 +748,10 @@ ul.lim li{margin:3px 0}
       esc(GF.stamp(new Date(manifest.generated_utc))) + '</div>' : "";
   }
   async function init() {
+    renderSupport();
     document.addEventListener("gf-language", () => {
       showState();
+      if(!D) renderSupport();
       if (D) {
         controls(); renderFast(false); renderInv(); renderLong(false); renderHeat(); renderZones(); renderRef(false);
       }
