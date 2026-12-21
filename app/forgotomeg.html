@@ -27,7 +27,6 @@
 .chart svg:focus-visible{outline:2px solid var(--c1);outline-offset:2px;border-radius:6px}
 .tip .sub{color:var(--muted);margin-top:3px}
 #cWin.inertia-controls{position:static;padding:10px 14px;margin-top:12px}
-@media (min-width:760px) and (min-height:640px){#cWin.inertia-controls{position:sticky;top:6px;z-index:6;box-shadow:0 6px 22px rgba(0,0,0,.10)}}
 @media (max-height:640px){#cWin.inertia-controls{position:static}}
 #cWin.inertia-controls .row{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-end}
 #cWin.inertia-controls .grp{min-width:0}
@@ -51,6 +50,32 @@ ul.lim li{margin:3px 0}
 .anim-wrap{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
 @media (max-width:640px){.anim-wrap{grid-template-columns:1fr}.anim-rotor{margin:0 auto}}
 .anim-rotor svg{width:150px;height:150px;display:block}
+
+#cCompare .pair-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#cCompare .pair-hour{min-width:0;background:var(--surface);border:1px solid var(--grid);border-radius:12px;padding:14px}
+#cCompare .pair-hour h3{margin:0 0 4px;color:var(--ink);font-size:15px}
+#cCompare .pair-date{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+#cCompare .pair-metric{margin:12px 0 0}
+#cCompare .pair-metric .pair-label{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+#cCompare .pair-metric strong{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+#cCompare .pair-track{height:9px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:5px}
+#cCompare .pair-track i{height:100%;display:block;border-radius:4px;background:var(--c1)}
+#cCompare .pair-b .pair-track i{background:var(--c2)}
+#cCompare .pair-result{padding:10px 12px;border-left:3px solid var(--c1);background:var(--surface);font-size:15px;color:var(--ink)}
+#cCompare .pair-result b{font-size:22px}
+#cCompare .pair-response{max-width:680px;margin:12px auto 0}
+#cCompare .pair-response svg{width:100%;height:auto;display:block}
+#cCompare .pair-legend{display:flex;gap:10px 20px;flex-wrap:wrap;justify-content:center;font-size:13px}
+#cCompare .pair-legend i{display:inline-block;width:16px;border-top:3px solid var(--c1);margin-right:5px;vertical-align:middle}
+#cCompare .pair-legend span+span i{border-color:var(--c2);border-top-style:dashed}
+#cCompare .pair-dp{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:8px 0}
+#cCompare .pair-dp .chips{margin:0}
+#cCompare .pair-tech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-top:12px}
+#cCompare .pair-tech article{border-top:1px solid var(--grid);padding-top:8px}
+#cCompare .pair-tech h3{margin:0 0 4px;color:var(--ink)}
+#cCompare .pair-tech p{margin:0;font-size:13px;color:var(--ink2)}
+#cNow .inertia-age{border-left:3px solid var(--c2);padding:8px 12px;background:var(--surface);color:var(--ink2);max-width:none}
+@media(max-width:540px){#cCompare .pair-layout,#cCompare .pair-tech{grid-template-columns:1fr}#cCompare .pair-hour{padding:10px}}
 </style>
 </head>
 <body data-section="adatok" data-page="forgotomeg.html">
@@ -59,7 +84,7 @@ ul.lim li{margin:3px 0}
   <div id="banners"></div>
   <header>
     <h1>Rendszer-tehetetlenség: mennyi mozgási energiát tárolnak a szinkron termelők (becslés)</h1>
-    <p class="sub">A szinkrongenerátorok forgórészei együtt forognak a hálózat frekvenciájával, és mozgási energiát (kinetikus energiát) tárolnak. Ez lassítja a frekvencia változását egy hirtelen kiesés után. A nap- és szélerőművek inverteresek, nem adnak forgó tömeget. Ez az oldal az ENTSO-E közölt módszerével becsli a kontinentális-európai és az északi szinkronterület mozgási energiáját a közölt termelésből. <b>Az érték becslés, nem mérés.</b></p>
+    <p class="sub">A szinkrongenerátorok forgórészei a hálózathoz közvetlenül kapcsolódva mozgási energiát tárolnak. Ez lassítja a frekvencia változását egy hirtelen kiesés után. A nap- és széltermeléshez a modell nem rendel közvetlen szinkron tehetetlenséget; inverteres frekvenciatámogatás is lehetséges. Az ENTSO-E módszerével a közölt termelésből becsüljük a szinkronterület mozgási energiáját. <b>Az érték becslés, nem mérés.</b></p>
     <div class="status" id="meta"></div>
   </header>
 
@@ -72,7 +97,12 @@ ul.lim li{margin:3px 0}
     </div>
   </section>
 
-  <section class="card" id="cNow" aria-live="polite" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2017) 5.2.3.1" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2017) 5.2.3.1"></section>
+  <section class="card" id="cNow" aria-live="polite" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2020) 5.2.3.1" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2020) 5.2.3.1"></section>
+
+  <section class="card" id="cCompare" data-src="GridFlow: ENTSO-E historikus órák és típusátlagos H/LF becslés" data-src-en="GridFlow: ENTSO-E historical hours and plant-type H/LF estimates">
+    <h2>Azonos nagyságrendű termelés, eltérő tehetetlenség</h2>
+    <div id="pairBody" data-i18n-ignore aria-live="polite"></div>
+  </section>
 
   <section class="card" id="cAnim" data-src="Saját számítás a becsült forgó tömegből: df/dt = −ΔP · f0 / (2 · E); csillapítatlan, első másodpercek" data-src-en="Calculated from estimated rotational energy: df/dt = −ΔP · f0 / (2 · E); undamped, first seconds">
     <h2>Mi történik a kiesés utáni első másodpercekben?</h2>
@@ -81,7 +111,7 @@ ul.lim li{margin:3px 0}
     <div class="actions"><button class="btn" id="animPlay" type="button">Lejátszás újra</button></div>
   </section>
 
-  <section class="card" id="cE" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2017); saját számítás" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2017); calculated estimate">
+  <section class="card" id="cE" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2020); saját számítás" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2020); calculated estimate">
     <h2>Becsült forgó tömeg (mozgási energia)</h2>
     <p class="hint">A pontozott vonal a becslés (GWs, azaz GJ). A halvány sáv <b>nem konfidencia-intervallum</b>: paraméteres forgatókönyv, amelyben minden tehetetlenségi állandót a beállított mértékkel csökkentünk és minden terhelési tényezőt növelünk (alsó szél), illetve fordítva (felső szél). A forrás nem közöl számszerű bizonytalanságot.</p>
     <div class="chart" id="chE" role="img" aria-label="Becsült forgó tömeg, GWs"></div>
@@ -89,14 +119,14 @@ ul.lim li{margin:3px 0}
     <p class="note" id="eNote"></p>
   </section>
 
-  <section class="card" id="cMix" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2017); saját számítás" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2017); calculated estimate">
+  <section class="card" id="cMix" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2020); saját számítás" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2020); calculated estimate">
     <h2>Mely termelők adják a forgó tömeget</h2>
     <p class="hint">Az erőmű-osztályonként becsült mozgási energia, halmozva. A minta a „becsült” minőséget jelöli. Ahol az óra nem érvényes (túl sok típus hiányzik a közlésből), a terület megszakad, nem esik nullára.</p>
     <div class="chart" id="chMix" role="img" aria-label="Becsült forgó tömeg erőmű-osztályonként, GWs"></div>
     <div class="tbl" id="mixTbl"></div>
   </section>
 
-  <section class="card" id="cRoc" data-src="Saját számítás a becsült forgó tömegből: RoCoF = ΔP · f0 / (2 · E); ENTSO-E „Inertia and RoCoF” (2017)" data-src-en="Calculated from estimated rotational energy: RoCoF = ΔP · f0 / (2 · E); ENTSO-E „Inertia and RoCoF” (2017)">
+  <section class="card" id="cRoc" data-src="Saját számítás a becsült forgó tömegből: RoCoF = ΔP · f0 / (2 · E); ENTSO-E „Inertia and RoCoF” (2020)" data-src-en="Calculated from estimated rotational energy: RoCoF = ΔP · f0 / (2 · E); ENTSO-E „Inertia and RoCoF” (2020)">
     <h2>Kezdeti frekvenciaváltozási sebesség (RoCoF) egy példa-kiesésnél</h2>
     <p class="hint">Ha hirtelen kiesik a beállított teljesítmény (ΔP), a frekvencia kezdetben ennyi Hz/s sebességgel csökken: <span class="eq">RoCoF = ΔP · f0 / (2 · E)</span>, f0 = 50 Hz. Ez a kiesés utáni első pillanat <b>csillapítatlan</b> értéke: nem tartalmazza a terhelés frekvenciafüggését és a szabályozás hatását, ezért nem előrejelzés arra, mi történne egy tényleges zavarnál.</p>
     <div class="chart" id="chRoc" role="img" aria-label="Kezdeti frekvenciaváltozási sebesség, Hz/s"></div>
@@ -104,13 +134,14 @@ ul.lim li{margin:3px 0}
   </section>
 
   <section class="card" id="cInv" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); saját számítás" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); calculated estimate">
-    <h2>Inverteres termelés aránya és a forgó tömeg</h2>
-    <p class="hint">Minden pont egy óra az elmúlt 90 napból: vízszintesen a nap- és szélerőművek részaránya a közölt termelésből, függőlegesen a becsült forgó tömeg.</p>
-    <div class="chart" id="chInv" role="img" aria-label="Inverteres termelés aránya és becsült forgó tömeg, szórásdiagram"></div>
+    <h2>Nap- és széltermelés részaránya és a forgó tömeg</h2>
+    <p class="hint">Minden pont egy óra az utolsó érvényes órával záruló 90 napból: a közölt nap- és széltermelés részaránya és a becsült mozgási energia.</p>
+    <p class="note" id="invCoverage" data-i18n-ignore></p>
+    <div class="chart" id="chInv" role="img" aria-label="Nap- és széltermelés részaránya és becsült forgó tömeg, szórásdiagram"></div>
     <div class="corr" role="note"><div><b>Összefüggés, nem bizonyított ok</b>A két mennyiség ugyanabból a termelési adatból készül: ha a nap- és szélerőművek adnak többet, a szinkron termelők kevesebbet, ezért a negatív kapcsolat részben beépített. A forgó tömeget a bekapcsolt erőművek összetétele és a fogyasztás is alakítja.</div></div>
   </section>
 
-  <section class="card" id="cLong" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2017); saját számítás" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2017); calculated estimate">
+  <section class="card" id="cLong" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2020); saját számítás" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2020); calculated estimate">
     <h2>Hosszabb távú alakulás</h2>
     <p class="hint">Az átlag és a legkisebb óra. Az érték csak olyan órákból készül, amikor a terület minden törzszónájának érvényes a közlése; ha egy időszak óráinak kevesebb mint 70 %-a érvényes, az érték üres marad (nem nulla).</p>
     <div class="chips" id="longChips" role="group" aria-label="Hosszabb táv időszaka"></div>
@@ -124,7 +155,7 @@ ul.lim li{margin:3px 0}
     <div class="chart" id="chHeat" role="img" aria-label="Becsült forgó tömeg napszak és hónap szerint, GWs"></div>
   </section>
 
-  <section class="card" id="cZones" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2017); saját számítás" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2017); calculated estimate">
+  <section class="card" id="cZones" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2020); saját számítás" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2020); calculated estimate">
     <h2>Zónák hozzájárulása</h2>
     <p class="hint">A kiválasztott hónapban zónánként az átlagos becsült forgó tömeg. Minden zóna a saját érvényes óráinak átlaga; a területi érték csak azokra az órákra áll elő, amikor minden törzszóna érvényes, ezért a zónák összege nem egyezik pontosan a területi átlaggal.</p>
     <div class="chips" id="zoneMonths" role="group" aria-label="Hónap a zónák összevetéséhez"></div>
@@ -140,9 +171,9 @@ ul.lim li{margin:3px 0}
     <h2 id="h-how">Hogyan számoljuk, és mit nem tud</h2>
     <p class="hint">Minden erőmű-típusra az ENTSO-E által közölt tipikus tehetetlenségi állandót (H, másodperc) és terhelési tényezőt (LF) használjuk, az óránként közölt termelés mellett:</p>
     <span class="eq">E = Σ Hᵢ · Pᵢ / LFᵢ</span>
-    <p class="hint">A nap- és szélerőművek H értéke nulla. A terület értéke a tagzónák becsléseinek összege. 1 GWs = 1 GJ.</p>
+    <p class="hint">A modell nap- és széltermeléshez H = 0 értéket rendel; ez nem állítás az adott berendezés frekvenciatámogatási képességéről. A terület értéke a tagzónák becsléseinek összege. 1 GWs = 1 GJ.</p>
     <ul class="lim">
-      <li><b>Alsó becslés.</b> A fogyasztók (pl. motorok) mozgási energiáját nem számoljuk, ezért az érték a ténylegesnél általában kisebb.</li>
+      <li><b>Nem teljes körű becslés.</b> A fogyasztók mozgási energiája és az inverteres frekvenciatámogatás nincs benne. A típusátlagok miatt a becslés nem garantált alsó korlát.</li>
       <li><b>Tipikus értékek.</b> A H és az LF típusonként tipikus érték, nem egy adott erőműé. A szivattyús-tározós erőművek szivattyúzó üzemét nem számoljuk, csak a turbinaüzemet.</li>
       <li><b>Hiányzó közlések.</b> A nem közölt kisebb egységek hiányoznak. Ha egy zóna adott órájában a közölt típusoknak kevesebb mint 80 %-a áll rendelkezésre, az óra nem érvényes, és a terület értéke is hiányzik: nem nulla és nem pótolt.</li>
       <li><b>Változó tagság.</b> A szinkronzóna tagsága időben változik (Ukrajna és Moldova 2022. március 16-tól, Észtország, Lettország és Litvánia 2025. február 9-től). Törökország nincs az adatok között; az olasz országos adat Szardíniát is tartalmazza.</li>
@@ -189,9 +220,9 @@ ul.lim li{margin:3px 0}
   });
   if (!AREAS[S.area]) S.area = "CE";
   if (!WINS.some((w) => w[0] === S.win)) S.win = "7d";
-  if (query("dp") == null) S.dp = AREAS[S.area].dp;
+  if (!DPS.includes(S.dp) || query("dp") == null) S.dp = AREAS[S.area].dp;
   S.sens = Math.round(GI.clampSens(S.sens / 100) * 100);
-  let D = null, D90 = null, LAST = null, token = 0, resetSeries = true;
+  let D = null, D90 = null, LAST = null, HOURS = [], PAIR = null, token = 0, resetSeries = true;
   let manifest = null, availabilityKnown = false;
   const dashEst = GFQ.lineStyle("estimated").dash;
 
@@ -279,8 +310,53 @@ ul.lim li{margin:3px 0}
   function renderFast(reset = true) {
     if (!D) return;
     resetSeries = reset;
-    renderNow(); renderAnim(); renderE(); renderMix(); renderRoc();
+    renderNow(); renderPair(); renderAnim(); renderE(); renderMix(); renderRoc();
   }
+  // A teljes, közös órasor ugyanazt a forrást használja, mint a szórásdiagram.
+  const window90 = () => D90 ? stampOf(D90.from) + " – " + stampOf(D90.to - 3600) + tr(" (budapesti idő)", " (Budapest time)") : "";
+  function renderPair() {
+    const host = $("pairBody");
+    if (!D90 || !PAIR) {
+      host.innerHTML = '<div class="nodata">' + tr("Nincs két összevethető érvényes óra a rendelkezésre álló 90 napban.", "No two comparable valid hours in the available 90-day window.") + '</div>';
+      return;
+    }
+    const a = PAIR.low, b = PAIR.high, rcA = GI.rocof(a.e, S.dp), rcB = GI.rocof(b.e, S.dp);
+    const metrics = (r) => [
+      [tr("Összes közölt termelés", "Total reported generation"), r.gen, Math.max(a.gen,b.gen), "MW", 0],
+      [tr("Nap + szél részaránya", "Solar + wind share"), r.share, 100, "%", 1],
+      [tr("Becsült mozgási energia", "Estimated kinetic energy"), r.e, Math.max(a.e,b.e), "GWs", 0],
+      [tr("Kezdeti RoCoF nagysága", "Initial RoCoF magnitude"), GI.rocof(r.e,S.dp), Math.max(rcA,rcB), "Hz/s", 3]
+    ].map(([label,v,max,unit,dec]) => '<div class="pair-metric"><div class="pair-label"><span>' + esc(label) + '</span><strong>' + nf(v,dec) + ' ' + unit + '</strong></div><div class="pair-track" aria-hidden="true"><i style="width:' + (100*v/max) + '%"></i></div></div>').join("");
+    const hour = (r,label,cls) => '<article class="pair-hour ' + cls + '"><h3>' + label + '</h3><div class="pair-date">' + esc(stampOf(r.t)) + ' · ' + r.zones + tr(" zóna", " zones") + '</div>' + metrics(r) + '</article>';
+    const factor = rcB/rcA;
+    // 0–2 s, ugyanazon skála, tisztán a kezdeti érintő (nem dinamikus hálózati modell).
+    const W=520,H=210,L=56,R=14,T=16,B=32, sec=2, min=50-Math.max(rcA,rcB)*sec*1.12;
+    const x=(t)=>L+t/sec*(W-L-R), y=(f)=>T+(50-f)/(50-min)*(H-T-B);
+    let g="";
+    for(let i=0;i<=4;i++) {
+      const f=50-(50-min)*i/4;
+      g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(f)+'" y2="'+y(f)+'" stroke="var(--grid)"/><text x="'+(L-5)+'" y="'+(y(f)+4)+'" text-anchor="end" fill="var(--ink2)" font-size="12">'+nf(f,3)+'</text>';
+    }
+    for(let i=0;i<=4;i++) g+='<text x="'+x(i/2)+'" y="'+(H-9)+'" text-anchor="middle" fill="var(--ink2)" font-size="12">'+nf(i/2,1)+' s</text>';
+    const line=(r,c,d)=>'<path d="M'+x(0)+','+y(50)+' L'+x(sec)+','+y(50-r*sec)+'" fill="none" stroke="'+c+'" stroke-width="3" '+d+'/>';
+    const tech=[
+      [tr("Szinkrongép", "Synchronous machine"), tr("A közvetlenül hálózatra kapcsolt forgórész saját mozgási energiája azonnal részt vesz a frekvenciaválaszban.", "A directly coupled rotor immediately contributes its kinetic energy to the frequency response.")],
+      [tr("Hálózatkövető inverter", "Grid-following inverter"), tr("A PV-nek nincs forgórésze; a szélrotor energiája jellemzően szabályozott átalakítón keresztül érhető el. Gyors frekvenciatámogatás megfelelő vezérléssel és energiatartalékkal lehetséges.", "PV has no rotor; wind rotor energy is typically accessed through a controlled converter. Fast frequency support is possible with suitable controls and available energy.")],
+      [tr("Hálózatformáló inverter", "Grid-forming inverter"), tr("Feszültség- és frekvenciareferenciát képezhet, gyors teljesítményválaszt adhat; ezt energiatárolás, tartalék és áramkorlát határolja.", "Can establish voltage and frequency and deliver rapid power response, constrained by available energy, headroom and current limits.")],
+      [tr("Szinkronkompenzátor", "Synchronous condenser"), tr("Aktív termelés nélkül is adhat fizikai tehetetlenséget és feszültségtámogatást. A termelési adatokból képzett becslés ezt nem mutatja.", "Can provide physical inertia and voltage support without active generation. This is not captured by a generation-based estimate.")]
+    ];
+    host.innerHTML = '<p class="hint">' + tr("Két történeti óra – közel azonos közölt össztermelés, azonos kiesési feltételezés.", "Two historical hours – nearly equal reported total generation, the same assumed outage.") + '</p>' +
+      '<p class="note">' + (DEMO ? tr("DEMÓ · szintetikus órák", "DEMO · synthetic hours") : tr("ENTSO-E történeti termelés · számított becslés", "ENTSO-E historical generation · calculated estimate")) + ' · ' + esc(window90()) + ' · ' + HOURS.length + '/' + D90.t.length + tr(" használható óra", " usable hours") + '</p>' +
+      '<div class="pair-layout">' + hour(a,tr("A · kisebb nap–szél részarány", "A · lower solar–wind share"),"pair-a") + hour(b,tr("B · nagyobb nap–szél részarány", "B · higher solar–wind share"),"pair-b") + '</div>' +
+      '<div class="pair-dp"><span>' + tr("Mindkét órára feltételezett kiesés:", "Assumed loss in both hours:") + '</span><div class="chips" id="pairDp" role="group" aria-label="'+tr("Példa-kiesés", "Example loss")+'"></div></div>' +
+      '<div class="pair-result">' + tr("Össztermelés eltérése: ", "Total generation difference: ") + '<b>' + nf(PAIR.genDiff*100,2) + '%</b> · ' + tr("B/A kezdeti RoCoF: ", "B/A initial RoCoF: ") + '<b>' + nf(factor,2) + '×</b></div>' +
+      '<div class="pair-response"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+tr("Két kezdeti frekvenciaérintő, Hz, nulla és két másodperc között", "Two initial frequency tangents in Hz, zero to two seconds")+'"><text x="5" y="12" font-size="11" fill="var(--ink2)">Hz</text>'+g+line(rcA,"var(--c1)","")+line(rcB,"var(--c2)",'stroke-dasharray="7 4"')+'</svg><div class="pair-legend"><span><i></i>A · '+nf(-rcA,3)+' Hz/s</span><span><i></i>B · '+nf(-rcB,3)+' Hz/s</span></div></div>' +
+      '<p class="hint">' + tr("A görbék a központi H/LF becslés kezdeti érintői (0–2 s); az érzékenységi sáv a többi diagramon látható; nincs szabályozás, terhelési csillapítás vagy hálózati dinamika. Nem tényleges frekvenciaesemények, nem frekvenciaminimum- vagy üzembiztonsági előrejelzések.", "The lines show initial tangents of the central H/LF estimate (0–2 s); sensitivity bands are shown in the other charts; no control response, load damping or network dynamics. They are not actual frequency events, frequency nadir or operational security forecasts.") + '</p>' +
+      '<p class="note">' + tr("Kiválasztás: legnagyobb nap–szél részaránykülönbség 14 napon belül, legfeljebb 2% össztermelés-eltérés, azonos közlő zónaszám és valamennyi törzszóna érvényes. Szándékosan szemléletes szélsőpár, nem reprezentatív minta. Azonos termelés nem azonos fogyasztás, azonos zónaszám nem feltétlenül azonos zónalista.", "Selection: maximum solar–wind share difference within 14 days, at most 2% total generation difference, equal reporting zone count and all core zones valid. Deliberately illustrative extreme pair, not a representative sample. Equal generation is not equal demand; equal zone count does not guarantee identical zone membership.") + '</p>' +
+      '<h3>' + tr("Mivel biztosítható a frekvenciatámogatás?", "What can provide frequency support?") + '</h3><div class="pair-tech">' + tech.map(([a,b])=>'<article><h3>'+esc(a)+'</h3><p>'+esc(b)+'</p></article>').join("") + '</div>';
+    DPS.forEach(v=>chip($("pairDp"), nf(v,0)+" MW", S.dp===v, ()=>{ S.dp=v; writeUrl(); controls(); renderFast(); $("pairDp")?.querySelector('[aria-pressed="true"]')?.focus(); }));
+  }
+
   // ------------------------------------------------------------ animáció: csillapítatlan kezdeti frekvenciacsökkenés
   let animTok = 0;
   function renderAnim() {
@@ -336,16 +412,16 @@ ul.lim li{margin:3px 0}
     const tiles = [
       [tr("Becsült forgó tömeg", "Estimated rotational energy"), nf(e, 0) + " <small>GWs</small>", tr("sáv: ", "range: ") + nf(b[0], 0) + "–" + nf(b[1], 0) + " GWs · " + stampOf(D.t[i])],
       [tr("Kezdeti RoCoF ", "Initial RoCoF at ") + nf(S.dp, 0) + tr(" MW kiesésnél", " MW loss"), nf(r, 3) + " <small>Hz/s</small>", tr("sávban: ", "range: ") + nf(rb[0], 3) + "–" + nf(rb[1], 3) + tr(" Hz/s (csillapítatlan)", " Hz/s (undamped)")],
-      [tr("Inverteres termelés aránya", "Inverter-based generation share"), share == null ? "–" : nf(share, 0) + " <small>%</small>", tr("nap + szél a közölt termelésből", "solar and wind share of reported generation")],
+      [tr("Nap- és széltermelés részaránya", "Solar and wind generation share"), share == null ? "–" : nf(share, 0) + " <small>%</small>", tr("nap + szél a közölt termelésből", "solar and wind share of reported generation")],
       [tr("Legkisebb érték az ablakban", "Minimum in the selected window"), nf(st.min, 0) + " <small>GWs</small>", stampOf(D.t[st.imin]) + " · RoCoF: " + nf(GI.rocof(st.min, S.dp), 3) + " Hz/s"]
     ];
     if (nz) tiles.push([tr("Az összegben szereplő zónák", "Zones included"), esc(nz), tr("az óra érvényes, ha minden törzszóna érvényes", "an hour requires data from every core zone")]);
     const archiveTime = Date.parse(manifest?.generated_utc);
-    const ageDays = LAST ? Math.floor((archiveTime - LAST.t * 1000) / 864e5) : 0;
+    const ageDays = LAST ? Math.floor((Date.now() - (LAST.t + 3600) * 1000) / 864e5) : 0;
     const ageNote = !manifest?.demo && ageDays > 0 ? '<p class="note inertia-age">' +
-      tr("Az utolsó érvényes óra és az archívum frissítése között eltelt teljes napok: ",
-         "Full days between the latest valid hour and the archive refresh: ") + nf(ageDays, 0) +
-      ". " + tr("Az archívum frissítése: ", "Archive refreshed: ") + esc(stampOf(archiveTime / 1000)) + '</p>' : "";
+      tr("Történeti adat, nem aktuális rendszerállapot. Az utolsó érvényes óra vége óta eltelt teljes napok: ",
+         "Historical data, not current system state. Full days since the end of the latest valid hour: ") + nf(ageDays, 0) +
+      ". " + tr("Az archívum frissítése: ", "Archive refreshed: ") + esc(Number.isFinite(archiveTime) ? stampOf(archiveTime / 1000) : "–") + ". " + tr("A legfrissebb archívumfrissítés nem garantál friss tehetetlenségi adatot: minden törzszóna érvényes jelentése szükséges.", "A recent archive refresh does not guarantee recent inertia data: all core zones must report valid data.") + '</p>' : "";
     host.innerHTML = '<h2>' + tr("Legutóbbi érvényes óra – ", "Latest valid hour – ") + esc(t(AREAS[S.area].name)) +
       '</h2><div class="gqrow" style="margin-bottom:12px">' + chips + '</div><div class="tiles">' +
       tiles.map((t) => '<div class="tile"><div class="k">' + esc(t[0]) + '</div><div class="n num">' + t[1] +
@@ -392,11 +468,11 @@ ul.lim li{margin:3px 0}
 
   async function renderInv() {
     const host = $("chInv");
-    if (!D90 || !hasAny(D90.total)) { msg("chInv", tr("Nincs elég érvényes óra az elmúlt 90 napból.", "Too few valid hours in the past 90 days.")); return; }
-    const pts = [];
-    D90.total.forEach((e, i) => { const s = GI.share(D90.inv[i], D90.gen[i]); if (e != null && s != null) pts.push({ x: s, y: e }); });
-    const step = Math.max(1, Math.ceil(pts.length / 900)), sub = pts.filter((_, i) => i % step === 0);
-    GFChart.scatter(host, { points: sub, xLabel: tr("Inverteres termelés aránya", "Inverter-based generation share"), xUnit: "%", yLabel: tr("Becsült forgó tömeg", "Estimated rotational energy"), yUnit: "GWs", title: tr("Inverteres termelés aránya és becsült forgó tömeg – ", "Inverter-based generation share and estimated rotational energy – ") + t(AREAS[S.area].name) });
+    if (!D90) { $("invCoverage").textContent = ""; msg("chInv", tr("Nincs érvényes óra az adatokban.", "No valid hours in the data.")); return; }
+    const pts = HOURS.map(r=>({x:r.share,y:r.e}));
+    const tableStep = Math.max(1, Math.ceil(pts.length/600));
+    $("invCoverage").textContent = window90() + " · " + pts.length + "/" + D90.t.length + tr(" használható óra; minden pont és a Pearson-korreláció a teljes érvényes mintát használja. A hozzáférhető táblázat mintavételezett: ", " usable hours; all points and Pearson correlation use the full valid sample. The accessible table is sampled: ") + Math.ceil(pts.length/tableStep) + tr(" sor (legalább 3 pont esetén).", " rows (if at least 3 points).");
+    GFChart.scatter(host, { points: pts, xLabel: tr("Nap + szél", "Solar + wind"), xUnit: "%", yLabel: tr("Becsült forgó tömeg", "Estimated rotational energy"), yUnit: "GWs", title: tr("Nap- és széltermelés részaránya és becsült forgó tömeg – ", "Solar and wind generation share and estimated rotational energy – ") + t(AREAS[S.area].name) });
   }
 
   async function renderLong(reset = true) {
@@ -512,19 +588,23 @@ ul.lim li{margin:3px 0}
   // ------------------------------------------------------------ indulás
   async function start() {
     const tok = ++token; controls();
+    D = null; D90 = null; PAIR = null; HOURS = []; LAST = null;
+    $("pairBody").textContent = tr("Betöltés…", "Loading…"); $("invCoverage").textContent = ""; $("chInv").textContent = "";
     const a = GFHist.avail(S.area, "inertia");
     if (!a) return;
     try {
       const latest = await lastHour(S.area);
       if (tok !== token) return;
-      if (!latest) { LAST = null; D = null; D90 = null; $("cNow").innerHTML = '<h2>' + tr("Legutóbbi érték", "Latest value") + '</h2><div class="nodata">' + tr("A kiválasztott területnek még nincs érvényes órája.", "No valid hours for the selected area.") + '</div>'; return; }
+      if (!latest) { LAST = null; D = null; D90 = null; renderPair(); renderInv(); $("cNow").innerHTML = '<h2>' + tr("Legutóbbi érték", "Latest value") + '</h2><div class="nodata">' + tr("A kiválasztott területnek még nincs érvényes órája.", "No valid hours for the selected area.") + '</div>'; return; }
       const w = WINS.find((x) => x[0] === S.win) || WINS[1], to = latest.t + 3600;
       const [windowData, recentData] = await Promise.all([loadWindow(S.area, to - w[2] * 3600, to), loadWindow(S.area, to - 2160 * 3600, to)]);
       if (tok !== token) return;
       LAST = latest; D = windowData; D90 = recentData;
+      HOURS = GI.pairedHours(D90, S.area === "CE" ? CE_CORE.length : NORD_Z.length); PAIR = GI.comparableHours(HOURS);
       renderFast(); renderInv(); renderLong(); renderHeat(); renderZones(); renderRef();
     } catch (err) {
       if (tok !== token) return;
+      renderPair(); renderInv();
       $("cNow").innerHTML = '<h2>' + tr("Legutóbbi érték", "Latest value") + '</h2><div class="err"><b>' + tr("Az adat nem tölthető be.", "Data could not be loaded.") + '</b> (' + esc(err.message) + ")</div>";
     }
   }
@@ -533,6 +613,7 @@ ul.lim li{margin:3px 0}
     if (!availabilityKnown) return;
     const ok = manifest && Object.keys(AREAS).some((k) => GFHist.avail(k, "inertia"));
     if (!ok) {
+      renderPair(); renderInv();
       msg("cNow", tr("A forgó tömeg adata jelenleg nem érhető el.", "Rotational energy data is currently unavailable."));
       $("cWin").hidden = true;
       return;
