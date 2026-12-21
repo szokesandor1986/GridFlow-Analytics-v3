@@ -509,6 +509,7 @@
     "lépésenként": "Step by step",
     "Rendszer-tehetetlenség": "System inertia",
     "Azonos nagyságrendű termelés, eltérő tehetetlenség": "Comparable generation, different inertia",
+    "Frekvenciatámogatás: fizikai és szabályozott válasz": "Frequency support: physical and controlled response",
     "A szinkrongenerátorok forgórészei a hálózathoz közvetlenül kapcsolódva mozgási energiát tárolnak. Ez lassítja a frekvencia változását egy hirtelen kiesés után. A nap- és széltermeléshez a modell nem rendel közvetlen szinkron tehetetlenséget; inverteres frekvenciatámogatás is lehetséges. Az ENTSO-E módszerével a közölt termelésből becsüljük a szinkronterület mozgási energiáját.": "Synchronous generator rotors store kinetic energy directly coupled to the grid, slowing frequency change after a sudden loss. The model assigns no direct synchronous inertia to solar and wind generation; converter-based frequency support is also possible. We estimate the synchronous area's stored kinetic energy using reported generation and the ENTSO-E method.",
     "Nap- és széltermelés részaránya és a forgó tömeg": "Solar and wind share and rotational energy",
     "Nap- és széltermelés részaránya és becsült forgó tömeg, szórásdiagram": "Solar and wind share and estimated kinetic energy, scatter plot",
