@@ -31,6 +31,7 @@ import pandas as pd
 
 import collector as col
 from collector import HOME, NEIGHBOURS, Batch, flatten_types, hourly_mean
+from production_types import HYDRO, LEGACY_HYDRO, conflicts_of, normalize_hydro_aliases, mask_conflict_hours
 
 BUD = "Europe/Budapest"
 # A magyar ár összehasonlítása: a collector.EUROPE_ZONES zónái (ha egy zónára nincs adat, kimarad).
@@ -53,10 +54,17 @@ def to_local(s):
 
 def group_series(by_type):
     """{ENTSO-E típus: órás Series} -> {csoport: Series}. Ismeretlen típus az "egyéb"-be kerül."""
+    conflicts = tuple(sorted(set(conflicts_of(by_type.get(HYDRO))) | set(conflicts_of(by_type.get(LEGACY_HYDRO)))))
+    if LEGACY_HYDRO in by_type:
+        frame, found = normalize_hydro_aliases(pd.DataFrame(by_type))
+        conflicts = tuple(sorted(set(conflicts) | set(found)))
+        by_type = {k: frame[k] for k in frame.columns}
     res = {}
     for t, s in by_type.items():
         g = col.TYPE_TO_GROUP.get(t, "other")
         res[g] = res[g].add(s, fill_value=0) if g in res else s
+    if "hydro" in res:
+        res["hydro"] = mask_conflict_hours(res["hydro"], conflicts)
     return res
 
 
@@ -211,6 +219,7 @@ def installed_by_year(df):
     out = {}
     if df is None:
         return out
+    df, conflicts = normalize_hydro_aliases(df)
     for ts, row in df.dropna(how="all").iterrows():
         tmp = {}
         for c, v in row.items():
@@ -218,6 +227,8 @@ def installed_by_year(df):
             if pd.notna(v):
                 g = col.TYPE_TO_GROUP.get(name, "other")
                 tmp[g] = tmp.get(g, 0.0) + float(v)
+        if str(pd.to_datetime(ts, utc=True)) in conflicts:
+            tmp.pop("hydro", None)
         out[str(ts.year)] = {k: round(v, 0) for k, v in tmp.items()}
     return out
 

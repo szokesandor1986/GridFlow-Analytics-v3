@@ -7,7 +7,7 @@ Módszer (az ENTSO-E „Inertia and RoCoF” rendszerjelentésének 5.2.3.1 pont
   teljesítménye [MVA]. Ugyanez a jelentés képletével: H_sys = Σ H_i·w_i/LF_i, E_sys = H_sys·S_tot. Az inverteres termelés (nap, szél) H-ja nulla.
   Egység: MW · s = MWs; GWs-ban adjuk meg (1 GWs = 1000 MWs).
 
-Mit NEM tartalmaz (a becslés ezért alsó becslés, és mindig BECSÜLT):
+Mit NEM tartalmaz (a becslés nem garantált alsó korlát, és mindig BECSÜLT):
   - a terhelés (motorok, szivattyúk) forgó tömegét;
   - az ENTSO-E-n nem közölt (kis, elosztói) szinkrongépeket;
   - a szivattyúzó üzemben dolgozó szivattyús-tározós gépeket (csak a turbinaüzemű termelés számít).
@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 import hist_store as hs
+from production_types import HYDRO, CONFLICT_ATTR, normalize_hydro_aliases, utc_hours
 
 SOURCE = "ENTSO-E, Inertia and RoCoF (RG-CE rendszerjelentés), 5.2.3.1 „offline” becslés, 1. táblázat"
 
@@ -34,7 +35,7 @@ TYPES = {
     "Fossil Oil shale": (4.3, 0.40, "coal"),
     "Fossil Gas": (4.2, 0.60, "gas"),
     "Fossil Coal-derived gas": (4.2, 0.54, "gas"),
-    "Hydro Run-of-river and poundage": (2.7, 0.61, "hydro"),
+    HYDRO: (2.7, 0.61, "hydro"),
     "Hydro Water Reservoir": (3.7, 0.56, "hydro"),
     "Hydro Pumped Storage": (3.5, 0.46, "hydro"),
     "Biomass": (3.3, 0.70, "bio"),
@@ -94,6 +95,7 @@ def fine_hourly(raw):
     if raw is None:
         return None
     df = raw.to_frame() if isinstance(raw, pd.Series) else raw
+    df, conflicts = normalize_hydro_aliases(df)
     cols = {}
     for c in df.columns:
         name, kind = (c[0], c[-1]) if isinstance(c, tuple) else (c, "Actual Aggregated")
@@ -102,7 +104,12 @@ def fine_hourly(raw):
         s = hs.to_hourly_utc(df[c]).iloc[:, 0]
         name = str(name)
         cols[name] = s if name not in cols else cols[name].add(s, fill_value=0)
-    return pd.DataFrame(cols).sort_index() if cols else None
+    if not cols:
+        return None
+    fh = pd.DataFrame(cols).sort_index()
+    if conflicts:
+        fh.attrs[CONFLICT_ATTR] = tuple(str(t) for t in utc_hours(conflicts))
+    return fh
 
 
 def compute(fh, min_share=MIN_SHARE, min_type_cov=MIN_TYPE_COV):
@@ -111,7 +118,9 @@ def compute(fh, min_share=MIN_SHARE, min_type_cov=MIN_TYPE_COV):
     Érvényes az óra, ha a zóna jelentett típusainak (ahol a lekért időszak óráinak ≥ 50 %-ában van érték) legalább 80 %-ának van értéke.
     Az ismeretlen típus nem kerül az E-be, de az összes közölt termelésben benne van; az info["unknown"] felsorolja."""
     if fh is None or fh.empty:
-        return None, None, {"unknown": [], "reported": [], "valid_hours": 0}
+        return None, None, {"unknown": [], "reported": [], "valid_hours": 0, "hydro_alias_conflict_hours": 0}
+    fh, conflicts = normalize_hydro_aliases(fh)
+    conflict_hours = utc_hours(conflicts)
     g = fh.clip(lower=0)
     reported = [c for c in g.columns if g[c].notna().mean() >= min_type_cov]
     if reported:
@@ -119,6 +128,9 @@ def compute(fh, min_share=MIN_SHARE, min_type_cov=MIN_TYPE_COV):
         valid = present >= math.ceil(min_share * len(reported))
     else:
         valid = pd.Series(False, index=g.index)
+    # A B11-ütközés nem egyszerű hiányzó kategória: az egész óra nem
+    # használható tehetetlenségi becslésre, az általános 80%-os szabálytól függetlenül.
+    valid = valid & ~pd.DatetimeIndex(pd.to_datetime(g.index, utc=True)).floor("h").isin(conflict_hours)
     out = {}
     for cls in CLASSES:
         parts = [g[t] * (TYPES[t][0] / TYPES[t][1]) / 1000.0 for t in g.columns if t in TYPES and TYPES[t][2] == cls]
@@ -126,7 +138,7 @@ def compute(fh, min_share=MIN_SHARE, min_type_cov=MIN_TYPE_COV):
             out[cls] = pd.concat(parts, axis=1).sum(axis=1, min_count=1)
     ine = pd.DataFrame(out, index=g.index)
     if ine.empty:
-        return None, None, {"unknown": [], "reported": reported, "valid_hours": 0}
+        return None, None, {"unknown": [], "reported": reported, "valid_hours": 0, "hydro_alias_conflict_hours": len(conflict_hours)}
     ine["total"] = ine[list(out)].sum(axis=1, min_count=1)
     ine = ine.where(valid)
     inv_cols = [c for c in g.columns if c in INVERTER]
@@ -134,7 +146,7 @@ def compute(fh, min_share=MIN_SHARE, min_type_cov=MIN_TYPE_COV):
     gen = g.sum(axis=1, min_count=1)
     ig = pd.DataFrame({"inv": inv.where(valid), "gen": gen.where(valid)}, index=g.index)
     unknown = sorted(c for c in g.columns if c not in TYPES and c not in INVERTER)
-    return ine, ig, {"unknown": unknown, "reported": reported, "valid_hours": int(valid.sum())}
+    return ine, ig, {"unknown": unknown, "reported": reported, "valid_hours": int(valid.sum()), "hydro_alias_conflict_hours": len(conflict_hours)}
 
 
 # ------------------------------------------------------------------ tárolás (a hist/ tárba)
