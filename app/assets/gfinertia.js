@@ -117,6 +117,19 @@
     return best;
   }
 
+  // A manifest utolsó pontja csak archívum-metaadat, nem az aktuális üzemállapot.
+  // Nem tesz egy részleges területi értéket érvényessé.
+  function coreFreshness(manifest, codes, now) {
+    if (!manifest || manifest.demo || !isNum(now)) return [];
+    return codes.reduce(function (a, code) {
+      var last = manifest.zones && manifest.zones[code] && manifest.zones[code].cats &&
+        manifest.zones[code].cats.inertia && manifest.zones[code].cats.inertia.last;
+      if (!isNum(last) || last <= 0 || last > now) a.push({ code: code, last: null, days: null });
+      else if (now - (last + 3600) >= 86400) a.push({ code: code, last: last, days: Math.floor((now - last - 3600) / 86400) });
+      return a;
+    }, []);
+  }
+
   // Kontrollált demonstráció, nem technológiai vagy üzembiztonsági modell.
   // P_support lineárisan nő a delay után, ramp alatt peak MW-ig. Az
   // integrál analitikus (MWs), E GWs, 0 <= t <= 2 s. Nincs túlpótlás.
@@ -164,6 +177,6 @@
   root.GFInertia = { REF_INCIDENT_MW: REF_INCIDENT_MW, F0: F0, SENS: SENS, SENS_MAX: SENS_MAX, NORD_TYPICAL: NORD_TYPICAL, RELIEF: RELIEF, CLASSES: CLASSES, LABELS: LABELS,
     clampSens: clampSens, band: band, bandSeries: bandSeries, rocof: rocof, reliefZone: reliefZone, eAtRocof: eAtRocof, share: share, shareSeries: shareSeries,
     range: range, column: column, epochs: epochs, lastValid: lastValid, stats: stats, quantile: quantile, pearson: pearson, compare: compare,
-    typicalPosition: typicalPosition, zoneRows: zoneRows, pairedHours: pairedHours, comparableHours: comparableHours, supportAt: supportAt };
+    typicalPosition: typicalPosition, zoneRows: zoneRows, pairedHours: pairedHours, comparableHours: comparableHours, supportAt: supportAt, coreFreshness: coreFreshness };
   if (typeof module !== "undefined" && module.exports) module.exports = root.GFInertia;
 })(typeof window !== "undefined" ? window : this);
