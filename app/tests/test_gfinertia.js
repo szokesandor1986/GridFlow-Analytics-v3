@@ -29,6 +29,20 @@ console.log("[arányok]");
 ok(near(G.share(30, 120), 25) && G.share(30, 0) === null && G.share(null, 10) === null && G.share(0, 10) === 0, "részarány (a nulla érvényes, a nulla nevező nem)");
 ok(J(G.shareSeries([1, null, 3], [4, 4, 0])) === "[25,null,null]", "részarány-sorozat");
 
+console.log("[történeti órák összehasonlítása]");
+const d = {t:[0,3600,7200,10800,14400,18000,15*86400], total:[1500,600,300,100,700,null,500], gen:[280000,282000,280000,400000,280000,280000,280000], inv:[20000,170000,270000,390000,290000,20000,275000], nAll:[29,29,28,29,29,29,29], nCore:[20,20,20,20,20,20,20]};
+const hours = G.pairedHours(d,20);
+ok(hours.length===5 && hours[0].t===0 && hours.every(h=>h.share>=0 && h.share<=100), "csak érvényes közös adatok; nulla időbélyeg érvényes, hiány és >100% kizárása");
+const pair = G.comparableHours(hours);
+ok(pair.low.t===0 && pair.high.t===3600 && pair.genDiff<0.02, "azonos zónaszám, 14 nap, legfeljebb 2% termelési eltérés; max share gap");
+ok(near(G.rocof(pair.high.e,3000)/G.rocof(pair.low.e,3000),2.5), "azonos kiesés, fordított energia/RoCoF-arány");
+ok(G.comparableHours([])===null && G.comparableHours(hours.filter(x=>x.zones===28))===null, "nincs illeszkedő pár");
+ok(G.pairedHours({...d,nCore:d.nCore.map(()=>19)},20).length===0, "hiányzó törzszóna nem pótolható");
+ok(G.comparableHours([hours[0],{...hours[1],t:0}])===null, "azonos óra nem párosítható");
+const tie=G.comparableHours([hours[0],hours[1],{...hours[1],t:7200}]);
+ok(tie.high.t===3600,"azonos különbségnél kronológiai tie-break");
+ok(G.comparableHours([{...hours[0],share:5},{...hours[1],share:5}])===null,"azonos részarány nem szemléltet összehasonlítást");
+
 console.log("[partíció]");
 const p = { t0: 1000000, step: 3600, n: 6, series: { total: [10, null, 12, 13, null, null], nuclear: [1, 1, 1, 1, 1, 1] } };
 ok(J(G.range(p, 1000000 + 3600, 1000000 + 4 * 3600)) === "[1,4]", "időablak -> index-tartomány");
