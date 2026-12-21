@@ -87,3 +87,56 @@ véletlen minta és nem oksági bizonyíték. Az energia becsült, nem mért.
   és teljesítménykorlátokat. Új ábrák; meglévő erőművi animációkat megőrizzük.
 - Csak sikeres CI és tulajdonosi vizuális elfogadás után beszéljünk áthelyezésről
   vagy main merge-ről. Az éles verziót ez a fejlesztői ág nem módosítja.
+
+
+## Második csomag – 2026-12-21 (interaktív frekvenciatámogatás)
+
+Az első csomag 50773835857-es GitHub Actions futása 18/18 sikeres jobbal lezárult
+(main alap: f72162dc, PR #21 head: 96a9b4a). A tényleges artifactból
+a 1440 sötét HU és 320 világos EN összehasonlítókártyát vizuálisan is megnéztük.
+A mobil grafikon feliratai kicsik voltak, ezért keskeny képernyőn kisebb viewBox,
+nagyobb effektív feliratméret és külön Hz felirat került mindkét új grafikonra.
+
+### Új kártya – a Forgó tömeg szekción belül, a történeti pár után
+- Négy saját kapcsolási SVG: szinkrongenerátor, GFL inverter, GFM inverter
+  (tároló mint példa), szinkronkompenzátor. Nem konkrét erőmű rajzai, az
+  eredeti erőművi animációk érintetlenek. A kapcsolási ábrák akkor is elérhetők,
+  ha nincs érvényes sorozat. Nem azonosítják a PV/széltermelést automatikusan
+  az összes inverteres termelővel, vagy az összes IBR-t GFL-lel.
+- Egy közös, hipotetikus gyors támogatási válasz. Az alap a történeti pár B
+  órájának becsült E-je (pár hiányában a legutóbbi érvényes óra).
+  A kiesés az előző vezérlővel közös (1000/1500/3000 MW). Válasz maximuma
+  0–100% (25%-os lépések), késleltetés 0,1–0,5 s, felépülés 0,5 s.
+  Ez szándékosan választott demonstrációs paraméter, nem technológiára
+  jellemző reakcióidő, nem valós vagy lekötött tartalék.
+- Kézi 0–2 s csúszka, elindítható és megállítható 4 s lejátszás, csak ha
+  a rendszer és GridFlow mozgásbeállítása engedi. Nincs automatikus mozgás.
+  A lejátszás közben a két görbe markere, a pillanatnyi MW hiány/pótlás
+  és a frekvencia, energia, df/dt együtt változik. A kézi állapot HU/EN váltáskor megmarad.
+
+### Számítás (tiszta GFInertia.supportAt)
+P(t) = Pmax × min(max(t−delay,0)/ramp,1).
+A = max(t−delay,0), R = min(A,ramp).
+I(t) = Pmax × (R²/(2×ramp) + max(A−ramp,0)) MWs.
+Freki = 50 − 50 × (ΔP × t − I(t))/(2000 × E), E GWs, ΔP MW.
+Beadott energia = I/3600 MWh. Maradék hiány ΔP−P(t).
+Ez a kezdőpont körüli lineáris energiaegyensúly-modell, nem stabilitási
+határszámítás és nem frekvenciaminimum. Nem tartalmaz terheléscsillapítást,
+FCR-t, térbeli vagy feszültség-/szögdinamikát, eszközáramkorlátot és
+tárolói energiakimerülést. 2 s-on túl nincs érték.
+
+Példa az előző történeti CE B órán: E = 635,54 GWs, ΔP = 3000 MW,
+feltételezett Pmax = 1500 MW, késleltetés 0,2 s, ramp 0,5 s. 2 s-nál
+pótlás nélkül 49,763980 Hz, pótlással 49,855438 Hz, 1500 MW maradék hiány,
+0,645833 MWh beadott energia. A kis energiamennyiség a rövid 2 s
+demonstráció miatt van, nem tároló-méretezési ajánlás.
+
+### Ellenőrzések
+- 9 új egységteszt: késleltetés, integrál, ramp végpont, teljes/nulla
+  pótlás, hiány és érvénytelen bemenet, számpélda. Helyben Node zöld.
+- Browser regression bővítve: 4 SVG, HU/EN, teljes/nulla pótlás,
+  kézi idő/reakciókésleltetés, reduced motion és asztali play/pause,
+  320/390/1440 túlcsordulás, új CI screenshotok. A második csomag
+  böngészős eredménye a következő PR-futásban ellenőrzendő.
+- Nincs új adatforrás vagy adatági/gyűjtő módosítás; a DK1 elmaradás oka
+  továbbra is nyitott. A szakasz egyelőre az oldal végén marad.
