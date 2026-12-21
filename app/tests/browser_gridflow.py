@@ -541,6 +541,7 @@ def check(browser, url, width, theme):
     support = inertia.locator("#cSupport")
     expect(support.locator("h2")).to_have_text("Frequency support: physical and controlled response")
     expect(support.locator(".support-tech svg")).to_have_count(4)
+    assert support.locator(".support-tech").evaluate("e=>getComputedStyle(e).display") == "grid", (width, theme, "support layout")
     assert "DEMO · synthetic hour" in support.inner_text()
     assert "not measured or contracted reserve" in support.inner_text()
     expect(support.locator("#supportPlay")).to_be_disabled()  # reduced motion
