@@ -47,6 +47,7 @@ offline   tests/test_collector_errors.py
 offline   tests/test_inertia.py
 offline   tests/test_production_types.py
 offline   tests/test_fingrid.py
+offline   tests/test_mavir_source.py
 offline   tests/test_gfinertia.js
 offline   tests/test_gfhist.js
 offline   tests/test_gfhomefb.js
