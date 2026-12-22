@@ -982,6 +982,8 @@ def collect_engineer(client, now=None, hours=48, main=None, budget_s=240, worker
 
 
 # Szomszédos zónapárok az európai áramlási térképhez (a nettó áramlás a -> b irányban pozitív).
+# Zónák, amelyeknél az ENTSO-E rendszeresen 599-es hibával, hosszú várakozás után válaszol: a sor végére kerülnek.
+SLOW_ZONES = ("ME", "MK", "AL", "XK")
 EUROPE_PAIRS = [
     ("HU", "AT"), ("HU", "SK"), ("HU", "RO"), ("HU", "HR"), ("HU", "SI"), ("HU", "RS"),
     ("AT", "DE_LU"), ("AT", "CZ"), ("AT", "SI"), ("AT", "CH"), ("AT", "IT_NORD"),
@@ -1005,12 +1007,23 @@ def collect_europe(client, now=None, budget_s=120, workers=8):
     local = now.tz_convert("Europe/Budapest").normalize()
     p_start, p_end = local - pd.Timedelta(days=2), local + pd.Timedelta(days=2)
     B = Batch(budget_s, workers=workers)
-    for z in ALL_ZONES:
-        B.add(f"ár {z}", lambda z=z: client.query_day_ahead_prices(z, start=p_start, end=p_end))
     f_start, f_end = now.floor("h") - pd.Timedelta(hours=47), now.floor("h") + pd.Timedelta(hours=1)
+    # A beadási sorrend a fontossági sorrend (az időkeret végén a még nem indult kérések kimaradnak). Korábban az összes
+    # ár került előre, és a lassú zónák (599-es hibák) elvitték az időkeretet: az áramlási térképre csak az első pár jutott.
+    # Most: fő zónák ára -> az áramlások (EUROPE_PAIRS sorrendjében) -> a többi zóna ára -> a tartósan lassú zónák.
+    slow = [z for z in SLOW_ZONES if z in ALL_ZONES]
+    first = [z for z in ALL_ZONES if z in EUROPE_CORE]
+    rest = [z for z in ALL_ZONES if z not in EUROPE_CORE and z not in slow]
+
+    def add_price(z):
+        B.add(f"ár {z}", lambda z=z: client.query_day_ahead_prices(z, start=p_start, end=p_end))
+    for z in first:
+        add_price(z)
     for a, b in EUROPE_PAIRS:        # fizikai áramlás mindkét irányban; a nettó a két irány különbsége
         B.add(f"áramlás {a}->{b}", lambda a=a, b=b: client.query_crossborder_flows(a, b, start=f_start, end=f_end))
         B.add(f"áramlás {b}->{a}", lambda a=a, b=b: client.query_crossborder_flows(b, a, start=f_start, end=f_end))
+    for z in rest + slow:
+        add_price(z)
     series = {}
     for z in ALL_ZONES:
         s = B.get(f"ár {z}")
@@ -1200,6 +1213,7 @@ def main():
     p.add_argument("--engineer-out", default=None, help="alapértelmezés: engineer.json a --out mellett")
     p.add_argument("--skip-engineer", action="store_true", help="a mérnöki adatkörök kihagyása")
     p.add_argument("--hours", type=int, default=168, help="ennyi órára visszamenőleg kéri az adatokat (az oldalak időablaka ebből választ)")
+    p.add_argument("--europe-budget", type=int, default=420, help="az európai árak és határáramlások időkerete másodpercben")
     p.add_argument("--countries-budget", type=int, default=420, help="az országadatok időkerete másodpercben")
     p.add_argument("--skip-countries", action="store_true", help="az országválasztó adatainak (countries.json) kihagyása")
     p.add_argument("--workers", type=int, default=12, help="egyszerre ennyi ENTSO-E kérés fut")
@@ -1232,7 +1246,7 @@ def main():
     try:
         if args.wide_every and freshness.is_fresh(eu_out, args.wide_every):
             print(f"Európai árak: a meglévő fájl {args.wide_every} percnél frissebb, nem kérdezzük újra.")
-        elif (eu := collect_europe(client, budget_s=min(args.budget, 240), workers=args.workers))["zones"]:
+        elif (eu := collect_europe(client, budget_s=args.europe_budget, workers=args.workers))["zones"]:
             write_json(eu_out, eu)
             print(f"Kész: {eu_out} | zónák: {sorted(eu['zones'])} | hibák: {len(eu['errors'])}")
         else:
