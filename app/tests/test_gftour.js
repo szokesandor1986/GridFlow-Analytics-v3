@@ -7,7 +7,7 @@ const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, I
 ctx.GF = { esc: s => String(s), nf: x => String(x),
   numberFormatter: o => ({ format: v => new Intl.NumberFormat(ctx.GFI18n && ctx.GFI18n.language === "en" ? "en-GB" : "hu-HU", o).format(v) }) };
 vm.createContext(ctx);
-["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-solar.js", "assets/gftour-substation.js", "assets/gftour-battery.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
+["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-hydro.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-solar.js", "assets/gftour-substation.js", "assets/gftour-battery.js", "assets/gftour-inertia.js", "assets/gfinertia.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
 const T = ctx.GFTour, P3 = ctx.GFPlants3;
 let n = 0, fail = 0;
 function ok(c, m) { n++; if (!c) { fail++; console.log("  HIBA " + m); } }
@@ -248,6 +248,36 @@ ctx.GFI18n = { language: "en" };
 ok(/stands by/.test(text(SC.battery.steps({ v: 0, variant: "dis" })[4].calc)) && /feeds into the grid/.test(text(SC.battery.steps({ v: 60, variant: "dis" })[0].calc)) && /takes from the grid/.test(text(SC.battery.steps({ v: 60, variant: "chg" })[0].calc)), "angolul is");
 ctx.GFI18n = { language: "hu" };
 ok(SC.battery.param.min === 0 && SC.battery.param.max === 100 && SC.battery.param.def === 60 && SC.battery.param.fmt(60).endsWith("%") && SC.battery.variants.length === 2 && SC.battery.variants[0].id === "dis", "a csúszka 0–100 %, kijelzés mértékegységgel; két üzemmód (kisütés az alapértelmezett)");
+
+console.log("[rendszer-tehetetlenség jelenet]");
+const GIN = ctx.GFInertia;
+ok(SC.inertia && SC.inertia.steps({ v: 1500, variant: "now" }).length === 8, "az inertia jelenet regisztrálva, 8 lépéssel");
+const ip = T.inertiaPhysics(1428, 3000);
+ok(Math.abs(ip.rocof - 3 * 50 / (2 * 1428)) < 1e-12 && Math.abs(ip.at(2) - (50 - 2 * ip.rocof)) < 1e-12, "RoCoF = ΔP · f0 / (2 · E); f(t) = f0 − RoCoF · t");
+ok(Math.abs(ip.tFcr - 0.2 / ip.rocof) < 1e-12 && Math.abs(ip.tMax - 0.8 / ip.rocof) < 1e-12 && Math.abs(ip.mwh - 1428 * 1000 / 3600) < 1e-9, "a 49,8 és 49,2 Hz eléréséhez szükséges idő, az energia MWh-ban");
+ok(Math.abs(ip.rocof - GIN.rocof(1428, 3000)) < 1e-12, "ugyanazt a RoCoF-ot adja, mint a Forgó tömeg oldal GFInertia.rocof függvénye");
+ok(T.inertiaPhysics(0, 1000) === null && T.inertiaPhysics(NaN, 1000) === null && T.inertiaPhysics(1000, -1) === null, "érvénytelen bemenetre null, nem kitalált érték");
+ok(T.inertiaPhysics(2000, 1500).rocof < T.inertiaPhysics(1000, 1500).rocof && T.inertiaPhysics(1000, 3000).rocof > T.inertiaPhysics(1000, 1500).rocof, "nagyobb forgó tömegnél kisebb, nagyobb kiesésnél nagyobb a RoCoF");
+[[1428, 3000, 1500, 0.2, 0.5, 2], [900, 1000, 250, 0.1, 0.5, 1.3], [636, 3000, 3000, 0.3, 0.5, 0.2]].forEach(a => {
+  const x = T.inertiaSupport.apply(null, a), y = GIN.supportAt.apply(null, a);
+  ok(x && y && Math.abs(x.frequency - y.frequency) < 1e-12 && Math.abs(x.baseline - y.baseline) < 1e-12 && Math.abs(x.power - y.power) < 1e-9, "a pótlásos modell megegyezik a GFInertia.supportAt eredményével " + a.join("/"));
+});
+ok(T.inertiaSupport(1000, 1000, 2000, 0.2, 0.5, 1) === null, "a pótlás nem haladhatja meg a kiesést");
+const ictx = { E: 1428, Emin: 998, cls: { gas: 553, nuclear: 372, coal: 242, hydro: 148, bio: 70, other: 42 }, stamp: "2026. 12. 21. 10:00", area: "CE" };
+const iHu = SC.inertia.steps({ v: 3000, variant: "now", ctx: ictx }), iMin = SC.inertia.steps({ v: 3000, variant: "min", ctx: ictx }), iEx = SC.inertia.steps({ v: 1500, variant: "now" });
+ok(iHu.every(x => x.title && x.kick && x.text && SC.inertia.cam[x.cam] && x.on.length), "minden lépésnek van címe, szövege, kamerája és kiemelt eleme");
+ok(/1428 GWs/.test(text(iHu[0].calc)) && /998 GWs/.test(text(iMin[0].calc)) && text(iHu[3].calc) !== text(iMin[3].calc), "a változat (legutóbbi óra / legkisebb érték) átváltja az E-t és a RoCoF-ot");
+ok(/Példaérték/.test(text(iEx[0].calc)) && /Becsült érték/.test(text(iHu[0].calc)), "adat nélkül példaérték, adattal becsült érték jelölés");
+ok(/−0,053 Hz\/s/.test(text(iHu[3].calc)) && /Földgáz 39 %/.test(text(iHu[7].calc)), "a RoCoF és az osztályonkénti részarány a számolt érték");
+ok(!/áramrendszer|áramot termel|áramot tárol/.test(iHu.map(x => text(x.text) + text(x.calc)).join(" ")), "nincs „áramrendszer” / „áramot termel” a szövegben");
+ctx.GFI18n = { language: "en" };
+const iEn = SC.inertia.steps({ v: 3000, variant: "now", ctx: ictx }), enAll = iEn.map(x => x.title + " " + x.kick + " " + text(x.text) + " " + text(x.calc)).join(" ");
+ok(!/[áéíóöőúüű]/i.test(enAll.replace(/Hz|GWs/g, "")) && /RoCoF = −0\.053 Hz\/s/.test(text(iEn[3].calc)), "az angol szövegben nincs magyar maradék, tizedespont");
+ctx.GFI18n = { language: "hu" };
+ok(SC.inertia.variants.length === 2 && SC.inertia.param.min === 500 && SC.inertia.param.max === 3000 && SC.inertia.param.fmt(1500).endsWith("MW") && SC.inertia.insets.length === 3, "változatok, csúszka és beszúrt ábrák");
+const svgIn = SC.inertia.svg();
+ok(["gas", "trip", "hyd", "pv", "gfm", "syn", "bus", "load", "freq"].every(id => svgIn.includes('data-p="' + id + '"')) && iHu.every(x => x.on.every(id => svgIn.includes('data-p="' + id + '"'))), "a lépések által kiemelt elemek mind szerepelnek a rajzban");
+ok(SC.inertia.insets.every(i => typeof i.html({ v: 3000, variant: "now", ctx: ictx, i: 0 }) === "string") && /Földgáz/.test(SC.inertia.insets[2].html({ v: 3000, ctx: ictx })), "a beszúrt ábrák szöveget adnak, az osztályábra a részarányokat");
 
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);

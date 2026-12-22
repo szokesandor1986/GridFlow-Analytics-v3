@@ -8,9 +8,12 @@
 <link rel="icon" href="data:,">
 <meta name="description" content="A kontinentális-európai és az északi szinkronterület becsült mozgási energiája (forgó tömege) az ENTSO-E termelési adataiból, az ENTSO-E közölt módszerével, érzékenységi sávval és a kezdeti frekvenciaváltozási sebességgel.">
 <link rel="stylesheet" href="assets/gf.css">
+<link rel="stylesheet" href="assets/gftour.css">
 <script src="assets/gf.js"></script>
 <script src="assets/gfquality.js"></script>
 <script src="assets/gfinertia.js"></script>
+<script src="assets/gftour.js"></script>
+<script src="assets/gftour-inertia.js"></script>
 <script src="assets/gfhist.js" defer></script>
 <script src="assets/gfchart.js" defer></script>
 <style>
@@ -76,7 +79,7 @@ ul.lim li{margin:3px 0}
 #cSupport .support-tech article{border:1px solid var(--grid);border-radius:12px;background:var(--surface);padding:12px;min-width:0}
 #cSupport .support-tech h3{margin:0 0 8px;color:var(--ink);font-size:15px}
 #cSupport .support-tech p{margin:6px 0 0;font-size:13px;color:var(--ink2)}
-#cSupport .tech-svg{display:block;width:100%;height:auto;max-width:360px;margin:auto}
+#cSupport .support-tech .btn{margin-top:10px}
 #cSupport .tech-flow{font-size:12px;font-weight:600;color:var(--ink2);text-align:center;line-height:1.4}
 #cSupport .support-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 #cSupport .support-controls label,#cSupport .support-time label{font-size:13px;color:var(--ink2);display:block}
@@ -121,6 +124,12 @@ ul.lim li{margin:3px 0}
   </section>
 
   <section class="card" id="cNow" aria-live="polite" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); H és LF: ENTSO-E „Inertia and RoCoF” (2020) 5.2.3.1" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); H and LF: ENTSO-E „Inertia and RoCoF” (2020) 5.2.3.1"></section>
+
+  <section class="card" id="cTour" data-src="GridFlow szemléltető séma; a forgó tömeg: ENTSO-E 16.1.B&amp;C × H és LF („Inertia and RoCoF”, 2020); a szabályozás: ENTSO-E SO GL" data-src-en="GridFlow illustrative schematic; rotating mass: ENTSO-E 16.1.B&amp;C × H and LF (“Inertia and RoCoF”, 2020); control: ENTSO-E SO GL">
+    <h2>Végigvezetve: mi történik, ha kiesik egy blokk?</h2>
+    <p class="hint">Nyolc lépésben a forgórészektől a frekvenciamérőig. A számok a kiválasztott terület legutóbbi érvényes órájának becslésére épülnek; a csúszkával a kiesett teljesítmény állítható.</p>
+    <div id="tourHost" data-i18n-ignore></div>
+  </section>
 
   <section class="card" id="cCompare" data-src="GridFlow: ENTSO-E historikus órák és típusátlagos H/LF becslés" data-src-en="GridFlow: ENTSO-E historical hours and plant-type H/LF estimates">
     <h2>Azonos nagyságrendű termelés, eltérő tehetetlenség</h2>
@@ -336,6 +345,32 @@ ul.lim li{margin:3px 0}
   $("sens").addEventListener("input", () => { clearTimeout(sensT); sensT = setTimeout(renderFast, 120); });
 
   // ------------------------------------------------------------ megjelenítés
+
+  // ------------------------------------------------------------ vezetett séma (GFTour "inertia" jelenet)
+  const tourState = { i: 0, v: null, variant: "now" };
+  let tourHandle = null, tourKey = "", tourDp = null;
+  function renderTour() {
+    const host = $("tourHost"); if (!host) return;
+    if (!window.GFTour?.has?.("inertia")) { host.innerHTML = ""; return; }
+    let ctx = null;
+    if (D && LAST) {
+      const k = D.total.map((v, i) => (v != null ? i : -1)).filter((i) => i >= 0);
+      if (k.length) {
+        const i = k[k.length - 1], cls = {};
+        GI.CLASSES.forEach((c) => { const v = D.cls?.[c]?.[i]; if (Number.isFinite(v)) cls[c] = v; });
+        ctx = { E: D.total[i], Emin: GI.stats(D.total).min, cls, stamp: stampOf(D.t[i]), area: S.area, demo: !!DEMO };
+      }
+    }
+    if (tourDp !== S.dp || tourState.v == null) { tourState.v = S.dp; tourDp = S.dp; }
+    if (!ctx) tourState.variant = "now";
+    tourState.ctx = ctx;
+    const key = JSON.stringify([ctx, S.dp, tr("hu", "en")]);
+    if (tourHandle && key === tourKey && host.firstChild) return;
+    tourKey = key;
+    tourHandle?.destroy?.();
+    tourHandle = window.GFTour.mount(host, { scene: "inertia", state: tourState });
+  }
+
   function renderFast(reset = true) {
     if (!D) return;
     resetSeries = reset;
@@ -384,25 +419,24 @@ ul.lim li{margin:3px 0}
   // Ábrák nem létesítményspecifikusak; a mért/üzemi válasz nem ismert.
   function supportSchemes() {
     const host=$("supportTech"); if(!host) return;
-    const frame=(body)=>'<svg class="tech-svg" viewBox="0 0 320 112" aria-hidden="true" focusable="false"><g fill="none" stroke="var(--ink2)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2">'+body+'</g></svg>';
-    const arrow=(x,y,x2,c="var(--c1)")=>'<path d="M'+x+' '+y+'H'+x2+'m-8 -5 8 5-8 5" stroke="'+c+'" stroke-width="3"/>';
-    const bus='<path d="M289 21V91M296 21V91M275 41H296M275 71H296" stroke="var(--ink2)" stroke-width="3"/><path d="M300 37q4 0 6-5t6 0 6-5M300 67q4 0 6-5t6 0 6-5" stroke="var(--c1)"/>';
-    const rotor=(x,y,c)=>'<circle cx="'+x+'" cy="'+y+'" r="26" fill="var(--surface)"/><circle cx="'+x+'" cy="'+y+'" r="17" stroke="'+c+'" stroke-width="5"/><path d="M'+(x-12)+' '+(y-12)+'l24 24m-24 0 24-24" stroke="'+c+'" stroke-width="4"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="'+c+'"/>';
-    const converter=(x,y)=>'<rect x="'+x+'" y="'+y+'" width="66" height="52" rx="6" fill="var(--surface)" stroke="var(--ink2)"/><path d="M'+(x+10)+' '+(y+18)+'h14m-14 8h14M'+(x+31)+' '+(y+6)+'v40M'+(x+39)+' '+(y+27)+'q5 -10 10 0t10 0" stroke="var(--c1)"/>';
-    const battery='<rect x="14" y="34" width="72" height="44" rx="5" fill="var(--surface)"/><path d="M86 46h6v20h-6M29 56h11m-5.5 -5.5v11m23 -5.5h11" stroke="var(--c1)" stroke-width="3"/>';
-    const solarWind='<path d="M14 54l42-3 9 23-45 3zM28 52l7 24m9 -25 7 24m-33 -12 43-3M35 77v8m-12 0h24"/><path d="M76 74V34m0 0-15-13m15 13 8-20m-8 20 18 7" stroke="var(--c1)"/><circle cx="76" cy="34" r="3" fill="var(--c1)"/>';
+    // A négy technológia rajza a vezetett sémában van (2., 5. és 6. lépés); itt rövid összefoglaló és ugrás az adott lépésre.
     const items=[
-      [tr("Szinkrongenerátor","Synchronous generator"),frame('<rect x="20" y="21" width="100" height="70" rx="9" stroke="var(--grid)" fill="var(--surface)"/>'+rotor(70,56,"var(--c1)")+'<path d="M96 56h70m-46 -12v24m12 -24v24m12 -24v24" stroke="var(--ink2)"/><path d="M166 56q8 -17 16 0t16 0 16 0" stroke="var(--c1)"/>'+arrow(214,56,275)+bus),tr("Forgórész · szinkron csatolás · hálózat","Rotor · synchronous coupling · grid"),tr("A közvetlenül szinkronkapcsolt forgórész saját mozgási energiája azonnal részt vesz a frekvenciaválaszban.","A directly synchronised rotor immediately contributes its stored kinetic energy to the frequency response.")],
-      [tr("Hálózatkövető inverter (GFL)","Grid-following inverter (GFL)"),frame(solarWind+arrow(98,56,132)+converter(136,30)+arrow(205,56,275)+bus+'<path d="M280 83H170V85" stroke="var(--c2)" stroke-dasharray="4 4"/><path d="M170 83v-1" stroke="var(--c2)"/><path d="M170 91v-9m-4 5 4-5 4 5" stroke="var(--c2)"/>'),tr("PV / szél · átalakító · hálózati referencia","PV / wind · converter · grid reference"),tr("A PV-nek nincs forgórésze; a szélrotor energiája jellemzően szabályozott átalakítón keresztül érhető el. Gyors támogatás megfelelő vezérléssel és energiatartalékkal lehetséges.","PV has no rotor; wind rotor energy is typically accessed through a controlled converter. Fast support is possible with suitable controls and available energy.")],
-      [tr("Hálózatformáló inverter (GFM)","Grid-forming inverter (GFM)"),frame(battery+arrow(95,56,132)+converter(136,30)+arrow(205,56,275)+bus+'<rect x="150" y="4" width="40" height="16" rx="4" stroke="var(--c2)" fill="var(--surface)"/><path d="M156 12q5 -6 10 0t10 0 8 0M170 20v9" stroke="var(--c2)" stroke-dasharray="3 2"/>'),tr("Energiaforrás · saját referencia · hálózat","Energy source · own reference · grid"),tr("Feszültségreferenciát képezhet és gyors teljesítményválaszt adhat; az energia, tartalék és áramkorlát határolja. A tároló itt csak példa.","Can establish a voltage reference and deliver rapid power response, constrained by available energy, headroom and current limits. Storage is an example.")],
-      [tr("Szinkronkompenzátor","Synchronous condenser"),frame('<rect x="20" y="21" width="100" height="70" rx="9" stroke="var(--grid)" fill="var(--surface)"/>'+rotor(70,56,"var(--c1)")+'<path d="M96 56h70m-46 -12v24m12 -24v24m12 -24v24"/><path d="M166 56q8 -17 16 0t16 0 16 0" stroke="var(--c1)"/>'+arrow(216,49,275)+'<path d="M275 64H216m7 -5-7 5 7 5" stroke="var(--c2)" stroke-width="3"/>'+bus),tr("Forgórész · kétirányú energiacsere · hálózat","Rotor · bidirectional energy exchange · grid"),tr("Aktív termelés nélkül adhat fizikai tehetetlenséget és feszültségtámogatást. A termelési adatokból képzett becslés ezt nem mutatja.","Can provide physical inertia and voltage support without active generation. This is not captured by a generation-based estimate.")]
+      [tr("Szinkrongenerátor","Synchronous generator"),tr("Forgórész · szinkron csatolás · hálózat","Rotor · synchronous coupling · grid"),tr("A közvetlenül szinkronkapcsolt forgórész saját mozgási energiája azonnal részt vesz a frekvenciaválaszban.","A directly synchronised rotor immediately contributes its stored kinetic energy to the frequency response."),2],
+      [tr("Hálózatkövető inverter (GFL)","Grid-following inverter (GFL)"),tr("PV / szél · átalakító · hálózati referencia","PV / wind · converter · grid reference"),tr("A PV-nek nincs forgórésze; a szélrotor energiája jellemzően szabályozott átalakítón keresztül érhető el. Gyors támogatás megfelelő vezérléssel és energiatartalékkal lehetséges.","PV has no rotor; wind rotor energy is typically accessed through a controlled converter. Fast support is possible with suitable controls and available energy."),5],
+      [tr("Hálózatformáló inverter (GFM)","Grid-forming inverter (GFM)"),tr("Energiaforrás · saját referencia · hálózat","Energy source · own reference · grid"),tr("Feszültségreferenciát képezhet és gyors teljesítményválaszt adhat; az energia, tartalék és áramkorlát határolja. A tároló itt csak példa.","Can establish a voltage reference and deliver rapid power response, constrained by available energy, headroom and current limits. Storage is an example."),6],
+      [tr("Szinkronkompenzátor","Synchronous condenser"),tr("Forgórész · kétirányú energiacsere · hálózat","Rotor · bidirectional energy exchange · grid"),tr("Aktív termelés nélkül adhat fizikai tehetetlenséget és feszültségtámogatást. A termelési adatokból képzett becslés ezt nem mutatja.","Can provide physical inertia and voltage support without active generation. This is not captured by a generation-based estimate."),6]
     ];
-    host.innerHTML='<div class="support-tech">'+items.map(([a,svg,flow,p])=>'<article><h3>'+esc(a)+'</h3>'+svg+'<div class="tech-flow">'+esc(flow)+'</div><p>'+esc(p)+'</p></article>').join("")+'</div>';
+    host.innerHTML='<div class="support-tech">'+items.map(([a,flow,p,step],i)=>'<article><h3>'+esc(a)+'</h3><div class="tech-flow">'+esc(flow)+'</div><p>'+esc(p)+'</p><button type="button" class="btn" data-tour-step="'+step+'">'+esc(tr("Megnézem a vezetett sémában ("+step+". lépés)","Show in the guided scheme (step "+step+")"))+'</button></article>').join("")+'</div>';
+    host.querySelectorAll("[data-tour-step]").forEach(b=>b.addEventListener("click",()=>{
+      tourHandle?.go?.(+b.dataset.tourStep-1);
+      $("cTour")?.scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    }));
   }
 
   let supportPct=50, supportDelay=0.2, supportTime=2, supportToken=0;
   const supportRamp=0.5;
   function renderSupport() {
+    renderTour();
     supportSchemes();
     const host=$("supportLab"); if(!host)return;
     ++supportToken;
