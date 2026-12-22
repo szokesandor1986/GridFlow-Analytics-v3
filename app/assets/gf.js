@@ -8,8 +8,9 @@
   // ---------------------------------------------------------------- téma
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function keep(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) { /* privát mód */ } }
+  // Alapértelmezés: sötét, a böngésző/rendszer témájától függetlenül. Az „automatikus” (rendszer szerinti) választás külön, kifejezett érték.
   function applyTheme(m) { if (m === "light" || m === "dark") root.setAttribute("data-theme", m); else root.removeAttribute("data-theme"); }
-  applyTheme(stored());                         // még rajzolás előtt, hogy ne villanjon
+  applyTheme(stored() === "auto" ? "auto" : stored() || "dark");   // még rajzolás előtt, hogy ne villanjon
   var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
   GF.theme = function () { var t = root.getAttribute("data-theme"); return t === "light" || t === "dark" ? t : "auto"; };
   GF.isDark = function () { var t = GF.theme(); return t === "auto" ? !!(mq && mq.matches) : t === "dark"; };
@@ -20,7 +21,7 @@
     if (!host || host.querySelector(".themebtn")) return;
     var b = document.createElement("button"); b.type = "button"; b.className = "themebtn";
     function label() { var t = GF.theme(); b.textContent = THEME_TXT[t]; b.setAttribute("aria-label", "Megjelenés váltása (automatikus, világos, sötét). Jelenleg: " + ({ auto: "automatikus", light: "világos", dark: "sötét" })[t]); }
-    b.addEventListener("click", function () { var n = { auto: "light", light: "dark", dark: "auto" }[GF.theme()]; applyTheme(n === "auto" ? null : n); keep(n === "auto" ? null : n); label(); fire(); });
+    b.addEventListener("click", function () { var n = { dark: "light", light: "auto", auto: "dark" }[GF.theme()]; applyTheme(n); keep(n); label(); fire(); });
     label(); host.appendChild(b);
   }
 
