@@ -182,6 +182,9 @@ def main():
         pg.locator("#europa #cFmap").wait_for(state="visible")
         ew = pg.locator("#europa #cFmap").bounding_box()["width"]
         check(ew >= 600 and pg.locator("#piac #prHost").is_visible(), "Európa: az önálló fejezet térképe nyitva, a piac egyidejűleg elérhető (%d px)" % ew)
+        nfl = pg.evaluate("document.querySelectorAll('#europa #fmChart .fmflow').length")
+        anf = pg.evaluate("(()=>{const e=document.querySelector('#europa #fmChart .fmflow');return e?getComputedStyle(e).animationName:null})()")
+        check(nfl >= 10 and anf == "fmflow", "Európa: az áramlási térkép nyilain futó animáció mutatja az irányt (%d vonal, %s)" % (nfl, anf))
         pg.wait_for_selector('#gf-menu a[href="#europa"][aria-current="location"]')
         check(pg.locator('#gf-menu a[href="#europa"]').get_attribute("aria-current") == "location", "Európa: saját aktív főmenüpont")
         pg.locator('#gf-menu a[href="#forgotomeg"]').click()

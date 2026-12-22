@@ -52,6 +52,9 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
 #mapChips .msel{display:none;font:inherit;font-size:14px;padding:7px 12px;border:1px solid var(--grid);border-radius:999px;background:var(--surface);color:var(--ink);max-width:100%}
 @media (max-width:640px){#mapChips .chip{display:none}#mapChips .msel{display:block;width:100%}}
 .mtl input[type=date]{max-width:190px}
+@keyframes fmflow{to{stroke-dashoffset:calc(var(--p) * -1)}}
+.fmflow{animation:fmflow var(--d,2s) linear infinite}
+@media (prefers-reduced-motion:reduce){.fmflow{animation:none}}
 </style>
 </head>
 <body data-section="adatok" data-page="europa.html">
@@ -78,7 +81,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
   </section>
   <section class="card" id="cFmap" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), zónapáronként; a zóna nettó pozíciója a térképen szereplő határok összege, saját számítás" style="display:none">
     <h2>Európai áramlási térkép</h2>
-    <p class="hint">A nyilak a szomszédos zónák közti fizikai áramlás irányát és nagyságát mutatják (a nyíl vastagsága arányos a MW-tal). A zónák színe a nettó pozíció a térképen szereplő határokon: narancs a nettó importőr, kék a nettó exportőr. A csúszkával az elmúlt 48 óra bármely órája megnézhető.</p>
+    <p class="hint">A nyilak a szomszédos zónák közti fizikai áramlás irányát és nagyságát mutatják (a nyíl vastagsága arányos a MW-tal; a vonalon futó szaggatás mutatja, merre megy a villamos energia, és minél nagyobb az áramlás, annál gyorsabban fut). A zónák színe a nettó pozíció a térképen szereplő határokon: narancs a nettó importőr, kék a nettó exportőr. A csúszkával az elmúlt 48 óra bármely órája megnézhető.</p>
     <div class="chips" style="align-items:center"><label for="fmSlider" style="font-size:13.5px;color:var(--ink2)">Óra:</label><input type="range" id="fmSlider" min="0" max="47" step="1" style="flex:1;min-width:160px;max-width:420px"><b id="fmLabel" class="num" style="font-size:13.5px"></b></div>
     <div class="chart" id="fmChart"></div>
     <div class="legend" id="fmLegend" style="margin-top:10px"></div>
@@ -814,7 +817,10 @@ async function loadMapExtra(){
 
 // ---------------------------------------------------------------- európai áramlási térkép
 let fmIdx = null, fmFocus = null;
+// a futó áramlás-animáció csak akkor, ha a felhasználó nem kért csökkentett mozgást (a GFMotion kapcsolója is ezt írja át)
+const motionOk = () => !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 function fmapSection(){
+  const FMANIM = motionOk();
   const card = $("cFmap");
   if (!EU || !EU.flows || !EU.flows.length || !GEO){ card.style.display = "none"; return; }
   card.style.display = "";
@@ -853,8 +859,14 @@ function fmapSection(){
       const kind = toZ === focus ? "imp" : fromZ === focus ? "exp" : "oth", colr = kind === "imp" ? css("--c2") : kind === "exp" ? css("--c1") : ink;
       const w = (0.9 + Math.min(a, 4000) / 4000 * 2.4) * k * (kind === "oth" ? 1 : 1.25), dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, op = kind === "oth" ? .45 : .95;
       const g = el("g", {}, C); g.style.cursor = "pointer";
-      el("line", {x1:from[0], y1:from[1], x2:to[0], y2:to[1], stroke:colr, "stroke-width":w, opacity:op, "stroke-linecap":"round"}, g);
       const ah = (kind === "oth" ? 5.5 : 7) * k, tx = from[0] + dx * .84, ty = from[1] + dy * .84;
+      // a vonal halványabb „pálya”, rajta futó szaggatás mutatja, merre és milyen gyorsan megy a villamos energia (nagyobb MW → vastagabb és gyorsabb)
+      el("line", {x1:from[0], y1:from[1], x2:tx, y2:ty, stroke:colr, "stroke-width":w, opacity:FMANIM ? op * .38 : op, "stroke-linecap":"round"}, g);
+      if (FMANIM){
+        const dl = Math.max(w * 1.5, 5 * k), gp = Math.max(w * 2.6, 9 * k), per = dl + gp, spd = (16 + Math.min(a, 4000) / 4000 * 56) * k;     // képpont/s a képernyőn
+        const fl = el("line", {x1:from[0], y1:from[1], x2:tx, y2:ty, stroke:colr, "stroke-width":w, opacity:op, "stroke-linecap":"round", "stroke-dasharray":dl + " " + gp, class:"fmflow", "pointer-events":"none"}, g);
+        fl.style.setProperty("--p", per); fl.style.setProperty("--d", (per / spd).toFixed(2) + "s");
+      }
       el("polygon", {points:[[tx + ux * ah, ty + uy * ah], [tx - uy * ah * .6, ty + ux * ah * .6], [tx + uy * ah * .6, ty - ux * ah * .6]].map(p => p.join(",")).join(" "), fill:colr, opacity:Math.min(1, op + .15)}, g);
       el("line", {x1:from[0], y1:from[1], x2:to[0], y2:to[1], stroke:"transparent", "stroke-width":Math.max(w, 12 * k)}, g);
       g.addEventListener("pointermove", ev => S.showTip(ev, '<div class="t">' + esc(nm(fromZ)) + " → " + esc(nm(toZ)) + '</div>' + row(null, kind === "imp" ? "Import (" + esc(nm(focus)) + ")" : kind === "exp" ? "Export (" + esc(nm(focus)) + ")" : "Fizikai nettó áramlás", nf0.format(a) + " MW")));
