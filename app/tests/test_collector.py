@@ -190,22 +190,32 @@ def test_europe():
 
 
 def test_europe_order():
-    """Ha a lassú zónák ára elviszi az időkeretet, az áramlások akkor is megérkeznek (a térkép ezektől él)."""
+    """Beadási sorrend: minden zóna ára, a határáramlások, és csak a végén a tartósan lassú zónák (ME, MK, AL, XK) ára és határai."""
     import threading
+    log, lock = [], threading.Lock()
 
-    class SlowPrices(FakeClient):
+    class Logged(FakeClient):
         def query_day_ahead_prices(self, zone, start, end, **kw):
-            if zone not in col.EUROPE_CORE:
-                threading.Event().wait(0.6)    # valódi várakozás (a time.sleep-et a tesztfutás kikapcsolja)
+            with lock:
+                log.append(("p", zone))
             return super().query_day_ahead_prices(zone, start, end, **kw)
 
-    eu = col.collect_europe(col.GroupClient(SlowPrices(NOW)), now=NOW, budget_s=3, workers=4)
-    ref = col.collect_europe(col.GroupClient(FakeClient(NOW)), now=NOW, budget_s=60)
-    assert {(f["a"], f["b"]) for f in eu["flows"]} == {(f["a"], f["b"]) for f in ref["flows"]}, "kimaradt áramlás"
-    assert len(eu["flows"]) >= 40, len(eu["flows"])
-    assert "HU" in eu["zones"] and "DE_LU" in eu["zones"]        # a fő zónák ára is megvan
-    assert any("időkeret" in e for e in eu["errors"]), (eu["errors"], len(eu["zones"]))             # a lassú zónák ára maradt ki, és ez látszik is
-    print(f"6b. az áramlások az időkeret kifogyásakor is megvannak ({len(eu['flows'])} határpár)")
+        def query_crossborder_flows(self, a, b, start, end, **kw):
+            with lock:
+                log.append(("f", a, b))
+            return super().query_crossborder_flows(a, b, start, end, **kw)
+
+    eu = col.collect_europe(col.GroupClient(Logged(NOW)), now=NOW, budget_s=60, workers=1)      # 1 szál: a hívások a beadás sorrendjében futnak
+    slow = set(col.SLOW_ZONES)
+    touches = lambda e: bool(set(e[1:]) & slow)         # noqa: E731
+    idx = lambda pred: [i for i, e in enumerate(log) if pred(e)]    # noqa: E731
+    p_ok, f_ok = idx(lambda e: e[0] == "p" and not touches(e)), idx(lambda e: e[0] == "f" and not touches(e))
+    late = idx(touches)
+    assert p_ok and f_ok and late, (len(p_ok), len(f_ok), len(late))
+    assert max(p_ok) < min(f_ok), "az árak az áramlások előtt mennek"
+    assert max(f_ok) < min(late), "a lassú zónákat érintő kérések a sor végén vannak"
+    assert len(eu["flows"]) >= 40 and "DK" not in slow
+    print(f"6b. a beadási sorrend: árak, áramlások, a lassú zónák a végén ({len(eu['flows'])} határpár)")
 
 
 def test_countries():

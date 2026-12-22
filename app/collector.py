@@ -1008,22 +1008,29 @@ def collect_europe(client, now=None, budget_s=120, workers=8):
     p_start, p_end = local - pd.Timedelta(days=2), local + pd.Timedelta(days=2)
     B = Batch(budget_s, workers=workers)
     f_start, f_end = now.floor("h") - pd.Timedelta(hours=47), now.floor("h") + pd.Timedelta(hours=1)
-    # A beadási sorrend a fontossági sorrend (az időkeret végén a még nem indult kérések kimaradnak). Korábban az összes
-    # ár került előre, és a lassú zónák (599-es hibák) elvitték az időkeretet: az áramlási térképre csak az első pár jutott.
-    # Most: fő zónák ára -> az áramlások (EUROPE_PAIRS sorrendjében) -> a többi zóna ára -> a tartósan lassú zónák.
+    # A beadási sorrend a fontossági sorrend (az időkeret végén a még nem indult kérések kimaradnak):
+    # 1. minden zóna ára (a tartósan lassúak nélkül), 2. a határáramlások (a lassú zónákat érintők nélkül, EUROPE_PAIRS sorrendjében),
+    # 3. a tartósan lassú zónák (599-es hiba, hosszú várakozás) ára és határai. Korábban az árak közt a lassú zónák elvitték az időkeretet,
+    # és az áramlások kimaradtak; az áramlások elé tolva viszont a többi zóna ára maradt ki. Így a kimaradó rész a legkevésbé fontos.
     slow = [z for z in SLOW_ZONES if z in ALL_ZONES]
-    first = [z for z in ALL_ZONES if z in EUROPE_CORE]
-    rest = [z for z in ALL_ZONES if z not in EUROPE_CORE and z not in slow]
+    prices = [z for z in ALL_ZONES if z not in slow]
+    pairs_ok = [p for p in EUROPE_PAIRS if not (set(p) & set(slow))]
+    pairs_slow = [p for p in EUROPE_PAIRS if set(p) & set(slow)]
 
     def add_price(z):
         B.add(f"ár {z}", lambda z=z: client.query_day_ahead_prices(z, start=p_start, end=p_end))
-    for z in first:
-        add_price(z)
-    for a, b in EUROPE_PAIRS:        # fizikai áramlás mindkét irányban; a nettó a két irány különbsége
+
+    def add_flow(a, b):             # fizikai áramlás mindkét irányban; a nettó a két irány különbsége
         B.add(f"áramlás {a}->{b}", lambda a=a, b=b: client.query_crossborder_flows(a, b, start=f_start, end=f_end))
         B.add(f"áramlás {b}->{a}", lambda a=a, b=b: client.query_crossborder_flows(b, a, start=f_start, end=f_end))
-    for z in rest + slow:
+    for z in prices:
         add_price(z)
+    for a, b in pairs_ok:
+        add_flow(a, b)
+    for z in slow:
+        add_price(z)
+    for a, b in pairs_slow:
+        add_flow(a, b)
     series = {}
     for z in ALL_ZONES:
         s = B.get(f"ár {z}")
