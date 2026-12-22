@@ -119,6 +119,22 @@ console.log("[két forrás, egy erőmű]");
   ok(/ugyanerről az erőműről/.test(host.innerHTML) && !/NaN|undefined/.test(host.innerHTML), "ugyanerről-sor, nincs NaN");
 }
 
+console.log("[sok közlés ugyanarról az erőműről: összevont, lenyitható sor]");
+{
+  const many = Array.from({ length: 16 }, (_, i) => ({ start: iso(NOW + (i + 1) * 36e5), end: iso(NOW + D + i * 36e5), avail_mw: 10 + 5 * i, planned: true, name: "Paksi Atomerőmű", type: "Nuclear", group: "nuclear", nominal_mw: 253 }));
+  const E2 = { outages_gen: many, outages_tx: [] }, host = { innerHTML: "", addEventListener() {} };
+  O.mount(host, { E: E2, X, nowMs: NOW });
+  const html = host.innerHTML;
+  ok(!/NaN|undefined/.test(html), "nincs NaN/undefined");
+  const det = html.match(/<details class="ou-more">[\s\S]*?<\/details>/g) || [];
+  ok(det.length >= 1, "a sok közlés egy lenyitható sorba kerül: " + det.length);
+  const outside = html.replace(/<details class="ou-more">[\s\S]*?<\/details>/g, "");
+  ok((outside.match(/class="ou-al"/g) || []).length <= 2 * (outside.match(/class="ou-it /g) || []).length, "a nyitott nézetben legfeljebb két sor kártyánként");
+  ok(det.some(d => /további 1\d közlés ugyanerről az erőműről/.test(d) && /<b>\d+–\d+ MW<\/b>/.test(d)), "az összevont sor darabszámot és MW-tartományt mutat");
+  ok(det.some(d => (d.match(/class="ou-al"/g) || []).length >= 3), "a részletek a lenyitott részben maradnak");
+  ok(/class="ou-mg">\d+ közlés összevonva</.test(html) || !/\(\d+ közlés összevonva\)/.test(html), "az összevonás jelzése külön elem, nem a mondat közepén");
+}
+
 console.log("[demo-adat]");
 const dE = JSON.parse(fs.readFileSync(path.join(ROOT, "demo-engineer.json"), "utf8")), dX = JSON.parse(fs.readFileSync(path.join(ROOT, "demo-hupx.json"), "utf8"));
 const dn = Date.parse(dE.generated_utc);

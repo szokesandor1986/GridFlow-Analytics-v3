@@ -2616,6 +2616,9 @@
     [/^Nincs elég adat a mixhez: (.+)\. Ahol egy csoportot a zóna nem jelent, ott a részaránya nem szerepel \(nem nulla\)\.$/, "Not enough data for the mix: $1. Where a zone does not report a group, its share is not shown (not zero)."],
     [/^Nem közölt adat: (.+)\.$/, (m, l) => "Not reported: " + l.replace(/hálózati kiesés/g, "network outage").replace(/szabályozási energia/g, "balancing energy").replace(/menetrend/g, "schedule")],
     [new RegExp("^a HUPX REMIT-közlései szerint, (\\d+) közlés; az ENTSO-E (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), "according to HUPX REMIT notices, $1 notices; ENTSO-E reports $2 MW (partly the same, so they are not added together)"],
+    [new RegExp("^az ENTSO-E közlései szerint, (\\d+) közlés; a HUPX (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), "according to ENTSO-E notices, $1 notices; HUPX reports $2 MW (partly the same, so they are not added together)"],
+    [/^az ENTSO-E közlései szerint, (\d+) közlés$/, "according to ENTSO-E notices, $1 notices"],
+    [/^a HUPX REMIT-közlései szerint, (\d+) közlés$/, "according to HUPX REMIT notices, $1 notices"],
     [/^a fogyasztás százalékában, utolsó (\d+) hónap$/, "as a percentage of demand, last $1 months"],
     [/^a közölt napelemes termelés a fogyasztás %-ában, (\d{4})$/, "reported solar generation as % of demand, $1"],
     [/^a napenergia részaránya, (\d{4})$/, "solar share, $1"],
@@ -2810,6 +2813,8 @@
     patterns.unshift(
       [/^(?:\(Imax (.+?) A\) )?– a legnagyobb megengedett terhelés\.$/, (m, a) => (a ? "(Imax " + a + " A) " : "") + "– the maximum permitted loading."],
       [/^ugyanerről az erőműről:$/, "on the same plant:"],
+      [/^(\d+) közlés összevonva$/, "$1 notices merged"],
+      [/^további (\d+) közlés ugyanerről az erőműről:$/, "$1 more notices on the same plant:"],
       [/^ugyanerről az erőműről: (.+) \(más bontásban közli, nem adjuk össze\)$/, "on the same plant: $1 (reported with a different breakdown; not added up)"],
       [/^nem elérhető, (.+) \(más bontásban közli, nem adjuk össze\)$/, "unavailable, $1 (reported with a different breakdown; not added up)"],
       [/^\+ (\d+) további közlés nem fér ki az ábrára\.$/, "+ $1 more notices do not fit on the chart."],
