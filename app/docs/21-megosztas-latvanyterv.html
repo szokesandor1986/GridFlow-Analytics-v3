@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GridFlow Analytics – megosztás és export: látványterv (02. csomag előkészítése)</title>
+<style>
+:root{color-scheme:light dark;--page:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a65;--grid:#e1e0d9;--neutral:#f0efec;--link:#1a5fb4;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a;--c4:#eda100;--c7:#6250d6}
+@media (prefers-color-scheme:dark){:root{--page:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#9a988f;--grid:#2c2c2a;--neutral:#383835;--link:#6aa5ee;--c1:#3987e5;--c2:#d95926;--c3:#199e70;--c4:#c98500;--c7:#9085e9}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 -apple-system,"Segoe UI",Roboto,Inter,system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}h2{font-size:19px;margin:0 0 10px}
+.note{margin:0 0 22px;padding:10px 14px;border:1px dashed var(--muted);border-radius:10px;color:var(--ink2);font-size:14.5px;max-width:80ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--grid);border-radius:14px;padding:18px}
+.lang{float:right;display:flex;gap:6px}.lang button{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--grid);border-radius:999px;background:var(--surface);color:var(--ink2);cursor:pointer}.lang button[aria-pressed=true]{background:var(--ink);color:var(--page)}
+html[data-lang=hu] [data-l=en],html[data-lang=en] [data-l=hu]{display:none!important}
+/* export-kártya */
+.xc{border-radius:12px;overflow:hidden;border:1px solid var(--grid);background:#0d0d0d;color:#f0efec}
+.xc header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #2c2c2a}
+.xc .lg{width:26px;height:26px;border:2px solid #c98500;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#c98500;font-weight:700}
+.xc .bn{font-weight:700;font-size:15px}.xc .bs{font-size:11.5px;color:#a9a89f}
+.xc .tg{margin-left:auto;font-size:11px;letter-spacing:.06em;border:1px solid #6aa5ee;color:#6aa5ee;border-radius:999px;padding:2px 9px}
+.xc .bd{padding:18px}.xc h3{margin:0 0 2px;font-size:20px}.xc .sb{margin:0 0 12px;color:#c3c2b7;font-size:14px}
+.xc svg{display:block;width:100%;height:auto}
+.xc footer{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:12px 18px;border-top:1px solid #2c2c2a;font-size:12px;color:#a9a89f}
+.xc footer b{color:#f0efec}
+/* megosztó panel */
+.sh{display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid var(--grid);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:default}
+.btn small{display:block;color:var(--muted);font-size:12.5px}
+.btn.p{border-color:var(--link);background:color-mix(in srgb,var(--link) 10%,transparent)}
+.btn.p b{color:var(--link)}
+.sec{margin:18px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1 1 140px}
+.txt{margin:0;padding:12px 14px;border:1px solid var(--grid);border-radius:10px;background:var(--neutral);font-size:14.5px;color:var(--ink2)}
+.lst{margin:8px 0 0;padding-left:20px;color:var(--ink2);font-size:14.5px}.lst li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<div class="lang" role="group" aria-label="Nyelv / Language"><button type="button" data-set="hu" aria-pressed="true">HU</button><button type="button" data-set="en" aria-pressed="false">EN</button></div>
+<h1><span data-l="hu">Megosztás és export – látványterv</span><span data-l="en">Sharing and export – visual concept</span></h1>
+<p class="note"><span data-l="hu"><b>Látványterv, nem működő funkció.</b> A 01. csomag része; a megvalósítás a 02. csomag. Az ábrán szereplő számok illusztrációk (nem mérések). Nincs automatikus publikálás: minden megosztást a felhasználó indít.</span><span data-l="en"><b>Visual concept, not a working feature.</b> Part of package 01; implementation is package 02. Figures shown are illustrative (not measurements). No automatic publishing: every share is started by the user.</span></p>
+<div class="grid">
+  <section aria-labelledby="hx"><h2 id="hx"><span data-l="hu">Exportált grafika (PNG / SVG)</span><span data-l="en">Exported graphic (PNG / SVG)</span></h2>
+    <div class="xc">
+      <header><span class="lg" aria-hidden="true">GF</span><div><div class="bn">GridFlow Analytics</div><div class="bs">Safety first. Power always.</div></div><span class="tg"><span data-l="hu">SZÁMÍTOTT</span><span data-l="en">CALCULATED</span></span></header>
+      <div class="bd"><h3><span data-l="hu">Napi terhelés és termelés</span><span data-l="en">Daily load and generation</span></h3><p class="sb"><span data-l="hu">Illusztráció – nem mért adat · 1 órás felbontás</span><span data-l="en">Illustration – not measured data · hourly resolution</span></p>
+        <svg viewBox="0 0 600 220" role="img" aria-label="Illusztrációs ábra / illustration"><g stroke="#2c2c2a"><path d="M40 20H590M40 70H590M40 120H590M40 170H590"/></g><path d="M40 150 C120 140 160 100 240 92 S400 70 470 96 590 120 590 120 V170 H40Z" fill="#d95926" opacity=".85"/><path d="M40 160 C140 152 200 130 280 124 S440 112 590 138 V170 H40Z" fill="#9085e9" opacity=".9"/><path d="M40 110 C140 100 200 70 300 64 S460 52 590 84" fill="none" stroke="#f0efec" stroke-width="2.5" stroke-dasharray="7 5"/><g fill="#a9a89f" font-size="11"><text x="40" y="192">00:00</text><text x="290" y="192">12:00</text><text x="550" y="192">24:00</text><text x="4" y="24">MW</text></g></svg></div>
+      <footer><span><b data-l="hu">Adatforrás:</b><b data-l="en">Source:</b> ENTSO-E Transparency Platform</span><span><b data-l="hu">Időszak:</b><b data-l="en">Period:</b> 2026-11-23 (Europe/Budapest)</span><span><b data-l="hu">Készítette:</b><b data-l="en">By:</b> Szőke Sándor · szokesandor1986.github.io/GridFlow-Analytics-v3</span></footer>
+    </div>
+    <ul class="lst"><li><span data-l="hu">Az arculat (logó, szlogen), a készítő neve, az adatforrás, az időszak és az adatminőségi címke minden exportált képen kötelező.</span><span data-l="en">Branding (logo, slogan), creator name, data source, period and the data-quality label are mandatory on every exported image.</span></li><li><span data-l="hu">A kép a kiválasztott időpontot és állapotot rögzíti; a megosztott hivatkozás ugyanezt az állapotot nyitja meg.</span><span data-l="en">The image captures the selected time and state; the shared link opens the same state.</span></li></ul>
+  </section>
+  <section aria-labelledby="hs"><h2 id="hs"><span data-l="hu">Megosztás panel</span><span data-l="en">Share panel</span></h2>
+    <div class="panel sh">
+      <button class="btn p" type="button"><span><b>LinkedIn</b><small data-l="hu">Elsődleges: megnyitja a megosztási ablakot a kész szöveggel</small><small data-l="en">Primary: opens the share dialog with the prepared text</small></span><span aria-hidden="true">↗</span></button>
+      <button class="btn" type="button"><span><b>Reddit</b><small data-l="hu">Másodlagos</small><small data-l="en">Secondary</small></span><span aria-hidden="true">↗</span></button>
+      <button class="btn" type="button"><span><b data-l="hu">Hivatkozás másolása</b><b data-l="en">Copy link</b><small data-l="hu">közvetlen hivatkozás a modulra és a kiválasztott állapotra</small><small data-l="en">direct link to the module and the selected state</small></span><span aria-hidden="true">⧉</span></button>
+      <p class="sec"><span data-l="hu">Posztszöveg másolása</span><span data-l="en">Copy post text</span></p>
+      <div class="row"><button class="btn" type="button"><b>HU</b><span aria-hidden="true">⧉</span></button><button class="btn" type="button"><b>EN</b><span aria-hidden="true">⧉</span></button></div>
+      <p class="txt"><span data-l="hu">„Napi terhelés és termelés, 2026-11-23 – számított adat, forrás: ENTSO-E. Készítette: Szőke Sándor, GridFlow Analytics.” <i>(szöveg a szerkesztésig csak javaslat)</i></span><span data-l="en">“Daily load and generation, 2026-11-23 – calculated data, source: ENTSO-E. By Szőke Sándor, GridFlow Analytics.” <i>(text is only a suggestion until edited)</i></span></p>
+      <p class="sec"><span data-l="hu">Kép letöltése</span><span data-l="en">Download image</span></p>
+      <div class="row"><button class="btn" type="button"><b>PNG</b><span aria-hidden="true">⭳</span></button><button class="btn" type="button"><b>SVG</b><span aria-hidden="true">⭳</span></button></div>
+    </div>
+    <ul class="lst"><li><span data-l="hu">Nincs automatikus publikálás, nincs követőkód; külső oldal csak a felhasználó kattintására nyílik meg.</span><span data-l="en">No automatic publishing, no tracking; an external site opens only on the user's click.</span></li><li><span data-l="hu">A megosztható elemek: elemzések, kiemelt ábrák; a demo adatot a kép „DEMO” jelöléssel hordozza.</span><span data-l="en">Shareable items: analyses and highlighted charts; demo data carries a “DEMO” mark on the image.</span></li></ul>
+  </section>
+</div>
+</main>
+<script>
+(function(){var h=document.documentElement;function s(l){h.setAttribute("data-lang",l);h.lang=l;document.querySelectorAll("[data-set]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.set===l?"true":"false")})}
+document.querySelectorAll("[data-set]").forEach(function(b){b.addEventListener("click",function(){s(b.dataset.set)})});s("hu")})();
+</script>
+</body>
+</html>
