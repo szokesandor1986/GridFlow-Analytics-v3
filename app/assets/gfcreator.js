@@ -6,11 +6,11 @@
   "use strict";
   var CFG = {
     name: "Szőke Sándor",
-    linkedin: "",   // teljes profil-URL: https://www.linkedin.com/in/… (üresen a hivatkozás nem jelenik meg)
+    linkedin: "https://www.linkedin.com/in/sandor-szoke-%F0%9F%87%AD%F0%9F%87%BA-%F0%9F%87%AA%F0%9F%87%BA-455774105",   // teljes profil-URL (százalékkal kódolva); üresen a hivatkozás nem jelenik meg
     role: { hu: "villamosmérnök", en: "electrical engineer" },
     line: {
-      hu: "A GridFlow Analytics készítője és fenntartója. Háttere az erőművi villamos karbantartás és az ipari villamos üzemeltetés.",
-      en: "Creator and maintainer of GridFlow Analytics. Background in power plant electrical maintenance and industrial electrical operations."
+      hu: "A GridFlow Analytics készítője. Szakterülete az erőművi és ipari villamos berendezések karbantartása, a középfeszültségű kapcsolóberendezések és a védelmi rendszerek.",
+      en: "Creator of GridFlow Analytics. Field of expertise: maintenance of power plant and industrial electrical equipment, medium-voltage switchgear and protection systems."
     }
   };
   var LI_RE = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/(in|company)\/[A-Za-z0-9\-_%.\/]+\/?$/i;

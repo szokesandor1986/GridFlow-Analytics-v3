@@ -47,10 +47,9 @@ A koncepció: [gridflow-fejlesztesi-koncepcio.md](gridflow-fejlesztesi-koncepcio
 - `assets/gfdash.css`, `assets/gfx.css`: két jelmagyarázat-szín kontrasztja.
 - [21-megosztas-latvanyterv.html](21-megosztas-latvanyterv.html): a későbbi megosztás és export (02. csomag) vizuális látványterve, nem működő funkció.
 
-## 5. Ami még kell a tulajdonostól
+## 5. Készítői adatok
 
-- A **LinkedIn-profil URL-je** (a repóban és a kapott dokumentumban nincs; kitalálni nem szabad). Amíg üres, a hivatkozás nem jelenik meg.
-- A készítői leírás (`GFCreator.config.line`) szövegének jóváhagyása.
+A LinkedIn-profil címét és a szakmai bemutatkozást a tulajdonos adta meg (2026-12-22); a konfiguráció az `assets/gfcreator.js` elején szerkeszthető.
 
 ## 6. Ellenőrzés
 

@@ -41,6 +41,8 @@ with sync_playwright() as p:
         foot = pg.locator("footer.site [data-gf-creator=footer]")
         txt = foot.text_content()
         check("Szőke Sándor" in txt and "Készítette" in txt and "Rólunk" in txt, f"{tag}: HU lábléc-blokk ({txt[:40]!r})")
+        check(pg.locator("footer.site a[href*=linkedin]").count() == 1 and "455774105" in pg.locator("footer.site a[href*=linkedin]").get_attribute("href"), f"{tag}: a beállított LinkedIn-profil megjelenik a láblécben")
+        pg.evaluate("GFCreator.config.linkedin='';document.dispatchEvent(new CustomEvent('gf-language'))"); pg.wait_for_timeout(200)
         check(pg.locator("footer.site a[href*=linkedin]").count() == 0, f"{tag}: üres konfigurációnál nincs LinkedIn-hivatkozás")
         check(pg.evaluate(CONTRAST, "footer.site .gf-foot-brand") >= 4.5, f"{tag}: lábléc-szöveg kontrasztja")
         check(pg.evaluate(CONTRAST, "footer.site .gf-foot-src") >= 4.5, f"{tag}: lábléc-forráslista kontrasztja")
