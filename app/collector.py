@@ -33,6 +33,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # a tesztek -I módban, fájlból töltik be
 import freshness  # noqa: E402
+from production_types import HYDRO, LEGACY_HYDRO, CONFLICT_ATTR, normalize_hydro_aliases, conflicts_of, mask_conflict_hours  # noqa: E402
 
 HOME = "HU"
 # kód -> magyar név, a határ fizikai áramlásához
@@ -229,9 +230,24 @@ class GroupClient:
             return pd.concat(parts, axis=1).mean(axis=1)
         if mean:
             return pd.concat(parts).groupby(level=0).mean()
+        # A két név ugyanaz a PSR-kategória, de külön zónák termelése
+        # valóban összeadandó. Előbb zónánként normalizálunk.
+        conflicts = set()
+        if name in ("query_generation", "query_installed_generation_capacity") and all(isinstance(p, pd.DataFrame) for p in parts):
+            normalized = []
+            for part in parts:
+                n, bad = normalize_hydro_aliases(part)
+                normalized.append(n)
+                conflicts.update(bad)
+            parts = normalized
         out = parts[0]
         for p in parts[1:]:
             out = out.add(p, fill_value=0)
+        if conflicts:
+            out.attrs[CONFLICT_ATTR] = tuple(sorted(conflicts))
+            for c in out.columns:
+                if (c[0] if isinstance(c, tuple) else c) == HYDRO:
+                    out[c] = mask_conflict_hours(out[c], conflicts)
         return out
 
 
@@ -263,6 +279,7 @@ class Batch:
         self.futs = {}
         self.tries, self.wait = tries, wait
         self.errors, self.missing, self.skipped = [], [], 0
+        self.no_data_reasons = {}             # gépi okkód, nyers kivétel/URL nélkül
         self.msgs, self.dur = {}, {}          # hibaüzenet és futásidő kulcsonként (a hibakereséshez)
 
     def _run(self, fn, key=None):
@@ -274,11 +291,14 @@ class Batch:
         except Exception as exc:  # noqa: BLE001
             name = exc.__class__.__name__
             self.dur[key] = time.monotonic() - t0
-            if name not in NO_DATA:
+            if name in NO_DATA:
+                self.no_data_reasons[key] = name
+            else:
                 self.msgs[key] = exc_text(exc)
             return ("nodata" if name in NO_DATA else "err:" + name), None
         self.dur[key] = time.monotonic() - t0
         if v is None or (hasattr(v, "__len__") and len(v) == 0):
+            self.no_data_reasons[key] = "none_response" if v is None else "empty_response"
             return "nodata", None
         return "ok", v
 
@@ -289,6 +309,11 @@ class Batch:
         """"ok" | "nodata" | "skip" | "err" – a kérés végállapota (megvárja, míg lefut)."""
         st = self.futs[key].result()[0]
         return "err" if st.startswith("err:") else st
+
+    def no_data_reason(self, key):
+        """Nodata altípus: ismert kivételosztály, üres/None válasz. Nem változtatja a korábbi státuszokat."""
+        self.futs[key].result()
+        return self.no_data_reasons.get(key)
 
     def slowest(self, n=5):
         return sorted(((round(d), k) for k, d in self.dur.items()), reverse=True)[:n]
@@ -426,10 +451,11 @@ GROUPS = {
     "solar": ["Solar"],
     "wind": ["Wind Onshore", "Wind Offshore"],
     "bio": ["Biomass", "Waste"],
-    "hydro": ["Hydro Run-of-river and poundage", "Hydro Water Reservoir", "Hydro Pumped Storage"],
+    "hydro": [HYDRO, "Hydro Water Reservoir", "Hydro Pumped Storage"],
     "other": ["Fossil Oil", "Geothermal", "Other renewable", "Other", "Marine"],
 }
 TYPE_TO_GROUP = {t: g for g, ts in GROUPS.items() for t in ts}
+TYPE_TO_GROUP[LEGACY_HYDRO] = "hydro"  # lookup compatibility; GROUPS contains only the canonical aggregate
 
 # Életciklus-alapú kibocsátási tényezők, gCO2eq/kWh (IPCC AR5 WG3, Annex III, mediánok).
 # Az "egyéb" csoportnak nincs egységes IPCC-értéke: 700 g/kWh az óvatos (magas) közelítés,
@@ -475,6 +501,7 @@ def physical_net_from_main(main, code, idx):
 
 def flatten_types(df):
     """Termelési DataFrame -> {típusnév: órás Series}; a 'fogyasztás' (szivattyúzás) oszlopokat kihagyja."""
+    df, conflicts = normalize_hydro_aliases(df)
     out = {}
     for c in df.columns:
         name, kind = (c[0], c[-1]) if isinstance(c, tuple) else (c, "Actual Aggregated")
@@ -482,11 +509,19 @@ def flatten_types(df):
             continue
         s = hourly_mean(df[c])
         out[name] = out[name].add(s, fill_value=0) if name in out else s
+    if conflicts and HYDRO in out:
+        out[HYDRO] = mask_conflict_hours(out[HYDRO], conflicts)
+        out[HYDRO].attrs[CONFLICT_ATTR] = conflicts
     return out
 
 
 def group_sum(by_type, idx):
     """{ENTSO-E típus: Series} -> {csoport: lista}; csak azok a csoportok, ahol van adat."""
+    conflicts = tuple(sorted(set(conflicts_of(by_type.get(HYDRO))) | set(conflicts_of(by_type.get(LEGACY_HYDRO)))))
+    if LEGACY_HYDRO in by_type:
+        frame, found = normalize_hydro_aliases(pd.DataFrame(by_type))
+        conflicts = tuple(sorted(set(conflicts) | set(found)))
+        by_type = {k: frame[k] for k in frame.columns}
     res = {}
     for g, types in GROUPS.items():
         parts = [by_type[t].reindex(idx) for t in types if t in by_type]
@@ -494,6 +529,8 @@ def group_sum(by_type, idx):
             continue
         df = pd.concat(parts, axis=1)
         s = df.sum(axis=1, min_count=1)
+        if g == "hydro":
+            s = mask_conflict_hours(s, conflicts)
         res[g] = to_list(s)
     # ismeretlen típus nem tűnhet el: az "egyéb"-hez adjuk
     known = set(TYPE_TO_GROUP)
@@ -826,6 +863,8 @@ def collect_engineer(client, now=None, hours=48, main=None, budget_s=240, worker
     installed = {}
     idf = A("beépített teljesítmény", lambda: client.query_installed_generation_capacity(HOME, start=pd.Timestamp(year=now.year - 1, month=1, day=1, tz="UTC"), end=now))
     if idf is not None:
+        idf, cap_conflicts = normalize_hydro_aliases(idf)
+    if idf is not None and not idf.dropna(how="all").empty:
         last = idf.dropna(how="all").iloc[-1]
         tmp = {}
         for c, v in last.items():
@@ -833,6 +872,8 @@ def collect_engineer(client, now=None, hours=48, main=None, budget_s=240, worker
             if pd.notna(v):
                 g = TYPE_TO_GROUP.get(name, "other")
                 tmp[g] = tmp.get(g, 0.0) + float(v)
+        if str(pd.to_datetime(last.name, utc=True)) in cap_conflicts:
+            tmp.pop("hydro", None)
         installed = {k: round(v, 1) for k, v in tmp.items()}
 
     # ---- blokkszintű termelés

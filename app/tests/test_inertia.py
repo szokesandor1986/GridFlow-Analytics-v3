@@ -18,6 +18,7 @@ import backfill as bf  # noqa: E402
 import collector as col  # noqa: E402
 import hist_store as hs  # noqa: E402
 import inertia as ine  # noqa: E402
+from production_types import HYDRO, canonical_type  # noqa: E402
 from fake_fine_client import FineClient  # noqa: E402
 
 NOW = pd.Timestamp("2026-11-20 12:20", tz="UTC")
@@ -56,12 +57,12 @@ def test_formula():
         check(h > 0 and 0 < lf <= 1, t)
     check(set(ine.INVERTER) <= set(col.TYPE_TO_GROUP) and all(col.TYPE_TO_GROUP[t] in ("solar", "wind") for t in ine.INVERTER), "inverteres típusok")
     # az összes ENTSO-E típus (collector.GROUPS) vagy a táblázatban, vagy az inverteresek között van
-    check(set(col.TYPE_TO_GROUP) == set(ine.TYPES) | set(ine.INVERTER), "a táblázat lefedi a collector összes típusát")
+    check({canonical_type(t) for t in col.TYPE_TO_GROUP} == set(ine.TYPES) | set(ine.INVERTER), "a táblázat lefedi a collector összes típusát")
     # táblázatértékek (ENTSO-E 1. táblázat)
     T = ine.TYPES
     check(T["Nuclear"][:2] == (5.9, 0.96) and T["Fossil Brown coal/Lignite"][:2] == (3.8, 0.81) and T["Fossil Hard coal"][:2] == (4.2, 0.70), "táblázat 1")
     check(T["Fossil Gas"][:2] == (4.2, 0.60) and T["Biomass"][:2] == (3.3, 0.70) and T["Waste"][:2] == (3.8, 0.28), "táblázat 2")
-    check(T["Hydro Run-of-river and poundage"][:2] == (2.7, 0.61) and T["Hydro Water Reservoir"][:2] == (3.7, 0.56) and T["Hydro Pumped Storage"][:2] == (3.5, 0.46), "táblázat 3")
+    check(T[HYDRO][:2] == (2.7, 0.61) and T["Hydro Water Reservoir"][:2] == (3.7, 0.56) and T["Hydro Pumped Storage"][:2] == (3.5, 0.46), "táblázat 3")
     print("1. E = Σ H·P/LF, táblázat és osztályok rendben")
 
 
