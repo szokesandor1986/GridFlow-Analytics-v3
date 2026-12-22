@@ -530,9 +530,9 @@ def check(browser, url, width, theme):
     assert "all points and Pearson correlation use the full valid sample" in inertia.locator("#invCoverage").inner_text()
     expected_points = int(inertia.locator("#invCoverage").inner_text().split(" · ")[-1].split("/")[0])
     expect(inertia.locator("#chInv svg circle")).to_have_count(expected_points)
-    before = pair.locator(".pair-legend").inner_text()
+    before = pair.locator(".pair-response svg.ff").text_content()
     pair.locator("#pairDp").get_by_role("button", name="3,000 MW").click()
-    assert "inertia-dp=3000" in p.url and before != pair.locator(".pair-legend").inner_text()
+    assert "inertia-dp=3000" in p.url and before != pair.locator(".pair-response svg.ff").text_content()
     assert inertia.locator('#dpChips [aria-pressed="true"]').inner_text() == "3,000 MW"
     pair.locator("#pairDp").get_by_role("button", name="1,000 MW").click()
     assert "inertia-dp=1000" in p.url
@@ -540,7 +540,8 @@ def check(browser, url, width, theme):
     snapshot('#forgotomeg #cCompare', "inertia-comparison-en")
     support = inertia.locator("#cSupport")
     expect(support.locator("h2")).to_have_text("Frequency support: physical and controlled response")
-    expect(support.locator(".support-tech svg")).to_have_count(4)
+    expect(support.locator(".support-tech article")).to_have_count(4)
+    expect(support.locator(".support-tech [data-tour-step]")).to_have_count(4)
     assert support.locator(".support-tech").evaluate("e=>getComputedStyle(e).display") == "grid", (width, theme, "support layout")
     assert "DEMO · synthetic hour" in support.inner_text()
     assert "not measured or contracted reserve" in support.inner_text()
