@@ -189,6 +189,25 @@ def test_europe():
     print(f"6. európai ár-pillanatkép rendben ({len(eu['zones'])} zóna)")
 
 
+def test_europe_order():
+    """Ha a lassú zónák ára elviszi az időkeretet, az áramlások akkor is megérkeznek (a térkép ezektől él)."""
+    import threading
+
+    class SlowPrices(FakeClient):
+        def query_day_ahead_prices(self, zone, start, end, **kw):
+            if zone not in col.EUROPE_CORE:
+                threading.Event().wait(0.6)    # valódi várakozás (a time.sleep-et a tesztfutás kikapcsolja)
+            return super().query_day_ahead_prices(zone, start, end, **kw)
+
+    eu = col.collect_europe(col.GroupClient(SlowPrices(NOW)), now=NOW, budget_s=3, workers=4)
+    ref = col.collect_europe(col.GroupClient(FakeClient(NOW)), now=NOW, budget_s=60)
+    assert {(f["a"], f["b"]) for f in eu["flows"]} == {(f["a"], f["b"]) for f in ref["flows"]}, "kimaradt áramlás"
+    assert len(eu["flows"]) >= 40, len(eu["flows"])
+    assert "HU" in eu["zones"] and "DE_LU" in eu["zones"]        # a fő zónák ára is megvan
+    assert any("időkeret" in e for e in eu["errors"]), (eu["errors"], len(eu["zones"]))             # a lassú zónák ára maradt ki, és ez látszik is
+    print(f"6b. az áramlások az időkeret kifogyásakor is megvannak ({len(eu['flows'])} határpár)")
+
+
 def test_countries():
     """Országválasztó adatai (countries.json): minden zónára fogyasztás, termelés, nettó import; az előjel-ellenőrzés."""
     cn = col.collect_countries(col.GroupClient(FakeClient(NOW)), now=NOW, hours=168, budget_s=60)
@@ -287,6 +306,7 @@ if __name__ == "__main__":
     test_budget()
     test_parallel()
     test_europe()
+    test_europe_order()
     test_financial_two_prices_in_point()
     test_countries()
     test_balancing_and_finance()
