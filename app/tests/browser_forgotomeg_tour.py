@@ -102,6 +102,60 @@ def verify(browser, base, width, theme, motion, output):
     print(f"OK {tag} · Forgó tömeg vezetett séma: 8 lépés, kamera, csúszka, változatváltás, ugrás a kártyáról, HU/EN, túlcsordulás", flush=True)
 
 
+def verify_charts(browser, base, width, theme, output):
+    """A Forgó tömeg oldal többi grafikája (GFFreq frekvenciaábrák, mérőszám-csíkok, technológia-kártyák)."""
+    ctx, page, errors = open_page(browser, base, width, theme, False)
+    tag = f"{width}-{theme}"
+    root = page.locator("#forgotomeg")
+    for sel in ("#chAnim", "#pairPlot", "#supportPlot"):
+        box = root.locator(sel + " svg.ff")
+        box.first.scroll_into_view_if_needed()
+        assert box.count() == 1, (sel, box.count())
+        svg_text = box.first.text_content()
+        assert "NaN" not in svg_text and "undefined" not in svg_text, (sel, svg_text[:200])
+        assert box.first.locator("path[data-s]").count() >= 1
+    assert root.locator("#chAnim svg.ff path[data-s]").count() == 1 and root.locator("#pairPlot svg.ff path[data-s]").count() == 2
+    for hid in ("chEK", "chRocK", "chInvK", "animKpi"):
+        tiles = root.locator("#" + hid + " > div")
+        assert tiles.count() == 4, (hid, tiles.count())
+        assert "NaN" not in tiles.first.inner_text() and "–" != tiles.first.locator("strong").inner_text().strip(), hid
+    assert root.locator("#mixTbl .sharebar i").count() >= 3
+    assert root.locator("#supportTech .support-tech article .tech-ico svg").count() == 4
+    # a frekvenciaábra fölé mutatva a mérőszám követi az időt
+    hit = root.locator("#chAnim svg.ff [data-hit]")
+    hit.scroll_into_view_if_needed()
+    b = hit.bounding_box()
+    page.mouse.move(b["x"] + b["width"] * 0.3, b["y"] + b["height"] / 2)
+    t_hover = root.locator("#anT").inner_text()
+    page.mouse.move(b["x"] + b["width"] * 0.9, b["y"] + b["height"] / 2)
+    assert root.locator("#anT").inner_text() != t_hover, "az idő mérőszám nem követi a kurzort"
+    # a támogatás-ábrára kattintva az idő csúszka változik
+    sh = root.locator("#supportPlot svg.ff [data-hit]")
+    sh.scroll_into_view_if_needed()
+    sb = sh.bounding_box()
+    page.mouse.click(sb["x"] + sb["width"] * 0.25, sb["y"] + sb["height"] / 2)
+    out = float(root.locator("#supportTimeOut").inner_text().replace("s", "").replace(",", ".").strip())
+    assert 0.3 <= out <= 0.7, out
+    assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), "oldal-túlcsordulás"
+    if output:
+        page.evaluate("document.querySelectorAll('*').forEach(e=>{const p=getComputedStyle(e).position;if(p==='fixed'||p==='sticky')e.style.position='static'})")
+        page.wait_for_timeout(400)
+        for cid, name in (("cAnim", "elso-masodpercek"), ("cCompare", "azonos-termeles"), ("cSupport", "tamogatas"), ("cE", "forgo-tomeg-idosor"), ("cMix", "osztalyok"), ("cInv", "nap-szel-szoras")):
+            card = root.locator("#" + cid)
+            card.scroll_into_view_if_needed()
+            card.screenshot(path=str(output / f"forgo-tomeg-{name}-{tag}.png"), animations="disabled")
+    page.evaluate("GFI18n.set('en')")
+    page.wait_for_function("/Latest valid hour/.test(document.querySelector('#forgotomeg #chEK').innerText)")
+    for sel in ("#cAnim", "#cCompare", "#cSupport", "#cE", "#cRoc", "#cInv", "#cMix"):
+        txt = root.locator(sel).inner_text()
+        hun = [w for w in hungarian(txt) if w.strip(".,;:()·") not in ("GWs",)]
+        assert not hun, (sel, hun[:8])
+    page.evaluate("GFI18n.set('hu')")
+    assert not errors, errors
+    ctx.close()
+    print(f"OK {tag} · Forgó tömeg grafikák: frekvenciaábrák (GFFreq), mérőszám-csíkok, technológia-kártyák, kurzor, HU/EN", flush=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("base")
@@ -113,4 +167,6 @@ if __name__ == "__main__":
             for theme in ("dark", "light"):
                 verify(browser, a.base.rstrip("/"), width, theme, True, a.screenshots)
         verify(browser, a.base.rstrip("/"), 1440, "dark", False, a.screenshots)
+        for width, theme in ((1440, "dark"), (1440, "light"), (390, "dark"), (320, "light")):
+            verify_charts(browser, a.base.rstrip("/"), width, theme, a.screenshots)
         browser.close()
