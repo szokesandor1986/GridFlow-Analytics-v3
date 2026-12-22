@@ -80,6 +80,7 @@ offline   tests/test_gfplant_en.js
 offline   tests/test_gfsolarday.js
 offline   tests/test_gfrendszer.js
 offline   tests/test_gfhero.js
+offline   tests/test_gfcreator.js
 offline   tests/test_gfiso_ccgt_flow.js
 offline   tests/test_gfiso_ccgt_detailed.js
 offline   tests/test_gfiso_motion.js
@@ -117,6 +118,7 @@ ci-yaml   tests/browser_gfiso.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gfsolarday.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gfrendszer.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gfhero.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_gfcreator.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gfoutlook.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gftour.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_map_replay.py   # CI job: engineering-browser (matrix)

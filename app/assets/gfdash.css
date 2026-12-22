@@ -163,7 +163,7 @@ details.mod-fold>.mod{padding:0 16px 14px}
   .dt-time .time-meta>div,.dt-time .time-meta-note{text-align:left}
   .dash-map .now-ctl-h{display:none}
 }
-.k-imp{color:var(--imp);font-weight:600}.k-exp{color:var(--exp);font-weight:600}
+.k-imp{color:color-mix(in srgb,var(--imp) 72%,var(--ink));font-weight:600}.k-exp{color:color-mix(in srgb,var(--exp) 72%,var(--ink));font-weight:600}
 @media (max-width:1500px){.spa-head .hdr-live{display:none}}
 .gm-key .txt{display:block}
 .pv-t .pv,.pv-li .mw,.pv-state .big,.pv-u .uw,.pr-list .pv,.spa .tile .n,.spa .kpi .n{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums}
