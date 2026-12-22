@@ -148,8 +148,14 @@
 .tr-svg:is(.s3,.s4,.s5,.s6,.s7,.s8) [data-p="trip"] .brk .brk-c{display:none}
 .tr-svg:is(.s3,.s4,.s5,.s6,.s7,.s8) [data-p="trip"] .brk .brk-o{display:inline}
 .tr-svg:is(.s3,.s4,.s5,.s6,.s7,.s8) .gb-el{opacity:0}
-.tr-svg:is(.s4) .rt{animation-duration:calc(var(--rs,1.2s) * 1.12)}
-.tr-svg:is(.s3,.s4,.s5,.s6,.s7,.s8) [data-p="trip"] .rt{animation-duration:calc(var(--rs,1.2s) * 1.6)}
+/* gépábrák: forgórész-pólusok, a szél- és napelemes rész, a lassuló forgás (a sebességet a gftour-inertia.js a frekvenciából állítja) */
+.tr-svg .rp{fill:none;stroke:var(--tr-mech);stroke-width:3.2;stroke-dasharray:4 8;vector-effect:non-scaling-stroke;animation:tr-rp var(--rs,1.6s) linear infinite}
+@keyframes tr-rp{to{stroke-dashoffset:-48}}
+.tr.paused .rp,.tr.paused .bs,.tr.paused .bsx{animation-play-state:paused}
+.tr-svg .fnd{fill:url(#trGo);stroke:var(--tr-line2)}
+.tr-svg .dcw{stroke:#ff9f6b;opacity:.65}
+.tr-svg [data-p="gas"] .air.slow{opacity:.45}
+@media (prefers-reduced-motion:reduce){.tr-svg .rp{animation:none}}
 .tr-svg:is(.s4,.s5,.s6,.s7) .needle{animation:tr-fdrop 6s ease-in infinite}
 .tr-svg:is(.s8) .needle{transform:rotate(var(--fa,0deg))}
 @keyframes tr-fdrop{0%{transform:rotate(0)}55%,92%{transform:rotate(var(--fa,0deg))}100%{transform:rotate(0)}}

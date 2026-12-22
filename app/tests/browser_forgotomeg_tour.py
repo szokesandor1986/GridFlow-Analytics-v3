@@ -62,6 +62,15 @@ def verify(browser, base, width, theme, motion, output):
     high = num(tr.locator('[data-k="calc"]').inner_text())
     assert high > low * 3, (low, high)
     assert re.search(r"3[  ]?000 MW", tr.locator('[data-k="vv"]').inner_text()), tr.locator('[data-k="vv"]').inner_text()
+    if motion:
+        # a szinkrongépek forgórésze a frekvenciával lassul, a szélturbina (GFL) forgása állandó marad
+        page.wait_for_timeout(2600)
+        rates = page.evaluate("""() => { const svg = document.querySelector('#forgotomeg #tourHost .tr-svg'); const o = {};
+          for (const a of svg.getAnimations({subtree: true})) { const n = a.animationName || '';
+            if (!/^tr-(side|sidex|rp|spin)$/.test(n)) continue; const g = a.effect.target.closest('[data-p]');
+            const k = (g ? g.dataset.p : '-'); (o[k] = o[k] || []).push(a.playbackRate); } return o; }""")
+        assert rates.get("gas") and min(rates["gas"]) < 0.97, rates
+        assert rates.get("pv") and min(rates["pv"]) == 1 and max(rates["pv"]) == 1, rates
     # legutóbbi óra / legkisebb érték: a forgó tömeg, így a RoCoF is változik
     tr.locator(".tr-dot").nth(7).click()
     now_txt = tr.locator('[data-k="calc"]').inner_text()
