@@ -43,39 +43,141 @@
   var CLS = ["nuclear", "gas", "coal", "hydro", "bio", "other"];
 
   // ---------------------------------------------------------------- rajzelemek (viewBox 1000 × 620, a szinkron hálózat gyűjtősínje vízszintesen középen)
-  var YB = 300;
+  // A gépek oldalnézeti, műszaki rajzok (kúpos házak, lapátsorok, csapágyak, generátor), ugyanazzal a megjelenéssel, mint a többi vezetett jelenetben.
+  // A forgás látszik (lapátsorok és pólusok), a szinkrongépeké a hálózat frekvenciájával lassul (a „sync” csoport, lásd syncDriver).
+  var YB = 300, AX = 420;
   function el(d, cls) { return '<path class="elb' + (cls ? " " + cls : "") + '" d="' + d + '"/><path class="el' + (cls ? " " + cls : "") + '" d="' + d + '"/>'; }
-  // Forgórész: gyűrű, négy küllő és két tömegcsomó (a forgás látható); a középpont körüli forgás a .spin osztállyal
-  function rotor(x, y, r, secs, extra) {
-    var k = r * 0.62, c = Math.cos(Math.PI / 4) * k;
-    return '<g class="spin rt ' + (extra || "") + '" style="transform-origin:' + x + "px " + y + "px;--rs:" + secs + 's">' +
-      '<circle class="w m t" cx="' + x + '" cy="' + y + '" r="' + (r * 0.72).toFixed(1) + '"/>' +
-      '<path class="ln m" d="M' + (x - k) + " " + y + " H" + (x + k) + " M" + x + " " + (y - k) + " V" + (y + k) + " M" + (x - c).toFixed(1) + " " + (y - c).toFixed(1) + " L" + (x + c).toFixed(1) + " " + (y + c).toFixed(1) + " M" + (x - c).toFixed(1) + " " + (y + c).toFixed(1) + " L" + (x + c).toFixed(1) + " " + (y - c).toFixed(1) + '"/>' +
-      '<circle class="w m" cx="' + (x + k).toFixed(1) + '" cy="' + y + '" r="5"/><circle class="w m" cx="' + (x - k).toFixed(1) + '" cy="' + y + '" r="5"/>' +
-      '<circle class="w m" cx="' + x + '" cy="' + y + '" r="5"/></g>';
+  function f1(v) { return (+v).toFixed(1); }
+  // lapátsor: egy-egy függőleges vonal, amelynek látszó hossza a forgással változik (oldalnézetben forgó lapátkör)
+  function rows(xs, cy, hh, off, rs, seed) {
+    return xs.map(function (x, i) {
+      var r = hh(x) - off, ph = -(((i * 0.31) + seed) % 1);
+      return '<g class="bs" style="--rs:' + rs + "s;--ph:" + ph.toFixed(2) + ";transform-origin:" + f1(x) + "px " + cy + 'px"><path class="ln bl" d="M' + f1(x) + " " + f1(cy - r) + " V" + f1(cy + r) + '"/></g>';
+    }).join("");
+  }
+  // kúpos turbina- vagy kompresszorház (x0 → x1, a félmagasság h0 → h1), n lapátsorral és állólapát-ékekkel
+  function casing(x0, x1, cy, h0, h1, n, rs, seed, cls) {
+    var hh = function (x) { return h0 + (h1 - h0) * (x - x0) / (x1 - x0); }, xs = [], vs = "", i, x, hv;
+    for (i = 0; i < n; i++) xs.push(x0 + (i + 0.62) * (x1 - x0) / (n + 0.12));
+    for (i = 0; i < n; i++) { x = x0 + (i + 0.12) * (x1 - x0) / (n + 0.12); hv = hh(x); vs += "M" + f1(x) + " " + f1(cy - hv) + " v6 M" + f1(x) + " " + f1(cy + hv) + " v-6 "; }
+    return '<path class="w ' + (cls || "") + '" d="M' + x0 + " " + f1(cy - h0) + " L" + x1 + " " + f1(cy - h1) + " V" + f1(cy + h1) + " L" + x0 + " " + f1(cy + h0) + ' Z"/>' +
+      '<path class="ln thin" d="' + vs + '"/>' + rows(xs, cy, hh, 7, rs, seed);
+  }
+  // generátor oldalnézetben: váz, hűtőbordák, ablakban a forgórész pólusai (mozgó szaggatás), kapocsdoboz
+  function gen(x, cy, w, h, rs, tb) {
+    var y0 = cy - h / 2, s = "", i;
+    s += '<rect class="w o" x="' + x + '" y="' + y0 + '" width="' + w + '" height="' + h + '" rx="7"/>';
+    for (i = 0; i < Math.floor((w - 14) / 7); i++) s += '<path class="ln thin" d="M' + (x + 9 + i * 7) + " " + (y0 + 4) + " v8 M" + (x + 9 + i * 7) + " " + (y0 + h - 4) + ' v-8"/>';
+    s += '<rect class="w t" x="' + (x + 7) + '" y="' + f1(cy - h * 0.27) + '" width="' + (w - 14) + '" height="' + f1(h * 0.54) + '" rx="3"/>';
+    s += '<path class="ln thin" d="M' + (x + 7) + " " + f1(cy - h * 0.27) + " h-5 M" + (x + 7) + " " + f1(cy + h * 0.27) + " h-5 M" + (x + w - 7) + " " + f1(cy - h * 0.27) + " h5 M" + (x + w - 7) + " " + f1(cy + h * 0.27) + ' h5"/>';
+    s += '<path class="rp" style="--rs:' + rs + 's" d="M' + (x + 11) + " " + f1(cy - h * 0.15) + " H" + (x + w - 11) + " M" + (x + 11) + " " + cy + " H" + (x + w - 11) + " M" + (x + 11) + " " + f1(cy + h * 0.15) + " H" + (x + w - 11) + '"/>';
+    if (tb !== false) s += '<rect class="w t" x="' + f1(x + w / 2 - 11) + '" y="' + (y0 - 9) + '" width="22" height="9" rx="2"/>';
+    return s;
+  }
+  // csapágyház a tengely alatt, a turbinaasztalig (a házak mögé rajzolva: csak az alsó része látszik)
+  function pedestal(x) { return '<path class="w t" d="M' + (x - 8) + " " + (AX + 50) + " V" + (AX + 12) + " Q" + x + " " + (AX + 2) + " " + (x + 8) + " " + (AX + 12) + " V" + (AX + 50) + ' Z"/>'; }
+  function coupling(x) { return '<rect class="w m t" x="' + (x - 3) + '" y="' + (AX - 6) + '" width="6" height="12" rx="1"/>'; }
+  // betonalap (turbinaasztal) két lábbal
+  function table(x0, x1, y) {
+    var s = '<rect class="w o t" x="' + x0 + '" y="' + y + '" width="' + (x1 - x0) + '" height="9" rx="2"/>', x;
+    s += '<path class="ln thin" d="M' + (x0 + 10) + " " + (y + 9) + " V" + (y + 34) + " M" + (x1 - 10) + " " + (y + 9) + " V" + (y + 34) + '"/>';
+    s += '<path class="ln thin" d="M' + (x0 - 6) + " " + (y + 34) + " H" + (x1 + 6) + '"/>';
+    for (x = x0; x < x1; x += 12) s += '<path class="ln thin" d="M' + x + " " + (y + 34) + " l-6 6" + '" opacity=".5"/>';
+    return s;
   }
   function brk(x, y, key) {
     return '<g class="' + key + '"><rect class="brk-c w" x="' + (x - 8) + '" y="' + (y - 8) + '" width="16" height="16" rx="2"/>' +
       '<path class="brk-o ln" d="M' + x + " " + (y - 8) + " V" + (y - 3) + " L" + (x + 11) + " " + (y + 7) + '"/><circle class="brk-o w t" cx="' + x + '" cy="' + (y + 8) + '" r="2.5"/></g>';
   }
-  // Szinkrongép-egység: kapcsoló, generátor forgórésszel, tengely, turbina és az üzemanyag/közeg
-  function unit(x, key, r, secs, medium, label, sub, o) {
-    o = o || {};
-    var yg = 420, yt = yg + r + 42, s = "";
-    s += '<g data-p="' + key + '">';
-    s += el("M" + x + " " + YB + " V" + (345 - 8), o.cls) + '<path class="ln m" d="M' + x + " 353 V" + (yg - r) + '"/>';
-    s += brk(x, 345, "brk");
-    s += '<circle class="w" cx="' + x + '" cy="' + yg + '" r="' + r + '"/>' + rotor(x, yg, r, secs);
-    s += '<path class="ln m" d="M' + x + " " + (yg + r) + " V" + (yt - 26) + '"/>';
-    s += '<path class="w m" d="M' + (x - 13) + " " + (yt - 28) + " L" + (x + 13) + " " + (yt - 28) + " L" + (x + 34) + " " + yt + " L" + (x - 34) + " " + yt + ' Z"/>';
-    s += '<path class="air ' + medium + '" d="M' + (x - 78) + " " + (yt - 14) + " H" + (x - 30) + '"/><text x="' + (x - 78) + '" y="' + (yt - 20) + '" class="mu xs">' + (medium === "gas" ? tr("földgáz", "natural gas") : medium === "stm" ? tr("gőz", "steam") : tr("víz", "water")) + "</text>";
-    s += '<text x="' + x + '" y="' + (yt + 24) + '" class="k" text-anchor="middle">' + label + '</text><text x="' + x + '" y="' + (yt + 40) + '" class="mu xs" text-anchor="middle">' + sub + '</text>';
-    if (o.trip) s += '<text x="' + (x + 18) + '" y="352" class="trip-t" text-anchor="start">' + o.trip + "</text>";
-    s += "</g>";
-    return s;
+  function flame(cx, cy, k) {
+    return '<path class="flame" d="M' + cx + " " + cy + " c" + (-9 * k) + " " + (-10 * k) + " " + (-4 * k) + " " + (-20 * k) + " 0 " + (-30 * k) + " c" + (2 * k) + " " + (8 * k) + " " + (12 * k) + " " + (14 * k) + " " + (10 * k) + " " + (24 * k) + " c" + (-2 * k) + " " + (4 * k) + " " + (-6 * k) + " " + (6 * k) + " " + (-10 * k) + " " + (6 * k) + ' Z"/>';
+  }
+  // ---- gázturbinás szinkrongép: generátor, kompresszor, égőtér, turbina, kipufogó
+  function gasUnit() {
+    var x = 36, s = '<g data-p="gas" class="sync">';
+    s += el("M" + (x + 33) + " " + YB + " V332") + '<path class="ln m" d="M' + (x + 33) + " 346 V" + (AX - 44) + '"/>' + brk(x + 33, 338, "brk");
+    s += table(30, 292, AX + 50);
+    s += gen(x, AX, 66, 88, "1.2");
+    s += pedestal(x + 72) + pedestal(x + 128) + pedestal(x + 196);
+    s += '<path class="ln m" d="M' + (x + 66) + " " + AX + " H" + (x + 76) + '"/>' + coupling(x + 69);
+    s += casing(x + 78, 198, AX, 38, 25, 6, "1.2", 0.1);
+    s += '<rect class="w" x="202" y="' + (AX - 21) + '" width="24" height="42" rx="9"/>' + flame(214, AX + 14, 0.5) + flame(214, AX + 16, 0.35);
+    s += casing(230, 268, AX, 25, 38, 3, "1.2", 0.4);
+    s += '<path class="w" d="M268 ' + (AX - 38) + " L290 " + (AX - 46) + " V" + (AX + 46) + " L268 " + (AX + 38) + ' Z"/>';
+    s += '<path class="ln m" d="M' + (x + 76) + " " + AX + ' H268"/>';
+    // közegek: levegő a kompresszorba, gáz az égőtérbe, forró gáz a kipufogóba
+    s += '<path class="air slow" d="M138 ' + (AX - 72) + " V" + (AX - 40) + '"/><text x="146" y="' + (AX - 70) + '" class="mu xs">' + tr("levegő", "air") + "</text>";
+    s += '<path class="air gas" d="M214 ' + (AX - 70) + " V" + (AX - 21) + '"/><text x="222" y="' + (AX - 62) + '" class="mu xs">' + tr("földgáz", "natural gas") + "</text>";
+    s += '<path class="air hot" d="M284 ' + (AX - 46) + " V" + (AX - 84) + '"/>';
+    s += '<text x="162" y="' + (AX + 100) + '" class="k" text-anchor="middle">' + tr("gázerőmű", "gas-fired plant") + '</text><text x="162" y="' + (AX + 116) + '" class="mu xs" text-anchor="middle">' + tr("gázturbina + szinkrongenerátor", "gas turbine + synchronous generator") + "</text>";
+    return s + "</g>";
+  }
+  // ---- gőzturbinás nagy blokk (ez esik ki): nagy-, közép- és kisnyomású ház, generátor, gerjesztő, kondenzátor
+  function steamUnit() {
+    var gx = 506, s = '<g data-p="trip" class="sync">';
+    s += el("M" + (gx + 33) + " " + YB + " V332", "gb-el") + '<path class="ln m" d="M' + (gx + 33) + " 346 V" + (AX - 44) + '"/>' + brk(gx + 33, 338, "brk");
+    s += '<text x="' + (gx + 51) + '" y="326" class="trip-t" text-anchor="start">−ΔP</text>';
+    s += table(312, 606, AX + 50);
+    s += '<rect class="w" x="414" y="' + (AX + 66) + '" width="80" height="24" rx="3"/><path class="ln thin" d="M420 ' + (AX + 74) + " H488 M420 " + (AX + 82) + ' H488"/>';
+    s += '<path class="ln thin" d="M432 ' + (AX + 59) + " V" + (AX + 66) + " M476 " + (AX + 59) + " V" + (AX + 66) + '"/>';
+    s += '<text x="454" y="' + (AX + 104) + '" class="mu xs" text-anchor="middle">' + tr("kondenzátor", "condenser") + "</text>";
+    s += pedestal(369) + pedestal(412) + pedestal(497) + pedestal(580);
+    s += casing(326, 366, AX, 16, 21, 3, "1.5", 0.05);
+    s += coupling(369) + casing(372, 410, AX, 24, 30, 3, "1.5", 0.3);
+    // kisnyomású, kétáramú ház: középen belép a gőz, kétfelé áramlik
+    s += '<path class="w" d="M414 ' + (AX - 46) + " L454 " + (AX - 32) + " L494 " + (AX - 46) + " V" + (AX + 46) + " L454 " + (AX + 32) + " L414 " + (AX + 46) + ' Z"/>';
+    s += '<path class="ln thin" d="M426 ' + (AX - 41) + " v6 M440 " + (AX - 36) + " v6 M468 " + (AX - 36) + " v6 M482 " + (AX - 41) + " v6 M426 " + (AX + 41) + " v-6 M440 " + (AX + 36) + " v-6 M468 " + (AX + 36) + " v-6 M482 " + (AX + 41) + ' v-6"/>';
+    s += rows([432, 446, 462, 476], AX, function (x) { return x < 454 ? 40 - (454 - x) * -0.18 : 32 + (x - 454) * 0.3; }, 7, "1.5", 0.55);
+    s += coupling(497);
+    s += '<path class="ln m" d="M326 ' + AX + " H" + (gx + 4) + '"/>';
+    s += gen(gx, AX, 70, 92, "1.5") + '<rect class="w" x="582" y="' + (AX - 20) + '" width="22" height="40" rx="4"/><path class="ln thin" d="M587 ' + (AX - 12) + " H599 M587 " + AX + " H599 M587 " + (AX + 12) + ' H599"/>';
+    s += '<path class="ln m" d="M' + (gx + 70) + " " + AX + ' H582"/>';
+    // gőz a kazánból (főgőz) a nagynyomású házba, átvezető csövek a ház fölött, kipufogó a kondenzátorba
+    s += '<path class="air stm" d="M346 ' + (AX - 96) + " V" + (AX - 16) + '"/><text x="354" y="' + (AX - 92) + '" class="mu xs">' + tr("főgőz (kazánból)", "live steam (from boiler)") + "</text>";
+    s += '<path class="air stm" d="M391 ' + (AX - 30) + " V" + (AX - 58) + " H454 V" + (AX - 36) + '"/>';
+    s += '<path class="air vap" d="M432 ' + (AX + 46) + " V" + (AX + 66) + " M476 " + (AX + 46) + " V" + (AX + 66) + '"/>';
+    s += '<text x="462" y="' + (AX + 132) + '" class="k" text-anchor="middle">' + tr("kiesett blokk", "tripped unit") + '</text><text x="462" y="' + (AX + 148) + '" class="mu xs" text-anchor="middle">' + tr("gőzturbina + nagy szinkrongenerátor", "steam turbine + large synchronous generator") + "</text>";
+    return s + "</g>";
+  }
+  // ---- vízerőmű: függőleges tengelyű generátor, Kaplan-járókerék, spirálház, szívócső
+  function hydroUnit() {
+    var cx = 676, s = '<g data-p="hyd" class="sync">', i, ph;
+    s += el("M" + (cx - 32) + " " + YB + " V332") + '<path class="ln m" d="M' + (cx - 32) + " 346 V370 H" + (cx - 24) + '"/>' + brk(cx - 32, 338, "brk");
+    // generátor: állórész és a forgórész pólusai
+    s += '<rect class="w o" x="' + (cx - 28) + '" y="342" width="56" height="64" rx="5"/><rect class="w t" x="' + (cx - 21) + '" y="352" width="42" height="44" rx="2"/>';
+    for (i = 0; i < 5; i++) { ph = -(((i * 0.2) + 0.1) % 1); s += '<g class="bsx" style="--rs:1.4s;--ph:' + ph.toFixed(2) + ";transform-origin:" + cx + 'px 374px"><path class="ln bl" d="M' + (cx + 17) + " 355 V393" + '"/></g>'; }
+    s += '<path class="ln thin" d="M' + (cx - 28) + " 354 h-5 M" + (cx + 28) + " 354 h5 M" + (cx - 28) + " 394 h-5 M" + (cx + 28) + ' 394 h5"/>';
+    s += '<rect class="w t" x="' + (cx - 14) + '" y="408" width="28" height="12" rx="2"/>';
+    s += '<path class="ln m" d="M' + cx + " 420 V" + (AX + 60) + '"/>';
+    // spirálház és kopasz zsilip (vezetőlapátok), járókerék
+    s += '<path class="w" d="M' + (cx - 54) + " " + (AX + 34) + " Q" + (cx - 54) + " " + (AX + 12) + " " + (cx - 30) + " " + (AX + 12) + " H" + (cx + 30) + " Q" + (cx + 56) + " " + (AX + 12) + " " + (cx + 56) + " " + (AX + 36) + " V" + (AX + 68) + " Q" + (cx + 56) + " " + (AX + 92) + " " + (cx + 30) + " " + (AX + 92) + " H" + (cx - 30) + " Q" + (cx - 54) + " " + (AX + 92) + " " + (cx - 54) + " " + (AX + 68) + ' Z"/>';
+    s += '<path class="ln thin" d="M' + (cx - 30) + " " + (AX + 38) + " l12 8 M" + (cx - 30) + " " + (AX + 78) + " l12 -8 M" + (cx + 30) + " " + (AX + 38) + " l-12 8 M" + (cx + 30) + " " + (AX + 78) + ' l-12 -8"/>';
+    s += '<path class="w m" d="M' + (cx - 11) + " " + (AX + 50) + " Q" + cx + " " + (AX + 38) + " " + (cx + 11) + " " + (AX + 50) + " V" + (AX + 66) + " Q" + cx + " " + (AX + 80) + " " + (cx - 11) + " " + (AX + 66) + ' Z"/>';
+    for (i = 0; i < 3; i++) { ph = -(i / 3); s += '<g class="bsx" style="--rs:1.4s;--ph:' + ph.toFixed(2) + ";transform-origin:" + cx + "px " + (AX + 58) + 'px"><path class="ln bl" d="M' + cx + " " + (AX + 58) + " H" + (cx + 24) + '"/></g>'; }
+    // szívócső és alvíz
+    s += '<path class="w" d="M' + (cx - 12) + " " + (AX + 92) + " L" + (cx - 20) + " " + (AX + 128) + " Q" + (cx - 20) + " " + (AX + 148) + " " + (cx + 4) + " " + (AX + 150) + " H" + (cx + 62) + " V" + (AX + 126) + " H" + (cx + 22) + " Q" + (cx + 14) + " " + (AX + 124) + " " + (cx + 12) + " " + (AX + 112) + " L" + (cx + 12) + " " + (AX + 92) + ' Z"/>';
+    s += '<path class="air wat" d="M' + (cx + 70) + " " + (AX + 52) + " H" + (cx + 56) + '"/><path class="air wat" d="M' + cx + " " + (AX + 98) + " V" + (AX + 126) + " Q" + cx + " " + (AX + 138) + " " + (cx + 14) + " " + (AX + 138) + " H" + (cx + 62) + '"/>';
+    s += '<text x="' + (cx + 62) + '" y="' + (AX + 44) + '" class="mu xs">' + tr("víz", "water") + "</text>";
+    s += '<text x="' + cx + '" y="' + (AX + 172) + '" class="k" text-anchor="middle">' + tr("vízerőmű", "hydro plant") + '</text><text x="' + cx + '" y="' + (AX + 188) + '" class="mu xs" text-anchor="middle">' + tr("Kaplan-turbina + generátor", "Kaplan turbine + generator") + "</text>";
+    return s + "</g>";
+  }
+  // ---- szinkronkompenzátor: termelés nélküli szinkrongép, nehéz lendkerékkel, gerjesztőgéppel
+  function syncon() {
+    var x = 806, s = '<g data-p="syn" class="sync">';
+    s += el("M" + (x + 56) + " " + YB + " V332") + '<path class="ln m" d="M' + (x + 56) + " 346 V" + (AX - 47) + '"/>' + brk(x + 56, 338, "brk-s");
+    s += table(790, 960, AX + 50);
+    s += pedestal(x + 4) + pedestal(x + 122);
+    s += '<rect class="w" x="796" y="' + (AX - 34) + '" width="10" height="68" rx="3"/><path class="ln thin" d="M801 ' + (AX - 28) + " V" + (AX + 28) + '"/>';
+    s += '<path class="ln m" d="M806 ' + AX + ' H' + (x + 126) + '"/>';
+    s += gen(x + 2, AX, 112, 90, "1.2");
+    s += '<rect class="w" x="' + (x + 128) + '" y="' + (AX - 20) + '" width="26" height="40" rx="4"/><path class="ln thin" d="M' + (x + 133) + " " + (AX - 12) + " h16 M" + (x + 133) + " " + AX + " h16 M" + (x + 133) + " " + (AX + 12) + ' h16"/>';
+    s += '<path class="ln m" d="M' + (x + 116) + " " + AX + " H" + (x + 128) + '"/>';
+    s += '<text x="' + (x + 77) + '" y="' + (AX + 100) + '" class="k" text-anchor="middle">' + tr("szinkronkompenzátor", "synchronous condenser") + '</text><text x="' + (x + 77) + '" y="' + (AX + 116) + '" class="mu xs" text-anchor="middle">' + tr("termelés nélkül forgó gép", "spinning without generation") + "</text>";
+    s += '<text x="801" y="' + (AX - 42) + '" class="mu xs" text-anchor="middle">' + tr("lendkerék (opcionális)", "flywheel (optional)") + "</text>";
+    return s + "</g>";
   }
   // Frekvenciamérő: ±1 Hz-es félkör-skála, a mutató a kiesés után (felgyorsított időben) balra mozdul
-  var GCX = 250, GCY = 205, GR = 92;
+  var GCX = 142, GCY = 196, GR = 88;
   function pt(a, r) { var t = a * Math.PI / 180; return [GCX + r * Math.sin(t), GCY - r * Math.cos(t)]; }
   function arc(a0, a1, r) { var p0 = pt(a0, r), p1 = pt(a1, r); return "M" + p0[0].toFixed(1) + " " + p0[1].toFixed(1) + " A" + r + " " + r + " 0 0 1 " + p1[0].toFixed(1) + " " + p1[1].toFixed(1); }
   function gauge() {
@@ -88,74 +190,86 @@
     });
     s += '<g class="needle" style="transform-origin:' + GCX + "px " + GCY + 'px"><path class="ln nd" d="M' + GCX + " " + GCY + " L" + GCX + " " + (GCY - GR + 10) + '"/></g><circle class="w" cx="' + GCX + '" cy="' + GCY + '" r="7"/>';
     s += '<text x="' + GCX + '" y="' + (GCY + 30) + '" class="k" text-anchor="middle">' + tr("frekvencia · névleges 50 Hz", "frequency · nominal 50 Hz") + '</text>';
-    s += '<text x="' + GCX + '" y="' + (GCY + 48) + '" class="rc" text-anchor="middle" data-k="rc"></text><text x="' + GCX + '" y="' + (GCY + 62) + '" class="rc rc2 mu xs" text-anchor="middle">' + tr("a mutató a 10. másodpercet mutatja, szabályozás nélkül", "the needle shows second 10, without control action") + "</text>";
+    s += '<text x="' + GCX + '" y="' + (GCY + 48) + '" class="rc" text-anchor="middle" data-k="rc"></text><text x="' + GCX + '" y="' + (GCY + 62) + '" class="rc rc2 mu xs" text-anchor="middle">' + tr("a mutató a 10. másodpercet mutatja", "the needle shows second 10") + "</text>";
     s += "</g>";
     return s;
   }
+  // ---- fogyasztás: lakóház, üzem kéményrel és sheddtetős csarnokkal, családi házak; transzformátor a gyűjtősínre
+  function win(x, y, w, h) { return '<rect class="w t" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1"/>'; }
   function loadBlock() {
-    var s = '<g data-p="load">';
-    s += '<rect class="w" x="600" y="136" width="64" height="76" rx="3"/><path class="ln thin" d="M608 152 h20 M608 168 h20 M608 184 h20 M636 152 h20 M636 168 h20 M636 184 h20"/><rect class="w t" x="680" y="124" width="14" height="88"/><path class="ln thin" d="M672 212 H730"/>';
-    s += '<path class="w" d="M730 212 V170 L760 146 L790 170 V212 Z"/><path class="w" d="M808 212 V176 L836 154 L864 176 V212 Z"/><rect class="w t" x="750" y="186" width="14" height="26"/><rect class="w t" x="826" y="190" width="14" height="22"/>';
-    s += '<text x="760" y="84" class="k" text-anchor="middle">' + tr("fogyasztás", "consumption") + '</text><text x="760" y="100" class="mu xs" text-anchor="middle">' + tr("ipar, szolgáltatás, háztartások", "industry, services, households") + '</text>';
-    s += '<circle class="w" cx="730" cy="238" r="13"/><circle class="w" cx="730" cy="256" r="13"/>';
-    s += el("M730 212 V225") + el("M730 269 V" + YB);
+    var s = '<g data-p="load">', r, c, y0 = 262;
+    s += '<path class="ln thin" d="M722 ' + y0 + " H962" + '"/>';
+    s += '<rect class="w o" x="732" y="128" width="52" height="134" rx="2"/>';
+    for (r = 0; r < 8; r++) for (c = 0; c < 3; c++) s += win(738 + c * 15, 136 + r * 15, 9, 9);
+    s += '<path class="w o" d="M796 262 V176 L812 164 V176 L828 164 V176 L844 164 V176 L860 164 V262 Z"/><rect class="w o" x="866" y="104" width="12" height="158" rx="1"/><path class="ln thin" d="M866 118 h12 M866 138 h12"/>';
+    s += '<path class="air vap" d="M872 100 q-6 -10 2 -18 q8 -8 0 -18"/>';
+    s += win(806, 196, 10, 14) + win(826, 196, 10, 14) + win(846, 196, 10, 14) + '<rect class="w t" x="818" y="232" width="24" height="30"/>';
+    s += '<path class="w o" d="M892 262 V222 L918 198 L944 222 V262 Z"/>' + win(906, 226, 10, 12) + win(922, 226, 10, 12) + '<rect class="w t" x="910" y="244" width="16" height="18"/>';
+    s += '<text x="846" y="40" class="k" text-anchor="middle">' + tr("fogyasztás", "consumption") + '</text><text x="846" y="56" class="mu xs" text-anchor="middle">' + tr("ipar, szolgáltatás, háztartások", "industry, services, households") + "</text>";
+    s += '<circle class="w" cx="840" cy="274" r="9"/><circle class="w" cx="840" cy="289" r="9"/>';
+    s += el("M840 262 V265") + el("M840 298 V" + YB);
     s += "</g>";
     return s;
+  }
+  // ---- nap és szél: hálózatkövető inverter (GFL), a forgás NEM követi a hálózat frekvenciáját (állandó sebességű)
+  function blade3() {
+    var b = '<path class="w bw" d="M-3 -7 C-6 -20 -4 -40 -1 -56 C0 -58 1 -58 1 -56 C4 -40 6 -20 3 -7 Z"/>';
+    return b + '<g transform="rotate(120)">' + b + '</g><g transform="rotate(240)">' + b + "</g>";
   }
   function pvWind() {
-    var x = 560, s = '<g data-p="pv">';
-    s += el("M" + x + " " + YB + " V337") + '<path class="ln" d="M' + x + " 353 V388" + '"/>' + brk(x, 345, "brk-s");
-    s += '<rect class="w" x="' + (x - 40) + '" y="388" width="80" height="52" rx="6"/><path class="ln" d="M' + (x - 28) + " 408 h14 m-14 8 h14 M" + (x - 6) + " 396 v36 M" + (x + 4) + " 414 q5 -10 10 0 t10 0" + '"/>';
-    s += '<text x="' + x + '" y="458" class="mu xs" text-anchor="middle">' + tr("inverter", "inverter") + "</text>";
-    // napelem és szélturbina az inverter alatt
-    s += '<path class="ln" d="M' + (x - 24) + " 440 V478" + '"/><path class="w t" d="M' + (x - 58) + " 478 L" + (x - 8) + " 468 L" + (x + 2) + " 508 L" + (x - 52) + ' 518 Z"/><path class="ln thin" d="M' + (x - 44) + " 481 l8 34 M" + (x - 30) + " 478 l8 34 M" + (x - 54) + " 498 l52 -9" + '"/>';
-    s += '<path class="ln" d="M' + (x + 34) + " 440 V522" + '"/><circle class="w t" cx="' + (x + 34) + '" cy="486" r="3"/><g class="spin" style="transform-origin:' + (x + 34) + "px 486px;--rs:2.4s" + '"><path class="ln" d="M' + (x + 34) + " 486 V452 M" + (x + 34) + " 486 L" + (x + 64) + " 503 M" + (x + 34) + " 486 L" + (x + 4) + ' 503"/></g>';
-    s += '<path class="ref" d="M' + (x - 62) + " " + YB + " V" + 370 + " H" + (x - 40) + '"/><text x="' + (x - 68) + '" y="364" class="mu xs" text-anchor="end">' + tr("hálózati referencia (PLL)", "grid reference (PLL)") + "</text>";
-    s += '<text x="' + x + '" y="552" class="k" text-anchor="middle">' + tr("nap és szél", "solar and wind") + '</text><text x="' + x + '" y="568" class="mu xs" text-anchor="middle">' + tr("hálózatkövető (GFL)", "grid-following (GFL)") + "</text>";
+    var s = '<g data-p="pv">', hx = 318, hy = 126;
+    s += '<path class="ln thin" d="M286 262 H514"/>';
+    // szélturbina: torony, gondola, forgó három lapát
+    s += '<path class="w o" d="M' + (hx - 5) + " " + (hy + 8) + " H" + (hx + 5) + " L" + (hx + 8) + " 262 H" + (hx - 8) + ' Z"/><rect class="w" x="' + (hx - 9) + '" y="' + (hy - 5) + '" width="26" height="12" rx="4"/>';
+    s += '<g class="spin gflrot" style="transform-origin:' + hx + "px " + hy + 'px;--rs:2.6s"><g transform="translate(' + hx + " " + hy + ')">' + blade3() + '</g></g><circle class="w m t" cx="' + hx + '" cy="' + hy + '" r="4"/>';
+    // napelemtáblák
+    [[360, 0], [404, 0]].forEach(function (p) {
+      var x = p[0];
+      s += '<path class="w" d="M' + x + " 236 l36 -9 v26 l-36 9 Z\"/><path class=\"ln thin\" d=\"M" + (x + 12) + " 233 v26 M" + (x + 24) + " 230 v26 M" + x + " 249 l36 -9\"/><path class=\"ln thin\" d=\"M" + (x + 18) + " 250 V262\"/>";
+    });
+    // inverter (egyenirányító + inverter), a turbina generátora is ide csatlakozik
+    s += '<rect class="w" x="458" y="196" width="48" height="62" rx="5"/><path class="ln" d="M466 218 h12 m-12 7 h12 M486 206 v26 M490 224 q4 -8 8 0 t8 0"/><text x="482" y="248" class="mu xs" text-anchor="middle">' + tr("inverter", "inverter") + "</text>";
+    s += '<path class="ln thin dcw" d="M' + hx + " 262 V270 H466 V258" + '"/><path class="ln thin dcw" d="M446 244 H458"/>';
+    s += el("M482 258 V272") + brk(482, 281, "brk-s") + el("M482 290 V" + YB);
+    s += '<path class="ref" d="M510 ' + YB + " V222 H506" + '"/><text x="512" y="284" class="mu xs">' + tr("hálózati referencia (PLL)", "grid reference (PLL)") + "</text>";
+    s += '<text x="400" y="40" class="k" text-anchor="middle">' + tr("nap és szél", "solar and wind") + '</text><text x="400" y="56" class="mu xs" text-anchor="middle">' + tr("hálózatkövető (GFL)", "grid-following (GFL)") + "</text>";
     s += "</g>";
     return s;
   }
+  // ---- akkumulátor + hálózatformáló inverter (GFM): saját feszültség-referencia
   function gfm() {
-    var x = 700, s = '<g data-p="gfm">';
-    s += el("M" + x + " " + YB + " V337") + '<path class="ln" d="M' + x + " 353 V388" + '"/>' + brk(x, 345, "brk-s");
-    s += '<rect class="w" x="' + (x - 40) + '" y="388" width="80" height="52" rx="6"/><path class="ln" d="M' + (x - 28) + " 408 h14 m-14 8 h14 M" + (x - 6) + " 396 v36 M" + (x + 4) + " 414 q5 -10 10 0 t10 0" + '"/>';
-    s += '<rect class="w t" x="' + (x - 22) + '" y="364" width="44" height="18" rx="4"/><path class="ln thin" d="M' + (x - 14) + " 373 q4 -7 7 0 t7 0 t7 0" + '"/><text x="' + (x + 28) + '" y="378" class="mu xs">' + tr("saját referencia", "own reference") + "</text>";
-    s += '<path class="ln" d="M' + x + " 440 V462" + '"/><rect class="w" x="' + (x - 36) + '" y="462" width="72" height="44" rx="5"/><path class="ln" d="M' + (x - 22) + " 484 h11 m-5.5 -5.5 v11 m20 -5.5 h11" + '"/><rect class="w t" x="' + (x + 36) + '" y="476" width="6" height="16" rx="1"/>';
-    s += '<path class="sup" d="M' + (x - 12) + " 388 V" + (YB + 8) + '"/>';
-    s += '<text x="' + x + '" y="552" class="k" text-anchor="middle">' + tr("akkumulátor", "battery") + '</text><text x="' + x + '" y="568" class="mu xs" text-anchor="middle">' + tr("hálózatformáló (GFM)", "grid-forming (GFM)") + "</text>";
-    s += "</g>";
-    return s;
-  }
-  function syncon() {
-    var x = 850, r = 40, s = '<g data-p="syn">';
-    s += el("M" + x + " " + YB + " V337") + '<path class="ln m" d="M' + x + " 353 V" + (420 - r) + '"/>' + brk(x, 345, "brk-s");
-    s += '<circle class="w" cx="' + x + '" cy="420" r="' + r + '"/>' + rotor(x, 420, r, "1.2");
-    s += '<path class="ln m" d="M' + x + " " + (420 + r) + ' V486"/><rect class="w t" x="' + (x - 30) + '" y="486" width="60" height="26" rx="4"/><text x="' + x + '" y="503" class="mu xs" text-anchor="middle">' + tr("gerjesztés", "excitation") + "</text>";
-    s += '<text x="' + x + '" y="552" class="k" text-anchor="middle">' + tr("szinkronkompenzátor", "synchronous condenser") + '</text><text x="' + x + '" y="568" class="mu xs" text-anchor="middle">' + tr("termelés nélkül", "no generation") + "</text>";
+    var s = '<g data-p="gfm">', i;
+    s += '<path class="ln thin" d="M548 262 H714"/>';
+    s += '<rect class="w" x="558" y="196" width="50" height="62" rx="5"/><path class="ln" d="M566 218 h12 m-12 7 h12 M586 206 v26 M590 224 q4 -8 8 0"/><text x="583" y="248" class="mu xs" text-anchor="middle">' + tr("inverter", "inverter") + "</text>";
+    s += '<rect class="w t" x="562" y="152" width="42" height="20" rx="4"/><path class="ln thin" d="M568 162 q4 -8 7 0 t7 0 t7 0"/><text x="612" y="166" class="mu xs">' + tr("saját referencia", "own reference") + "</text>";
+    s += '<path class="ln thin" d="M583 172 V196"/>';
+    s += '<rect class="w o" x="624" y="206" width="86" height="52" rx="4"/>';
+    for (i = 0; i < 6; i++) s += '<rect class="w t" x="' + (630 + i * 13) + '" y="212" width="9" height="40" rx="1"/>';
+    s += '<rect class="w t" x="706" y="224" width="6" height="16" rx="1"/><path class="ln" d="M608 232 H624"/>';
+    s += '<path class="ln thin" d="M629 236 h0"/>';
+    s += el("M583 258 V272") + brk(583, 281, "brk-s") + el("M583 290 V" + YB);
+    s += '<path class="sup" d="M594 262 V' + (YB - 6) + '"/>';
+    s += '<text x="632" y="40" class="k" text-anchor="middle">' + tr("akkumulátor", "battery") + '</text><text x="632" y="56" class="mu xs" text-anchor="middle">' + tr("hálózatformáló (GFM)", "grid-forming (GFM)") + "</text>";
     s += "</g>";
     return s;
   }
   function inertiaSvg() {
-    var s = "", i;
-    s += '<rect class="ground" x="-400" y="600" width="1800" height="400"/><path class="ln thin" d="M-400 600 H1400"/>';
+    var s = "";
+    s += '<rect class="ground" x="-400" y="616" width="1800" height="400"/><path class="ln thin" d="M-400 616 H1400"/>';
     // gyűjtősín
-    s += '<g data-p="bus"><path class="ln bus-ln" d="M60 ' + YB + ' H940"/>' +
-      '<text x="64" y="' + (YB - 10) + '" class="k">' + tr("szinkron hálózat · 50 Hz", "synchronous grid · 50 Hz") + "</text></g>";
-    s += gauge() + loadBlock();
-    // kinetikus energia (a forgórészekből) és gyors pótlás a gyűjtősín felé: csak a megfelelő lépésekben látszik
+    s += '<g data-p="bus"><path class="ln bus-ln" d="M30 ' + YB + ' H970"/>' +
+      '<text x="36" y="' + (YB - 9) + '" class="k">' + tr("szinkron hálózat · 50 Hz", "synchronous grid · 50 Hz") + "</text></g>";
+    s += gauge() + loadBlock() + pvWind() + gfm();
+    // kinetikus energia (a forgórészekből) a gyűjtősín felé: csak a megfelelő lépésekben látszik
     s += '<g class="kin-g">';
-    [110, 410].forEach(function (x) { s += '<path class="kin" d="M' + (x + 24) + " 380 V" + (YB + 10) + '"/>'; });
-    s += '<path class="kin" d="M874 380 V' + (YB + 10) + '"/>';
+    [78, 548, 656, 862].forEach(function (x) { s += '<path class="kin" d="M' + x + " " + (AX - 54) + " V" + (YB + 12) + '"/>'; });
     s += "</g>";
-    s += unit(110, "gas", 40, "1.1", "gas", tr("gázerőmű", "gas-fired plant"), tr("szinkrongép", "synchronous machine"));
-    s += unit(260, "trip", 46, "1.5", "stm", tr("kiesett blokk", "tripped unit"), tr("nagy szinkrongép", "large synchronous machine"), { cls: "gb-el", trip: "−ΔP" });
-    s += unit(410, "hyd", 40, "1.2", "wat", tr("vízerőmű", "hydro plant"), tr("szinkrongép", "synchronous machine"));
-    s += pvWind() + gfm() + syncon();
+    s += gasUnit() + steamUnit() + hydroUnit() + syncon();
     return s;
   }
   var CAM = {
-    all: [30, 45, 920, 570], freq: [90, 70, 320, 198], gens: [30, 250, 520, 322], trip: [70, 280, 380, 236],
-    inv: [430, 245, 532, 330], gfm: [470, 245, 532, 330]
+    all: [10, 6, 980, 608], allR: [-20, -10, 1130, 700], freq: [20, 92, 270, 167], gens: [20, 130, 800, 496], trip: [236, 292, 450, 279],
+    inv: [262, 50, 400, 248], gfm: [400, 140, 600, 372]
   };
 
   // ---------------------------------------------------------------- szövegek és számok
@@ -182,7 +296,7 @@
           "<p>In an electricity system, generation must equal consumption (losses included) at every instant. Their <b>common indicator is frequency</b>: if generation exceeds consumption the synchronous machines speed up and frequency rises; if it falls short they slow down and frequency drops.</p><p>In the continental synchronous area the nominal value is <b>50 Hz</b>: every synchronous machine turns in the same rhythm.</p>"),
         calc: tr("Az ábra a rendszer becsült forgó tömegével számol: <b>E = " + eTxt(st) + "</b>.<small>" + estNote(st) + " E = Σ H · P / LF (ENTSO-E „Inertia and RoCoF”). Elvi séma, nem egy konkrét erőmű rajza.</small>",
           "The drawing uses the estimated rotating mass of the system: <b>E = " + eTxt(st) + "</b>.<small>" + estNote(st) + " E = Σ H · P / LF (ENTSO-E “Inertia and RoCoF”). Schematic principle, not a drawing of a specific plant.</small>") },
-      { id: "mass", cam: "gens", on: ["gas", "trip", "hyd", "syn"],
+      { id: "mass", cam: "gens", on: ["gas", "trip", "hyd"],
         title: tr("A forgórészek mozgási energiát tárolnak", "Rotors store kinetic energy"), kick: tr("Forgó tömeg", "Rotating mass"),
         text: tr("<p>A szinkrongép forgórésze (turbina és generátor) nagy tömegű és gyorsan forog, ezért <b>mozgási energiát</b> tárol. A hálózathoz csatolva a forgórész a hálózat frekvenciáján forog: nem tud a többitől függetlenül gyorsulni vagy lassulni.</p><p>A gép <b>H tehetetlenségi állandója</b> azt adja meg, hány másodpercig fedezné a névleges látszólagos teljesítményét a forgórész mozgási energiájából. A rendszer forgó tömege a bekapcsolt szinkrongépek tárolt energiájának összege.</p>",
           "<p>The rotor of a synchronous machine (turbine and generator) is heavy and spins fast, so it stores <b>kinetic energy</b>. Coupled to the grid, it turns at the grid frequency: it cannot speed up or slow down independently of the others.</p><p>A machine's <b>inertia constant H</b> tells for how many seconds it could supply its rated apparent power from the kinetic energy of its rotor. The rotating mass of the system is the sum of the stored energy of the synchronous machines that are connected.</p>"),
@@ -194,12 +308,12 @@
           "<p>Because of a fault, protection disconnects the unit from the grid. <b>Generation drops abruptly by ΔP</b> while consumption stays the same, so a deficit appears.</p><p>The system covers the deficit in the same instant, because it cannot do otherwise: from the rotors of the other machines. This is physics, not a control action.</p>"),
         calc: tr("A példa-kiesés: <b>ΔP = " + nf(dp, 0) + " MW</b>.<small>A kontinentális Európa referencia-kiesése " + REF_MW + " MW (SO GL). A csúszkával állítható.</small>",
           "The example loss: <b>ΔP = " + nf(dp, 0) + " MW</b>.<small>The reference incident of continental Europe is " + REF_MW + " MW (SO GL). Adjustable with the slider.</small>") },
-      { id: "first", cam: "all", on: ["gas", "hyd", "trip", "bus", "freq", "load"], inset: "curve",
+      { id: "first", cam: "allR", on: ["gas", "hyd", "trip", "bus", "freq", "load"], inset: "curve",
         title: tr("Az első másodpercekben a forgórészek lassulva pótolnak", "In the first seconds the rotors compensate by slowing down"), kick: tr("Az első másodpercek", "The first seconds"),
         text: tr("<p>A többi gép a forgórészében tárolt mozgási energiából adja le a hiányzó teljesítményt, ezért <b>lassul</b>, és vele együtt csökken a frekvencia. Minél nagyobb a forgó tömeg, annál lassabban esik ugyanakkora kiesésnél.</p><p>A kezdeti szakaszban a csökkenés közel egyenletes: <b>df/dt = −ΔP · f₀ / (2 · E)</b>. Ezt a változási sebességet nevezik <b>RoCoF</b>-nak (rate of change of frequency).</p>",
           "<p>The other machines supply the missing power from the kinetic energy stored in their rotors, so they <b>slow down</b> and frequency falls with them. The larger the rotating mass, the slower frequency falls for the same loss.</p><p>In the initial period the fall is almost steady: <b>df/dt = −ΔP · f₀ / (2 · E)</b>. This rate of change is called <b>RoCoF</b> (rate of change of frequency).</p>"),
-        calc: tr("<b>RoCoF = −" + rc + " Hz/s</b>; 2 s után kb. <b>" + f2 + " Hz</b>, a 49,8 Hz-et kb. <b>" + t198 + " s</b> alatt érné el.<small>f = f₀ − RoCoF · t; csillapítatlan kezdeti szakasz a szabályozás és a terhelés frekvenciafüggése nélkül, nem előrejelzés.</small>",
-          "<b>RoCoF = −" + rc + " Hz/s</b>; after 2 s about <b>" + f2 + " Hz</b>, and 49.8 Hz would be reached in about <b>" + t198 + " s</b>.<small>f = f₀ − RoCoF · t; undamped initial period without control action and load frequency dependence, not a forecast.</small>") },
+        calc: tr("<b>RoCoF = −" + rc + " Hz/s</b>; 2 s után kb. <b>" + f2 + " Hz</b>, a 49,8 Hz-et kb. <b>" + t198 + " s</b> alatt érné el.<small>f = f₀ − RoCoF · t; csillapítatlan kezdeti szakasz a szabályozás és a terhelés frekvenciafüggése nélkül, nem előrejelzés. A forgórész lassulása szemléltetésül eltúlzott: a valós fordulatszám-esés 0,8 Hz-nél csak 1,6 %.</small>",
+          "<b>RoCoF = −" + rc + " Hz/s</b>; after 2 s about <b>" + f2 + " Hz</b>, and 49.8 Hz would be reached in about <b>" + t198 + " s</b>.<small>f = f₀ − RoCoF · t; undamped initial period without control action and load frequency dependence, not a forecast. The rotor slowdown is exaggerated for illustration: the real speed drop at 0.8 Hz is only 1.6 %.</small>") },
       { id: "inv", cam: "inv", on: ["pv", "bus"],
         title: tr("A nap- és szélerőmű inverteren át csatlakozik", "Solar and wind connect through an inverter"), kick: tr("Inverteres termelők", "Inverter-based generation"),
         text: tr("<p>A napelem egyenáramot ad, a modern szélturbinák többsége frekvenciaváltón át csatlakozik. Az inverter a hálózat feszültségét <b>követi</b> (hálózatkövető, GFL): a hálózat frekvenciájához szinkronizálja magát, és a kiadott teljesítményt szabályozza.</p><p>A szélturbina forgórésze az inverter mögött elszigetelt, a napelemnek pedig nincs forgórésze, ezért az ilyen termelő <b>nem ad fizikai tehetetlenséget</b>. Gyors teljesítménypótlást az inverter vezérlése adhat, de ezt külön elő kell írni és energiatartalék kell hozzá.</p>",
@@ -218,7 +332,7 @@
           "<p>Inertia only buys time. The frequency containment reserve (<b>FCR</b>) activates in proportion to the frequency deviation: in continental Europe the response is full at a deviation of <b>±200 mHz</b>, within at most <b>" + FCR_SEC + " s</b>. Later automatic and manual reserves restore the frequency to its nominal value.</p><p>If the initial RoCoF is high, frequency can fall deeper before the FCR is fully activated. That is why rotating mass matters.</p>"),
         calc: tr("Önmagában a tehetetlenség 49,8 Hz-ig kb. <b>" + t198 + " s</b>, a megengedett legnagyobb pillanatnyi eltérésig (800 mHz, 49,2 Hz) kb. <b>" + t192 + " s</b> alatt jutna.<small>Idealizált idő FCR és terhelésváltozás nélkül; a valós görbe az FCR miatt laposabb.</small>",
           "Inertia alone would reach 49.8 Hz in about <b>" + t198 + " s</b> and the maximum instantaneous deviation (800 mHz, 49.2 Hz) in about <b>" + t192 + " s</b>.<small>Idealised time without FCR and load response; the real curve is flatter because of the FCR.</small>") },
-      { id: "data", cam: "all", on: ["gas", "trip", "hyd", "syn", "bus", "freq"], inset: "cls",
+      { id: "data", cam: "allR", on: ["gas", "trip", "hyd", "syn", "bus", "freq"], inset: "cls",
         title: tr("Mennyi forgó tömeg van most?", "How much rotating mass is there now?"), kick: tr("Mit mutat az adat", "What the data shows"),
         text: tr("<p>A becslés a tényleges termelésből (ENTSO-E, típusonként) és a típusonkénti átlagos H és LF értékekből készül. A jobb oldali ábra osztályonként mutatja a forgó tömeget.</p><p>Kevesebb bekapcsolt szinkrongépnél ugyanakkora kiesésnél gyorsabban esik a frekvencia. Váltsd át a nézetet az ablak legkisebb értékére, és nézd meg a RoCoF-ot.</p>",
           "<p>The estimate is built from actual generation (ENTSO-E, by type) and plant-type average H and LF values. The chart on the right shows the rotating mass by class.</p><p>With fewer synchronous machines connected, frequency falls faster for the same loss. Switch the view to the minimum of the window and compare the RoCoF.</p>"),
@@ -270,6 +384,44 @@
     return "<h4>" + tr("Becsült forgó tömeg osztályonként (GWs)", "Estimated rotating mass by class (GWs)") + '</h4><svg viewBox="0 0 250 ' + (y + 4) + '">' + s + "</svg>";
   }
 
+  // A szinkrongépek forgása a hálózat frekvenciáját követi: a kiesés után (a mutatóval azonos, 6 s-os felgyorsított ciklusban) lassulnak, és a pótlás után visszagyorsulnak.
+  // A lassulás látványosan nagyított (valóságban a 0,8 Hz is csak 1,6 % fordulatszám-csökkenés); az inverteres szélturbina forgása nem követi a hálózatot.
+  var DRV_PERIOD = 6000, DRV_SLOW = { sync: ["gas", "hyd", "syn"], trip: ["trip"] };
+  function drvShape(t) { return t < 0.55 ? Math.pow(t / 0.55, 2) : t < 0.92 ? 1 : 1 - (t - 0.92) / 0.08; }
+  function drive(svg, drop) {
+    var d = svg.__gfdrv;
+    if (!d) d = svg.__gfdrv = { raf: 0, list: null, drop: 0, slowed: false };
+    d.drop = drop; d.list = null;
+    if (d.raf || !svg.getAnimations) return;
+    function collect() {
+      var out = [];
+      svg.getAnimations({ subtree: true }).forEach(function (a) {
+        var tg = a.effect && a.effect.target, g = tg && tg.closest && tg.closest("[data-p]"), id = g && g.getAttribute("data-p"), nm = a.animationName;
+        if (nm !== "tr-side" && nm !== "tr-sidex" && nm !== "tr-rp") return;
+        if (DRV_SLOW.sync.indexOf(id) >= 0) out.push([a, "sync"]); else if (DRV_SLOW.trip.indexOf(id) >= 0) out.push([a, "trip"]);
+      });
+      return out;
+    }
+    function setRate(a, r) { if (a.updatePlaybackRate) a.updatePlaybackRate(r); else a.playbackRate = r; }
+    function tick() {
+      if (!svg.isConnected) { d.raf = 0; return; }
+      d.raf = requestAnimationFrame(tick);
+      var root = svg.closest && svg.closest(".tr");
+      if (root && root.classList.contains("paused")) return;
+      var run = /(^|\s)s[4567](\s|$)/.test(svg.getAttribute("class") || "");
+      if (!run && !d.slowed) return;
+      if (!d.list) d.list = collect();
+      var f = 0, k = d.drop;
+      if (run) {
+        var nd = svg.querySelector(".needle"), an = nd && nd.getAnimations && nd.getAnimations()[0], ct = an && an.currentTime;
+        f = typeof ct === "number" ? drvShape((ct % DRV_PERIOD) / DRV_PERIOD) : 0;
+      }
+      var slow = (0.1 + 0.4 * clamp(k / MAX_DEV, 0, 1)) * f;
+      d.list.forEach(function (e) { setRate(e[0], 1 - slow * (e[1] === "trip" ? 0.4 : 1)); });
+      d.slowed = run;
+    }
+    d.raf = requestAnimationFrame(tick);
+  }
   // A mutató végállása (felgyorsított időben, legfeljebb 10 s eséssel) és a RoCoF-felirat a csúszkától és a változattól függ
   function apply(st, c) {
     var p = T.inertiaPhysics(eOf(st), st.v), svg = c.svg;
@@ -277,6 +429,7 @@
     var drop = Math.min(MAX_DEV, p.rocof * 10), ang = -drop / 1.0 * 60;
     svg.style.setProperty("--fa", ang.toFixed(1) + "deg");
     var lab = svg.querySelector('[data-k="rc"]'); if (lab) lab.textContent = "RoCoF −" + nf(p.rocof, 3) + " Hz/s";
+    drive(svg, drop);
   }
 
   T.register("inertia", {
