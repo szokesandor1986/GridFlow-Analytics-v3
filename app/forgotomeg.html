@@ -793,10 +793,12 @@ ul.lim li{margin:3px 0}
       keys.slice().reverse().forEach((k) => chip(mc, GFHist.label("m", k), S.zmonth === k, () => { S.zmonth = k; renderZones(); }));
       const rows = tiers.map(([z, t]) => { const i = t ? t.keys.indexOf(S.zmonth) : -1, s = i >= 0 && t.series.total ? t.series.total.avg[i] : null; return { code: z, name: zname(z), v: typeof s === "number" ? s : null }; });
       const zr = GI.zoneRows(rows), mx = zr.rows.length ? zr.rows[0].v : 1;
+      const curKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit" }).format(new Date()).slice(0, 7);
+      const ongoing = S.zmonth === curKey ? '<p class="note"><b>' + tr("Folyamatban lévő hónap:", "Month in progress:") + "</b> " + tr("az érték az eddig eltelt órák átlaga (legalább 70 % lefedettséggel), nem a teljes hónapé.", "the value is the average of the hours elapsed so far (at least 70 % coverage), not of the full month.") + "</p>" : "";
       body.innerHTML = '<div class="gqrow" style="margin-bottom:8px">' + GFQ.chipHTML("estimated", source(), GFHist.label("m", S.zmonth)) + "</div>" +
         zr.rows.map((r) => '<div class="zr' + (r.code === 'HU' ? ' me' : '') + '"><span>' + esc(r.name) + (!NORD_Z.includes(r.code) && !CE_CORE.includes(r.code) ? " <small>(nem törzszóna)</small>" : "") + '</span><span class="bar" aria-hidden="true"><i style="width:' + (100 * r.v / mx).toFixed(1) + '%"></i></span><span class="num">' + nf(r.v, 1) + ' GWs</span><span class="num">' + nf(r.share, 0) + " %</span></div>").join("") +
         (zr.rows.some((r) => r.code === 'HU') ? '<p class="note">' + tr('Magyarország a rangsorban: ', 'Hungary in the ranking: ') + (zr.rows.findIndex((r) => r.code === 'HU') + 1) + '/' + zr.rows.length + tr('. hely (kiemelve).', ' (highlighted).') + '</p>' : '') +
-        (zr.total != null ? '<p class="note">A közölt zónák átlagainak összege: ' + nf(zr.total, 0) + " GWs; a részarány ehhez viszonyít.</p>" : "") +
+        ongoing + (zr.total != null ? '<p class="note">A közölt zónák átlagainak összege: ' + nf(zr.total, 0) + " GWs; a részarány ehhez viszonyít.</p>" : "") +
         (zr.missing.length ? '<p class="note"><b>' + tr("Ebben a hónapban nincs érvényes adat:", "No valid data this month:") + '</b> ' + zr.missing.map((r) => esc(r.name)).join(", ") + ". Ezek nem nullával szerepelnek, hanem hiányoznak; ha törzszóna hiányzik, a területi érték is üres marad.</p>" : "");
     } catch (err) { body.innerHTML = '<div class="nodata">A zónák adata nem tölthető be: ' + esc(err.message) + "</div>"; }
   }

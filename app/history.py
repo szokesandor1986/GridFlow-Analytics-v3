@@ -36,6 +36,10 @@ from production_types import HYDRO, LEGACY_HYDRO, conflicts_of, normalize_hydro_
 BUD = "Europe/Budapest"
 # A magyar ár összehasonlítása: a collector.EUROPE_ZONES zónái (ha egy zónára nincs adat, kimarad).
 ZONES = list(col.EUROPE_CORE)
+# Az északi és balti országok és az ír zóna országszinten (a collector.ZONE_GROUPS tagzónáit a kliens összevonja), meg Ukrajna: ezeknek a 12 havi
+# térképmutatóhoz is kell havi ár. A lassú Balkán-zónák (ME, MK, AL, XK) szándékosan kimaradnak: az időkeretet és a lezárt éveket rontanák.
+HIST_EXTRA = ["DK", "NO", "SE", "FI", "EE", "LV", "LT", "IE", "UA"]
+ZONES += [z for z in HIST_EXTRA if z not in ZONES]
 LDC_Q = list(range(100, -1, -5))        # terhelési tartamgörbe: 100%, 95% ... 0% kvantilis (csúcstól a minimumig)
 SCHEMA = 1
 
@@ -243,20 +247,49 @@ def snapshot(hist, now, errors, missing=()):
     out["source"] = "ENTSO-E Transparency Platform"
     out["demo"] = False
     out["zones"] = ZONES
-    out["names"] = col.EUROPE_CORE
+    out["names"] = {z: col.EUROPE_ZONES.get(z, z) for z in ZONES}
     out["errors"] = list(errors)
     out["missing"] = list(missing)
     out["co2"] = {"factors": col.CO2_FACTORS, "source": col.CO2_SOURCE}
     return out
 
 
+def stamp_zones(annual, zones):
+    """Az évek annual-rekordjára ráírja, mely zónákkal töltöttük le (ahol még nincs jelölés): így egy későbbi zónabővítés után
+    pontosan az látszik, melyik lezárt évből hiányzik az új zóna, akkor is, ha a history.json zones-listája közben már bővült."""
+    out = {k: dict(v) for k, v in (annual or {}).items()}
+    if zones:
+        for a in out.values():
+            a.setdefault("zones", list(zones))
+    return out
+
+
+def todo_stale(existing, now, from_year=2019, years=None):
+    """A zónabővítés miatt újra letöltendő, egyébként lezárt évek (nem lezártnak jelöljük őket, amíg az új zónák meg nem érkeznek)."""
+    existing = existing or {}
+    done = set(existing.get("years_complete", []))
+    ann = stamp_zones(existing.get("annual"), existing.get("zones"))
+    out = set()
+    for y in (list(years) if years else range(from_year, now.tz_convert(BUD).year + 1)):
+        had = (ann.get(str(y)) or {}).get("zones") or existing.get("zones")
+        if y in done and had and set(ZONES) - set(had):
+            out.add(y)
+    return out
+
+
 def years_todo(existing, now, from_year=2019, years=None):
     """Mely éveket kell (újra) letölteni: ami nincs hiánytalanul meg, és mindig a folyó év.
-    A "years_done" régi kulcsot nem vesszük figyelembe, mert az korábban hiányos évet is lezártnak jelölhetett."""
+    A "years_done" régi kulcsot nem vesszük figyelembe, mert az korábban hiányos évet is lezártnak jelölhetett.
+    Lezárt évet is újra kell, ha a zónalistát azóta bővítettük (az évhez tartozó "zones" jelölésből hiányzik egy zóna)."""
     this_year = now.tz_convert(BUD).year
-    done = set((existing or {}).get("years_complete", []))
+    existing = existing or {}
+    done = set(existing.get("years_complete", []))
+    ann = stamp_zones(existing.get("annual"), existing.get("zones"))
+    def stale(y):
+        had = (ann.get(str(y)) or {}).get("zones") or existing.get("zones")
+        return bool(had) and bool(set(ZONES) - set(had))
     pool = list(years) if years else range(from_year, this_year + 1)
-    return sorted({y for y in pool if y not in done or y == this_year}, reverse=True)
+    return sorted({y for y in pool if y not in done or y == this_year or stale(y)}, reverse=True)
 
 
 def plan_groups(existing, now, per_group=2, from_year=2019):
@@ -269,8 +302,8 @@ def collect_history(client, now=None, from_year=2019, existing=None, budget_s=15
     now = now or pd.Timestamp.now(tz="UTC")
     existing = existing or {}
     hist = {
-        "schema": SCHEMA, "months": dict(existing.get("months", {})), "annual": dict(existing.get("annual", {})),
-        "years_done": [y for y in existing.get("years_complete", [])],
+        "schema": SCHEMA, "months": dict(existing.get("months", {})), "annual": stamp_zones(existing.get("annual"), existing.get("zones")),
+        "years_done": [y for y in existing.get("years_complete", []) if y not in todo_stale(existing, now, from_year, years)],
     }
     this_year = now.tz_convert(BUD).year
     # A lezárt évet február 1-ig még újra letöltjük (utólagos adatjavítások); a folyó évet mindig.
@@ -327,6 +360,7 @@ def collect_history(client, now=None, from_year=2019, existing=None, budget_s=15
             hist["months"][k] = r
         ldc = ldc_of(raw["load"])
         a = hist["annual"].setdefault(str(y), {})
+        a["zones"] = list(ZONES)
         if ldc:
             a["ldc"] = ldc
             a["ldc_partial"] = y >= this_year
@@ -362,7 +396,7 @@ def merge_parts(base, parts, now=None):
     now = now or pd.Timestamp.now(tz="UTC")
     hist = {
         "schema": SCHEMA, "months": dict(base.get("months", {})),
-        "annual": {k: dict(v) for k, v in base.get("annual", {}).items()},
+        "annual": stamp_zones(base.get("annual"), base.get("zones")),
         "years_done": [y for y in base.get("years_complete", [])],
     }
     errors, missing, notes = [], [], []
