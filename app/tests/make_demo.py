@@ -68,7 +68,7 @@ hspec = importlib.util.spec_from_file_location("history", ROOT / "history.py")
 hist = importlib.util.module_from_spec(hspec)
 hspec.loader.exec_module(hist)
 from fake_history_client import FakeHistoryClient  # noqa: E402
-h = hist.collect_history(FakeHistoryClient(NOW), now=NOW, from_year=2019, workers=8)
+h = hist.collect_history(FakeHistoryClient(NOW, missing_physical_borders=()), now=NOW, from_year=2019, workers=8)   # mind a hét határ (az országos nettó import csak így számolható)
 h["demo"] = True
 h["source"] = "DEMO – szintetikus adat, nem valós mérés"
 col.write_json(str(ROOT / "demo-history.json"), h)

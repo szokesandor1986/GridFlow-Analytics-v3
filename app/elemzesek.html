@@ -27,7 +27,7 @@
   <div id="feat"></div>
   <div class="ap-row" id="prev"></div>
   <section class="ap-more" id="more" hidden></section>
-  <noscript><section class="sec"><h2>Elemzések</h2><ul><li><a href="adatelemzesek/napenergia-es-arak.html">Napenergia, maradék terhelés és árak</a></li><li><a href="adatelemzesek/importfuggoseg-2020-2026.html">Magyarország importfüggősége</a></li><li><a href="adatelemzesek/nap-es-szel.html">A nap és a szél szerepe a rendszerben</a></li><li><a href="adatelemzesek/termelesi-mix-2020-2026.html">A termelési mix változása 2020–2026</a></li><li><a href="adatelemzesek/arak-europaban.html">Árak Európában: a magyar felár zónánként</a></li></ul><p>Az ábrák megjelenítéséhez JavaScript kell.</p></section></noscript>
+  <noscript><section class="sec"><h2>Elemzések</h2><ul><li><a href="adatelemzesek/napenergia-es-arak.html">Napenergia, maradék terhelés és árak</a></li><li><a href="adatelemzesek/importfuggoseg-2020-2026.html">Magyarország importfüggősége</a></li><li><a href="adatelemzesek/nap-es-szel.html">A nap és a szél szerepe a rendszerben</a></li><li><a href="adatelemzesek/termelesi-mix-2020-2026.html">A termelési mix változása 2020–2026</a></li><li><a href="adatelemzesek/arak-europaban.html">Árak Európában: a magyar felár zónánként</a></li><li><a href="adatelemzesek/energiamerleg-es-nap.html">Energiamérleg és nap: honnan jön a villamos energia, és mikor lesz negatív ár</a></li></ul><p>Az ábrák megjelenítéséhez JavaScript kell.</p></section></noscript>
   <section class="an-src">
     <h2>Hogyan készülnek az elemzések?</h2>
     <p>Az elemzések a lezárt hónapok ENTSO-E adataiból épülnek; a folyamatban lévő hónap nem kerül bele. Minden ábra mellett látszik az időszak, az adatok állása és a mért vagy számított jelleg. A számítások leírása a <a href="modszertan.html">Módszertanban</a> olvasható, az alapadatok a <a href="historikus.html">Historikus adatok</a> oldalon böngészhetők.</p>
@@ -45,7 +45,8 @@
     imp: "adatelemzesek/importfuggoseg-2020-2026.html",
     mix: "adatelemzesek/termelesi-mix-2020-2026.html",
     sw: "adatelemzesek/nap-es-szel.html",
-    eur: "adatelemzesek/arak-europaban.html"
+    eur: "adatelemzesek/arak-europaban.html",
+    bal: "adatelemzesek/energiamerleg-es-nap.html"
   };
   function suffix() { return demo ? "?demo=1" : ""; }
   function chips(kinds) { return kinds.map(function (k) { return GFQ.chipHTML(k, "", ""); }).join(" "); }
@@ -124,6 +125,20 @@
       } };
   }
 
+  // ---- F: energiamérleg és nap (előnézet: negatív árú órák havonta; a mérleg maga az elemzés oldalán van)
+  function bal(H, through) {
+    var title = "Honnan jön a magyar villamos energia, és mikor lesz a napból negatív ár?";
+    var win = A.closed(H).filter(function (m) { return m.price && m.price.neg_h != null; }).slice(-12);
+    if (win.length < 12) return { html: empty(title, "Legalább 12 lezárt hónap negatívár-óraszáma kell az előnézethez."), draw: null };
+    var n = win.reduce(function (a, m) { return a + m.price.neg_h; }, 0);
+    var sum = "Az utolsó 12 lezárt hónapban " + nf(n, 0) + " órában volt negatív a magyar day-ahead ár. Az elemzés a 12 hónapos energiamérleget és a napelemes termelés összefüggését mutatja.";
+    var k = win[0].k.replace("-", ". ") + ". – " + win[win.length - 1].k.replace("-", ". ") + ".";
+    return { html: '<div class="ap-prev"><p class="ap-cat">Energiamérleg és nap</p><h3><a href="' + PAGES.bal + suffix() + '">' + esc(title) + "</a></h3><p>" + esc(sum) + '</p><div class="ap-k"><span class="ap-kn">' + nf(n, 0) + ' óra</span><span class="ap-kl">negatív day-ahead árú óra, utolsó 12 hónap</span></div><div class="chart ap-chart" id="pvF"></div>' + meta(k, through, ["measured", "calculated"]) + '<a class="ap-go" href="' + PAGES.bal + suffix() + '">Teljes elemzés →</a></div>',
+      draw: function () {
+        GFChart.bars($("pvF"), { labels: win.map(function (m) { return m.k.slice(2).replace("-", "/"); }), series: [{ id: "n", label: "Negatív árú órák", values: win.map(function (m) { return m.price.neg_h; }), color: "var(--c2)" }], unit: "óra", dec: 0, height: 150, title: "Negatív árú órák havonta" });
+      } };
+  }
+
   function start() {
     if (!window.GFAn || !window.GFChart || !window.GFQ || !window.GFPub) { setTimeout(start, 20); return; }
     A = window.GFAn;
@@ -140,9 +155,9 @@
       var H = r.H, through = A.through(H);
       GF.banners($("banners"), { demo: demo || !!(H && H.demo), generatedUtc: H.generated_utc, staleHours: 24 * 45, what: "a havi adatok", demoText: "A kitalált minta csak az oldal működését mutatja." });
       $("meta").innerHTML = "<span>Adatok állása: <b>" + esc(through ? A.monthLong(through) : "nincs adat") + "</b> (az utolsó lezárt hónap)</span><span>Forrás: ENTSO-E Transparency Platform</span>";
-      var a = solar(H, through), b = imp(H, through), c = mix(H, through), d = sw(H, through), e = eur(H, through);
-      $("feat").innerHTML = a.html; $("prev").innerHTML = b.html + c.html + d.html + e.html;
-      [a, b, c, d, e].forEach(function (x) { if (x.draw) try { x.draw(); } catch (e) { /* az előnézet hibája nem akadályozza a többit */ } });
+      var a = solar(H, through), b = imp(H, through), c = mix(H, through), d = sw(H, through), e = eur(H, through), f = bal(H, through);
+      $("feat").innerHTML = a.html; $("prev").innerHTML = b.html + c.html + d.html + e.html + f.html;
+      [a, b, c, d, e, f].forEach(function (x) { if (x.draw) try { x.draw(); } catch (e) { /* az előnézet hibája nem akadályozza a többit */ } });
     }
     // További (korábbi, statikus) elemzések: csak a nem üres kategóriák, és csak azok, amelyeket az új oldalak nem váltanak ki
     var SUP = { "importfuggoseg": 1, "termelesi-mix": 1, "napenergia-es-esti-rampa": 1 };

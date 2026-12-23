@@ -417,6 +417,8 @@ D = r"""
 
 E = io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "adatelemzesek_ar_eu.js"), encoding="utf-8").read()
 
+M = io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "adatelemzesek_merleg.js"), encoding="utf-8").read()
+
 PAGES = [
     dict(file="napenergia-es-arak.html", topic="Napenergia és árak", title="Mit tesz a napenergia a délutáni maradék terheléssel és az árakkal?",
          lead="Hogyan nő a naperőművi termelés, mi történik a maradék terheléssel és az esti felfutással, és hogyan követi mindezt a HUPX day-ahead ár, a negatív árú órák és a határkeresztező import.",
@@ -438,6 +440,10 @@ PAGES = [
          lead="A magyar day-ahead ár összevetése a szomszédos és a távolabbi európai zónákéval: az utolsó 12 hónap átlaga, a havi magyar felár hőtérképe és az árak együttmozgása.",
          desc="A magyar és az európai day-ahead villamosenergia-árak összevetése zónánként: átlagár, havi felár és árkapcsolat, ENTSO-E adatból.",
          extra="", js=E),
+    dict(file="energiamerleg-es-nap.html", topic="Energiamérleg és nap", title="Honnan jön a magyar villamos energia, és mikor lesz a napból negatív ár?",
+         lead="A hazai termelés, az import és a fogyasztás 12 hónapos energiamérlege (Sankey-diagram), és a napelemes termelés összefüggése a negatív árú órák számával.",
+         desc="A magyar villamosenergia-rendszer 12 hónapos energiamérlege és a napelemes termelés kapcsolata a negatív day-ahead árú órákkal, ENTSO-E adatból.",
+         extra='<script src="../assets/gfsankey.js" defer></script>\n', js=M),
 ]
 
 def main():

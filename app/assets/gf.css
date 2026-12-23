@@ -851,3 +851,14 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 @media (max-width:520px){.pl-sl output{min-width:72px}.pl-ct th{padding-right:8px}}
 /* Olvashatóság: a böngésző alapértelmezett kisbetűs elemei (small, sub) ne menjenek 11,5 px alá */
 small,sub{font-size:max(.83em,11.5px)}
+/* Energiamérleg (Sankey): Rendszerkép és elemzések */
+.sk-svg{display:block;width:100%;max-width:1100px;height:auto;margin:6px auto 0}
+.sk-link{fill:none;opacity:.4;transition:opacity .2s}
+.sk-hl .sk-link{opacity:.1}.sk-hl .sk-link.sk-on{opacity:.8}
+.sk-t{fill:var(--ink);font:500 13.5px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.sk-v{font-weight:700;font-variant-numeric:tabular-nums}
+.sk-bar{rx:2}
+.sk-mid{fill:var(--ink2);opacity:.5}
+.sk-midt{fill:var(--ink2);font:700 12px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.03em}
+.sk-node{cursor:default;outline:none}.sk-node:focus-visible .sk-bar{stroke:var(--ink);stroke-width:2}
+.sk-node:hover .sk-t,.sk-node:focus .sk-t{text-decoration:underline}

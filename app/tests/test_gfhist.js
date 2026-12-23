@@ -135,8 +135,11 @@ const rd = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
   same(H.tiersOf("HU", "load"), ["m", "y"]);
   assert.ok(!H.hasHourly("HU", "load"));
   assert.ok(H.zones().includes("AT") && H.cats("AT").join() === "price_da", H.cats("AT"));
-  assert.ok(!H.avail("HU", "flow_physical").series.includes("UA"));
   const hist = rd("demo-history.json");
+  // csak azok a határok szerepelnek a havi tartalékban, amelyek a history.json-ban vannak (a demóban mind a hét)
+  const inData = [...new Set(Object.values(hist.months).flatMap((m) => Object.keys(m.border || {})))].sort();
+  same([...H.avail("HU", "flow_physical").series].sort(), inData);
+  assert.ok(!H.avail("HU", "flow_physical").series.includes("BG"));
   const g = await H.query({ zone: "HU", cat: "generation", res: "m", from: "2025-01-01", to: "2025-12-31", series: ["solar"] });
   assert.strictEqual(g.keys.length, 12);
   const hrs = g.h[6];                                       // július: 744 óra
