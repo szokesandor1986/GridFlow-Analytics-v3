@@ -1,7 +1,7 @@
 /* GridFlow – kép készítése és megosztás előkészítése (global GFShare).
    Minden fejezet fejlécében egy kis fényképezőgép-gomb. Kattintásra a fejezet látható felső része 1920×1080 px-es PNG-vé készül
    (GridFlow-arculat, adatforrás, készítő, időpont feliratokkal), előnézettel, szerkeszthető posztszöveggel, letöltéssel és
-   a LinkedIn szerkesztőjének megnyitásával. SEMMI nem megy ki automatikusan: a képet a felhasználó tölti le és csatolja, a posztot
+   a LinkedIn szerkesztőjének megnyitásával, SVG-exporttal, hivatkozásmásolással és másodlagos Reddit-hivatkozással. SEMMI nem megy ki automatikusan: a képet a felhasználó tölti le és csatolja, a posztot
    a felhasználó küldi el. Nincs külső erőforrás, token vagy bejelentkezés.
    A kép előállítása: a fejezet DOM-jának másolata (számított stílusokkal) egy SVG foreignObject-be kerül, ezt rajzoljuk vászonra.
    Ismert korlát: a WebKit (Safari, iOS) a foreignObject-es képet „szennyezettnek” tekinti, ott a PNG nem készíthető. */
@@ -11,7 +11,8 @@
   var CFG = {
     creator: "Szőke Sándor",
     site: "szokesandor1986.github.io/GridFlow-Analytics-v3",
-    linkedinShare: "https://www.linkedin.com/feed/?shareActive=true&text="
+    linkedinShare: "https://www.linkedin.com/feed/?shareActive=true&text=",
+    redditSubmit: "https://www.reddit.com/submit?"
   };
   var SRC = {
     most: ["ENTSO-E Transparency Platform, HUPX, Open-Meteo", "ENTSO-E Transparency Platform, HUPX, Open-Meteo"],
@@ -53,6 +54,25 @@
     return head + "\n\n" + (en ? "Live view: " : "Élő nézet: ") + o.url + "\n" + (en ? "Source: " : "Adatforrás: ") + o.source + "\n\n" + HASHTAGS;
   }
   function linkedinHref(text) { return CFG.linkedinShare + encodeURIComponent(text); }
+  function redditHref(url, title) { return CFG.redditSubmit + "url=" + encodeURIComponent(url) + "&title=" + encodeURIComponent(title); }   // másodlagos: hivatkozásos poszt, kép nélkül
+  function fileBase(id, d) { return "gridflow-" + id + "-" + d.toISOString().slice(0, 10); }
+  // Vektoros export: a GridFlow-sáv és a láblécfelirat valódi SVG-szöveg, a fejezet tartalma beágyazott (foreignObject-es) kép.
+  // o: {pal, reg, title, lines, byLine, metaLine, contentB64}
+  function svgDoc(o) {
+    var p = o.pal, r = o.reg, w = r.W, h = r.H, f = "-apple-system,Segoe UI,Roboto,Inter,system-ui,sans-serif", y = h - r.bot + 34, t = "", i;
+    function tx(x, yy, anchor, size, weight, fill, str) { return '<text x="' + x + '" y="' + yy + '" text-anchor="' + anchor + '" font-size="' + size + '" font-weight="' + weight + '" fill="' + fill + '">' + esc(str) + "</text>"; }
+    for (i = 0; i < o.lines.length; i++) t += tx(PAD, y + i * 23, "start", 17, 400, p.muted, o.lines[i]);
+    if (!r.portrait) t += tx(w - PAD, y, "end", 17, 600, p.ink2, o.byLine) + tx(w - PAD, y + 23, "end", 17, 400, p.muted, o.metaLine);
+    else { y += o.lines.length * 23 + 4; t += tx(PAD, y, "start", 17, 600, p.ink2, o.byLine) + tx(PAD, y + 23, "start", 17, 400, p.muted, o.metaLine); }
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" font-family="' + f + '">' +
+      "<title>" + esc(o.title) + " – GridFlow Analytics</title>" +
+      '<rect width="' + w + '" height="' + h + '" fill="' + p.bg + '"/>' +
+      '<image x="' + PAD + '" y="' + TOP + '" width="' + r.aw + '" height="' + r.ah + '" xlink:href="data:image/svg+xml;base64,' + o.contentB64 + '"/>' +
+      '<rect x="' + PAD + '" y="24" width="44" height="44" rx="11" fill="none" stroke="' + p.amber + '" stroke-width="3"/>' + tx(PAD + 22, 54, "middle", 19, 700, p.amber, "GF") +
+      tx(PAD + 62, 46, "start", 28, 700, p.ink, "GridFlow Analytics") + tx(PAD + 62, 68, "start", 16, 400, p.muted, "Safety first. Power always.") +
+      tx(w - PAD, 55, "end", 22, 600, p.ink2, o.title) +
+      '<line x1="' + PAD + '" y1="' + (h - r.bot + 6) + '" x2="' + (w - PAD) + '" y2="' + (h - r.bot + 6) + '" stroke="' + p.grid + '" stroke-width="2"/>' + t + "</svg>\n";
+  }
   // A vászon mérete és tartalmi területe. Keskeny (telefonos) szakaszból álló kép 4:5 álló kép (1080×1350), különben 16:9 (1920×1080).
   function region(secWidth) {
     var por = secWidth < 700, w = por ? 1080 : W, h = por ? 1350 : H, bot = por ? 138 : BOT;
@@ -173,6 +193,7 @@
     // lábléc sáv
     g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = p.muted; g.font = "400 17px " + font;
     var y = h - r.bot + 34, lines;
+    c.gfLines = fit(g, ctxInfo.sourceLine, w - 2 * PAD - (r.portrait ? 0 : 620)).slice(0, 2);
     if (!r.portrait) {
       lines = fit(g, ctxInfo.sourceLine, w - 2 * PAD - 620).slice(0, 2);
       lines.forEach(function (ln, i) { g.fillText(ln, PAD, y + i * 23); });
@@ -194,13 +215,14 @@
     var max = Math.max(0, Math.round(sec.getBoundingClientRect().height) - reg.cssH), off = Math.min(Math.max(0, (offset == null ? defaultOffset(sec) : offset) | 0), max);
     var svg = renderRegion(sec, width, p.bg, off, reg.cssH), d = new Date();
     return loadImage(svg).then(function (im) {
-      var canvas = compose(im, {
+      var info = {
         pal: p, reg: reg, title: h2 ? h2.textContent.trim() : id,
         sourceLine: tr("Adatforrás: ", "Source: ") + source(id, l),
         byLine: tr("Készítette: ", "By ") + CFG.creator,
         metaLine: stamp(d) + " (" + tr("budapesti idő", "Budapest time") + ") · " + CFG.site
-      });
-      return { canvas: canvas, max: max, offset: off, title: h2 ? h2.textContent.trim() : id, sub: sub ? sub.textContent.trim() : "", id: id };
+      }, canvas = compose(im, info);
+      return { canvas: canvas, max: max, offset: off, title: info.title, sub: sub ? sub.textContent.trim() : "", id: id, date: d,
+        svg: function () { return svgDoc({ pal: p, reg: reg, title: info.title, lines: canvas.gfLines, byLine: info.byLine, metaLine: info.metaLine, contentB64: btoa(unescape(encodeURIComponent(svg))) }); } };
     });
   }
 
@@ -219,7 +241,7 @@
     if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   }
-  function fileName(id) { return "gridflow-" + id + "-" + new Date().toISOString().slice(0, 10) + ".png"; }
+  function fileName(id) { return fileBase(id, new Date()) + ".png"; }
   function open(sec, btn) {
     close(); lastFocus = btn;
     var l = lang();
@@ -232,25 +254,29 @@
       '<textarea id="gfshTxt" rows="6"></textarea>' +
       '<div class="gfsh-bt"><button type="button" class="gfsh-p" data-act="dl" disabled>' + esc(tr("PNG letöltése", "Download PNG")) + '</button>' +
       '<a class="gfsh-b" data-act="li" target="_blank" rel="noopener noreferrer">' + esc(tr("LinkedIn megnyitása", "Open LinkedIn")) + '</a>' +
+      '<button type="button" class="gfsh-b" data-act="svg" disabled>' + esc(tr("SVG letöltése", "Download SVG")) + '</button>' +
       '<button type="button" class="gfsh-b" data-act="copy">' + esc(tr("Szöveg másolása", "Copy text")) + '</button>' +
+      '<button type="button" class="gfsh-b" data-act="link">' + esc(tr("Hivatkozás másolása", "Copy link")) + '</button>' +
+      '<a class="gfsh-b" data-act="rd" target="_blank" rel="noopener noreferrer">' + esc(tr("Reddit (hivatkozás)", "Reddit (link)")) + '</a>' +
       '<button type="button" class="gfsh-b" data-act="share" hidden>' + esc(tr("Megosztás…", "Share…")) + '</button></div>' +
       '<p class="gfsh-note" role="status"></p>' +
       '<p class="gfsh-hint">' + esc(tr("Nincs automatikus közzététel: töltsd le a képet, a LinkedIn szerkesztőjében csatold (kép ikon), és te küldöd el a posztot. Céges oldalon a „Közzététel mint” menüben válaszd ki az oldalt.", "Nothing is published automatically: download the image, attach it in the LinkedIn editor (image icon) and you send the post yourself. For a company page, pick the page in the “Post as” menu.")) + '</p>' +
       '</div>');
     document.body.appendChild(dlg); document.addEventListener("keydown", onKey, true);
     dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
-    var ta = dlg.querySelector("textarea"), note = dlg.querySelector(".gfsh-note"), range = dlg.querySelector("input"), li = dlg.querySelector('[data-act="li"]');
+    var ta = dlg.querySelector("textarea"), note = dlg.querySelector(".gfsh-note"), range = dlg.querySelector("input"), li = dlg.querySelector('[data-act="li"]'), rd = dlg.querySelector('[data-act="rd"]'), plink = permalink(location.href, sec.id);
     dlg.querySelector('[data-act="close"]').focus();
     function say(t) { note.textContent = t; }
     function refreshLi() { li.setAttribute("href", linkedinHref(ta.value)); }
+    function clip(txt, ok, manual) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { say(ok); }, function () { say(manual + " " + txt); }); }
     function render(offset) {
-      var dl = dlg && dlg.querySelector('[data-act="dl"]'); if (dl) dl.disabled = true;
+      var dl = dlg && dlg.querySelector('[data-act="dl"]'), sv = dlg && dlg.querySelector('[data-act="svg"]'); if (dl) dl.disabled = true; if (sv) sv.disabled = true;
       return build(sec, offset).then(function (r) {
         if (!dlg) return; cur = r;
         var pv = dlg.querySelector(".gfsh-pv"), url = r.canvas.toDataURL("image/png");   // szennyezett vászonnál itt kivétel
         pv.innerHTML = ""; pv.appendChild(el("img", { src: url, alt: tr("A kész kép előnézete: ", "Preview of the finished image: ") + r.title }));
         range.max = r.max; range.value = r.offset; dlg.querySelector(".gfsh-off").hidden = r.max < 40;
-        dl.disabled = false; say("");
+        dl.disabled = false; sv.disabled = false; say("");
       }).catch(function () {
         if (!dlg) return;
         dlg.querySelector(".gfsh-pv").innerHTML = '<p class="gfsh-wait">' + esc(tr("A kép ebben a böngészőben nem készíthető el (Safari/iOS korlát). Használd a készülék képernyőképét, a posztszöveg és a LinkedIn-gomb így is működik.", "The image cannot be created in this browser (Safari/iOS limitation). Use the device screenshot; the post text and the LinkedIn button still work.")) + "</p>";
@@ -258,12 +284,18 @@
     }
     var head = sec.querySelector(".sec-head h2"), sub = sec.querySelector(".sec-head .sec-sub");
     ta.value = postText({ title: head ? head.textContent.trim() : sec.id, sub: sub ? sub.textContent.trim() : "", url: permalink(location.href, sec.id), source: source(sec.id, l), lang: l });
+    rd.setAttribute("href", redditHref(plink, ta.value.split("\n")[0].slice(0, 290)));
     refreshLi(); ta.addEventListener("input", refreshLi);
     dlg.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest("[data-act]"); if (!a) return; var act = a.getAttribute("data-act");
       if (act === "close") close();
       else if (act === "copy") { (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(function () { say(tr("A szöveg a vágólapon.", "Text copied.")); }, function () { ta.select(); say(tr("Jelöld ki és másold a szöveget (Ctrl+C).", "Select and copy the text (Ctrl+C).")); }); }
-      else if (act === "dl" && cur) {
+      else if (act === "link") clip(plink, tr("A hivatkozás a vágólapon.", "Link copied."), tr("Másold ki a hivatkozást:", "Copy the link:"));
+      else if (act === "svg" && cur) {
+        var sb = new Blob([cur.svg()], { type: "image/svg+xml" }), su = URL.createObjectURL(sb), sx = el("a", { href: su, download: fileBase(cur.id, new Date()) + ".svg" });
+        document.body.appendChild(sx); sx.click(); sx.remove(); setTimeout(function () { URL.revokeObjectURL(su); }, 4000);
+        say(tr("Az SVG letöltődött (böngészőben és a legtöbb megjelenítőben nyílik; a tartalom beágyazott kép).", "SVG downloaded (opens in browsers and most viewers; the content is an embedded image)."));
+      } else if (act === "dl" && cur) {
         cur.canvas.toBlob(function (b) {
           var u = URL.createObjectURL(b), x = el("a", { href: u, download: fileName(cur.id) }); document.body.appendChild(x); x.click(); x.remove();
           setTimeout(function () { URL.revokeObjectURL(u); }, 4000); say(tr("A PNG letöltődött. Csatold a LinkedIn-posztodhoz.", "PNG downloaded. Attach it to your LinkedIn post."));
@@ -292,7 +324,7 @@
       head.appendChild(b);
     });
   }
-  root.GFShare = { source: source, permalink: permalink, postText: postText, linkedinHref: linkedinHref, region: region, stamp: stamp, defaultOffset: defaultOffset, mount: mount, open: open, config: CFG };
+  root.GFShare = { source: source, permalink: permalink, postText: postText, linkedinHref: linkedinHref, redditHref: redditHref, svgDoc: svgDoc, fileBase: fileBase, region: region, stamp: stamp, defaultOffset: defaultOffset, mount: mount, open: open, config: CFG };
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
     if (root.MutationObserver) new MutationObserver(function () { mount(); }).observe(document.body || document.documentElement, { childList: true, subtree: true });

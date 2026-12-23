@@ -53,6 +53,30 @@ def run(browser, base, width, theme, lang, sec):
     with open(d.path(), "rb") as f:
         head = f.read(8)
     check(head == b"\x89PNG\r\n\x1a\n", f"{tag}: a letöltés valódi PNG")
+    # SVG-export: valódi SVG, a böngésző képként be tudja tölteni, mérete a PNG-vel egyezik
+    check(page.evaluate("document.querySelector('[data-act=svg]').disabled") is False, f"{tag}: az SVG-letöltés elérhető")
+    with page.expect_download() as sdl:
+        page.locator('[data-act="svg"]').click()
+    sd = sdl.value
+    check(sd.suggested_filename.startswith(f"gridflow-{sec}-") and sd.suggested_filename.endswith(".svg"), f"{tag}: az SVG neve {sd.suggested_filename}")
+    with open(sd.path(), encoding="utf-8") as f:
+        svgtxt = f.read()
+    check(svgtxt.startswith("<?xml") and f'viewBox="0 0 {want[0]} {want[1]}"' in svgtxt and "Szőke Sándor" in svgtxt and "GridFlow Analytics" in svgtxt, f"{tag}: az SVG tartalmazza a méretet, az arculatot és a készítőt")
+    sv = page.evaluate("""(t)=>new Promise(res=>{const i=new Image();i.onload=()=>res([i.naturalWidth,i.naturalHeight]);i.onerror=()=>res(null);i.src=URL.createObjectURL(new Blob([t],{type:'image/svg+xml'}))})""", svgtxt)
+    check(sv == want, f"{tag}: az SVG képként betölthető és {want} méretű ({sv})")
+    if tag.startswith("1440px dark"):
+        page.evaluate("""(t)=>{const i=new Image();i.id='svgchk';i.style.cssText='position:fixed;left:0;top:0;width:960px;z-index:99999;background:#fff';i.src=URL.createObjectURL(new Blob([t],{type:'image/svg+xml'}));document.body.appendChild(i)}""", svgtxt)
+        page.wait_for_timeout(500)
+        page.screenshot(path="/tmp/gfshare_svg_check.png")
+        page.evaluate("document.getElementById('svgchk').remove()")
+    # hivatkozásmásolás és Reddit
+    rd = page.locator('[data-act="rd"]').get_attribute("href")
+    check(rd.startswith("https://www.reddit.com/submit?url=") and ("%23" + sec) in rd and "demo" not in rd and "title=" in rd, f"{tag}: a Reddit-hivatkozás a fejezet hivatkozását viszi, demó jelző nélkül")
+    page.locator('[data-act="link"]').click()
+    page.wait_for_timeout(200)
+    nt = page.locator(".gfsh-note").inner_text()
+    check(("#" + sec) in nt or "vágólapon" in nt or "copied" in nt.lower(), f"{tag}: a hivatkozásmásolás visszajelez ({nt[:60]})")
+    check(not [u for u in requests[n0:] if "reddit" in u], f"{tag}: nincs automatikus Reddit-hívás")
     check(not [u for u in requests[n0:] if "linkedin" in u], f"{tag}: a kép készítése és a letöltés nem hív LinkedIn-t (nincs automatikus közzététel)")
     # a gomb ott van a látható területen, és a párbeszédablak a képernyőn belül marad
     box = page.evaluate("(()=>{const r=document.querySelector('.gfsh').getBoundingClientRect();return [r.left,r.right,innerWidth]})()")
