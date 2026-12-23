@@ -9,7 +9,7 @@
 **Ábrák és megállapítások.**
 - Rangsor (HTML-sávok, mobilon is olvasható): az utolsó 12 lezárt hónap átlagos day-ahead ára zónánként; a magyar sor külön kiemelve.
 - Hőtérkép (`GFChart.heat`, eltérő előjelű skála): havi magyar felár zónánként az utolsó 24 hónapban; a legnagyobb és a legkisebb érték kerettel jelölve; a hiányzó adat üres cella, nem nulla.
-- Szórásdiagram (`GFChart.scatter`): az azonos árú órák aránya és az átlagos magyar felár; a pontok felirata a zóna kódja. A `GFChart.scatter` új, opcionális `pointText` beállítást kapott (ütközéskezelő pontfelirat), és a pontok `hl`/`color` mezőjét is figyeli. Korrelációs együtthatót az ábra itt szándékosan nem ír ki.
+- Szórásdiagram (`GFChart.scatter`): az óránkénti árak havi Pearson-korrelációjának 12 hónapos átlaga (a magyar árral) és az átlagos magyar felár; a pontok felirata a zóna kódja. (Az azonos árú órák aránya csak a szövegben szerepel: a valós adatban a szomszédos zónákra is csak 10–15 %, ezért nem alkalmas az „együttmozgás" fő mutatójának.) A `GFChart.scatter` új, opcionális `pointText` beállítást kapott (ütközéskezelő pontfelirat), és a pontok `hl`/`color` mezőjét is figyeli. Az ábra saját korrelációs együtthatót nem számol.
 - Második hőtérkép: a negatív árú órák száma havonta és zónánként (24 hónap), a magyar zónával együtt, az összesített óraszám szerint rendezve.
 - Szöveges megállapítások az adatból számolva, a mért/számított jelzéssel, időszakkal és az adatok állásával.
 
