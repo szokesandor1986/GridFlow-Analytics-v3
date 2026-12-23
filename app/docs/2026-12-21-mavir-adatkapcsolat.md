@@ -49,3 +49,8 @@ Ha a nyers adatok nyilvános tárolása nem lehetséges, kérem jelezzék, hogy 
 Köszönettel:
 Szőke Sándor
 GridFlow Analytics
+
+## Frissítés (2026-12-23): engedély és az export tényleges módja
+- **Engedély.** A tulajdonos közlése szerint a MAVIR sablonválaszban engedélyezte az adatok publikálását forrásmegjelöléssel (más oldalak is használják), és hasonlóan a MEKH stb. adatokra. A tulajdonos utasítása: a MAVIR-adatot használni kell; ha a MAVIR-nak kifogása van, jelezni fog. A levél szövege és a pontos megjelölési forma még nincs a repóban; addig a megjelölés: „Forrás: MAVIR Zrt. (mavir.hu), tájékoztató jellegű adatok". Az eredeti ellenőrzési státusz (`permission_pending`) a kódban ennek rögzítéséig marad; az oldalon az adatok tájékoztató jellegét a MAVIR is kiírja („Felhívjuk figyelmét, hogy az adatok tájékoztató jellegűek.").
+- **Hogyan érhető el az adat (ellenőrizve a böngészőben).** A „VER összes PV – Becsült tény termelés" oldal egy beágyazott interaktív grafikon (iframe), négy sorral: VER összes PV, ipari naperőművek nettó kereskedelmi, HMKE PV, SCTE ipari PV (MW). Van „Export" menü: kezdő és vég időpont, időfelbontás (alapértelmezés 15 perc, vagy óra), fájlformátum XLSX vagy XLS. Dokumentált nyilvános API vagy közvetlen fájl-URL nincs; az oldalt a WebFetch a robots-szabály miatt nem olvassa, a munkakörnyezet shelljéből a mavir.hu nem érhető el.
+- **Mi hiányzik még.** Egy valódi exportfájl (legfeljebb 72 óra, XLSX), mert az időzóna (helyi idő vagy UTC), az intervallum eleje/vége, az oszlopnevek és a mértékegység csak ebből igazolható. Automatikus lekérés nem épült: az interaktív oldal kaparása nem a MAVIR által megadott hozzáférési mód.
