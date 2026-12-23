@@ -27,7 +27,7 @@
   <div id="feat"></div>
   <div class="ap-row" id="prev"></div>
   <section class="ap-more" id="more" hidden></section>
-  <noscript><section class="sec"><h2>Elemzések</h2><ul><li><a href="adatelemzesek/napenergia-es-arak.html">Napenergia, maradék terhelés és árak</a></li><li><a href="adatelemzesek/importfuggoseg-2020-2026.html">Magyarország importfüggősége</a></li><li><a href="adatelemzesek/nap-es-szel.html">A nap és a szél szerepe a rendszerben</a></li><li><a href="adatelemzesek/termelesi-mix-2020-2026.html">A termelési mix változása 2020–2026</a></li></ul><p>Az ábrák megjelenítéséhez JavaScript kell.</p></section></noscript>
+  <noscript><section class="sec"><h2>Elemzések</h2><ul><li><a href="adatelemzesek/napenergia-es-arak.html">Napenergia, maradék terhelés és árak</a></li><li><a href="adatelemzesek/importfuggoseg-2020-2026.html">Magyarország importfüggősége</a></li><li><a href="adatelemzesek/nap-es-szel.html">A nap és a szél szerepe a rendszerben</a></li><li><a href="adatelemzesek/termelesi-mix-2020-2026.html">A termelési mix változása 2020–2026</a></li><li><a href="adatelemzesek/arak-europaban.html">Árak Európában: a magyar felár zónánként</a></li></ul><p>Az ábrák megjelenítéséhez JavaScript kell.</p></section></noscript>
   <section class="an-src">
     <h2>Hogyan készülnek az elemzések?</h2>
     <p>Az elemzések a lezárt hónapok ENTSO-E adataiból épülnek; a folyamatban lévő hónap nem kerül bele. Minden ábra mellett látszik az időszak, az adatok állása és a mért vagy számított jelleg. A számítások leírása a <a href="modszertan.html">Módszertanban</a> olvasható, az alapadatok a <a href="historikus.html">Historikus adatok</a> oldalon böngészhetők.</p>
@@ -44,7 +44,8 @@
     solar: "adatelemzesek/napenergia-es-arak.html",
     imp: "adatelemzesek/importfuggoseg-2020-2026.html",
     mix: "adatelemzesek/termelesi-mix-2020-2026.html",
-    sw: "adatelemzesek/nap-es-szel.html"
+    sw: "adatelemzesek/nap-es-szel.html",
+    eur: "adatelemzesek/arak-europaban.html"
   };
   function suffix() { return demo ? "?demo=1" : ""; }
   function chips(kinds) { return kinds.map(function (k) { return GFQ.chipHTML(k, "", ""); }).join(" "); }
@@ -100,6 +101,29 @@
       draw: function () { GFChart.bars($("pvD"), { labels: full.map(function (r) { return String(r.y); }), series: [{ id: "s", label: "Napenergia", values: full.map(function (r) { return A.shareOfLoad(r, "solar"); }), color: "var(--f-solar)" }, { id: "w", label: "Szél", values: full.map(function (r) { return A.shareOfLoad(r, "wind"); }), color: "var(--f-wind)" }], stacked: true, unit: "%", dec: 1, height: 210, title: "A nap és a szél a fogyasztás százalékában, teljes évek" }); } };
   }
 
+  // ---- E: árak Európában
+  function eur(H, through) {
+    var title = "Mennyivel drágább vagy olcsóbb a villamos energia nálunk, mint a környező zónákban?";
+    var hu = function (m) { return m.z && m.z.HU && m.z.HU.avg != null ? m.z.HU.avg : (m.price && m.price.avg != null ? m.price.avg : null); };
+    var win = A.closed(H).filter(function (m) { return hu(m) != null && m.z; }).slice(-12), rows = [], seen = {};
+    if (win.length < 12) return { html: empty(title, "Az európai árösszevetéshez legalább 12 lezárt hónap ára kell."), draw: null };
+    win.forEach(function (m) { Object.keys(m.z).forEach(function (z) { if (z !== "HU") seen[z] = 1; }); });
+    Object.keys(seen).forEach(function (z) {
+      var g = []; win.forEach(function (m) { var o = m.z[z]; if (o && o.avg != null) g.push(hu(m) - o.avg); });
+      if (g.length >= 9) rows.push({ z: z, gap: A.mean(g) });
+    });
+    if (rows.length < 4) return { html: empty(title, "Legalább négy külföldi zóna 12 hónapos ára kell az összevetéshez."), draw: null };
+    rows.sort(function (a, b) { return b.gap - a.gap; });
+    var cheaper = rows.filter(function (r) { return r.gap > 0; }).length, huAvg = A.mean(win.map(hu));
+    var sum = "Az utolsó 12 lezárt hónapban a magyar day-ahead átlagár " + nf(huAvg, 0) + " €/MWh volt; a vizsgált " + rows.length + " zóna közül " + cheaper + "-ban volt olcsóbb a villamos energia.";
+    var k = win[0].k.replace("-", ". ") + ". – " + win[win.length - 1].k.replace("-", ". ") + ".";
+    return { html: '<div class="ap-prev"><p class="ap-cat">Árak Európában</p><h3><a href="' + PAGES.eur + suffix() + '">' + esc(title) + "</a></h3><p>" + esc(sum) + '</p><div class="ap-k"><span class="ap-kn">' + nf(huAvg, 0) + ' €/MWh</span><span class="ap-kl">a magyar day-ahead átlagár, utolsó 12 hónap</span></div><div class="chart ap-chart" id="pvE"></div>' + meta(k, through, ["measured", "calculated"]) + '<a class="ap-go" href="' + PAGES.eur + suffix() + '">Teljes elemzés →</a></div>',
+      draw: function () {
+        var code = function (z) { return z === "DE_LU" ? "DE" : z === "IT_NORD" ? "IT-N" : z; };
+        GFChart.bars($("pvE"), { labels: rows.map(function (r) { return code(r.z); }), series: [{ id: "g", label: "Magyar felár (magyar mínusz zóna)", values: rows.map(function (r) { return r.gap; }), color: "var(--c2)" }], unit: "€/MWh", dec: 0, height: 190, title: "A magyar day-ahead felár zónánként, utolsó 12 hónap" });
+      } };
+  }
+
   function start() {
     if (!window.GFAn || !window.GFChart || !window.GFQ || !window.GFPub) { setTimeout(start, 20); return; }
     A = window.GFAn;
@@ -116,9 +140,9 @@
       var H = r.H, through = A.through(H);
       GF.banners($("banners"), { demo: demo || !!(H && H.demo), generatedUtc: H.generated_utc, staleHours: 24 * 45, what: "a havi adatok", demoText: "A kitalált minta csak az oldal működését mutatja." });
       $("meta").innerHTML = "<span>Adatok állása: <b>" + esc(through ? A.monthLong(through) : "nincs adat") + "</b> (az utolsó lezárt hónap)</span><span>Forrás: ENTSO-E Transparency Platform</span>";
-      var a = solar(H, through), b = imp(H, through), c = mix(H, through), d = sw(H, through);
-      $("feat").innerHTML = a.html; $("prev").innerHTML = b.html + c.html + d.html;
-      [a, b, c, d].forEach(function (x) { if (x.draw) try { x.draw(); } catch (e) { /* az előnézet hibája nem akadályozza a többit */ } });
+      var a = solar(H, through), b = imp(H, through), c = mix(H, through), d = sw(H, through), e = eur(H, through);
+      $("feat").innerHTML = a.html; $("prev").innerHTML = b.html + c.html + d.html + e.html;
+      [a, b, c, d, e].forEach(function (x) { if (x.draw) try { x.draw(); } catch (e) { /* az előnézet hibája nem akadályozza a többit */ } });
     }
     // További (korábbi, statikus) elemzések: csak a nem üres kategóriák, és csak azok, amelyeket az új oldalak nem váltanak ki
     var SUP = { "importfuggoseg": 1, "termelesi-mix": 1, "napenergia-es-esti-rampa": 1 };

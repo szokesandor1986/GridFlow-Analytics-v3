@@ -452,6 +452,15 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 @media (max-width:820px){.an-grid2{grid-template-columns:minmax(0,1fr)}}
 .an-panels .an-fig{margin-top:10px}
 .an-panels h3{margin:18px 0 0}
+.an-hb{display:grid;gap:5px;max-width:860px}
+.an-hbr{display:grid;grid-template-columns:minmax(96px,200px) 1fr 86px;gap:10px;align-items:center;font-size:13.5px}
+.an-hbn{color:var(--ink2);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-hbt{height:14px;background:var(--surface2,transparent);border-radius:3px;overflow:hidden}
+.an-hbt i{display:block;height:100%;background:var(--c1);border-radius:3px}
+.an-hbv{font-variant-numeric:tabular-nums;color:var(--ink)}
+.an-hbhu .an-hbn,.an-hbhu .an-hbv{font-weight:700;color:var(--ink)}
+.an-hbhu .an-hbt i{background:var(--c2)}
+@media(max-width:520px){.an-hbr{grid-template-columns:84px 1fr 74px;gap:6px;font-size:12.5px}}
 .an-conc{margin:0;padding:0;list-style:none;display:grid;gap:12px;max-width:72ch}
 .an-conc li{padding-left:18px;position:relative;color:var(--ink)}
 .an-conc li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--turq)}
