@@ -54,6 +54,17 @@ jobs:
       - name: Tárolt adatok betöltése (data ág)
         run: bash scripts/load_data.sh history.json gas.json wxgrid.json hist wx aszaly.json aszaly-oras.json aszaly-hist.json outlook.json
 
+      # A havi history.json lyukas vagy nem ellenőrzött mezőit (pl. eltűnt termelés vagy ár, hiányzó irányból számolt határérték)
+      # az órás archívumból pótoljuk, ENTSO-E-hívás nélkül. A data ágat ez a lépés nem írja. Hiba esetén a tárolt fájl kerül ki,
+      # és a futás összesítőjén figyelmeztetés jelenik meg.
+      - name: Havi adatsorok pótlása az órás archívumból
+        run: |
+          if [ -f history.json ] && [ -f hist/manifest.json ]; then
+            python history.py --repair-from hist --base history.json --out history.json || echo "::warning::A havi adatsorok pótlása az órás archívumból nem sikerült; a tárolt history.json kerül ki."
+          else
+            echo "::warning::Hiányzik a history.json vagy a hist/ tár; a havi adatsorok pótlása kimaradt."
+          fi
+
       # Az oldalak másolása az adatgyűjtés ELŐTT történik, és a gyűjtés hibája nem állítja meg a közzétételt:
       # ha az ENTSO-E átmenetileg nem ad adatot, az élő oldal előző data.json fájlja marad.
       - name: Oldalak előkészítése (a v3 app/ mappájából, a saját data ág adataival)

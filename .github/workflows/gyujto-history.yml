@@ -57,11 +57,14 @@ jobs:
         run: python -I tests/test_history.py
 
       - name: Korábbi adatok betöltése (data ág)
-        run: bash scripts/load_data.sh history.json
+        run: bash scripts/load_data.sh history.json hist
 
+      # Előbb pótoljuk, ami az órás archívumban már megvan: így csak a valóban hiányzó éveket kérdezzük le újra.
+      # Ez a lépés csak a helyi példányt módosítja; hiba esetén a terv a tárolt fájlból készül.
       - name: Mely évek hiányoznak?
         id: plan
         run: |
+          python history.py --repair-from hist --base history.json --out history.json || echo "::warning::A pótlás az órás archívumból nem sikerült; a terv a tárolt history.json alapján készül."
           groups=$(python history.py --plan 2 --base history.json)
           echo "Csoportok: $groups"
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
@@ -134,12 +137,15 @@ jobs:
           merge-multiple: true
 
       - name: Korábbi adatok betöltése (data ág)
-        run: bash scripts/load_data.sh history.json
+        run: bash scripts/load_data.sh history.json hist
 
       - name: Összefésülés
         run: |
           ls -la parts || true
           python history.py --merge parts/*.json --base history.json --out history.json
+
+      - name: Pótlás az órás archívumból
+        run: python history.py --repair-from hist --base history.json --out history.json || echo "::warning::A pótlás az órás archívumból nem sikerült."
 
       - name: Mentés a data ágra
         env:
