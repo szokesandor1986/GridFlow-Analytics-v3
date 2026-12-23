@@ -12,6 +12,6 @@
 
 **Szórásdiagram.** Havi jelentett napelemes termelés (GWh) és a negatív day-ahead árú órák száma, 2020-tól (ahol mindkettő ismert); a legutóbbi év pontjai kiemelve, a három legtöbb negatív órás hónap felirattal. A Pearson-korreláció együttmozgás, nem okozat. A jelentett napelemes termelés nem tartalmazza a háztartási méretű rendszereket.
 
-**Ismert korlátok.** 2020 termelési adata (`gen`) üres a `history.json`-ban; az előnézeti kártya összefoglaló mondata dinamikus számot tartalmaz, ezért (a többi előnézethez hasonlóan) csak magyarul jelenik meg. A mobil Sankey szövegei kicsik (a rajz 520 egységes nézetablakot kicsinyít).
+**Ismert korlátok.** 2020 termelési adata (`gen`) 2026-12-23-án tűnt el (a pre-#44 kódú, időkerettel lefutó futás üreset írt, az év lezártnak jelölve maradt); a `history.year_holes` ezt már felismeri és újra letölti az ilyen évet; az előnézeti kártya összefoglaló mondata dinamikus számot tartalmaz, ezért (a többi előnézethez hasonlóan) csak magyarul jelenik meg. A mobil Sankey szövegei kicsik (a rajz 520 egységes nézetablakot kicsinyít).
 
 **Tesztek.** `tests/test_history.py` (`test_border_import_needs_both_directions_and_all_borders`), `tests/test_pages.py` (`test_adatelemzesek`, `test_elemzesek_page`, `test_merleg_hianyos_hatar`), `tests/test_gfsankey.js` változatlanul zöld; a demóadat (`tests/make_demo.py`) mostantól mind a hét határral készül.

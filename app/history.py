@@ -330,6 +330,19 @@ def carry_over(rec, old, failed_keys, year):
     return rec
 
 
+def year_holes(existing, years=None):
+    """Azok a "lezárt" jelölésű évek, amelyek egy lezárt hónapjából a termelés vagy a fogyasztás hiányzik. Egy korábbi futás üres
+    adatot írhatott a jó helyére (2020 termelése így tűnt el 2026-12-23-án), a lezárt jelölés viszont megmaradt, így az évet
+    senki sem töltötte volna le újra. Az ilyen év újra esedékes; ha az ENTSO-E tartósan nem ad adatot, minden futás újra próbálja."""
+    out = set()
+    done = set((existing or {}).get("years_complete", []))
+    for k, m in ((existing or {}).get("months") or {}).items():
+        y = int(k[:4])
+        if y in done and (not years or y in years) and not m.get("partial") and (_empty(m.get("gen")) or m.get("load_gwh") is None):
+            out.add(y)
+    return out
+
+
 def years_todo(existing, now, from_year=2019, years=None):
     """Mely éveket kell (újra) letölteni: ami nincs hiánytalanul meg, és mindig a folyó év.
     A "years_done" régi kulcsot nem vesszük figyelembe, mert az korábban hiányos évet is lezártnak jelölhetett.
@@ -342,7 +355,8 @@ def years_todo(existing, now, from_year=2019, years=None):
         had = (ann.get(str(y)) or {}).get("zones") or existing.get("zones")
         return bool(had) and bool(set(ZONES) - set(had))
     pool = list(years) if years else range(from_year, this_year + 1)
-    return sorted({y for y in pool if y not in done or y == this_year or stale(y)}, reverse=True)
+    holes = year_holes(existing, years)
+    return sorted({y for y in pool if y not in done or y == this_year or stale(y) or y in holes}, reverse=True)
 
 
 def plan_groups(existing, now, per_group=2, from_year=2019):
@@ -356,7 +370,7 @@ def collect_history(client, now=None, from_year=2019, existing=None, budget_s=15
     existing = existing or {}
     hist = {
         "schema": SCHEMA, "months": dict(existing.get("months", {})), "annual": stamp_zones(existing.get("annual"), existing.get("zones")),
-        "years_done": [y for y in existing.get("years_complete", []) if y not in todo_stale(existing, now, from_year, years)],
+        "years_done": [y for y in existing.get("years_complete", []) if y not in todo_stale(existing, now, from_year, years) and y not in year_holes(existing, years)],
     }
     this_year = now.tz_convert(BUD).year
     # A lezárt évet február 1-ig még újra letöltjük (utólagos adatjavítások); a folyó évet mindig.
