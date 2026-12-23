@@ -9,6 +9,12 @@
 - „Kivágás helye a fejezetben” csúszka: a hosszú fejezetnél a kivágás lejjebb tolható.
 - A posztszöveg: cím + alcím, élő hivatkozás a fejezetre (a nézet állapota megmarad, a `demo` és a `lang` kimarad), adatforrás, szerény hashtagek. Szerkeszthető, a LinkedIn-gomb a szerkesztett szöveget viszi át.
 
+## 02. csomag: kiegészítések (2026-12-23)
+- **SVG-letöltés:** vektoros GridFlow-sáv, valódi SVG-szövegű cím, forrás, készítő és időbélyeg; a fejezet tartalma beágyazott (foreignObject-es) kép. Böngészőben és a legtöbb megjelenítőben nyílik; Inkscape/Illustrator a foreignObject-et nem biztos, hogy kirajzolja, ott a PNG a biztos út.
+- **Hivatkozás másolása:** a fejezet közvetlen hivatkozása (nézetállapot megmarad, `demo`/`lang` nélkül).
+- **Reddit (másodlagos):** a Reddit saját beküldő oldalát nyitja a hivatkozással és a címmel (hivatkozásos poszt, kép nélkül); nem küld semmit.
+- Az Open Graph metaadatok és az `og-card.png` az `index.html`-ben már megvoltak; fejezetenként külön előnézet nincs, mert a megosztott hivatkozás egyetlen oldalra mutat (a fejezetet a `#` rész jelöli, azt a közösségi előnézet nem látja).
+
 ## Mit NEM csinál (szándékosan)
 - **Nincs automatikus közzététel**, nincs LinkedIn-API, token vagy bejelentkezés az oldalon. A LinkedIn nem enged oldalról képet posztolni; a gomb a LinkedIn saját szerkesztőjét nyitja előre kitöltött szöveggel, a képet a felhasználó csatolja, a posztot ő küldi el. Céges oldalra a szerkesztő „Közzététel mint” menüjében lehet váltani.
 - Külső könyvtár és külső erőforrás nincs; a kép a fejezet DOM-másolatából készül (számított stílusokkal, SVG `foreignObject`), böngészőben.

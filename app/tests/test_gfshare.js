@@ -25,4 +25,14 @@ check(!r.portrait && r.W === 1920 && r.H === 1080, "széles szakasz: 16:9 kép (
 check(S.region(0).cssH > 0, "nulla szélességnél sem omlik össze");
 check(S.stamp(new Date(Date.UTC(2026, 11, 23, 7, 5))) === "2026-12-23 08:05", "időbélyeg budapesti idő szerint (téli idő)");
 check(S.stamp(new Date(Date.UTC(2026, 6, 1, 7, 5))) === "2026-07-01 09:05", "időbélyeg budapesti idő szerint (nyári idő)");
+const rh = S.redditHref("https://x.hu/#piac?a=1&b=2", "Piac & határok");
+check(rh.indexOf("https://www.reddit.com/submit?url=") === 0 && rh.indexOf("url=https%3A%2F%2Fx.hu%2F%23piac%3Fa%3D1%26b%3D2") > 0 && /&title=Piac%20%26%20hat%C3%A1rok$/.test(rh), "Reddit-hivatkozás: csak a saját beküldő oldalt nyitja, kódolt hivatkozással és címmel");
+check(S.fileBase("piac", new Date(Date.UTC(2026, 11, 23, 8, 0))) === "gridflow-piac-2026-12-23", "fájlnév-alap");
+const pal = { bg: "#0d0d0d", ink: "#fff", ink2: "#ccc", muted: "#999", grid: "#333", amber: "#e0a21b" };
+const sv = S.svgDoc({ pal, reg: S.region(1240), title: "Piac & <határok>", lines: ["Adatforrás: HUPX", "ENTSO-E"], byLine: "Készítette: Szőke Sándor", metaLine: "2026-12-23 08:05 (budapesti idő) · x.hu", contentB64: "QUJD" });
+check(/^<\?xml/.test(sv) && /viewBox="0 0 1920 1080"/.test(sv) && /xlink:href="data:image\/svg\+xml;base64,QUJD"/.test(sv), "SVG-export: 1920×1080, beágyazott tartalom");
+check(/Piac &amp; &lt;határok&gt;/.test(sv) && !/<határok>/.test(sv), "SVG-export: a szöveg elmenekítve");
+check(/Készítette: Szőke Sándor/.test(sv) && /Adatforrás: HUPX/.test(sv) && /budapesti idő/.test(sv) && /GridFlow Analytics/.test(sv), "SVG-export: arculat, forrás, készítő, időbélyeg valódi szövegként");
+const svp = S.svgDoc({ pal, reg: S.region(390), title: "Gáz", lines: ["a"], byLine: "b", metaLine: "c", contentB64: "QQ==" });
+check(/viewBox="0 0 1080 1350"/.test(svp), "SVG-export: telefonon 1080×1350");
 console.log(fails ? fails + " HIBA" : "MINDEN OK"); process.exit(fails ? 1 : 0);
