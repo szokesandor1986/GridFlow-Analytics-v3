@@ -218,6 +218,36 @@ def test_europe_order():
     print(f"6b. a beadási sorrend: árak, áramlások, a lassú zónák a végén ({len(eu['flows'])} határpár)")
 
 
+def test_europe_workers():
+    """Az európai részben a megadott számú kérés fut egyszerre (a lassú kiszolgálónál ez adja a kifutott időkeret elleni védelmet)."""
+    import threading
+    state = {"now": 0, "max": 0}
+    lock = threading.Lock()
+
+    class Slow(FakeClient):
+        def _enter(self):
+            with lock:
+                state["now"] += 1
+                state["max"] = max(state["max"], state["now"])
+            threading.Event().wait(0.05)      # a time.sleep a fájl végén ki van kapcsolva, ezért Event
+            with lock:
+                state["now"] -= 1
+
+        def query_day_ahead_prices(self, zone, start, end, **kw):
+            self._enter()
+            return super().query_day_ahead_prices(zone, start, end, **kw)
+
+        def query_crossborder_flows(self, a, b, start, end, **kw):
+            self._enter()
+            return super().query_crossborder_flows(a, b, start, end, **kw)
+
+    col.collect_europe(col.GroupClient(Slow(NOW)), now=NOW, budget_s=60, workers=6)
+    assert 4 <= state["max"] <= 6, state
+    import inspect
+    assert 'default=24' in inspect.getsource(col.main).split("--europe-workers")[1].split("\n")[0]
+    print(f"6c. az európai részben egyszerre legfeljebb {state['max']} kérés fut (workers=6), az alapérték 24")
+
+
 def test_countries():
     """Országválasztó adatai (countries.json): minden zónára fogyasztás, termelés, nettó import; az előjel-ellenőrzés."""
     cn = col.collect_countries(col.GroupClient(FakeClient(NOW)), now=NOW, hours=168, budget_s=60)
@@ -317,6 +347,7 @@ if __name__ == "__main__":
     test_parallel()
     test_europe()
     test_europe_order()
+    test_europe_workers()
     test_financial_two_prices_in_point()
     test_countries()
     test_balancing_and_finance()
