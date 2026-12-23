@@ -1055,6 +1055,7 @@ def test_adatelemzesek(browser, base):
             if name == "arak-europaban":
                 check(pg.evaluate("document.querySelectorAll('#eBar .an-hbr').length") >= 5 and pg.evaluate("document.querySelectorAll('#eBar .an-hbhu').length") == 1, "%s: az árrangsor soraiban a magyar sor külön ki van emelve" % tag)
                 check(pg.evaluate("document.querySelectorAll('#eSc svg text[aria-hidden=true]').length") >= 5, "%s: a szórásdiagram pontjai fel vannak címkézve" % tag)
+                check(pg.evaluate("document.querySelectorAll('#eNeg svg rect[data-r]').length") >= 5 * 12, "%s: a negatív árú órák hőtérképe zónánként és havonta rajzol cellákat" % tag)
                 check(pg.evaluate("document.querySelectorAll('#eHeat svg rect[data-r]').length") >= 5 * 12, "%s: a havi felár hőtérképe zónánként és havonta rajzol cellákat" % tag)
             check(not errs, "%s: nincs JS-hiba %s" % (tag, errs[:2]))
             pg.close()
