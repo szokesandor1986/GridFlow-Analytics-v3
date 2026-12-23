@@ -116,6 +116,25 @@ def test_border_import_needs_both_directions_and_all_borders():
     print("5c. határ-import: teljes lefedettség kell, a hiányzó irány nem nulla")
 
 
+def test_year_with_hole_is_redownloaded():
+    """Egy "lezárt" jelölésű év, amelynek hónapjaiból a termelés eltűnt (régebbi futás üres adatot írt), újra letöltendő és a hiány pótlódik."""
+    good = json.loads(json.dumps(hist.collect_history(FakeHistoryClient(NOW), now=NOW, from_year=2024, workers=4)))
+    assert 2024 in good["years_complete"] and not hist.year_holes(good)
+    for k, m in good["months"].items():
+        if k.startswith("2024"):
+            m["gen"] = {}                      # a 2020-as eset: a hónapok megvannak, a termelés üres, az év mégis lezárt
+    assert hist.year_holes(good) == {2024}
+    assert 2024 in hist.years_todo(good, NOW, from_year=2024) and 2025 not in hist.years_todo(good, NOW, from_year=2024)
+    assert hist.plan_groups(good, NOW, per_group=2, from_year=2024)[0].split(",")[0] == "2026"
+    fixed = hist.collect_history(FakeHistoryClient(NOW), now=NOW, from_year=2024, existing=good, workers=4, years=[2024])
+    assert fixed["months"]["2024-06"]["gen"] and not hist.year_holes(fixed), "a hiány pótlódott"
+    # a részleges (folyó) hónap hiánya nem számít lyuknak
+    cur = json.loads(json.dumps(good)); cur["months"] = {k: m for k, m in good["months"].items() if k < "2024-01"}
+    cur["months"]["2026-11"] = {"partial": True, "gen": {}, "load_gwh": None}; cur["years_complete"] = [2026]
+    assert hist.year_holes(cur) == set()
+    print("5d. lezárt, de lyukas év újra letöltődik")
+
+
 def test_incomplete_year_is_retried():
     """Ha egy lekérdezés hibázik, az év nem kerül a lezártak közé, és a következő futás újra letölti."""
     class OneZoneBroken(FakeHistoryClient):
@@ -205,6 +224,7 @@ if __name__ == "__main__":
     test_broken_year()
     test_failed_query_keeps_old_data()
     test_border_import_needs_both_directions_and_all_borders()
+    test_year_with_hole_is_redownloaded()
     test_incomplete_year_is_retried()
     test_skipped_year_not_done()
     test_plan_and_merge()
