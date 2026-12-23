@@ -484,7 +484,7 @@
       pts.forEach(function (p) {
         var dot = el("circle", { cx: X(p.x), cy: Y(p.y), r: p.hl ? 6 : o.pointLabel ? 3.5 : 2.4, style: "fill:" + (p.color || "var(--c1)") + ";opacity:" + (p.hl ? 1 : o.pointText ? .85 : .55) + (p.hl ? ";stroke:var(--ink);stroke-width:1.5" : "") }, svg);
         if (o.pointLabel) el("title", {}, dot).textContent = o.pointLabel(p) + " · " +
-          nf(p.x, 1) + " " + (o.xUnit || "") + " / " + nf(p.y, 1) + " " + (o.yUnit || "");
+          nf(p.x, o.xDec != null ? o.xDec : 1) + " " + (o.xUnit || "") + " / " + nf(p.y, 1) + " " + (o.yUnit || "");
       });
       // Opcionális pontfeliratok (o.pointText(p) → szöveg): a pont mellé, ütközésnél más oldalra, ha sehol sem fér el, elmarad.
       if (o.pointText) {
