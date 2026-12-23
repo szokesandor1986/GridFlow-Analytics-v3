@@ -209,9 +209,25 @@ def test_residual_ramp(root):
 def test_partial_period(root):
     m = hs.read_json(str(root / "m/HU/load.json"))
     k = m["keys"].index("2026-11")
-    assert m["series"]["load"]["n"][k] > 400 and m["series"]["load"]["avg"][k] is None, "a folyó hó 20 napja 70 % alatt: nincs havi érték"
-    assert m["series"]["load"]["avg"][m["keys"].index("2026-10")] is not None
-    print("8. a folyamatban lévő időszak nem ad félrevezető összesítést")
+    ld = m["series"]["load"]
+    el = ag.elapsed_span("2026-11", "m", "h", NOW.tz_convert(hs.BUD))
+    assert 460 < el < 480 and m["h"][k] == 720, "a nevező az eddig eltelt órák száma (kb. 19,5 nap), a teljes hossz (720 óra) érintetlen"
+    assert ld["n"][k] > 400 and ld["n"][k] / el >= ag.MIN_COV, "a teszt-adatban a folyó hó az eltelt órák 70 %-ánál jobban lefedett"
+    assert ld["avg"][k] is not None, "a folyó hó az eltelt órák 70 %-os lefedettségénél már ad értéket (nem a teljes hónapéhoz mérjük)"
+    assert ld["avg"][m["keys"].index("2026-10")] is not None
+    # lezárt időszak: továbbra is a teljes hosszhoz mérünk; a még meg sem kezdődött és a lezárt hónapé a teljes hossz
+    now = NOW.tz_convert(hs.BUD)
+    assert ag.elapsed_span("2026-10", "m", "h", now) == ag.span("2026-10", "m", "h")
+    assert ag.elapsed_span("2026-12", "m", "h", now) == ag.span("2026-12", "m", "h")
+    assert ag.elapsed_span("2026-11", "m", "h", None) == 720
+    # a folyó hó 60 %-os lefedettséggel (az eltelt órákra) még mindig üres: nem becsülünk kevés adatból
+    avg = pd.Series([100.0], index=["2026-11"])
+    n_ok = pd.Series([float(int(el * 0.71))], index=["2026-11"])
+    n_low = pd.Series([float(int(el * 0.60))], index=["2026-11"])
+    ok, _ = ag._pack(["2026-11"], "m", "h", avg, avg, avg, n_ok, now=now)
+    low, _ = ag._pack(["2026-11"], "m", "h", avg, avg, avg, n_low, now=now)
+    assert ok["avg"][0] == 100 and low["avg"][0] is None, "71 % igen, 60 % nem (az eltelt órákhoz mérve)"
+    print("8. a folyamatban lévő időszakot az eddig eltelt órákhoz mérjük (a francia decemberi érték nem esik ki 69 %-nál)")
 
 
 def test_idempotent_and_merge(root):

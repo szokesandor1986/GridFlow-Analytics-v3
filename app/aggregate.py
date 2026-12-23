@@ -165,9 +165,27 @@ def all_keys(keys, tier):
     return [str(y) for y in range(int(lo), int(hi) + 1)]
 
 
-def _pack(full, tier, unit, avg, mn, mx, n, neg=None, rf=rnd):
+def elapsed_span(key, tier, unit, now):
+    """A még le nem zárt időszaknál (a hónap, hét, nap, év folyamatban van) a lefedettség nevezője az eddig eltelt órák (vagy napok) száma,
+    nem a teljes időszak: egy 23. napon álló hónapban az eddigi órák 70 %-a elég, nem a teljes hónap óráinak 70 %-a. A kimeneti `h` (teljes hossz) nem változik."""
+    full = span(key, tier, unit)
+    if now is None:
+        return full
+    s = _start(key, tier).tz_localize(BUD)
+    if now <= s:
+        return full                           # még meg sem kezdődött: a teljes hossz (nincs adat, a lefedettség 0)
+    e = _end(_start(key, tier), tier).tz_localize(BUD)
+    if now >= e:
+        return full
+    sec = (now - s).total_seconds()
+    done = sec / 3600.0 if unit == "h" else sec / 86400.0
+    return max(1.0, min(float(full), done))
+
+
+def _pack(full, tier, unit, avg, mn, mx, n, neg=None, rf=rnd, now=None):
     spans = np.array([span(k, tier, unit) for k in full], dtype=float)
-    ok = (n.to_numpy(dtype=float) / spans) >= MIN_COV
+    need = np.array([elapsed_span(k, tier, unit, now) for k in full], dtype=float)
+    ok = (n.to_numpy(dtype=float) / need) >= MIN_COV
     def col_(s, f=rf):
         return [f(v) if o else None for v, o in zip(s.to_numpy(dtype=float), ok)]
     out = {"avg": col_(avg, rnd2 if rf is rnd2 else rnd1), "min": col_(mn), "max": col_(mx), "n": [int(v) for v in n.to_numpy()]}
@@ -176,7 +194,7 @@ def _pack(full, tier, unit, avg, mn, mx, n, neg=None, rf=rnd):
     return out, [int(s) for s in spans]
 
 
-def rollup(df, tier, unit="h", price=False, fine=False):
+def rollup(df, tier, unit="h", price=False, fine=False, now=None):
     """df: óránkénti (vagy napi, unit="d") DataFrame UTC indexszel -> {"keys", "h", "series"}. fine: két tizedes (kis értékű, összegzendő mennyiség)."""
     keys = keys_for(df.index, tier)
     full = all_keys(list(keys), tier)
@@ -187,19 +205,19 @@ def rollup(df, tier, unit="h", price=False, fine=False):
     for c in df.columns:
         neg = (df[c] < 0).groupby(keys).sum().reindex(full).fillna(0) if price else None
         s, hh = _pack(full, tier, unit, mean[c].reindex(full), mn[c].reindex(full), mx[c].reindex(full),
-                      cnt[c].reindex(full).fillna(0), neg, rf)
+                      cnt[c].reindex(full).fillna(0), neg, rf, now)
         series[c] = s
     return {"keys": full, "h": hh, "series": series}
 
 
-def rollup_co2(gen, tier):
+def rollup_co2(gen, tier, now=None):
     num, den = co2_parts(gen)
     keys = keys_for(gen.index, tier)
     full = all_keys(list(keys), tier)
     inten = (num / den)
     gi = inten.groupby(keys)
     avg = (num.groupby(keys).sum(min_count=1) / den.groupby(keys).sum(min_count=1)).reindex(full)
-    s, hh = _pack(full, tier, "h", avg, gi.min().reindex(full), gi.max().reindex(full), gi.count().reindex(full).fillna(0))
+    s, hh = _pack(full, tier, "h", avg, gi.min().reindex(full), gi.max().reindex(full), gi.count().reindex(full).fillna(0), now=now)
     return {"keys": full, "h": hh, "series": {"intensity": s}}
 
 
@@ -238,7 +256,7 @@ def aggregate_zone(root, zone, now, derive_years=None):
             if base is None:
                 continue
             for t in hs.TIERS:
-                r = rollup(base, t, unit="d")
+                r = rollup(base, t, unit="d", now=now)
                 _write_tier(root, zone, cat, t, meta, r, _last_epoch(base))
             cats[cat] = {"years": hs.partition_years(root, zone, "residual"), "series": list(base.columns), "cov": {},
                          "first": int(base.index[0].timestamp()), "last": _last_epoch(base), "tiers": list(hs.TIERS)}
@@ -252,7 +270,7 @@ def aggregate_zone(root, zone, now, derive_years=None):
         years = hs.partition_years(root, zone, cat)
         gen = hs.load_all(root, zone, "generation") if cat == "co2" else None
         for t in hs.TIERS:
-            r = rollup_co2(gen, t) if cat == "co2" else rollup(df, t, price=(cat == "price_da"), fine=(meta.get("prec") == 2))
+            r = rollup_co2(gen, t, now=now) if cat == "co2" else rollup(df, t, price=(cat == "price_da"), fine=(meta.get("prec") == 2), now=now)
             _write_tier(root, zone, cat, t, meta, r, _last_epoch(df))
         cats[cat] = {"years": years, "series": list(df.columns), "cov": {str(y): coverage(df, y, now) for y in years},
                      "first": int(ix[0].timestamp()) if len(ix) else None, "last": _last_epoch(df), "tiers": list(hs.TIERS)}

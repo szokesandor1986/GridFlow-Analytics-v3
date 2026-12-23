@@ -115,6 +115,25 @@ def test_plan_and_merge():
     print("7. tervezés és összefésülés rendben")
 
 
+def test_zone_expansion():
+    """Új zóna (pl. FI, SE) a már lezárt évekből is hiányzik: azokat újra kell tölteni; a bővítés után a jelölés évenként áll."""
+    assert {"FI", "SE", "NO", "DK", "EE", "LV", "LT", "IE"} <= set(hist.ZONES) and len(hist.ZONES) == len(set(hist.ZONES))
+    done = list(range(2019, 2026))
+    old = {"years_complete": done, "zones": list(col.EUROPE_CORE), "annual": {str(y): {"ldc": [1]} for y in done}}
+    assert hist.years_todo(old, NOW, 2019) == [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019], "a régi zónalistával lezárt évek újra esedékesek"
+    cur = {"years_complete": done, "zones": list(hist.ZONES), "annual": {str(y): {"zones": list(hist.ZONES)} for y in done}}
+    assert hist.years_todo(cur, NOW, 2019) == [2026], "a teljes zónalistával lezárt évet nem töltjük újra"
+    # részleges futás: csak a 2026 és 2025 készül el az új zónákkal; a többi év megőrzi a régi jelölést (nem tűnik késznek)
+    pa = hist.collect_history(FakeHistoryClient(NOW), now=NOW, from_year=2024, years=[2026, 2025], workers=4)
+    assert set(pa["annual"]["2026"]["zones"]) == set(hist.ZONES) and "FI" in pa["months"]["2026-03"]["z"]
+    base = {"months": {}, "annual": {"2024": {"ldc": [1]}}, "years_complete": [2024], "zones": list(col.EUROPE_CORE)}
+    out, _ = hist.merge_parts(base, [json.loads(json.dumps(pa))], NOW)
+    assert out["annual"]["2024"]["zones"] == list(col.EUROPE_CORE), "a nem frissített év megőrzi a régi zónajelölést"
+    assert 2024 in hist.years_todo(out, NOW, 2024), "ezért a következő futás még pótolja"
+    assert 2025 not in hist.years_todo(out, NOW, 2024) or 2025 not in out["years_complete"]
+    print("7b. zónabővítés: a régi zónalistával lezárt évek újra esedékesek, a jelölés évenként áll")
+
+
 def test_progress():
     saves = []
     h = hist.collect_history(FakeHistoryClient(NOW), now=NOW, from_year=2024, workers=4,
@@ -133,5 +152,6 @@ if __name__ == "__main__":
     test_incomplete_year_is_retried()
     test_skipped_year_not_done()
     test_plan_and_merge()
+    test_zone_expansion()
     test_progress()
     print("MINDEN TESZT ÁTMENT")
