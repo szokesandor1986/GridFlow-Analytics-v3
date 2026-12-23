@@ -166,9 +166,9 @@ def test_skipped_year_not_done():
 
 def test_plan_and_merge():
     base = {"years_complete": [2019, 2020, 2021, 2022]}
-    assert hist.plan_groups(base, NOW, 2) == ["2026,2025", "2024,2023"], hist.plan_groups(base, NOW, 2)
+    assert hist.plan_groups(base, NOW, 2) == ["2026", "2025,2024", "2023"], hist.plan_groups(base, NOW, 2)
     assert hist.plan_groups({"years_complete": list(range(2019, 2027))}, NOW, 2) == ["2026"]   # a folyó év mindig
-    assert hist.plan_groups({}, NOW, 3, from_year=2024) == ["2026,2025,2024"]
+    assert hist.plan_groups({}, NOW, 3, from_year=2024) == ["2026", "2025,2024"]
 
     full = hist.collect_history(FakeHistoryClient(NOW), now=NOW, from_year=2024, workers=4)
     pa = hist.collect_history(FakeHistoryClient(NOW), now=NOW, from_year=2024, years=[2026, 2025], workers=4)

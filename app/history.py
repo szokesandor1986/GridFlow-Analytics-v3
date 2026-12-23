@@ -362,7 +362,11 @@ def years_todo(existing, now, from_year=2019, years=None):
 def plan_groups(existing, now, per_group=2, from_year=2019):
     """A munka szétosztása párhuzamos futásokra: ["2026,2025", "2024,2023", ...] (csak a hiányzó évek)."""
     todo = years_todo(existing, now, from_year)
-    return [",".join(str(y) for y in todo[i:i + per_group]) for i in range(0, len(todo), per_group)]
+    this_year = now.tz_convert(BUD).year
+    # A folyó év (mindig esedékes, és a legtöbb hibás ENTSO-E hívást adja) külön gépen fut, hogy ne vigye el egy régi év időkeretét.
+    first = [y for y in todo if y == this_year]
+    rest = [y for y in todo if y != this_year]
+    return [",".join(str(y) for y in first)] * bool(first) + [",".join(str(y) for y in rest[i:i + per_group]) for i in range(0, len(rest), per_group)]
 
 
 def collect_history(client, now=None, from_year=2019, existing=None, budget_s=1500, workers=8, on_progress=None, years=None):
