@@ -43,6 +43,9 @@
 .zr .bar{height:10px;border-radius:3px;background:var(--grid);position:relative}
 .zr .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c1)}
 .zr .num{text-align:right;font-variant-numeric:tabular-nums}
+.zr.me{background:color-mix(in srgb,var(--c4) 12%,transparent);box-shadow:inset 3px 0 0 var(--c4);font-weight:600}
+.zr.me>span:first-child{padding-left:9px}
+.zr.me .bar i{background:var(--c4)}
 .zr small{color:var(--muted)}
 @media (max-width:640px){.zr{grid-template-columns:1fr 60px 46px}.zr .bar{display:none}}
 table.mini{display:table;grid-template-columns:none;gap:0;border-collapse:collapse;font-size:13.5px;margin-top:6px}
@@ -243,7 +246,7 @@ ul.lim li{margin:3px 0}
 
   <section class="card" id="cHeat" data-src="ENTSO-E Transparency Platform – tényleges termelés típusonként (16.1.B&C); saját számítás" data-src-en="ENTSO-E Transparency Platform – actual generation by type (16.1.B&amp;C); calculated estimate">
     <h2>Napszak és hónap szerint</h2>
-    <p class="hint">A becsült forgó tömeg átlaga a helyi napszak és a hónap szerint egy kiválasztott évre. A sötétebb mező nagyobb forgó tömeget jelent.</p>
+    <p class="hint">A becsült forgó tömeg átlaga a helyi napszak és a hónap szerint egy kiválasztott évre. Az erősebb kék mező nagyobb forgó tömeget jelent; keret jelöli a legnagyobb és a legkisebb értéket.</p>
     <div class="chips" id="heatYears" role="group" aria-label="Év a hőtérképhez"></div>
     <div class="chart" id="chHeat" role="img" aria-label="Becsült forgó tömeg napszak és hónap szerint, GWs"></div>
   </section>
@@ -772,7 +775,7 @@ ul.lim li{margin:3px 0}
       }
       const vals = sum.map((r, h) => r.map((s, m) => (cnt[h][m] >= 10 ? s / cnt[h][m] : null)));
       if (!vals.some((r) => r.some((v) => v != null))) { msg("chHeat", tr("Erre az évre nincs elég érvényes óra.", "Too few valid hours in this year.")); return; }
-      GFChart.heat(host, { rowLabels: Array.from({ length: 24 }, (_, h) => ("0" + h).slice(-2) + ":00"), colLabels: months(), values: vals, unit: "GWs", dec: 0, title: tr("Becsült forgó tömeg napszak és hónap szerint – ", "Estimated rotational energy by hour and month – ") + t(AREAS[S.area].name) + ", " + S.heatYear, height: 620 });
+      GFChart.heat(host, { rowLabels: Array.from({ length: 24 }, (_, h) => ("0" + h).slice(-2) + ":00"), colLabels: months(), values: vals, unit: "GWs", dec: 0, cellValues: true, extremes: true, extremeLabels: { max: tr("legnagyobb", "largest"), min: tr("legkisebb", "smallest") }, nodataLabel: tr("nincs elég érvényes óra", "too few valid hours"), title: tr("Becsült forgó tömeg napszak és hónap szerint – ", "Estimated rotational energy by hour and month – ") + t(AREAS[S.area].name) + ", " + S.heatYear, height: 620 });
     } catch (err) { if (request === heatRequest && area === S.area) msg("chHeat", tr("A hőtérkép adata nem tölthető be: ", "Heatmap data is unavailable: ") + err.message); }
   }
 
@@ -791,7 +794,8 @@ ul.lim li{margin:3px 0}
       const rows = tiers.map(([z, t]) => { const i = t ? t.keys.indexOf(S.zmonth) : -1, s = i >= 0 && t.series.total ? t.series.total.avg[i] : null; return { code: z, name: zname(z), v: typeof s === "number" ? s : null }; });
       const zr = GI.zoneRows(rows), mx = zr.rows.length ? zr.rows[0].v : 1;
       body.innerHTML = '<div class="gqrow" style="margin-bottom:8px">' + GFQ.chipHTML("estimated", source(), GFHist.label("m", S.zmonth)) + "</div>" +
-        zr.rows.map((r) => '<div class="zr"><span>' + esc(r.name) + (!NORD_Z.includes(r.code) && !CE_CORE.includes(r.code) ? " <small>(nem törzszóna)</small>" : "") + '</span><span class="bar" aria-hidden="true"><i style="width:' + (100 * r.v / mx).toFixed(1) + '%"></i></span><span class="num">' + nf(r.v, 1) + ' GWs</span><span class="num">' + nf(r.share, 0) + " %</span></div>").join("") +
+        zr.rows.map((r) => '<div class="zr' + (r.code === 'HU' ? ' me' : '') + '"><span>' + esc(r.name) + (!NORD_Z.includes(r.code) && !CE_CORE.includes(r.code) ? " <small>(nem törzszóna)</small>" : "") + '</span><span class="bar" aria-hidden="true"><i style="width:' + (100 * r.v / mx).toFixed(1) + '%"></i></span><span class="num">' + nf(r.v, 1) + ' GWs</span><span class="num">' + nf(r.share, 0) + " %</span></div>").join("") +
+        (zr.rows.some((r) => r.code === 'HU') ? '<p class="note">' + tr('Magyarország a rangsorban: ', 'Hungary in the ranking: ') + (zr.rows.findIndex((r) => r.code === 'HU') + 1) + '/' + zr.rows.length + tr('. hely (kiemelve).', ' (highlighted).') + '</p>' : '') +
         (zr.total != null ? '<p class="note">A közölt zónák átlagainak összege: ' + nf(zr.total, 0) + " GWs; a részarány ehhez viszonyít.</p>" : "") +
         (zr.missing.length ? '<p class="note"><b>' + tr("Ebben a hónapban nincs érvényes adat:", "No valid data this month:") + '</b> ' + zr.missing.map((r) => esc(r.name)).join(", ") + ". Ezek nem nullával szerepelnek, hanem hiányoznak; ha törzszóna hiányzik, a területi érték is üres marad.</p>" : "");
     } catch (err) { body.innerHTML = '<div class="nodata">A zónák adata nem tölthető be: ' + esc(err.message) + "</div>"; }

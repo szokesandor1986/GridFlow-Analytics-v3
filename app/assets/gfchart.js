@@ -412,6 +412,29 @@
           cell.setAttribute("data-r", r); cell.setAttribute("data-c", c);
         }
       }
+      // Opcionális: az érték a mezőben (olvasható szövegszínnel), a legnagyobb és a legkisebb mező kerettel.
+      var ext2 = { max: null, min: null }, hasNull = false;
+      for (var r3 = 0; r3 < R; r3++) for (var c3 = 0; c3 < C; c3++) {
+        var v3 = vals[r3][c3];
+        if (v3 == null || isNaN(v3)) { hasNull = true; continue; }
+        if (!ext2.max || v3 > vals[ext2.max[0]][ext2.max[1]]) ext2.max = [r3, c3];
+        if (!ext2.min || v3 < vals[ext2.min[0]][ext2.min[1]]) ext2.min = [r3, c3];
+      }
+      if (o.cellValues && cw >= 40 && ch >= 17) {
+        for (var r4 = 0; r4 < R; r4++) for (var c4 = 0; c4 < C; c4++) {
+          var v4 = vals[r4][c4]; if (v4 == null || isNaN(v4)) continue;
+          var rgb = fill(v4).match(/\d+/g).map(Number), lum = [0, 1, 2].map(function (k) { var u = rgb[k] / 255; return u <= .03928 ? u / 12.92 : Math.pow((u + .055) / 1.055, 2.4); }),
+              L = .2126 * lum[0] + .7152 * lum[1] + .0722 * lum[2], dark = (L + .05) / .05 > 1.05 / (L + .05);
+          var tx = el("text", { x: ml + c4 * cw + (cw - 1) / 2, y: mt + r4 * ch + ch / 2 + 3.5, "text-anchor": "middle", "aria-hidden": "true", style: "pointer-events:none;font-size:11px;font-variant-numeric:tabular-nums;fill:" + (dark ? "#0b0b0b" : "#ffffff") }, svg);
+          tx.textContent = nf(v4, o.dec);
+        }
+      }
+      if (o.extremes) {
+        [["max", ""], ["min", "4 3"]].forEach(function (k) {
+          var pos = ext2[k[0]]; if (!pos) return;
+          el("rect", { x: ml + pos[1] * cw - 1, y: mt + pos[0] * ch - 1, width: Math.max(1, cw - 1) + 2, height: ch + 1, rx: 3, "aria-hidden": "true", style: "fill:none;pointer-events:none;stroke:var(--ink);stroke-width:2;" + (k[1] ? "stroke-dasharray:" + k[1] : "") }, svg);
+        });
+      }
       for (var c2 = 0; c2 < C; c2 += step) { var cl = el("text", { x: ml + c2 * cw + cw / 2, y: H - 8, "text-anchor": "middle", style: "fill:var(--ink2);font-size:12px" }, svg); cl.textContent = o.colLabels[c2]; }
       var tip = document.createElement("div"); tip.className = "tip"; tip.setAttribute("aria-hidden", "true"); host.appendChild(tip);
       svg.addEventListener("pointermove", function (e) {
@@ -424,8 +447,10 @@
         tip.style.left = Math.max(0, x) + "px"; tip.style.top = y + "px";
       });
       svg.addEventListener("pointerleave", function () { tip.style.display = "none"; });
-      var lg = document.createElement("div"); lg.className = "legend"; lg.style.marginTop = "6px";
+      var lg = document.createElement("div"); lg.className = "legend"; lg.style.marginTop = "6px"; lg.style.alignItems = "center";
       lg.innerHTML = '<span>' + GF.esc(nf(lo, o.dec)) + '</span><span aria-hidden="true" style="width:120px;height:10px;border-radius:5px;display:inline-block;background:linear-gradient(90deg,' + fill(div ? -ext : lo) + "," + (div ? fill(0) + "," : "") + fill(div ? ext : hi) + ')"></span><span>' + GF.esc(nf(hi, o.dec)) + " " + GF.esc(o.unit || "") + "</span>";
+      if (o.extremes && o.extremeLabels) lg.innerHTML += '<span class="hm-k" style="white-space:nowrap"><svg width="16" height="10" aria-hidden="true"><rect x="1" y="1" width="14" height="8" rx="2" style="fill:none;stroke:var(--ink);stroke-width:2"/></svg> ' + GF.esc(o.extremeLabels.max) + '</span><span class="hm-k" style="white-space:nowrap"><svg width="16" height="10" aria-hidden="true"><rect x="1" y="1" width="14" height="8" rx="2" style="fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3"/></svg> ' + GF.esc(o.extremeLabels.min) + "</span>";
+      if (hasNull && o.nodataLabel) lg.innerHTML += '<span class="hm-k" style="white-space:nowrap"><svg width="16" height="10" aria-hidden="true"><rect width="16" height="10" rx="2" style="fill:var(--neutral);opacity:.5"/></svg> ' + GF.esc(o.nodataLabel) + "</span>";
       host.appendChild(lg);
       if (window.GF && GF.a11y) {
         GF.a11y(host, { xs: o.rowLabels, series: o.colLabels.map(function (cl2, ci) { return { label: cl2, values: vals.map(function (row) { return row[ci]; }) }; }), unit: o.unit, title: o.title, fmt: vfn });
