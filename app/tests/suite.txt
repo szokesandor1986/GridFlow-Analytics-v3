@@ -104,6 +104,7 @@ offline   tests/test_balancing.py
 offline   tests/test_gas.py
 offline   tests/test_hist.py
 offline   tests/test_history.py
+offline   tests/test_history_repair.py
 offline   tests/test_suite_manifest.py
 
 # --- browser (Playwright, saját szerver)
