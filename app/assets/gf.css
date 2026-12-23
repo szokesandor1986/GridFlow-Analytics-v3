@@ -401,7 +401,7 @@ nav.views a[aria-current="page"]{background:var(--navy-deep);color:var(--hdr-ink
 .stage .kpi .n{font-size:clamp(24px,3.2vw,32px);font-weight:750;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .stage .kpi .n small{font-size:var(--fs-md);color:var(--ink2);font-weight:600;margin-left:var(--sp-1)}
 .stage .kpi .s{margin-top:4px;font-size:var(--fs-xs);color:var(--muted);line-height:1.5}
-.stage .kpi .s .gq{font-size:10.5px;padding:0 7px}
+.stage .kpi .s .gq{font-size:11.5px;padding:0 7px}
 .stage .nodata{color:var(--muted)}
 .obs{display:flex;gap:var(--sp-4);align-items:flex-start;border-left:4px solid var(--turq);margin-top:var(--sp-5)}
 .obs h2{font-size:var(--fs-lg);margin:0 0 var(--sp-1)}
@@ -798,7 +798,7 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 .pl-pt caption{overflow-wrap:anywhere;text-align:left;font-size:12px;color:var(--muted);padding:0 0 4px}
 .pl-pt th{text-align:left;font-weight:500;color:var(--ink2);padding:3px 8px 3px 0;vertical-align:top;border-top:1px solid var(--grid);white-space:normal}
 .pl-pt td{overflow-wrap:anywhere;white-space:normal;padding:3px 0;color:var(--ink);font-variant-numeric:tabular-nums;vertical-align:top;border-top:1px solid var(--grid)}
-.pl-tag{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-size:11px;font-weight:600;padding:0 7px;border:1px solid var(--grid);border-radius:999px;color:var(--muted);white-space:normal}
+.pl-tag{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-size:12px;font-weight:600;padding:0 7px;border:1px solid var(--grid);border-radius:999px;color:var(--muted);white-space:normal}
 .pl-dl-h{margin:0 0 4px;font-size:12px;color:var(--muted)}
 .pl-dl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .pl-dl .pl-chip{font-size:12px;padding:3px 10px}
@@ -840,3 +840,5 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 .pl-ct tr+tr>*{border-top:1px solid var(--grid)}
 .pl-cf,.pl-ca{margin:8px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.45}
 @media (max-width:520px){.pl-sl output{min-width:72px}.pl-ct th{padding-right:8px}}
+/* Olvashatóság: a böngésző alapértelmezett kisbetűs elemei (small, sub) ne menjenek 11,5 px alá */
+small,sub{font-size:max(.83em,11.5px)}
