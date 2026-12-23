@@ -179,10 +179,12 @@ def process_year(year, raw, now):
         border, total, have = {}, 0.0, False
         for code in NEIGHBOURS:
             i_, e_ = cut(raw.get("imp", {}).get(code)), cut(raw.get("exp", {}).get(code))
-            if i_ is None and e_ is None:
+            # A nettó áramlás a két irány különbsége: ha az egyik irány hiányzik (pl. a lekérdezése hibára futott), a határ
+            # értéke ismeretlen – nem szabad a hiányzó irányt 0-nak venni, mert az a nettó importot meghamisítaná.
+            if i_ is None or e_ is None:
                 continue
-            idx = (i_.index if i_ is not None else e_.index).union(e_.index if e_ is not None else i_.index)
-            net = (i_.reindex(idx).fillna(0) if i_ is not None else 0) - (e_.reindex(idx).fillna(0) if e_ is not None else 0)
+            idx = i_.index.union(e_.index)
+            net = i_.reindex(idx).fillna(0) - e_.reindex(idx).fillna(0)
             n = local_hours_in_month(per)
             if len(idx) < 0.5 * n:
                 continue
@@ -191,7 +193,9 @@ def process_year(year, raw, now):
             total += v
             have = True
         rec["border"] = border
-        rec["imp_gwh"] = f1(total, 1) if have else None
+        # Országos nettó import csak mind a hét határ ismeretében számítható (AGENTS.md); különben nincs érték, nem részösszeg.
+        rec["imp_gwh"] = f1(total, 1) if have and len(border) == len(NEIGHBOURS) else None
+        rec["border_ok"] = True      # a határértékek mindkét irányból számolva készültek (a régebbi rekordokon ez a jelölés nincs)
 
         # --- zónák
         zrec = {}
@@ -240,7 +244,7 @@ def installed_by_year(df):
 def snapshot(hist, now, errors, missing=()):
     """A history.json teljes, érvényes alakja a jelenlegi állapotból (a végén és a köztes mentéseknél is ez készül)."""
     out = dict(hist)
-    out["months"] = dict(sorted(hist["months"].items()))
+    out["months"] = dict(sorted((k, sanitize_month(r)) for k, r in hist["months"].items()))
     out["annual"] = dict(sorted(hist["annual"].items()))
     out["years_done"] = out["years_complete"] = sorted(set(hist["years_done"]))   # csak az hiánytalanul letöltött év
     out["generated_utc"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -252,6 +256,15 @@ def snapshot(hist, now, errors, missing=()):
     out["missing"] = list(missing)
     out["co2"] = {"factors": col.CO2_FACTORS, "source": col.CO2_SOURCE}
     return out
+
+
+def sanitize_month(rec):
+    """A nettó import csak teljes (hét határos) lefedettséggel érvényes: a régebbi rekordokban részösszeg is szerepelhetett
+    (2020: 2, 2023–24: 4 határ), ezt itt töröljük. A határonkénti értékek maradnak, azok külön-külön érvényesek."""
+    if rec and rec.get("imp_gwh") is not None and len(rec.get("border") or {}) < len(NEIGHBOURS):
+        rec = dict(rec)
+        rec["imp_gwh"] = None
+    return rec
 
 
 def stamp_zones(annual, zones):
@@ -303,7 +316,7 @@ def carry_over(rec, old, failed_keys, year):
         fill(("price",))
     if any(k.startswith(("import ", "export ")) and k.endswith(f" {year}") for k in failed_keys):
         ob, nb = old.get("border") or {}, rec.get("border") or {}
-        if len(ob) > len(nb):
+        if old.get("border_ok") and len(ob) > len(nb):
             rec["border"], rec["imp_gwh"] = ob, old.get("imp_gwh"); carried += ["border", "imp_gwh"]
     zf = [k.split()[1] for k in failed_keys if k.startswith("ár ") and k.endswith(f" {year}") and k.split()[1] != HOME]
     if zf and old.get("z"):

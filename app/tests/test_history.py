@@ -86,6 +86,36 @@ def test_failed_query_keeps_old_data():
     print("5b. hibás lekérdezés nem írja felül a korábbi jó adatot")
 
 
+def test_border_import_needs_both_directions_and_all_borders():
+    """A nettó import csak mind a hét határ, mindkét irányú adatából számolható: a hiányzó irányt nem szabad 0-nak venni,
+    a részösszeg nem lehet országos import (korábban a 2026-os SK-hiány -500…-1500 GWh/hó mérleghibát okozott)."""
+    full = hist.collect_history(FakeHistoryClient(NOW, missing_physical_borders=()), now=NOW, from_year=2025, workers=4)
+    m = full["months"]["2026-03"]
+    assert len(m["border"]) == len(hist.NEIGHBOURS) and m["imp_gwh"] is not None and m["border_ok"], m["border"]
+    assert abs(m["imp_gwh"] - sum(m["border"].values())) < 0.6
+    # hiányzó UA (nincs adat): a határonkénti értékek megmaradnak, országos import nincs
+    part = hist.collect_history(FakeHistoryClient(NOW), now=NOW, from_year=2025, workers=4)
+    assert "UA" not in part["months"]["2026-03"]["border"] and part["months"]["2026-03"]["imp_gwh"] is None
+    # egy irány lekérdezése hibás (599): a határ hiányzik, nem 0; a korábbi, teljes érték megmarad (carry-over)
+    class ImpSkBroken(FakeHistoryClient):
+        def query_crossborder_flows(self, a, b, start, end, **kw):
+            if start.year == 2026 and a == "SK" and b == "HU":
+                raise ConnectionError("599")
+            return super().query_crossborder_flows(a, b, start, end, **kw)
+    ok = json.loads(json.dumps(full))
+    h = hist.collect_history(ImpSkBroken(NOW, missing_physical_borders=()), now=NOW, from_year=2025, existing=ok, workers=4)
+    n, o = h["months"]["2026-03"], ok["months"]["2026-03"]
+    assert n["border"] == o["border"] and n["imp_gwh"] == o["imp_gwh"] and "border" in n["carried"]
+    cold = hist.collect_history(ImpSkBroken(NOW, missing_physical_borders=()), now=NOW, from_year=2025, workers=4)
+    c = cold["months"]["2026-03"]
+    assert "SK" not in c["border"] and c["imp_gwh"] is None, "hiányzó irány nem lehet 0"
+    # régi, részösszegű rekord a mentéskor érvénytelenné válik
+    legacy = {"months": {"2024-09": {"border": {"RO": 1.0, "RS": 2.0, "HR": 3.0, "SI": 4.0}, "imp_gwh": 10.0}}, "annual": {}, "years_done": []}
+    snap = hist.snapshot(legacy, NOW, [])
+    assert snap["months"]["2024-09"]["imp_gwh"] is None and snap["months"]["2024-09"]["border"]["RO"] == 1.0
+    print("5c. határ-import: teljes lefedettség kell, a hiányzó irány nem nulla")
+
+
 def test_incomplete_year_is_retried():
     """Ha egy lekérdezés hibázik, az év nem kerül a lezártak közé, és a következő futás újra letölti."""
     class OneZoneBroken(FakeHistoryClient):
@@ -174,6 +204,7 @@ if __name__ == "__main__":
     test_history()
     test_broken_year()
     test_failed_query_keeps_old_data()
+    test_border_import_needs_both_directions_and_all_borders()
     test_incomplete_year_is_retried()
     test_skipped_year_not_done()
     test_plan_and_merge()
