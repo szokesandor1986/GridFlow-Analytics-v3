@@ -1,0 +1,23 @@
+# Kép készítése és megosztás előkészítése
+
+Állapot: **megvalósítva és helyben tesztelve; nincs közzétéve.** A 02. csomag (LinkedIn-megosztás) első, a tulajdonos kérésére előrehozott része. A látványterv: [21-megosztas-latvanyterv.html](21-megosztas-latvanyterv.html).
+
+## Mit tud
+- Minden fejezet (Hálózat … Módszertan) fejlécében egy kis fényképezőgép-gomb (HU/EN elérhető névvel). Az Áttekintés nem kapott gombot, mert nincs fejezetfejléce.
+- Kattintásra párbeszédablak nyílik: **előnézet**, **szerkeszthető posztszöveg**, „PNG letöltése”, „LinkedIn megnyitása”, „Szöveg másolása”, telefonon „Megosztás…” (a böngésző saját megosztó menüje).
+- A kép: széles képernyőről 1920×1080 (16:9), telefonról 1080×1350 (4:5, álló). Fejléc sáv (GridFlow-arculat, fejezetcím), a fejezet látható felső része, lábléc (adatforrás, készítő, budapesti időbélyeg, az oldal címe). Az aktuális téma (sötét/világos) és nyelv szerint készül.
+- „Kivágás helye a fejezetben” csúszka: a hosszú fejezetnél a kivágás lejjebb tolható.
+- A posztszöveg: cím + alcím, élő hivatkozás a fejezetre (a nézet állapota megmarad, a `demo` és a `lang` kimarad), adatforrás, szerény hashtagek. Szerkeszthető, a LinkedIn-gomb a szerkesztett szöveget viszi át.
+
+## Mit NEM csinál (szándékosan)
+- **Nincs automatikus közzététel**, nincs LinkedIn-API, token vagy bejelentkezés az oldalon. A LinkedIn nem enged oldalról képet posztolni; a gomb a LinkedIn saját szerkesztőjét nyitja előre kitöltött szöveggel, a képet a felhasználó csatolja, a posztot ő küldi el. Céges oldalra a szerkesztő „Közzététel mint” menüjében lehet váltani.
+- Külső könyvtár és külső erőforrás nincs; a kép a fejezet DOM-másolatából készül (számított stílusokkal, SVG `foreignObject`), böngészőben.
+
+## Korlátok
+- **Safari/iOS:** a WebKit a `foreignObject`-es képet „szennyezettnek” tekinti, a PNG ott nem készíthető; a párbeszédablak ezt kimondja, a posztszöveg és a LinkedIn-gomb használható. Ezt valódi Safariban nem próbáltam ki.
+- A kép tartalma a rajzolt elemek közelítése: a `::before/::after` tartalmak és a számított stílusok átkerülnek, de a webes betűtípus helyett a rendszerbetű jelenhet meg, és az élő animációk pillanatképe nem biztos, hogy pontosan egyezik a képernyővel.
+- Egy fejezet egy képként exportálódik, külön diagram kiválasztása még nincs (következő lépés lehet).
+- Az adatforrás-feliratok fejezetenként rögzítettek (`SRC` a `gfshare.js` elején); új forrásnál frissíteni kell.
+
+## Tesztek
+`tests/test_gfshare.js` (tiszta függvények: forrás, hivatkozás, posztszöveg, LinkedIn-hivatkozás, geometria, időbélyeg), `tests/browser_gfshare.py` (1440 sötét HU/piac, 1440 világos EN/forgó tömeg, 390 sötét HU/európa, 390 világos EN/gáz: gomb minden fejezetben, kép mérete és nem üres volta, letöltés valódi PNG, LinkedIn nem hívódik, Esc és fókusz, túlcsordulás, oldalhiba). Megnézett képek: piac (1440 sötét), forgó tömeg (1440 világos EN) és európa (390 sötét) kép és párbeszédablak.

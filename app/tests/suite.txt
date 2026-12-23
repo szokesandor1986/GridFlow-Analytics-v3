@@ -81,6 +81,7 @@ offline   tests/test_gfsolarday.js
 offline   tests/test_gfrendszer.js
 offline   tests/test_gfhero.js
 offline   tests/test_gfcreator.js
+offline   tests/test_gfshare.js
 offline   tests/test_gfiso_ccgt_flow.js
 offline   tests/test_gfiso_ccgt_detailed.js
 offline   tests/test_gfiso_motion.js
@@ -124,6 +125,7 @@ ci-yaml   tests/browser_gftour.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_map_replay.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_map_interaction.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_forgotomeg_tour.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_gfshare.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_forgotomeg_grafikak.py   # CI job: engineering-browser (matrix)
 
 # --- excluded (csak indokkal kerülhet ide teszt; kézzel futtatható: python -I <fájl>)

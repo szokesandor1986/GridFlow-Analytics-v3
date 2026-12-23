@@ -46,7 +46,9 @@ jobs:
           node --check app/assets/gfoutlook.js
           node app/tests/test_gfoutlook.js
           node --check app/assets/gfcreator.js
+          node --check app/assets/gfshare.js
           node app/tests/test_gfcreator.js
+          node app/tests/test_gfshare.js
           node --check app/assets/gfday.js
           node --check app/assets/gfchart.js
 
