@@ -122,8 +122,10 @@ def launch(pw):
     return pw.chromium.launch(**kw)
 
 
-def open_page(browser, base, name, vp, scheme, errs, wait=3500):
+def open_page(browser, base, name, vp, scheme, errs, wait=3500, pin_theme=True):
     pg = browser.new_page(viewport=vp, color_scheme=scheme)
+    if pin_theme:  # az alapértelmezés sötét; a világos nézet vizsgálatához a témát kifejezetten kiválasztjuk
+        pg.add_init_script("try{if(!localStorage.getItem('gf-theme'))localStorage.setItem('gf-theme','%s')}catch(e){}" % scheme)
     pg.on("pageerror", lambda e: errs.append("JS: " + str(e)[:160]))
     pg.on("console", lambda m: errs.append("konzol: " + m.text[:160]) if m.type == "error" else None)
     pg.goto("%s/%s.html?demo=1&modul=1" % (base, name))
@@ -465,21 +467,27 @@ def test_missing_data(browser, base):
 
 
 def test_theme(browser, base):
+    # Alapértelmezés: sötét, akkor is, ha a rendszer világos témát kér. Ciklus: sötét -> világos -> automatikus -> sötét.
     for name in ("fooldal", "rendszerkep", "historikus", "nemzetkozi", "modszertan", "hatarok", "muszaki", "europa", "foldgaz", "idojaras"):
         errs = []
-        pg = open_page(browser, base, name, {"width": 1200, "height": 900}, "light", errs, wait=3500)
+        pg = open_page(browser, base, name, {"width": 1200, "height": 900}, "light", errs, wait=3500, pin_theme=False)
+        check(pg.evaluate("document.documentElement.getAttribute('data-theme')") == "dark", "%s: a rendszer világos témája mellett is sötéttel indul" % name)
         bg0 = pg.evaluate("getComputedStyle(document.body).backgroundColor")
-        pg.click(".themebtn")  # automatikus -> világos
-        pg.click(".themebtn")  # világos -> sötét
+        pg.click(".themebtn")  # sötét -> világos
         pg.wait_for_timeout(500)
-        dark = pg.evaluate("document.documentElement.getAttribute('data-theme')")
+        light = pg.evaluate("document.documentElement.getAttribute('data-theme')")
         bg1 = pg.evaluate("getComputedStyle(document.body).backgroundColor")
-        check(dark == "dark" and bg1 != bg0, "%s: a témaváltó sötétre vált (%s -> %s)" % (name, bg0, bg1))
+        check(light == "light" and bg1 != bg0, "%s: a témaváltó világosra vált (%s -> %s)" % (name, bg0, bg1))
         pg.reload()
         pg.wait_for_timeout(2500)
-        check(pg.evaluate("document.documentElement.getAttribute('data-theme')") == "dark", "%s: a választott téma újratöltés után megmarad" % name)
-        pg.click(".themebtn")  # sötét -> automatikus
-        check(pg.evaluate("document.documentElement.getAttribute('data-theme')") is None, "%s: a harmadik kattintás visszaáll automatikusra" % name)
+        check(pg.evaluate("document.documentElement.getAttribute('data-theme')") == "light", "%s: a választott téma újratöltés után megmarad" % name)
+        pg.click(".themebtn")  # világos -> automatikus (a rendszer témáját követi)
+        check(pg.evaluate("document.documentElement.getAttribute('data-theme')") is None, "%s: a második kattintás automatikus (rendszer szerinti) módra vált" % name)
+        pg.reload()
+        pg.wait_for_timeout(2500)
+        check(pg.evaluate("document.documentElement.getAttribute('data-theme')") is None, "%s: az automatikus választás újratöltés után megmarad" % name)
+        pg.click(".themebtn")  # automatikus -> sötét
+        check(pg.evaluate("document.documentElement.getAttribute('data-theme')") == "dark", "%s: a harmadik kattintás visszaáll sötétre" % name)
         check(not errs, "%s: témaváltás közben nincs JS-hiba %s" % (name, errs[:2]))
         pg.close()
 
@@ -1700,6 +1708,7 @@ def test_stilus(browser, base):
         for scheme in ("light", "dark"):
             errs = []
             pg = browser.new_page(viewport=vp, color_scheme=scheme)
+            pg.add_init_script("try{localStorage.setItem('gf-theme','%s')}catch(e){}" % scheme)
             pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
             pg.on("console", lambda m: errs.append(m.text[:160]) if m.type == "error" else None)
             pg.goto("%s/stilus.html" % base)
@@ -2034,6 +2043,7 @@ def test_figyelo(browser, base):
         for scheme in ("light", "dark"):
             errs = []
             pg = browser.new_page(viewport=vp, color_scheme=scheme)
+            pg.add_init_script("try{localStorage.setItem('gf-theme','%s')}catch(e){}" % scheme)
             pg.on("pageerror", lambda e: errs.append("JS: " + str(e)[:160]))
             pg.on("console", lambda m: errs.append("konzol: " + m.text[:160]) if m.type == "error" else None)
             pg.goto(base + "/figyelo.html?demo=1&modul=1")
@@ -2083,6 +2093,7 @@ def test_figyelo(browser, base):
         for scheme in ("light", "dark"):
             errs = []
             pg = browser.new_page(viewport=vp, color_scheme=scheme)
+            pg.add_init_script("try{localStorage.setItem('gf-theme','%s')}catch(e){}" % scheme)
             pg.on("pageerror", lambda e: errs.append("JS: " + str(e)[:160]))
             pg.on("console", lambda m: errs.append("konzol: " + m.text[:160]) if m.type == "error" else None)
             alert_routes(pg, peak=906.97, strip_outage=True)

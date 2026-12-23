@@ -67,6 +67,7 @@ class Page:
     def __init__(self, browser, url, width=1280, scheme="light"):
         self.errs = []
         self.pg = browser.new_page(viewport={"width": width, "height": 900}, color_scheme=scheme, accept_downloads=True)
+        self.pg.add_init_script("try{localStorage.setItem('gf-theme','%s')}catch(e){}" % scheme)
         self.pg.on("pageerror", lambda e: self.errs.append("js: " + str(e)[:160]))
         self.pg.on("console", lambda m: self.errs.append("konzol: " + m.text[:160]) if m.type == "error" else None)
         self.pg.on("requestfailed", lambda r: self.errs.append("kérés: " + r.url[-60:]) if "favicon" not in r.url else None)
