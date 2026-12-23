@@ -277,6 +277,46 @@ def todo_stale(existing, now, from_year=2019, years=None):
     return out
 
 
+GEN_FIELDS = ("gen", "solar_peak", "res_min_mid", "ramp_p99")
+LOAD_FIELDS = ("load_gwh", "load_peak", "load_min", "load_avg", "res_min_mid", "ramp_p99")
+
+
+def _empty(v):
+    return v is None or v == {} or v == []
+
+
+def carry_over(rec, old, failed_keys, year):
+    """Ha egy lekérdezés ebben a futásban nem sikerült, a hónap korábbi, jó értékét megtartjuk, nem írjuk felül üres/hiányos adattal.
+    (Egy hibás ENTSO-E hívás – pl. 599 – különben az egész év havi termelési adatát kitörölné.) A pótolt mezőket a rekord "carried" listája jelzi."""
+    if not old:
+        return rec
+    carried = []
+    def fill(names):
+        for f in names:
+            if _empty(rec.get(f)) and not _empty(old.get(f)):
+                rec[f] = old[f]; carried.append(f)
+    if f"termelés {year}" in failed_keys:
+        fill(GEN_FIELDS)
+    if f"fogyasztás {year}" in failed_keys:
+        fill(LOAD_FIELDS)
+    if f"ár {HOME} {year}" in failed_keys:
+        fill(("price",))
+    if any(k.startswith(("import ", "export ")) and k.endswith(f" {year}") for k in failed_keys):
+        ob, nb = old.get("border") or {}, rec.get("border") or {}
+        if len(ob) > len(nb):
+            rec["border"], rec["imp_gwh"] = ob, old.get("imp_gwh"); carried += ["border", "imp_gwh"]
+    zf = [k.split()[1] for k in failed_keys if k.startswith("ár ") and k.endswith(f" {year}") and k.split()[1] != HOME]
+    if zf and old.get("z"):
+        z = dict(rec.get("z") or {})
+        for zone in zf:
+            if zone not in z and zone in old["z"]:
+                z[zone] = old["z"][zone]; carried.append("z." + zone)
+        rec["z"] = z
+    if carried:
+        rec["carried"] = sorted(set(rec.get("carried", []) + carried))
+    return rec
+
+
 def years_todo(existing, now, from_year=2019, years=None):
     """Mely éveket kell (újra) letölteni: ami nincs hiánytalanul meg, és mindig a folyó év.
     A "years_done" régi kulcsot nem vesszük figyelembe, mert az korábban hiányos évet is lezártnak jelölhetett.
@@ -356,8 +396,9 @@ def collect_history(client, now=None, from_year=2019, existing=None, budget_s=15
             problems.append(f"{y}: sem a fogyasztás, sem a termelés nem érkezett meg; az év kimarad")
             continue
         recs = process_year(y, raw, now)
+        failed = {k for k in ykeys[y] if B.status(k) in ("err", "skip")}
         for k, r in recs.items():
-            hist["months"][k] = r
+            hist["months"][k] = carry_over(r, (existing.get("months") or {}).get(k), failed, y) if failed else r
         ldc = ldc_of(raw["load"])
         a = hist["annual"].setdefault(str(y), {})
         a["zones"] = list(ZONES)
