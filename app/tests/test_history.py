@@ -62,6 +62,30 @@ def test_broken_year():
     print("3. hibás év nem rontja el a többit")
 
 
+def test_failed_query_keeps_old_data():
+    """Egy hibás termelés-lekérdezés (pl. ENTSO-E 599) nem törölheti a hónapok korábbi, jó termelési adatát."""
+    good = hist.collect_history(FakeHistoryClient(NOW), now=NOW, from_year=2024, workers=4)
+    assert good["months"]["2026-03"]["gen"] and good["months"]["2026-03"]["solar_peak"] is not None
+
+    class GenBroken(FakeHistoryClient):
+        def query_generation(self, zone, start, end, **kw):
+            if start.year == 2026:
+                raise ConnectionError("599")
+            return super().query_generation(zone, start, end, **kw)
+        def query_day_ahead_prices(self, zone, start, end, **kw):
+            if zone == "FR" and start.year == 2026:
+                raise ConnectionError("599")
+            return super().query_day_ahead_prices(zone, start, end, **kw)
+    json_good = json.loads(json.dumps(good))
+    h = hist.collect_history(GenBroken(NOW), now=NOW, from_year=2024, existing=json_good, workers=4)
+    m, o = h["months"]["2026-03"], json_good["months"]["2026-03"]
+    assert m["gen"] == o["gen"] and m["solar_peak"] == o["solar_peak"] and m["ramp_p99"] == o["ramp_p99"], "a hibás termelés-lekérdezés nem törölte a termelést"
+    assert m["z"]["FR"] == o["z"]["FR"] and "gen" in m["carried"] and "z.FR" in m["carried"]
+    assert m["load_gwh"] == o["load_gwh"] and "carried" not in h["months"]["2025-03"], "ami sikerült, az friss; a 2025 érintetlen"
+    assert any("termelés 2026" in e for e in h["errors"]) and 2026 not in h["years_complete"]
+    print("5b. hibás lekérdezés nem írja felül a korábbi jó adatot")
+
+
 def test_incomplete_year_is_retried():
     """Ha egy lekérdezés hibázik, az év nem kerül a lezártak közé, és a következő futás újra letölti."""
     class OneZoneBroken(FakeHistoryClient):
@@ -149,6 +173,7 @@ if __name__ == "__main__":
     col.time.sleep = lambda s: None
     test_history()
     test_broken_year()
+    test_failed_query_keeps_old_data()
     test_incomplete_year_is_retried()
     test_skipped_year_not_done()
     test_plan_and_merge()
