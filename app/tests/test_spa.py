@@ -15,7 +15,7 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAIL = []
 KNOWN_FAIL = []
-SECS = ["most", "halozat", "eromuvek", "piac", "europa", "idojaras", "gaz", "elemzesek", "adattar", "modszertan", "forgotomeg"]
+SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]
 
 # Ismert, indokolt eltérések (kulcs: az ellenőrzés szövegének eleje). Új elemet csak tulajdonosi döntéssel vagy mérés alapján veszünk fel.
 # Jelenleg üres: a 10/J (2026-12-19, tulajdonosi döntés: rövidebb oldal, fő vizualizációk látszanak) a hat nyitott lenyílót összecsukta.
@@ -187,6 +187,10 @@ def main():
         check(nfl >= 10 and anf == "fmflow", "Európa: az áramlási térkép nyilain futó animáció mutatja az irányt (%d vonal, %s)" % (nfl, anf))
         pg.wait_for_selector('#gf-menu a[href="#europa"][aria-current="location"]')
         check(pg.locator('#gf-menu a[href="#europa"]').get_attribute("aria-current") == "location", "Európa: saját aktív főmenüpont")
+        menu = pg.evaluate("[...document.querySelectorAll('#gf-menu a')].map(a=>a.getAttribute('href').slice(1))")
+        secs = pg.evaluate("[...document.querySelectorAll('main > section.spa-sec, main section.spa-sec')].map(e=>e.id)")
+        check(menu.index("forgotomeg") == menu.index("europa") + 1, "Főmenü: a Forgó tömeg közvetlenül az Európa után áll %s" % menu)
+        check(secs.index("forgotomeg") == secs.index("europa") + 1, "Szakaszok: a Forgó tömeg szakasz közvetlenül az Európa után áll")
         pg.locator('#gf-menu a[href="#forgotomeg"]').click()
         pg.wait_for_url("**#forgotomeg")
         pg.locator("#forgotomeg #chE svg").first.wait_for()
