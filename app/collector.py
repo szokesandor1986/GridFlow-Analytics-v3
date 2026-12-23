@@ -1224,6 +1224,7 @@ def main():
     p.add_argument("--countries-budget", type=int, default=420, help="az országadatok időkerete másodpercben")
     p.add_argument("--skip-countries", action="store_true", help="az országválasztó adatainak (countries.json) kihagyása")
     p.add_argument("--workers", type=int, default=12, help="egyszerre ennyi ENTSO-E kérés fut")
+    p.add_argument("--europe-workers", type=int, default=24, help="az európai részhez egyszerre ennyi kérés fut (a kérések ideje a kiszolgáló válaszidejéből jön, a percenkénti korlát a --per-minute)")
     p.add_argument("--per-minute", type=int, default=200, help="legfeljebb ennyi ENTSO-E kérés percenként (a korlát 400)")
     p.add_argument("--wide-every", type=int, default=0, help="az európai és országadatokat csak akkor kéri újra, ha a meglévő fájl ennyi percnél régebbi")
     p.add_argument("--budget", type=int, default=240, help="a fő és a mérnöki rész időkerete külön-külön, másodpercben")
@@ -1253,7 +1254,7 @@ def main():
     try:
         if args.wide_every and freshness.is_fresh(eu_out, args.wide_every):
             print(f"Európai árak: a meglévő fájl {args.wide_every} percnél frissebb, nem kérdezzük újra.")
-        elif (eu := collect_europe(client, budget_s=args.europe_budget, workers=args.workers))["zones"]:
+        elif (eu := collect_europe(client, budget_s=args.europe_budget, workers=args.europe_workers))["zones"]:
             write_json(eu_out, eu)
             print(f"Kész: {eu_out} | zónák: {sorted(eu['zones'])} | hibák: {len(eu['errors'])}")
         else:
