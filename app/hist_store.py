@@ -67,6 +67,9 @@ NORD_CODES = ("FI", "SE_1", "SE_2", "SE_3", "SE_4", "NO_1", "NO_2", "NO_3", "NO_
 INERTIA_ZONES = list(CE_CODES) + list(NORD_CODES) + ["CE", "NORD"]
 
 BORDERS = ("AT", "SK", "UA", "RO", "RS", "HR", "SI")        # a magyar határok (a fizikai áramlás kategóriához)
+# A vizsgált időszakban (2019-től) a magyar összeköttetések közül egyedül a magyar–szlovén lépett újonnan üzembe: a 400 kV-os
+# Cirkovce–Hévíz távvezeték 2022. június 30-án indult (ELES és MAVIR közlés). Előtte a hat másik határ a teljes ország.
+BORDER_SINCE = {"SI": pd.Timestamp("2022-06-30", tz=BUD)}
 
 GEN_LABELS = {"nuclear": "Atomerőmű", "gas": "Földgáz", "coal": "Szén", "solar": "Napenergia", "wind": "Szél",
               "bio": "Biomassza és hulladék", "hydro": "Víz", "other": "Egyéb"}

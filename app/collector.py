@@ -134,6 +134,21 @@ class Throttle:
             self.sleep(max(0.05, delay))
 
 
+def covers_window(res, start, end, slack=pd.Timedelta(hours=36)):
+    """Lefedi-e az idősor a kért [start, end) ablakot? A vég a mostaninál nem lehet későbbi (jövőbeli adat még nincs), és
+    `slack` hiány (közzétételi késés) megengedett az elején, a végén és közben. Ablak vagy időindex nélkül: igen."""
+    idx = getattr(res, "index", None)
+    if start is None or end is None or not isinstance(idx, pd.DatetimeIndex) or idx.tz is None:
+        return True
+    end = min(pd.Timestamp(end), pd.Timestamp.now(tz="UTC"))
+    times = idx.sort_values()
+    if not len(times):
+        return False
+    if times[0] - pd.Timestamp(start) > slack or end - times[-1] > slack:
+        return False
+    return len(times) < 2 or times.to_series().diff().max() <= slack
+
+
 class GroupClient:
     """Becsomagolja az entsoe-py klienst: a ZONE_GROUPS országkódokra a tagzónákat külön kéri le, és összevonja.
     Ár és eltérési ár: átlag; fogyasztás, termelés, nettó pozíció, előrejelzések, áramlás: összeg. Ahol egy tagzónára nincs adat,
@@ -202,15 +217,23 @@ class GroupClient:
             return ZONE_FIRST.get(code, ZONE_GROUPS.get(code, [code])) if isinstance(code, str) else [code]
         first_mode = [x for x in a[:nz] if isinstance(x, str) and x in ZONE_FIRST]
         if first_mode:
-            err = None
+            # A kódváltozatok (pl. UA_IPS, UA) az időszak más-más részére adhatnak adatot: az első, csak részleges válasz nem
+            # elég, a hiányzó időpontokat a következő változatból pótoljuk (az elsőt nem írjuk felül).
+            err, got = None, None
             options = [(x, y) for x in alts(a[0]) for y in alts(a[1])] if nz == 2 else [(z,) for z in alts(a[0])]
             for combo in options:
                 try:
                     res = self._one(name, fn, combo, rest, k)
-                    if res is not None and len(res):
-                        return res
                 except Exception as e:  # noqa: BLE001
                     err = e
+                    continue
+                if res is None or not len(res):
+                    continue
+                got = res if got is None else got.combine_first(res)
+                if covers_window(got, k.get("start"), k.get("end")):
+                    break
+            if got is not None:
+                return got
             if err:
                 raise err
             raise ValueError("üres válasz")
@@ -283,7 +306,7 @@ class Batch:
         self.msgs, self.dur = {}, {}          # hibaüzenet és futásidő kulcsonként (a hibakereséshez)
 
     def _run(self, fn, key=None):
-        if time.monotonic() > self.deadline:
+        if time.monotonic() >= self.deadline:     # az elért határidő is lejárt (durva felbontású órán is)
             return "skip", None
         t0 = time.monotonic()
         try:

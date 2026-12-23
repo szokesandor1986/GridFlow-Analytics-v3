@@ -211,9 +211,27 @@ def update_range(days, now):
     return (f"utolsó {days} nap", s, now_bud.ceil("h"))
 
 
+def border_holes(root, year, now, min_cov=0.9):
+    """A magyar fizikai áramlás olyan határai, amelyek az évben üzemeltek, de a tárban nagyrészt hiányoznak. A kategóriánkénti
+    lefedettség ezt nem mutatja: ha a többi határ megvan, egy teljesen hiányzó határ észrevétlen marad."""
+    s, e = hs.year_bounds(year)
+    e = min(e, now.tz_convert("UTC") - pd.Timedelta(days=2))        # a közzététel késése nem hiány
+    df = hs.load_partition(root, HOME, year, "flow_physical")
+    out = []
+    for b in BORDERS:
+        start = max(s, hs.BORDER_SINCE[b].tz_convert("UTC")) if b in hs.BORDER_SINCE else s
+        hours = (e - start) / pd.Timedelta(hours=1)
+        if hours < 24:
+            continue
+        have = 0 if df is None or b not in df else int(df[b][(df.index >= start) & (df.index < e)].count())
+        if have < min_cov * hours:
+            out.append(b)
+    return out
+
+
 def plan(root, zones, from_year, now, min_cov=0.9):
-    """Mely (zóna, évek) munkák kellenek: ahol hiányzik a partíció vagy a lefedettség alacsony; a folyó év (és január–február
-    között az előző év, az utólagos javítások miatt) mindig."""
+    """Mely (zóna, évek) munkák kellenek: ahol hiányzik a partíció vagy a lefedettség alacsony (a magyar áramlásnál határonként
+    is); a folyó év (és január–február között az előző év, az utólagos javítások miatt) mindig."""
     man = hs.read_json(os.path.join(root, "manifest.json")) or {}
     now_bud = now.tz_convert(BUD)
     this = now_bud.year
@@ -233,6 +251,8 @@ def plan(root, zones, from_year, now, min_cov=0.9):
                 if cov is not None and cov < min_cov:
                     bad = True
                     break
+            if not bad and z == HOME and border_holes(root, y, now, min_cov):
+                bad = True
             if bad:
                 need.append(y)
         jobs.append({"zone": z, "years": ",".join(str(y) for y in need)})
