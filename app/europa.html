@@ -52,9 +52,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
 #mapChips .msel{display:none;font:inherit;font-size:14px;padding:7px 12px;border:1px solid var(--grid);border-radius:999px;background:var(--surface);color:var(--ink);max-width:100%}
 @media (max-width:640px){#mapChips .chip{display:none}#mapChips .msel{display:block;width:100%}}
 .mtl input[type=date]{max-width:190px}
-@keyframes fmflow{to{stroke-dashoffset:calc(var(--p) * -1)}}
-.fmflow{animation:fmflow var(--d,2s) linear infinite}
-@media (prefers-reduced-motion:reduce){.fmflow{animation:none}}
+.fmchev{pointer-events:none}
 </style>
 </head>
 <body data-section="adatok" data-page="europa.html">
@@ -81,7 +79,8 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
   </section>
   <section class="card" id="cFmap" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), zónapáronként; a zóna nettó pozíciója a térképen szereplő határok összege, saját számítás" style="display:none">
     <h2>Európai áramlási térkép</h2>
-    <p class="hint">A nyilak a szomszédos zónák közti fizikai áramlás irányát és nagyságát mutatják (a nyíl vastagsága arányos a MW-tal; a vonalon futó szaggatás mutatja, merre megy a villamos energia, és minél nagyobb az áramlás, annál gyorsabban fut). A zónák színe a nettó pozíció a térképen szereplő határokon: narancs a nettó importőr, kék a nettó exportőr. A csúszkával az elmúlt 48 óra bármely órája megnézhető.</p>
+    <p class="hint" id="fmHint"></p>
+    <div class="chips" id="fmOpts" role="group" aria-label="Megjelenítés"></div>
     <div class="chips" style="align-items:center"><label for="fmSlider" style="font-size:13.5px;color:var(--ink2)">Óra:</label><input type="range" id="fmSlider" min="0" max="47" step="1" style="flex:1;min-width:160px;max-width:420px"><b id="fmLabel" class="num" style="font-size:13.5px"></b></div>
     <div class="chart" id="fmChart"></div>
     <div class="legend" id="fmLegend" style="margin-top:10px"></div>
@@ -816,17 +815,33 @@ async function loadMapExtra(){
 
 
 // ---------------------------------------------------------------- európai áramlási térkép
-let fmIdx = null, fmFocus = null;
+let fmIdx = null, fmFocus = null, fmRaf = 0;
+// megjelenítési opciók (értékek, mozgó nyílhegyek): böngészőnként megjegyezzük, a tárolás hibája nem baj
+const fmPref = (key, def) => { try { const v = localStorage.getItem("gf-fm-" + key); return v == null ? def : v === "1"; } catch (e) { return def; } };
+let fmVals = fmPref("vals", true), fmMove = fmPref("move", true);
+const fmSave = (key, v) => { try { localStorage.setItem("gf-fm-" + key, v ? "1" : "0"); } catch (e) {} };
 // a futó áramlás-animáció csak akkor, ha a felhasználó nem kért csökkentett mozgást (a GFMotion kapcsolója is ezt írja át)
 const motionOk = () => !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 function fmapSection(){
-  const FMANIM = motionOk();
+  const tr = (hu, en) => window.GFI18n?.language === "en" ? en : hu;
+  cancelAnimationFrame(fmRaf);
+  const MOTION = motionOk(), FMANIM = MOTION && fmMove;       // csökkentett mozgásnál (vagy a Mozgás kapcsolóval) a nyílhegyek állnak, de az irány így is látszik
   const card = $("cFmap");
   if (!EU || !EU.flows || !EU.flows.length || !GEO){ card.style.display = "none"; return; }
   card.style.display = "";
   const ts = EU.flow_ts.map(t => new Date(t)), n = ts.length, FL = EU.flows, names = EU.names || {}, nm = (z) => names[z] || FALLBACK_NAMES[z] || z;
   const cnt = (i) => FL.filter(f => has(f.mw[i])).length, best = Math.max(0, ...ts.map((_, i) => cnt(i)));
   if (fmIdx == null || fmIdx >= n){ fmIdx = -1; for (let i = 0; i < n; i++) if (ts[i] <= NOW && cnt(i) >= best * .7) fmIdx = i; if (fmIdx < 0) fmIdx = n - 1; }
+  $("fmHint").textContent = tr("A nyilak a szomszédos zónák közti fizikai áramlás irányát és nagyságát mutatják: a vonal vastagsága arányos a MW-tal, a vonalon végigfutó nyílhegyek mutatják, merre megy a villamos energia, és minél nagyobb az áramlás, annál gyorsabban haladnak. A zónák színe a nettó pozíció a térképen szereplő határokon: narancs a nettó importőr, kék a nettó exportőr. A csúszkával az elmúlt 48 óra bármely órája megnézhető.",
+    "The arrows show the direction and size of the physical flow between neighbouring zones: line width is proportional to MW, and the arrowheads running along the line show which way the electricity goes; the larger the flow, the faster they move. Zone colour is the net position over the borders on the map: orange is a net importer, blue a net exporter. The slider selects any of the last 48 hours.");
+  const opts = $("fmOpts"); opts.setAttribute("aria-label", tr("Megjelenítés", "Display")); opts.innerHTML = "";
+  [["vals", tr("Értékek (MW)", "Values (MW)"), fmVals, (v) => { fmVals = v; }],
+   ["move", MOTION ? tr("Mozgó nyilak", "Moving arrows") : tr("Mozgó nyilak (a mozgás ki van kapcsolva)", "Moving arrows (motion is off)"), FMANIM, (v) => { fmMove = v; }]].forEach(([key, label, on, set]) => {
+    const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.id = "fm-" + key; b.textContent = label; b.setAttribute("aria-pressed", String(on));
+    if (key === "move" && !MOTION) b.disabled = true;
+    b.addEventListener("click", () => { const v = b.getAttribute("aria-pressed") !== "true"; set(v); fmSave(key, v); fmapSection(); });
+    opts.appendChild(b);
+  });
   const sl = $("fmSlider"); sl.max = n - 1; sl.value = fmIdx;
   sl.oninput = () => { fmIdx = +sl.value; fmapSection(); };
   const t = ts[fmIdx]; $("fmLabel").textContent = fDate.format(t) + " " + fTime.format(t) + "–" + fTime.format(new Date(t.getTime() + 3600e3));
@@ -840,6 +855,7 @@ function fmapSection(){
     FL.filter(f => (f.a === z || f.b === z) && has(f.mw[fmIdx])).map(f => { const o = f.a === z ? f.b : f.a, v = f.a === z ? f.mw[fmIdx] : -f.mw[fmIdx]; return row(null, (v >= 0 ? "export → " : "import ← ") + esc(nm(o)), nf0.format(Math.abs(v)) + " MW"); }).join("");
   const drawn = FL.map(f => ({f, v:f.mw[fmIdx]})).filter(({f, v}) => has(v) && Math.abs(v) >= 20 && GEO.labels[f.a] && GEO.labels[f.b]);
   geoSetup(host, "fmap", (S) => {
+    cancelAnimationFrame(fmRaf);          // nagyításnál / mozgatásnál a térkép újrarajzolódik: az előző animáció ne fusson tovább
     const C = S.content, k = S.px(1), rs = S.r * S.st.s, ink = css("--ink"), surf = css("--surface");
     geoBase(C, k, "itN2");
     zoneList("c").forEach(z => {
@@ -853,45 +869,62 @@ function fmapSection(){
     zoneList("c").forEach(z => { const L = zLabel(z, "c"), B = zBox(z, "c"); if (!L || !B) return; if ((B[2] - B[0]) * rs < 30 || (B[3] - B[1]) * rs < 20) return; const cc = col(z), tc = cc ? textOn(cc) : css("--ink2");
       const tx = el("text", {x:L[0], y:L[1] + 3.5 * k, "text-anchor":"middle", "font-size":9.5 * k, "font-weight":700, fill:tc, opacity:.8, "pointer-events":"none"}, C); tx.textContent = codeOf(z); });
     // nyilak: a fókuszországba befelé (import, narancs) és onnan kifelé (export, kék) megkülönböztetve, a többi szürke
-    const lbls = [];
-    drawn.slice().sort((x, y) => Math.abs(x.v) - Math.abs(y.v)).forEach(({f, v}) => {
+    const lbls = [], movers = [];
+    drawn.slice().sort((x, y) => Math.abs(x.v) - Math.abs(y.v)).forEach(({f, v}, idx) => {
       const A = GEO.labels[f.a], B = GEO.labels[f.b], fromZ = v >= 0 ? f.a : f.b, toZ = v >= 0 ? f.b : f.a, from = v >= 0 ? A : B, to = v >= 0 ? B : A, a = Math.abs(v);
       const kind = toZ === focus ? "imp" : fromZ === focus ? "exp" : "oth", colr = kind === "imp" ? css("--c2") : kind === "exp" ? css("--c1") : ink;
-      const w = (0.9 + Math.min(a, 4000) / 4000 * 2.4) * k * (kind === "oth" ? 1 : 1.25), dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, op = kind === "oth" ? .45 : .95;
+      const w = (0.9 + Math.min(a, 4000) / 4000 * 2.4) * k * (kind === "oth" ? 1 : 1.25), dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, op = kind === "oth" ? .55 : .95;
       const g = el("g", {}, C); g.style.cursor = "pointer";
       const ah = (kind === "oth" ? 5.5 : 7) * k, tx = from[0] + dx * .84, ty = from[1] + dy * .84;
-      // a vonal halványabb „pálya”, rajta futó szaggatás mutatja, merre és milyen gyorsan megy a villamos energia (nagyobb MW → vastagabb és gyorsabb)
-      el("line", {x1:from[0], y1:from[1], x2:tx, y2:ty, stroke:colr, "stroke-width":w, opacity:FMANIM ? op * .38 : op, "stroke-linecap":"round"}, g);
-      if (FMANIM){
-        const dl = Math.max(w * 1.5, 5 * k), gp = Math.max(w * 2.6, 9 * k), per = dl + gp, spd = (16 + Math.min(a, 4000) / 4000 * 56) * k;     // képpont/s a képernyőn
-        const fl = el("line", {x1:from[0], y1:from[1], x2:tx, y2:ty, stroke:colr, "stroke-width":w, opacity:op, "stroke-linecap":"round", "stroke-dasharray":dl + " " + gp, class:"fmflow", "pointer-events":"none"}, g);
-        fl.style.setProperty("--p", per); fl.style.setProperty("--d", (per / spd).toFixed(2) + "s");
+      // a vonal halványabb „pálya”, rajta végigfutó nyílhegyek mutatják, merre és milyen gyorsan megy a villamos energia (nagyobb MW → vastagabb és gyorsabb)
+      el("line", {x1:from[0], y1:from[1], x2:tx, y2:ty, stroke:colr, "stroke-width":w, opacity:op * .42, "stroke-linecap":"round"}, g);
+      const track = Math.hypot(tx - from[0], ty - from[1]), sp = (kind === "oth" ? 32 : 36) * k, nch = Math.max(1, Math.floor(track / sp)), hh = Math.max(w * 1.3, (kind === "oth" ? 4.8 : 6) * k);
+      const chevs = [];
+      for (let i = 0; i < nch; i++){
+        const ch = el("polygon", {points:[[hh, 0], [-hh * .8, -hh * .95], [-hh * .3, 0], [-hh * .8, hh * .95]].map(p => p.map(x => x.toFixed(2)).join(",")).join(" "), fill:colr, stroke:surf, "stroke-width":.7 * k, "paint-order":"stroke", class:"fmchev"}, g);
+        chevs.push(ch);
       }
+      movers.push({chevs, x0:from[0], y0:from[1], ux, uy, ang:Math.atan2(dy, dx) * 180 / Math.PI, track, sp, op:Math.min(1, op + .35), spd:(20 + Math.min(a, 4000) / 4000 * 64) * k, ph:((idx * 0.618) % 1) * sp, edge:Math.min(10 * k, track / 3)});
       el("polygon", {points:[[tx + ux * ah, ty + uy * ah], [tx - uy * ah * .6, ty + ux * ah * .6], [tx + uy * ah * .6, ty - ux * ah * .6]].map(p => p.join(",")).join(" "), fill:colr, opacity:Math.min(1, op + .15)}, g);
       el("line", {x1:from[0], y1:from[1], x2:to[0], y2:to[1], stroke:"transparent", "stroke-width":Math.max(w, 12 * k)}, g);
       g.addEventListener("pointermove", ev => S.showTip(ev, '<div class="t">' + esc(nm(fromZ)) + " → " + esc(nm(toZ)) + '</div>' + row(null, kind === "imp" ? "Import (" + esc(nm(focus)) + ")" : kind === "exp" ? "Export (" + esc(nm(focus)) + ")" : "Fizikai nettó áramlás", nf0.format(a) + " MW")));
       g.addEventListener("pointerleave", S.hideTip);
       lbls.push({from, to, a, kind, colr, len:L * rs});
     });
+    // nyílhegyek elhelyezése: álló állapotban egyenletes osztás (az irány így is látszik), mozgásnál a vonal mentén futnak, a két végén halványodnak
+    const place = (t) => movers.forEach(m => {
+      m.chevs.forEach((ch, i) => {
+        const d = FMANIM ? (m.ph + t * m.spd) % m.sp + i * m.sp : (i + .5) * (m.track / m.chevs.length);
+        const vis = d >= 0 && d <= m.track, fade = vis ? Math.max(0, Math.min(1, d / m.edge, (m.track - d) / m.edge)) : 0;
+        ch.setAttribute("transform", "translate(" + (m.x0 + m.ux * d).toFixed(2) + " " + (m.y0 + m.uy * d).toFixed(2) + ") rotate(" + m.ang.toFixed(1) + ")");
+        ch.setAttribute("opacity", (FMANIM ? fade * m.op : m.op).toFixed(2));
+      });
+    });
+    place(0);
+    if (FMANIM){
+      const t0 = performance.now();
+      const step = (now) => { if (!C.isConnected) return; place((now - t0) / 1000); fmRaf = requestAnimationFrame(step); };
+      fmRaf = requestAnimationFrame(step);
+    }
     // értékcímkék: a fókuszország nyilai kapnak elsőbbséget, utána a nagyobb áramlások; ütközésnél odébb kerül, ha nem fér el, elmarad
     const boxes = [], fsz = 10.5 * k, hit = (x, y, w, h) => boxes.some(b => x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]);
-    lbls.sort((x, y) => (y.kind !== "oth") - (x.kind !== "oth") || y.a - x.a).forEach(l => {
+    if (fmVals) lbls.sort((x, y) => (y.kind !== "oth") - (x.kind !== "oth") || y.a - x.a).forEach(l => {
       if (l.len < 44) return;
       const txt = (l.kind === "imp" ? "import " : l.kind === "exp" ? "export " : "") + nf0.format(l.a), tw = txt.length * fsz * .6 + 8 * k, th = fsz * 1.3;
       for (const t of [.46, .36, .56, .28, .64, .2, .72]){
         const x = l.from[0] + (l.to[0] - l.from[0]) * t, y = l.from[1] + (l.to[1] - l.from[1]) * t;
         if (hit(x - tw / 2, y - th / 2, tw, th)) continue;
         boxes.push([x - tw / 2, y - th / 2, tw, th]);
-        el("rect", {x:x - tw / 2, y:y - th / 2, width:tw, height:th, rx:th / 2, fill:surf, opacity:.92, stroke:l.kind === "oth" ? "none" : l.colr, "stroke-width":1.2 * k, "pointer-events":"none"}, C);
-        const tt = el("text", {x, y:y + fsz * .36, "text-anchor":"middle", "font-size":fsz, "font-weight":650, fill:ink, "pointer-events":"none"}, C); tt.textContent = txt;
+        el("rect", {class:"fmlab", x:x - tw / 2, y:y - th / 2, width:tw, height:th, rx:th / 2, fill:surf, opacity:.92, stroke:l.kind === "oth" ? "none" : l.colr, "stroke-width":1.2 * k, "pointer-events":"none"}, C);
+        const tt = el("text", {class:"fmlab", x, y:y + fsz * .36, "text-anchor":"middle", "font-size":fsz, "font-weight":650, fill:ink, "pointer-events":"none"}, C); tt.textContent = txt;
         break;
       }
     });
   });
-  $("fmLegend").innerHTML = '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c2") + '" stroke-width="3" stroke-linecap="round"/></svg>import: ' + esc(nm(focus)) + ' felé</span>' +
-    '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c1") + '" stroke-width="3" stroke-linecap="round"/></svg>export: ' + esc(nm(focus)) + ' felől</span>' +
-    '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--ink") + '" stroke-width="2" opacity=".45" stroke-linecap="round"/></svg>egyéb áramlás (a szám: MW)</span>' +
-    '<span><svg width="150" height="12"><defs><linearGradient id="fmg"><stop offset="0" stop-color="' + rgbStr(exp) + '"/><stop offset=".5" stop-color="' + rgbStr(neutral) + '"/><stop offset="1" stop-color="' + rgbStr(imp) + '"/></linearGradient></defs><rect width="150" height="12" rx="3" fill="url(#fmg)"/></svg>zóna: nettó export ← 0 → nettó import (±' + nf0.format(mx) + ' MW)</span>';
+  $("fmLegend").innerHTML = '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c2") + '" stroke-width="3" stroke-linecap="round"/></svg>' + esc(tr('import: ' + nm(focus) + ' felé', 'import: towards ' + nm(focus))) + '</span>' +
+    '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c1") + '" stroke-width="3" stroke-linecap="round"/></svg>' + esc(tr('export: ' + nm(focus) + ' felől', 'export: from ' + nm(focus))) + '</span>' +
+    '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--ink") + '" stroke-width="2" opacity=".45" stroke-linecap="round"/></svg>' + (fmVals ? tr('egyéb áramlás (a szám: MW)', 'other flow (number: MW)') : tr('egyéb áramlás (értékek elrejtve)', 'other flow (values hidden)')) + '</span>' +
+    '<span><svg width="150" height="12"><defs><linearGradient id="fmg"><stop offset="0" stop-color="' + rgbStr(exp) + '"/><stop offset=".5" stop-color="' + rgbStr(neutral) + '"/><stop offset="1" stop-color="' + rgbStr(imp) + '"/></linearGradient></defs><rect width="150" height="12" rx="3" fill="url(#fmg)"/></svg>' + tr('zóna: nettó export ← 0 → nettó import (±', 'zone: net export ← 0 → net import (±') + nf0.format(mx) + ' MW)</span>';
   const top = drawn.slice().sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, 5).map(({f, v}) => esc(nm(v >= 0 ? f.a : f.b)) + " → " + esc(nm(v >= 0 ? f.b : f.a)) + ": " + nf0.format(Math.abs(v)) + " MW").join("; ");
   $("fmNote").textContent = "Fókusz: " + nm(focus) + (fmFocus ? " (kattints rá újra, vagy Magyarországra a visszaálláshoz)" : " (kattints egy másik országra a váltáshoz)") + ". Legnagyobb áramlások ebben az órában: " + (top || "–") + ". A fizikai áramlás nem azonos a kereskedelmi menetrenddel (hurokáramlások miatt eltérhet). A zónák nettó pozíciója csak a térképen szereplő határokat tartalmazza (az Egyesült Királyság, Izland és az egyenáramú tengeri kábelek többsége nélkül). A nyilak a zónák középpontjai között egyenes vonalak, nem a vezetékek tényleges nyomvonalai. Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatható.";
 }
