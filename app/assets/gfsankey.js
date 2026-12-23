@@ -12,16 +12,16 @@
   // Csomópontok: {id, side:"L"|"R", label, mw, color, kind}. A bal oldali összeg: termelés + import (+ nem közölt rész, ha pozitív);
   // a jobb oldali: fogyasztás + export (+ a nem közölt rész abszolút értéke, ha negatív).
   K.nodes = function (m) {
-    var L = [], R = [];
-    m.gen.forEach(function (g) { if (g.mw != null && g.mw > 0.5) L.push({ id: "g-" + g.key, side: "L", label: g.label, mw: g.mw, color: "var(--s-" + g.key + ")", kind: "gen" }); });
+    var L = [], R = [], X = m.txt || {};      // m.txt: nem kötelező feliratok (kétnyelvű elemzések): {imp, exp, load, loadShort, res, resShort}
+    m.gen.forEach(function (g) { if (g.mw != null && g.mw > 0.5) L.push({ id: "g-" + g.key, side: "L", label: g.label, mw: g.mw, color: g.color || "var(--s-" + g.key + ")", kind: "gen" }); });
     m.borders.forEach(function (b) {
-      if (b.net != null && b.net > 0.5) L.push({ id: "i-" + b.code, side: "L", label: "Import: " + b.name, mw: b.net, color: "var(--turq,#3f8fb8)", kind: "imp", short: b.name });
-      if (b.net != null && b.net < -0.5) R.push({ id: "e-" + b.code, side: "R", label: "Export: " + b.name, mw: -b.net, color: "var(--borange,#c9a066)", kind: "exp", short: b.name });
+      if (b.net != null && b.net > 0.5) L.push({ id: "i-" + b.code, side: "L", label: (X.imp || "Import: ") + b.name, mw: b.net, color: "var(--turq,#3f8fb8)", kind: "imp", short: b.name });
+      if (b.net != null && b.net < -0.5) R.push({ id: "e-" + b.code, side: "R", label: (X.exp || "Export: ") + b.name, mw: -b.net, color: "var(--borange,#c9a066)", kind: "exp", short: b.name });
     });
-    R.unshift({ id: "load", side: "R", label: "Hazai fogyasztás", mw: m.load, color: "var(--ink2)", kind: "load", short: "Fogyasztás" });
+    R.unshift({ id: "load", side: "R", label: X.load || "Hazai fogyasztás", mw: m.load, color: "var(--ink2)", kind: "load", short: X.loadShort || "Fogyasztás" });
     if (m.residual != null && Math.abs(m.residual) >= 1) {
-      if (m.residual > 0) L.push({ id: "res", side: "L", label: "Nem közölt rész (számított)", mw: m.residual, color: "var(--muted)", kind: "res", short: "Nem közölt rész" });
-      else R.push({ id: "res", side: "R", label: "Nem közölt rész (számított)", mw: -m.residual, color: "var(--muted)", kind: "res", short: "Nem közölt rész" });
+      if (m.residual > 0) L.push({ id: "res", side: "L", label: X.res || "Nem közölt rész (számított)", mw: m.residual, color: "var(--muted)", kind: "res", short: X.resShort || "Nem közölt rész" });
+      else R.push({ id: "res", side: "R", label: X.res || "Nem közölt rész (számított)", mw: -m.residual, color: "var(--muted)", kind: "res", short: X.resShort || "Nem közölt rész" });
     }
     L.sort(function (a, b) { return (a.kind === "res") - (b.kind === "res") || (a.kind === "imp") - (b.kind === "imp") || b.mw - a.mw; });
     R.sort(function (a, b) { return (a.kind === "load" ? -1 : 0) - (b.kind === "load" ? -1 : 0) || (a.kind === "res") - (b.kind === "res") || b.mw - a.mw; });
@@ -72,30 +72,32 @@
   function curve(a, b, c, d) { var mx = (a + c) / 2; return "M" + a.toFixed(1) + " " + b.toFixed(1) + " C" + mx.toFixed(1) + " " + b.toFixed(1) + " " + mx.toFixed(1) + " " + d.toFixed(1) + " " + c.toFixed(1) + " " + d.toFixed(1); }
 
   // m: a GFSystem.model() eredménye. Visszatérés: az elrendezés (vagy null, ha nincs mit rajzolni).
-  K.mount = function (host, m) {
+  // o (nem kötelező): {unit: " MW" helyett más egység, dec: tizedesek, txt:{aria, mid, src, use, res}} – az elemzések GWh-s, kétnyelvű változatához.
+  K.mount = function (host, m, o) {
+    o = o || {}; var U = o.unit != null ? o.unit : " MW", D = o.dec || 0, X = o.txt || {};
     host.textContent = "";
     if (!m) return null;
     var compact = (host.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000)) < 640;
     var lay = K.layout(m, { width: compact ? 520 : 1000, labelW: compact ? 168 : 250 });
-    var svg = el("svg", { "class": "sk-svg", viewBox: "0 0 " + lay.w + " " + lay.h.toFixed(0), role: "img", "aria-label": "Energiamérleg: a hazai termelés és az import a hazai fogyasztásba és az exportba megy. A pontos értékek az ábra alatti táblázatban vannak." }, host);
+    var svg = el("svg", { "class": "sk-svg", viewBox: "0 0 " + lay.w + " " + lay.h.toFixed(0), role: "img", "aria-label": X.aria || "Energiamérleg: a hazai termelés és az import a hazai fogyasztásba és az exportba megy. A pontos értékek az ábra alatti táblázatban vannak." }, host);
     var gl = el("g", { "class": "sk-links" }, svg), gm = el("g", {}, svg), gn = el("g", {}, svg);
     // középső sáv (a két oldal nagyobbika magas)
     el("rect", { x: lay.mid.x, y: lay.mid.y, width: lay.mid.w, height: Math.max(lay.mid.h, 1), "class": "sk-mid" }, gm);
-    el("text", { x: lay.w / 2, y: 14, "class": "sk-midt", "text-anchor": "middle" }, gm, compact ? "rendszer" : "magyar villamosenergia-rendszer");
-    el("text", { x: lay.L.length ? lay.L[0].x + lay.nodeW : 0, y: 14, "class": "sk-midt", "text-anchor": "end" }, gm, compact ? "Források" : "Források: termelés és import");
-    el("text", { x: lay.R.length ? lay.R[0].x : lay.w, y: 14, "class": "sk-midt", "text-anchor": "start" }, gm, compact ? "Felhasználás" : "Felhasználás: fogyasztás és export");
+    el("text", { x: lay.w / 2, y: 14, "class": "sk-midt", "text-anchor": "middle" }, gm, compact ? (X.midC || "rendszer") : (X.mid || "magyar villamosenergia-rendszer"));
+    el("text", { x: lay.L.length ? lay.L[0].x + lay.nodeW : 0, y: 14, "class": "sk-midt", "text-anchor": "end" }, gm, compact ? (X.srcC || "Források") : (X.src || "Források: termelés és import"));
+    el("text", { x: lay.R.length ? lay.R[0].x : lay.w, y: 14, "class": "sk-midt", "text-anchor": "start" }, gm, compact ? (X.useC || "Felhasználás") : (X.use || "Felhasználás: fogyasztás és export"));
     lay.links.forEach(function (l) {
       var p = el("path", { d: curve(l.x0, l.y0, l.x1, l.y1), "class": "sk-link", "data-n": l.node.id, style: "stroke:" + l.node.color + ";stroke-width:" + l.th.toFixed(1) }, gl);
-      el("title", null, p, l.node.label + ": " + nf(l.node.mw, 0) + " MW");
+      el("title", null, p, l.node.label + ": " + nf(l.node.mw, D) + U);
     });
     function drawNode(n, left) {
       var g = el("g", { "class": "sk-node", "data-n": n.id, tabindex: "0" }, gn);
       el("rect", { x: n.x, y: n.y, width: n.w, height: n.h, "class": "sk-bar", style: "fill:" + n.color }, g);
       var tx = left ? n.x - 8 : n.x + n.w + 8, anc = left ? "end" : "start";
       var t = el("text", { x: tx, y: n.cy, "class": "sk-t", "text-anchor": anc, "dominant-baseline": "middle" }, g);
-      el("tspan", { "class": "sk-v" }, t, nf(n.mw, 0) + " MW");
+      el("tspan", { "class": "sk-v" }, t, nf(n.mw, D) + U);
       el("tspan", { dx: 6 }, t, compact && n.short ? n.short : (n.kind === "imp" || n.kind === "exp") ? n.label : n.label);
-      el("title", null, g, n.label + ": " + nf(n.mw, 0) + " MW" + (n.kind === "res" ? " (számított különbözet)" : ""));
+      el("title", null, g, n.label + ": " + nf(n.mw, D) + U + (n.kind === "res" ? (X.resNote || " (számított különbözet)") : ""));
       var on = function () { svg.classList.add("sk-hl"); svg.querySelectorAll('[data-n="' + n.id + '"]').forEach(function (e) { e.classList.add("sk-on"); }); };
       var off = function () { svg.classList.remove("sk-hl"); svg.querySelectorAll(".sk-on").forEach(function (e) { e.classList.remove("sk-on"); }); };
       g.addEventListener("mouseenter", on); g.addEventListener("mouseleave", off); g.addEventListener("focus", on); g.addEventListener("blur", off);

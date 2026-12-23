@@ -1003,15 +1003,15 @@ def test_elemzesek_page(browser, base):
     errs = []
     pg = open_page(browser, base, "elemzesek", {"width": 1280, "height": 900}, "light", errs, wait=3500)
     check(pg.evaluate("document.querySelectorAll('#feat .ap-feat').length") == 1, "Elemzések: egy kiemelt, nagyobb elemzés van")
-    check(pg.evaluate("document.querySelectorAll('#prev .ap-prev').length") == 4, "Elemzések: négy kisebb előnézet van a kiemelt alatt")
-    check(pg.evaluate("document.querySelectorAll('.ap-chart svg').length") == 5, "Elemzések: mind az öt elemzés előnézetében valódi adatból rajzolt ábra van")
+    check(pg.evaluate("document.querySelectorAll('#prev .ap-prev').length") == 5, "Elemzések: öt kisebb előnézet van a kiemelt alatt")
+    check(pg.evaluate("document.querySelectorAll('.ap-chart svg').length") == 6, "Elemzések: mind a hat elemzés előnézetében valódi adatból rajzolt ábra van")
     check(pg.evaluate("document.querySelectorAll('#filter, .catgrp').length") == 0, "Elemzések: nincs kategóriagomb és nincs üres kategória")
     kn = pg.evaluate("[...document.querySelectorAll('.ap-kn')].map(e => e.innerText)")
-    check(len(kn) == 5 and all(re.search(r"\d", k) for k in kn), "Elemzések: mind az öt előnézetnek van kulcsszáma %s" % kn)
-    check(pg.evaluate("document.querySelectorAll('.ap-meta').length") == 5 and "Adatok állása" in pg.evaluate("document.querySelector('.ap-meta').innerText"), "Elemzések: az időszak és az adatok állása minden előnézeten látszik")
-    check(pg.evaluate("document.querySelectorAll('.ap-meta .gq').length") >= 5, "Elemzések: a mért/számított jelölés minden előnézeten látszik")
+    check(len(kn) == 6 and all(re.search(r"\d", k) for k in kn), "Elemzések: mind a hat előnézetnek van kulcsszáma %s" % kn)
+    check(pg.evaluate("document.querySelectorAll('.ap-meta').length") == 6 and "Adatok állása" in pg.evaluate("document.querySelector('.ap-meta').innerText"), "Elemzések: az időszak és az adatok állása minden előnézeten látszik")
+    check(pg.evaluate("document.querySelectorAll('.ap-meta .gq').length") >= 6, "Elemzések: a mért/számított jelölés minden előnézeten látszik")
     hrefs = pg.evaluate("[...document.querySelectorAll('.ap-go')].map(a => a.getAttribute('href').split('?')[0])")
-    check(len(hrefs) == 5 and all(os.path.exists(os.path.join(ROOT, h)) for h in hrefs), "Elemzések: az öt teljes elemzésre mutató link létező oldalra visz %s" % hrefs)
+    check(len(hrefs) == 6 and all(os.path.exists(os.path.join(ROOT, h)) for h in hrefs), "Elemzések: a hat teljes elemzésre mutató link létező oldalra visz %s" % hrefs)
     check(pg.evaluate("document.querySelectorAll('#more li').length") == 0, "Elemzések: a generált elemzések listája egyelőre kimarad (nulla tételt tartalmaz")
     check(not re.search(r"\b(NaN|undefined|null)\b", pg.evaluate("document.body.innerText")), "Elemzések: nincs NaN/undefined a szövegben")
     pg.set_viewport_size({"width": 390, "height": 800}); pg.wait_for_timeout(300)
@@ -1029,7 +1029,7 @@ def test_elemzesek_page(browser, base):
 
 
 def test_adatelemzesek(browser, base):
-    specs = [("termelesi-mix-2020-2026", 2, 4), ("importfuggoseg-2020-2026", 5, 4), ("napenergia-es-arak", 10, 4), ("nap-es-szel", 4, 4), ("arak-europaban", 2, 4)]
+    specs = [("termelesi-mix-2020-2026", 2, 4), ("importfuggoseg-2020-2026", 5, 4), ("napenergia-es-arak", 10, 4), ("nap-es-szel", 4, 4), ("arak-europaban", 2, 4), ("energiamerleg-es-nap", 1, 4)]
     for name, charts, nconc in specs:
         for label, vp in (("asztali", {"width": 1280, "height": 900}), ("mobil", {"width": 390, "height": 800})):
             errs = []
@@ -1057,16 +1057,52 @@ def test_adatelemzesek(browser, base):
                 check(pg.evaluate("document.querySelectorAll('#eSc svg text[aria-hidden=true]').length") >= 5, "%s: a szórásdiagram pontjai fel vannak címkézve" % tag)
                 check(pg.evaluate("document.querySelectorAll('#eNeg svg rect[data-r]').length") >= 5 * 12, "%s: a negatív árú órák hőtérképe zónánként és havonta rajzol cellákat" % tag)
                 check(pg.evaluate("document.querySelectorAll('#eHeat svg rect[data-r]').length") >= 5 * 12, "%s: a havi felár hőtérképe zónánként és havonta rajzol cellákat" % tag)
+            if name == "energiamerleg-es-nap":
+                check(pg.evaluate("document.querySelectorAll('#mSk svg .sk-bar').length") >= 8, "%s: az energiamérleg Sankey-diagramja sávokat rajzol" % tag)
+                check(pg.evaluate("document.querySelectorAll('#mTbl tbody tr').length") >= 9, "%s: az energiamérleg táblázata minden tételt felsorol" % tag)
+                check(pg.evaluate("document.querySelectorAll('#mSc svg circle').length") >= 12 and pg.evaluate("document.querySelectorAll('#mSc svg text[aria-hidden=true]').length") >= 2, "%s: a napelemes termelés és negatív árak szórásdiagramja pontokat és feliratokat rajzol" % tag)
             check(not errs, "%s: nincs JS-hiba %s" % (tag, errs[:2]))
             pg.close()
     # history.json nélkül érthető üzenet
-    for name in ("termelesi-mix-2020-2026", "importfuggoseg-2020-2026", "napenergia-es-arak", "nap-es-szel", "arak-europaban"):
+    for name in ("termelesi-mix-2020-2026", "importfuggoseg-2020-2026", "napenergia-es-arak", "nap-es-szel", "arak-europaban", "energiamerleg-es-nap"):
         errs = []
         pg = browser.new_page(viewport={"width": 1280, "height": 900})
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
         pg.route("**/demo-history.json*", lambda r: r.fulfill(status=404, body="nincs"))
         pg.goto("%s/adatelemzesek/%s.html?demo=1&modul=1" % (base, name)); pg.wait_for_timeout(2500)
         check("nem érhető el" in pg.evaluate("document.getElementById('body').innerText") and not errs, "Elemzés %s / history.json nélkül: érthető üzenet, nincs JS-hiba %s" % (name, errs[:2]))
+        pg.close()
+
+
+def test_merleg_hianyos_hatar(browser, base):
+    """Hiányos határadatú hónapok nem kerülhetnek az energiamérlegbe: az oldal az utolsó hiánytalan 12 hónapot mutatja (és szól róla),
+    ha egyetlen ilyen időszak sincs, a mérleg helyén érthető üzenet áll, a szórásdiagram viszont megmarad."""
+    raw = json.load(open(os.path.join(ROOT, "demo-history.json"), encoding="utf-8"))
+    def variant(fn):
+        d = json.loads(json.dumps(raw)); fn(d["months"]); return json.dumps(d)
+    def break_recent(ms):                    # a 2026-os hónapokból hiányzik az SK határ (és így az országos nettó import)
+        for k, m in ms.items():
+            if k >= "2026-01":
+                m["border"].pop("SK", None); m["imp_gwh"] = None
+    def break_all(ms):
+        for m in ms.values():
+            m["imp_gwh"] = None
+    for label, body, expect_sk, expect_note in (("2026 hibás", variant(break_recent), True, True), ("minden hibás", variant(break_all), False, False)):
+        errs = []
+        pg = browser.new_page(viewport={"width": 1280, "height": 900})
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        pg.route("**/demo-history.json*", (lambda b: lambda r: r.fulfill(status=200, content_type="application/json", body=b))(body))
+        pg.goto("%s/adatelemzesek/energiamerleg-es-nap.html?demo=1&modul=1" % base); pg.wait_for_timeout(3000)
+        tag = "Energiamérleg / %s" % label
+        check(bool(pg.evaluate("document.querySelectorAll('#mSk .sk-bar').length > 0")) == expect_sk, "%s: a Sankey-diagram megléte a vártnak megfelelő" % tag)
+        txt = pg.evaluate("document.getElementById('body').innerText")
+        check(("hiányos" in txt and "utolsó hiánytalan 12 hónap" in txt) == expect_note, "%s: a kihagyott hónapokról szóló megjegyzés a vártnak megfelelő" % tag)
+        if expect_sk:
+            check("2025. december" in pg.evaluate("document.querySelector('#body .an-sec p').innerText"), "%s: az időszak a hiánytalan 2025-ös hónapokkal ér véget" % tag)
+        else:
+            check("nincs ilyen időszak" in txt, "%s: érthető üzenet áll a mérleg helyén" % tag)
+        check(pg.evaluate("document.querySelectorAll('#mSc svg circle').length") >= 12, "%s: a szórásdiagram megmarad" % tag)
+        check(not re.search(r"\b(NaN|undefined|null)\b", txt) and not errs, "%s: nincs NaN és JS-hiba %s" % (tag, errs[:2]))
         pg.close()
 
 
@@ -2179,7 +2215,7 @@ def main():
         browser = launch(pw)
         try:
             only = sys.argv[1:]   # pl.: python tests/test_pages.py index stilus  -> csak a nevükben ezt tartalmazó vizsgálatok
-            for fn in [f for f in (test_all_pages, test_index_page, test_elemzesek_page, test_adatelemzesek, test_publication_pages, test_rendszerkep, test_time_meta, test_nemzetkozi,
+            for fn in [f for f in (test_all_pages, test_index_page, test_elemzesek_page, test_adatelemzesek, test_merleg_hianyos_hatar, test_publication_pages, test_rendszerkep, test_time_meta, test_nemzetkozi,
                        test_static_pages, test_noscript, test_europa_slider, test_muszaki_country_bar, test_idojaras, test_idojaras_nincs_wx, test_forgotomeg, test_forgotomeg_nincs_adat, test_stresszradar, test_stresszradar_nincs_adat, test_eromuvek_installed, test_missing_data,
                        test_theme, test_keyboard, test_table_views, test_foldgaz_map, test_semak, test_magyarazo, test_aszaly_spa_valasztok, test_foldgaz_remit, test_data_states, test_eromuvek, test_stilus, test_aszaly, test_adatok, test_figyelo) if not only or any(o in f.__name__ for o in only)]:
                 print(fn.__name__)

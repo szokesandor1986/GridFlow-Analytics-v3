@@ -8,7 +8,7 @@
 |---|---|---|
 | 01 | Vizuális audit és készítői megjelenés | kész, részletek: [20-01-vizualis-audit.md](20-01-vizualis-audit.md) |
 | 02 | LinkedIn-megosztás és publikációs rendszer | nagyrészt kész: kamera- és megosztás-gomb, [25-kep-es-megosztas.md](25-kep-es-megosztas.md); hátra: oldalszintű Open Graph előnézet (a vizuális látványterv az 01. csomag része: [21-megosztas-latvanyterv.html](21-megosztas-latvanyterv.html)) |
-| 03 | Az energetikai elemzések vizuális fejlesztése | folyamatban, első lépés: [27-elemzesek-ar-europaban.md](27-elemzesek-ar-europaban.md) |
+| 03 | Az energetikai elemzések vizuális fejlesztése | folyamatban, [27-elemzesek-ar-europaban.md](27-elemzesek-ar-europaban.md), [28-elemzesek-energiamerleg-es-nap.md](28-elemzesek-energiamerleg-es-nap.md) |
 | 04/A | Adatforrások felkutatása és auditja | backlog |
 | 04/B | Teljes földgázmérleg | backlog |
 | 05 | Kapcsolt hő- és villamosenergia-termelés, hulladékhő | backlog |
