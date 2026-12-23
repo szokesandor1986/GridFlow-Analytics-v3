@@ -214,7 +214,7 @@
 /* „Mozgás” kapcsoló a fejlécben (GFMotion) */
 header.site .gftools .motionbtn{margin-right:8px}
 .gftools .motionbtn[aria-pressed="true"]{border-color:var(--turq,#4fb6b0)}
-.gftools .motionbtn:disabled{opacity:.75;cursor:default}
+.gftools .motionbtn:disabled{opacity:.92;cursor:default}
 
 /* „Hogyan alakul ki az ár?” – költségsorrend-szimulátor (GFMerit) */
 

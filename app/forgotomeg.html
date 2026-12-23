@@ -153,7 +153,7 @@ ul.lim li{margin:3px 0}
 
 .kpi-strip + .chart,.kpi-strip + .chartwrap{margin-top:4px}
 .sharebar{display:flex;height:30px;border-radius:9px;overflow:hidden;gap:2px;margin:6px 0 12px}
-.sharebar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);min-width:3px}
+.sharebar i{background:color-mix(in srgb,var(--seg) 66%,#000);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);min-width:3px}
 .mini td .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 #cE .gfc-line,#cRoc .gfc-line,#cLong .gfc-line{stroke-width:2.8px!important}
 </style>
@@ -694,7 +694,7 @@ ul.lim li{margin:3px 0}
     GFChart.stack(host, { labels: labelsOf(D.t), series: series, unit: "GWs", dec: 0, ticks: tickList(D.t), tickPx: 90, minTickPx: 68, longLabel: longOf(D.t), height: 300, title: tr("Becsült forgó tömeg erőmű-osztályonként – ", "Estimated rotational energy by plant class – ") + t(AREAS[S.area].name), resetHidden: resetSeries, quality: "estimated" });
     const ok = D.total.map((v) => v != null), tot = D.total.filter((v) => v != null), mt = tot.reduce((a, b) => a + b, 0) / tot.length;
     const rows = GI.CLASSES.map((c) => { const v = D.cls[c].filter((x, i) => ok[i] && x != null), m = v.length ? v.reduce((a, b) => a + b, 0) / tot.length : null; return [t(GI.LABELS[c]), m, m == null ? null : 100 * m / mt, c]; }).filter((r) => r[1] != null && r[1] > 0);
-    const shareBar = '<div class="sharebar" role="img" aria-label="' + esc(tr("Osztályonkénti részarány", "Share by class")) + '">' + rows.slice().sort((a, b) => b[1] - a[1]).map((r) => '<i style="flex:' + r[1] + ';background:var(--s-' + r[3] + ')" title="' + esc(r[0] + " · " + nf(r[2], 0) + " %") + '">' + (r[2] >= 7 ? nf(r[2], 0) + "%" : "") + '</i>').join("") + '</div>';
+    const shareBar = '<div class="sharebar" role="img" aria-label="' + esc(tr("Osztályonkénti részarány", "Share by class")) + '">' + rows.slice().sort((a, b) => b[1] - a[1]).map((r) => '<i style="flex:' + r[1] + ';--seg:var(--s-' + r[3] + ')" title="' + esc(r[0] + " · " + nf(r[2], 0) + " %") + '">' + (r[2] >= 7 ? nf(r[2], 0) + "%" : "") + '</i>').join("") + '</div>';
     $("mixTbl").innerHTML = shareBar + '<table class="mini"><thead><tr><th>' + tr("Osztály", "Class") + '</th><th class="num">' + tr("Átlag (GWs)", "Mean (GWs)") + '</th><th class="num">' + tr("Részarány", "Share") + '</th></tr></thead><tbody>' +
       rows.sort((a, b) => b[1] - a[1]).map((r) => '<tr><td><i class="dot" style="background:var(--s-' + r[3] + ')"></i>' + esc(r[0]) + '</td><td class="num">' + nf(r[1], 0) + '</td><td class="num">' + nf(r[2], 0) + " %</td></tr>").join("") + "</tbody></table>";
   }

@@ -30,13 +30,13 @@ A koncepció: [gridflow-fejlesztesi-koncepcio.md](gridflow-fejlesztesi-koncepcio
 | 3 | A lábléc tartalma 86 px-szel beljebb kezdődik, mint a szakaszok (1100 px-es doboz a 1240 px-es tartalom alatt). | közepes | **javítva** (1280 px-es doboz, a szakaszokhoz igazítva) |
 | 4 | Sem a láblécben, sem másutt nem szerepel a készítő neve; a Rólunk oldal a Módszertan alatt összecsukva van, és nincs rá link a láblécben. | közepes | **javítva** (Készítő blokk, Rólunk-kártya, lábléc-link) |
 | 6 | Importszínű / exportszínű jelmagyarázat-szöveg világos témában 3,77:1; „most érvényes” 3,0:1 | alacsony | **javítva** (a szín az ink felé keverve) |
-| 7 | Rangsor-sáv (Forgó tömeg, osztályok) fehér felirat a színes szegmensen kb. 3,2–3,4:1 (szövegárnyékkal) | alacsony | nyitott |
-| 8 | „Mozgás: ki (rendszer)” gomb 4,1:1 világos témában (12,5 px) | alacsony | nyitott |
+| 7 | Rangsor-sáv (Forgó tömeg, osztályok) fehér felirat a színes szegmensen kb. 3,2–3,4:1 (szövegárnyékkal) | alacsony | **javítva** (a szegmens háttere 34 %-kal sötétítve; mért kontraszt 5,6–9,9:1 mindkét témában) – lásd [24-audit-nyitott-pontok.md](24-audit-nyitott-pontok.md) |
+| 8 | „Mozgás: ki (rendszer)” gomb 4,1:1 világos témában (12,5 px) | alacsony | **javítva** (a letiltott állapot átlátszósága .75 → .92) |
 | 9 | A „← Előző” gomb a vezetett animáció első lépésén 2,9:1 (letiltott állapot, kivétel a WCAG szerint) | info | nincs teendő |
 | 10 | Ismétlődés: a „ENTSO-E: day-ahead zónaár és fizikai határáramlás … MÉRT / SZÁMÍTOTT” adatsor ugyanazzal a szöveggel áll a **Piac és határok** és az **Európa** szakasz fejlécében | közepes | nyitott (a szerkezeti döntés a tulajdonosé: összevonás vagy eltérő szöveg) |
 | 11 | Mobilon a fejléc 3 sorból áll (márka, kezelőgombok, „Menü”) és kb. 130 px-t foglal a 844 px magas képernyőből; a félig átlátszó fejléc mögött az átgörgetett szöveg átlátszik | közepes | nyitott (navigációs változtatás, jóváhagyás kell) |
-| 12 | 10–11 px-es ábracímkék (óra-skálák, `small` jelzők) mobilon nehezen olvashatók | alacsony | nyitott |
-| 13 | A címsor-hierarchia ugrása („A rendszer összetevői” `h2` → `h4`) | alacsony | nyitott |
+| 12 | 10–11 px-es ábracímkék (óra-skálák, `small` jelzők) mobilon nehezen olvashatók | alacsony | **részben javítva**: a HTML-szövegek 11,5–12 px-re emelve; az ábrák sűrű óra-/tengelyfeliratai (11 px) maradtak |
+| 13 | A címsor-hierarchia ugrása („A rendszer összetevői” `h2` → `h4`) | alacsony | **javítva** (`h4` → `h3`, a stílus mindkettőre érvényes) |
 | 14 | A „Forgó tömeg” menüpont a többi szakasz után, a Módszertan mögött áll, a tulajdonosi sorrenden (AGENTS.md) kívül | info | a tulajdonos döntése |
 
 ## 4. A csomagban végrehajtott változtatások

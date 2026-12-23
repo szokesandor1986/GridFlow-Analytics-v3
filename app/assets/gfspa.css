@@ -12,7 +12,7 @@ header.site.spa-head{position:sticky;top:0;z-index:50;background:rgba(13,13,13,.
 .spa-head .gfbar{max-width:1280px;margin:0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:14px;padding:8px 20px}
 .spa-head .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--hdr-ink,#f0efec)}
 .spa-head .bn{font-weight:700;font-size:15px;display:block;line-height:1.1}
-.spa-head .bs{font-size:11px;color:var(--hdr-ink2,#a9a89f);display:block}
+.spa-head .bs{font-size:12px;color:var(--hdr-ink2,#a9a89f);display:block}
 .spa-head .mainnav{flex:1;min-width:0}
 .spa-head .mainnav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
 .spa-head .mainnav a{display:block;padding:8px 9px;border-radius:6px;color:var(--hdr-ink2,#a9a89f);text-decoration:none;font-size:13.5px;white-space:nowrap;border-bottom:2px solid transparent;border-radius:0}
