@@ -482,10 +482,26 @@
       sx.ticks.forEach(function (v) { var x = X(v); el("line", { x1: x, x2: x, y1: m.t, y2: H - m.b, style: "stroke:var(--grid)" }, gx); var t = el("text", { x: x, y: H - m.b + 16, "text-anchor": "middle", style: "fill:var(--ink2);font-size:12px" }, gx); t.textContent = nf(v, decimalsFor(sx.step)); });
       var xl = el("text", { x: m.l + pw / 2, y: H - 4, "text-anchor": "middle", style: "fill:var(--ink2);font-size:12px" }, svg); xl.textContent = (o.xLabel || "") + (o.xUnit ? " (" + o.xUnit + ")" : "");
       pts.forEach(function (p) {
-        var dot = el("circle", { cx: X(p.x), cy: Y(p.y), r: o.pointLabel ? 3.5 : 2.4, style: "fill:var(--c1);opacity:.55" }, svg);
+        var dot = el("circle", { cx: X(p.x), cy: Y(p.y), r: p.hl ? 6 : o.pointLabel ? 3.5 : 2.4, style: "fill:" + (p.color || "var(--c1)") + ";opacity:" + (p.hl ? 1 : o.pointText ? .85 : .55) + (p.hl ? ";stroke:var(--ink);stroke-width:1.5" : "") }, svg);
         if (o.pointLabel) el("title", {}, dot).textContent = o.pointLabel(p) + " · " +
           nf(p.x, 1) + " " + (o.xUnit || "") + " / " + nf(p.y, 1) + " " + (o.yUnit || "");
       });
+      // Opcionális pontfeliratok (o.pointText(p) → szöveg): a pont mellé, ütközésnél más oldalra, ha sehol sem fér el, elmarad.
+      if (o.pointText) {
+        var boxes = [], fs = 11;
+        function hitB(b) { return boxes.some(function (q) { return b[0] < q[0] + q[2] && b[0] + b[2] > q[0] && b[1] < q[1] + q[3] && b[1] + b[3] > q[1]; }); }
+        pts.slice().sort(function (a, b) { return (b.hl ? 1 : 0) - (a.hl ? 1 : 0); }).forEach(function (p) {
+          var txt = o.pointText(p); if (!txt) return;
+          var w = txt.length * fs * .58 + 4, h = fs + 3, cx = X(p.x), cy = Y(p.y), off = p.hl ? 9 : 6;
+          [[off, -h / 2], [-off - w, -h / 2], [-w / 2, -h - off + 3], [-w / 2, off - 3], [off, -h - 2], [off, 2]].some(function (d) {
+            var b = [cx + d[0], cy + d[1], w, h];
+            if (b[0] < 0 || b[0] + b[2] > W || b[1] < 0 || b[1] + b[3] > H || hitB(b)) return false;
+            boxes.push(b);
+            var t = el("text", { x: b[0] + 2, y: b[1] + h - 4, "aria-hidden": "true", style: "pointer-events:none;font-size:" + fs + "px;fill:var(--ink);font-weight:" + (p.hl ? 700 : 500) }, svg); t.textContent = txt;
+            return true;
+          });
+        });
+      }
       var n = pts.length, mx = xs.reduce(function (a, b) { return a + b; }, 0) / n, my = ys.reduce(function (a, b) { return a + b; }, 0) / n, sxy = 0, sxx = 0, syy = 0;
       pts.forEach(function (p) { sxy += (p.x - mx) * (p.y - my); sxx += (p.x - mx) * (p.x - mx); syy += (p.y - my) * (p.y - my); });
       const enough = n >= (o.minCorrelationPoints || 3);
