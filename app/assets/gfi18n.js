@@ -1196,6 +1196,7 @@
     "Zónahűtő rendszerek (biztonsági befecskendezés)": "Core cooling systems (safety injection)",
     "Teljes kép": "Full view",
     "Teljes elemzés →": "Full analysis →",
+    "Elemzés bezárása": "Close analysis",
     "Szabályozó kazetták és hajtások": "Control assemblies and drives",
     "Nap + szél": "Solar + wind",
     "Nagyítás és végigvezetés": "Zoom and guided tour",

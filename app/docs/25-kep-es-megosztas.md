@@ -15,6 +15,14 @@
 - **Reddit (másodlagos):** a Reddit saját beküldő oldalát nyitja a hivatkozással és a címmel (hivatkozásos poszt, kép nélkül); nem küld semmit.
 - Az Open Graph metaadatok és az `og-card.png` az `index.html`-ben már megvoltak; fejezetenként külön előnézet nincs, mert a megosztott hivatkozás egyetlen oldalra mutat (a fejezetet a `#` rész jelöli, azt a közösségi előnézet nem látja).
 
+## 03. csomag: megosztás az elemzés-oldalakon (2026-12-24)
+- A hat adatvezérelt elemzés fejlécében is ott a fényképezőgomb, a külön megnyitott oldalon és a főoldalon belül megnyitva is.
+- A kép a kulcsszámoktól indul (a cím a kép fejlécében van, hosszú cím két sorba törik); a kivágás a csúszkával tovább tolható.
+- A kép láblécében és a posztszövegben a forrás, az időszak és az adatok állása az elemzés saját meta-sorából jön, a lap nyelvén; demóadatnál demó jelöléssel. Ha a meta-sor hiányzik, a felirat nem talál ki forrást.
+- A hivatkozás mindig az elemzés saját címe (datelemzesek/<név>.html), a főoldalon belül megnyitva is.
+- A stílusok az `assets/gfshare.css`-ben vannak; a főoldal és az elemzés-oldalak töltik be.
+- Ami még nincs: egyetlen ábra külön kiválasztása.
+
 ## Mit NEM csinál (szándékosan)
 - **Nincs automatikus közzététel**, nincs LinkedIn-API, token vagy bejelentkezés az oldalon. A LinkedIn nem enged oldalról képet posztolni; a gomb a LinkedIn saját szerkesztőjét nyitja előre kitöltött szöveggel, a képet a felhasználó csatolja, a posztot ő küldi el. Céges oldalra a szerkesztő „Közzététel mint” menüjében lehet váltani.
 - Külső könyvtár és külső erőforrás nincs; a kép a fejezet DOM-másolatából készül (számított stílusokkal, SVG `foreignObject`), böngészőben.
