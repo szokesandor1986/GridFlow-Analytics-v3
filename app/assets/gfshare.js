@@ -10,7 +10,7 @@
   var W = 1920, H = 1080, TOP = 92, BOT = 76, PAD = 40;
   var CFG = {
     creator: "Szőke Sándor",
-    site: "szokesandor1986.github.io/GridFlow-Analytics-v3",
+    site: "europhase.eu",
     linkedinShare: "https://www.linkedin.com/feed/?shareActive=true&text=",
     redditSubmit: "https://www.reddit.com/submit?"
   };

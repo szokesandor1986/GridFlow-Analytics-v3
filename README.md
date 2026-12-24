@@ -2,7 +2,7 @@
 
 ![EuroPhase – European Energy Intelligence](app/assets/europhase-banner.jpg)
 
-**Live site:** <https://szokesandor1986.github.io/GridFlow-Analytics-v3/>
+**Live site:** <https://europhase.eu/>
 
 EuroPhase is an independent, non-commercial engineering dashboard for the Hungarian electricity system (the power system of Hungary and its seven physical borders). It shows what the system is doing now, how it got there, and how it compares with its neighbours, in Hungarian and English, for engineers, researchers and interested non-specialists.
 
