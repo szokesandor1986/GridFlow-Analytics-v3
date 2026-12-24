@@ -52,6 +52,11 @@ p{margin:.5rem 0}
 """
 
 
+# A modul-oldalak megnyitáskor a főoldal megfelelő fejezetére ugranak (data-spa-skip átirányítás): a kereső számára ez átirányítás,
+# ezért nem kerülnek a sitemapba, és a canonical a főoldalra mutat. A közösségi előnézet a saját címük és leírásuk marad.
+REDIRECT = re.compile(r'<script data-spa-skip>[^<]*location\.replace\("index\.html"')
+
+
 def url_of(rel):
     return BASE if rel == "index.html" else BASE + rel
 
@@ -65,7 +70,7 @@ def noindex(head):
     return bool(re.search(r'<meta[^>]+name="robots"[^>]+noindex', head, re.I))
 
 
-def tags(rel, head, canonical):
+def tags(rel, head, canonical, og_url=None):
     """A fejlécből hiányzó címkék."""
     title = _find(r"<title>(.*?)</title>", head)
     desc = _find(r'<meta\s+name="description"\s+content="([^"]*)"', head)
@@ -75,7 +80,7 @@ def tags(rel, head, canonical):
     if not re.search(r'<link[^>]+rel="canonical"', head, re.I):
         out.append('<link rel="canonical" href="%s">' % q(canonical))
     props = [("og:type", "article" if article else "website"), ("og:site_name", SITE), ("og:locale", "hu_HU"),
-             ("og:title", title), ("og:description", desc), ("og:url", canonical), ("og:image", IMAGE),
+             ("og:title", title), ("og:description", desc), ("og:url", og_url or canonical), ("og:image", IMAGE),
              ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", "EuroPhase: " + title)]
     for name, value in props:
         if value and not re.search(r'property="%s"' % re.escape(name), head):
@@ -108,8 +113,9 @@ def apply(dist):
         head = text[:head_end]
         if noindex(head):
             continue
-        canonical = DUPLICATE_OF.get(rel, url_of(rel))
-        missing = tags(rel, head, canonical)
+        redirects = bool(REDIRECT.search(head))
+        canonical = DUPLICATE_OF.get(rel, BASE if redirects else url_of(rel))
+        missing = tags(rel, head, canonical, url_of(rel) if redirects and rel not in DUPLICATE_OF else canonical)
         if missing:
             path.write_text(head + "\n".join(missing) + "\n" + text[head_end:], encoding="utf-8", newline="\n")
         if canonical == url_of(rel):

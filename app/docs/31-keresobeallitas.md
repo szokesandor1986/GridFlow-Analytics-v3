@@ -42,3 +42,10 @@ Ez URL-szerkezetet bővít, ezért megvalósítás előtt tulajdonosi döntés k
 
 `www.europhase.eu` átirányítása és a HTTPS-kényszerítés a GitHub Pages és a DNS beállítása; a régi `github.io` cím
 301-gyel a `europhase.eu`-ra mutat (a workflow ezért `curl -L`-t használ).
+
+## Fontos korlát: a modul-oldalak átirányítanak (2026-12-25)
+
+A foldgaz.html, eromuvek.html és a többi modul-oldal megnyitáskor a főoldal megfelelő fejezetére ugrik. A kereső ezt
+átirányításnak veszi, ezért ezek **nincsenek a sitemapban**, a canonicaljuk a főoldal. Ma a főoldal és az elemzések
+(adatelemzesek/) indexelhetők külön. Ha a fejezetek is önállóan kereshetők legyenek, az átirányítást meg kell szüntetni
+(vagy önálló tartalmi oldalakat kell készíteni) – ez szerkezeti döntés.

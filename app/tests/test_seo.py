@@ -54,6 +54,11 @@ with tempfile.TemporaryDirectory() as tmp:
     check(all(titles) and len(set(titles)) == len(titles), "minden címnek egyedi, nem üres címe van")
     check(all(descriptions) and len(set(descriptions)) == len(descriptions), "minden oldalnak egyedi leírása van")
 
+    redirecting = [p for p in dist.glob("*.html") if seo.REDIRECT.search(p.read_text(encoding="utf-8"))]
+    check(len(redirecting) >= 15, "az átirányító modul-oldalak felismerése (%d)" % len(redirecting))
+    check(not [p.name for p in redirecting if seo.BASE + p.name in urls], "átirányító oldal nincs a sitemapban")
+    check(all('rel="canonical" href="%s"' % seo.BASE in p.read_text(encoding="utf-8") for p in redirecting), "az átirányító oldalak canonicalja a főoldal")
+
     fooldal = (dist / "fooldal.html").read_text(encoding="utf-8")
     check('rel="canonical" href="https://europhase.eu/"' in fooldal, "a régi főoldal a főoldalra mutat")
     home = (dist / "index.html").read_text(encoding="utf-8")
