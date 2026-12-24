@@ -129,8 +129,12 @@
       const product=el("product").value,dir=el("direction").value,groups=compare(report,product,dir);
       const comparable=groups.some(g=>g.sufficient), scale=Math.max(1,...groups.flatMap(g=>g.sufficient?[g.offered,g.activated]:[]));
       const bar=(kind,val)=>'<div class="gf-reg-stat"><span>'+kind+'</span><strong>'+fmt(val)+' MW</strong><div class="gf-reg-stat-track"><i style="width:'+100*val/scale+'%"></i></div></div>';
+      // Ha a forrás az egész időszakban nem közölt aktivált (vagy ajánlott) értéket, azt mondjuk ki, ne csak a kevés mintát.
+      const none=!report.quality[product][dir].n?tr("aktivált","activated"):!report.quality[product][dir+"_offered"].n?tr("ajánlott","offered"):null;
+      const why=none?tr("Ebben az időszakban nincs közölt "+none+" mennyiség, ezért nem készül összevetés; a hiány nem nulla.","No "+none+" volume was published for this period, so no comparison is made; missing is not zero."):
+        tr("Nincs elegendő közös minta; válassz másik hónapot vagy irányt.","Insufficient paired sample; select another month or direction.");
       el("compare").innerHTML='<h4>'+tr("Azonos órák összevetése – nettóterhelés-változás és közölt ajánlatok","Matched hours – residual-load change and reported bids")+'</h4>'+
-        '<p class="hint">'+tr("Mediánok azonos, páros órákból · ","Medians from the same paired hours · ")+(product==="afrr"?"aFRR":"mFRR")+' · '+(dir==="up"?tr("felfelé","upward"):tr("lefelé","downward"))+(comparable?' · '+tr("közös skála","common scale")+' 0–'+fmt(scale)+' MW':' · '+tr("Nincs elegendő közös minta; válassz másik hónapot vagy irányt.","Insufficient paired sample; select another month or direction."))+'</p>'+
+        '<p class="hint">'+tr("Mediánok azonos, páros órákból · ","Medians from the same paired hours · ")+(product==="afrr"?"aFRR":"mFRR")+' · '+(dir==="up"?tr("felfelé","upward"):tr("lefelé","downward"))+(comparable?' · '+tr("közös skála","common scale")+' 0–'+fmt(scale)+' MW':' · '+why)+'</p>'+
         '<div class="gf-reg-cohorts">'+groups.map(g=>'<section class="gf-reg-cohort"><h5>'+cohortShort(g.id)+'</h5><small>'+groupLabel(g.id)+'</small><p class="hint">'+g.paired+'/'+g.eligible+' '+tr("páros / rámpaóra","paired / ramp hours")+'</p>'+
         (g.sufficient?bar(tr("Ajánlott","Offered"),g.offered)+bar(tr("Aktivált","Activated"),g.activated):'<p class="gf-reg-empty">'+tr("Nincs elegendő minta.","Insufficient sample.")+'</p>')+'</section>').join("")+'</div>';
     }

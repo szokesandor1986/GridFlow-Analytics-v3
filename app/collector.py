@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # a tesztek -I módban, fájlból töltik be
+import entsoe_fixes  # noqa: E402
 import freshness  # noqa: E402
 from production_types import HYDRO, LEGACY_HYDRO, CONFLICT_ATTR, normalize_hydro_aliases, conflicts_of, mask_conflict_hours  # noqa: E402
 
@@ -656,8 +657,16 @@ def query_activated_energy(client, zone, business_type, start, end):
             raise
         from entsoe.mappings import lookup_area
         area = lookup_area(zone)
-        r = client._base_request(params={"documentType": "A83", "processType": "A16", "controlArea_Domain": area.code,
-                                         "businessType": business_type}, start=start, end=end)
+        try:
+            r = client._base_request(params={"documentType": "A83", "processType": "A16", "controlArea_Domain": area.code,
+                                             "businessType": business_type}, start=start, end=end)
+        except Exception as retry:  # noqa: BLE001
+            # Az éles futások szerint a magyar adatra ez is 400 ("The combination of [...] is not valid, or the requested
+            # data ..."): a 17.1.E közlést a 12.3.E váltotta ki, tehát ez hiányzó adat, nem gyűjtési hiba.
+            resp = getattr(retry, "response", None)
+            if getattr(resp, "status_code", None) == 400 and "is not valid, or the requested data" in (getattr(resp, "text", "") or ""):
+                raise_no_data()
+            raise
         df = _parse_contracted(r.content, area.tz, "quantity")
         return df.tz_convert(area.tz).truncate(before=start, after=end)
 
@@ -1259,6 +1268,7 @@ def main():
 
     from entsoe import EntsoePandasClient
 
+    entsoe_fixes.apply()
     # retry_delay: az alapértelmezett 60 s várakozás egy hibás kérés után percekre megállítaná a futást;
     # timeout: egy elakadt kérés ne tartson fel mindent.
     client = GroupClient(EntsoePandasClient(api_key=token, retry_count=2, retry_delay=5, timeout=45),
