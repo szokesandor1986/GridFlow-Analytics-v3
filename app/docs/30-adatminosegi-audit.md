@@ -8,9 +8,9 @@ az adatágon nem történt módosítás. Szerkezetileg minden rácskezdet és ho
 - `imb_price` és `bal_price` (HU) 2026. szeptember 30-ig forintértéket tárol. Bizonyíték: az ENTSO-E felületén a
   2022-06-15-i eltérési ár oszlopfejléce **HUF/MWh**; a tárban a 2022-es medián 84 ezer, a váltás pontosan
   2026-10-01 00:00-kor látszik (41 668 → 165,91).
-- Hatás: a **Stresszradar** a mai eurós értéket a forintos múlthoz mérte (a napi csúcsár percentilise 1,5 volt 50,5
-  helyett), ezért nem jelzett magas árat; a Historikus adatok grafikonjai és CSV-letöltése több százszoros értéket
-  adtak.
+- Hatás: a **Stresszradar** a mai eurós értéket a forintos múlthoz méri. 2026-12-23-ra az eltérési ár napi átlagának
+  percentilise 17,5 a helyes 77,5 helyett, a napi csúcsáré 2,3 a helyes 50,5 helyett, ezért magas árat nem jelez.
+  A Historikus adatok grafikonjai és CSV-letöltése a forintértéket adják €/MWh-ként.
 - Ok: a gyűjtő `entsoe_fixes` szűrője, amely a nem eurós eltérési árat kihagyja, 2026-12-24-én került be; a
   korábban begyűjtött forint a tárban maradt. Az aktivált energia árát a szűrő nem érinti.
 - Javítás (ezen az ágon): `eur_only.py` a közzététel példányán az EURO_FROM előtti órákat MNB-középárfolyamon
