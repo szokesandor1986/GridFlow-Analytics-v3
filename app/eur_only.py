@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Day-ahead árak euróban: a más pénznemben közölt árat az MNB hivatalos árfolyamán váltjuk át.
+"""Árak euróban: a más pénznemben közölt árat az MNB hivatalos árfolyamán váltjuk át.
 
 Az ENTSO-E néhány zónában nem euróban közli (közölte) az árat, a program viszont mindenhol €/MWh-t ír ki.
   - Az élő lekérésnél a collector.GroupClient a közölt pénznem alapján vált át (to_eur).
   - A hist/ tár az árat a közölt pénznemben tárolja (GroupClient(native=True), native_series); az átváltás a közzététel
     letöltött példányán (convert_hist) és a havi pótlásnál, a memóriában történik.
+  - A magyar eltérési és aktivált szabályozási energia árát (imb_price, bal_price) az ENTSO-E 2026. szeptember 30-ig
+    forintban közölte (a platform táblázata HUF/MWh), a tárban ez maradt; a váltás a közzététel példányán történik.
   - Árfolyam: az adott napig utoljára közzétett MNB-középárfolyam (legfeljebb MAX_AGE_DAYS napos), keresztárfolyamként
     (deviza/HUF osztva EUR/HUF-fal). A BGN rögzített váltószámon. Árfolyam nélkül az ár hiányzó adat, nem becsüljük.
 
@@ -31,9 +33,11 @@ NON_EUR = {
     "BG": ("2022-01-31", "BGN"),
 }
 FIXED = {"BGN": 1.95583}                       # 1 EUR = 1,95583 BGN (rögzített árfolyam)
+HUF_ZONE, HUF_CATS = "HU", ("imb_price", "bal_price")
+EURO_FROM = pd.Timestamp("2026-10-01", tz="Europe/Budapest")     # ettől az órától euróban közlik (budapesti idő)
 MNB_URL = "http://www.mnb.hu/arfolyamok.asmx"
 MNB_CURRENCIES = ("EUR", "UAH", "PLN", "RON")
-RATE_FROM = date(2018, 12, 1)
+RATE_FROM = date(2015, 12, 1)                  # a kiegyenlítő árak 2016-tól vannak a tárban
 MAX_AGE_DAYS = 10
 MARKER = "fx.json"                             # a hist/ példány már átváltott (ismételt futás nem vált még egyszer)
 
@@ -84,7 +88,8 @@ class Rates:
         if currency in FIXED:
             return np.full(len(index), 1.0 / FIXED[currency])
         table = self.table()
-        cur, eur = table.get(currency), table.get("EUR")
+        eur = table.get("EUR")                               # forint egy euróért
+        cur = eur * 0 + 1.0 if currency == "HUF" and eur is not None else table.get(currency)
         if cur is None or eur is None:
             return np.full(len(index), np.nan)
         cross = (cur / eur).dropna()
@@ -225,6 +230,53 @@ def convert_partition(obj, zone, rates):
     return len(todo) - lost, lost
 
 
+def convert_balancing(obj, rates):
+    """Egy órás imb_price / bal_price partíció helyben: a forintos órák (EURO_FROM előtt) euróra.
+    Visszatér: (átváltott, árfolyam híján törölt)."""
+    t0, step, limit = int(obj["t0"]), int(obj["step"]), int(EURO_FROM.timestamp())
+    done = lost = 0
+    for values in obj["series"].values():
+        todo = [i for i, v in enumerate(values) if v is not None and t0 + i * step < limit]
+        if not todo:
+            continue
+        stamps = pd.to_datetime([t0 + i * step for i in todo], unit="s", utc=True)
+        for i, k in zip(todo, rates.factors(stamps, "HUF")):
+            if np.isfinite(k):
+                values[i], done = round(values[i] * float(k), 2), done + 1
+            else:
+                values[i], lost = None, lost + 1
+    return done, lost
+
+
+def _convert_balancing_hist(root, rates, now, changed):
+    """A HU kiegyenlítő árak forintos órái euróra, az összesítések az átváltott órás sorból. {kategória: (átváltott, törölt)}."""
+    import aggregate
+    import hist_store as hs
+    result = {}
+    for cat in HUF_CATS:
+        done = lost = 0
+        for path in glob.glob(os.path.join(root, "h", HUF_ZONE, "*", cat + ".json")):
+            with open(path, encoding="utf-8") as fh:
+                obj = json.load(fh)
+            d, l = convert_balancing(obj, rates)
+            done, lost = done + d, lost + l
+            if d or l:
+                _write(path, obj)
+                changed[path] = d
+        if not (done or lost):
+            continue
+        result[cat] = (done, lost)
+        df, meta = hs.load_all(root, HUF_ZONE, cat), hs.CATS[cat]
+        ix = df.dropna(how="all").index
+        for tier in hs.TIERS:
+            path = hs.tier_path(root, tier, HUF_ZONE, cat)
+            if os.path.exists(path):
+                aggregate._write_tier(root, HUF_ZONE, cat, tier, meta, aggregate.rollup(df, tier, fine=(meta.get("prec") == 2), now=now),
+                                      int(ix[-1].timestamp()) if len(ix) else None)
+                changed[path] = 0
+    return result
+
+
 def convert_hist(root, rates=None, now=None):
     """A hist/ példány nem eurós árait euróra váltja, és az összesítéseket az órás sorból újraszámolja.
     A data ágon tárolt eredetit nem ezzel kell futtatni. Visszatér: {zóna: (átváltott, törölt)}."""
@@ -273,9 +325,12 @@ def convert_hist(root, rates=None, now=None):
                     changed[path] = 0
         if done or lost:
             result[zone] = (done, lost)
+    balancing = _convert_balancing_hist(root, rates, now, changed)
+    fx = {z: NON_EUR[z][1] for z, (d, _) in result.items() if d}
     if changed:
-        _update_manifest(root, changed, {z: NON_EUR[z][1] for z, (d, _) in result.items() if d})
-    _write(marker, {"source": "MNB", "zones": {z: NON_EUR[z][1] for z, (d, _) in result.items() if d}})
+        _update_manifest(root, changed, fx)
+    _write(marker, {"source": "MNB", "zones": fx, "balancing": {cat: "HUF" for cat, (d, _) in balancing.items() if d}})
+    result.update({f"{HUF_ZONE} {cat}": counts for cat, counts in balancing.items()})
     return result
 
 

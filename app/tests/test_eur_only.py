@@ -214,6 +214,42 @@ with tempfile.TemporaryDirectory() as root:
           "árfolyam nélkül a hrivnya-ár hiányzó adat, nem kerül ki euróként")
     check(stored_values(root, "RO")["2021-09-01":"2021-09-02"].iloc[0] == 400.0, "árfolyam nélkül az eurós időszak megmarad")
 
+# 4b. a HU kiegyenlítő árak forintos órái (2026-10-01 00:00 előtt) euróra váltva, a többi érintetlen
+def build_balancing(root):
+    grid = hs.year_grid(2026, 3600)
+    huf = grid < eur_only.EURO_FROM
+    imb = pd.DataFrame({"long": [40000.0 if x else 150.0 for x in huf], "short": [-8000.0 if x else -20.0 for x in huf]}, index=grid)
+    hs.save_partition(root, "HU", 2026, "imb_price", imb)
+    meta = hs.CATS["imb_price"]
+    for tier in hs.TIERS:
+        aggregate._write_tier(root, "HU", "imb_price", tier, meta, aggregate.rollup(hs.load_all(root, "HU", "imb_price"), tier), 0)
+
+
+def at(df, stamp):
+    return df.loc[pd.Timestamp(stamp, tz="Europe/Budapest")]
+
+
+year = pd.date_range("2025-12-01", "2026-12-31")
+huf_rates = {"EUR": pd.Series(400.0, index=year)}
+check(abs(eur_only.Rates(lambda a, b: huf_rates).factors(pd.DatetimeIndex(["2026-03-01"], tz="UTC"), "HUF")[0] - 0.0025) < 1e-15, "HUF: 1 / EUR-árfolyam")
+with tempfile.TemporaryDirectory() as root:
+    build_balancing(root)
+    res = eur_only.convert_hist(root, eur_only.Rates(lambda a, b: huf_rates))
+    got = hs.load_partition(root, "HU", 2026, "imb_price")
+    check(at(got, "2026-09-30 23:00")["long"] == 100.0 and at(got, "2026-09-30 23:00")["short"] == -20.0, "a váltás előtti utolsó óra átváltva")
+    check(at(got, "2026-10-01 00:00")["long"] == 150.0 and at(got, "2026-10-01 00:00")["short"] == -20.0, "budapesti éjféltől eurós, nem váltjuk még egyszer")
+    with open(os.path.join(root, "d", "HU", "imb_price.json"), encoding="utf-8") as fh:
+        daily = json.load(fh)
+    check(max(v for v in daily["series"]["long"]["max"] if v is not None) == 150.0, "a napi összesítés az átváltott órákból készül")
+    check(res["HU imb_price"][1] == 0 and hs.read_json(os.path.join(root, eur_only.MARKER))["balancing"] == {"imb_price": "HUF"}, "a jelölő rögzíti az átváltást")
+    check(eur_only.convert_hist(root, eur_only.Rates(lambda a, b: huf_rates)) == {} and at(hs.load_partition(root, "HU", 2026, "imb_price"), "2026-03-01 00:00")["long"] == 100.0,
+          "ismételt futás nem vált még egyszer")
+with tempfile.TemporaryDirectory() as root:
+    build_balancing(root)
+    eur_only.convert_hist(root, eur_only.Rates(no_rates))
+    got = hs.load_partition(root, "HU", 2026, "imb_price")
+    check(pd.isna(at(got, "2026-03-01 00:00")["long"]) and at(got, "2026-11-01 00:00")["long"] == 150.0, "árfolyam nélkül a forintos ár hiányzó, az eurós marad")
+
 # 5. eltérési ár: a nem euróban közölt idősor kimarad (a valódi könyvtári feldolgozón keresztül)
 import entsoe.parsers  # noqa: E402
 import entsoe_fixes  # noqa: E402
@@ -232,5 +268,9 @@ def imbalance_xml(currency):
 eur = entsoe.parsers.parse_imbalance_prices(imbalance_xml("EUR"))
 check(list(eur.columns) == ["Long"] and eur["Long"].iloc[0] == 500, "eurós eltérési ár megmarad")
 check(entsoe.parsers.parse_imbalance_prices(imbalance_xml("RON")).empty, "lejben közölt eltérési ár kimarad")
+check(entsoe.parsers.parse_imbalance_prices(imbalance_xml("HUF")).empty, "forintos eltérési ár az élő gyűjtésben kimarad")
+entsoe_fixes.ALLOWED_CURRENCIES.add("HUF")                     # a visszatöltő így futtatja: a tárban a forint marad
+check(entsoe.parsers.parse_imbalance_prices(imbalance_xml("HUF"))["Long"].iloc[0] == 500, "a visszatöltő a forintos sort eltárolhatja")
+entsoe_fixes.ALLOWED_CURRENCIES.discard("HUF")
 
 print("\ntest_eur_only: %d ellenőrzés OK" % N)

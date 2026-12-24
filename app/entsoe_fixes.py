@@ -36,12 +36,17 @@ def parse_bids_timeseries(soup):
     return out
 
 
+# Az élő gyűjtés csak az eurós eltérési árat fogadja el. A történeti visszatöltő a magyar forintos sorokat is eltárolja,
+# mert a tárban a közölt pénznem marad, és a közzététel MNB-árfolyamon váltja át (eur_only.py).
+ALLOWED_CURRENCIES = {"EUR"}
+
+
 def euro_imbalance(original):
     """Az eltérési ár idősora csak euróban használható (átváltást nem végzünk): a más pénznemben közölt idősor kimarad.
     A könyvtár a pénznemet eldobja, a kiírás viszont €/MWh. Pénznem-megjelölés nélküli idősor változatlan."""
     def parse(soup):
         currency = soup.find("currency_unit.name")
-        if currency is not None and currency.text.strip().upper() != "EUR":
+        if currency is not None and currency.text.strip().upper() not in ALLOWED_CURRENCIES:
             return pd.DataFrame()
         return original(soup)
     parse.euro_only = True
