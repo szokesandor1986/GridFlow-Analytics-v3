@@ -4,6 +4,7 @@ A számokat kiírja; csak oldalhiba, vagy a régihez képest jelentősen rosszab
 Futtatás:  python -I tests/test_perf_browser.py"""
 import contextlib
 import functools
+import gzip
 import http.server
 import os
 import re
@@ -32,10 +33,35 @@ class Server(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
 
 @contextlib.contextmanager
-def serve():
+def serve(old_html):
+    """Úgy szolgál ki, mint a GitHub Pages: a szöveges fájlokat tömörítve. A ?variant=regi a régi sorrendű index.html."""
+    cache = {}
+
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
+
+        def do_GET(self):
+            path = self.translate_path(self.path)
+            variant = "variant=regi" in self.path
+            zipped = "gzip" in self.headers.get("Accept-Encoding", "")
+            if not (zipped and path.endswith((".js", ".css", ".json", ".html", ".svg")) and os.path.isfile(path)):
+                return super().do_GET()
+            key = (path, variant)
+            if key not in cache:
+                if variant and path.endswith("index.html"):
+                    data = old_html.encode("utf-8")
+                else:
+                    with open(path, "rb") as fh:
+                        data = fh.read()
+                cache[key] = gzip.compress(data, 6)
+            self.send_response(200)
+            self.send_header("Content-Type", self.guess_type(path))
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(cache[key])))
+            self.end_headers()
+            self.wfile.write(cache[key])
+
     server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
@@ -52,19 +78,17 @@ def blocking_variant(html):
     return head + "".join(moved) + "</head>" + pattern.sub("", body), len(moved)
 
 
-def measure(browser, base, html=None):
+def measure(browser, base, query=""):
     context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    if html is not None:
-        page.route("**/index.html*", lambda route: route.fulfill(status=200, content_type="text/html; charset=utf-8", body=html))
     cdp = context.new_cdp_session(page)
     cdp.send("Network.enable")
     cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 150, "downloadThroughput": 200_000, "uploadThroughput": 100_000})
     cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
     page.add_init_script(OBSERVE)
-    page.goto(base + "/index.html?demo=1", wait_until="load", timeout=120_000)
+    page.goto(base + "/index.html?demo=1" + query, wait_until="load", timeout=120_000)
     page.wait_for_timeout(4000)
     result = page.evaluate("""() => ({fcp: (performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime || 0,
       lcp: window.__m.lcp, cls: window.__m.cls, shifts: window.__m.shifts, dcl: performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,
@@ -79,13 +103,13 @@ def main():
     old, count = blocking_variant(html)
     assert count > 50, "a modulszkripteknek a törzs végén kell lenniük (%d)" % count
     failures = []
-    with sync_playwright() as p, serve() as base:
+    with sync_playwright() as p, serve(old) as base:
         browser = p.chromium.launch()
         results = {}
-        for name, variant in (("regi (head, blokkolo)", old), ("uj (torzs vege)", None)):
+        for name, query in (("regi (head, blokkolo)", "&variant=regi"), ("uj (torzs vege)", "")):
             runs = []
             for _ in range(RUNS):
-                result, errors = measure(browser, base, variant)
+                result, errors = measure(browser, base, query)
                 runs.append(result)
                 if errors:
                     failures.append("%s: %s" % (name, errors[:3]))
