@@ -580,6 +580,8 @@ def collect(http, key, existing=None, today=None, budget_s=420, from_date=DEFAUL
         flows, e, n = collect_flows(http, today=today, existing=(existing or {}).get("flows"))
         errors += e
         notes += n
+        if flows:
+            flows["retrieved_utc"] = out["generated_utc"]     # ENTSOG TP: a forrást a lekérés napjával kell megjelölni
         out["flows"] = flows
     except Exception as exc:  # noqa: BLE001
         errors.append(f"ENTSOG: {exc.__class__.__name__} {exc}")

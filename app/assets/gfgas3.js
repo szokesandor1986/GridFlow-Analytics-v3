@@ -546,12 +546,13 @@
     host.querySelector(".wx-seg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setTab(b.getAttribute("data-t")); });
     document.addEventListener("gf-theme", function () { legend(); update(); });
     function setSrc() {
+      var entsog = (GF.entsogRef && GF.entsogRef(d.flows && d.flows.retrieved_utc)) || "ENTSOG Transparency Platform";
       var source = st.tab === "pipes" ?
         tr("Vezetékadatok: © OpenStreetMap-közreműködők, ODbL 1.0. A lefedettség hiányos lehet.",
            "Pipeline data: © OpenStreetMap contributors, ODbL 1.0. Coverage may be incomplete.") :
         demo ? tr("Forrás: szintetikus demóadat.", "Source: synthetic demo data.") :
-          tr("Forrás: GIE AGSI+ (tárolók) és ALSI (LNG), ENTSOG Transparency Platform (határponti áramlás).",
-             "Sources: GIE AGSI+ (storage) and ALSI (LNG), ENTSOG Transparency Platform (border flows).");
+          tr("Forrás: GIE AGSI+ (tárolók) és ALSI (LNG), " + entsog + " (határponti áramlás).",
+             "Sources: GIE AGSI+ (storage) and ALSI (LNG), " + entsog + " (border flows).");
       if (demo && st.tab === "pipes" && flows) {
         source += tr(" Áramlási értékek: szintetikus demóadat.", " Flow volumes: synthetic demo data.");
       }

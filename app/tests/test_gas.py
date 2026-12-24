@@ -25,6 +25,7 @@ def run(http, existing=None, key="demo"):
 h = FakeHttp(TODAY)
 out = run(h)
 a, f = out["agsi"], out["flows"]
+assert f["retrieved_utc"] == out["generated_utc"], "az áramlás saját lekérési időt kap (ENTSOG-forrásjelölés)"
 assert a and f, out["errors"]
 assert a["dates"][0] == FROM and a["dates"][-1] == "2026-11-22", (a["dates"][0], a["dates"][-1])
 assert len(a["dates"]) == len(set(a["dates"]))
@@ -73,6 +74,10 @@ print("5 OK  hibás kulcs")
 out4 = run(FakeHttp(TODAY, fail_entsog=True), existing=out)
 assert out4["agsi"] and out4["flows"] == out["flows"] and any("ENTSOG" in e for e in out4["errors"])
 assert any("előző futás" in n for n in out4["notes"])
+older = json.loads(json.dumps(out))
+older["flows"]["retrieved_utc"] = "2026-01-02T03:04:05Z"
+kept = run(FakeHttp(TODAY, fail_entsog=True), existing=older)
+assert kept["flows"]["retrieved_utc"] == "2026-01-02T03:04:05Z", "sikertelen lekérés nem tehet úgy, mintha ma töltöttük volna le"
 print("6 OK  ENTSOG-hiba után megmarad a régi áramlás")
 
 # 6b. részhiba: az első 120 napos ablak kérése hibázik; a korábbi napi értékek megmaradnak, nem üresednek ki
