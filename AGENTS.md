@@ -1,5 +1,5 @@
-# GridFlow Analytics v3
+# EuroPhase – European Energy Intelligence (v3)
 
 Az alkalmazás az `app/` könyvtárban van. Az [app/AGENTS.md](app/AGENTS.md) tartalmazza a termékkoncepciót, a műszaki és adatminőségi szabályokat. A [PROGRESS.md](PROGRESS.md) az átvezetés és az ellenőrzések kiindulópontja.
 
-A v3 az egyetlen fejlesztési repository. A GridFlow v2 különálló, kikapcsolt projekt: kezeld úgy, mintha nem létezne (tulajdonosi döntés, 2026-12-24); semmit ne olvass belőle, ne írj bele, ne hivatkozz rá, és ne függj tőle. A `main` összeolvasztása, a Pages átállítása, a publikálás és az adatág módosítása külön tulajdonosi jóváhagyást igényel.
+A v3 az egyetlen fejlesztési repository. A GridFlow Analytics v2 különálló, kikapcsolt projekt: kezeld úgy, mintha nem létezne (tulajdonosi döntés, 2026-12-24); semmit ne olvass belőle, ne írj bele, ne hivatkozz rá, és ne függj tőle. A `main` összeolvasztása, a Pages átállítása, a publikálás és az adatág módosítása külön tulajdonosi jóváhagyást igényel.

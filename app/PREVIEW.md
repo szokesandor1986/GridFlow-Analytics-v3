@@ -1,4 +1,4 @@
-# GridFlow Analytics V3 – helyi előnézet / local review
+# EuroPhase V3 – helyi előnézet / local review
 
 **Ez egy fejlesztői DEMO, nem élő mérés és nem közzétett weboldal.** / **This is a development DEMO, not live measurements or a published website.**
 

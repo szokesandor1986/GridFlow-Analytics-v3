@@ -139,7 +139,7 @@ def run(base, browser):
     check(len(rows) > 5 and rows[0][0] == "kulcs" and "minőség" in rows[0] and "forrás" in rows[0], "az Excel-CSV fejléce: %s" % rows[0][:3])
     check(len(rows[0]) == 2 + 8 + 2, "a CSV oszlopai: kulcs, helyi idő, 8 sorozat, minőség, forrás (%d)" % len(rows[0]))
     check(all(len(r) == len(rows[0]) for r in rows), "a CSV minden sora azonos hosszú")
-    check(dl.value.suggested_filename.startswith("gridflow_HU_generation_") and not dl.value.suggested_filename.endswith("_pont.csv"), "a CSV neve: " + dl.value.suggested_filename)
+    check(dl.value.suggested_filename.startswith("europhase_HU_generation_") and not dl.value.suggested_filename.endswith("_pont.csv"), "a CSV neve: " + dl.value.suggested_filename)
     nums = [c for r in rows[1:] for c in r[2:10] if c != ""]
     check(nums and all(("." not in c) and c.replace(",", "").replace("-", "").replace("−", "").isdigit() for c in nums), "az Excel-CSV számai tizedesvesszősek, pont nélkül (pl. %s)" % nums[:3])
     check(all(r[-1].startswith("ENTSO-E") for r in rows[1:]), "minden sorban ott a forrás")

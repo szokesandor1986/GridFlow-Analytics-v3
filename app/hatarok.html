@@ -4,8 +4,8 @@
 <script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#piac");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Határkeresztező villamosenergia-áramlás – Magyarország</title>
-<link rel="icon" href="data:,">
+<title>Határkeresztező villamosenergia-áramlás – Magyarország | EuroPhase</title>
+<link rel="icon" type="image/png" href="assets/europhase-mark.png">
 <meta name="description" content="A magyar villamosenergia-rendszer határkeresztező fizikai áramlása és a day-ahead zónaárak az ENTSO-E adatai alapján.">
 <link rel="stylesheet" href="assets/gf.css">
 <script src="assets/gf.js"></script>
@@ -272,7 +272,7 @@ function schemeCard(){
   host.innerHTML = '<svg class="sc-svg sc-el" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc("Egyvonalas séma a magyar határkeresztező kapcsolatokról, " + hl) + '">' + g + "</svg>";
   const L = (x) => "<p>" + x + "</p>", Q = window.GFQ;
   $("schLegend").innerHTML = '<span><i style="background:var(--hk-imp)"></i>Import (a szomszédból ide)</span><span><i style="background:var(--hk-exp)"></i>Export (innen a szomszédba)</span><span><i style="background:var(--c3)"></i>Számított egyenleg</span>';
-  let ft = Q ? L(Q.chipHTML("measured", "ENTSO-E", hl) + " fizikai határkeresztező áramlás") + L(Q.chipHTML("calculated", "GridFlow", "") + " nettó import = az adattal rendelkező határok nettó áramlásának összege") : "";
+  let ft = Q ? L(Q.chipHTML("measured", "ENTSO-E", hl) + " fizikai határkeresztező áramlás") + L(Q.chipHTML("calculated", "EuroPhase", "") + " nettó import = az adattal rendelkező határok nettó áramlásának összege") : "";
   if (miss.length) ft += L("Ebben az órában nincs adat: " + esc(miss.join(", ")) + ". A nettó import ezek nélkül számított, ezért részleges; a hiányzó határ nem nulla áramlás.");
   ft += L("A mozgó vonal vastagsága az elmúlt 7 nap legnagyobb óránkénti határértékéhez (" + nf0.format(maxV) + " MW) viszonyít, ezért órák között összehasonlítható.");
   $("schFoot").innerHTML = ft;
@@ -842,7 +842,7 @@ loadHuGeo(); loadEng();
       '<text x="16" y="28" font-size="17" font-weight="700" fill="' + esc(ink) + '">' + esc(title) + '</text>' + new XMLSerializer().serializeToString(clone);
     items.forEach(l => { const y = headH + ch + 8 + l.row * 20; if (l.col) s += '<rect x="' + l.x + '" y="' + (y + 2) + '" width="12" height="12" rx="3" fill="' + esc(l.col) + '"/>'; s += '<text x="' + (l.x + (l.col ? 18 : 0)) + '" y="' + (y + 13) + '" font-size="12.5" fill="' + esc(ink2) + '">' + esc(l.txt) + '</text>'; });
     if (src){ const t = "Forrás: " + src, fy = H - 22; const mid = t.length > 120 ? t.lastIndexOf(" ", 120) : -1; s += '<text x="16" y="' + fy + '" font-size="11.5" fill="' + esc(ink2) + '">' + esc(mid > 0 ? t.slice(0, mid) : t) + '</text>' + (mid > 0 ? '<text x="16" y="' + (fy + 14) + '" font-size="11.5" fill="' + esc(ink2) + '">' + esc(t.slice(mid + 1)) + '</text>' : ""); }
-    s += '<text x="' + (OUT_W - 16) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10.5" fill="' + esc(ink2) + '" opacity=".7">GridFlow Analytics</text></svg>';
+    s += '<text x="' + (OUT_W - 16) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10.5" fill="' + esc(ink2) + '" opacity=".7">EuroPhase</text></svg>';
     s = vars(s);
     const img = new Image(); img.decoding = "sync";
     await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); }).catch(() => null);

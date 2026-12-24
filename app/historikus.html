@@ -4,8 +4,8 @@
 <script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#adattar");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Historikus adatok – GridFlow Analytics</title>
-<link rel="icon" href="data:,">
+<title>Historikus adatok – EuroPhase</title>
+<link rel="icon" type="image/png" href="assets/europhase-mark.png">
 <meta name="description" content="Több éves villamosenergia-rendszeradatok: termelés, fogyasztás, árak és határkeresztező áramlások országonként, különböző időszakokra és felbontásokban, összehasonlítással és letöltéssel.">
 <link rel="stylesheet" href="assets/gf.css">
 <script src="assets/gf.js"></script>
@@ -126,7 +126,7 @@
   "Fizikai határkeresztező áramlás (nettó, + = import Magyarországra)": "Net physical cross-border flows (+ imports)",
   "Menetrendezett kereskedelmi csere (nettó, + = import Magyarországra)": "Net scheduled exchanges (+ imports)",
   "Nettó import (a fizikai áramlásokból)": "Net physical imports",
-  "saját számítás az ENTSO-E 12.1.G adataiból": "GridFlow calculation using ENTSO-E 12.1.G data",
+  "saját számítás az ENTSO-E 12.1.G adataiból": "EuroPhase calculation using ENTSO-E 12.1.G data",
   "ENTSO-E 16.1.B&C (havi összesítésből)": "ENTSO-E 16.1.B&C (monthly summaries)",
   "ENTSO-E 6.1.A (havi összesítésből)": "ENTSO-E 6.1.A (monthly summaries)",
   "ENTSO-E 12.1.D (havi összesítésből)": "ENTSO-E 12.1.D (monthly summaries)",
@@ -503,7 +503,7 @@
       r.push(q.stat === "energy" && ["végleges", "előzetes"].includes(quality) ? `számított (${quality})` : quality, meta.source);
       return r;
     });
-    GFChart.csv(`gridflow_${S.zone}_${S.cat}_${q.res}_${last.p.from}_${last.p.to}${decimal === "." ? "_pont" : ""}.csv`, head, rows, { decimal });
+    GFChart.csv(`europhase_${S.zone}_${S.cat}_${q.res}_${last.p.from}_${last.p.to}${decimal === "." ? "_pont" : ""}.csv`, head, rows, { decimal });
   }
 
   // ---------------------------------------------------------------- indulás
