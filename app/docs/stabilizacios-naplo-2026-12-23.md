@@ -250,6 +250,9 @@ oldalon elbukik). Mind a 17 adatfájlt egyenként kiesővé téve a teljes oldal
 
 **Nyitott, döntést igényel.** A `countries.json` lekérése minden futásban kifut a 420 s időkeretből (567 kimaradt
 lekérdezés), ezért más országokra a fogyasztás- és nap/szél előrejelzés, valamint az eltérési ár soha nem érkezik meg.
-A nagyobb időkeret több API-hívást és hosszabb közzétételi futást jelent. A modul-lapok (`europa.html`, `hatarok.html`
+A nagyobb időkeret több API-hívást és hosszabb közzétételi futást jelent. Egy teljes kör 57 zónára 509 lekérdezés
+(a virtuális zónák elhagyása után); a 420 s-ba nagyjából 100 fér bele, azaz lényegében csak a fogyasztás és a
+termelés. Hívásszám-növelés nélkül csak körforgás lehetséges, de akkor egy adatsor nagyjából 10 óránként frissülne a
+mostani 2 óra helyett. A döntés a tulajdonosé. A modul-lapok (`europa.html`, `hatarok.html`
 stb.) a `?modul=1` paraméterrel csak magyarul jelennek meg; a látogató ezekről a főoldalra kerül átirányításra, ahol az
 angol nézet működik.
