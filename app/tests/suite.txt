@@ -102,6 +102,7 @@ offline   tests/test_market_ovf_language.js
 offline   tests/test_reading_position.js
 offline   tests/test_balancing.py
 offline   tests/test_gas.py
+offline   tests/test_data_scripts.py
 offline   tests/test_hist.py
 offline   tests/test_history.py
 offline   tests/test_history_repair.py
