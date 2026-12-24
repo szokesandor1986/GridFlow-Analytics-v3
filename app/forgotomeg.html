@@ -174,7 +174,7 @@ ul.lim li{margin:3px 0}
   <section class="card inertia-controls" id="cWin" aria-label="Terület, időablak és számítási beállítások">
     <div class="row">
       <div class="grp"><span class="lab" id="lArea">Terület</span><div class="chips" id="areaChips" role="group" aria-labelledby="lArea"></div></div>
-      <div class="grp"><span class="lab" id="lWin">Időablak (óránkénti)</span><div class="chips" id="winChips" role="group" aria-labelledby="lWin"></div></div>
+      <div class="grp"><span class="lab" id="tm-lWin">Időablak (óránkénti)</span><div class="chips" id="winChips" role="group" aria-labelledby="tm-lWin"></div></div>
       <div class="grp"><span class="lab" id="lDp">Példa-kiesés (MW)</span><div class="chips" id="dpChips" role="group" aria-labelledby="lDp"></div></div>
       <div class="grp"><label class="lab" for="sens">Érzékenységi sáv</label><div class="sl"><input type="range" id="sens" min="0" max="30" step="1" value="10" aria-describedby="sensOut"><output id="sensOut" for="sens">±10 %</output></div></div>
     </div>
@@ -263,8 +263,8 @@ ul.lim li{margin:3px 0}
     <div id="refBody"><p class="hint">Betöltés…</p></div>
   </section>
 
-  <section class="card plain" id="cHow" aria-labelledby="h-how">
-    <h2 id="h-how">Hogyan számoljuk, és mit nem tud</h2>
+  <section class="card plain" id="cHow" aria-labelledby="tm-h-how">
+    <h2 id="tm-h-how">Hogyan számoljuk, és mit nem tud</h2>
     <p class="hint">Minden erőmű-típusra az ENTSO-E által közölt tipikus tehetetlenségi állandót (H, másodperc) és terhelési tényezőt (LF) használjuk, az óránként közölt termelés mellett:</p>
     <span class="eq">E = Σ Hᵢ · Pᵢ / LFᵢ</span>
     <p class="hint">A modell nap- és széltermeléshez H = 0 értéket rendel; ez nem állítás az adott berendezés frekvenciatámogatási képességéről. A terület értéke a tagzónák becsléseinek összege. 1 GWs = 1 GJ.</p>
