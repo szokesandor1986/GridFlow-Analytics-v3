@@ -467,6 +467,20 @@ def test_missing_data(browser, base):
     pg.close()
 
 
+def test_europa_nincs_europe_json(browser, base):
+    """Ha az europe.json nem jön le, a térkép a hosszú távú mutatókkal jelenik meg, és az utána következő ábrák is megrajzolódnak."""
+    errs = []
+    pg = browser.new_page(viewport={"width": 1200, "height": 900})
+    pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+    pg.route("**/demo-europe.json*", lambda r: r.fulfill(status=503, body="nincs"))
+    pg.goto("%s/europa.html?demo=1&modul=1" % base)
+    pg.wait_for_timeout(5000)
+    check(not errs, "Európai piac europe.json nélkül: nincs JS-hiba %s" % errs[:2])
+    for cid in ("mixChart", "impChart"):
+        check(pg.evaluate("document.querySelectorAll('#%s svg').length" % cid) >= 1, "Európai piac europe.json nélkül: a(z) %s ábra megrajzolódik" % cid)
+    pg.close()
+
+
 def test_theme(browser, base):
     # Alapértelmezés: sötét, akkor is, ha a rendszer világos témát kér. Ciklus: sötét -> világos -> automatikus -> sötét.
     for name in ("fooldal", "rendszerkep", "historikus", "nemzetkozi", "modszertan", "hatarok", "muszaki", "europa", "foldgaz", "idojaras"):
@@ -2266,7 +2280,7 @@ def main():
         try:
             only = sys.argv[1:]   # pl.: python tests/test_pages.py index stilus  -> csak a nevükben ezt tartalmazó vizsgálatok
             for fn in [f for f in (test_all_pages, test_index_page, test_elemzesek_page, test_adatelemzesek, test_merleg_hianyos_hatar, test_publication_pages, test_rendszerkep, test_time_meta, test_nemzetkozi,
-                       test_static_pages, test_noscript, test_europa_slider, test_muszaki_country_bar, test_idojaras, test_idojaras_nincs_wx, test_forgotomeg, test_forgotomeg_nincs_adat, test_stresszradar, test_stresszradar_nincs_adat, test_eromuvek_installed, test_missing_data,
+                       test_static_pages, test_noscript, test_europa_slider, test_europa_nincs_europe_json, test_muszaki_country_bar, test_idojaras, test_idojaras_nincs_wx, test_forgotomeg, test_forgotomeg_nincs_adat, test_stresszradar, test_stresszradar_nincs_adat, test_eromuvek_installed, test_missing_data,
                        test_theme, test_keyboard, test_table_views, test_foldgaz_map, test_semak, test_magyarazo, test_aszaly_spa_valasztok, test_foldgaz_remit, test_data_states, test_eromuvek, test_stilus, test_aszaly, test_adatok, test_figyelo) if not only or any(o in f.__name__ for o in only)]:
                 print(fn.__name__)
                 fn(browser, base)

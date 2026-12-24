@@ -2069,6 +2069,7 @@
     "Legalább négy külföldi zóna 12 hónapos ára kell az összevetéshez.": "The comparison needs 12-month prices for at least four foreign zones.",
     "Árak Európában: a magyar felár zónánként": "Prices in Europe: the Hungarian premium by zone",
     "Elemzés · Energiamérleg és nap": "Analysis · Energy balance and solar",
+    "nincs óránkénti adat": "no hourly data",
     "2019-től óránkénti adatok tíz ajánlati zónára: tetszőleges időszak és felbontás, évek összevetése, letölthető CSV.": "Hourly data for ten bidding zones since 2019: any period and resolution, year-on-year comparison, downloadable CSV.",
     "A magyar kiegyenlítő energia mutatói (eltérési ár, aFRR és mFRR aktiválás) külön-külön, a 2024 óta mért napokhoz viszonyított percentilissel, összetett index nélkül.": "Hungarian balancing energy indicators (imbalance price, aFRR and mFRR activation) shown separately, each with its percentile against the days measured since 2024, without a composite index.",
     "A magyar villamosenergia-rendszer jelenlegi állapota: fogyasztás, termelés típusonként, határkeresztező áramlások, árak, hálózati frekvencia és a termelő- és hálózati kiesések. Négy nézetben: áttekintés, határok és árak, rendszerállapot, európai piac.": "The current state of the Hungarian electricity system: consumption, generation by type, cross-border flows, prices, grid frequency, and generation and network outages. Four views: overview, borders and prices, system state, European market.",

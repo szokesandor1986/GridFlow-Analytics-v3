@@ -209,10 +209,23 @@ dátumát ki kell tolni.
 beragadt, a `status.json` mégis frissnek jelezte (48 órás határ). Javítás: saját időkeret (`freq.py --budget 400`),
 a részleges eredmény megmarad, a frissességi határ 3/6 óra.
 
-**Ábraletöltés az elemző oldalakon.** A vonal-, oszlop-, hő- és szórásábrákhoz SVG-letöltés került, a főoldalon belül
-megnyitott elemzésnél is, magyar és angol felirattal. A megosztás ezeken az oldalakon még nincs meg.
+**Ábraletöltés az elemző oldalakon.** A vonal-, oszlop-, hő-, szórás- és Sankey-ábrákhoz SVG-letöltés került, a
+főoldalon belül megnyitott elemzésnél is, magyar és angol felirattal. A megosztás ezeken az oldalakon még nincs meg.
+Telefonon a Sankey „Mérlegkülönbség” felirata levágódott; keskeny nézetben a rövidebb „Különbözet” jelenik meg.
+
+**Angol nézet (P2).** Négy elemzés (napenergia és árak, importfüggőség, termelési mix, nap és szél) és az `adatok.html`
+szövegei csak magyarul léteztek; a közvetlenül megnyitott elemző oldalak a `?lang=en` paramétert nem vették figyelembe.
+Most mind kétnyelvű, az oldalakon nyelvváltó van. Ellenőrzés: hét oldal angol nézetében nem maradt magyar szöveg
+(valós `history.json`, illetve demóadattár), az egyoldalas nézetben három elemzés oda-vissza váltva is a saját
+tartalmát mutatja, JavaScript-hiba és vízszintes túlcsordulás nincs.
+
+**Kieső `europe.json` (P2).** Ha a fájl nem jött le (hálózati vagy 503-as hiba), az Európa rész `Invalid time value`
+hibával megállt a térképnél, és a mögötte lévő hosszú távú ábrák sem rajzolódtak ki. Most a térkép a hosszú távú
+mutatókkal jelenik meg, a többi ábra megrajzolódik. Regressziós teszt: `test_europa_nincs_europe_json` (a javítás előtti
+oldalon elbukik). Mind a 17 adatfájlt egyenként kiesővé téve a teljes oldalon nincs JavaScript-hiba és `NaN` felirat.
 
 **Nyitott, döntést igényel.** A `countries.json` lekérése minden futásban kifut a 420 s időkeretből (567 kimaradt
 lekérdezés), ezért más országokra a fogyasztás- és nap/szél előrejelzés, valamint az eltérési ár soha nem érkezik meg.
-A nagyobb időkeret több API-hívást és hosszabb közzétételi futást jelent. A külön modul-lapok (`?modul=1`, `adatok.html`)
-csak magyarul jelennek meg.
+A nagyobb időkeret több API-hívást és hosszabb közzétételi futást jelent. A modul-lapok (`europa.html`, `hatarok.html`
+stb.) a `?modul=1` paraméterrel csak magyarul jelennek meg; a látogató ezekről a főoldalra kerül átirányításra, ahol az
+angol nézet működik.

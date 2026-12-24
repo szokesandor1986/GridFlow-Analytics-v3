@@ -452,7 +452,10 @@ function mapSeries(){
 // Időablak: "24h" = a legutóbbi 24 óra átlaga, "hour" = egy kiválasztott óra
 let mapTime = {mode:"24h", i:null};
 function mapWindow(S){
-  const g = S.grid; let now = -1; g.forEach((m, i) => { if (m <= +NOW) now = i; }); if (now < 0) now = g.length - 1;
+  const g = S.grid;
+  // nincs óránkénti idősor (pl. az europe.json nem jött le): üres ablak, a hosszú távú mutatók ettől még megjelennek
+  if (!g.length) return {from:-1, to:-1, now:-1, lastData:-1, label:"nincs óránkénti adat"};
+  let now = -1; g.forEach((m, i) => { if (m <= +NOW) now = i; }); if (now < 0) now = g.length - 1;
   const zs = Object.values(S.z);
   const lastData = (() => { for (let i = now; i >= 0; i--){ const c = zs.filter(r => has(r.gen[i])).length; if (c >= Math.max(3, zs.filter(r => r.gen.some(has)).length * .5)) return i; } return now; })();
   if (mapTime.mode === "hour"){ if (mapTime.i == null || mapTime.i >= g.length) mapTime.i = lastData; return {from:mapTime.i, to:mapTime.i, now, lastData, label:fDate.format(new Date(g[mapTime.i])) + " " + fTime.format(new Date(g[mapTime.i])) + "–" + fTime.format(new Date(g[mapTime.i] + 3600e3))}; }
@@ -704,7 +707,7 @@ function mapSection(keep){
   if (keep && mapTime.mode === "hour" && mapTime.lb) mapTime.lb.textContent = M.win.label;
   const tc = $("mapTime"), S_ = M.S, shortM = ["avg12", "neg12"].includes(mapMetric);
   if (!keep){ tc.innerHTML = ""; tc.style.display = shortM ? "none" : ""; }
-  if (!shortM && !keep){
+  if (!shortM && !keep && S_.grid.length){
     const mk = (txt, mode) => { const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", String(mapTime.mode === mode)); b.textContent = txt; b.addEventListener("click", () => { mapTime.mode = mode; if (mode === "hour") mapTime.i = null; mapSection(); }); return b; };
     tc.appendChild(mk("Elmúlt 24 óra átlaga", "24h")); tc.appendChild(mk("Óránként", "hour")); tc.appendChild(mk("Korábbi nap (archívum)", "day"));
     if (mapTime.mode === "day"){
