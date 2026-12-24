@@ -158,8 +158,9 @@ class GroupClient:
     Ár és eltérési ár: átlag; fogyasztás, termelés, nettó pozíció, előrejelzések, áramlás: összeg. Ahol egy tagzónára nincs adat,
     a többi is elég; ha egyikre sincs, ugyanaz a hiba jön, mint egyetlen zónánál."""
 
-    def __init__(self, base, per_minute=None, fail_limit=None):
-        self._b = base
+    def __init__(self, base, per_minute=None, fail_limit=None, native=False):
+        self._b, self.native = base, native
+        self.fx = {}                      # {zóna: pénznem}, amelyet ebben a futásban átváltottunk
         self._memo, self._lock = {}, threading.Lock()
         self._throttle = Throttle(per_minute) if per_minute else None
         self._fail_limit, self._fails, self.stopped = fail_limit, 0, None
@@ -196,9 +197,14 @@ class GroupClient:
             self._note_failure(exc)
             raise
         if eur:
-            res, dropped = eur_only.euro_series(res)
-            if dropped:
-                print(f"  ár {combo[0]}: nem euróban közölt árak kihagyva ({', '.join(dropped)})", flush=True)
+            if self.native:
+                res = eur_only.native_series(res, combo[0])
+            else:
+                res, converted, dropped = eur_only.to_eur(res)
+                if converted:
+                    self.fx[eur_only.base_zone(combo[0])] = "/".join(converted)
+                if dropped:
+                    print(f"  ár {combo[0]}: árfolyam vagy pénznem híján kihagyva ({', '.join(dropped)})", flush=True)
             if not res.notna().any():
                 from entsoe.exceptions import NoMatchingDataError
                 self._note_failure(NoMatchingDataError())             # a kiszolgáló válaszolt, euróban nincs adat
@@ -1349,6 +1355,7 @@ def main():
     if not any(b["last_ts"] for b in data["borders"]):
         sys.exit("Egyik határra sem érkezett áramlási adat; a data.json nem íródik felül.")
 
+    data["fx"] = dict(client.fx)
     write_json(args.out, data)
     ok = [b["code"] for b in data["borders"] if b["last_ts"]]
     print(f"Kész: {args.out} | határok adattal: {ok} | hibák: {len(data['errors'])}")
@@ -1360,6 +1367,7 @@ def main():
         if args.wide_every and freshness.is_fresh(eu_out, args.wide_every):
             print(f"Európai árak: a meglévő fájl {args.wide_every} percnél frissebb, nem kérdezzük újra.")
         elif (eu := collect_europe(client, budget_s=args.europe_budget, workers=args.europe_workers, previous=read_json(eu_out)))["zones"]:
+            eu["fx"] = dict(client.fx)
             write_json(eu_out, eu)
             print(f"Kész: {eu_out} | zónák: {sorted(eu['zones'])} | hibák: {len(eu['errors'])}")
         else:

@@ -3,6 +3,14 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-24 · Nem eurós day-ahead árak átváltása MNB-árfolyamon (ág: `feat/mnb-atvaltas`)
+
+- **Probléma:** az ukrán (és a régi lengyel, román, bolgár) árak hiányzó adatként jelentek meg, mert nem volt átváltási forrás.
+- **Javaslat és indok:** a tulajdonos kérésére az MNB hivatalos középárfolyama (webszolgáltatás, kulcs nem kell; a hrivnyát is jegyzi). BGN: rögzített 1,95583.
+- **Tényleges változás:** `eur_only.py` átvált (élő gyűjtés, közzétételi `hist/` példány, havi pótlás); a `data` ágon a `hist/` ár a közölt pénznemben marad, így újraletöltés nem kell. A felület csak az `fx` jelzésű UA árat mutatja. Módszertan frissítve.
+- **Teszt és határ:** az offline csoport (103 fájl) zöld, árfolyamtáblát adó tesztkettőssel. **Nem ellenőriztem:** a valódi MNB-szolgáltatás elérését és válaszát, a hrivnyaárfolyam legrégebbi napját. Elérhetetlen MNB esetén a nem eurós ár hiányzik (mint eddig).
+- **Következő feladat:** az első közzététel után az élő ukrán ár és a `hist/fx.json` ellenőrzése.
+
 ### 2026-12-24 · Stabilizációs éjszaka (ág: `fix/stabilizacio-2026-12-23`, tulajdonosi ellenőrzésre vár)
 
 - **Probléma:** a [stabilizációs audit](https://github.com/szokesandor1986/GridFlow-Analytics-v3/blob/docs/stabilizacios-audit-2026-12-23/app/docs/stabilizacios-audit.md) P0–P2 pontjai: a havi történet hibás határösszegei és üres 2020-as termelése, hibás lekérésnél nulla vagy fél irány, elérhető demófájlok az élő oldalon, részórás átlag teljes óraként, angol nézetben magyar mondatok, teljesítmény.

@@ -10,6 +10,7 @@
 # Nem áll meg az első hibánál: minden tesztet lefuttat, a végén kiírja a bukókat, és 1-gyel lép ki, ha volt bukás.
 set -u
 cd "$(dirname "$0")/.."
+export GF_FX_OFFLINE=1          # az MNB-árfolyamot a tesztek saját táblából adják (eur_only.py)
 
 mode="offline"
 case "${1:-}" in

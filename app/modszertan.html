@@ -51,7 +51,7 @@ nav.hubjump{margin:14px 0 18px}
       <li><b>Nem valós idejű.</b> Az adatközlők késve publikálnak, ezért az „utolsó adat” nem a pillanatnyi állapot. Minden értéknél látszik az időbélyege.</li>
       <li><b>A hiányzó adat nem nulla.</b> Ha nincs közölt érték, a mező üres, a grafikonon szakadás van, a táblázatban „nincs adat” áll. Hiányt sem becsléssel, sem nullával nem pótolunk.</li>
       <li><b>Pontos mértékegységek.</b> A teljesítmény MW-ban, a villamos energia MWh-ban vagy GWh-ban, az ár €/MWh-ban, a frekvencia Hz-ben szerepel. Az energia és a teljesítmény nem keveredik: az energia a teljesítmény és az idő szorzata.</li>
-      <li><b>Csak euróban közölt ár.</b> Néhány zóna az ENTSO-E-n nem euróban közli (közölte) a másnapi árat (Ukrajna; korábban Lengyelország, Románia és Bulgária). Átváltást nem végzünk: ezek az értékek hiányzó adatok.</li>
+      <li><b>Minden ár euróban.</b> Néhány zóna az ENTSO-E-n nem euróban közli (közölte) a másnapi árat (Ukrajna; korábban Lengyelország, Románia és Bulgária). Ezeket a Magyar Nemzeti Bank hivatalos középárfolyamán váltjuk át (a bolgár levát a rögzített 1,95583-as váltószámon), az adott napig utoljára közzétett árfolyammal. Az átváltott érték számított adat, nem az ENTSO-E által közölt euróár; árfolyam nélkül az ár hiányzó adat.</li>
       <li><b>Nincs titok a böngészőben.</b> Az API-kulcsok kizárólag a GitHub Secrets tárolóban vannak, és csak az adatgyűjtő futásakor érhetők el. Az oldal a kész, statikus adatfájlokat olvassa, külső szolgáltatást nem hív.</li>
       <li><b>Nyomon követhető.</b> A publikációkban minden szám a háttéradatból számolt, kézzel beírt érték nincs. A számítás szabályai ezen az oldalon vannak leírva.</li>
     </ul>

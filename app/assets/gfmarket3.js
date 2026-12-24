@@ -199,7 +199,7 @@
     }
     function tipHtml(c, nm) {
       var p = P.priceAt(E, c, st.i), hu = P.priceAt(E, "HU", st.i), h = "<b>" + esc(cname(c) || nm) + "</b>";
-      if (!p) return h + '<span class="t3">' + (c === "UA" ? tr("Ukrán ár hrivnyában, az eurós összevetésből kihagyva","Ukrainian price in hryvnia, excluded from the euro comparison") : tr("Nincs day-ahead ár ehhez az országhoz","No day-ahead price available for this country")) + "</span>";
+      if (!p) return h + '<span class="t3">' + (c === "UA" && E.price_excluded?.UA ? tr("Ukrán ár hrivnyában, árfolyam híján kihagyva","Ukrainian price in hryvnia, omitted: no exchange rate") : tr("Nincs day-ahead ár ehhez az országhoz","No day-ahead price available for this country")) + "</span>";
       h += '<span class="t2">' + tr("day-ahead ár","day-ahead price") + ': <b>' + f(p.v, 1) + " €/MWh</b></span>";
       if (c !== "HU" && hu) { var d = p.v - hu.v; h += '<span class="t3">' + priceDelta(d) + "</span>"; }
       if (zoneMean(p)) h += '<span class="t3">' + esc(zoneMean(p).slice(3)) + "</span>";
@@ -393,6 +393,7 @@
         "Forrás: ENTSO-E Transparency Platform (europe.json, órás árak). Az órás összesítés mögötti negyedórás lefedettséget az adatcsomag nem közli; a főoldali 15 perces ár eltérhet. Többzónás országnál a rendelkezésre álló zónák egyszerű átlaga látszik. A nyilak elhelyezése jelképes.",
         "Source: ENTSO-E Transparency Platform (europe.json, hourly prices). The feed does not report underlying quarter-hour coverage; the overview’s 15-minute price may differ. For multi-zone countries, colours show the simple mean of available zones. Arrow positions are schematic.") +
         (E.price_excluded?.UA ? tr(" Az ukrán árat hrivnyában közlik.", " Ukrainian prices are published in hryvnia.") : "") +
+        (E.fx?.UA ? tr(" Az ukrán ár hrivnyából, MNB-középárfolyamon átváltva.", " The Ukrainian price is converted from hryvnia at the MNB (Hungarian National Bank) mid rate.") : "") +
         (E.generated_utc ? tr(" Letöltve: "," Downloaded: ") + E.generated_utc + "." : "");
     }
     function onLanguage() {
