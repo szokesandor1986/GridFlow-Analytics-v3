@@ -8,6 +8,7 @@ Használat:
     export ENTSOE_TOKEN=...
     python backfill.py --root hist --zones HU --years 2026,2025,2024          # visszatöltés
     python backfill.py --root hist --update-days 14                           # napi frissítés: az utolsó 14 nap minden zónára
+    python backfill.py --root hist --zones HU --years 2022 --cats flow_physical    # célzott pótlás: csak a fizikai áramlás
     python backfill.py --root hist --plan --from-year 2019                    # mely zóna-évek hiányoznak (JSON a workflow-nak)
     python backfill.py --root hist --zones HU --years 2026,2025 --q-years 2   # + HU negyedórás partíciók a legutóbbi 2 évre
     python aggregate.py --root hist                                           # feldolgozás
@@ -36,6 +37,9 @@ REQUIRED = {"HU": ("generation", "load", "price_da", "flow_physical", "inertia")
 DEFAULT_REQUIRED = ("generation", "load", "price_da", "inertia")
 INERTIA_REQUIRED = ("inertia",)                                                      # csak a forgó tömeghez gyűjtött zónák
 QCATS = ("load", "generation", "price_da")                                    # negyedórás partíció: ezekből készül
+# a lekérdezés-csoportok, amelyekre a célzott visszatöltés szűkíthető (--cats)
+CATS_FETCH = ("load", "load_forecast", "generation", "price_da", "gen_fine", "flow_physical", "flow_scheduled",
+              "imb_price", "imb_volume", "afrr_bids", "mfrr_bids", "afrr_price", "mfrr_price")
 
 
 def frame_of(obj, name):
@@ -93,7 +97,7 @@ def store(root, zone, cat, df, step=3600, native15_from=None):
     return n
 
 
-def collect(client, zones, ranges, now, root, workers=8, budget_s=2600, q_years=()):
+def collect(client, zones, ranges, now, root, workers=8, budget_s=2600, q_years=(), cats=None):
     """ranges: [(címke, start, end)] – tz-aware (Europe/Budapest) időpontok. Zónánként és tartományonként tölt le és ír.
     Visszaadja a jelentést: [{zone, range, ok, nodata, err, skip, files, problems}]."""
     B = Batch(budget_s, workers=workers)
@@ -104,6 +108,8 @@ def collect(client, zones, ranges, now, root, workers=8, budget_s=2600, q_years=
             keys = {}
 
             def add(name, fn, z=z, tag=tag, keys=keys):
+                if cats and name.split(":")[0] not in cats:
+                    return
                 k = f"{name} {z} {tag}"
                 keys[name] = k
                 B.add(k, fn)
@@ -189,7 +195,7 @@ def collect(client, zones, ranges, now, root, workers=8, budget_s=2600, q_years=
         report.append({"zone": z, "range": tag, "files": files, **cnt,
                        "gen_fine_status": fine_status, "gen_fine_nodata_reason": fine_reason,
                        "gen_fine_valid_hours": fine_valid_hours})
-        if fine_status != "ok":
+        if "gen_fine" in keys and fine_status != "ok":
             print(f"    gen_fine {z} {tag}: {fine_status}" + (f" ({fine_reason})" if fine_reason else ""), flush=True)
         print(f"  {z} {tag}: ok {cnt['ok']}, nincs adat {cnt['nodata']}, hiba {cnt['err']}, kihagyva {cnt['skip']} | módosult fájl: {files}", flush=True)
     B.close()
@@ -302,8 +308,12 @@ def main():
     p.add_argument("--plan", action="store_true", help="kiírja a hiányzó zóna-éveket (JSON), nem tölt le semmit")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--budget", type=int, default=2600, help="időkeret másodpercben")
+    p.add_argument("--cats", help="célzott letöltés: csak ezek a csoportok, vesszővel (pl. flow_physical); alapértelmezés: mind")
     a = p.parse_args()
     zones = [z for z in (a.zones.split(",") if a.zones else COLLECT_ZONES) if z in COLLECT_ZONES]
+    cats = {c.strip() for c in (a.cats or "").split(",") if c.strip()}
+    if cats - set(CATS_FETCH):
+        sys.exit("Ismeretlen --cats: " + ", ".join(sorted(cats - set(CATS_FETCH))) + " (lehet: " + ", ".join(CATS_FETCH) + ")")
     now = pd.Timestamp.now(tz="UTC")
     if a.plan:
         print(json.dumps(plan(a.root, zones, a.from_year, now)))
@@ -327,7 +337,7 @@ def main():
         qy = set(range(now.tz_convert(BUD).year - a.q_years + 1, now.tz_convert(BUD).year + 1)) if a.q_years else set()
     os.makedirs(a.root, exist_ok=True)
     t0 = time.monotonic()
-    report, B = collect(make_client(token), zones, ranges, now, a.root, a.workers, a.budget, qy)
+    report, B = collect(make_client(token), zones, ranges, now, a.root, a.workers, a.budget, qy, cats or None)
     ok = sum(r["ok"] for r in report)
     print(f"Kész: {len(report)} zóna-időszak, sikeres lekérdezés: {ok}, módosult fájl: {sum(r['files'] for r in report)} | {time.monotonic() - t0:.0f} s")
     if ok == 0:

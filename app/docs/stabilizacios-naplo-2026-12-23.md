@@ -215,7 +215,8 @@ kérjük le őket. A következő sikeres futásig az élő fájlban a régi ért
 a legtöbb ország nettó importja „nincs adat”.
 
 **A visszatöltés törölte a régi nettó importot (P0, 2026-12-24).** A 09:15 UTC-s visszatöltő futás egyetlen új
-határáramlási órát sem talált (a hiányok a forrásban megmaradtak), de az összesítő minden évre újraszámolta a magyar
+határáramlási órát sem hozott (helyesbítés: a gyűjtő lépése `HTTP 599/527` hibák közben 55 perc után időtúllépett,
+mielőtt bármit feldolgozott volna; a hiányzó 2019-es HR/RS és 2022-es UA adat az ENTSO-E felületén megvan), de az összesítő minden évre újraszámolta a magyar
 nettó importot, és a hétből hét határt követelte meg olyan évekre is, amikor a magyar–szlovén vezeték még nem létezett
 (indulás: 2022-06-30, `hist_store.BORDER_SINCE`). Az adatágban 41 426 óra értéke tűnt el: ebből 17 462 (2020–2021)
 helyes volt, a többi (2016, 2019, 2022 első háromnegyede) valóban hiányos határkészletből számolt részösszeg. Az
