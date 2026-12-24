@@ -81,5 +81,21 @@
     host.insertBefore(b, host.firstChild);
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", mount); else mount();
+
+  // Képernyőn kívül a CSS-animációk szünetelnek: a lap hosszú, különben több tucat nem látható animáció rajzolódna
+  // folyamatosan. Az újonnan induló animáció eleme (SVG-n belül az egész ábra) kerül megfigyelésre.
+  if (root.IntersectionObserver) {
+    var io = new root.IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.toggleAttribute("data-gf-off", !e.isIntersecting); });
+    }, { rootMargin: "200px" });
+    var watched = new WeakSet();
+    doc.addEventListener("animationstart", function (e) {
+      var el = e.target.closest && (e.target.closest("svg") || e.target);
+      if (el && !watched.has(el)) { watched.add(el); io.observe(el); }
+    }, true);
+    var style = doc.createElement("style");
+    style.textContent = "[data-gf-off],[data-gf-off] *,[data-gf-off] *::before,[data-gf-off] *::after{animation-play-state:paused!important}";
+    (doc.head || html).appendChild(style);
+  }
   if (typeof module !== "undefined" && module.exports) module.exports = M;
 })(typeof window !== "undefined" ? window : globalThis);

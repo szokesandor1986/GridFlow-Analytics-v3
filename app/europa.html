@@ -815,7 +815,7 @@ async function loadMapExtra(){
 
 
 // ---------------------------------------------------------------- európai áramlási térkép
-let fmIdx = null, fmFocus = null, fmRaf = 0;
+let fmIdx = null, fmFocus = null, fmRaf = 0, fmSeen = null;
 // megjelenítési opciók (értékek, mozgó nyílhegyek): böngészőnként megjegyezzük, a tárolás hibája nem baj
 const fmPref = (key, def) => { try { const v = localStorage.getItem("gf-fm-" + key); return v == null ? def : v === "1"; } catch (e) { return def; } };
 let fmVals = fmPref("vals", true), fmMove = fmPref("move", true);
@@ -903,7 +903,14 @@ function fmapSection(){
     place(0);
     if (FMANIM){
       const t0 = performance.now();
-      const step = (now) => { if (!C.isConnected) return; place((now - t0) / 1000); fmRaf = requestAnimationFrame(step); };
+      // képernyőn kívül a hurok leáll (a lap hosszú: különben végig rajzolna), visszagörgetve folytatódik
+      let shown = true;
+      const step = (now) => { fmRaf = 0; if (!C.isConnected || !shown) return; place((now - t0) / 1000); fmRaf = requestAnimationFrame(step); };
+      fmSeen?.disconnect();
+      if (window.IntersectionObserver) {
+        fmSeen = new IntersectionObserver((e) => { shown = e[e.length - 1].isIntersecting; if (shown && !fmRaf) fmRaf = requestAnimationFrame(step); });
+        fmSeen.observe(host);
+      }
       fmRaf = requestAnimationFrame(step);
     }
     // értékcímkék: a fókuszország nyilai kapnak elsőbbséget, utána a nagyobb áramlások; ütközésnél odébb kerül, ha nem fér el, elmarad
