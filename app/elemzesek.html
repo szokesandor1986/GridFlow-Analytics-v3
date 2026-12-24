@@ -30,7 +30,7 @@
   <noscript><section class="sec"><h2>Elemzések</h2><ul><li><a href="adatelemzesek/napenergia-es-arak.html">Napenergia, maradék terhelés és árak</a></li><li><a href="adatelemzesek/importfuggoseg-2020-2026.html">Magyarország importfüggősége</a></li><li><a href="adatelemzesek/nap-es-szel.html">A nap és a szél szerepe a rendszerben</a></li><li><a href="adatelemzesek/termelesi-mix-2020-2026.html">A termelési mix változása 2020–2026</a></li><li><a href="adatelemzesek/arak-europaban.html">Árak Európában: a magyar felár zónánként</a></li><li><a href="adatelemzesek/energiamerleg-es-nap.html">Energiamérleg és nap: honnan jön a villamos energia, és mikor lesz negatív ár</a></li></ul><p>Az ábrák megjelenítéséhez JavaScript kell.</p></section></noscript>
   <section class="an-src">
     <h2>Hogyan készülnek az elemzések?</h2>
-    <p>Az elemzések a lezárt hónapok ENTSO-E adataiból épülnek; a folyamatban lévő hónap nem kerül bele. Minden ábra mellett látszik az időszak, az adatok állása és a mért vagy számított jelleg. A számítások leírása a <a href="modszertan.html">Módszertanban</a> olvasható, az alapadatok a <a href="historikus.html">Historikus adatok</a> oldalon böngészhetők.</p>
+    <p>Az elemzések a lezárt hónapok ENTSO-E adataiból épülnek; a folyamatban lévő hónap nem kerül bele. Minden ábra mellett látszik az időszak, az adatok állása és a mért vagy számított jelleg. A számítások leírása: <a href="modszertan.html">Módszertan</a>. Az alapadatok a <a href="historikus.html">Historikus adatok</a> oldalon böngészhetők.</p>
   </section>
 </main>
 <script>
@@ -51,7 +51,7 @@
   function suffix() { return demo ? "?demo=1" : ""; }
   function chips(kinds) { return kinds.map(function (k) { return GFQ.chipHTML(k, "", ""); }).join(" "); }
   function meta(period, through, kinds, extra) {
-    return '<div class="ap-meta"><span>Időszak: <b>' + esc(period) + "</b></span><span>Adatok állása: <b>" + esc(through ? A.monthLong(through) : "nincs adat") + "</b></span>" + (extra ? "<span>" + esc(extra) + "</span>" : "") + chips(kinds) + "</div>";
+    return '<div class="ap-meta"><span>Időszak: <b>' + esc(period) + "</b></span><span>Adatok állása: <b>" + esc(through ? GFPub.monthLong(through) : "nincs adat") + "</b></span>" + (extra ? "<span>" + esc(extra) + "</span>" : "") + chips(kinds) + "</div>";
   }
   function empty(h, why) { return '<div class="ap-prev"><h3>' + esc(h) + '</h3><p class="nodata">' + esc(why) + "</p></div>"; }
 
@@ -66,7 +66,7 @@
       '<div class="ap-k"><span class="ap-kn">' + nf(l.v, 0) + '</span><span class="ap-kl">MW/h: az esti rámpa havi 99. percentilisének nyári átlaga, ' + l.y + "</span></div>" + meta(ms[0].k.replace("-", ". ") + ". – " + ms[ms.length - 1].k.replace("-", ". ") + ".", through, ["measured", "calculated"]) +
       '<a class="ap-go" href="' + PAGES.solar + suffix() + '">Teljes elemzés →</a></div><div class="chart ap-chart" id="pvA" style="min-height:260px"></div></div>';
     return { html: html, draw: function () {
-      GFChart.line($("pvA"), { labels: A.monthLabels(ms), series: [{ id: "r", label: "Esti rámpa, havi 99. percentilis", values: ms.map(function (m) { return m.ramp_p99; }), color: "var(--c3)" }], unit: "MW/h", dec: 0, height: 270, ticks: A.ticksYears(ms), title: "Az esti rámpa havi 99. percentilise", longLabel: function (i) { return A.monthLong(ms[i].k); } });
+      GFChart.line($("pvA"), { labels: A.monthLabels(ms), series: [{ id: "r", label: "Esti rámpa, havi 99. percentilis", values: ms.map(function (m) { return m.ramp_p99; }), color: "var(--c3)" }], unit: "MW/h", dec: 0, height: 270, ticks: A.ticksYears(ms), title: "Az esti rámpa havi 99. percentilise", longLabel: function (i) { return GFPub.monthLong(ms[i].k); } });
     } };
   }
   // ---- B: import
@@ -77,7 +77,7 @@
     var roll = A.rolling(ms), first = roll.filter(function (v) { return v != null; })[0];
     var sum = "Az utolsó 12 lezárt hónapban a nettó import a fogyasztás " + nf(l12.share, 1) + " %-át tette ki" + (first != null ? "; a gördülő éves érték a vizsgált időszakban " + nf(Math.min.apply(null, roll.filter(function (v) { return v != null; })), 1) + " és " + nf(Math.max.apply(null, roll.filter(function (v) { return v != null; })), 1) + " % között mozgott." : ".");
     return { html: '<div class="ap-prev"><p class="ap-cat">Import</p><h3><a href="' + PAGES.imp + suffix() + '">' + esc(title) + "</a></h3><p>" + esc(sum) + '</p><div class="ap-k"><span class="ap-kn">' + nf(l12.share, 1) + ' %</span><span class="ap-kl">a fogyasztás százalékában, utolsó 12 hónap</span></div><div class="chart ap-chart" id="pvB"></div>' + meta(ms[0].k.replace("-", ". ") + ". – " + ms[ms.length - 1].k.replace("-", ". ") + ".", through, ["measured", "calculated"]) + '<a class="ap-go" href="' + PAGES.imp + suffix() + '">Teljes elemzés →</a></div>',
-      draw: function () { GFChart.line($("pvB"), { labels: A.monthLabels(ms), series: [{ id: "r", label: "Gördülő 12 hónap (%)", values: roll }], unit: "%", dec: 1, height: 190, zero: true, ticks: A.ticksYears(ms), title: "Nettó import a fogyasztás %-ában, gördülő 12 hónap", longLabel: function (i) { return A.monthLong(ms[i].k); } }); } };
+      draw: function () { GFChart.line($("pvB"), { labels: A.monthLabels(ms), series: [{ id: "r", label: "Gördülő 12 hónap (%)", values: roll }], unit: "%", dec: 1, height: 190, zero: true, ticks: A.ticksYears(ms), title: "Nettó import a fogyasztás %-ában, gördülő 12 hónap", longLabel: function (i) { return GFPub.monthLong(ms[i].k); } }); } };
   }
   // ---- C: termelési mix
   function mix(H, through) {
@@ -154,7 +154,7 @@
     } else {
       var H = r.H, through = A.through(H);
       GF.banners($("banners"), { demo: demo || !!(H && H.demo), generatedUtc: H.generated_utc, staleHours: 24 * 45, what: "a havi adatok", demoText: "A kitalált minta csak az oldal működését mutatja." });
-      $("meta").innerHTML = "<span>Adatok állása: <b>" + esc(through ? A.monthLong(through) : "nincs adat") + "</b> (az utolsó lezárt hónap)</span><span>Forrás: ENTSO-E Transparency Platform</span>";
+      $("meta").innerHTML = "<span>Adatok állása: <b>" + esc(through ? GFPub.monthLong(through) : "nincs adat") + "</b> (az utolsó lezárt hónap)</span><span>Forrás: ENTSO-E Transparency Platform</span>";
       var a = solar(H, through), b = imp(H, through), c = mix(H, through), d = sw(H, through), e = eur(H, through), f = bal(H, through);
       $("feat").innerHTML = a.html; $("prev").innerHTML = b.html + c.html + d.html + e.html + f.html;
       [a, b, c, d, e, f].forEach(function (x) { if (x.draw) try { x.draw(); } catch (e) { /* az előnézet hibája nem akadályozza a többit */ } });

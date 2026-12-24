@@ -18,13 +18,34 @@
     host.replaceChildren();
   };
 
+  // A letöltés felirata: a hívó megadhatja (o.exportLabel); az elemzés-oldalakon enélkül is jár letöltés (külön oldalon
+  // main.an, a főoldalon belül megnyitva .an-inline), ott a felirat az adatok állása (GFChart.asOf, "ÉÉÉÉ-HH"; A.meta állítja be).
+  function exportText(host, o) {
+    if (o.exportLabel) return o.exportLabel;
+    if (!host.closest || !host.closest("main.an, .an-inline")) return null;
+    const en = window.GFI18n?.language === "en", at = GFChart.asOf;
+    return (at ? (en ? "Data through " : "Adatok állása: ") + at : (en ? "Analysis chart" : "Elemzés ábrája"))
+      + (new URLSearchParams(location.search).has("demo") ? " · DEMO" : "");
+  }
+  // Hosszú sor tördelése a kép szélességéhez (közelítő karakterszélességgel).
+  function wrapText(label, width, size) {
+    const max = Math.max(10, Math.floor(width / (size * 0.56))), out = [""];
+    String(label).split(" ").forEach(word => {
+      const line = out[out.length - 1];
+      if (line && (line + " " + word).length > max) out.push(word); else out[out.length - 1] = line ? line + " " + word : word;
+    });
+    return out;
+  }
+
   // Snapshot computed styles so downloads do not depend on the site's stylesheet.
-  function addExport(ctx, source) {
-    const {host, o, vis} = ctx;
+  // foot: {height, draw(doc, y, text)} – a sorozat-jelmagyarázaton túli rész (pl. a hőtérkép színskálája).
+  function addExport(ctx, source, label, foot) {
+    const {host, o} = ctx, vis = ctx.vis || [];
     const en = window.GFI18n?.language === "en";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "chip";
+    button.style.marginTop = "6px";
     button.textContent = en ? "Download SVG" : "SVG letöltése";
     button.setAttribute("aria-label", button.textContent + " · " + o.title);
     button.onclick = () => {
@@ -41,31 +62,35 @@
         if (item.classList.contains("gfc-line")) clone.style.strokeDasharray = "none";
       });
       const {width:w, height:h} = source.viewBox.baseVal;
-      const top = 72, width = Math.max(560, w + 40), height = h + top + vis.length * 22 + 52;
+      const width = Math.max(560, w + 40);
+      const head = wrapText([o.title, o.unit || o.yUnit].filter(Boolean).join(" · "), width - 40, 18);
+      const top = 72 + (head.length - 1) * 22, legendH = vis.length * 22, height = h + top + legendH + (foot ? foot.height : 0) + 52;
       const doc = el("svg", {viewBox:"0 0 "+width+" "+height, width, height, "font-family":"Arial, sans-serif"});
       const style = getComputedStyle(host);
       const ink = style.color;
-      el("title",{},doc).textContent = o.title + " · " + o.exportLabel;
+      el("title",{},doc).textContent = o.title + " · " + label;
       el("rect",{width,height,fill:style.getPropertyValue("--surface").trim() || "#fff"},doc);
-      const text = (x,y,label,size) => { el("text",{x,y,fill:ink,"font-size":size},doc).textContent=label; };
-      text(20,28,o.title + " · " + o.unit,18);
-      text(20,51,o.exportLabel,12);
+      const text = (x,y,content,size) => { el("text",{x,y,fill:ink,"font-size":size},doc).textContent=content; };
+      head.forEach((line, i) => text(20, 28 + i * 22, line, 18));
+      text(20,top-21,label,12);
       plot.removeAttribute("style");
       plot.setAttribute("width",w); plot.setAttribute("height",h);
       plot.setAttribute("x",(width-w)/2); plot.setAttribute("y",top);
       doc.appendChild(plot);
       const lines = source.querySelectorAll("path[data-series]");
-      vis.forEach(({s},i)=>{
+      vis.forEach(({s,i:n},i)=>{
         const y = top + h + 18 + i * 22;
-        el("path",{d:"M20 "+(y-4)+"h28",stroke:getComputedStyle(lines[i]).stroke,
+        if (lines[i]) el("path",{d:"M20 "+(y-4)+"h28",stroke:getComputedStyle(lines[i]).stroke,
           "stroke-width":2,"stroke-dasharray":s.dash || "none"},doc);
+        else el("rect",{x:20,y:y-10,width:28,height:11,rx:2,fill:"rgb("+cssColor(color(n,s)).join(",")+")"},doc);
         text(56,y,s.label,13);
       });
+      if (foot) foot.draw(doc, top + h + 18 + legendH, text);
       text(20,height-14,"GridFlow Analytics · ENTSO-E · Europe/Budapest",11);
       const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(doc)],{type:"image/svg+xml;charset=utf-8"}));
       const link = document.createElement("a");
       link.href=url;
-      link.download="gridflow-"+host.id+"-"+o.exportLabel.replace(/[^0-9-]+/g,"_")+".svg";
+      link.download="gridflow-"+host.id+"-"+label.replace(/[^0-9-]+/g,"_").replace(/^_+|_+$/g,"")+".svg";
       link.click();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
     };
@@ -128,7 +153,8 @@
       var ctx = { host: host, wrap: wrap, tip: tip, W: W, vis: vis, o: o2, st: st };
       var n = draw(ctx);
       if (n) wire(ctx, n);
-      if (n?.svg && o2.exportLabel) addExport(ctx, n.svg);
+      const label = n?.svg && exportText(host, o2);
+      if (label) addExport(ctx, n.svg, label);
       if (window.GF && GF.a11y && o2.labels) {
         GF.a11y(host, { xs: o2.labels, series: vis.map(function (x) { return { label: x.s.label, values: x.s.values }; }), unit: o2.unit, title: o2.title, fmt: o2.vfmt || function (v) { return nf(v, o2.dec); } });
       }
@@ -394,6 +420,12 @@
     themed.forEach(function (h) { if (h.isConnected) h._gfc.render(); });
   });
 
+  // Saját rajzú ábra (pl. Sankey) letöltése ugyanazzal a felirattal és szabállyal, mint a diagramoké.
+  GFChart.download = function (host, svg, title, unit) {
+    var o = { title: title, unit: unit }, label = svg && exportText(host, o);
+    if (label) addExport({ host: host, o: o }, svg, label);
+  };
+
   GFChart.heat = function (host, o) {
     host.classList.add("chart"); host.style.position = "relative";
     var st = host._gfc || (host._gfc = {});
@@ -463,6 +495,22 @@
       if (o.extremes && o.extremeLabels) lg.innerHTML += '<span class="hm-k" style="white-space:nowrap"><svg width="16" height="10" aria-hidden="true"><rect x="1" y="1" width="14" height="8" rx="2" style="fill:none;stroke:var(--ink);stroke-width:2"/></svg> ' + GF.esc(o.extremeLabels.max) + '</span><span class="hm-k" style="white-space:nowrap"><svg width="16" height="10" aria-hidden="true"><rect x="1" y="1" width="14" height="8" rx="2" style="fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3"/></svg> ' + GF.esc(o.extremeLabels.min) + "</span>";
       if (hasNull && o.nodataLabel) lg.innerHTML += '<span class="hm-k" style="white-space:nowrap"><svg width="16" height="10" aria-hidden="true"><rect width="16" height="10" rx="2" style="fill:var(--neutral);opacity:.5"/></svg> ' + GF.esc(o.nodataLabel) + "</span>";
       host.appendChild(lg);
+      var label = exportText(host, o);
+      if (label) addExport({ host: host, o: o }, svg, label, { height: 30, draw: function (doc, y, text) {
+        var paint = function (attrs) { el("rect", attrs, doc); }, from = div ? -ext : lo, to = div ? ext : hi;
+        text(20, y + 4, nf(lo, o.dec), 12);
+        for (var k = 0; k < 24; k++) paint({ x: 90 + k * 5, y: y - 6, width: 5.5, height: 11, fill: fill(from + (to - from) * k / 23) });
+        text(218, y + 4, nf(hi, o.dec) + " " + (o.unit || ""), 12);
+        var x = 320, ink = getComputedStyle(host).color;
+        if (o.extremes && o.extremeLabels) [["max", "none"], ["min", "4 3"]].forEach(function (k2) {
+          paint({ x: x, y: y - 5, width: 14, height: 9, rx: 2, fill: "none", stroke: ink, "stroke-width": 2, "stroke-dasharray": k2[1] });
+          text(x + 20, y + 4, o.extremeLabels[k2[0]], 12); x += 30 + o.extremeLabels[k2[0]].length * 7;
+        });
+        if (hasNull && o.nodataLabel) {
+          paint({ x: x, y: y - 6, width: 16, height: 11, rx: 2, fill: "rgb(" + midC.join(",") + ")", opacity: .5 });
+          text(x + 22, y + 4, o.nodataLabel, 12);
+        }
+      } });
       if (window.GF && GF.a11y) {
         GF.a11y(host, { xs: o.rowLabels, series: o.colLabels.map(function (cl2, ci) { return { label: cl2, values: vals.map(function (row) { return row[ci]; }) }; }), unit: o.unit, title: o.title, fmt: vfn });
       }
@@ -531,8 +579,14 @@
         (r != null ? (en ? " Pearson correlation r = " : " Pearson-korreláció r = ") + nf(r, 2) +
           (en ? ". Descriptive association only." : ". Leíró együttjárás.") : "");
       host.appendChild(cap);
+      var label = exportText(host, o);
+      if (label) {
+        var note = [(o.yLabel ? (en ? "Vertical axis: " : "Függőleges tengely: ") + o.yLabel + (o.yUnit ? " (" + o.yUnit + ")" : "") : ""), cap.textContent].filter(Boolean);
+        var lines = note.reduce(function (all, t) { return all.concat(wrapText(t, Math.max(560, W + 40) - 40, 12)); }, []);
+        addExport({ host: host, o: o }, svg, label, { height: lines.length * 17 + 6, draw: function (doc, y, text) { lines.forEach(function (t, i) { text(20, y + i * 17, t, 12); }); } });
+      }
       if (window.GF && GF.a11y) {
-        var sub = pts.length > 600 ? pts.filter(function (_, i) { return i % Math.ceil(pts.length / 600) === 0; }) : pts;
+        var sub =pts.length > 600 ? pts.filter(function (_, i) { return i % Math.ceil(pts.length / 600) === 0; }) : pts;
         GF.a11y(host, { xs: sub.map(function (p) { return (o.pointLabel ? o.pointLabel(p) + " · " : "") + nf(p.x, 1); }), series: [{ label: o.yLabel || "y", values: sub.map(function (p) { return p.y; }) }], unit: o.yUnit, title: window.GFI18n && GFI18n.language === "en" ? (o.title || "Scatter plot") + " (by " + (o.xLabel || "x") + ")" : (o.title || "Szórásdiagram") + " (" + (o.xLabel || "x") + " szerint)" });
       }
     }

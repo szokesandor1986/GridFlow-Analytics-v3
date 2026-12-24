@@ -192,3 +192,67 @@ teljességét: a fenti hibasorok a forrásoldali instabilitást mutatják.
    merge-dzsel lép érvénybe. A `docs/` történeti jegyzőkönyvei változatlanok.
 3. Célzott visszatöltés a `gyujto-history` / `hist` workflow-val: 2019 HR és RS határ, 2020 AT, 2022 UA, DK/NO/SE/IE/UA
    árak; a kiegyenlítő energia 2026-09-01-től (a mai 14 napos frissítés nem érinti a korábbit).
+
+## 7. Utólag talált hibák (2026-12-24, `fix/javitasok-2026-12-24`)
+
+**Nem euróban közölt árak €/MWh-ként (P0).** Az ENTSO-E a day-ahead árat néhány zónában saját pénznemben közli, a program
+ezt nem nézte. Bizonyíték a közzétett adaton: Ukrajna végig hrivnyában (`data.json`: átlag 8655, legfeljebb 15000 „€/MWh”;
+az „Árak Európában” hőtérképén −9661 €/MWh magyar felár), Románia 2021-06-17-ig lejben (napi ár 409,73 → 75,53), Lengyelország
+2019 novemberéig, Bulgária 2022 januárjáig (a magyar árhoz mért arány a váltáskor ugrik). Javítás: átváltást nem végzünk,
+ezek hiányzó adatok. Új lekérésnél a közölt pénznem szűr (`collector.GroupClient`), a tárolt értékeket az `eur_only.py`
+veszi ki a közzététel előtt (history.json, hist/ és a manifest lefedettsége), valamint a `history.py` kimenetéből.
+Valós `history.json`-on 144 zóna-hónap ár került ki. A többi ország eltérési árára ugyanez a szűrés került.
+A `data` ág tárolt fájljait ez **nem** írja át. Ha a merge 2026-12-31 utánra csúszik, az `eur_only.NON_EUR` ukrán
+dátumát ki kell tolni.
+
+**Részösszeg országos nettó importként (P0).** A `countries.json` a nettó importot akkor is kiírta, ha a zóna
+határainak csak egy része érkezett meg (a 2026-12-24 06:16 UTC-s élő fájlban 17 zónából 13 hiányos: Németország 11-ből 2,
+Svájc 7-ből 1 határ alapján). Ez az európai térképen és az országnézetben országos értékként látszott. Most csak teljes
+határkészletből és teljes órákból készül; a megszűnt `DE_AT_LU` és a virtuális olasz zónák nem határok, ezért nem is
+kérjük le őket. A következő sikeres futásig az élő fájlban a régi értékek maradnak. Ennek ára: amíg az időkeret kevés,
+a legtöbb ország nettó importja „nincs adat”.
+
+**A visszatöltés törölte a régi nettó importot (P0, 2026-12-24).** A 09:15 UTC-s visszatöltő futás egyetlen új
+határáramlási órát sem talált (a hiányok a forrásban megmaradtak), de az összesítő minden évre újraszámolta a magyar
+nettó importot, és a hétből hét határt követelte meg olyan évekre is, amikor a magyar–szlovén vezeték még nem létezett
+(indulás: 2022-06-30, `hist_store.BORDER_SINCE`). Az adatágban 41 426 óra értéke tűnt el: ebből 17 462 (2020–2021)
+helyes volt, a többi (2016, 2019, 2022 első háromnegyede) valóban hiányos határkészletből számolt részösszeg. Az
+alapadat (`flow_physical`) ép, a futás előtti `hist/` a távoli `data-backup-4` címkén megvan (ez a címke heti
+körben felülíródik). A kód javítva; helyi másolaton a `python aggregate.py --root hist --zones HU --derive-years 2020,2021`
+az órás értékeket eltérés nélkül adja vissza, 7 fájl módosításával. **Az adatág helyreállítva** tulajdonosi
+jóváhagyással (2026-12-24, `data` ág, `ebc1d4f`): 2021 mind a 8760 órája, 2020-ból 8702 óra. A 2020-as 82 órában egy
+határ adata hiányzik, ezért üres marad, és néhány 2020-as napi, heti, havi érték, valamint az éves átlag
+(1336,5 → 1337,2 MW) kicsit eltér a korábbitól. A 2016-os, 2019-es és a 2022-es hiányos órák nem kerültek vissza.
+
+**Frekvencia-lépés (P1).** 2026-12-23 22:55 UTC óta minden futásban a 8 perces időkorlát ölte meg, a `frequency.json`
+beragadt, a `status.json` mégis frissnek jelezte (48 órás határ). Javítás: saját időkeret (`freq.py --budget 400`),
+a részleges eredmény megmarad, a frissességi határ 3/6 óra.
+
+**Ábraletöltés az elemző oldalakon.** A vonal-, oszlop-, hő-, szórás- és Sankey-ábrákhoz SVG-letöltés került, a
+főoldalon belül megnyitott elemzésnél is, magyar és angol felirattal. A megosztás ezeken az oldalakon még nincs meg.
+Telefonon a Sankey „Mérlegkülönbség” felirata levágódott; keskeny nézetben a rövidebb „Különbözet” jelenik meg.
+
+**Angol nézet (P2).** Négy elemzés (napenergia és árak, importfüggőség, termelési mix, nap és szél) és az `adatok.html`
+szövegei csak magyarul léteztek; a közvetlenül megnyitott elemző oldalak a `?lang=en` paramétert nem vették figyelembe.
+Most mind kétnyelvű, az oldalakon nyelvváltó van. Ellenőrzés: hét oldal angol nézetében nem maradt magyar szöveg
+(valós `history.json`, illetve demóadattár), az egyoldalas nézetben három elemzés oda-vissza váltva is a saját
+tartalmát mutatja, JavaScript-hiba és vízszintes túlcsordulás nincs.
+
+Az „Elemzések” oldal kártyáin az időszak angolul is „2020. 01. – 2026. 11.” maradt, és az első fordítási kör után
+angol indulásról magyarra váltva angol hónapnevek ragadtak bent (a saját módosításom hibája, a PR-ben javítva). A
+kártyák most mindig magyarul rajzolódnak, a fordítást és a visszaváltást a szótár végzi; regressziós ellenőrzés a
+`test_pages.py`-ban.
+
+**Kieső `europe.json` (P2).** Ha a fájl nem jött le (hálózati vagy 503-as hiba), az Európa rész `Invalid time value`
+hibával megállt a térképnél, és a mögötte lévő hosszú távú ábrák sem rajzolódtak ki. Most a térkép a hosszú távú
+mutatókkal jelenik meg, a többi ábra megrajzolódik. Regressziós teszt: `test_europa_nincs_europe_json` (a javítás előtti
+oldalon elbukik). Mind a 17 adatfájlt egyenként kiesővé téve a teljes oldalon nincs JavaScript-hiba és `NaN` felirat.
+
+**Nyitott, döntést igényel.** A `countries.json` lekérése minden futásban kifut a 420 s időkeretből (567 kimaradt
+lekérdezés), ezért más országokra a fogyasztás- és nap/szél előrejelzés, valamint az eltérési ár soha nem érkezik meg.
+A nagyobb időkeret több API-hívást és hosszabb közzétételi futást jelent. Egy teljes kör 57 zónára 509 lekérdezés
+(a virtuális zónák elhagyása után); a 420 s-ba nagyjából 100 fér bele, azaz lényegében csak a fogyasztás és a
+termelés. Hívásszám-növelés nélkül csak körforgás lehetséges, de akkor egy adatsor nagyjából 10 óránként frissülne a
+mostani 2 óra helyett. A döntés a tulajdonosé. A modul-lapok (`europa.html`, `hatarok.html`
+stb.) a `?modul=1` paraméterrel csak magyarul jelennek meg; a látogató ezekről a főoldalra kerül átirányításra, ahol az
+angol nézet működik.

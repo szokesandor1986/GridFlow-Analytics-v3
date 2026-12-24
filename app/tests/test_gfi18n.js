@@ -18,7 +18,10 @@ const pairs = [
   ["DEMO tároló 42", "DEMO storage 42"],
   ["Fogyasztás, nap- és szélerőművi termelés, maradék terhelés. Demand: 12 MW", "Demand, solar and wind generation, residual load. Demand: 12 MW"],
   ["DEMO – szintetikus adat, nem valós mérés (Fraunhofer ISE) · 2026. nov. 23. 14:20", "DEMO – synthetic data, not an actual measurement (Fraunhofer ISE) · 23 Nov 2026 14:20"],
-  ["Paksi Atomerőmű", "Paksi Atomerőmű"]
+  ["Paksi Atomerőmű", "Paksi Atomerőmű"],
+  // az elemzéskártyák időszaka és adatállása: egyszer rajzolódik magyarul, a fordítás és a visszaváltás a szótáré
+  ["2020. 01. – 2026. 11.", "January 2020 – November 2026"],
+  ["2025. 12. – 2026. 11.", "December 2025 – November 2026"]
 ];
 for (const [original, translated] of pairs) {
   assert.equal(en.t(original), translated);

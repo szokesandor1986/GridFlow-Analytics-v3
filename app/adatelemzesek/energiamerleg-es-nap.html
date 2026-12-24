@@ -11,6 +11,7 @@
 <script src="../assets/gfquality.js"></script>
 <script src="../assets/gfan.js"></script>
 <script src="../assets/gfchart.js" defer></script>
+<script src="../assets/gfi18n.js" defer></script>
 <script src="../assets/gfsankey.js" defer></script>
 </head>
 <body data-root="../" data-section="elemzesek" data-page="adatelemzesek/energiamerleg-es-nap.html">
@@ -42,18 +43,24 @@
     A.load(demo, "../").then(function (r) {
       GF.loaded();
       GF.banners($("banners"), { demo: demo || !!(r.H && r.H.demo), generatedUtc: r.H.generated_utc, staleHours: 24 * 45, what: "a havi adatok", demoText: "A kitalált minta csak az oldal működését mutatja." });
-      try { run(r.H, r); } catch (e) { A.nodata($("body"), "Az elemzés most nem jeleníthető meg: " + e.message); }
+      var show = function () { try { run(r.H, r); } catch (e) { A.nodata($("body"), T("Az elemzés most nem jeleníthető meg: ", "The analysis cannot be shown at the moment: ") + e.message); } };
+      redraw(show); show();
     }, function () {
       GF.loaded();
-      A.nodata($("body"), "A havi adatfájl (history.json) most nem érhető el, ezért az elemzés nem készíthető el. Az adat a következő sikeres adatfrissítés után jelenik meg.");
+      A.nodata($("body"), T("A havi adatfájl (history.json) most nem érhető el, ezért az elemzés nem készíthető el. Az adat a következő sikeres adatfrissítés után jelenik meg.", "The monthly data file (history.json) is not available at the moment, so the analysis cannot be produced. It will appear after the next successful data update."));
     });
   }
   function fig(id, cap) { return '<figure class="an-fig"><div class="chart" id="' + id + '"></div>' + (cap ? "<figcaption>" + esc(cap) + "</figcaption>" : "") + "</figure>"; }
   function sec(h, inner) { return '<section class="an-sec"><h2>' + esc(h) + "</h2>" + inner + "</section>"; }
-  function src(list) { $("src").innerHTML = "<h2>Adatforrások és módszertani korlátok</h2><ul>" + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
+  function src(list) { $("src").innerHTML = "<h2>" + esc(T("Adatforrások és módszertani korlátok", "Data sources and methodological limitations")) + "</h2><ul>" + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
   function keys(items) { $("keys").innerHTML = items.map(function (_, i) { return '<div class="an-keyc" id="kc' + i + '"></div>'; }).join(""); items.forEach(function (o, i) { A.key($("kc" + i), o); }); }
   function conc(list) { return '<ul class="an-conc">' + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
-  var pctTxt = function (v, d) { return v == null ? "nincs adat" : nf(v, d == null ? 1 : d) + " %"; };
+  var isEn = function () { return !!(window.GFI18n && GFI18n.language === "en"); };
+  var T = function (hu, en) { return isEn() ? en : hu; };
+  var per = function (k) { return isEn() ? A.monthLong(k) : k.replace("-", ". ") + "."; };
+  var GEN_EN = { nuclear: "Nuclear", gas: "Natural gas", coal: "Coal and lignite", solar: "Solar", wind: "Wind", bio: "Biomass", hydro: "Hydro", other: "Other" };
+  // Egyetlen figyelő az egész munkamenetben: az egyoldalas nézetben egymás után több elemzés is megnyílhat, mindig a legutóbbit rajzoljuk újra.
+  function redraw(fn) { window.GFAnDraw = fn; if (window.GFAnLangWired) return; window.GFAnLangWired = true; document.addEventListener("gf-language", function () { if (window.GFAnDraw && document.getElementById("body")) window.GFAnDraw(); }); }
   // Energiamérleg és nap: (1) honnan jön és hová megy a villamos energia egy 12 hónapos időszakban (Sankey, GWh),
   // (2) a naperőművi termelés és a negatív árú órák havi összefüggése. history.json: months[k] = {gen{…}, load_gwh, imp_gwh, border{…}, price{neg_h}}.
   // A szöveg kétnyelvű (T), nyelvváltáskor az oldal újrarajzolódik.
@@ -68,12 +75,7 @@
   var monthTxt = function (k) { return isEn() ? MONTH_EN[+k.slice(5) - 1] + " " + k.slice(0, 4) : A.monthLong(k); };
   var glabel = function (g) { return isEn() ? LAB_EN[g] : A.LABEL[g]; };
   var cname = function (c) { return CN[c][isEn() ? 1 : 0]; };
-  var _H = null;
-  function run(H) {
-    _H = H;
-    if (!run.wired) { run.wired = true; document.addEventListener("gf-language", function () { if (_H) try { draw(_H); } catch (e) { A.nodata($("body"), e.message); } }); }
-    draw(H);
-  }
+  function run(H) { draw(H); }
   // Egy hónap akkor mérlegképes, ha mind a nyolc termelési csoport, a fogyasztás és a nettó import megvan, mind a hét határ szerepel,
   // és a mérleg nem tér el a fogyasztás 10 %-ánál jobban (különben a határadat hiányos vagy hibás, és a hónap kimarad).
   function balanceOk(m) {
@@ -121,7 +123,7 @@
         gen: A.GROUPS.map(function (g) { return { key: g, label: glabel(g), mw: sum.gen[g], color: "var(--f-" + g + ")" }; }),
         borders: BORDERS.map(function (c) { return { code: c, name: cname(c), net: sum.bord[c] }; }),
         load: sum.load, residual: resid,
-        txt: { imp: T("Import: ", "Import: "), exp: T("Export: ", "Export: "), load: T("Hazai fogyasztás", "Domestic consumption"), loadShort: T("Fogyasztás", "Consumption"), res: T("Mérlegkülönbség", "Balance difference"), resShort: T("Mérlegkülönbség", "Balance diff.") }
+        txt: { imp: T("Import: ", "Import: "), exp: T("Export: ", "Export: "), load: T("Hazai fogyasztás", "Domestic consumption"), loadShort: T("Fogyasztás", "Consumption"), res: T("Mérlegkülönbség", "Balance difference"), resShort: T("Különbözet", "Balance diff.") }
       };
       var impShare = A.share(sum.imp, sum.load), solShare = A.share(sum.gen.solar, sum.genT);
       keyItems.push({ v: nf(impShare, 1), u: "%", label: T("a nettó import a fogyasztás százalékában, ", "net imports as a share of consumption, ") + period, note: T("Pozitív: nettó import; negatív: nettó export.", "Positive: net import; negative: net export.") });
@@ -175,6 +177,7 @@
     // ------------------------------------------------------------ rajzolás
     if (win) {
       GFSankey.mount($("mSk"), model, { unit: " GWh", dec: 0, txt: { aria: T("Energiamérleg a 12 hónapos időszakra: a hazai termelés és az import a fogyasztásba és az exportba megy. A pontos értékek az ábra alatti táblázatban vannak.", "Energy balance for the 12-month period: domestic generation and imports go to consumption and exports. Exact values are in the table below the figure."), mid: T("magyar villamosenergia-rendszer", "Hungarian power system"), midC: T("rendszer", "system"), src: T("Források: termelés és import", "Sources: generation and imports"), srcC: T("Források", "Sources"), use: T("Felhasználás: fogyasztás és export", "Use: consumption and exports"), useC: T("Felhasználás", "Use"), resNote: T(" (számított különbözet)", " (calculated difference)") } });
+      GFChart.download($("mSk"), $("mSk").querySelector("svg"), T("Energiamérleg, ", "Energy balance, ") + period, "GWh");
       var rows = GFSankey.nodes(model);
       var th = '<table class="an-tbl"><thead><tr><th>' + esc(T("Tétel", "Item")) + "</th><th>GWh</th><th>" + esc(T("Arány", "Share")) + "</th></tr></thead>";
       th += '<tbody><tr><th colspan="3" scope="colgroup">' + esc(T("Források", "Sources")) + "</th></tr>";

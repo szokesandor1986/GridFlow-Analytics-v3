@@ -39,7 +39,10 @@ def derive_net_import(root, zone, year):
         return False
     borders = list(hs.BORDER_LABELS)
     flows = df.reindex(columns=borders).replace([np.inf, -np.inf], np.nan)
-    net = flows.sum(axis=1, min_count=len(borders))
+    # Az adott órában üzemben lévő minden határ kötelező; egy még meg nem épült vezeték (hs.BORDER_SINCE) nem hiányzó adat.
+    need = pd.DataFrame({b: flows.index >= hs.BORDER_SINCE[b] if b in hs.BORDER_SINCE else True for b in borders},
+                        index=flows.index)
+    net = flows.where(need).sum(axis=1, min_count=1).where((flows.notna() | ~need).all(axis=1))
     return hs.save_partition(
         root, zone, year, "net_import", net.to_frame("net"), replace=True,
         coverage_rule=hs.ALL_PHYSICAL_BORDERS, allow_empty=True,

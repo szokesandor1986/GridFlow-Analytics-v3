@@ -108,6 +108,7 @@ offline   tests/test_gas.py
 offline   tests/test_data_scripts.py
 offline   tests/test_stamp_dist.py
 offline   tests/test_entsoe_fixes.py
+offline   tests/test_eur_only.py
 offline   tests/test_collector_flows.py
 offline   tests/test_hourly.py
 offline   tests/test_hist.py

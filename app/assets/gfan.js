@@ -8,8 +8,10 @@
   var MN = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
   var A = (root.GFAn = { GROUPS: GR, LABEL: LAB });
 
-  A.monthName = function (n) { return MN[n - 1]; };
-  A.monthLong = function (k) { return k.slice(0, 4) + ". " + MN[+k.slice(5) - 1]; };
+  var MN_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var isEn = function () { return !!(root.GFI18n && root.GFI18n.language === "en"); };
+  A.monthName = function (n) { return isEn() ? MN_EN[n - 1] : MN[n - 1]; };
+  A.monthLong = function (k) { return isEn() ? MN_EN[+k.slice(5) - 1] + " " + k.slice(0, 4) : k.slice(0, 4) + ". " + MN[+k.slice(5) - 1]; };
 
   // ---------------------------------------------------------------- számítás
   A.months = function (H) {
@@ -194,6 +196,7 @@
   };
   // Időszak + frissesség + minőségjelzés fejléc. o: {period, through, source, kinds:[...]}
   A.meta = function (host, o) {
+    if (window.GFChart) window.GFChart.asOf = o.through || null;          // az ábrák letöltött képén ez az adatállás
     var chips = (o.kinds || []).map(function (k) { return GFQ.chipHTML(k, "", ""); }).join(" ");
     host.innerHTML = '<span>Időszak: <b>' + esc(o.period) + "</b></span><span>Adatok állása: <b>" + esc(o.through ? A.monthLong(o.through) : "nincs adat") + "</b>" + (o.partialNote ? " · " + esc(o.partialNote) : "") + "</span><span>Forrás: " + esc(o.source) + "</span>" + (chips ? '<span class="an-chips">' + chips + "</span>" : "");
   };

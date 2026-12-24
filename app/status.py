@@ -67,7 +67,7 @@ def entry(last, now, span_h, ref=None):
 
 # forrásonként: (legfeljebb ennyi órás lehet a fájl, legfeljebb ennyi órás a forrás késése a gyűjtéskor, hibasor-előtag)
 LIMITS = {"generation": (3, 6, r"termelés"), "load": (3, 6, r"fogyasztás(?! előrejelzés)"), "flows_physical": (3, 8, r"áramlás|export|import"),
-          "imbalance": (3, 36, r"eltérési|kiegyenlítő"), "price_da_hu": (3, 1, r"ár HU\b"), "frequency": (48, 48, r".")}
+          "imbalance": (3, 36, r"eltérési|kiegyenlítő"), "price_da_hu": (3, 1, r"ár HU\b"), "frequency": (3, 6, r".")}
 
 
 def holes(ts, arrays, last):

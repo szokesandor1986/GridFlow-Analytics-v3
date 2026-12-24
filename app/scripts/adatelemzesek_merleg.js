@@ -12,12 +12,7 @@
   var monthTxt = function (k) { return isEn() ? MONTH_EN[+k.slice(5) - 1] + " " + k.slice(0, 4) : A.monthLong(k); };
   var glabel = function (g) { return isEn() ? LAB_EN[g] : A.LABEL[g]; };
   var cname = function (c) { return CN[c][isEn() ? 1 : 0]; };
-  var _H = null;
-  function run(H) {
-    _H = H;
-    if (!run.wired) { run.wired = true; document.addEventListener("gf-language", function () { if (_H) try { draw(_H); } catch (e) { A.nodata($("body"), e.message); } }); }
-    draw(H);
-  }
+  function run(H) { draw(H); }
   // Egy hónap akkor mérlegképes, ha mind a nyolc termelési csoport, a fogyasztás és a nettó import megvan, mind a hét határ szerepel,
   // és a mérleg nem tér el a fogyasztás 10 %-ánál jobban (különben a határadat hiányos vagy hibás, és a hónap kimarad).
   function balanceOk(m) {
@@ -65,7 +60,7 @@
         gen: A.GROUPS.map(function (g) { return { key: g, label: glabel(g), mw: sum.gen[g], color: "var(--f-" + g + ")" }; }),
         borders: BORDERS.map(function (c) { return { code: c, name: cname(c), net: sum.bord[c] }; }),
         load: sum.load, residual: resid,
-        txt: { imp: T("Import: ", "Import: "), exp: T("Export: ", "Export: "), load: T("Hazai fogyasztás", "Domestic consumption"), loadShort: T("Fogyasztás", "Consumption"), res: T("Mérlegkülönbség", "Balance difference"), resShort: T("Mérlegkülönbség", "Balance diff.") }
+        txt: { imp: T("Import: ", "Import: "), exp: T("Export: ", "Export: "), load: T("Hazai fogyasztás", "Domestic consumption"), loadShort: T("Fogyasztás", "Consumption"), res: T("Mérlegkülönbség", "Balance difference"), resShort: T("Különbözet", "Balance diff.") }
       };
       var impShare = A.share(sum.imp, sum.load), solShare = A.share(sum.gen.solar, sum.genT);
       keyItems.push({ v: nf(impShare, 1), u: "%", label: T("a nettó import a fogyasztás százalékában, ", "net imports as a share of consumption, ") + period, note: T("Pozitív: nettó import; negatív: nettó export.", "Positive: net import; negative: net export.") });
@@ -119,6 +114,7 @@
     // ------------------------------------------------------------ rajzolás
     if (win) {
       GFSankey.mount($("mSk"), model, { unit: " GWh", dec: 0, txt: { aria: T("Energiamérleg a 12 hónapos időszakra: a hazai termelés és az import a fogyasztásba és az exportba megy. A pontos értékek az ábra alatti táblázatban vannak.", "Energy balance for the 12-month period: domestic generation and imports go to consumption and exports. Exact values are in the table below the figure."), mid: T("magyar villamosenergia-rendszer", "Hungarian power system"), midC: T("rendszer", "system"), src: T("Források: termelés és import", "Sources: generation and imports"), srcC: T("Források", "Sources"), use: T("Felhasználás: fogyasztás és export", "Use: consumption and exports"), useC: T("Felhasználás", "Use"), resNote: T(" (számított különbözet)", " (calculated difference)") } });
+      GFChart.download($("mSk"), $("mSk").querySelector("svg"), T("Energiamérleg, ", "Energy balance, ") + period, "GWh");
       var rows = GFSankey.nodes(model);
       var th = '<table class="an-tbl"><thead><tr><th>' + esc(T("Tétel", "Item")) + "</th><th>GWh</th><th>" + esc(T("Arány", "Share")) + "</th></tr></thead>";
       th += '<tbody><tr><th colspan="3" scope="colgroup">' + esc(T("Források", "Sources")) + "</th></tr>";

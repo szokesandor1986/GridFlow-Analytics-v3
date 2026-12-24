@@ -10,12 +10,7 @@
   var monthTxt = function (k) { return isEn() ? MONTH_EN[+k.slice(5) - 1] + " " + k.slice(0, 4) : A.monthLong(k); };
   var hup = function (m) { return m.z && m.z.HU && m.z.HU.avg != null ? m.z.HU.avg : (m.price && m.price.avg != null ? m.price.avg : null); };
   var hneg = function (m) { return m.z && m.z.HU && m.z.HU.neg != null ? m.z.HU.neg : (m.price && m.price.neg_h != null ? m.price.neg_h : 0); };
-  var _H = null;
-  function run(H) {
-    _H = H;
-    if (!run.wired) { run.wired = true; document.addEventListener("gf-language", function () { if (_H) try { draw(_H); } catch (e) { A.nodata($("body"), e.message); } }); }
-    draw(H);
-  }
+  function run(H) { draw(H); }
   function bars(H, rows, huAvg) {
     var max = Math.max.apply(null, rows.map(function (r) { return r.v; }));
     return '<div class="an-hb" role="list">' + rows.map(function (r) {
@@ -69,6 +64,7 @@
     $("body").innerHTML = body;
     src([T("ENTSO-E Transparency Platform: day-ahead árak (A44) ajánlati zónánként, havi összesítés a history.json-ban. Mért adatból számított érték.", "ENTSO-E Transparency Platform: day-ahead prices (A44) per bidding zone, monthly aggregation in history.json. Calculated from measured data."),
       T("A többzónás országoknál (Dánia, Norvégia, Svédország) az ENTSO-E zónánkénti ára szerepel; Írország az egységes ír piac ára. Ahol egy zóna ára egy hónapból hiányzik, ott nincs érték.", "For multi-zone countries (Denmark, Norway, Sweden) the zone prices from ENTSO-E are used; Ireland is the single all-island market. Where a zone's price is missing for a month there is no value."),
+      T("Csak euróban közölt ár szerepel: Ukrajna árát az ENTSO-E hrivnyában, Lengyelországét (2019 novemberéig), Romániáét (2021 júniusáig) és Bulgáriáét (2022 januárjáig) saját pénznemben közölte. Átváltást nem végzünk, ezért ezek hiányzó adatok.", "Only prices published in euros are used: ENTSO-E published Ukraine's price in hryvnia, and Poland's (until November 2019), Romania's (until June 2021) and Bulgaria's (until January 2022) in national currency. We do not convert currencies, so these are treated as missing."),
       T("Egy zóna csak akkor szerepel, ha a 12 hónapból legalább 9-ben megvan az ára. Ezért egyes, újabban bevont zónák (hiányos árú hónapok miatt) még nem látszanak.", "A zone is included only if its price exists for at least 9 of the 12 months. Some recently added zones with incomplete prices are therefore not shown yet."),
       T("Adatok állása: " + monthTxt(through) + ".", "Data through: " + monthTxt(through) + ".")]);
     var barRows = zs.map(function (r) { return { z: r.z, v: r.px, hu: false }; }).concat([{ z: "HU", v: huAvg, hu: true }]).sort(function (a, b) { return a.v - b.v; });

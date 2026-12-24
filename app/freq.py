@@ -30,26 +30,37 @@ BASE = "https://api.energy-charts.info"
 ENDPOINTS = ("/v2/frequency", "/frequency")     # a v2 az elsődleges, a v1 tartalék
 RETRY_DAYS = 7                                  # a nem elérhető napot ennyi naponta próbáljuk újra
 MAX_FAILS = 3                                   # ennyi sikertelen futás után a hibás nap sem tartja fel a visszapótlást
+MIN_REQUEST = 10.0                              # ennél kevesebb maradék időben (s) már nem indul új kérés
 F0 = 50.0
 EDGES = [round(F0 + k * 0.01, 2) for k in range(-20, 21)]       # 49,80 .. 50,20 Hz
 HIST_LABELS = ["<-200"] + [f"{k * 10}..{(k + 1) * 10}" for k in range(-20, 20)] + [">+200"]   # mHz
 
 
+class OutOfTime(Exception):
+    """A futás időkerete letöltés közben fogyott el; ez nem a forrás hibája."""
+
+
 class Http:
     """get(url, params, headers) -> kiértékelt JSON; hibára kivétel status_code és retry_after attribútummal."""
 
-    def get(self, url, params=None, headers=None, timeout=120):
+    def get(self, url, params=None, headers=None, timeout=120, deadline=None):
         import requests
-        r = requests.get(url, params=params, headers=headers, timeout=timeout)
-        if r.status_code >= 400:
-            err = RuntimeError(f"HTTP {r.status_code}")
-            err.status_code = r.status_code
-            try:
-                err.retry_after = int(r.headers.get("Retry-After", ""))
-            except ValueError:
-                err.retry_after = None
-            raise err
-        return r.json()
+        with requests.get(url, params=params, headers=headers, timeout=timeout, stream=True) as r:
+            if r.status_code >= 400:
+                err = RuntimeError(f"HTTP {r.status_code}")
+                err.status_code = r.status_code
+                try:
+                    err.retry_after = int(r.headers.get("Retry-After", ""))
+                except ValueError:
+                    err.retry_after = None
+                raise err
+            # A timeout csak két adatcsomag közti várakozást korlátozza, a lassan csordogáló letöltést nem.
+            body = bytearray()
+            for chunk in r.iter_content(1 << 16):
+                body += chunk
+                if deadline is not None and time.monotonic() > deadline:
+                    raise OutOfTime(f"a letöltés {len(body)} bájtnál elérte az időkeretet")
+        return json.loads(bytes(body))
 
 
 class Throttle:
@@ -58,11 +69,15 @@ class Throttle:
     def __init__(self, gap=31.0):
         self.gap, self.last = gap, 0.0
 
-    def wait(self):
+    def wait(self, deadline=None):
+        """False, ha a várakozás után a határidőig már nem maradna idő egy kérésre (ekkor nem is vár)."""
         d = self.last + self.gap - time.monotonic()
+        if deadline is not None and time.monotonic() + max(d, 0.0) > deadline - MIN_REQUEST:
+            return False
         if d > 0:
             time.sleep(d)
         self.last = time.monotonic()
+        return True
 
 
 def parse_series(js):
@@ -145,16 +160,22 @@ def minute_series(t, f, hours=24):
     return {"t0": iso_utc(t0), "step": 60, "min": out(mn, 3), "mean": out(np.where(ok, sm / np.maximum(ct, 1), 0), 4), "max": out(mx, 3)}
 
 
-def fetch_day(http, day, throttle, errors, why=None):
+def fetch_day(http, day, throttle, errors, why=None, deadline=None):
     """Egy UTC-nap adata: (t, f) vagy None. 429-nél a Retry-After szerint vár. A why[nap] a sikertelenség oka:
-    "missing", ha minden végpont 404-et vagy üres választ adott (a forrásnál nincs adat), különben "error"."""
+    "missing", ha minden végpont 404-et vagy üres választ adott (a forrásnál nincs adat), "budget", ha a futás
+    időkerete fogyott el (a naphoz ez nem róható fel), különben "error". Minden kérés azonnal a naplóba kerül."""
     params = {"start": f"{day}T00:00Z", "end": f"{day}T23:59:59Z"}
-    last, absent = None, []
+    last, absent, out_of_time = None, [], False
     for ep in ENDPOINTS:
         for attempt in range(3):
-            throttle.wait()
+            if not throttle.wait(deadline):
+                out_of_time = True
+                break
+            limits = {} if deadline is None else {"timeout": min(120.0, deadline - time.monotonic()), "deadline": deadline}
+            start = time.monotonic()
             try:
-                t, f = parse_series(http.get(BASE + ep, params=params))
+                t, f = parse_series(http.get(BASE + ep, params=params, **limits))
+                print(f"  {day} {ep}: {len(f)} minta, {time.monotonic() - start:.0f} s", flush=True)
                 if len(f):
                     return t, f
                 last = "üres válasz"
@@ -163,19 +184,53 @@ def fetch_day(http, day, throttle, errors, why=None):
             except Exception as exc:  # noqa: BLE001
                 st = getattr(exc, "status_code", None)
                 last = f"{exc.__class__.__name__} {exc}"
+                ra = getattr(exc, "retry_after", None)
+                print(f"  {day} {ep}: {last}" + (f", Retry-After {ra} s" if ra is not None else "")
+                      + f", {time.monotonic() - start:.0f} s", flush=True)
+                if isinstance(exc, OutOfTime):
+                    out_of_time = True
+                    break
                 if st == 429:
-                    ra = getattr(exc, "retry_after", None)
-                    time.sleep(min(ra if ra is not None else 60, 150))
+                    pause = min(ra if ra is not None else 60, 150)
+                    if deadline is not None and time.monotonic() + pause > deadline - MIN_REQUEST:
+                        out_of_time = True
+                        break
+                    time.sleep(pause)
                     continue
                 if st == 404:
                     absent.append(ep)
                 if st in (400, 404, 422):
                     break                         # ez a végpont/paraméter nem jó, próbáljuk a következőt
                 time.sleep(3)
-    errors.append(f"frekvencia {day}: {last}")
+        if out_of_time:
+            break
+    if out_of_time:
+        errors.append(f"frekvencia {day}: elfogyott a futás időkerete" + (f" (utolsó válasz: {last})" if last else ""))
+    else:
+        errors.append(f"frekvencia {day}: {last}")
     if why is not None:
-        why[day] = "missing" if len(absent) == len(ENDPOINTS) else "error"
+        why[day] = "budget" if out_of_time else "missing" if len(absent) == len(ENDPOINTS) else "error"
     return None
+
+
+def merge_minute(new, old):
+    """A részleges lekérés nem törölhet korábban megkapott percet, és nem tolhatja vissza a sorozat végét: a régi és az
+    új pontok uniójának utolsó 24 órája marad, ugyanarra a percre az új érték számít."""
+    if not new or not old or old.get("step") != new["step"]:
+        return new or old
+    step = new["step"]
+    points = {}
+    for m in (old, new):
+        t0 = int(datetime.fromisoformat(m["t0"].replace("Z", "+00:00")).timestamp())
+        for i, row in enumerate(zip(m["min"], m["mean"], m["max"])):
+            if row[1] is not None:
+                points[t0 + i * step] = row
+    if not points:
+        return new
+    n = len(new["mean"])
+    t0 = max(points) - (n - 1) * step
+    rows = [points.get(t0 + i * step, (None, None, None)) for i in range(n)]
+    return {"t0": iso_utc(t0), "step": step, "min": [r[0] for r in rows], "mean": [r[1] for r in rows], "max": [r[2] for r in rows]}
 
 
 def deferred(entry, today):
@@ -189,7 +244,9 @@ def deferred(entry, today):
         return False
 
 
-def collect(http, existing=None, today=None, throttle=None, max_fetch=6, keep_days=400):
+def collect(http, existing=None, today=None, throttle=None, max_fetch=6, keep_days=400, budget=None):
+    """budget: ennyi másodperc után nem indul új kérés, a futás a már megkapott adattal tér vissza."""
+    deadline = None if budget is None else time.monotonic() + budget
     today = today or datetime.now(timezone.utc).date()
     throttle = throttle or Throttle()
     errors, notes = [], []
@@ -205,16 +262,16 @@ def collect(http, existing=None, today=None, throttle=None, max_fetch=6, keep_da
     got = 0
     for d in todo:
         why = {}
-        r = fetch_day(http, d, throttle, errors, why)
+        r = fetch_day(http, d, throttle, errors, why, deadline)
         if r is None:
-            if d not in todo[:2]:             # a mai és a tegnapi napot mindig újra kérjük
+            if d not in todo[:2] and why.get(d) != "budget":      # a mai és a tegnapi napot mindig újra kérjük
                 prev = unavailable.get(d) or {}
                 unavailable[d] = {"reason": why.get(d, "error"), "fails": prev.get("fails", 0) + 1, "checked": today.isoformat()}
             continue
         unavailable.pop(d, None)
         got += 1
         st = day_stats(*r)
-        if st:
+        if st and st["n"] >= (daily.get(d) or {}).get("n", 0):     # kevesebb mintás válasz nem írja felül a teljesebbet
             daily[d] = st
         if d in todo[:2]:
             recent.append(r)
@@ -222,9 +279,7 @@ def collect(http, existing=None, today=None, throttle=None, max_fetch=6, keep_da
         t = np.concatenate([x[0] for x in recent])
         f = np.concatenate([x[1] for x in recent])
         o = np.argsort(t, kind="stable")
-        ms = minute_series(t[o], f[o])
-        if ms:
-            minute = ms
+        minute = merge_minute(minute_series(t[o], f[o]), minute)
     window = {(today - timedelta(days=k)).isoformat() for k in range(keep_days)}
     unavailable = {d: v for d, v in unavailable.items() if d in window and d not in daily}
     absent = sum(1 for v in unavailable.values() if v.get("reason") == "missing")
@@ -234,8 +289,11 @@ def collect(http, existing=None, today=None, throttle=None, max_fetch=6, keep_da
     if absent:
         notes.append(f"{absent} napot a forrás nem ad (hetente újra megpróbáljuk)")
     keep = sorted(daily)[-keep_days:]
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if not got and existing and existing.get("generated_utc"):
+        stamp = existing["generated_utc"]              # nem jött új adat: a fájl nem látszhat frissnek
     return {
-        "schema": 1, "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "schema": 1, "generated_utc": stamp,
         "source": "Energy-Charts (Fraunhofer ISE), RG Continental Europe", "license": "CC BY 4.0, energy-charts.info",
         "demo": False, "daily": {d: daily[d] for d in keep}, "minute": minute, "hist_labels": HIST_LABELS,
         "unavailable": dict(sorted(unavailable.items())), "errors": errors, "notes": notes,
@@ -246,6 +304,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="frequency.json")
     ap.add_argument("--max-fetch", type=int, default=6, help="legfeljebb ennyi nap kérése egy futásban")
+    ap.add_argument("--budget", type=float, default=None,
+                    help="másodperc; ezután nem indul új kérés, a megkapott adat kiíródik (a workflow lépéskorlátja alatt legyen)")
     args = ap.parse_args()
     existing = None
     if os.path.exists(args.out):
@@ -254,7 +314,7 @@ def main():
                 existing = json.load(fh)
         except (OSError, ValueError):
             existing = None
-    out, got = collect(Http(), existing, max_fetch=args.max_fetch)
+    out, got = collect(Http(), existing, max_fetch=args.max_fetch, budget=args.budget)
     if not out["daily"]:
         for e in out["errors"]:
             print("  -", e)
@@ -264,6 +324,8 @@ def main():
     print(f"Kész: {args.out} | napok: {len(out['daily'])} | most lekérve: {got} | hibák: {len(out['errors'])}")
     for e in out["errors"] + out["notes"]:
         print("  -", e)
+    if not got:                         # a korábbi napok kiírva maradnak, de a lépés látszódjon hibásnak
+        sys.exit("Ebben a futásban nem érkezett új frekvenciaadat.")
 
 
 if __name__ == "__main__":

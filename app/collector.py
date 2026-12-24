@@ -20,6 +20,7 @@ Egy-egy határ vagy zóna hibája nem állítja le a futást: a hiba bekerül a 
 """
 import argparse
 import collections
+import inspect
 import json
 import os
 import sys
@@ -33,6 +34,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # a tesztek -I módban, fájlból töltik be
 import entsoe_fixes  # noqa: E402
+import eur_only  # noqa: E402
 import freshness  # noqa: E402
 from hourly import full_hour_mean  # noqa: E402
 from production_types import HYDRO, LEGACY_HYDRO, CONFLICT_ATTR, normalize_hydro_aliases, conflicts_of, mask_conflict_hours  # noqa: E402
@@ -186,11 +188,21 @@ class GroupClient:
             raise EntsoeStopped(self.stopped)
         if self._throttle:
             self._throttle.wait()
+        # A day-ahead árat néhány zóna nem euróban közli (pl. UA hrivnyában): a könyvtártól a pénznemet is kérjük.
+        eur = name == "query_day_ahead_prices" and "include_currency" in inspect.signature(fn).parameters
         try:
-            res = fn(*combo, *rest, **k)
+            res = fn(*combo, *rest, **(dict(k, include_currency=True) if eur else k))
         except Exception as exc:  # noqa: BLE001  (hibát nem tárolunk, az újrapróbálkozás friss lekérdezés legyen)
             self._note_failure(exc)
             raise
+        if eur:
+            res, dropped = eur_only.euro_series(res)
+            if dropped:
+                print(f"  ár {combo[0]}: nem euróban közölt árak kihagyva ({', '.join(dropped)})", flush=True)
+            if not res.notna().any():
+                from entsoe.exceptions import NoMatchingDataError
+                self._note_failure(NoMatchingDataError())             # a kiszolgáló válaszolt, euróban nincs adat
+                raise NoMatchingDataError()
         with self._lock:
             self._memo[key] = res
             self._fails = 0
@@ -974,7 +986,7 @@ def collect_engineer(client, now=None, hours=48, main=None, budget_s=240, worker
     # ---- rendszeregyensúly
     imbalance = {"long": None, "short": None, "volume": None}
     ip = A("eltérési ár", lambda: client.query_imbalance_prices(HOME, start=start, end=end))
-    if ip is not None:
+    if ip is not None and not ip.empty:                                  # üres: nem euróban közölt ár (entsoe_fixes)
         cols = {str(c).lower(): c for c in ip.columns}
         lc = next((v for k, v in cols.items() if "long" in k), None)
         sc = next((v for k, v in cols.items() if "short" in k), None)
@@ -1152,6 +1164,15 @@ def _adjacency():
     return adj
 
 
+def _real_borders(neighbours):
+    """A fizikai áramlás szempontjából létező szomszédok. A megszűnt DE_AT_LU és a csak kereskedelmi célú virtuális
+    olasz zónák (IT_NORD_*) nem határok; az „IT” gyűjtőterület nem számít még egyszer a mellette szereplő IT_ zónához."""
+    real = {n for n in neighbours if n != "DE_AT_LU" and not n.startswith("IT_NORD_")}
+    if any(n.startswith("IT_") for n in real):
+        real.discard("IT")
+    return sorted(real)
+
+
 def _members(z, adj):
     """Egy ország / csoport tagzónái a határáramlás-összegzéshez."""
     if z in ZONE_GROUPS:
@@ -1189,7 +1210,7 @@ def collect_countries(client, now=None, hours=168, budget_s=240, workers=8, zone
     for z in zones:
         bl = []
         for m in members[z]:
-            for n in sorted(adj.get(m, ())):
+            for n in _real_borders(adj.get(m, ())):
                 if n in members[z]:
                     continue
                 bl.append((m, n))
@@ -1230,30 +1251,29 @@ def collect_countries(client, now=None, hours=168, budget_s=240, workers=8, zone
                 sw[k] = to_list(pd.concat(got, axis=1).sum(axis=1, min_count=1)) if got else None
             if any(v is not None for v in sw.values()):
                 rec["solar_wind_forecast"] = sw
-        comps, have_b = [], 0
-        for m, n in borders.get(z, []):
-            fin, fout = B.get(f"határáramlás {n}->{m}"), B.get(f"határáramlás {m}->{n}")
-            if fin is None and fout is None:
+        comps, bl = [], borders.get(z, [])
+        for m, n in bl:
+            keys = (f"határáramlás {n}->{m}", f"határáramlás {m}->{n}")
+            fin, fout = B.get(keys[0]), B.get(keys[1])
+            # hibás vagy kimaradt irány mellett ennek a határnak nincs nettója (a másik irány magában nem nettó)
+            if any(B.status(k) in ("err", "skip") for k in keys) or (fin is None and fout is None):
                 continue
-            have_b += 1
-            if fin is not None:
-                comps.append(hourly_mean(fin.iloc[:, 0] if isinstance(fin, pd.DataFrame) else fin).reindex(idx))
-            if fout is not None:
-                comps.append(-hourly_mean(fout.iloc[:, 0] if isinstance(fout, pd.DataFrame) else fout).reindex(idx))
-        if comps:
+            x, y = (pd.Series(np.nan, index=idx) if v is None else
+                    hourly_mean(v.iloc[:, 0] if isinstance(v, pd.DataFrame) else v).reindex(idx) for v in (fin, fout))
+            one = x.fillna(0) - y.fillna(0)
+            one[x.isna() & y.isna()] = np.nan
+            comps.append(one)
+        # Országos nettó import csak teljes határkészletből: egy részösszeg nem az ország mérlege (hiányzó ≠ nulla).
+        if bl and len(comps) == len(bl):
             df = pd.concat(comps, axis=1)
-            nb_total = max(1, len(borders.get(z, [])))
-            # egy órát csak akkor fogadunk el, ha a határok legalább 70 %-áról van mérés (különben a mérleg torz lenne)
-            ok = df.notna().sum(axis=1) >= max(1.0, 0.7 * len(comps))
-            net = df.sum(axis=1, min_count=1).where(ok)
+            net = df.sum(axis=1, min_count=len(bl))
             if rec.get("load", {}).get("actual") is not None and gen_total is not None:
                 resid = pd.Series(rec["load"]["actual"], index=idx, dtype="float64") - gen_total
                 c = _corr(net, resid)
                 corr_log[z] = None if c is None else round(c, 2)
             rec["net_import_mw"] = to_list(net)
-            rec["net_borders"] = [have_b, nb_total]
         ip = B.get(f"eltérési ár {z}")
-        if ip is not None:
+        if ip is not None and not ip.empty:
             cols = {str(c).lower(): c for c in ip.columns}
             lc = next((v for k, v in cols.items() if "long" in k), None)
             sc = next((v for k, v in cols.items() if "short" in k), None)
@@ -1263,6 +1283,8 @@ def collect_countries(client, now=None, hours=168, budget_s=240, workers=8, zone
                 imb["long"] = hourly_list(ip.iloc[:, 0], idx)
             rec["imbalance"] = imb
         if rec:
+            if bl:
+                rec["net_borders"] = [len(comps), len(bl)]   # hány határ nettója ismert a zóna összes határa közül
             out_z[z] = rec
     B.close()
     return {

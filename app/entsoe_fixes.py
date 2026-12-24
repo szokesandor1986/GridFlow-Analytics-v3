@@ -36,9 +36,24 @@ def parse_bids_timeseries(soup):
     return out
 
 
+def euro_imbalance(original):
+    """Az eltérési ár idősora csak euróban használható (átváltást nem végzünk): a más pénznemben közölt idősor kimarad.
+    A könyvtár a pénznemet eldobja, a kiírás viszont €/MWh. Pénznem-megjelölés nélküli idősor változatlan."""
+    def parse(soup):
+        currency = soup.find("currency_unit.name")
+        if currency is not None and currency.text.strip().upper() != "EUR":
+            return pd.DataFrame()
+        return original(soup)
+    parse.euro_only = True
+    return parse
+
+
 def apply():
-    """A könyvtár belső függvényét cseréli; ha a függvény neve megváltozik (új verzió), hibát ad, nem marad csendben régi."""
+    """A könyvtár belső függvényeit cseréli; ha egy függvény neve megváltozik (új verzió), hibát ad, nem marad csendben régi."""
     import entsoe.parsers as parsers
-    if not hasattr(parsers, "_parse_aggregated_bids_timeseries"):
-        raise RuntimeError("entsoe-py: a 12.3.E feldolgozó nem található; ellenőrizni kell az entsoe_fixes.py javítását")
+    for name in ("_parse_aggregated_bids_timeseries", "_parse_imbalance_prices_timeseries"):
+        if not hasattr(parsers, name):
+            raise RuntimeError(f"entsoe-py: {name} nem található; ellenőrizni kell az entsoe_fixes.py javítását")
     parsers._parse_aggregated_bids_timeseries = parse_bids_timeseries
+    if not getattr(parsers._parse_imbalance_prices_timeseries, "euro_only", False):
+        parsers._parse_imbalance_prices_timeseries = euro_imbalance(parsers._parse_imbalance_prices_timeseries)

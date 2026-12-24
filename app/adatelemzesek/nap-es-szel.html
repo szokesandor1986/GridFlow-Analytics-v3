@@ -11,6 +11,7 @@
 <script src="../assets/gfquality.js"></script>
 <script src="../assets/gfan.js"></script>
 <script src="../assets/gfchart.js" defer></script>
+<script src="../assets/gfi18n.js" defer></script>
 <script src="../assets/gfhist.js" defer></script>
 </head>
 <body data-root="../" data-section="elemzesek" data-page="adatelemzesek/nap-es-szel.html">
@@ -42,78 +43,86 @@
     A.load(demo, "../").then(function (r) {
       GF.loaded();
       GF.banners($("banners"), { demo: demo || !!(r.H && r.H.demo), generatedUtc: r.H.generated_utc, staleHours: 24 * 45, what: "a havi adatok", demoText: "A kitalált minta csak az oldal működését mutatja." });
-      try { run(r.H, r); } catch (e) { A.nodata($("body"), "Az elemzés most nem jeleníthető meg: " + e.message); }
+      var show = function () { try { run(r.H, r); } catch (e) { A.nodata($("body"), T("Az elemzés most nem jeleníthető meg: ", "The analysis cannot be shown at the moment: ") + e.message); } };
+      redraw(show); show();
     }, function () {
       GF.loaded();
-      A.nodata($("body"), "A havi adatfájl (history.json) most nem érhető el, ezért az elemzés nem készíthető el. Az adat a következő sikeres adatfrissítés után jelenik meg.");
+      A.nodata($("body"), T("A havi adatfájl (history.json) most nem érhető el, ezért az elemzés nem készíthető el. Az adat a következő sikeres adatfrissítés után jelenik meg.", "The monthly data file (history.json) is not available at the moment, so the analysis cannot be produced. It will appear after the next successful data update."));
     });
   }
   function fig(id, cap) { return '<figure class="an-fig"><div class="chart" id="' + id + '"></div>' + (cap ? "<figcaption>" + esc(cap) + "</figcaption>" : "") + "</figure>"; }
   function sec(h, inner) { return '<section class="an-sec"><h2>' + esc(h) + "</h2>" + inner + "</section>"; }
-  function src(list) { $("src").innerHTML = "<h2>Adatforrások és módszertani korlátok</h2><ul>" + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
+  function src(list) { $("src").innerHTML = "<h2>" + esc(T("Adatforrások és módszertani korlátok", "Data sources and methodological limitations")) + "</h2><ul>" + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
   function keys(items) { $("keys").innerHTML = items.map(function (_, i) { return '<div class="an-keyc" id="kc' + i + '"></div>'; }).join(""); items.forEach(function (o, i) { A.key($("kc" + i), o); }); }
   function conc(list) { return '<ul class="an-conc">' + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
-  var pctTxt = function (v, d) { return v == null ? "nincs adat" : nf(v, d == null ? 1 : d) + " %"; };
+  var isEn = function () { return !!(window.GFI18n && GFI18n.language === "en"); };
+  var T = function (hu, en) { return isEn() ? en : hu; };
+  var per = function (k) { return isEn() ? A.monthLong(k) : k.replace("-", ". ") + "."; };
+  var GEN_EN = { nuclear: "Nuclear", gas: "Natural gas", coal: "Coal and lignite", solar: "Solar", wind: "Wind", bio: "Biomass", hydro: "Hydro", other: "Other" };
+  // Egyetlen figyelő az egész munkamenetben: az egyoldalas nézetben egymás után több elemzés is megnyílhat, mindig a legutóbbit rajzoljuk újra.
+  function redraw(fn) { window.GFAnDraw = fn; if (window.GFAnLangWired) return; window.GFAnLangWired = true; document.addEventListener("gf-language", function () { if (window.GFAnDraw && document.getElementById("body")) window.GFAnDraw(); }); }
 
   var HR = demo ? "../demo-hist/" : "../hist/";
   var ZN = ["HU", "AT", "SK", "RO", "HR", "SI", "CZ", "DE_LU", "RS"];
-  var ZNAME = { HU: "Magyarország", AT: "Ausztria", SK: "Szlovákia", RO: "Románia", HR: "Horvátország", SI: "Szlovénia", CZ: "Csehország", DE_LU: "Németország–Luxemburg", RS: "Szerbia" };
+  var ZNAMES = { HU: ["Magyarország", "Hungary"], AT: ["Ausztria", "Austria"], SK: ["Szlovákia", "Slovakia"], RO: ["Románia", "Romania"], HR: ["Horvátország", "Croatia"], SI: ["Szlovénia", "Slovenia"], CZ: ["Csehország", "Czechia"], DE_LU: ["Németország–Luxemburg", "Germany–Luxembourg"], RS: ["Szerbia", "Serbia"] };
+  var ZNAME = {};
   var THR = [30, 50, 70], MON = ["jan", "feb", "már", "ápr", "máj", "jún", "júl", "aug", "szep", "okt", "nov", "dec"];
-  var f1 = function (v) { return v == null ? "nincs adat" : nf(v, 1); };
-  var rtxt = function (v) { return v == null ? "nincs adat" : nf(v, 2); };
-  function when(sec) { return new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(sec * 1000)); }
+  var f1 = function (v) { return v == null ? T("nincs adat", "no data") : nf(v, 1); };
+  var rtxt = function (v) { return v == null ? T("nincs adat", "no data") : nf(v, 2); };
+  function when(sec) { return new Intl.DateTimeFormat(isEn() ? "en-GB" : "hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(sec * 1000)); }
   function waitHist(f) { if (window.GFHist) f(); else setTimeout(function () { waitHist(f); }, 30); }
   function run(H) {
+    ZN.forEach(function (z) { ZNAME[z] = ZNAMES[z][isEn() ? 1 : 0]; });
     var through = A.through(H), yr = A.yearly(H, { from: 2020 }), full = yr.filter(function (r) { return r.complete; });
-    if (full.length < 2) { A.nodata($("body"), "Az elemzéshez legalább két teljes év (mind a nyolc termelési csoporttal és fogyasztással) kell; jelenleg " + full.length + " van."); return; }
+    if (full.length < 2) { A.nodata($("body"), T("Az elemzéshez legalább két teljes év (mind a nyolc termelési csoporttal és fogyasztással) kell; jelenleg ", "The analysis needs at least two full years (with all eight generation groups and consumption); there are ") + full.length + T(" van.", ".")); return; }
     var first = full[0], last = full[full.length - 1], inst = function (y, g) { return H.annual && H.annual[y] && H.annual[y].inst ? H.annual[y].inst[g] : null; };
-    A.meta($("meta"), { period: yr[0].y + ". – " + through.replace("-", ". ") + ".", through: through, source: "ENTSO-E Transparency Platform (tény termelés, terhelés); a forgó tömeg a GridFlow becslése", kinds: ["measured", "calculated", "estimated"] });
+    A.meta($("meta"), { period: (isEn() ? yr[0].y : yr[0].y + ".") + " – " + per(through), through: through, source: T("ENTSO-E Transparency Platform (tény termelés, terhelés); a forgó tömeg a GridFlow becslése", "ENTSO-E Transparency Platform (actual generation, load); rotating mass is a GridFlow estimate"), kinds: ["measured", "calculated", "estimated"] });
     keys([
-      { v: A.shareOfLoad(last, "solar") == null ? null : nf(A.shareOfLoad(last, "solar"), 1), u: "%", label: "A közölt napelemes termelés a fogyasztás százalékában, " + last.y, note: first.y + "-ben " + f1(A.shareOfLoad(first, "solar")) + " % volt. A háztartási méretű rendszerek nélküli érték, a tényleges arány ennél nagyobb." },
-      { v: A.shareOfLoad(last, "wind") == null ? null : nf(A.shareOfLoad(last, "wind"), 1), u: "%", label: "A szélerőművi termelés a fogyasztás százalékában, " + last.y, note: first.y + "-ben " + f1(A.shareOfLoad(first, "wind")) + " % volt." + (inst(first.y, "wind") != null && inst(last.y, "wind") != null ? " A beépített szélerőművi kapacitás " + nf(inst(first.y, "wind"), 0) + " MW-ról " + nf(inst(last.y, "wind"), 0) + " MW-ra változott." : "") }
+      { v: A.shareOfLoad(last, "solar") == null ? null : nf(A.shareOfLoad(last, "solar"), 1), u: "%", label: T("A közölt napelemes termelés a fogyasztás százalékában, ", "Published solar generation as a share of consumption, ") + last.y, note: first.y + T("-ben ", ": ") + f1(A.shareOfLoad(first, "solar")) + T(" % volt. A háztartási méretű rendszerek nélküli érték, a tényleges arány ennél nagyobb.", " %. Excludes household-scale systems, so the actual share is higher.") },
+      { v: A.shareOfLoad(last, "wind") == null ? null : nf(A.shareOfLoad(last, "wind"), 1), u: "%", label: T("A szélerőművi termelés a fogyasztás százalékában, ", "Wind generation as a share of consumption, ") + last.y, note: first.y + T("-ben ", ": ") + f1(A.shareOfLoad(first, "wind")) + T(" % volt.", " %.") + (inst(first.y, "wind") != null && inst(last.y, "wind") != null ? T(" A beépített szélerőművi kapacitás ", " Installed wind capacity changed from ") + nf(inst(first.y, "wind"), 0) + T(" MW-ról ", " MW to ") + nf(inst(last.y, "wind"), 0) + T(" MW-ra változott.", " MW.") : "") }
     ]);
-    var body = sec("Mekkora a nap és a szél szerepe a fogyasztáshoz képest?",
-      "<p>A két technológia éves termelése a fogyasztás százalékában. A nem teljes évnél csak a lezárt hónapok szerepelnek (a nevezőben is). A közölt termelés a háztartási méretű rendszereket nem tartalmazza, ezért a napelemes arány alsó becslés.</p>" +
-      fig("dMain", "Termelés (GWh) ÷ fogyasztás (GWh), éves összesítés a lezárt hónapokból. Számított érték a közölt (ENTSO-E) adatból.")) +
-      sec("Milyen magas lehet az inverteres arány egy-egy órában?",
-      "<p>A napelemes és szélerőművi termelés összege az összes közölt termelés százalékában, óránként, Magyarországon. Ezek az inverteres források: nincs forgó tömegük, ezért a rendszer tehetetlensége szempontjából a magas arányú órák a lényegesek.</p>" +
-      '<div id="dST" class="an-tw"></div>' + fig("dMon", "Havi maximum és medián. Óránkénti közölt termelésből számított érték; hiányzó órák kimaradnak."));
-    body += sec("Kiegészíti-e egymást a nap és a szél?",
-      "<p>A nap nyáron és napközben termel, a szél inkább télen és éjjel-hajnalban erősebb. Két mutatót nézünk: az <b>évszakos</b> kiegészítést (a 12 naptári havi átlag korrelációja) és az <b>időjárási</b> kiegészítést (az évszakot és a lassú trendet kivonva a napi értékek korrelációja). Negatív érték: az egyik akkor termel többet, amikor a másik kevesebbet. A simítási mutató azt mondja meg, mennyivel ingadozik kevésbé a két forrás összege, mint külön-külön.</p>" +
-      '<div class="chips" role="group" aria-label="Zóna" id="dZone"></div>' + fig("dSeason", "A naptári havi átlagok a zóna saját éves átlagának százalékában (100 = az éves átlag). Napi átlagokból számított érték.") + '<div id="dCT" class="an-tw"></div>');
-    body += sec("Hogyan függ össze az inverteres arány és a forgó tömeg?",
-      "<p>A kontinentális-európai szinkronterület óránkénti inverteres aránya szerinti sávokban a becsült forgó tömeg középértéke (medián) és a 10–90 %-os sáv. Azt mutatja, hogyan alakult a mozgási energia az egyes arányoknál az elmúlt években; nem állít határértéket vagy stabilitási küszöböt.</p>" +
-      fig("dIn", "Becsült érték: a forgó tömeg a típusonkénti tény termelésből és az ENTSO-E tipikus H és terhelési tényező értékeiből számolt alsó becslés. A kevés órás sávok nem kapnak értéket.") + '<p id="dInTxt" class="an-note"></p>');
+    var body = sec(T("Mekkora a nap és a szél szerepe a fogyasztáshoz képest?", "How large is the role of solar and wind relative to consumption?"),
+      T("<p>A két technológia éves termelése a fogyasztás százalékában. A nem teljes évnél csak a lezárt hónapok szerepelnek (a nevezőben is). A közölt termelés a háztartási méretű rendszereket nem tartalmazza, ezért a napelemes arány alsó becslés.</p>", "<p>Annual generation of the two technologies as a share of consumption. For incomplete years only closed months are counted (in the denominator too). Published generation does not include household-scale systems, so the solar share is a lower estimate.</p>") +
+      fig("dMain", T("Termelés (GWh) ÷ fogyasztás (GWh), éves összesítés a lezárt hónapokból. Számított érték a közölt (ENTSO-E) adatból.", "Generation (GWh) ÷ consumption (GWh), annual totals of closed months. Calculated from published (ENTSO-E) data."))) +
+      sec(T("Milyen magas lehet az inverteres arány egy-egy órában?", "How high can the inverter-based share get in a single hour?"),
+      T("<p>A napelemes és szélerőművi termelés összege az összes közölt termelés százalékában, óránként, Magyarországon. Ezek az inverteres források: nincs forgó tömegük, ezért a rendszer tehetetlensége szempontjából a magas arányú órák a lényegesek.</p>", "<p>Solar and wind generation together as a share of all published generation, hourly, in Hungary. These are inverter-based sources with no rotating mass, so the hours with a high share matter for system inertia.</p>") +
+      '<div id="dST" class="an-tw"></div>' + fig("dMon", T("Havi maximum és medián. Óránkénti közölt termelésből számított érték; hiányzó órák kimaradnak.", "Monthly maximum and median. Calculated from hourly published generation; missing hours are left out.")));
+    body += sec(T("Kiegészíti-e egymást a nap és a szél?", "Do solar and wind complement each other?"),
+      T("<p>A nap nyáron és napközben termel, a szél inkább télen és éjjel-hajnalban erősebb. Két mutatót nézünk: az <b>évszakos</b> kiegészítést (a 12 naptári havi átlag korrelációja) és az <b>időjárási</b> kiegészítést (az évszakot és a lassú trendet kivonva a napi értékek korrelációja). Negatív érték: az egyik akkor termel többet, amikor a másik kevesebbet. A simítási mutató azt mondja meg, mennyivel ingadozik kevésbé a két forrás összege, mint külön-külön.</p>", "<p>Solar produces in summer and daytime, wind is stronger in winter and at night. We look at two indicators: <b>seasonal</b> complementarity (correlation of the 12 calendar-month averages) and <b>weather</b> complementarity (correlation of daily values after removing the season and slow trend). A negative value means one produces more when the other produces less. The smoothing indicator tells how much less the sum of the two sources fluctuates than they do separately.</p>") +
+      '<div class="chips" role="group" aria-label="' + T("Zóna", "Zone") + '" id="dZone"></div>' + fig("dSeason", T("A naptári havi átlagok a zóna saját éves átlagának százalékában (100 = az éves átlag). Napi átlagokból számított érték.", "Calendar-month averages as a percentage of the zone's own annual average (100 = annual average). Calculated from daily averages.")) + '<div id="dCT" class="an-tw"></div>');
+    body += sec(T("Hogyan függ össze az inverteres arány és a forgó tömeg?", "How are the inverter-based share and rotating mass related?"),
+      T("<p>A kontinentális-európai szinkronterület óránkénti inverteres aránya szerinti sávokban a becsült forgó tömeg középértéke (medián) és a 10–90 %-os sáv. Azt mutatja, hogyan alakult a mozgási energia az egyes arányoknál az elmúlt években; nem állít határértéket vagy stabilitási küszöböt.</p>", "<p>Median and 10–90 % band of estimated rotating mass in bins of the hourly inverter-based share of the continental European synchronous area. It shows how kinetic energy behaved at various shares in recent years; it does not set a limit or stability threshold.</p>") +
+      fig("dIn", T("Becsült érték: a forgó tömeg a típusonkénti tény termelésből és az ENTSO-E tipikus H és terhelési tényező értékeiből számolt alsó becslés. A kevés órás sávok nem kapnak értéket.", "Estimated value: rotating mass is a lower estimate from actual generation by type and ENTSO-E typical H and load-factor values. Bins with few hours get no value.")) + '<p id="dInTxt" class="an-note"></p>');
     body += '<section class="an-sec" id="dConcSec"></section>';
-    body += sec("Módszer és korlátok",
-      '<p class="an-note"><b>Penetráció</b> = a technológia éves termelése ÷ a fogyasztás. <b>Inverteres arány</b> = (nap + szél) ÷ az összes közölt termelés, óránként. <b>Kiegészítés</b>: a napi átlagteljesítményből, 2024. január 1-jétől (az óránkénti tár kezdete), a 31 napos mozgóátlag kivonásával. Ha az egyik forrás súlya kicsi (Magyarországon a szél), akkor is mérsékelheti az összeg ingadozását, de az abszolút hatás kicsi, a korreláció pedig zajosabb; a táblázat ezért a szél súlyát is mutatja. A korreláció az időjárási együttmozgást írja le, nem okságot.</p>');
+    body += sec(T("Módszer és korlátok", "Method and limitations"),
+      T('<p class="an-note"><b>Penetráció</b> = a technológia éves termelése ÷ a fogyasztás. <b>Inverteres arány</b> = (nap + szél) ÷ az összes közölt termelés, óránként. <b>Kiegészítés</b>: a napi átlagteljesítményből, 2024. január 1-jétől (az óránkénti tár kezdete), a 31 napos mozgóátlag kivonásával. Ha az egyik forrás súlya kicsi (Magyarországon a szél), akkor is mérsékelheti az összeg ingadozását, de az abszolút hatás kicsi, a korreláció pedig zajosabb; a táblázat ezért a szél súlyát is mutatja. A korreláció az időjárási együttmozgást írja le, nem okságot.</p>', "<p class=\"an-note\"><b>Penetration</b> = annual generation of the technology ÷ consumption. <b>Inverter-based share</b> = (solar + wind) ÷ all published generation, hourly. <b>Complementarity</b>: from daily average power since 1 January 2024 (start of the hourly store), after removing a 31-day moving average. Even if one source has a small weight (wind in Hungary) it can dampen the fluctuation of the sum, but the absolute effect is small and the correlation noisier; the table therefore also shows the weight of wind. Correlation describes weather co-movement, not causation.</p>"));
     $("body").innerHTML = body;
-    var shared = ["ENTSO-E Transparency Platform: tény termelés típusonként (A75) és tényleges terhelés (A65). Mért adatból számított érték.",
-      "A közölt termelés a háztartási méretű kiserőműveket és az elosztói betáplálás egy részét nem tartalmazza; a napelemes arányok ezért alsó becslések. A beépített kapacitásból kihasználtságot nem számolunk, mert a kapacitás a háztartási méretű rendszereket is tartalmazza.",
-      "A forgó tömeg a GridFlow becslése (ENTSO-E „Inertia and RoCoF” tipikus értékekkel), alsó becslés; a terhelés forgó tömegét nem tartalmazza. Az érzékenységi sáv paraméteres forgatókönyv, nem konfidencia-intervallum.",
-      "Az óránkénti történeti tár 2024-től indul, ezért az inverteres és kiegészítési mutatók csak erre az időszakra készülnek; néhány zónánál a közlés hiányos (a hiányzó érték nem nulla).",
-      "Adatok állása: " + A.monthLong(through) + "."];
+    var shared = [T("ENTSO-E Transparency Platform: tény termelés típusonként (A75) és tényleges terhelés (A65). Mért adatból számított érték.", "ENTSO-E Transparency Platform: actual generation by type (A75) and actual total load (A65). Calculated from measured data."),
+      T("A közölt termelés a háztartási méretű kiserőműveket és az elosztói betáplálás egy részét nem tartalmazza; a napelemes arányok ezért alsó becslések. A beépített kapacitásból kihasználtságot nem számolunk, mert a kapacitás a háztartási méretű rendszereket is tartalmazza.", "Published generation does not include household-scale plants and part of distribution-level infeed, so solar shares are lower estimates. We do not compute utilisation from installed capacity, because capacity includes household-scale systems."),
+      T("A forgó tömeg a GridFlow becslése (ENTSO-E „Inertia and RoCoF” tipikus értékekkel), alsó becslés; a terhelés forgó tömegét nem tartalmazza. Az érzékenységi sáv paraméteres forgatókönyv, nem konfidencia-intervallum.", "Rotating mass is a GridFlow estimate (with typical values from ENTSO-E's “Inertia and RoCoF”), a lower estimate; it excludes the rotating mass of load. The sensitivity band is a parametric scenario, not a confidence interval."),
+      T("Az óránkénti történeti tár 2024-től indul, ezért az inverteres és kiegészítési mutatók csak erre az időszakra készülnek; néhány zónánál a közlés hiányos (a hiányzó érték nem nulla).", "The hourly history store starts in 2024, so inverter-based and complementarity indicators cover only that period; publication is incomplete for some zones (a missing value is not zero)."),
+      T("Adatok állása: ", "Data through: ") + A.monthLong(through) + "."];
     src(shared);
     var ys = yr.filter(function (r) { return r.n > 0; });
-    GFChart.bars($("dMain"), { labels: ys.map(function (r) { return r.y + (r.complete ? "" : " (" + r.n + " hó)"); }), series: [
-      { id: "s", label: "Napenergia", values: ys.map(function (r) { return A.shareOfLoad(r, "solar"); }), color: "var(--f-solar)" },
-      { id: "w", label: "Szél", values: ys.map(function (r) { return A.shareOfLoad(r, "wind"); }), color: "var(--f-wind)" }], stacked: true, unit: "%", dec: 1, height: 340, title: "A nap és a szél termelése a fogyasztás százalékában" });
+    GFChart.bars($("dMain"), { labels: ys.map(function (r) { return r.y + (r.complete ? "" : " (" + r.n + T(" hó)", " mo.)")); }), series: [
+      { id: "s", label: T("Napenergia", "Solar"), values: ys.map(function (r) { return A.shareOfLoad(r, "solar"); }), color: "var(--f-solar)" },
+      { id: "w", label: T("Szél", "Wind"), values: ys.map(function (r) { return A.shareOfLoad(r, "wind"); }), color: "var(--f-wind)" }], stacked: true, unit: "%", dec: 1, height: 340, title: T("A nap és a szél termelése a fogyasztás százalékában", "Solar and wind generation as a share of consumption") });
     var cc = { first: first, last: last, inst: inst, pts: [] };
     waitHist(function () { hist(H, cc); });
   }
   function noHist(msg) { ["dMon", "dCT", "dSeason", "dIn"].forEach(function (id) { A.nodata($(id), msg); }); $("dST").innerHTML = ""; }
   function finishConc(c) {
     var pts = c.pts.slice(), a = c.first, b = c.last;
-    pts.unshift("A közölt napelemes termelés a fogyasztás " + f1(A.shareOfLoad(a, "solar")) + " %-áról (" + a.y + ") " + f1(A.shareOfLoad(b, "solar")) + " %-ára (" + b.y + ") nőtt; a szél aránya " + f1(A.shareOfLoad(a, "wind")) + " %-ról " + f1(A.shareOfLoad(b, "wind")) + " %-ra változott.");
-    $("dConcSec").innerHTML = "<h2>Következtetések</h2>" + conc(pts);
+    pts.unshift(T("A közölt napelemes termelés a fogyasztás ", "Published solar generation rose from ") + f1(A.shareOfLoad(a, "solar")) + T(" %-áról (", " % of consumption (") + a.y + ") " + f1(A.shareOfLoad(b, "solar")) + T(" %-ára (", " % (") + b.y + T(") nőtt; a szél aránya ", "); the share of wind changed from ") + f1(A.shareOfLoad(a, "wind")) + T(" %-ról ", " % to ") + f1(A.shareOfLoad(b, "wind")) + T(" %-ra változott.", " %."));
+    $("dConcSec").innerHTML = T("<h2>Következtetések</h2>", "<h2>Conclusions</h2>") + conc(pts);
   }
   function hist(H, c) {
     var Hs = window.GFHist;
     Hs.init({ root: HR }).then(function (info) {
-      if (!info || info.mode !== "hist") { noHist("Az óránkénti történeti tár most nem érhető el, ezért ez a rész nem jeleníthető meg."); finishConc(c); return; }
+      if (!info || info.mode !== "hist") { noHist(T("Az óránkénti történeti tár most nem érhető el, ezért ez a rész nem jeleníthető meg.", "The hourly history store is not available at the moment, so this section cannot be shown.")); finishConc(c); return; }
       var jobs = [shareHU(Hs, c), complement(Hs, c), inertiaCE(Hs, c)];
       Promise.all(jobs.map(function (p) { return p.catch(function (e) { return { err: e.message }; }); })).then(function () { finishConc(c); });
-    }, function () { noHist("Az óránkénti történeti tár most nem érhető el, ezért ez a rész nem jeleníthető meg."); finishConc(c); });
+    }, function () { noHist(T("Az óránkénti történeti tár most nem érhető el, ezért ez a rész nem jeleníthető meg.", "The hourly history store is not available at the moment, so this section cannot be shown.")); finishConc(c); });
   }
   function hourly(Hs, zone, cat, ids) {
     var a = Hs.avail(zone, cat);
@@ -122,14 +131,14 @@
   }
   function shareHU(Hs, c) {
     return hourly(Hs, "HU", "inv_gen", ["inv", "gen"]).then(function (r) {
-      if (!r || !r.keys.length) { A.nodata($("dMon"), "A magyar inverteres arányhoz nincs óránkénti adat."); $("dST").innerHTML = ""; return; }
+      if (!r || !r.keys.length) { A.nodata($("dMon"), T("A magyar inverteres arányhoz nincs óránkénti adat.", "There is no hourly data for the Hungarian inverter-based share.")); $("dST").innerHTML = ""; return; }
       var sh = A.invShare(r.series.inv, r.series.gen), by = A.shareByYear(r.keys, sh, THR), bm = A.shareByMonth(r.keys, sh);
-      var h = '<table class="an-tbl"><thead><tr><th>Év</th><th>Érvényes órák</th><th>Legmagasabb arány (%)</th><th>Mikor (helyi idő)</th><th>Medián (%)</th><th>95. percentilis (%)</th>' + THR.map(function (t) { return "<th>Órák ≥ " + t + " %</th>"; }).join("") + "</tr></thead><tbody>";
+      var h = T('<table class="an-tbl"><thead><tr><th>Év</th><th>Érvényes órák</th><th>Legmagasabb arány (%)</th><th>Mikor (helyi idő)</th><th>Medián (%)</th><th>95. percentilis (%)</th>', "<table class=\"an-tbl\"><thead><tr><th>Year</th><th>Valid hours</th><th>Highest share (%)</th><th>When (local time)</th><th>Median (%)</th><th>95th percentile (%)</th>") + THR.map(function (t) { return T("<th>Órák ≥ ", "<th>Hours ≥ ") + t + " %</th>"; }).join("") + "</tr></thead><tbody>";
       by.forEach(function (x) { h += "<tr><td>" + x.y + "</td><td>" + nf(x.n, 0) + "</td><td>" + f1(x.max) + "</td><td>" + esc(when(x.maxAt)) + "</td><td>" + f1(x.p50) + "</td><td>" + f1(x.p95) + "</td>" + THR.map(function (t) { return "<td>" + nf(x.over[t], 0) + "</td>"; }).join("") + "</tr>"; });
       $("dST").innerHTML = h + "</tbody></table>";
-      GFChart.line($("dMon"), { labels: bm.map(function (m) { return m.k.slice(0, 4) + "." + m.k.slice(5); }), series: [{ id: "mx", label: "Legmagasabb óra", values: bm.map(function (m) { return m.max; }), color: "var(--c3)" }, { id: "md", label: "Medián", values: bm.map(function (m) { return m.p50; }), color: "var(--c1)" }], unit: "%", dec: 1, zero: true, yMax: 100, height: 320, ticks: bm.map(function (m, i) { return m.k.slice(5) === "01" ? { i: i, label: m.k.slice(0, 4) } : null; }).filter(Boolean), title: "Az inverteres arány havi legmagasabb és medián értéke, Magyarország", longLabel: function (i) { return A.monthLong(bm[i].k); } });
+      GFChart.line($("dMon"), { labels: bm.map(function (m) { return m.k.slice(0, 4) + "." + m.k.slice(5); }), series: [{ id: "mx", label: T("Legmagasabb óra", "Highest hour"), values: bm.map(function (m) { return m.max; }), color: "var(--c3)" }, { id: "md", label: T("Medián", "Median"), values: bm.map(function (m) { return m.p50; }), color: "var(--c1)" }], unit: "%", dec: 1, zero: true, yMax: 100, height: 320, ticks: bm.map(function (m, i) { return m.k.slice(5) === "01" ? { i: i, label: m.k.slice(0, 4) } : null; }).filter(Boolean), title: T("Az inverteres arány havi legmagasabb és medián értéke, Magyarország", "Monthly highest and median inverter-based share, Hungary"), longLabel: function (i) { return A.monthLong(bm[i].k); } });
       var lastY = by[by.length - 1], fullY = by.filter(function (x) { return x.n >= 8000; }), ref = fullY[fullY.length - 1] || lastY;
-      c.pts.push("Magyarországon a nap és a szél együtt a közölt termelés legfeljebb " + f1(ref.max) + " %-át adta egy órában " + ref.y + "-ben (" + when(ref.maxAt) + "), és " + nf(ref.over[50], 0) + " órában érte el vagy haladta meg az 50 %-ot.");
+      c.pts.push(T("Magyarországon a nap és a szél együtt a közölt termelés legfeljebb ", "In Hungary solar and wind together supplied at most ") + f1(ref.max) + T(" %-át adta egy órában ", " % of published generation in a single hour in ") + ref.y + T("-ben (", " (") + when(ref.maxAt) + T("), és ", "), and reached or exceeded 50 % in ") + nf(ref.over[50], 0) + T(" órában érte el vagy haladta meg az 50 %-ot.", " hours."));
       return r;
     });
   }
@@ -143,15 +152,16 @@
       }, function () { return { z: z, miss: true }; });
     })).then(function (rs) {
       var ok = rs.filter(function (r) { return r.c && r.c.ok; });
-      if (!ok.length) { A.nodata($("dCT"), "A nap és a szél napi adatából nincs elég hosszú időszak (legalább 90 nap kell)."); A.nodata($("dSeason"), "Nincs elég adat."); return; }
-      var h = '<table class="an-tbl"><thead><tr><th>Zóna</th><th>Nap átlag (MW)</th><th>Szél átlag (MW)</th><th>Szél az összegben (%)</th><th>Évszakos korreláció</th><th>Napi (időjárási) korreláció</th><th>Simítás</th><th>Napok</th></tr></thead><tbody>';
-      rs.forEach(function (r) { var q = r.c; h += "<tr><td>" + esc(ZNAME[r.z]) + "</td>" + (q && q.ok ? "<td>" + nf(q.avgS, 0) + "</td><td>" + nf(q.avgW, 0) + "</td><td>" + (q.avgS + q.avgW > 0 ? nf(100 * q.avgW / (q.avgS + q.avgW), 0) : "nincs adat") + "</td><td>" + rtxt(q.rSeason) + "</td><td>" + rtxt(q.rDaily) + "</td><td>" + rtxt(q.smooth) + "</td><td>" + nf(q.n, 0) + "</td>" : '<td colspan="7">nincs elég adat</td>') + "</tr>"; });
+      if (!ok.length) { A.nodata($("dCT"), T("A nap és a szél napi adatából nincs elég hosszú időszak (legalább 90 nap kell).", "There is not a long enough period of daily solar and wind data (at least 90 days are needed).")); A.nodata($("dSeason"), T("Nincs elég adat.", "Not enough data.")); return; }
+      var h = T('<table class="an-tbl"><thead><tr><th>Zóna</th><th>Nap átlag (MW)</th><th>Szél átlag (MW)</th><th>Szél az összegben (%)</th><th>Évszakos korreláció</th><th>Napi (időjárási) korreláció</th><th>Simítás</th><th>Napok</th></tr></thead><tbody>', "<table class=\"an-tbl\"><thead><tr><th>Zone</th><th>Solar average (MW)</th><th>Wind average (MW)</th><th>Wind in the sum (%)</th><th>Seasonal correlation</th><th>Daily (weather) correlation</th><th>Smoothing</th><th>Days</th></tr></thead><tbody>");
+      rs.forEach(function (r) { var q = r.c; h += "<tr><td>" + esc(ZNAME[r.z]) + "</td>" + (q && q.ok ? "<td>" + nf(q.avgS, 0) + "</td><td>" + nf(q.avgW, 0) + "</td><td>" + (q.avgS + q.avgW > 0 ? nf(100 * q.avgW / (q.avgS + q.avgW), 0) : T("nincs adat", "no data")) + "</td><td>" + rtxt(q.rSeason) + "</td><td>" + rtxt(q.rDaily) + "</td><td>" + rtxt(q.smooth) + "</td><td>" + nf(q.n, 0) + "</td>" : T('<td colspan="7">nincs elég adat</td>', "<td colspan=\"7\">not enough data</td>")) + "</tr>"; });
       $("dCT").innerHTML = h + "</tbody></table>";
       var sel = ok.some(function (r) { return r.z === "DE_LU"; }) ? "DE_LU" : ok[0].z, zb = $("dZone");
       function draw() {
         var q = ok.filter(function (r) { return r.z === sel; })[0].c, ms = A.mean(q.mS), mw = A.mean(q.mW);
-        GFChart.line($("dSeason"), { labels: MON, series: [{ id: "s", label: "Napenergia", values: q.mS.map(function (v) { return v == null || !ms ? null : 100 * v / ms; }), color: "var(--f-solar)" }, { id: "w", label: "Szél", values: q.mW.map(function (v) { return v == null || !mw ? null : 100 * v / mw; }), color: "var(--f-wind)" }], unit: "%", dec: 0, zero: true, height: 300, title: "Havi átlagok a saját éves átlag százalékában – " + ZNAME[sel] });
+        GFChart.line($("dSeason"), { labels: isEn() ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] : MON, series: [{ id: "s", label: T("Napenergia", "Solar"), values: q.mS.map(function (v) { return v == null || !ms ? null : 100 * v / ms; }), color: "var(--f-solar)" }, { id: "w", label: T("Szél", "Wind"), values: q.mW.map(function (v) { return v == null || !mw ? null : 100 * v / mw; }), color: "var(--f-wind)" }], unit: "%", dec: 0, zero: true, height: 300, title: T("Havi átlagok a saját éves átlag százalékában – ", "Monthly averages as a percentage of the own annual average – ") + ZNAME[sel] });
       }
+      zb.innerHTML = "";
       ok.forEach(function (r) {
         var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = ZNAME[r.z]; b.setAttribute("aria-pressed", String(r.z === sel));
         b.addEventListener("click", function () { sel = r.z; Array.prototype.forEach.call(zb.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); }); draw(); });
@@ -159,21 +169,21 @@
       });
       draw();
       var by = ok.filter(function (r) { return r.c.rSeason != null; }).sort(function (a, b) { return a.c.rSeason - b.c.rSeason; }), hu = ok.filter(function (r) { return r.z === "HU"; })[0];
-      if (by.length) c.pts.push("Az évszakos kiegészítés (a havi átlagok korrelációja) a vizsgált zónák közül a legerősebb: " + ZNAME[by[0].z] + " (r = " + rtxt(by[0].c.rSeason) + "), a leggyengébb: " + ZNAME[by[by.length - 1].z] + " (r = " + rtxt(by[by.length - 1].c.rSeason) + ").");
-      if (hu && hu.c.avgS && hu.c.avgW != null) c.pts.push("Magyarországon a szél átlagteljesítménye (" + nf(hu.c.avgW, 0) + " MW) a nap " + nf(100 * hu.c.avgW / hu.c.avgS, 0) + " %-a (" + nf(hu.c.avgS, 0) + " MW)." + (hu.c.sdS != null && hu.c.sdSum != null ? " A megtisztított napi értékek szórása: nap " + nf(hu.c.sdS, 0) + " MW, szél " + nf(hu.c.sdW, 0) + " MW, a kettő összege " + nf(hu.c.sdSum, 0) + " MW, vagyis a szél a nap önmagában vett ingadozását " + nf(hu.c.sdS - hu.c.sdSum, 0) + " MW-tal (" + nf(100 * (hu.c.sdS - hu.c.sdSum) / hu.c.sdS, 0) + " %-kal) csökkenti." : ""));
+      if (by.length) c.pts.push(T("Az évszakos kiegészítés (a havi átlagok korrelációja) a vizsgált zónák közül a legerősebb: ", "Seasonal complementarity (correlation of monthly averages) is strongest among the zones examined in: ") + ZNAME[by[0].z] + " (r = " + rtxt(by[0].c.rSeason) + T("), a leggyengébb: ", "), weakest: ") + ZNAME[by[by.length - 1].z] + " (r = " + rtxt(by[by.length - 1].c.rSeason) + ").");
+      if (hu && hu.c.avgS && hu.c.avgW != null) c.pts.push(T("Magyarországon a szél átlagteljesítménye (", "In Hungary the average output of wind (") + nf(hu.c.avgW, 0) + T(" MW) a nap ", " MW) is ") + nf(100 * hu.c.avgW / hu.c.avgS, 0) + T(" %-a (", " % of that of solar (") + nf(hu.c.avgS, 0) + T(" MW).", " MW).") + (hu.c.sdS != null && hu.c.sdSum != null ? T(" A megtisztított napi értékek szórása: nap ", " Standard deviation of the detrended daily values: solar ") + nf(hu.c.sdS, 0) + T(" MW, szél ", " MW, wind ") + nf(hu.c.sdW, 0) + T(" MW, a kettő összege ", " MW, their sum ") + nf(hu.c.sdSum, 0) + T(" MW, vagyis a szél a nap önmagában vett ingadozását ", " MW, so wind ") + (hu.c.sdS >= hu.c.sdSum ? T("", "reduces the variability of solar alone by ") : T("", "increases the variability of solar alone by ")) + nf(Math.abs(hu.c.sdS - hu.c.sdSum), 0) + T(" MW-tal (", " MW (") + nf(100 * Math.abs(hu.c.sdS - hu.c.sdSum) / hu.c.sdS, 0) + (hu.c.sdS >= hu.c.sdSum ? T(" %-kal) csökkenti.", " %).") : T(" %-kal) növeli.", " %).")) : ""));
     });
   }
   function inertiaCE(Hs, c) {
     return Promise.all([hourly(Hs, "CE", "inv_gen", ["inv", "gen"]), hourly(Hs, "CE", "inertia", ["total"])]).then(function (r) {
-      if (!r[0] || !r[1]) { A.nodata($("dIn"), "A kontinentális-európai összegből nincs óránkénti adat."); return; }
+      if (!r[0] || !r[1]) { A.nodata($("dIn"), T("A kontinentális-európai összegből nincs óránkénti adat.", "There is no hourly data for the continental European total.")); return; }
       var im = {}; r[1].keys.forEach(function (k, i) { im[k] = r[1].series.total[i]; });
       var sh = A.invShare(r[0].series.inv, r[0].series.gen), iner = r[0].keys.map(function (k) { return k in im ? im[k] : null; });
       var bins = A.binBy(sh, iner, 5, 48).filter(function (b) { return b.n > 0; }), pop = bins.filter(function (b) { return b.p50 != null; });
-      if (pop.length < 3) { A.nodata($("dIn"), "Nincs elég óra a sávokhoz."); return; }
-      GFChart.line($("dIn"), { labels: pop.map(function (b) { return b.lo + "–" + b.hi + " %"; }), series: [{ id: "m", label: "Medián", values: pop.map(function (b) { return b.p50; }) }], ranges: [{ of: "m", lo: pop.map(function (b) { return b.p10; }), hi: pop.map(function (b) { return b.p90; }), label: "10–90 %-os sáv" }], unit: "GWs", dec: 0, zero: true, height: 320, title: "Becsült forgó tömeg az inverteres arány szerint – kontinentális-európai terület" });
+      if (pop.length < 3) { A.nodata($("dIn"), T("Nincs elég óra a sávokhoz.", "There are not enough hours for the bins.")); return; }
+      GFChart.line($("dIn"), { labels: pop.map(function (b) { return b.lo + "–" + b.hi + " %"; }), series: [{ id: "m", label: T("Medián", "Median"), values: pop.map(function (b) { return b.p50; }) }], ranges: [{ of: "m", lo: pop.map(function (b) { return b.p10; }), hi: pop.map(function (b) { return b.p90; }), label: T("10–90 %-os sáv", "10–90 % band") }], unit: "GWs", dec: 0, zero: true, height: 320, title: T("Becsült forgó tömeg az inverteres arány szerint – kontinentális-európai terület", "Estimated rotating mass by inverter-based share – continental European area") });
       var lo = pop[0], hi = pop[pop.length - 1];
-      $("dInTxt").textContent = "A sávok: " + lo.lo + "–" + lo.hi + " % inverteres aránynál " + nf(lo.n, 0) + " óra volt, a becsült forgó tömeg mediánja " + nf(lo.p50, 0) + " GWs; " + hi.lo + "–" + hi.hi + " %-nál " + nf(hi.n, 0) + " óra, mediánja " + nf(hi.p50, 0) + " GWs. A két sáv az időszak más-más szakaszait is tükrözi (évszak, terhelés), ezért a különbség nem tisztán az inverteres arány hatása. Részben definíciószerű is: a magasabb inverteres arányhoz kevesebb szinkron termelő tartozik.";
-      c.pts.push("A kontinentális-európai területen az inverteres arány " + lo.lo + "–" + lo.hi + " % és " + hi.lo + "–" + hi.hi + " % között mozgott; a becsült forgó tömeg mediánja a legalsó sávban " + nf(lo.p50, 0) + " GWs, a legfelsőben " + nf(hi.p50, 0) + " GWs. Az összefüggést az évszak és a terhelés is alakítja, ezért ez nem ok-okozati kapcsolat.");
+      $("dInTxt").textContent = T("A sávok: ", "At ") + lo.lo + "–" + lo.hi + T(" % inverteres aránynál ", " % inverter-based share there were ") + nf(lo.n, 0) + T(" óra volt, a becsült forgó tömeg mediánja ", " hours with a median estimated rotating mass of ") + nf(lo.p50, 0) + " GWs; " + hi.lo + "–" + hi.hi + T(" %-nál ", " % there were ") + nf(hi.n, 0) + T(" óra, mediánja ", " hours with a median of ") + nf(hi.p50, 0) + T(" GWs. A két sáv az időszak más-más szakaszait is tükrözi (évszak, terhelés), ezért a különbség nem tisztán az inverteres arány hatása. Részben definíciószerű is: a magasabb inverteres arányhoz kevesebb szinkron termelő tartozik.", " GWs. The two bins also reflect different parts of the period (season, load), so the difference is not purely the effect of the inverter-based share. It is also partly definitional: a higher inverter-based share goes with fewer synchronous generators.");
+      c.pts.push(T("A kontinentális-európai területen az inverteres arány ", "In the continental European area the inverter-based share ranged between ") + lo.lo + "–" + lo.hi + T(" % és ", " % and ") + hi.lo + "–" + hi.hi + T(" % között mozgott; a becsült forgó tömeg mediánja a legalsó sávban ", " %; the median estimated rotating mass in the lowest bin was ") + nf(lo.p50, 0) + T(" GWs, a legfelsőben ", " GWs, in the highest ") + nf(hi.p50, 0) + T(" GWs. Az összefüggést az évszak és a terhelés is alakítja, ezért ez nem ok-okozati kapcsolat.", " GWs. Season and load also shape the relationship, so this is not causal."));
     });
   }
 
