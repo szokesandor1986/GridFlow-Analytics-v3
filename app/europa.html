@@ -218,8 +218,9 @@ async function load(){
   render();
   loadMapExtra();
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(renderCharts, 120); });
-  document.addEventListener("gf-theme", render);
-  document.addEventListener("gf-language", render);   // assets/gf.js: kézi témaváltó és rendszerbeállítás
+  const again = () => { if (window.GF && GF.redraw) GF.redraw(GF.moduleOf($("banners")), render); else render(); };
+  document.addEventListener("gf-theme", again);
+  document.addEventListener("gf-language", again);   // assets/gf.js: kézi témaváltó és rendszerbeállítás
 }
 function firstFree(){ const used = new Set(Object.values(zoneSlot)); for (let i = 0; i < 8; i++) if (!used.has(i)) return i; return 7; }
 

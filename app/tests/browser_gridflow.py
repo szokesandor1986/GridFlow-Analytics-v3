@@ -216,6 +216,11 @@ def check(browser, url, width, theme):
         if out:
             loc(sel).first.screenshot(path=str(Path(out) / f"{width}-{theme}-{name}.png"), animations="disabled", style="body>header, .gfbar, #gfbar, .gftop, .topbar { visibility:hidden!important; }")
 
+    def set_lang(code):
+        p.evaluate("code => GFI18n.set(code)", code)
+        # a képernyő alatti ábrák közvetlenül utána, egyenként rajzolódnak újra (GF.redraw): ezt megvárjuk
+        p.wait_for_function("() => !window.GF || !GF.pending || !GF.pending()")
+
     def settle():
         p.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), (width, theme, "overflow")
@@ -310,7 +315,7 @@ def check(browser, url, width, theme):
     assert "Unplanned outages" in loc("#nowWatch").inner_text()
     assert loc("#nowWatch [data-check] td").first.get_attribute("data-l") == "Indicator"
     snapshot("#nowWatch", "monitor")
-    p.evaluate("GFI18n.set('hu')")
+    set_lang("hu")
     assert "Nem tervezett kiesés" in loc("#nowWatch").inner_text()
     assert "Rendszermérleg" in loc("#nowWhen").inner_text()
     assert "Frekvencia" in loc("#dtFreq .dt-fl").inner_text()
@@ -318,7 +323,7 @@ def check(browser, url, width, theme):
     assert "érvényes óra" in loc("#nowNums").inner_text()
     assert "Napi termelési szerkezet" in loc("#nowGenerationSummary").inner_text()
     assert "névleges" in loc("#nowMap .gm-p").first.get_attribute("aria-label").lower()
-    p.evaluate("GFI18n.set('en')")
+    set_lang("en")
     settle()
     assert loc("#nowWatch .fg-how").evaluate("d=>d.open")
     assert loc("#nowNums > .nk-day").count() == 7
@@ -383,11 +388,11 @@ def check(browser, url, width, theme):
     assert "hourly prices" in loc("#pmSrc").inner_text()
     assert "Physical flows and market constraints require separate data." in loc("#pmHelp").inner_text()
     assert loc("#pmPlay").get_attribute("aria-label") == "Play"
-    p.evaluate("GFI18n.set('hu')")
+    set_lang("hu")
     assert "piaci kapacitáskorlátokat" in loc("#pmHelp").inner_text()
     assert loc('#prHost [data-t="delta"]').get_attribute("aria-pressed") == "true"
     assert loc("#pmRange").input_value() == interval
-    p.evaluate("GFI18n.set('en')")
+    set_lang("en")
     assert "Countries ranked by price" in loc("#pmRank").inner_text()
     settle()
     loc("#wxRange").wait_for()
@@ -414,7 +419,7 @@ def check(browser, url, width, theme):
     assert "Precipitation (mm/h)" in loc("#wxLegend").inner_text()
     assert loc("#wxRange").get_attribute("aria-label") == "Forecast time"
     assert "Estimated generation for this hour" in loc("#wxEst").inner_text()
-    p.evaluate("GFI18n.set('hu')")
+    set_lang("hu")
     assert "Csapadék (mm/óra)" in loc("#wxLegend").inner_text()
     assert "Csapadék:" in weather_probe()
     assert loc("#wxPick h3").inner_text() == selected
@@ -422,7 +427,7 @@ def check(browser, url, width, theme):
     assert rain.get_attribute("aria-pressed") == "true"
     assert loc("#wxRange").input_value() == "0"
     assert loc("#wxParks").is_checked()
-    p.evaluate("GFI18n.set('en')")
+    set_lang("en")
     assert "national average and selected location" in loc("#wxChart svg").get_attribute("aria-label")
     assert "Precipitation (mm/h)" in loc("#wxLegend").inner_text()
     settle()
@@ -438,12 +443,12 @@ def check(browser, url, width, theme):
     assert loc("#gzSel h3").inner_text() == "Germany"
     loc("#gzRange").press("ArrowLeft")
     gas_day = loc("#gzRange").input_value()
-    p.evaluate("GFI18n.set('hu')")
+    set_lang("hu")
     assert loc("#gzSel h3").inner_text() == "Németország"
     assert loc('#gzMap .gm-eun[data-c="GB"]').text_content() == "Egyesült Királyság"
     assert storage.get_attribute("aria-pressed") == "true"
     assert loc("#gzRange").input_value() == gas_day
-    p.evaluate("GFI18n.set('en')")
+    set_lang("en")
     assert loc("#gzRange").get_attribute("aria-label") == "Gas day"
     assert loc('#gzMap .gm-cn[data-c="SK"]').text_content() == "Slovakia"
     if width < 500:
@@ -484,11 +489,11 @@ def check(browser, url, width, theme):
     assert downloaded.value.suggested_filename.endswith("-DEMO.csv")
     settle()
     snapshot("#gzRelation", "gas-weather-generation")
-    p.evaluate("GFI18n.set('hu')")
+    set_lang("hu")
     assert "90/90 teljes közös gáznap" in gas_link.inner_text()
     assert "Hőmérséklet / Nettó tárolói kivétel" in gas_link.inner_text()
     expect(gas_link.locator("#gzLinkPair")).to_have_value("generationWithdrawal")
-    p.evaluate("GFI18n.set('en')")
+    set_lang("en")
     gas_link.locator("#gzLinkDays").select_option("30")
     gas_link.get_by_role("button", name="Load analysis").click()
     gas_link.locator("#gzLink-generation svg").first.wait_for()
@@ -596,7 +601,7 @@ def check(browser, url, width, theme):
             p.emulate_media(reduced_motion="reduce")
             support.locator("#supportTime").press("End")
         expect(support.locator("#supportPlay")).to_be_disabled()
-    p.evaluate("GFI18n.set('hu')")
+    set_lang("hu")
     assert "Percátlag" in technical.locator("#fq_minLegend").inner_text()
     assert technical.locator('#fq_win [data-k="14"]').get_attribute("aria-pressed") == "true"
     assert stress.locator("#detTitle").inner_text() == "Hiány-oldali eltérési ár, napi átlag"
@@ -613,7 +618,7 @@ def check(browser, url, width, theme):
     snapshot('#forgotomeg #cCompare', "inertia-comparison-hu")
     assert "A modell nap- és széltermeléshez H = 0 értéket rendel" in inertia.locator("#cHow").inner_text()
     assert "1" in inertia.locator('#dpChips [aria-pressed="true"]').inner_text()
-    p.evaluate("GFI18n.set('en')")
+    set_lang("en")
     assert "Minute mean" in technical.locator("#fq_minLegend").inner_text()
     assert "Initial RoCoF" in inertia.locator("#chRoc").get_attribute("aria-label")
     settle()
@@ -633,13 +638,13 @@ def check(browser, url, width, theme):
     assert "Source: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
     assert gas("#gz_flowTable th").first.inner_text() == "Border point"
     assert "Demo data" in gas("#meta").inner_text()
-    p.evaluate("GFI18n.set('hu')")
+    set_lang("hu")
     assert gas("#gz_cSeason h2").inner_text() == "Töltöttség gázévenként"
     assert "Forrás: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
     assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Németország"
     assert gas('#gz_cWin [data-k="30"]').get_attribute("aria-pressed") == "true"
     assert gas("#gz_mapSlider").input_value() == gas_date
-    p.evaluate("GFI18n.set('en')")
+    set_lang("en")
     assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Germany"
     assert gas("#gz_lngCountries th").first.inner_text() == "Country"
     assert gas("#gz_cRemit h2").inner_text() == "Gas infrastructure outages reported by HUPX"
@@ -658,12 +663,12 @@ def check(browser, url, width, theme):
     weather("#relBody .relfig").first.wait_for()
     relation_year = weather('#relYears [aria-pressed="true"]').inner_text()
     assert "Weather and electricity system correlations" == weather("#h-rel").inner_text()
-    p.evaluate("GFI18n.set('hu')")
+    set_lang("hu")
     assert "±1 nap" == weather('#winChips [aria-pressed="true"]').inner_text()
     assert weather("#placeChips button").filter(has_text="Budapest").get_attribute("aria-pressed") == "true"
     assert weather('#relYears [aria-pressed="true"]').inner_text() == relation_year
     assert weather("#placeTable th").first.inner_text() == "Hely"
-    p.evaluate("GFI18n.set('en')")
+    set_lang("en")
     assert weather('#winChips [aria-pressed="true"]').inner_text() == "±1 day"
     assert weather("#tempChart svg[tabindex]").get_attribute("aria-label").startswith("Temperature")
     weather("#relBody").get_by_text("Chart data table", exact=True).first.wait_for()
@@ -697,10 +702,10 @@ def check(browser, url, width, theme):
             assert panel.locator("svg g[role=button]").count() == 9
             panel.locator('button[data-id="5"]').click()
             assert "Heat recovery steam generator" in panel.locator("[aria-live=polite]").inner_text()
-            p.evaluate("GFI18n.set('hu')")
+            set_lang("hu")
             assert panel.locator('button[data-id="5"]').get_attribute("aria-pressed") == "true"
             assert "Hőhasznosító kazán" in panel.locator("[aria-live=polite]").inner_text()
-            p.evaluate("GFI18n.set('en')")
+            set_lang("en")
             assert loc('.gfiso-ccgt button[data-id="5"]').get_attribute("aria-pressed") == "true"
             detailed = loc(".ccgt-detailed")
             toggle = detailed.locator('[data-ccgt-animation="toggle"]')
@@ -748,13 +753,13 @@ def check(browser, url, width, theme):
             settle()
             if width == 1440:
                 snapshot(".gf-engineering", tech + "-animated")
-                p.evaluate("GFI18n.set('hu')")
+                set_lang("hu")
                 expect(toggle).to_have_text("Animáció indítása")
                 expect(panel.locator(f'button[data-id="{part_id}"]')).to_have_attribute("aria-pressed","true")
                 if tech == "battery":
                     expect(panel.locator('[data-iso-direction="charge"]')).to_have_text("Töltés")
                     expect(panel).to_have_attribute("data-iso-direction","charge")
-                p.evaluate("GFI18n.set('en')")
+                set_lang("en")
                 p.emulate_media(reduced_motion="no-preference")
                 expect(toggle).to_be_enabled()
                 toggle.click()

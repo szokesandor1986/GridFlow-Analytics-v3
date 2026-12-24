@@ -293,6 +293,7 @@ def merge_parts(root, parts_dir):
 def make_client(token):
     from entsoe import EntsoePandasClient
     entsoe_fixes.apply()
+    entsoe_fixes.ALLOWED_CURRENCIES.add("HUF")          # a 2026-10-01 előtti magyar árak; átváltás a közzétételkor
     return col.GroupClient(EntsoePandasClient(api_key=token, retry_count=2, retry_delay=5, timeout=90), native=True)
 
 

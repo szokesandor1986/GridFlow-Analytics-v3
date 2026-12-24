@@ -417,7 +417,11 @@
     themed.push(host);
   }
   if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("gf-theme", function () {
-    themed.forEach(function (h) { if (h.isConnected) h._gfc.render(); });
+    themed.forEach(function (h) {
+      if (!h.isConnected) return;
+      var again = h._gfAgain || (h._gfAgain = function () { if (h.isConnected) h._gfc.render(); });
+      if (window.GF && GF.redraw) GF.redraw(h, again); else again();
+    });
   });
 
   // Saját rajzú ábra (pl. Sankey) letöltése ugyanazzal a felirattal és szabállyal, mint a diagramoké.
