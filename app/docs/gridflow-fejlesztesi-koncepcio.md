@@ -2,14 +2,14 @@
 
 *Rögzítve: 2026-12-22 · Szerző: Szőke Sándor (a ChatGPT-vel közösen kidolgozott koncepció) · Közös hivatkozási alap a Claude-, ChatGPT- és Codex-fejlesztésekhez.*
 
-**Állapot (2026-12-23):** az 01. csomag lezárult, a 02. csomag nagyrészt kész (képmegosztás), a 03. csomag folyamatban van, a 04–09. csomag a backlogban vár. Egyszerre csak egy csomag készül; az eredményt közösen ellenőrizzük, és a következőt külön indítjuk.
+**Állapot (2026-12-24):** az 01. csomag lezárult, a 02. csomag nagyrészt kész (képmegosztás), a 03. csomag elkészült (PR 53), a 04/A audit átnézésre vár, a 04/B–09. csomag a backlogban. Egyszerre csak egy csomag készül; az eredményt közösen ellenőrizzük, és a következőt külön indítjuk.
 
 | Csomag | Téma | Állapot |
 |---|---|---|
 | 01 | Vizuális audit és készítői megjelenés | kész, részletek: [20-01-vizualis-audit.md](20-01-vizualis-audit.md) |
 | 02 | LinkedIn-megosztás és publikációs rendszer | nagyrészt kész: kamera- és megosztás-gomb, [25-kep-es-megosztas.md](25-kep-es-megosztas.md); hátra: oldalszintű Open Graph előnézet (a vizuális látványterv az 01. csomag része: [21-megosztas-latvanyterv.html](21-megosztas-latvanyterv.html)) |
-| 03 | Az energetikai elemzések vizuális fejlesztése | folyamatban, [27-elemzesek-ar-europaban.md](27-elemzesek-ar-europaban.md), [28-elemzesek-energiamerleg-es-nap.md](28-elemzesek-energiamerleg-es-nap.md) |
-| 04/A | Adatforrások felkutatása és auditja | backlog |
+| 03 | Az energetikai elemzések vizuális fejlesztése | elkészült (PR 53), [27-elemzesek-ar-europaban.md](27-elemzesek-ar-europaban.md), [28-elemzesek-energiamerleg-es-nap.md](28-elemzesek-energiamerleg-es-nap.md) |
+| 04/A | Adatforrások felkutatása és auditja | audit elkészült, átnézésre vár: [29-adatforras-matrix.md](29-adatforras-matrix.md) |
 | 04/B | Teljes földgázmérleg | backlog |
 | 05 | Kapcsolt hő- és villamosenergia-termelés, hulladékhő | backlog |
 | 06 | Moduláris mérnöki tudásbázis | backlog (a felépítést megvalósítás előtt egyeztetni kell) |
