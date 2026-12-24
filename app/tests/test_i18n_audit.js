@@ -34,7 +34,10 @@ for (const c of cases) {
 assert.strictEqual(t("Paksi Atomerőmű · 0 / 240 MW · nem tervezett | 22 Dec 2026"), "Paksi Atomerőmű · 0 / 240 MW · unplanned | 22 Dec 2026", "a név megmarad");
 assert.strictEqual(t("Hibák: áramlás CZ->PL: ReadTimeout; ár SK: HTTPError; időkeret (420 s) lejárt, kihagyott lekérdezések: 9"),
   "Errors: flow CZ→PL: ReadTimeout; price SK: HTTPError; time limit (420 s) reached, queries skipped: 9");
+assert.strictEqual(t("nem elérhető a(z) 400 MW-ból · nov. 22. – nyitott, a vége nem ismert ·"), "unavailable out of 400 MW · 22 Nov – open, end not known ·", "nyitott végű kiesés");
+assert.strictEqual(t("nem elérhető a(z) 400 MW-ból · 22 Nov – nyitott, a vége nem ismert ·"), "unavailable out of 400 MW · 22 Nov – open, end not known ·", "nyitott végű kiesés, már angol dátummal");
+for (const c of ["Az óránkénti adat betöltése…", "Az óránkénti adatfájl (aszaly-oras.json) nem érhető el, ezért a 3 napos nézet nincs; a napi nézetek működnek.", "Az óránkénti adatfájl nem érhető el; válassz napi időszakot."]) assert.ok(t(c) !== c && !HU.test(t(c)), "magyar maradt: " + t(c));
 assert.strictEqual(window.GFI18n.country("Észak-Olaszország"), "Northern Italy");
 assert.strictEqual(window.GFI18n.country("Magyarország"), "Hungary");
 window.GFI18n.set && assert.ok(typeof window.GFI18n.country === "function");
-console.log("test_i18n_audit: " + (cases.length + 4) + " ellenőrzés OK");
+console.log("test_i18n_audit: " + (cases.length + 9) + " ellenőrzés OK");

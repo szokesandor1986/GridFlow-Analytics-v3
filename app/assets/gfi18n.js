@@ -878,6 +878,9 @@
     "nincs élő mérés": "No live measurement",
     "névleges teljesítmény nem ismert": "Nameplate capacity unknown",
     "Adatok betöltése…": "Loading data…",
+    "Az óránkénti adat betöltése…": "Loading hourly data…",
+    "Az óránkénti adatfájl (aszaly-oras.json) nem érhető el, ezért a 3 napos nézet nincs; a napi nézetek működnek.": "The hourly data file (aszaly-oras.json) is unavailable, so there is no 3-day view; the daily views work.",
+    "Az óránkénti adatfájl nem érhető el; válassz napi időszakot.": "The hourly data file is unavailable; choose a daily period.",
     "Ugrás ezen a fejezeten belül": "Jump within this section",
     Térkép: "Map",
     "Napi elemzés": "Daily analysis",
@@ -2857,7 +2860,8 @@
       .replace(/kb\. (\d+) óra múlva véget ér/g, "ends in about $1 h")
       .replace(/kb\. (\d+) nap múlva véget ér/g, "ends in about $1 days")
       .replace(/1 órán belül véget ér/g, "ends within 1 hour")
-      .replace(/véget ért/g, "ended");
+      .replace(/véget ért/g, "ended")
+      .replace(/a vége nem ismert/g, "end not known");
     const errorText = (s) => s
       .replace(/(^|; )áramlás ([A-Z0-9_]+)->([A-Z0-9_]+):/g, "$1flow $2→$3:")
       .replace(/(^|; )ár ([A-Z0-9_]+):/g, "$1price $2:")
@@ -2918,7 +2922,10 @@
         "$1 unknown station IDs in the data (not in the getstations list), skipped."],
       // A közlés indoka több soros lehet, ezért [\s\S].
       [re("nem elérhető a\\(z\\) " + N + " (GWh(?:/nap)?|MW)-ból · ([\\s\\S]+)"),
-        (m, n, unit, rest) => "unavailable out of " + n + " " + unit.replace("/nap", "/day") + " · " + relEN(rest).replace(/(^|· )Ok: /, "$1Reason: ")],
+        (m, n, unit, rest) => {
+          const open = rest.match(/^(.+) – nyitott, a vége nem ismert ·$/); // a vég nélküli közlés
+          return "unavailable out of " + n + " " + unit.replace("/nap", "/day") + " · " + (open ? anyDate(open[1]) + " – open, end not known ·" : relEN(rest).replace(/(^|· )Ok: /, "$1Reason: "));
+        }],
       [/^Részben hiányos adat$/, "Partial data"],
       [re("A nyári esti rámpa (\\d{4}) és (\\d{4}) között " + N + " MW/h-ról " + N + " MW/h-ra nőtt\\.( Az elemzés együtt mutatja a naperőművi termelést, a maradék terhelést, a negatív árú órákat és az importot\\.)?"),
         (m, y1, y2, v1, v2, tail) => "The summer evening ramp increased from " + v1 + " to " + v2 + " MW/h between " + y1 + " and " + y2 + "." +
