@@ -1120,6 +1120,22 @@ def test_adatelemzesek(browser, base):
             svg = got.value.path().read_text(encoding="utf-8")
         check(texts == [button] * 3 and stamp in svg and not errs, "Elemzés a főoldalon belül / %s: három letöltés, lefordított felirattal %s %s" % (lang, texts, errs[:2]))
         pg.close()
+    # az elemzéskártyák dátumai a nyelvváltást mindkét irányban követik (angol indulás után sem ragad angolul)
+    months = "January|February|March|April|May|June|July|August|September|October|November|December"
+    cards = "() => [...document.querySelectorAll('.ap-meta b')].map(b => b.textContent).join(' | ')"
+    errs = []
+    pg = browser.new_page(viewport={"width": 1280, "height": 900})
+    pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+    pg.goto("%s/index.html?demo=1&lang=en#elemzesek" % base)
+    pg.locator(".ap-meta").first.wait_for(state="attached", timeout=30000)
+    pg.wait_for_timeout(1500)
+    en_txt = pg.evaluate(cards)
+    pg.click("#gfLangBtn"); pg.wait_for_timeout(2500)
+    hu_txt = pg.evaluate(cards)
+    check(re.search(months, en_txt) and not re.search(r"\d{4}\. \d\d\.", en_txt) and not re.search(months, hu_txt)
+          and re.search(r"\d{4}\. \d\d\. – \d{4}\. \d\d\.", hu_txt) and not errs,
+          "Elemzéskártyák: angolul angol, magyarra váltva magyar dátumok (%s / %s) %s" % (en_txt[:60], hu_txt[:60], errs[:2]))
+    pg.close()
     # a saját rajzú energiamérleg-ábra (Sankey) is letölthető, a sávok saját színével (nem a lap CSS-ére utalva)
     pg = browser.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
     pg.goto("%s/adatelemzesek/energiamerleg-es-nap.html?demo=1&modul=1" % base)

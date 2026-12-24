@@ -238,6 +238,11 @@ Most mind kétnyelvű, az oldalakon nyelvváltó van. Ellenőrzés: hét oldal a
 (valós `history.json`, illetve demóadattár), az egyoldalas nézetben három elemzés oda-vissza váltva is a saját
 tartalmát mutatja, JavaScript-hiba és vízszintes túlcsordulás nincs.
 
+Az „Elemzések” oldal kártyáin az időszak angolul is „2020. 01. – 2026. 11.” maradt, és az első fordítási kör után
+angol indulásról magyarra váltva angol hónapnevek ragadtak bent (a saját módosításom hibája, a PR-ben javítva). A
+kártyák most mindig magyarul rajzolódnak, a fordítást és a visszaváltást a szótár végzi; regressziós ellenőrzés a
+`test_pages.py`-ban.
+
 **Kieső `europe.json` (P2).** Ha a fájl nem jött le (hálózati vagy 503-as hiba), az Európa rész `Invalid time value`
 hibával megállt a térképnél, és a mögötte lévő hosszú távú ábrák sem rajzolódtak ki. Most a térkép a hosszú távú
 mutatókkal jelenik meg, a többi ábra megrajzolódik. Regressziós teszt: `test_europa_nincs_europe_json` (a javítás előtti

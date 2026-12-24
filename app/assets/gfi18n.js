@@ -2659,6 +2659,7 @@
     [new RegExp("^(" + NUM + ") GWh nem elérhető a (" + NUM + ") GWh-ból$"), "$1 GWh unavailable out of $2 GWh"],
     [new RegExp("^(" + NUM + ") MCM/nap nem elérhető a (" + NUM + ") MCM/nap-ból$"), "$1 MCM/day unavailable out of $2 MCM/day"],
     [new RegExp("^RAM (" + NUM + ") MW az Fmax (" + NUM + ") MW-ból, (" + NUM + ") %, (.+)$"), (m, a, b, c, d) => "RAM " + a + " MW of Fmax " + b + " MW, " + c + " %, " + t(d)],
+    [/^(\d{4})\. (0[1-9]|1[0-2])\. – (\d{4})\. (0[1-9]|1[0-2])\.$/, (m, y1, m1, y2, m2) => Object.values(MONTHS)[m1 - 1] + " " + y1 + " – " + Object.values(MONTHS)[m2 - 1] + " " + y2],
     [/^(\d{4})\. naptári év$/, "Calendar year $1"],
     [/^(\d{4}) nem teljes év$/, "$1 incomplete year"],
     [/^(\d{4}) \((\d+) lezárt hónap: (.+)\)$/, (m, y, n, r) => y + " (" + n + " closed months: " + r.replace(new RegExp(MONTH_RE, "g"), (x) => MONTHS_SHORT[x] || x) + ")"],
