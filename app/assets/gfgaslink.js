@@ -264,7 +264,7 @@
       drawPair();
       const exportButton = node(body, "button", tr("Közös gáznapok letöltése (CSV)", "Download common gas days (CSV)"), "chip");
       exportButton.type = "button";
-      exportButton.onclick = () => root.GFChart.csv("gridflow-gas-" + r.from + "-" + r.to + (demo ? "-DEMO" : "") + ".csv",
+      exportButton.onclick = () => root.GFChart.csv("europhase-gas-" + r.from + "-" + r.to + (demo ? "-DEMO" : "") + ".csv",
         [tr("Gáznap", "Gas day"), tr("Órák", "Hours"), ...[temp, withdrawal, generation].map(a=>a[0]+" ("+a[1]+")")],
         r.common.map(d => [d.day, d.hours, d.temp, d.withdrawal, d.generation]), {dec: tr(",", ".")});
       node(body,"h4",tr("Napi energiamennyiségek hőmérsékleti sávonként","Daily energy by temperature band"));

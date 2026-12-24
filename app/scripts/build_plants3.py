@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GridFlow – egységes erőműadatbázis (plants3.json).
+"""EuroPhase – egységes erőműadatbázis (plants3.json).
 
 Forrás és elv: csak ellenőrizhető tény kerül be, mindenhol forrásjelöléssel.
 - OpenStreetMap (ODbL, © OpenStreetMap contributors), Overpass-lekérdezés 2026-12-06: power=plant, HU. Név, hely, névleges teljesítmény

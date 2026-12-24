@@ -4,9 +4,9 @@
 <script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#modszertan");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Módszertan – adatforrások, képletek, minőségi címkék és korlátok | GridFlow Analytics</title>
-<link rel="icon" href="data:,">
-<meta name="description" content="A GridFlow Analytics módszertana: adatforrások, az adatminőségi címkék jelentése, az időkezelés és az összesítés szabályai, a számított mutatók képletei, a publikációk készítése és az ismert korlátok.">
+<title>Módszertan – adatforrások, képletek, minőségi címkék és korlátok | EuroPhase</title>
+<link rel="icon" type="image/svg+xml" href="assets/europhase-icon.svg">
+<meta name="description" content="Az EuroPhase módszertana: adatforrások, az adatminőségi címkék jelentése, az időkezelés és az összesítés szabályai, a számított mutatók képletei, a publikációk készítése és az ismert korlátok.">
 <link rel="stylesheet" href="assets/gf.css">
 <script src="assets/gf.js"></script>
 <script src="assets/gfquality.js"></script>
@@ -47,7 +47,7 @@ nav.hubjump{margin:14px 0 18px}
   <section class="card" id="alapelvek" aria-labelledby="h-alap">
     <h2 id="h-alap">Alapelvek</h2>
     <ul>
-      <li><b>Független és nem hivatalos.</b> A GridFlow Analytics nem rendszerirányító, nem hatóság és nem kereskedelmi adatszolgáltató. Az oldal tájékoztató jellegű, nem alkalmas üzemi vagy kereskedési döntés alapjául.</li>
+      <li><b>Független és nem hivatalos.</b> Az EuroPhase nem rendszerirányító, nem hatóság és nem kereskedelmi adatszolgáltató. Az oldal tájékoztató jellegű, nem alkalmas üzemi vagy kereskedési döntés alapjául.</li>
       <li><b>Nem valós idejű.</b> Az adatközlők késve publikálnak, ezért az „utolsó adat” nem a pillanatnyi állapot. Minden értéknél látszik az időbélyege.</li>
       <li><b>A hiányzó adat nem nulla.</b> Ha nincs közölt érték, a mező üres, a grafikonon szakadás van, a táblázatban „nincs adat” áll. Hiányt sem becsléssel, sem nullával nem pótolunk.</li>
       <li><b>Pontos mértékegységek.</b> A teljesítmény MW-ban, a villamos energia MWh-ban vagy GWh-ban, az ár €/MWh-ban, a frekvencia Hz-ben szerepel. Az energia és a teljesítmény nem keveredik: az energia a teljesítmény és az idő szorzata.</li>
@@ -92,14 +92,14 @@ nav.hubjump{margin:14px 0 18px}
       <thead><tr><th scope="col">Címke</th><th scope="col">Jelentése</th></tr></thead>
       <tbody>
         <tr><td><span class="gq gq-measured"><span class="sw" aria-hidden="true"></span>MÉRT</span></td><td>Közvetlenül mért vagy hivatalosan közölt érték, például az ENTSO-E tény-termelés és -fogyasztás, vagy a day-ahead zónaár.</td></tr>
-        <tr><td><span class="gq gq-calculated"><span class="sw" aria-hidden="true"></span>SZÁMÍTOTT</span></td><td>A GridFlow számolta a közölt adatokból, például a nettó importot, a nettó terhelést vagy az esti rámpát. A képlet a <a href="#kepletek">Képletek</a> fejezetben van.</td></tr>
+        <tr><td><span class="gq gq-calculated"><span class="sw" aria-hidden="true"></span>SZÁMÍTOTT</span></td><td>Az EuroPhase számolta a közölt adatokból, például a nettó importot, a nettó terhelést vagy az esti rámpát. A képlet a <a href="#kepletek">Képletek</a> fejezetben van.</td></tr>
         <tr><td><span class="gq gq-estimated"><span class="sw" aria-hidden="true"></span>BECSÜLT</span></td><td>Becsült tényezőt vagy feltevést tartalmazó számítás, például a termelés-alapú CO₂-intenzitás. A feltevések közölve vannak.</td></tr>
         <tr><td><span class="gq gq-forecast"><span class="sw" aria-hidden="true"></span>ELŐREJELZETT</span></td><td>Még be nem következett időszakra szóló előrejelzés, például az ENTSO-E day-ahead terhelés- és termelés-előrejelzése. Az ábrákon szaggatott, a jövő árnyékolt.</td></tr>
         <tr><td><span class="gq gq-missing"><span class="sw" aria-hidden="true"></span>NINCS ADAT</span></td><td>Nincs közölt adat. Az érték üres, <b>nem nulla</b>, és nem is becsült; a görbe megszakad, az összegekben nullaként nem szerepel.</td></tr>
       </tbody>
     </table></div>
     <h3>Végleges és előzetes: az ENTSO-E adat revíziós állapota</h3>
-    <p>Ez nem külön minőségi osztály, hanem a MÉRT adat mellett álló szó. Az ENTSO-E nem jelöli a véglegességet, ezért ez a GridFlow konvenciója.</p>
+    <p>Ez nem külön minőségi osztály, hanem a MÉRT adat mellett álló szó. Az ENTSO-E nem jelöli a véglegességet, ezért ez az EuroPhase konvenciója.</p>
     <div class="tbl"><table class="mt">
       <thead><tr><th scope="col">Címke</th><th scope="col">Jelentése</th></tr></thead>
       <tbody>
@@ -251,7 +251,7 @@ nav.hubjump{margin:14px 0 18px}
       <li><b>Érvényes óra.</b> Egy zóna egy órája akkor érvényes, ha az adott zóna „jelentett típusainak” (amelyeknek a lekért időszak óráinak legalább felében van értéke) legalább 80 %-a megvan. A terület órája csak akkor érvényes, ha az adott időpontban már tag minden törzszónája érvényes; a nem törzszónák hozzáadódnak, ha van adatuk. Ami nem érvényes, az üres (nem nulla, nem pótolt). Negatív termelési érték nullára vágva számít; az ismeretlen típus nem kerül az E-be, de a közölt összes termelésbe igen.</li>
       <li><b>Nem teljes körű becslés.</b> A fogyasztók (motorok, szivattyúk) mozgási energiáját nem számoljuk; az ENTSO-E-n nem közölt kis egységek hiányoznak; a szivattyús-tározós erőművek szivattyúzó üzemét nem számoljuk, csak a turbinaüzemet. A H és az LF típusátlag, nem egységenkénti érték, és a forrás számszerű bizonytalanságot nem ad. Az inverteres frekvenciatámogatás és a szinkronkompenzátorok nem szerepelnek. A típusátlagok miatt nincs garantált alsó korlát.</li>
       <li><b>Érzékenységi sáv.</b> Paraméteres forgatókönyv, <b>nem konfidencia-intervallum</b>: minden H értéket (1 − s)-sel szorozunk és minden LF értéket (1 + s)-sel (alsó szél), illetve fordítva (felső szél), így az alsó határ E · (1 − s) / (1 + s), a felső E · (1 + s) / (1 − s). Alapértelmezés s = 10 %, az oldalon 0–30 % között állítható.</li>
-      <li><b>Kezdeti RoCoF.</b> RoCoF = ΔP · f<sub>0</sub> / (2 · E), f<sub>0</sub> = 50 Hz. Ez a kiesés utáni első pillanat csillapítatlan értéke: a terhelés frekvenciafüggését és a szabályozást nem tartalmazza. A CE referencia-kiesése 3000 MW (az oldal ezt az alapértelmezést használja); az északi területnél az 1000 MW csak példa-kiesés, nem a terület referenciaeseménye. Az ENTSO-E jelentése szerint a 0,5 Hz/s alatti események védelmi rendszerekkel átvészelhetők voltak, az 1 Hz/s fölötti eseményeket a rendszervédelmek nem kezelik; ezek a jelentés megállapításai, nem a GridFlow határértékei.</li>
+      <li><b>Kezdeti RoCoF.</b> RoCoF = ΔP · f<sub>0</sub> / (2 · E), f<sub>0</sub> = 50 Hz. Ez a kiesés utáni első pillanat csillapítatlan értéke: a terhelés frekvenciafüggését és a szabályozást nem tartalmazza. A CE referencia-kiesése 3000 MW (az oldal ezt az alapértelmezést használja); az északi területnél az 1000 MW csak példa-kiesés, nem a terület referenciaeseménye. Az ENTSO-E jelentése szerint a 0,5 Hz/s alatti események védelmi rendszerekkel átvészelhetők voltak, az 1 Hz/s fölötti eseményeket a rendszervédelmek nem kezelik; ezek a jelentés megállapításai, nem az EuroPhase határértékei.</li>
       <li><b>Hosszú távú és havi nézetek.</b> A napi, havi és éves összesítés az érvényes órák átlaga (és legkisebb értéke); ha az időszak óráinak kevesebb mint 70 %-a érvényes, az érték üres. A zónánkénti nézet minden zónát a saját érvényes óráiból átlagol, ezért a zónák összege nem egyezik pontosan a területi átlaggal.</li>
       <li><b>Ellenőrzés a Fingrid becslésével.</b> A Fingrid nyílt adatként közli az északi rendszer mozgási energiáját (becslés, CC BY 4.0, 260. adatkészlet). Módszere nem azonos a miénkkel, ezért az eltérés nem hiba; az összevetés tájékoztató. A Fingrid lekéréséhez API-kulcs kell (GitHub Secret, FINGRID_API_KEY); amíg nincs, az oldal a Fingrid által közölt jellemző sávhoz (120–280 GWs) viszonyít.</li>
       <li><b>Adattár.</b> A zónánkénti és területi óránkénti sorozat 2 tizedesjegy pontosságú (GWs). A közzétett oldalon az óránkénti részletes partíció csak Magyarországra és a két területre érhető el; a többi zónához napi, heti, havi és éves összesítés tartozik.</li>

@@ -458,3 +458,6 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 
 #gzLinkPair{display:block;max-width:100%;margin:6px 0 12px}
 #gzLinkScatter{margin-bottom:10px}
+
+/* világos témában a fejléc fehér: a jel cián színe itt sötétebb, hogy olvasható maradjon */
+:root[data-theme="light"] .spa-head .bn i{color:#00798c}

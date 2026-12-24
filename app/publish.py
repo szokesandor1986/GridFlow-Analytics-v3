@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GridFlow Analytics – publikációk (Elemzések) építése a havi történeti adatból.
+"""EuroPhase – publikációk (Elemzések) építése a havi történeti adatból.
 
 Mit csinál
   - A history.json havi összesítéséből (lezárt hónapok, lezárt évek) kiszámolja a tíz téma mutatóit,
@@ -848,7 +848,7 @@ def ns_nav(root):
 
 def render_page(pub, hist, demo):
     qk = QUALITY_TXT.get(pub["quality"], ("final", "Végleges"))[0]
-    title = f"{pub['topic']} – GridFlow Analytics"
+    title = f"{pub['topic']} – EuroPhase"
     thru = month_long(pub["data_through"]) if pub["data_through"] else "nincs adat"
     status_note = "" if pub["status"] == "teljes" else f"<p class=\"banner warn\" role=\"note\"><b>{esc(pub['status'].capitalize())}.</b> {esc(pub['limits'][-1] if pub['status'] == 'adatra vár' else 'Ez az elemzés a jelenleg elérhető adatokra épül; a hiányzó részeket a Korlátok rész sorolja fel.')}</p>"
     demo_note = "<div class=\"banner demo\" role=\"status\"><b>DEMO ADAT</b> – szintetikus, nem valós mérés. A számok csak az oldal működését mutatják.</div>" if demo else ""
@@ -869,7 +869,7 @@ def render_page(pub, hist, demo):
     secs = {
         "kerdes": paras([pub["question"]]), "osszefoglalo": ul(pub["summary"]), "adatok": paras(pub["data"]), "modszer": paras(pub["method"]),
         "elemzes": paras(pub["analysis"]), "abrak": fig_html + hist_link, "ertelmezes": paras(pub["interpretation"]), "kovetkeztetesek": ul(pub["conclusions"]),
-        "korlatok": ul(pub["limits"]), "forrasok": ul(pub["sources"] + ["GridFlow Analytics saját számítás; módszertan: Módszertan oldal."]),
+        "korlatok": ul(pub["limits"]), "forrasok": ul(pub["sources"] + ["EuroPhase saját számítás; módszertan: Módszertan oldal."]),
     }
     for i, (sid, sname) in enumerate(SECTIONS, 1):
         body.append(f'<section id="{sid}"><h2><span class="sn">{i}.</span> {esc(sname)}</h2>{secs[sid]}</section>')
@@ -880,7 +880,7 @@ def render_page(pub, hist, demo):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="../assets/europhase-icon.svg">
 <meta name="description" content="{esc(pub['summary'][0] if pub['summary'] else pub['question'])}">
 <link rel="stylesheet" href="../assets/gf.css">
 <script src="../assets/gf.js"></script>

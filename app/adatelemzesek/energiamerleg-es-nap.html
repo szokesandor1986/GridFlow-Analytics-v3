@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Honnan jön a magyar villamos energia, és mikor lesz a napból negatív ár? – GridFlow Analytics</title>
-<link rel="icon" href="data:,">
+<title>Honnan jön a magyar villamos energia, és mikor lesz a napból negatív ár? – EuroPhase</title>
+<link rel="icon" type="image/svg+xml" href="../assets/europhase-icon.svg">
 <meta name="description" content="A magyar villamosenergia-rendszer 12 hónapos energiamérlege és a napelemes termelés kapcsolata a negatív day-ahead árú órákkal, ENTSO-E adatból.">
 <link rel="stylesheet" href="../assets/gf.css">
 <link rel="stylesheet" href="../assets/gfshare.css">
@@ -168,7 +168,7 @@
     body += sec(T("Értelmezés", "Interpretation"), "<p>" + esc(T("A mérleg azt mutatja, hogy a hazai termelés és az import együtt fedezi a fogyasztást, és mekkora részt tesz ki ebből a napenergia. A negatív árak nem a termelés nagyságából önmagában, hanem abból adódnak, hogy napos, kis fogyasztású órákban a termelés a hazai és a szomszédos piacokon egyszerre nagy, a kereskedelem pedig a határkapacitások miatt nem tudja elvezetni.", "The balance shows how domestic generation and imports together cover consumption, and how much of it is solar. Negative prices do not follow from generation volume alone: they arise when, in sunny low-demand hours, generation is high at home and in neighbouring markets at once and cross-border trade cannot carry it away because of limited capacity.")) + "</p>");
     $("body").innerHTML = body;
     srcs = [
-      T("ENTSO-E Transparency Platform: tény termelés típusonként, tény fogyasztás, fizikai határáramlások és day-ahead árak, a GridFlow havi összesítésében (history.json). Mért adat; a havi GWh érték számított (átlagteljesítmény × a hónap órái).", "ENTSO-E Transparency Platform: actual generation by type, actual load, physical cross-border flows and day-ahead prices, in the GridFlow monthly aggregate (history.json). Measured data; monthly GWh values are calculated (average power × hours of the month)."),
+      T("ENTSO-E Transparency Platform: tény termelés típusonként, tény fogyasztás, fizikai határáramlások és day-ahead árak, az EuroPhase havi összesítésében (history.json). Mért adat; a havi GWh érték számított (átlagteljesítmény × a hónap órái).", "ENTSO-E Transparency Platform: actual generation by type, actual load, physical cross-border flows and day-ahead prices, in the EuroPhase monthly aggregate (history.json). Measured data; monthly GWh values are calculated (average power × hours of the month)."),
       T("Egy hónap csak akkor kerül az energiamérlegbe, ha mind a nyolc termelési csoport, a fogyasztás és mind a hét határ nettó áramlása megvan, és a mérleg a fogyasztás 10 %-ánál jobban nem tér el. A hiányzó adat nem nulla: az ilyen hónap kimarad, és az ábra az utolsó hiánytalan 12 hónapot mutatja.", "A month enters the energy balance only if all eight generation groups, consumption and net flows on all seven borders are present and the balance is within 10 % of consumption. Missing data is not zero: such a month is skipped and the figure shows the latest complete 12 months."),
       T("A határáramlás a fizikai nettó áramlás: pozitív az import, negatív az export. Az országos nettó import a hét határ összege.", "Cross-border flow is the physical net flow: positive is import, negative is export. National net import is the sum over the seven borders."),
       T("A jelentett termelés nem a teljes hazai termelés: a háztartási méretű kiserőművek és a kisebb, elosztói hálózatra kapcsolt egységek nagy része nem szerepel benne. A napenergia részaránya ezért alsó becslés a tényleges részarányra.", "Reported generation is not total domestic generation: household-scale plants and most smaller units on distribution grids are not included. The solar share is therefore a lower bound of the actual share."),

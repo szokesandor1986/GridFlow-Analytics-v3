@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mekkora a nap és a szél szerepe a rendszerben, és kiegészítik-e egymást? – GridFlow Analytics</title>
-<link rel="icon" href="data:,">
+<title>Mekkora a nap és a szél szerepe a rendszerben, és kiegészítik-e egymást? – EuroPhase</title>
+<link rel="icon" type="image/svg+xml" href="../assets/europhase-icon.svg">
 <meta name="description" content="A nap- és szélenergia penetrációja, komplementaritása és kapcsolata a forgó tömeggel Magyarországon és a környező zónákban, valódi ENTSO-E adatból.">
 <link rel="stylesheet" href="../assets/gf.css">
 <link rel="stylesheet" href="../assets/gfshare.css">
@@ -78,7 +78,7 @@
     var through = A.through(H), yr = A.yearly(H, { from: 2020 }), full = yr.filter(function (r) { return r.complete; });
     if (full.length < 2) { A.nodata($("body"), T("Az elemzéshez legalább két teljes év (mind a nyolc termelési csoporttal és fogyasztással) kell; jelenleg ", "The analysis needs at least two full years (with all eight generation groups and consumption); there are ") + full.length + T(" van.", ".")); return; }
     var first = full[0], last = full[full.length - 1], inst = function (y, g) { return H.annual && H.annual[y] && H.annual[y].inst ? H.annual[y].inst[g] : null; };
-    A.meta($("meta"), { period: (isEn() ? yr[0].y : yr[0].y + ".") + " – " + per(through), through: through, source: T("ENTSO-E Transparency Platform (tény termelés, terhelés); a forgó tömeg a GridFlow becslése", "ENTSO-E Transparency Platform (actual generation, load); rotating mass is a GridFlow estimate"), kinds: ["measured", "calculated", "estimated"] });
+    A.meta($("meta"), { period: (isEn() ? yr[0].y : yr[0].y + ".") + " – " + per(through), through: through, source: T("ENTSO-E Transparency Platform (tény termelés, terhelés); a forgó tömeg az EuroPhase becslése", "ENTSO-E Transparency Platform (actual generation, load); rotating mass is a EuroPhase estimate"), kinds: ["measured", "calculated", "estimated"] });
     keys([
       { v: A.shareOfLoad(last, "solar") == null ? null : nf(A.shareOfLoad(last, "solar"), 1), u: "%", label: T("A közölt napelemes termelés a fogyasztás százalékában, ", "Published solar generation as a share of consumption, ") + last.y, note: first.y + T("-ben ", ": ") + f1(A.shareOfLoad(first, "solar")) + T(" % volt. A háztartási méretű rendszerek nélküli érték, a tényleges arány ennél nagyobb.", " %. Excludes household-scale systems, so the actual share is higher.") },
       { v: A.shareOfLoad(last, "wind") == null ? null : nf(A.shareOfLoad(last, "wind"), 1), u: "%", label: T("A szélerőművi termelés a fogyasztás százalékában, ", "Wind generation as a share of consumption, ") + last.y, note: first.y + T("-ben ", ": ") + f1(A.shareOfLoad(first, "wind")) + T(" % volt.", " %.") + (inst(first.y, "wind") != null && inst(last.y, "wind") != null ? (nf(inst(first.y, "wind"), 0) === nf(inst(last.y, "wind"), 0) ? T(" A beépített szélerőművi kapacitás változatlanul ", " Installed wind capacity is unchanged at ") + nf(inst(last.y, "wind"), 0) + " MW." : T(" A beépített szélerőművi kapacitás ", " Installed wind capacity changed from ") + nf(inst(first.y, "wind"), 0) + T(" MW-ról ", " MW to ") + nf(inst(last.y, "wind"), 0) + T(" MW-ra változott.", " MW.")) : "") }
@@ -101,7 +101,7 @@
     $("body").innerHTML = body;
     var shared = [T("ENTSO-E Transparency Platform: tény termelés típusonként (A75) és tényleges terhelés (A65). Mért adatból számított érték.", "ENTSO-E Transparency Platform: actual generation by type (A75) and actual total load (A65). Calculated from measured data."),
       T("A közölt termelés a háztartási méretű kiserőműveket és az elosztói betáplálás egy részét nem tartalmazza; a napelemes arányok ezért alsó becslések. A beépített kapacitásból kihasználtságot nem számolunk, mert a kapacitás a háztartási méretű rendszereket is tartalmazza.", "Published generation does not include household-scale plants and part of distribution-level infeed, so solar shares are lower estimates. We do not compute utilisation from installed capacity, because capacity includes household-scale systems."),
-      T("A forgó tömeg a GridFlow becslése (ENTSO-E „Inertia and RoCoF” tipikus értékekkel), alsó becslés; a terhelés forgó tömegét nem tartalmazza. Az érzékenységi sáv paraméteres forgatókönyv, nem konfidencia-intervallum.", "Rotating mass is a GridFlow estimate (with typical values from ENTSO-E's “Inertia and RoCoF”), a lower estimate; it excludes the rotating mass of load. The sensitivity band is a parametric scenario, not a confidence interval."),
+      T("A forgó tömeg az EuroPhase becslése (ENTSO-E „Inertia and RoCoF” tipikus értékekkel), alsó becslés; a terhelés forgó tömegét nem tartalmazza. Az érzékenységi sáv paraméteres forgatókönyv, nem konfidencia-intervallum.", "Rotating mass is a EuroPhase estimate (with typical values from ENTSO-E's “Inertia and RoCoF”), a lower estimate; it excludes the rotating mass of load. The sensitivity band is a parametric scenario, not a confidence interval."),
       T("Az óránkénti történeti tár 2024-től indul, ezért az inverteres és kiegészítési mutatók csak erre az időszakra készülnek; néhány zónánál a közlés hiányos (a hiányzó érték nem nulla).", "The hourly history store starts in 2024, so inverter-based and complementarity indicators cover only that period; publication is incomplete for some zones (a missing value is not zero)."),
       T("Adatok állása: ", "Data through: ") + A.monthLong(through) + "."];
     src(shared);

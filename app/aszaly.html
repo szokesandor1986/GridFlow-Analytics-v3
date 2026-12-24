@@ -4,8 +4,8 @@
 <script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#aszaly");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aszály és talaj – talajnedvesség, vízhiány és az energetikai összefüggések | GridFlow Analytics</title>
-<link rel="icon" href="data:,">
+<title>Aszály és talaj – talajnedvesség, vízhiány és az energetikai összefüggések | EuroPhase</title>
+<link rel="icon" type="image/svg+xml" href="assets/europhase-icon.svg">
 <meta name="description" content="Az OVF Aszálymonitoring mérőállomásainak adatai: talajnedvesség és talajhőmérséklet mélység szerint, aszályindex, vízhiány, csapadék, térkép és idősorok, valamint az összefüggések a villamosenergia-rendszerrel (nem ok-okozat).">
 <link rel="stylesheet" href="assets/gf.css">
 <script src="assets/gf.js"></script>
@@ -97,7 +97,7 @@
     <ul class="note2" style="margin:6px 0 0;padding-left:20px">
       <li><b>Mért</b>: az OVF állomásainak óránkénti mérése, módosítás nélkül.</li>
       <li><b>Számított (OVF)</b>: az OVF által számított paraméter (aszályindex, vízhiány 35 és 80 cm), változtatás nélkül, a közölt jelöléssel.</li>
-      <li><b>Számított (saját)</b>: a GridFlow önálló feldolgozása (napi átlag és összeg az óraadatból, országos összesítés, korrelációk). Ez <b>nem az OVF eredeti adata</b>; ezek tartalmáért, pontosságáért és felhasználásáért az OVF nem vállal felelősséget.</li>
+      <li><b>Számított (saját)</b>: az EuroPhase önálló feldolgozása (napi átlag és összeg az óraadatból, országos összesítés, korrelációk). Ez <b>nem az OVF eredeti adata</b>; ezek tartalmáért, pontosságáért és felhasználásáért az OVF nem vállal felelősséget.</li>
     </ul>
     <p class="note2">A hiányzó érték nem nulla: a görbe megszakad, az összegbe és az átlagba nem kerül be. A késés nem hiba: a mérőállomások óránként mérnek, a telemetria nyáron 2, télen 6 óránként küld adatot, és az adat legalább 1 órával később jelenik meg a rendszerben.</p>
   </section>
@@ -256,7 +256,7 @@ function initControls(){
   const A = $("areaVar"); A.innerHTML = M.variables.filter(v => !/^(soil_temp|air_temp|rh)/.test(v.key) || true).map(v => '<option value="' + esc(v.key) + '">' + esc(v.label + (v.unit ? " (" + v.unit + ")" : "")) + '</option>').join("");
   A.value = M.variables.some(v => v.key === SEL.areaVar) ? SEL.areaVar : M.variables[0].key; SEL.areaVar = A.value; A.onchange = () => { SEL.areaVar = A.value; renderArea(); };
   const AD = $("cmpAdd"); AD.onchange = () => { const i = +AD.value; if (!isNaN(i) && !SEL.cmp.includes(i)) { SEL.cmp.push(i); if (SEL.cmp.length > 4) SEL.cmp.shift(); } renderCmp(); };
-  $("noteChips").innerHTML = GFQ.chipHTML("measured", "OVF állomás", "") + '<span class="gq gq-calculated" title="Az OVF által számított paraméter"><span class="sw" aria-hidden="true"></span>SZÁMÍTOTT (OVF)</span><span class="gq gq-calculated" title="A GridFlow saját számítása"><span class="sw" aria-hidden="true"></span>SZÁMÍTOTT (saját)</span>' + GFQ.chipHTML("missing", "", "");
+  $("noteChips").innerHTML = GFQ.chipHTML("measured", "OVF állomás", "") + '<span class="gq gq-calculated" title="Az OVF által számított paraméter"><span class="sw" aria-hidden="true"></span>SZÁMÍTOTT (OVF)</span><span class="gq gq-calculated" title="Az EuroPhase saját számítása"><span class="sw" aria-hidden="true"></span>SZÁMÍTOTT (saját)</span>' + GFQ.chipHTML("missing", "", "");
 }
 function chipRow(host, items, cur, onPick){
   host.innerHTML = "";
@@ -833,7 +833,7 @@ function renderEnergy(){
 
 function foot(){
   $("foot").innerHTML =
-    '<p><b>Forrás és feltételek.</b> ' + esc(SRC) + ' Az OVF közlése szerint az adatok a forrás megjelölésével, módosítás nélkül közölhetők, és szabadon feldolgozhatók. A GridFlow saját számításai (napi átlag és összeg, országos összesítés, korrelációk) önálló feldolgozás eredményei, <b>nem az OVF eredeti adatai</b>; ezek tartalmáért, pontosságáért és felhasználásáért az OVF nem vállal felelősséget. A nyers adatok kereskedelmi értékesítése és továbbadása tilos; ez az oldal nem kereskedelmi, nyers adatot nem kínál letöltésre.</p>' +
+    '<p><b>Forrás és feltételek.</b> ' + esc(SRC) + ' Az OVF közlése szerint az adatok a forrás megjelölésével, módosítás nélkül közölhetők, és szabadon feldolgozhatók. Az EuroPhase saját számításai (napi átlag és összeg, országos összesítés, korrelációk) önálló feldolgozás eredményei, <b>nem az OVF eredeti adatai</b>; ezek tartalmáért, pontosságáért és felhasználásáért az OVF nem vállal felelősséget. A nyers adatok kereskedelmi értékesítése és továbbadása tilos; ez az oldal nem kereskedelmi, nyers adatot nem kínál letöltésre.</p>' +
     '<p>Az adatok tájékoztató jellegűek (az adatsorok egy része még nem feldolgozott). Hivatalos eljáráshoz az OVF vagy az illetékes Vízügyi Igazgatóság adata kérhető: <a href="https://aszalymonitoring.vizugy.hu/" style="color:inherit">aszalymonitoring.vizugy.hu</a>. A mérőállomások helyét az OVF EOV-koordinátáiból számoltuk át WGS84-re (legfeljebb néhány méteres eltéréssel). Az energetikai összefüggések: ENTSO-E Transparency Platform; az összefüggés nem bizonyított ok.</p>';
 }
 load();

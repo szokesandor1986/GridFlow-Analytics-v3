@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fingrid referencia: az északi szinkronrendszer mozgási energiája (Fingrid Open Data, 260. adatkészlet, GWs, 15 perc, CC BY 4.0).
 
-A GridFlow az ENTSO-E adataiból becsli az északi terület (NORD) forgó tömegét ugyanazzal a módszerrel, mint a kontinentális zónáét;
+Az EuroPhase az ENTSO-E adataiból becsli az északi terület (NORD) forgó tömegét ugyanazzal a módszerrel, mint a kontinentális zónáét;
 ez a letöltő hozza az északi rendszerüzemeltetők saját becslését, hogy a módszer életszerűsége ellenőrizhető legyen.
 A Fingrid értéke a rendszerüzemeltetők becslése (modell- és generátor-telemetria alapján), nem mérés, ezért a minőségi címke „becsült”.
 

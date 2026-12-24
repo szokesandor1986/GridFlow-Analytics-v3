@@ -104,7 +104,7 @@ jobs:
           # ha az előző példány itt van. Nélküle egy sikertelen gyűjtés után a fájl végleg eltűnik az élő oldalról.
           base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
           for f in data.json engineer.json engineer-status.json europe.json countries.json; do
-            curl -fsS --retry 4 --retry-delay 5 --retry-connrefused --max-time 60 "$base/$f" -o "dist/$f" || rm -f "dist/$f"
+            curl -fsSL --retry 4 --retry-delay 5 --retry-connrefused --max-time 60 "$base/$f" -o "dist/$f" || rm -f "dist/$f"
           done
           mkdir -p prev
           cp dist/engineer.json prev/engineer.json 2>/dev/null || true
@@ -132,7 +132,7 @@ jobs:
         run: |
           mkdir -p dist
           url="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/frequency.json"
-          code=$(curl -sS --retry 5 --retry-delay 5 --retry-connrefused --max-time 60 -o dist/frequency.json -w "%{http_code}" "$url") || code=000
+          code=$(curl -sSL --retry 5 --retry-delay 5 --retry-connrefused --max-time 60 -o dist/frequency.json -w "%{http_code}" "$url") || code=000
           if [ "$code" = "404" ]; then
             rm -f dist/frequency.json
           elif [ "$code" != "200" ] || ! python -c "import json; json.load(open('dist/frequency.json', encoding='utf-8'))"; then
@@ -154,7 +154,7 @@ jobs:
         timeout-minutes: 8
         run: |
           mkdir -p dist
-          curl -fsS --retry 2 --retry-delay 3 --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/installed-hu.json" -o dist/installed-hu.json || rm -f dist/installed-hu.json
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/installed-hu.json" -o dist/installed-hu.json || rm -f dist/installed-hu.json
           # a beépített teljesítmény ritkán változik: naponta egyszer elég
           python freshness.py dist/installed-hu.json 1440 || { sleep 60; python energycharts.py --out dist/installed-hu.json; }
 
@@ -164,7 +164,7 @@ jobs:
         timeout-minutes: 3
         run: |
           mkdir -p dist
-          curl -fsS --retry 2 --retry-delay 3 --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/weather.json" -o dist/weather.json || rm -f dist/weather.json
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/weather.json" -o dist/weather.json || rm -f dist/weather.json
           python freshness.py dist/weather.json 55 || python weather.py --out dist/weather.json
 
       # REMIT-kiesések a HUPX Inside Information Platformról (kulcs: HUPX_KEY secret). Kulcs vagy hiba esetén a
@@ -178,7 +178,7 @@ jobs:
           # Az előző élő hupx.json visszahozása: ha a kulcs hiányzik vagy a HUPX átmenetileg nem válaszol, a kiesések kártyája
           # nem tűnhet el az oldalról (a hupx.py sikertelen lekérésnél nem ír fájlt). Siker esetén a friss fájl felülírja.
           base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-          curl -fsS --retry 2 --retry-delay 3 --max-time 30 "$base/hupx.json" -o dist/hupx.json || rm -f dist/hupx.json
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "$base/hupx.json" -o dist/hupx.json || rm -f dist/hupx.json
           python hupx.py --out dist/hupx.json
 
       # HUPX felderítő próba (gáz és szűrő nélküli szerkezet): csak mezőneveket és darabszámokat ír a hupx_probe.json-ba, nevet nem.
@@ -190,7 +190,7 @@ jobs:
           HUPX_KEY: ${{ secrets.HUPX_KEY }}
         run: |
           base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-          curl -fsS --retry 2 --retry-delay 3 --max-time 30 "$base/hupx_probe.json" -o dist/hupx_probe.json || rm -f dist/hupx_probe.json
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "$base/hupx_probe.json" -o dist/hupx_probe.json || rm -f dist/hupx_probe.json
           # felderítő próba: naponta egyszer elég
           python freshness.py dist/hupx_probe.json 1440 || { sleep 2; python hupx.py --probe --out dist/hupx_probe.json; }
 
@@ -200,7 +200,7 @@ jobs:
         timeout-minutes: 5
         run: |
           base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-          curl -fsS --retry 2 --retry-delay 3 --max-time 30 "$base/jao_probe.json" -o dist/jao_probe.json || rm -f dist/jao_probe.json
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "$base/jao_probe.json" -o dist/jao_probe.json || rm -f dist/jao_probe.json
           # felderítő próba: naponta egyszer elég
           python freshness.py dist/jao_probe.json 1440 || python jao.py --out dist/jao_probe.json
 
@@ -211,7 +211,7 @@ jobs:
         timeout-minutes: 8
         run: |
           base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-          curl -fsS --retry 2 --retry-delay 3 --max-time 30 "$base/jao_core.json" -o dist/jao_core.json || rm -f dist/jao_core.json
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "$base/jao_core.json" -o dist/jao_core.json || rm -f dist/jao_core.json
           python jao.py --core --out dist/jao_core.json --prev dist/jao_core.json
 
       # Adatfrissesség-napló (status.json): melyik adatkör utolsó értéke mikorra vonatkozik, és mennyi a késése. Az előző élő példányból
@@ -220,7 +220,7 @@ jobs:
         continue-on-error: true
         run: |
           base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-          [ -f dist/status.json ] || curl -fsS --retry 2 --retry-delay 3 --max-time 30 "$base/status.json" -o dist/status.json || rm -f dist/status.json
+          [ -f dist/status.json ] || curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "$base/status.json" -o dist/status.json || rm -f dist/status.json
           python status.py --dir dist
 
       # Utolsó kapu a közzététel előtt: nincs demófájl és demóadat, az adatfájlok olvashatók, a lábléc a valós build-azonosítót
