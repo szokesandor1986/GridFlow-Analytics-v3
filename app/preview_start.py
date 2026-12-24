@@ -1,4 +1,4 @@
-"""Start the GridFlow V3 review bundle on localhost using DEMO fixtures."""
+"""Start the EuroPhase V3 review bundle on localhost using DEMO fixtures."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -11,7 +11,7 @@ def main():
     handler = partial(SimpleHTTPRequestHandler, directory=str(directory))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         url = f"http://127.0.0.1:{server.server_port}/index.html?demo&lang=hu"
-        print(f"GridFlow V3 – DEMO (not live data / nem élő adat)\n{url}", flush=True)
+        print(f"EuroPhase V3 – DEMO (not live data / nem élő adat)\n{url}", flush=True)
         print("Stop / Leállítás: Ctrl+C", flush=True)
         webbrowser.open(url)
         try:

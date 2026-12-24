@@ -1,4 +1,4 @@
-/* GridFlow Analytics – közös diagramkönyvtár (vonal, terület, oszlop, halmozott, hőtérkép) és CSV-segéd.
+/* EuroPhase – közös diagramkönyvtár (vonal, terület, oszlop, halmozott, hőtérkép) és CSV-segéd.
    Klasszikus szkript; a gf.js-re (GF.a11y, GF.nf, GF.esc) épít. Nincs külső függőség és nincs külső kérés.
    Elvek: egy tengely; vékony jelek; a sorozatok színe az entitáshoz kötött (--c1…--c8, nem a rangsorhoz);
    a jelmagyarázat minden ≥2 sorozatos ábrán ott van és kapcsolható; vezérlőpont/tooltip egérrel, érintéssel és billentyűvel;
@@ -86,11 +86,11 @@
         text(56,y,s.label,13);
       });
       if (foot) foot.draw(doc, top + h + 18 + legendH, text);
-      text(20,height-14,"GridFlow Analytics · ENTSO-E · Europe/Budapest",11);
+      text(20,height-14,"EuroPhase · ENTSO-E · Europe/Budapest",11);
       const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(doc)],{type:"image/svg+xml;charset=utf-8"}));
       const link = document.createElement("a");
       link.href=url;
-      link.download="gridflow-"+host.id+"-"+label.replace(/[^0-9-]+/g,"_").replace(/^_+|_+$/g,"")+".svg";
+      link.download="europhase-"+host.id+"-"+label.replace(/[^0-9-]+/g,"_").replace(/^_+|_+$/g,"")+".svg";
       link.click();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
     };

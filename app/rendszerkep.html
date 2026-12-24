@@ -4,8 +4,8 @@
 <script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#halozat");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rendszerkép – a magyar villamosenergia-rendszer összetevői | GridFlow Analytics</title>
-<link rel="icon" href="data:,">
+<title>Rendszerkép – a magyar villamosenergia-rendszer összetevői | EuroPhase</title>
+<link rel="icon" type="image/png" href="assets/europhase-mark.png">
 <meta name="description" content="A magyar villamosenergia-rendszer összetevői egyetlen műszaki ábrán: termelés technológiánként, átviteli és elosztóhálózat, fogyasztás, import és export, rendszeregyensúly, tárolás.">
 <link rel="stylesheet" href="assets/gf.css">
 <script src="assets/gf.js"></script>
@@ -126,9 +126,9 @@
           (past ? "" : GF.timeMetaHTML({ dataUtc: m.ts, generatedUtc: (E && E.generated_utc) || (D && D.generated_utc), now: nowMs }));
         var L = function (x) { return "<p>" + x + "</p>"; };
         var foot = L(Q.chipHTML("measured", "ENTSO-E", hm(when)) + " termelés, fogyasztás, határáramlás");
-        foot += L(Q.chipHTML("calculated", "GridFlow", "") + " nettó import, nem közölt rész (= fogyasztás − közölt termelés − nettó import)");
+        foot += L(Q.chipHTML("calculated", "EuroPhase", "") + " nettó import, nem közölt rész (= fogyasztás − közölt termelés − nettó import)");
         foot += L(m.freq ? Q.chipHTML("measured", "Energy-Charts", hm(GF.stamp(m.freq.ts))) + " frekvencia" : (past ? "Frekvencia: erre az órára nincs adat (a percenkénti frekvenciasor csak az elmúlt 24 órát fedi)." : "Frekvencia: nincs adat"));
-        if (m.balance) foot += L(Q.chipHTML("calculated", "GridFlow", "") + " a hiányzó vagy felesleges teljesítmény = (50 Hz − mért frekvencia) × 15 000 MW/Hz. Az egész európai (kontinentális) szinkronrendszerre érvényes becslés, nem magyar mérés; a tényleges frekvenciatényező ennél eltérhet.");
+        if (m.balance) foot += L(Q.chipHTML("calculated", "EuroPhase", "") + " a hiányzó vagy felesleges teljesítmény = (50 Hz − mért frekvencia) × 15 000 MW/Hz. Az egész európai (kontinentális) szinkronrendszerre érvényes becslés, nem magyar mérés; a tényleges frekvenciatényező ennél eltérhet.");
         if (m.storage) foot += L("Tárolás: a nyilvános telephelylista (OpenStreetMap) akkumulátoros tárolóinak névleges teljesítménye. A pillanatnyi töltésről és kisütésről nincs nyilvános adat.");
         if (m.silent && m.silent.length) foot += L("Nem közölt határ az egész időszakban: " + GF.esc(m.silent.join(", ")) + ". A nettó import ezek nélkül számított.");
         if (!m.genComplete) foot += L("Nem minden termelési csoport közölt ebben az órában, ezért a közölt termelés összege alsó érték.");
@@ -139,7 +139,7 @@
         // ---- energiamérleg (Sankey) ugyanarra az órára
         var lay = GFSankey.mount($("sk"), m), sf = "";
         sf += L(Q.chipHTML("measured", "ENTSO-E", hm(when)) + " termelés, fogyasztás, fizikai nettó határáramlás (az óra átlagteljesítménye)");
-        if (m.residual != null) sf += L(Q.chipHTML("calculated", "GridFlow", "") + " nem közölt rész = fogyasztás − közölt termelés − nettó import (kis termelők, háztartási napelemek, veszteség)");
+        if (m.residual != null) sf += L(Q.chipHTML("calculated", "EuroPhase", "") + " nem közölt rész = fogyasztás − közölt termelés − nettó import (kis termelők, háztartási napelemek, veszteség)");
         else if (lay && lay.gap >= 1) sf += L("Nem minden termelési csoport vagy határ közölt ebben az órában, ezért a két oldal összege nem egyenlő (a különbség " + GF.esc(GF.nf(lay.gap, 0)) + " MW): a hiányzó adat nem nulla, csak nem ismert.");
         $("skFoot").innerHTML = sf;
         $("skText").innerHTML = '<table class="rk-tbl"><tbody>' + GFSankey.rows(m).map(function (x) { return "<tr><th scope=\"row\">" + GF.esc(x[0]) + "</th><td>" + GF.esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>";

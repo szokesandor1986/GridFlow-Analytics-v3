@@ -4,8 +4,8 @@
 <script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#piac");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nemzetközi összehasonlítás – GridFlow Analytics</title>
-<link rel="icon" href="data:,">
+<title>Nemzetközi összehasonlítás – EuroPhase</title>
+<link rel="icon" type="image/png" href="assets/europhase-mark.png">
 <meta name="description" content="A magyar villamosenergia-rendszer összevetése Ausztriával, Szlovákiával, Romániával, Szerbiával, Horvátországgal, Szlovéniával, Ukrajnával, Németországgal és Csehországgal: árak, negatív árú órák, termelési mix, CO₂-intenzitás, esti rámpa.">
 <link rel="stylesheet" href="assets/gf.css">
 <script src="assets/gf.js"></script>
@@ -62,7 +62,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
   <noscript><p class="card plain">Az összehasonlítás böngészőben, JavaScripttel jelenik meg. Az elemzések <a href="elemzesek.html">statikus oldalakon</a> JavaScript nélkül is olvashatók.</p></noscript>
 
   <div id="body">
-    <section class="card" id="cTable" aria-labelledby="h-table" data-src="ENTSO-E Transparency Platform (12.1.D, 16.1.B&C, 6.1.A); a százalékos mutatók, a CO₂-intenzitás és az esti rámpa a GridFlow számításai">
+    <section class="card" id="cTable" aria-labelledby="h-table" data-src="ENTSO-E Transparency Platform (12.1.D, 16.1.B&C, 6.1.A); a százalékos mutatók, a CO₂-intenzitás és az esti rámpa a EuroPhase számításai">
       <h2 id="h-table">Összehasonlító táblázat</h2>
       <p class="hint">Magyarország kiemelve. A † jel azt jelzi, hogy az időszak egyes hónapjaiban nincs elég közölt adat (legalább az időszak 80 %-ának meg kell lennie, különben a cella üres). A hiányzó adat nem nulla.</p>
       <div class="tbl" id="tbl"></div>
@@ -276,7 +276,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
   function csv(dec) {
     const P = CUR, hdr = ["Ajánlati zóna", "Kód"].concat(MET.map((m) => m.t + " (" + m.u + ")")).concat(["Időszak"]);
     const rows = Z.map((z) => [ZN[z] || z, label(z)].concat(MET.map((m) => (AGG[z][m.id] ? Math.round(AGG[z][m.id].v * 100) / 100 : null))).concat([P.label]));
-    GFChart.csv("gridflow-nemzetkozi-osszehasonlitas-" + P.id + ".csv", hdr, rows, { decimal: dec });
+    GFChart.csv("europhase-nemzetkozi-osszehasonlitas-" + P.id + ".csv", hdr, rows, { decimal: dec });
   }
 
   function writeUrl() {

@@ -4,8 +4,8 @@
 <script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#eromuvek");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Erőművek és termelőegységek – magyar erőművi térkép | GridFlow Analytics</title>
-<link rel="icon" href="data:,">
+<title>Erőművek és termelőegységek – magyar erőművi térkép | EuroPhase</title>
+<link rel="icon" type="image/png" href="assets/europhase-mark.png">
 <meta name="description" content="Interaktív térkép a magyarországi erőművekről: atom-, gáz-, szén-, nap- és vízerőművek, beépített teljesítmény nyílt adatbázisból, tényleges termelés csak ellenőrzött ENTSO-E egységadatból.">
 <link rel="stylesheet" href="assets/gf.css">
 <script src="assets/gf.js"></script>
@@ -296,7 +296,7 @@ details.eqd .card{border-top:0;padding-top:8px}
     }
     S.T = T;
     var hhmm = GF.stamp(T.ts);
-    $("tcMeta").innerHTML = GFQ.chipHTML("measured", "ENTSO-E", (/(\d{1,2}:\d{2})/.exec(hhmm) || [0, hhmm])[1]) + " beépített teljesítmény, tényleges termelés · " + GFQ.chipHTML("calculated", "GridFlow", "") + " kihasználtság, rendelkezésre álló teljesítmény · utolsó közölt óra: " + esc(hhmm);
+    $("tcMeta").innerHTML = GFQ.chipHTML("measured", "ENTSO-E", (/(\d{1,2}:\d{2})/.exec(hhmm) || [0, hhmm])[1]) + " beépített teljesítmény, tényleges termelés · " + GFQ.chipHTML("calculated", "EuroPhase", "") + " kihasználtság, rendelkezésre álló teljesítmény · utolsó közölt óra: " + esc(hhmm);
     var maxI = Math.max.apply(null, T.rows.map(function (r) { return r.installed || 0; })) || 1, h = "";
     T.rows.forEach(function (r) {
       var fc = "var(--s-" + r.group + ")", trkW = r.installed ? Math.max(0.6, 100 * r.installed / maxI) : 0;

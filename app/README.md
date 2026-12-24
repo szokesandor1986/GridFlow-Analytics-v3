@@ -1,8 +1,10 @@
-# GridFlow Analytics
+# EuroPhase – European Energy Intelligence
+
+> A v3 aktuális arculata EuroPhase. Az alábbi korábbi v2 fejlesztési jegyzetek történeti dokumentációk, nem a v3 futtatási útmutatója.
 
 > **Megjegyzés / Note.** Ez a fájl a modulok régebbi, magyar nyelvű leírása, részben a v2 idejéből (például a „javasolt név: v2” és a 20 percenkénti `update.yml` említése). A v3 aktuális, angol áttekintése a [gyökér README-ben](../README.md) van; ahol a kettő eltér, az az érvényes. *This file is the older Hungarian module-by-module description and partly predates v3. The current English overview is in the [root README](../README.md), which takes precedence.*
 
-> **Safety first. Power always.** Független, nem hivatalos, nem kereskedelmi elemzési és publikációs platform a magyar villamosenergia-rendszerről. Statikus oldal (GitHub Pages), az adatot ütemezett GitHub Actions futások gyűjtik; a böngészőben nincs titok és nincs külső kérés.
+> **European Energy Intelligence** Független, nem hivatalos, nem kereskedelmi elemzési és publikációs platform a magyar villamosenergia-rendszerről. Statikus oldal (GitHub Pages), az adatot ütemezett GitHub Actions futások gyűjtik; a böngészőben nincs titok és nincs külső kérés.
 
 Ez a repó (javasolt név: `GridFlow-Analytics-v2`) a korábbi két oldalcsalád egyesítése: a v2 térképei, az ábrák és a hozzáférhetőség, valamint a v1 szélessége (a Rendszerállapot, az Európai piac, az Időjárás és a Földgáz oldal). A v1 repó (`GridFlow-Analytics`) változatlan marad.
 
