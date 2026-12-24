@@ -895,7 +895,8 @@ ul.lim li{margin:3px 0}
     const demo = !!manifest.demo;
     $("meta").textContent = demo ? tr("Demóadat", "Demo data") :
       tr("Forrás: ENTSO-E történeti adattár", "Source: ENTSO-E historical archive");
-    const state = GF.state({demo, generatedUtc:manifest.generated_utc});
+    // A történeti adattár naponta frissül: ugyanaz a küszöb, mint a historikus adatok oldalán (nem a 3 órás alapérték).
+    const state = GF.state({demo, generatedUtc:manifest.generated_utc, staleHours:60});
     $("banners").innerHTML = demo ? '<div class="banner demo" role="status">' +
       tr("DEMÓADAT · Szintetikus idősorok.", "DEMO DATA · Synthetic time series.") + '</div>' :
       state.stale ? '<div class="banner warn" role="status">' +

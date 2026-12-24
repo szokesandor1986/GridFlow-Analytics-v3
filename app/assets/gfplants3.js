@@ -364,6 +364,7 @@
       spec.controls = base.controls.map(function (c) { var o = {}; for (var q in c) o[q] = c[q]; if (c.id === "pct") o.value = Math.max(c.min, Math.min(c.max, Math.round(100 * L.frac / (c.step || 1)) * (c.step || 1))); return o; });
     }
     spec.live = function () { return sceneLive(p, st, L, bl, kindBy[p.kind], kl); };
+    spec.live.localized = true;
     sceneBox.hidden = false; sceneBox.innerHTML = "";
     var tourHost = null;
     if (id === "wind" && root.GFTour) {
@@ -444,7 +445,7 @@
       var output = k.group ? (reported ? mwTxt(k.gen) + "<small>MW " + tr("termelés", "generation") + "</small>" : tr("Nincs adat", "No data")) :
         mwTxt(k.mapped) + "<small>MW " + tr("névleges", "nameplate") + "</small>";
       var capacity = k.group ? tr("Beépítve: ", "Installed: ") + (hasCapacity ? mwTxt(k.installed) + " MW" : tr("nincs adat", "no data")) :
-        k.n + tr(" erőmű a térképen", " mapped plants");
+        k.n + tr(" erőmű a térképen", k.n === 1 ? " mapped plant" : " mapped plants");
       return '<button type="button" class="pv-t pv-k-' + k.k + '" aria-pressed="true" data-k="' + k.k + '">' +
         '<span class="pn">' + symSvg(k.k, 6) + esc(translate(SHORT[k.k] || k.label)) + '</span>' +
         '<span class="pv">' + output + "</span>" +

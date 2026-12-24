@@ -7,8 +7,8 @@
   if (!T || !T.register) return;
   var nf = T.nf, tr = T.tr, clamp = T.clamp;
 
-  // ---------------------------------------------------------------- fizika (példagép: 1400 MW hő, 32 % bruttó hatásfok; a meglévő részletes sémával egyező nagyságrend)
-  var PTH0 = 1400, ETA = 0.32, PMIN = 30, MFLOW = 8800, CPW = 5300, TCOLD = 267, TSAT = 328, DH = 1830, QW = 25, TRIVER = 14, RHO = 1000, CW = 4186;
+  // ---------------------------------------------------------------- fizika (példagép: 1485 MW hő, 34 % bruttó hatásfok; a meglévő részletes sémával egyező nagyságrend)
+  var PTH0 = 1485, ETA = 0.34, PMIN = 30, MFLOW = 8800, CPW = 5300, TCOLD = 267, TSAT = 328, DH = 1830, QW = 25, TRIVER = 14, RHO = 1000, CW = 4186;
   var EFISS = 3.204e-11, NA = 6.022e23, MU235 = 0.235, DECAY0 = 0.065, DECAY1H = 0.01, DECAY1D = 0.005;
   T.nuclearPhysics = function (pct) {
     pct = clamp(+pct, 0, 100);
@@ -23,7 +23,7 @@
       decay0: DECAY0 * (off ? PTH0 * 0.3 : th), decay1h: DECAY1H * (off ? PTH0 * 0.3 : th), decay1d: DECAY1D * (off ? PTH0 * 0.3 : th)
     };
   };
-  function sci(x) {                                                                   // 4,4 · 10¹⁹ alakú szöveg, a nyelv számformátumával
+  function sci(x) {                                                                   // 4,6 · 10¹⁹ alakú szöveg, a nyelv számformátumával
     if (!(x > 0)) return "0";
     var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e);
     return nf(m, 1) + " · 10<sup>" + e + "</sup>";

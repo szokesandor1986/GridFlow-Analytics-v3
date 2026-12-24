@@ -64,4 +64,11 @@ const E = { hourly_ts: ts, generation: { gas: [1, 1, 1, 1, null, null], nuclear:
 ok(GF.lastDataTs(E) === ts[4], "a legkésőbbi nem üres óra a termelésből és a fogyasztásból");
 ok(GF.lastDataTs({ hourly_ts: ts, generation: { gas: [null, null, null, null, null, null] } }) === null, "csupa hiányzó érték: null");
 ok(GF.lastDataTs(null) === null, "hiányzó fájl: null");
+
+// a történeti adattár naponta frissül: a rá épülő oldalak nem maradhatnak a 3 órás alapküszöbön
+for (const page of ["forgotomeg.html", "stresszradar.html", "historikus.html"]) {
+  const html = fs.readFileSync(path.resolve(__dirname, "..", page), "utf8");
+  const calls = html.match(/GF\.state\(\{[^}]*\bman(ifest)?\.generated_utc[^}]*\}/g) || [];
+  ok(calls.length > 0 && calls.every((c) => /staleHours:\s*60\b/.test(c)), page + ": az adattár elavultsági küszöbe 60 óra");
+}
 console.log("\n" + n + " ellenőrzés rendben.");

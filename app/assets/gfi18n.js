@@ -2557,13 +2557,15 @@
     ["^További jelzések: (\\d+)\\.$", "Additional alerts: $1."],
   ].map(([p, v]) => [new RegExp(p), v]);
   patterns.push([/^Adatok táblázatban \((\d+) sorozat, (\d+) pont\)$/, "Data table ($1 series, $2 points)"]);
+  // angol egyes és többes szám a darabszámoknál: "1 plant", "2 plants"
+  const count = (n, word) => n + " " + word + (n === "1" ? "" : "s");
   patterns.push(
     [/^beépítve (.+) MW \(ENTSO-E\)$/, "Installed $1 MW (ENTSO-E)"],
-    [/^(\d+) erőmű a térképen$/, "$1 mapped plants"],
+    [/^(\d+) erőmű a térképen$/, (m, n) => count(n, "mapped plant")],
     [/^(.+) MW, közösségi adat, tájékoztató$/, "$1 MW, indicative community data"],
     [/^(.+)° É, (.+)° K$/, "$1° N, $2° E"],
     [/^nem térképezett: (.+)$/, "Unmapped: $1"],
-    [/^(.+) MW \((\d+) erőmű\)$/, "$1 MW ($2 plants)"],
+    [/^(.+) MW \((\d+) erőmű\)$/, (m, mw, n) => mw + " MW (" + count(n, "plant") + ")"],
   );
   const MONTHS = { január: "January", február: "February", március: "March", április: "April", május: "May", június: "June", július: "July", augusztus: "August", szeptember: "September", október: "October", november: "November", december: "December" };
   const MONTHS_SHORT = { "jan.": "Jan", "febr.": "Feb", "márc.": "Mar", "ápr.": "Apr", "máj.": "May", "jún.": "Jun", "júl.": "Jul", "aug.": "Aug", "szept.": "Sep", "okt.": "Oct", "nov.": "Nov", "dec.": "Dec" };
@@ -2709,10 +2711,10 @@
     [/^Nem közölt határ az egész időszakban: (.+)\. A nettó import ezek nélkül számított\.$/, (m, l) => "Border not reported during the whole period: " + l.split(", ").map(cn).join(", ") + ". Net import is calculated without them."],
     [/^Nincs elég adat a mixhez: (.+)\. Ahol egy csoportot a zóna nem jelent, ott a részaránya nem szerepel \(nem nulla\)\.$/, "Not enough data for the mix: $1. Where a zone does not report a group, its share is not shown (not zero)."],
     [/^Nem közölt adat: (.+)\.$/, (m, l) => "Not reported: " + l.replace(/hálózati kiesés/g, "network outage").replace(/szabályozási energia/g, "balancing energy").replace(/menetrend/g, "schedule")],
-    [new RegExp("^a HUPX REMIT-közlései szerint, (\\d+) közlés; az ENTSO-E (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), "according to HUPX REMIT notices, $1 notices; ENTSO-E reports $2 MW (partly the same, so they are not added together)"],
-    [new RegExp("^az ENTSO-E közlései szerint, (\\d+) közlés; a HUPX (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), "according to ENTSO-E notices, $1 notices; HUPX reports $2 MW (partly the same, so they are not added together)"],
-    [/^az ENTSO-E közlései szerint, (\d+) közlés$/, "according to ENTSO-E notices, $1 notices"],
-    [/^a HUPX REMIT-közlései szerint, (\d+) közlés$/, "according to HUPX REMIT notices, $1 notices"],
+    [new RegExp("^a HUPX REMIT-közlései szerint, (\\d+) közlés; az ENTSO-E (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), (m, n, mw) => "according to HUPX REMIT notices, " + count(n, "notice") + "; ENTSO-E reports " + mw + " MW (partly the same, so they are not added together)"],
+    [new RegExp("^az ENTSO-E közlései szerint, (\\d+) közlés; a HUPX (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), (m, n, mw) => "according to ENTSO-E notices, " + count(n, "notice") + "; HUPX reports " + mw + " MW (partly the same, so they are not added together)"],
+    [/^az ENTSO-E közlései szerint, (\d+) közlés$/, (m, n) => "according to ENTSO-E notices, " + count(n, "notice")],
+    [/^a HUPX REMIT-közlései szerint, (\d+) közlés$/, (m, n) => "according to HUPX REMIT notices, " + count(n, "notice")],
     [/^a fogyasztás százalékában, utolsó (\d+) hónap$/, "as a percentage of demand, last $1 months"],
     [/^a közölt napelemes termelés a fogyasztás %-ában, (\d{4})$/, "reported solar generation as % of demand, $1"],
     [/^a napenergia részaránya, (\d{4})$/, "solar share, $1"],
@@ -2759,7 +2761,7 @@
     [/^Szemléltető rajz, nem térkép\. A gépek forgása, a nap fénye és a füst a pillanatkép órájának termeléséhez igazodik(?: \((.+?)\))?; a százalék a közölt beépített teljesítményhez viszonyít; az animáció szemléltető, nem gépfordulatszám-mérés\. Hiányzó adatnál az elem szürke és áll\.$/,
       (m, date) => "Illustrative drawing, not a map. Machine rotation, sunlight and smoke reflect generation in the snapshot hour" + (date ? " (" + anyDate(date) + ")" : "") + "; the percentage is relative to reported installed capacity. Animation is illustrative, not a measurement of rotational speed. With missing data, equipment is grey and stationary."],
     [/^([\d.,\s]+) MW névleges, (\d+) akkumulátoros tároló$/, "$1 MW nameplate, $2 battery storage units"],
-    [/^([\d.,\s]+) \((\d+) erőmű\)$/, "$1 ($2 plants)"],
+    [/^([\d.,\s]+) \((\d+) erőmű\)$/, (m, v, n) => v + " (" + count(n, "plant") + ")"],
     [/^Az országos adat az ENTSO-E 14\.1\.A táblázatából jön, a térképi a közösségi OpenStreetMap-adatokból; a két forrás definíciója eltér, ezért a különbség tájékoztató\. A háztartási és kis napelemek jórészt nem szerepelnek a térképen\. Az ENTSO-E „egyéb” csoportjában \(([^)]+) MW\) túlnyomórészt gyűjtő \(szabályozási központ\) tételek vannak, ezeket nem tudjuk erőműhöz kötni\.$/,
       "National data are from ENTSO-E table 14.1.A and map data are from the community OpenStreetMap database. The definitions differ, so the difference is indicative. Most household and small solar installations are absent from the map. The ENTSO-E ‘other’ group ($1 MW) predominantly comprises aggregated (balancing centre) entries that cannot be matched to individual plants."],
     [/^Névtelen naperőmű \(OSM ([rw]\d+)\)(.*)$/, "Unnamed solar plant (OSM $1)$2"],
@@ -2767,16 +2769,16 @@
     [/^– ha a magyar nettó pozíció 100 MW-tal nő \(több export, kevesebb import\), az elem terhelése ([−+\d.,\s-]+) MW-tal változik a számított irányban\.$/,
       (m, n) => "– if the Hungarian net position increases by 100 MW (more exports, fewer imports), loading of the element changes by " + decimalEN(n) + " MW in the calculated direction."],
     [/^(?:(\d+) erőmű jele \(pulzáló gyűrű: közölt kiesés\))?(?: · )?(?:(\d+) határ korlátozása \(kiemelt vonal; a határ összes vezetéke\))?\. Vidd az egeret a jelre vagy a vonalra az adatokért; erőműre kattintva az erőműnézet nyílik\. A tervezett és a nem tervezett eltérő színű\.$/,
-      (m, p, b) => [p && p + " plant markers (pulsing ring: reported outage)", b && b + " restricted borders (highlighted lines: all lines at the border)"].filter(Boolean).join(" · ") + ". Hover over a marker or line for details; click a plant to open its view. Planned and unplanned outages use different colours."],
+      (m, p, b) => [p && count(p, "plant marker") + " (pulsing ring: reported outage)", b && count(b, "restricted border") + " (highlighted lines: all lines at the border)"].filter(Boolean).join(" · ") + ". Hover over a marker or line for details; click a plant to open its view. Planned and unplanned outages use different colours."],
     [/^(.+?) – (Atom|Földgáz|Szén, lignit|Biomassza, hulladék|Víz|Szél|Nap|Egyéb), (tervezett|nem tervezett|a tervezettség nincs megadva): (.+?), (.+?) – (.+?) \((ENTSO-E|HUPX)\)$/,
       (m, name, fuel, status, value, start, end, source) => t(name) + " – " + t(fuel) + ", " + t(status) + ": " + (value === "nincs MW-érték" ? t(value) : value.replace(/ MW nem elérhető$/, " MW unavailable")) + ", " + anyDate(start) + " – " + anyDate(t(end)) + " (" + source + ")"],
     [/^DEMO egység (\d+)(: .+)$/, "DEMO unit $1$2"],
     [/^Ez a rész most nem tölthető be \(([^)]+)\)\.$/, "This section cannot currently be loaded ($1)."],
     [/^Az ENTSO-E szerint Magyarország beépített termelői kapacitása (.+?) MW \(kapacitás, nem aktuális termelés\)\. Az ENTSO-E (\d+) egységet közöl egyedileg \(100 MW feletti egységek\)\. Ebből (.+?) MW névvel azonosítható erőmű, (.+?) MW-hoz van koordináta a nyílt nyilvántartásban \(ezt tudja a térkép elhelyezni\), (.+?) MW pedig gyűjtő vagy kódnevű tétel, amelyet nem tudunk egyedi erőműként azonosítani\.$/,
       "ENTSO-E reports $1 MW of installed generating capacity in Hungary (capacity, not current generation). ENTSO-E reports $2 individual units (units above 100 MW). Of these, $3 MW can be matched to named plants, $4 MW have coordinates in the open registry (and can be mapped), and $5 MW are aggregated or code-named entries that cannot be identified as individual plants."],
-    [/^(\d+) erőmű, ebből térképen: (\d+) \((.+?) MW\)$/, "$1 plants, of which $2 mapped ($3 MW)"],
+    [/^(\d+) erőmű, ebből térképen: (\d+) \((.+?) MW\)$/, (m, n, k, mw) => count(n, "plant") + ", of which " + k + " mapped (" + mw + " MW)"],
     [/^(.+?) MW azonosított erőműben$/, "$1 MW in identified plants"],
-    [/^az országos táblázat: (.+?) MW \(eltér\); (\d+) erőmű, térképen: (\d+) \((.+?) MW\)$/, "national table: $1 MW (different); $2 plants, $3 mapped ($4 MW)"],
+    [/^az országos táblázat: (.+?) MW \(eltér\); (\d+) erőmű, térképen: (\d+) \((.+?) MW\)$/, (m, a, n, k, mw) => "national table: " + a + " MW (different); " + count(n, "plant") + ", " + k + " mapped (" + mw + " MW)"],
     [/^(.+?) MW gyűjtő\/kódnevű tétel \((\d+)\), nem számítjuk bele$/, "$1 MW aggregated/code-named entries ($2), excluded"],
     [/^Az ENTSO-E blokkszintű adata (\d+) egységet tartalmaz \(100 MW feletti egységek\); ebből (\d+) párosítható a nyilvántartás erőműveihez\. A többi itt látható: az ENTSO-E-ben szerepelnek, de a nyilvántartásban nincs hozzájuk erőmű és koordináta, ezért nem kerülnek a térképre\.$/,
       "ENTSO-E unit-level data contain $1 units (above 100 MW); $2 can be matched to plants in the registry. The others are listed here: ENTSO-E reports them, but the registry has neither matching plants nor coordinates, so they are not mapped."],

@@ -223,8 +223,19 @@
   function reasonText(e) { return root.GFI18n?.language === "en" ? (e.reasonEn || root.GFI18n.t(e.reason)) : e.reason; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function mw(v) { return num(v) ? (Math.abs(v) < 10 && v % 1 ? NF1 : NF0).format(v) : "–"; }
-  function dt(t) { return isFinite(t) ? DH.format(new Date(t)) : "határozatlan ideig"; }
-  function dd(t) { return isFinite(t) ? DF.format(new Date(t)) : "nyitott"; }
+  var DFY = (root.GF?.dateFormatter?.({ timeZone: "Europe/Budapest", year: "numeric", month: "short", day: "numeric" }) || new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "short", day: "numeric" }));
+  var DHY = (root.GF?.dateFormatter?.({ timeZone: "Europe/Budapest", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) || new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }));
+  var YEAR = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Budapest", year: "numeric" });
+  // Időszak „eleje – vége” alakban. Ha valamelyik vége nem az idei évre esik, mindkettő évszámot kap
+  // (évszám nélkül egy 2024–2034-es közlés „dec. 11. – ápr. 1.” lenne). b === null: csak a kezdet.
+  O.range = function (a, b, withTime, now) {
+    var ref = YEAR.format(new Date(now == null ? Date.now() : now));
+    var other = [a, b].some(function (t) { return t !== null && isFinite(t) && YEAR.format(new Date(t)) !== ref; });
+    var f = withTime ? (other ? DHY : DH) : (other ? DFY : DF);
+    var one = function (t, open) { return isFinite(t) ? f.format(new Date(t)) : open; };
+    var from = one(a, withTime ? "határozatlan ideig" : "nyitott");
+    return b === null ? from : from + " – " + one(b, withTime ? "határozatlan ideig" : "nyitott");
+  };
   O.rel = function (t, now) {
     if (!isFinite(t)) return "a vége nem ismert";
     var h = (t - now) / 36e5;
@@ -259,7 +270,7 @@
   // A másik forrás közlései ugyanerről az erőműről. Legfeljebb két sor egyenként; több közlést forrásonként egy
   // összevont sorba teszünk (darabszám, MW-tartomány, időszak), a részletek lenyithatók. Az összegzést nem érinti.
   function alsoRow(a) {
-    return '<p class="ou-al"><span class="ou-so">' + esc(a.src) + "</span> ugyanerről az erőműről: " + (num(a.unavailMw) ? "<b>" + mw(a.unavailMw) + " MW</b> nem elérhető, " : "") + esc(dd(a.startMs)) + " – " + esc(dd(a.endMs)) + " (más bontásban közli, nem adjuk össze)</p>";
+    return '<p class="ou-al"><span class="ou-so">' + esc(a.src) + "</span> ugyanerről az erőműről: " + (num(a.unavailMw) ? "<b>" + mw(a.unavailMw) + " MW</b> nem elérhető, " : "") + esc(O.range(a.startMs, a.endMs)) + " (más bontásban közli, nem adjuk össze)</p>";
   }
   function alsoHtml(list) {
     if (list.length <= 2) return list.map(alsoRow).join("");
@@ -271,7 +282,7 @@
       var mws = g.map(function (a) { return a.unavailMw; }).filter(num), lo = mws.length ? Math.min.apply(null, mws) : null, hi = mws.length ? Math.max.apply(null, mws) : null;
       var t0 = Math.min.apply(null, g.map(function (a) { return a.startMs; })), t1 = Math.max.apply(null, g.map(function (a) { return isFinite(a.endMs) ? a.endMs : -Infinity; }));
       h += '<details class="ou-more"><summary><span class="ou-so">' + esc(src) + "</span> további " + g.length + " közlés ugyanerről az erőműről: " +
-        (mws.length ? "<b>" + (lo === hi ? mw(lo) : mw(lo) + "–" + mw(hi)) + " MW</b> nem elérhető, " : "") + esc(dd(t0)) + (isFinite(t1) ? " – " + esc(dd(t1)) : "") + " (más bontásban közli, nem adjuk össze)</summary>" +
+        (mws.length ? "<b>" + (lo === hi ? mw(lo) : mw(lo) + "–" + mw(hi)) + " MW</b> nem elérhető, " : "") + esc(O.range(t0, isFinite(t1) ? t1 : null)) + " (más bontásban közli, nem adjuk össze)</summary>" +
         g.map(alsoRow).join("") + "</details>";
     });
     return h;
@@ -285,7 +296,7 @@
     h += nm + '<span class="ou-f">' + fuelDot(e.fuel) + esc(FUEL[e.fuel]) + '</span><span class="ou-kd">' + esc(kindWord(e.planned)) + "</span></div>";
     if (un != null) h += '<div class="ou-bar" style="width:' + w + '%" role="img" aria-label="' + esc(mw(un) + " MW nem elérhető" + (nom != null ? " a(z) " + mw(nom) + " MW-ból" : "")) + '"><i class="ou-un" style="width:' + (pct == null ? 100 : pct) + '%"></i></div>';
     h += '<p class="ou-d">' + (un != null ? "<b>" + mw(un) + " MW</b> nem elérhető" + (nom != null && nom !== un ? " a(z) " + mw(nom) + " MW-ból" : "") : "a közlés nem ad meg MW-értéket") +
-      " · " + esc(dd(e.startMs)) + " – " + esc(dd(e.endMs)) + ", " + esc(O.rel(e.endMs, now)) + ' · <span class="ou-so">' + esc(e.src) + "</span>" + (e.n > 1 ? ' <span class="ou-mg">' + e.n + " közlés összevonva</span>" : "") + "</p>";
+      " · " + esc(O.range(e.startMs, e.endMs, false, now)) + ", " + esc(O.rel(e.endMs, now)) + ' · <span class="ou-so">' + esc(e.src) + "</span>" + (e.n > 1 ? ' <span class="ou-mg">' + e.n + " közlés összevonva</span>" : "") + "</p>";
     h += alsoHtml(e.also || []);
     if (e.reason) h += '<p class="ou-rs">Ok (a közlés szerint): ' + esc(reasonText(e)) + "</p>";
     return h + "</li>";
@@ -305,7 +316,7 @@
     }
     rows.forEach(function (e, i) {
       var y = PT + i * RH, x1 = X(e.startMs), x2 = Math.max(x1 + 3, X(isFinite(e.endMs) ? e.endMs : t1)), c = e.planned === false ? "var(--c2)" : e.planned === true ? "url(#ouHp)" : "var(--muted)";
-      var tip = e.label + " – " + FUEL[e.fuel] + ", " + kindWord(e.planned) + ": " + (num(e.unavailMw) ? mw(e.unavailMw) + " MW nem elérhető" : "nincs MW-érték") + ", " + dt(e.startMs) + " – " + dt(e.endMs) + " (" + e.src + ")";
+      var tip = e.label + " – " + FUEL[e.fuel] + ", " + kindWord(e.planned) + ": " + (num(e.unavailMw) ? mw(e.unavailMw) + " MW nem elérhető" : "nincs MW-érték") + ", " + O.range(e.startMs, e.endMs, true, now) + " (" + e.src + ")";
       s += '<g class="ou-row" tabindex="0" data-i="' + i + '" role="group" aria-label="' + esc(tip) + '"><title>' + esc(tip) + "</title>";
       s += '<rect class="ou-hit" x="0" y="' + y + '" width="' + W + '" height="' + RH + '"/>';
       var nm = e.label.length > 30 ? e.label.slice(0, 29) + "…" : e.label;
@@ -328,7 +339,7 @@
     var h = '<h4 class="ou-h4">Határkeresztező vezetékek: bejelentett korlátozások</h4><ul class="ou-tx">';
     act.forEach(function (e) {
       h += '<li class="' + cls(e.planned) + '"><b>' + esc(e.from + " → " + e.to) + '</b> <span class="ou-kd">' + esc(kindWord(e.planned)) + "</span> " +
-        (e.state === "active" ? '<span class="ou-now-t">most érvényes</span> ' : "<span>közelgő</span> ") + esc(dt(e.startMs)) + " – " + esc(dt(e.endMs)) +
+        (e.state === "active" ? '<span class="ou-now-t">most érvényes</span> ' : "<span>közelgő</span> ") + esc(O.range(e.startMs, e.endMs, true)) +
         (num(e.availMw) ? ", a közölt rendelkezésre álló kapacitás <b>" + mw(e.availMw) + " MW</b>" : "") + ' · <span class="ou-so">ENTSO-E</span></li>';
     });
     return h + "</ul>";
@@ -352,7 +363,7 @@
     map.setPlants(pl, { onSelect: function (id) { if (S.onSelectPlant) S.onSelectPlant(id); }, tipHTML: function (p) {
       var evs = (X.bp[p.id] || []).filter(function (e) { return e.state === "active"; }), h = "<b>" + esc(p.name) + "</b>";
       h += '<span class="t2">' + (num(p.mw) ? "névleges kb. " + NF0.format(p.mw) + " MW · " : "") + esc(O.markerText(p.out)) + "</span>";
-      evs.slice(0, 3).forEach(function (e) { h += '<span class="t2">' + esc(e.src) + ": " + (num(e.unavailMw) ? NF0.format(e.unavailMw) + " MW, " : "") + esc(dd(e.startMs)) + " – " + esc(dd(e.endMs)) + "</span>"; });
+      evs.slice(0, 3).forEach(function (e) { h += '<span class="t2">' + esc(e.src) + ": " + (num(e.unavailMw) ? NF0.format(e.unavailMw) + " MW, " : "") + esc(O.range(e.startMs, e.endMs)) + "</span>"; });
       return h + '<span class="t3">kattintásra az erőműnézet</span>';
     } });
     var nTx = Object.keys(X.tg).length;
@@ -372,7 +383,7 @@
         var h = "<b>" + esc(it.kv) + " kV határkeresztező vezeték, " + esc(nm) + "</b>";
         it.evs.slice(0, 4).forEach(function (e) {
           h += '<span class="t2">' + esc(e.from + " → " + e.to) + ": " + esc(kindWord(e.planned)) + ", " + (e.state === "active" ? "most érvényes" : "közelgő") + (num(e.availMw) ? ", rendelkezésre álló " + NF0.format(e.availMw) + " MW" : "") + "</span>" +
-            '<span class="t3">' + esc(dt(e.startMs)) + " – " + esc(dt(e.endMs)) + "</span>";
+            '<span class="t3">' + esc(O.range(e.startMs, e.endMs, true)) + "</span>";
         });
         return h + '<span class="t3">A közlés a határra szól, nem egy vezetékre: a határ ' + it.n + " vezetékét emeljük ki.</span>";
       } });
@@ -433,7 +444,7 @@
         h += '<li class="' + cls(e.planned) + '"><div class="ou-gh"><span>' + esc(e.what) + '</span><span class="ou-kd">' + esc(kindWord(e.planned)) + (e.state === "active" ? ", most érvényes" : ", közelgő") + "</span></div>";
         if (pct != null) h += '<div class="ou-bar" role="img" aria-label="' + esc(NF1.format(e.unavailable) + " " + unitLab(e.unit) + " nem elérhető a " + NF1.format(e.installed) + " " + unitLab(e.unit) + "-ból") + '"><i class="ou-un" style="width:' + pct + '%"></i></div>';
         h += '<p class="ou-d">' + (e.unavailable != null ? "<b>" + NF1.format(e.unavailable) + " " + esc(unitLab(e.unit)) + "</b> nem elérhető" + (e.installed != null ? " a(z) " + NF1.format(e.installed) + " " + esc(unitLab(e.unit)) + "-ból" : "") : "a közlés nem ad meg mennyiséget") +
-          " · " + esc(dd(e.startMs)) + " – " + esc(dd(e.endMs)) + (e.reason ? " · Ok: " + esc(reasonText(e)) : "") + "</p></li>";
+          " · " + esc(O.range(e.startMs, e.endMs)) + (e.reason ? " · Ok: " + esc(reasonText(e)) : "") + "</p></li>";
       });
       h += "</ul></section>";
     });
