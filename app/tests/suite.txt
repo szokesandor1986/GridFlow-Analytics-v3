@@ -89,6 +89,7 @@ offline   tests/test_gfiso_parameters.js
 offline   tests/test_map_replay.js
 offline   tests/test_gfnetsearch.js
 offline   tests/test_i18n_realdata.js
+offline   tests/test_i18n_audit.js
 offline   tests/test_language_coverage.js
 # --- offline: korábban nem futtatott (CI csak a .js-eket futtatta); 10/H-ban felvéve, mind zöld
 offline   tests/test_a11y_table_language.js

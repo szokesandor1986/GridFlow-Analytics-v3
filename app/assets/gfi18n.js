@@ -2468,6 +2468,20 @@
     "csak kb. egy hétnyi órát tart, ebből nem állapítható meg megbízhatóan, mi szokatlan. Hosszabb, óránkénti összehasonlító sorral pótolható.": "covers only about one week of hours, from which it cannot be reliably determined what is unusual. It can be supplemented with a longer hourly comparison series.",
     "Forrás: ENTSO-E 17.1.I (havi, a magyar szabályozási zónára, a közölt pénznemben: HUF). A kiadás a tartalékok beszerzésének és az aktivált szabályozási energiának a költsége; a nettó bevétel az eltérések elszámolásából keletkezik. A közlési határidő legfeljebb a hónapot követő három hónap, ezért az utolsó hónapok hiányozhatnak, és az előzetes értékek később módosulhatnak. A nettó költség saját számítás: kiadás mínusz nettó bevétel.": "Source: ENTSO-E 17.1.I (monthly, for the Hungarian control area, in the published currency: HUF). Expenditure is the cost of procuring reserves and of activated balancing energy; net revenue arises from the settlement of imbalances. The publication deadline is up to three months after the month, so the latest months may be missing and provisional values may be revised later. Net cost is our own calculation: expenditure minus net revenue.",
     "Forrás: HUPX Inside Information Platform (REMIT), a közölt egységben (átváltás nélkül); a GWh a tároló munkagáz-kapacitására, az MCM/nap (millió m³ naponta) a besajtolási és kitermelési teljesítményre vonatkozik.": "Source: HUPX Inside Information Platform (REMIT), in the published unit (without conversion); GWh refers to the working-gas capacity of the storage, MCM/day (million m³ per day) to the injection and withdrawal capacity.",
+    // 2026-12-24 nyelvi audit (teszt: tests/test_i18n_audit.js)
+    "Elavult adat.": "Stale data.",
+    "Csúszik a gyűjtés.": "Collection is delayed.",
+    "Adat:": "Data:",
+    "Utolsó, MW": "Latest, MW",
+    "Fogyasztás, nap- és szélerőművi termelés, maradék terhelés (MW)": "Demand, solar and wind generation, residual load (MW)",
+    "A rendszerirányítók és az erőművek közzétett kiesési bejelentései. A sáv hossza a kiesés időtartama, a szöveg a rendelkezésre álló teljesítményt mutatja.":
+      "Outage notices published by system operators and power plants. The bar length is the duration of the outage; the text shows the available capacity.",
+    "Végigvezetve: mi történik, ha kiesik egy blokk?": "Guided walk-through: what happens when a unit trips?",
+    "Nyolc lépésben a forgórészektől a frekvenciamérőig. A számok a kiválasztott terület legutóbbi érvényes órájának becslésére épülnek; a csúszkával a kiesett teljesítmény állítható.":
+      "Eight steps from the rotating masses to the frequency meter. The numbers are based on the estimate for the latest valid hour of the selected area; the slider sets the lost power.",
+    "A magyar day-ahead felár zónánként, utolsó 12 hónap": "Hungarian day-ahead price premium by zone, last 12 months",
+    "A magyar day-ahead felár zónánként, utolsó 12 hónap (€/MWh)": "Hungarian day-ahead price premium by zone, last 12 months (€/MWh)",
+    "Magyar felár (magyar mínusz zóna)": "Hungarian premium (Hungary minus zone)",
   });
   const originals = new WeakMap(),
     attrs = new WeakMap();
@@ -2839,6 +2853,8 @@
       .replace(/1 órán belül véget ér/g, "ends within 1 hour")
       .replace(/véget ért/g, "ended");
     const errorText = (s) => s
+      .replace(/(^|; )áramlás ([A-Z0-9_]+)->([A-Z0-9_]+):/g, "$1flow $2→$3:")
+      .replace(/(^|; )ár ([A-Z0-9_]+):/g, "$1price $2:")
       .replace(/időkeret \((\d+) s\) lejárt, kihagyott lekérdezések: (\d+)/g, "time limit ($1 s) reached, queries skipped: $2")
       .replace(/az időkeret lejárt, kihagyott kérések: (\d+)/g, "time limit reached, requests skipped: $1");
     patterns.unshift(
@@ -2907,6 +2923,45 @@
     patterns.push(
       [re("(.+) \\(" + N + " (perce|órája)\\)"), (m, x, n, unit) => x + " (" + n + age(unit) + " ago)"],
       [/^(.+) – (friss|késik|régi|nincs adat)$/, (m, name, state) => stationLabel(name) + " – " + { friss: "fresh", "késik": "late", "régi": "old", "nincs adat": "no data" }[state]],
+    );
+  }
+  // 2026-12-24 nyelvi audit: az angol nézetben valós adattal magyarul maradt szövegek. Teszt: tests/test_i18n_audit.js.
+  {
+    const N = "([+−\\-]?\\d[\\d.,\\u00a0\\u202f]*)";
+    const re = (s) => new RegExp("^" + s + "$");
+    const age = (unit) => (unit === "perce" ? " min" : " h");
+    const WHAT = {
+      "Az OVF-adat": "The OVF data", "A havi adatok": "The monthly data", "Az egységszintű adatok": "The unit-level data",
+      "Az európai ár-pillanatkép": "The European price snapshot", "A figyelő adatai": "The watch data",
+      "A rendszerkép adatai": "The system overview data", "Az adatgyűjtés": "Data collection", "A történeti adattár": "The historical archive",
+      "Az élő értékek": "The live values", "A rendszerábra adatai": "The system diagram data",
+    };
+    patterns.unshift(
+      [re("(.+) utoljára " + N + " (perce|órája) frissült, az értékek nem a legfrissebb állapotot mutatják\\."),
+        (m, what, n, unit) => (WHAT[what] || "The data") + ": last updated " + n + age(unit) + " ago; the values do not show the latest state."],
+      [re("Az adatfájl " + N + " (perce|órája) frissült, pedig kb\\. 20 percenként kellene; az ütemezett futások késnek vagy kimaradtak, ezért az értékek régebbiek a szokásosnál\\."),
+        (m, n, unit) => "The data file was updated " + n + age(unit) + " ago, although it should be refreshed about every 20 minutes; scheduled runs are delayed or were skipped, so the values are older than usual."],
+      [re("A legutóbbi közölt adat (.+?) kezdetű órára vonatkozik; a gyűjtéskor az óra vége már " + N + " (perce|órája) volt, tehát a forrás \\(az ENTSO-E vagy a rendszerirányító jelentése\\) késik(?:\\. Az adatfájl " + N + " (perce|órája) frissült)?; az értékek nem a mostani állapotot mutatják\\."),
+        (m, when, n, unit, n2, unit2) => "The latest published data refer to the hour starting " + anyDate(when) + "; at collection time that hour had ended " + n + age(unit) + " earlier, so the source (ENTSO-E or the system operator report) is late" + (n2 ? ". The data file was updated " + n2 + age(unit2) + " ago" : "") + "; the values do not show the current state."],
+      [/^Még nincs: (.+)\. Az érintett részek üresen maradnak, nem nullát mutatnak\.$/,
+        (m, list) => "Not yet available: " + list.split(", ").map((x) => t(x)).join(", ") + ". The affected parts stay empty; they do not show zero."],
+      [re("\\(az óra vége " + N + " órája volt\\)"), "(the hour ended $1 hours ago)"],
+      [re("(hiány|többlet) ≈ " + N + " MW( az 50 Hz-hez, az egész európai szinkronrendszerre \\(nem csak Magyarországra\\))?"),
+        (m, kind, n, tail) => (kind === "hiány" ? "deficit" : "surplus") + " ≈ " + n + " MW" + (tail ? " relative to 50 Hz, for the whole European synchronous area (not only Hungary)" : "")],
+      [/^(előzetes, |határkeresztező mért áramlásokból, )?(\d+) (órával ezelőtti|napja nem frissült)$/,
+        (m, p, n, unit) => ({ "előzetes, ": "preliminary, ", "határkeresztező mért áramlásokból, ": "from measured cross-border flows, " }[p] || "") + (unit === "órával ezelőtti" ? n + " hours ago" : "not updated for " + n + " days")],
+      [/^(.*) · nem tervezett( \| .*)?$/, (m, a, b) => a + " · unplanned" + (b || "")],
+      [re("Az utolsó 12 lezárt hónapban a magyar day-ahead átlagár " + N + " €/MWh volt; a vizsgált (\\d+) zóna közül (\\d+)-b[ae]n volt olcsóbb a villamos energia\\."),
+        "Over the last 12 closed months the Hungarian day-ahead average price was $1 €/MWh; electricity was cheaper in $3 of the $2 zones examined."],
+      [re("Az utolsó 12 lezárt hónapban " + N + " órában volt negatív a magyar day-ahead ár\\. Az elemzés a 12 hónapos energiamérleget és a napelemes termelés összefüggését mutatja\\."),
+        "The Hungarian day-ahead price was negative in $1 hours over the last 12 closed months. The analysis shows the 12-month energy balance and how solar generation relates to it."],
+      [re("A közölt mértékegység \\(„(.+)”\\) nem ismert, ezért az értékeket nem váltjuk át és nem vetjük össze\\."),
+        (m, u) => "The reported unit (“" + (u === "nincs" ? "none" : u) + "”) is not recognised, so the values are neither converted nor compared."],
+    );
+    // a pontosabb minták után
+    patterns.push(
+      [re(N + " óra"), "$1 hours"],
+      [/^(.+) \(számított, OVF\)$/, "$1 (calculated, OVF)"],
     );
   }
   const known = (k) => Object.hasOwn(en, k) || patterns.some(([p]) => p.test(k));
@@ -2991,6 +3046,7 @@
   window.GFI18n = {
     t,
     locale,
+    country: (name) => (lang === "en" ? auditCountry(name) : name),
     get language() {
       return lang;
     },
