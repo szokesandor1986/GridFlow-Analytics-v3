@@ -45,7 +45,7 @@
   }
 
   G.verdict = function (r) {
-    if (!r) return tr("A villamos és a hőhatásfok összege nem lehet 100 % felett.", "Electrical plus heat efficiency cannot exceed 100%.");
+    if (!r) return tr("A villamos és a hőhatásfok együtt 0-nál nagyobb, és legfeljebb 100 % lehet.", "Electrical plus heat efficiency must be above 0 and at most 100%.");
     if (r.pes >= 10) return tr("Eléri a nagy hatásfokú kapcsolt termelés 10 %-os megtakarítási küszöbét.", "Meets the 10% savings threshold for high-efficiency cogeneration.");
     if (r.pes > 0) return tr("Van megtakarítás, de 10 % alatti: az irányelv szerint ez csak kis- és mikroegységnél lehet nagy hatásfokú.", "There are savings below 10%: under the directive only small and micro units may still qualify.");
     return tr("Nincs primerenergia-megtakarítás a külön termeléshez képest.", "No primary energy savings compared with separate production.");
