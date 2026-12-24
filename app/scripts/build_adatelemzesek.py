@@ -19,6 +19,7 @@ HEAD = """<!doctype html>
 <script src="../assets/gfquality.js"></script>
 <script src="../assets/gfan.js"></script>
 <script src="../assets/gfchart.js" defer></script>
+<script src="../assets/gfi18n.js" defer></script>
 %(extra)s</head>
 <body data-root="../" data-section="elemzesek" data-page="adatelemzesek/%(file)s">
 %(nav)s

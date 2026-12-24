@@ -78,6 +78,11 @@
     tg.addEventListener("click", function () { var o = tg.getAttribute("aria-expanded") === "true"; tg.setAttribute("aria-expanded", String(!o)); menu.classList.toggle("open", !o); });
     menu.addEventListener("keydown", function (e) { if (e.key === "Escape") { tg.setAttribute("aria-expanded", "false"); menu.classList.remove("open"); tg.focus(); } });
     themeButton(h.querySelector(".gftools"));
+    // Nyelvváltó csak ott, ahol a szótár is betöltődik (közvetlenül megnyitott elemző oldalak, adatok.html); a gfi18n.js köti be.
+    if (document.querySelector('script[src$="gfi18n.js"]')) {
+      var lb = document.createElement("button"); lb.type = "button"; lb.className = "themebtn"; lb.id = "gfLangBtn"; lb.textContent = "EN";
+      h.querySelector(".gftools").appendChild(lb);
+    }
     if (sec === "adatok" && page !== "adatok.html") {
       var cur = DATA.filter(function (m) { return m.href === page || (m.also && m.also.indexOf(page) >= 0); })[0] || null;
       var cr = document.createElement("nav"); cr.className = "crumb"; cr.setAttribute("aria-label", "Adatok");

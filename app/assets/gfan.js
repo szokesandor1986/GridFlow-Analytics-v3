@@ -194,6 +194,7 @@
   };
   // Időszak + frissesség + minőségjelzés fejléc. o: {period, through, source, kinds:[...]}
   A.meta = function (host, o) {
+    if (window.GFChart) window.GFChart.asOf = o.through || null;          // az ábrák letöltött képén ez az adatállás
     var chips = (o.kinds || []).map(function (k) { return GFQ.chipHTML(k, "", ""); }).join(" ");
     host.innerHTML = '<span>Időszak: <b>' + esc(o.period) + "</b></span><span>Adatok állása: <b>" + esc(o.through ? A.monthLong(o.through) : "nincs adat") + "</b>" + (o.partialNote ? " · " + esc(o.partialNote) : "") + "</span><span>Forrás: " + esc(o.source) + "</span>" + (chips ? '<span class="an-chips">' + chips + "</span>" : "");
   };

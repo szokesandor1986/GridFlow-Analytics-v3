@@ -29,6 +29,7 @@ import os
 import socketserver
 import sys
 import threading
+import xml.etree.ElementTree as ET
 
 try:
     from playwright.sync_api import sync_playwright
@@ -1061,6 +1062,17 @@ def test_adatelemzesek(browser, base):
                 check(pg.evaluate("document.querySelectorAll('#mSk svg .sk-bar').length") >= 8, "%s: az energiamérleg Sankey-diagramja sávokat rajzol" % tag)
                 check(pg.evaluate("document.querySelectorAll('#mTbl tbody tr').length") >= 9, "%s: az energiamérleg táblázata minden tételt felsorol" % tag)
                 check(pg.evaluate("document.querySelectorAll('#mSc svg circle').length") >= 12 and pg.evaluate("document.querySelectorAll('#mSc svg text[aria-hidden=true]').length") >= 2, "%s: a napelemes termelés és negatív árak szórásdiagramja pontokat és feliratokat rajzol" % tag)
+            # publikálható ábra: minden GFChart-ábrához tartozik SVG-letöltés, és a kép önmagában is olvasható
+            btns = pg.locator(".chart button[aria-label^='SVG letöltése']")
+            check(btns.count() >= charts, "%s: az ábrák letölthetők (%d gomb)" % (tag, btns.count()))
+            if label == "asztali":
+                for i in range(btns.count()):
+                    with pg.expect_download() as got:
+                        btns.nth(i).click()
+                    raw = got.value.path().read_bytes()
+                    root = ET.fromstring(raw)
+                    check(root.tag.endswith("svg") and b"var(--" not in raw and b"DEMO" in raw and not re.search(rb">\s*(NaN|undefined|null)\b", raw),
+                          "%s: a(z) %d. letöltött ábra önálló, DEMO-jelölt SVG" % (tag, i + 1))
             check(not errs, "%s: nincs JS-hiba %s" % (tag, errs[:2]))
             pg.close()
     # history.json nélkül érthető üzenet
@@ -1072,6 +1084,44 @@ def test_adatelemzesek(browser, base):
         pg.goto("%s/adatelemzesek/%s.html?demo=1&modul=1" % (base, name)); pg.wait_for_timeout(2500)
         check("nem érhető el" in pg.evaluate("document.getElementById('body').innerText") and not errs, "Elemzés %s / history.json nélkül: érthető üzenet, nincs JS-hiba %s" % (name, errs[:2]))
         pg.close()
+    # a főoldalon belül megnyitott elemzés (nincs main.an) ábráihoz is jár SVG-letöltés, mindkét nyelven
+    for lang, button, stamp in (("hu", "SVG letöltése", "Adatok állása"), ("en", "Download SVG", "Data through")):
+        errs = []
+        pg = browser.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
+        pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
+        pg.goto("%s/index.html?demo=1&lang=%s#elemzesek" % (base, lang))
+        link = pg.locator('a[href*="adatelemzesek/arak-europaban.html"]').first
+        link.wait_for(state="attached", timeout=30000)
+        link.evaluate("a => a.click()")
+        btns = pg.locator(".an-inline .chart button", has_text="SVG")
+        try:
+            btns.nth(2).wait_for(state="attached", timeout=20000)
+        except Exception:                                      # a hiányt az ellenőrzés jelzi
+            pass
+        texts = btns.all_inner_texts()
+        svg = ""
+        if texts:
+            with pg.expect_download() as got:
+                btns.first.evaluate("b => b.click()")
+            svg = got.value.path().read_text(encoding="utf-8")
+        check(texts == [button] * 3 and stamp in svg and not errs, "Elemzés a főoldalon belül / %s: három letöltés, lefordított felirattal %s %s" % (lang, texts, errs[:2]))
+        pg.close()
+    # a saját rajzú energiamérleg-ábra (Sankey) is letölthető, a sávok saját színével (nem a lap CSS-ére utalva)
+    pg = browser.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
+    pg.goto("%s/adatelemzesek/energiamerleg-es-nap.html?demo=1&modul=1" % base)
+    svg = ""
+    btn = pg.locator("#mSk button", has_text="SVG")
+    try:
+        btn.wait_for(state="attached", timeout=20000)
+        with pg.expect_download() as got:
+            btn.evaluate("b => b.click()")
+        svg = got.value.path().read_text(encoding="utf-8")
+        ET.fromstring(svg)
+    except Exception as e:                                     # a hiányt az ellenőrzés jelzi
+        svg = svg or str(e)[:120]
+    check(svg.startswith("<svg") and svg.count("<rect") >= 9 and "var(--" not in svg and "DEMO" in svg and not re.search(r"\b(NaN|undefined|null)\b", svg),
+          "Energiamérleg: a Sankey-ábra letölthető, önálló SVG (%d sáv)" % svg.count("<rect"))
+    pg.close()
 
 
 def test_merleg_hianyos_hatar(browser, base):
