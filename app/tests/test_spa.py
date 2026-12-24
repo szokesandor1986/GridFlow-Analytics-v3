@@ -185,10 +185,19 @@ def main():
         nfl = pg.evaluate("document.querySelectorAll('#europa #fmChart .fmchev').length")
         check(nfl >= 10, "Európa: az áramlási térkép nyilain végigfutó nyílhegyek mutatják az irányt (%d nyílhegy)" % nfl)
         nl0 = pg.evaluate("document.querySelectorAll('#europa #fmChart text.fmlab').length")
-        mv = pg.evaluate("(()=>{const e=[...document.querySelectorAll('#europa #fmChart .fmchev')].slice(0,6);return e.map(x=>x.getAttribute('transform')).join('|')})()")
+        chev = "(()=>{const e=[...document.querySelectorAll('#europa #fmChart .fmchev')].slice(0,6);return e.map(x=>x.getAttribute('transform')).join('|')})()"
+        # a térkép a fejezet tetejétől ~3800 px-re van: képernyőn kívül a nyílhegyek szándékosan állnak, ezért előbb odagörgetünk
+        pg.mouse.wheel(0, 200); pg.wait_for_timeout(200)     # a felhasználó görgetése: az oldal ekkor nem húzza vissza a fejezet tetejét
+        pg.evaluate("document.querySelector('#europa #fmChart').scrollIntoView({block:'center',behavior:'instant'})"); pg.wait_for_timeout(600)
+        mv = pg.evaluate(chev)
         pg.wait_for_timeout(600)
-        mv2 = pg.evaluate("(()=>{const e=[...document.querySelectorAll('#europa #fmChart .fmchev')].slice(0,6);return e.map(x=>x.getAttribute('transform')).join('|')})()")
+        mv2 = pg.evaluate(chev)
         check(mv != mv2 or pg.locator("#europa #fm-move").is_disabled(), "Európa: a nyílhegyek mozognak (kivéve, ha a mozgás ki van kapcsolva)")
+        pg.evaluate("document.getElementById('europa').scrollIntoView({behavior:'instant'})"); pg.wait_for_timeout(600)
+        hidden_far = pg.evaluate("document.querySelector('#europa #fmChart').getBoundingClientRect().top > innerHeight")
+        mv = pg.evaluate(chev)
+        pg.wait_for_timeout(600)
+        check(hidden_far and mv == pg.evaluate(chev), "Európa: a képernyőn kívüli térkép nyílhegyei állnak")
         check(nl0 >= 5, "Európa: az értékcímkék alapból látszanak (%d)" % nl0)
         pg.locator("#europa #fm-vals").click()
         check(pg.evaluate("document.querySelectorAll('#europa #fmChart text.fmlab').length") == 0 and pg.locator("#europa #fm-vals").get_attribute("aria-pressed") == "false", "Európa: az Értékek kapcsolóval a címkék elrejthetők")
