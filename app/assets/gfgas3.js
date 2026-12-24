@@ -638,14 +638,18 @@
   };
   G.mountBalance = function (card) {
     if (!card) return;
-    var demo = /[?&]demo\b/.test(location.search), data = null;
+    var demo = /[?&]demo\b/.test(location.search), data = null, last = 0;
     function draw() {
       if (!data) return;
-      card.innerHTML = G.balanceHtml(data, (card.clientWidth || 680) - 40);
-      card.style.display = card.innerHTML ? "" : "none";
+      card.style.display = "";   // előbb látszódjon: a rejtett kártya szélessége 0, és a diagram felirata apró lenne
+      last = card.clientWidth;
+      var cs = root.getComputedStyle(card), inner = last - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      card.innerHTML = G.balanceHtml(data, last ? inner : 640);
+      if (!card.innerHTML) card.style.display = "none";
     }
     card.setAttribute("data-i18n-ignore", "");
     document.addEventListener("gf-language", draw);
+    if (root.ResizeObserver) new root.ResizeObserver(function () { if (data && Math.abs(card.clientWidth - last) > 2) draw(); }).observe(card);
     GF.getJson(demo ? "demo-gazmerleg.json" : "gazmerleg.json").then(function (d) { data = d; draw(); }).catch(function () { });   // amíg nincs adat, a kártya rejtve marad
   };
 
