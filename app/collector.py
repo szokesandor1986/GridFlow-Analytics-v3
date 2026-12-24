@@ -427,7 +427,8 @@ def collect(client, now=None, hours=48, budget_s=240, workers=8, price_days=60, 
         old = previous_series(previous, "hourly_ts", old_border.get(field), idx)
         if old is not None:
             frame[code] = old
-            held[f"{code} {direction}"] = {"from_utc": previous.get("generated_utc"), "hours": int(old.notna().sum())}
+            first = (previous.get("held") or {}).get(f"{code} {direction}", {}).get("from_utc")    # az eredeti lekérés ideje marad
+            held[f"{code} {direction}"] = {"from_utc": first or previous.get("generated_utc"), "hours": int(old.notna().sum())}
         unknown[code] |= frame[code].isna()
     imp_df, exp_df = imp_df.mask(unknown), exp_df.mask(unknown)
 
@@ -1109,7 +1110,7 @@ def collect_europe(client, now=None, budget_s=120, workers=8, previous=None):
             old = next((p for p in (previous or {}).get("flows", []) if (p.get("a"), p.get("b")) == (a, b)), {})
             net = previous_series(previous, "flow_ts", old.get("mw"), f_idx)
             if net is not None:
-                pairs.append({"a": a, "b": b, "mw": to_list(net), "held_from_utc": previous.get("generated_utc")})
+                pairs.append({"a": a, "b": b, "mw": to_list(net), "held_from_utc": old.get("held_from_utc") or previous.get("generated_utc")})
             continue
         if ab is None and ba is None:
             continue

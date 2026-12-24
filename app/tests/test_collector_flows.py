@@ -88,4 +88,10 @@ kept = next(p for p in eu["flows"] if (p["a"], p["b"]) == pair)
 old = next(p for p in prev_eu["flows"] if (p["a"], p["b"]) == pair)
 check(kept["mw"] == old["mw"] and kept["held_from_utc"] == prev_eu["generated_utc"], "az előző nettó marad, forrásidővel")
 
+# több egymás utáni hibás futás: a megőrzött érték az eredeti lekérés idejét viseli, nem az utolsó futásét
+third = run(Client(fail=[(col.HOME, "AT")]), previous=later, now=NOW + pd.Timedelta(hours=2))
+check(third["held"]["AT export"]["from_utc"] == full["generated_utc"], "láncban az eredeti forrásidő")
+eu3 = col.collect_europe(Client(fail=[pair]), now=NOW + pd.Timedelta(hours=1), budget_s=60, workers=8, previous=eu)
+check(next(p for p in eu3["flows"] if (p["a"], p["b"]) == pair)["held_from_utc"] == prev_eu["generated_utc"], "európai lánc: eredeti forrásidő")
+
 print(f"test_collector_flows: {CHECKS} ellenőrzés OK")
