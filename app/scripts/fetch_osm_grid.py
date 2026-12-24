@@ -13,7 +13,7 @@ MIRRORS = [
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ]
-UA = "GridFlow-Analytics/2 (https://github.com/szokesandor1986/GridFlow-Analytics-v2; static map build)"
+UA = "GridFlow-Analytics/3 (https://github.com/szokesandor1986/GridFlow-Analytics-v3; static map build)"
 
 Q_LINES = """[out:json][timeout:180];
 area["ISO3166-1"="HU"][admin_level=2]->.a;

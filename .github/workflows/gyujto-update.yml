@@ -1,5 +1,5 @@
-# A v3 saját adatgyűjtője (a v2 main 464ec4e workflow-jának másolata, a v3-hoz igazítva).
-# A v3 ÉLES adatfrissítője és közzététele (2026-12-20 óta; a v2 helyét veszi át). Kapcsoló: a munka csak akkor fut, ha a tár változói
+# A v3 saját adatgyűjtője.
+# A v3 ÉLES adatfrissítője és közzététele (2026-12-20 óta). Kapcsoló: a munka csak akkor fut, ha a tár változói
 # között GF_COLLECT_ENABLED = true; ha ezt kikapcsolod (vagy hamisra állítod), a gyűjtés és a közzététel is leáll, az élő oldal marad.
 # A kódot az app/ mappa tartalmazza, ezért a futtatás itt app/-ban történik.
 name: v3 – Adatfrissítés és közzététel

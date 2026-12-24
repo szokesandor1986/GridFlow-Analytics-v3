@@ -88,7 +88,7 @@ def serve():
 
 
 @contextlib.contextmanager
-def serve_sub(prefix="/GridFlow-Analytics-v2"):
+def serve_sub(prefix="/GridFlow-Analytics-v3"):
     """Ugyanaz a mappa, de csak a /<repó>/ alútvonal alatt elérhető, mint a GitHub Pages projektoldalon.
     A gyökér (/) 404-et ad, így a gyökérre mutató abszolút hivatkozások kibuknak."""
     class Sub(http.server.SimpleHTTPRequestHandler):

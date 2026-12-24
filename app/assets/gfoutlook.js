@@ -1,4 +1,4 @@
-/* GridFlow – Előretekintés és tartalékok (GFOutlook). Adat: outlook.json (a v2 outlook.py készíti), ?demo esetén demo-outlook.json.
+/* GridFlow – Előretekintés és tartalékok (GFOutlook). Adat: outlook.json (az outlook.py készíti), ?demo esetén demo-outlook.json.
    Az ábrákat a közös diagramkönyvtár (GFChart) rajzolja: egérfelirat, billentyűs léptetés, jelmagyarázat, táblázatnézet.
    Adatszabályok: hiányzó adat nem nulla (a vonal megszakad, az oszlop kimarad), a kulcs nélküli modul "nincs adat"-ot kap;
    a korábbi lekérésből megmaradt modult ("held") külön jelzi. A fel/le irány két színnel és a nulla alatt/fölött helyzettel is jelölt.

@@ -186,7 +186,9 @@ teljességét: a fenti hibasorok a forrásoldali instabilitást mutatják.
 
 ## 6. Jóváhagyást igényel / merge utáni teendők
 1. Merge és Pages-telepítés (a demófájlok addig elérhetők az élő oldalon).
-2. **Kockázat:** a `preview.yml` a `development/v3-source-port` ágra pusholáskor a v2 adatokkal és demófájlokkal írja
-   felül az élő v3 oldalt. A fájlt nem módosítottam; javaslom a kikapcsolását.
+2. **A v2-függés megszüntetve (tulajdonosi döntés, 2026-12-24):** a `preview.yml` (v2 adatot vett át és Pages-ra
+   telepített) és a `data-refresh.yml` (a v2 állapotát figyelte) törölve; a v2-re mutató User-Agent, kommentek és
+   irányelvek átírva; a `tests/test_no_v2.py` őrzi, hogy a kódban és a workflow-kban nincs v2-hivatkozás. A törlés a
+   merge-dzsel lép érvénybe. A `docs/` történeti jegyzőkönyvei változatlanok.
 3. Célzott visszatöltés a `gyujto-history` / `hist` workflow-val: 2019 HR és RS határ, 2020 AT, 2022 UA, DK/NO/SE/IE/UA
    árak; a kiegyenlítő energia 2026-09-01-től (a mai 14 napos frissítés nem érinti a korábbit).

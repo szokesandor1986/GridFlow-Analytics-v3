@@ -14,7 +14,7 @@ MIRRORS = [
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ]
-UA = "GridFlow-Analytics/2 (https://github.com/szokesandor1986/GridFlow-Analytics-v2; static map build)"
+UA = "GridFlow-Analytics/3 (https://github.com/szokesandor1986/GridFlow-Analytics-v3; static map build)"
 BBOX = "45.2,15.6,49.4,23.4"      # dél, nyugat, észak, kelet: Magyarország és a közvetlen környezete
 
 Q_PIPES = """[out:json][timeout:240];

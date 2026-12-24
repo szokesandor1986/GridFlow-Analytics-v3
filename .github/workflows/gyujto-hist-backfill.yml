@@ -1,4 +1,4 @@
-# A v3 saját adatgyűjtője (a v2 main 464ec4e workflow-jának másolata, a v3-hoz igazítva).
+# A v3 saját adatgyűjtője.
 # BIZTONSÁGI KAPCSOLÓ: nincs push-indítás; az ütemezés csak a main ágon indul (ott sem, amíg a fájl nincs rajta), és a munka csak akkor fut,
 # ha a tár változói között GF_COLLECT_ENABLED = true. Alapból KI van kapcsolva: nem gyűjt, nem ír a data ágra, nem tesz közzé.
 # A kódot az app/ mappa tartalmazza, ezért a futtatás itt app/-ban történik.

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* GridFlow v3 – böngészős előnézeti ellenőrzés (a preview.yml „Browser smoke test” lépése, helyben is futtatható).
+/* GridFlow v3 – böngészős előnézeti ellenőrzés (helyben futtatható).
 
    Használat:
      node tests/preview_audit.js --base http://127.0.0.1:8765/ [--out audit-out] [--demo] [--prices MODE]
