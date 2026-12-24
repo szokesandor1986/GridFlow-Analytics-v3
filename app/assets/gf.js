@@ -149,6 +149,15 @@
   };
   // Nem euróban közölt day-ahead árak. Az ENTSO-E az ukrán árat hrivnyában (UAH) adja; a gyűjtő az MNB árfolyamán váltja át, és ezt
   // a fájl "fx" mezőjében jelzi. Jelzés nélkül (átváltatlan vagy régi fájl) az ár az €/MWh nézetekből kimarad.
+  // ENTSOG TP felhasználási feltételek, 5.2: a forrás a letöltés napjával, ebben az alakban. Érvénytelen időre üres.
+  GF.entsogRef = function (iso) {
+    var t = typeof iso === "string" ? Date.parse(iso) : NaN;
+    if (!isFinite(t)) return "";
+    var p = {};
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Budapest", day: "2-digit", month: "2-digit", year: "numeric" })
+      .formatToParts(new Date(t)).forEach(function (x) { p[x.type] = x.value; });
+    return "ENTSOG TP " + p.day + "-" + p.month + "-" + p.year + " https://transparency.entsog.eu/";
+  };
   GF.NON_EUR = { UA: "UAH" };
   GF.sanitizePrices = function (j) {
     try {

@@ -824,11 +824,21 @@ function proxySection(){
     chips(); winSection(); huSection(); seasonSection(); injSection(); nbSection(); flowSection(); proxySection(); lngSection();
   }
   ZOOM_CB = (n, back) => { gasN = n; gasBack = back; render(); };
+  // ENTSOG: a forrás mellett a letöltés napja is kell (demóadatra és régi, időbélyeg nélküli fájlra nem írunk dátumot)
+  function cite(){
+    const ref = !demoMode && G.flows && window.GF && GF.entsogRef ? GF.entsogRef(G.flows.retrieved_utc) : "";
+    if (!ref) return;
+    const set = (id, hu, en) => { const c = $(id); if (!c) return; c.setAttribute("data-src", hu); c.setAttribute("data-src-en", en); c.setAttribute("data-entsog", ref); };
+    set("gz_cFlow", ref + ", fizikai áramlás, napi adat", ref + ", daily physical flow");
+    set("gz_cProxy", ref + " (fizikai áramlás) és GIE AGSI+ (tározók); az összegzés saját számítás",
+        ref + " (physical flow) and GIE AGSI+ (storage), calculated total");
+  }
   async function load(){
     try { G = await getJson(demoMode ? "demo-gas.json" : "gas.json"); } catch (e) { G = null; }
     if (!G){ render(); return; }
     A = G.agsi; F = G.flows; L = G.lng;
     if (A && !A.series[area]) area = Object.keys(A.series)[0];
+    cite();
     render();
     loadHuGeo();
   }

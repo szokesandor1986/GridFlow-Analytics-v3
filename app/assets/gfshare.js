@@ -220,6 +220,8 @@
   /* ---- mit osztunk meg: fejezet vagy elemzés ---- */
   function chapterInfo(sec, l, href) {
     var h2 = sec.querySelector(".sec-head h2"), sub = sec.querySelector(".sec-head .sec-sub"), src = source(sec.id, l);
+    var cited = sec.id === "gaz" && sec.querySelector("[data-entsog]");     // ENTSOG: a letöltés napjával idézendő
+    if (cited) src = src.replace("ENTSOG", cited.getAttribute("data-entsog"));
     return { id: sec.id, title: h2 ? h2.textContent.trim() : sec.id, sub: sub ? sub.textContent.trim() : "", url: permalink(href, sec.id),
       source: src, sourceLine: (l === "en" ? "Source: " : "Adatforrás: ") + src, pending: ".mod > .hint" };
   }

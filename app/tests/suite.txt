@@ -59,6 +59,7 @@ offline   tests/test_gfmap.js
 offline   tests/test_gffield.js
 offline   tests/test_gfwx3.js
 offline   tests/test_gfgas3.js
+offline   tests/test_entsog_ref.js
 offline   tests/test_gfgaslink.js
 offline   tests/test_gfmarket3.js
 offline   tests/test_gasbuild.py
