@@ -588,6 +588,67 @@
     if (root.GFGasLink) root.GFGasLink.mount($("#gzRelation"), d, demo);
   }
 
+  // ------------------------------------------------------------------ Havi földgázmérleg (Eurostat, gazmerleg.json)
+  // Közzétett statisztika, GWh (felső fűtőérték). A tárolói változás pozitív értéke betárolás. Ahol nincs adat, „nincs adat".
+  G.balanceModel = function (d, months) {
+    var rows = (d && Array.isArray(d.months) ? d.months : []).filter(function (m) { return m && /^\d{4}-\d{2}$/.test(m.t); });
+    if (!rows.length) return null;
+    rows = rows.slice(-(months || 24));
+    var vmax = rows.reduce(function (a, m) { return num(m.cons) ? Math.max(a, m.cons) : a; }, 0);
+    return { rows: rows, last: rows[rows.length - 1], vmax: vmax };
+  };
+  function monthName(t) {
+    var names = tr("jan.|febr.|márc.|ápr.|máj.|jún.|júl.|aug.|szept.|okt.|nov.|dec.", "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec").split("|");
+    var n = names[+t.slice(5, 7) - 1] || t.slice(5);
+    return tr(t.slice(0, 4) + ". " + n, n + " " + t.slice(0, 4));
+  }
+  function gwh(v) { return num(v) ? f(v, 0) : missing(); }
+  G.balanceHtml = function (d, width) {
+    var M = G.balanceModel(d, 24); if (!M) return "";
+    var last = M.last, W = Math.max(280, width || 640), H = 170, pad = 18, bw = (W - 2 * 4) / M.rows.length;
+    var tiles = [[tr("Belföldi felhasználás", "Inland consumption"), last.cons], [tr("Behozatal", "Imports"), last.imp], [tr("Kivitel", "Exports"), last.exp],
+      [tr("Hazai termelés", "Indigenous production"), last.prod],
+      [num(last.stock) && last.stock < 0 ? tr("Tárolóból kivéve", "Withdrawn from storage") : tr("Tárolóba betárolva", "Injected into storage"), num(last.stock) ? Math.abs(last.stock) : null]];
+    var bars = M.rows.map(function (m, i) {
+      if (!num(m.cons) || !M.vmax) return "";
+      var h = Math.max(1, m.cons / M.vmax * (H - pad - 8)), x = 4 + i * bw;
+      return '<rect x="' + (x + 1).toFixed(1) + '" y="' + (H - pad - h).toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + h.toFixed(1) +
+        '" rx="2" fill="var(--f-gas,#d95926)"' + (m.provisional ? ' opacity=".6"' : "") + '><title>' + esc(monthName(m.t) + ": " + gwh(m.cons) + " GWh") + "</title></rect>";
+    }).join("");
+    var ticks = [0, Math.floor((M.rows.length - 1) / 2), M.rows.length - 1].filter(function (v, i, a) { return a.indexOf(v) === i; }).map(function (i) {
+      var anchor = i === 0 ? "start" : i === M.rows.length - 1 ? "end" : "middle", x = i === 0 ? 4 : i === M.rows.length - 1 ? W - 4 : 4 + (i + .5) * bw;
+      return '<text x="' + x.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="' + anchor + '" font-size="12" fill="var(--ink2)">' + esc(monthName(M.rows[i].t)) + "</text>";
+    }).join("");
+    var head = [tr("Hónap", "Month"), tr("Felhasználás", "Consumption"), tr("Behozatal", "Imports"), tr("Kivitel", "Exports"), tr("Termelés", "Production"), tr("Tárolói változás", "Storage change")];
+    var body = M.rows.slice().reverse().map(function (m) {
+      return "<tr><td>" + esc(monthName(m.t)) + (m.provisional ? " *" : "") + '</td><td class="r">' + gwh(m.cons) + '</td><td class="r">' + gwh(m.imp) + '</td><td class="r">' + gwh(m.exp) +
+        '</td><td class="r">' + gwh(m.prod) + '</td><td class="r">' + (num(m.stock) && m.stock > 0 ? "+" : "") + gwh(m.stock) + "</td></tr>";
+    }).join("");
+    return "<h2>" + tr("Havi földgázmérleg: mennyi gázt használtunk el, és honnan jött?", "Monthly gas balance: how much gas did Hungary use, and where did it come from?") + "</h2>" +
+      '<p class="hint">' + tr("Az Eurostat havi statisztikája, GWh-ban (felső fűtőértéken). Felhasználás = hazai termelés + behozatal − kivitel − betárolás (kitárolásnál hozzáadva). A havi statisztika kb. két hónap késéssel jelenik meg.",
+        "Eurostat monthly statistics in GWh (gross calorific value). Consumption = indigenous production + imports − exports − storage injection (withdrawals are added). Monthly statistics appear about two months late.") + "</p>" +
+      '<p class="hint"><b>' + esc(monthName(last.t)) + "</b>" + (last.provisional ? " · " + tr("előzetes adat", "provisional data") : "") + "</p>" +
+      '<div class="tiles">' + tiles.map(function (t) { return '<div class="tile"><div class="k">' + esc(t[0]) + '</div><div class="v num">' + gwh(t[1]) + (num(t[1]) ? " <small>GWh</small>" : "") + "</div></div>"; }).join("") + "</div>" +
+      "<h3>" + tr("Havi felhasználás, az utolsó " + M.rows.length + " hónap", "Monthly consumption, last " + M.rows.length + " months") + "</h3>" +
+      '<div class="chart"><svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="' + tr("Havi gázfelhasználás oszlopdiagramja", "Bar chart of monthly gas consumption") + '">' + bars + ticks + "</svg></div>" +
+      "<details><summary>" + tr("Táblázat (GWh)", "Table (GWh)") + '</summary><div class="tbl"><table><thead><tr>' + head.map(function (h, i) { return "<th" + (i ? ' class="r"' : "") + ">" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + body + "</tbody></table></div></details>" +
+      '<p class="note">' + tr("Forrás: ", "Source: ") + '<a href="' + esc(/^https:\/\/ec\.europa\.eu\//.test(d.link || "") ? d.link : "https://ec.europa.eu/eurostat") + '" target="_blank" rel="noopener">Eurostat, ' + esc(d.dataset || "nrg_cb_gasm") + "</a> · " +
+      tr("Eurostat-frissítés: ", "Eurostat update: ") + esc(String(d.updated || "").slice(0, 10) || missing()) + " · " + tr("lekérve: ", "retrieved: ") + esc(String(d.retrieved_utc || "").slice(0, 10) || missing()) +
+      " · * " + tr("előzetes; a halványabb oszlop is az.", "provisional; lighter bars too.") + "</p>";
+  };
+  G.mountBalance = function (card) {
+    if (!card) return;
+    var demo = /[?&]demo\b/.test(location.search), data = null;
+    function draw() {
+      if (!data) return;
+      card.innerHTML = G.balanceHtml(data, (card.clientWidth || 680) - 40);
+      card.style.display = card.innerHTML ? "" : "none";
+    }
+    card.setAttribute("data-i18n-ignore", "");
+    document.addEventListener("gf-language", draw);
+    GF.getJson(demo ? "demo-gazmerleg.json" : "gazmerleg.json").then(function (d) { data = d; draw(); }).catch(function () { });   // amíg nincs adat, a kártya rejtve marad
+  };
+
   root.GFGas3 = G;
   if (typeof module !== "undefined" && module.exports) module.exports = G;
 })(typeof window !== "undefined" ? window : globalThis);
