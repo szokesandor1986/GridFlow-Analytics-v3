@@ -205,6 +205,13 @@ Valós `history.json`-on 144 zóna-hónap ár került ki. A többi ország elté
 A `data` ág tárolt fájljait ez **nem** írja át. Ha a merge 2026-12-31 utánra csúszik, az `eur_only.NON_EUR` ukrán
 dátumát ki kell tolni.
 
+**Részösszeg országos nettó importként (P0).** A `countries.json` a nettó importot akkor is kiírta, ha a zóna
+határainak csak egy része érkezett meg (a 2026-12-24 06:16 UTC-s élő fájlban 17 zónából 13 hiányos: Németország 11-ből 2,
+Svájc 7-ből 1 határ alapján). Ez az európai térképen és az országnézetben országos értékként látszott. Most csak teljes
+határkészletből és teljes órákból készül; a megszűnt `DE_AT_LU` és a virtuális olasz zónák nem határok, ezért nem is
+kérjük le őket. A következő sikeres futásig az élő fájlban a régi értékek maradnak. Ennek ára: amíg az időkeret kevés,
+a legtöbb ország nettó importja „nincs adat”.
+
 **Frekvencia-lépés (P1).** 2026-12-23 22:55 UTC óta minden futásban a 8 perces időkorlát ölte meg, a `frequency.json`
 beragadt, a `status.json` mégis frissnek jelezte (48 órás határ). Javítás: saját időkeret (`freq.py --budget 400`),
 a részleges eredmény megmarad, a frissességi határ 3/6 óra.

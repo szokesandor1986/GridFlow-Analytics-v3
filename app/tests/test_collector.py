@@ -269,7 +269,7 @@ def test_countries():
     adj = col._adjacency()
     zn, idx = cn["zones"]["AT"], pd.DatetimeIndex(cn["hourly_ts"])
     exp_net = None
-    for nbr in sorted(adj["AT"]):
+    for nbr in col._real_borders(adj["AT"]):
         for a_, b_, sg in ((nbr, "AT", 1), ("AT", nbr, -1)):
             try:
                 sr = fc2.query_crossborder_flows(a_, b_, start=idx[0], end=idx[-1] + pd.Timedelta(hours=1))
@@ -284,6 +284,30 @@ def test_countries():
     # országcsoport (SE): a tagzónák közötti belső áramlás nem számít bele
     assert "net_import_mw" in cn["zones"].get("DK", {}) or "DK" not in cn["zones"]
     print(f"7. országadatok rendben ({len(cn['zones'])} zóna, {n} óra, nettó import fizikai áramlásból)")
+    # megszűnt / virtuális zóna nem határ, és az IT gyűjtőterület nem számít még egyszer
+    assert col._real_borders({"AT", "DE_AT_LU", "IT", "IT_NORD", "IT_NORD_CH"}) == ["AT", "IT_NORD"]
+    assert col._real_borders({"AL", "IT"}) == ["AL", "IT"]
+
+
+def test_countries_partial_borders():
+    """Ha egy határ lekérése hibázik, az érintett országnak nincs nettó importja: a részösszeg nem mérleg."""
+    asked = []
+
+    class Broken(FakeClient):
+        def query_crossborder_flows(self, a, b, start, end, **kw):
+            asked.append((a, b))
+            if (a, b) == ("CZ", "AT"):
+                raise ValueError("599")
+            return super().query_crossborder_flows(a, b, start, end, **kw)
+
+    cn = col.collect_countries(col.GroupClient(Broken(NOW)), now=NOW, hours=168, budget_s=60)
+    for z in ("AT", "CZ"):
+        rec = cn["zones"][z]
+        assert "net_import_mw" not in rec and rec["net_borders"][0] == rec["net_borders"][1] - 1, (z, rec.get("net_borders"))
+        assert "load" in rec and "generation" in rec          # a többi adat megmarad
+    assert "net_import_mw" in cn["zones"]["SK"] and cn["zones"]["SK"]["net_borders"][0] == cn["zones"]["SK"]["net_borders"][1]
+    assert not [p for p in asked if "DE_AT_LU" in p or any(z.startswith("IT_NORD_") for z in p)], "virtuális zónát nem kérünk le"
+    print("7b. hiányos határkészletnél nincs országos nettó import; virtuális zóna nem kerül lekérésre")
 
 
 def test_balancing_and_finance():
@@ -350,5 +374,6 @@ if __name__ == "__main__":
     test_europe_workers()
     test_financial_two_prices_in_point()
     test_countries()
+    test_countries_partial_borders()
     test_balancing_and_finance()
     print("MINDEN TESZT ÁTMENT")
