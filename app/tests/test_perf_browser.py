@@ -20,9 +20,10 @@ except ImportError:
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = 3
-OBSERVE = """window.__m={lcp:0,cls:0};
+OBSERVE = """window.__m={lcp:0,cls:0,shifts:[]};
+const nev=n=>{n=n&&n.nodeType!==1?n.parentElement:n; if(!n) return '?'; const h=n.id?n:n.closest('[id]'); return n.tagName.toLowerCase()+(n.id?'#'+n.id:(typeof n.className==='string'&&n.className.trim()?'.'+n.className.trim().split(/[ ]+/)[0]:'')+(h?' @#'+h.id:''))};
 new PerformanceObserver(l=>{for(const e of l.getEntries()) window.__m.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});
-new PerformanceObserver(l=>{for(const e of l.getEntries()) if(!e.hadRecentInput) window.__m.cls+=e.value}).observe({type:'layout-shift',buffered:true});"""
+new PerformanceObserver(l=>{for(const e of l.getEntries()) if(!e.hadRecentInput){window.__m.cls+=e.value; if(e.value>0.02) window.__m.shifts.push({v:e.value,t:Math.round(e.startTime),s:[...(e.sources||[])].slice(0,3).map(x=>nev(x.node)+' y '+Math.round(x.previousRect.y)+'->'+Math.round(x.currentRect.y))})}}).observe({type:'layout-shift',buffered:true});"""
 
 
 class Server(socketserver.ThreadingMixIn, socketserver.TCPServer):
@@ -66,7 +67,7 @@ def measure(browser, base, html=None):
     page.goto(base + "/index.html?demo=1", wait_until="load", timeout=120_000)
     page.wait_for_timeout(4000)
     result = page.evaluate("""() => ({fcp: (performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime || 0,
-      lcp: window.__m.lcp, cls: window.__m.cls, dcl: performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,
+      lcp: window.__m.lcp, cls: window.__m.cls, shifts: window.__m.shifts, dcl: performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,
       main: document.querySelector('#most') ? document.querySelector('#most').innerText.length : 0})""")
     context.close()
     return result, errors
@@ -90,7 +91,10 @@ def main():
                     failures.append("%s: %s" % (name, errors[:3]))
                 if result["main"] < 200:
                     failures.append("%s: az attekintes nem toltodott be" % name)
-            results[name] = {k: statistics.median(r[k] for r in runs) for k in runs[0]}
+            results[name] = {k: statistics.median(r[k] for r in runs) for k in runs[0] if k != "shifts"}
+            print("--- %s: a legnagyobb elrendezés-ugrások (utolsó futás)" % name)
+            for shift in sorted(runs[-1]["shifts"], key=lambda x: -x["v"])[:8]:
+                print("   %.3f  %6d ms  %s" % (shift["v"], shift["t"], " | ".join(shift["s"])))
         browser.close()
     print("%-24s %8s %8s %8s %8s" % ("valtozat (median/%d)" % RUNS, "FCP ms", "LCP ms", "DCL ms", "CLS"))
     for name, r in results.items():

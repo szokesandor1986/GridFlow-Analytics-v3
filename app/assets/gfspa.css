@@ -145,3 +145,5 @@ html{scroll-padding-top:calc(var(--nav-h,72px) + 8px)}
 .spa-alert .mod details.how{margin-top:10px;font-size:14.5px;color:var(--ink2)}
 .spa-alert .mod details.how summary{cursor:pointer;color:var(--link)}
 #rendszerallapot{padding-top:28px}
+/* Az áttekintés helye a betöltés alatt is foglalt: a lejjebb lévő fejezetek nem látszanak be, majd ugranak el, amikor a tartalom megérkezik. */
+#most>#nowHost{min-height:100vh}
