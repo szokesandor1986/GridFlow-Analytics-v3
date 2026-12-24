@@ -80,9 +80,6 @@ SUBZONES = {
 ALL_ZONES = {**EUROPE_ZONES, **SUBZONES}
 # Ahol egy ország több azonosítón is szerepel, sorban próbáljuk, az első működőt használjuk.
 ZONE_FIRST = {"UA": ["UA_IPS", "UA"]}
-# Csak a fizikai áramlásnál: az európai rendszerhez 2022 előtt a Burshtyn-sziget (UA_BEI) kapcsolódott; ha az előző kódok
-# nem fedik le az időszakot, ezt is megkérdezzük. Az árlekérést nem bővíti.
-FLOW_EXTRA = {"UA": ["UA_BEI"]}
 # Több ajánlati zónás országok: országszinten vonjuk össze (ár: átlag, fogyasztás/termelés/pozíció: összeg).
 ZONE_GROUPS = {
     "DK": ["DK_1", "DK_2"], "NO": ["NO_1", "NO_2", "NO_3", "NO_4", "NO_5"], "SE": ["SE_1", "SE_2", "SE_3", "SE_4"],
@@ -231,10 +228,7 @@ class GroupClient:
         rest = a[nz:]
 
         def alts(code):
-            if not isinstance(code, str):
-                return [code]
-            extra = FLOW_EXTRA.get(code, []) if name == "query_crossborder_flows" else []
-            return ZONE_FIRST.get(code, ZONE_GROUPS.get(code, [code])) + extra
+            return ZONE_FIRST.get(code, ZONE_GROUPS.get(code, [code])) if isinstance(code, str) else [code]
         first_mode = [x for x in a[:nz] if isinstance(x, str) and x in ZONE_FIRST]
         if first_mode:
             # A kódváltozatok (pl. UA_IPS, UA) az időszak más-más részére adhatnak adatot: az első, csak részleges válasz nem
@@ -245,8 +239,7 @@ class GroupClient:
                 try:
                     res = self._one(name, fn, combo, rest, k)
                 except Exception as e:  # noqa: BLE001
-                    if not any(c in FLOW_EXTRA.get(x, []) for c in combo for x in FLOW_EXTRA):
-                        err = e                # a kiegészítő kód hibája nem írja át a többi válaszát („nincs adat” marad)
+                    err = e
                     continue
                 if res is None or not len(res):
                     continue

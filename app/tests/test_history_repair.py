@@ -211,30 +211,7 @@ def test_zone_code_variants_are_combined():
     client = col.GroupClient(Base())
     client.query_crossborder_flows("UA", "HU", start=pd.Timestamp("2022-10-01", tz=BUD), end=pd.Timestamp("2022-11-01", tz=BUD))
     assert Base.calls == ["UA_IPS"], "ha az első válasz lefedi az időszakot, nincs második kérés"
-    # áramlásnál harmadikként a Burshtyn-sziget kódja tölti ki, amit az előző kettő nem ad; árnál nem kérdezzük
-    class Island(Base):
-        def query_crossborder_flows(self, a, b, start, end):
-            self.calls.append(a)
-            if a == "UA_BEI":
-                return pd.Series(3.0, index=year)
-            if a == "UA_IPS":
-                return pd.Series(1.0, index=year[year >= pd.Timestamp("2022-09-22", tz=BUD)])
-            raise ValueError("nincs adat")
-
-        def query_day_ahead_prices(self, zone, start, end):
-            self.calls.append(zone)
-            raise ValueError("nincs ár")
-
-    Base.calls.clear()
-    s = col.GroupClient(Island()).query_crossborder_flows("UA", "HU", start=year[0], end=pd.Timestamp("2023-01-01", tz=BUD))
-    assert len(s) == len(year) and s.iloc[0] == 3.0 and s.iloc[-1] == 1.0 and Base.calls == ["UA_IPS", "UA", "UA_BEI"], Base.calls
-    Base.calls.clear()
-    try:
-        col.GroupClient(Island()).query_day_ahead_prices("UA", start=year[0], end=year[-1])
-    except ValueError:
-        pass
-    assert "UA_BEI" not in Base.calls, Base.calls
-    print("8. zónakód-változatok összefűzése (áramlásnál UA_BEI is)")
+    print("8. zónakód-változatok összefűzése")
 
 
 def test_backfill_plan_sees_missing_border():
