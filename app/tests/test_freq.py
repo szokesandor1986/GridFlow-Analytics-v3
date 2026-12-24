@@ -77,4 +77,22 @@ o6, g6 = fq.collect(FakeEnergyCharts(NOW, empty_days=[str(TODAY)]), None, TODAY,
 assert any(str(TODAY) in e for e in o6["errors"]) and (TODAY - __import__("datetime").timedelta(days=1)).isoformat() in o6["daily"]
 print("6 OK  429, v1 tartalék, üres nap")
 
+# 7. egy forrásnál hiányzó nap nem állítja meg a visszapótlást; hetente újra megpróbáljuk (2026-09-24, HTTP 404)
+from datetime import timedelta  # noqa: E402
+
+gap = (TODAY - timedelta(days=2)).isoformat()
+o7, _ = fq.collect(FakeEnergyCharts(NOW, empty_days=[gap]), None, TODAY, fast, max_fetch=3, keep_days=6)
+assert o7["unavailable"][gap]["reason"] == "missing" and gap not in o7["daily"], o7["unavailable"]
+h8 = FakeEnergyCharts(NOW, empty_days=[gap])
+o8, _ = fq.collect(h8, json.loads(json.dumps(o7)), TODAY, fast, max_fetch=3, keep_days=6)
+older = (TODAY - timedelta(days=3)).isoformat()
+assert older in o8["daily"] and gap not in {p["start"][:10] for _, p in h8.calls}, sorted(o8["daily"])
+assert any("forrás nem ad" in n for n in o8["notes"])
+h9 = FakeEnergyCharts(NOW)
+o9, _ = fq.collect(h9, json.loads(json.dumps(o8)), TODAY + timedelta(days=8), fast, max_fetch=12, keep_days=15)
+assert gap in o9["daily"] and gap not in o9["unavailable"], "egy hét után újra lekérdezzük"
+assert not fq.deferred({"reason": "error", "fails": 2, "checked": str(TODAY)}, TODAY)
+assert fq.deferred({"reason": "error", "fails": 3, "checked": str(TODAY)}, TODAY)
+print("7 OK  hiányzó nap: félretéve, a pótlás halad, később újrapróbálva")
+
 print("MINDEN TESZT ÁTMENT")

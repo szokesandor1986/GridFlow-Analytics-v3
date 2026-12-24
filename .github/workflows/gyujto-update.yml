@@ -118,15 +118,25 @@ jobs:
         run: |
           if [ -f history.json ]; then python publish.py --history history.json --out dist/elemzesek; else echo "Nincs history.json: az elemzések még nem épülnek."; fi
 
-      # Hálózati frekvencia (Energy-Charts, kulcs nélkül). Az előző állapotot (napi összesítések) az élő oldalról
-      # töltjük le, így nem kell a repóba commitolni. Hiba esetén a közzététel akkor is megtörténik.
+      # A frekvencia napi archívuma csak az élő oldal frequency.json fájljában él: ha az előző állapot nem olvasható (nem 404,
+      # hanem hiba vagy csonka fájl), inkább nem teszünk közzé, mert a közzététel a felgyűlt napokat törölné. Az élő oldal marad.
+      - name: Frekvencia előző állapota
+        run: |
+          mkdir -p dist
+          url="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/frequency.json"
+          code=$(curl -sS --retry 5 --retry-delay 5 --retry-connrefused --max-time 60 -o dist/frequency.json -w "%{http_code}" "$url") || code=000
+          if [ "$code" = "404" ]; then
+            rm -f dist/frequency.json
+          elif [ "$code" != "200" ] || ! python -c "import json; json.load(open('dist/frequency.json', encoding='utf-8'))"; then
+            echo "::error::Az előző frequency.json nem olvasható (HTTP $code); a közzététel kimarad, hogy a felgyűlt napok ne vesszenek el."
+            exit 1
+          fi
+
+      # Hálózati frekvencia (Energy-Charts, kulcs nélkül). Hiba esetén a közzététel az előző állapottal történik meg.
       - name: Frekvencia (Energy-Charts)
         continue-on-error: true
         timeout-minutes: 8
-        run: |
-          mkdir -p dist
-          curl -fsS --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/frequency.json" -o dist/frequency.json || rm -f dist/frequency.json
-          python freq.py --out dist/frequency.json --max-fetch 3
+        run: python freq.py --out dist/frequency.json --max-fetch 3
 
       # Beépített teljesítmény (Energy-Charts, kulcs nélkül, CC BY 4.0). Az előző állapotot az élő oldalról töltjük le;
       # hiba esetén a fájl nem íródik felül. A frekvencia-lépés kérései után kell várni (2 kérés/perc korlát).

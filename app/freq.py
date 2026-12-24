@@ -28,6 +28,8 @@ import numpy as np
 
 BASE = "https://api.energy-charts.info"
 ENDPOINTS = ("/v2/frequency", "/frequency")     # a v2 az elsődleges, a v1 tartalék
+RETRY_DAYS = 7                                  # a nem elérhető napot ennyi naponta próbáljuk újra
+MAX_FAILS = 3                                   # ennyi sikertelen futás után a hibás nap sem tartja fel a visszapótlást
 F0 = 50.0
 EDGES = [round(F0 + k * 0.01, 2) for k in range(-20, 21)]       # 49,80 .. 50,20 Hz
 HIST_LABELS = ["<-200"] + [f"{k * 10}..{(k + 1) * 10}" for k in range(-20, 20)] + [">+200"]   # mHz
@@ -143,10 +145,11 @@ def minute_series(t, f, hours=24):
     return {"t0": iso_utc(t0), "step": 60, "min": out(mn, 3), "mean": out(np.where(ok, sm / np.maximum(ct, 1), 0), 4), "max": out(mx, 3)}
 
 
-def fetch_day(http, day, throttle, errors):
-    """Egy UTC-nap adata: (t, f) vagy None. 429-nél a Retry-After szerint vár."""
+def fetch_day(http, day, throttle, errors, why=None):
+    """Egy UTC-nap adata: (t, f) vagy None. 429-nél a Retry-After szerint vár. A why[nap] a sikertelenség oka:
+    "missing", ha minden végpont 404-et vagy üres választ adott (a forrásnál nincs adat), különben "error"."""
     params = {"start": f"{day}T00:00Z", "end": f"{day}T23:59:59Z"}
-    last = None
+    last, absent = None, []
     for ep in ENDPOINTS:
         for attempt in range(3):
             throttle.wait()
@@ -155,6 +158,7 @@ def fetch_day(http, day, throttle, errors):
                 if len(f):
                     return t, f
                 last = "üres válasz"
+                absent.append(ep)
                 break
             except Exception as exc:  # noqa: BLE001
                 st = getattr(exc, "status_code", None)
@@ -163,11 +167,26 @@ def fetch_day(http, day, throttle, errors):
                     ra = getattr(exc, "retry_after", None)
                     time.sleep(min(ra if ra is not None else 60, 150))
                     continue
+                if st == 404:
+                    absent.append(ep)
                 if st in (400, 404, 422):
                     break                         # ez a végpont/paraméter nem jó, próbáljuk a következőt
                 time.sleep(3)
     errors.append(f"frekvencia {day}: {last}")
+    if why is not None:
+        why[day] = "missing" if len(absent) == len(ENDPOINTS) else "error"
     return None
+
+
+def deferred(entry, today):
+    """A visszapótlásban most kihagyandó nap: a forrásnál hiányzik, vagy többször is hibázott; hetente újra megpróbáljuk.
+    Enélkül egyetlen rossz nap (pl. 2026-09-24, HTTP 404) minden futást elvisz, és a mögötte lévő napok sosem kerülnek sorra."""
+    if not entry or (entry.get("reason") != "missing" and entry.get("fails", 0) < MAX_FAILS):
+        return False
+    try:
+        return (today - date.fromisoformat(entry["checked"])).days < RETRY_DAYS
+    except (KeyError, ValueError):
+        return False
 
 
 def collect(http, existing=None, today=None, throttle=None, max_fetch=6, keep_days=400):
@@ -176,17 +195,23 @@ def collect(http, existing=None, today=None, throttle=None, max_fetch=6, keep_da
     errors, notes = [], []
     daily = dict((existing or {}).get("daily") or {})
     minute = (existing or {}).get("minute")
+    unavailable = dict((existing or {}).get("unavailable") or {})     # {nap: {"reason", "fails", "checked"}}
     todo = [today.isoformat(), (today - timedelta(days=1)).isoformat()]
     for k in range(2, keep_days):
         d = (today - timedelta(days=k)).isoformat()
-        if d not in daily and len(todo) < max_fetch:
+        if d not in daily and len(todo) < max_fetch and not deferred(unavailable.get(d), today):
             todo.append(d)
     recent = []
     got = 0
     for d in todo:
-        r = fetch_day(http, d, throttle, errors)
+        why = {}
+        r = fetch_day(http, d, throttle, errors, why)
         if r is None:
+            if d not in todo[:2]:             # a mai és a tegnapi napot mindig újra kérjük
+                prev = unavailable.get(d) or {}
+                unavailable[d] = {"reason": why.get(d, "error"), "fails": prev.get("fails", 0) + 1, "checked": today.isoformat()}
             continue
+        unavailable.pop(d, None)
         got += 1
         st = day_stats(*r)
         if st:
@@ -200,15 +225,20 @@ def collect(http, existing=None, today=None, throttle=None, max_fetch=6, keep_da
         ms = minute_series(t[o], f[o])
         if ms:
             minute = ms
-    missing = sum(1 for k in range(keep_days) if (today - timedelta(days=k)).isoformat() not in daily)
+    window = {(today - timedelta(days=k)).isoformat() for k in range(keep_days)}
+    unavailable = {d: v for d, v in unavailable.items() if d in window and d not in daily}
+    absent = sum(1 for v in unavailable.values() if v.get("reason") == "missing")
+    missing = len(window - set(daily)) - absent
     if missing:
         notes.append(f"{missing} nap még hiányzik a visszamenőleges sorozatból, a következő futások pótolják")
+    if absent:
+        notes.append(f"{absent} napot a forrás nem ad (hetente újra megpróbáljuk)")
     keep = sorted(daily)[-keep_days:]
     return {
         "schema": 1, "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "Energy-Charts (Fraunhofer ISE), RG Continental Europe", "license": "CC BY 4.0, energy-charts.info",
         "demo": False, "daily": {d: daily[d] for d in keep}, "minute": minute, "hist_labels": HIST_LABELS,
-        "errors": errors, "notes": notes,
+        "unavailable": dict(sorted(unavailable.items())), "errors": errors, "notes": notes,
     }, got
 
 
