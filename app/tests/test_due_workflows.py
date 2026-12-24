@@ -1,6 +1,7 @@
 """A szívverés esedékességi döntése (scripts/due_workflows.py). Hálózat és gh nélkül.
 Futtatás:  python -I tests/test_due_workflows.py"""
 import json
+import os
 import pathlib
 import sys
 from datetime import datetime, timedelta, timezone
@@ -63,5 +64,6 @@ def test_main():
 if __name__ == "__main__":
     test_decide()
     test_table_matches_workflows()
+    os.environ.pop("GITHUB_STEP_SUMMARY", None)   # a szimulált indítás ne jelenjen meg a CI-futás összesítőjében, mintha valódi volna
     test_main()
     print(f"test_due_workflows: {CHECKS} ellenőrzés OK")
