@@ -17,7 +17,7 @@
 
 ## 03. csomag: megosztás az elemzés-oldalakon (2026-12-24)
 - A hat adatvezérelt elemzés fejlécében is ott a fényképezőgomb, a külön megnyitott oldalon és a főoldalon belül megnyitva is.
-- A kép a kulcsszámoktól indul (a cím a kép fejlécében van, hosszú cím két sorba törik); a kivágás a csúszkával tovább tolható.
+- Az elemzés fejléce nem kerül a képbe (a cím a kép fejlécében van, hosszú cím két sorba törik; a forrás és az időszak a láblécben), így a kép a kulcsszámokkal kezdődik; a demó- és elavultadat-jelzés benne marad. A kivágás a csúszkával tolható.
 - A kép láblécében és a posztszövegben a forrás, az időszak és az adatok állása az elemzés saját meta-sorából jön, a lap nyelvén; demóadatnál demó jelöléssel. Ha a meta-sor hiányzik, a felirat nem talál ki forrást.
 - A hivatkozás mindig az elemzés saját címe (datelemzesek/<név>.html), a főoldalon belül megnyitva is.
 - A stílusok az `assets/gfshare.css`-ben vannak; a főoldal és az elemzés-oldalak töltik be.

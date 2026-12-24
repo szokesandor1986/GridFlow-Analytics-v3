@@ -231,7 +231,7 @@
     var rest = [m[0], m[1]].filter(Boolean);
     return { id: "elemzes-" + name, title: o.title || name, sub: "", url: url,
       source: mark + [src.replace(/^[^:]+:\s*/, "")].concat(rest).join(" · "),
-      sourceLine: mark + [src].concat(rest).join(" · "), pending: "#body > .hint", start: ".an-key" };
+      sourceLine: mark + [src].concat(rest).join(" · "), pending: "#body > .hint", skip: "header.an-hero" };
   }
   function readAnalysis(box, l) {
     var h1 = box.querySelector(".an-hero h1, .an-hero .mod-title"), meta = box.querySelector(".an-hero .an-meta"), holder = box.closest("[data-analysis]"), banners = box.querySelector("#banners");
@@ -244,9 +244,12 @@
   function build(sec, offset, info0) {
     var l = lang(), ci = info0 || chapterInfo(sec, l, location.href), id = ci.id;
     var width = Math.round(sec.getBoundingClientRect().width), reg = region(width), p = pal();
-    var from = ci.start && sec.querySelector(ci.start), initial = from ? Math.round(from.getBoundingClientRect().top - sec.getBoundingClientRect().top) - 12 : defaultOffset(sec);
-    var max = Math.max(0, Math.round(sec.getBoundingClientRect().height) - reg.cssH), off = Math.min(Math.max(0, (offset == null ? initial : offset) | 0), max);
-    var svg = renderRegion(sec, width, p.bg, off, reg.cssH), d = new Date();
+    // elemzésnél a fejléc nem kerül a képbe (a cím a kép tetején, a forrás és az időszak a láblécben van); a demó- és elavultadat-jelzés marad
+    var hidden = ci.skip ? [].slice.call(sec.querySelectorAll(ci.skip)) : [];
+    var max = Math.max(0, Math.round(sec.getBoundingClientRect().height) - reg.cssH), off = Math.min(Math.max(0, (offset == null ? defaultOffset(sec) : offset) | 0), max);
+    var svg, d = new Date();
+    hidden.forEach(function (n) { n.setAttribute("data-gf-nocap", ""); });
+    try { svg = renderRegion(sec, width, p.bg, off, reg.cssH); } finally { hidden.forEach(function (n) { n.removeAttribute("data-gf-nocap"); }); }
     return loadImage(svg).then(function (im) {
       var info = {
         pal: p, reg: reg, title: ci.title,
