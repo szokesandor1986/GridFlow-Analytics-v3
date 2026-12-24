@@ -42,72 +42,80 @@
     A.load(demo, "../").then(function (r) {
       GF.loaded();
       GF.banners($("banners"), { demo: demo || !!(r.H && r.H.demo), generatedUtc: r.H.generated_utc, staleHours: 24 * 45, what: "a havi adatok", demoText: "A kitalált minta csak az oldal működését mutatja." });
-      try { run(r.H, r); } catch (e) { A.nodata($("body"), "Az elemzés most nem jeleníthető meg: " + e.message); }
+      var show = function () { try { run(r.H, r); } catch (e) { A.nodata($("body"), T("Az elemzés most nem jeleníthető meg: ", "The analysis cannot be shown at the moment: ") + e.message); } };
+      redraw(show); show();
     }, function () {
       GF.loaded();
-      A.nodata($("body"), "A havi adatfájl (history.json) most nem érhető el, ezért az elemzés nem készíthető el. Az adat a következő sikeres adatfrissítés után jelenik meg.");
+      A.nodata($("body"), T("A havi adatfájl (history.json) most nem érhető el, ezért az elemzés nem készíthető el. Az adat a következő sikeres adatfrissítés után jelenik meg.", "The monthly data file (history.json) is not available at the moment, so the analysis cannot be produced. It will appear after the next successful data update."));
     });
   }
   function fig(id, cap) { return '<figure class="an-fig"><div class="chart" id="' + id + '"></div>' + (cap ? "<figcaption>" + esc(cap) + "</figcaption>" : "") + "</figure>"; }
   function sec(h, inner) { return '<section class="an-sec"><h2>' + esc(h) + "</h2>" + inner + "</section>"; }
-  function src(list) { $("src").innerHTML = "<h2>Adatforrások és módszertani korlátok</h2><ul>" + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
+  function src(list) { $("src").innerHTML = "<h2>" + esc(T("Adatforrások és módszertani korlátok", "Data sources and methodological limitations")) + "</h2><ul>" + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
   function keys(items) { $("keys").innerHTML = items.map(function (_, i) { return '<div class="an-keyc" id="kc' + i + '"></div>'; }).join(""); items.forEach(function (o, i) { A.key($("kc" + i), o); }); }
   function conc(list) { return '<ul class="an-conc">' + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
-  var pctTxt = function (v, d) { return v == null ? "nincs adat" : nf(v, d == null ? 1 : d) + " %"; };
+  var isEn = function () { return !!(window.GFI18n && GFI18n.language === "en"); };
+  var T = function (hu, en) { return isEn() ? en : hu; };
+  var per = function (k) { return isEn() ? A.monthLong(k) : k.replace("-", ". ") + "."; };
+  var GEN_EN = { nuclear: "Nuclear", gas: "Natural gas", coal: "Coal and lignite", solar: "Solar", wind: "Wind", bio: "Biomass", hydro: "Hydro", other: "Other" };
+  // Egyetlen figyelő az egész munkamenetben: az egyoldalas nézetben egymás után több elemzés is megnyílhat, mindig a legutóbbit rajzoljuk újra.
+  function redraw(fn) { window.GFAnDraw = fn; if (window.GFAnLangWired) return; window.GFAnLangWired = true; document.addEventListener("gf-language", function () { if (window.GFAnDraw && document.getElementById("body")) window.GFAnDraw(); }); }
 
-  var NB = { AT: "Ausztria", SK: "Szlovákia", UA: "Ukrajna", RO: "Románia", RS: "Szerbia", HR: "Horvátország", SI: "Szlovénia" };
+  var NB_HU = { AT: "Ausztria", SK: "Szlovákia", UA: "Ukrajna", RO: "Románia", RS: "Szerbia", HR: "Horvátország", SI: "Szlovénia" };
+  var NB_EN = { AT: "Austria", SK: "Slovakia", UA: "Ukraine", RO: "Romania", RS: "Serbia", HR: "Croatia", SI: "Slovenia" };
   function run(H) {
+    var NB = isEn() ? NB_EN : NB_HU;
     var through = A.through(H);
     var ms = A.closed(H).filter(function (m) { return m.imp_gwh != null && m.load_gwh != null; });
-    if (ms.length < 24) { A.nodata($("body"), "Az importfüggőség megítéléséhez legalább 24 lezárt hónap import- és fogyasztási adata kell; jelenleg " + ms.length + " van."); return; }
+    if (ms.length < 24) { A.nodata($("body"), T("Az importfüggőség megítéléséhez legalább 24 lezárt hónap import- és fogyasztási adata kell; jelenleg ", "Assessing import dependence needs at least 24 closed months of import and consumption data; there are ") + ms.length + T(" van.", ".")); return; }
     var l12 = A.last12(H), yr = A.yearly(H, { from: 2020 }), sh = ms.map(function (m) { return A.share(m.imp_gwh, m.load_gwh); }), roll = A.rolling(ms);
-    A.meta($("meta"), { period: ms[0].k.replace("-", ". ") + ". – " + ms[ms.length - 1].k.replace("-", ". ") + ".", through: through, source: "ENTSO-E Transparency Platform (fizikai határáramlás, tényleges terhelés)", kinds: ["measured", "calculated"] });
+    A.meta($("meta"), { period: per(ms[0].k) + " – " + per(ms[ms.length - 1].k), through: through, source: T("ENTSO-E Transparency Platform (fizikai határáramlás, tényleges terhelés)", "ENTSO-E Transparency Platform (physical cross-border flow, actual load)"), kinds: ["measured", "calculated"] });
     var yComplete = yr.filter(function (r) { return r.impComplete; });
     var hi = yComplete.slice().sort(function (a, b) { return b.impShare - a.impShare; }), lo = hi.slice().reverse();
-    keys([{ v: l12 ? nf(l12.share, 1) : null, u: "%", label: "A nettó import a fogyasztás százalékában", note: l12 ? "Az utolsó 12 lezárt hónap: " + A.monthLong(l12.from) + " – " + A.monthLong(l12.to) + "." : "Nincs 12 egymást követő lezárt hónap teljes import- és fogyasztási adattal." }]);
-    var body = sec("Mekkora az import szerepe az elmúlt években?",
-      "<p>A havi nettó import a fogyasztás százalékában, és a gördülő 12 hónapos érték. Negatív érték: a hónapban az ország nettó exportőr volt. A gördülő érték kiszűri az évszakhatást.</p>" + fig("bMain", "Nettó import = a szomszédos országok felé és felől mért fizikai áramlások különbsége, a hónapra összegezve. Számított érték."));
-    body += sec("Hogyan viszonyul a fogyasztáshoz és a hazai termeléshez?",
-      "<p>Éves fogyasztás, jelentett hazai termelés és nettó import GWh-ban. A kettő összege nem pontosan a fogyasztás: a jelentett termelés nem teljes (HMKE, kisebb egységek hiányoznak), és a mérések eltérő pontosságúak.</p>" + fig("bYear", "Csak azok az évek szerepelnek, amelyeknél a termelés és az import ugyanazokból a hónapokból áll; a nem teljes év jelölve van.") +
-      '<h3>Évszakos minta</h3><p>A havi import-részarány évek és hónapok szerint. A világos (nulla körüli) vagy negatív cellák az exportos hónapok.</p>' + fig("bHeat", ""));
-    body += sec("Honnan jön az import?",
-      "<p>Az éves nettó áramlás szomszédonként, GWh-ban. A pozitív érték import, a negatív export. Ez a fizikai áramlás: nem azonos a kereskedelmi menetrenddel, és a tranzit is benne van.</p>" + fig("bBord", ""));
-    body += sec("Árkülönbségek a szomszédokkal",
-      "<p>A magyar és a szomszédos zónák havi átlagos day-ahead árának különbsége (magyar ár mínusz a szomszédé). Pozitív érték: Magyarországon drágább volt a villamos energia.</p>" + fig("bPrice", "Havi átlagár-különbség, €/MWh. Átlagok különbsége, nem volumennel súlyozott.") + '<div class="an-tw" id="bPT"></div>');
+    keys([{ v: l12 ? nf(l12.share, 1) : null, u: "%", label: T("A nettó import a fogyasztás százalékában", "Net imports as a share of consumption"), note: l12 ? T("Az utolsó 12 lezárt hónap: ", "Last 12 closed months: ") + A.monthLong(l12.from) + " – " + A.monthLong(l12.to) + "." : T("Nincs 12 egymást követő lezárt hónap teljes import- és fogyasztási adattal.", "There are no 12 consecutive closed months with complete import and consumption data.") }]);
+    var body = sec(T("Mekkora az import szerepe az elmúlt években?", "How large has the role of imports been in recent years?"),
+      T("<p>A havi nettó import a fogyasztás százalékában, és a gördülő 12 hónapos érték. Negatív érték: a hónapban az ország nettó exportőr volt. A gördülő érték kiszűri az évszakhatást.</p>", "<p>Monthly net imports as a share of consumption, and the rolling 12-month value. A negative value means the country was a net exporter that month. The rolling value filters out the seasons.</p>") + fig("bMain", T("Nettó import = a szomszédos országok felé és felől mért fizikai áramlások különbsége, a hónapra összegezve. Számított érték.", "Net imports = the difference of measured physical flows to and from neighbouring countries, summed over the month. Calculated value.")));
+    body += sec(T("Hogyan viszonyul a fogyasztáshoz és a hazai termeléshez?", "How does it compare with consumption and domestic generation?"),
+      T("<p>Éves fogyasztás, jelentett hazai termelés és nettó import GWh-ban. A kettő összege nem pontosan a fogyasztás: a jelentett termelés nem teljes (HMKE, kisebb egységek hiányoznak), és a mérések eltérő pontosságúak.</p>", "<p>Annual consumption, reported domestic generation and net imports in GWh. The last two do not add up exactly to consumption: reported generation is incomplete (household-scale and smaller units are missing), and the measurements differ in accuracy.</p>") + fig("bYear", T("Csak azok az évek szerepelnek, amelyeknél a termelés és az import ugyanazokból a hónapokból áll; a nem teljes év jelölve van.", "Only years where generation and imports cover the same months are shown; incomplete years are marked.")) +
+      T('<h3>Évszakos minta</h3><p>A havi import-részarány évek és hónapok szerint. A világos (nulla körüli) vagy negatív cellák az exportos hónapok.</p>', "<h3>Seasonal pattern</h3><p>Monthly import share by year and month. Pale (around zero) or negative cells are export months.</p>") + fig("bHeat", ""));
+    body += sec(T("Honnan jön az import?", "Where do the imports come from?"),
+      T("<p>Az éves nettó áramlás szomszédonként, GWh-ban. A pozitív érték import, a negatív export. Ez a fizikai áramlás: nem azonos a kereskedelmi menetrenddel, és a tranzit is benne van.</p>", "<p>Annual net flow by neighbour, in GWh. A positive value is import, a negative one export. This is the physical flow: it is not the same as the commercial schedule, and transit is included.</p>") + fig("bBord", ""));
+    body += sec(T("Árkülönbségek a szomszédokkal", "Price differences with neighbours"),
+      T("<p>A magyar és a szomszédos zónák havi átlagos day-ahead árának különbsége (magyar ár mínusz a szomszédé). Pozitív érték: Magyarországon drágább volt a villamos energia.</p>", "<p>Difference between the monthly average day-ahead price in Hungary and in neighbouring zones (Hungarian price minus the neighbour's). A positive value means electricity was more expensive in Hungary.</p>") + fig("bPrice", T("Havi átlagár-különbség, €/MWh. Átlagok különbsége, nem volumennel súlyozott.", "Monthly average price gap, €/MWh. Difference of averages, not volume-weighted.")) + '<div class="an-tw" id="bPT"></div>');
     var pts = [];
-    if (l12) pts.push("Az utolsó 12 lezárt hónapban a nettó import a fogyasztás " + nf(l12.share, 1) + " %-át tette ki (" + nf(l12.imp, 0) + " GWh a " + nf(l12.load, 0) + " GWh-ból).");
-    if (hi.length > 1) pts.push("A teljes évek közül " + hi[0].y + "-ben volt a legnagyobb az import-részarány (" + nf(hi[0].impShare, 1) + " %), " + lo[0].y + "-ben a legkisebb (" + nf(lo[0].impShare, 1) + " %).");
+    if (l12) pts.push(T("Az utolsó 12 lezárt hónapban a nettó import a fogyasztás ", "Over the last 12 closed months net imports equalled ") + nf(l12.share, 1) + T(" %-át tette ki (", " % of consumption (") + nf(l12.imp, 0) + T(" GWh a ", " GWh of ") + nf(l12.load, 0) + T(" GWh-ból).", " GWh)."));
+    if (hi.length > 1) pts.push(T("A teljes évek közül ", "Among full years the import share was highest in ") + hi[0].y + T("-ben volt a legnagyobb az import-részarány (", " (") + nf(hi[0].impShare, 1) + " %), " + lo[0].y + T("-ben a legkisebb (", " saw the lowest (") + nf(lo[0].impShare, 1) + " %).");
     var exp = ms.filter(function (m, i) { return sh[i] < 0; }).length;
-    pts.push(exp ? "A vizsgált " + ms.length + " hónapból " + exp + " hónapban volt nettó export." : "A vizsgált " + ms.length + " hónap egyikében sem volt nettó export.");
-    body += sec("Következtetések", conc(pts));
-    body += sec("Módszer: mi a nevező?",
-      '<p class="an-note"><b>Import-részarány = nettó import (GWh) ÷ fogyasztás (GWh).</b> A nettó import a hét szomszédos határon mért fizikai áramlás (import mínusz export) hónapra összegzett energiája. A fogyasztás az ENTSO-E tényleges terhelése, amely a hálózati veszteséget is tartalmazza. Mivel a havi összegzés kiegyenlíti az oda-vissza áramlást, az érték kisebb, mint az összes behozott energia.</p>');
+    pts.push(exp ? T("A vizsgált ", "Of the ") + ms.length + T(" hónapból ", " months examined, ") + exp + T(" hónapban volt nettó export.", " had net exports.") : T("A vizsgált ", "None of the ") + ms.length + T(" hónap egyikében sem volt nettó export.", " months examined had net exports."));
+    body += sec(T("Következtetések", "Conclusions"), conc(pts));
+    body += sec(T("Módszer: mi a nevező?", "Method: what is the denominator?"),
+      T('<p class="an-note"><b>Import-részarány = nettó import (GWh) ÷ fogyasztás (GWh).</b> A nettó import a hét szomszédos határon mért fizikai áramlás (import mínusz export) hónapra összegzett energiája. A fogyasztás az ENTSO-E tényleges terhelése, amely a hálózati veszteséget is tartalmazza. Mivel a havi összegzés kiegyenlíti az oda-vissza áramlást, az érték kisebb, mint az összes behozott energia.</p>', "<p class=\"an-note\"><b>Import share = net imports (GWh) ÷ consumption (GWh).</b> Net imports are the physical flows measured on the seven neighbouring borders (import minus export), summed over the month. Consumption is ENTSO-E's actual total load, which includes grid losses. Because the monthly sum nets out flows in opposite directions, the value is smaller than all energy brought in.</p>"));
     $("body").innerHTML = body;
-    src(["ENTSO-E Transparency Platform: fizikai határáramlások (A11) és tényleges terhelés (A65), havi összesítés a history.json-ban. Mért adatból számított érték.",
-      "A fizikai áramlás nem azonos a kereskedelmi menetrenddel; a tranzit az áramlásban benne van. A havi nettó összegzés az oda-vissza áramlás egy részét kioltja.",
-      "A termelési összehasonlításban a jelentett termelés szerepel (nyolc csoport); a háztartási méretű kiserőművek termelése nincs benne.",
-      "Az árkülönbség a havi átlagárak különbsége a day-ahead piacon; az ENTSO-E ajánlati zónáinak árára épül. Ahol egy zóna ára egy hónapból hiányzik, ott nincs érték.",
-      "Adatok állása: " + A.monthLong(through) + ". A nem teljes évek jelölve vannak."]);
-    GFChart.line($("bMain"), { labels: A.monthLabels(ms), series: [{ id: "m", label: "Havi nettó import a fogyasztás %-ában", values: sh }, { id: "r", label: "Gördülő 12 hónap", values: roll }], unit: "%", dec: 1, height: 360, zero: true, ticks: A.ticksYears(ms), title: "Nettó import a fogyasztás százalékában", longLabel: function (i) { return A.monthLong(ms[i].k); } });
+    src([T("ENTSO-E Transparency Platform: fizikai határáramlások (A11) és tényleges terhelés (A65), havi összesítés a history.json-ban. Mért adatból számított érték.", "ENTSO-E Transparency Platform: physical cross-border flows (A11) and actual total load (A65), monthly aggregation in history.json. Calculated from measured data."),
+      T("A fizikai áramlás nem azonos a kereskedelmi menetrenddel; a tranzit az áramlásban benne van. A havi nettó összegzés az oda-vissza áramlás egy részét kioltja.", "Physical flow is not the same as the commercial schedule; transit is included. Monthly netting cancels part of the flows in opposite directions."),
+      T("A termelési összehasonlításban a jelentett termelés szerepel (nyolc csoport); a háztartási méretű kiserőművek termelése nincs benne.", "The generation comparison uses reported generation (eight groups); household-scale plants are not included."),
+      T("Az árkülönbség a havi átlagárak különbsége a day-ahead piacon; az ENTSO-E ajánlati zónáinak árára épül. Ahol egy zóna ára egy hónapból hiányzik, ott nincs érték.", "The price gap is the difference of monthly average day-ahead prices; it is based on ENTSO-E bidding zone prices. Where a zone's price is missing for a month there is no value."),
+      T("Adatok állása: ", "Data through: ") + A.monthLong(through) + T(". A nem teljes évek jelölve vannak.", ". Incomplete years are marked.")]);
+    GFChart.line($("bMain"), { labels: A.monthLabels(ms), series: [{ id: "m", label: T("Havi nettó import a fogyasztás %-ában", "Monthly net imports, % of consumption"), values: sh }, { id: "r", label: T("Gördülő 12 hónap", "Rolling 12 months"), values: roll }], unit: "%", dec: 1, height: 360, zero: true, ticks: A.ticksYears(ms), title: T("Nettó import a fogyasztás százalékában", "Net imports as a share of consumption"), longLabel: function (i) { return A.monthLong(ms[i].k); } });
     var ry = yr.filter(function (r) { return r.n === r.nImp && r.n > 0; });
-    GFChart.bars($("bYear"), { labels: ry.map(function (r) { return r.y + (r.complete ? "" : " (" + r.n + " hó)"); }), series: [
-      { id: "l", label: "Fogyasztás", values: ry.map(function (r) { return r.load; }), color: "var(--c1)" },
-      { id: "g", label: "Jelentett hazai termelés", values: ry.map(function (r) { return r.total; }), color: "var(--c2)" },
-      { id: "i", label: "Nettó import", values: ry.map(function (r) { return r.imp; }), color: "var(--c3)" }], unit: "GWh", dec: 0, height: 340, title: "Éves fogyasztás, termelés és nettó import" });
+    GFChart.bars($("bYear"), { labels: ry.map(function (r) { return r.y + (r.complete ? "" : " (" + r.n + T(" hó)", " mo.)")); }), series: [
+      { id: "l", label: T("Fogyasztás", "Consumption"), values: ry.map(function (r) { return r.load; }), color: "var(--c1)" },
+      { id: "g", label: T("Jelentett hazai termelés", "Reported domestic generation"), values: ry.map(function (r) { return r.total; }), color: "var(--c2)" },
+      { id: "i", label: T("Nettó import", "Net imports"), values: ry.map(function (r) { return r.imp; }), color: "var(--c3)" }], unit: "GWh", dec: 0, height: 340, title: T("Éves fogyasztás, termelés és nettó import", "Annual consumption, generation and net imports") });
     var yrs = {}, mos = {}; ms.forEach(function (m, i) { yrs[m.y] = true; mos[m.y + "-" + m.mo] = sh[i]; });
     var ylist = Object.keys(yrs).sort();
-    GFChart.heat($("bHeat"), { rowLabels: ylist, colLabels: ["jan", "feb", "már", "ápr", "máj", "jún", "júl", "aug", "szep", "okt", "nov", "dec"], values: ylist.map(function (y) { var r = []; for (var m = 1; m <= 12; m++) r.push(mos[y + "-" + m] != null ? mos[y + "-" + m] : null); return r; }), unit: "%", dec: 1, diverging: true, title: "Havi import-részarány évek és hónapok szerint", rowTitle: "Év" });
+    GFChart.heat($("bHeat"), { rowLabels: ylist, colLabels: isEn() ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] : ["jan", "feb", "már", "ápr", "máj", "jún", "júl", "aug", "szep", "okt", "nov", "dec"], values: ylist.map(function (y) { var r = []; for (var m = 1; m <= 12; m++) r.push(mos[y + "-" + m] != null ? mos[y + "-" + m] : null); return r; }), unit: "%", dec: 1, diverging: true, title: T("Havi import-részarány évek és hónapok szerint", "Monthly import share by year and month"), rowTitle: T("Év", "Year") });
     var cs = Object.keys(NB), byb = yr.filter(function (r) { return r.nImp > 0; });
-    GFChart.bars($("bBord"), { labels: byb.map(function (r) { return r.y + (r.impComplete ? "" : " (" + r.nImp + " hó)"); }), series: cs.map(function (c, i) { return { id: c, label: NB[c], values: byb.map(function (r) { return r.border[c] != null ? r.border[c] : null; }) }; }), stacked: true, unit: "GWh", dec: 0, height: 360, title: "Éves nettó áramlás szomszédonként" });
+    GFChart.bars($("bBord"), { labels: byb.map(function (r) { return r.y + (r.impComplete ? "" : " (" + r.nImp + T(" hó)", " mo.)")); }), series: cs.map(function (c, i) { return { id: c, label: NB[c], values: byb.map(function (r) { return r.border[c] != null ? r.border[c] : null; }) }; }), stacked: true, unit: "GWh", dec: 0, height: 360, title: T("Éves nettó áramlás szomszédonként", "Annual net flow by neighbour") });
     var pm = A.months(H).filter(function (m) { return !m.partial && m.z && m.z.HU && m.z.HU.avg != null; }), pn = ["AT", "SK", "RO", "HR"];
     var diff = function (m, c) { return m.z[c] && m.z[c].avg != null ? m.z.HU.avg - m.z[c].avg : null; };
     if (pm.length >= 12) {
-      GFChart.line($("bPrice"), { labels: A.monthLabels(pm), series: pn.map(function (c) { return { id: c, label: "HU − " + NB[c], values: pm.map(function (m) { return diff(m, c); }) }; }), unit: "€/MWh", dec: 1, height: 340, zero: true, ticks: A.ticksYears(pm), title: "Havi átlagár-különbség (magyar ár mínusz a szomszédé)", longLabel: function (i) { return A.monthLong(pm[i].k); } });
+      GFChart.line($("bPrice"), { labels: A.monthLabels(pm), series: pn.map(function (c) { return { id: c, label: "HU − " + NB[c], values: pm.map(function (m) { return diff(m, c); }) }; }), unit: "€/MWh", dec: 1, height: 340, zero: true, ticks: A.ticksYears(pm), title: T("Havi átlagár-különbség (magyar ár mínusz a szomszédé)", "Monthly average price gap (Hungary minus neighbour)"), longLabel: function (i) { return A.monthLong(pm[i].k); } });
       var yy = {}; pm.forEach(function (m) { pn.forEach(function (c) { var d = diff(m, c); if (d != null) { var o = (yy[m.y] = yy[m.y] || {}); (o[c] = o[c] || []).push(d); } }); });
-      var th = '<table class="an-tbl"><thead><tr><th>Év</th>' + pn.map(function (c) { return "<th>HU − " + esc(NB[c]) + " (€/MWh)</th>"; }).join("") + "</tr></thead><tbody>";
-      Object.keys(yy).sort().forEach(function (y) { th += "<tr><td>" + y + "</td>" + pn.map(function (c) { var a = yy[y][c]; return "<td>" + (a && a.length ? nf(a.reduce(function (p, q) { return p + q; }, 0) / a.length, 1) : "nincs adat") + "</td>"; }).join("") + "</tr>"; });
+      var th = T('<table class="an-tbl"><thead><tr><th>Év</th>', "<table class=\"an-tbl\"><thead><tr><th>Year</th>") + pn.map(function (c) { return "<th>HU − " + esc(NB[c]) + " (€/MWh)</th>"; }).join("") + "</tr></thead><tbody>";
+      Object.keys(yy).sort().forEach(function (y) { th += "<tr><td>" + y + "</td>" + pn.map(function (c) { var a = yy[y][c]; return "<td>" + (a && a.length ? nf(a.reduce(function (p, q) { return p + q; }, 0) / a.length, 1) : T("nincs adat", "no data")) + "</td>"; }).join("") + "</tr>"; });
       $("bPT").innerHTML = th + "</tbody></table>";
-    } else { A.nodata($("bPrice"), "A zónaárakból nincs elég lezárt hónap (legalább 12 kell)."); }
+    } else { A.nodata($("bPrice"), T("A zónaárakból nincs elég lezárt hónap (legalább 12 kell).", "There are not enough closed months of zone prices (at least 12 are needed).")); }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

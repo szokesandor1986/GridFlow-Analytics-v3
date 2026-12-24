@@ -8,8 +8,10 @@
   var MN = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
   var A = (root.GFAn = { GROUPS: GR, LABEL: LAB });
 
-  A.monthName = function (n) { return MN[n - 1]; };
-  A.monthLong = function (k) { return k.slice(0, 4) + ". " + MN[+k.slice(5) - 1]; };
+  var MN_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var isEn = function () { return !!(root.GFI18n && root.GFI18n.language === "en"); };
+  A.monthName = function (n) { return isEn() ? MN_EN[n - 1] : MN[n - 1]; };
+  A.monthLong = function (k) { return isEn() ? MN_EN[+k.slice(5) - 1] + " " + k.slice(0, 4) : k.slice(0, 4) + ". " + MN[+k.slice(5) - 1]; };
 
   // ---------------------------------------------------------------- számítás
   A.months = function (H) {

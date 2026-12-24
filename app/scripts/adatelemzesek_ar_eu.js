@@ -10,12 +10,7 @@
   var monthTxt = function (k) { return isEn() ? MONTH_EN[+k.slice(5) - 1] + " " + k.slice(0, 4) : A.monthLong(k); };
   var hup = function (m) { return m.z && m.z.HU && m.z.HU.avg != null ? m.z.HU.avg : (m.price && m.price.avg != null ? m.price.avg : null); };
   var hneg = function (m) { return m.z && m.z.HU && m.z.HU.neg != null ? m.z.HU.neg : (m.price && m.price.neg_h != null ? m.price.neg_h : 0); };
-  var _H = null;
-  function run(H) {
-    _H = H;
-    if (!run.wired) { run.wired = true; document.addEventListener("gf-language", function () { if (_H) try { draw(_H); } catch (e) { A.nodata($("body"), e.message); } }); }
-    draw(H);
-  }
+  function run(H) { draw(H); }
   function bars(H, rows, huAvg) {
     var max = Math.max.apply(null, rows.map(function (r) { return r.v; }));
     return '<div class="an-hb" role="list">' + rows.map(function (r) {

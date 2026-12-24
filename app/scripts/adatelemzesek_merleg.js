@@ -12,12 +12,7 @@
   var monthTxt = function (k) { return isEn() ? MONTH_EN[+k.slice(5) - 1] + " " + k.slice(0, 4) : A.monthLong(k); };
   var glabel = function (g) { return isEn() ? LAB_EN[g] : A.LABEL[g]; };
   var cname = function (c) { return CN[c][isEn() ? 1 : 0]; };
-  var _H = null;
-  function run(H) {
-    _H = H;
-    if (!run.wired) { run.wired = true; document.addEventListener("gf-language", function () { if (_H) try { draw(_H); } catch (e) { A.nodata($("body"), e.message); } }); }
-    draw(H);
-  }
+  function run(H) { draw(H); }
   // Egy hónap akkor mérlegképes, ha mind a nyolc termelési csoport, a fogyasztás és a nettó import megvan, mind a hét határ szerepel,
   // és a mérleg nem tér el a fogyasztás 10 %-ánál jobban (különben a határadat hiányos vagy hibás, és a hónap kimarad).
   function balanceOk(m) {

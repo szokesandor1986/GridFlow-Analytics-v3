@@ -42,79 +42,85 @@
     A.load(demo, "../").then(function (r) {
       GF.loaded();
       GF.banners($("banners"), { demo: demo || !!(r.H && r.H.demo), generatedUtc: r.H.generated_utc, staleHours: 24 * 45, what: "a havi adatok", demoText: "A kitalált minta csak az oldal működését mutatja." });
-      try { run(r.H, r); } catch (e) { A.nodata($("body"), "Az elemzés most nem jeleníthető meg: " + e.message); }
+      var show = function () { try { run(r.H, r); } catch (e) { A.nodata($("body"), T("Az elemzés most nem jeleníthető meg: ", "The analysis cannot be shown at the moment: ") + e.message); } };
+      redraw(show); show();
     }, function () {
       GF.loaded();
-      A.nodata($("body"), "A havi adatfájl (history.json) most nem érhető el, ezért az elemzés nem készíthető el. Az adat a következő sikeres adatfrissítés után jelenik meg.");
+      A.nodata($("body"), T("A havi adatfájl (history.json) most nem érhető el, ezért az elemzés nem készíthető el. Az adat a következő sikeres adatfrissítés után jelenik meg.", "The monthly data file (history.json) is not available at the moment, so the analysis cannot be produced. It will appear after the next successful data update."));
     });
   }
   function fig(id, cap) { return '<figure class="an-fig"><div class="chart" id="' + id + '"></div>' + (cap ? "<figcaption>" + esc(cap) + "</figcaption>" : "") + "</figure>"; }
   function sec(h, inner) { return '<section class="an-sec"><h2>' + esc(h) + "</h2>" + inner + "</section>"; }
-  function src(list) { $("src").innerHTML = "<h2>Adatforrások és módszertani korlátok</h2><ul>" + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
+  function src(list) { $("src").innerHTML = "<h2>" + esc(T("Adatforrások és módszertani korlátok", "Data sources and methodological limitations")) + "</h2><ul>" + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
   function keys(items) { $("keys").innerHTML = items.map(function (_, i) { return '<div class="an-keyc" id="kc' + i + '"></div>'; }).join(""); items.forEach(function (o, i) { A.key($("kc" + i), o); }); }
   function conc(list) { return '<ul class="an-conc">' + list.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
-  var pctTxt = function (v, d) { return v == null ? "nincs adat" : nf(v, d == null ? 1 : d) + " %"; };
+  var isEn = function () { return !!(window.GFI18n && GFI18n.language === "en"); };
+  var T = function (hu, en) { return isEn() ? en : hu; };
+  var per = function (k) { return isEn() ? A.monthLong(k) : k.replace("-", ". ") + "."; };
+  var GEN_EN = { nuclear: "Nuclear", gas: "Natural gas", coal: "Coal and lignite", solar: "Solar", wind: "Wind", bio: "Biomass", hydro: "Hydro", other: "Other" };
+  // Egyetlen figyelő az egész munkamenetben: az egyoldalas nézetben egymás után több elemzés is megnyílhat, mindig a legutóbbit rajzoljuk újra.
+  function redraw(fn) { window.GFAnDraw = fn; if (window.GFAnLangWired) return; window.GFAnLangWired = true; document.addEventListener("gf-language", function () { if (window.GFAnDraw && document.getElementById("body")) window.GFAnDraw(); }); }
 
   function run(H) {
-    var through = A.through(H), G = A.GROUPS, L = A.LABEL;
+    var through = A.through(H), G = A.GROUPS, L = isEn() ? GEN_EN : A.LABEL;
     var ms = A.closed(H).filter(function (m) { return m.y >= 2020; });
     var okm = ms.filter(function (m) { return A.genTotal(m) != null; });
-    if (okm.length < 24) { A.nodata($("body"), "A termelési szerkezethez legalább 24 lezárt hónap teljes (mind a nyolc csoportot tartalmazó) adata kell; jelenleg " + okm.length + " van."); return; }
+    if (okm.length < 24) { A.nodata($("body"), T("A termelési szerkezethez legalább 24 lezárt hónap teljes (mind a nyolc csoportot tartalmazó) adata kell; jelenleg ", "The generation mix needs at least 24 closed months with complete data (all eight groups); there are ") + okm.length + T(" van.", ".")); return; }
     var yr = A.yearly(H, { from: 2020 }), full = yr.filter(function (r) { return r.complete; });
     var last = yr[yr.length - 1], lastFull = full[full.length - 1], firstFull = full[0];
     var lastMo = last.months.length ? +last.months[last.months.length - 1].slice(5) : 12;
     var upto = last.complete ? 12 : lastMo;
     var same = A.yearly(H, { from: 2020, upto: upto }).filter(function (r) { return r.complete; });
-    A.meta($("meta"), { period: okm[0].k.replace("-", ". ") + ". – " + okm[okm.length - 1].k.replace("-", ". ") + ".", through: through, source: "ENTSO-E Transparency Platform (típusonkénti tény termelés), havi összesítés", kinds: ["measured", "calculated"], partialNote: last.complete ? "" : last.y + " még nem teljes év (" + last.n + " hónap)" });
+    A.meta($("meta"), { period: per(okm[0].k) + " – " + per(okm[okm.length - 1].k), through: through, source: T("ENTSO-E Transparency Platform (típusonkénti tény termelés), havi összesítés", "ENTSO-E Transparency Platform (actual generation by type), monthly aggregation"), kinds: ["measured", "calculated"], partialNote: last.complete ? "" : last.y + T(" még nem teljes év (", " is not a full year yet (") + last.n + T(" hónap)", " months)") });
     keys([
-      { v: lastFull && lastFull.share.solar != null ? nf(lastFull.share.solar, 1) : null, u: "%", label: "A napenergia részaránya a jelentett termelésben, " + (lastFull ? lastFull.y : ""), note: firstFull && lastFull && firstFull.y !== lastFull.y ? firstFull.y + "-ben " + nf(firstFull.share.solar, 1) + " % volt (teljes évek)." : "" },
-      { v: lastFull && firstFull ? nf(lastFull.total, 0) : null, u: "GWh", label: "A jelentett hazai termelés összesen, " + (lastFull ? lastFull.y : ""), note: firstFull && lastFull ? firstFull.y + "-ben " + nf(firstFull.total, 0) + " GWh." : "" }
+      { v: lastFull && lastFull.share.solar != null ? nf(lastFull.share.solar, 1) : null, u: "%", label: T("A napenergia részaránya a jelentett termelésben, ", "Share of solar in reported generation, ") + (lastFull ? lastFull.y : ""), note: firstFull && lastFull && firstFull.y !== lastFull.y ? firstFull.y + T("-ben ", ": ") + nf(firstFull.share.solar, 1) + T(" % volt (teljes évek).", " % (full years).") : "" },
+      { v: lastFull && firstFull ? nf(lastFull.total, 0) : null, u: "GWh", label: T("A jelentett hazai termelés összesen, ", "Total reported domestic generation, ") + (lastFull ? lastFull.y : ""), note: firstFull && lastFull ? firstFull.y + T("-ben ", ": ") + nf(firstFull.total, 0) + " GWh." : "" }
     ]);
     var sers = G.map(function (g) { return { id: g, label: L[g], color: "var(--f-" + g + ")", values: ms.map(function (m) { return A.genTotal(m) == null ? null : m.gen[g]; }) }; });
-    var body = sec("Hogyan alakult a termelés havonta?",
-      "<p>Havi termelés GWh-ban, a nyolc jelentett csoport szerint. A nap termelése nyáron kiugrik, a szélé és a vízé alig látszik; az atomenergia gyakorlatilag állandó alap. Ahol egy hónap valamelyik csoportja hiányzik, ott a terület megszakad, nem nulla.</p>" +
-      fig("cMain", "Forrás: ENTSO-E, típusonkénti tény termelés, havi összesítés GWh-ban (átlagteljesítmény × a hónap órái). Mért adatból számított érték.")) +
-      sec("Hogyan változott a szerkezet?",
-      '<p>Az egyes technológiák részaránya a jelentett termelésben. A teljes évek összevetése mellett az azonos időszakot (január–' + esc(A.monthName(upto)) + ") is megmutatjuk, mert egy félévnyi adat az évszakhatás miatt nem hasonlítható a teljes évhez.</p>" +
-      '<div class="chips" role="group" aria-label="Összevetés módja" id="cMode"></div>' + fig("cShare", "") +
+    var body = sec(T("Hogyan alakult a termelés havonta?", "How did generation develop month by month?"),
+      T("<p>Havi termelés GWh-ban, a nyolc jelentett csoport szerint. A nap termelése nyáron kiugrik, a szélé és a vízé alig látszik; az atomenergia gyakorlatilag állandó alap. Ahol egy hónap valamelyik csoportja hiányzik, ott a terület megszakad, nem nulla.</p>", "<p>Monthly generation in GWh by the eight reported groups. Solar peaks in summer, wind and hydro are barely visible, and nuclear is a practically constant base. Where any group is missing for a month the area is interrupted, not set to zero.</p>") +
+      fig("cMain", T("Forrás: ENTSO-E, típusonkénti tény termelés, havi összesítés GWh-ban (átlagteljesítmény × a hónap órái). Mért adatból számított érték.", "Source: ENTSO-E, actual generation by type, monthly aggregation in GWh (average power × hours of the month). Calculated from measured data."))) +
+      sec(T("Hogyan változott a szerkezet?", "How did the mix change?"),
+      T('<p>Az egyes technológiák részaránya a jelentett termelésben. A teljes évek összevetése mellett az azonos időszakot (január–', "<p>Share of each technology in reported generation. Besides comparing full years, we also show the same period (January–") + esc(A.monthName(upto)) + T(") is megmutatjuk, mert egy félévnyi adat az évszakhatás miatt nem hasonlítható a teljes évhez.</p>", "), because part of a year cannot be compared with a full year due to seasonal effects.</p>") +
+      '<div class="chips" role="group" aria-label="' + T("Összevetés módja", "Comparison mode") + '" id="cMode"></div>' + fig("cShare", "") +
       '<div class="an-tw" id="cTbl"></div>');
     // fordulópontok
     var pts = [], cs = A.crossYear(full, "solar", "coal"), cg = A.crossYear(full, "solar", "gas");
-    if (cs) pts.push("A napenergia éves részaránya " + cs + "-ben haladta meg először a szén és lignit részarányát (teljes évek alapján).");
-    if (cg) pts.push("A napenergia " + cg + "-ben előzte meg először a földgázt a jelentett termelésben.");
+    if (cs) pts.push(T("A napenergia éves részaránya ", "In ") + cs + T("-ben haladta meg először a szén és lignit részarányát (teljes évek alapján).", " the annual share of solar first exceeded that of coal and lignite (based on full years)."));
+    if (cg) pts.push(T("A napenergia ", "In ") + cg + T("-ben előzte meg először a földgázt a jelentett termelésben.", " solar overtook natural gas in reported generation for the first time."));
     var gs = full.slice().sort(function (a, b) { return b.share.gas - a.share.gas; });
-    if (gs.length > 1) pts.push("A földgáz részaránya " + gs[0].y + "-ben volt a legnagyobb (" + nf(gs[0].share.gas, 1) + " %), " + gs[gs.length - 1].y + "-ben a legkisebb (" + nf(gs[gs.length - 1].share.gas, 1) + " %).");
+    if (gs.length > 1) pts.push(T("A földgáz részaránya ", "The share of natural gas was highest in ") + gs[0].y + T("-ben volt a legnagyobb (", " (") + nf(gs[0].share.gas, 1) + " %), " + gs[gs.length - 1].y + T("-ben a legkisebb (", " saw the lowest (") + nf(gs[gs.length - 1].share.gas, 1) + " %).");
     var ns = full.slice().sort(function (a, b) { return b.share.nuclear - a.share.nuclear; });
-    if (ns.length > 1) pts.push("Az atomenergia részaránya " + ns[0].y + "-ben volt a legmagasabb (" + nf(ns[0].share.nuclear, 1) + " %), " + ns[ns.length - 1].y + "-ben a legalacsonyabb (" + nf(ns[ns.length - 1].share.nuclear, 1) + " %).");
-    if (firstFull && lastFull && firstFull.y !== lastFull.y) pts.push("Az összes jelentett termelés " + firstFull.y + " és " + lastFull.y + " között " + nf(100 * (lastFull.total / firstFull.total - 1), 1) + " %-kal változott (" + nf(firstFull.total, 0) + " GWh → " + nf(lastFull.total, 0) + " GWh).");
+    if (ns.length > 1) pts.push(T("Az atomenergia részaránya ", "The share of nuclear was highest in ") + ns[0].y + T("-ben volt a legmagasabb (", " (") + nf(ns[0].share.nuclear, 1) + " %), " + ns[ns.length - 1].y + T("-ben a legalacsonyabb (", " saw the lowest (") + nf(ns[ns.length - 1].share.nuclear, 1) + " %).");
+    if (firstFull && lastFull && firstFull.y !== lastFull.y) pts.push(T("Az összes jelentett termelés ", "Total reported generation from ") + firstFull.y + T(" és ", " to ") + lastFull.y + T(" között ", " changed by ") + nf(100 * (lastFull.total / firstFull.total - 1), 1) + T(" %-kal változott (", " % (") + nf(firstFull.total, 0) + T(" GWh → ", " GWh → ") + nf(lastFull.total, 0) + " GWh).");
     var inst = H.annual && lastFull && H.annual[lastFull.y] && H.annual[lastFull.y].inst, inst0 = H.annual && firstFull && H.annual[firstFull.y] && H.annual[firstFull.y].inst;
-    if (inst && inst0 && inst.solar != null && inst0.solar != null) pts.push("Az ENTSO-E szerint a beépített naperőművi kapacitás " + firstFull.y + " és " + lastFull.y + " között " + nf(inst0.solar, 0) + " MW-ról " + nf(inst.solar, 0) + " MW-ra nőtt.");
-    body += sec("Fordulópontok", pts.length ? conc(pts) : "<p>A teljes évek száma nem elég a fordulópontok kijelöléséhez.</p>");
-    body += sec("Értelmezés",
-      "<p>A szerkezet változását két folyamat együtt adja: a naperőművi termelés megnövekedett, a többi csoport pedig részben ezzel szemben, részben más okból (üzemi leállások, a vízállás, a gázárak) mozgott. Az adatból a részarányok változása látszik, az okok nem; azt, hogy egy technológia részaránya miért változott, ez a számítás nem mutatja meg.</p>" +
-      '<p class="an-note">A jelentett termelés nem a teljes hazai termelés: a rendszerirányítói jelentésben nem szereplő, háztartási méretű kiserőművek (HMKE) és kisebb, elosztói hálózatra kapcsolt egységek termelése nincs benne, ezért a napenergia valós részaránya nagyobb lehet a kimutatottnál.</p>');
+    if (inst && inst0 && inst.solar != null && inst0.solar != null) pts.push(T("Az ENTSO-E szerint a beépített naperőművi kapacitás ", "According to ENTSO-E, installed solar capacity from ") + firstFull.y + T(" és ", " to ") + lastFull.y + T(" között ", " grew from ") + nf(inst0.solar, 0) + T(" MW-ról ", " MW to ") + nf(inst.solar, 0) + T(" MW-ra nőtt.", " MW."));
+    body += sec(T("Fordulópontok", "Turning points"), pts.length ? conc(pts) : T("<p>A teljes évek száma nem elég a fordulópontok kijelöléséhez.</p>", "<p>There are not enough full years to identify turning points.</p>"));
+    body += sec(T("Értelmezés", "Interpretation"),
+      T("<p>A szerkezet változását két folyamat együtt adja: a naperőművi termelés megnövekedett, a többi csoport pedig részben ezzel szemben, részben más okból (üzemi leállások, a vízállás, a gázárak) mozgott. Az adatból a részarányok változása látszik, az okok nem; azt, hogy egy technológia részaránya miért változott, ez a számítás nem mutatja meg.</p>", "<p>Two processes together shape the change in the mix: solar generation grew, while the other groups moved partly in response and partly for other reasons (plant outages, water levels, gas prices). The data show how the shares changed, not why; this calculation does not explain why the share of a given technology changed.</p>") +
+      T('<p class="an-note">A jelentett termelés nem a teljes hazai termelés: a rendszerirányítói jelentésben nem szereplő, háztartási méretű kiserőművek (HMKE) és kisebb, elosztói hálózatra kapcsolt egységek termelése nincs benne, ezért a napenergia valós részaránya nagyobb lehet a kimutatottnál.</p>', "<p class=\"an-note\">Reported generation is not total domestic generation: household-scale plants and smaller units connected to the distribution grid that are not in the system operator's reports are not included, so the real share of solar may be higher than shown.</p>"));
     $("body").innerHTML = body;
     src([
-      "ENTSO-E Transparency Platform: tény termelés típusonként (A75), a GridFlow havi összesítésében (history.json). Mért adat; a havi GWh érték számított (átlagteljesítmény × a hónap órái).",
-      "Nyolc csoport: atom, földgáz, szén és lignit, napenergia, szél, biomassza, víz, egyéb. A részarány a nyolc csoport összegéhez viszonyít; ha egy hónapból bármelyik csoport hiányzik, a hónap kimarad az összegből (hiányzó érték nem nulla).",
-      "A vizsgált időszak 2020-tól indul: a 2019-es adatból a napenergia több hónapra hiányzik.",
-      "A " + (last.complete ? "legutóbbi év teljes" : last.y + " nem teljes év: csak a lezárt hónapok szerepelnek, és a teljes évekkel csak az azonos időszak összevetése hasonlítható") + ". Adatok állása: " + A.monthLong(through) + ".",
-      "A beépített kapacitás az ENTSO-E éves adata; a kapacitás és a termelés nem azonos: a részarányt a kihasználtság is alakítja."
+      T("ENTSO-E Transparency Platform: tény termelés típusonként (A75), a GridFlow havi összesítésében (history.json). Mért adat; a havi GWh érték számított (átlagteljesítmény × a hónap órái).", "ENTSO-E Transparency Platform: actual generation by type (A75), in GridFlow's monthly aggregation (history.json). Measured data; the monthly GWh value is calculated (average power × hours of the month)."),
+      T("Nyolc csoport: atom, földgáz, szén és lignit, napenergia, szél, biomassza, víz, egyéb. A részarány a nyolc csoport összegéhez viszonyít; ha egy hónapból bármelyik csoport hiányzik, a hónap kimarad az összegből (hiányzó érték nem nulla).", "Eight groups: nuclear, natural gas, coal and lignite, solar, wind, biomass, hydro, other. Shares are relative to the sum of the eight groups; if any group is missing for a month, the month is left out of the total (a missing value is not zero)."),
+      T("A vizsgált időszak 2020-tól indul: a 2019-es adatból a napenergia több hónapra hiányzik.", "The period starts in 2020: solar is missing for several months in the 2019 data."),
+      T("A ", "") + (last.complete ? T("legutóbbi év teljes", "The latest year is complete") : last.y + T(" nem teljes év: csak a lezárt hónapok szerepelnek, és a teljes évekkel csak az azonos időszak összevetése hasonlítható", " is not a full year: only closed months are included, and it can be compared with full years only over the same period")) + T(". Adatok állása: ", ". Data through: ") + A.monthLong(through) + ".",
+      T("A beépített kapacitás az ENTSO-E éves adata; a kapacitás és a termelés nem azonos: a részarányt a kihasználtság is alakítja.", "Installed capacity is ENTSO-E's annual figure; capacity and generation are not the same: utilisation also shapes the share.")
     ]);
-    GFChart.stack($("cMain"), { labels: A.monthLabels(ms), series: sers, unit: "GWh", dec: 0, height: 380, ticks: A.ticksYears(ms), title: "Havi villamosenergia-termelés csoportonként", longLabel: function (i) { return A.monthLong(ms[i].k); } });
+    GFChart.stack($("cMain"), { labels: A.monthLabels(ms), series: sers, unit: "GWh", dec: 0, height: 380, ticks: A.ticksYears(ms), title: T("Havi villamosenergia-termelés csoportonként", "Monthly electricity generation by group"), longLabel: function (i) { return A.monthLong(ms[i].k); } });
     var mode = "full";
     function drawShare() {
       var rows = mode === "full" ? full : same;
       var labels = rows.map(function (r) { return String(r.y) + (mode === "same" ? "" : ""); });
       var s = G.map(function (g) { return { id: g, label: L[g], color: "var(--f-" + g + ")", values: rows.map(function (r) { return r.share[g]; }) }; });
-      if (!rows.length) { A.nodata($("cShare"), "Nincs elég teljes év az összevetéshez."); $("cTbl").innerHTML = ""; return; }
-      GFChart.bars($("cShare"), { labels: labels, series: s, stacked: true, unit: "%", dec: 1, max: 100, height: 360, title: mode === "full" ? "A termelés szerkezete teljes években" : "A termelés szerkezete január–" + A.monthName(upto) + " (azonos időszak)", resetHidden: false });
-      var h = '<table class="an-tbl"><thead><tr><th>Év</th>' + G.map(function (g) { return "<th>" + esc(L[g]) + " (%)</th>"; }).join("") + "<th>Összesen (GWh)</th></tr></thead><tbody>";
+      if (!rows.length) { A.nodata($("cShare"), T("Nincs elég teljes év az összevetéshez.", "There are not enough full years to compare.")); $("cTbl").innerHTML = ""; return; }
+      GFChart.bars($("cShare"), { labels: labels, series: s, stacked: true, unit: "%", dec: 1, max: 100, height: 360, title: mode === "full" ? T("A termelés szerkezete teljes években", "Generation mix in full years") : T("A termelés szerkezete január–", "Generation mix January–") + A.monthName(upto) + T(" (azonos időszak)", " (same period)"), resetHidden: false });
+      var h = T('<table class="an-tbl"><thead><tr><th>Év</th>', "<table class=\"an-tbl\"><thead><tr><th>Year</th>") + G.map(function (g) { return "<th>" + esc(L[g]) + " (%)</th>"; }).join("") + T("<th>Összesen (GWh)</th></tr></thead><tbody>", "<th>Total (GWh)</th></tr></thead><tbody>");
       rows.forEach(function (r) { h += "<tr><td>" + r.y + "</td>" + G.map(function (g) { return "<td>" + nf(r.share[g], 1) + "</td>"; }).join("") + "<td>" + nf(r.total, 0) + "</td></tr>"; });
       $("cTbl").innerHTML = h + "</tbody></table>";
     }
     var mb = $("cMode");
-    [["full", "Teljes évek"], ["same", "Azonos időszak: január–" + A.monthName(upto)]].forEach(function (x) {
+    [["full", T("Teljes évek", "Full years")], ["same", T("Azonos időszak: január–", "Same period: January–") + A.monthName(upto)]].forEach(function (x) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = x[1]; b.setAttribute("aria-pressed", String(x[0] === mode));
       b.addEventListener("click", function () { mode = x[0]; Array.prototype.forEach.call(mb.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); }); drawShare(); });
       mb.appendChild(b);
