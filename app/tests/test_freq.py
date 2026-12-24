@@ -184,4 +184,17 @@ for bad in ([{**good[0], "timeZone": "Europe/Berlin"}], [{**good[0], "data": goo
     raise AssertionError("hibás szerkezet átment")
 print("11 OK napi fájl hiánya és idegen szerkezet")
 
+# 12. a napi fájlt írás közben üresen kapjuk: várunk és újrakérjük; ha végig üres, hiba marad, adat nem vész el
+fq.time = Clock()
+torn = FakeEnergyCharts(NOW, api_status=503, static=True, torn=2)
+o16, g16 = fq.collect(torn, None, TODAY, fq.Throttle(gap=0), max_fetch=2, keep_days=3, budget=400)
+assert g16 == 2 and not o16["errors"] and fq.time.t - 1000 >= 50, (g16, o16["errors"], fq.time.t)
+fq.time = Clock()
+o17, g17 = fq.collect(FakeEnergyCharts(NOW, api_status=503, static=True, torn=99), json.loads(json.dumps(out)), TODAY, fq.Throttle(gap=0),
+                      max_fetch=2, keep_days=10, budget=400)
+assert g17 == 0 and o17["daily"] == out["daily"] and any("napi fájl: JSONDecodeError" in e for e in o17["errors"]), o17["errors"]
+assert fq.time.t - 1000 <= 2 * 2 * fq.STATIC_PAUSE + 5, fq.time.t          # naponként legfeljebb két várakozás
+fq.time = real_time
+print("12 OK üres (épp írt) napi fájl: újrapróbálás")
+
 print("MINDEN TESZT ÁTMENT")

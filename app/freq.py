@@ -35,6 +35,7 @@ BASE = "https://api.energy-charts.info"
 ENDPOINTS = ("/v2/frequency", "/frequency")     # a v2 az elsődleges, a v1 tartalék
 STATIC = "https://www.energy-charts.info/charts/frequency/data/de/day_{:%Y_%m_%d}.json"     # a diagram napi fájlja
 STATIC_TIMEOUT = 60.0                           # a fájl kb. 2 MB
+STATIC_TRIES, STATIC_PAUSE = 3, 25.0            # a mai fájlt kb. percenként felülírják, írás közben üres (kb. 20 s)
 RETRY_DAYS = 7                                  # a nem elérhető napot ennyi naponta próbáljuk újra
 MAX_FAILS = 3                                   # ennyi sikertelen futás után a hibás nap sem tartja fel a visszapótlást
 MIN_REQUEST = 10.0                              # ennél kevesebb maradék időben (s) már nem indul új kérés
@@ -192,13 +193,20 @@ def fetch_static(http, day, deadline=None):
     """A nap a diagram napi fájljából: ((t, f), None) vagy (None, (ok, HTTP-kód))."""
     if deadline is not None and deadline - time.monotonic() < MIN_REQUEST:
         return None, ("elfogyott a futás időkerete", None)
-    limits = {} if deadline is None else {"timeout": min(STATIC_TIMEOUT, deadline - time.monotonic()), "deadline": deadline}
     start = time.monotonic()
-    try:
-        t, f = parse_static(http.get(STATIC.format(date.fromisoformat(day)), **limits), day)
-    except Exception as exc:  # noqa: BLE001
-        print(f"  {day} napi fájl: {exc.__class__.__name__} {exc}", flush=True)
-        return None, (f"{exc.__class__.__name__} {exc}", getattr(exc, "status_code", None))
+    for attempt in range(STATIC_TRIES):
+        limits = {} if deadline is None else {"timeout": min(STATIC_TIMEOUT, deadline - time.monotonic()), "deadline": deadline}
+        try:
+            t, f = parse_static(http.get(STATIC.format(date.fromisoformat(day)), **limits), day)
+            break
+        except Exception as exc:  # noqa: BLE001
+            print(f"  {day} napi fájl: {exc.__class__.__name__} {exc}", flush=True)
+            torn = isinstance(exc, json.JSONDecodeError)          # üres vagy csonka: épp írják, érdemes újrakérni
+            enough = deadline is None or deadline - time.monotonic() > STATIC_PAUSE + MIN_REQUEST
+            if torn and enough and attempt + 1 < STATIC_TRIES:
+                time.sleep(STATIC_PAUSE)
+                continue
+            return None, (f"{exc.__class__.__name__} {exc}", getattr(exc, "status_code", None))
     print(f"  {day} napi fájl: {len(f)} minta, {time.monotonic() - start:.0f} s", flush=True)
     return ((t, f), None) if len(f) else (None, ("üres napi fájl", 404))
 
@@ -258,8 +266,7 @@ def fetch_day(http, day, throttle, errors, why=None, deadline=None, state=None, 
     result, static_failure = fetch_static(http, day, deadline)
     if result:
         if notes is not None:
-            notes.append(f"frekvencia {day}: az API nem adott adatot ({last or 'elfogyott a futás időkerete'}); "
-                         "a diagram napi fájljából")
+            notes.append(f"frekvencia {day}: a diagram napi fájljából (API: {last or 'elfogyott a futás időkerete'})")
         return result
     tail = f"; napi fájl: {static_failure[0]}"
     if out_of_time:
