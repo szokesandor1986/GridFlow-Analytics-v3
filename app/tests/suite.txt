@@ -15,7 +15,6 @@
 offline   tests/test_collector.py
 offline   tests/test_freq.py
 offline   tests/test_energycharts.py
-offline   tests/test_gfi18n_leftovers.js
 offline   tests/test_due_workflows.py
 offline   tests/test_hupx.py
 offline   tests/test_ovf.py
@@ -62,6 +61,7 @@ offline   tests/test_gffield.js
 offline   tests/test_gfwx3.js
 offline   tests/test_gfgas3.js
 offline   tests/test_entsog_ref.js
+offline   tests/test_gfi18n_leftovers.js
 offline   tests/test_gfgaslink.js
 offline   tests/test_gfmarket3.js
 offline   tests/test_gasbuild.py
