@@ -118,8 +118,10 @@
       if (!host.isConnected) { document.removeEventListener("gf-language", message); return; }
       host.innerHTML = unavailable ? '<div class="panel wx-empty"><h3>' +
         tr("Az időjárás-térkép adata nem érhető el", "Weather map data is unavailable") + '</h3><p>' +
-        tr('A rácsos előrejelzést háromóránként frissítjük. A <a href="?demo=1#idojaras">demó nézet</a> szintetikus adatokkal működik.',
-          'The forecast grid is refreshed every three hours. The <a href="?demo=1#idojaras">demo view</a> uses synthetic data.') + '</p></div>' :
+        (window.GF && GF.demoAllowed === false ?
+          tr("A rácsos előrejelzést háromóránként frissítjük; a forrásadat most nem érkezett meg.", "The forecast grid is refreshed every three hours; the source data did not arrive.") :
+          tr('A rácsos előrejelzést háromóránként frissítjük. A <a href="?demo=1#idojaras">demó nézet</a> szintetikus adatokkal működik.',
+            'The forecast grid is refreshed every three hours. The <a href="?demo=1#idojaras">demo view</a> uses synthetic data.')) + '</p></div>' :
         '<p class="hint">' + tr("Az időjárási adatok betöltése…", "Loading weather data…") + '</p>';
     }
     message();

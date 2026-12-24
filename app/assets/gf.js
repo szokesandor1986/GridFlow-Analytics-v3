@@ -5,6 +5,14 @@
   "use strict";
   var root = document.documentElement, KEY = "gf-theme", GF = (window.GF = {});
 
+  // A ?demo (kitalált minta) csak a fejlesztői előnézetben működik. Az éles közzététel (scripts/stamp_dist.py) ezt a kapcsolót
+  // hamisra állítja, a demófájlok pedig ki sem kerülnek; a ?demo hivatkozás ilyenkor a valós oldalra visz.
+  var DEMO_ALLOWED = true;
+  GF.demoAllowed = DEMO_ALLOWED;
+  if (!DEMO_ALLOWED && new URLSearchParams(location.search).has("demo")) {
+    var real = new URL(location.href); real.searchParams.delete("demo"); location.replace(real.href);
+  }
+
   // ---------------------------------------------------------------- téma
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function keep(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) { /* privát mód */ } }
