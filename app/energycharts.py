@@ -154,15 +154,59 @@ def collect(http, now=None, throttle=None, sleep=time.sleep):
     return out
 
 
+DUE_AFTER_MIN = 24 * 60      # ennél frissebb adatot nem kérünk le újra
+RETRY_AFTER_MIN = 6 * 60     # sikertelen lekérés után ennyi ideig nem próbálkozunk
+
+
+def _older(stamp, minutes, now):
+    """Régebbi-e az időbélyeg a megadott percnél; hiányzó vagy hibás időbélyeg réginek számít."""
+    try:
+        return (now - datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))).total_seconds() >= minutes * 60
+    except (TypeError, ValueError):
+        return True
+
+
+def _read(path):
+    try:
+        with open(path, encoding="utf-8-sig") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def due(path, now=None):
+    """Kell-e most lekérni: nincs olvasható fájl, vagy az adat elavult és a legutóbbi hiba óta is eltelt a szünet."""
+    now = now or datetime.now(timezone.utc)
+    data = _read(path)
+    if data is None:
+        return True
+    return _older(data.get("generated_utc"), DUE_AFTER_MIN, now) and _older(data.get("last_failure_utc"), RETRY_AFTER_MIN, now)
+
+
+def note_failure(path, now=None):
+    """A meglévő fájlba csak a sikertelen próbálkozás idejét írja; az adat és a generated_utc nem változik."""
+    data = _read(path)
+    if data is None:
+        return
+    data["last_failure_utc"] = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="installed-hu.json")
+    ap.add_argument("--due", action="store_true", help="csak eldönti, kell-e lekérni (kilépési kód 0: igen)")
     args = ap.parse_args()
+    if args.due:
+        sys.exit(0 if due(args.out) else 1)
     out = collect(Http())
     if not out["series"]:
         for e in out["errors"]:
             print("  -", e)
-        sys.exit("Nem érkezett beépítettteljesítmény-adat; az installed-hu.json nem íródik felül.")
+        note_failure(args.out)
+        sys.exit("Nem érkezett beépítettteljesítmény-adat; az installed-hu.json adatai nem változnak.")
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"Kész: {args.out} | típusok: {len(out['series'])} | időszakok: {len(out['periods'])} ({out['time_step']}) | egység: {out['unit']}")
