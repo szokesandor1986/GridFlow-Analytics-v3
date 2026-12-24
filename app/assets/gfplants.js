@@ -38,7 +38,17 @@
     "wind": "Szélenergia",
     "hydro": "Vízenergia",
     "bio": "Biomassza",
-    "other": "Egyéb termelők"
+    "other": "Egyéb termelők",
+    // az Energy-Charts beépítettteljesítmény-sorainak nevei
+    "fossil brown coal / lignite": "Fosszilis barnaszén/lignit",
+    "fossil oil": "Fosszilis olaj",
+    "biomass": "Biomassza",
+    "geothermal": "Geotermikus energia",
+    "hydro water reservoir": "Tározós vízenergia",
+    "others": "Egyéb források",
+    "other renewables": "Egyéb megújuló",
+    "waste": "Hulladék",
+    "solar ac": "Napenergia (AC)"
   };
   P.sourceTypeLabel = function (type, group) {
     var raw = type == null || !String(type).trim() ? group : type;

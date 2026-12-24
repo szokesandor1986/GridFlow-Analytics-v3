@@ -81,6 +81,24 @@ try:
     calls.clear()
     check(len(collector.query_activated_energy(COk(), "HU", "A97", S, E)) == 1 and [c[0] for c in calls] == ["lib"], "sikeres első kérésnél nincs tartalék kérés")
 
+    class CRetired(C400):
+        def _base_request(self, params, start, end):
+            raise HttpErr("400", 400, "<text>The combination of [DOCUMENT_TYPE=A83, PROCESS_TYPE=A16, BUSINESS_TYPE=A96] is not valid, or the requested data is not allowed to be fetched</text>")
+    try:
+        collector.query_activated_energy(CRetired(), "HU", "A96", S, E)
+        check(False, "a kivezetett közlésnél nincs adat kivétel")
+    except Exception as exc:  # noqa: BLE001
+        check(exc.__class__.__name__ == "NoMatchingDataError", "a tartalék 400 (nem érvényes kombináció) hiányzó adat, nem gyűjtési hiba")
+
+    class CBadRaw(C400):
+        def _base_request(self, params, start, end):
+            raise HttpErr("503", 503)
+    try:
+        collector.query_activated_energy(CBadRaw(), "HU", "A96", S, E)
+        check(False, "más hibának tovább kell mennie")
+    except HttpErr:
+        check(True, "a tartalék kérés valódi hibája látszik")
+
     class CNoRaw:
         def query_activated_balancing_energy(self, zone, start, end, business_type):
             raise HttpErr("400", 400)

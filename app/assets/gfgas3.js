@@ -172,8 +172,10 @@
       if (!host.isConnected) { document.removeEventListener("gf-language", message); return; }
       host.innerHTML = unavailable ? '<div class="panel wx-empty"><h3>' +
         tr("A gázadat nem érhető el", "Gas data is unavailable") + '</h3><p>' +
-        tr('A <a href="?demo=1#gaz">demó nézet</a> szintetikus adatokkal működik.',
-          'The <a href="?demo=1#gaz">demo view</a> uses synthetic data.') + '</p></div>' :
+        (window.GF && GF.demoAllowed === false ?
+          tr("A forrásadat most nem érkezett meg; a következő gyűjtés újra megpróbálja.", "The source data did not arrive; the next collection run will try again.") :
+          tr('A <a href="?demo=1#gaz">demó nézet</a> szintetikus adatokkal működik.',
+            'The <a href="?demo=1#gaz">demo view</a> uses synthetic data.')) + '</p></div>' :
         '<p class="hint">' + tr("A gázadatok betöltése…", "Loading gas data…") + '</p>';
     }
     message();

@@ -5,6 +5,14 @@
   "use strict";
   var root = document.documentElement, KEY = "gf-theme", GF = (window.GF = {});
 
+  // A ?demo (kitalált minta) csak a fejlesztői előnézetben működik. Az éles közzététel (scripts/stamp_dist.py) ezt a kapcsolót
+  // hamisra állítja, a demófájlok pedig ki sem kerülnek; a ?demo hivatkozás ilyenkor a valós oldalra visz.
+  var DEMO_ALLOWED = true;
+  GF.demoAllowed = DEMO_ALLOWED;
+  if (!DEMO_ALLOWED && new URLSearchParams(location.search).has("demo")) {
+    var real = new URL(location.href); real.searchParams.delete("demo"); location.replace(real.href);
+  }
+
   // ---------------------------------------------------------------- téma
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function keep(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) { /* privát mód */ } }
@@ -113,10 +121,25 @@
   // Az adatfájlok feltételes kéréssel (ETag / Last-Modified) frissülnek: ha nem változtak, 304 jön, nem a teljes fájl.
   // A ritkán változó statikus fájlok (térképgeometria) a böngésző gyorsítótárát használják.
   var pending = 0, seen = false;
+  // Ugyanazt a fájlt több modul is kéri a betöltéskor (data.json, engineer.json, frequency.json, gas.json): egy letöltés
+  // szövegét 60 másodpercig megosztjuk, és mindenki saját példányt értelmez belőle (a módosítás nem hat a többire).
+  var shared = {};
+  function fetchText(url, opt) {
+    var load = function () {
+      return fetch(url, { cache: opt && opt.static ? "default" : "no-cache", signal: opt?.signal })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+    };
+    if (opt && opt.signal) return load();                       // a saját megszakítás nem érintheti a többi kérőt
+    var hit = shared[url];
+    if (hit && Date.now() - hit.at < 60000) return hit.text;
+    var entry = shared[url] = { at: Date.now(), text: load() };
+    entry.text.catch(function () { if (shared[url] === entry) delete shared[url]; });   // a hibát nem tároljuk
+    return entry.text;
+  }
   GF.getJson = function (url, opt) {
     pending++; seen = true;
-    return fetch(url, { cache: opt && opt.static ? "default" : "no-cache", signal: opt?.signal })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    return fetchText(url, opt)
+      .then(function (t) { return JSON.parse(t); })
       .then(function (j) { done(); return GF.sanitizePrices(j); }, function (e) { done(); throw e; });
   };
   // Nem euróban közölt day-ahead árak. Az ENTSO-E az ukrán árat hrivnyában (UAH) adja (a felső korlát 15 000 UAH/MWh),
@@ -158,7 +181,13 @@
   }
   var tz = "Europe/Budapest";
   var fStamp = GF.dateFormatter( { timeZone: tz, year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
-  GF.nf = function (v, d) { if (v == null || Number.isNaN(v)) return "–"; return new Intl.NumberFormat(window.GFI18n?.locale() || "hu-HU", { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }).format(v).replace(/^-/, "−"); };
+  var nfCache = {};                      // a formázó létrehozása drága, egy betöltés több ezer számot ír ki
+  GF.nf = function (v, d) {
+    if (v == null || Number.isNaN(v)) return "–";
+    var loc = window.GFI18n?.locale() || "hu-HU", key = loc + "|" + d;
+    var f = nfCache[key] || (nfCache[key] = new Intl.NumberFormat(loc, { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }));
+    return f.format(v).replace(/^-/, "−");
+  };
   // Adatminőségi címke. Egyetlen nyelv van (assets/gfquality.js): mért, számított, becsült, előrejelzett, hiányzik.
   // A régi „végleges / előzetes” nem külön minőségi osztály, hanem az ENTSO-E mért adat revíziós állapota: a MÉRT címke mellett
   // kis szóként jelenik meg („MÉRT · végleges”). A régi kulcsok (final, prelim, calc, est, miss) továbbra is használhatók.
@@ -288,7 +317,8 @@
     const T = (x) => window.GFI18n?.language === "en" ? GFI18n.t(String(x == null ? "" : x)) : x;
     var S = (o.series || []).filter(function (s) { return s.values && s.values.some(function (v) { return v != null && !Number.isNaN(v); }); });
     if (!host.hasAttribute("data-gf-title")) host.setAttribute("data-gf-title", host.getAttribute("aria-label") || "");
-    var f = o.fmt || fmtNum, u = o.unit ? " " + o.unit : "";
+    var f = o.fmt || fmtNum;
+    var unitText = function () { return o.unit === "óra" ? tr("óra", "h") : o.unit; }, u = o.unit ? " " + unitText() : "";
     function currentTitle() { return T(o.title || host.getAttribute("data-gf-title") || cardTitle(host) || "Ábra"); }
     var title = currentTitle();
     var parts = S.slice(0, 6).map(function (s) {
@@ -308,7 +338,7 @@
     }
     tv._fill = function () {
       var wrap = tv.querySelector(".tscroll"), n = o.xs.length, max = 1000, step = n > max ? Math.ceil(n / max) : 1;
-      var h = "<table><caption class=\"sr\">" + GF.esc(currentTitle()) + (o.unit ? " (" + GF.esc(o.unit) + ")" : "") + '</caption><thead><tr><th scope="col">' + tr("Időpont / sor", "Time / row") + "</th>" + S.map(function (s) { return '<th scope="col" class="r">' + GF.esc(T(s.label)) + "</th>"; }).join("") + "</tr></thead><tbody>";
+      var h = "<table><caption class=\"sr\">" + GF.esc(currentTitle()) + (o.unit ? " (" + GF.esc(unitText()) + ")" : "") + '</caption><thead><tr><th scope="col">' + tr("Időpont / sor", "Time / row") + "</th>" + S.map(function (s) { return '<th scope="col" class="r">' + GF.esc(T(s.label)) + "</th>"; }).join("") + "</tr></thead><tbody>";
       for (var i = 0; i < n; i += step) { h += '<tr><th scope="row">' + GF.esc(T(xText(o.xs[i]))) + "</th>" + S.map(function (s) { var v = s.values[i]; return '<td class="r num">' + (v == null || Number.isNaN(v) ? '<span class="nodata">' + tr("nincs adat", "No data") + "</span>" : GF.esc(f(v))) + "</td>"; }).join("") + "</tr>"; }
       wrap.innerHTML = h + "</tbody></table>" + (step > 1 ? '<p class="hint">' + tr("A táblázat minden " + step + ". sort mutatja.", "The table displays one of every " + step + " source rows.") + "</p>" : "");
     };

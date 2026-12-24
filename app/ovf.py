@@ -33,7 +33,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 # HTTP-fejléc csak latin-1 karaktert tartalmazhat (a requests ezt ellenőrzi): ékezet nélküli ASCII marad.
-USER_AGENT = "GridFlow-Analytics/2 (aszalymonitoring adatgyujtes)"
+USER_AGENT = "GridFlow-Analytics/3 (aszalymonitoring adatgyujtes)"
 BASE = "https://aszalymonitoring.vizugy.hu/api.php"
 SOURCE = "Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API"
 SOURCE_URL = "https://aszalymonitoring.vizugy.hu/"

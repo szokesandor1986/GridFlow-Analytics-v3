@@ -13,9 +13,13 @@ a fájlok tartalma determinisztikus (nincs benne írási időbélyeg), így az �
 import hashlib
 import json
 import os
+import sys
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # a tesztek -I módban, fájlból töltik be
+from hourly import full_hour_mean  # noqa: E402
 
 SCHEMA = 1
 BUD = "Europe/Budapest"
@@ -67,6 +71,9 @@ NORD_CODES = ("FI", "SE_1", "SE_2", "SE_3", "SE_4", "NO_1", "NO_2", "NO_3", "NO_
 INERTIA_ZONES = list(CE_CODES) + list(NORD_CODES) + ["CE", "NORD"]
 
 BORDERS = ("AT", "SK", "UA", "RO", "RS", "HR", "SI")        # a magyar határok (a fizikai áramlás kategóriához)
+# A vizsgált időszakban (2019-től) a magyar összeköttetések közül egyedül a magyar–szlovén lépett újonnan üzembe: a 400 kV-os
+# Cirkovce–Hévíz távvezeték 2022. június 30-án indult (ELES és MAVIR közlés). Előtte a hat másik határ a teljes ország.
+BORDER_SINCE = {"SI": pd.Timestamp("2022-06-30", tz=BUD)}
 
 GEN_LABELS = {"nuclear": "Atomerőmű", "gas": "Földgáz", "coal": "Szén", "solar": "Napenergia", "wind": "Szél",
               "bio": "Biomassza és hulladék", "hydro": "Víz", "other": "Egyéb"}
@@ -151,7 +158,9 @@ def to_hourly_utc(obj):
         obj = obj.to_frame("v")
     out = obj.copy()
     out.index = pd.DatetimeIndex(out.index).tz_convert("UTC")
-    return out.resample("h").mean()
+    res = full_hour_mean(out)
+    res.columns = out.columns
+    return res
 
 
 def price_grids_utc(obj):

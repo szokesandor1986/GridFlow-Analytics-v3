@@ -12,6 +12,7 @@ Futtatás:  python status.py --dir dist
 import argparse
 import json
 import os
+import re
 from datetime import datetime, timedelta, timezone
 
 LOG_MAX = 72
@@ -64,6 +65,42 @@ def entry(last, now, span_h, ref=None):
     return {"last_ts": iso(last), "lag_h": f(now), "lag_at_collection_h": f(ref) if ref else None}
 
 
+# forrásonként: (legfeljebb ennyi órás lehet a fájl, legfeljebb ennyi órás a forrás késése a gyűjtéskor, hibasor-előtag)
+LIMITS = {"generation": (3, 6, r"termelés"), "load": (3, 6, r"fogyasztás(?! előrejelzés)"), "flows_physical": (3, 8, r"áramlás|export|import"),
+          "imbalance": (3, 36, r"eltérési|kiegyenlítő"), "price_da_hu": (3, 1, r"ár HU\b"), "frequency": (48, 48, r".")}
+
+
+def holes(ts, arrays, last):
+    """Hiányzó órák az utolsó értéket megelőző 24 órában (egy óra akkor megvan, ha bármelyik tömbben van értéke)."""
+    have = set()
+    for a in arrays:
+        if isinstance(a, list):
+            have.update(parse(ts[i]) for i in range(min(len(a), len(ts))) if a[i] is not None)
+    return sum(1 for h in range(24) if last - timedelta(hours=h) not in have)
+
+
+def state(name, info, now, file_dt, errors, kept, missing):
+    """FRESH / KEPT / INCOMPLETE / NO_DATA / ERROR és az indok. A közzététel sikere önmagában nem frissesség."""
+    max_age, max_lag, pattern = LIMITS[name]
+    errs = [str(e) for e in errors or [] if pattern and re.match(pattern, str(e))]
+    late = info["lag_at_collection_h"] is not None and info["lag_at_collection_h"] > max_lag
+    if info["last_ts"] is None:
+        out = ("ERROR", "a lekérés hibás, nincs érték") if errs else ("NO_DATA", "nincs érték")
+    elif file_dt is None or (now - file_dt).total_seconds() / 3600 > max_age:
+        out = "KEPT", "a fájl %s óránál régebbi, ez a futás nem frissítette" % max_age
+    elif kept:
+        out = "KEPT", "korábbról átvett érték"
+    elif errs and late:
+        out = "ERROR", "a lekérés hibás és az adat késik"
+    elif late:
+        out = "INCOMPLETE", "a legfrissebb adat %s óránál jobban késik" % max_lag
+    elif missing:
+        out = "INCOMPLETE", "%d óra hiányzik az utolsó 24 órából" % missing
+    else:
+        out = "FRESH", None
+    return {"state": out[0], "reason": out[1], "errors": len(errs)}
+
+
 def build(dist, now, event=None, prev=None):
     E = load(os.path.join(dist, "engineer.json")) or {}
     D = load(os.path.join(dist, "data.json")) or {}
@@ -93,6 +130,20 @@ def build(dist, now, event=None, prev=None):
                 fl = t0 + timedelta(seconds=i * step)
                 break
     src["frequency"] = entry(fl, now, 0, fg)
+    filled = E.get("filled") or {}
+    held_flows = bool(D.get("held")) or "flows" in filled
+    checks = {   # forrás: (fájl generálási ideje, hibasorok, átvett-e, órás tömbök a hiányvizsgálathoz)
+        "generation": (eg, E.get("errors"), "generation" in filled, (ets, gen)),
+        "load": (eg, E.get("errors"), "load" in filled, (ets, load_a)),
+        "flows_physical": (eg, (E.get("errors") or []) + (D.get("errors") or []), held_flows, (ets, flows)),
+        "imbalance": (eg, E.get("errors"), "imbalance" in filled, None),
+        "price_da_hu": (dg, D.get("errors"), False, None),
+        "frequency": (fg, F.get("errors"), False, None),
+    }
+    for name, (file_dt, errs, kept, series) in checks.items():
+        last = parse(src[name]["last_ts"])
+        missing = holes(series[0], series[1], last) if series and last else 0
+        src[name].update(state(name, src[name], now, file_dt, errs, kept, missing))
     files = {
         "engineer": iso(parse(E.get("generated_utc"))),
         "data": iso(parse(D.get("generated_utc"))),
@@ -114,7 +165,7 @@ def build(dist, now, event=None, prev=None):
             seen.add(x["t"])
             out.append(x)
     log = list(reversed(out))[-LOG_MAX:]
-    return {"generated_utc": iso(now), "event": event, "files_generated_utc": files, "file_age_h": file_age, "sources": src, "collector": collector, "log": log,
+    return {"generated_utc": iso(now), "event": event, "run_id": os.environ.get("GITHUB_RUN_ID"), "files_generated_utc": files, "file_age_h": file_age, "sources": src, "collector": collector, "log": log,
             "note": "lag_at_collection_h: az utolsó közölt adat vége és a fájl generálása között eltelt órák (óránkénti adatnál az óra végétől, frekvenciánál az időponttól) – a FORRÁS késése. file_age_h: a fájl kora most – a GYŰJTÉS csúszása. lag_h: az adat kora most (a kettő összege)."}
 
 

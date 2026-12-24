@@ -85,6 +85,31 @@ def usable(series):
     return [s for s in series if any(v is not None for v in s["values"])]
 
 
+def installed_only(r, step, now):
+    """Beépített teljesítménynek csak a folyó és korábbi időszakok teljesítmény-sorozatai számítanak.
+
+    A jövőbeli időszakok tervértékek, a „(Capacity)” nevű tároló-sorozat pedig energiatartalom (GWh), nem teljesítmény.
+    A v1 válasz nem közöl mértékegységet; az Energy-Charts beépített teljesítménye GW-ban értendő (az ENTSO-E A68
+    MW-értékeivel egyezik). Ha az értékek nagyságrendje ezt kizárja, az egység ismeretlen marad.
+    """
+    notes = []
+    limit = now.strftime("%Y" if step == "yearly" else "%Y-%m")
+    keep = [i for i, p in enumerate(r["periods"]) if p <= limit]
+    future = [p for p in r["periods"] if p > limit]
+    if future:
+        notes.append("Jövőbeli időszak (tervérték) nem beépített teljesítmény, kimarad: %s." % ", ".join(future))
+    energy = [s["name"] for s in r["series"] if "(capacity)" in s["name"].lower()]
+    if energy:
+        notes.append("Energiatartalom (GWh), nem teljesítmény, kimarad: %s." % ", ".join(energy))
+    series = [dict(s, values=[s["values"][i] for i in keep]) for s in r["series"] if s["name"] not in energy]
+    out = dict(r, periods=[r["periods"][i] for i in keep], series=usable(series))
+    values = [v for s in out["series"] for v in s["values"] if v is not None]
+    if not out["unit"] and values and max(values) < 1000:
+        out["unit"] = "GW"
+        notes.append("A válasz nem közöl mértékegységet; az Energy-Charts beépített teljesítménye GW-ban értendő.")
+    return out, notes
+
+
 def fetch(http, throttle, step, errors, sleep=time.sleep):
     """Egy időlépés lekérése v2-vel, hiba esetén v1-gyel. Eredmény: parse() kimenete vagy None."""
     for path in ("/v2/installed_power", "/installed_power"):
@@ -119,10 +144,13 @@ def collect(http, now=None, throttle=None, sleep=time.sleep):
     if r is None:
         step = "yearly"
         r = fetch(http, throttle, step, errors, sleep)
+    notes = ["Az időbélyeg az időszakot jelöli, az érték a végén érvényes beépített teljesítmény (Energy-Charts)."]
+    if r:
+        r, extra = installed_only(r, step, now)
+        notes += extra
     out = {"schema": 1, "generated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "source": SOURCE, "license": LICENSE, "country": "HU",
            "time_step": step if r else None, "unit": r["unit"] if r else None, "resolution": r["resolution"] if r else None,
-           "periods": r["periods"] if r else [], "series": r["series"] if r else [], "errors": errors,
-           "notes": ["Az időbélyeg az időszakot jelöli, az érték a végén érvényes beépített teljesítmény (Energy-Charts)."]}
+           "periods": r["periods"] if r else [], "series": r["series"] if r else [], "errors": errors, "notes": notes}
     return out
 
 

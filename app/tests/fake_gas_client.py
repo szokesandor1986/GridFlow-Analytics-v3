@@ -122,7 +122,9 @@ def lng_terminal_day(t, d):
 
 
 class FakeHttp:
-    def __init__(self, today, key="demo", fail_entsog=False, fail_agsi_country=(), no_opd=False, fail_alsi=False, alsi_key=None):
+    def __init__(self, today, key="demo", fail_entsog=False, fail_agsi_country=(), no_opd=False, fail_alsi=False, alsi_key=None,
+                 fail_flow_from=None):
+        self.fail_flow_from = fail_flow_from          # ennek a kezdőnapú áramlási ablaknak a kérése hibázik
         self.today, self.key = today, key
         self.fail_entsog, self.fail_agsi_country = fail_entsog, set(fail_agsi_country)
         self.no_opd = no_opd
@@ -237,7 +239,7 @@ class FakeHttp:
         return {"interconnections": recs}
 
     def _flows(self, p):
-        if self.fail_entsog:
+        if self.fail_entsog or p["from"] == self.fail_flow_from:
             raise RuntimeError("HTTP 500")
         a = datetime.strptime(p["from"], "%Y-%m-%d").date()
         b = datetime.strptime(p["to"], "%Y-%m-%d").date()

@@ -316,6 +316,11 @@
     "Most nem elérhető erőművi kapacitás": "Currently unavailable generating capacity",
     "Fosszilis földgáz": "Fossil gas",
     "Fosszilis barnaszén/lignit": "Fossil brown coal/lignite",
+    "Fosszilis olaj": "Fossil oil",
+    "Geotermikus energia": "Geothermal",
+    "Tározós vízenergia": "Hydro water reservoir",
+    "Egyéb források": "Others",
+    "Napenergia (AC)": "Solar AC",
     "Fosszilis feketekőszén": "Fossil hard coal",
     "Szárazföldi szélenergia": "Wind onshore",
     "Átfolyásos vízenergia": "Hydro Run-of-River",
@@ -373,7 +378,21 @@
     "A gázrendszeri kiesések betöltése…": "Loading gas system outages…",
     "Az elemzések betöltése…": "Loading analyses…",
     "A historikus adatok betöltése…": "Loading historical data…",
-    "Adatforrások: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ és ALSI, ENTSOG, HUPX, JAO Publication Tool, Országos Vízügyi Főigazgatóság (OVF) Aszálymonitoring, Global Power Plant Database. Térkép és erőművek: Natural Earth (közkincs), © OpenStreetMap contributors (ODbL), Wikidata (CC0). Az oldal tájékoztató jellegű, nem valós idejű, és nem hivatalos forrás. Oldalverzió: v3 · 2026-12-12.": "Data sources: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ and ALSI, ENTSOG, HUPX, JAO Publication Tool, Országos Vízügyi Főigazgatóság (OVF) drought monitoring, Global Power Plant Database. Maps and power plants: Natural Earth (public domain), © OpenStreetMap contributors (ODbL), Wikidata (CC0). This site is indicative, not real-time and not an official source. Site version: v3 · 2026-12-12.",
+    "Adatforrások: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ és ALSI, ENTSOG, HUPX, JAO Publication Tool, Országos Vízügyi Főigazgatóság (OVF) Aszálymonitoring, Global Power Plant Database. Térkép és erőművek: Natural Earth (közkincs), © OpenStreetMap contributors (ODbL), Wikidata (CC0). Az oldal tájékoztató jellegű, nem valós idejű, és nem hivatalos forrás.": "Data sources: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ and ALSI, ENTSOG, HUPX, JAO Publication Tool, Országos Vízügyi Főigazgatóság (OVF) drought monitoring, Global Power Plant Database. Maps and power plants: Natural Earth (public domain), © OpenStreetMap contributors (ODbL), Wikidata (CC0). This site is indicative, not real-time and not an official source.",
+    "Oldalverzió:": "Site version:",
+    "helyi fejlesztői változat": "local development copy",
+    "kód": "code",
+    "közzétéve": "published",
+    "adattár": "data snapshot",
+    "Adatcsomagok készítési ideje:": "Data packages generated:",
+    "áramlások és termelés": "flows and generation",
+    "mérnöki adatok": "engineering data",
+    "európai árak": "European prices",
+    "országadatok": "country data",
+    "havi idősorok": "monthly series",
+    "órás archívum": "hourly archive",
+    "időjárás": "weather",
+    "Csak a fejlesztői előnézetben érhető el; a közzétett oldalon nincs demóadat.": "Available only in the development preview; the published site contains no demo data.",
     "Globális sugárzás, W/m²": "Global irradiance, W/m²",
     "Magyarországi napelemes termelés, MW": "Hungarian solar generation, MW",
     "Szélsebesség 120 méteren, m/s": "Wind speed at 120 m, m/s",
@@ -398,6 +417,7 @@
     "Elvi séma, nem egy konkrét erőmű pontos rajza. A VVER-440 típusú blokknak hat hurka és két turbógenerátora van, az ábrán mindkettőből egy látható. A biztonsági rendszerek (zónahűtés, villamos ellátás) részletei egyszerűsítettek. A jellemző értékek nagyságrendek.": "Conceptual schematic, not an exact drawing of a particular plant. A VVER-440 unit has six loops and two turbine generators; one of each is shown. Safety systems (core cooling and electricity supply) are simplified. Typical values are orders of magnitude.",
     "Kihasználtság (%) = tényleges termelés (MW) / beépített teljesítmény (MW) × 100: az aktuális kapacitáshoz viszonyított teljesítményarány, nem az erőmű műszaki rendelkezésre állása. Rendelkezésre álló teljesítmény = beépített teljesítmény mínusz az egyedileg azonosítható egységek bejelentett kiesése; ahol nincs ilyen egységadat, nem becsüljük. A napenergia termelése az ENTSO-E adatában nem teljes körű (a háztartási méretű rendszerek nagy része hiányzik), ezért a kihasználtsága alsó érték.": "Utilisation (%) = actual generation (MW) / installed capacity (MW) × 100: output relative to installed capacity, not technical availability. Available capacity = installed capacity minus reported outages for individually identifiable units; we do not estimate it without unit data. ENTSO-E solar generation reporting is incomplete (most small household systems are missing), so solar utilisation is a lower estimate.",
     "Az eltérés nem mutatja meg, melyik forrás a pontosabb: a két adatbázis lefedettsége és definíciója eltérhet (például a kisebb napelemes erőművek közlése). Az időbélyeg az időszakot jelöli, az érték a végén érvényes beépített teljesítmény. A hiányzó érték üres marad, nem nulla.": "A discrepancy does not indicate which source is more accurate: coverage and definitions can differ (for example, reporting of smaller solar plants). The timestamp identifies the period; capacity is the value at its end. Missing values remain blank, not zero.",
+    "Σ: több Energy-Charts típus azonos időszaki összege egy ENTSO-E értékkel összevetve.": "Σ: several Energy-Charts types for the same period, summed and compared with one ENTSO-E value.",
     "(CC BY 4.0). Mindkét adatbázis régebbi állapotot tükröz, és Magyarországon nem teljes: a térkép csak azt mutatja, ami bennük szerepel, a hiányzó erőművek helyére nem kerül kitalált jel. A beépített teljesítmény ezért tájékoztató.": "(CC BY 4.0). Both databases reflect earlier conditions and are incomplete in Hungary. The map shows only their records and does not invent markers for missing plants. Installed capacity is therefore indicative.",
     "Az ENTSO-E Transparency Platform blokkszintű termelési adata (A73, 100 MW feletti egységek), óránkénti átlagként. Egy egység akkor kerül egy erőműhöz, ha az ENTSO-E egységnév pontosan egy erőmű névtöredékét tartalmazza (például „PAKS”); a páros a panelen látszik, a nem párosítható egységek a fenti listában. A terhelési százalék az ENTSO-E egységenkénti beépített teljesítményéhez (A71) viszonyít, és csak akkor jelenik meg, ha az minden egységnél egyértelműen megvan.": "ENTSO-E Transparency Platform unit-level generation data (A73, units above 100 MW), as hourly averages. A unit is assigned to a plant when its ENTSO-E name contains the name fragment of exactly one plant (e.g. PAKS). Matched units appear in the panel; unmatched units are listed above. Utilisation uses ENTSO-E unit-level installed capacity (A71) and appears only if every unit can be identified unambiguously.",
     "A szél- és a legtöbb naperőműhöz nincs hiteles, koordinátás nyílt forrásunk; kisebb (100 MW alatti) egységek termelése nem közölt az ENTSO-E blokkszintű adatában; a termelés nem valós idejű, az utolsó közölt óra látszik; az üzemállapotot nem következtetjük, csak az adatból olvassuk ki. A módszer részletei a": "There is no reliable open coordinate source for wind and most solar plants; generation of smaller units (below 100 MW) is not reported in ENTSO-E unit-level data. Generation is not real-time: the last reported hour is shown. Operating status is read from the data, not inferred. Further methodological details are in the",
@@ -858,6 +878,9 @@
     "nincs élő mérés": "No live measurement",
     "névleges teljesítmény nem ismert": "Nameplate capacity unknown",
     "Adatok betöltése…": "Loading data…",
+    "Az óránkénti adat betöltése…": "Loading hourly data…",
+    "Az óránkénti adatfájl (aszaly-oras.json) nem érhető el, ezért a 3 napos nézet nincs; a napi nézetek működnek.": "The hourly data file (aszaly-oras.json) is unavailable, so there is no 3-day view; the daily views work.",
+    "Az óránkénti adatfájl nem érhető el; válassz napi időszakot.": "The hourly data file is unavailable; choose a daily period.",
     "Ugrás ezen a fejezeten belül": "Jump within this section",
     Térkép: "Map",
     "Napi elemzés": "Daily analysis",
@@ -2454,6 +2477,20 @@
     "csak kb. egy hétnyi órát tart, ebből nem állapítható meg megbízhatóan, mi szokatlan. Hosszabb, óránkénti összehasonlító sorral pótolható.": "covers only about one week of hours, from which it cannot be reliably determined what is unusual. It can be supplemented with a longer hourly comparison series.",
     "Forrás: ENTSO-E 17.1.I (havi, a magyar szabályozási zónára, a közölt pénznemben: HUF). A kiadás a tartalékok beszerzésének és az aktivált szabályozási energiának a költsége; a nettó bevétel az eltérések elszámolásából keletkezik. A közlési határidő legfeljebb a hónapot követő három hónap, ezért az utolsó hónapok hiányozhatnak, és az előzetes értékek később módosulhatnak. A nettó költség saját számítás: kiadás mínusz nettó bevétel.": "Source: ENTSO-E 17.1.I (monthly, for the Hungarian control area, in the published currency: HUF). Expenditure is the cost of procuring reserves and of activated balancing energy; net revenue arises from the settlement of imbalances. The publication deadline is up to three months after the month, so the latest months may be missing and provisional values may be revised later. Net cost is our own calculation: expenditure minus net revenue.",
     "Forrás: HUPX Inside Information Platform (REMIT), a közölt egységben (átváltás nélkül); a GWh a tároló munkagáz-kapacitására, az MCM/nap (millió m³ naponta) a besajtolási és kitermelési teljesítményre vonatkozik.": "Source: HUPX Inside Information Platform (REMIT), in the published unit (without conversion); GWh refers to the working-gas capacity of the storage, MCM/day (million m³ per day) to the injection and withdrawal capacity.",
+    // 2026-12-24 nyelvi audit (teszt: tests/test_i18n_audit.js)
+    "Elavult adat.": "Stale data.",
+    "Csúszik a gyűjtés.": "Collection is delayed.",
+    "Adat:": "Data:",
+    "Utolsó, MW": "Latest, MW",
+    "Fogyasztás, nap- és szélerőművi termelés, maradék terhelés (MW)": "Demand, solar and wind generation, residual load (MW)",
+    "A rendszerirányítók és az erőművek közzétett kiesési bejelentései. A sáv hossza a kiesés időtartama, a szöveg a rendelkezésre álló teljesítményt mutatja.":
+      "Outage notices published by system operators and power plants. The bar length is the duration of the outage; the text shows the available capacity.",
+    "Végigvezetve: mi történik, ha kiesik egy blokk?": "Guided walk-through: what happens when a unit trips?",
+    "Nyolc lépésben a forgórészektől a frekvenciamérőig. A számok a kiválasztott terület legutóbbi érvényes órájának becslésére épülnek; a csúszkával a kiesett teljesítmény állítható.":
+      "Eight steps from the rotating masses to the frequency meter. The numbers are based on the estimate for the latest valid hour of the selected area; the slider sets the lost power.",
+    "A magyar day-ahead felár zónánként, utolsó 12 hónap": "Hungarian day-ahead price premium by zone, last 12 months",
+    "A magyar day-ahead felár zónánként, utolsó 12 hónap (€/MWh)": "Hungarian day-ahead price premium by zone, last 12 months (€/MWh)",
+    "Magyar felár (magyar mínusz zóna)": "Hungarian premium (Hungary minus zone)",
   });
   const originals = new WeakMap(),
     attrs = new WeakMap();
@@ -2823,8 +2860,11 @@
       .replace(/kb\. (\d+) óra múlva véget ér/g, "ends in about $1 h")
       .replace(/kb\. (\d+) nap múlva véget ér/g, "ends in about $1 days")
       .replace(/1 órán belül véget ér/g, "ends within 1 hour")
-      .replace(/véget ért/g, "ended");
+      .replace(/véget ért/g, "ended")
+      .replace(/a vége nem ismert/g, "end not known");
     const errorText = (s) => s
+      .replace(/(^|; )áramlás ([A-Z0-9_]+)->([A-Z0-9_]+):/g, "$1flow $2→$3:")
+      .replace(/(^|; )ár ([A-Z0-9_]+):/g, "$1price $2:")
       .replace(/időkeret \((\d+) s\) lejárt, kihagyott lekérdezések: (\d+)/g, "time limit ($1 s) reached, queries skipped: $2")
       .replace(/az időkeret lejárt, kihagyott kérések: (\d+)/g, "time limit reached, requests skipped: $1");
     patterns.unshift(
@@ -2882,7 +2922,10 @@
         "$1 unknown station IDs in the data (not in the getstations list), skipped."],
       // A közlés indoka több soros lehet, ezért [\s\S].
       [re("nem elérhető a\\(z\\) " + N + " (GWh(?:/nap)?|MW)-ból · ([\\s\\S]+)"),
-        (m, n, unit, rest) => "unavailable out of " + n + " " + unit.replace("/nap", "/day") + " · " + relEN(rest).replace(/(^|· )Ok: /, "$1Reason: ")],
+        (m, n, unit, rest) => {
+          const open = rest.match(/^(.+) – nyitott, a vége nem ismert ·$/); // a vég nélküli közlés
+          return "unavailable out of " + n + " " + unit.replace("/nap", "/day") + " · " + (open ? anyDate(open[1]) + " – open, end not known ·" : relEN(rest).replace(/(^|· )Ok: /, "$1Reason: "));
+        }],
       [/^Részben hiányos adat$/, "Partial data"],
       [re("A nyári esti rámpa (\\d{4}) és (\\d{4}) között " + N + " MW/h-ról " + N + " MW/h-ra nőtt\\.( Az elemzés együtt mutatja a naperőművi termelést, a maradék terhelést, a negatív árú órákat és az importot\\.)?"),
         (m, y1, y2, v1, v2, tail) => "The summer evening ramp increased from " + v1 + " to " + v2 + " MW/h between " + y1 + " and " + y2 + "." +
@@ -2895,13 +2938,64 @@
       [/^(.+) – (friss|késik|régi|nincs adat)$/, (m, name, state) => stationLabel(name) + " – " + { friss: "fresh", "késik": "late", "régi": "old", "nincs adat": "no data" }[state]],
     );
   }
-  const known = (k) => Object.hasOwn(en, k) || patterns.some(([p]) => p.test(k));
-  const t = (key) => {
-    if (lang !== "en") return key;
-    if (Object.hasOwn(en, key)) return en[key];
-    for (const [p, v] of patterns) if (p.test(key)) return key.replace(p, v);
-    return key;
+  // 2026-12-24 nyelvi audit: az angol nézetben valós adattal magyarul maradt szövegek. Teszt: tests/test_i18n_audit.js.
+  {
+    const N = "([+−\\-]?\\d[\\d.,\\u00a0\\u202f]*)";
+    const re = (s) => new RegExp("^" + s + "$");
+    const age = (unit) => (unit === "perce" ? " min" : " h");
+    const WHAT = {
+      "Az OVF-adat": "The OVF data", "A havi adatok": "The monthly data", "Az egységszintű adatok": "The unit-level data",
+      "Az európai ár-pillanatkép": "The European price snapshot", "A figyelő adatai": "The watch data",
+      "A rendszerkép adatai": "The system overview data", "Az adatgyűjtés": "Data collection", "A történeti adattár": "The historical archive",
+      "Az élő értékek": "The live values", "A rendszerábra adatai": "The system diagram data",
+    };
+    patterns.unshift(
+      [re("(.+) utoljára " + N + " (perce|órája) frissült, az értékek nem a legfrissebb állapotot mutatják\\."),
+        (m, what, n, unit) => (WHAT[what] || "The data") + ": last updated " + n + age(unit) + " ago; the values do not show the latest state."],
+      [re("Az adatfájl " + N + " (perce|órája) frissült, pedig kb\\. 20 percenként kellene; az ütemezett futások késnek vagy kimaradtak, ezért az értékek régebbiek a szokásosnál\\."),
+        (m, n, unit) => "The data file was updated " + n + age(unit) + " ago, although it should be refreshed about every 20 minutes; scheduled runs are delayed or were skipped, so the values are older than usual."],
+      [re("A legutóbbi közölt adat (.+?) kezdetű órára vonatkozik; a gyűjtéskor az óra vége már " + N + " (perce|órája) volt, tehát a forrás \\(az ENTSO-E vagy a rendszerirányító jelentése\\) késik(?:\\. Az adatfájl " + N + " (perce|órája) frissült)?; az értékek nem a mostani állapotot mutatják\\."),
+        (m, when, n, unit, n2, unit2) => "The latest published data refer to the hour starting " + anyDate(when) + "; at collection time that hour had ended " + n + age(unit) + " earlier, so the source (ENTSO-E or the system operator report) is late" + (n2 ? ". The data file was updated " + n2 + age(unit2) + " ago" : "") + "; the values do not show the current state."],
+      [/^Még nincs: (.+)\. Az érintett részek üresen maradnak, nem nullát mutatnak\.$/,
+        (m, list) => "Not yet available: " + list.split(", ").map((x) => t(x)).join(", ") + ". The affected parts stay empty; they do not show zero."],
+      [re("\\(az óra vége " + N + " órája volt\\)"), "(the hour ended $1 hours ago)"],
+      [re("(hiány|többlet) ≈ " + N + " MW( az 50 Hz-hez, az egész európai szinkronrendszerre \\(nem csak Magyarországra\\))?"),
+        (m, kind, n, tail) => (kind === "hiány" ? "deficit" : "surplus") + " ≈ " + n + " MW" + (tail ? " relative to 50 Hz, for the whole European synchronous area (not only Hungary)" : "")],
+      [/^(előzetes, |határkeresztező mért áramlásokból, )?(\d+) (órával ezelőtti|napja nem frissült)$/,
+        (m, p, n, unit) => ({ "előzetes, ": "preliminary, ", "határkeresztező mért áramlásokból, ": "from measured cross-border flows, " }[p] || "") + (unit === "órával ezelőtti" ? n + " hours ago" : "not updated for " + n + " days")],
+      [/^(.*) · nem tervezett( \| .*)?$/, (m, a, b) => a + " · unplanned" + (b || "")],
+      [re("Az utolsó 12 lezárt hónapban a magyar day-ahead átlagár " + N + " €/MWh volt; a vizsgált (\\d+) zóna közül (\\d+)-b[ae]n volt olcsóbb a villamos energia\\."),
+        "Over the last 12 closed months the Hungarian day-ahead average price was $1 €/MWh; electricity was cheaper in $3 of the $2 zones examined."],
+      [re("Az utolsó 12 lezárt hónapban " + N + " órában volt negatív a magyar day-ahead ár\\. Az elemzés a 12 hónapos energiamérleget és a napelemes termelés összefüggését mutatja\\."),
+        "The Hungarian day-ahead price was negative in $1 hours over the last 12 closed months. The analysis shows the 12-month energy balance and how solar generation relates to it."],
+      [re("A közölt mértékegység \\(„(.+)”\\) nem ismert, ezért az értékeket nem váltjuk át és nem vetjük össze\\."),
+        (m, u) => "The reported unit (“" + (u === "nincs" ? "none" : u) + "”) is not recognised, so the values are neither converted nor compared."],
+    );
+    // a pontosabb minták után
+    patterns.push(
+      [re(N + " óra"), "$1 hours"],
+      [/^(.+) \(számított, OVF\)$/, "$1 (calculated, OVF)"],
+    );
+  }
+  // A szövegcsomópontok ezrei ismétlődnek, a minták száma pedig több száz: az eredményt karakterláncra megjegyezzük.
+  const cache = new Map();
+  const lookup = (key) => {
+    let hit = cache.get(key);
+    if (hit === undefined) {
+      hit = Object.hasOwn(en, key) ? en[key] : null;
+      if (hit === null)
+        for (const [p, v] of patterns)
+          if (p.test(key)) {
+            hit = key.replace(p, v);
+            break;
+          }
+      if (cache.size >= 5000) cache.clear();
+      cache.set(key, hit);
+    }
+    return hit;
   };
+  const known = (k) => lookup(k) !== null;
+  const t = (key) => (lang !== "en" ? key : (lookup(key) ?? key));
   const locale = () => (lang === "en" ? "en-GB" : "hu-HU");
   function translate(root) {
     if (!root) return;
@@ -2977,6 +3071,7 @@
   window.GFI18n = {
     t,
     locale,
+    country: (name) => (lang === "en" ? auditCountry(name) : name),
     get language() {
       return lang;
     },

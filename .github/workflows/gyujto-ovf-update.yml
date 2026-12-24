@@ -1,4 +1,4 @@
-# A v3 saját adatgyűjtője (a v2 main 464ec4e workflow-jának másolata, a v3-hoz igazítva).
+# A v3 saját adatgyűjtője.
 # BIZTONSÁGI KAPCSOLÓ: nincs push-indítás; az ütemezés csak a main ágon indul (ott sem, amíg a fájl nincs rajta), és a munka csak akkor fut,
 # ha a tár változói között GF_COLLECT_ENABLED = true. Alapból KI van kapcsolva: nem gyűjt, nem ír a data ágra, nem tesz közzé.
 # A kódot az app/ mappa tartalmazza, ezért a futtatás itt app/-ban történik.
@@ -14,7 +14,7 @@ name: v3 gyűjtő – Aszály és talaj adatok (OVF)
 #   - "multbeli_osszesites": az országos napi összesítés 2010-től (aszaly-hist.json; állomásonként, a hosszú távú összefüggésekhez).
 # Az OVF adatai tájékoztató jellegűek; a forrás megjelölése kötelező, a származtatott adat saját számítás (lásd Módszertan).
 on:
-  # Ütemezés: a v2 ritmusa, 11 perccel eltolva (közös ENTSO-E kulcs, ne ütközzenek). A GitHub az ütemezést csak az alapértelmezett (main) ágon futtatja,
+  # Ütemezés: a többi v3 gyűjtőhöz képest eltolva (közös ENTSO-E kulcs, ne ütközzenek). A GitHub az ütemezést csak az alapértelmezett (main) ágon futtatja,
   # ezért ez addig nem indul el, amíg a fájl nem kerül a main-re; ott is csak GF_COLLECT_ENABLED = true mellett dolgozik.
   schedule:
     - cron: "34 */3 * * *"

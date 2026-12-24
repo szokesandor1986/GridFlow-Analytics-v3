@@ -278,7 +278,7 @@ ul.lim li{margin:3px 0}
     <p class="note">A teljes módszertan, a H és LF táblázat és a források a <a href="modszertan.html#forgo-tomeg">Módszertan és adatforrások</a> oldal „Forgó tömeg” szakaszában találhatók.</p>
   </section>
 
-  <p class="note" style="text-align:center;margin:6px 0 24px;color:var(--muted);font-size:12.5px" id="ver">Oldalverzió: v2 · 2026-11-28 / 1</p>
+  <p class="note" style="text-align:center;margin:6px 0 24px;color:var(--muted);font-size:12.5px" id="ver"><span>Oldalverzió:</span> v3 · <span>helyi fejlesztői változat</span></p>
 </main>
 <noscript><p style="padding:16px">Az oldal JavaScriptet igényel.</p></noscript>
 <script>
@@ -351,11 +351,11 @@ ul.lim li{margin:3px 0}
     });
     return out;
   }
-  async function lastHour(area) {
-    const a = GFHist.avail(area, "inertia"); if (!a || !a.years || !a.years.length) return null;
+  async function lastHour(area, cat = "inertia", id = "total") {
+    const a = GFHist.avail(area, cat); if (!a || !a.years || !a.years.length) return null;
     for (const y of a.years.slice().sort((x, y2) => y2 - x)) {
-      const p = await GFHist.partition(area, "inertia", y, 3600).catch(() => null);
-      const lv = p && GI.lastValid(p, "total"); if (lv) return lv;
+      const p = await GFHist.partition(area, cat, y, 3600).catch(() => null);
+      const lv = p && GI.lastValid(p, id); if (lv) return lv;
     }
     return null;
   }
@@ -809,7 +809,10 @@ ul.lim li{margin:3px 0}
     if (!aN) { body.innerHTML = '<div class="nodata">' + tr("Az északi terület becslése még nem áll rendelkezésre.", "The Nordic estimate is unavailable.") + '</div>'; return; }
     const lv = await lastHour("NORD"); if (tok !== token) return;
     if (!lv) { body.innerHTML = '<div class="nodata">' + tr("Az északi területnek még nincs érvényes órája.", "No valid hours for the Nordic area.") + '</div>'; return; }
-    const to = lv.t + 3600, from = to - 720 * 3600;
+    // Az ablak a saját becslés utolsó órája előtti 30 nap, de a frissebb Fingrid-adat nem maradhat rejtve: a vége a két
+    // sorozat közül a későbbi; ahol a saját becslés hiányzik, ott a vonala megszakad.
+    const lr = aR ? await lastHour("NORD", "inertia_ref", "ref") : null; if (tok !== token) return;
+    const from = lv.t + 3600 - 720 * 3600, to = Math.max(lv.t, lr ? lr.t : lv.t) + 3600;
     const pe = await parts("NORD", "inertia", from, to), est = grid(pe, ["total"], from, to).total, t = est.map((_, i) => from + i * 3600);
     let ref = null;
     if (aR) { const pr = await parts("NORD", "inertia_ref", from, to); ref = grid(pr, ["ref"], from, to).ref; if (!hasAny(ref)) ref = null; }
@@ -822,12 +825,14 @@ ul.lim li{margin:3px 0}
       const c = GI.compare(est, ref);
       body.innerHTML = common + '<div class="gqrow" style="margin-bottom:8px">' + GFQ.chipHTML("estimated", tr("saját becslés: ", "our estimate: ") + source()) + " " + GFQ.chipHTML("estimated", tr("Fingrid Open Data, 260. adatkészlet", "Fingrid Open Data, dataset 260"), DEMO ? tr("DEMO: kitalált referencia", "DEMO: synthetic reference") : "") + '</div><div class="chart" id="chRef" role="img" aria-label="Északi terület: saját becslés és a Fingrid becslése, GWs"></div><p class="note" id="refNote"></p>';
       GFChart.line($("chRef"), { labels: labelsOf(t), series: [{ id: "est", label: tr("Saját becslés", "Our estimate"), values: est, dash: dashEst }, { id: "ref", label: tr("Fingrid becslése", "Fingrid estimate"), values: ref, color: "var(--c2)", dash: dashEst }], unit: "GWs", dec: 0, ticks: tickList(t), tickPx: 90, minTickPx: 68, longLabel: longOf(t), height: 300, zero: true, title: tr("Északi terület: saját becslés és a Fingrid becslése", "Nordic system: our estimate and Fingrid’s"), resetHidden: reset });
-      $("refNote").textContent = c.n ? tr("Közös órák száma az elmúlt 30 napban: ", "Paired hours in the last 30 days: ") +
+      const behind = lr && lr.t > lv.t ? " " + tr("A saját becslés utolsó érvényes órája: ", "Latest valid hour of our estimate: ") + stampOf(lv.t) +
+        tr(" · a Fingrid utolsó közölt értéke: ", " · latest Fingrid value: ") + nf(lr.v, 0) + " GWs (" + stampOf(lr.t) + ")." : "";
+      $("refNote").textContent = (c.n ? tr("Közös órák száma a megjelenített időszakban: ", "Paired hours in the period shown: ") +
         nf(c.n, 0) + ". " + tr("Saját becslés / Fingrid, medián: ", "Our estimate / Fingrid, median: ") +
         nf(100 * c.ratioMed, 0) + tr(" % (kvartilisek: ", "% (quartiles: ") +
         nf(100 * c.ratioQ1, 0) + "–" + nf(100 * c.ratioQ3, 0) + " %)." +
         (c.corr == null ? "" : tr(" Lineáris korreláció: ", " Linear correlation: ") + nf(c.corr, 2) + ".") :
-        tr("Az elmúlt 30 napban nincs közös érvényes óra.", "No paired hourly values in the past 30 days.");
+        tr("A megjelenített időszakban nincs közös érvényes óra.", "No paired hourly values in the period shown.")) + behind;
     } else {
       const tp = GI.typicalPosition(est), b = GI.NORD_TYPICAL;
       body.innerHTML = common + '<div class="gqrow" style="margin-bottom:8px">' +

@@ -4,7 +4,7 @@
 Ha az ENTSO-E a gyűjtéskor egyes adatkörökre nem válaszol, a gyűjtő a sikeres részekből is új fájlt ír, és a többi adatkör eltűnik
 az oldalról. Ez a lépés a teljesen hiányzó adatsorokat pótolja, időbélyeg szerint illesztve, két forrásból, ebben a sorrendben:
   1. az éppen közzétett (előző) engineer.json,
-  2. a v2 data ágán tárolt mért óránkénti adattár (hist/h/HU/<év>/): fogyasztás, fogyasztási előrejelzés, termelés.
+  2. a v3 data ágán tárolt mért óránkénti adattár (hist/h/HU/<év>/): fogyasztás, fogyasztási előrejelzés, termelés.
 Csak korábban közölt érték kerül be, a saját órájára; ami egyik forrásban sincs meg, az hiányzik marad (hiányzó nem nulla).
 Amit pótolt, azt a `filled` mezőben adatkörönként feljegyzi (forrás, az utolsó pótolt óra), hogy a felület kiírhassa.
 

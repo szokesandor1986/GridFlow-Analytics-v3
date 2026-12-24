@@ -147,7 +147,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
   </section>
   <section class="card" id="cYear" data-src="ENTSO-E Transparency Platform – havi összesítés (history.json), saját számítás"></section>
   <footer id="foot"></footer>
-  <p class="note" style="text-align:center;margin:6px 0 24px" id="ver">Oldalverzió: v2 · 2026-11-25 / 1</p>
+  <p class="note" style="text-align:center;margin:6px 0 24px" id="ver"><span>Oldalverzió:</span> v3 · <span>helyi fejlesztői változat</span></p>
 </main>
 
 <script>
@@ -815,7 +815,7 @@ async function loadMapExtra(){
 
 
 // ---------------------------------------------------------------- európai áramlási térkép
-let fmIdx = null, fmFocus = null, fmRaf = 0;
+let fmIdx = null, fmFocus = null, fmRaf = 0, fmSeen = null;
 // megjelenítési opciók (értékek, mozgó nyílhegyek): böngészőnként megjegyezzük, a tárolás hibája nem baj
 const fmPref = (key, def) => { try { const v = localStorage.getItem("gf-fm-" + key); return v == null ? def : v === "1"; } catch (e) { return def; } };
 let fmVals = fmPref("vals", true), fmMove = fmPref("move", true);
@@ -903,7 +903,14 @@ function fmapSection(){
     place(0);
     if (FMANIM){
       const t0 = performance.now();
-      const step = (now) => { if (!C.isConnected) return; place((now - t0) / 1000); fmRaf = requestAnimationFrame(step); };
+      // képernyőn kívül a hurok leáll (a lap hosszú: különben végig rajzolna), visszagörgetve folytatódik
+      let shown = true;
+      const step = (now) => { fmRaf = 0; if (!C.isConnected || !shown) return; place((now - t0) / 1000); fmRaf = requestAnimationFrame(step); };
+      fmSeen?.disconnect();
+      if (window.IntersectionObserver) {
+        fmSeen = new IntersectionObserver((e) => { shown = e[e.length - 1].isIntersecting; if (shown && !fmRaf) fmRaf = requestAnimationFrame(step); });
+        fmSeen.observe(host);
+      }
       fmRaf = requestAnimationFrame(step);
     }
     // értékcímkék: a fókuszország nyilai kapnak elsőbbséget, utána a nagyobb áramlások; ütközésnél odébb kerül, ha nem fér el, elmarad
@@ -921,12 +928,15 @@ function fmapSection(){
       }
     });
   });
-  $("fmLegend").innerHTML = '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c2") + '" stroke-width="3" stroke-linecap="round"/></svg>' + esc(tr('import: ' + nm(focus) + ' felé', 'import: towards ' + nm(focus))) + '</span>' +
-    '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c1") + '" stroke-width="3" stroke-linecap="round"/></svg>' + esc(tr('export: ' + nm(focus) + ' felől', 'export: from ' + nm(focus))) + '</span>' +
+  const C = (z) => window.GFI18n?.country ? window.GFI18n.country(nm(z)) : nm(z);   // angol nézetben az országnév is angol
+  $("fmLegend").innerHTML = '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c2") + '" stroke-width="3" stroke-linecap="round"/></svg>' + esc(tr('import: ' + C(focus) + ' felé', 'import: towards ' + C(focus))) + '</span>' +
+    '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c1") + '" stroke-width="3" stroke-linecap="round"/></svg>' + esc(tr('export: ' + C(focus) + ' felől', 'export: from ' + C(focus))) + '</span>' +
     '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--ink") + '" stroke-width="2" opacity=".45" stroke-linecap="round"/></svg>' + (fmVals ? tr('egyéb áramlás (a szám: MW)', 'other flow (number: MW)') : tr('egyéb áramlás (értékek elrejtve)', 'other flow (values hidden)')) + '</span>' +
     '<span><svg width="150" height="12"><defs><linearGradient id="fmg"><stop offset="0" stop-color="' + rgbStr(exp) + '"/><stop offset=".5" stop-color="' + rgbStr(neutral) + '"/><stop offset="1" stop-color="' + rgbStr(imp) + '"/></linearGradient></defs><rect width="150" height="12" rx="3" fill="url(#fmg)"/></svg>' + tr('zóna: nettó export ← 0 → nettó import (±', 'zone: net export ← 0 → net import (±') + nf0.format(mx) + ' MW)</span>';
-  const top = drawn.slice().sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, 5).map(({f, v}) => esc(nm(v >= 0 ? f.a : f.b)) + " → " + esc(nm(v >= 0 ? f.b : f.a)) + ": " + nf0.format(Math.abs(v)) + " MW").join("; ");
-  $("fmNote").textContent = "Fókusz: " + nm(focus) + (fmFocus ? " (kattints rá újra, vagy Magyarországra a visszaálláshoz)" : " (kattints egy másik országra a váltáshoz)") + ". Legnagyobb áramlások ebben az órában: " + (top || "–") + ". A fizikai áramlás nem azonos a kereskedelmi menetrenddel (hurokáramlások miatt eltérhet). A zónák nettó pozíciója csak a térképen szereplő határokat tartalmazza (az Egyesült Királyság, Izland és az egyenáramú tengeri kábelek többsége nélkül). A nyilak a zónák középpontjai között egyenes vonalak, nem a vezetékek tényleges nyomvonalai. Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatható.";
+  const top = drawn.slice().sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, 5).map(({f, v}) => C(v >= 0 ? f.a : f.b) + " → " + C(v >= 0 ? f.b : f.a) + ": " + nf0.format(Math.abs(v)) + " MW").join("; ");
+  $("fmNote").textContent = tr(
+    "Fókusz: " + nm(focus) + (fmFocus ? " (kattints rá újra, vagy Magyarországra a visszaálláshoz)" : " (kattints egy másik országra a váltáshoz)") + ". Legnagyobb áramlások ebben az órában: " + (top || "–") + ". A fizikai áramlás nem azonos a kereskedelmi menetrenddel (hurokáramlások miatt eltérhet). A zónák nettó pozíciója csak a térképen szereplő határokat tartalmazza (az Egyesült Királyság, Izland és az egyenáramú tengeri kábelek többsége nélkül). A nyilak a zónák középpontjai között egyenes vonalak, nem a vezetékek tényleges nyomvonalai. Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatható.",
+    "Focus: " + C(focus) + (fmFocus ? " (click it again, or Hungary, to reset)" : " (click another country to switch)") + ". Largest flows in this hour: " + (top || "–") + ". Physical flow differs from the commercial schedule (loop flows). The zones’ net position covers only the borders shown on the map (without the United Kingdom, Iceland and most DC submarine cables). The arrows are straight lines between zone centres, not the actual line routes. Zoom with the +/− buttons, Ctrl + scroll wheel, double-click or two-finger pinch; drag to pan.");
 }
 
 // ---------------------------------------------------------------- renderelés

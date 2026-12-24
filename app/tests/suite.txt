@@ -17,6 +17,7 @@ offline   tests/test_freq.py
 offline   tests/test_energycharts.py
 offline   tests/test_hupx.py
 offline   tests/test_ovf.py
+offline   tests/test_no_v2.py
 offline   tests/test_gfovf.js
 offline   tests/test_gfscheme.js
 offline   tests/test_gfexplain.js
@@ -89,6 +90,8 @@ offline   tests/test_gfiso_parameters.js
 offline   tests/test_map_replay.js
 offline   tests/test_gfnetsearch.js
 offline   tests/test_i18n_realdata.js
+offline   tests/test_i18n_audit.js
+offline   tests/test_gfjson.js
 offline   tests/test_language_coverage.js
 # --- offline: korábban nem futtatott (CI csak a .js-eket futtatta); 10/H-ban felvéve, mind zöld
 offline   tests/test_a11y_table_language.js
@@ -102,8 +105,14 @@ offline   tests/test_market_ovf_language.js
 offline   tests/test_reading_position.js
 offline   tests/test_balancing.py
 offline   tests/test_gas.py
+offline   tests/test_data_scripts.py
+offline   tests/test_stamp_dist.py
+offline   tests/test_entsoe_fixes.py
+offline   tests/test_collector_flows.py
+offline   tests/test_hourly.py
 offline   tests/test_hist.py
 offline   tests/test_history.py
+offline   tests/test_history_repair.py
 offline   tests/test_suite_manifest.py
 
 # --- browser (Playwright, saját szerver)

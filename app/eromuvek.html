@@ -430,6 +430,12 @@ details.eqd .card{border-top:0;padding-top:8px}
   function installed() {
     var I = S.I, box = $("cInst");
     if (!I || !I.series || !I.series.length || !I.periods || !I.periods.length) { box.hidden = true; return; }
+    // jövőbeli időszak tervérték, nem beépített teljesítmény: a gyűjtés időpontja utáni év/hónap kimarad
+    var lim = String(I.generated_utc || new Date().toISOString());
+    var past = I.periods.map(function (p, i) { return String(p) <= lim.slice(0, String(p).length) ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (past.length < I.periods.length) I = { unit: I.unit, periods: past.map(function (i) { return I.periods[i]; }),
+      series: I.series.map(function (x) { return { id: x.id, name: x.name, values: past.map(function (i) { return x.values[i]; }) }; }) };
+    if (!I.periods.length) { box.hidden = true; return; }
     var u = I.unit, ok = ["gw", "mw", "kw"].indexOf(String(u || "").trim().toLowerCase()) >= 0;
     box.hidden = false;
     var last = function (v) { for (var i = v.length - 1; i >= 0; i--) if (v[i] != null) return i; return -1; };
@@ -437,16 +443,24 @@ details.eqd .card{border-top:0;padding-top:8px}
     $("instHint").innerHTML = GFQ.chipHTML("measured", "Energy-Charts (Fraunhofer ISE), CC BY 4.0", "időszak: " + esc(I.periods[0]) + " – " + esc(I.periods[I.periods.length - 1])) +
       " Az Energy-Charts által közölt beépített teljesítmény típusonként, mellette az ENTSO-E országos értéke ott, ahol a két típus egyértelműen megfeleltethető.";
     if (!ok) { $("instTbl").innerHTML = '<p class="hint">A közölt mértékegység („' + esc(u || "nincs") + '”) nem ismert, ezért az értékeket nem váltjuk át és nem vetjük össze.</p>'; }
-    var E = S.E && S.E.installed_mw, rows = "";
+    var E = S.E && S.E.installed_mw, rows = "", grouped = false;
     ser.slice().sort(function (a, b) { return (b.mw || 0) - (a.mw || 0); }).forEach(function (x) {
       var nm = x.name.toLowerCase(), cls = IMAP.filter(function (m) { return m[2](nm); })[0];
-      var en = null;
+      var en = null, parts = 1;
+      x.sum = null;
       if (cls && E && E[cls[0]] != null) {
-        var sum = ser.filter(function (y) { return cls[2](y.name.toLowerCase()) && y.mw != null; }).reduce(function (a, y) { return a + y.mw; }, 0);
-        en = E[cls[0]]; x.sum = sum;
+        var group = ser.filter(function (y) { return cls[2](y.name.toLowerCase()) && y.mw != null; });
+        var latest = Math.max.apply(null, group.map(function (y) { return y.li; }));
+        // régebbi időszakra közölt típus nem keveredik a mai összehasonlításba
+        if (x.li === latest) {
+          var now = group.filter(function (y) { return y.li === latest; });
+          en = E[cls[0]]; parts = now.length;
+          x.sum = now.reduce(function (a, y) { return a + y.mw; }, 0);
+          if (parts > 1) grouped = true;
+        }
       }
-      var cmp = ok && en != null && x.sum ? nf((x.sum / en - 1) * 100, 0) + " %" : "–";
-      rows += "<tr><td>" + esc(GFPlants.sourceTypeLabel(x.name)) + '</td><td class="num">' + (x.mw != null ? nf(x.mw, 0) + " MW" : (x.raw != null ? nf(x.raw, 1) + " " + esc(u || "") : "–")) + "</td><td>" + (x.li >= 0 ? esc(I.periods[x.li]) : "–") + '</td><td class="num">' + (ok && en != null ? nf(en, 0) + " MW" : "–") + '</td><td class="num">' + cmp + "</td></tr>";
+      var cmp = ok && en != null && x.sum ? nf(Math.round((x.sum / en - 1) * 100) + 0, 0) + " %" : "–";
+      rows += "<tr><td>" + esc(GFPlants.sourceTypeLabel(x.name)) + '</td><td class="num">' + (x.mw != null ? nf(x.mw, 0) + " MW" : (x.raw != null ? nf(x.raw, 1) + " " + esc(u || "") : "–")) + "</td><td>" + (x.li >= 0 ? esc(I.periods[x.li]) : "–") + '</td><td class="num">' + (ok && en != null ? (parts > 1 ? "Σ " : "") + nf(en, 0) + " MW" : "–") + '</td><td class="num">' + cmp + "</td></tr>";
     });
     if (ok) $("instTbl").innerHTML = '<table class="itbl"><thead><tr><th>Típus (Energy-Charts)</th><th class="num">Energy-Charts</th><th>Időszak</th><th class="num">ENTSO-E országos</th><th class="num">Eltérés</th></tr></thead><tbody>' + rows + "</tbody></table>";
     var top = ser.filter(function (x) { return x.mw != null; }).sort(function (a, b) { return b.mw - a.mw; }).slice(0, 6);
@@ -454,6 +468,11 @@ details.eqd .card{border-top:0;padding-top:8px}
       GFChart.line($("instChart"), { labels: I.periods, series: top.map(function (x) { return { id: x.id, label: GFPlants.sourceTypeLabel(x.name), values: x.values.map(function (v) { return toMW(v, u); }) }; }), unit: "MW", dec: 0, height: 260, zero: true, title: "Beépített teljesítmény, MW (Energy-Charts)" });
     } else $("instChart").innerHTML = "";
     $("instNote").textContent = "Az eltérés nem mutatja meg, melyik forrás a pontosabb: a két adatbázis lefedettsége és definíciója eltérhet (például a kisebb napelemes erőművek közlése). Az időbélyeg az időszakot jelöli, az érték a végén érvényes beépített teljesítmény. A hiányzó érték üres marad, nem nulla.";
+    if (grouped) {
+      var note = document.createElement("span");
+      note.textContent = " Σ: több Energy-Charts típus azonos időszaki összege egy ENTSO-E értékkel összevetve.";
+      $("instNote").appendChild(note);
+    }
   }
 
   // ------------------------------------------------------------------ indulás

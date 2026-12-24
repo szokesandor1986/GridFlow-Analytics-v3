@@ -84,10 +84,11 @@ details.mod-fold>.mod{padding-bottom:12px}
 
 footer.site{border-top:1px solid var(--grid);background:transparent;margin-top:24px;color:var(--ink2)}
 /* Lábléc: a témától függő tokenek (a gf.css sötét lábléc-színei világos témában olvashatatlanok voltak), a tartalom a szakaszok szélességéhez igazítva. */
-footer.site .gfin{max-width:1280px;margin:0 auto;padding:28px 20px 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,auto);grid-template-areas:"brand cr" "src src";gap:14px 40px;align-items:start}
+footer.site .gfin{max-width:1280px;margin:0 auto;padding:28px 20px 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,auto);grid-template-areas:"brand cr" "src src" "build build";gap:14px 40px;align-items:start}
 footer.site .gf-foot-brand{grid-area:brand;margin:0;max-width:62ch;font-size:15px;line-height:1.55;color:var(--ink2)}
 footer.site .gf-foot-cr{grid-area:cr;justify-self:end}
 footer.site .gf-foot-src{grid-area:src;margin:6px 0 0;padding-top:14px;border-top:1px solid var(--grid);max-width:110ch;font-size:13px;line-height:1.6;color:var(--muted)}
+footer.site .gf-foot-build{grid-area:build;margin:0;font-size:12px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
 footer.site b,footer.site i{color:var(--ink)}
 footer.site a{color:var(--link)}
 /* Készítői megjelenés (gfcreator.js) */
@@ -107,7 +108,7 @@ footer.site a{color:var(--link)}
 .gfcr-act{margin:0}
 .gfcr-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--link);border-radius:999px;color:var(--link);text-decoration:none;font-weight:600;font-size:14.5px}
 .gfcr-btn:hover,.gfcr-btn:focus-visible{background:var(--link);color:var(--page)}
-@media (max-width:820px){footer.site .gfin{grid-template-columns:1fr;grid-template-areas:"cr" "brand" "src";padding:22px 14px 30px}footer.site .gf-foot-cr{justify-self:start}.gfcr-card{gap:14px}.gfcr-card .gfcr-n{font-size:22px}}
+@media (max-width:820px){footer.site .gfin{grid-template-columns:1fr;grid-template-areas:"cr" "brand" "src" "build";padding:22px 14px 30px}footer.site .gf-foot-cr{justify-self:start}.gfcr-card{gap:14px}.gfcr-card .gfcr-n{font-size:22px}}
 @media (max-width:420px){.gfcr-card{flex-direction:column}}
 @media (max-width:820px){main.spa{padding:0 14px 56px}.spa-sec{padding-top:44px}.sec-head h2{font-size:34px}.sec-head .sec-sub{font-size:17px}}
 

@@ -69,6 +69,32 @@ with tempfile.TemporaryDirectory() as d:
     with tempfile.TemporaryDirectory() as e:
         o2 = status.build(e, NOW, None, None)
         check(all(v["last_ts"] is None for v in o2["sources"].values()) and o2["collector"] is None, "fájlok nélkül minden null, nincs kivétel")
+    # forrásonkénti állapot
+    ok = {"generated_utc": iso(NOW - timedelta(minutes=10)), "hourly_ts": hours, "generation": {"gas": arr(n - 2)}, "load": {"actual": arr(n - 2)},
+          "flows": {"AT": {"phys_net": arr(n - 2)}}, "errors": []}
+    w(d, "engineer.json", ok)
+    w(d, "data.json", {"generated_utc": iso(NOW - timedelta(minutes=10)), "prices": {"ts": hours, "zones": {"HU": arr(n - 1)}}, "errors": []})
+    s = status.build(d, NOW, None, None)["sources"]
+    check(all(s[k]["state"] == "FRESH" for k in ("generation", "load", "flows_physical", "price_da_hu")), "friss, hiánytalan adat: FRESH")
+    check(s["imbalance"]["state"] == "NO_DATA" and s["imbalance"]["errors"] == 0, "érték nélkül, hiba nélkül: NO_DATA")
+    w(d, "engineer.json", dict(ok, errors=["eltérési ár HU: HTTPError (599)"]))
+    check(status.build(d, NOW, None, None)["sources"]["imbalance"]["state"] == "ERROR", "érték nélkül, hibasorral: ERROR")
+    holed = arr(n - 2)
+    holed[n - 6] = None
+    w(d, "engineer.json", dict(ok, generation={"gas": holed}))
+    g = status.build(d, NOW, None, None)["sources"]["generation"]
+    check(g["state"] == "INCOMPLETE" and g["reason"].startswith("1 óra"), "lyuk az utolsó 24 órában: INCOMPLETE")
+    w(d, "engineer.json", dict(ok, generation={"gas": arr(n - 10)}))
+    check(status.build(d, NOW, None, None)["sources"]["generation"]["state"] == "INCOMPLETE", "késő adat hiba nélkül: INCOMPLETE")
+    w(d, "engineer.json", dict(ok, generation={"gas": arr(n - 10)}, errors=["termelés: ReadTimeout"]))
+    check(status.build(d, NOW, None, None)["sources"]["generation"]["state"] == "ERROR", "késő adat hibasorral: ERROR")
+    w(d, "engineer.json", dict(ok, filled={"generation": {"sources": ["previous"], "last": hours[-2]}}))
+    check(status.build(d, NOW, None, None)["sources"]["generation"]["state"] == "KEPT", "pótolt (átvett) sor: KEPT")
+    w(d, "engineer.json", dict(ok, generated_utc=iso(NOW - timedelta(hours=5))))
+    check(status.build(d, NOW, None, None)["sources"]["load"]["state"] == "KEPT", "régi fájl: KEPT, nem FRESH")
+    w(d, "data.json", {"generated_utc": iso(NOW), "prices": {"ts": hours, "zones": {"HU": arr(n - 1)}}, "held": {"AT export": {"hours": 2}}, "errors": []})
+    w(d, "engineer.json", ok)
+    check(status.build(d, NOW, None, None)["sources"]["flows_physical"]["state"] == "KEPT", "megőrzött áramlásérték: KEPT")
     # a kimenetben nincs kulcs/token jellegű szöveg
     check("securityToken" not in json.dumps(o) and "Bearer" not in json.dumps(o), "a kimenet nem tartalmaz kulcsot")
 print("\ntest_status: %d ellenőrzés OK" % N)

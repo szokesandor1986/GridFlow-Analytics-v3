@@ -11,9 +11,15 @@ window.GFHist = (function createReader() {
 
   // ------------------------------------------------------------ idő (helyi, DST-helyes)
   var fOff = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  var offCache = new Map();         // az eltolás csak egész órakor változik; a formatToParts drága
   function offsetMs(utcMs) {
-    var p = {}; fOff.formatToParts(new Date(utcMs)).forEach(function (x) { p[x.type] = +x.value; });
-    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(utcMs / 1000) * 1000;
+    var hour = Math.floor(utcMs / 36e5), off = offCache.get(hour);
+    if (off === undefined) {
+      var p = {}; fOff.formatToParts(new Date(hour * 36e5)).forEach(function (x) { p[x.type] = +x.value; });
+      off = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - hour * 36e5;
+      offCache.set(hour, off);
+    }
+    return off;
   }
   function midnight(ds) {            // a helyi nap kezdete, UTC epoch (másodperc)
     var a = ds.split("-").map(Number), g = Date.UTC(a[0], a[1] - 1, a[2]);

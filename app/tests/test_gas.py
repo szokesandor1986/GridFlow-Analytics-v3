@@ -3,7 +3,7 @@ import importlib.util
 import json
 import pathlib
 import sys
-from datetime import date
+from datetime import date, timedelta
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
@@ -74,6 +74,16 @@ out4 = run(FakeHttp(TODAY, fail_entsog=True), existing=out)
 assert out4["agsi"] and out4["flows"] == out["flows"] and any("ENTSOG" in e for e in out4["errors"])
 assert any("előző futás" in n for n in out4["notes"])
 print("6 OK  ENTSOG-hiba után megmarad a régi áramlás")
+
+# 6b. részhiba: az első 120 napos ablak kérése hibázik; a korábbi napi értékek megmaradnak, nem üresednek ki
+win = (TODAY - timedelta(days=400)).isoformat()
+alone = run(FakeHttp(TODAY, fail_flow_from=win))["flows"]
+assert len(alone["days"]) < len(out["flows"]["days"]), "előző adat nélkül az ablak hiányzik"
+out4b = run(FakeHttp(TODAY, fail_flow_from=win), existing=json.loads(json.dumps(out)))
+assert out4b["flows"]["days"] == out["flows"]["days"]
+assert [p["gwh"] for p in out4b["flows"]["points"]] == [p["gwh"] for p in out["flows"]["points"]]
+assert any("előző futásból maradt" in n for n in out4b["notes"])
+print("6b OK  részhiba: a korábbi napok megmaradnak")
 
 # 7. egy ország kiesik: a többi megvan
 out5 = run(FakeHttp(TODAY, fail_agsi_country=("AT",)))

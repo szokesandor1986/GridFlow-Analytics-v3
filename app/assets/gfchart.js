@@ -383,6 +383,17 @@
   // ---- hőtérkép. o: {rowLabels, colLabels, values[r][c], unit, dec, title, diverging, vfmt, rowTitle}
   function rgb(c) { var m = /rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c); return m ? [+m[1], +m[2], +m[3]] : [128, 128, 128]; }
   function cssColor(v) { var t = document.createElement("span"); t.style.color = v; document.body.appendChild(t); var c = getComputedStyle(t).color; t.remove(); return rgb(c); }
+  // A hőtérkép színei témafüggők. Egyetlen figyelő rajzolja újra a még élő térképeket; az eldobott elemeket elengedi,
+  // különben minden újraépítés egy figyelőt és a régi DOM-ot a memóriában hagyná.
+  var themed = [];
+  function watchTheme(host) {
+    themed = themed.filter(function (h) { if (h.isConnected) h._gfSeen = true; return h !== host && (h.isConnected || !h._gfSeen); });
+    themed.push(host);
+  }
+  if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("gf-theme", function () {
+    themed.forEach(function (h) { if (h.isConnected) h._gfc.render(); });
+  });
+
   GFChart.heat = function (host, o) {
     host.classList.add("chart"); host.style.position = "relative";
     var st = host._gfc || (host._gfc = {});
@@ -458,7 +469,7 @@
     }
     st.render = render;
     if (!st.ro && window.ResizeObserver) { st.ro = new ResizeObserver(function () { if (host.isConnected && Math.abs(host.clientWidth - (st.w || 0)) > 2 && host.clientWidth > 0) st.render(); }); st.ro.observe(host); }
-    if (!st.th) { st.th = function () { if (host.isConnected) render(); }; document.addEventListener("gf-theme", st.th); }
+    watchTheme(host);
     render();
   };
 

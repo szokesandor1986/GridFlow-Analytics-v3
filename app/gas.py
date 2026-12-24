@@ -465,7 +465,7 @@ def discover_points(http, errors):
     return pts
 
 
-def collect_flows(http, days=400, today=None, budget_s=300, workers=4):
+def collect_flows(http, days=400, today=None, budget_s=300, workers=4, existing=None):
     today = today or date.today()
     errors, notes = [], []
     pts = discover_points(http, errors)
@@ -495,15 +495,15 @@ def collect_flows(http, days=400, today=None, budget_s=300, workers=4):
                 time.sleep(3 * attempt)
         return f"err:{last.__class__.__name__} {last}", []
 
-    futs = []
+    jobs = [(w, c) for w in windows for c in chunks]
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        for w in windows:
-            for c in chunks:
-                futs.append(ex.submit(job, w, c))
+        futs = [ex.submit(job, w, c) for w, c in jobs]
     vals = {}                                    # id -> {nap: GWh/nap}
-    skipped = 0
-    for f in futs:
+    skipped, failed = 0, []
+    for wc, f in zip(jobs, futs):
         st, recs = f.result()
+        if st != "ok":
+            failed.append(wc)
         if st == "skip":
             skipped += 1
         elif st.startswith("err"):
@@ -521,6 +521,20 @@ def collect_flows(http, days=400, today=None, budget_s=300, workers=4):
             vals.setdefault(pid, {})[day] = vals.setdefault(pid, {}).get(day, 0.0) + v * k
     if skipped:
         notes.append(f"ENTSOG: az időkeret lejárt, kihagyott kérések: {skipped}")
+    # A sikertelen kérés (időablak × pontcsoport) napjai az előző futásból maradnak: egy részhiba nem törölhet korábbi adatot.
+    if failed and len(failed) < len(jobs) and existing:
+        old_days = existing.get("days") or []
+        old = {p["id"]: p.get("gwh") or [] for p in existing.get("points") or []}
+        kept = 0
+        for (wa, wb), chunk in failed:
+            a_, b_ = wa.isoformat(), wb.isoformat()
+            for p in chunk:
+                for d, v in zip(old_days, old.get(p["id"]) or []):
+                    if v is not None and a_ <= d <= b_ and d not in vals.get(p["id"], {}):
+                        vals.setdefault(p["id"], {})[d] = v
+                        kept += 1
+        if kept:
+            notes.append(f"ENTSOG: {kept} napi érték az előző futásból maradt (a lekérés most nem sikerült)")
     pts = [p for p in pts if p["id"] in vals]
     if not pts:
         errors.append("ENTSOG: a felderített pontokra nem érkezett fizikai áramlási adat")
@@ -563,7 +577,7 @@ def collect(http, key, existing=None, today=None, budget_s=420, from_date=DEFAUL
         except Exception as exc:  # noqa: BLE001
             errors.append(f"ALSI: {exc.__class__.__name__} {exc}")
     try:
-        flows, e, n = collect_flows(http, today=today)
+        flows, e, n = collect_flows(http, today=today, existing=(existing or {}).get("flows"))
         errors += e
         notes += n
         out["flows"] = flows
