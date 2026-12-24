@@ -34,6 +34,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # a tesztek -I módban, fájlból töltik be
 import entsoe_fixes  # noqa: E402
 import freshness  # noqa: E402
+from hourly import full_hour_mean  # noqa: E402
 from production_types import HYDRO, LEGACY_HYDRO, CONFLICT_ATTR, normalize_hydro_aliases, conflicts_of, mask_conflict_hours  # noqa: E402
 
 HOME = "HU"
@@ -373,7 +374,7 @@ def iso(index):
 
 
 def hourly_mean(s):
-    return s.tz_convert("UTC").resample("h").mean()
+    return full_hour_mean(s)
 
 
 def previous_series(previous, ts_key, values, idx):

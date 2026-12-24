@@ -13,9 +13,13 @@ a fájlok tartalma determinisztikus (nincs benne írási időbélyeg), így az �
 import hashlib
 import json
 import os
+import sys
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # a tesztek -I módban, fájlból töltik be
+from hourly import full_hour_mean  # noqa: E402
 
 SCHEMA = 1
 BUD = "Europe/Budapest"
@@ -154,7 +158,9 @@ def to_hourly_utc(obj):
         obj = obj.to_frame("v")
     out = obj.copy()
     out.index = pd.DatetimeIndex(out.index).tz_convert("UTC")
-    return out.resample("h").mean()
+    res = full_hour_mean(out)
+    res.columns = out.columns
+    return res
 
 
 def price_grids_utc(obj):
