@@ -131,6 +131,47 @@ tüzelőanyag-bontásban, ezért nem helyettesítjük. A RoCoF-képlet és az eg
   17–18 beállított választás megmaradt, a magyar szöveg betűre azonos (7554, illetve 7237 elem), konzolhiba 0.
 - Képernyőképek megnézve: angol asztali, magyar mobil, angol 320 px (vízszintes túlcsordulás nem volt).
 
+## 4/c. Lefedettség előtte → utána (a `data` ág 2026-12-23 22:24 UTC-s `history.json`-ja, API-hívás nélkül)
+
+Lezárt hónapok száma évente; „határ” = ellenőrzött (mindkét irányból számolt) érték a 7 határon összesen.
+
+| Év | Termelés | Ár (HU) | Ellenőrzött határ-hónap | Országos nettó import, hónap |
+|---|---|---|---|---|
+| 2019 | 12 → 12 | 12 → 12 | 0 → 48 / 72 | 0 → 0 (HR, RS hiányzik a forrástárból) |
+| 2020 | **0 → 12** | 12 → 12 | 12 → 70 / 72 | 0 → 10 |
+| 2021 | 12 → 12 | 12 → 12 | 0 → 72 / 72 | 0 → 12 |
+| 2022 | 12 → 12 | 12 → 12 | 0 → 70 / 79 | 6 → **3** (a korábbi 6 érték nem volt ellenőrizhető; UA 01–09 hiányzik) |
+| 2023 | 12 → 12 | 12 → 12 | 0 → 84 / 84 | 0 → 12 |
+| 2024 | 12 → 12 | **0 → 12** | 0 → 84 / 84 | 0 → 12 |
+| 2025 | 12 → 12 | 12 → 12 | 0 → 84 / 84 | 12 → 12 (10 788 → 9 148 GWh) |
+| 2026 (11 hó) | 11 → 11 | 11 → 11 | 55 → 77 / 77 | 0 → 11 |
+
+Teljes hónap × határ mátrix (előtte, utána, archívum-lefedettség): [stabilizacios-hatarmatrix-2026-12-24.csv](stabilizacios-hatarmatrix-2026-12-24.csv).
+Az utána-értékek az órás archívumtól 596 esetből 0-szor térnek el 1 GWh-nál jobban (előtte 441-ből 77-szer). Az irányonkénti
+(import / export külön) lefedettség az archívumból nem állítható elő, mert az nettót tárol.
+
+A 2026. decemberi (folyó) hónap előre vetített energiái helyére a ténylegesen eltelt 540 óra értéke került
+(pl. fogyasztás 4610 → 3351 GWh, `through` 2026-12-23 11:00 UTC); más korábban érvényes érték nem változott.
+
+**Visszaállíthatóság:** a javítás a `data` ágat nem írja; a javított fájl a gyűjtő futásában készül. Az eredeti fájl a `data`
+ág történetében marad, a tömörítés előtt `data-backup-1..7` címke készül.
+
+## 4/d. Az élő oldal frissessége (füstpróba, 2026-12-24 02:59 UTC, a `main` kódja)
+
+| Fájl | Kora | Hibasor a fájlban | Megjegyzés |
+|---|---|---|---|
+| `data.json` | 0,5 óra | 0 | |
+| `engineer.json` | 0,5 óra | 2 | A83 (aFRR, mFRR) HTTP 400 |
+| `europe.json` | 1,4 óra | 21 | ENTSO-E időtúllépés / 599, a futás leállt |
+| `countries.json` | 0,9 óra | 1 | időkeret lejárt, 429 lekérdezés kimaradt |
+| `history.json` | 3,6 óra | 8 | ReadTimeout / 599, hiányos évek |
+| `hist/manifest.json` | 14,6 óra | 0 | |
+| `gas.json` / `weather.json` | 3,4 / 1,1 óra | 0 | |
+| `frequency.json` | 4,1 óra | 1 | 2026-09-24: HTTP 404 |
+
+Böngészőben (1440 HU, 390 EN) 0 konzolhiba, 0 4xx/5xx, 0 túlcsordulás. A közzététel sikere nem jelenti a források
+teljességét: a fenti hibasorok a forrásoldali instabilitást mutatják.
+
 ## 5. Ismert, nyitott hiányosságok (ma nem javítva)
 - **Forrásanomália:** a 2026-12-23 00:00–05:00 órákban az ENTSO-E magyar naperőművi értéke ~51 MW (éjjel); a korábbi
   évek éjszakai maximuma 0–5 MW. Közölt adat, nem módosítottuk, de érdemes a forrásnál ellenőrizni.
