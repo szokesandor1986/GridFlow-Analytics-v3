@@ -1,8 +1,10 @@
 """Energy-Charts beépített teljesítmény (energycharts.py): v2 és v1 válasz, hiány-kezelés, tartalék, hiba. Hálózat nélkül.
 Futtatás:  python -I tests/test_energycharts.py"""
+import json
 import pathlib
 import sys
-from datetime import datetime, timezone
+import tempfile
+from datetime import datetime, timedelta, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -92,8 +94,27 @@ def test_installed_only():
     check(out["periods"] == ["2026-12"] and out["unit"] == "MW", "havi lépés: a folyó hónap marad, a közölt egység nem változik")
 
 
+def test_due():
+    now = datetime(2026, 12, 24, 21, 0, tzinfo=timezone.utc)
+    with tempfile.TemporaryDirectory() as d:
+        p = pathlib.Path(d) / "installed-hu.json"
+        check(ec.due(p, now), "nincs fájl: le kell kérni")
+        ec.note_failure(p, now)
+        check(not p.exists(), "hiányzó fájlba nem ír")
+        p.write_text(json.dumps({"generated_utc": "2026-12-24T10:00:00Z", "series": [1]}), encoding="utf-8")
+        check(not ec.due(p, now), "friss adat: nem kér le")
+        p.write_text(json.dumps({"generated_utc": "2026-12-23T17:28:28Z", "series": [1]}), encoding="utf-8")
+        check(ec.due(p, now), "egy napnál régebbi adat: lekér")
+        ec.note_failure(p, now)
+        kept = json.loads(p.read_text(encoding="utf-8"))
+        check(kept["generated_utc"] == "2026-12-23T17:28:28Z" and kept["series"] == [1], "hiba után az adat nem változik")
+        check(not ec.due(p, now + timedelta(hours=5)), "hiba után 6 óráig nem próbálkozik")
+        check(ec.due(p, now + timedelta(hours=7)), "6 óra után újra próbálkozik")
+
+
 if __name__ == "__main__":
     test_parse()
     test_collect()
     test_installed_only()
+    test_due()
     print(f"test_energycharts: {CHECKS} ellenőrzés OK")

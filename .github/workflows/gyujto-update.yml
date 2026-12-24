@@ -5,12 +5,15 @@
 name: v3 – Adatfrissítés és közzététel
 
 # Az ENTSO-E adatai óránként frissülnek, ezért 20 percenként futtatni bőven elég.
-# A GitHub az ütemezett futásokat késleltetheti; ez normális.
-# Feltöltéskor (push) is lefut, de GYORS módban: csak a teszteket futtatja, az oldalakat teszi közzé, az élő adatfájlokat
-# pedig az éppen élő oldalról másolja át. Külső adatforrást (ENTSO-E, Energy-Charts, Open-Meteo, HUPX, JAO) csak az ütemezett
-# és a kézi (workflow_dispatch) futás hív meg. Így egy feltöltés után pár perc alatt kint van az új oldal. Ha egymás után több feltöltés érkezik
-# (pl. előbb az oldalfájlok, utána a .github mappa), az újabb megszakítja a régebbit, és csak az utolsó gyűjt adatot.
+# A GitHub az ütemezett futásokat késlelteti vagy kihagyja, ezért a gyujto-heartbeat.yml is indítja (külső ütemezőből hívható).
+# A main ágra érkező kódváltozás (push) azonnal közzétételt indít. A tesztcsomag (4–9 perc) csak akkor fut, ha a kód eltér
+# az élő oldalétól; a puszta adatfrissítés nem futtatja újra.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/gyujto-update.yml'
   schedule:
     - cron: "7,27,47 * * * *"
   workflow_dispatch:
@@ -46,7 +49,17 @@ jobs:
       - name: Függőségek
         run: pip install -r requirements.txt
 
+      # Az élő oldal build.json fájlja mondja meg, melyik kód van kint. Ha nem olvasható, a tesztek lefutnak.
+      - name: Új-e a kód az élő oldalhoz képest
+        id: kod
+        run: |
+          live=$(curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/build.json" \
+            | python -c "import json,sys; print(json.load(sys.stdin).get('app_sha') or '')" 2>/dev/null || true)
+          if [ "$live" = "$GITHUB_SHA" ]; then echo "uj=false" >> "$GITHUB_OUTPUT"; else echo "uj=true" >> "$GITHUB_OUTPUT"; fi
+          echo "Élő kód: ${live:-ismeretlen}; futó kód: $GITHUB_SHA"
+
       - name: Gyűjtő tesztje (kitalált klienssel, hálózat nélkül; a v3 offline tesztcsomagja)
+        if: steps.kod.outputs.uj == 'true'
         run: bash scripts/run_tests.sh
 
       # A gáz-, a havi és a többéves óránkénti adat a "data" ágon él (a gyűjtő workflow-k oda mentenek); ha még nincs, a main példánya marad.
@@ -155,8 +168,8 @@ jobs:
         run: |
           mkdir -p dist
           curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/installed-hu.json" -o dist/installed-hu.json || rm -f dist/installed-hu.json
-          # a beépített teljesítmény ritkán változik: naponta egyszer elég
-          python freshness.py dist/installed-hu.json 1440 || { sleep 60; python energycharts.py --out dist/installed-hu.json; }
+          # a beépített teljesítmény ritkán változik: naponta egyszer elég, sikertelen lekérés után 6 óra szünet
+          if python energycharts.py --due --out dist/installed-hu.json; then sleep 60; python energycharts.py --out dist/installed-hu.json; fi
 
       # Időjárás (Open-Meteo, kulcs nélkül, nem kereskedelmi használat, CC BY 4.0). Hiba esetén az előző fájl marad az élő oldalról.
       - name: Időjárás (Open-Meteo)
