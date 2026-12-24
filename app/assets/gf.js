@@ -23,6 +23,39 @@
   GF.theme = function () { var t = root.getAttribute("data-theme"); return t === "light" || t === "dark" ? t : "auto"; };
   GF.isDark = function () { var t = GF.theme(); return t === "auto" ? !!(mq && mq.matches) : t === "dark"; };
   function fire() { document.dispatchEvent(new Event("gf-theme")); }
+
+  // ---------------------------------------------------------------- újrarajzolás téma- és nyelvváltás után
+  // Ami látszik vagy a képernyő fölött van, azonnal rajzolódik újra (a fölötte lévő magasságváltozás elmozdítaná az olvasási
+  // helyet); ami a képernyő alatt van vagy rejtett, közvetlenül utána, egyenként, külön feladatokban, hogy a kattintásra a kép
+  // hamar frissüljön. A sor mindig kiürül (nem vár görgetésre); a képexport előtt GF.flush() azonnal elkészíti.
+  var queue = [], scheduled = false;
+  function now(el) {
+    if (!el || !el.getBoundingClientRect) return true;
+    var r = el.getBoundingClientRect(), h = window.innerHeight || 800;
+    return !!(r.width || r.height) && r.top < 1.25 * h;
+  }
+  function run(fn) { try { fn(); } catch (e) { if (window.console) console.error("[GF.redraw]", e); } }
+  function schedule() {
+    if (scheduled || !queue.length) return;
+    scheduled = true;
+    var done = false, go = function () {
+      if (done) return;
+      done = true; scheduled = false;
+      var fn = queue.shift(); if (fn) run(fn);
+      schedule();
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(function () { setTimeout(go, 0); });   // előbb a látható rész jelenjen meg
+    setTimeout(go, 200);                                                                                  // háttérben lévő lapon nincs képkocka
+  }
+  GF.redraw = function (el, fn) {
+    var i = queue.indexOf(fn);
+    if (now(el)) { if (i >= 0) queue.splice(i, 1); run(fn); return; }
+    if (i < 0) queue.push(fn);                        // gyors oda-vissza váltásnál egyszer, a legfrissebb állapottal
+    schedule();
+  };
+  GF.flush = function () { while (queue.length) run(queue.shift()); };
+  GF.pending = function () { return queue.length; };                 // teszteknek: hány rajzolás vár még
+  GF.moduleOf = function (el) { return (el && el.closest && (el.closest(".mod") || el.closest("main"))) || el; };
   if (mq) (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(function () { if (GF.theme() === "auto") fire(); });
   var THEME_TXT = { auto: "Téma: auto", light: "Téma: világos", dark: "Téma: sötét" };
   function themeButton(host) {

@@ -32,8 +32,14 @@ def open_page(browser, base, width, theme, motion):
     page.evaluate("document.querySelectorAll('.now-extra, .now-extra details').forEach(d => { d.open = true; })")
     if page.locator("html").get_attribute("data-theme") != theme:
         page.locator("#themeBtn").click()
+        drained(page)
     assert page.locator("html").get_attribute("data-theme") == theme
     return ctx, page, errors
+
+
+def drained(page):
+    # téma- és nyelvváltás után a képernyő alatti ábrák egyenként rajzolódnak újra (GF.redraw): ezt megvárjuk
+    page.wait_for_function("() => !window.GF || !GF.pending || !GF.pending()")
 
 
 def no_overflow(page, what):
@@ -108,6 +114,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     tr = eng.locator(".tr")
     assert tr.locator(".tr-kick").inner_text().startswith(f"3 / {n}"), (tech, tr.locator(".tr-kick").inner_text())
     page.evaluate("GFI18n.set('en')")
+    drained(page)
     tr = eng.locator(".tr")
     tr.wait_for()
     assert tr.locator(".tr-kick").inner_text().startswith(f"3 / {n}")
@@ -124,6 +131,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
         page.wait_for_timeout(1100)
         eng.screenshot(path=output / f"tour-{tech}-en-{width}.png", animations="disabled")
     page.evaluate("GFI18n.set('hu')")
+    drained(page)
     eng.locator(".tr").wait_for()
     assert eng.locator('button[data-view="tour"]').inner_text() == "Végigvezetett sémarajz"
     eng.locator('button[data-view="iso"]').click()
@@ -241,6 +249,7 @@ def verify(browser, base, width, theme, motion, output):
 
     # angolul: nincs magyar maradék; a lépés, a kivitel és a nézet megmarad; vissza magyarra ugyanígy
     page.evaluate("GFI18n.set('en')")
+    drained(page)
     tr = eng.locator(".tr")
     tr.wait_for()
     assert eng.locator('button[data-view="tour"]').inner_text() == "Guided schematic"
@@ -266,6 +275,7 @@ def verify(browser, base, width, theme, motion, output):
         page.wait_for_timeout(1100)  # a kamera átmenete (900 ms) után készül a kép
         eng.screenshot(path=output / f"tour-wind-en-{tag}.png", animations="disabled")
     page.evaluate("GFI18n.set('hu')")
+    drained(page)
     tr = eng.locator(".tr")
     tr.wait_for()
     assert eng.locator('button[data-view="tour"]').inner_text() == "Végigvezetett sémarajz"

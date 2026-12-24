@@ -80,6 +80,7 @@ offline   tests/test_gfiso.js
 offline   tests/test_gfblock.js
 offline   tests/test_gfplant_en.js
 offline   tests/test_gfsolarday.js
+offline   tests/test_gfredraw.js
 offline   tests/test_gfrendszer.js
 offline   tests/test_gfhero.js
 offline   tests/test_gfcreator.js

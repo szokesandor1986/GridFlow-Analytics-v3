@@ -904,13 +904,16 @@ ul.lim li{margin:3px 0}
   }
   async function init() {
     renderSupport();
-    document.addEventListener("gf-language", () => {
+    const later = (fn) => { if (window.GF && GF.redraw) GF.redraw(GF.moduleOf($("banners")), fn); else fn(); };
+    const relabel = () => {
       showState();
       if(!D) renderSupport();
       if (D) {
         controls(); renderFast(false); renderInv(); renderLong(false); renderHeat(); renderZones(); renderRef(false);
       }
-    });
+    };
+    const recolour = () => { if (D) { renderFast(false); renderInv(); renderLong(false); renderHeat(); renderRef(false); } };
+    document.addEventListener("gf-language", () => later(relabel));
     try {
       await GFHist.init({ root: ROOT });
       manifest = GFHist.mode() === "hist" ? GFHist.manifest() : null;
@@ -921,9 +924,7 @@ ul.lim li{margin:3px 0}
     if (!GFHist.avail(S.area, "inertia")) {
       S.area = Object.keys(AREAS).find((k) => GFHist.avail(k, "inertia")); S.dp = AREAS[S.area].dp;
     }
-    document.addEventListener("gf-theme", () => {
-      if (D) { renderFast(false); renderInv(); renderLong(false); renderHeat(); renderRef(false); }
-    });
+    document.addEventListener("gf-theme", () => later(recolour));
     start();
   }
   { const go = () => { const w = () => (window.GFHist && window.GFChart ? init() : setTimeout(w, 30)); w(); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); }
