@@ -122,6 +122,7 @@ offline   tests/test_suite_manifest.py
 # --- browser (Playwright, saját szerver)
 browser   tests/test_spa.py        # egyoldalas szerkezet; három ISMERT tervezési eltérés a fájl KNOWN listájában
 browser   tests/test_historikus.py
+browser   tests/test_perf_browser.py
 browser   tests/test_flex_browser.py
 browser   tests/test_reg_browser.py
 browser   tests/test_pages.py      # mind a különálló oldalak; ISMERT tervezési eltérések a fájl KNOWN listájában (10/I.4)
