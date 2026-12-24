@@ -522,7 +522,8 @@
       ro = new ResizeObserver(function () { var w = fig.clientWidth; if (!w) return; var m = w < 900 ? "n" + Math.round(Math.max(300, Math.min(640, w - 36))) : "w"; if (m !== mode) render(); });
       ro.observe(fig);
     }
-    var onLang = function () { render(); };
+    var again = function () { render(); };
+    var onLang = function () { if (root.GF && root.GF.redraw) root.GF.redraw(fig, again); else again(); };
     document.addEventListener("gf-language", onLang);
     return { id: id, fig: fig, render: render, destroy: function () { document.removeEventListener("gf-language", onLang); if (io) io.disconnect(); if (ro) ro.disconnect(); clearTimeout(restTimer); fig.remove(); if (fold) fold.remove(); } };
   };

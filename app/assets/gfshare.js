@@ -242,6 +242,7 @@
   }
 
   function build(sec, offset, info0) {
+    if (root.GF && root.GF.flush) root.GF.flush();   // az elhalasztott újrarajzolások a képre már elkészülnek
     var l = lang(), ci = info0 || chapterInfo(sec, l, location.href), id = ci.id;
     var width = Math.round(sec.getBoundingClientRect().width), reg = region(width), p = pal();
     // elemzésnél a fejléc nem kerül a képbe (a cím a kép tetején, a forrás és az időszak a láblécben van); a demó- és elavultadat-jelzés marad

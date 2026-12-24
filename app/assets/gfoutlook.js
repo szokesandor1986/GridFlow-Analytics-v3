@@ -331,7 +331,7 @@
       host.hidden = !json;   // adat nélkül a blokk nem jelenik meg
       if (json) O.render(host, json, state);
     }
-    root.document.addEventListener("gf-language", draw);
+    root.document.addEventListener("gf-language", function () { if (root.GF && root.GF.redraw) root.GF.redraw(host, draw); else draw(); });
     root.GF.getJson(demo ? "demo-outlook.json" : "outlook.json").then(function (j) { json = j; draw(); }).catch(draw);
   };
 
