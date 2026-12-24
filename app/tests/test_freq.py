@@ -156,4 +156,32 @@ late, _ = fq.collect(FakeEnergyCharts(NOW + timedelta(hours=1)), json.loads(json
 assert late["minute"]["t0"] > out["minute"]["t0"] and late["minute"]["mean"][-1] is not None, "az új percek bekerülnek"
 print("9 OK  részleges és rövidebb lekérés nem töröl")
 
+# 10. leállt API (HTTP 503): a napok a diagram napi fájljából jönnek, az API-t egy futásban csak egyszer várjuk ki
+down = FakeEnergyCharts(NOW, api_status=503, static=True)
+o14, g14 = fq.collect(down, None, TODAY, fast, max_fetch=3, keep_days=5)
+api_calls = [u for u, _ in down.calls if "api.energy-charts.info" in u]
+assert g14 == 3 and not o14["errors"] and len(api_calls) == 1, (g14, o14["errors"], api_calls)
+assert o14["daily"][str(TODAY)]["n"] == 13 * 3600 + 20 * 60 + 1, o14["daily"][str(TODAY)]["n"]   # csak az eltelt rész
+assert o14["daily"][str(TODAY - timedelta(days=1))]["n"] == 86400 and o14["minute"]["mean"][-1] is not None
+assert sum("napi fájljából" in n for n in o14["notes"]) == 3 and "HTTP 503" in o14["notes"][0], o14["notes"]
+same, _ = fq.collect(FakeEnergyCharts(NOW), None, TODAY, fast, max_fetch=3, keep_days=5)
+assert same["daily"] == o14["daily"] and same["minute"] == o14["minute"], "a két út ugyanazt a mérést ugyanúgy értékeli"
+print("10 OK leállt API: napi fájl, egyetlen API-várakozás")
+
+# 11. ha a napi fájl sincs meg, a hiba mindkét okot megnevezi, semmi nem vész el; idegen szerkezetből nem lesz adat
+o15, g15 = fq.collect(FakeEnergyCharts(NOW, api_status=503), json.loads(json.dumps(out)), TODAY, fast, max_fetch=2, keep_days=10)
+assert g15 == 0 and o15["daily"] == out["daily"] and o15["generated_utc"] == out["generated_utc"]
+assert any("HTTP 503" in e and "napi fájl" in e and "404" in e for e in o15["errors"]), o15["errors"]
+good = FakeEnergyCharts(NOW, static=True).static_day("x/day_2026_11_20.json")
+assert len(fq.parse_static(good, "2026-11-20")[1]) == 86400
+assert len(fq.parse_static(good, "2026-11-21")[1]) == 0, "más nap pontja nem kerülhet be"
+for bad in ([{**good[0], "timeZone": "Europe/Berlin"}], [{**good[0], "data": good[0]["data"][:-1]}], {"data": []},
+            [{**good[0], "name": [{"en": "Voltage"}]}]):
+    try:
+        fq.parse_static(bad, "2026-11-20")
+    except ValueError:
+        continue
+    raise AssertionError("hibás szerkezet átment")
+print("11 OK napi fájl hiánya és idegen szerkezet")
+
 print("MINDEN TESZT ÁTMENT")
