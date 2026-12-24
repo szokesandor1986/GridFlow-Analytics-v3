@@ -1,6 +1,7 @@
 // GFShare tiszta függvényei: forrás-feliratok, hivatkozás, posztszöveg, LinkedIn-hivatkozás, vászon-geometria, időbélyeg.
 const fs = require("fs"), vm = require("vm");
 const ctx = { window: {}, globalThis: {} }; ctx.globalThis = ctx.window;
+ctx.URL = URL;
 vm.createContext(ctx); vm.runInContext(fs.readFileSync(__dirname + "/../assets/gfshare.js", "utf8"), ctx);
 const S = ctx.window.GFShare; let fails = 0;
 function check(ok, msg) { console.log((ok ? "ok   " : "HIBA ") + msg); if (!ok) fails++; }
@@ -35,4 +36,11 @@ check(/Piac &amp; &lt;határok&gt;/.test(sv) && !/<határok>/.test(sv), "SVG-exp
 check(/Készítette: Szőke Sándor/.test(sv) && /Adatforrás: HUPX/.test(sv) && /budapesti idő/.test(sv) && /GridFlow Analytics/.test(sv), "SVG-export: arculat, forrás, készítő, időbélyeg valódi szövegként");
 const svp = S.svgDoc({ pal, reg: S.region(390), title: "Gáz", lines: ["a"], byLine: "b", metaLine: "c", contentB64: "QQ==" });
 check(/viewBox="0 0 1080 1350"/.test(svp), "SVG-export: telefonon 1080×1350");
+const an = S.analysisInfo({ title: "Nap és szél", meta: ["Időszak: 2020. 01. – 2026. 11.", "Adatok állása: 2026. november", "Forrás: ENTSO-E"], href: "https://x.hu/app/adatelemzesek/nap-es-szel.html?demo=1&lang=en#felul", demo: false, lang: "hu" });
+check(an.url === "https://x.hu/app/adatelemzesek/nap-es-szel.html" && an.id === "elemzes-nap-es-szel", "elemzés: saját hivatkozás demó, nyelv és horgony nélkül (" + an.url + ")");
+check(an.sourceLine === "Forrás: ENTSO-E · Időszak: 2020. 01. – 2026. 11. · Adatok állása: 2026. november" && an.source === "ENTSO-E · Időszak: 2020. 01. – 2026. 11. · Adatok állása: 2026. november", "elemzés: forrás, időszak és adatállás a kép láblécében és a szövegben");
+const an0 = S.analysisInfo({ title: "", meta: [], href: "https://x.hu/adatelemzesek/a.html", demo: true, lang: "en" });
+check(an0.sourceLine === "DEMO data · Sources: listed in the analysis" && !/ENTSO-E/.test(an0.sourceLine) && an0.title === "a", "elemzés meta nélkül: nem talál ki forrást, a demót jelöli");
+const long = S.svgDoc({ pal, reg: S.region(390), title: "Hosszú cím", titleLines: ["Első sor", "Második sor"], lines: ["a"], byLine: "b", metaLine: "c", contentB64: "QQ==" });
+check(/>Első sor</.test(long) && />Második sor</.test(long), "SVG-export: a hosszú cím két sorban");
 console.log(fails ? fails + " HIBA" : "MINDEN OK"); process.exit(fails ? 1 : 0);

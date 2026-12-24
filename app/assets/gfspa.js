@@ -199,7 +199,7 @@
     var b = document.createElement("button"); b.type = "button"; b.className = "reader-close"; b.textContent = "Elemzés bezárása";
     b.addEventListener("click", function () { reader.hidden = true; reader.textContent = ""; reader.__open = null; });
     bar.appendChild(b); reader.appendChild(bar);
-    var box = document.createElement("div"); box.className = "mod an-inline"; reader.appendChild(box);
+    var box = document.createElement("div"); box.className = "mod an-inline"; box.setAttribute("data-analysis", href); reader.appendChild(box);
     reader.__open = href;
     S.mount(box, href).then(function () {
       try { if (root.GFPub && root.GFPub.run) root.GFPub.run(box); } catch (e) { if (root.console) console.error("[gfspa] ábrák: ", e); }

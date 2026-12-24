@@ -62,4 +62,15 @@ for (const lang of ["hu","en"]) {
   verify(lang);
   assert.equal(host._tv,tv,"same table instance");
 }
-console.log("OK · common chart table labels, missing data, sampling note and open state in both languages");
+// a kártyacímből összerakott „fejezet – ábra” név részenként fordul le (a szótár a teljes összefűzött mondatot nem ismeri)
+language = "en";
+const host2 = element("div");
+host2.parentNode = {insertBefore(tv) { tables.push(tv); }};
+window.GF.a11y(host2,{xs:["a","b"],series:[{label:"Termelés",values:[1,2]}],title:"Idő – Termelés"});
+assert.match(host2.getAttribute("aria-label"), /^Time – Generation\. /);
+language = "hu";
+const host3 = element("div");
+host3.parentNode = host2.parentNode;
+window.GF.a11y(host3,{xs:["a","b"],series:[{label:"Termelés",values:[1,2]}],title:"Idő – Termelés"});
+assert.match(host3.getAttribute("aria-label"), /^Idő – Termelés\. /);
+console.log("OK · common chart table labels, missing data, sampling note, composed titles and open state in both languages");

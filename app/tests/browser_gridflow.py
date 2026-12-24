@@ -56,10 +56,23 @@ def check_language_scroll(browser, url, width):
     p.goto(url + "index.html?demo&zone=HU&cat=generation&lang=hu#adattar")
     p.wait_for_selector(".network-inspector")
     p.wait_for_selector("#gfHistoryCompare input", state="attached")
-    p.evaluate("""async () => {
+    p.evaluate("""() => {
       for (const section of document.querySelectorAll('main > section[id]')) GFSpa.ensure(section.id);
-      await Promise.all([...document.querySelectorAll('.mod[data-src]')].map(e=>e.__mounted).filter(Boolean));
+      // The promises stay reachable from window. Awaiting them inside one evaluate failed twice in CI with
+      // "Resulting promise was garbage collected", which names no module.
+      window.__mounts = [...document.querySelectorAll('.mod[data-src]')].filter(e => e.__mounted).map(e => {
+        const m = {src: e.dataset.src, promise: e.__mounted, done: false, error: null};
+        m.promise.then(() => { m.done = true; }, err => { m.done = true; m.error = String(err); });
+        return m;
+      });
     }""")
+    try:
+        p.wait_for_function("window.__mounts.every(m => m.done)", timeout=120000)
+    except Exception as exc:
+        raise AssertionError(("modules never finished mounting",
+                              p.evaluate("window.__mounts.filter(m => !m.done).map(m => m.src)"))) from exc
+    failed = p.evaluate("window.__mounts.filter(m => m.error).map(m => [m.src, m.error])")
+    assert not failed, ("module mount failed", failed)
     # Mount completion covers the embedded HTML and script invocation, not the
     # asynchronous data rendering inside those scripts. GFSpa also schedules
     # card-nav refreshes 700/2500/6000 ms after a module mounts. Let those

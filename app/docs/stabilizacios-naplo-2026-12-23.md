@@ -176,8 +176,10 @@ teljességét: a fenti hibasorok a forrásoldali instabilitást mutatják.
 - **Forrásanomália:** a 2026-12-23 00:00–05:00 órákban az ENTSO-E magyar naperőművi értéke ~51 MW (éjjel); a korábbi
   évek éjszakai maximuma 0–5 MW. Közölt adat, nem módosítottuk, de érdemes a forrásnál ellenőrizni.
 - **DK_1 / DK_2 forgótömeg-bemenet** 2026-11-04 07:00 UTC óta hiányzik a forrásnál (PR #23).
-- **Fordítás:** a csak önálló modul-lapokon látszó lábjegyzetek (`europa.html`, `hatarok.html`), az erőműtérkép néhány
-  akadálymentes neve még magyar; a „részleges fordítás” jelzés ezért marad.
+- **Fordítás:** a csak önálló modul-lapokon látszó lábjegyzetek (`europa.html`, `hatarok.html`) még magyarok; a
+  „részleges fordítás” jelzés ezért marad. Az egyoldalas nézet angol akadálymentes neveiben (844 attribútum,
+  2026-12-24) a javítás után csak magyar tulajdonnevek maradtak; az Európa rész ábranevei (részenkénti fordítás) és a
+  Forgó tömeg két ábraneve lett javítva.
 - **Teljesítmény:** a nyelv- és témaváltás a lap mérete miatt még 0,5–1,3 mp.
 - **Energy-Charts API** erről a gépről nem érhető el; a beépített teljesítmény javítását a meglévő élő fájlon,
   az új szabály alkalmazásával ellenőriztük.
