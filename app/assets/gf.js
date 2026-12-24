@@ -324,7 +324,10 @@
     if (!host.hasAttribute("data-gf-title")) host.setAttribute("data-gf-title", host.getAttribute("aria-label") || "");
     var f = o.fmt || fmtNum;
     var unitText = function () { return o.unit === "óra" ? tr("óra", "h") : o.unit; }, u = o.unit ? " " + unitText() : "";
-    function currentTitle() { return T(o.title || host.getAttribute("data-gf-title") || cardTitle(host) || "Ábra"); }
+    function currentTitle() {   // a „fejezet – ábra” alakú összetett címet részenként fordítjuk, ha egészben nincs a szótárban
+      var raw = o.title || host.getAttribute("data-gf-title") || cardTitle(host) || "Ábra", whole = T(raw);
+      return whole !== raw ? whole : String(raw).split(" – ").map(T).join(" – ");
+    }
     var title = currentTitle();
     var parts = S.slice(0, 6).map(function (s) {
       var lo = null, hi = null, last = null, li = -1, n = 0;

@@ -698,6 +698,8 @@
     "A frekvencia csillapítatlan kezdeti csökkenése példa-kiesés után, animáció": "Undamped initial frequency drop after an example loss, animation",
     "Lejátszás újra": "Replay",
     "Becsült forgó tömeg (mozgási energia)": "Estimated rotational energy",
+    "Becsült forgó tömeg erőmű-osztályonként, GWs": "Estimated rotational energy by plant class, GWs",
+    "Becsült forgó tömeg napszak és hónap szerint, GWs": "Estimated rotational energy by hour and month, GWs",
     "Mely termelők adják a forgó tömeget": "Rotational energy by plant class",
     "Kezdeti frekvenciaváltozási sebesség (RoCoF) egy példa-kiesésnél": "Initial rate of change of frequency (RoCoF) after an example loss",
     "Inverteres termelés aránya és a forgó tömeg": "Inverter-based generation and rotational energy",
