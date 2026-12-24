@@ -430,6 +430,12 @@ details.eqd .card{border-top:0;padding-top:8px}
   function installed() {
     var I = S.I, box = $("cInst");
     if (!I || !I.series || !I.series.length || !I.periods || !I.periods.length) { box.hidden = true; return; }
+    // jövőbeli időszak tervérték, nem beépített teljesítmény: a gyűjtés időpontja utáni év/hónap kimarad
+    var lim = String(I.generated_utc || new Date().toISOString());
+    var past = I.periods.map(function (p, i) { return String(p) <= lim.slice(0, String(p).length) ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (past.length < I.periods.length) I = { unit: I.unit, periods: past.map(function (i) { return I.periods[i]; }),
+      series: I.series.map(function (x) { return { id: x.id, name: x.name, values: past.map(function (i) { return x.values[i]; }) }; }) };
+    if (!I.periods.length) { box.hidden = true; return; }
     var u = I.unit, ok = ["gw", "mw", "kw"].indexOf(String(u || "").trim().toLowerCase()) >= 0;
     box.hidden = false;
     var last = function (v) { for (var i = v.length - 1; i >= 0; i--) if (v[i] != null) return i; return -1; };

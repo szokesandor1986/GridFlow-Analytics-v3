@@ -2,6 +2,7 @@
 Futtatás:  python -I tests/test_energycharts.py"""
 import pathlib
 import sys
+from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -73,7 +74,26 @@ def test_collect():
     check(waits and waits[0] == 3, "429: a Retry-After fejléc szerint vár")
 
 
+def test_installed_only():
+    # az élő v1 éves válasz alakja (2026-12-23): egység nélkül, 2027–2028 tervértékekkel
+    r = {"unit": None, "resolution": None, "periods": ["2025", "2026", "2027", "2028"],
+         "series": [{"id": "n", "name": "Nuclear", "values": [1.92, 1.92, 1.92, 1.92]},
+                    {"id": "h", "name": "Fossil hard coal", "values": [0.04, None, None, None]},
+                    {"id": "f", "name": "Only future", "values": [None, None, 1.0, 1.0]},
+                    {"id": "b", "name": "Battery Storage (Capacity)", "values": [0.5, 0.6, 0.7, 0.8]}]}
+    out, notes = ec.installed_only(r, "yearly", datetime(2026, 12, 24, tzinfo=timezone.utc))
+    check(out["periods"] == ["2025", "2026"] and out["unit"] == "GW", "tervév kimarad, a hiányzó egység GW")
+    check([s["name"] for s in out["series"]] == ["Nuclear", "Fossil hard coal"], "az energiatartalom és a csak jövőbeli sorozat kimarad")
+    check(out["series"][0]["values"] == [1.92, 1.92] and len(notes) == 3 and r["periods"][-1] == "2028", "megjegyzések, a bemenet nem módosul")
+    big = {"unit": None, "resolution": None, "periods": ["2026"], "series": [{"id": "n", "name": "Nuclear", "values": [1916.0]}]}
+    check(ec.installed_only(big, "yearly", datetime(2026, 1, 1, tzinfo=timezone.utc))[0]["unit"] is None, "MW nagyságrendnél nem feltételez GW-ot")
+    month = {"unit": "MW", "resolution": "P1M", "periods": ["2026-12", "2027-01"], "series": [{"id": "s", "name": "Solar", "values": [9000.0, 9100.0]}]}
+    out, notes = ec.installed_only(month, "monthly", datetime(2026, 12, 24, tzinfo=timezone.utc))
+    check(out["periods"] == ["2026-12"] and out["unit"] == "MW", "havi lépés: a folyó hónap marad, a közölt egység nem változik")
+
+
 if __name__ == "__main__":
     test_parse()
     test_collect()
+    test_installed_only()
     print(f"test_energycharts: {CHECKS} ellenőrzés OK")
