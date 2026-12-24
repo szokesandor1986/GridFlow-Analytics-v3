@@ -21,4 +21,7 @@ ok(/10 %/.test(G.verdict(r)) && /100 %/.test(G.verdict(null)), "értékelő mond
 const html = G.resultsHtml({ e: 42, h: 46, heat: "hot", tExt: 110, tCond: 30, tSrc: 35, tSup: 80 });
 ok(!/NaN|undefined|Infinity/.test(html.main + html.ext + html.pump), "a kimenetben nincs NaN vagy undefined");
 for (const q of G.PRESETS) ok(G.balance(100, q.e, q.h, G.REF_E, G.REF_H.hot).pes > 0, "példa: " + q.id);
+// A projekt szóhasználati szabálya (test_site, test_spa): az energia nem „áram”. Itt böngésző nélkül is ellenőrizzük.
+const src = require("fs").readFileSync(path.join(__dirname, "../assets/gfchp.js"), "utf8");
+ok(!/villamos áram|áramtermel|áramfogyaszt|áramrendszer|áramot|áramár|áramimport|áramexport|áramigény|(^|[^\p{L}])áram($|[^\p{L}])/iu.test(src), "nincs „áram” az energia helyén");
 console.log("\n" + n + " ellenőrzés rendben");

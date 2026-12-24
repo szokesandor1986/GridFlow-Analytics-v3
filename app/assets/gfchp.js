@@ -1,4 +1,4 @@
-/* EuroPhase – kapcsolt hő- és áramtermelés (CHP) és hulladékhő: oktatási kalkulátor. Nem mérés és nem egy konkrét erőmű.
+/* EuroPhase – kapcsolt hő- és villamosenergia-termelés (CHP) és hulladékhő: oktatási kalkulátor. Nem mérés és nem egy konkrét erőmű.
    Források: (EU) 2023/1791 irányelv III. melléklet (primerenergia-megtakarítás, 10 % küszöb, 270 g CO2/kWh);
    (EU) 2015/2402 rendelet a (EU) 2023/2104 módosítással (referencia-hatásfokok, alsó fűtőérték, 2024-től épült egység);
    földgáz CO2-tényező: IPCC 2006, 56 100 kg/TJ (kb. 202 g/kWh tüzelőhő). Tesztek: tests/test_gfchp.js. */
@@ -17,7 +17,7 @@
     var e = fuel * etaE / 100, h = fuel * etaH / 100, sep = e / (refE / 100) + h / (refH / 100);
     return { e: e, h: h, loss: fuel - e - h, total: etaE + etaH, sep: sep, pes: (1 - fuel / sep) * 100, co2: G.CO2_GAS / ((etaE + etaH) / 100) };
   };
-  // Elvételes turbina: az elvett hő exergiája ≈ a kieső villamos munka. beta = MWh áram / MWh hő.
+  // Elvételes turbina: az elvett hő exergiája ≈ a kieső villamos munka. beta = MWh villamos energia / MWh hő.
   G.extraction = function (tExt, tCond, etaI) {
     if (!(tExt > tCond && etaI > 0)) return null;
     var beta = etaI * (1 - (tCond + 273.15) / (tExt + 273.15));
@@ -63,10 +63,10 @@
       : tr("A CO₂-érték eléri a 270 g/kWh határt: új, fosszilis tüzelésű egység így nem lehetne nagy hatásfokú.", "CO₂ reaches the 270 g/kWh limit: a new fossil-fired unit could not qualify.")) : "";
     return {
       main: main + '<p class="note" role="status"><b>' + G.verdict(r) + "</b>" + co2 + "</p>",
-      ext: x ? '<div class="tiles">' + tile(tr("Kieső áram 1 MWh hőért", "Electricity given up per MWh of heat"), f(x.beta, 3), "MWh") +
+      ext: x ? '<div class="tiles">' + tile(tr("Kieső villamos energia 1 MWh hőért", "Electricity given up per MWh of heat"), f(x.beta, 3), "MWh") +
         tile(tr("Ez egy ekkora jóságú „virtuális hőszivattyú”", "Equivalent “virtual heat pump” COP"), f(x.cop, 1), "") + "</div>" : "<p class=\"note\">" + tr("Az elvételi hőmérséklet legyen a kondenzátoré fölött.", "Extraction temperature must exceed condenser temperature.") + "</p>",
       pump: p ? '<div class="tiles">' + tile(tr("A hőszivattyú jósági száma (COP)", "Heat pump COP"), f(p.cop, 1), "") +
-        tile(tr("Áramigény 1 MWh hőhöz", "Electricity per MWh of heat"), f(p.elPerHeat, 2), "MWh") + "</div>" : "<p class=\"note\">" + tr("A kívánt hőmérséklet legyen a forrásé fölött.", "Supply temperature must exceed source temperature.") + "</p>"
+        tile(tr("Villamosenergia-igény 1 MWh hőhöz", "Electricity per MWh of heat"), f(p.elPerHeat, 2), "MWh") + "</div>" : "<p class=\"note\">" + tr("A kívánt hőmérséklet legyen a forrásé fölött.", "Supply temperature must exceed source temperature.") + "</p>"
     };
   };
 
@@ -88,8 +88,8 @@
     }
     function draw() {
       var lex = "https://eur-lex.europa.eu/eli/";
-      host.innerHTML = '<header class="sub-head"><h3>' + tr("Kapcsolt hő- és áramtermelés", "Combined heat and power") + '</h3><p class="sec-sub">' +
-        tr("Ha egy erőmű a hulladékhőt is hasznosítja, kevesebb tüzelőből ad ugyanannyi áramot és hőt. Oktatási számítás, nem mérés.",
+      host.innerHTML = '<header class="sub-head"><h3>' + tr("Kapcsolt hő- és villamosenergia-termelés", "Combined heat and power") + '</h3><p class="sec-sub">' +
+        tr("Ha egy erőmű a hulladékhőt is hasznosítja, kevesebb tüzelőből ad ugyanannyi villamos energiát és hőt. Oktatási számítás, nem mérés.",
           "A plant that also uses its waste heat delivers the same electricity and heat from less fuel. Educational calculation, not a measurement.") + "</p></header>" +
         '<details class="mod-fold"' + (open ? " open" : "") + "><summary>" + tr("Kalkulátor: megtakarítás, gőzelvétel, hulladékhő", "Calculator: savings, steam extraction, waste heat") + "</summary>" +
         "<h4>" + tr("1. Energiamérleg 100 MW tüzelőhőre (földgáz)", "1. Energy balance for 100 MW of fuel (natural gas)") + "</h4>" +
@@ -99,8 +99,8 @@
         '<label class="chp-sl"><span>' + tr("A kiadott hő formája", "Form of heat delivered") + '</span><select data-heat><option value="hot">' + tr("forró víz (referencia 92 %)", "hot water (reference 92%)") +
         '</option><option value="steam">' + tr("gőz (referencia 87 %)", "steam (reference 87%)") + '</option><option value="direct">' + tr("füstgáz közvetlenül (referencia 84 %)", "direct exhaust gas (reference 84%)") + "</option></select></label>" +
         '<div data-r="main"></div>' +
-        "<h4>" + tr("2. Gőzelvétel: mennyi áramot adunk fel a hőért?", "2. Steam extraction: how much electricity is given up for heat?") + "</h4>" +
-        '<p class="hint">' + tr("Az elvett gőz még dolgozhatna a turbinában. Minél melegebb hőt kérünk, annál több áram marad el.", "Extracted steam could still work in the turbine. The hotter the heat required, the more electricity is lost.") + "</p>" +
+        "<h4>" + tr("2. Gőzelvétel: mennyi villamos energiát adunk fel a hőért?", "2. Steam extraction: how much electricity is given up for heat?") + "</h4>" +
+        '<p class="hint">' + tr("Az elvett gőz még dolgozhatna a turbinában. Minél melegebb hőt kérünk, annál több villamos energia marad el.", "Extracted steam could still work in the turbine. The hotter the heat required, the more electricity is lost.") + "</p>" +
         slider("tExt", tr("Elvételi hőmérséklet", "Extraction temperature"), 60, 180, 5, s.tExt, "°C") + slider("tCond", tr("Kondenzátor-hőmérséklet", "Condenser temperature"), 20, 55, 1, s.tCond, "°C") +
         '<div data-r="ext"></div>' +
         "<h4>" + tr("3. Hulladékhő megemelése hőszivattyúval", "3. Upgrading waste heat with a heat pump") + "</h4>" +
@@ -109,7 +109,7 @@
         "<h4>" + tr("Feltevések és források", "Assumptions and sources") + "</h4><ul class=\"hint\">" +
         "<li>" + tr("Megtakarítás = 1 − 1 / (hőhatásfok / referencia + villamos hatásfok / referencia). ", "Savings = 1 − 1 / (heat efficiency / reference + electrical efficiency / reference). ") +
         '<a href="' + lex + 'dir/2023/1791/oj" target="_blank" rel="noopener">(EU) 2023/1791, ' + tr("III. melléklet", "Annex III") + "</a></li>" +
-        "<li>" + tr("Referencia (földgáz, 2024-től épült egység, alsó fűtőérték): áram 53 %, hő 92 / 87 / 84 %. Az éghajlati és hálózati veszteség-korrekciót nem alkalmazzuk. ",
+        "<li>" + tr("Referencia (földgáz, 2024-től épült egység, alsó fűtőérték): villamos energia 53 %, hő 92 / 87 / 84 %. Az éghajlati és hálózati veszteség-korrekciót nem alkalmazzuk. ",
           "References (natural gas, units built from 2024, net calorific value): electricity 53%, heat 92 / 87 / 84%. Climate and grid-loss corrections are not applied. ") +
         '<a href="' + lex + 'reg_del/2023/2104/oj" target="_blank" rel="noopener">(EU) 2023/2104</a></li>' +
         "<li>" + tr("CO₂: 202 g/kWh tüzelőhő (IPCC 2006, földgáz). Gőzelvétel: 80 % belső turbinahatásfok, ideális hőforgalommal. Hőszivattyú: a Carnot-érték 50 %-a. Ezek egyszerűsítő feltevések; valós berendezésnél a gyártói adat számít.",
