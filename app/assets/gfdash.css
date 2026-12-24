@@ -461,3 +461,9 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 
 /* világos témában a fejléc fehér: a jel cián színe itt sötétebb, hogy olvasható maradjon */
 :root[data-theme="light"] .spa-head .bn i{color:#00798c}
+
+/* kapcsolt termelés kalkulátor */
+.chp-sl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(64px,auto);gap:4px 12px;align-items:center;margin:8px 0;font-size:14px}
+.chp-sl input[type=range]{width:100%;min-height:28px;accent-color:var(--link)}
+.chp-sl select{grid-column:2/-1;max-width:100%}
+@media (max-width:520px){.chp-sl{grid-template-columns:minmax(0,1fr) auto}.chp-sl span{grid-column:1/-1}.chp-sl select{grid-column:1/-1}}
