@@ -187,7 +187,23 @@ def test_net_import(root):
     path.write_bytes(hs.dumps(data))
     assert "coverage_rule" not in hs.load_all(str(root), "HU", "net_import").attrs
     assert ag.derive_net_import(str(root), "HU", 2025)
-    print("6. nettó import: hét határ, valós nulla, archív eredet, ismételt futás")
+
+    # A magyar–szlovén vezeték 2022. június 30-án indult: előtte a hat másik határ a teljes ország, utána mind a hét kell.
+    idx = pd.date_range("2022-06-29 22:00", "2022-07-01 22:00", freq="h", tz=hs.BUD, inclusive="left").tz_convert("UTC")
+    flows = pd.DataFrame(10.0, index=idx, columns=list(hs.BORDER_LABELS))
+    before = idx < hs.BORDER_SINCE["SI"]
+    flows.loc[before, "SI"] = np.nan
+    flows.iloc[0, flows.columns.get_loc("AT")] = np.nan                         # nyitás előtt másik határ hiányzik
+    after = int(np.flatnonzero(~before)[3])
+    flows.iloc[after, flows.columns.get_loc("SI")] = np.nan                     # nyitás után a szlovén is kötelező
+    assert before.sum() == 2 and (~before).sum() > 3
+    hs.save_partition(str(root), "HU", 2022, "flow_physical", flows)
+    assert ag.derive_net_import(str(root), "HU", 2022)
+    net = hs.load_partition(str(root), "HU", 2022, "net_import")["net"].reindex(idx)
+    assert np.isnan(net.iloc[0]), "hiányzó határ nyitás előtt sem lehet nulla"
+    assert net.iloc[1] == 60, "nyitás előtt hat határ a teljes ország"
+    assert net.iloc[after - 3] == 70 and np.isnan(net.iloc[after]), (net.iloc[after - 3], net.iloc[after])
+    print("6. nettó import: az üzemben lévő összes határ, a szlovén nyitás előtti órák, valós nulla, ismételt futás")
 
 
 def test_residual_ramp(root):
