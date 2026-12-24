@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 
 SWITCH = "var DEMO_ALLOWED = true;"
 FOOT = re.compile(r'(<p class="gf-foot-build" id="gfBuild">).*?(</p>)', re.S)
+VER = re.compile(r'(<p [^>]*id="ver">).*?(</p>)', re.S)      # a különálló modul-lapok verziósora
 # a láblécben felsorolt adatcsomagok: fájl, magyar megnevezés (az angol a gfi18n.js szótárában)
 PACKAGES = [
     ("data.json", "áramlások és termelés"), ("engineer.json", "mérnöki adatok"), ("europe.json", "európai árak"),
@@ -72,10 +73,15 @@ def check_data(dist):
     return errors, warnings, stamps
 
 
+def version(sha, built):
+    esc = html.escape
+    return [f'<span>Oldalverzió:</span> v3', f'<span>kód</span> <code>{esc(sha[:7])}</code>',
+            f'<span>közzétéve</span> <time datetime="{esc(built)}">{esc(stamp_text(built))} UTC</time>']
+
+
 def footer(sha, built, data_sha, stamps):
     esc = html.escape
-    head = [f'<span>Oldalverzió:</span> v3', f'<span>kód</span> <code>{esc(sha[:7])}</code>',
-            f'<span>közzétéve</span> <time datetime="{esc(built)}">{esc(stamp_text(built))} UTC</time>']
+    head = version(sha, built)
     if data_sha:
         head.append(f'<span>adattár</span> <code>{esc(data_sha[:7])}</code>')
     packages = [f'<span>{label}</span> <time datetime="{esc(stamps[name])}">{esc(stamp_text(stamps[name]))} UTC</time>'
@@ -110,6 +116,11 @@ def main(argv=None):
     built = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     gf.write_text(code.replace(SWITCH, "var DEMO_ALLOWED = false;"), encoding="utf-8", newline="\n")
     index.write_text(FOOT.sub(lambda m: m.group(1) + footer(a.sha, built, a.data_sha, stamps) + m.group(2), page), encoding="utf-8", newline="\n")
+    line = " · ".join(version(a.sha, built))
+    for p in sorted(dist.glob("*.html")):
+        text = p.read_text(encoding="utf-8")
+        if VER.search(text):
+            p.write_text(VER.sub(lambda m: m.group(1) + line + m.group(2), text), encoding="utf-8", newline="\n")
     (dist / "build.json").write_text(json.dumps({"app_sha": a.sha, "built_utc": built, "data_sha": a.data_sha or None,
                                                   "run_id": a.run or None, "data": stamps}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Build: {a.sha[:7]} · {built} · adatcsomagok: {len(stamps)}")

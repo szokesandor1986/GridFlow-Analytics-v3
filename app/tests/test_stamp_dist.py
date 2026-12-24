@@ -40,6 +40,13 @@ build = json.loads((d / "build.json").read_text(encoding="utf-8"))
 assert build["app_sha"] == "0123456789abcdef" and build["run_id"] == "42" and build["data"]["data.json"] == "2026-12-23T21:38:24Z"
 print("1 OK  build-azonosító, demó kikapcsolva")
 
+# a különálló lapok verziósora is a valós azonosítót kapja, nincs benne régi (v2, dátumos) felirat
+d = dist_with({"data.json": DATA, "europa.html": (ROOT / "europa.html").read_text(encoding="utf-8")})
+assert sd.main([str(d), *RUN]) == 0 and "<code>0123456</code>" in (d / "europa.html").read_text(encoding="utf-8")
+pages = [p for p in ROOT.glob("*.html") if sd.VER.search(p.read_text(encoding="utf-8"))]
+assert len(pages) >= 7 and not any("Oldalverzió: v2" in p.read_text(encoding="utf-8") for p in ROOT.glob("*.html"))
+print("1b OK modul-lapok verziósora")
+
 # 2. demófájl vagy demóadat: nem tehető közzé
 assert sd.main([str(dist_with({"data.json": DATA, "demo-data.json": "{}"})), *RUN]) == 1
 assert sd.main([str(dist_with({"data.json": DATA, "demo-hist/manifest.json": "{}"})), *RUN]) == 1
