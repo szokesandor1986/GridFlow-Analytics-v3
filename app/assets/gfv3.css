@@ -275,3 +275,19 @@ details.mod-fold>summary::before{content:none}
 }
 .pv-unit-reference{margin:8px 0}
 .pv-unit-reference>summary{cursor:pointer;color:var(--ink2);padding:6px 0}
+
+/* Érintőképernyő és keskeny nézet: nagyobb érintőfelület, az elrendezés szerkezete nem változik (2026-12-25) */
+@media (pointer:coarse), (max-width:520px){
+  input[type=range]{min-height:32px}
+  input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px}
+  summary{padding-block:7px}
+  .sec-data .sd-more{display:inline-block;padding-block:7px}
+  .ap-go{padding-block:5px}
+  .pl-ib,.ou-nm{min-height:32px}
+  .tr-dot{position:relative}
+  .tr-dot::after{content:"";position:absolute;inset:-6px}
+}
+/* a hálózati részletábra feliratai 320 px-en 6 px körüliek lennének: ehelyett oldalra görgethető */
+@media (max-width:560px){
+  #netDetail>svg{min-width:500px}
+}
