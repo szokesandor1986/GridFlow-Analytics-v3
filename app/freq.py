@@ -5,6 +5,11 @@ Forrás: Energy-Charts API (Fraunhofer ISE), GET /v2/frequency: a kontinentális
 (RG Continental Europe) hálózati frekvenciája, 1 másodperces felbontásban. Kulcs nem kell.
 Licenc: CC BY 4.0, forrásmegjelölés: energy-charts.info (az oldalon szerepel).
 
+Tartalék út: ha az API egy napra nem ad adatot (hiba, leállás), ugyanaz a mérés a frekvenciadiagram napi fájljából
+jön (www.energy-charts.info/charts/frequency/data/de/day_ÉÉÉÉ_HH_NN.json; 1 s, UTC). A szolgáltató szerint a
+diagramok JSON-fájljai nem kereskedelmi és újságírói célra, forrásmegjelöléssel szabadon használhatók
+(energy-charts.info/llms.txt). Szerverhiba után ebben a futásban az API-t már nem várjuk ki.
+
 A nyers másodperces adatot nem tároljuk. Naponta (UTC-nap) összesítünk:
   átlag, minimum és maximum (időponttal), szórás, az 50 Hz körüli ±50 mHz és ±100 mHz sávon kívül töltött
   idő aránya, a legnagyobb frekvenciaváltozási sebesség (10 s-os átlagok különbségéből), és hisztogram (10 mHz-es
@@ -28,6 +33,8 @@ import numpy as np
 
 BASE = "https://api.energy-charts.info"
 ENDPOINTS = ("/v2/frequency", "/frequency")     # a v2 az elsődleges, a v1 tartalék
+STATIC = "https://www.energy-charts.info/charts/frequency/data/de/day_{:%Y_%m_%d}.json"     # a diagram napi fájlja
+STATIC_TIMEOUT = 60.0                           # a fájl kb. 2 MB
 RETRY_DAYS = 7                                  # a nem elérhető napot ennyi naponta próbáljuk újra
 MAX_FAILS = 3                                   # ennyi sikertelen futás után a hibás nap sem tartja fel a visszapótlást
 MIN_REQUEST = 10.0                              # ennél kevesebb maradék időben (s) már nem indul új kérés
@@ -104,11 +111,32 @@ def parse_series(js):
             if b is not None:
                 t.append(float(a))
                 f.append(float(b))
+    return clean_series(t, f)
+
+
+def clean_series(t, f):
+    """A hihetetlen értékek kihagyása és időrendbe rakás."""
     t, f = np.asarray(t, dtype=float), np.asarray(f, dtype=float)
     ok = np.isfinite(f) & (f > 45) & (f < 55)
     t, f = t[ok], f[ok]
     o = np.argsort(t, kind="stable")
     return t[o], f[o]
+
+
+def parse_static(js, day):
+    """A diagram napi fájlja (sorozatok listája) -> (epoch másodpercek, Hz). Csak a frekvencia sorozat, UTC időbélyeggel és
+    a kért naphoz tartozó pontokkal fogadható el; bármi más szerkezet hiba, nem találgatunk."""
+    series = next((s for s in js if isinstance(s, dict) and any(
+        str(n.get("en", "")).startswith("Frequency") for n in s.get("name") or [] if isinstance(n, dict))), None
+    ) if isinstance(js, list) else None
+    if not series or series.get("timeZone") != "UTC" or series.get("xAxisFormat") != "unixTime":
+        raise ValueError("ismeretlen szerkezetű napi fájl")
+    ms, hz = series.get("xAxisValues") or [], series.get("data") or []
+    if len(ms) != len(hz):
+        raise ValueError("a napi fájlban eltérő hosszú az idő- és az értéksor")
+    start = datetime.fromisoformat(day + "T00:00:00+00:00").timestamp()
+    pairs = [(a / 1000.0, b) for a, b in zip(ms, hz) if b is not None and start <= a / 1000.0 < start + 86400]
+    return clean_series([a for a, _ in pairs], [float(b) for _, b in pairs])
 
 
 def iso_utc(sec):
@@ -160,13 +188,33 @@ def minute_series(t, f, hours=24):
     return {"t0": iso_utc(t0), "step": 60, "min": out(mn, 3), "mean": out(np.where(ok, sm / np.maximum(ct, 1), 0), 4), "max": out(mx, 3)}
 
 
-def fetch_day(http, day, throttle, errors, why=None, deadline=None):
+def fetch_static(http, day, deadline=None):
+    """A nap a diagram napi fájljából: ((t, f), None) vagy (None, (ok, HTTP-kód))."""
+    if deadline is not None and deadline - time.monotonic() < MIN_REQUEST:
+        return None, ("elfogyott a futás időkerete", None)
+    limits = {} if deadline is None else {"timeout": min(STATIC_TIMEOUT, deadline - time.monotonic()), "deadline": deadline}
+    start = time.monotonic()
+    try:
+        t, f = parse_static(http.get(STATIC.format(date.fromisoformat(day)), **limits), day)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  {day} napi fájl: {exc.__class__.__name__} {exc}", flush=True)
+        return None, (f"{exc.__class__.__name__} {exc}", getattr(exc, "status_code", None))
+    print(f"  {day} napi fájl: {len(f)} minta, {time.monotonic() - start:.0f} s", flush=True)
+    return ((t, f), None) if len(f) else (None, ("üres napi fájl", 404))
+
+
+def fetch_day(http, day, throttle, errors, why=None, deadline=None, state=None, notes=None):
     """Egy UTC-nap adata: (t, f) vagy None. 429-nél a Retry-After szerint vár. A why[nap] a sikertelenség oka:
     "missing", ha minden végpont 404-et vagy üres választ adott (a forrásnál nincs adat), "budget", ha a futás
-    időkerete fogyott el (a naphoz ez nem róható fel), különben "error". Minden kérés azonnal a naplóba kerül."""
+    időkerete fogyott el (a naphoz ez nem róható fel), különben "error". Minden kérés azonnal a naplóba kerül.
+    Ha az API nem ad adatot, a nap a diagram napi fájljából jön (fetch_static). A state futáson belül megjegyzi, hogy az
+    API nem elérhető, így a következő napoknál nem várjuk ki újra."""
     params = {"start": f"{day}T00:00Z", "end": f"{day}T23:59:59Z"}
+    state = {} if state is None else state
     last, absent, out_of_time = None, [], False
-    for ep in ENDPOINTS:
+    if state.get("api_down"):
+        last = state["api_down"]
+    for ep in () if state.get("api_down") else ENDPOINTS:
         for attempt in range(3):
             if not throttle.wait(deadline):
                 out_of_time = True
@@ -201,15 +249,26 @@ def fetch_day(http, day, throttle, errors, why=None, deadline=None):
                     absent.append(ep)
                 if st in (400, 404, 422):
                     break                         # ez a végpont/paraméter nem jó, próbáljuk a következőt
+                if st is None or st >= 500:       # a szolgáltatás vagy a kapcsolat hibás: nem várunk rá, jön a napi fájl
+                    state["api_down"] = f"az API ebben a futásban nem érhető el ({f'HTTP {st}' if st else exc.__class__.__name__})"
+                    break
                 time.sleep(3)
-        if out_of_time:
+        if out_of_time or state.get("api_down"):
             break
+    result, static_failure = fetch_static(http, day, deadline)
+    if result:
+        if notes is not None:
+            notes.append(f"frekvencia {day}: az API nem adott adatot ({last or 'elfogyott a futás időkerete'}); "
+                         "a diagram napi fájljából")
+        return result
+    tail = f"; napi fájl: {static_failure[0]}"
     if out_of_time:
-        errors.append(f"frekvencia {day}: elfogyott a futás időkerete" + (f" (utolsó válasz: {last})" if last else ""))
+        errors.append(f"frekvencia {day}: elfogyott a futás időkerete" + (f" (utolsó válasz: {last})" if last else "") + tail)
     else:
-        errors.append(f"frekvencia {day}: {last}")
+        errors.append(f"frekvencia {day}: {last}{tail}")
     if why is not None:
-        why[day] = "budget" if out_of_time else "missing" if len(absent) == len(ENDPOINTS) else "error"
+        absent_everywhere = len(absent) == len(ENDPOINTS) and static_failure[1] == 404
+        why[day] = "budget" if out_of_time else "missing" if absent_everywhere else "error"
     return None
 
 
@@ -260,9 +319,10 @@ def collect(http, existing=None, today=None, throttle=None, max_fetch=6, keep_da
             todo.append(d)
     recent = []
     got = 0
+    state = {}
     for d in todo:
         why = {}
-        r = fetch_day(http, d, throttle, errors, why, deadline)
+        r = fetch_day(http, d, throttle, errors, why, deadline, state, notes)
         if r is None:
             if d not in todo[:2] and why.get(d) != "budget":      # a mai és a tegnapi napot mindig újra kérjük
                 prev = unavailable.get(d) or {}

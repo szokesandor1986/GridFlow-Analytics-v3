@@ -26,14 +26,21 @@ def series_for(t0, t1, now):
 
 
 class FakeEnergyCharts:
-    def __init__(self, now, v1_only=False, rate_limit_first=False, empty_days=()):
+    def __init__(self, now, v1_only=False, rate_limit_first=False, empty_days=(), api_status=None, static=False):
         self.now, self.v1_only, self.rate_limit_first = now, v1_only, rate_limit_first
+        self.api_status, self.static = api_status, static       # leállt API (HTTP-kód); elérhető-e a diagram napi fájlja
         self.empty_days = set(empty_days)
         self.calls = []
         self._limited = False
 
     def get(self, url, params=None, headers=None, timeout=120):
         self.calls.append((url, dict(params or {})))
+        if "/charts/frequency/" in url:
+            return self.static_day(url)
+        if self.api_status:
+            e = RuntimeError(f"HTTP {self.api_status}")
+            e.status_code = self.api_status
+            raise e
         if self.rate_limit_first and not self._limited:
             self._limited = True
             e = RuntimeError("HTTP 429")
@@ -56,3 +63,16 @@ class FakeEnergyCharts:
         return {"schema_version": "2.0", "endpoint": "/v2/frequency", "unit": "Hz", "resolution": "1 s",
                 "series": [{"id": "frequency", "name": "Grid frequency"}], "data": recs,
                 "license": "CC BY 4.0, energy-charts.info", "deprecated": False}
+
+    def static_day(self, url):
+        """A diagram napi fájljának alakja: egész UTC-nap 1 másodperces rácson, a még el nem telt rész null."""
+        y, m, d = (int(x) for x in url.rsplit("day_", 1)[1].split(".")[0].split("_"))
+        a = int(datetime(y, m, d, tzinfo=timezone.utc).timestamp())
+        if not self.static or a > self.now.timestamp():
+            e = RuntimeError("HTTP 404")
+            e.status_code = 404
+            raise e
+        t, f = series_for(a, a + 86399, self.now.timestamp())
+        have = {int(x): round(float(v), 4) for x, v in zip(t, f)}
+        return [{"name": [{"en": "Frequency (test)"}], "timeZone": "UTC", "xAxisFormat": "unixTime",
+                 "xAxisValues": [s * 1000 for s in range(a, a + 86400)], "data": [have.get(s) for s in range(a, a + 86400)]}]
