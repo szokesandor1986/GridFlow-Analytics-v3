@@ -181,6 +181,9 @@ teljességét: a fenti hibasorok a forrásoldali instabilitást mutatják.
   2026-12-24) a javítás után csak magyar tulajdonnevek maradtak; az Európa rész ábranevei (részenkénti fordítás) és a
   Forgó tömeg két ábraneve lett javítva.
 - **Teljesítmény:** a nyelv- és témaváltás a lap mérete miatt még 0,5–1,3 mp.
+  Frissítés 2026-12-24 (`perf/nyelv-tema-valtas`): a képernyő alatti rész halasztva rajzolódik, ezért a lap **felső
+  részén** a nyelvváltás ~1,1–1,3 → ~0,7–0,8 mp, a témaváltás ~0,5 → ~0,2 mp. A lap alján (ahol szinte minden a
+  képernyő fölött van) lényegében nem változott: a fölötte lévő rész halasztása elmozdította az olvasási helyet.
 - **Energy-Charts API** erről a gépről nem érhető el; a beépített teljesítmény javítását a meglévő élő fájlon,
   az új szabály alkalmazásával ellenőriztük.
 - A szabályozási energia 2026-09-től lehet elcsúszott a régi könyvtárhiba miatt; token nélkül nem ellenőrizhető,
