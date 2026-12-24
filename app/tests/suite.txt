@@ -17,6 +17,7 @@ offline   tests/test_freq.py
 offline   tests/test_energycharts.py
 offline   tests/test_hupx.py
 offline   tests/test_ovf.py
+offline   tests/test_no_v2.py
 offline   tests/test_gfovf.js
 offline   tests/test_gfscheme.js
 offline   tests/test_gfexplain.js
