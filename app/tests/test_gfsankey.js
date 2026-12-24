@@ -49,6 +49,11 @@ near(big.fh / small.fh, big.mw / small.mw, "a sávszélesség arányos a teljes�
 near(lay.mid.h, lay.k * Math.max(lay.sumL, lay.sumR), "a középső sáv a nagyobbik oldal magasságú");
 ok(lay.links.length === lay.L.length + lay.R.length && lay.links.every(l => isFinite(l.x0 + l.y0 + l.x1 + l.y1 + l.th)), "minden sávnak van véges görbéje");
 ok(K.rows(m).every(r => !/NaN|undefined/.test(r.join(" "))), "a szöveges táblázatban nincs NaN vagy undefined");
+// telefonos elrendezés: a kétsoros feliratoknak elég a csomópontok közti hely
+const narrow = K.layout(m, { width: 340, labelW: 104, minSlot: 36, height: 600 });
+const spaced = list => list.every((a, i) => i === 0 || a.cy - list[i - 1].cy >= 36 - 1e-6);
+ok(narrow.w === 340 && spaced(narrow.L) && spaced(narrow.R), "telefonos elrendezés: legalább 36 px a feliratok között");
+ok(narrow.L.concat(narrow.R).every(x => x.y >= 0 && x.y + x.h <= narrow.h + 1e-6) && narrow.mid.x > narrow.L[0].x + narrow.nodeW, "telefonos elrendezés: minden az ábrán belül, a középső oszlop a bal oldaltól jobbra");
 // egyetlen oldal üres (nincs export): továbbra is rajzolható
 const e3 = E(); Object.keys(e3.flows).forEach(k => e3.flows[k] = { phys_net: ser(10) });
 m = S.model({ E: e3, idx: 1, nowMs: Date.parse(H(2)) });

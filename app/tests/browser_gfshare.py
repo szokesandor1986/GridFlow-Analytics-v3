@@ -91,12 +91,63 @@ def run(browser, base, width, theme, lang, sec):
     ctx.close()
 
 
+def run_analysis(browser, base, width, lang, name, inline):
+    """Az adatvezérelt elemzés saját gombja: külön megnyitott oldalon és a főoldalon belül; a kép és a szöveg az elemzésé."""
+    tag = f"{width}px {lang} {'főoldalon belül' if inline else 'külön oldal'} {name}"
+    ctx = browser.new_context(viewport={"width": width, "height": 900 if width > 600 else 844}, reduced_motion="reduce", accept_downloads=True)
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    if inline:
+        page.goto(f"{base}/index.html?demo=1&lang={lang}#elemzesek", wait_until="networkidle")
+        link = page.locator(f'a[href*="adatelemzesek/{name}.html"]').first
+        link.wait_for(state="attached", timeout=30000)
+        link.evaluate("a => a.click()")
+        root = ".an-inline"
+    else:
+        page.goto(f"{base}/adatelemzesek/{name}.html?demo=1&lang={lang}", wait_until="networkidle")
+        root = "main.an"
+    btn = page.locator(f"{root} .an-hero .gf-cam")
+    btn.wait_for(state="attached", timeout=30000)
+    page.wait_for_timeout(3000)
+    check(btn.count() == 1, f"{tag}: egy megosztás-gomb az elemzés fejlécében")
+    label = btn.get_attribute("aria-label")
+    check(("analysis" in label.lower()) if lang == "en" else ("elemzésről" in label), f"{tag}: a gomb neve az elemzésről szól ({label})")
+    title = page.evaluate(f"(document.querySelector('{root} .an-hero h1, {root} .an-hero .mod-title')||{{}}).textContent")
+    btn.click()
+    page.wait_for_selector(".gfsh-pv img", timeout=60000)
+    dims = page.evaluate("(()=>{const i=document.querySelector('.gfsh-pv img');return [i.naturalWidth,i.naturalHeight]})()")
+    want = [1080, 1350] if width < 700 else [1920, 1080]
+    check(dims == want, f"{tag}: az előnézeti kép mérete {want} ({dims})")
+    ta = page.locator("#gfshTxt").input_value()
+    lines = ta.split("\n")
+    check(lines[0] == title.strip(), f"{tag}: a posztszöveg az elemzés címével kezdődik ({lines[0][:50]})")
+    url = next((ln for ln in lines if "http" in ln), "")
+    check(url.endswith(f"/adatelemzesek/{name}.html"), f"{tag}: az elemzés saját hivatkozása, demó jelző és horgony nélkül ({url[-60:]})")
+    period = ("Period:", "Data") if lang == "en" else ("Időszak:", "Adatok állása:")
+    check(all(x in ta for x in period) and "DEMO" in ta, f"{tag}: forrás, időszak, adatállás és demójelölés a szövegben")
+    with page.expect_download() as sdl:
+        page.locator('[data-act="svg"]').click()
+    with open(sdl.value.path(), encoding="utf-8") as f:
+        svgtxt = f.read()
+    check(sdl.value.suggested_filename.startswith(f"gridflow-elemzes-{name}-") and all(x in svgtxt for x in period) and "DEMO" in svgtxt,
+          f"{tag}: az SVG lábléce is viszi az időszakot és a demójelölést")
+    page.keyboard.press("Escape")
+    check(page.locator(".gfsh").count() == 0, f"{tag}: az Esc bezárja a párbeszédablakot")
+    over = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    check(over <= 1 and not errors, f"{tag}: nincs túlcsordulás és oldalhiba ({over}, {errors[:1]})")
+    ctx.close()
+
+
 def main():
     base = sys.argv[1].rstrip("/")
     with sync_playwright() as p:
         b = p.chromium.launch()
         for width, theme, lang, sec in [(1440, "dark", "hu", "piac"), (1440, "light", "en", "forgotomeg"), (390, "dark", "hu", "europa"), (390, "light", "en", "gaz")]:
             run(b, base, width, theme, lang, sec)
+        for width, lang, name, inline in [(1440, "hu", "nap-es-szel", False), (390, "en", "arak-europaban", False),
+                                          (1440, "en", "arak-europaban", True), (390, "hu", "energiamerleg-es-nap", True)]:
+            run_analysis(b, base, width, lang, name, inline)
         b.close()
     print("MINDEN OK" if not fails else f"{len(fails)} HIBA")
     sys.exit(1 if fails else 0)

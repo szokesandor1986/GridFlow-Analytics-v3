@@ -335,6 +335,39 @@ def test_plan(root):
     print("12. tervezés: a hiányzó zóna-évek és a folyó év")
 
 
+def test_targeted_cats():
+    """Célzott pótlás: csak a kért csoport megy ki (kevés lekérdezés), ismeretlen név már indulás előtt hiba."""
+    class Log:
+        def __init__(self, base):
+            self.base, self.calls = base, []
+
+        def __getattr__(self, name):
+            fn = getattr(self.base, name)
+
+            def call(*a, **k):
+                self.calls.append(name)
+                return fn(*a, **k)
+            return call
+
+    log, root = Log(FakeHistoryClient(NOW, missing_physical_borders=())), TMP / "targeted"
+    report, B = bf.collect(col.GroupClient(log), ["HU"], [bf.year_range(2022, NOW)], NOW, str(root), workers=4, budget_s=600,
+                           cats={"flow_physical"})
+    assert set(log.calls) == {"query_crossborder_flows"} and len(log.calls) <= 4 * len(hs.BORDERS), log.calls
+    assert not B.errors and report[0]["ok"] == 2 * len(hs.BORDERS), (B.errors, report)
+    written = sorted(p.relative_to(root).as_posix() for p in root.rglob("*.json"))
+    assert written == ["h/HU/2022/flow_physical.json"], written
+    argv = sys.argv
+    sys.argv = ["backfill.py", "--years", "2022", "--cats", "flow_fizikai"]
+    try:
+        bf.main()
+        raise AssertionError("az ismeretlen --cats nem állította le")
+    except SystemExit as exc:
+        assert "Ismeretlen --cats" in str(exc), exc
+    finally:
+        sys.argv = argv
+    print("12b. célzott pótlás: csak a kért csoport, ismeretlen név hiba")
+
+
 def test_no_secret_in_store(root):
     blob = b"".join(open(os.path.join(d, f), "rb").read() for d, _, fs in os.walk(root) for f in fs)
     assert b"ENTSOE" not in blob and b"token" not in blob.lower()
@@ -355,6 +388,7 @@ if __name__ == "__main__":
         test_manifest_catalog(root)
         test_quarter(root)
         test_plan(root)
+        test_targeted_cats()
         test_idempotent_and_merge(root)
         test_no_secret_in_store(root)
         print("Minden hist teszt rendben.")

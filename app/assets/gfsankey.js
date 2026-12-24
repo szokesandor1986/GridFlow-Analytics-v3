@@ -33,7 +33,7 @@
   // a két oldal nagyobbikának magasságú, a kisebb oldal a közepén áll. Visszatérés: {w,h,k,nodes:[…],links:[…],mid:{x,y,h}}.
   K.layout = function (m, o) {
     o = o || {};
-    var N = K.nodes(m), W = o.width || 1000, labelW = o.labelW || 250, nodeW = 14, padTop = 28, padBot = 12, minSlot = 17, gap = 4;
+    var N = K.nodes(m), W = o.width || 1000, labelW = o.labelW || 250, nodeW = 14, padTop = 28, padBot = 12, minSlot = o.minSlot || 17, gap = 4;
     var cnt = Math.max(N.L.length, N.R.length), Hmax = o.height || Math.max(360, cnt * 26 + 40);
     var T = Math.max(N.sumL, N.sumR, 1), avail = Hmax - padTop - padBot;
     function slots(list, k) { return list.reduce(function (a, n) { return a + Math.max(k * n.mw, minSlot - gap) + gap; }, 0) - gap; }
@@ -71,6 +71,11 @@
   var nf = function (v, d) { return window.GF && GF.nf ? GF.nf(v, d == null ? 0 : d) : String(Math.round(v)); };
   function curve(a, b, c, d) { var mx = (a + c) / 2; return "M" + a.toFixed(1) + " " + b.toFixed(1) + " C" + mx.toFixed(1) + " " + b.toFixed(1) + " " + mx.toFixed(1) + " " + d.toFixed(1) + " " + c.toFixed(1) + " " + d.toFixed(1); }
 
+  function ribbon(l) {
+    var h = l.th / 2, mx = ((l.x0 + l.x1) / 2).toFixed(1), x0 = l.x0.toFixed(1), x1 = l.x1.toFixed(1), a = (l.y0 - h).toFixed(1), b = (l.y1 - h).toFixed(1), c = (l.y1 + h).toFixed(1), d = (l.y0 + h).toFixed(1);
+    return "M" + x0 + " " + a + " C" + mx + " " + a + " " + mx + " " + b + " " + x1 + " " + b + " L" + x1 + " " + c + " C" + mx + " " + c + " " + mx + " " + d + " " + x0 + " " + d + " Z";
+  }
+
   // m: a GFSystem.model() eredménye. Visszatérés: az elrendezés (vagy null, ha nincs mit rajzolni).
   // o (nem kötelező): {unit: " MW" helyett más egység, dec: tizedesek, txt:{aria, mid, src, use, res}} – az elemzések GWh-s, kétnyelvű változatához.
   K.mount = function (host, m, o) {
@@ -78,8 +83,11 @@
     host.textContent = "";
     if (!m) return null;
     var compact = (host.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000)) < 640;
-    var lay = K.layout(m, { width: compact ? 520 : 1000, labelW: compact ? 168 : 250 });
-    var svg = el("svg", { "class": "sk-svg", viewBox: "0 0 " + lay.w + " " + lay.h.toFixed(0), role: "img", "aria-label": X.aria || "Energiamérleg: a hazai termelés és az import a hazai fogyasztásba és az exportba megy. A pontos értékek az ábra alatti táblázatban vannak." }, host);
+    // telefonon (440 px alatt) a lekicsinyített 13,5-ös betű 7–9 px lenne: nagyobb betű, kétsoros felirat, magasabb ábra
+    var width = host.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1000), narrow = width < 440, N = narrow ? K.nodes(m) : null;
+    var lay = K.layout(m, narrow ? { width: 520, labelW: 158, minSlot: 52, height: Math.max(360, Math.max(N.L.length, N.R.length) * 52 + 220) }
+      : { width: compact ? 520 : 1000, labelW: compact ? 168 : 250 });
+    var svg = el("svg", { "class": narrow ? "sk-svg sk-narrow" : "sk-svg", viewBox: "0 0 " + lay.w + " " + lay.h.toFixed(0), role: "img", "aria-label": X.aria || "Energiamérleg: a hazai termelés és az import a hazai fogyasztásba és az exportba megy. A pontos értékek az ábra alatti táblázatban vannak." }, host);
     var gl = el("g", { "class": "sk-links" }, svg), gm = el("g", {}, svg), gn = el("g", {}, svg);
     // középső sáv (a két oldal nagyobbika magas)
     el("rect", { x: lay.mid.x, y: lay.mid.y, width: lay.mid.w, height: Math.max(lay.mid.h, 1), "class": "sk-mid" }, gm);
@@ -87,16 +95,19 @@
     el("text", { x: lay.L.length ? lay.L[0].x + lay.nodeW : 0, y: 14, "class": "sk-midt", "text-anchor": "end" }, gm, compact ? (X.srcC || "Források") : (X.src || "Források: termelés és import"));
     el("text", { x: lay.R.length ? lay.R[0].x : lay.w, y: 14, "class": "sk-midt", "text-anchor": "start" }, gm, compact ? (X.useC || "Felhasználás") : (X.use || "Felhasználás: fogyasztás és export"));
     lay.links.forEach(function (l) {
-      var p = el("path", { d: curve(l.x0, l.y0, l.x1, l.y1), "class": "sk-link", "data-n": l.node.id, style: "stroke:" + l.node.color + ";stroke-width:" + l.th.toFixed(1) }, gl);
+      // keskeny rajzon a vastag vonás eltorzulna a rövid szakaszon, ezért ott a sáv kitöltött szalag
+      var p = el("path", narrow ? { d: ribbon(l), "class": "sk-link", "data-n": l.node.id, style: "fill:" + l.node.color }
+        : { d: curve(l.x0, l.y0, l.x1, l.y1), "class": "sk-link", "data-n": l.node.id, style: "stroke:" + l.node.color + ";stroke-width:" + l.th.toFixed(1) }, gl);
       el("title", null, p, l.node.label + ": " + nf(l.node.mw, D) + U);
     });
     function drawNode(n, left) {
       var g = el("g", { "class": "sk-node", "data-n": n.id, tabindex: "0" }, gn);
       el("rect", { x: n.x, y: n.y, width: n.w, height: n.h, "class": "sk-bar", style: "fill:" + n.color }, g);
       var tx = left ? n.x - 8 : n.x + n.w + 8, anc = left ? "end" : "start";
-      var t = el("text", { x: tx, y: n.cy, "class": "sk-t", "text-anchor": anc, "dominant-baseline": "middle" }, g);
-      el("tspan", { "class": "sk-v" }, t, nf(n.mw, D) + U);
-      el("tspan", { dx: 6 }, t, compact && n.short ? n.short : (n.kind === "imp" || n.kind === "exp") ? n.label : n.label);
+      var name = compact && n.short ? n.short : n.label;
+      var t = el("text", { x: tx, y: narrow ? n.cy - 11 : n.cy, "class": "sk-t", "text-anchor": anc, "dominant-baseline": "middle" }, g);
+      if (narrow) { el("tspan", null, t, name); el("tspan", { "class": "sk-v", x: tx, dy: 22 }, t, nf(n.mw, D) + U); }
+      else { el("tspan", { "class": "sk-v" }, t, nf(n.mw, D) + U); el("tspan", { dx: 6 }, t, name); }
       el("title", null, g, n.label + ": " + nf(n.mw, D) + U + (n.kind === "res" ? (X.resNote || " (számított különbözet)") : ""));
       var on = function () { svg.classList.add("sk-hl"); svg.querySelectorAll('[data-n="' + n.id + '"]').forEach(function (e) { e.classList.add("sk-on"); }); };
       var off = function () { svg.classList.remove("sk-hl"); svg.querySelectorAll(".sk-on").forEach(function (e) { e.classList.remove("sk-on"); }); };

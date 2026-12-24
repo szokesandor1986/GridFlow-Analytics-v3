@@ -1,5 +1,5 @@
 /* GridFlow – kép készítése és megosztás előkészítése (global GFShare).
-   Minden fejezet fejlécében egy kis fényképezőgép-gomb. Kattintásra a fejezet látható felső része 1920×1080 px-es PNG-vé készül
+   Minden fejezet és minden adatvezérelt elemzés fejlécében egy kis fényképezőgép-gomb. Kattintásra a fejezet látható felső része 1920×1080 px-es PNG-vé készül
    (GridFlow-arculat, adatforrás, készítő, időpont feliratokkal), előnézettel, szerkeszthető posztszöveggel, letöltéssel és
    a LinkedIn szerkesztőjének megnyitásával, SVG-exporttal, hivatkozásmásolással és másodlagos Reddit-hivatkozással. SEMMI nem megy ki automatikusan: a képet a felhasználó tölti le és csatolja, a posztot
    a felhasználó küldi el. Nincs külső erőforrás, token vagy bejelentkezés.
@@ -70,7 +70,7 @@
       '<image x="' + PAD + '" y="' + TOP + '" width="' + r.aw + '" height="' + r.ah + '" xlink:href="data:image/svg+xml;base64,' + o.contentB64 + '"/>' +
       '<rect x="' + PAD + '" y="24" width="44" height="44" rx="11" fill="none" stroke="' + p.amber + '" stroke-width="3"/>' + tx(PAD + 22, 54, "middle", 19, 700, p.amber, "GF") +
       tx(PAD + 62, 46, "start", 28, 700, p.ink, "GridFlow Analytics") + tx(PAD + 62, 68, "start", 16, 400, p.muted, "Safety first. Power always.") +
-      tx(w - PAD, 55, "end", 22, 600, p.ink2, o.title) +
+      (o.titleLines && o.titleLines.length > 1 ? o.titleLines.map(function (ln, k) { return tx(w - PAD, 44 + k * 24, "end", 18, 600, p.ink2, ln); }).join("") : tx(w - PAD, 55, "end", 22, 600, p.ink2, o.title)) +
       '<line x1="' + PAD + '" y1="' + (h - r.bot + 6) + '" x2="' + (w - PAD) + '" y2="' + (h - r.bot + 6) + '" stroke="' + p.grid + '" stroke-width="2"/>' + t + "</svg>\n";
   }
   // A vászon mérete és tartalmi területe. Keskeny (telefonos) szakaszból álló kép 4:5 álló kép (1080×1350), különben 16:9 (1920×1080).
@@ -188,7 +188,15 @@
     g.fillStyle = p.amber; g.font = "700 19px " + font; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("GF", PAD + 22, 47);
     g.textAlign = "left"; g.fillStyle = p.ink; g.font = "700 28px " + font; g.fillText("GridFlow Analytics", PAD + 62, 38);
     g.fillStyle = p.muted; g.font = "400 16px " + font; g.fillText("Safety first. Power always.", PAD + 62, 63);
-    g.textAlign = "right"; g.fillStyle = p.ink2; g.font = "600 22px " + font; g.fillText(ctxInfo.title, w - PAD, 47);
+    // a cím a márkanév mellé fér: ha egy sorban nem megy, kisebb betűvel két sor (a hosszabb vége „…”)
+    var tMax = w - 2 * PAD - 62 - 300, titles;
+    g.textAlign = "right"; g.fillStyle = p.ink2; g.font = "600 22px " + font; titles = fit(g, ctxInfo.title, tMax);
+    if (titles.length > 1) {
+      g.font = "600 18px " + font; titles = fit(g, ctxInfo.title, tMax);
+      if (titles.length > 2) titles = [titles[0], titles[1] + "…"];
+      titles.forEach(function (ln, i) { g.fillText(ln, w - PAD, 36 + i * 24); });
+    } else g.fillText(ctxInfo.title, w - PAD, 47);
+    c.gfTitle = titles;
     g.strokeStyle = p.grid; g.lineWidth = 2; g.beginPath(); g.moveTo(PAD, h - r.bot + 6); g.lineTo(w - PAD, h - r.bot + 6); g.stroke();
     // lábléc sáv
     g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = p.muted; g.font = "400 17px " + font;
@@ -209,20 +217,48 @@
     return c;
   }
   function defaultOffset(sec) { return Math.max(0, Math.round(parseFloat(getComputedStyle(sec).paddingTop) || 0) - 28); }
-  function build(sec, offset) {
-    var id = sec.id, l = lang(), head = sec.querySelector(".sec-head"), h2 = head && head.querySelector("h2"), sub = head && head.querySelector(".sec-sub");
+  /* ---- mit osztunk meg: fejezet vagy elemzés ---- */
+  function chapterInfo(sec, l, href) {
+    var h2 = sec.querySelector(".sec-head h2"), sub = sec.querySelector(".sec-head .sec-sub"), src = source(sec.id, l);
+    return { id: sec.id, title: h2 ? h2.textContent.trim() : sec.id, sub: sub ? sub.textContent.trim() : "", url: permalink(href, sec.id),
+      source: src, sourceLine: (l === "en" ? "Source: " : "Adatforrás: ") + src, pending: ".mod > .hint" };
+  }
+  // o: {title, meta: [időszak, adatok állása, forrás] a lap pillanatnyi nyelvén, href, demo, lang}
+  function analysisInfo(o) {
+    var url = permalink(o.href, "").replace(/#.*$/, ""), name = url.replace(/\?.*$/, "").replace(/^.*\//, "").replace(/\.html$/, "");
+    var m = o.meta || [], en = o.lang === "en", mark = o.demo ? (en ? "DEMO data · " : "DEMO adat · ") : "";
+    var src = m[2] || (en ? "Sources: listed in the analysis" : "Adatforrás: az elemzésben felsorolva");     // forrást nem találunk ki
+    var rest = [m[0], m[1]].filter(Boolean);
+    return { id: "elemzes-" + name, title: o.title || name, sub: "", url: url,
+      source: mark + [src.replace(/^[^:]+:\s*/, "")].concat(rest).join(" · "),
+      sourceLine: mark + [src].concat(rest).join(" · "), pending: "#body > .hint", skip: "header.an-hero" };
+  }
+  function readAnalysis(box, l) {
+    var h1 = box.querySelector(".an-hero h1, .an-hero .mod-title"), meta = box.querySelector(".an-hero .an-meta"), holder = box.closest("[data-analysis]"), banners = box.querySelector("#banners");
+    var spans = meta ? [].filter.call(meta.children, function (x) { return !x.classList.contains("an-chips"); }).map(function (x) { return x.textContent.replace(/\s+/g, " ").trim(); }) : [];
+    return analysisInfo({ title: h1 ? h1.textContent.trim() : "", meta: spans, lang: l,
+      href: holder ? new URL(holder.getAttribute("data-analysis"), location.href).href : location.href,      // a főoldalon belül is az elemzés saját címe
+      demo: new URLSearchParams(location.search).has("demo") || !!(banners && /demo/i.test(banners.textContent)) });
+  }
+
+  function build(sec, offset, info0) {
+    var l = lang(), ci = info0 || chapterInfo(sec, l, location.href), id = ci.id;
     var width = Math.round(sec.getBoundingClientRect().width), reg = region(width), p = pal();
+    // elemzésnél a fejléc nem kerül a képbe (a cím a kép tetején, a forrás és az időszak a láblécben van); a demó- és elavultadat-jelzés marad
+    var hidden = ci.skip ? [].slice.call(sec.querySelectorAll(ci.skip)) : [];
     var max = Math.max(0, Math.round(sec.getBoundingClientRect().height) - reg.cssH), off = Math.min(Math.max(0, (offset == null ? defaultOffset(sec) : offset) | 0), max);
-    var svg = renderRegion(sec, width, p.bg, off, reg.cssH), d = new Date();
+    var svg, d = new Date();
+    hidden.forEach(function (n) { n.setAttribute("data-gf-nocap", ""); });
+    try { svg = renderRegion(sec, width, p.bg, off, reg.cssH); } finally { hidden.forEach(function (n) { n.removeAttribute("data-gf-nocap"); }); }
     return loadImage(svg).then(function (im) {
       var info = {
-        pal: p, reg: reg, title: h2 ? h2.textContent.trim() : id,
-        sourceLine: tr("Adatforrás: ", "Source: ") + source(id, l),
+        pal: p, reg: reg, title: ci.title,
+        sourceLine: ci.sourceLine,
         byLine: tr("Készítette: ", "By ") + CFG.creator,
         metaLine: stamp(d) + " (" + tr("budapesti idő", "Budapest time") + ") · " + CFG.site
       }, canvas = compose(im, info);
-      return { canvas: canvas, max: max, offset: off, title: info.title, sub: sub ? sub.textContent.trim() : "", id: id, date: d,
-        svg: function () { return svgDoc({ pal: p, reg: reg, title: info.title, lines: canvas.gfLines, byLine: info.byLine, metaLine: info.metaLine, contentB64: btoa(unescape(encodeURIComponent(svg))) }); } };
+      return { canvas: canvas, max: max, offset: off, title: info.title, sub: ci.sub, id: id, date: d,
+        svg: function () { return svgDoc({ pal: p, reg: reg, title: info.title, titleLines: canvas.gfTitle, lines: canvas.gfLines, byLine: info.byLine, metaLine: info.metaLine, contentB64: btoa(unescape(encodeURIComponent(svg))) }); } };
     });
   }
 
@@ -242,9 +278,9 @@
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   }
   function fileName(id) { return fileBase(id, new Date()) + ".png"; }
-  function open(sec, btn) {
+  function open(sec, btn, info) {
     close(); lastFocus = btn;
-    var l = lang();
+    var l = lang(), ci = info || chapterInfo(sec, l, location.href);
     dlg = el("div", { "class": "gfsh-ov", "data-gf-nocap": "" },
       '<div class="gfsh" role="dialog" aria-modal="true" aria-labelledby="gfshT">' +
       '<div class="gfsh-h"><h2 id="gfshT">' + esc(tr("Kép és megosztás", "Image and sharing")) + '</h2><button type="button" class="gfsh-x" data-act="close" aria-label="' + esc(tr("Bezárás", "Close")) + '">×</button></div>' +
@@ -264,14 +300,14 @@
       '</div>');
     document.body.appendChild(dlg); document.addEventListener("keydown", onKey, true);
     dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
-    var ta = dlg.querySelector("textarea"), note = dlg.querySelector(".gfsh-note"), range = dlg.querySelector("input"), li = dlg.querySelector('[data-act="li"]'), rd = dlg.querySelector('[data-act="rd"]'), plink = permalink(location.href, sec.id);
+    var ta = dlg.querySelector("textarea"), note = dlg.querySelector(".gfsh-note"), range = dlg.querySelector("input"), li = dlg.querySelector('[data-act="li"]'), rd = dlg.querySelector('[data-act="rd"]'), plink = ci.url;
     dlg.querySelector('[data-act="close"]').focus();
     function say(t) { note.textContent = t; }
     function refreshLi() { li.setAttribute("href", linkedinHref(ta.value)); }
     function clip(txt, ok, manual) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { say(ok); }, function () { say(manual + " " + txt); }); }
     function render(offset) {
       var dl = dlg && dlg.querySelector('[data-act="dl"]'), sv = dlg && dlg.querySelector('[data-act="svg"]'); if (dl) dl.disabled = true; if (sv) sv.disabled = true;
-      return build(sec, offset).then(function (r) {
+      return build(sec, offset, ci).then(function (r) {
         if (!dlg) return; cur = r;
         var pv = dlg.querySelector(".gfsh-pv"), url = r.canvas.toDataURL("image/png");   // szennyezett vászonnál itt kivétel
         pv.innerHTML = ""; pv.appendChild(el("img", { src: url, alt: tr("A kész kép előnézete: ", "Preview of the finished image: ") + r.title }));
@@ -282,8 +318,7 @@
         dlg.querySelector(".gfsh-pv").innerHTML = '<p class="gfsh-wait">' + esc(tr("A kép ebben a böngészőben nem készíthető el (Safari/iOS korlát). Használd a készülék képernyőképét, a posztszöveg és a LinkedIn-gomb így is működik.", "The image cannot be created in this browser (Safari/iOS limitation). Use the device screenshot; the post text and the LinkedIn button still work.")) + "</p>";
       });
     }
-    var head = sec.querySelector(".sec-head h2"), sub = sec.querySelector(".sec-head .sec-sub");
-    ta.value = postText({ title: head ? head.textContent.trim() : sec.id, sub: sub ? sub.textContent.trim() : "", url: permalink(location.href, sec.id), source: source(sec.id, l), lang: l });
+    ta.value = postText({ title: ci.title, sub: ci.sub, url: ci.url, source: ci.source, lang: l });
     rd.setAttribute("href", redditHref(plink, ta.value.split("\n")[0].slice(0, 290)));
     refreshLi(); ta.addEventListener("input", refreshLi);
     dlg.addEventListener("click", function (e) {
@@ -309,11 +344,12 @@
     });
     range.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { render(+range.value); }, 250); });
     if (navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"])], "x.png", { type: "image/png" })] })) dlg.querySelector('[data-act="share"]').hidden = false;
-    if (sec.querySelector(".mod > .hint")) say(tr("A fejezet még töltődik, a kép üres részt is tartalmazhat.", "The chapter is still loading; the image may contain empty parts."));
+    if (sec.querySelector(ci.pending)) say(tr("A tartalom még töltődik, a kép üres részt is tartalmazhat.", "The content is still loading; the image may contain empty parts."));
     // a rajzolás a párbeszédablak megjelenése után indul
     setTimeout(function () { render(null); }, 60);
   }
 
+  function labelAnalysis(b) { var t = tr("Kép készítése erről az elemzésről", "Create an image of this analysis"); b.setAttribute("aria-label", t); b.setAttribute("title", t); }
   function mount() {
     [].forEach.call(document.querySelectorAll("main section.spa-sec > .sec-head"), function (head) {
       if (head.querySelector(".gf-cam")) return;
@@ -323,10 +359,20 @@
       b.addEventListener("click", function () { open(sec, b); });
       head.appendChild(b);
     });
+    // elemzés-oldalak (külön megnyitva és a főoldalon belül): a gomb az elemzés fejlécében
+    [].forEach.call(document.querySelectorAll("main.an header.an-hero, .an-inline header.an-hero"), function (head) {
+      if (head.querySelector(".gf-cam")) return;
+      var box = head.closest("main.an, .an-inline"), b = el("button", { type: "button", "class": "gf-cam", "data-gf-nocap": "", "data-kind": "analysis" }, CAM);
+      labelAnalysis(b);
+      b.addEventListener("click", function () { open(box, b, readAnalysis(box, lang())); });
+      head.classList.add("has-cam"); head.appendChild(b);
+    });
   }
-  root.GFShare = { source: source, permalink: permalink, postText: postText, linkedinHref: linkedinHref, redditHref: redditHref, svgDoc: svgDoc, fileBase: fileBase, region: region, stamp: stamp, defaultOffset: defaultOffset, mount: mount, open: open, config: CFG };
+  root.GFShare = { analysisInfo: analysisInfo, source: source, permalink: permalink, postText: postText, linkedinHref: linkedinHref, redditHref: redditHref, svgDoc: svgDoc, fileBase: fileBase, region: region, stamp: stamp, defaultOffset: defaultOffset, mount: mount, open: open, config: CFG };
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+    // egyetlen figyelő az elemzés-gombokhoz: az egyoldalas nézetben az elemzés újra és újra megnyílhat
+    document.addEventListener("gf-language", function () { [].forEach.call(document.querySelectorAll('.gf-cam[data-kind="analysis"]'), labelAnalysis); });
     if (root.MutationObserver) new MutationObserver(function () { mount(); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
   }
 })(typeof window !== "undefined" ? window : globalThis);

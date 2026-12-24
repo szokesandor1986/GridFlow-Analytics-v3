@@ -25,6 +25,12 @@ on:
       q_years:
         description: "A magyar negyedórás adat hány legutóbbi évre készüljön (0: nincs)"
         default: "2"
+      years:
+        description: "Célzott pótlás: ezek az évek, vesszővel (pl. 2022,2019); üres: a tervező dönt. Zóna nélkül: HU"
+        default: ""
+      cats:
+        description: "Célzott pótlás: csak ezek a lekérdezés-csoportok, vesszővel (pl. flow_physical); üres: mind"
+        default: ""
 
 permissions:
   contents: write
@@ -67,9 +73,14 @@ jobs:
         env:
           ZONES: ${{ inputs.zones }}
           FROM: ${{ inputs.from_year }}
+          YEARS: ${{ inputs.years }}
         run: |
           z=""; if [ -n "$ZONES" ]; then z="--zones $ZONES"; fi
-          jobs=$(python backfill.py --plan --root hist --from-year "${FROM:-2019}" $z | python -c "import json,sys; print(json.dumps([j for j in json.load(sys.stdin) if j['years']]))")
+          if [ -n "$YEARS" ]; then
+            jobs=$(python -c "import json,sys; print(json.dumps([{'zone': z.strip(), 'years': sys.argv[2]} for z in (sys.argv[1] or 'HU').split(',') if z.strip()]))" "$ZONES" "$YEARS")
+          else
+            jobs=$(python backfill.py --plan --root hist --from-year "${FROM:-2019}" $z | python -c "import json,sys; print(json.dumps([j for j in json.load(sys.stdin) if j['years']]))")
+          fi
           echo "Munkák: $jobs"
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
           echo "count=$(python -c "import json,sys; print(len(json.loads(sys.argv[1])))" "$jobs")" >> "$GITHUB_OUTPUT"
@@ -96,12 +107,14 @@ jobs:
         run: pip install -r requirements.txt
       # A lépés hibája vagy időtúllépése nem állítja le a részeredmény mentését.
       - name: Adatgyűjtés az ENTSO-E-ről
+        id: fetch
         continue-on-error: true
         timeout-minutes: 55
         env:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
           QY: ${{ inputs.q_years }}
-        run: python backfill.py --root hist-part --zones "${{ matrix.zone }}" --years "${{ matrix.years }}" --q-years "${QY:-2}" --workers 8 --budget 3000
+          CATS: ${{ inputs.cats }}
+        run: python backfill.py --root hist-part --zones "${{ matrix.zone }}" --years "${{ matrix.years }}" --q-years "${QY:-2}" --workers 8 --budget 3000 ${CATS:+--cats "$CATS"}
       - name: Részeredmény mentése
         if: always()
         uses: actions/upload-artifact@v4
@@ -110,6 +123,12 @@ jobs:
           path: app/hist-part
           if-no-files-found: warn
           retention-days: 3
+      # Az időtúllépett vagy hibás gyűjtés ne látsszon sikeresnek: a részeredmény mentése után a job elbukik (az összefésülés lefut).
+      - name: Az adatgyűjtés eredménye
+        if: always() && steps.fetch.outcome != 'success'
+        run: |
+          echo "::error::Az adatgyűjtés nem futott végig (időtúllépés vagy hiba); a részeredmény hiányos vagy üres."
+          exit 1
 
   merge:
     needs: [prepare, collect]

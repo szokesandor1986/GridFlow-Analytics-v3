@@ -15,11 +15,13 @@ HEAD = """<!doctype html>
 <link rel="icon" href="data:,">
 <meta name="description" content="%(desc)s">
 <link rel="stylesheet" href="../assets/gf.css">
+<link rel="stylesheet" href="../assets/gfshare.css">
 <script src="../assets/gf.js"></script>
 <script src="../assets/gfquality.js"></script>
 <script src="../assets/gfan.js"></script>
 <script src="../assets/gfchart.js" defer></script>
 <script src="../assets/gfi18n.js" defer></script>
+<script src="../assets/gfshare.js" defer></script>
 %(extra)s</head>
 <body data-root="../" data-section="elemzesek" data-page="adatelemzesek/%(file)s">
 %(nav)s
@@ -318,7 +320,7 @@ D = r"""
     A.meta($("meta"), { period: (isEn() ? yr[0].y : yr[0].y + ".") + " – " + per(through), through: through, source: T("ENTSO-E Transparency Platform (tény termelés, terhelés); a forgó tömeg a GridFlow becslése", "ENTSO-E Transparency Platform (actual generation, load); rotating mass is a GridFlow estimate"), kinds: ["measured", "calculated", "estimated"] });
     keys([
       { v: A.shareOfLoad(last, "solar") == null ? null : nf(A.shareOfLoad(last, "solar"), 1), u: "%", label: T("A közölt napelemes termelés a fogyasztás százalékában, ", "Published solar generation as a share of consumption, ") + last.y, note: first.y + T("-ben ", ": ") + f1(A.shareOfLoad(first, "solar")) + T(" % volt. A háztartási méretű rendszerek nélküli érték, a tényleges arány ennél nagyobb.", " %. Excludes household-scale systems, so the actual share is higher.") },
-      { v: A.shareOfLoad(last, "wind") == null ? null : nf(A.shareOfLoad(last, "wind"), 1), u: "%", label: T("A szélerőművi termelés a fogyasztás százalékában, ", "Wind generation as a share of consumption, ") + last.y, note: first.y + T("-ben ", ": ") + f1(A.shareOfLoad(first, "wind")) + T(" % volt.", " %.") + (inst(first.y, "wind") != null && inst(last.y, "wind") != null ? T(" A beépített szélerőművi kapacitás ", " Installed wind capacity changed from ") + nf(inst(first.y, "wind"), 0) + T(" MW-ról ", " MW to ") + nf(inst(last.y, "wind"), 0) + T(" MW-ra változott.", " MW.") : "") }
+      { v: A.shareOfLoad(last, "wind") == null ? null : nf(A.shareOfLoad(last, "wind"), 1), u: "%", label: T("A szélerőművi termelés a fogyasztás százalékában, ", "Wind generation as a share of consumption, ") + last.y, note: first.y + T("-ben ", ": ") + f1(A.shareOfLoad(first, "wind")) + T(" % volt.", " %.") + (inst(first.y, "wind") != null && inst(last.y, "wind") != null ? (nf(inst(first.y, "wind"), 0) === nf(inst(last.y, "wind"), 0) ? T(" A beépített szélerőművi kapacitás változatlanul ", " Installed wind capacity is unchanged at ") + nf(inst(last.y, "wind"), 0) + " MW." : T(" A beépített szélerőművi kapacitás ", " Installed wind capacity changed from ") + nf(inst(first.y, "wind"), 0) + T(" MW-ról ", " MW to ") + nf(inst(last.y, "wind"), 0) + T(" MW-ra változott.", " MW.")) : "") }
     ]);
     var body = sec(T("Mekkora a nap és a szél szerepe a fogyasztáshoz képest?", "How large is the role of solar and wind relative to consumption?"),
       T("<p>A két technológia éves termelése a fogyasztás százalékában. A nem teljes évnél csak a lezárt hónapok szerepelnek (a nevezőben is). A közölt termelés a háztartási méretű rendszereket nem tartalmazza, ezért a napelemes arány alsó becslés.</p>", "<p>Annual generation of the two technologies as a share of consumption. For incomplete years only closed months are counted (in the denominator too). Published generation does not include household-scale systems, so the solar share is a lower estimate.</p>") +
