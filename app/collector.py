@@ -376,7 +376,18 @@ def hourly_mean(s):
     return s.tz_convert("UTC").resample("h").mean()
 
 
-def collect(client, now=None, hours=48, budget_s=240, workers=8, price_days=60):
+def previous_series(previous, ts_key, values, idx):
+    """Az előző futás sorozata az idx óráira igazítva; None, ha nincs használható (demó vagy hibás alakú) előzmény."""
+    if not previous or previous.get("demo") or not values:
+        return None
+    ts = previous.get(ts_key) or []
+    if len(ts) != len(values):
+        return None
+    old = pd.Series(values, index=pd.DatetimeIndex(pd.to_datetime(ts, utc=True)), dtype="float64").reindex(idx)
+    return old if old.notna().any() else None
+
+
+def collect(client, now=None, hours=48, budget_s=240, workers=8, price_days=60, previous=None):
     now = now or pd.Timestamp.now(tz="UTC")
     start = (now - pd.Timedelta(hours=hours)).floor("h")
     end = now.ceil("h") + pd.Timedelta(hours=1)
@@ -393,21 +404,37 @@ def collect(client, now=None, hours=48, budget_s=240, workers=8, price_days=60):
         B.add(f"ár {zone}", lambda zone=zone: client.query_day_ahead_prices(zone, start=p_start, end=p_end))
 
     # ---- fizikai áramlás
-    imp, exp = {}, {}
+    imp, exp, failed = {}, {}, []
     for code, name in NEIGHBOURS.items():
         for direction, store in (("import", imp), ("export", exp)):
-            s_ = B.get(f"áramlás {code} {direction}")
+            key = f"áramlás {code} {direction}"
+            s_ = B.get(key)
             if s_ is not None:
                 store[code] = hourly_mean(s_)
+            elif B.status(key) in ("err", "skip"):
+                failed.append((code, direction))
 
     idx = pd.date_range(start, end, freq="h", tz="UTC", inclusive="left")
-    imp_df = pd.DataFrame(imp).reindex(idx)
-    exp_df = pd.DataFrame(exp).reindex(idx)
+    imp_df = pd.DataFrame(imp).reindex(index=idx, columns=list(NEIGHBOURS)).astype("float64")
+    exp_df = pd.DataFrame(exp).reindex(index=idx, columns=list(NEIGHBOURS)).astype("float64")
+    # A hibás (nem „nincs adat”) lekérés nem nulla áramlás. Ami az előző futásból ugyanarra az órára megvan, megmarad
+    # (held jelzi a forrását); ami nincs, ott az egész határ-óra ismeretlen, mert az egyik irány magában nem nettó.
+    held, unknown = {}, pd.DataFrame(False, index=idx, columns=list(NEIGHBOURS))
+    for code, direction in failed:
+        frame, field = (imp_df, "import_mw") if direction == "import" else (exp_df, "export_mw")
+        old_border = next((b for b in (previous or {}).get("borders", []) if b.get("code") == code), {})
+        old = previous_series(previous, "hourly_ts", old_border.get(field), idx)
+        if old is not None:
+            frame[code] = old
+            held[f"{code} {direction}"] = {"from_utc": previous.get("generated_utc"), "hours": int(old.notna().sum())}
+        unknown[code] |= frame[code].isna()
+    imp_df, exp_df = imp_df.mask(unknown), exp_df.mask(unknown)
+
     # Egy határ egy órában "jelen van", ha legalább az egyik irányra van érték
     # (a fizikai áramlást irányonként teszik közzé; a másik irány tipikusan 0 vagy nincs publikálva).
     cols = list(NEIGHBOURS)
-    have_any = (imp_df.reindex(columns=cols).notna() | exp_df.reindex(columns=cols).notna())
-    active = [c for c in cols if have_any[c].any()]
+    have_any = imp_df.notna() | exp_df.notna()
+    active = [c for c in cols if have_any[c].any() or unknown[c].any()]
 
     # "teljes óra": minden aktív határnak van adata -> ezt használja a fő szám
     complete = have_any[active].all(axis=1) if active else pd.Series(False, index=idx)
@@ -416,8 +443,7 @@ def collect(client, now=None, hours=48, budget_s=240, workers=8, price_days=60):
 
     borders = []
     for code, name in NEIGHBOURS.items():
-        i = imp_df[code] if code in imp_df.columns else pd.Series(float("nan"), index=idx)
-        e = exp_df[code] if code in exp_df.columns else pd.Series(float("nan"), index=idx)
+        i, e = imp_df[code], exp_df[code]
         have = have_any[code]
         last_ts = have[have].index.max() if have.any() else None
         borders.append(
@@ -448,7 +474,7 @@ def collect(client, now=None, hours=48, budget_s=240, workers=8, price_days=60):
         for zone, s in prices.items():
             price_block["zones"][zone] = to_list(s.reindex(pidx))
 
-    return {
+    out = {
         "generated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "ENTSO-E Transparency Platform",
         "demo": False,
@@ -461,6 +487,9 @@ def collect(client, now=None, hours=48, budget_s=240, workers=8, price_days=60):
         "prices": price_block,
         "errors": errors,
     }
+    if held:
+        out["held"] = held
+    return out
 
 
 # ======================================================================================
@@ -858,9 +887,10 @@ def collect_engineer(client, now=None, hours=48, main=None, budget_s=240, worker
         phys = physical_net_from_main(main, code, idx)
         f["phys_net"] = None if phys is None else to_list(phys)
         for field, da in (("sched_net", False), ("sched_da_net", True)):
-            i_ = A(f"menetrend {code}→HU{' DA' if da else ''}")
-            e_ = A(f"menetrend HU→{code}{' DA' if da else ''}")
-            if i_ is not None or e_ is not None:
+            keys = (f"menetrend {code}→HU{' DA' if da else ''}", f"menetrend HU→{code}{' DA' if da else ''}")
+            i_, e_ = A(keys[0]), A(keys[1])
+            # ha az egyik irány lekérése hibás volt, a másik magában nem nettó menetrend
+            if (i_ is not None or e_ is not None) and not any(B.status(k) in ("err", "skip") for k in keys):
                 f[field] = to_list(net_of(i_, e_, idx))
         ci = A(f"NTC {code}→HU") if code in NTC_BORDERS else None
         co = A(f"NTC HU→{code}") if code in NTC_BORDERS else None
@@ -1033,7 +1063,7 @@ EUROPE_PAIRS = [
 ]
 
 
-def collect_europe(client, now=None, budget_s=120, workers=8):
+def collect_europe(client, now=None, budget_s=120, workers=8, previous=None):
     """Az európai zónák day-ahead ára az utolsó napokra (europe.json). Hibája nem érinti a többi fájlt."""
     now = now or pd.Timestamp.now(tz="UTC")
     local = now.tz_convert("Europe/Budapest").normalize()
@@ -1071,7 +1101,15 @@ def collect_europe(client, now=None, budget_s=120, workers=8):
     f_idx = pd.date_range(f_start, f_end, freq="h", tz="UTC", inclusive="left")
     pairs = []
     for a, b in EUROPE_PAIRS:
-        ab, ba = B.get(f"áramlás {a}->{b}"), B.get(f"áramlás {b}->{a}")
+        keys = (f"áramlás {a}->{b}", f"áramlás {b}->{a}")
+        ab, ba = B.get(keys[0]), B.get(keys[1])
+        if any(B.status(k) in ("err", "skip") for k in keys):
+            # egy irány magában nem nettó: hibás lekérésnél az előző futás ugyanazon óráinak nettója marad meg, a többi hiányzik
+            old = next((p for p in (previous or {}).get("flows", []) if (p.get("a"), p.get("b")) == (a, b)), {})
+            net = previous_series(previous, "flow_ts", old.get("mw"), f_idx)
+            if net is not None:
+                pairs.append({"a": a, "b": b, "mw": to_list(net), "held_from_utc": previous.get("generated_utc")})
+            continue
         if ab is None and ba is None:
             continue
         x = hourly_mean(ab.tz_convert("UTC")).reindex(f_idx) if ab is not None else pd.Series(np.nan, index=f_idx)
@@ -1239,6 +1277,16 @@ def collect_countries(client, now=None, hours=168, budget_s=240, workers=8, zone
     }
 
 
+def read_json(path):
+    """Az előző futás kimenete, ha olvasható; különben None."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            obj = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return obj if isinstance(obj, dict) else None
+
+
 def write_json(path, data):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -1273,7 +1321,7 @@ def main():
     # timeout: egy elakadt kérés ne tartson fel mindent.
     client = GroupClient(EntsoePandasClient(api_key=token, retry_count=2, retry_delay=5, timeout=45),
                          per_minute=args.per_minute, fail_limit=40)
-    data = collect(client, hours=args.hours, budget_s=args.budget, workers=args.workers)
+    data = collect(client, hours=args.hours, budget_s=args.budget, workers=args.workers, previous=read_json(args.out))
     if not any(b["last_ts"] for b in data["borders"]):
         sys.exit("Egyik határra sem érkezett áramlási adat; a data.json nem íródik felül.")
 
@@ -1287,7 +1335,7 @@ def main():
     try:
         if args.wide_every and freshness.is_fresh(eu_out, args.wide_every):
             print(f"Európai árak: a meglévő fájl {args.wide_every} percnél frissebb, nem kérdezzük újra.")
-        elif (eu := collect_europe(client, budget_s=args.europe_budget, workers=args.europe_workers))["zones"]:
+        elif (eu := collect_europe(client, budget_s=args.europe_budget, workers=args.europe_workers, previous=read_json(eu_out)))["zones"]:
             write_json(eu_out, eu)
             print(f"Kész: {eu_out} | zónák: {sorted(eu['zones'])} | hibák: {len(eu['errors'])}")
         else:
