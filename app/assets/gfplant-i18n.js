@@ -55,6 +55,8 @@
   function deep(o, k) {
     if (o == null || SKIP.has(k)) return o;
     if (typeof o === "string") return text(o);
+    // localized: a modul maga adja a kiválasztott nyelven; újrafordítva az angol "1,952.2" "1.952.2" lenne
+    if (typeof o === "function" && o.localized) return o;
     if (typeof o === "function") return function () { return out(o.apply(this, arguments), k); };
     if (Array.isArray(o)) return o.map((x) => deep(x, k));
     if (typeof o === "object") { const c = {}; for (const key in o) c[key] = deep(o[key], key); return c; }

@@ -101,6 +101,10 @@ ok(g.filter(e => e.facility === "Kardoskút")[0].what === "Kitermelés", "a kite
 console.log("[idő szövegek]");
 ok(/napon|nap múlva/.test(O.rel(NOW + 17 * D, NOW)) && O.rel(NOW + 30 * 60e3, NOW) === "1 órán belül véget ér" && O.rel(NOW - 1, NOW) === "véget ért" && O.rel(Infinity, NOW) === "a vége nem ismert", "a hátralévő idő szövege");
 ok(O.until(NOW + 5 * 36e5, NOW) === "kb. 5 óra" && O.until(NOW + 10 * D, NOW) === "kb. 10 nap", "a visszatérés szövege");
+ok(!/20\d\d/.test(O.range(NOW, NOW + 2 * D, false, NOW)), "idei időszaknál nincs évszám");
+ok(/2024.*2034/.test(O.range(Date.parse("2024-12-11T14:00:00Z"), Date.parse("2034-04-01T05:00:00Z"), false, NOW)), "több éves időszaknál mindkét vég évszámos");
+ok(/2026.*2027/.test(O.range(NOW, Date.parse("2027-01-01T11:00:00Z"), true, NOW)), "évfordulón átnyúló időszaknál évszámos, időponttal is");
+ok(O.range(NOW, Infinity, false, NOW).endsWith("– nyitott") && !O.range(NOW, null, false, NOW).includes("–"), "nyitott vég és csak kezdet");
 
 console.log("[két forrás, egy erőmű]");
 {

@@ -52,5 +52,8 @@ const spec = globalThis.GFPlantScenes.wind;
 ok(I.localize(spec) === spec, "magyarul a spec nem másolódik");
 globalThis.GFI18n.language = "en";
 ok(I.localize(spec) !== spec && spec.title.includes("Szélerőmű"), "angolul másolat készül, az eredeti spec érintetlen");
+const live = () => "<span><b>Generating:</b> 1,952.2 MW</span>";
+live.localized = true;
+ok(I.localize({ live }).live() === "<span><b>Generating:</b> 1,952.2 MW</span>", "a már angol szöveg számai nem alakulnak át újra");
 
 console.log("\n" + n + " ellenőrzés rendben");

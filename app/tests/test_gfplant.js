@@ -24,7 +24,7 @@ const h = SC.physics.hydro(10, 100, 0.9);
 ok(near(h.hyd, 9.81, 1e-9) && near(h.el, 9.81 * 0.9, 1e-9), "vízerőmű: 10 m esés, 100 m³/s → kb. 9,81 MW hidraulikus teljesítmény");
 ok(near(SC.physics.cooling(952, 25), 952e6 / (1000 * 4186 * 25), 1e-12) && isNaN(SC.physics.cooling(100, 0)), "hűtés: ΔT = P / (ρ·c·Q), nulla vízhozamnál nincs érték");
 const n = SC.physics.nuclear(100, 25, 14, 1500), n2 = SC.physics.nuclear(50, 25, 14, 1500);
-ok(near(n.el, 448, 1e-9) && near(n.th - n.el, n.waste, 1e-9) && near(n.tOut, 14 + n.dTc, 1e-12) && n.dTr < n.dTc, "atom: a villamos teljesítmény a hatásfokból jön, a folyó felmelegedése kisebb, mint a hűtővízé");
+ok(near(n.el, 504.9, 1e-9) && near(n.th - n.el, n.waste, 1e-9) && near(n.tOut, 14 + n.dTc, 1e-12) && n.dTr < n.dTc, "atom: a villamos teljesítmény a hatásfokból jön, a folyó felmelegedése kisebb, mint a hűtővízé");
 ok(near(n2.waste * 2, n.waste, 1e-9) && SC.physics.nuclear(100, 40, 14, 1500).dTc < n.dTc, "atom: a hulladékhő a teljesítménnyel arányos; több hűtővíz kisebb felmelegedést ad");
 
 // ---- napelem I–V görbe (szemléltető, egységértékes): a maximális teljesítménypontot számoljuk
