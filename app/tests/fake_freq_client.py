@@ -3,6 +3,7 @@
 Másodperces frekvencia: 50 Hz körüli lassú ingadozás, az órafordulók körüli menetrendi lépcsők, és egy
 kitalált erőműkiesés (2026-11-12 08:14:20 UTC körül) mély, lassan visszatérő beesésssel.
 """
+import json
 import math
 from datetime import datetime, timedelta, timezone
 
@@ -26,16 +27,20 @@ def series_for(t0, t1, now):
 
 
 class FakeEnergyCharts:
-    def __init__(self, now, v1_only=False, rate_limit_first=False, empty_days=(), api_status=None, static=False):
+    def __init__(self, now, v1_only=False, rate_limit_first=False, empty_days=(), api_status=None, static=False, torn=0):
         self.now, self.v1_only, self.rate_limit_first = now, v1_only, rate_limit_first
         self.api_status, self.static = api_status, static       # leállt API (HTTP-kód); elérhető-e a diagram napi fájlja
+        self.torn = torn                                        # ennyiszer ad üres (épp írt) napi fájlt
         self.empty_days = set(empty_days)
         self.calls = []
         self._limited = False
 
-    def get(self, url, params=None, headers=None, timeout=120):
+    def get(self, url, params=None, headers=None, timeout=120, deadline=None):
         self.calls.append((url, dict(params or {})))
         if "/charts/frequency/" in url:
+            if self.torn:
+                self.torn -= 1
+                json.loads("")                                  # ugyanaz a kivétel, mint üres válasznál
             return self.static_day(url)
         if self.api_status:
             e = RuntimeError(f"HTTP {self.api_status}")
