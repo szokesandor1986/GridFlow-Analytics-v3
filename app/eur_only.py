@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Day-ahead árak csak euróban.
+"""Day-ahead árak euróban: a más pénznemben közölt árat az MNB hivatalos árfolyamán váltjuk át.
 
-Az ENTSO-E néhány zónában nem euróban közli (közölte) az árat, a program viszont mindenhol €/MWh-t ír ki. Átváltási
-árfolyamforrásunk nincs, ezért a nem euróban közölt ár nálunk hiányzó adat:
-  - új lekérésnél a collector.GroupClient a közölt pénznem alapján dobja el (euro_series),
-  - a már eltárolt értékeket ez a modul veszi ki a history.json-ból és a hist/ árfájlokból (a közzététel előtt is).
-A history.json-ban a pénznemtől független adat (negatív árú órák száma, a teljes hónap korrelációja) megmarad.
+Az ENTSO-E néhány zónában nem euróban közli (közölte) az árat, a program viszont mindenhol €/MWh-t ír ki.
+  - Az élő lekérésnél a collector.GroupClient a közölt pénznem alapján vált át (to_eur).
+  - A hist/ tár az árat a közölt pénznemben tárolja (GroupClient(native=True), native_series); az átváltás a közzététel
+    letöltött példányán (convert_hist) és a havi pótlásnál, a memóriában történik.
+  - Árfolyam: az adott napig utoljára közzétett MNB-középárfolyam (legfeljebb MAX_AGE_DAYS napos), keresztárfolyamként
+    (deviza/HUF osztva EUR/HUF-fal). A BGN rögzített váltószámon. Árfolyam nélkül az ár hiányzó adat, nem becsüljük.
 
 Futtatás:  python eur_only.py --history history.json --hist hist
 """
@@ -13,37 +14,141 @@ import argparse
 import glob
 import json
 import os
+import re
+import threading
 from datetime import date, datetime, timedelta, timezone
+from html import unescape
 
+import numpy as np
 import pandas as pd
 
 # Zóna: (az utolsó nem eurós nap, pénznem) az eltárolt adatra. A tárolt sorokból megállapítva: a zóna és a magyar ár
-# aránya a váltás napján ugrik (RO 2021-06-17/18: 4,8-szoros -> 1,0; PL 2019-11; BG 2022-01). Ukrajna a javításig
-# végig hrivnyában szerepelt. A javítás utáni lekéréseket a közölt pénznem szűri, nem ez a táblázat.
+# aránya a váltás napján ugrik (RO 2021-06-17/18: 4,8-szoros -> 1,0; PL 2019-11; BG 2022-01). Ukrajna máig hrivnyában közöl.
 NON_EUR = {
-    "UA": ("2026-12-31", "UAH"),
+    "UA": ("9999-12-31", "UAH"),
     "PL": ("2019-11-19", "PLN"),
     "RO": ("2021-06-17", "RON"),
     "BG": ("2022-01-31", "BGN"),
 }
+FIXED = {"BGN": 1.95583}                       # 1 EUR = 1,95583 BGN (rögzített árfolyam)
+MNB_URL = "http://www.mnb.hu/arfolyamok.asmx"
+MNB_CURRENCIES = ("EUR", "UAH", "PLN", "RON")
+RATE_FROM = date(2018, 12, 1)
+MAX_AGE_DAYS = 10
+MARKER = "fx.json"                             # a hist/ példány már átváltott (ismételt futás nem vált még egyszer)
 
 
-def euro_series(frame):
-    """(Price, Currency) táblából az eurós árak sorozata és az eldobott pénznemek. Ismeretlen pénznemű ár sem euró."""
-    price, currency = frame["Price"], frame["Currency"]
-    bad = price.notna() & (currency.astype("string").str.upper() != "EUR").fillna(True)
-    dropped = sorted({str(c) for c in currency[bad].fillna("ismeretlen")})
-    return pd.to_numeric(price[~bad]), dropped
+def parse_mnb(text):
+    """A GetExchangeRates SOAP-válasza -> {pénznem: pd.Series(nap -> forint egy egységért)}."""
+    body = unescape(text)
+    out = {}
+    for day, rates in re.findall(r'<Day date="(\d{4}-\d\d-\d\d)">(.*?)</Day>', body, re.S):
+        for unit, cur, value in re.findall(r'<Rate unit="(\d+)" curr="([A-Z]{3})">([\d,.\s]+)</Rate>', rates):
+            out.setdefault(cur, {})[pd.Timestamp(day)] = float(value.replace(",", ".").replace(" ", "")) / int(unit)
+    return {c: pd.Series(v).sort_index() for c, v in out.items()}
+
+
+def fetch_mnb(start, end):
+    if os.environ.get("GF_FX_OFFLINE"):                    # a tesztfuttató állítja be: a tesztek nem érnek hálózathoz
+        raise OSError("GF_FX_OFFLINE")
+    import requests
+    envelope = ('<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">'
+                '<s:Body><GetExchangeRates xmlns="http://www.mnb.hu/webservices/"><startDate>%s</startDate><endDate>%s</endDate>'
+                '<currencyNames>%s</currencyNames></GetExchangeRates></s:Body></s:Envelope>') % (start, end, ",".join(MNB_CURRENCIES))
+    headers = {"Content-Type": "text/xml; charset=utf-8",
+               "SOAPAction": '"http://www.mnb.hu/webservices/MNBArfolyamServiceSoap/GetExchangeRates"'}
+    reply = requests.post(MNB_URL, data=envelope.encode("utf-8"), headers=headers, timeout=60)
+    reply.raise_for_status()
+    return parse_mnb(reply.text)
+
+
+class Rates:
+    """Egy futás árfolyamai; az MNB-t legfeljebb egyszer kérdezzük (hiba esetén sem próbáljuk újra zónánként)."""
+
+    def __init__(self, fetch=None):
+        self._fetch, self._table, self._lock = fetch or fetch_mnb, None, threading.Lock()
+
+    def table(self):
+        with self._lock:
+            if self._table is None:
+                try:
+                    self._table = self._fetch(RATE_FROM, datetime.now(timezone.utc).date() + timedelta(days=1))
+                except Exception as exc:  # noqa: BLE001  (árfolyam nélkül az ár hiányzó adat marad)
+                    print(f"FIGYELEM: az MNB-árfolyam nem érhető el ({exc.__class__.__name__}); a nem eurós árak kimaradnak.", flush=True)
+                    self._table = {}
+            return self._table
+
+    def factors(self, index, currency):
+        """Az idősor minden pontjára: hány euró a pénznem egy egysége (NaN, ha nincs elég friss árfolyam)."""
+        index = pd.DatetimeIndex(index)
+        if currency in FIXED:
+            return np.full(len(index), 1.0 / FIXED[currency])
+        table = self.table()
+        cur, eur = table.get(currency), table.get("EUR")
+        if cur is None or eur is None:
+            return np.full(len(index), np.nan)
+        cross = (cur / eur).dropna()
+        local = index.tz_convert("Europe/Budapest") if index.tz is not None else index
+        days = local.tz_localize(None).normalize()
+        pos = cross.index.searchsorted(days, side="right") - 1
+        out = np.full(len(index), np.nan)
+        for i, (p, day) in enumerate(zip(pos, days)):
+            if p >= 0 and (day - cross.index[p]).days <= MAX_AGE_DAYS:
+                out[i] = cross.iloc[p]
+        return out
+
+
+RATES = Rates()
+
+
+def to_eur(frame, rates=None):
+    """(Price, Currency) táblából eurós ársor, az átváltott és az eldobott pénznemek. Ismeretlen pénznemű ár nem kerül be."""
+    rates = rates or RATES
+    price = pd.to_numeric(frame["Price"]).astype(float)
+    currency = frame["Currency"].astype("string").str.upper().fillna("ismeretlen")
+    out = price.where((currency == "EUR").to_numpy())
+    converted, dropped = [], []
+    for cur in sorted(set(currency[price.notna()]) - {"EUR"}):
+        mask = ((currency == cur) & price.notna()).to_numpy()
+        value = np.round(price.to_numpy()[mask] * rates.factors(frame.index[mask], cur), 2)
+        out.iloc[np.flatnonzero(mask)] = value
+        (converted if np.isfinite(value).any() else dropped).append(str(cur))
+    return out.dropna(), converted, dropped
+
+
+def base_zone(zone):
+    return "UA" if str(zone).startswith("UA") else zone          # az ENTSO-E kliens UA_IPS kódot is használ
+
+
+def native_series(frame, zone):
+    """A tárba kerülő ársor: csak a NON_EUR szerint az adott napon várt pénznemű sorok (átváltás nélkül)."""
+    until, native = NON_EUR.get(base_zone(zone), ("", "EUR"))
+    days = frame.index.tz_convert("UTC").strftime("%Y-%m-%d")
+    expected = np.where(days <= until, native, "EUR")
+    currency = frame["Currency"].astype("string").str.upper().fillna("").to_numpy(dtype=object)
+    return pd.to_numeric(frame["Price"])[currency == expected].dropna()
+
+
+def convert_series(series, zone, rates=None):
+    """A tárból olvasott (közölt pénznemű) ársor eurósítva."""
+    if zone not in NON_EUR or series is None or series.empty:
+        return series
+    until, cur = NON_EUR[zone]
+    mask = np.asarray(series.index.tz_convert("UTC").strftime("%Y-%m-%d") <= until)
+    out = series.astype(float).copy()
+    if mask.any():
+        out.iloc[np.flatnonzero(mask)] = np.round(out.to_numpy()[mask] * (rates or RATES).factors(series.index[mask], cur), 2)
+    return out.dropna()
 
 
 def scrub_history(history):
-    """A history.json havi zónaáraiból eltávolítja a nem eurós átlagot (és az „azonos ár” arányt). Visszatér: [(zóna, hónap)]."""
+    """A history.json-ból kiveszi a jelöletlen (tehát még közölt pénznemű) zónaátlagot. Az átváltott érték "fx" jelet visel. Visszatér: [(zóna, hónap)]."""
     removed = []
     for key, month in (history.get("months") or {}).items():
         zones = month.get("z") or {}
         for zone, (until, _) in NON_EUR.items():
             rec = zones.get(zone)
-            if rec is None or key > until[:7]:
+            if rec is None or key > until[:7] or rec.get("fx"):
                 continue
             fields = ["avg", "same"] + (["corr"] if key == until[:7] else [])     # a váltás hónapja kevert pénznemű
             if any(rec.get(f) is not None for f in fields):
@@ -101,23 +206,80 @@ def scrub_price_file(obj, zone):
     return hit
 
 
-def scrub_hist(root):
-    """A hist/ tár nem eurós zónáinak árfájljai. Visszatér: {fájl: eltávolított értékek száma}."""
-    changed = {}
+def convert_partition(obj, zone, rates):
+    """Egy órás/negyedórás price_da.json helyben, euróra. Visszatér: (átváltott, árfolyam híján törölt)."""
+    until, cur = NON_EUR[zone]
+    t0, step = int(obj["t0"]), int(obj["step"])
+    values = obj["series"]["price"]
+    stamps = pd.to_datetime([t0 + i * step for i in range(len(values))], unit="s", utc=True)
+    days = stamps.strftime("%Y-%m-%d")
+    todo = [i for i, v in enumerate(values) if v is not None and days[i] <= until]
+    if not todo:
+        return 0, 0
+    lost = 0
+    for i, k in zip(todo, rates.factors(stamps[todo], cur)):
+        if np.isfinite(k):
+            values[i] = round(values[i] * float(k), 2)
+        else:
+            values[i], lost = None, lost + 1
+    return len(todo) - lost, lost
+
+
+def convert_hist(root, rates=None, now=None):
+    """A hist/ példány nem eurós árait euróra váltja, és az összesítéseket az órás sorból újraszámolja.
+    A data ágon tárolt eredetit nem ezzel kell futtatni. Visszatér: {zóna: (átváltott, törölt)}."""
+    import aggregate                      # itt töltjük be: a gyűjtő is importálja ezt a modult
+    import hist_store as hs
+    rates = rates or RATES
+    marker = os.path.join(root, MARKER)
+    if os.path.exists(marker):
+        return {}
+    now = now or pd.Timestamp.now(tz="UTC")
+    result, changed = {}, {}
     for zone in NON_EUR:
-        for path in glob.glob(os.path.join(root, "*", zone, "**", "price_da.json"), recursive=True):
+        paths = glob.glob(os.path.join(root, "*", zone, "**", "price_da.json"), recursive=True)
+        done, lost, tiers = 0, 0, []
+        for path in paths:
             with open(path, encoding="utf-8") as fh:
                 obj = json.load(fh)
-            hit = scrub_price_file(obj, zone)
-            if hit:
+            if "keys" in obj:
+                tiers.append((path, obj))
+                continue
+            d, l = convert_partition(obj, zone, rates)
+            done, lost = done + d, lost + l
+            if d or l:
                 _write(path, obj)
-                changed[path] = hit
+                changed[path] = d
+        df = hs.load_all(root, zone, "price_da")
+        if df is not None and tiers:                              # összesítés az átváltott órás sorból
+            meta = hs.CATS["price_da"]
+            ix = df.dropna(how="all").index
+            last = int(ix[-1].timestamp()) if len(ix) else None
+            for tier in hs.TIERS:
+                path = hs.tier_path(root, tier, zone, "price_da")
+                if os.path.exists(path):
+                    aggregate._write_tier(root, zone, "price_da", tier, meta, aggregate.rollup(df, tier, price=True, now=now), last)
+                    changed[path] = 0
+        else:                                                     # nincs órás sor, amiből újraszámolható: hiány
+            for path, obj in tiers:
+                until = date.fromisoformat(min(NON_EUR[zone][0], "9998-12-31"))
+                bad = [i for i, k in enumerate(obj["keys"]) if _bucket_start(str(k)) <= until]
+                if bad:
+                    _blank(obj.get("series") or {}, bad)
+                    for i in bad:
+                        if i < len(obj.get("h") or []):
+                            obj["h"][i] = 0
+                    _write(path, obj)
+                    changed[path] = 0
+        if done or lost:
+            result[zone] = (done, lost)
     if changed:
-        _update_manifest(root, changed)
-    return changed
+        _update_manifest(root, changed, {z: NON_EUR[z][1] for z, (d, _) in result.items() if d})
+    _write(marker, {"source": "MNB", "zones": {z: NON_EUR[z][1] for z, (d, _) in result.items() if d}})
+    return result
 
 
-def _update_manifest(root, changed):
+def _update_manifest(root, changed, fx=None):
     """A manifest ne állítson lefedettséget eltávolított árra, és a módosult fájlok hash-e (gyorsítótár-kulcs) is frissüljön."""
     import aggregate                      # itt töltjük be: a gyűjtő is importálja ezt a modult
     import hist_store as hs
@@ -126,6 +288,8 @@ def _update_manifest(root, changed):
     if not man:
         return
     files, zones = man.get("files") or {}, set()
+    if fx:
+        man["fx"] = fx
     for p in changed:
         rel = os.path.relpath(p, root).replace(os.sep, "/")
         zones.add(rel.split("/")[1])
@@ -170,8 +334,8 @@ def main():
             _write(a.history, history)
         print(f"history.json: {len(removed)} nem eurós zóna-hónap ár eltávolítva")
     if a.hist and os.path.isdir(a.hist):
-        changed = scrub_hist(a.hist)
-        print(f"hist/: {sum(changed.values())} nem eurós árérték eltávolítva {len(changed)} fájlból")
+        for zone, (done, lost) in convert_hist(a.hist).items():
+            print(f"hist/ {zone}: {done} ár euróra váltva (MNB), {lost} árfolyam híján hiányzó")
 
 
 if __name__ == "__main__":

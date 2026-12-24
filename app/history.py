@@ -296,6 +296,8 @@ def process_year(year, raw, now):
                 if len(j) >= 200 and j.iloc[:, 0].std() > 0 and j.iloc[:, 1].std() > 0:
                     z["corr"] = f1(j.iloc[:, 0].corr(j.iloc[:, 1]), 3)
                     z["same"] = f1(100.0 * ((j.iloc[:, 0] - j.iloc[:, 1]).abs() < 0.01).mean(), 1)
+            if zone in eur_only.NON_EUR and key <= eur_only.NON_EUR[zone][0][:7]:
+                z["fx"] = eur_only.NON_EUR[zone][1]                # az ide érkező ár már eurós (átváltott)
             zrec[zone] = z
         rec["z"] = zrec
         if cov:
@@ -708,10 +710,15 @@ def hist_year_raw(root, year):
         raw["groups"] = {c: g[c].dropna() for c in g.columns if g[c].notna().any()}
     if f is not None:
         raw["net"] = {c: f[c].dropna() for c in f.columns if c in NEIGHBOURS and f[c].notna().any()}
+    converted = os.path.exists(os.path.join(root, eur_only.MARKER))      # a közzététel példánya már eurós
     for zone in hs.ZONES_BASE:
         p = frame(zone, "price_da")
         if p is not None and "price" in p and p["price"].notna().any():
-            raw["price"][zone] = p["price"].dropna()
+            series = p["price"].dropna()
+            if not converted:
+                series = eur_only.convert_series(series, zone)
+            if not series.empty:
+                raw["price"][zone] = series
     if raw["load"] is None and not raw["groups"] and not raw["price"]:
         return None
     return raw

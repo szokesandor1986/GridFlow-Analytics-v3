@@ -287,7 +287,7 @@ def merge_parts(root, parts_dir):
 def make_client(token):
     from entsoe import EntsoePandasClient
     entsoe_fixes.apply()
-    return col.GroupClient(EntsoePandasClient(api_key=token, retry_count=2, retry_delay=5, timeout=90))
+    return col.GroupClient(EntsoePandasClient(api_key=token, retry_count=2, retry_delay=5, timeout=90), native=True)
 
 
 def main():

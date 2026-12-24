@@ -417,13 +417,13 @@ function chips(){
   };
   if (D.prices.zones.HU) mk("HU", true);
   zones.forEach(z => mk(z, false));
-  if (EUZ){ const ex = Object.keys(EUZ).filter(z => !D.prices.zones[z] && !(GF.NON_EUR || {})[z]).sort((a, b) => (NAMES[a] || a).localeCompare(NAMES[b] || b, "hu"));
+  if (EUZ){ const ex = Object.keys(EUZ).filter(z => !D.prices.zones[z]).sort((a, b) => (NAMES[a] || a).localeCompare(NAMES[b] || b, "hu"));
     if (ex.length){ const sel = document.createElement("select"); sel.className = "chip"; sel.setAttribute("aria-label", "További zónák hozzáadása");
       sel.innerHTML = '<option value="">További zónák (' + ex.length + ')…</option>' + ex.map(z => '<option value="' + z + '"' + (selected.has(z) ? " disabled" : "") + '>' + esc(NAMES[z] || z) + (selected.has(z) ? " ✓" : "") + '</option>').join("");
       sel.onchange = () => { if (sel.value){ selected.add(sel.value); D.prices.zones[sel.value] = EUZ[sel.value]; chips(); priceChart(); } };
       box.appendChild(sel); } }
   if (D.price_excluded){ const n = document.createElement("p"); n.className = "note"; n.style.cssText = "flex-basis:100%;margin:4px 0 0";
-    n.textContent = "Ukrajna ára hrivnyában (UAH) érkezik, átváltás nélkül nem hasonlítható az euróárakhoz, ezért itt nem szerepel."; box.appendChild(n); }
+    n.textContent = "Ukrajna ára hrivnyában (UAH) érkezik; most nincs hozzá árfolyam, ezért itt nem szerepel."; box.appendChild(n); }
 }
 
 
@@ -555,7 +555,7 @@ async function loadEuZones(){
     const idx = new Map(); E.ts.forEach((t, k) => idx.set(Math.floor(new Date(t).getTime() / 3600e3), k));
     EUZ = {};
     Object.keys(E.zones).forEach(z => {
-      if (D.prices.zones[z] || (GF.NON_EUR || {})[z]) return;
+      if (D.prices.zones[z]) return;
       EUZ[z] = D.prices.ts.map(t => { const k = idx.get(Math.floor(new Date(t).getTime() / 3600e3)); const v = k == null ? null : E.zones[z][k]; return v == null ? null : v; });
       if (E.names && E.names[z]) NAMES[z] = E.names[z];
     });

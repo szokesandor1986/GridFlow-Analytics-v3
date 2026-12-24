@@ -1,4 +1,4 @@
-"""Nem euróban közölt day-ahead ár nem kerülhet ki €/MWh-ként. Hálózat nélkül. Futtatás: python -I tests/test_eur_only.py"""
+"""Nem euróban közölt day-ahead ár csak MNB-árfolyamon átváltva kerülhet ki €/MWh-ként. Hálózat nélkül. Futtatás: python -I tests/test_eur_only.py"""
 import inspect
 import json
 import os
@@ -9,6 +9,7 @@ import tempfile
 import pandas as pd
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import aggregate  # noqa: E402
 import collector as col  # noqa: E402
 import eur_only  # noqa: E402
 import hist_store as hs  # noqa: E402
@@ -26,6 +27,12 @@ def check(c, m):
     print("  ok  ", m)
 
 
+def no_rates(start, end):
+    raise OSError("nincs hálózat")
+
+
+eur_only.RATES = eur_only.Rates(no_rates)          # alapból nincs árfolyam: a teszt nem ér hálózathoz
+
 # 1. a könyvtár valódi metódusa tudja a pénznemet adni (ha egy új verzióból eltűnne, ez szól, nem csendben marad ki a szűrés)
 check("include_currency" in inspect.signature(EntsoePandasClient.query_day_ahead_prices).parameters, "az entsoe-py ad pénznemet az árhoz")
 
@@ -41,7 +48,7 @@ class Prices:
         return pd.DataFrame({"Price": [400.0, 401.0, 80.0, 81.0], "Currency": self.currencies}, index=idx)
 
 
-# 2. a burkoló csak az eurós órákat adja tovább; a teljesen idegen pénznemű zóna "nincs adat"
+# 2. árfolyam nélkül a burkoló csak az eurós órákat adja tovább; a teljesen idegen pénznemű zóna "nincs adat"
 raw = Prices(["RON", "RON", "EUR", "EUR"])
 got = col.GroupClient(raw).query_day_ahead_prices("RO", start=idx[0], end=idx[-1])
 check(raw.asked == [True] and list(got.index) == list(idx[2:]) and list(got) == [80.0, 81.0], "a váltás előtti lej-árak kimaradnak, az eurósak maradnak")
@@ -106,6 +113,40 @@ except NoMatchingDataError:
     check(True, "könyvtár: a hrivnyában közölt zóna „nincs adat”")
 
 
+# 2/c. átváltás MNB-árfolyamon
+REPLY = ('<s:Envelope><GetExchangeRatesResult>&lt;MNBExchangeRates&gt;'
+         '&lt;Day date="2021-06-16"&gt;&lt;Rate unit="1" curr="EUR"&gt;350,00&lt;/Rate&gt;&lt;Rate unit="1" curr="RON"&gt;70,00&lt;/Rate&gt;'
+         '&lt;Rate unit="1" curr="UAH"&gt;7,00&lt;/Rate&gt;&lt;/Day&gt;'
+         '&lt;Day date="2025-12-31"&gt;&lt;Rate unit="1" curr="EUR"&gt;385,00&lt;/Rate&gt;&lt;Rate unit="1" curr="UAH"&gt;7,70&lt;/Rate&gt;&lt;/Day&gt;'
+         '&lt;/MNBExchangeRates&gt;</GetExchangeRatesResult></s:Envelope>')
+table = eur_only.parse_mnb(REPLY)
+check(table["UAH"].iloc[-1] == 7.7 and table["EUR"].iloc[0] == 350.0, "az MNB-válasz tizedesvesszős árfolyamai beolvashatók")
+check(eur_only.parse_mnb('<x>&lt;Day date="2025-01-02"&gt;&lt;Rate unit="100" curr="JPY"&gt;250,00&lt;/Rate&gt;&lt;/Day&gt;</x>')["JPY"].iloc[0] == 2.5, "az egységszorzó figyelembe van véve")
+rates = eur_only.Rates(lambda a, b: table)
+days = pd.DatetimeIndex(["2025-12-31 10:00", "2026-01-03 10:00", "2026-02-01 10:00"], tz="Europe/Budapest")
+f = rates.factors(days, "UAH")
+check(abs(f[0] - 0.02) < 1e-12 and f[1] == f[0] and pd.isna(f[2]), "hétvégén az utolsó árfolyam, túl régi árfolyammal nincs átváltás")
+check(abs(rates.factors(days[:1], "BGN")[0] - 1 / 1.95583) < 1e-12, "BGN: rögzített váltószám")
+eur_only.RATES = rates
+client = col.GroupClient(Prices(["RON", "RON", "EUR", "EUR"]))
+june = pd.date_range("2021-06-16 22:00", periods=4, freq="h", tz="Europe/Budapest")
+
+
+class June(Prices):
+    def query_day_ahead_prices(self, zone, start=None, end=None, include_currency=False):
+        return pd.DataFrame({"Price": [400.0, 401.0, 80.0, 81.0], "Currency": self.currencies}, index=june)
+
+
+client = col.GroupClient(June(["RON", "RON", "EUR", "EUR"]))
+got = client.query_day_ahead_prices("RO", start=june[0], end=june[-1])
+check(list(got) == [80.0, 80.2, 80.0, 81.0] and client.fx == {"RO": "RON"}, "a lej-ár átváltva, az euróár változatlan, a fájlba kerülő jelzés megvan")
+ua = col.GroupClient(June(["UAH"] * 4))
+check(list(ua.query_day_ahead_prices("UA_IPS", start=june[0], end=june[-1]))[0] == 8.0 and ua.fx == {"UA": "UAH"}, "UA_IPS: a jelzés az UA zónára kerül")
+stored = col.GroupClient(June(["RON", "RON", "EUR", "EUR"]), native=True).query_day_ahead_prices("RO", start=june[0], end=june[-1])
+check(list(stored) == [400.0, 401.0] and col.GroupClient(June(["UAH"] * 4), native=True).query_day_ahead_prices("UA_IPS", start=june[0], end=june[-1]).iloc[0] == 400.0,
+      "a tárba a közölt pénznemű ár kerül, a váltás utáni napon csak az a pénznem, amelyet a táblázat vár")
+eur_only.RATES = eur_only.Rates(no_rates)
+
 # 3. a már eltárolt history.json
 def month(**zones):
     return {"z": {z: dict(v) for z, v in zones.items()}}
@@ -121,56 +162,57 @@ check("corr" not in m["2021-06"]["z"]["RO"] and "avg" not in m["2021-06"]["z"]["
 check(m["2021-07"]["z"]["RO"] == full and m["2021-05"]["z"]["HU"] == full and m["2026-11"]["z"]["HU"] == full, "az eurós hónapok és zónák érintetlenek")
 check("avg" not in m["2026-11"]["z"]["UA"], "Ukrajna tárolt árai kiesnek")
 check(eur_only.scrub_history(H) == [], "másodszor már nincs mit eltávolítani")
+done = {"months": {"2026-11": month(UA=dict(full, avg=130.0, fx="UAH"))}}
+check(eur_only.scrub_history(done) == [] and done["months"]["2026-11"]["z"]["UA"]["avg"] == 130.0, "az átváltott (jelölt) átlag megmarad")
 
 # a közzétehető havi rekord sem viheti tovább (pótlás, összefésülés, részmentés ezen megy át)
 rec = {"z": {"UA": dict(full)}, "price": {"avg": 100}}
 clean = history.sanitize_month("2024-03", rec)
 check("avg" not in clean["z"]["UA"] and rec["z"]["UA"]["avg"] == 9000.0 and clean["price"] == {"avg": 100}, "a history.py kimenete is tiszta; a bemenetet nem írja át")
 
-# 4. a hist/ árfájlok
-with tempfile.TemporaryDirectory() as root:
-    def put(path, obj):
-        p = os.path.join(root, *path.split("/"))
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, "w", encoding="utf-8") as fh:
-            json.dump(obj, fh)
-        return p
-
-    def read(p):
-        with open(p, encoding="utf-8") as fh:
-            return json.load(fh)
-
-    t0 = int(pd.Timestamp("2021-06-17 22:00", tz="UTC").timestamp())
-    hourly = put("h/RO/2021/price_da.json", {"t0": t0, "step": 3600, "series": {"price": [400, 401, 80, 81]}})
-    daily = put("d/RO/price_da.json", {"keys": ["2021-06-17", "2021-06-18"], "h": [24, 24], "series": {"price": {"avg": [400, 80], "min": [300, 60]}}})
-    monthly = put("m/RO/price_da.json", {"keys": ["2021-05", "2021-06", "2021-07"], "h": [744, 720, 744], "series": {"price": {"avg": [380, 200, 90]}}})
-    weekly = put("w/UA/price_da.json", {"keys": ["2024-W01"], "h": [168], "series": {"price": {"avg": [3300]}}})
-    hu = put("d/HU/price_da.json", {"keys": ["2021-06-17"], "h": [24], "series": {"price": {"avg": [83]}}})
-    changed = eur_only.scrub_hist(root)
-    check(read(hourly)["series"]["price"] == [None, None, 80, 81], "órás: a UTC 2021-06-17 végéig hiány, utána marad")
-    check(read(daily)["series"]["price"] == {"avg": [None, 80], "min": [None, 60]} and read(daily)["h"] == [0, 24], "napi: minden statisztika és az óraszám is")
-    check(read(monthly)["series"]["price"]["avg"] == [None, None, 90], "havi: a kevert 2021-06 is kiesik")
-    check(read(weekly)["series"]["price"]["avg"] == [None] and read(hu)["series"]["price"]["avg"] == [83] and len(changed) == 4, "heti UA kiesik, HU érintetlen")
-    check(eur_only.scrub_hist(root) == {}, "ismételt futás nem módosít")
-
-# a manifest: nincs lefedettség eltávolított árra, a módosult fájl hash-e frissül
-with tempfile.TemporaryDirectory() as root:
-    for zone, year, values in (("RO", 2020, 400.0), ("RO", 2021, 90.0), ("UA", 2021, 3000.0)):
-        grid = hs.year_grid(year, 3600)
-        hs.save_partition(root, zone, year, "price_da", pd.DataFrame({"price": values}, index=grid))
-    cat = {"series": ["price"], "years": [2020, 2021], "cov": {"2020": 1.0, "2021": 1.0}, "first": 1, "last": 2, "q_years": [2020]}
-    part = hs.part_path(root, "RO", 2021, "price_da")
-    man = {"generated_utc": "2026-12-24T00:00:00Z", "files": {"h/RO/2021/price_da.json": "régi", "h/RO/2020/price_da.json": "régi"},
-           "zones": {"RO": {"cats": {"price_da": dict(cat)}}, "UA": {"cats": {"price_da": dict(cat, years=[2021])}}}}
+# 4. a hist/ árfájlok átváltása a közzététel példányán
+def build(root):
+    for zone, year, values in (("RO", 2021, 400.0), ("UA", 2021, 3500.0), ("HU", 2021, 90.0)):
+        hs.save_partition(root, zone, year, "price_da", pd.DataFrame({"price": values}, index=hs.year_grid(year, 3600)))
+    for zone in ("RO", "UA"):
+        meta = hs.CATS["price_da"]
+        df = hs.load_all(root, zone, "price_da")
+        for tier in hs.TIERS:
+            aggregate._write_tier(root, zone, "price_da", tier, meta, aggregate.rollup(df, tier, price=True), 0)
+    cat = {"series": ["price"], "years": [2021], "cov": {"2021": 1.0}, "first": 1, "last": 2}
+    man = {"generated_utc": "2026-12-24T00:00:00Z", "files": {"h/UA/2021/price_da.json": "régi"},
+           "zones": {z: {"cats": {"price_da": dict(cat)}} for z in ("RO", "UA")}}
     with open(os.path.join(root, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(man, fh)
-    eur_only.scrub_hist(root)
+
+
+def stored_values(root, zone):
+    return hs.load_partition(root, zone, 2021, "price_da")["price"]
+
+
+every_day = pd.date_range("2021-01-01", "2021-12-31")
+flat = {"EUR": pd.Series(350.0, index=every_day), "UAH": pd.Series(7.0, index=every_day), "RON": pd.Series(70.0, index=every_day)}
+with tempfile.TemporaryDirectory() as root:
+    build(root)
+    res = eur_only.convert_hist(root, eur_only.Rates(lambda a, b: flat))
+    ua, ro = stored_values(root, "UA"), stored_values(root, "RO")
+    check(ua.min() == ua.max() == 70.0 and res["UA"][1] == 0, "UA: minden óra átváltva")
+    check(ro["2021-03-01":"2021-03-02"].iloc[0] == 80.0 and ro["2021-09-01":"2021-09-02"].iloc[0] == 400.0 and stored_values(root, "HU").iloc[0] == 90.0,
+          "RO: csak a nem eurós időszak vált, HU érintetlen")
+    with open(os.path.join(root, "d", "UA", "price_da.json"), encoding="utf-8") as fh:
+        daily = json.load(fh)
+    check(max(v for v in daily["series"]["price"]["avg"] if v is not None) == 70.0, "a napi összesítés az átváltott órás sorból készül")
     got = hs.read_json(os.path.join(root, "manifest.json"))
-    ro = got["zones"]["RO"]["cats"]["price_da"]
-    check(ro["years"] == [2021] and list(ro["cov"]) == ["2021"] and 0.4 < ro["cov"]["2021"] < 0.6 and ro["q_years"] == [], "RO: csak az eurós év és a valós lefedettség marad")
-    check(pd.Timestamp(ro["first"], unit="s", tz="UTC") == pd.Timestamp("2021-06-18", tz="UTC"), "RO: az első ár a váltás utáni nap")
-    check("price_da" not in got["zones"]["UA"]["cats"], "UA: eurós ár nélkül nincs ársor a tartalomjegyzékben")
-    check(got["files"]["h/RO/2021/price_da.json"] == hs.file_hash(part), "a módosult fájl hash-e frissült")
+    check(got["fx"] == {"UA": "UAH", "RO": "RON"} and got["files"]["h/UA/2021/price_da.json"] == hs.file_hash(hs.part_path(root, "UA", 2021, "price_da")),
+          "a tartalomjegyzék jelzi az átváltást, a hash frissült")
+    check(eur_only.convert_hist(root, eur_only.Rates(lambda a, b: flat)) == {} and stored_values(root, "UA").iloc[0] == 70.0, "ismételt futás nem vált még egyszer")
+with tempfile.TemporaryDirectory() as root:
+    build(root)
+    eur_only.convert_hist(root, eur_only.Rates(no_rates))
+    got = hs.read_json(os.path.join(root, "manifest.json"))
+    check(stored_values(root, "UA").notna().sum() == 0 and "fx" not in got and "price_da" not in got["zones"]["UA"]["cats"],
+          "árfolyam nélkül a hrivnya-ár hiányzó adat, nem kerül ki euróként")
+    check(stored_values(root, "RO")["2021-09-01":"2021-09-02"].iloc[0] == 400.0, "árfolyam nélkül az eurós időszak megmarad")
 
 # 5. eltérési ár: a nem euróban közölt idősor kimarad (a valódi könyvtári feldolgozón keresztül)
 import entsoe.parsers  # noqa: E402

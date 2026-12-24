@@ -147,13 +147,13 @@
       .then(function (t) { return JSON.parse(t); })
       .then(function (j) { done(); return GF.sanitizePrices(j); }, function (e) { done(); throw e; });
   };
-  // Nem euróban közölt day-ahead árak. Az ENTSO-E az ukrán árat hrivnyában (UAH) adja (a felső korlát 15 000 UAH/MWh),
-  // átváltás nélkül nem hasonlítható az euróárakhoz, ezért az €/MWh nézetekből kimarad. Átváltáshoz árfolyamforrás kell (nincs bevezetve).
+  // Nem euróban közölt day-ahead árak. Az ENTSO-E az ukrán árat hrivnyában (UAH) adja; a gyűjtő az MNB árfolyamán váltja át, és ezt
+  // a fájl "fx" mezőjében jelzi. Jelzés nélkül (átváltatlan vagy régi fájl) az ár az €/MWh nézetekből kimarad.
   GF.NON_EUR = { UA: "UAH" };
   GF.sanitizePrices = function (j) {
     try {
       if (!j || typeof j !== "object") return j;
-      var cut = function (o) { var any = false; Object.keys(GF.NON_EUR).forEach(function (z) { if (o && o[z]) { delete o[z]; any = true; } }); return any; };
+      var cut = function (o) { var any = false; Object.keys(GF.NON_EUR).forEach(function (z) { if (o && o[z] && !(j.fx && j.fx[z])) { delete o[z]; any = true; } }); return any; };
       if (j.prices && j.prices.zones && cut(j.prices.zones)) j.price_excluded = GF.NON_EUR;
       if (j.ts && j.zones && j.names && j.zones.HU && j.zones.HU.length === j.ts.length && cut(j.zones)) j.price_excluded = GF.NON_EUR;   // europe.json
       // A szél- és napenergia ENTSO-E termelési sorában az éjszakai/szélcsendes órákban kis negatív érték is előfordul (a park saját fogyasztása).
