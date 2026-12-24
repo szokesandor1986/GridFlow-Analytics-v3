@@ -219,8 +219,10 @@ nettó importot, és a hétből hét határt követelte meg olyan évekre is, am
 helyes volt, a többi (2016, 2019, 2022 első háromnegyede) valóban hiányos határkészletből számolt részösszeg. Az
 alapadat (`flow_physical`) ép, a futás előtti állapot a `refs/backup/data-before-backfill-2026-12-24` hivatkozáson
 megvan. A kód javítva; helyi másolaton a `python aggregate.py --root hist --zones HU --derive-years 2020,2021`
-pontosan az eredeti értékeket adja vissza, 7 fájl módosításával. **Az adatág helyreállítása tulajdonosi jóváhagyásra
-vár.**
+az órás értékeket eltérés nélkül adja vissza, 7 fájl módosításával. **Az adatág helyreállítva** tulajdonosi
+jóváhagyással (2026-12-24, `data` ág, `ebc1d4f`): 2021 mind a 8760 órája, 2020-ból 8702 óra. A 2020-as 82 órában egy
+határ adata hiányzik, ezért üres marad, és néhány 2020-as napi, heti, havi érték, valamint az éves átlag
+(1336,5 → 1337,2 MW) kicsit eltér a korábbitól. A 2016-os, 2019-es és a 2022-es hiányos órák nem kerültek vissza.
 
 **Frekvencia-lépés (P1).** 2026-12-23 22:55 UTC óta minden futásban a 8 perces időkorlát ölte meg, a `frequency.json`
 beragadt, a `status.json` mégis frissnek jelezte (48 órás határ). Javítás: saját időkeret (`freq.py --budget 400`),
