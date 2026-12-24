@@ -1,0 +1,151 @@
+# Stabilizációs napló — 2026. december 23–24. (éjszaka)
+
+Feladat: [stabilizacios-audit.md](https://github.com/szokesandor1986/GridFlow-Analytics-v3/blob/docs/stabilizacios-audit-2026-12-23/app/docs/stabilizacios-audit.md).
+Ág: `fix/stabilizacio-2026-12-23` (a `main` 2561da2-ről). Merge, Pages-telepítés és a `data` ág írása nem történt.
+
+## 1. Kiinduló mérések (data ág: feb636d, history.json generated_utc 2026-12-23T22:24:59Z)
+
+| Adatkör | Állapot a `history.json`-ban |
+|---|---|
+| Magyar termelés | 2020 mind a 12 hónapja üres, az év mégis „lezárt” |
+| Magyar day-ahead ár | 2024 mind a 12 hónapja hiányzik, az év mégis „lezárt” |
+| Határáramlás | 2019: 6 határ, 2020: 1, 2021: 6, 2023: 4, 2024: 4, 2026: 5 |
+| Nettó import (`imp_gwh`) | csak 2022-07–12 és 2025; **ezek hibásak** (lásd 2.) |
+| DK, NO, SE, IE, UA ár | minden évben hiányzik |
+
+A `data` ág `hist/h/HU/` órás archívuma ezzel szemben 2019–2026-ra teljes termelést, fogyasztást, árat és határáramlást tartalmaz
+(kivétel: HR és RS 2019, UA 2022-01–09).
+
+## 2. Bizonyított adathiba: téves nettó import az éles oldalon
+
+| 2025. január, GWh | SI határ | Országos nettó import |
+|---|---|---|
+| Energy-Charts `/cbpf?country=hu` (független ellenőrzés) | −114,5 | 1263,5 |
+| `hist/` órás archívum | −114 | 1264 |
+| `history.json` (éles) | **+25** | **1403** |
+
+2019. januárban a szlovák határ a `history.json`-ban 0 GWh, az Energy-Charts szerint 956,7 (a `hist/` 957).
+
+Szisztematikus összevetés a lezárt hónapokra, határonként (`history.json` − `hist/`, ±1 GWh):
+
+- `border_ok` jelölésű rekordok: 67/67 egyezik.
+- Jelölés nélküli (régi) rekordok: 297 egyezik, **71 eltér** (SK 22 db, átlag −389 GWh; RO 24; SI 24; UA 1).
+
+**Gyökérok:** a régi számítás a hiányzó irányt 0-nak vette (`fillna(0)` az unión), a lezárt éveket pedig nem töltötte újra.
+A magyar–szlovén 400 kV-os összeköttetés 2022-06-30-án indult
+([ELES](https://www.eles.si/en/news/ArticleID/19399/The-interconnection-between-Hungary-and-Slovenia-in-operation)),
+előtte ezért 6 határ jelenti a teljes országot; a kód mindig 7-et követelt.
+
+## 3. A többi gyökérok
+
+- Egy év egyetlen könyvtárhívásban kérődik le: egy sikertelen havi részkérés (HTTP 599/527, ReadTimeout) az egész évet elviszi.
+- `carry_over` a határokat egyben cserélte (a sikeres új határok is elvesztek).
+- `year_holes` csak termelést és fogyasztást nézett; a hiányzó ár és határ nem nyitotta újra az évet.
+- `history.py` nem használja a `GroupClient`-et, ezért a DK/NO/SE/IE/UA országkódos árkérés sosem ad adatot.
+- A `backfill.py` terve kategóriánként nézi a lefedettséget, ezért a HR/RS 2019 hiányt nem látja.
+
+## 3/b. Hibalista (prioritás szerint)
+
+| P | Hiba | Reprodukálás | Állapot (2026-12-24) | Regressziós teszt |
+|---|---|---|---|---|
+| P0 | 2020 magyar termelése üres | `history.json` → `months["2020-01"].gen == {}` | javítva, merge után hat | `test_history_repair.py` |
+| P0 | Téves nettó import a lezárt években | 2025-01: oldal 1403 GWh, `hist/` 1264, Energy-Charts 1263,5 | javítva, merge után hat | `test_history.py`, `test_history_repair.py` |
+| P0 | 2024 HU ár, 2026 HR/SI határ hiányzik | `months["2024-01"].price` nincs; 2026: `border`-ben 5 határ | javítva, merge után hat | `test_history_repair.py` |
+| P0 | Hibás áramlás-lekérés nulla vagy fél irány | egyik irány `Exception`-t dob → a nettó a másik irány | javítva | `test_collector_flows.py` |
+| P0 | Sikertelen adatbetöltés üres tárnak látszhat; tömörítés mentés nélkül | `load_data.sh` hálózati hibával | javítva | `test_data_scripts.py` |
+| P0 | DK/NO/SE/IE/UA ár minden évben hiányzik | `months[*].z` nem tartalmazza a zónákat | gyűjtő javítva; adatpótlás jóváhagyásra vár | `test_collector.py` |
+| P0 | CE 11-04, NORD 11-02 óta nincs forgótömeg-becslés | `engineer.json` DK_1/DK_2 utolsó érvényes órája | **külső:** a forrásnál hiányzik | — |
+| P0 | Demófájlok elérhetők az élő oldalon | `smoke_live.py`: 4 demófájl HTTP 200 | javítva, merge után hat | `test_stamp_dist.py` |
+| P1 | Kiegyenlítő energia kártya üres (aFRR/mFRR) | decemberben 0/541 aktivált érték | a forrás nem közöl; feldolgozási hiba javítva; újralekérés jóváhagyásra vár | `test_balancing.py`, `test_entsoe_fixes.py` |
+| P1 | Egy nem elérhető nap megakasztotta a frekvencia-pótlást | 2026-09-24 → HTTP 404 | javítva | `test_freq.py` |
+| P1 | Részóra teljes órás átlagként | negyedórás soron 1 minta = órás érték | javítva | `test_hourly.py` |
+| P1 | Zöld futás régi adattal | `continue-on-error` + megőrzött fájl | `status.json` forrásállapot és csak olvasó füstpróba | `test_status.py` |
+| P1 | Magyar szövegek angol nézetben | EN bejárás valós adattal | a talált tételek javítva; néhány modul-lábjegyzet maradt | `test_i18n_audit.js` |
+| P1 | Elavult „v2 · 2026-11-..” verziósor | modul-lapok lábléce | javítva, valós build-azonosító | `test_stamp_dist.py` |
+| P2 | Ismételt letöltések, drága nyelvváltás, képernyőn kívüli animációk | böngészős mérés | javítva (lásd P2) | `test_gfjson.js` |
+
+## 4. Javítások
+
+### P0 – adatok
+- **Havi adatsorok (`history.json`)**: a kevésbé teljes lekérés nem írhat felül teljesebbet; a határösszeg irány- és
+  lefedettség-helyes (2022-06-30 előtt 6 határ a teljes ország); hiány pótolható az órás archívumból
+  (`history.py --repair-from`), a gyűjtő workflow-k ezt minden futásban elvégzik. Valós adaton (data ág, API nélkül):
+  96 hónap változott; 2020 termelés 0/12 → 12/12; 2024 HU ár 0 → 12/12; 2025. januári nettó import 1403 → 1264 GWh
+  (egyezik az Energy-Charts 1263,5 GWh-jával); hiánytalan évek: 2021, 2023, 2024, 2025.
+- **Zónakód-változatok** (DK/NO/SE/IE/UA ár): a gyűjtő a kódváltozatokat végigpróbálja és összefűzi; a visszatöltési terv
+  határonként ellenőriz. Éles hatás csak a merge utáni gyűjtéssel.
+- **data ág**: sikertelen betöltés megállítja a futást (nem üres adatból dolgozik tovább); a történet-tömörítés előtt
+  napi biztonsági címke készül (`data-backup-1..7`), visszaállítás: a `save_data.sh` fejlécében.
+- **Földgáz**: ENTSOG részhiba nem törli a korábbi napokat.
+- **Fizikai áramlás (`data.json`, `europe.json`)**: hibás irány nem 0 – az előző futás értéke marad `held` jelöléssel,
+  különben a határ-óra hiányzik.
+- **Órás átlag** (`hourly.py`): negyed- és félórás soron csak teljes órából; a legfrissebb, részleges óra nem látszik
+  órás értékként.
+- **Forgótömeg-ár a kártyán**: friss Fingrid-érték elavult saját becslés mellett is látszik.
+- **Frekvencia-archívum**: egy a forrásnál nem elérhető nap nem akasztja meg a pótlást; olvashatatlan előző állapotnál
+  nincs publikálás.
+- **Beépített teljesítmény**: a hiányzó egység (élőben üres kártya) és a 2027–2028-as tervévek javítva.
+
+### P0/3 – forgótömeg (vizsgálat, nincs kódhiba)
+Minden zóna friss, kivéve DK_1/DK_2: utolsó érvényes óra 2026-11-04 07:00 UTC, ezért a CE terület 11-04, a NORD 11-02
+óta nem teljes. A forrás oldalán hiányzik (ENTSO-E NoMatchingDataError, lásd PR #23); Energinet nem egyenértékű
+tüzelőanyag-bontásban, ezért nem helyettesítjük. A RoCoF-képlet és az egységek rendben.
+
+### P1
+- **Demó szétválasztás**: az éles közzététel nem visz demófájlt, a `?demo` paraméter a buildben ki van kapcsolva,
+  publikálás előtti kapu (`scripts/stamp_dist.py`) ellenőrzi a JSON-okat és a demójelölést.
+- **Build-azonosító**: valós kód-SHA, közzétételi idő, adat-SHA, csomagonkénti készítési idő a láblécben és
+  `build.json`-ban.
+- **Szabályozási energia**: az entsoe-py 12.3.E értelmezése a pozíciók helyett sorban osztotta a pontokat (javítva,
+  teszttel reprodukálva); a kivezetett 17.1.E nem hiba; érthető üres állapot. MAVIR 2026-10-01-től PICASSO/MARI tag.
+- **Angol nézet**: a valós adatos bejárásban talált magyar mondatok lefordítva.
+
+- **Állapotnapló** (`status.json`): forrásonként FRESH / KEPT / INCOMPLETE / NO_DATA / ERROR, indokkal és
+  futásazonosítóval; a közzététel sikere önmagában nem frissesség.
+- **Éles füstpróba** (`scripts/smoke_live.py`, csak olvas): a 12-24 00:50 UTC-s futásban a JSON-ok épek és frissek,
+  böngészőben nincs konzolhiba, 404 vagy túlcsordulás, a fő nettó import egyezik a `data.json`-nal; az egyetlen hiba a
+  4 elérhető demófájl (a javítás a merge után lép életbe).
+- **Beépített teljesítmény összehasonlítása**: a 2024-es kőszénérték nem adódik össze a 2026-os lignittel; a
+  típusnevek magyar nézetben magyarul.
+
+### P2 (mérés helyi, éles-szerű builden, fej nélküli Chromium)
+- Ugyanazt az adatfájlt több modul egyszerre kérte: 9,98 → 7,13 MB, ismételt letöltés 0.
+- Nyelvváltás (teljes görgetés után, asztali): 1,4–1,6 mp → 1,0–1,3 mp; a maradék nagy része a ~60 000 px-es lap
+  újratördelése (javaslat: `content-visibility`, külön lépésben, mert horgonyokat és képexportot érint).
+- Képernyőn kívüli animációk szünetelnek (európai térkép hurka és ~100 CSS-animáció): a lap végén álló nézetben
+  370–420 → 22 ms/s foglaltság.
+
+## 4/b. Ellenőrzés (helyi gép, Windows 10, fej nélküli Chromium; CI nem futott)
+
+- Offline csomag (`tests/suite.txt`, offline): 101/101 rendben (2026-12-24 02:09–02:24). Az utána módosított területek
+  tesztjei (verziósor, áramlás-megőrzés, nyelv) külön, újra lefutottak.
+- Böngészős csoport: 5-ből 4 rendben; a `test_spa.py` egy ellenőrzése bukott, mert a térkép a menükattintás után a
+  képernyő alatt van, és ott a nyílhegyek most szándékosan állnak. A teszt ezután odagörget (az állítás változatlan),
+  és külön ellenőrzi a képernyőn kívüli szünetet; újrafuttatva rendben.
+- CI-mintájú csoport (13 teszt, demó tesztadattal): 12 rendben; a `browser_gridflow.py` egyszer 390 px-es világos
+  témában a gáztérkép csúszkájára várva időtúllépett. Ugyanez az eset háromszor, majd a teljes teszt (12 lépés, 1440/390/320,
+  sötét/világos) újra lefutva rendben. Az ok nincs bizonyítva (egyszeri, valószínűleg terhelésfüggő).
+- CI-mintájú nyelvi leltár angol nézetben (1440 sötét, 390 világos): két kimaradt magyar szöveget talált (nyitott végű
+  kiesés, órás adat betöltése), javítva és teszttel lefedve; a többi jelölt tulajdonnév.
+- HU→EN→HU körjárat a valós adatos, éles-szerű csomagon (c93f508), 1440 és 390 px: az URL (paraméterek, horgony) és a
+  17–18 beállított választás megmaradt, a magyar szöveg betűre azonos (7554, illetve 7237 elem), konzolhiba 0.
+- Képernyőképek megnézve: angol asztali, magyar mobil, angol 320 px (vízszintes túlcsordulás nem volt).
+
+## 5. Ismert, nyitott hiányosságok (ma nem javítva)
+- **Forrásanomália:** a 2026-12-23 00:00–05:00 órákban az ENTSO-E magyar naperőművi értéke ~51 MW (éjjel); a korábbi
+  évek éjszakai maximuma 0–5 MW. Közölt adat, nem módosítottuk, de érdemes a forrásnál ellenőrizni.
+- **DK_1 / DK_2 forgótömeg-bemenet** 2026-11-04 07:00 UTC óta hiányzik a forrásnál (PR #23).
+- **Fordítás:** a csak önálló modul-lapokon látszó lábjegyzetek (`europa.html`, `hatarok.html`), az erőműtérkép néhány
+  akadálymentes neve még magyar; a „részleges fordítás” jelzés ezért marad.
+- **Teljesítmény:** a nyelv- és témaváltás a lap mérete miatt még 0,5–1,3 mp.
+- **Energy-Charts API** erről a gépről nem érhető el; a beépített teljesítmény javítását a meglévő élő fájlon,
+  az új szabály alkalmazásával ellenőriztük.
+- A szabályozási energia 2026-09-től lehet elcsúszott a régi könyvtárhiba miatt; token nélkül nem ellenőrizhető,
+  újralekérés javasolt.
+
+## 6. Jóváhagyást igényel / merge utáni teendők
+1. Merge és Pages-telepítés (a demófájlok addig elérhetők az élő oldalon).
+2. **Kockázat:** a `preview.yml` a `development/v3-source-port` ágra pusholáskor a v2 adatokkal és demófájlokkal írja
+   felül az élő v3 oldalt. A fájlt nem módosítottam; javaslom a kikapcsolását.
+3. Célzott visszatöltés a `gyujto-history` / `hist` workflow-val: 2019 HR és RS határ, 2020 AT, 2022 UA, DK/NO/SE/IE/UA
+   árak; a kiegyenlítő energia 2026-09-01-től (a mai 14 napos frissítés nem érinti a korábbit).

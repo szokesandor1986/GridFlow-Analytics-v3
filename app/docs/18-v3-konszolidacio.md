@@ -3,6 +3,12 @@
 
 ## 0/A. Folyamatos fejlesztési napló – aktuális ellenőrzőpont
 
+### 2026-12-24 · Stabilizációs éjszaka (ág: `fix/stabilizacio-2026-12-23`, tulajdonosi ellenőrzésre vár)
+
+- **Probléma:** a [stabilizációs audit](https://github.com/szokesandor1986/GridFlow-Analytics-v3/blob/docs/stabilizacios-audit-2026-12-23/app/docs/stabilizacios-audit.md) P0–P2 pontjai: a havi történet hibás határösszegei és üres 2020-as termelése, hibás lekérésnél nulla vagy fél irány, elérhető demófájlok az élő oldalon, részórás átlag teljes óraként, angol nézetben magyar mondatok, teljesítmény.
+- **Tényleges változás:** okok, javítások, mérések és nyitott pontok: [stabilizacios-naplo-2026-12-23.md](stabilizacios-naplo-2026-12-23.md). Semmi nincs merge-elve vagy közzétéve; az adatágat nem írtam.
+- **Határ:** a javítások az élő oldalon csak merge és Pages-telepítés után hatnak; a célzott adatvisszatöltés tulajdonosi jóváhagyást igényel. Funkcióbővítés csak az ellenőrzés után.
+
 ### 2026-12-20 · 10/R.5 – Láthatóság, tárleírás, régi README jelölése, az első ütemezett futások
 
 - **Probléma:** a tulajdonos döntése: a v3 nyilvános marad, a v2 és a v1 tár privát legyen. A v3 GitHub-oldalán nem volt leírás és téma, a régi `app/README.md` v2-nek mutatta magát.
