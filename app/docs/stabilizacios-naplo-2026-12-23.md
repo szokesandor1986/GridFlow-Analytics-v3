@@ -192,3 +192,27 @@ teljességét: a fenti hibasorok a forrásoldali instabilitást mutatják.
    merge-dzsel lép érvénybe. A `docs/` történeti jegyzőkönyvei változatlanok.
 3. Célzott visszatöltés a `gyujto-history` / `hist` workflow-val: 2019 HR és RS határ, 2020 AT, 2022 UA, DK/NO/SE/IE/UA
    árak; a kiegyenlítő energia 2026-09-01-től (a mai 14 napos frissítés nem érinti a korábbit).
+
+## 7. Utólag talált hibák (2026-12-24, `fix/javitasok-2026-12-24`)
+
+**Nem euróban közölt árak €/MWh-ként (P0).** Az ENTSO-E a day-ahead árat néhány zónában saját pénznemben közli, a program
+ezt nem nézte. Bizonyíték a közzétett adaton: Ukrajna végig hrivnyában (`data.json`: átlag 8655, legfeljebb 15000 „€/MWh”;
+az „Árak Európában” hőtérképén −9661 €/MWh magyar felár), Románia 2021-06-17-ig lejben (napi ár 409,73 → 75,53), Lengyelország
+2019 novemberéig, Bulgária 2022 januárjáig (a magyar árhoz mért arány a váltáskor ugrik). Javítás: átváltást nem végzünk,
+ezek hiányzó adatok. Új lekérésnél a közölt pénznem szűr (`collector.GroupClient`), a tárolt értékeket az `eur_only.py`
+veszi ki a közzététel előtt (history.json, hist/ és a manifest lefedettsége), valamint a `history.py` kimenetéből.
+Valós `history.json`-on 144 zóna-hónap ár került ki. A többi ország eltérési árára ugyanez a szűrés került.
+A `data` ág tárolt fájljait ez **nem** írja át. Ha a merge 2026-12-31 utánra csúszik, az `eur_only.NON_EUR` ukrán
+dátumát ki kell tolni.
+
+**Frekvencia-lépés (P1).** 2026-12-23 22:55 UTC óta minden futásban a 8 perces időkorlát ölte meg, a `frequency.json`
+beragadt, a `status.json` mégis frissnek jelezte (48 órás határ). Javítás: saját időkeret (`freq.py --budget 400`),
+a részleges eredmény megmarad, a frissességi határ 3/6 óra.
+
+**Ábraletöltés az elemző oldalakon.** A vonal-, oszlop-, hő- és szórásábrákhoz SVG-letöltés került, a főoldalon belül
+megnyitott elemzésnél is, magyar és angol felirattal. A megosztás ezeken az oldalakon még nincs meg.
+
+**Nyitott, döntést igényel.** A `countries.json` lekérése minden futásban kifut a 420 s időkeretből (567 kimaradt
+lekérdezés), ezért más országokra a fogyasztás- és nap/szél előrejelzés, valamint az eltérési ár soha nem érkezik meg.
+A nagyobb időkeret több API-hívást és hosszabb közzétételi futást jelent. A külön modul-lapok (`?modul=1`, `adatok.html`)
+csak magyarul jelennek meg.

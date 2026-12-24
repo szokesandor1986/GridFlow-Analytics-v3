@@ -43,6 +43,7 @@ const pairs = [
   ["Demó állomás 87 – talajnedvesség mélységek szerint (óránként) (V/V %)","Demo station 87 – soil moisture by depth (hourly) (V/V %)"],
   ["Talajszelvény, Kőbánya. 10 cm: 25.1 V/V % nedvesség; 20 cm: nincs nedvességadat. 10 cm: 4.1 °C.","Soil profile, Kőbánya. 10 cm: 25.1 V/V % moisture; 20 cm: no moisture data. 10 cm: 4.1 °C."],
   ["3 állomásnak nincs adata a lekért időszakban: Demó állomás 01, Kötegyán, Pécs","3 stations have no data for the queried period: Demo station 01, Kötegyán, Pécs"],
+  ["1 állomásnak nincs adata a lekért időszakban: Pécs","1 station has no data for the queried period: Pécs"],
   // A.7: az Aszály modul összetett mondatai (a mérési audit az EN nézetben magyarul találta őket)
   ["Forrás: DEMO – szintetikus adat, nem valós mérés (az OVF Aszálymonitoring adatainak szerkezetét utánzó, kitalált értékek)",
     "Source: DEMO – synthetic data, not actual measurements (fabricated values following the structure of OVF drought monitoring data)"],

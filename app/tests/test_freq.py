@@ -95,4 +95,65 @@ assert not fq.deferred({"reason": "error", "fails": 2, "checked": str(TODAY)}, T
 assert fq.deferred({"reason": "error", "fails": 3, "checked": str(TODAY)}, TODAY)
 print("7 OK  hiányzó nap: félretéve, a pótlás halad, később újrapróbálva")
 
+# 8. időkeret: a lassú forrás nem viheti el a futást (a lépés 8 perces korlátja mindent eldobott), a kész napok megmaradnak
+class Clock:
+    def __init__(self):
+        self.t = 1000.0
+
+    def monotonic(self):
+        return self.t
+
+    def sleep(self, s):
+        self.t += s
+
+
+class Slow(FakeEnergyCharts):
+    def __init__(self, clock, seconds, **kw):
+        super().__init__(NOW, **kw)
+        self.clock, self.seconds, self.timeouts = clock, seconds, []
+
+    def get(self, url, params=None, headers=None, timeout=120, deadline=None):
+        self.timeouts.append(timeout)
+        self.clock.sleep(self.seconds)
+        return super().get(url, params, headers)
+
+
+real_time, fq.time = fq.time, Clock()
+o10, g10 = fq.collect(Slow(fq.time, 150), None, TODAY, fq.Throttle(gap=31), max_fetch=4, keep_days=6, budget=400)
+assert g10 == 3 and fq.time.t - 1000 <= 460, (g10, fq.time.t)          # 0-150, 150-300, 300-450; a negyedik már nem indul
+assert any("időkerete" in e for e in o10["errors"]) and not o10["unavailable"], (o10["errors"], o10["unavailable"])
+fq.time = Clock()
+slow = Slow(fq.time, 5, rate_limit_first=False)
+fq.collect(slow, None, TODAY, fq.Throttle(gap=31), max_fetch=2, keep_days=3, budget=400)
+assert all(10 <= x <= 120 for x in slow.timeouts), slow.timeouts
+
+
+class Limited(FakeEnergyCharts):
+    def get(self, url, params=None, headers=None, timeout=120, deadline=None):
+        e = RuntimeError("HTTP 429")
+        e.status_code, e.retry_after = 429, 3600
+        raise e
+
+
+fq.time = Clock()
+o11, g11 = fq.collect(Limited(NOW), json.loads(json.dumps(out)), TODAY, fq.Throttle(gap=31), max_fetch=3, keep_days=10, budget=100)
+assert g11 == 0 and fq.time.t - 1000 < 100, (g11, fq.time.t)
+assert o11["generated_utc"] == out["generated_utc"] and o11["daily"] == out["daily"] and o11["minute"] == out["minute"], \
+    "új adat nélkül a fájl nem látszhat frissnek, és semmi nem veszhet el"
+fq.time = real_time
+print("8 OK  időkeret: kész napok megmaradnak, 429 nem akasztja meg, régi adat nem látszik frissnek")
+
+# 9. részleges lekérés nem törölhet: ha a mai nap nem jön meg, a percsorozat vége nem csúszik vissza; kevesebb minta nem ír felül
+o12, _ = fq.collect(FakeEnergyCharts(NOW, empty_days=[str(TODAY)]), json.loads(json.dumps(out)), TODAY, fast, max_fetch=2, keep_days=10)
+assert o12["minute"] == out["minute"], "a csak tegnapi adat nem tolhatja vissza a percsorozatot"
+o13, _ = fq.collect(FakeEnergyCharts(NOW.replace(hour=2)), json.loads(json.dumps(out)), TODAY, fast, max_fetch=2, keep_days=10)
+assert o13["daily"][str(TODAY)] == out["daily"][str(TODAY)], "kevesebb mintás napi statisztika nem írhat felül"
+# A kitalált kliens a hosszabb sorozatban kicsit más zajt ad, ezért a megmaradást ellenőrizzük, nem az értékegyezést.
+kept = o13["minute"]
+assert kept["t0"] == out["minute"]["t0"] and kept["mean"][-1] == out["minute"]["mean"][-1], "a sorozat vége nem csúszhat vissza"
+assert all(new is not None for new, old in zip(kept["mean"], out["minute"]["mean"]) if old is not None), "perc nem veszhet el"
+late, _ = fq.collect(FakeEnergyCharts(NOW + timedelta(hours=1)), json.loads(json.dumps(out)), TODAY, fast, max_fetch=2, keep_days=10)
+assert late["minute"]["t0"] > out["minute"]["t0"] and late["minute"]["mean"][-1] is not None, "az új percek bekerülnek"
+print("9 OK  részleges és rövidebb lekérés nem töröl")
+
 print("MINDEN TESZT ÁTMENT")

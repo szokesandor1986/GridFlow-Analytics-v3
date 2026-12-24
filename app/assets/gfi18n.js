@@ -1779,6 +1779,8 @@
     "PV STRING · soros cellakapcsolás": "PV STRING · series cell connection",
     "Paraméter a területi összevetéshez": "Parameter for regional comparison",
     "Pontos mértékegységek.": "Exact units.",
+    "Csak euróban közölt ár.": "Euro prices only.",
+    "Néhány zóna az ENTSO-E-n nem euróban közli (közölte) a másnapi árat (Ukrajna; korábban Lengyelország, Románia és Bulgária). Átváltást nem végzünk: ezek az értékek hiányzó adatok.": "Some zones publish (or published) the day-ahead price on ENTSO-E in a currency other than the euro (Ukraine; formerly Poland, Romania and Bulgaria). We do not convert currencies: these values are treated as missing.",
     "Publikációk": "Publications",
     "Párosítás.": "Matching.",
     "REAKTORTARTÁLY": "REACTOR PRESSURE VESSEL",
@@ -2821,7 +2823,7 @@
     [/^(.+) \(a gyűjtéskor (\d+) perce\) ·$/, (m,d,n) => anyDate(d) + " (" + n + " minutes old at collection) ·"],
     [/^(\d+) állomás szerepel az OVF állomáslistájában, (\d+) látszik a térképen \(érvényes koordinátával\), ennyien ad friss adatot:$/, "$1 stations on the OVF station list, $2 mapped (valid coordinates), reporting current data:"],
     [/^\. A „friss” határ az évszakhoz igazodik: nyáron (\d+), télen (\d+) óra, mert a telemetria nyáron (\d+), télen (\d+) óránként küld\.$/, ". The freshness threshold follows the season: $1 hours in summer, $2 in winter, as telemetry reports every $3 hours in summer and every $4 hours in winter."],
-    [/^(\d+) állomásnak nincs adata a lekért időszakban: (.+)$/, (m,n,list) => n + " stations have no data for the queried period: " + list.split(", ").map(stationLabel).join(", ")],
+    [/^(\d+) állomásnak nincs adata a lekért időszakban: (.+)$/, (m,n,list) => n + (n === "1" ? " station has" : " stations have") + " no data for the queried period: " + list.split(", ").map(stationLabel).join(", ")],
     [/^Frissítve \(gyűjtés ideje\): (.+) · Forrás: OVF Aszálymonitoring API · a minőség az OVF közlése szerint tájékoztató \(az adatsorok egy része még nem feldolgozott\)\. A hiányzó érték nem nulla\.$/, (m,d) => "Updated (collection time): " + anyDate(d) + " · Source: OVF Aszálymonitoring API · OVF reports that quality is indicative (some series have not yet been processed). Missing values are not zero."],
     [/^· utolsó mérés: (.+) ·$/, (m,d) => "· latest observation: " + anyDate(d) + " ·"],
     [/^Lefedettség \(napok, amelyekre van érték\): (.+?)\.(?: (A talajparaméterek, a hőmérséklet és a csapadék napi értékét a gyűjtés az óraadatból számolja .+))?$/,
@@ -3120,6 +3122,9 @@
     });
     observer.observe(document.body, options);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  // A külön oldalakon a fejlécet (benne a nyelvváltót) a gf.js csak a DOMContentLoaded-kor rakja össze: a halasztott
+  // szkript ekkor még előtte fut, ezért gomb nélkül nem indulhat el.
+  if (document.readyState === "loading" || (document.readyState === "interactive" && !document.getElementById("gfLangBtn")))
+    document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
 })();

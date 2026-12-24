@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 BASE = "https://szokesandor1986.github.io/GridFlow-Analytics-v3/"
 # fájl -> legfeljebb ennyi órás lehet (a gyűjtés üteméhez mért, tűréssel)
 MAX_AGE_H = {"data.json": 3, "engineer.json": 3, "europe.json": 6, "countries.json": 8, "history.json": 48,
-             "hist/manifest.json": 48, "weather.json": 6, "gas.json": 48, "frequency.json": 48}
+             "hist/manifest.json": 48, "weather.json": 6, "gas.json": 48, "frequency.json": 6}
 DEMO_PATHS = ("demo-data.json", "demo-history.json", "demo-frequency.json", "demo-hist/manifest.json")
 
 

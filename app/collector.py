@@ -20,6 +20,7 @@ Egy-egy határ vagy zóna hibája nem állítja le a futást: a hiba bekerül a 
 """
 import argparse
 import collections
+import inspect
 import json
 import os
 import sys
@@ -33,6 +34,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # a tesztek -I módban, fájlból töltik be
 import entsoe_fixes  # noqa: E402
+import eur_only  # noqa: E402
 import freshness  # noqa: E402
 from hourly import full_hour_mean  # noqa: E402
 from production_types import HYDRO, LEGACY_HYDRO, CONFLICT_ATTR, normalize_hydro_aliases, conflicts_of, mask_conflict_hours  # noqa: E402
@@ -186,11 +188,21 @@ class GroupClient:
             raise EntsoeStopped(self.stopped)
         if self._throttle:
             self._throttle.wait()
+        # A day-ahead árat néhány zóna nem euróban közli (pl. UA hrivnyában): a könyvtártól a pénznemet is kérjük.
+        eur = name == "query_day_ahead_prices" and "include_currency" in inspect.signature(fn).parameters
         try:
-            res = fn(*combo, *rest, **k)
+            res = fn(*combo, *rest, **(dict(k, include_currency=True) if eur else k))
         except Exception as exc:  # noqa: BLE001  (hibát nem tárolunk, az újrapróbálkozás friss lekérdezés legyen)
             self._note_failure(exc)
             raise
+        if eur:
+            res, dropped = eur_only.euro_series(res)
+            if dropped:
+                print(f"  ár {combo[0]}: nem euróban közölt árak kihagyva ({', '.join(dropped)})", flush=True)
+            if not res.notna().any():
+                from entsoe.exceptions import NoMatchingDataError
+                self._note_failure(NoMatchingDataError())             # a kiszolgáló válaszolt, euróban nincs adat
+                raise NoMatchingDataError()
         with self._lock:
             self._memo[key] = res
             self._fails = 0
@@ -974,7 +986,7 @@ def collect_engineer(client, now=None, hours=48, main=None, budget_s=240, worker
     # ---- rendszeregyensúly
     imbalance = {"long": None, "short": None, "volume": None}
     ip = A("eltérési ár", lambda: client.query_imbalance_prices(HOME, start=start, end=end))
-    if ip is not None:
+    if ip is not None and not ip.empty:                                  # üres: nem euróban közölt ár (entsoe_fixes)
         cols = {str(c).lower(): c for c in ip.columns}
         lc = next((v for k, v in cols.items() if "long" in k), None)
         sc = next((v for k, v in cols.items() if "short" in k), None)
@@ -1253,7 +1265,7 @@ def collect_countries(client, now=None, hours=168, budget_s=240, workers=8, zone
             rec["net_import_mw"] = to_list(net)
             rec["net_borders"] = [have_b, nb_total]
         ip = B.get(f"eltérési ár {z}")
-        if ip is not None:
+        if ip is not None and not ip.empty:
             cols = {str(c).lower(): c for c in ip.columns}
             lc = next((v for k, v in cols.items() if "long" in k), None)
             sc = next((v for k, v in cols.items() if "short" in k), None)

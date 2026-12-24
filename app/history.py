@@ -38,6 +38,7 @@ import numpy as np
 import pandas as pd
 
 import collector as col
+import eur_only
 from collector import HOME, NEIGHBOURS, Batch, flatten_types, hourly_mean
 from production_types import HYDRO, LEGACY_HYDRO, CONFLICT_ATTR, conflicts_of, normalize_hydro_aliases, mask_conflict_hours
 import hist_store as hs
@@ -347,7 +348,11 @@ def snapshot(hist, now, errors, missing=()):
 
 def sanitize_month(key, rec):
     """Közzétehető havi rekord. A nettó import csak az akkor üzemelő összes határ ismeretében érvényes (a régebbi rekordokban
-    részösszeg is szerepelhetett), és csak a mindkét irányból számolt ("border_ok") határértékekből."""
+    részösszeg is szerepelhetett), és csak a mindkét irányból számolt ("border_ok") határértékekből. A nem euróban közölt,
+    korábban eltárolt zónaár nem kerülhet tovább (eur_only.py)."""
+    if rec and rec.get("z"):
+        rec = dict(rec, z={zone: dict(v) for zone, v in rec["z"].items()})
+        eur_only.scrub_history({"months": {key: rec}})
     if not rec or rec.get("imp_gwh") is None:
         return rec
     border = rec.get("border") or {}

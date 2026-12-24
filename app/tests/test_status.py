@@ -95,6 +95,8 @@ with tempfile.TemporaryDirectory() as d:
     w(d, "data.json", {"generated_utc": iso(NOW), "prices": {"ts": hours, "zones": {"HU": arr(n - 1)}}, "held": {"AT export": {"hours": 2}}, "errors": []})
     w(d, "engineer.json", ok)
     check(status.build(d, NOW, None, None)["sources"]["flows_physical"]["state"] == "KEPT", "megőrzött áramlásérték: KEPT")
+    w(d, "frequency.json", {"generated_utc": iso(NOW - timedelta(hours=9)), "minute": {"t0": iso(NOW - timedelta(hours=10)), "step": 60, "mean": [50.0] * 60}})
+    check(status.build(d, NOW, None, None)["sources"]["frequency"]["state"] == "KEPT", "9 órája nem frissült frekvenciafájl: KEPT, nem FRESH")
     # a kimenetben nincs kulcs/token jellegű szöveg
     check("securityToken" not in json.dumps(o) and "Bearer" not in json.dumps(o), "a kimenet nem tartalmaz kulcsot")
 print("\ntest_status: %d ellenőrzés OK" % N)
