@@ -147,3 +147,5 @@ html{scroll-padding-top:calc(var(--nav-h,72px) + 8px)}
 #rendszerallapot{padding-top:28px}
 /* Az áttekintés helye a betöltés alatt is foglalt: a lejjebb lévő fejezetek nem látszanak be, majd ugranak el, amikor a tartalom megérkezik. */
 #most>#nowHost{min-height:100vh}
+/* a betöltés-felirat margója ne tolja le az egész tartalmat (margó-összevonás), mert eltűnésekor visszaugrana */
+#most>#nowHost>p.hint{margin:0;padding:14px 2px}

@@ -99,6 +99,9 @@ def main():
     print("%-24s %8s %8s %8s %8s" % ("valtozat (median/%d)" % RUNS, "FCP ms", "LCP ms", "DCL ms", "CLS"))
     for name, r in results.items():
         print("%-24s %8.0f %8.0f %8.0f %8.3f" % (name, r["fcp"], r["lcp"], r["dcl"], r["cls"]))
+    if os.environ.get("GITHUB_ACTIONS"):   # a számok a futás összefoglalójában is látszanak, napló megnyitása nélkül
+        print("::notice title=Betöltés mérése (mobil, lassított)::" + "%0A".join(
+            "%s: FCP %.0f ms, LCP %.0f ms, DCL %.0f ms, CLS %.3f" % (name, r["fcp"], r["lcp"], r["dcl"], r["cls"]) for name, r in results.items()))
     old_r, new_r = results["regi (head, blokkolo)"], results["uj (torzs vege)"]
     if new_r["cls"] > old_r["cls"] + 0.1:
         failures.append("a CLS romlott: %.3f -> %.3f" % (old_r["cls"], new_r["cls"]))
