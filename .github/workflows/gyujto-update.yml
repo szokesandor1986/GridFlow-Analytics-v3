@@ -236,6 +236,11 @@ jobs:
           [ -f dist/status.json ] || curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "$base/status.json" -o dist/status.json || rm -f dist/status.json
           python status.py --dir dist
 
+      # Keresőoptimalizálás a kész csomagon: canonical, közösségi előnézet, robots.txt, sitemap.xml (demó és belső oldal nélkül).
+      # Hiba esetén a közzététel kimarad, az élő oldal marad.
+      - name: SEO (canonical, OG, robots, sitemap)
+        run: python scripts/seo.py dist
+
       # Utolsó kapu a közzététel előtt: nincs demófájl és demóadat, az adatfájlok olvashatók, a lábléc a valós build-azonosítót
       # és az adatcsomagok készítési idejét mutatja (build.json). Hiba esetén a közzététel kimarad, az élő oldal marad.
       - name: Közzététel előtti ellenőrzés és build-azonosító

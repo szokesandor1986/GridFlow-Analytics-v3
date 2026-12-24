@@ -15,6 +15,7 @@
 offline   tests/test_collector.py
 offline   tests/test_freq.py
 offline   tests/test_energycharts.py
+offline   tests/test_seo.py
 offline   tests/test_due_workflows.py
 offline   tests/test_hupx.py
 offline   tests/test_ovf.py
