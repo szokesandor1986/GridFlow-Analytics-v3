@@ -121,10 +121,25 @@
   // Az adatfájlok feltételes kéréssel (ETag / Last-Modified) frissülnek: ha nem változtak, 304 jön, nem a teljes fájl.
   // A ritkán változó statikus fájlok (térképgeometria) a böngésző gyorsítótárát használják.
   var pending = 0, seen = false;
+  // Ugyanazt a fájlt több modul is kéri a betöltéskor (data.json, engineer.json, frequency.json, gas.json): egy letöltés
+  // szövegét 60 másodpercig megosztjuk, és mindenki saját példányt értelmez belőle (a módosítás nem hat a többire).
+  var shared = {};
+  function fetchText(url, opt) {
+    var load = function () {
+      return fetch(url, { cache: opt && opt.static ? "default" : "no-cache", signal: opt?.signal })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+    };
+    if (opt && opt.signal) return load();                       // a saját megszakítás nem érintheti a többi kérőt
+    var hit = shared[url];
+    if (hit && Date.now() - hit.at < 60000) return hit.text;
+    var entry = shared[url] = { at: Date.now(), text: load() };
+    entry.text.catch(function () { if (shared[url] === entry) delete shared[url]; });   // a hibát nem tároljuk
+    return entry.text;
+  }
   GF.getJson = function (url, opt) {
     pending++; seen = true;
-    return fetch(url, { cache: opt && opt.static ? "default" : "no-cache", signal: opt?.signal })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    return fetchText(url, opt)
+      .then(function (t) { return JSON.parse(t); })
       .then(function (j) { done(); return GF.sanitizePrices(j); }, function (e) { done(); throw e; });
   };
   // Nem euróban közölt day-ahead árak. Az ENTSO-E az ukrán árat hrivnyában (UAH) adja (a felső korlát 15 000 UAH/MWh),
@@ -166,7 +181,13 @@
   }
   var tz = "Europe/Budapest";
   var fStamp = GF.dateFormatter( { timeZone: tz, year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
-  GF.nf = function (v, d) { if (v == null || Number.isNaN(v)) return "–"; return new Intl.NumberFormat(window.GFI18n?.locale() || "hu-HU", { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }).format(v).replace(/^-/, "−"); };
+  var nfCache = {};                      // a formázó létrehozása drága, egy betöltés több ezer számot ír ki
+  GF.nf = function (v, d) {
+    if (v == null || Number.isNaN(v)) return "–";
+    var loc = window.GFI18n?.locale() || "hu-HU", key = loc + "|" + d;
+    var f = nfCache[key] || (nfCache[key] = new Intl.NumberFormat(loc, { minimumFractionDigits: d || 0, maximumFractionDigits: d == null ? 2 : d }));
+    return f.format(v).replace(/^-/, "−");
+  };
   // Adatminőségi címke. Egyetlen nyelv van (assets/gfquality.js): mért, számított, becsült, előrejelzett, hiányzik.
   // A régi „végleges / előzetes” nem külön minőségi osztály, hanem az ENTSO-E mért adat revíziós állapota: a MÉRT címke mellett
   // kis szóként jelenik meg („MÉRT · végleges”). A régi kulcsok (final, prelim, calc, est, miss) továbbra is használhatók.

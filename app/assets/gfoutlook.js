@@ -128,14 +128,19 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function loc() { return tr("hu-HU", "en-GB"); }
   function fmt(v, d) { return v == null ? tr("nincs adat", "no data") : new Intl.NumberFormat(loc(), { maximumFractionDigits: d || 0 }).format(v); }
+  var FORMATS = {};                  // egy grafikon ezernyi feliratot kér: a formázót nyelvenként egyszer hozzuk létre
+  function formatted(key, o, t) {
+    var k = loc() + "|" + key, f = FORMATS[k] || (FORMATS[k] = new Intl.DateTimeFormat(loc(), o));
+    return f.format(new Date(t));
+  }
   function when(t, withHour) {
     var o = { timeZone: TZ, month: "short", day: "numeric" };
     if (withHour) { o.hour = "2-digit"; o.minute = "2-digit"; o.hourCycle = "h23"; }
-    return new Intl.DateTimeFormat(loc(), o).format(new Date(t));
+    return formatted(withHour ? "dh" : "d", o, t);
   }
-  function hhmm(t) { return new Intl.DateTimeFormat(loc(), { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(t)); }
-  function monthName(t) { return new Intl.DateTimeFormat(loc(), { timeZone: TZ, month: "short" }).format(new Date(t)); }
-  function weekday(t) { return new Intl.DateTimeFormat(loc(), { timeZone: TZ, weekday: "short" }).format(new Date(t)); }
+  function hhmm(t) { return formatted("hm", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }, t); }
+  function monthName(t) { return formatted("m", { timeZone: TZ, month: "short" }, t); }
+  function weekday(t) { return formatted("w", { timeZone: TZ, weekday: "short" }, t); }
   /* Az időszak vége (a nyári/téli időszámítás miatt déli órából számolva, hogy a nap ne csússzon). */
   function periodEnd(t, days) { return t + 12 * HOUR + (days - 1) * DAY; }
 

@@ -2964,13 +2964,25 @@
       [/^(.+) \(számított, OVF\)$/, "$1 (calculated, OVF)"],
     );
   }
-  const known = (k) => Object.hasOwn(en, k) || patterns.some(([p]) => p.test(k));
-  const t = (key) => {
-    if (lang !== "en") return key;
-    if (Object.hasOwn(en, key)) return en[key];
-    for (const [p, v] of patterns) if (p.test(key)) return key.replace(p, v);
-    return key;
+  // A szövegcsomópontok ezrei ismétlődnek, a minták száma pedig több száz: az eredményt karakterláncra megjegyezzük.
+  const cache = new Map();
+  const lookup = (key) => {
+    let hit = cache.get(key);
+    if (hit === undefined) {
+      hit = Object.hasOwn(en, key) ? en[key] : null;
+      if (hit === null)
+        for (const [p, v] of patterns)
+          if (p.test(key)) {
+            hit = key.replace(p, v);
+            break;
+          }
+      if (cache.size >= 5000) cache.clear();
+      cache.set(key, hit);
+    }
+    return hit;
   };
+  const known = (k) => lookup(k) !== null;
+  const t = (key) => (lang !== "en" ? key : (lookup(key) ?? key));
   const locale = () => (lang === "en" ? "en-GB" : "hu-HU");
   function translate(root) {
     if (!root) return;
