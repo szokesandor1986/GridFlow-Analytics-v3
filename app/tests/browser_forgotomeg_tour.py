@@ -25,8 +25,14 @@ def open_page(browser, base, width, theme, motion):
     page.wait_for_selector("#forgotomeg #tourHost .tr", timeout=30000)
     if page.locator("html").get_attribute("data-theme") != theme:
         page.locator("#themeBtn").click()
+        drained(page)
     assert page.locator("html").get_attribute("data-theme") == theme
     return ctx, page, errors
+
+
+def drained(page):
+    # téma- és nyelvváltás után a képernyő alatti ábrák egyenként rajzolódnak újra (GF.redraw): ezt megvárjuk
+    page.wait_for_function("() => !window.GF || !GF.pending || !GF.pending()")
 
 
 def num(text):
@@ -95,6 +101,7 @@ def verify(browser, base, width, theme, motion, output):
             tr.screenshot(path=output / f"forgo-tomeg-vezetett-{tag}-lepes{i + 1}.png", animations="disabled")
     # angol: nincs magyar maradék, tizedespont
     page.evaluate("GFI18n.set('en')")
+    drained(page)
     page.wait_for_function("document.querySelector('#forgotomeg #tourHost .tr-kick') && /Balance|Rotating|Loss|first|Inverter|Frequency|Control|data/i.test(document.querySelector('#forgotomeg #tourHost .tr-kick').innerText)")
     for i in range(n):
         tr.locator(".tr-dot").nth(i).click()
@@ -105,6 +112,7 @@ def verify(browser, base, width, theme, motion, output):
     assert re.search(r"RoCoF = −\d\.\d{3} Hz/s", tr.locator('[data-k="calc"]').inner_text()), tr.locator('[data-k="calc"]').inner_text()
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), "oldal-túlcsordulás (EN)"
     page.evaluate("GFI18n.set('hu')")
+    drained(page)
     page.wait_for_function("/Egyensúly|Forgó|Kiesés|Az első|Inverteres|Frekvencia|Szabályozás|Mit mutat/.test(document.querySelector('#forgotomeg #tourHost .tr-kick').innerText)")
     assert not errors, errors
     ctx.close()
@@ -154,12 +162,14 @@ def verify_charts(browser, base, width, theme, output):
             card.scroll_into_view_if_needed()
             card.screenshot(path=str(output / f"forgo-tomeg-{name}-{tag}.png"), animations="disabled")
     page.evaluate("GFI18n.set('en')")
+    drained(page)
     page.wait_for_function("/Latest valid hour/.test(document.querySelector('#forgotomeg #chEK').innerText)")
     for sel in ("#cAnim", "#cCompare", "#cSupport", "#cE", "#cRoc", "#cInv", "#cMix"):
         txt = root.locator(sel).inner_text()
         hun = [w for w in hungarian(txt) if w.strip(".,;:()·") not in ("GWs",)]
         assert not hun, (sel, hun[:8])
     page.evaluate("GFI18n.set('hu')")
+    drained(page)
     assert not errors, errors
     ctx.close()
     print(f"OK {tag} · Forgó tömeg grafikák: frekvenciaábrák (GFFreq), mérőszám-csíkok, technológia-kártyák, kurzor, HU/EN", flush=True)
