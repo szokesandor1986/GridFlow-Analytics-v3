@@ -59,6 +59,7 @@
     { href: "europa.html", t: "Európai piac" }
   ];
   GF.SLOGAN = "Safety first. Power always.";
+  GF.TAGLINE = "European Energy Intelligence";
   GF.menu = MENU;
   function shell() {
     var body = document.body, main = document.querySelector("main"); if (!main || body.querySelector("header.site")) return;
@@ -67,10 +68,9 @@
     var items = MENU.map(function (m) {
       return '<li><a href="' + root + m.href + '"' + (m.id === sec ? ' aria-current="' + (page && page !== m.href ? "true" : "page") + '"' : "") + ">" + GF.esc(m.t) + "</a></li>";
     }).join("");
-    h.innerHTML = '<div class="gfbar"><a class="brand" href="' + root + 'index.html" aria-label="GridFlow Analytics – kezdőlap">' +
-      '<svg class="logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="7" fill="none" stroke="currentColor" stroke-width="2"/>' +
-      '<path d="M5 20h6l3-9 4 13 3-8h6" fill="none" stroke="var(--turq)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '<span class="bt"><span class="bn">GridFlow Analytics</span><span class="bs">' + GF.SLOGAN + "</span></span></a>" +
+    h.innerHTML = '<div class="gfbar"><a class="brand" href="' + root + 'index.html" aria-label="EuroPhase – kezdőlap">' +
+      '<img class="logo" src="' + root + 'assets/europhase-icon.svg" width="30" height="30" alt="">' +
+      '<span class="bt"><span class="bn">Euro<i>Phase</i></span><span class="bs">' + GF.TAGLINE + "</span></span></a>" +
       '<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="gf-menu">Menü</button>' +
       '<nav class="mainnav" id="gf-menu" aria-label="Főmenü"><ul>' + items + "</ul></nav><span class=\"gftools\"></span></div>";
     body.insertBefore(h, main);
@@ -99,7 +99,7 @@
     }
     if (!body.querySelector("footer.site")) {
       var f = document.createElement("footer"); f.className = "site";
-      f.innerHTML = '<div class="gfin"><p><b>GridFlow Analytics</b> – független, nem hivatalos, nem kereskedelmi elemzések a magyar villamosenergia-rendszerről. <i>' + GF.SLOGAN + "</i></p>" +
+      f.innerHTML = '<div class="gfin"><p><b>EuroPhase</b> – független, nem hivatalos, nem kereskedelmi elemzések a magyar villamosenergia-rendszerről. <i>' + GF.SLOGAN + "</i></p>" +
         '<p><a href="' + root + 'rolunk.html">Rólunk</a> · <a href="' + root + 'modszertan.html">Módszertan és adatforrások</a></p>' +
         '<p>Adatforrások: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ és ALSI, ENTSOG, HUPX, Országos Vízügyi Főigazgatóság (OVF) Aszálymonitoring, Global Power Plant Database (WRI, CC BY 4.0), JRC Hydropower database (CC BY 4.0). Az adatok tájékoztató jellegűek, nem valós idejűek; a minőségi címkék és a számítások leírása: <a href="' + root + 'modszertan.html">Módszertan</a>.</p></div>';
       body.appendChild(f);
@@ -208,7 +208,7 @@
   var KIND = { final: ["measured", "final"], prelim: ["measured", "prelim"], calc: ["calculated"], est: ["estimated"], miss: ["missing"],
                measured: ["measured"], calculated: ["calculated"], estimated: ["estimated"], forecast: ["forecast"], missing: ["missing"] };
   var REV = {
-    final: ["végleges", "Az ENTSO-E közlése, 90 napnál régebbi: a GridFlow konvenciója szerint végleges (az ENTSO-E nem jelöli a véglegességet)."],
+    final: ["végleges", "Az ENTSO-E közlése, 90 napnál régebbi: az EuroPhase konvenciója szerint végleges (az ENTSO-E nem jelöli a véglegességet)."],
     prelim: ["előzetes", "Az ENTSO-E közlése az utolsó 90 napból: később még módosulhat, ezért a belőle számolt értékek is változhatnak."]
   };
   // Címke. plain=true: nem hivatkozás (másik hivatkozáson, pl. kártyán belül nem lehet beágyazott link).

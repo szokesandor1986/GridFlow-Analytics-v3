@@ -1,8 +1,10 @@
-# GridFlow Analytics v3
+# EuroPhase – European Energy Intelligence
+
+![EuroPhase – European Energy Intelligence](app/assets/europhase-banner.jpg)
 
 **Live site:** <https://szokesandor1986.github.io/GridFlow-Analytics-v3/>
 
-GridFlow Analytics is an independent, non-commercial engineering dashboard for the Hungarian electricity system (the power system of Hungary and its seven physical borders). It shows what the system is doing now, how it got there, and how it compares with its neighbours, in Hungarian and English, for engineers, researchers and interested non-specialists.
+EuroPhase is an independent, non-commercial engineering dashboard for the Hungarian electricity system (the power system of Hungary and its seven physical borders). It shows what the system is doing now, how it got there, and how it compares with its neighbours, in Hungarian and English, for engineers, researchers and interested non-specialists.
 
 The site is a static single page. Data is collected on a schedule by GitHub Actions, stored on the `data` branch and published to GitHub Pages. The browser only reads finished files: it holds no secrets and calls no third-party API.
 

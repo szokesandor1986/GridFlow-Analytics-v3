@@ -1,4 +1,6 @@
-# GridFlow Analytics v3
+# EuroPhase (tárhely: GridFlow-Analytics-v3)
+
+**Márkanév (tulajdonosi döntés, 2026-12-24): EuroPhase – European Energy Intelligence.** Minden látogatói felületen ezt használd (magyar névelő: „az EuroPhase”), a logó: `app/assets/europhase-icon.svg`. A tárhely neve, a Pages-cím, a User-Agent szövegek és a belső azonosítók (GF*, tesztfájlnevek) egyelőre a régi nevet viselik; a „GridFlow” nevet új feliratba ne írd vissza.
 
 Az alkalmazás az `app/` könyvtárban van. Az [app/AGENTS.md](app/AGENTS.md) tartalmazza a termékkoncepciót, a műszaki és adatminőségi szabályokat. A [PROGRESS.md](PROGRESS.md) az átvezetés és az ellenőrzések kiindulópontja.
 

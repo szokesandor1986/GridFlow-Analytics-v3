@@ -28,7 +28,7 @@ ok(c.includes("Készítő") && c.includes('id="h-keszito"'), "magyar kártya");
 en.config.linkedin = hu.config.linkedin;
 const fe = en.html("footer"), ce = en.html("card");
 ok(fe.includes("Created by") && fe.includes("electrical engineer") && fe.includes("About us") && fe.includes("Methodology and data sources"), "angol lábléc-blokk");
-ok(ce.includes("Creator") && ce.includes("Creator of GridFlow Analytics"), "angol kártya");
+ok(ce.includes("Creator") && ce.includes("Creator of EuroPhase"), "angol kártya");
 ok(!/Készít|villamosm/.test(fe + ce), "az angol blokkban nincs magyar szöveg (a név kivételével)");
 hu.config.name = '<img src=x onerror=alert(1)>';
 ok(!hu.html("footer").includes("<img"), "a név HTML-escape-elve");

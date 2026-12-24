@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hogyan változott a magyar villamosenergia-termelés összetétele 2020 és 2026 között? – GridFlow Analytics</title>
-<link rel="icon" href="data:,">
+<title>Hogyan változott a magyar villamosenergia-termelés összetétele 2020 és 2026 között? – EuroPhase</title>
+<link rel="icon" type="image/svg+xml" href="../assets/europhase-icon.svg">
 <meta name="description" content="A magyar villamosenergia-termelés szerkezetének változása 2020 és 2026 között technológiánként, ENTSO-E adatból.">
 <link rel="stylesheet" href="../assets/gf.css">
 <link rel="stylesheet" href="../assets/gfshare.css">
@@ -103,7 +103,7 @@
       T('<p class="an-note">A jelentett termelés nem a teljes hazai termelés: a rendszerirányítói jelentésben nem szereplő, háztartási méretű kiserőművek (HMKE) és kisebb, elosztói hálózatra kapcsolt egységek termelése nincs benne, ezért a napenergia valós részaránya nagyobb lehet a kimutatottnál.</p>', "<p class=\"an-note\">Reported generation is not total domestic generation: household-scale plants and smaller units connected to the distribution grid that are not in the system operator's reports are not included, so the real share of solar may be higher than shown.</p>"));
     $("body").innerHTML = body;
     src([
-      T("ENTSO-E Transparency Platform: tény termelés típusonként (A75), a GridFlow havi összesítésében (history.json). Mért adat; a havi GWh érték számított (átlagteljesítmény × a hónap órái).", "ENTSO-E Transparency Platform: actual generation by type (A75), in GridFlow's monthly aggregation (history.json). Measured data; the monthly GWh value is calculated (average power × hours of the month)."),
+      T("ENTSO-E Transparency Platform: tény termelés típusonként (A75), az EuroPhase havi összesítésében (history.json). Mért adat; a havi GWh érték számított (átlagteljesítmény × a hónap órái).", "ENTSO-E Transparency Platform: actual generation by type (A75), in EuroPhase's monthly aggregation (history.json). Measured data; the monthly GWh value is calculated (average power × hours of the month)."),
       T("Nyolc csoport: atom, földgáz, szén és lignit, napenergia, szél, biomassza, víz, egyéb. A részarány a nyolc csoport összegéhez viszonyít; ha egy hónapból bármelyik csoport hiányzik, a hónap kimarad az összegből (hiányzó érték nem nulla).", "Eight groups: nuclear, natural gas, coal and lignite, solar, wind, biomass, hydro, other. Shares are relative to the sum of the eight groups; if any group is missing for a month, the month is left out of the total (a missing value is not zero)."),
       T("A vizsgált időszak 2020-tól indul: a 2019-es adatból a napenergia több hónapra hiányzik.", "The period starts in 2020: solar is missing for several months in the 2019 data."),
       T("A ", "") + (last.complete ? T("legutóbbi év teljes", "The latest year is complete") : last.y + T(" nem teljes év: csak a lezárt hónapok szerepelnek, és a teljes évekkel csak az azonos időszak összevetése hasonlítható", " is not a full year: only closed months are included, and it can be compared with full years only over the same period")) + T(". Adatok állása: ", ". Data through: ") + A.monthLong(through) + ".",

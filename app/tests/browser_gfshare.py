@@ -49,7 +49,7 @@ def run(browser, base, width, theme, lang, sec):
     with page.expect_download() as dl:
         page.locator('[data-act="dl"]').click()
     d = dl.value
-    check(d.suggested_filename.startswith(f"gridflow-{sec}-") and d.suggested_filename.endswith(".png"), f"{tag}: a letöltött fájl neve {d.suggested_filename}")
+    check(d.suggested_filename.startswith(f"europhase-{sec}-") and d.suggested_filename.endswith(".png"), f"{tag}: a letöltött fájl neve {d.suggested_filename}")
     with open(d.path(), "rb") as f:
         head = f.read(8)
     check(head == b"\x89PNG\r\n\x1a\n", f"{tag}: a letöltés valódi PNG")
@@ -58,10 +58,10 @@ def run(browser, base, width, theme, lang, sec):
     with page.expect_download() as sdl:
         page.locator('[data-act="svg"]').click()
     sd = sdl.value
-    check(sd.suggested_filename.startswith(f"gridflow-{sec}-") and sd.suggested_filename.endswith(".svg"), f"{tag}: az SVG neve {sd.suggested_filename}")
+    check(sd.suggested_filename.startswith(f"europhase-{sec}-") and sd.suggested_filename.endswith(".svg"), f"{tag}: az SVG neve {sd.suggested_filename}")
     with open(sd.path(), encoding="utf-8") as f:
         svgtxt = f.read()
-    check(svgtxt.startswith("<?xml") and f'viewBox="0 0 {want[0]} {want[1]}"' in svgtxt and "Szőke Sándor" in svgtxt and "GridFlow Analytics" in svgtxt, f"{tag}: az SVG tartalmazza a méretet, az arculatot és a készítőt")
+    check(svgtxt.startswith("<?xml") and f'viewBox="0 0 {want[0]} {want[1]}"' in svgtxt and "Szőke Sándor" in svgtxt and ">EuroPhase<" in svgtxt, f"{tag}: az SVG tartalmazza a méretet, az arculatot és a készítőt")
     sv = page.evaluate("""(t)=>new Promise(res=>{const i=new Image();i.onload=()=>res([i.naturalWidth,i.naturalHeight]);i.onerror=()=>res(null);i.src=URL.createObjectURL(new Blob([t],{type:'image/svg+xml'}))})""", svgtxt)
     check(sv == want, f"{tag}: az SVG képként betölthető és {want} méretű ({sv})")
     if tag.startswith("1440px dark"):
@@ -130,7 +130,7 @@ def run_analysis(browser, base, width, lang, name, inline):
         page.locator('[data-act="svg"]').click()
     with open(sdl.value.path(), encoding="utf-8") as f:
         svgtxt = f.read()
-    check(sdl.value.suggested_filename.startswith(f"gridflow-elemzes-{name}-") and all(x in svgtxt for x in period) and "DEMO" in svgtxt,
+    check(sdl.value.suggested_filename.startswith(f"europhase-elemzes-{name}-") and all(x in svgtxt for x in period) and "DEMO" in svgtxt,
           f"{tag}: az SVG lábléce is viszi az időszakot és a demójelölést")
     page.keyboard.press("Escape")
     check(page.locator(".gfsh").count() == 0, f"{tag}: az Esc bezárja a párbeszédablakot")
