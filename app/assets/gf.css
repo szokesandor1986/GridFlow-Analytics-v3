@@ -860,5 +860,6 @@ small,sub{font-size:max(.83em,11.5px)}
 .sk-bar{rx:2}
 .sk-mid{fill:var(--ink2);opacity:.5}
 .sk-midt{fill:var(--ink2);font:700 12px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.03em}
+.sk-narrow .sk-t{font-size:20px}.sk-narrow .sk-midt{font-size:17px}
 .sk-node{cursor:default;outline:none}.sk-node:focus-visible .sk-bar{stroke:var(--ink);stroke-width:2}
 .sk-node:hover .sk-t,.sk-node:focus .sk-t{text-decoration:underline}
