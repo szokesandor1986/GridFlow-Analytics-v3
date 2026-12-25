@@ -2,6 +2,11 @@
 
 > **2026-12-24 · Tulajdonosi döntés:** a GridFlow v2 különálló, kikapcsolt projekt; a v3 semmit nem olvas belőle és nem függ tőle (a v2-t érintő workflow-k kivezetve, `app/tests/test_no_v2.py` őrzi). Az alábbi bejegyzések az akkori állapotot rögzítik, a bennük szereplő v2-hivatkozások csak történeti jegyzetek.
 
+2026. december 25. (éjszakai program) · külön ágak, mainbe nem olvasztva
+
+- EuroPhase – pull requestek: #66 közzétételi biztonság, #67 SEO, #68 angol nézet, #69 betöltés, #70 mobil, #71 havi földgázmérleg (Eurostat), #72 kapcsolt termelés kalkulátor, #73 átadás és specifikációk, #74 akadálymentes elnevezések.
+- Részletek, mérés, nyitott pontok és döntési lista: [app/docs/atadas-2026-12-25.md](app/docs/atadas-2026-12-25.md).
+
 2026. december 13. · `development/v3-source-port`
 
 - A v3 saját alkalmazásforrása az `app/` könyvtárban van. A [vizuális alap](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/70adae1715ba5f4c1f918efcdc614414568e809e) után külön commitban kerültek be a historikus számítási javítások, majd a [v2 integrációs állapot](https://github.com/szokesandor1986/GridFlow-Analytics-v2/tree/b542ddac207c2da7dfac60b26aa0c5fd46cfc642) mérnöki és kétnyelvű fejlesztései.
