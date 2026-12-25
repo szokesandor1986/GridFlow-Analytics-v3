@@ -4,7 +4,7 @@
 
 2026. december 25. (éjszakai program) · külön ágak, mainbe nem olvasztva
 
-- EuroPhase – pull requestek: #66 közzétételi biztonság, #67 SEO, #68 angol nézet, #69 betöltés, #70 mobil, #71 havi földgázmérleg (Eurostat), #72 kapcsolt termelés kalkulátor, #73 átadás és specifikációk.
+- EuroPhase – pull requestek: #66 közzétételi biztonság, #67 SEO, #68 angol nézet, #69 betöltés, #70 mobil, #71 havi földgázmérleg (Eurostat), #72 kapcsolt termelés kalkulátor, #73 átadás és specifikációk, #74 akadálymentes elnevezések.
 - Részletek, mérés, nyitott pontok és döntési lista: [app/docs/atadas-2026-12-25.md](app/docs/atadas-2026-12-25.md).
 
 2026. december 13. · `development/v3-source-port`
