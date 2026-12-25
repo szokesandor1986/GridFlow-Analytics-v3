@@ -44,3 +44,12 @@
 - **Mobilon hosszabb az oldal:** a hét fejléc kb. 5600 px-et ad hozzá 390 px-en. A kulcsszöveg és a címkék rövidíthetők, ha a tulajdonos kéri.
 - A kihasználtság nem rendelkezésre állás; az időjárás–termelés párok nem okozatiságot jelentenek; a gázerőművek gázfelhasználása nincs mérve; a Módszertan példaszáma nem adat.
 - A fejléc-ábrák nem váltják ki a szakaszok meglévő tartalmát, azok változatlanok.
+
+## 5. A Gáz ábra átalakítása (2026-12-25, tulajdonosi kérésre)
+
+- Fent egy teljes év az Eurostat éves gázmérlegéből (`nrg_cb_gas`, a `gazmerleg.json` `annual` blokkja, `eurostat_gas.py`):
+  nettó behozatal, hazai termelés, tároló, és minden fogyasztó; a szalag vastagsága a mennyiség. Az „egyéb” és a
+  „statisztikai eltérés” számított maradék. A hiányzó tétel nem nulla.
+- Az erőműveknél a gázfelhasználás a fő szám; a mostani villamos teljesítmény és a legutóbbi havi adat mellette.
+- Alatta a legfrissebb napi tároló- és határponti adat. Az éves és a napi rész két külön időszak, ezt a felirat jelzi.
+- Ha nincs éves adat, a korábbi ábra jelenik meg.
