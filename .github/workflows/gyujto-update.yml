@@ -36,7 +36,8 @@ jobs:
   build:
     if: ${{ vars.GF_COLLECT_ENABLED == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # tesztek (új kódnál ~9 perc) + ENTSO-E (legfeljebb 28) + a többi lépés
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
 
@@ -109,6 +110,9 @@ jobs:
           touch dist/.nojekyll
 
       - name: Adatgyűjtés az ENTSO-E-ről
+        # A gyűjtő saját időkeretei együtt kb. 22 percet engednek; lassú API mellett (2026-12-24: 24 perc) a feladat korlátja
+        # elvihetné az egész közzétételt. A lépés megszakítható: a fájlokat atomikusan írja, az előzők már a dist-ben vannak.
+        timeout-minutes: 28
         continue-on-error: true
         env:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
