@@ -54,4 +54,4 @@
 - Alatta a legfrissebb napi tároló- és határponti adat. Az éves és a napi rész két külön időszak, ezt a felirat jelzi.
 - Ha nincs éves adat, a korábbi ábra jelenik meg.
 - Minden fejléc-ábra menthető: képként (PNG) vagy animált SVG-ként, címmel, adatdátumokkal és forrással (`GFHero.exportSvg`).
-- A tartály térhatású, animált jelkép (a tárolók föld alatt vannak). A határpontoknál csak lezárt gáznap látszik (`GF.closedGasDays`).
+- A tározó a föld alatti tároló sematikus, nem méretarányos metszete (kútfejek, kompresszorállomás, rétegek, záróréteg, porózus kőzet): a gázréteg a közölt töltöttséget követi. A gázcsövek sárga acélvezetékként jelennek meg; közölt 0 áramlásnál nincs futó jelzés, hiányzó adatnál szaggatott vonal. A határpontoknál csak lezárt gáznap látszik (`GF.closedGasDays`).
