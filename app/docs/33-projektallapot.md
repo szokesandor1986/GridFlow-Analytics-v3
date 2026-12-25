@@ -33,7 +33,7 @@ Teljesen: [`/AGENTS.md`](../../AGENTS.md) és [`app/AGENTS.md`](../AGENTS.md). A
 
 | Rész | Hol | Mit csinál |
 |---|---|---|
-| Oldal | `app/index.html`, `app/assets/` | statikus, egyoldalas; a fejezeteket az `assets/gfspa.js` tölti be a modul-oldalakból (`data-src`) |
+| Oldal | `app/index.html`, `app/assets/` | statikus, a `main`-en egyoldalas; a fejezeteket az `assets/gfspa.js` tölti be a modul-oldalakból (`data-src`). Az `epites/europa` ágban kilenc rövid oldal van, ezeket a `scripts/build_pages.py` építi a `scripts/pages/` mappából |
 | Fordítás | `app/assets/gfi18n.js` | szótár + DOM-figyelő; a saját nyelvű kártyák `tr()`-t használnak |
 | Gyűjtők | `app/*.py`, `.github/workflows/gyujto-*.yml` | GitHub Actions gyűjt, a tárolt adat a `data` ágon van |
 | Közzététel | `.github/workflows/gyujto-update.yml` | friss adatot gyűjt, összeállítja az oldalt, GitHub Pages-re teszi |

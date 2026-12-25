@@ -1,0 +1,146 @@
+"""A többoldalas váz (E02) böngésző nélküli ellenőrzése:
+  - a tárban lévő kilenc oldal, a gf.js menüje és minden JavaScript nélküli menü pontosan az, amit a scripts/build_pages.py ír,
+  - a publish.py menüje ugyanez,
+  - minden főoldalnak saját címe, leírása, kérdése és megosztóképe van, magyarul és angolul,
+  - az egyoldalas felület MINDEN horgonya és minden modulfájl létező célra visz (a lista itt rögzített, nem az építőből jön),
+  - minden oldal betölti a moduljai szkriptjeit, és nem tölt be fölösleges nagy fájlt.
+Futtatás:  python -I tests/test_oldalak.py"""
+import contextlib
+import io
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT)]
+import build_pages as bp                                                     # noqa: E402
+
+FAIL, COUNT = [], 0
+
+# A 2026-12-25-i egyoldalas felület (main, 7d7a4a6 előtti index.html) horgonyai: menüpontok, álnevek, a szövegben hivatkozott dobozok.
+LEGACY = {
+    "magyarorszag.html": ["most", "rendszerallapot", "figyelo", "halozat", "reszletes", "integrated-map", "net", "netMap", "cnHost", "outHost",
+                          "idojaras", "aszaly", "napigorbek", "gaz", "gzHost", "gzOutHost", "wxHost", "nowHost", "nowMapBox", "nowWatch",
+                          "nowSystemTitle", "nowDailyTitle", "rzHost"],
+    "eromuvek.html": ["eromuvek", "pvHost", "plant-production", "engHead", "engHost", "chpHost"],
+    "piac.html": ["piac", "terkepek", "tabPiacHu", "piacHu", "prHost", "gfPriceCal", "gfOutlook", "europa", "tabPiacEu", "piacEu"],
+    "stabilitas.html": ["forgotomeg"],
+    "elemzesek.html": ["elemzesek", "anReader", "flexHost", "regHost"],
+    "tudasbazis.html": ["magyarazo"],
+    "adatok.html": ["adattar", "historikus", "archive-browser", "gfHistoryCompare", "modszertan"],
+}
+# Modulfájl -> hová visz, ha közvetlenül nyitják meg (a régi hivatkozások és a keresők miatt)
+MODULES = {
+    "fooldal.html": "magyarorszag.html#most", "figyelo.html": "magyarorszag.html#most", "muszaki.html": "magyarorszag.html#most",
+    "rendszerkep.html": "magyarorszag.html#halozat", "idojaras.html": "magyarorszag.html#idojaras", "aszaly.html": "magyarorszag.html#aszaly",
+    "foldgaz.html": "magyarorszag.html#gaz", "hatarok.html": "piac.html#piac", "europa.html": "piac.html#europa",
+    "nemzetkozi.html": "orszagok.html#orszagtabla", "forgotomeg.html": "stabilitas.html#forgotomeg", "stresszradar.html": "stabilitas.html#kiegyenlites",
+    "magyarazo.html": "tudasbazis.html#magyarazo", "historikus.html": "adatok.html#adattar", "modszertan.html": "adatok.html#modszertan",
+    "rolunk.html": "adatok.html#rolunk", "modul-eromuvek.html": "eromuvek.html#eromuvek", "modul-elemzesek.html": "elemzesek.html#elemzesek",
+}
+
+
+def check(ok, msg):
+    global COUNT
+    COUNT += 1
+    if not ok:
+        FAIL.append(msg)
+        print("  HIBA " + msg)
+
+
+def read(name):
+    return (ROOT / name).read_text(encoding="utf-8")
+
+
+def ids_of(name):
+    return re.findall(r'<[^>]*?\sid="([^"]+)"', re.sub(r"<script\b.*?</script>|<!--.*?-->", "", read(name), flags=re.S))
+
+
+def js_object(name):
+    return json.loads(re.search(r"var %s = (.*);\n" % name, read("assets/gf.js")).group(1))
+
+
+print("[a kimenet az építő kimenete]")
+stale = [p.relative_to(ROOT).as_posix() for p, t in bp.outputs().items() if p.read_text(encoding="utf-8") != t]
+check(not stale, "elavult fájl, futtasd: python scripts/build_pages.py %s" % stale[:5])
+with contextlib.redirect_stdout(io.StringIO()):
+    check(bp.main(["--check"]) == 0, "a --check mód rendben")
+import publish                                                               # noqa: E402
+check(publish.ns_nav("../") == bp.noscript_nav("../"), "a publish.py menüje azonos az építőével")
+main = [p["file"] for p in bp.PAGES]
+check(main == ["index.html", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html"],
+      "a kilenc főoldal a koncepció 3. fejezetének sorrendjében")
+
+print("[cím, leírás, kérdés, megosztókép]")
+for field in ("menu", "h1", "title", "desc"):
+    for i, lang in enumerate(("magyar", "angol")):
+        values = [p[field][i] for p in bp.PAGES]
+        check(all(values) and len(set(values)) == len(values), "%s (%s): mind kitöltött és egyedi" % (field, lang))
+for p in bp.PAGES:
+    text = read(p["file"])
+    head = text.split("</head>")[0]
+    for i in (0, 1):
+        check(len(p["title"][i]) <= 75, "%s: a cím elfér a találati listában (%d)" % (p["file"], len(p["title"][i])))
+        check(60 <= len(p["desc"][i]) <= 190, "%s: a leírás hossza rendben (%d)" % (p["file"], len(p["desc"][i])))
+        check(not re.search(r"áram(?!l|k)|GridFlow", p["title"][i] + p["desc"][i] + p["h1"][i]), p["file"] + ": helyes szóhasználat")
+    url = bp.BASE if p["file"] == "index.html" else bp.BASE + p["file"]
+    check(head.count('rel="canonical"') == 1 and '<link rel="canonical" href="%s">' % url in head, p["file"] + ": saját canonical")
+    check('data-title-en="%s"' % bp.esc(p["title"][1]) in head, p["file"] + ": angol cím")
+    check((ROOT / "assets" / "og" / (p["image"] + ".jpg")).read_bytes()[:2] == b"\xff\xd8", p["file"] + ": megosztókép")
+    check(text.count('id="gfBuild"') == 1, p["file"] + ": pontosan egy verziósor")
+    h1 = len(re.findall(r"<h1\b", text))
+    check(h1 == (0 if p.get("own_h1") else 1), p["file"] + ": egy h1 (a Magyarország oldalét a gfnow.js adja)")
+    ids = ids_of(p["file"])
+    check(len(ids) == len(set(ids)), "%s: nincs ismétlődő azonosító %s" % (p["file"], sorted({i for i in ids if ids.count(i) > 1})))
+    check([i for i, _, _ in p.get("nav", ()) if i not in ids] == [], p["file"] + ": az ugrósor minden pontja létezik")
+    english = re.findall(r'data-en="([^"]*)"', text)
+    check(len(english) >= 13 and all(e.strip() for e in english), p["file"] + ": a váz szövegeinek van angol párja")
+
+print("[régi horgonyok és modulfájlok]")
+routes, alias = js_object("ROUTES"), js_object("ALIAS")
+runtime = {i for ids in bp.RUNTIME.values() for i in ids}
+gfnow = read("assets/gfnow.js")
+for page, anchors in LEGACY.items():
+    have = set(ids_of(page))
+    for a in anchors:
+        to = alias.get(a, a)
+        check(routes.get(to) == page, "#%s a(z) %s oldalra visz (%s)" % (a, page, routes.get(to)))
+        check(to in have or (to in runtime and re.search(r'id="%s"' % to, gfnow)), "#%s -> %s#%s létező elem" % (a, page, to))
+check(all(t in routes for t in alias.values()), "minden álnév célja ismert")
+section_of = dict(re.findall(r'"([\w-]+\.html)": "([\w-]+)"', re.search(r"var SECTION_OF = \{(.*?)\};", read("assets/gfspa.js"), re.S).group(1)))
+for name, target in MODULES.items():
+    page, anchor = target.split("#")
+    m = re.search(r'<script data-spa-skip>[^<]*location\.replace\("([^"]+)"\+location\.search(?:\.replace\([^)]*\))?\+"#([\w-]+)"\)', read(name))
+    check(bool(m) and m.groups() == (page, anchor), "%s -> %s (%s)" % (name, target, m and m.groups()))
+    check(anchor in ids_of(page), "%s: a cél létezik" % target)
+    check(section_of.get(name) == anchor and routes.get(anchor) == page, "%s: a modulok közti hivatkozás ugyanoda visz" % name)
+others = {f.name for f in ROOT.glob("*.html")} - set(main) - set(MODULES) - {"stilus.html"}
+check(all(re.fullmatch(r"google[0-9a-f]+\.html", o) for o in others), "nincs más, átirányítás nélküli oldal %s" % sorted(others))
+
+print("[nem definiált gyökérváltozó]")
+# a szkriptek egy része `root` néven kapja a window-t, más része nem: ahol használja, ott meg is kell kapnia (a gfnetwork-modes.js ezen bukott el)
+for f in sorted((ROOT / "assets").glob("*.js")):
+    code = f.read_text(encoding="utf-8")
+    if re.search(r"\broot\.", code):
+        check(re.search(r"function\s*\([^)]*\broot\b[^)]*\)|\b(?:var|let|const)\s[^;\n]*\broot\b|\broot\s*=>|\(root\)\s*=>", code), f.name + ": a root változó definiált")
+
+print("[szkriptek oldalanként]")
+sizes = {}
+for p in bp.PAGES:
+    text = read(p["file"])
+    scripts = re.findall(r'<script src="assets/([\w.-]+)"', text)
+    check(len(scripts) == len(set(scripts)), p["file"] + ": minden szkript egyszer")
+    check(scripts[:2] == ["gf.js", "gfquality.js"], p["file"] + ": a két alapszkript az első")
+    for module in re.findall(r'data-src="([\w-]+\.html)"', text):
+        need = set(re.findall(r'<script[^>]*\bsrc="assets/([\w.-]+)"', read(module)))
+        check(need <= set(scripts), "%s: a(z) %s modul szkriptjei megvannak %s" % (p["file"], module, sorted(need - set(scripts))))
+    order = [s for s in bp.HEAD_SCRIPTS + [n + ".js" for n in bp.BODY_SCRIPTS] if s in scripts]
+    check(order == scripts[2:], p["file"] + ": a betöltési sorrend a függőségek sorrendje")
+    sizes[p["file"]] = sum((ROOT / "assets" / s).stat().st_size for s in scripts) // 1024
+everything = sum((ROOT / "assets" / s).stat().st_size for s in ["gf.js", "gfquality.js"] + bp.HEAD_SCRIPTS + [n + ".js" for n in bp.BODY_SCRIPTS]) // 1024
+check(sizes["index.html"] <= everything * 0.3, "a kezdőoldal a kód legfeljebb 30%%-át tölti be (%d / %d KB)" % (sizes["index.html"], everything))
+check(max(sizes.values()) <= everything * 0.75, "egyik oldal sem tölt be mindent %s" % sizes)
+
+print("test_oldalak: %d ellenőrzés, %d hiba; szkriptek (KB): %s" % (COUNT, len(FAIL), sizes))
+sys.exit(1 if FAIL else 0)

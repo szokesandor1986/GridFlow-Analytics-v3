@@ -16,7 +16,7 @@ def verify(browser, base, width, theme, output):
     page.add_init_script(f"localStorage.setItem('gf-theme','{theme}')")
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.goto(base + "/#nowMapBox", wait_until="domcontentloaded")
+    page.goto(base + "/magyarorszag.html?demo&lang=hu#nowMapBox", wait_until="domcontentloaded")
     box = page.locator("#nowMapBox")
     box.locator(".gm-grid-hu path").first.wait_for(state="attached", timeout=60000)
     box.locator(".gm-p").first.wait_for(state="attached", timeout=60000)

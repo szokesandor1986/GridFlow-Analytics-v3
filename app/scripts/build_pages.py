@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""A többoldalas váz (E02): a kilenc főoldal egy közös mintából épül, a menü, a lábléc és az átirányítások egy helyen vannak.
+
+Használat (app/ könyvtárból):  python scripts/build_pages.py          megírja az oldalakat
+                               python scripts/build_pages.py --check  csak ellenőriz (a teszt is ezt hívja)
+
+Forrás:    PAGES és MODULES itt lent, a váz a scripts/pages/_vaz.html, az oldalak tartalma a scripts/pages/<oldal>.html.
+Kimenet:   a gyökérben lévő kilenc oldal; az assets/gf.js jelölt blokkja (menü, régi horgonyok); minden oldal
+           JavaScript nélküli menüje. A kimenet a tárban van: a közzététel nem futtat építést.
+Kézzel a gyökérben lévő kilenc oldalt NE szerkeszd: a következő építés felülírja.
+
+A szkriptlista számolt: minden oldal csak azt tölti be, amire a rajta lévő dobozoknak és moduloknak szükségük van.
+"""
+import argparse
+import html
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = ROOT / "scripts" / "pages"
+BASE = "https://europhase.eu/"
+
+# fájl: menünév, kérdés (h1), böngészőcím, leírás – (magyar, angol); szülő: amelyik menüpont alá tartozik;
+# szakasz: a lapon belüli ugrósor; kép: a megosztókép (assets/og/), amelyet a scripts/build_og.py rajzol
+PAGES = [
+    dict(file="index.html", menu=("Európa", "Europe"), h1=("Mi történik most Európában?", "What is happening in Europe right now?"),
+         title=("EuroPhase – az európai villamosenergia-rendszer most", "EuroPhase – the European electricity system now"),
+         desc=("Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, részletesen Magyarországról.",
+               "Independent, unofficial analyses from public data: electricity prices, cross-border flows, generation and power plants in Europe, with Hungary in detail."),
+         image="europa"),
+    dict(file="orszagok.html", menu=("Országok", "Countries"), h1=("Hogyan működik egy adott ország?", "How does each country work?"),
+         title=("Országok – villamosenergia-rendszerek összehasonlítása | EuroPhase", "Countries – electricity systems compared | EuroPhase"),
+         desc=("Európai országok villamosenergia-rendszere egymás mellett: ár, nap- és szélenergia aránya, CO₂-intenzitás, import és export, azonos módszerrel számolva.",
+               "European electricity systems side by side: price, solar and wind share, CO₂ intensity, import and export, calculated in the same way."),
+         image="orszagok"),
+    dict(file="magyarorszag.html", parent="orszagok.html", menu=("Magyarország", "Hungary"), h1=("Mi történik itthon, részletesen?", "What is happening in Hungary, in detail?"),
+         title=("Magyarország – a villamosenergia-rendszer most | EuroPhase", "Hungary – the electricity system now | EuroPhase"),
+         desc=("A magyar villamosenergia-rendszer most: termelés, fogyasztás, határáramlás, frekvencia, hálózat, kiesések, időjárás és földgáz.",
+               "The Hungarian electricity system now: generation, demand, cross-border flows, frequency, grid, outages, weather and natural gas."),
+         image="magyarorszag", own_h1=True, strip=True,
+         nav=[("most", "Most", "Now"), ("halozat", "Hálózat", "Grid"), ("idojaras", "Időjárás", "Weather"), ("gaz", "Földgáz", "Natural gas")]),
+    dict(file="eromuvek.html", menu=("Erőművek", "Power plants"), h1=("Mi termel, hol és hogyan?", "What generates, where and how?"),
+         title=("Erőművek – mi termel, hol és hogyan | EuroPhase", "Power plants – what generates, where and how | EuroPhase"),
+         desc=("Erőművek térképen: tényleges termelés egységenként és típusonként, beépített teljesítmény, és hogyan működik a gázturbina, az atomerőmű, a szél- és a naperőmű.",
+               "Power plants on a map: actual generation by unit and type, installed capacity, and how gas turbines, nuclear, wind and solar plants work."),
+         image="eromuvek"),
+    dict(file="piac.html", menu=("Piac és hálózat", "Market and grid"), h1=("Mennyibe kerül, és merre áramlik?", "What does it cost, and where does it flow?"),
+         title=("Piac és hálózat – árak és határáramlás | EuroPhase", "Market and grid – prices and cross-border flows | EuroPhase"),
+         desc=("Másnapi villamosenergia-árak és fizikai határáramlás Európában: ártérkép, árkülönbségek, a magyar határok és több éves trendek.",
+               "Day-ahead electricity prices and physical cross-border flows in Europe: price map, price differences, Hungary's borders and multi-year trends."),
+         image="piac", nav=[("piac", "Piac és határok", "Market and borders"), ("europa", "Európai piac", "European market")]),
+    dict(file="stabilitas.html", parent="piac.html", menu=("Stabilitás", "Stability"), h1=("Mennyire rugalmas a rendszer?", "How flexible is the system?"),
+         title=("Stabilitás – forgó tömeg, frekvencia, kiegyenlítés | EuroPhase", "Stability – rotating mass, frequency, balancing | EuroPhase"),
+         desc=("Mennyi energiát tárolnak a forgó gépek, hogyan változik a frekvencia egy kiesés után, és mennyibe kerül a kiegyenlítő energia. Becslések, közölt feltevésekkel.",
+               "How much energy rotating machines store, how the frequency changes after an outage, and what balancing energy costs. Estimates with stated assumptions."),
+         image="stabilitas", nav=[("forgotomeg", "Forgó tömeg", "Rotating mass"), ("kiegyenlites", "Kiegyenlítő energia", "Balancing energy")]),
+    dict(file="elemzesek.html", menu=("Elemzések", "Analyses"), h1=("Mit mutatnak a hosszú idősorok?", "What do the long time series show?"),
+         title=("Elemzések – konkrét kérdések, valódi adatokból | EuroPhase", "Analyses – specific questions, real data | EuroPhase"),
+         desc=("Adatvezérelt elemzések: napenergia és árak, importfüggőség, termelési mix, rugalmasság. Az ábrák az adatfrissítéssel együtt újraszámolódnak.",
+               "Data-driven analyses: solar power and prices, import dependence, generation mix, flexibility. The charts are recalculated with every data update."),
+         image="elemzesek"),
+    dict(file="tudasbazis.html", menu=("Tudásbázis", "Knowledge base"), h1=("Hogyan működik?", "How does it work?"),
+         title=("Tudásbázis – hogyan működik a villamosenergia-rendszer | EuroPhase", "Knowledge base – how the electricity system works | EuroPhase"),
+         desc=("Lépésenkénti magyarázatok a villamosenergia-rendszerről: egyensúly és frekvencia, erőművi technológiák, forgó tömeg.",
+               "Step-by-step explanations of the electricity system: balance and frequency, power plant technologies, rotating mass."),
+         image="tudasbazis", nav=[("magyarazo", "Egyensúly és frekvencia", "Balance and frequency"), ("technologiak", "Technológiák", "Technologies")]),
+    dict(file="adatok.html", menu=("Adatok", "Data"), h1=("Honnan van, és mennyire pontos?", "Where does it come from, and how accurate is it?"),
+         title=("Adatok – adattár, források, módszertan | EuroPhase", "Data – archive, sources, methodology | EuroPhase"),
+         desc=("Historikus adatok böngészése és letöltése, az adatforrások listája, a számítások leírása és az adatok korlátai.",
+               "Browse and download historical data, the list of data sources, how the figures are calculated, and the limits of the data."),
+         image="adatok", nav=[("adattar", "Adattár", "Data archive"), ("modszertan", "Módszertan", "Methodology")]),
+]
+
+# A régi, egyoldalas felület horgonyai, amelyek ma már más néven élnek. A többi régi horgony azonosítója változatlan, azokat
+# az építő az oldalak tartalmából veszi.
+ALIAS = {
+    "rendszerallapot": "most", "figyelo": "most", "reszletes": "halozat", "terkepek": "piac", "historikus": "adattar",
+    "tabPiacEu": "europa", "tabPiacHu": "piac",
+}
+# Azonosítók, amelyeket csak a futó kód (gfnow.js) tesz ki, de hivatkozás mutathat rájuk
+RUNTIME = {"magyarorszag.html": ["nowMapBox", "nowSystemTitle", "nowDailyTitle", "nowWatch", "nowPulse", "nowNums", "nowDetail", "nowRelations", "rzHost"]}
+
+# Betöltési sorrend (a függőségek sorrendje); amit egy oldal nem használ, az kimarad.
+HEAD_SCRIPTS = ["gfi18n.js", "gfchp.js", "gfcreator.js", "gfshare.js", "gfhistory-compare.js", "gfoutlook.js"]      # defer
+BODY_SCRIPTS = """gfmotion gfchart gfpub gfhist gfhomefb gfday gfstage gfan gfflex gfreg gfhome gfplants gfcap gfalert gfsystem gfsankey
+gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n gfplant gftour gftour-hydro gftour-ccgt gftour-nuclear
+gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfstress
+gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
+gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
+gfiso-bess gfiso-hydro gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfspa gfreading gfpage""".split()
+ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
+# Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
+HOSTS = {
+    'id="nowHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
+    'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
+    'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfoutlook.js", 'id="gfOutlook"': "gfoutlook.js",
+    'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    # a szakaszok fejlécábrái (GFHero.SPECS)
+    'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
+}
+# Oldalak, ahol az első képernyőn fejlécábra lesz: a helyét már a HTML lefoglalja (assets/gfpages.css, .gh-wait), hogy ne tolja le a tartalmat.
+HERO_FIRST = ("eromuvek", "elemzesek")
+# Nem exportáló kiegészítők: a megnevezett szkripttel együtt töltődnek.
+EXTENDS = {
+    "gftour.js": ["gftour-hydro.js", "gftour-ccgt.js", "gftour-nuclear.js", "gftour-solar.js", "gftour-substation.js", "gftour-battery.js"],
+    "gfplant-scenes.js": ["gfplant-scenes2.js", "gfplant-scenes3.js", "gfplant-ke.js"],
+    "gfinertia.js": ["gftour-inertia.js"],
+}
+# Feltételes hivatkozások: a kód a másik modul nélkül is teljes (`root.X &&` őrrel), ezért önmagában nem húzza be.
+# Kulcs: a hivatkozó fájl; érték: a globális nevek. A None a közös indító: mindenre hivatkozik, de csak a meglévő dobozokhoz nyúl (HOSTS).
+OPTIONAL = {
+    "gfpage.js": None,
+    "gfplants3.js": {"GFTour", "GFPlant", "GFPlantScenes"},                 # csak az erőműnézet (pvHost) rajzolja, a közös adatbetöltés nem
+    "gfgas3.js": {"GFNow"},                                                  # közös segédfüggvény, ha már betöltődött
+    "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
+    "gfi18n.js": {"GFOutage"},
+}
+# Ami feltételes, de ezen az oldalon kell: doboz -> szkriptek
+WITH_HOST = {
+    'id="pvHost"': ["gftour.js", "gfplant.js", "gfplant-scenes.js", "gfplant-i18n.js", "gfplant-en.js"],
+    'id="anReader"': ["gfpub.js"],
+    'id="gfPriceCal"': ["gfnow.js"],                                         # az ártérkép tartaléka a Piac oldalon (GFNow.mountPrices)
+}
+
+
+def esc(text):
+    return html.escape(text, quote=True)
+
+
+def both(tag, pair, extra=""):
+    """Kétnyelvű elem: a magyar szöveg a tartalom, az angol a data-en; a nyelvváltást a GF.texts végzi."""
+    return f'<{tag}{extra} data-en="{esc(pair[1])}">{html.escape(pair[0], quote=False)}</{tag}>'
+
+
+def by_file(name):
+    return next(p for p in PAGES if p["file"] == name)
+
+
+# ------------------------------------------------------------------------------------------------ szkriptek
+def strip_comments(code):
+    return re.sub(r"/\*.*?\*/|^[ \t]*//[^\n]*", "", code, flags=re.S | re.M)
+
+
+def script_graph():
+    names = HEAD_SCRIPTS + [n + ".js" for n in BODY_SCRIPTS]
+    code = {n: strip_comments((ROOT / "assets" / n).read_text(encoding="utf-8")) for n in names}
+    owner = {}
+    for n, text in code.items():
+        for g in re.findall(r"(?:root|window|globalThis|global|self)\.(GF\w*)\s*=(?!=)", text):
+            if g != "GF" and g != "GFNavFit":
+                owner.setdefault(g, n)
+    refs = {}
+    for n, text in code.items():
+        skip = OPTIONAL.get(n, ())
+        refs[n] = set() if skip is None else {owner[g] for g in re.findall(r"\bGF\w*", text) if g in owner and g not in skip and owner[g] != n}
+    return names, owner, refs
+
+
+def module_needs(module, owner):
+    """Egy betöltött modul-HTML szkriptigénye: a saját <script src> sorai és a beágyazott kódjának hivatkozásai."""
+    text = (ROOT / module).read_text(encoding="utf-8")
+    out = {s for s in re.findall(r'<script[^>]*\bsrc="assets/([\w.-]+)"', text)}
+    inline = " ".join(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", text, re.S))
+    return out | {owner[g] for g in re.findall(r"\bGF\w*", strip_comments(inline)) if g in owner}
+
+
+def scripts_for(body, graph):
+    names, owner, refs = graph
+    need = set(ALWAYS)
+    for mark, script in HOSTS.items():
+        if mark in body:
+            need.add(script)
+    for mark, scripts in WITH_HOST.items():
+        if mark in body:
+            need.update(scripts)
+    modules = set(re.findall(r'data-src="([\w-]+\.html)"', body))
+    if "modul-eromuvek.html" in modules:
+        modules.add("muszaki.html")            # a blokkszintű részt a modul maga tölti be
+    for m in modules:
+        need |= module_needs(m, owner)
+    if 'id="anReader"' in body:                # a helyben megnyíló elemzések szkriptjei
+        for p in sorted((ROOT / "adatelemzesek").glob("*.html")):
+            need |= {owner[g] for g in re.findall(r"\bGF\w*", p.read_text(encoding="utf-8")) if g in owner}
+    need &= set(names)
+    todo = list(need)
+    while todo:
+        n = todo.pop()
+        for m in set(refs[n]) | set(EXTENDS.get(n, ())):
+            if m not in need:
+                need.add(m)
+                todo.append(m)
+    return [n for n in HEAD_SCRIPTS if n in need], [n + ".js" for n in BODY_SCRIPTS if n + ".js" in need]
+
+
+# ------------------------------------------------------------------------------------------------ menü és átirányítás
+def menu_data():
+    return [dict(href=p["file"], t=p["menu"][0], en=p["menu"][1],
+                 sub=[dict(href=c["file"], t=c["menu"][0], en=c["menu"][1]) for c in PAGES if c.get("parent") == p["file"]])
+            for p in PAGES if not p.get("parent")]
+
+
+def menu_html(current):
+    """Ugyanaz a szerkezet, mint a gf.js menuHTML függvényében (a kettő egyezését a tests/test_oldalak.js ellenőrzi)."""
+    def link(m, state):
+        return f'<a href="{m["href"]}"{state} data-en="{esc(m["en"])}">{esc(m["t"])}</a>'
+    out = []
+    for m in menu_data():
+        inner = any(s["href"] == current for s in m["sub"])
+        state = ' aria-current="page"' if m["href"] == current else ' aria-current="true"' if inner else ""
+        item = link(m, state)
+        if m["sub"]:
+            sid = "gf-sub-" + m["href"].removesuffix(".html")
+            subs = "".join("<li>" + link(s, ' aria-current="page"' if s["href"] == current else "") + "</li>" for s in m["sub"])
+            item += (f'<button type="button" class="sub-toggle" aria-expanded="false" aria-controls="{sid}" aria-label="{esc(m["t"])}: almenü"></button>'
+                     f'<ul class="sub" id="{sid}">{subs}</ul>')
+        out.append(f'<li{" class=" + chr(34) + "has-sub" + chr(34) if m["sub"] else ""}>{item}</li>')
+    return "".join(out)
+
+
+def noscript_nav(root=""):
+    links = "".join(f'<a href="{root}{p["file"]}">{esc(p["menu"][0])}</a>' for p in PAGES)
+    return f'<noscript><nav class="nsnav" aria-label="Főmenü">{links}</nav></noscript>'
+
+
+def bodies():
+    return {p["file"]: (SRC / p["file"]).read_text(encoding="utf-8") for p in PAGES}
+
+
+def routes(parts):
+    """horgony -> oldal: minden szakasz és minden azonosítóval jelölt doboz, amely csak egy oldalon van."""
+    seen = {}
+    for name, body in parts.items():
+        for i in re.findall(r'<[^>]*?\sid="([\w-]+)"', body):
+            seen.setdefault(i, []).append(name)
+    out = {i: pages[0] for i, pages in seen.items() if len(pages) == 1 and not i.startswith("h-")}
+    out["prHost"] = "piac.html"                # a főoldalon is van, de a régi hivatkozás a piaci szakaszra mutatott
+    out.update({i: page for page, ids in RUNTIME.items() for i in ids})
+    return dict(sorted(out.items()))
+
+
+def gf_block(parts):
+    dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    return ("  // [oldalak] – ezt a blokkot a scripts/build_pages.py írja, kézzel ne szerkeszd\n"
+            f"  var MENU = {dump(menu_data())};\n"
+            f"  var ROUTES = {dump(routes(parts))};\n"
+            f"  var ALIAS = {dump(ALIAS)};\n"
+            "  // [/oldalak]\n")
+
+
+# ------------------------------------------------------------------------------------------------ oldal
+def cards(match):
+    out = []
+    for name in match.group(1).split(","):
+        p = by_file(name.strip())
+        out.append(f'<a class="pg-card" href="{p["file"]}">' + both("b", p["menu"]) + both("span", p["h1"]) + "</a>")
+    return '<div class="pg-cards">\n      ' + "\n      ".join(out) + "\n    </div>"
+
+
+def page_head(p):
+    nav = "".join(f'<a href="#{i}" data-en="{esc(en)}">{esc(hu)}</a>' for i, hu, en in p.get("nav", ()))
+    nav = f'\n    <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon">{nav}</nav>' if nav else ""
+    if p.get("own_h1"):                        # a Magyarország oldal főcímét az áttekintés adja
+        # telefonon a rendkívüli jelzés egysoros sávja a lap legtetején van, az ugrósor előtt; a szövegét a gfnow.js írja bele
+        strip = '  <a class="watch-strip" id="nowStrip" href="#most" data-state="pending">…</a>\n' if p.get("strip") else ""
+        return strip + (f'  <header class="pg-head pg-head-nav">{nav}\n  </header>\n' if nav else "")
+    return f'  <header class="pg-head">\n    {both("p", p["menu"], " class=" + chr(34) + "pg-eyebrow" + chr(34))}\n    {both("h1", p["h1"])}{nav}\n  </header>\n'
+
+
+def render(p, parts, graph, template):
+    body = re.sub(r"\{\{cards:([^}]+)\}\}", cards, parts[p["file"]]).rstrip("\n")
+    for sec in HERO_FIRST:
+        body = re.sub(r'(<section id="%s" [^>]*>.*?</header>)' % sec, r'\1\n    <div class="gh-wait" aria-hidden="true"></div>', body, count=1, flags=re.S)
+    head_js, body_js = scripts_for(parts[p["file"]], graph)
+    home = p["file"] == "index.html"
+    values = {
+        "file": p["file"], "title": esc(p["title"][0]), "title_en": esc(p["title"][1]), "desc": esc(p["desc"][0]),
+        "url": BASE if home else BASE + p["file"], "image": f"{BASE}assets/og/{p['image']}.jpg",
+        "verify": '<meta name="google-site-verification" content="_Yn3t9aDYVa3y_Ho_TrVFS2aei-Y2wkyaa6hlVLsRJE">\n' if home else "",
+        "head_js": "\n".join(f'<script src="assets/{n}" defer></script>' for n in head_js),
+        "body_js": "\n".join(f'<script src="assets/{n}"></script>' for n in body_js),
+        "menu": menu_html(p["file"]), "noscript": noscript_nav(), "h1": esc(p["h1"][0]), "page_head": page_head(p), "body": body,
+        "skip": p["nav"][0][0] if p.get("nav") else "main",
+    }
+    out = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], template)
+    assert "{{" not in out, p["file"]
+    return out
+
+
+def outputs():
+    """{fájl: tartalom} – mindaz, amit az építő ír."""
+    parts, graph = bodies(), script_graph()
+    template = (SRC / "_vaz.html").read_text(encoding="utf-8")
+    out = {ROOT / p["file"]: render(p, parts, graph, template) for p in PAGES}
+    gf = ROOT / "assets" / "gf.js"
+    code, count = re.subn(r"  // \[oldalak\].*?  // \[/oldalak\]\n", lambda m: gf_block(parts), gf.read_text(encoding="utf-8"), flags=re.S)
+    if count != 1:
+        raise SystemExit("assets/gf.js: az [oldalak] blokk nem található pontosan egyszer")
+    out[gf] = code
+    nav = re.compile(r'<noscript><nav class="nsnav".*?</nav></noscript>', re.S)
+    for folder in ("", "adatelemzesek", "demo-elemzesek"):
+        for path in sorted((ROOT / folder).glob("*.html")):
+            if path in out:
+                continue
+            text = path.read_text(encoding="utf-8")
+            new = nav.sub(noscript_nav("../" if folder else ""), text)
+            if new != text:
+                out[path] = new
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true", help="nem ír, csak jelzi, ha a tárban lévő oldalak nem a forrásból valók")
+    a = ap.parse_args(argv)
+    stale = [(p, t) for p, t in outputs().items() if not p.exists() or p.read_text(encoding="utf-8") != t]
+    if a.check:
+        for p, _ in stale:
+            print("ELAVULT:", p.relative_to(ROOT).as_posix(), "– futtasd: python scripts/build_pages.py")
+        return 1 if stale else 0
+    for p, t in stale:
+        p.write_text(t, encoding="utf-8", newline="\n")
+    print(f"Oldalak: {len(PAGES)}, frissített fájlok: {len(stale)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

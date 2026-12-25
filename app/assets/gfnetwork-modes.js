@@ -38,7 +38,7 @@
     }
     function link(id, hu, en) {
       const a = document.createElement("a");
-      a.href = "#" + id;
+      a.href = window.GF?.href ? GF.href(id) : "#" + id;
       a.textContent = tr(hu, en);
       body.append(a);
     }

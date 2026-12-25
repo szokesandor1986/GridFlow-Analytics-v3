@@ -3073,7 +3073,7 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = walker.nextNode())) {
-      if (!n.parentElement || n.parentElement.closest("script,style,textarea,code,pre,[data-i18n-ignore]"))
+      if (!n.parentElement || n.parentElement.closest("script,style,textarea,code,pre,[data-i18n-ignore],[data-en]"))
         continue;
       const current = n.nodeValue;
       let o = originals.get(n);
@@ -3107,10 +3107,13 @@
   }
   function apply() {
     document.documentElement.lang = lang;
-    document.title =
-      lang === "en"
-        ? "EuroPhase – Hungarian electricity system"
-        : "EuroPhase – a magyar villamosenergia-rendszer most";
+    // A többoldalas váz oldalainak saját kétnyelvű címe van (data-title-en); az önálló elemzésoldalak a magyar címüket tartják meg.
+    const html = document.documentElement, titleEN = html.getAttribute?.("data-title-en");
+    if (titleEN) {
+      if (!html.hasAttribute("data-title-hu")) html.setAttribute("data-title-hu", document.title);
+      document.title = lang === "en" ? titleEN : html.getAttribute("data-title-hu");
+    }
+    window.GF?.texts?.(document, lang);
     translate(document.body);
     const b = document.getElementById("gfLangBtn");
     if (b) {

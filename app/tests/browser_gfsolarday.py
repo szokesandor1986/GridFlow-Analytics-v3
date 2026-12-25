@@ -13,9 +13,8 @@ def open_page(browser, base, width, theme, motion):
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.goto(base + "/?demo", wait_until="networkidle")
-    page.wait_for_selector(".now-extra", state="attached")
-    page.evaluate("document.querySelector('.now-extra').open = true")
+    page.goto(base + "/eromuvek.html?demo", wait_until="networkidle")
+    page.wait_for_selector(".gf-engineering .gf-eng-types", state="attached")
     if page.locator("html").get_attribute("data-theme") != theme:
         page.locator("#themeBtn").click()
     assert page.locator("html").get_attribute("data-theme") == theme

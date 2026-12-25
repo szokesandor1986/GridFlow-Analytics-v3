@@ -16,6 +16,8 @@ BASE = "https://europhase.eu/"
 # fájl -> legfeljebb ennyi órás lehet (a gyűjtés üteméhez mért, tűréssel)
 MAX_AGE_H = {"data.json": 3, "engineer.json": 3, "europe.json": 6, "countries.json": 8, "history.json": 48,
              "hist/manifest.json": 48, "weather.json": 6, "gas.json": 48, "frequency.json": 6}
+# A kilenc főoldal; a nettó import számát a Magyarország oldal írja ki
+PAGES = ("index.html", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html")
 DEMO_PATHS = ("demo-data.json", "demo-history.json", "demo-frequency.json", "demo-hist/manifest.json")
 
 
@@ -84,31 +86,31 @@ def check_browser(base, docs, fail, shots):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for width, lang in ((1440, "hu"), (390, "en")):
+        for width, lang, name in [(w, l, n) for w, l in ((1440, "hu"), (390, "en")) for n in PAGES]:
             page = browser.new_page(viewport={"width": width, "height": 900 if width > 700 else 844}, locale="hu-HU",
                                     timezone_id="Europe/Budapest")
             errors, missing = [], []
             page.on("console", lambda m: errors.append(m.text[:200]) if m.type == "error" else None)
             page.on("pageerror", lambda e: errors.append(str(e)[:200]))
             page.on("response", lambda r: missing.append(r.url) if r.status >= 400 else None)
-            page.goto(f"{base}index.html?lang={lang}", wait_until="load", timeout=120000)
-            page.wait_for_timeout(6000)
+            page.goto(f"{base}{name}?lang={lang}", wait_until="load", timeout=120000)
+            page.wait_for_timeout(5000)
             text = page.evaluate("() => document.body.innerText")
             over = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
-            head = headline(docs.get("data.json") or {})
+            head = headline(docs.get("data.json") or {}) if name == "magyarorszag.html" else None
             shown = head is not None and any(s in text for s in formats(head[1]))
-            print(f"  böngésző {width}px {lang}: konzolhiba {len(errors)}, 4xx/5xx {len(missing)}, vízszintes túlcsordulás {over} px, "
-                  f"nettó import ({head[1] if head else 'nincs teljes óra'} MW) látszik: {shown}")
+            print(f"  {name} {width}px {lang}: konzolhiba {len(errors)}, 4xx/5xx {len(missing)}, vízszintes túlcsordulás {over} px"
+                  + (f", nettó import ({head[1]} MW) látszik: {shown}" if head else ""))
             for e in errors[:5]:
-                fail(f"{width}px konzol: {e}")
+                fail(f"{name} {width}px konzol: {e}")
             for u in missing[:5]:
-                fail(f"{width}px hiányzó erőforrás: {u}")
+                fail(f"{name} {width}px hiányzó erőforrás: {u}")
             if over > 1:
-                fail(f"{width}px: vízszintes túlcsordulás {over} px")
+                fail(f"{name} {width}px: vízszintes túlcsordulás {over} px")
             if head and not shown:
                 fail(f"{width}px: a data.json utolsó teljes órájának nettó importja ({head[1]} MW) nem látszik az oldalon")
             if shots:
-                page.screenshot(path=f"{shots}/live-{width}-{lang}.png")
+                page.screenshot(path=f"{shots}/live-{name[:-5]}-{width}-{lang}.png")
             page.close()
         browser.close()
 

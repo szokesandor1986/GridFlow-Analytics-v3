@@ -47,6 +47,15 @@ pages = [p for p in ROOT.glob("*.html") if sd.VER.search(p.read_text(encoding="u
 assert len(pages) >= 7 and not any("Oldalverzió: v2" in p.read_text(encoding="utf-8") for p in ROOT.glob("*.html"))
 print("1b OK modul-lapok verziósora")
 
+# mind a kilenc főoldal lábléce a valós azonosítót kapja; ha egyikből hiányzik a sor, nincs közzététel
+MAIN = sorted(p.name for p in ROOT.glob("*.html") if " data-gf-page=" in p.read_text(encoding="utf-8"))
+texts = {n: (ROOT / n).read_text(encoding="utf-8") for n in MAIN}
+d = dist_with({"data.json": DATA, **texts})
+assert len(MAIN) == 9 and sd.main([str(d), *RUN]) == 0
+assert all("<code>0123456</code>" in (d / n).read_text(encoding="utf-8") for n in MAIN)
+assert sd.main([str(dist_with({"data.json": DATA, "piac.html": texts["piac.html"].replace('id="gfBuild"', "")})), *RUN]) == 1
+print("1c OK főoldalak lábléce")
+
 # 2. demófájl vagy demóadat: nem tehető közzé
 assert sd.main([str(dist_with({"data.json": DATA, "demo-data.json": "{}"})), *RUN]) == 1
 assert sd.main([str(dist_with({"data.json": DATA, "demo-hist/manifest.json": "{}"})), *RUN]) == 1

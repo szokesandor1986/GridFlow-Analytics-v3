@@ -99,13 +99,18 @@ def main(argv=None):
     dist = pathlib.Path(a.dist)
 
     errors, warnings, stamps = check_data(dist)
-    gf, index = dist / "assets" / "gf.js", dist / "index.html"
+    gf = dist / "assets" / "gf.js"
     code = gf.read_text(encoding="utf-8")
-    page = index.read_text(encoding="utf-8")
+    # a főoldalak (data-gf-page): mindegyik lábléce ugyanazt a build-sort kapja
+    pages = {p: p.read_text(encoding="utf-8") for p in sorted(dist.glob("*.html"))}
+    main_pages = {p: t for p, t in pages.items() if p.name == "index.html" or " data-gf-page=" in t}
     if code.count(SWITCH) != 1:
         errors.append("assets/gf.js: a DEMO kapcsoló nem található pontosan egyszer")
-    if len(FOOT.findall(page)) != 1:
-        errors.append("index.html: a build-sor (gfBuild) nem található pontosan egyszer")
+    if dist / "index.html" not in main_pages:
+        errors.append("index.html: hiányzik a csomagból")
+    for p, text in main_pages.items():
+        if len(FOOT.findall(text)) != 1:
+            errors.append(p.name + ": a build-sor (gfBuild) nem található pontosan egyszer")
     for w in warnings:
         print(f"::warning::{w}")
     if errors:
@@ -115,11 +120,11 @@ def main(argv=None):
 
     built = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     gf.write_text(code.replace(SWITCH, "var DEMO_ALLOWED = false;"), encoding="utf-8", newline="\n")
-    index.write_text(FOOT.sub(lambda m: m.group(1) + footer(a.sha, built, a.data_sha, stamps) + m.group(2), page), encoding="utf-8", newline="\n")
+    for p, text in main_pages.items():
+        p.write_text(FOOT.sub(lambda m: m.group(1) + footer(a.sha, built, a.data_sha, stamps) + m.group(2), text), encoding="utf-8", newline="\n")
     line = " · ".join(version(a.sha, built))
-    for p in sorted(dist.glob("*.html")):
-        text = p.read_text(encoding="utf-8")
-        if VER.search(text):
+    for p, text in pages.items():
+        if p not in main_pages and VER.search(text):
             p.write_text(VER.sub(lambda m: m.group(1) + line + m.group(2), text), encoding="utf-8", newline="\n")
     (dist / "build.json").write_text(json.dumps({"app_sha": a.sha, "built_utc": built, "data_sha": a.data_sha or None,
                                                   "run_id": a.run or None, "data": stamps}, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -21,7 +21,7 @@ AUTHOR = {"@type": "Person", "name": "Szőke Sándor",
           "url": "https://www.linkedin.com/in/sandor-szoke-%F0%9F%87%AD%F0%9F%87%BA-%F0%9F%87%AA%F0%9F%87%BA-455774105"}
 FOLDERS = ("", "adatelemzesek", "elemzesek")
 # Egy másik oldal másolatának számító cím -> a saját canonical helyett erre mutat (nem kerül a sitemapba).
-DUPLICATE_OF = {"fooldal.html": BASE}
+DUPLICATE_OF = {"fooldal.html": BASE + "magyarorszag.html"}
 
 
 # A GitHub Pages ezt adja nem létező címre. A csomagba itt kerül, mert nem modul-oldal (nincs szkriptje és menüje).
@@ -52,9 +52,9 @@ p{margin:.5rem 0}
 """
 
 
-# A modul-oldalak megnyitáskor a főoldal megfelelő fejezetére ugranak (data-spa-skip átirányítás): a kereső számára ez átirányítás,
-# ezért nem kerülnek a sitemapba, és a canonical a főoldalra mutat. A közösségi előnézet a saját címük és leírásuk marad.
-REDIRECT = re.compile(r'<script data-spa-skip>[^<]*location\.replace\("index\.html"')
+# A modul-oldalak megnyitáskor a tartalmukat adó főoldal megfelelő szakaszára ugranak (data-spa-skip átirányítás): a kereső számára ez
+# átirányítás, ezért nem kerülnek a sitemapba, és a canonical az a főoldal. A közösségi előnézet a saját címük és leírásuk marad.
+REDIRECT = re.compile(r'<script data-spa-skip>[^<]*location\.replace\("([\w-]+\.html)"')
 
 
 def url_of(rel):
@@ -113,8 +113,8 @@ def apply(dist):
         head = text[:head_end]
         if noindex(head):
             continue
-        redirects = bool(REDIRECT.search(head))
-        canonical = DUPLICATE_OF.get(rel, BASE if redirects else url_of(rel))
+        redirects = REDIRECT.search(head)
+        canonical = DUPLICATE_OF.get(rel, url_of(redirects.group(1)) if redirects else url_of(rel))
         missing = tags(rel, head, canonical, url_of(rel) if redirects and rel not in DUPLICATE_OF else canonical)
         if missing:
             path.write_text(head + "\n".join(missing) + "\n" + text[head_end:], encoding="utf-8", newline="\n")

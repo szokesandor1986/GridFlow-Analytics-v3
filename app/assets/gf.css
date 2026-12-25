@@ -108,6 +108,22 @@ header.site :where(a,button):focus-visible{outline-color:#ffffff}
   header.site nav.mainnav ul{flex-direction:column}
   header.site nav.mainnav a[aria-current]{box-shadow:inset 3px 0 0 var(--turq)}
 }
+/* almenü (Országok › Magyarország, Piac és hálózat › Stabilitás): asztalin legördül (ráállás vagy a nyíl gomb), mobilon behúzva mindig látszik */
+header.site nav.mainnav .has-sub{position:relative;display:flex;align-items:center}
+header.site nav.mainnav .sub-toggle{flex:none;width:24px;height:32px;margin:0;padding:0;border:0;border-radius:6px;background:none;color:var(--hdr-ink2);cursor:pointer}
+header.site nav.mainnav .sub-toggle::before{content:"";display:block;width:6px;height:6px;margin:-3px auto 0;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg)}
+header.site nav.mainnav .open>.sub-toggle::before{transform:translateY(3px) rotate(-135deg)}
+header.site nav.mainnav .sub-toggle:hover{color:var(--hdr-ink)}
+header.site nav.mainnav .has-sub .sub{display:none;position:absolute;z-index:60;top:100%;left:0;min-width:170px;margin:0;padding:6px;flex-direction:column;flex-wrap:nowrap;gap:2px;background:var(--surface);border:1px solid var(--grid);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+header.site nav.mainnav .has-sub:hover>.sub,header.site nav.mainnav .has-sub.open>.sub{display:flex}
+header.site nav.mainnav .has-sub .sub a{padding:9px 12px;color:var(--ink);white-space:nowrap}
+header.site nav.mainnav .has-sub .sub a:hover{color:var(--ink);background:var(--grid)}
+@media (max-width:1100px){
+  header.site nav.mainnav .sub-toggle{display:none}
+  header.site nav.mainnav .has-sub{flex-direction:column;align-items:stretch}
+  header.site nav.mainnav .has-sub .sub{display:flex;position:static;min-width:0;padding:0 0 0 14px;border:0;border-left:2px solid var(--turq);border-radius:0;margin-left:8px;background:none;box-shadow:none}
+  header.site nav.mainnav .has-sub .sub a{color:var(--hdr-ink2);white-space:normal}
+}
 nav.tabs a:hover{border-color:var(--ink2)}
 footer.site{margin-top:32px;background:var(--navy-deep);color:var(--hdr-ink2);font-size:13px;line-height:1.5}
 footer.site .gfin{max-width:1100px;margin:0 auto;padding:18px 16px 26px}

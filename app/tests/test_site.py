@@ -2,7 +2,7 @@
 
 Mit ellenőriz minden gyökérszintű oldalra és a demo elemzésekre:
   - nyelv, cím, leírás, viewport, a body data-section/data-page egyezik a fájlnévvel,
-  - a hét főmenüpont és a JavaScript nélküli tartalék menü (noscript) létezik, és minden pontja létező oldalra mutat,
+  - a kilenc főoldal és a JavaScript nélküli tartalék menü (noscript) létezik, és minden pontja létező oldalra mutat,
   - a hivatkozott szkriptek, stíluslapok, demo-adatfájlok léteznek, a közös szkript sorrendje helyes,
   - minden belső hivatkozás létező fájlra és létező horgonyra (#id) mutat; az elemzések linkjei a generált témákra,
   - a HTML címkéi kiegyensúlyozottak, nincs külső (http/https) szkript vagy stíluslap,
@@ -20,14 +20,16 @@ from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAIL = []
-SECTIONS = {"kezdolap", "elemzesek", "adatok", "rolunk"}
-MENU = ["index.html", "elemzesek.html", "adatok.html"]                      # a három főmenüpont (Főoldal, Elemzések, Adatok)
-DATA = ["rendszerkep.html", "historikus.html", "eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]   # az Adatok modulsora
+SECTIONS = {"spa", "kezdolap", "elemzesek", "adatok", "rolunk"}
+# A kilenc főoldal (E02; a scripts/build_pages.py építi) – ugyanez a JavaScript nélküli tartalék menü
+MAIN = ["index.html", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]
+MENU = ["index.html", "orszagok.html", "eromuvek.html", "piac.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]   # a hét főmenüpont
+SUBMENU = {"orszagok.html": ["magyarorszag.html"], "piac.html": ["stabilitas.html"]}
+DATA = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]   # a különálló modulok sora
 SUB = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]       # az aktuális rendszerkép nézetei
-NSMENU = ["index.html", "elemzesek.html", "rendszerkep.html", "historikus.html", "eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html",
-          "modszertan.html", "rolunk.html"]                                      # a JavaScript nélküli tartalék menü
-SECTION_OF = {"index": "spa", "fooldal": "kezdolap", "elemzesek": "elemzesek", "rolunk": "rolunk"}
-for _n in ("adatok", "rendszerkep", "figyelo", "stilus", "hatarok", "muszaki", "europa", "idojaras", "aszaly", "forgotomeg", "stresszradar", "foldgaz", "historikus", "eromuvek", "magyarazo", "nemzetkozi", "modszertan"):
+SECTION_OF = {p[:-5]: "spa" for p in MAIN}
+SECTION_OF.update({"fooldal": "kezdolap", "modul-elemzesek": "elemzesek", "rolunk": "rolunk"})
+for _n in ("rendszerkep", "figyelo", "stilus", "hatarok", "muszaki", "europa", "idojaras", "aszaly", "forgotomeg", "stresszradar", "foldgaz", "historikus", "modul-eromuvek", "magyarazo", "nemzetkozi", "modszertan"):
     SECTION_OF[_n] = "adatok"
 BAD_WORDS = ("áramrendszer", "áramtermel", "áramot termel", "áramár", "áramfogyaszt", "áramimport", "áramexport")
 VOID = {"meta", "link", "br", "hr", "img", "input", "source", "area", "base", "col", "embed", "param", "track", "wbr"}
@@ -152,7 +154,7 @@ def main():
         check(not P.errors and not P.stack, "%s: a címkék kiegyensúlyozottak %s" % (name, (P.errors + P.stack)[:3]))
         ns = [l for l in P.ns_links]
         rootp = "" if root_page else "../"
-        check(ns[:len(NSMENU)] == [rootp + m for m in NSMENU], "%s: a JavaScript nélküli tartalék menü a tizenhárom pontot tartalmazza" % name)
+        check(ns[:len(MAIN)] == [rootp + m for m in MAIN], "%s: a JavaScript nélküli tartalék menü mind a kilenc főoldalt tartalmazza" % name)
         gf = [s for s in P.scripts if s.endswith("gf.js")]
         check(len(gf) == 1 and P.scripts[0] == gf[0], "%s: a gf.js az első szkript" % name)
         gq = [x for x in P.scripts if x.endswith("gfquality.js")]
@@ -196,22 +198,28 @@ def main():
     check("assets/gfsystem.js" in rk and "GFSystem.mount" in rk, "a rendszerkép a közös GFSystem modellből rajzol")
     check("<details" in rk and "Az ábra értékei szövegesen" in rk, "az ábra értékei szövegesen is elérhetők (nyitható táblázat)")
 
-    print("[Adatok belépőoldal]")
+    print("[Adatok oldal]")
     A = parse(os.path.join(ROOT, "adatok.html"))
     araw = open(os.path.join(ROOT, "adatok.html"), encoding="utf-8").read()
-    tile_links = re.findall(r'<h2><a href="([a-z]+\.html)">', araw)
-    check(tile_links == DATA, "a belépőoldal tizenegy csempéje a tizenegy modulra mutat, a megállapodott sorrendben %s" % tile_links)
-    check(all(v in A.links for v in SUB), "az aktuális rendszerkép négy nézete közvetlenül is elérhető a csempéről")
-    check(len(re.findall(r'<article class="tile', araw)) == 11, "pontosan tizenegy csempe van")
-    check(not [w for w in BAD_WORDS if w in araw], "a belépőoldalon nincs hibás szóhasználat")
+    check({"adattar", "modszertan", "rolunk"} <= A.ids, "az Adatok oldalon van adattár, módszertan és bemutatkozás")
+    check([m for m in ("historikus.html", "modszertan.html", "rolunk.html") if 'data-src="%s"' % m not in araw] == [], "az adattár, a módszertan és a Rólunk modulja be van töltve")
+    # egyetlen korábbi modul sem veszett el: mindegyiket betölti valamelyik főoldal (a figyelő és a főoldal tartalmát az áttekintés adja)
+    loaded = set()
+    for m in MAIN:
+        loaded |= set(re.findall(r'data-src="([\w-]+\.html)"', open(os.path.join(ROOT, m), encoding="utf-8").read()))
+    check([m for m in DATA + SUB + ["modul-elemzesek.html", "rolunk.html"] if m not in loaded and m != "muszaki.html"] == [], "minden modul elérhető valamelyik főoldalról (a Műszaki nézetet az erőműmodul tölti be)")
+    check('data-src="muszaki.html"' in open(os.path.join(ROOT, "modul-eromuvek.html"), encoding="utf-8").read(), "a Műszaki nézetet az erőműmodul tölti be")
 
-    print("[Menü: három főmenüpont, az Adatok alatt modulsor]")
+    print("[Menü: hét főmenüpont, két almenü; a különálló modulok sora]")
     js = open(os.path.join(ROOT, "assets", "gf.js"), encoding="utf-8").read()
-    hrefs = [h for h, _ in re.findall(r'href: "([a-z]+\.html)", t: "([^"]+)"', js)]
-    check(hrefs[:3] == MENU, "a gf.js főmenüje a három várt pontot tartalmazza %s" % hrefs[:3])
-    check(hrefs[3:14] == DATA, "az Adatok modulsora tizenegy modult tartalmaz %s" % hrefs[3:14])
-    check(hrefs[14:] == SUB, "az aktuális rendszerkép nézetei négy oldal %s" % hrefs[14:])
-    check(all(os.path.exists(os.path.join(ROOT, h)) for h in hrefs), "a menü minden pontja létező oldalra mutat")
+    menu = json.loads(re.search(r"var MENU = (\[.*?\]);\n", js).group(1))
+    check([m["href"] for m in menu] == MENU, "a gf.js főmenüje a hét várt pontot tartalmazza %s" % [m["href"] for m in menu])
+    check({m["href"]: [x["href"] for x in m["sub"]] for m in menu if m["sub"]} == SUBMENU, "Magyarország az Országok, a Stabilitás a Piac és hálózat alatt van")
+    check(all(x["t"] and x["en"] for m in menu for x in [m] + m["sub"]), "minden menüpontnak van magyar és angol neve")
+    hrefs = [h for h, _ in re.findall(r'href: "([a-z-]+\.html)", t: "([^"]+)"', js)]
+    check(hrefs[:11] == DATA, "a modulsor tizenegy modult tartalmaz %s" % hrefs[:11])
+    check(hrefs[11:] == SUB, "az aktuális rendszerkép nézetei négy oldal %s" % hrefs[11:])
+    check(all(os.path.exists(os.path.join(ROOT, h)) for h in hrefs + MAIN), "a menü minden pontja létező oldalra mutat")
 
     print("\n%s" % ("MINDEN OK" if not FAIL else "%d HIBA:\n  - " % len(FAIL) + "\n  - ".join(FAIL)))
     sys.exit(1 if FAIL else 0)

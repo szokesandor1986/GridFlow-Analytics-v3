@@ -4,9 +4,9 @@
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p dist
-# oldalak: a hét főmenüpont és a Rendszerkép részletes nézetei (hatarok, muszaki, europa, idojaras, foldgaz)
-cp index.html fooldal.html elemzesek.html rendszerkep.html historikus.html nemzetkozi.html modszertan.html rolunk.html eromuvek.html stilus.html adatok.html dist/
-cp figyelo.html hatarok.html muszaki.html europa.html foldgaz.html idojaras.html aszaly.html forgotomeg.html stresszradar.html magyarazo.html europe-geo.json hu-geo.json plants.json plants3.json dist/
+# oldalak: a kilenc főoldal (scripts/build_pages.py) és a különálló modulok
+cp *.html dist/
+cp europe-geo.json hu-geo.json plants.json plants3.json dist/
 cp -r assets dist/assets
 cp -r adatelemzesek dist/                   # adatvezérelt elemzések (statikus HTML, az ábrák böngészőben rajzolódnak)
 cp history.json gas.json dist/ 2>/dev/null || true

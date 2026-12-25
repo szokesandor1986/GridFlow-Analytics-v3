@@ -8,13 +8,16 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | # | Mi | Hol | Mi függ tőle |
 |---|---|---|---|
 | 1 | Az E00 élesítése | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) a `main`-re | semmi, a mostani oldalt javítja |
+| 2 | Az E01a élesítése: az épülő új oldal előnézete a `/uj/` címen | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) a `main`-re | amíg nincs fent, az új oldal csak képernyőképeken látható |
 
 ## Állapot
 
 | Csomag | Állapot | Pull request |
 |---|---|---|
 | E00 Két hiba | kész, a `main`-re jóváhagyásra vár; a gyűjtőágban benne van | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) |
-| E01 Szabályok | kész | – |
+| E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
+| E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
+| E02 Többoldalas váz | kész | @E02@ |
 
 ## Napló
 
@@ -38,3 +41,44 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
   (csomagsorrend), a 16-os (menüsorrend) és az `app/README.md` (egyoldalas szerkezet). Az első javítva, a többi érvényességi
   jelzést kapott, mert a mostani élő oldalra még igazak.
 - A történeti naplók (18, stabilizációs napló, átadások) változatlanok: az akkori állapotot rögzítik.
+
+### E01a – Előnézet a /uj/ címen (2026-12-25)
+
+**Terv:** a közzététel az `epites/europa` ágat is kiteszi, úgy, hogy az új oldal hibája a mostanit ne állíthassa meg.
+
+- Az új oldal a főoldal adatfájljait olvassa (`../data.json` stb.), saját gyűjtése nincs. `noindex`, és nincs az oldaltérképben.
+- Ha az ág hiányzik, hibás vagy túl nagy, a `/uj/` kimarad vagy a korábbi marad, a mostani oldal ettől függetlenül kimegy. Erre teszt van.
+- A teljes tesztsor zöld a pull requesten. **Nem ellenőrizve:** az éles közzététel, mert az a `main`-be olvasztással indul.
+
+### E02 – Többoldalas váz (2026-12-25)
+
+**Terv:** (1) a kilenc oldal, a menü és a régi horgonyok célja egy táblázatban (`scripts/build_pages.py`); (2) az oldalakat egy sablon és
+oldalankénti tartalomfájl adja, hogy a fejléc, a menü és a lábléc sehol ne térhessen el; (3) a mostani fejezetek változtatás nélkül költöznek;
+(4) oldalanként csak a szükséges szkriptek; (5) teszt minden régi hivatkozásra és az oldalhosszra; (6) a teljes régi tesztsor az új oldalakon.
+
+- **Kész:** Európa, Országok, Magyarország, Erőművek, Piac és hálózat, Stabilitás, Elemzések, Tudásbázis, Adatok. A menü hét pont és két alpont.
+- **Régi hivatkozások:** minden korábbi horgony és mind a 18 modul-cím a megfelelő új helyre visz, a nyelv és a többi beállítás megmarad.
+- **Gyorsabb:** a kezdőoldal 672 KB szkriptet tölt be 2600 helyett, a legnagyobb oldal (Erőművek) 1800-at.
+- **Betöltés közbeni ugrás** 390 px-en, lassított hálózaton: mind a kilenc oldalon 0,06 alatt (a határ 0,1).
+- **Oldalhossz** képernyőben (1440×900 / 390×844), demó adattal:
+
+| Oldal | Asztali | Határ | Mobil | Állapot |
+|---|---|---|---|---|
+| Európa | 3,0 | 4 | 4,2 | rendben |
+| Országok | 4,8 | 6 | 6,7 | rendben |
+| Magyarország | 18,8 | 8 | 30,9 | E11 rövidíti |
+| Erőművek | 6,5 | 6 | 10,6 | E13 rövidíti |
+| Piac és hálózat | 18,7 | 8* | 23,1 | E12 rövidíti |
+| Stabilitás | 13,9 | 8* | 21,4 | E12 rövidíti |
+| Elemzések | 6,1 | 8* | 11,8 | rendben |
+| Tudásbázis | 2,7 | 8* | 3,1 | rendben |
+| Adatok | 3,4 | 8* | 5,2 | rendben |
+
+  \* A koncepció ezekre nem ad számot; a legnagyobb megadott határt (8) vettük. A négy túl hosszú oldal a teszt név szerinti listáján van:
+  a mostani hosszánál nem nőhet, és ha a csomagja elkészül, a kivételt törölni kell.
+- **A tesztek:** egyik állítás sem lett enyhébb; ami a régi egyetlen oldalra vonatkozott, az új helyén méri ugyanazt. Új: `test_oldalak.py`,
+  `test_oldalak.js`, `test_oldalak_browser.py`.
+- **Döntéseink:** a működési ábrák közül az egyensúlyé a Tudásbázisba került; a Magyarország oldalon telefonon a rendkívüli jelzés a lap legtetején van;
+  a forgó tömeg hosszú ugrósora telefonon egy sor lett (eddig egy egész képernyőt foglalt).
+- **Nyitva:** a kezdőoldal még csak ártérkép és oldalkártyák: a végleges az E09, a látványterve az E03. A Magyarország oldalon 1440 px-en a
+  Figyelő doboz jelzéskor továbbra is ugrik egyet (korábbi tulajdonosi döntés), ezt az E11 rendezi.

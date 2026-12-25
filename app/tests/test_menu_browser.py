@@ -24,8 +24,10 @@ FAIL = []
 STATE = """() => {
   const seen = el => { if (!el) return false; const s = getComputedStyle(el), r = el.getBoundingClientRect();
     return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 1 && r.height > 1 && r.left >= -1 && r.right <= innerWidth + 1; };
-  const links = [...document.querySelectorAll('header.site nav.mainnav a')], btn = document.querySelector('header.site .menu-toggle');
-  return { total: links.length, links: links.filter(seen).length, button: seen(btn),
+  const links = [...document.querySelectorAll('header.site nav.mainnav > ul > li > a')], btn = document.querySelector('header.site .menu-toggle');
+  // almenük: asztalin a nyíl gombjuk látszik, a nyitott mobil menüben maguk a pontjaik
+  const subs = [...document.querySelectorAll('header.site nav.mainnav .sub a')], arrows = [...document.querySelectorAll('header.site nav.mainnav .sub-toggle')];
+  return { total: links.length, links: links.filter(seen).length, button: seen(btn), subs: subs.length, subsSeen: subs.filter(seen).length, arrows: arrows.length, arrowsSeen: arrows.filter(seen).length,
            expanded: btn && btn.getAttribute('aria-expanded'), over: document.documentElement.scrollWidth - innerWidth };
 }"""
 
@@ -68,6 +70,8 @@ def sweep(page, lang):
         if s["over"] > 0:
             over.append((width, s["over"]))
         if s["links"] == s["total"]:
+            if s["arrowsSeen"] != s["arrows"]:
+                partial.append((width, "almenü gombja: %d/%d" % (s["arrowsSeen"], s["arrows"])))
             continue
         if s["links"]:
             partial.append((width, "%d/%d" % (s["links"], s["total"])))
@@ -76,7 +80,7 @@ def sweep(page, lang):
             continue
         page.click("header.site .menu-toggle")
         opened = page.evaluate(STATE)
-        if opened["links"] != opened["total"] or opened["expanded"] != "true":
+        if opened["links"] != opened["total"] or opened["subsSeen"] != opened["subs"] or opened["expanded"] != "true":
             broken.append((width, "%d/%d" % (opened["links"], opened["total"])))
         page.click("header.site .menu-toggle")
         closed = page.evaluate(STATE)
@@ -97,8 +101,8 @@ def main():
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(base + "/index.html?demo&lang=" + lang, wait_until="load")
             page.wait_for_function("document.documentElement.lang === '%s' && !!document.querySelector('header.site nav.mainnav a')" % lang)
-            total = page.evaluate(STATE)["total"]
-            check(total >= 7, "%s: a főmenünek legalább hét pontja van (%d)" % (lang, total))
+            first = page.evaluate(STATE)
+            check(first["total"] == 7 and first["subs"] == 2, "%s: a főmenünek hét pontja és két alpontja van (%d, %d)" % (lang, first["total"], first["subs"]))
             sweep(page, lang)
             check(not errors, "%s: nincs oldalhiba (%s)" % (lang, errors[:3]))
             page.close()

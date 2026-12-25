@@ -931,6 +931,7 @@
       foldSum = document.createElement("summary"); fold.appendChild(foldSum); fold.appendChild(fig);
       after.insertAdjacentElement("afterend", fold);
     } else after.insertAdjacentElement("afterend", fig);
+    H.release(sec);
     var mode = null, io = null, ro = null;
     function render() {
       var spec = SPECS[id](context(S, X)), w = fig.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1200), narrow = w < 900, W = Math.max(300, Math.min(640, w - 36));
@@ -968,12 +969,15 @@
     return { id: id, fig: fig, render: render, destroy: function () { document.removeEventListener("gf-language", onLang); if (io) io.disconnect(); if (ro) ro.disconnect(); fig.remove(); if (fold) fold.remove(); } };
   };
 
+  // A lapépítő által lefoglalt hely (.gh-wait) felszabadítása: az ábra megérkezésekor vagy ha nem lesz ábra.
+  H.release = function (scope) { Array.prototype.forEach.call(scope.querySelectorAll(".gh-wait"), function (n) { n.remove(); }); };
   H.mountAll = function () {
-    if (!root.GFPlants3 || !root.GFPlants3.shared) return Promise.resolve([]);
+    var done = function (list) { H.release(document); return list; };
+    if (!root.GFPlants3 || !root.GFPlants3.shared) return Promise.resolve([]).then(done);
     return root.GFPlants3.shared().then(function (S) {
       if (!S || !S.E) return [];
       return loadExtra(S.demo).then(function (X) { return H.IDS.map(function (id) { return H.mount(id, S, X); }).filter(Boolean); });
-    }).catch(function (e) { if (root.console) console.error("[gfhero]", e); return []; });
+    }).catch(function (e) { if (root.console) console.error("[gfhero]", e); return []; }).then(done);
   };
 
   if (typeof document !== "undefined" && typeof module === "undefined") {
