@@ -325,6 +325,8 @@
     const controller = host._nowAbort = new AbortController();
     const mapAnchor = host.querySelector("#integrated-map");
     host.innerHTML = '<div class="now dash">' +
+      // telefonon egysoros jelzés a lap tetején (a helye kezdettől megvan); a részletes Figyelő doboz a fejléc alatt marad
+      '<a class="watch-strip" id="nowStrip" href="#nowWatch" data-state="pending">…</a>' +
       '<header class="panel dash-top" data-wait><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
@@ -722,6 +724,19 @@
       } catch (error) { console.warn("GFAlert", error); }
       const w = N.watchModel(report);
       wEl.dataset.state = w.state;   // alert | calm | nodata: az oldal tetején lévő jelzés kerete ebből színeződik
+      const valueText = l => num(l.value) ? new Intl.NumberFormat(root.GFI18n?.locale() || "hu-HU",
+        {maximumFractionDigits:l.unit === "Hz" ? 3 : 2}).format(l.value) + " " + l.unit : "";
+      const strip = host.querySelector("#nowStrip");
+      if (strip) {
+        strip.dataset.state = w.state;
+        const first = w.lines[0];
+        strip.innerHTML = w.state === "alert"
+          ? '<span class="w-mark w-a" aria-hidden="true"></span><b>' + esc(first.title) + "</b><span>" +
+            (valueText(first) ? ": " + esc(valueText(first)) : "") + (w.n > 1 ? " (+" + (w.n - 1) + ")" : "") + " ↓</span>"
+          : w.state === "calm"
+            ? '<span class="w-mark" aria-hidden="true"></span><span>' + tr("Figyelő: nincs jelzés", "System monitor: no alerts") + "</span>"
+            : "<span>" + tr("Figyelő: nincs elég friss adat", "System monitor: not enough recent data") + "</span>";
+      }
       const html = [];
       if (w.state === "nodata") {
         html.push(tr("Nincs elegendő friss adat az ellenőrzéshez. A rendszer állapota nem ítélhető meg.",
@@ -731,8 +746,7 @@
           tr("Az ellenőrzött mutatóknál nincs jelzés.", "No alerts among the indicators checked."));
       } else {
         for (const l of w.lines) {
-          const value = num(l.value) ? new Intl.NumberFormat(root.GFI18n?.locale() || "hu-HU",
-            {maximumFractionDigits:l.unit === "Hz" ? 3 : 2}).format(l.value) + " " + l.unit : "";
+          const value = valueText(l);
           html.push('<span class="w-mark w-a" aria-hidden="true"></span><b>' + esc(l.title) + "</b>: " +
             esc(value) + ", " + esc(l.when) + ". " + esc(l.summary));
         }

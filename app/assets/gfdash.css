@@ -435,6 +435,18 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .now.dash{display:flex;flex-direction:column;gap:0}
 .now.dash>*{align-self:stretch;min-width:0}
 @media(min-width:601px){.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}}
+/* telefonon egysoros jelzés a lap tetején: a helye kezdettől megvan, így semmi nem ugrik el, a jelzés mégis görgetés nélkül látszik */
+.watch-strip{display:none}
+@media(max-width:600px){
+  .now.dash>.watch-strip{display:flex;align-items:center;height:44px;margin:0 0 10px;padding:0 14px;border:1px solid var(--panel-line);border-radius:8px;
+    background:var(--panel);color:var(--ink);font:500 14px/1.2 var(--sans);text-decoration:none;white-space:nowrap;overflow:hidden}
+  .watch-strip>span{flex:0 0 auto}
+  .watch-strip>b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .now.dash>.watch-strip[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
+  .now.dash>.watch-strip[data-state=nodata]{border-left:4px dotted var(--muted)}
+  .watch-strip .w-mark{width:9px;height:9px;border-radius:50%;background:var(--bgreen);margin-right:9px}
+  .watch-strip .w-mark.w-a{background:none;border:2px solid var(--borange);border-radius:2px;transform:rotate(45deg) scale(.9)}
+}
 /* telefonon a fejléc már betöltés közben lefoglalja a helyét (data-wait, amíg az adat meg nem jön), így alatta semmi nem ugrik el */
 @media(max-width:600px){
   .dash-top[data-wait] #dtFreq{min-height:94px}

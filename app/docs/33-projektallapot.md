@@ -91,7 +91,9 @@ A korábbi magyarázat (a „Figyelő” doboz átrendeződése) hiányos volt: 
 elrendezés-ugrás (a jó érték 0,1 alatt van), mert a fejlécpanel az adatok megérkezésekor nőtt meg. Javítás:
 - a fejléc 600 px alatt már betöltés közben lefoglalja a helyét (`data-wait`, `gfnow.js` és `gfdash.css`);
 - a tulajdonos döntése szerint telefonon a jelző „Figyelő” doboz a helyén marad, csak kiemelve; széles képernyőn
-  továbbra is a lap tetejére kerül. Telefonon ezért le kell görgetni hozzá.
+  továbbra is a lap tetejére kerül;
+- hogy a 2026-12-19-i döntés (a rendkívüli jelzés görgetés nélkül látszik) telefonon is teljesüljön, a lap tetején egy
+  44 px-es egysoros jelzés áll (`#nowStrip`), a helye betöltéstől megvan; rákattintva a dobozhoz ugrik.
 
 Helyi mérés 320–430 px szélességen: 0–0,014. Őr: `tests/test_perf_browser.py` (0,25 fölött bukik). A 601–980 px-es
 (tablet) nézetet ez nem érinti, azt nem mértük.
