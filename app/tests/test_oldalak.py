@@ -124,6 +124,8 @@ for f in sorted((ROOT / "assets").glob("*.js")):
     code = f.read_text(encoding="utf-8")
     if re.search(r"\broot\.", code):
         check(re.search(r"function\s*\([^)]*\broot\b[^)]*\)|\b(?:var|let|const)\s[^;\n]*\broot\b|\broot\s*=>|\(root\)\s*=>", code), f.name + ": a root változó definiált")
+    # szakaszra mutató hivatkozás csak a GF.href-en át: a puszta horgony a többi oldalon sehova sem visz (a Rendszerkép két hivatkozása ezen bukott el)
+    check(not re.search(r"\.href\s*=\s*[\"']#[\"']\s*\+(?!\s*main\.id)", code), f.name + ": nincs puszta horgony változó szakaszra")
 
 print("[szkriptek oldalanként]")
 sizes = {}

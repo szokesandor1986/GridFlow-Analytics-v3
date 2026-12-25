@@ -17,7 +17,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E00 Két hiba | kész, a `main`-re jóváhagyásra vár; a gyűjtőágban benne van | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) |
 | E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
 | E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
-| E02 Többoldalas váz | kész | @E02@ |
+| E02 Többoldalas váz | kész | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
 
 ## Napló
 
@@ -82,3 +82,5 @@ oldalankénti tartalomfájl adja, hogy a fejléc, a menü és a lábléc sehol n
   a forgó tömeg hosszú ugrósora telefonon egy sor lett (eddig egy egész képernyőt foglalt).
 - **Nyitva:** a kezdőoldal még csak ártérkép és oldalkártyák: a végleges az E09, a látványterve az E03. A Magyarország oldalon 1440 px-en a
   Figyelő doboz jelzéskor továbbra is ugrik egyet (korábbi tulajdonosi döntés), ezt az E11 rendezi.
+- A pull request első futása két hibát talált, mindkettő javítva, teszttel rögzítve: a Rendszerkép két hivatkozása puszta horgony
+  volt; angol induláskor a lassan érkező nyelvi szkript előtt elkészült szöveg magyar maradt. Öt adatforrás-felirat angolul is megvan.

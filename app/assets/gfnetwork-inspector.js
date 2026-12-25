@@ -163,7 +163,7 @@
         ["piac", "Energiapiac", "Energy market"],
       ]) {
         const a = document.createElement("a");
-        a.href = "#" + id;
+        a.href = window.GF?.href ? GF.href(id) : "#" + id;
         a.textContent = tr(hu, en);
         nav.append(a);
       }

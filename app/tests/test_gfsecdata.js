@@ -20,6 +20,8 @@ ids.forEach(id => {
   const h = S.secDataHTML(id, k => "<i>" + k + "</i>");
   ok(/class="sd-item"/.test(h) && /href="#modszertan"/.test(h), id + ": a sor tartalmazza a tételeket és a módszertani hivatkozást");
 });
+const i18n = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/gfi18n.js"), "utf8"), { window: i18n, document: { readyState: "loading", addEventListener() {} }, location: { search: "?lang=en", href: "https://x/" }, localStorage: { getItem() { return "en"; }, setItem() {} }, URLSearchParams, URL, Intl, CustomEvent: class {} });
+ids.forEach(id => S.SEC_DATA[id].forEach(r => ok(i18n.GFI18n.t(r[1]) !== r[1], id + ": van angol szövege: " + r[1])));
 const all = JSON.stringify(S.SEC_DATA);
 ok(!/villamos áram|áramtermel|áramrendszer|áramot term/i.test(all), "nincs „áram” az energia helyén");
 ok(!/[<>]/.test(all.replace(/\\u003c/g, "")), "a szövegekben nincs HTML (a sor maga escape-el)");

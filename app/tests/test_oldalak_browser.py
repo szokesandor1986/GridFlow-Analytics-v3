@@ -9,6 +9,7 @@ import concurrent.futures
 import json
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_menu_browser import serve                                          # noqa: E402  (Playwright nélkül itt lép ki)
@@ -116,6 +117,13 @@ def behaviour(base):
         ok(page.locator(".pg-head h1").inner_text() == "Where does it come from, and how accurate is it?" and page.title().startswith("Data – "), "a nyelv oldalváltáskor megmarad: cím és kérdés angolul")
         page.click("#gfLangBtn"); page.wait_for_timeout(300)
         ok(page.locator(".pg-head h1").inner_text() == "Honnan van, és mennyire pontos?" and page.title().startswith("Adatok – "), "visszaváltva magyar")
+        # angol nyelv, lassan érkező nyelvi szkript: ami előtte elkészült (gyors adat), az sem maradhat magyarul
+        late = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
+        late.route("**/gfi18n.js*", lambda r: (time.sleep(1.5), r.continue_()))
+        late.goto(base + "/index.html?demo&lang=en", wait_until="load")
+        late.locator("#pmSrc").scroll_into_view_if_needed(timeout=8000); late.wait_for_timeout(600)
+        ok("hourly prices" in late.locator("#pmSrc").inner_text(), "késve érkező nyelvi szkript után is angol az ártérkép forrássora")
+        late.close()
         # erőmű megnyitása a másik oldalról
         page.goto(base + "/magyarorszag.html?demo", wait_until="load")
         plant = page.evaluate("async () => { const r = await GFPlants3.shared(); return r.P.plants.find(x => /Paks/.test(x.name)).id; }")
