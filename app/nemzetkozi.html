@@ -281,8 +281,10 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
 
   function writeUrl() {
     const p = new URLSearchParams(); if (DEMO) p.set("demo", "1"); if (qs.get("hist") === "off") p.set("hist", "off");
+    // a nyelv a megosztható cím része: nem veszhet el, amikor ez a modul a saját nézetét írja be
+    const lang = new URLSearchParams(location.search).get("lang"); if (lang) p.set("lang", lang);
     p.set("per", S.per); p.set("met", S.met); p.set("hmet", S.hmet);
-    history.replaceState(null, "", "?" + p.toString() + (/[?&]modul=1/.test(location.search) ? "&modul=1" : ""));
+    history.replaceState(history.state, "", "?" + p.toString() + (/[?&]modul=1/.test(location.search) ? "&modul=1" : "") + location.hash);
   }
   function drawAll() {
     CUR = PER.find((p) => p.id === S.per) || PER[0]; S.per = CUR.id;

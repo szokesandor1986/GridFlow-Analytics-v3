@@ -3019,12 +3019,41 @@
       [/^(.+) \(számított, OVF\)$/, "$1 (calculated, OVF)"],
     );
   }
+  // 2026-12-25: a teljes, minden fejezetet kinyitó átvizsgálás maradékai
+  const more = {
+    "Forrás: ENTSO-E Transparency Platform (day-ahead árak, fogyasztás, termelés típusonként, határkeresztező fizikai áramlás, beépített teljesítmény). A hónapok budapesti idő szerint értendők. Az energia az elérhető órák átlagából, a hónap teljes óraszámára vetítve számolt (a hónapot legalább az órák fele fedi le).":
+      "Source: ENTSO-E Transparency Platform (day-ahead prices, consumption, generation by type, cross-border physical flows, installed capacity). Months are in Budapest time. Energy is calculated from the average of the available hours, scaled to all hours of the month (at least half of the hours covered).",
+    "A negatív árú órák és az azonos árú órák az óránkénti átlagárból számolódnak. A maradék terhelés = fogyasztás − (nap + szél), az ENTSO-E-n közölt erőművi termelésből; a közölt adatban nem szereplő (háztartási) napelemek miatt a valós érték eltérhet. Az esti rámpa a szomszédos órák különbsége 15 és 22 óra között, csak növekedő értékekből.":
+      "Negative-price hours and equal-price hours are calculated from the hourly average price. Residual load = consumption − (solar + wind), from the plant generation published on ENTSO-E; unreported (household) solar means the real value may differ. The evening ramp is the difference between adjacent hours between 15 and 22, rising values only.",
+    "Az áramlás a szomszédos rendszerirányítók mérésén alapuló fizikai áramlás, órás átlagban. Az ENTSO-E ezeket a rendszerirányítók közlése után teszi közzé, ezért az oldal nem valós idejű: a legfrissebb óra jellemzően órákkal késik, határonként eltérően.":
+      "The flow is the physical flow measured by the neighbouring system operators, as an hourly average. ENTSO-E publishes it after the operators report, so the page is not real-time: the latest hour typically lags by hours, differently for each border.",
+    "A day-ahead ár a másnapi piac eredménye zónánként. Nem a pillanatnyi piaci ár: az intraday és a kiegyenlítő energia ára itt nem szerepel.":
+      "The day-ahead price is the result of the next-day market per zone. It is not the momentary market price: intraday and balancing-energy prices are not included here.",
+    "Adatforrás: ENTSO-E Transparency Platform. Frissítés: az adatgyűjtő futtatásakor.": "Data source: ENTSO-E Transparency Platform. Updated when the data collector runs.",
+    "A rendszerirányító által aktivált mFRR átveszi a tartósabb teljesítménykorrekciót, így az FCR és az aFRR újra rendelkezésre állhat. Az aktiválás és az időtartam a rendszerhelyzettől függ.":
+      "mFRR activated by the system operator takes over the longer-lasting power correction, so FCR and aFRR become available again. Activation and duration depend on the system situation.",
+    "❚❚ Szünet": "❚❚ Pause",
+    "Forrás: Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API":
+      "Source: General Directorate of Water Management (OVF) – Operational Water Scarcity Assessment and Forecasting System, Drought Monitoring API",
+    "nem az OVF eredeti adatai": "not OVF's original data",
+  };
+  const countryList = (text) => text.split(", ").map((part) => auditCountry(part)).join(", ");
+  patterns.push(
+    [/^nem elérhető · (.+), 1 órán belül véget ér ·$/, (m, d) => "unavailable · " + d + ", ends within 1 hour ·"],
+    [/^24 órás átlag: (.+?) % \((.+?) MW\) · rendelkezésre álló: (.+?) MW, nincs bejelentett kiesés ·$/, "24-hour average: $1 % ($2 MW) · available: $3 MW, no reported outage ·"],
+    [/^24 órás átlag: (.+?) % \((.+?) MW\) · rendelkezésre álló: (.+?) MW \(bejelentett kiesés: (.+?) MW\)( ·)?$/, "24-hour average: $1 % ($2 MW) · available: $3 MW (reported outage: $4 MW)$5"],
+    [/^⚠ meghaladja a beépített teljesítményt: a két ENTSO-E adat lefedettsége eltér$/, "⚠ exceeds installed capacity: the coverage of the two ENTSO-E datasets differs"],
+    [/^Adatminőség: (\d+) lekérdezés nem adott adatot, (\d+) hiba$/, "Data quality: $1 queries returned no data, $2 errors"],
+    [/^Időszak: Legutóbbi 12 lezárt hónap \((.+)\)\. Az oszlopok csökkenő sorrendben állnak, Magyarország külön színnel\.$/,
+      (m, range) => "Period: last 12 closed months (" + range.replace(/(\d{4})\. ([a-zá]+\.)/g, (x, y, mo) => (MONTHS_SHORT[mo] ? MONTHS_SHORT[mo] + " " + y : x)) + "). Columns are in descending order; Hungary has its own colour."],
+    [/^(?:Franciaország|Németország–Luxemburg|Németország|Ausztria|Szlovákia)(?:, [^,]{3,40}){2,}$/, (m) => countryList(m)],
+  );
   // A szövegcsomópontok ezrei ismétlődnek, a minták száma pedig több száz: az eredményt karakterláncra megjegyezzük.
   const cache = new Map();
   const lookup = (key) => {
     let hit = cache.get(key);
     if (hit === undefined) {
-      hit = Object.hasOwn(en, key) ? en[key] : null;
+      hit = Object.hasOwn(en, key) ? en[key] : Object.hasOwn(more, key) ? more[key] : null;
       if (hit === null)
         for (const [p, v] of patterns)
           if (p.test(key)) {
