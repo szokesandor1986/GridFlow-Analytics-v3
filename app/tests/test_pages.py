@@ -2277,8 +2277,14 @@ def test_figyelo(browser, base):
         check(pg.evaluate("!!document.querySelector('main > section#most #nowWatch')"), "%s: a figyelő az Áttekintés része" % tag)
         summary = pg.evaluate("document.querySelector('#nowWatch .watch-summary').innerText")
         check("Rendkívül" in summary and "906,97" in summary, "%s: a rendkívüli jelzés szövege a figyelő blokkban olvasható" % tag)
-        top = pg.evaluate("document.querySelector('#nowWatch').getBoundingClientRect().top + scrollY")
+        # Tulajdonosi döntés (2026-12-19): a rendkívüli jelzés görgetés nélkül látszik. Telefonon ezt az egysoros jelzés adja a lap tetején
+        # (2026-12-25: a teljes doboz a helyén marad, hogy betöltés közben ne ugorjon el a lap), széles képernyőn maga a Figyelő doboz.
+        top_sel = "#nowStrip" if label == "mobil" else "#nowWatch"
+        top = pg.evaluate("s => document.querySelector(s).getBoundingClientRect().top + scrollY", top_sel)
         check(top < 260, "%s: a jelzés az oldal tetején, görgetés nélkül látszik (top=%d px)" % (tag, top))
+        if label == "mobil":
+            h, txt = pg.evaluate("(() => { const s = document.querySelector('#nowStrip'); return [s.getBoundingClientRect().height, s.innerText]; })()")
+            check(h >= 44 and "906,97" in txt, "%s: a felső egysoros jelzés látszik és a rendkívüli értéket mutatja (%d px: %s)" % (tag, h, txt))
         pg.locator("#nowWatch summary").first.click()
         pg.wait_for_selector("#nowWatch .fg-card", timeout=15000)
         check(pg.evaluate("document.querySelectorAll('#nowWatch .fg-card.fg-extreme').length") == 1, "%s: a rendkívüli kártya a főoldalon megjelenik" % tag)

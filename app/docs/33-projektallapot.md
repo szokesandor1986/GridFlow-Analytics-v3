@@ -8,7 +8,7 @@ nem, azt külön jelöljük. Ha a kód és ez a fájl eltér, a kód az érvény
 - **Termék:** EuroPhase – European Energy Intelligence, https://europhase.eu. Egyoldalas, magyar–angol elemző oldal a
   magyar villamosenergia-rendszerről, gáz- és időjárásadatokkal. A tárhely neve még `GridFlow-Analytics-v3`.
 - **Állapot:** él, frissül, a 2026-12-24/25-i munka (#66–#75) a mainben és élesben van.
-- **Legnagyobb ismert hiba:** mobilon betöltés közben nagyot ugrik az áttekintés (6.1).
+- **Legnagyobb ismert hiba:** a teljes betöltés lassú mobilon (6.2).
 - **Legközelebbi határidő:** a külső időzítő GitHub-kulcsa **2027-01-23-án lejár** (7.).
 
 ## 2. Kötelező szabályok (tulajdonosi döntések)
@@ -86,10 +86,17 @@ futásával készült el. A #64–#74 együttes állapota a #75 ellenőrzésein,
 
 ## 6. Javítandó, fontossági sorrendben
 
-### 6.1 Mobil: nagy ugrás az áttekintésben
-Elrendezés-ugrás (CLS) 0,68, a jó érték 0,1 alatt van. Ok: ha a „Figyelő” riasztást talál, a doboza a betöltés után a
-lap tetejére kerül (`app/assets/gfdash.css`, `.now.dash>.watch[data-state=alert]{order:-1…}`).
-Javaslat: mobilon maradjon a helyén, csak kiemelve. **Tulajdonosi döntés kell.**
+### 6.1 Mobil: ugrás az áttekintésben – javítva (2026-12-25)
+A korábbi magyarázat (a „Figyelő” doboz átrendeződése) hiányos volt: telefonon **figyelmeztetés nélkül is** 0,52 volt az
+elrendezés-ugrás (a jó érték 0,1 alatt van), mert a fejlécpanel az adatok megérkezésekor nőtt meg. Javítás:
+- a fejléc 600 px alatt már betöltés közben lefoglalja a helyét (`data-wait`, `gfnow.js` és `gfdash.css`);
+- a tulajdonos döntése szerint telefonon a jelző „Figyelő” doboz a helyén marad, csak kiemelve; széles képernyőn
+  továbbra is a lap tetejére kerül;
+- hogy a 2026-12-19-i döntés (a rendkívüli jelzés görgetés nélkül látszik) telefonon is teljesüljön, a lap tetején egy
+  44 px-es egysoros jelzés áll (`#nowStrip`), a helye betöltéstől megvan; rákattintva a dobozhoz ugrik.
+
+Helyi mérés 320–430 px szélességen: 0–0,014. Őr: `tests/test_perf_browser.py` (0,25 fölött bukik). A 601–980 px-es
+(tablet) nézetet ez nem érinti, azt nem mértük.
 
 ### 6.2 A teljes betöltés lassú mobilon
 A legnagyobb tartalmi elem kb. 9 s (lassított mobil, labor). Az erőműsémák és bejárások szkriptjei (tömörítve kb.
@@ -128,7 +135,7 @@ MAVIR-engedély írásos példányát meg kell őrizni, a HUPX-nél a REMIT-fel�
 ## 7. A tulajdonos teendői és döntései
 
 1. **2027-01-23 előtt:** új GitHub-kulcs a cron-job.org időzítőhöz (különben csak a GitHub késős ütemezése marad).
-2. Döntés a „Figyelő” dobozról (6.1) és a tervezett modulokról (6.5).
+2. Döntés a tervezett modulokról (6.5).
 3. Search Console beállítása: [31](31-keresobeallitas.md).
 4. Írásos kérdés a JAO-nak, MEKH-nek, FGSZ-nek (6.6).
 5. Régi pull requestek: #26 tartalma már a mainben van (lezárható), #61 elavult (lezárható), #23 (Energinet
