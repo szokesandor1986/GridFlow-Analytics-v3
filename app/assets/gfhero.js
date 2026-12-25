@@ -460,7 +460,7 @@
       if (U.month) rows.push([tr("Erőművek és fűtőművek gázfelhasználása, ", "Gas used by power and heating plants, ") + monthLabel(U.month.t), twh(U.month.v)]);
     }
     rows.push([tr("Magyar tárolók töltöttsége", "Hungarian storage fill"), G && G.full != null ? fmt(G.full, 1) + " % (" + G.day + (G.gis != null && G.wgv != null ? ", " + fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "") + ")" : tr("nincs adat", "no data")],
-      [tr("Kitermelés a tárolóból", "Withdrawal from storage"), G && G.wdr != null ? fmt(G.wdr, 0) + " GWh/" + tr("nap", "day") : tr("nincs adat", "no data")],
+      [tr("Kitárolás a tárolóból", "Withdrawal from storage"),G && G.wdr != null ? fmt(G.wdr, 0) + " GWh/" + tr("nap", "day") : tr("nincs adat", "no data")],
       [tr("Besajtolás a tárolóba", "Injection into storage"), G && G.inj != null ? fmt(G.inj, 0) + " GWh/" + tr("nap", "day") : tr("nincs adat", "no data")]);
     ["entry", "exit"].forEach(function (s) {
       var o = G && G[s]; rows.push([s === "entry" ? tr("Belépő határpontok összesen", "Entry border points, total") : tr("Kilépő határpontok összesen", "Exit border points, total"),
@@ -598,7 +598,7 @@
     var perDay = " GWh/" + tr("nap", "day");
     function flowSum(s) { var o = G && G[s]; return o && o.known ? (o.known < o.n ? "≥ " : "") + fmt(o.sum, 0) : null; }
     var closedDay = G && G.flowDay ? tr("utolsó lezárt gáznap: ", "last closed gas day: ") + G.flowDay : "";
-    var wdrText = G && G.wdr != null ? tr("kitermelés ", "withdrawal ") + fmt(G.wdr, 0) + perDay : tr("kitermelés: nincs adat", "withdrawal: no data");
+    var wdrText = G && G.wdr != null ? tr("kitárolás ", "withdrawal ") + fmt(G.wdr, 0) + perDay : tr("kitárolás: nincs adat", "withdrawal: no data");
     var injText = G && G.inj != null ? tr("besajtolás ", "injection ") + fmt(G.inj, 0) + perDay : tr("besajtolás: nincs adat", "injection: no data");
     var volText = G && G.gis != null && G.wgv != null ? fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "";
     // rétegfelirat a metszet mellett, mutatóvonallal

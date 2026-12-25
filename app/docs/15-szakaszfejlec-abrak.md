@@ -12,7 +12,7 @@
   | Elemzések | 24 órás maradékterhelés-görbe (fogyasztás − nap − szél), mélypont, csúcs, negatív árú órák | `demo-engineer.json`, árak |
   | Adattár | forrás → fájl (kora, DEMO) → mely szakaszok használják; 7 fájl | a fájlok időbélyege |
   | Időjárás | 3 pár: szél 120 m → szélerőmű MW, besugárzás → napelem MW, hőmérséklet → fogyasztás | `demo-weather.json` |
-  | Gáz | tároló töltöttsége, kitermelés/besajtolás, hazai vezetékrendszer be/ki, gázerőművek MW | `demo-gas.json` |
+  | Gáz | tároló töltöttsége, kitárolás/besajtolás, hazai vezetékrendszer be/ki, gázerőművek MW | `demo-gas.json` |
   | Módszertan | az 5 adatminőségi osztály vonalstílusa → „szám az oldalon”; példa: „1234 MW” példának jelölve | `GFQ` |
 - **Transzformátor visszakerült** a Rendszerkép ábrába (két átfedő kör, „alállomás”, „120 kV és alatta / mérés nem közölt”), széles és keskeny elrendezésben is. Csak jelkép, mögötte nincs mért transzformátoradat. Ugyanez a jelkép az Erőművek fejlécén is szerepel.
 - **Hálózat szakasz:** nem kapott fejléc-ábrát, mert már tartalmazza a régi „A rendszer összetevői” ábrát a transzformátorral. Ha a tulajdonos itt is egységes fejlécet szeretne, az külön döntés.
