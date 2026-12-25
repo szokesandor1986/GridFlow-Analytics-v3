@@ -144,6 +144,20 @@ def verify(browser, base, width, theme, motion, output):
         assert anim == "none", anim
         assert page.locator("#gh-eromuvek .gh-pipe[data-s=\"on\"] .gh-ph").count() >= 3, "mozgás nélkül is van nyílhegy"
 
+    # mentés: a gázábra képként és animálva; az animált fájlban benne vannak a kulcskockák és a forrás
+    with page.expect_download() as dl:
+        page.locator('#gh-gaz .gh-save button[data-k="svg"]').click()
+    svg_text = Path(dl.value.path()).read_text(encoding="utf-8")
+    assert dl.value.suggested_filename.endswith(".svg") and "Forrás: " in svg_text and "europhase.eu" in svg_text, (tag, "SVG mentés")
+    assert ("@keyframes" in svg_text) == motion, (tag, "az animált SVG a mozgás-beállítást követi")
+    with page.expect_download() as dl:
+        page.locator('#gh-gaz .gh-save button[data-k="png"]').click()
+    assert dl.value.suggested_filename.endswith(".png") and Path(dl.value.path()).read_bytes()[:4] == b"\x89PNG", (tag, "PNG mentés")
+    if motion and width >= 1000 and theme == "dark":
+        page.locator("#gh-eromuvek").scroll_into_view_if_needed()
+        page.wait_for_timeout(47000)     # korábban 45 s után megállt
+        assert page.locator('#gh-eromuvek .gh-pipe[data-s="on"] .gh-pr').first.evaluate("e => getComputedStyle(e).animationPlayState") == "running", (tag, "45 s után is mozog")
+
     if output and width in (390, 1440):
         output.mkdir(parents=True, exist_ok=True)
         ensure_fold_open(page)

@@ -24,5 +24,14 @@ const GF = ctx.GF;
   fail = false;
   await GF.getJson("engineer.json");
   assert.strictEqual(calls, 5, "a hiba nem marad a gyorsítótárban");
-  console.log("test_gfjson: 5 ellenőrzés OK");
+  // csak lezárt gáznap (kitalált számok): a lekéréskor futó nap és a még nem lezárt előző nap kimarad
+  const gas = (when) => ({ flows: { retrieved_utc: when, days: ["2000-01-01", "2000-01-02", "2000-01-03"], points: [{ gwh: [10, 20, 3] }] } });
+  const days = (when) => Array.from(GF.closedGasDays(gas(when)).flows.days);
+  assert.deepStrictEqual(days("2000-01-03T09:00:00Z"), ["2000-01-01", "2000-01-02"], "a mai, futó gáznap kimarad");
+  assert.deepStrictEqual(days("2000-01-02T23:20:00Z"), ["2000-01-01"], "a reggel 6 előtt még nyitott előző nap is kimarad");
+  assert.deepStrictEqual(days("2000-01-04T06:00:00Z"), ["2000-01-01", "2000-01-02", "2000-01-03"], "lezárt napok maradnak");
+  assert.deepStrictEqual(Array.from(GF.closedGasDays(gas("2000-01-03T09:00:00Z")).flows.points[0].gwh), [10, 20], "az értékek a napokkal együtt rövidülnek");
+  assert.deepStrictEqual(days("nem dátum"), ["2000-01-01", "2000-01-02", "2000-01-03"], "időbélyeg nélkül nem vág");
+  assert.deepStrictEqual(GF.closedGasDays({ generation: 1 }), { generation: 1 }, "más fájlhoz nem nyúl");
+  console.log("test_gfjson: 11 ellenőrzés OK");
 })().catch((e) => { console.error(e); process.exit(1); });

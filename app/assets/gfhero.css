@@ -15,7 +15,15 @@
 .gh-svg{display:block;width:100%;height:auto;overflow:visible}
 .gh-svg.gh-narrow{margin:0 auto}
 .gh-key{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted);max-width:92ch}
-.gh-tab{margin:8px 0 6px}
+/* az adattábla nyitója és a mentés gombok egy sorban: a zárt ábra ne legyen magasabb (oldalhossz-korlát, tests/test_spa.py) */
+.gh-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:8px 0 6px}
+.gh-tab{flex:1 1 240px}
+.gh-tab[open]{flex-basis:100%}
+.gh-save{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gh-save button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:1px solid var(--grid);border-radius:999px;background:var(--neutral);color:var(--ink);cursor:pointer}
+.gh-save button:hover{border-color:var(--ink2)}
+.gh-save button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.gh-save-msg{font-size:13px;color:var(--ink2)}
 .gh-tab summary{cursor:pointer;color:var(--link);font-size:14px;padding:6px 0}
 .gh-tab summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .gh-tbl{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
@@ -61,16 +69,57 @@
 .gh-flow{fill:none;stroke-dasharray:0 17;stroke-linecap:round;opacity:.95}
 .gh-flame{fill:var(--borange)}
 .gh-puff{fill:var(--muted);opacity:0}
+.gh-puff.gh-steam{fill:#c9d4da}
+/* gáztározó metszete, acélcsövek, kompresszor (anyagszínek mindkét témán, mint az erőművi ábrákon) */
+.gh-strata{fill:none;stroke:#000;stroke-width:2;stroke-linecap:round;opacity:.18}
+.gh-hatch{fill:none;stroke:#8f9aa5;stroke-width:1.4;opacity:.55}
+.gh-grain{fill:#e8d4ab;opacity:.34}
+.gh-level{fill:none;stroke:#fff3c4;stroke-width:2.2}
+.gh-resline{fill:none;stroke:#d9c08f;stroke-width:1.4;opacity:.8}
+.gh-store[data-gap="1"] .gh-resline{stroke:#fff;stroke-dasharray:5 4;opacity:1}
+.gh-bub{fill:#fff8d6;opacity:.7}
+.gh-casing-o{fill:none;stroke:#1f2b32;stroke-width:11}
+.gh-casing{fill:none;stroke:#aebcc4;stroke-width:8}
+.gh-casing-l{fill:none;stroke:#f2f6f7;stroke-width:1.8}
+.gh-perf{fill:none;stroke:#f2f6f7;stroke-width:1.6}
+.gh-well .gh-pr{stroke:#c25e00;stroke-width:3.6px}
+.gh-ground{fill:none;stroke:#5f8a3c;stroke-width:3.4}
+.gh-tuft{fill:none;stroke:#6fa044;stroke-width:1.6;stroke-linejoin:round}
+.gh-leaf{fill:#4f7d3a;stroke:#3b6029;stroke-width:1}
+.gh-concrete{fill:#aaa9a0;stroke:#6c6b64;stroke-width:.8}
+.gh-post{fill:#6d7d86}
+.gh-tree{stroke:#5c2218;stroke-width:.8}
+.gh-wheel{fill:none;stroke:#d24b36;stroke-width:2.6}
+.gh-stem{fill:none;stroke:#8d9ca5;stroke-width:3}
+.gh-hall{stroke:#43555f;stroke-width:1}
+.gh-clad{fill:none;stroke:#62737d;stroke-width:1;opacity:.45}
+.gh-win{stroke:#43555f;stroke-width:1.2}
+.gh-so,.gh-sb,.gh-sd,.gh-sl{fill:none}
+.gh-so{stroke:#4a3a0c}
+.gh-sb{stroke:#e2ae1b}
+.gh-sd{stroke:#9c6f07;opacity:.7}
+.gh-sl{stroke:#ffefb4;opacity:.9}
+.gh-so.gh-small{stroke-width:7.4px}
+.gh-sb.gh-small{stroke-width:5px}
+.gh-pulse{stroke:#fffbe6;opacity:.8}
+.gh-sarrow{fill:none;stroke:#3d2f06;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gh-flange{fill:#98a7b0;stroke:#2f4350;stroke-width:1.2}
+.gh-bolt{fill:#263741}
+.gh-leadbg{fill:none;stroke:#fff;stroke-width:3.2;opacity:.75}
+.gh-leader{fill:none;stroke:#1d2a33;stroke-width:1.2}
+.gh-leaddot{fill:#fff;stroke:#1d2a33;stroke-width:1.4}
+.gh-k-gas{fill:#f4a62a}
+.gh-k-water{fill:#2a6286}
+.gh-k-cap{fill:#3c434b}
+.gh-compc{fill:#22323c;stroke:#c4d1d6;stroke-width:2.2}
+.gh-blade{fill:#c4d1d6}
+.gh-comp[data-on="0"] .gh-blade{fill:#6b808b}
+.gh-hubdot{fill:#eef3f4;stroke:#3d5663;stroke-width:1}
 .gh-ld{fill:none;stroke:var(--ink2);stroke-width:2}
 .gh-rs{fill:none;stroke:var(--gh-imp);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
 .gh-vre{fill:color-mix(in srgb,var(--c4) 30%,transparent)}
 .gh-dot{fill:var(--surface);stroke:var(--gh-imp);stroke-width:3}
 .gh-negp{fill:var(--gh-exp)}
-.gh-tkbody{fill:color-mix(in srgb,var(--ink) 5%,var(--surface))}
-.gh-tkfill{fill:color-mix(in srgb,var(--gh-imp) 55%,transparent)}
-.gh-tkline{fill:none;stroke:var(--ink2);stroke-width:2.2}
-.gh-tktop{stroke:var(--ink2);stroke-width:2.2}
-.gh-tank[data-gap="1"] .gh-tkline,.gh-tank[data-gap="1"] .gh-tktop{stroke-dasharray:5 4;stroke:var(--muted)}
 .gh-qline{fill:none}
 .gh-qh{fill:var(--ink2)}
 .gh-pb{fill:none;stroke-linejoin:round}
@@ -86,12 +135,19 @@
   .gh-pipe[data-s="on"] .gh-pr{animation:ghrun 2.4s linear infinite}
   .gh-pipe[data-v="1"] .gh-pr{animation-duration:3.8s}
   .gh-pipe[data-v="3"] .gh-pr{animation-duration:1.4s}
-  .gh.gh-rest .gh-pipe[data-s="on"] .gh-pr,.gh.gh-off .gh-pipe[data-s="on"] .gh-pr{animation-play-state:paused}
+  .gh.gh-off .gh-pipe[data-s="on"] .gh-pr{animation-play-state:paused}
   @keyframes ghrun{to{stroke-dashoffset:-24}}
   .gh-flow{animation:ghflow 1.7s linear infinite}
   .gh-flame{animation:ghflame 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
   .gh-puff{animation:ghpuff 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
-  .gh.gh-rest .gh-flow,.gh.gh-off .gh-flow,.gh.gh-rest .gh-flame,.gh.gh-off .gh-flame,.gh.gh-rest .gh-puff,.gh.gh-off .gh-puff{animation-play-state:paused}
+  .gh.gh-off .gh-flow,.gh.gh-off .gh-flame,.gh.gh-off .gh-puff{animation-play-state:paused}
+  .gh-level{animation:ghwave 2.6s linear infinite}
+  .gh-bub{animation:ghbub 2.6s ease-in infinite}
+  .gh-rotor{animation:ghspin 1.4s linear infinite;transform-box:fill-box;transform-origin:center}
+  .gh.gh-off .gh-level,.gh.gh-off .gh-bub,.gh.gh-off .gh-rotor{animation-play-state:paused}
+  @keyframes ghwave{to{translate:var(--seg) 0}}
+  @keyframes ghbub{0%{translate:0 0;opacity:0}15%{opacity:.75}100%{translate:0 calc(-1 * var(--rise));opacity:0}}
+  @keyframes ghspin{to{rotate:360deg}}
   @keyframes ghflow{to{stroke-dashoffset:-34}}
   @keyframes ghflame{50%{scale:.78 1.18;opacity:.75}}
   @keyframes ghpuff{0%{translate:0 0;opacity:0}20%{opacity:.6}100%{translate:7px -16px;opacity:0;scale:1.9}}

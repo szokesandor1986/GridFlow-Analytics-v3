@@ -40,19 +40,23 @@ fi
 
 failed=()
 count=0
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
 for f in $files; do
   count=$((count + 1))
   [ -f "$f" ] || { echo "HIBA: hiányzik a fájl: $f"; failed+=("$f (hiányzik)"); continue; }
   case "$f" in
-    *.py ) cmd=(python -I "$f") ;;
+    *.py ) cmd=(python -I -u "$f") ;;
     *.js ) cmd=(node "$f") ;;
     * )    echo "HIBA: ismeretlen típus: $f"; failed+=("$f (ismeretlen típus)"); continue ;;
   esac
   [ -n "${GITHUB_ACTIONS:-}" ] && echo "::group::$f"
   echo ">>> ${cmd[*]}"
-  if ! "${cmd[@]}"; then
+  "${cmd[@]}" 2>&1 | tee "$log"
+  if [ "${PIPESTATUS[0]}" -ne 0 ]; then
     failed+=("$f")
-    [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error::$f elbukott"
+    # A CI-napló csak bejelentkezve olvasható: a bukott ellenőrzés sorai a nyilvános megjegyzésbe is bekerülnek.
+    [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error::$f elbukott%0A$(grep -E 'HIBA|Error|Traceback' "$log" | tail -12 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
   fi
   [ -n "${GITHUB_ACTIONS:-}" ] && echo "::endgroup::"
 done

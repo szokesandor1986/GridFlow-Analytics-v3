@@ -78,6 +78,7 @@ Buktatók:
 | #74 | három hibás akadálymentes felirat |
 | #75 | gázmérleg-kártya: az eltérő hónapok jelölése, az időablak-sáv nem takarja |
 | gázábra | a Földgáz fejezet nagy ábrája: honnan jön és ki használja el, minden fogyasztó, mozgó szalagok (`feat/gaz-fogyasztok`) |
+| tározó, mentés | a gázábrán a föld alatti tározó sematikus metszete és valósághű gázcsövek; a fejléc-ábrák nem állnak le 45 s után, és képként vagy animált SVG-ként menthetők; a határpontoknál csak lezárt gáznap látszik (`fix/gaznap-es-tartaly`) |
 
 Élőben ellenőrizve 2026-12-25-én: a lenyitott és végiggörgetett fejezetek betöltődtek, a kalkulátor és a gázmérleg
 látszik (a #75 javítása 09:15-kor, magyar idő szerint). A gázmérleg adata a gázos gyűjtő egy jóváhagyott kézi

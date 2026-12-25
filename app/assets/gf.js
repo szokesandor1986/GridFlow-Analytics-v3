@@ -178,7 +178,7 @@
     pending++; seen = true;
     return fetchText(url, opt)
       .then(function (t) { return JSON.parse(t); })
-      .then(function (j) { done(); return GF.sanitizePrices(j); }, function (e) { done(); throw e; });
+      .then(function (j) { done(); return GF.closedGasDays(GF.sanitizePrices(j)); }, function (e) { done(); throw e; });
   };
   // Nem euróban közölt day-ahead árak. Az ENTSO-E az ukrán árat hrivnyában (UAH) adja; a gyűjtő az MNB árfolyamán váltja át, és ezt
   // a fájl "fx" mezőjében jelzi. Jelzés nélkül (átváltatlan vagy régi fájl) az ár az €/MWh nézetekből kimarad.
@@ -190,6 +190,23 @@
     new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Budapest", day: "2-digit", month: "2-digit", year: "numeric" })
       .formatToParts(new Date(t)).forEach(function (x) { p[x.type] = x.value; });
     return "ENTSOG TP " + p.day + "-" + p.month + "-" + p.year + " https://transparency.entsog.eu/";
+  };
+  // ENTSOG napi áramlás: a gáznap reggel 6-tól (közép-európai idő) a következő reggel 6-ig tart. Ami a lekéréskor még nem zárult le,
+  // az csak részadat, napi értékként félrevezető, ezért a megjelenítésből kimarad (a fájl nem módosul). D gáznap legkésőbb
+  // D+1 05:00 UTC-kor zárul; egy óra ráhagyással D+1 06:00 UTC-tól számít lezártnak.
+  GF.closedGasDays = function (j) {
+    try {
+      var f = j && j.flows;
+      if (!f || !Array.isArray(f.days) || !Array.isArray(f.points)) return j;
+      var got = Date.parse(f.retrieved_utc), n = f.days.length;
+      if (!isFinite(got)) return j;
+      while (n > 0 && Date.parse(f.days[n - 1] + "T00:00:00Z") + 30 * 3600e3 > got) n--;
+      if (n === f.days.length) return j;
+      f.open_days = f.days.slice(n);
+      f.days = f.days.slice(0, n);
+      f.points.forEach(function (p) { if (p && Array.isArray(p.gwh)) p.gwh = p.gwh.slice(0, n); });
+    } catch (e) { /* hibás fájlnál az eredeti marad */ }
+    return j;
   };
   GF.NON_EUR = { UA: "UAH" };
   GF.sanitizePrices = function (j) {
