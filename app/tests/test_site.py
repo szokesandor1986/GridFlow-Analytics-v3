@@ -120,6 +120,13 @@ def exists_target(href, base_dir, demo_map=False):
 
 def main():
     pages = sorted(f for f in os.listdir(ROOT) if f.endswith(".html"))
+    # A Google Search Console igazoló fájlja nem oldal: a tartalmát a Google írja elő (menü és fejléc nem lehet benne).
+    # Csak a pontosan ilyen nevű és tartalmú fájl marad ki az oldalak ellenőrzéséből.
+    proofs = [f for f in pages if re.fullmatch(r"google[0-9a-f]+\.html", f)]
+    for f in proofs:
+        body = open(os.path.join(ROOT, f), encoding="utf-8").read().strip()
+        check(body == "google-site-verification: " + f, "%s: Google igazoló fájl, pontosan az előírt tartalommal" % f)
+    pages = [f for f in pages if f not in proofs]
     check(set(SECTION_OF) == {p[:-5] for p in pages}, "a gyökérben pontosan a várt oldalak vannak %s" % sorted(p[:-5] for p in pages))
     cache = {}
 
