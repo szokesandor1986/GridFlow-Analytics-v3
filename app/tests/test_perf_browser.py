@@ -1,6 +1,7 @@
 """Betöltési mérés mobil nézetben, lassított hálózaton és processzoron, demó adattal (CI-ben fut).
 Összehasonlítja a mostani index.html-t azzal a változattal, amelyben a modulszkriptek a <head>-ben blokkolnak (a régi sorrend).
-A számokat kiírja; csak oldalhiba, vagy a régihez képest jelentősen rosszabb elrendezés-ugrás (CLS) buktatja el.
+A számokat kiírja; csak oldalhiba, a régihez képest jelentősen rosszabb vagy 0,25 feletti elrendezés-ugrás (CLS) buktatja el
+(a demó adatnál a Figyelő jelez, így a telefonos jelzéses eset is benne van).
 Futtatás:  python -I tests/test_perf_browser.py"""
 import contextlib
 import functools
@@ -129,6 +130,8 @@ def main():
     old_r, new_r = results["regi (head, blokkolo)"], results["uj (torzs vege)"]
     if new_r["cls"] > old_r["cls"] + 0.1:
         failures.append("a CLS romlott: %.3f -> %.3f" % (old_r["cls"], new_r["cls"]))
+    if new_r["cls"] > 0.25:
+        failures.append("nagy elrendezés-ugrás telefonos nézetben: %.3f (határ: 0,25)" % new_r["cls"])
     for f in failures:
         print("HIBA " + f)
     sys.exit(1 if failures else 0)

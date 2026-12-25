@@ -325,7 +325,7 @@
     const controller = host._nowAbort = new AbortController();
     const mapAnchor = host.querySelector("#integrated-map");
     host.innerHTML = '<div class="now dash">' +
-      '<header class="panel dash-top"><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
+      '<header class="panel dash-top" data-wait><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
       '<div class="dt-pano" id="dtPano"></div></header>' +
@@ -579,6 +579,7 @@
         '<p class="dt-fl"></p>';
     }
     overview();
+    host.querySelector(".dash-top")?.removeAttribute("data-wait");   // a fejléc megtelt: a betöltés alatti helyfoglalás megszűnik
 
     // ---- térkép
     var mapHost = host.querySelector("#nowMap");

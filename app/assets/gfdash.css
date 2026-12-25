@@ -430,10 +430,18 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 @media (max-width:760px){.dt-time .time-meta.tm-compact>div{justify-content:flex-start}}
 /* 10/J.4: a rendkívüli állapotjelzés (Figyelő) az Áttekintés tetején; aktív jelzésnél erős keret, a szöveg és a ◇ jel is hordozza (nem csak szín) */
 .now .watch{margin:12px 0}
-/* rendkívüli állapotjelzés: az Áttekintés legtetején (a cím és a mutatók fölött); nyugodt állapotban a fejlécpanel alatt marad */
+/* rendkívüli állapotjelzés: széles képernyőn az Áttekintés legtetején (a cím és a mutatók fölött); nyugodt állapotban a fejlécpanel alatt marad.
+   Telefonon jelzésnél is a helyén marad (csak kiemelve): a betöltés után a lap tetejére ugró doboz eltolta az egész képernyőt. */
 .now.dash{display:flex;flex-direction:column;gap:0}
 .now.dash>*{align-self:stretch;min-width:0}
-.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}
+@media(min-width:601px){.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}}
+/* telefonon a fejléc már betöltés közben lefoglalja a helyét (data-wait, amíg az adat meg nem jön), így alatta semmi nem ugrik el */
+@media(max-width:600px){
+  .dash-top[data-wait] #dtFreq{min-height:94px}
+  .dash-top[data-wait] .dt-time{min-height:111px}
+  .dash-top[data-wait] #nowNums{min-height:447px;align-content:start}
+  .dash-top[data-wait] #nowNums>div{grid-column:1/-1}
+}
 .now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
 .now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}
 
