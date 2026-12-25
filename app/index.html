@@ -37,91 +37,15 @@
 <script src="assets/gfcreator.js" defer></script>
 <script src="assets/gfshare.js" defer></script>
 <script>try { var t = localStorage.getItem("gf-theme"); document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }</script>
-<script src="assets/gfmotion.js"></script>
-<script src="assets/gfchart.js"></script>
-<script src="assets/gfpub.js"></script>
-<script src="assets/gfhist.js"></script>
 <script src="assets/gfhistory-compare.js" defer></script>
-<script src="assets/gfhomefb.js"></script>
-<script src="assets/gfday.js"></script>
-<script src="assets/gfstage.js"></script>
-<script src="assets/gfan.js"></script>
-<script src="assets/gfflex.js"></script>
-<script src="assets/gfreg.js"></script>
-<script src="assets/gfhome.js"></script>
-<script src="assets/gfplants.js"></script>
-<script src="assets/gfcap.js"></script>
-<script src="assets/gfalert.js"></script>
-<script src="assets/gfsystem.js"></script>
-<script src="assets/gfsankey.js"></script>
-<script src="assets/gfwx.js"></script>
-<script src="assets/gfwxchart.js"></script>
-<script src="assets/gfovf.js"></script>
-<script src="assets/gfscheme.js"></script>
-<script src="assets/gfexplain.js"></script>
-<script src="assets/gfexplain-scenes.js"></script>
-<script src="assets/gfplant-en.js"></script>
-<script src="assets/gfplant-i18n.js"></script>
-<script src="assets/gfplant.js"></script>
-<script src="assets/gftour.js"></script>
-<script src="assets/gftour-hydro.js"></script>
-<script src="assets/gftour-ccgt.js"></script>
-<script src="assets/gftour-nuclear.js"></script>
-<script src="assets/gftour-solar.js"></script>
-<script src="assets/gftour-substation.js"></script>
-<script src="assets/gftour-battery.js"></script>
-<script src="assets/gftour-inertia.js"></script>
-<script src="assets/gffreq.js"></script>
-<script src="assets/gfplant-scenes.js"></script>
-<script src="assets/gfplant-scenes2.js"></script>
-<script src="assets/gfplant-scenes3.js"></script>
-<script src="assets/gfplant-ke.js"></script>
-<script src="assets/gfstress.js"></script>
-<script src="assets/gfinertia.js"></script>
-<script src="assets/gfmap-hu.js"></script>
-<script src="assets/gfmap.js"></script>
-<script src="assets/gffield.js"></script>
-<script src="assets/gfwxmap.js"></script>
-<script src="assets/gfwx3.js"></script>
-<script src="assets/gfgrid-gas.js"></script>
-<script src="assets/gfgaslink.js"></script>
-<script src="assets/gfgas3.js"></script>
-<script src="assets/gfmarket3.js"></script>
-<script src="assets/gfplants3.js"></script>
-<script src="assets/gfpano.js"></script>
-<script src="assets/gfoutage.js"></script>
-<script src="assets/gfcnec.js"></script>
 <link rel="stylesheet" href="assets/gfnetwork-inspector.css">
 <link rel="stylesheet" href="assets/gfsolarday.css">
 <link rel="stylesheet" href="assets/gfrendszer.css">
 <link rel="stylesheet" href="assets/gfhero.css">
 <link rel="stylesheet" href="assets/gfoutlook.css">
 <script src="assets/gfoutlook.js" defer></script>
-<script src="assets/gfnetwork-inspector.js"></script>
-<script src="assets/gfnetwork-modes.js"></script>
-<script src="assets/gfiso-substation.js"></script>
-<script src="assets/gfiso-core.js"></script>
-<script src="assets/gfiso-motion.js"></script>
-<script src="assets/gfiso-ccgt.js"></script>
-<script src="assets/gfiso-ccgt-detailed.js"></script>
-<script src="assets/gfiso-ccgt-flow.js"></script>
-<script src="assets/gfiso-pwr.js"></script>
-<script src="assets/gfiso-wind.js"></script>
-<script src="assets/gfiso-solar.js"></script>
-<script src="assets/gfiso-bess.js"></script>
-<script src="assets/gfiso-hydro.js"></script>
-<script src="assets/gfsolarday.js"></script>
-<script src="assets/gfrendszer.js"></script>
-<script src="assets/gfhero.js"></script>
-<script src="assets/gfengineering.js"></script>
-<script src="assets/gfmap-replay.js"></script>
 <link rel="stylesheet" href="assets/gfscene.css">
-<script src="assets/gfscene.js"></script>
-<script src="assets/gfnow.js"></script>
 <link rel="stylesheet" href="assets/gfpulse.css">
-<script src="assets/gfpulse.js"></script>
-<script src="assets/gfspa.js"></script>
-<script src="assets/gfreading.js"></script>
 </head>
 <body data-section="spa" data-page="index.html" data-static>
 <a class="skip" href="#most">Ugrás a tartalomra</a>
@@ -158,6 +82,8 @@
 
 <main id="main" tabindex="-1" class="spa">
   <div id="demoBanner"></div>
+  <!-- a demó figyelmeztetése azonnal kerüljön a helyére, ne a szkriptek lefutása után tolja lejjebb a tartalmat -->
+  <script>if (new URLSearchParams(location.search).has("demo")) document.getElementById("demoBanner").innerHTML = '<div class="banner demo" role="status"><b>DEMO ADAT</b> – szintetikus, nem valós mérés. A kitalált minta csak az oldal működését mutatja. <a href="' + location.pathname + '" style="color:inherit;text-decoration:underline;font-weight:600">Kilépés a valós adatokhoz</a></div>';</script>
 
   <section id="most" class="spa-sec spa-now" aria-label="A magyar villamosenergia-rendszer most">
     <div id="nowHost"><div id="integrated-map"></div><p class="hint">A rendszerállapot betöltése…</p></div>
@@ -286,6 +212,84 @@
   </div>
 </footer>
 
+<!-- A modulszkriptek a tartalom után, a korábbi sorrendben: nem tartják fel az első megjelenítést.
+     Itt a document.readyState még "loading", ezért a modulok ugyanúgy a DOMContentLoaded-ot várják. -->
+<script src="assets/gfmotion.js"></script>
+<script src="assets/gfchart.js"></script>
+<script src="assets/gfpub.js"></script>
+<script src="assets/gfhist.js"></script>
+<script src="assets/gfhomefb.js"></script>
+<script src="assets/gfday.js"></script>
+<script src="assets/gfstage.js"></script>
+<script src="assets/gfan.js"></script>
+<script src="assets/gfflex.js"></script>
+<script src="assets/gfreg.js"></script>
+<script src="assets/gfhome.js"></script>
+<script src="assets/gfplants.js"></script>
+<script src="assets/gfcap.js"></script>
+<script src="assets/gfalert.js"></script>
+<script src="assets/gfsystem.js"></script>
+<script src="assets/gfsankey.js"></script>
+<script src="assets/gfwx.js"></script>
+<script src="assets/gfwxchart.js"></script>
+<script src="assets/gfovf.js"></script>
+<script src="assets/gfscheme.js"></script>
+<script src="assets/gfexplain.js"></script>
+<script src="assets/gfexplain-scenes.js"></script>
+<script src="assets/gfplant-en.js"></script>
+<script src="assets/gfplant-i18n.js"></script>
+<script src="assets/gfplant.js"></script>
+<script src="assets/gftour.js"></script>
+<script src="assets/gftour-hydro.js"></script>
+<script src="assets/gftour-ccgt.js"></script>
+<script src="assets/gftour-nuclear.js"></script>
+<script src="assets/gftour-solar.js"></script>
+<script src="assets/gftour-substation.js"></script>
+<script src="assets/gftour-battery.js"></script>
+<script src="assets/gftour-inertia.js"></script>
+<script src="assets/gffreq.js"></script>
+<script src="assets/gfplant-scenes.js"></script>
+<script src="assets/gfplant-scenes2.js"></script>
+<script src="assets/gfplant-scenes3.js"></script>
+<script src="assets/gfplant-ke.js"></script>
+<script src="assets/gfstress.js"></script>
+<script src="assets/gfinertia.js"></script>
+<script src="assets/gfmap-hu.js"></script>
+<script src="assets/gfmap.js"></script>
+<script src="assets/gffield.js"></script>
+<script src="assets/gfwxmap.js"></script>
+<script src="assets/gfwx3.js"></script>
+<script src="assets/gfgrid-gas.js"></script>
+<script src="assets/gfgaslink.js"></script>
+<script src="assets/gfgas3.js"></script>
+<script src="assets/gfmarket3.js"></script>
+<script src="assets/gfplants3.js"></script>
+<script src="assets/gfpano.js"></script>
+<script src="assets/gfoutage.js"></script>
+<script src="assets/gfcnec.js"></script>
+<script src="assets/gfnetwork-inspector.js"></script>
+<script src="assets/gfnetwork-modes.js"></script>
+<script src="assets/gfiso-substation.js"></script>
+<script src="assets/gfiso-core.js"></script>
+<script src="assets/gfiso-motion.js"></script>
+<script src="assets/gfiso-ccgt.js"></script>
+<script src="assets/gfiso-ccgt-detailed.js"></script>
+<script src="assets/gfiso-ccgt-flow.js"></script>
+<script src="assets/gfiso-pwr.js"></script>
+<script src="assets/gfiso-wind.js"></script>
+<script src="assets/gfiso-solar.js"></script>
+<script src="assets/gfiso-bess.js"></script>
+<script src="assets/gfiso-hydro.js"></script>
+<script src="assets/gfsolarday.js"></script>
+<script src="assets/gfrendszer.js"></script>
+<script src="assets/gfhero.js"></script>
+<script src="assets/gfengineering.js"></script>
+<script src="assets/gfmap-replay.js"></script>
+<script src="assets/gfscene.js"></script>
+<script src="assets/gfnow.js"></script>
+<script src="assets/gfpulse.js"></script>
+<script src="assets/gfspa.js"></script>
+<script src="assets/gfreading.js"></script>
 <script>
 (function () {
   "use strict";
@@ -293,7 +297,6 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var demo = new URLSearchParams(location.search).has("demo");
   var KEY = "gf-theme", root = document.documentElement;
-  if (demo) $("#demoBanner").innerHTML = '<div class="banner demo" role="status"><b>DEMO ADAT</b> – szintetikus, nem valós mérés. A kitalált minta csak az oldal működését mutatja. <a href="' + location.pathname + '" style="color:inherit;text-decoration:underline;font-weight:600">Kilépés a valós adatokhoz</a></div>';
 
   // téma: sötét az alap, a választás megmarad
   var TXT = { dark: "Téma: sötét", light: "Téma: világos" };

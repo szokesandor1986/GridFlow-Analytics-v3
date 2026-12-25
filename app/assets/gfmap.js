@@ -9,6 +9,7 @@
 (function (root) {
   "use strict";
   var M = {};
+  var SCRIPTS = {};   // a késve töltött rétegszkriptek közös nyilvántartása: minden térképpéldány egyszer tölti be
   const tr = (hu,en) => root.GFI18n?.language === "en" ? en : hu;
   M.subName = function (sub) {
     return (sub[3] || tr("Alállomás","Substation")).replace(/ alállomás$/i, tr(" alállomás"," substation"));
@@ -396,11 +397,11 @@
     api.pxScale = function () { return pxScale() / Z.k; };
 
     // ---- átviteli hálózat és Európa (késve töltődő adat: assets/gfgrid-hu.js, assets/gfgrid-eu.js)
-    var loaded = {}, gridOn = false, euDrawn = false, huDrawn = false, subEls = [], gHU = null, gEU = null;
+    var gridOn = false, euDrawn = false, huDrawn = false, subEls = [], gHU = null, gEU = null;
     function loadScript(src) {
-      if (loaded[src]) return loaded[src];
-      loaded[src] = new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = src; sc.async = true; sc.onload = res; sc.onerror = function () { rej(new Error(src)); }; document.head.appendChild(sc); });
-      return loaded[src];
+      if (SCRIPTS[src]) return SCRIPTS[src];
+      SCRIPTS[src] = new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = src; sc.async = true; sc.onload = res; sc.onerror = function () { delete SCRIPTS[src]; rej(new Error(src)); }; document.head.appendChild(sc); });
+      return SCRIPTS[src];
     }
     function drawLevels(levels, g) { levels.slice().reverse().forEach(function (l) { el("path", { d: l.d, class: "gm-gl gm-g-" + l.k, "vector-effect": "non-scaling-stroke" }, g); }); }   // a nagyobb feszültség fölül
     function drawEurope() {
