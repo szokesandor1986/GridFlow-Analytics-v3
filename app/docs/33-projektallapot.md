@@ -3,6 +3,8 @@
 Ebből a fájlból egy új fejlesztő vagy egy másik LLM el tud indulni. Ami itt „ellenőrizve”, azt tényleg megnéztük; ami
 nem, azt külön jelöljük. Ha a kód és ez a fájl eltér, a kód az érvényes.
 
+> **Európai átépítés (2026-12-25-től):** ez a fájl a `main` ág mostani, élő oldalát írja le. Az új oldal terve a [34-es](34-europai-koncepcio.md), a haladása a [35-ös](35-haladas.md) dokumentumban van. A 4. fejezet „új ág a friss `main`-ről” szabálya a mostani oldal javításaira érvényes; az új oldal csomagjai az `epites/europa` ágról indulnak.
+
 ## 1. Röviden
 
 - **Termék:** EuroPhase – European Energy Intelligence, https://europhase.eu. Egyoldalas, magyar–angol elemző oldal a
@@ -140,7 +142,7 @@ MAVIR-engedély írásos példányát meg kell őrizni, a HUPX-nél a REMIT-fel�
 ## 7. A tulajdonos teendői és döntései
 
 1. **2027-01-23 előtt:** új GitHub-kulcs a cron-job.org időzítőhöz (különben csak a GitHub késős ütemezése marad).
-2. Döntés a tervezett modulokról (6.5).
+2. Döntés a tervezett modulokról (6.5): a menetrendjüket a koncepció adja (E20, E24, E25); az E24 névadatai és az E25 példahálózata vár jóváhagyásra.
 3. Search Console beállítása: [31](31-keresobeallitas.md).
 4. Írásos kérdés a JAO-nak, MEKH-nek, FGSZ-nek (6.6).
 5. Régi pull requestek: #26 tartalma már a mainben van (lezárható), #61 elavult (lezárható), #23 (Energinet
