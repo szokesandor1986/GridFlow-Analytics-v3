@@ -6,6 +6,8 @@
 
 Ez a repó (javasolt név: `GridFlow-Analytics-v2`) a korábbi két oldalcsalád egyesítése: a v2 térképei, az ábrák és a hozzáférhetőség, valamint a v1 szélessége (a Rendszerállapot, az Európai piac, az Időjárás és a Földgáz oldal). A v1 repó (`GridFlow-Analytics`) változatlan marad.
 
+> **Érvényesség (2026-12-25):** az itt leírt egyoldalas szerkezet a `main` ág mostani oldala. Az új, több rövid oldalból álló szerkezet a [34-es dokumentumban](docs/34-europai-koncepcio.md) van, a haladása a [35-ösben](docs/35-haladas.md).
+
 ## Az oldal szerkezete (v3, 2026. december 6.)
 
 Az oldal egyetlen lap (`index.html`), nyolc fejezettel: **Most · Erőművek · Piac és határok · Hálózat · Időjárás és gáz · Elemzések · Adattár · Módszertan**. Alapból csak az „első nézet” látszik (kb. 8000 px a korábbi 65 000 px helyett); a részletes ábrák fejezetenként lenyíló részben vannak, és az első megnyitáskor töltődnek be. A régi horgonyok (`#rendszerallapot`, `#terkepek`, `#magyarazo`, `#historikus`…) az új fejezetre visznek; a régi modul-oldalak (`historikus.html` stb.) az egyoldalas nézet megfelelő fejezetére irányítanak.
