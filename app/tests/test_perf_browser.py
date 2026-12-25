@@ -1,7 +1,9 @@
 """Betöltési mérés mobil nézetben, lassított hálózaton és processzoron, demó adattal (CI-ben fut).
 Összehasonlítja a mostani index.html-t azzal a változattal, amelyben a modulszkriptek a <head>-ben blokkolnak (a régi sorrend).
-A számokat kiírja; csak oldalhiba, a régihez képest jelentősen rosszabb vagy 0,25 feletti elrendezés-ugrás (CLS) buktatja el
+A számokat kiírja; csak oldalhiba, a régihez képest jelentősen rosszabb vagy 0,1 feletti elrendezés-ugrás (CLS) buktatja el
 (a demó adatnál a Figyelő jelez, így a telefonos jelzéses eset is benne van).
+A CLS-t a mobil nézet többi szélességén is méri (320–1100 px, a menügombos nézet; E00). Széles képernyőn jelzéskor a Figyelő
+tulajdonosi döntés szerint a lap tetejére kerül, ez ott ugrást okoz: ezt csak kiírja, nem buktatja.
 Futtatás:  python -I tests/test_perf_browser.py"""
 import contextlib
 import functools
@@ -22,6 +24,8 @@ except ImportError:
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = 3
+CLS_LIMIT = 0.1            # a koncepció (docs/34) 2. fejezetének határa
+MOBILE_WIDTHS = (320, 600, 820, 1024)   # a 390 px-es telefont a fő mérés adja
 OBSERVE = """window.__m={lcp:0,cls:0,shifts:[]};
 const nev=n=>{n=n&&n.nodeType!==1?n.parentElement:n; if(!n) return '?'; const h=n.id?n:n.closest('[id]'); return n.tagName.toLowerCase()+(n.id?'#'+n.id:(typeof n.className==='string'&&n.className.trim()?'.'+n.className.trim().split(/[ ]+/)[0]:'')+(h?' @#'+h.id:''))};
 new PerformanceObserver(l=>{for(const e of l.getEntries()) window.__m.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});
@@ -79,8 +83,9 @@ def blocking_variant(html):
     return head + "".join(moved) + "</head>" + pattern.sub("", body), len(moved)
 
 
-def measure(browser, base, query=""):
-    context = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+def measure(browser, base, query="", width=390):
+    size = {"width": width, "height": 844 if width <= 600 else 1024 if width <= 1100 else 900}
+    context = browser.new_context(viewport=size, is_mobile=width <= 1100, has_touch=width <= 1100)
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -120,6 +125,15 @@ def main():
             print("--- %s: a legnagyobb elrendezés-ugrások (utolsó futás)" % name)
             for shift in sorted(runs[-1]["shifts"], key=lambda x: -x["v"])[:8]:
                 print("   %.3f  %6d ms  %s" % (shift["v"], shift["t"], " | ".join(shift["s"])))
+        # Magyarul minden mobil szélesség határt kap. Angolul és széles képernyőn csak kiírjuk: angolul a szótáras fordítás az adat
+        # megérkezése utáni képkockában fut le, és az átméretezett szöveg új sorba törhet (ismert, az új oldalakon megszűnik).
+        for width, lang, strict in [(w, "hu", True) for w in MOBILE_WIDTHS] + [(390, "en", False), (1024, "en", False), (1440, "hu", False)]:
+            result, errors = measure(browser, base, "&lang=" + lang, width)
+            print("CLS %4d px, %s%s: %.3f %s" % (width, lang, "" if strict else " (tájékoztató)", result["cls"], [(round(x["v"], 3), x["s"]) for x in result["shifts"]]))
+            if errors:
+                failures.append("%d px, %s: %s" % (width, lang, errors[:3]))
+            if strict and result["cls"] > CLS_LIMIT:
+                failures.append("nagy elrendezés-ugrás %d px szélességen: %.3f (határ: %.2f)" % (width, result["cls"], CLS_LIMIT))
         browser.close()
     print("%-24s %8s %8s %8s %8s" % ("valtozat (median/%d)" % RUNS, "FCP ms", "LCP ms", "DCL ms", "CLS"))
     for name, r in results.items():
@@ -130,8 +144,8 @@ def main():
     old_r, new_r = results["regi (head, blokkolo)"], results["uj (torzs vege)"]
     if new_r["cls"] > old_r["cls"] + 0.1:
         failures.append("a CLS romlott: %.3f -> %.3f" % (old_r["cls"], new_r["cls"]))
-    if new_r["cls"] > 0.25:
-        failures.append("nagy elrendezés-ugrás telefonos nézetben: %.3f (határ: 0,25)" % new_r["cls"])
+    if new_r["cls"] > CLS_LIMIT:
+        failures.append("nagy elrendezés-ugrás telefonos nézetben: %.3f (határ: %.2f)" % (new_r["cls"], CLS_LIMIT))
     for f in failures:
         print("HIBA " + f)
     sys.exit(1 if failures else 0)

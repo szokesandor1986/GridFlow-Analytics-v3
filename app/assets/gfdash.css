@@ -431,13 +431,14 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 /* 10/J.4: a rendkívüli állapotjelzés (Figyelő) az Áttekintés tetején; aktív jelzésnél erős keret, a szöveg és a ◇ jel is hordozza (nem csak szín) */
 .now .watch{margin:12px 0}
 /* rendkívüli állapotjelzés: széles képernyőn az Áttekintés legtetején (a cím és a mutatók fölött); nyugodt állapotban a fejlécpanel alatt marad.
-   Telefonon jelzésnél is a helyén marad (csak kiemelve): a betöltés után a lap tetejére ugró doboz eltolta az egész képernyőt. */
+   Mobil nézetben (a menügombos szélességeken, 1100 px-ig) jelzésnél is a helyén marad, csak kiemelve (tulajdonosi döntés, D5):
+   a betöltés után a lap tetejére ugró doboz eltolta az egész képernyőt. */
 .now.dash{display:flex;flex-direction:column;gap:0}
 .now.dash>*{align-self:stretch;min-width:0}
-@media(min-width:601px){.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}}
-/* telefonon egysoros jelzés a lap tetején: a helye kezdettől megvan, így semmi nem ugrik el, a jelzés mégis görgetés nélkül látszik */
+@media(min-width:1101px){.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}}
+/* mobil nézetben egysoros jelzés a lap tetején: a helye kezdettől megvan, így semmi nem ugrik el, a jelzés mégis görgetés nélkül látszik */
 .watch-strip{display:none}
-@media(max-width:600px){
+@media(max-width:1100px){
   .now.dash>.watch-strip{display:flex;align-items:center;height:44px;margin:0 0 10px;padding:0 14px;border:1px solid var(--panel-line);border-radius:8px;
     background:var(--panel);color:var(--ink);font:500 14px/1.2 var(--sans);text-decoration:none;white-space:nowrap;overflow:hidden}
   .watch-strip>span{flex:0 0 auto}
@@ -447,12 +448,32 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
   .watch-strip .w-mark{width:9px;height:9px;border-radius:50%;background:var(--bgreen);margin-right:9px}
   .watch-strip .w-mark.w-a{background:none;border:2px solid var(--borange);border-radius:2px;transform:rotate(45deg) scale(.9)}
 }
-/* telefonon a fejléc már betöltés közben lefoglalja a helyét (data-wait, amíg az adat meg nem jön), így alatta semmi nem ugrik el */
+/* A fejléc már betöltés közben lefoglalja a helyét (data-wait, amíg az adat meg nem jön), így alatta semmi nem ugrik el.
+   A magasságok a kitöltött állapot mért értékei (E00: 601–1440 px, magyarul és angolul); a telefonos értékek a 600 px-es szabályban. */
+.dash-top[data-wait] #nowNums{align-content:start}
+.dash-top[data-wait] #nowNums>div{grid-column:1/-1}
+@media(min-width:601px){
+  .dash-top[data-wait] #dtFreq{min-height:80px}
+  .dash-top[data-wait] .dt-time{min-height:96px}
+  .dash-top[data-wait] #nowNums{min-height:355px}
+  .dash-top[data-wait] #dtPano{min-height:235px}
+}
+@media(min-width:821px){.dash-top[data-wait] #nowNums{min-height:237px}}
+@media(min-width:981px){
+  .dash-top[data-wait] #dtFreq{min-height:100px}
+  .dash-top[data-wait] .dt-time{min-height:111px;min-width:290px}
+  .dash-top[data-wait] #nowNums{min-height:221px}
+  .dash-top[data-wait] #dtPano{min-height:255px}
+}
+@media(min-width:1101px){
+  .dash-top[data-wait] #dtFreq{min-height:83px}
+  .dash-top[data-wait] #nowNums{min-height:188px}
+  .dash-top[data-wait] #dtPano{min-height:270px}
+}
 @media(max-width:600px){
   .dash-top[data-wait] #dtFreq{min-height:94px}
   .dash-top[data-wait] .dt-time{min-height:111px}
-  .dash-top[data-wait] #nowNums{min-height:447px;align-content:start}
-  .dash-top[data-wait] #nowNums>div{grid-column:1/-1}
+  .dash-top[data-wait] #nowNums{min-height:447px}
 }
 .now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
 .now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}
