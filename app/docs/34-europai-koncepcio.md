@@ -26,7 +26,7 @@ Ha a repó egy régebbi leírása ezeknek ellentmond, ez a fejezet az érvényes
 
 ### Hogyan váltja le az új oldal a régit?
 
-1. A kiinduló állapot címkéje: `v3-vegleges`. Teljes mentés is készült róla (2026-12-25).
+1. A kiinduló állapot a `main` ág `eaa6bcb` változata, ide lehet visszaállni. Teljes ZIP-mentés is készült róla (2026-12-25), ez a tulajdonosnál van.
 2. Az új oldal az `epites/europa` ágon készül, közben a mostani oldal változatlanul él és frissül.
 3. Az új oldal előnézete a `europhase.eu/uj/` címen látszik, a valódi adatokkal, `noindex` jelöléssel.
 4. **Átállás a 2. hullám végén**, egy jóváhagyással: az új oldal kerül a főcímre, a régi linkek átirányítanak.
