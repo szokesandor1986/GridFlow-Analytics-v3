@@ -95,8 +95,13 @@ elrendezés-ugrás (a jó érték 0,1 alatt van), mert a fejlécpanel az adatok 
 - hogy a 2026-12-19-i döntés (a rendkívüli jelzés görgetés nélkül látszik) telefonon is teljesüljön, a lap tetején egy
   44 px-es egysoros jelzés áll (`#nowStrip`), a helye betöltéstől megvan; rákattintva a dobozhoz ugrik.
 
-Helyi mérés 320–430 px szélességen: 0–0,014. Őr: `tests/test_perf_browser.py` (0,25 fölött bukik). A 601–980 px-es
-(tablet) nézetet ez nem érinti, azt nem mértük.
+Kiegészítés (E00): a tabletes nézetben (601–1100 px) 0,83 volt az érték, 320 px-en 0,13. Az egysoros jelzés és a
+helyfoglalás ezért 1100 px-ig érvényes, a „Mozgás” gombnak pedig kezdettől megvan a helye a fejlécben. Mérés demó
+adattal, lassított hálózaton, magyarul, 320–1100 px között: 0,001–0,02 (a korábbi legrosszabb 0,83). Őr:
+`tests/test_perf_browser.py` (0,1 fölött bukik). Ismert maradék: széles képernyőn jelzéskor a Figyelő tulajdonosi döntés
+szerint a lap tetejére kerül (0,38); angolul 1024 px-en a szótáras fordítás új sorba töri a rajz jelmagyarázatát (0,41).
+
+981 és 1100 px között se menü, se menügomb nem látszott (eltérő töréspontok). Javítva, őr: `tests/test_menu_browser.py`.
 
 ### 6.2 A teljes betöltés lassú mobilon
 A legnagyobb tartalmi elem kb. 9 s (lassított mobil, labor). Az erőműsémák és bejárások szkriptjei (tömörítve kb.
