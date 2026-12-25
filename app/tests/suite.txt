@@ -18,6 +18,8 @@ offline   tests/test_energycharts.py
 offline   tests/test_seo.py
 offline   tests/test_due_workflows.py
 offline   tests/test_publish_guard.py
+offline   tests/test_build_preview.py   # az új oldal előnézete (/uj/): hibája nem állíthatja meg a mostani oldalt (E01a)
+offline   tests/test_preview_shim.js
 offline   tests/test_hupx.py
 offline   tests/test_ovf.py
 offline   tests/test_no_v2.py
