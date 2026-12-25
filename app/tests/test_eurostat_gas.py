@@ -70,5 +70,46 @@ with tempfile.TemporaryDirectory() as tmp:
         with open(path, encoding="utf-8") as fh:
             check(len(json.load(fh)["months"]) == 2, "üres válaszra nem írja felül a jó fájlt")
 
+# ---- éves mérleg fogyasztónként (kitalált számok)
+A_CODES = ["IC_OBS", "FC_OTH_HH_E", "TI_EHG_MAPE_E", "TI_EHG_MAPCHP_E", "TI_EHG_APE_E", "TI_EHG_APCHP_E", "STK_CHG", "IMP", "EXP"]
+A_YEARS = ["2000", "2001"]
+A_TJ = {"IC_OBS": [36000, None], "FC_OTH_HH_E": [3600, 3600], "TI_EHG_MAPE_E": [360, None], "TI_EHG_MAPCHP_E": [720, None],
+        "TI_EHG_APE_E": [0, None], "TI_EHG_APCHP_E": [36, None], "STK_CHG": [-3600, None], "IMP": [7200, None], "EXP": [0, None]}
+
+
+def annual_sample(table=A_TJ):
+    values = {}
+    for bi, code in enumerate(A_CODES):
+        for ti in range(len(A_YEARS)):
+            if table[code][ti] is not None:
+                values[str(bi * len(A_YEARS) + ti)] = table[code][ti]
+    return {"id": ["freq", "nrg_bal", "siec", "unit", "geo", "time"], "size": [1, len(A_CODES), 1, 1, 1, len(A_YEARS)],
+            "updated": "2001-04-01T00:00:00+0100", "value": values,
+            "dimension": {"nrg_bal": {"category": {"index": {c: i for i, c in enumerate(A_CODES)}}},
+                          "time": {"category": {"index": {y: i for i, y in enumerate(A_YEARS)}}}}}
+
+
+years = E.parse_annual(annual_sample())
+check([y["y"] for y in years] == ["2000"], "összes felhasználás nélkül az év kimarad")
+check(years[0]["total"] == 10000.0 and years[0]["sectors"]["households"] == 1000.0, "éves TJ -> GWh")
+check(years[0]["sectors"]["power"] == 310.0, "az erőművi gáz a négy tétel összege (a közölt 0 is beleszámít)")
+check(years[0]["sectors"]["heat"] is None and years[0]["sectors"]["industry"] is None, "a hiányzó fogyasztó null, nem 0")
+check(years[0]["sources"]["stock_draw"] == -1000.0 and years[0]["sources"]["imports"] == 2000.0, "források; negatív kitárolás = betárolás")
+
+with tempfile.TemporaryDirectory() as tmp:
+    path = os.path.join(tmp, "g.json")
+    with contextlib.redirect_stdout(io.StringIO()):
+        E.main(["--out", path], fetcher=sample, annual_fetcher=annual_sample)
+        with open(path, encoding="utf-8") as fh:
+            first = json.load(fh)
+
+        def broken():
+            raise OSError("nincs hálózat")
+        E.main(["--out", path], fetcher=sample, annual_fetcher=broken)
+        with open(path, encoding="utf-8") as fh:
+            second = json.load(fh)
+    check(first["annual"]["years"][0]["y"] == "2000", "az éves blokk bekerül a fájlba")
+    check(second.get("annual") == first["annual"] and len(second["months"]) == 2, "éves hiba esetén a tárolt éves adat marad, a havi frissül")
+
 print("\nMINDEN OK" if not FAILS else "\n%d HIBA" % len(FAILS))
 sys.exit(1 if FAILS else 0)

@@ -56,6 +56,11 @@
 .gh-tr{fill:none;stroke:var(--ink2);stroke-width:2.6}
 .gh-flowbar{opacity:.9}
 .gh-gridl{stroke:var(--grid);stroke-width:1}
+/* gázszalagok: a sáv vastagsága a mennyiség, a pontsor csak az irányt szemlélteti */
+.gh-rbg{fill:none;opacity:.24}
+.gh-flow{fill:none;stroke-dasharray:0 17;stroke-linecap:round;opacity:.95}
+.gh-flame{fill:var(--borange)}
+.gh-puff{fill:var(--muted);opacity:0}
 .gh-ld{fill:none;stroke:var(--ink2);stroke-width:2}
 .gh-rs{fill:none;stroke:var(--gh-imp);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
 .gh-vre{fill:color-mix(in srgb,var(--c4) 30%,transparent)}
@@ -83,6 +88,13 @@
   .gh-pipe[data-v="3"] .gh-pr{animation-duration:1.4s}
   .gh.gh-rest .gh-pipe[data-s="on"] .gh-pr,.gh.gh-off .gh-pipe[data-s="on"] .gh-pr{animation-play-state:paused}
   @keyframes ghrun{to{stroke-dashoffset:-24}}
+  .gh-flow{animation:ghflow 1.7s linear infinite}
+  .gh-flame{animation:ghflame 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  .gh-puff{animation:ghpuff 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  .gh.gh-rest .gh-flow,.gh.gh-off .gh-flow,.gh.gh-rest .gh-flame,.gh.gh-off .gh-flame,.gh.gh-rest .gh-puff,.gh.gh-off .gh-puff{animation-play-state:paused}
+  @keyframes ghflow{to{stroke-dashoffset:-34}}
+  @keyframes ghflame{50%{scale:.78 1.18;opacity:.75}}
+  @keyframes ghpuff{0%{translate:0 0;opacity:0}20%{opacity:.6}100%{translate:7px -16px;opacity:0;scale:1.9}}
 }
 @media (max-width:560px){
   .gh{padding:14px 12px 8px;margin-bottom:26px}
