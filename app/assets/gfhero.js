@@ -730,15 +730,15 @@
     var entsog = G && root.GF && root.GF.entsogRef && c.X && c.X.gas && c.X.gas.flows ? root.GF.entsogRef(c.X.gas.flows.retrieved_utc) : "";
     var src = [U ? "Eurostat (nrg_cb_gas, nrg_cb_gasm)" : "", "GIE AGSI+", entsog || "ENTSOG"].filter(Boolean).join(", ");
     return { ttl: ttl, sub: sub, rows: rows, chips: chips, src: src,
-      key: U ? tr("Olvasás: a szalag vastagsága a gázmennyiséggel arányos (a nagyon kis tételek a láthatóság miatt vastagabbak). A fenti rész az Eurostat éves mérlege, a lenti a napi adat: két külön időszak. Az erőműveknél a gázfelhasználás az éves mérlegből, a villamos teljesítmény a mostani mérésből való. Az egyéb és az eltérés számított maradék. A mozgó pontok csak az irányt szemléltetik, nem mért sebességet. A tározó metszete sematikus, nem méretarányos: a magyar gáztárolók föld alatt, porózus kőzetrétegekben vannak, a gázréteg a közölt töltöttséget követi. A határpontoknál csak lezárt gáznap látszik.",
-          "How to read: ribbon thickness is proportional to the amount of gas (very small items are drawn thicker to stay visible). The top part is Eurostat's annual balance, the bottom is daily data: two different periods. For power plants the gas use comes from the annual balance, the electrical output is the current measurement. Other and difference are calculated remainders. The moving dots only show direction, not a measured speed. The storage cross-section is schematic, not to scale: Hungarian gas storage is underground in porous rock, and the gas layer follows the reported fill level. Border points show closed gas days only.")
+      key: U ? tr("Olvasás: a szalag vastagsága a gázmennyiséggel arányos (a nagyon kis tételek a láthatóság miatt vastagabbak). A fenti rész az Eurostat éves mérlege, a lenti a napi adat: két külön időszak. Az erőműveknél a gázfelhasználás az éves mérlegből, a villamos teljesítmény a mostani mérésből való. Az egyéb és az eltérés számított maradék. A mozgó pontok csak az irányt szemléltetik, nem mért sebességet. A tározó metszete sematikus; a gázréteg a közölt töltöttséget követi. A határpontoknál csak lezárt gáznap látszik.",
+          "How to read: ribbon thickness is proportional to the amount of gas (very small items are drawn thicker to stay visible). The top part is Eurostat's annual balance, the bottom is daily data: two different periods. For power plants the gas use comes from the annual balance, the electrical output is the current measurement. Other and difference are calculated remainders. The moving dots only show direction, not a measured speed. The storage cross-section is schematic; the gas layer follows the reported fill level. Border points show closed gas days only.")
         : tr("Olvasás: a metszetben a gázréteg a magyar tárolók töltöttségét követi (a rajz sematikus). A cső vastagsága a napi áramlással nő (négyzetgyökkel). A gázerőművek mostani villamos teljesítménye látszik, a gázfelhasználásuk nincs mérve, ezért az utolsó kapcsolat nem mennyiségi. A szaggatott vékony vonal azt jelzi, hogy nincs adat.", "How to read: the gas layer in the cross-section follows the fill level of Hungarian storage (schematic drawing). Pipe width grows with the daily flow (as its square root). The current electrical output of gas-fired plants is shown, their gas consumption is not measured, so the last link is not quantitative. A thin dashed line means no data."),
       wide: function (g) {
         if (U) {
           var y = yearWide(g) + 26;
           el("line", { x1: 0, y1: y, x2: 1200, y2: y, "class": "gh-gridl" }, g);
           T(g, 0, y + 30, "gh-lab", tr("A legfrissebb nap", "The latest day"));
-          return y + 36 + todayWide(el("g", { transform: "translate(0," + (y + 36) + ")" }, g));
+          return y + 8 + todayWide(el("g", { transform: "translate(0," + (y + 8) + ")" }, g));
         }
         var h = todayWide(g);
         gasPipe(g, 885, 300, 885, h + 40, 1); T(g, 861, h + 6, "gh-sm gh-mu", tr("tüzelőanyag", "fuel"), "end");
@@ -935,8 +935,8 @@
     function render() {
       var spec = SPECS[id](context(S, X)), w = fig.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1200), narrow = w < 900, W = Math.max(300, Math.min(640, w - 36));
       fig.innerHTML = '<div class="gh-top"><div class="gh-hd"><p class="gh-ttl"></p><p class="gh-sub"></p></div><ul class="gh-chips"></ul></div><div class="gh-fig"></div>' +
-        '<p class="gh-key"></p><details class="gh-tab"><summary></summary><table class="gh-tbl"><tbody></tbody></table></details>' +
-        '<div class="gh-save"><button type="button" data-k="png"></button><button type="button" data-k="svg"></button><span class="gh-save-msg" role="status"></span></div>';
+        '<p class="gh-key"></p><div class="gh-foot"><details class="gh-tab"><summary></summary><table class="gh-tbl"><tbody></tbody></table></details>' +
+        '<div class="gh-save"><button type="button" data-k="png"></button><button type="button" data-k="svg"></button><span class="gh-save-msg" role="status"></span></div></div>';
       fig.querySelector(".gh-ttl").textContent = spec.ttl; if (foldSum) foldSum.textContent = spec.ttl; fig.querySelector(".gh-sub").textContent = spec.sub;
       fig.querySelector(".gh-chips").innerHTML = spec.chips.map(function (c) { return '<li class="gh-chip gh-c-' + c.k + '">' + esc(c.t) + "</li>"; }).join("");
       var host = fig.querySelector(".gh-fig"), svg = el("svg", { "class": "gh-svg" + (narrow ? " gh-narrow" : ""), role: "img", preserveAspectRatio: "xMidYMin meet" }, host);

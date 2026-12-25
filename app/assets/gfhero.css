@@ -15,8 +15,11 @@
 .gh-svg{display:block;width:100%;height:auto;overflow:visible}
 .gh-svg.gh-narrow{margin:0 auto}
 .gh-key{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted);max-width:92ch}
-.gh-tab{margin:8px 0 6px}
-.gh-save{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
+/* az adattábla nyitója és a mentés gombok egy sorban: a zárt ábra ne legyen magasabb (oldalhossz-korlát, tests/test_spa.py) */
+.gh-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:8px 0 6px}
+.gh-tab{flex:1 1 240px}
+.gh-tab[open]{flex-basis:100%}
+.gh-save{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .gh-save button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:1px solid var(--grid);border-radius:999px;background:var(--neutral);color:var(--ink);cursor:pointer}
 .gh-save button:hover{border-color:var(--ink2)}
 .gh-save button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
