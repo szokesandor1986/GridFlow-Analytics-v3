@@ -1,4 +1,6 @@
 # GridFlow Analytics — agent instructions and handover
+
+**Start here:** [docs/33-projektallapot.md](docs/33-projektallapot.md) has the current state and open issues (2026-12-25, Hungarian). Where the “Current implementation”, “Tests” and “Next work packages” sections below differ, they are older.
 ## Mission
 Continue the existing GridFlow Analytics v3 engineering dashboard, owned by Szőke Sándor. Build a coherent, professional Hungarian and English electricity-system analysis application for engineers, researchers and interested non-specialists. Distinctive analytical value, not a clone of holaszel.hu, holadelej.hu or other reference sites. Brand (owner decision 2026-12-24): EuroPhase – European Energy Intelligence; motto “Safety first. Power always”. Do not reintroduce the old name in user-visible text.
 Long-term development concept (shared reference for Claude, ChatGPT and Codex, work packages 01–09 and the backlog): [docs/gridflow-fejlesztesi-koncepcio.md](docs/gridflow-fejlesztesi-koncepcio.md). Work on one package at a time; the next one starts only after the owner has reviewed the previous one.

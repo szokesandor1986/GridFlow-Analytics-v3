@@ -1,5 +1,7 @@
 # EuroPhase (tárhely: GridFlow-Analytics-v3)
 
+**Folytatáshoz először ezt olvasd:** [app/docs/33-projektallapot.md](app/docs/33-projektallapot.md) – a projekt állapota, ismert hibák és teendők (2026-12-25).
+
 **Márkanév (tulajdonosi döntés, 2026-12-24): EuroPhase – European Energy Intelligence.** Minden látogatói felületen ezt használd (magyar névelő: „az EuroPhase”), a logó: `app/assets/europhase-icon.svg`. Az élő cím: https://europhase.eu (a régi github.io cím 301-gyel ide irányít, ezért a workflow-kban a curl mindig -L kapcsolóval fut). A tárhely neve, a User-Agent szövegek és a belső azonosítók (GF*, tesztfájlnevek) egyelőre a régi nevet viselik; a „GridFlow” nevet új feliratba ne írd vissza.
 
 Az alkalmazás az `app/` könyvtárban van. Az [app/AGENTS.md](app/AGENTS.md) tartalmazza a termékkoncepciót, a műszaki és adatminőségi szabályokat. A [PROGRESS.md](PROGRESS.md) az átvezetés és az ellenőrzések kiindulópontja.
