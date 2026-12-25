@@ -83,5 +83,11 @@ ok(G.balanceModel(bal).last.t === "2000-02" && G.balanceModel(bal).vmax === 1200
 const html = G.balanceHtml(bal, 600);
 ok(html.includes("Tárolóból kivéve") && html.includes("nincs adat") && html.includes("előzetes adat"), "kitárolás, hiányzó behozatal és előzetes jelölés");
 ok(!html.includes("javascript:") && html.includes("https://ec.europa.eu/eurostat"), "a forráslink csak Eurostat-cím lehet");
+ok(!html.includes("†"), "egyező tételeknél és hiányzó tételnél nincs eltérés-jelölés");
+const off = {t: "2000-03", cons: 1000, imp: 900, exp: 100, prod: 100, other: 10, stock: 0, provisional: false};
+ok(G.balanceGap(off) === 910 && G.balanceGap(Object.assign({}, off, {cons: 915})) === null && G.balanceGap(Object.assign({}, off, {imp: null})) === null,
+  "eltérés csak a küszöb felett és csak teljes tételsorral");
+const htmlOff = G.balanceHtml(Object.assign({}, bal, {months: bal.months.concat([off])}), 600);
+ok(htmlOff.includes("†") && htmlOff.includes("a kártya a közölt értéket mutatja") && htmlOff.includes("2000. márc.: a tételekből"), "az eltérő hónapot a kártya megnevezi");
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);

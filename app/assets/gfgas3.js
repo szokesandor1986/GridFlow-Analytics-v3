@@ -603,6 +603,12 @@
     return tr(t.slice(0, 4) + ". " + n, n + " " + t.slice(0, 4));
   }
   function gwh(v) { return num(v) ? f(v, 0) : missing(); }
+  // A tételekből számolt felhasználás, ha a közölttől érdemben eltér (ugyanaz a küszöb, mint az eurostat_gas.py-ban); különben null.
+  G.balanceGap = function (m) {
+    if (!m || ![m.prod, m.imp, m.exp, m.stock, m.cons].every(num)) return null;
+    var calc = m.prod + (num(m.other) ? m.other : 0) + m.imp - m.exp - m.stock;
+    return Math.abs(calc - m.cons) > Math.max(30, 0.01 * Math.abs(m.cons)) ? calc : null;
+  };
   G.balanceHtml = function (d, width) {
     var M = G.balanceModel(d, 24); if (!M) return "";
     var last = M.last, W = Math.max(280, width || 640), H = 170, pad = 18, bw = (W - 2 * 4) / M.rows.length;
@@ -621,17 +627,21 @@
     }).join("");
     var head = [tr("Hónap", "Month"), tr("Felhasználás", "Consumption"), tr("Behozatal", "Imports"), tr("Kivitel", "Exports"), tr("Termelés", "Production"), tr("Tárolói változás", "Storage change")];
     var body = M.rows.slice().reverse().map(function (m) {
-      return "<tr><td>" + esc(monthName(m.t)) + (m.provisional ? " *" : "") + '</td><td class="r">' + gwh(m.cons) + '</td><td class="r">' + gwh(m.imp) + '</td><td class="r">' + gwh(m.exp) +
+      return "<tr><td>" + esc(monthName(m.t)) + (m.provisional ? " *" : "") + (G.balanceGap(m) === null ? "" : " †") + '</td><td class="r">' + gwh(m.cons) +'</td><td class="r">' + gwh(m.imp) + '</td><td class="r">' + gwh(m.exp) +
         '</td><td class="r">' + gwh(m.prod) + '</td><td class="r">' + (num(m.stock) && m.stock > 0 ? "+" : "") + gwh(m.stock) + "</td></tr>";
     }).join("");
+    var gaps = M.rows.filter(function (m) { return G.balanceGap(m) !== null; }).reverse().map(function (m) {
+      return monthName(m.t) + ": " + tr("a tételekből ", "items give ") + gwh(G.balanceGap(m)) + tr(" GWh, a közölt ", " GWh, published ") + gwh(m.cons) + " GWh";
+    });
+    var gapNote = gaps.length ? '<p class="hint">† ' + tr("Ahol a tételek nem adják ki a közölt felhasználást, a kártya a közölt értéket mutatja. ", "Where the items do not add up to the published consumption, the card shows the published value. ") + esc(gaps.join("; ")) + ".</p>" : "";
     return "<h2>" + tr("Havi földgázmérleg: mennyi gázt használtunk el, és honnan jött?", "Monthly gas balance: how much gas did Hungary use, and where did it come from?") + "</h2>" +
-      '<p class="hint">' + tr("Az Eurostat havi statisztikája, GWh-ban (felső fűtőértéken). Felhasználás = hazai termelés + behozatal − kivitel − betárolás (kitárolásnál hozzáadva). A havi statisztika kb. két hónap késéssel jelenik meg.",
-        "Eurostat monthly statistics in GWh (gross calorific value). Consumption = indigenous production + imports − exports − storage injection (withdrawals are added). Monthly statistics appear about two months late.") + "</p>" +
+      '<p class="hint">' + tr("Az Eurostat havi statisztikája, GWh-ban (felső fűtőértéken). A felhasználás az Eurostat közölt adata; a tételekből így adódik: hazai termelés + egyéb forrás + behozatal − kivitel − betárolás (kitárolásnál hozzáadva). A havi statisztika kb. két hónap késéssel jelenik meg.",
+        "Eurostat monthly statistics in GWh (gross calorific value). Consumption is the figure published by Eurostat; from the items it follows as: indigenous production + other sources + imports − exports − storage injection (withdrawals are added). Monthly statistics appear about two months late.") + "</p>" +
       '<p class="hint"><b>' + esc(monthName(last.t)) + "</b>" + (last.provisional ? " · " + tr("előzetes adat", "provisional data") : "") + "</p>" +
       '<div class="tiles">' + tiles.map(function (t) { return '<div class="tile"><div class="k">' + esc(t[0]) + '</div><div class="v num">' + gwh(t[1]) + (num(t[1]) ? " <small>GWh</small>" : "") + "</div></div>"; }).join("") + "</div>" +
       "<h3>" + tr("Havi felhasználás, az utolsó " + M.rows.length + " hónap", "Monthly consumption, last " + M.rows.length + " months") + "</h3>" +
       '<div class="chart"><svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="' + tr("Havi gázfelhasználás oszlopdiagramja", "Bar chart of monthly gas consumption") + '">' + bars + ticks + "</svg></div>" +
-      "<details><summary>" + tr("Táblázat (GWh)", "Table (GWh)") + '</summary><div class="tbl"><table><thead><tr>' + head.map(function (h, i) { return "<th" + (i ? ' class="r"' : "") + ">" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + body + "</tbody></table></div></details>" +
+      gapNote + "<details><summary>" + tr("Táblázat (GWh)", "Table (GWh)") + '</summary><div class="tbl"><table><thead><tr>' + head.map(function (h, i) { return "<th" + (i ? ' class="r"' : "") + ">" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + body + "</tbody></table></div></details>" +
       '<p class="note">' + tr("Forrás: ", "Source: ") + '<a href="' + esc(/^https:\/\/ec\.europa\.eu\//.test(d.link || "") ? d.link : "https://ec.europa.eu/eurostat") + '" target="_blank" rel="noopener">Eurostat, ' + esc(d.dataset || "nrg_cb_gasm") + "</a> · " +
       tr("Eurostat-frissítés: ", "Eurostat update: ") + esc(String(d.updated || "").slice(0, 10) || missing()) + " · " + tr("lekérve: ", "retrieved: ") + esc(String(d.retrieved_utc || "").slice(0, 10) || missing()) +
       " · * " + tr("előzetes; a halványabb oszlop is az.", "provisional; lighter bars too.") + "</p>";
