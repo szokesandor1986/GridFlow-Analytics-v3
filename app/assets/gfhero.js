@@ -471,43 +471,106 @@
     if (U) chips.push({ k: "ok", t: tr("Fogyasztói adat: " + U.y + ". év (Eurostat, éves)", "Consumer data: " + U.y + " (Eurostat, annual)") });
     if (G) chips.push({ k: "ok", t: tr("Tárolóadat napja: ", "Storage data day: ") + G.day }); else chips.push({ k: "gap", t: tr("A gázadat nem érhető el (hiányzó ≠ nulla)", "Gas data is not available (missing ≠ zero)") });
     var fill = G && G.full != null ? Math.max(0, Math.min(100, G.full)) / 100 : null;
+    // Térhatású tartály: fém henger kupolával, betekintő ablakban a gázszint hullámzó felszínnel és buborékokkal. A szint a közölt
+    // töltöttség; a mozgás csak szemléltet. A tartály jelkép (a magyar gáztárolók föld alatt vannak).
     function tank(g, x, y, w, h) {
-      var ry = 12, tg = el("g", { "class": "gh-tank", "data-gap": fill == null ? "1" : "0" }, g);
+      var tg = el("g", { "class": "gh-tank", "data-gap": fill == null ? "1" : "0" }, g);
       el("title", null, tg, tr("Magyar tárolók töltöttsége", "Hungarian storage fill") + ": " + (fill == null ? tr("nincs adat", "no data") : fmt(G.full, 1) + " %"));
-      el("rect", { x: x, y: y + ry, width: w, height: h - ry, "class": "gh-tkbody" }, tg);
-      if (fill != null) { var lv = (h - 2 * ry) * fill; el("rect", { x: x + 2, y: y + h - ry - lv, width: w - 4, height: lv + ry - 2, "class": "gh-tkfill" }, tg); }
-      el("ellipse", { cx: x + w / 2, cy: y + ry, rx: w / 2, ry: ry, "class": "gh-tkbody gh-tktop" }, tg);
-      el("path", { d: "M" + x + "," + (y + ry) + " V" + (y + h - ry) + " A" + (w / 2) + "," + ry + " 0 0 0 " + (x + w) + "," + (y + h - ry) + " V" + (y + ry), "class": "gh-tkline" }, tg);
+      var d = w * 0.2, ry = w * 0.11, cx = x + w / 2, top = y + d, bot = y + h - ry;
+      var defs = el("defs", null, tg), uid = "-" + (H._uid = (H._uid || 0) + 1);
+      function grad(tag, id, attrs, stops) {
+        var gr = el(tag, attrs, defs); gr.setAttribute("id", id + uid);
+        stops.forEach(function (s) { el("stop", { offset: s[0], "stop-color": s[1], "stop-opacity": s[2] == null ? 1 : s[2] }, gr); });
+        return "url(#" + id + uid + ")";
+      }
+      var steel = grad("linearGradient", "gh-tk-steel", { x1: 0, y1: 0, x2: 1, y2: 0 }, [[0, "#35505e"], [0.18, "#7d949f"], [0.34, "#dfe7ea"], [0.55, "#98abb5"], [0.85, "#57707c"], [1, "#2f4754"]]);
+      var dome = grad("radialGradient", "gh-tk-dome", { cx: "36%", cy: "30%", r: "80%" }, [[0, "#f2f6f7"], [0.45, "#a9bbc4"], [1, "#3f5a68"]]);
+      var gas = grad("linearGradient", "gh-tk-gas", { x1: 0, y1: 0, x2: 0, y2: 1 }, [[0, "#6fc6ff", 0.95], [1, "#1d4f8c", 0.98]]);
+      var shade = grad("radialGradient", "gh-tk-shadow", {}, [[0, "#000", 0.45], [1, "#000", 0]]);
+      el("ellipse", { cx: cx + w * 0.06, cy: bot + ry * 0.55, rx: w * 0.64, ry: ry * 1.15, fill: shade }, tg);
+      // talp, palást, kupola
+      el("path", { d: "M" + (x - 4) + "," + bot + " A" + (w / 2 + 4) + "," + (ry + 3) + " 0 0 0 " + (x + w + 4) + "," + bot + " v5 A" + (w / 2 + 4) + "," + (ry + 3) + " 0 0 1 " + (x - 4) + "," + (bot + 5) + " Z", fill: "#2b3f4a" }, tg);
+      el("path", { d: "M" + x + "," + top + " V" + bot + " A" + (w / 2) + "," + ry + " 0 0 0 " + (x + w) + "," + bot + " V" + top + " Z", fill: steel, "class": "gh-tkline3" }, tg);
+      el("path", { d: "M" + x + "," + top + " A" + (w / 2) + "," + d + " 0 0 1 " + (x + w) + "," + top + " A" + (w / 2) + "," + ry + " 0 0 1 " + x + "," + top + " Z", fill: dome, "class": "gh-tkline3" }, tg);
+      [0.06, 0.5, 0.94].forEach(function (f) {
+        var by = top + (bot - top) * f, arc = function (dy) { return "M" + x + "," + (by + dy) + " A" + (w / 2) + "," + ry + " 0 0 0 " + (x + w) + "," + (by + dy); };
+        el("path", { d: arc(0), "class": "gh-tkband" }, tg); el("path", { d: arc(-2), "class": "gh-tkshine" }, tg);
+      });
+      // korlát a kupolán, szellőzőcső, létra
+      for (var i = 0; i <= 6; i++) {
+        var a = Math.PI * (0.16 + 0.68 * i / 6), px = cx - Math.cos(a) * w * 0.34, py = y + d * 0.34 + Math.sin(a) * ry * 0.6;
+        el("path", { d: "M" + px.toFixed(1) + "," + py.toFixed(1) + " v-8", "class": "gh-tkrail" }, tg);
+      }
+      el("path", { d: "M" + (cx - w * 0.3) + "," + (y + d * 0.34 + ry * 0.29 - 8) + " Q" + cx + "," + (y + d * 0.34 + ry * 0.85 - 8) + " " + (cx + w * 0.3) + "," + (y + d * 0.34 + ry * 0.29 - 8), "class": "gh-tkrail" }, tg);
+      el("path", { d: "M" + cx + "," + (y + 3) + " v-9 h9", "class": "gh-tkrail gh-tkvent" }, tg);
+      var lx = x + w * 0.855;
+      el("path", { d: "M" + lx + "," + (top + 4) + " V" + (bot + 4) + " M" + (lx + 9) + "," + (top + 4) + " V" + (bot + 1), "class": "gh-tkrail" }, tg);
+      for (var ly = top + 12; ly < bot; ly += 11) el("path", { d: "M" + lx + "," + ly + " h9", "class": "gh-tkrail" }, tg);
+      // betekintő ablak a gázszinttel
+      var wx = x + w * 0.17, ww = w * 0.6, wy = top + ry + 4, wh = bot - wy, clip = "gh-tk-clip" + uid;
+      var cp = el("clipPath", { id: clip }, defs); el("rect", { x: wx, y: wy, width: ww, height: wh, rx: 10 }, cp);
+      el("rect", { x: wx, y: wy, width: ww, height: wh, rx: 10, fill: "#0d1822" }, tg);
+      var inside = el("g", { "clip-path": "url(#" + clip + ")" }, tg);
+      if (fill != null && fill > 0) {
+        var lv = wh * fill, sy = wy + wh - lv;
+        el("rect", { x: wx, y: sy, width: ww, height: lv + 2, fill: gas }, inside);
+        var seg = ww / 2, wave = "M" + (wx - seg * 2) + "," + sy;
+        for (var k = 0; k < 6; k++) wave += " q" + (seg / 4) + ",-5 " + (seg / 2) + ",0 t" + (seg / 2) + ",0";
+        el("path", { d: wave + " v9 H" + (wx - seg * 2) + " Z", "class": "gh-wave", style: "--seg:" + seg.toFixed(1) + "px" }, inside);
+        el("path", { d: wave, "class": "gh-level", style: "--seg:" + seg.toFixed(1) + "px" }, inside);
+        for (var b = 0; b < 11; b++) {
+          var bx = wx + 6 + ((b * 37) % 100) / 100 * (ww - 12), rise = Math.max(10, lv - 8);
+          el("circle", { "class": "gh-bub", cx: bx.toFixed(1), cy: wy + wh - 5, r: (1.4 + (b % 4) * 0.7).toFixed(1), style: "--rise:" + rise.toFixed(0) + "px;animation-delay:-" + (b * 0.41).toFixed(2) + "s;animation-duration:" + (2.4 + (b % 3) * 0.7).toFixed(1) + "s" }, inside);
+        }
+      }
+      [0.25, 0.5, 0.75].forEach(function (f) { el("path", { d: "M" + (wx + ww - 12) + "," + (wy + wh * (1 - f)) + " h9", "class": "gh-tktick" }, tg); });
+      el("rect", { x: wx + 7, y: wy + 6, width: Math.max(5, ww * 0.09), height: wh - 12, rx: 4, "class": "gh-tkglass" }, tg);
+      el("rect", { x: wx, y: wy, width: ww, height: wh, rx: 10, "class": "gh-tkframe" }, tg);
+    }
+    // Kompresszor a csövön: a járókerék csak közölt, nem nulla áramlásnál forog.
+    function rotor(g, cx, cy, r, v) {
+      var on = v != null && v > 0, rg = el("g", { "class": "gh-comp", "data-on": on ? "1" : "0" }, g);
+      el("circle", { cx: cx, cy: cy, r: r, "class": "gh-compc" }, rg);
+      var spin = el("g", { "class": on ? "gh-rotor" : null }, rg);
+      el("circle", { cx: cx, cy: cy, r: r - 3, fill: "none" }, spin);   // a forgás középpontja a ház közepe legyen
+      [0, 120, 240].forEach(function (a) {
+        el("path", { d: "M0,0 C2,-" + (r * 0.35) + " " + (r * 0.55) + ",-" + (r * 0.62) + " " + (r * 0.16) + ",-" + (r - 3) + " C-" + (r * 0.16) + ",-" + (r * 0.55) + " -2,-" + (r * 0.3) + " 0,0 Z", "class": "gh-blade", transform: "translate(" + cx + "," + cy + ") rotate(" + a + ")" }, spin);
+      });
+      el("circle", { cx: cx, cy: cy, r: 2.4, "class": "gh-hubdot" }, rg);
     }
     var perDay = " GWh/" + tr("nap", "day");
     function flowSum(s) { var o = G && G[s]; return o && o.known ? (o.known < o.n ? "≥ " : "") + fmt(o.sum, 0) : null; }
+    var closedDay = G && G.flowDay ? tr("utolsó lezárt gáznap: ", "last closed gas day: ") + G.flowDay : "";
     // napi rész: tároló ↔ vezetékrendszer (a határpontok összegével)
     function todayWide(g) {
-      tank(g, 20, 16, 150, 190);
-      T(g, 95, 238, "gh-n", tr("Magyar tárolók", "Hungarian storage"), "middle");
-      T2(g, 190, 70, "gh-big2", G && G.full != null ? fmt(G.full, 1) : tr("nincs adat", "no data"), G && G.full != null ? "%" : "");
-      T(g, 190, 98, "gh-sm gh-mu", G && G.gis != null && G.wgv != null ? fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "");
-      pipe(g, "M190,150 H400", G ? G.wdr : null, IMP, { x: 408, y: 150, dir: "r" }); T(g, 190, 140, "gh-sm", G && G.wdr != null ? tr("kitermelés ", "withdrawal ") + fmt(G.wdr, 0) + perDay : tr("kitermelés: nincs adat", "withdrawal: no data"));
-      pipe(g, "M400,194 H198", G ? G.inj : null, IMP, { x: 190, y: 194, dir: "l" }); T(g, 190, 218, "gh-sm", G && G.inj != null ? tr("besajtolás ", "injection ") + fmt(G.inj, 0) + perDay : tr("besajtolás: nincs adat", "injection: no data"));
-      box(g, 410, 40, 330, 180, { rx: 14, cls: "gh-hubbox" }); T(g, 575, 74, "gh-lab", tr("Hazai vezetékrendszer", "Domestic gas network"), "middle");
+      tank(g, 14, 8, 168, 232);
+      T(g, 98, 268, "gh-n", tr("Magyar tárolók", "Hungarian storage"), "middle");
+      T2(g, 208, 70, "gh-big2", G && G.full != null ? fmt(G.full, 1) : tr("nincs adat", "no data"), G && G.full != null ? "%" : "");
+      T(g, 208, 98, "gh-sm gh-mu", G && G.gis != null && G.wgv != null ? fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "");
+      pipe(g, "M188,156 H400", G ? G.wdr : null, IMP, { x: 408, y: 156, dir: "r" }); T(g, 208, 136, "gh-sm", G && G.wdr != null ? tr("kitermelés ", "withdrawal ") + fmt(G.wdr, 0) + perDay : tr("kitermelés: nincs adat", "withdrawal: no data"));
+      pipe(g, "M400,206 H196", G ? G.inj : null, IMP, { x: 188, y: 206, dir: "l" }); T(g, 208, 238, "gh-sm", G && G.inj != null ? tr("besajtolás ", "injection ") + fmt(G.inj, 0) + perDay : tr("besajtolás: nincs adat", "injection: no data"));
+      rotor(g, 378, 156, 14, G ? G.wdr : null); rotor(g, 378, 206, 14, G ? G.inj : null);
+      box(g, 410, 40, 330, 194, { rx: 14, cls: "gh-hubbox" }); T(g, 575, 74, "gh-lab", tr("Hazai vezetékrendszer", "Domestic gas network"), "middle");
       ["entry", "exit"].forEach(function (s, i) {
-        var y = 118 + i * 52, v = flowSum(s);
+        var y = 122 + i * 54, v = flowSum(s);
         T(g, 430, y, "gh-sm gh-mu", s === "entry" ? tr("belépő határpontok", "entry border points") : tr("kilépő határpontok", "exit border points"));
         T2(g, 430, y + 28, "gh-v", v == null ? tr("nincs adat", "no data") : v, v == null ? "" : "GWh/" + tr("nap", "day"));
       });
-      T(g, 575, 244, "gh-sm gh-mu", G && G.flowDay ? tr("határponti adat napja: ", "border data day: ") + G.flowDay : "", "middle");
+      T(g, 575, 262, "gh-sm gh-mu", closedDay, "middle");
     }
     function todayNarrow(g, W) {
-      tank(g, 0, 0, 96, 128); T(g, 110, 22, "gh-n", tr("Magyar tárolók", "Hungarian storage")); T2(g, 110, 62, "gh-big2", G && G.full != null ? fmt(G.full, 1) : tr("nincs adat", "no data"), G && G.full != null ? "%" : "");
-      T(g, 110, 86, "gh-sm gh-mu", G && G.gis != null && G.wgv != null ? fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "");
-      T(g, 110, 108, "gh-sm", G && G.wdr != null ? tr("kitermelés ", "withdrawal ") + fmt(G.wdr, 0) + perDay : tr("kitermelés: nincs adat", "withdrawal: no data"));
-      T(g, 110, 128, "gh-sm", G && G.inj != null ? tr("besajtolás ", "injection ") + fmt(G.inj, 0) + perDay : tr("besajtolás: nincs adat", "injection: no data"));
-      pipe(g, "M28,140 V176", G ? G.wdr : null, IMP, { x: 28, y: 184, dir: "d" });
-      pipe(g, "M68,184 V148", G ? G.inj : null, IMP, { x: 68, y: 140, dir: "u" });
-      box(g, 0, 188, W, 118, { rx: 12, cls: "gh-hubbox" }); T(g, 14, 214, "gh-lab", tr("Hazai vezetékrendszer", "Domestic gas network"));
+      tank(g, 0, 8, 100, 150); T(g, 118, 24, "gh-n", tr("Magyar tárolók", "Hungarian storage")); T2(g, 118, 64, "gh-big2", G && G.full != null ? fmt(G.full, 1) : tr("nincs adat", "no data"), G && G.full != null ? "%" : "");
+      T(g, 118, 88, "gh-sm gh-mu", G && G.gis != null && G.wgv != null ? fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "");
+      T(g, 118, 114, "gh-sm", G && G.wdr != null ? tr("kitermelés ", "withdrawal ") + fmt(G.wdr, 0) + perDay : tr("kitermelés: nincs adat", "withdrawal: no data"));
+      T(g, 118, 136, "gh-sm", G && G.inj != null ? tr("besajtolás ", "injection ") + fmt(G.inj, 0) + perDay : tr("besajtolás: nincs adat", "injection: no data"));
+      pipe(g, "M32,170 V206", G ? G.wdr : null, IMP, { x: 32, y: 214, dir: "d" });
+      pipe(g, "M72,214 V178", G ? G.inj : null, IMP, { x: 72, y: 170, dir: "u" });
+      rotor(g, 32, 190, 10, G ? G.wdr : null); rotor(g, 72, 190, 10, G ? G.inj : null);
+      box(g, 0, 218, W, 118, { rx: 12, cls: "gh-hubbox" }); T(g, 14, 244, "gh-lab", tr("Hazai vezetékrendszer", "Domestic gas network"));
       ["entry", "exit"].forEach(function (s, i) {
-        var v = flowSum(s); T(g, 14, 242 + i * 30, "gh-sm", (s === "entry" ? tr("belépő: ", "entry: ") : tr("kilépő: ", "exit: ")) + (v == null ? tr("nincs adat", "no data") : v + perDay));
+        var v = flowSum(s); T(g, 14, 272 + i * 30, "gh-sm", (s === "entry" ? tr("belépő: ", "entry: ") : tr("kilépő: ", "exit: ")) + (v == null ? tr("nincs adat", "no data") : v + perDay));
       });
+      T(g, 0, 356, "gh-sm gh-mu", closedDay);
     }
     var yearHead = U ? tr("Egy év alatt: " + U.y, "Over one year: " + U.y) : "", totalText = U ? tr("összes felhasználás: ", "total consumption: ") + twh(U.total) : "";
     var rightUsers = U ? U.users.concat(U.injected ? [{ k: "toStorage", v: U.injected, out: true }] : [], U.excess ? [{ k: "statdiff", v: U.excess, out: true }] : []) : [];
@@ -578,9 +641,11 @@
       });
       return y;
     }
-    return { ttl: ttl, sub: sub, rows: rows, chips: chips,
-      key: U ? tr("Olvasás: a szalag vastagsága a gázmennyiséggel arányos (a nagyon kis tételek a láthatóság miatt vastagabbak). A fenti rész az Eurostat éves mérlege, a lenti a napi adat: két külön időszak. Az erőműveknél a gázfelhasználás az éves mérlegből, a villamos teljesítmény a mostani mérésből való. Az egyéb és az eltérés számított maradék. A mozgó pontok csak az irányt szemléltetik, nem mért sebességet.",
-          "How to read: ribbon thickness is proportional to the amount of gas (very small items are drawn thicker to stay visible). The top part is Eurostat's annual balance, the bottom is daily data: two different periods. For power plants the gas use comes from the annual balance, the electrical output is the current measurement. Other and difference are calculated remainders. The moving dots only show direction, not a measured speed.")
+    var entsog = G && root.GF && root.GF.entsogRef && c.X && c.X.gas && c.X.gas.flows ? root.GF.entsogRef(c.X.gas.flows.retrieved_utc) : "";
+    var src = [U ? "Eurostat (nrg_cb_gas, nrg_cb_gasm)" : "", "GIE AGSI+", entsog || "ENTSOG"].filter(Boolean).join(", ");
+    return { ttl: ttl, sub: sub, rows: rows, chips: chips, src: src,
+      key: U ? tr("Olvasás: a szalag vastagsága a gázmennyiséggel arányos (a nagyon kis tételek a láthatóság miatt vastagabbak). A fenti rész az Eurostat éves mérlege, a lenti a napi adat: két külön időszak. Az erőműveknél a gázfelhasználás az éves mérlegből, a villamos teljesítmény a mostani mérésből való. Az egyéb és az eltérés számított maradék. A mozgó pontok csak az irányt szemléltetik, nem mért sebességet. A tartály jelkép: a magyar gáztárolók föld alatt vannak. A határpontoknál csak lezárt gáznap látszik.",
+          "How to read: ribbon thickness is proportional to the amount of gas (very small items are drawn thicker to stay visible). The top part is Eurostat's annual balance, the bottom is daily data: two different periods. For power plants the gas use comes from the annual balance, the electrical output is the current measurement. Other and difference are calculated remainders. The moving dots only show direction, not a measured speed. The tank is a symbol: Hungarian gas storage is underground. Border points show closed gas days only.")
         : tr("Olvasás: a tároló szintje a magyar tárolók töltöttsége. A cső vastagsága a napi áramlással nő (négyzetgyökkel). A gázerőművek mostani villamos teljesítménye látszik, a gázfelhasználásuk nincs mérve, ezért az utolsó kapcsolat nem mennyiségi. A szaggatott vékony vonal azt jelzi, hogy nincs adat.", "How to read: the tank level is the fill level of Hungarian storage. Pipe width grows with the daily flow (as its square root). The current electrical output of gas-fired plants is shown, their gas consumption is not measured, so the last link is not quantitative. A thin dashed line means no data."),
       wide: function (g) {
         if (U) {
@@ -588,13 +653,13 @@
           el("line", { x1: 0, y1: y, x2: 1200, y2: y, "class": "gh-gridl" }, g);
           T(g, 0, y + 30, "gh-lab", tr("A legfrissebb nap", "The latest day"));
           todayWide(el("g", { transform: "translate(230," + (y + 36) + ")" }, g));
-          return y + 36 + 262;
+          return y + 36 + 280;
         }
         todayWide(g);
         pipe(g, "M740,130 H930", null, "var(--muted)", null, { w: 3, gap: false }); T(g, 835, 118, "gh-sm gh-mu", tr("tüzelőanyag", "fuel"), "middle");
         medal(g, "gas", 1010, 100, 38, gasMw == null); T(g, 1010, 168, "gh-n", tr("Gázerőművek", "Gas-fired plants"), "middle");
         T2(g, 1010, 204, "gh-v3", gasMw == null ? tr("nincs adat", "no data") : fmt(gasMw, 0), gasMw == null ? "" : "MW", "middle"); T(g, 1010, 228, "gh-sm gh-mu", tr("villamos teljesítmény most", "electrical output now"), "middle");
-        return 262;
+        return 280;
       },
       narrow: function (g, W) {
         if (U) {
@@ -602,12 +667,12 @@
           el("line", { x1: 0, y1: y, x2: W, y2: y, "class": "gh-gridl" }, g);
           T(g, 0, y + 28, "gh-lab", tr("A legfrissebb nap", "The latest day"));
           todayNarrow(el("g", { transform: "translate(0," + (y + 42) + ")" }, g), W);
-          return y + 42 + 310;
+          return y + 42 + 364;
         }
         todayNarrow(g, W);
-        pipe(g, "M48,310 V344", null, "var(--muted)", null, { w: 3 });
-        medal(g, "gas", 28, 372, 20, gasMw == null); T(g, 58, 366, "gh-n", tr("Gázerőművek", "Gas-fired plants")); T2(g, 58, 392, "gh-v", gasMw == null ? tr("nincs adat", "no data") : fmt(gasMw, 0), gasMw == null ? "" : "MW");
-        return 410;
+        pipe(g, "M48,366 V398", null, "var(--muted)", null, { w: 3 });
+        medal(g, "gas", 28, 426, 20, gasMw == null); T(g, 58, 420, "gh-n", tr("Gázerőművek", "Gas-fired plants")); T2(g, 58, 446, "gh-v", gasMw == null ? tr("nincs adat", "no data") : fmt(gasMw, 0), gasMw == null ? "" : "MW");
+        return 464;
       } };
   }
 
@@ -679,6 +744,97 @@
     return extraP;
   }
 
+  // ------------------------------------------------------------ mentés: az ábra önálló fájlként (kép vagy animált SVG)
+  var XMLNS = "http://www.w3.org/2000/svg";
+  var PAINT = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "opacity",
+    "font-family", "font-size", "font-weight", "font-variant-numeric", "paint-order", "text-anchor", "display", "visibility", "stop-color", "stop-opacity"];
+  var MOVE = ["animation-name", "animation-duration", "animation-timing-function", "animation-delay", "animation-iteration-count", "transform-box", "transform-origin"];
+  // A fájlnak nincs stíluslapja: a számított stílus elemenként bekerül; animáltnál az animáció is, a hozzá tartozó kulcskockákkal.
+  function inlineStyles(src, dst, animate, names) {
+    var s = src.querySelectorAll("*"), d = dst.querySelectorAll("*"), i;
+    for (i = 0; i < s.length; i++) {
+      var cs = root.getComputedStyle(s[i]), st = "";
+      PAINT.forEach(function (p) { var v = cs.getPropertyValue(p); if (v) st += p + ":" + v + ";"; });
+      ["--seg", "--rise"].forEach(function (p) { var v = s[i].style.getPropertyValue(p); if (v) st += p + ":" + v + ";"; });
+      if (animate && cs.animationName && cs.animationName !== "none") {
+        MOVE.forEach(function (p) { st += p + ":" + cs.getPropertyValue(p) + ";"; });
+        cs.animationName.split(",").forEach(function (n) { names[n.trim()] = 1; });
+      }
+      d[i].setAttribute("style", st);
+    }
+  }
+  function keyframes(names) {
+    var out = "";
+    function walk(rules) { Array.prototype.forEach.call(rules || [], function (r) { if (r.name && r.cssText.indexOf("@keyframes") === 0) { if (names[r.name]) out += r.cssText; } else if (r.cssRules) walk(r.cssRules); }); }
+    Array.prototype.forEach.call(document.styleSheets, function (sh) { try { walk(sh.cssRules); } catch (e) { /* idegen eredetű lap nincs */ } });
+    return out;
+  }
+  function wrapText(s, n) {
+    var out = [], line = "";
+    String(s).split(" ").forEach(function (w) { if (line && (line + " " + w).length > n) { out.push(line); line = w; } else line = line ? line + " " + w : w; });
+    if (line) out.push(line);
+    return out;
+  }
+  // Mindig a széles elrendezés kerül a fájlba (mobilról mentve is), címmel, adatdátumokkal, forrással.
+  H.exportSvg = function (id, fig, S, X, animate) {
+    var spec = SPECS[id](context(S, X)), host = document.createElement("div");
+    host.className = "gh-fig"; host.setAttribute("aria-hidden", "true");
+    host.style.cssText = "position:absolute;left:-99999px;top:0;width:1200px";
+    fig.appendChild(host);
+    try {
+      var svg = el("svg", { "class": "gh-svg" }, host), g = el("g", null, svg), h = Math.ceil(spec.wide(g));
+      svg.setAttribute("viewBox", "0 0 1200 " + h); svg.style.width = "1200px";
+      var body = svg.cloneNode(true), names = {};
+      inlineStyles(svg, body, animate, names);
+      var cs = root.getComputedStyle(fig), ink = root.getComputedStyle(fig.querySelector(".gh-ttl")).color, mute = root.getComputedStyle(fig.querySelector(".gh-sub")).color;
+      var bg = cs.backgroundColor, font = cs.fontFamily, W = 1240;
+      var doc = document.createElementNS(XMLNS, "svg"), y = 40;
+      function line(text, size, color, weight) { el("text", { x: 20, y: y, style: "font-family:" + font + ";font-size:" + size + "px;font-weight:" + (weight || 400) + ";fill:" + color }, doc, text); y += Math.round(size * 1.5); }
+      var back = el("rect", { x: 0, y: 0, width: W, height: 10, fill: bg }, doc);
+      line(spec.ttl, 26, ink, 650);
+      wrapText(spec.sub, 150).forEach(function (t) { line(t, 15, mute); });
+      wrapText(spec.chips.map(function (c) { return c.t; }).join("  ·  "), 160).forEach(function (t) { line(t, 13, mute); });
+      body.setAttribute("x", 20); body.setAttribute("y", y); body.setAttribute("width", 1200); body.setAttribute("height", h); body.removeAttribute("class");
+      doc.appendChild(body); y += h + 26;
+      var share = root.GFShare, src = spec.src || (share && share.source ? share.source(id, lang()) : "");
+      wrapText(tr("Forrás: ", "Source: ") + src, 165).forEach(function (t) { line(t, 13, mute); });
+      var who = share && share.config ? share.config.site + " · " + share.config.creator : "europhase.eu";
+      line("EuroPhase · " + who + " · " + tr("mentve: ", "saved: ") + dayKey(Date.now()), 13, ink, 600);
+      var H2 = y - 4;
+      back.setAttribute("height", H2);
+      doc.setAttribute("xmlns", XMLNS); doc.setAttribute("width", W); doc.setAttribute("height", H2); doc.setAttribute("viewBox", "0 0 " + W + " " + H2);
+      var css = animate ? keyframes(names) : "";
+      if (css) el("style", null, doc, css);
+      return { svg: new XMLSerializer().serializeToString(doc), width: W, height: H2, animated: !!css };
+    } finally { host.remove(); }
+  };
+  function download(blob, name) {
+    var u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+  }
+  function save(kind, id, fig, S, X, say) {
+    var base = "europhase-" + id + "-" + dayKey(Date.now());
+    try {
+      var out = H.exportSvg(id, fig, S, X, kind === "svg");
+      if (kind === "svg") {
+        download(new Blob([out.svg], { type: "image/svg+xml" }), base + ".svg");
+        say(out.animated ? tr("Az animált ábra letöltődött (SVG, böngészőben nyílik).", "Animated figure downloaded (SVG, opens in a browser).")
+          : tr("Az ábra letöltődött. A mozgás ki van kapcsolva, ezért a fájl állókép.", "Figure downloaded. Motion is off, so the file is a still image."));
+        return;
+      }
+      var im = new Image();
+      im.onload = function () {
+        var cv = document.createElement("canvas"); cv.width = out.width * 2; cv.height = out.height * 2;
+        var c = cv.getContext("2d"); c.scale(2, 2); c.drawImage(im, 0, 0, out.width, out.height);
+        try {
+          cv.toBlob(function (b) { if (!b) return say(tr("A kép nem készült el; az SVG mentés működik.", "The image could not be created; saving as SVG works.")); download(b, base + ".png"); say(tr("A kép letöltődött (PNG).", "Image downloaded (PNG).")); });
+        } catch (e) { say(tr("A kép nem készült el; az SVG mentés működik.", "The image could not be created; saving as SVG works.")); }
+      };
+      im.onerror = function () { say(tr("A kép nem készült el; az SVG mentés működik.", "The image could not be created; saving as SVG works.")); };
+      im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(out.svg);
+    } catch (e) { if (root.console) console.warn("[gfhero] mentés", e); say(tr("A mentés nem sikerült.", "Saving failed.")); }
+  }
+
   H.mount = function (id, S, X) {
     var sec = document.getElementById(id), head0 = sec && sec.querySelector(".sec-head");
     if (!sec || !head0 || sec.querySelector(".gh")) return null;
@@ -691,11 +847,12 @@
       foldSum = document.createElement("summary"); fold.appendChild(foldSum); fold.appendChild(fig);
       after.insertAdjacentElement("afterend", fold);
     } else after.insertAdjacentElement("afterend", fig);
-    var mode = null, io = null, ro = null, restTimer = null;
+    var mode = null, io = null, ro = null;
     function render() {
       var spec = SPECS[id](context(S, X)), w = fig.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1200), narrow = w < 900, W = Math.max(300, Math.min(640, w - 36));
       fig.innerHTML = '<div class="gh-top"><div class="gh-hd"><p class="gh-ttl"></p><p class="gh-sub"></p></div><ul class="gh-chips"></ul></div><div class="gh-fig"></div>' +
-        '<p class="gh-key"></p><details class="gh-tab"><summary></summary><table class="gh-tbl"><tbody></tbody></table></details>';
+        '<p class="gh-key"></p><details class="gh-tab"><summary></summary><table class="gh-tbl"><tbody></tbody></table></details>' +
+        '<div class="gh-save"><button type="button" data-k="png"></button><button type="button" data-k="svg"></button><span class="gh-save-msg" role="status"></span></div>';
       fig.querySelector(".gh-ttl").textContent = spec.ttl; if (foldSum) foldSum.textContent = spec.ttl; fig.querySelector(".gh-sub").textContent = spec.sub;
       fig.querySelector(".gh-chips").innerHTML = spec.chips.map(function (c) { return '<li class="gh-chip gh-c-' + c.k + '">' + esc(c.t) + "</li>"; }).join("");
       var host = fig.querySelector(".gh-fig"), svg = el("svg", { "class": "gh-svg" + (narrow ? " gh-narrow" : ""), role: "img", preserveAspectRatio: "xMidYMin meet" }, host);
@@ -706,12 +863,17 @@
       fig.querySelector(".gh-key").textContent = spec.key;
       fig.querySelector(".gh-tab summary").textContent = tr("Adattábla és szöveges megfelelő", "Data table and text equivalent");
       fig.querySelector("tbody").innerHTML = spec.rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("");
+      var note = fig.querySelector(".gh-save-msg");
+      Array.prototype.forEach.call(fig.querySelectorAll(".gh-save button"), function (b) {
+        var k = b.getAttribute("data-k");
+        b.textContent = k === "png" ? tr("Mentés képként (PNG)", "Save as image (PNG)") : tr("Mentés animálva (SVG)", "Save animated (SVG)");
+        b.onclick = function () { save(k, id, fig, S, X, function (msg) { note.textContent = msg; }); };
+      });
       fig.setAttribute("aria-labelledby", ""); fig.removeAttribute("aria-labelledby");
       mode = narrow ? "n" + Math.round(W) : "w";
     }
-    function armRest() { clearTimeout(restTimer); restTimer = setTimeout(function () { fig.classList.add("gh-rest"); }, 45000); }
-    render(); armRest();
-    if (typeof IntersectionObserver !== "undefined") { io = new IntersectionObserver(function (es) { es.forEach(function (e) { fig.classList.toggle("gh-off", !e.isIntersecting); if (e.isIntersecting && !fig.classList.contains("gh-rest")) armRest(); }); }); io.observe(fig); }
+    render();
+    if (typeof IntersectionObserver !== "undefined") { io = new IntersectionObserver(function (es) { es.forEach(function (e) { fig.classList.toggle("gh-off", !e.isIntersecting); }); }); io.observe(fig); }
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(function () { var w = fig.clientWidth; if (!w) return; var m = w < 900 ? "n" + Math.round(Math.max(300, Math.min(640, w - 36))) : "w"; if (m !== mode) render(); });
       ro.observe(fig);
@@ -719,7 +881,7 @@
     var again = function () { render(); };
     var onLang = function () { if (root.GF && root.GF.redraw) root.GF.redraw(fig, again); else again(); };
     document.addEventListener("gf-language", onLang);
-    return { id: id, fig: fig, render: render, destroy: function () { document.removeEventListener("gf-language", onLang); if (io) io.disconnect(); if (ro) ro.disconnect(); clearTimeout(restTimer); fig.remove(); if (fold) fold.remove(); } };
+    return { id: id, fig: fig, render: render, destroy: function () { document.removeEventListener("gf-language", onLang); if (io) io.disconnect(); if (ro) ro.disconnect(); fig.remove(); if (fold) fold.remove(); } };
   };
 
   H.mountAll = function () {

@@ -17,7 +17,7 @@
 - **Transzformátor visszakerült** a Rendszerkép ábrába (két átfedő kör, „alállomás”, „120 kV és alatta / mérés nem közölt”), széles és keskeny elrendezésben is. Csak jelkép, mögötte nincs mért transzformátoradat. Ugyanez a jelkép az Erőművek fejlécén is szerepel.
 - **Hálózat szakasz:** nem kapott fejléc-ábrát, mert már tartalmazza a régi „A rendszer összetevői” ábrát a transzformátorral. Ha a tulajdonos itt is egységes fejlécet szeretne, az külön döntés.
 - **Szöveges megfelelő:** minden ábra `aria-label`-t, olvasási kulcsot és nyitható adattáblát („Adattábla és szöveges megfelelő”) kap; a számot a szöveg is hordozza, nem csak a szín vagy a vastagság.
-- **Mozgás:** csak `prefers-reduced-motion: no-preference` mellett, a GFMotion kapcsoló leállítja, képernyőn kívül és 45 s után magától megáll.
+- **Mozgás:** csak `prefers-reduced-motion: no-preference` mellett, a GFMotion kapcsoló leállítja, képernyőn kívül pihen (a 45 s utáni leállás 2026-12-25-én, tulajdonosi kérésre megszűnt).
 - **Nyelv:** HU/EN, a nyelvváltás újrarajzol; EN-ben nincs magyar ékezetes szó.
 
 ## 2. Hibák, amiket a tesztelés talált
@@ -53,3 +53,5 @@
 - Az erőműveknél a gázfelhasználás a fő szám; a mostani villamos teljesítmény és a legutóbbi havi adat mellette.
 - Alatta a legfrissebb napi tároló- és határponti adat. Az éves és a napi rész két külön időszak, ezt a felirat jelzi.
 - Ha nincs éves adat, a korábbi ábra jelenik meg.
+- Minden fejléc-ábra menthető: képként (PNG) vagy animált SVG-ként, címmel, adatdátumokkal és forrással (`GFHero.exportSvg`).
+- A tartály térhatású, animált jelkép (a tárolók föld alatt vannak). A határpontoknál csak lezárt gáznap látszik (`GF.closedGasDays`).
