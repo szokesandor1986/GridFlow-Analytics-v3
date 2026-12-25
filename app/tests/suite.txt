@@ -31,6 +31,7 @@ offline   tests/test_weather.py
 offline   tests/test_wxgrid.py
 offline   tests/test_publish.py
 offline   tests/test_site.py
+offline   tests/test_spa_ids.py
 offline   tests/test_plants.py
 offline   tests/test_tokens.py
 offline   tests/test_gfplants.js
