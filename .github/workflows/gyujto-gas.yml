@@ -47,20 +47,30 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Teszt (kitalált klienssel, hálózat nélkül)
-        run: python -I tests/test_gas.py
+        run: |
+          python -I tests/test_gas.py
+          python -I tests/test_eurostat_gas.py
 
       - name: Korábbi adatok betöltése (data ág)
-        run: bash scripts/load_data.sh gas.json
+        run: bash scripts/load_data.sh gas.json gazmerleg.json
 
       - name: Adatgyűjtés (AGSI+ és ENTSOG)
         env:
           GIE_API_KEY: ${{ secrets.GIE_API_KEY }}
         run: python gas.py --out gas.json
 
+      # Havi statisztika, kulcs nélkül; ha most nem érhető el, a tárolt példány marad, és a napi gázadat mentése nem áll meg.
+      - name: Havi gázmérleg (Eurostat)
+        continue-on-error: true
+        run: python eurostat_gas.py --out gazmerleg.json
+
       - name: Mentés a data ágra
         env:
           DATA_MSG: gas.json frissítése
-        run: bash scripts/save_data.sh gas.json
+        run: |
+          files=gas.json
+          [ -f gazmerleg.json ] && files="$files gazmerleg.json"
+          bash scripts/save_data.sh $files
 
       - name: Közzététel indítása
         continue-on-error: true

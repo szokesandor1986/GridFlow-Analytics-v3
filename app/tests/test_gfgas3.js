@@ -74,5 +74,14 @@ ok(G.reportedTotal([null, NaN]).value === null && G.reportedTotal([0, null]).val
   G.reportedTotal([0, 5, null]).count === 2, "csak közölt értékek számítanak az összesítésbe");
 const r0 = G.routeStyle(0, 100), r1 = G.routeStyle(100, 100);
 ok(r0.w < r1.w && r0.dur > r1.dur && G.routeStyle(null, 100).w === r0.w, "nagyobb áramlás: vastagabb és gyorsabb (rövidebb ciklus)");
+// havi földgázmérleg (Eurostat): hiányzó adat nem nulla, előzetes jelölés, a kitárolás neve
+const bal = {dataset: "nrg_cb_gasm", updated: "2000-04-01", retrieved_utc: "2000-04-02T00:00:00Z", link: "javascript:alert(1)", months: [
+  {t: "2000-01", cons: 900, imp: 2000, exp: 200, prod: 100, stock: 1000, provisional: false},
+  {t: "2000-02", cons: 1200, imp: null, exp: 200, prod: 100, stock: -500, provisional: true}]};
+ok(G.balanceModel(null) === null && G.balanceModel({months: []}) === null, "adat nélkül nincs mérleg");
+ok(G.balanceModel(bal).last.t === "2000-02" && G.balanceModel(bal).vmax === 1200, "az utolsó hónap és a skála");
+const html = G.balanceHtml(bal, 600);
+ok(html.includes("Tárolóból kivéve") && html.includes("nincs adat") && html.includes("előzetes adat"), "kitárolás, hiányzó behozatal és előzetes jelölés");
+ok(!html.includes("javascript:") && html.includes("https://ec.europa.eu/eurostat"), "a forráslink csak Eurostat-cím lehet");
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);
