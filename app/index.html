@@ -33,6 +33,7 @@
 <script src="assets/gf.js"></script>
 <script src="assets/gfquality.js"></script>
 <script src="assets/gfi18n.js" defer></script>
+<script src="assets/gfchp.js" defer></script>
 <script src="assets/gfcreator.js" defer></script>
 <script src="assets/gfshare.js" defer></script>
 <script>try { var t = localStorage.getItem("gf-theme"); document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }</script>
@@ -207,6 +208,7 @@
     <div id="pvHost"><p class="hint">Az erőművek betöltése…</p></div>
     <header class="sub-head" id="engHead"><h3>Erőműtípusok működése</h3><p class="sec-sub">A sémarajz az egész berendezést mutatja. A végigvezetett nézet a fő elemeket és az energia útját járja végig. Az ábrák működési elveket szemléltetnek.</p></header>
     <div id="engHost" class="panel eng-host" data-gf-engineering></div>
+    <div id="chpHost"></div>
     <header class="sub-head"><h3>Közölt kiesések</h3><p class="sec-sub">ENTSO-E és HUPX: tervezett és nem tervezett kapacitáskiesések, várható visszatérés.</p></header>
     <div id="outHost" class="ou"><p class="hint">A kiesések betöltése…</p></div>
 
@@ -397,6 +399,7 @@
   run("regHost", function () { GFReg.lazy($("#regHost")); });
   run("pvHost", function () { GFPlants3.mount($("#pvHost")); });
   run("wxHost", function () { GFWx3.mount($("#wxHost")); });
+  run("chpHost", function () { window.GFChp ? GFChp.mount($("#chpHost")) : document.addEventListener("DOMContentLoaded", function () { GFChp.mount($("#chpHost")); }); });
   run("gzHost", function () { GFGas3.mount($("#gzHost")); });
   // közös hálózati térkép: a kiesések és a korlátozó elemek ugyanazon a térképen
   var netReady = new Promise(function (res) {
