@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 IDS = ["eromuvek", "elemzesek", "idojaras", "gaz", "modszertan"]
 TITLE_HU = {"eromuvek": "Az erőművek most", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", 
-            "idojaras": "Időjárás és termelés egy órán", "gaz": "A földgáz útja a villamos energiáig", "modszertan": "Honnan tudjuk, mennyire biztos egy szám"}
+            "idojaras": "Időjárás és termelés egy órán", "gaz": "A földgáz útja: honnan jön, és ki használja el", "modszertan": "Honnan tudjuk, mennyire biztos egy szám"}
 ACC = "áéíóöőúüű"
 NOISE = ("404", "accounts.google.com", "ERR_BLOCKED", "Failed to load resource")
 

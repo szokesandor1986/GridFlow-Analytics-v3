@@ -1,9 +1,9 @@
 /* GridFlow Analytics – szakaszfejléc-ábrák (GFHero): minden szakasz tetején egy saját, valós adatból rajzolt műszaki ábra, közös vizuális nyelven
    (technológiánként állandó szín és piktogram, cső = áramlás, vastagság = teljesítmény, nyíl + előjel = irány, transzformátor-jelkép az alállomásnál,
    szaggatott vékony vonal = nincs adat, ami nem nulla). Az ábrák nem új adatot állítanak elő: a GFSystem.model(), a GFDay.hourlyPrice() és a közölt fájlok
-   (gas.json, weather.json, a fájlok időbélyegei) értékeit rajzolják. A mozgás csak szemléltet, és csak a statikus CSS
+   (gas.json, gazmerleg.json, weather.json, a fájlok időbélyegei) értékeit rajzolják. A mozgás csak szemléltet, és csak a statikus CSS
    @media (prefers-reduced-motion: no-preference) blokkjában él (gfhero.css), ezért a GFMotion kapcsoló leállítja.
-   A tiszta részek (zonePrice, utilisation, residualSeries, duckFacts, gasLatest, weatherAt, fileAge) Node-ban tesztelhetők (tests/test_gfhero.js). */
+   A tiszta részek (zonePrice, utilisation, residualSeries, duckFacts, gasLatest, gasUse, weatherAt, fileAge) Node-ban tesztelhetők (tests/test_gfhero.js). */
 (function (root) {
   "use strict";
   var H = {}, NS = "http://www.w3.org/2000/svg", TZ = "Europe/Budapest";
@@ -355,62 +355,256 @@
       } };
   }
 
-  // ---- Földgáz: tároló → hazai vezetékrendszer → gázerőművek (villamos teljesítmény)
+  // ---- Földgáz: fent egy teljes év (honnan jön, ki használja el), alatta a tárolók és a határpontok napi adata
+  var GAS_USERS = ["households", "power", "industry", "services", "heat", "feedstock", "hydrogen", "energy", "losses", "agriculture", "transport"];
+  // Az éves gázmérleg fogyasztónként (gazmerleg.json "annual"), a legfrissebb év. A hiányzó tétel null (nem 0).
+  // Az "egyéb" az összes és a közölt fogyasztók különbsége, a "statisztikai eltérés" az összes és a források különbsége (mindkettő számított).
+  H.gasUse = function (d) {
+    var Y = d && d.annual && Array.isArray(d.annual.years) ? d.annual.years.filter(function (y) { return y && num(y.total) && y.total > 0 && y.sectors; }) : [];
+    if (!Y.length) return null;
+    var y = Y[Y.length - 1], S = y.sources || {}, users = [], known = 0;
+    GAS_USERS.forEach(function (k) { var v = num(y.sectors[k]) ? y.sectors[k] : null; users.push({ k: k, v: v }); if (v != null) known += v; });
+    if (y.total - known > 0.5) users.push({ k: "other", v: y.total - known });
+    users.sort(function (a, b) { return (a.k === "other") - (b.k === "other") || (b.v == null ? -1 : b.v) - (a.v == null ? -1 : a.v); });
+    var net = num(S.imports) && num(S.exports) ? S.imports - S.exports : null;
+    var prod = num(S.production) ? S.production + (num(S.other) ? S.other : 0) : null;
+    var draw = num(S.stock_draw) ? S.stock_draw : null;
+    var sources = [{ k: "imports", v: net }, { k: "production", v: prod }], injected = draw != null && draw < 0 ? -draw : 0, diff = null;
+    if (!injected) sources.push({ k: "storage", v: draw });
+    if (net != null && prod != null && draw != null) {
+      diff = y.total + injected - (net + prod + Math.max(0, draw));
+      if (diff > 0.005 * y.total) sources.push({ k: "statdiff", v: diff });
+    }
+    var month = (Array.isArray(d.months) ? d.months : []).filter(function (m) { return m && num(m.power); }).pop();
+    return { y: y.y, total: y.total, users: users, sources: sources, injected: injected, excess: diff != null && diff < -0.005 * y.total ? -diff : 0,
+      month: month ? { t: month.t, v: month.power } : null };
+  };
+  var GAS_NAME = {
+    households: ["Háztartások", "Households"], power: ["Erőművek", "Power plants"], industry: ["Ipar", "Industry"],
+    services: ["Szolgáltatás, intézmények", "Services, public sector"], heat: ["Fűtőművek (távhő)", "District heating plants"],
+    feedstock: ["Vegyipari alapanyag", "Chemical feedstock"], hydrogen: ["Hidrogéngyártás", "Hydrogen production"],
+    energy: ["Energiaipar saját célra", "Energy sector own use"], losses: ["Hálózati veszteség", "Network losses"],
+    agriculture: ["Mezőgazdaság", "Agriculture"], transport: ["Közlekedés", "Transport"], other: ["Egyéb, nem bontott", "Other, not itemised"],
+    imports: ["Nettó behozatal", "Net imports"], production: ["Hazai termelés", "Domestic production"], storage: ["Tárolóból kivéve", "From storage"],
+    statdiff: ["Statisztikai eltérés", "Statistical difference"], toStorage: ["Tárolóba betárolva", "Into storage"]
+  };
+  var GAS_COL = { households: "var(--c1)", services: "var(--c1)", power: "var(--borange)", heat: "var(--borange)", industry: "var(--c3)",
+    feedstock: "var(--c3)", hydrogen: "var(--c3)", energy: "var(--c3)", imports: "var(--gh-imp)", production: "var(--c3)", storage: "var(--gh-imp)", toStorage: "var(--gh-imp)" };
+  function gasName(k) { return GAS_NAME[k][lang() === "en" ? 1 : 0]; }
+  function gasColor(k) { return GAS_COL[k] || "var(--muted)"; }
+  function twh(v) { return num(v) ? fmt(v / 1000, 1) + " TWh" : tr("nincs adat", "no data"); }
+  function monthLabel(t) {
+    var i = +t.slice(5, 7) - 1, hu = "jan.|febr.|márc.|ápr.|máj.|jún.|júl.|aug.|szept.|okt.|nov.|dec.".split("|"), en = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec".split("|");
+    return tr(t.slice(0, 4) + ". " + hu[i], en[i] + " " + t.slice(0, 4));
+  }
+  // Fogyasztónkénti piktogramok (u = fél-méret); a hidrogén és az eltérés betűjel.
+  function gasIcon(k, u) {
+    var f = function (v) { return (v * u).toFixed(1); }, P = function (s) { return s.replace(/-?\d*\.?\d+/g, function (n) { return f(+n); }); };
+    var D = {
+      households: "M-1,0 L0,-.9 L1,0 M-.7,-.25 V.85 H.7 V-.25 M-.2,.85 V.25 H.2 V.85",
+      power: "M-.75,.85 C-.35,.1 -.35,-.3 -.5,-.85 H.5 C.35,-.3 .35,.1 .75,.85 Z M.12,-.45 L-.2,.15 H.18 L-.12,.65",
+      heat: "M-.55,-.65 V.65 M0,-.65 V.65 M.55,-.65 V.65 M-.85,-.35 H.85 M-.85,.35 H.85",
+      industry: "M-.85,.8 V-.1 L-.3,.2 V-.1 L.25,.2 V-.8 H.75 V.8 Z",
+      feedstock: "M-.3,-.85 H.3 M-.17,-.85 V-.2 L-.7,.8 H.7 L.17,-.2 V-.85 M-.42,.3 H.42",
+      services: "M-.65,.85 V-.8 H.65 V.85 Z M-.3,-.4 H-.1 M.1,-.4 H.3 M-.3,0 H-.1 M.1,0 H.3 M-.12,.85 V.4 H.12 V.85",
+      energy: "M-.7,.85 V-.3 H-.25 V.85 M.1,.85 V-.85 H.55 V.85 M-.9,.85 H.9 M-.25,0 H.1",
+      losses: "M-.85,-.55 H.85 M0,-.15 C.55,.45 .4,.85 0,.85 C-.4,.85 -.55,.45 0,-.15",
+      agriculture: "M0,.85 V-.75 M0,-.3 L-.45,-.7 M0,-.3 L.45,-.7 M0,.2 L-.45,-.2 M0,.2 L.45,-.2",
+      transport: "M-.9,.4 V-.45 H.15 V.4 Z M.15,-.15 H.55 L.9,.15 V.4 H.15 M-.6,.6 H-.3 M.35,.6 H.65",
+      other: "M-.55,0 h.01 M0,0 h.01 M.55,0 h.01",
+      imports: "M-.75,0 H.35 M0,-.4 L.4,0 L0,.4 M.75,-.8 V.8",
+      production: "M-.6,.85 L0,-.85 L.6,.85 M-.37,.2 H.37 M-.85,.85 H.85",
+      storage: "M-.65,-.5 C-.65,-.9 .65,-.9 .65,-.5 C.65,-.1 -.65,-.1 -.65,-.5 V.55 C-.65,.95 .65,.95 .65,.55 V-.5",
+      toStorage: "M-.65,-.5 C-.65,-.9 .65,-.9 .65,-.5 C.65,-.1 -.65,-.1 -.65,-.5 V.55 C-.65,.95 .65,.95 .65,.55 V-.5"
+    };
+    return D[k] ? P(D[k]) : null;
+  }
+  function gasMedal(p, k, cx, cy, r, gap) {
+    var g = el("g", { "class": "gh-med" + (gap ? " gh-medgap" : ""), "data-gas": k, "data-gap": gap ? "1" : "0" }, p), col = gasColor(k), d = gasIcon(k, r * 0.6);
+    el("circle", { cx: cx, cy: cy, r: r, "class": "gh-medc", style: "stroke:" + col }, g);
+    if (d) el("path", { d: d, transform: "translate(" + cx + "," + cy + ")", "class": "gh-gl", style: "stroke:" + col }, g);
+    else T(g, cx, cy + r * 0.3, "gh-sm", k === "hydrogen" ? "H₂" : "±", "middle");
+    if (gap) return g;
+    // csak szemléltető mozgás: láng az erőműveknél, füst a gyárnál
+    // a hely a külső csoporton van: a CSS-animáció méretezése így a láng saját dobozához képest történik
+    if (k === "power" || k === "heat") el("path", { "class": "gh-flame", d: "M0,-9 C5,-3 6,0 4,3 C2,6 -3,6 -4,2 C-5,-1 -1,-3 0,-9 Z" }, el("g", { transform: "translate(" + (cx + r * 0.78) + "," + (cy - r * 0.55) + ")" }, g));
+    if (k === "industry" || k === "power") [0, 1, 2].forEach(function (i) { el("circle", { "class": "gh-puff", cx: cx + r * 0.3, cy: cy - r - 1, r: 3.2, style: "animation-delay:-" + i + "s" }, g); });
+    return g;
+  }
+  // Gázszalag: halvány sáv (vastagság = mennyiség) és rajta a haladást szemléltető pontsorok.
+  function ribbon(p, x1, y1, x2, y2, t, color) {
+    var mx = (x1 + x2) / 2, g = el("g", { "class": "gh-rib" }, p);
+    var d = function (o) { return "M" + x1 + "," + (y1 + o).toFixed(1) + " C" + mx + "," + (y1 + o).toFixed(1) + " " + mx + "," + (y2 + o).toFixed(1) + " " + x2 + "," + (y2 + o).toFixed(1); };
+    el("path", { d: d(0), "class": "gh-rbg", style: "stroke:" + color + ";stroke-width:" + t.toFixed(1) + "px" }, g);
+    var lanes = Math.max(1, Math.min(6, Math.floor(t / 14))), dot = Math.max(2.2, Math.min(5.5, t * 0.6));
+    for (var i = 0; i < lanes; i++) el("path", { d: d((i - (lanes - 1) / 2) * (t / lanes)), "class": "gh-flow", style: "stroke:" + color + ";stroke-width:" + dot.toFixed(1) + "px;animation-delay:-" + ((i * 0.43) % 1.7).toFixed(2) + "s" }, g);
+    return g;
+  }
+
   function specGas(c) {
-    var ttl = tr("A földgáz útja a villamos energiáig", "From natural gas to electricity"), sub = tr("A magyar tárolók töltöttsége, a határpontok napi áramlása és a gázerőművek mostani villamos teljesítménye.", "Hungarian storage fill level, daily flows at the border points and the current electrical output of gas-fired plants.");
+    var U = H.gasUse(c.X && c.X.gasBalance);
+    var ttl = U ? tr("A földgáz útja: honnan jön, és ki használja el", "Natural gas: where it comes from and who uses it") : tr("A földgáz útja a villamos energiáig", "From natural gas to electricity");
+    var sub = U ? tr("Fent egy teljes év: a gáz eredete és minden fogyasztója. Alatta a tárolók és a határpontok legfrissebb napi adata.", "Top: one full year, the origin of the gas and every consumer. Below: the latest daily data of storage and border points.")
+      : tr("A magyar tárolók töltöttsége, a határpontok napi áramlása és a gázerőművek mostani villamos teljesítménye.", "Hungarian storage fill level, daily flows at the border points and the current electrical output of gas-fired plants.");
     var G = H.gasLatest(c.X && c.X.gas), m = c.m;
-    if (!G && !m) return noData(c, ttl, sub);
+    if (!G && !m && !U) return noData(c, ttl, sub);
     var gasMw = m && m.gen.filter(function (t) { return t.key === "gas"; })[0]; gasMw = gasMw ? gasMw.mw : null;
-    var rows = [[tr("Magyar tárolók töltöttsége", "Hungarian storage fill"), G && G.full != null ? fmt(G.full, 1) + " % (" + G.day + (G.gis != null && G.wgv != null ? ", " + fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "") + ")" : tr("nincs adat", "no data")],
+    var mwText = gasMw == null ? tr("nincs adat", "no data") : fmt(gasMw, 0) + " MW";
+    var rows = [];
+    function pct(v) { return num(v) ? fmt(v / U.total * 100, v / U.total < 0.095 ? 1 : 0) + " %" : ""; }
+    if (U) {
+      rows.push([tr("Összes felhasználás, ", "Total consumption, ") + U.y, twh(U.total)]);
+      U.users.forEach(function (u) { rows.push([gasName(u.k) + ", " + U.y, u.v == null ? tr("nincs adat", "no data") : twh(u.v) + " (" + pct(u.v) + ")"]); });
+      U.sources.forEach(function (s) { rows.push([tr("Forrás: ", "Source: ") + gasName(s.k).toLowerCase() + ", " + U.y, twh(s.v)]); });
+      if (U.injected) rows.push([gasName("toStorage") + " (" + tr("nettó", "net") + "), " + U.y, twh(U.injected)]);
+      if (U.month) rows.push([tr("Erőművek és fűtőművek gázfelhasználása, ", "Gas used by power and heating plants, ") + monthLabel(U.month.t), twh(U.month.v)]);
+    }
+    rows.push([tr("Magyar tárolók töltöttsége", "Hungarian storage fill"), G && G.full != null ? fmt(G.full, 1) + " % (" + G.day + (G.gis != null && G.wgv != null ? ", " + fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "") + ")" : tr("nincs adat", "no data")],
       [tr("Kitermelés a tárolóból", "Withdrawal from storage"), G && G.wdr != null ? fmt(G.wdr, 0) + " GWh/" + tr("nap", "day") : tr("nincs adat", "no data")],
-      [tr("Besajtolás a tárolóba", "Injection into storage"), G && G.inj != null ? fmt(G.inj, 0) + " GWh/" + tr("nap", "day") : tr("nincs adat", "no data")]];
+      [tr("Besajtolás a tárolóba", "Injection into storage"), G && G.inj != null ? fmt(G.inj, 0) + " GWh/" + tr("nap", "day") : tr("nincs adat", "no data")]);
     ["entry", "exit"].forEach(function (s) {
       var o = G && G[s]; rows.push([s === "entry" ? tr("Belépő határpontok összesen", "Entry border points, total") : tr("Kilépő határpontok összesen", "Exit border points, total"),
         o && o.known ? (o.known < o.n ? tr("legalább ", "at least ") : "") + fmt(o.sum, 0) + " GWh/" + tr("nap", "day") + " (" + o.known + "/" + o.n + " " + tr("pont közölt", "points reported") + ", " + G.flowDay + ")" : tr("nincs adat", "no data")]);
     });
-    rows.push([tr("Gázerőművek villamos teljesítménye", "Electrical output of gas-fired plants"), gasMw == null ? tr("nincs adat", "no data") : fmt(gasMw, 0) + " MW"]);
-    var chips = chipsBase(c); if (G) chips.push({ k: "ok", t: tr("Tárolóadat napja: ", "Storage data day: ") + G.day }); else chips.push({ k: "gap", t: tr("A gázadat nem érhető el (hiányzó ≠ nulla)", "Gas data is not available (missing ≠ zero)") });
+    rows.push([tr("Gázerőművek villamos teljesítménye", "Electrical output of gas-fired plants"), mwText]);
+    var chips = chipsBase(c);
+    if (U) chips.push({ k: "ok", t: tr("Fogyasztói adat: " + U.y + ". év (Eurostat, éves)", "Consumer data: " + U.y + " (Eurostat, annual)") });
+    if (G) chips.push({ k: "ok", t: tr("Tárolóadat napja: ", "Storage data day: ") + G.day }); else chips.push({ k: "gap", t: tr("A gázadat nem érhető el (hiányzó ≠ nulla)", "Gas data is not available (missing ≠ zero)") });
     var fill = G && G.full != null ? Math.max(0, Math.min(100, G.full)) / 100 : null;
     function tank(g, x, y, w, h) {
       var ry = 12, tg = el("g", { "class": "gh-tank", "data-gap": fill == null ? "1" : "0" }, g);
-      el("title", null, tg, rows[0][0] + ": " + rows[0][1]);
+      el("title", null, tg, tr("Magyar tárolók töltöttsége", "Hungarian storage fill") + ": " + (fill == null ? tr("nincs adat", "no data") : fmt(G.full, 1) + " %"));
       el("rect", { x: x, y: y + ry, width: w, height: h - ry, "class": "gh-tkbody" }, tg);
       if (fill != null) { var lv = (h - 2 * ry) * fill; el("rect", { x: x + 2, y: y + h - ry - lv, width: w - 4, height: lv + ry - 2, "class": "gh-tkfill" }, tg); }
       el("ellipse", { cx: x + w / 2, cy: y + ry, rx: w / 2, ry: ry, "class": "gh-tkbody gh-tktop" }, tg);
       el("path", { d: "M" + x + "," + (y + ry) + " V" + (y + h - ry) + " A" + (w / 2) + "," + ry + " 0 0 0 " + (x + w) + "," + (y + h - ry) + " V" + (y + ry), "class": "gh-tkline" }, tg);
     }
+    var perDay = " GWh/" + tr("nap", "day");
+    function flowSum(s) { var o = G && G[s]; return o && o.known ? (o.known < o.n ? "≥ " : "") + fmt(o.sum, 0) : null; }
+    // napi rész: tároló ↔ vezetékrendszer (a határpontok összegével)
+    function todayWide(g) {
+      tank(g, 20, 16, 150, 190);
+      T(g, 95, 238, "gh-n", tr("Magyar tárolók", "Hungarian storage"), "middle");
+      T2(g, 190, 70, "gh-big2", G && G.full != null ? fmt(G.full, 1) : tr("nincs adat", "no data"), G && G.full != null ? "%" : "");
+      T(g, 190, 98, "gh-sm gh-mu", G && G.gis != null && G.wgv != null ? fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "");
+      pipe(g, "M190,150 H400", G ? G.wdr : null, IMP, { x: 408, y: 150, dir: "r" }); T(g, 190, 140, "gh-sm", G && G.wdr != null ? tr("kitermelés ", "withdrawal ") + fmt(G.wdr, 0) + perDay : tr("kitermelés: nincs adat", "withdrawal: no data"));
+      pipe(g, "M400,194 H198", G ? G.inj : null, IMP, { x: 190, y: 194, dir: "l" }); T(g, 190, 218, "gh-sm", G && G.inj != null ? tr("besajtolás ", "injection ") + fmt(G.inj, 0) + perDay : tr("besajtolás: nincs adat", "injection: no data"));
+      box(g, 410, 40, 330, 180, { rx: 14, cls: "gh-hubbox" }); T(g, 575, 74, "gh-lab", tr("Hazai vezetékrendszer", "Domestic gas network"), "middle");
+      ["entry", "exit"].forEach(function (s, i) {
+        var y = 118 + i * 52, v = flowSum(s);
+        T(g, 430, y, "gh-sm gh-mu", s === "entry" ? tr("belépő határpontok", "entry border points") : tr("kilépő határpontok", "exit border points"));
+        T2(g, 430, y + 28, "gh-v", v == null ? tr("nincs adat", "no data") : v, v == null ? "" : "GWh/" + tr("nap", "day"));
+      });
+      T(g, 575, 244, "gh-sm gh-mu", G && G.flowDay ? tr("határponti adat napja: ", "border data day: ") + G.flowDay : "", "middle");
+    }
+    function todayNarrow(g, W) {
+      tank(g, 0, 0, 96, 128); T(g, 110, 22, "gh-n", tr("Magyar tárolók", "Hungarian storage")); T2(g, 110, 62, "gh-big2", G && G.full != null ? fmt(G.full, 1) : tr("nincs adat", "no data"), G && G.full != null ? "%" : "");
+      T(g, 110, 86, "gh-sm gh-mu", G && G.gis != null && G.wgv != null ? fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "");
+      T(g, 110, 108, "gh-sm", G && G.wdr != null ? tr("kitermelés ", "withdrawal ") + fmt(G.wdr, 0) + perDay : tr("kitermelés: nincs adat", "withdrawal: no data"));
+      T(g, 110, 128, "gh-sm", G && G.inj != null ? tr("besajtolás ", "injection ") + fmt(G.inj, 0) + perDay : tr("besajtolás: nincs adat", "injection: no data"));
+      pipe(g, "M28,140 V176", G ? G.wdr : null, IMP, { x: 28, y: 184, dir: "d" });
+      pipe(g, "M68,184 V148", G ? G.inj : null, IMP, { x: 68, y: 140, dir: "u" });
+      box(g, 0, 188, W, 118, { rx: 12, cls: "gh-hubbox" }); T(g, 14, 214, "gh-lab", tr("Hazai vezetékrendszer", "Domestic gas network"));
+      ["entry", "exit"].forEach(function (s, i) {
+        var v = flowSum(s); T(g, 14, 242 + i * 30, "gh-sm", (s === "entry" ? tr("belépő: ", "entry: ") : tr("kilépő: ", "exit: ")) + (v == null ? tr("nincs adat", "no data") : v + perDay));
+      });
+    }
+    var yearHead = U ? tr("Egy év alatt: " + U.y, "Over one year: " + U.y) : "", totalText = U ? tr("összes felhasználás: ", "total consumption: ") + twh(U.total) : "";
+    var rightUsers = U ? U.users.concat(U.injected ? [{ k: "toStorage", v: U.injected, out: true }] : [], U.excess ? [{ k: "statdiff", v: U.excess, out: true }] : []) : [];
+    function powerNotes() {
+      var n = [tr("most: ", "now: ") + mwText + tr(" villamos teljesítmény", " electrical output")];
+      if (U.month) n.push(monthLabel(U.month.t) + ": " + twh(U.month.v) + tr(" (fűtőművekkel)", " (with heat plants)"));
+      return n;
+    }
+    function yearWide(g) {
+      var BAND = 300, k = BAND / U.total, TOP = 62;
+      var uh = rightUsers.map(function (u) { return Math.max(u.k === "power" ? 98 : 48, (u.v || 0) * k + 8); });
+      var H2 = uh.reduce(function (a, b) { return a + b; }, 0);
+      var src = U.sources.filter(function (s) { return s.v == null || s.v > 0; }), sh = src.map(function (s) { return Math.max(54, (s.v || 0) * k + 14); });
+      var H1 = sh.reduce(function (a, b) { return a + b; }, 0), H0 = Math.max(H1, H2);
+      T(g, 0, 20, "gh-lab", yearHead); T(g, 1196, 20, "gh-n", totalText, "end");
+      T(g, 0, 46, "gh-sm gh-mu", tr("Honnan jön", "Where it comes from")); T(g, 880, 46, "gh-sm gh-mu", tr("Ki használja el", "Who uses it"));
+      var hubX = 446, hubW = 26, hubTop = TOP + (H0 - BAND) / 2;
+      var bands = el("g", null, g), nodes = el("g", null, g);
+      var y = TOP + (H0 - H1) / 2, at = hubTop;
+      src.forEach(function (s, i) {
+        var cy = y + sh[i] / 2, t = s.v == null ? 0 : Math.max(1.5, s.v * k), row = el("g", { "class": "gh-row", "data-gas": s.k, "data-gap": s.v == null ? "1" : "0" }, nodes);
+        el("title", null, row, gasName(s.k) + ": " + twh(s.v));
+        gasMedal(row, s.k, 26, cy, 19, s.v == null);
+        T(row, 54, cy - 3, "gh-n", gasName(s.k)); T(row, 54, cy + 19, "gh-v2", twh(s.v));
+        if (t) { ribbon(bands, 232, cy, hubX, at + t / 2, t, gasColor(s.k)); at += t; }
+        y += sh[i];
+      });
+      y = TOP + (H0 - H2) / 2; at = hubTop;
+      rightUsers.forEach(function (u, i) {
+        var cy = y + uh[i] / 2, gap = u.v == null, t = gap ? 0 : Math.max(1.5, u.v * k), row = el("g", { "class": "gh-row", "data-gas": u.k, "data-gap": gap ? "1" : "0" }, nodes);
+        el("title", null, row, gasName(u.k) + ": " + (gap ? tr("nincs adat", "no data") : twh(u.v)));
+        if (t) { ribbon(bands, hubX + hubW, at + t / 2, 872, cy, t, gasColor(u.k)); at += t; }
+        var power = u.k === "power", ty = power ? cy - 26 : cy - 3;
+        gasMedal(row, u.k, 900, cy, power ? 24 : 19, gap);
+        T(row, 934, ty, "gh-n", gasName(u.k));
+        T2(row, 934, ty + 23, "gh-v2", gap ? tr("nincs adat", "no data") : twh(u.v), gap || u.out ? "" : pct(u.v));
+        if (power) powerNotes().forEach(function (line, j) { T(row, 934, ty + 45 + j * 19, "gh-sm gh-mu", line); });
+        y += uh[i];
+      });
+      el("rect", { x: hubX, y: hubTop - 4, width: hubW, height: BAND + 8, rx: 8, "class": "gh-bus" }, g);
+      T(g, hubX + hubW / 2, hubTop - 16, "gh-flab gh-n", tr("Hazai vezetékrendszer", "Domestic gas network"), "middle");
+      return TOP + H0;
+    }
+    function yearNarrow(g, W) {
+      T(g, 0, 18, "gh-lab", yearHead); T(g, 0, 42, "gh-sm", totalText);
+      var y = 72;
+      function bar(row, x, yy, len, color) { if (len > 0) ribbon(row, x, yy, x + len, yy, 9, color); }
+      T(g, 0, y, "gh-sm gh-mu", tr("Honnan jön", "Where it comes from")); y += 14;
+      U.sources.filter(function (s) { return s.v == null || s.v > 0; }).forEach(function (s) {
+        var row = el("g", { "class": "gh-row", "data-gas": s.k, "data-gap": s.v == null ? "1" : "0" }, g);
+        el("title", null, row, gasName(s.k) + ": " + twh(s.v));
+        gasMedal(row, s.k, 15, y + 22, 14, s.v == null);
+        T(row, 38, y + 17, "gh-n", gasName(s.k)); T(row, 38, y + 37, "gh-v", twh(s.v));
+        bar(row, 38, y + 50, s.v ? Math.max(6, (W - 46) * Math.min(1, s.v / U.total)) : 0, gasColor(s.k));
+        y += 64;
+      });
+      y += 18; T(g, 0, y, "gh-sm gh-mu", tr("Ki használja el", "Who uses it")); y += 14;
+      var max = rightUsers.reduce(function (a, u) { return Math.max(a, u.v || 0); }, 0);
+      rightUsers.forEach(function (u) {
+        var gap = u.v == null, power = u.k === "power", row = el("g", { "class": "gh-row", "data-gas": u.k, "data-gap": gap ? "1" : "0" }, g);
+        el("title", null, row, gasName(u.k) + ": " + (gap ? tr("nincs adat", "no data") : twh(u.v)));
+        gasMedal(row, u.k, 15, y + 22, 14, gap);
+        T(row, 38, y + 17, "gh-n", gasName(u.k));
+        T2(row, 38, y + 37, "gh-v", gap ? tr("nincs adat", "no data") : twh(u.v), gap || u.out ? "" : pct(u.v));
+        bar(row, 38, y + 50, gap || !max ? 0 : Math.max(6, (W - 46) * u.v / max), gasColor(u.k));
+        if (power) { powerNotes().forEach(function (line, j) { T(row, 38, y + 72 + j * 18, "gh-sm gh-mu", line); }); y += 42; }
+        y += 64;
+      });
+      return y;
+    }
     return { ttl: ttl, sub: sub, rows: rows, chips: chips,
-      key: tr("Olvasás: a tároló szintje a magyar tárolók töltöttsége. A cső vastagsága a napi áramlással nő (négyzetgyökkel). A gázerőművek mostani villamos teljesítménye látszik, a gázfelhasználásuk nincs mérve, ezért az utolsó kapcsolat nem mennyiségi. A szaggatott vékony vonal azt jelzi, hogy nincs adat.", "How to read: the tank level is the fill level of Hungarian storage. Pipe width grows with the daily flow (as its square root). The current electrical output of gas-fired plants is shown, their gas consumption is not measured, so the last link is not quantitative. A thin dashed line means no data."),
+      key: U ? tr("Olvasás: a szalag vastagsága a gázmennyiséggel arányos (a nagyon kis tételek a láthatóság miatt vastagabbak). A fenti rész az Eurostat éves mérlege, a lenti a napi adat: két külön időszak. Az erőműveknél a gázfelhasználás az éves mérlegből, a villamos teljesítmény a mostani mérésből való. Az egyéb és az eltérés számított maradék. A mozgó pontok csak az irányt szemléltetik, nem mért sebességet.",
+          "How to read: ribbon thickness is proportional to the amount of gas (very small items are drawn thicker to stay visible). The top part is Eurostat's annual balance, the bottom is daily data: two different periods. For power plants the gas use comes from the annual balance, the electrical output is the current measurement. Other and difference are calculated remainders. The moving dots only show direction, not a measured speed.")
+        : tr("Olvasás: a tároló szintje a magyar tárolók töltöttsége. A cső vastagsága a napi áramlással nő (négyzetgyökkel). A gázerőművek mostani villamos teljesítménye látszik, a gázfelhasználásuk nincs mérve, ezért az utolsó kapcsolat nem mennyiségi. A szaggatott vékony vonal azt jelzi, hogy nincs adat.", "How to read: the tank level is the fill level of Hungarian storage. Pipe width grows with the daily flow (as its square root). The current electrical output of gas-fired plants is shown, their gas consumption is not measured, so the last link is not quantitative. A thin dashed line means no data."),
       wide: function (g) {
-        tank(g, 20, 16, 150, 190);
-        T(g, 95, 238, "gh-n", tr("Magyar tárolók", "Hungarian storage"), "middle");
-        T2(g, 190, 70, "gh-big2", G && G.full != null ? fmt(G.full, 1) : tr("nincs adat", "no data"), G && G.full != null ? "%" : "");
-        T(g, 190, 98, "gh-sm gh-mu", G && G.gis != null && G.wgv != null ? fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "");
-        pipe(g, "M190,150 H400", G ? G.wdr : null, IMP, { x: 408, y: 150, dir: "r" }); T(g, 190, 140, "gh-sm", G && G.wdr != null ? tr("kitermelés ", "withdrawal ") + fmt(G.wdr, 0) + " GWh/" + tr("nap", "day") : tr("kitermelés: nincs adat", "withdrawal: no data"));
-        pipe(g, "M400,194 H198", G ? G.inj : null, IMP, { x: 190, y: 194, dir: "l" }); T(g, 190, 218, "gh-sm", G && G.inj != null ? tr("besajtolás ", "injection ") + fmt(G.inj, 0) + " GWh/" + tr("nap", "day") : tr("besajtolás: nincs adat", "injection: no data"));
-        box(g, 410, 40, 330, 180, { rx: 14, cls: "gh-hubbox" }); T(g, 575, 74, "gh-lab", tr("Hazai vezetékrendszer", "Domestic gas network"), "middle");
-        ["entry", "exit"].forEach(function (s, i) {
-          var o = G && G[s], y = 118 + i * 52;
-          T(g, 430, y, "gh-sm gh-mu", s === "entry" ? tr("belépő határpontok", "entry border points") : tr("kilépő határpontok", "exit border points"));
-          T2(g, 430, y + 28, "gh-v", o && o.known ? (o.known < o.n ? "≥ " : "") + fmt(o.sum, 0) : tr("nincs adat", "no data"), o && o.known ? "GWh/" + tr("nap", "day") : "");
-        });
+        if (U) {
+          var y = yearWide(g) + 26;
+          el("line", { x1: 0, y1: y, x2: 1200, y2: y, "class": "gh-gridl" }, g);
+          T(g, 0, y + 30, "gh-lab", tr("A legfrissebb nap", "The latest day"));
+          todayWide(el("g", { transform: "translate(230," + (y + 36) + ")" }, g));
+          return y + 36 + 262;
+        }
+        todayWide(g);
         pipe(g, "M740,130 H930", null, "var(--muted)", null, { w: 3, gap: false }); T(g, 835, 118, "gh-sm gh-mu", tr("tüzelőanyag", "fuel"), "middle");
         medal(g, "gas", 1010, 100, 38, gasMw == null); T(g, 1010, 168, "gh-n", tr("Gázerőművek", "Gas-fired plants"), "middle");
         T2(g, 1010, 204, "gh-v3", gasMw == null ? tr("nincs adat", "no data") : fmt(gasMw, 0), gasMw == null ? "" : "MW", "middle"); T(g, 1010, 228, "gh-sm gh-mu", tr("villamos teljesítmény most", "electrical output now"), "middle");
-        T(g, 575, 244, "gh-sm gh-mu", G && G.flowDay ? tr("határponti adat napja: ", "border data day: ") + G.flowDay : "", "middle");
         return 262;
       },
       narrow: function (g, W) {
-        tank(g, 0, 0, 96, 128); T(g, 110, 22, "gh-n", tr("Magyar tárolók", "Hungarian storage")); T2(g, 110, 62, "gh-big2", G && G.full != null ? fmt(G.full, 1) : tr("nincs adat", "no data"), G && G.full != null ? "%" : "");
-        T(g, 110, 86, "gh-sm gh-mu", G && G.gis != null && G.wgv != null ? fmt(G.gis, 1) + " / " + fmt(G.wgv, 1) + " TWh" : "");
-        T(g, 110, 108, "gh-sm", G && G.wdr != null ? tr("kitermelés ", "withdrawal ") + fmt(G.wdr, 0) + " GWh/" + tr("nap", "day") : tr("kitermelés: nincs adat", "withdrawal: no data"));
-        T(g, 110, 128, "gh-sm", G && G.inj != null ? tr("besajtolás ", "injection ") + fmt(G.inj, 0) + " GWh/" + tr("nap", "day") : tr("besajtolás: nincs adat", "injection: no data"));
-        pipe(g, "M28,140 V176", G ? G.wdr : null, IMP, { x: 28, y: 184, dir: "d" });
-        pipe(g, "M68,184 V148", G ? G.inj : null, IMP, { x: 68, y: 140, dir: "u" });
-        box(g, 0, 188, W, 118, { rx: 12, cls: "gh-hubbox" }); T(g, 14, 214, "gh-lab", tr("Hazai vezetékrendszer", "Domestic gas network"));
-        ["entry", "exit"].forEach(function (s, i) {
-          var o = G && G[s]; T(g, 14, 242 + i * 30, "gh-sm", (s === "entry" ? tr("belépő: ", "entry: ") : tr("kilépő: ", "exit: ")) + (o && o.known ? (o.known < o.n ? "≥ " : "") + fmt(o.sum, 0) + " GWh/" + tr("nap", "day") : tr("nincs adat", "no data")));
-        });
+        if (U) {
+          var y = yearNarrow(g, W) + 14;
+          el("line", { x1: 0, y1: y, x2: W, y2: y, "class": "gh-gridl" }, g);
+          T(g, 0, y + 28, "gh-lab", tr("A legfrissebb nap", "The latest day"));
+          todayNarrow(el("g", { transform: "translate(0," + (y + 42) + ")" }, g), W);
+          return y + 42 + 310;
+        }
+        todayNarrow(g, W);
         pipe(g, "M48,310 V344", null, "var(--muted)", null, { w: 3 });
         medal(g, "gas", 28, 372, 20, gasMw == null); T(g, 58, 366, "gh-n", tr("Gázerőművek", "Gas-fired plants")); T2(g, 58, 392, "gh-v", gasMw == null ? tr("nincs adat", "no data") : fmt(gasMw, 0), gasMw == null ? "" : "MW");
         return 410;
@@ -478,9 +672,9 @@
   function loadExtra(demo) {
     if (extraP) return extraP;
     var j = function (n) { return root.GF && root.GF.getJson ? root.GF.getJson((demo ? "demo-" : "") + n).catch(function () { return null; }) : Promise.resolve(null); };
-    extraP = Promise.all([j("gas.json"), j("weather.json")]).then(function (r) {
-      var g = r[0], w = r[1]; if (!demo) { if (g && g.demo) g = null; if (w && w.demo) w = null; }
-      return { gas: g, weather: w };
+    extraP = Promise.all([j("gas.json"), j("weather.json"), j("gazmerleg.json")]).then(function (r) {
+      var g = r[0], w = r[1], b = r[2]; if (!demo) { if (g && g.demo) g = null; if (w && w.demo) w = null; if (b && b.demo) b = null; }
+      return { gas: g, weather: w, gasBalance: b };
     });
     return extraP;
   }

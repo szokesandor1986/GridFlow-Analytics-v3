@@ -93,6 +93,20 @@ const gl3 = H.gasLatest(G3); ok(gl3.entry.known < gl3.entry.n || gl3.exit.known 
 eq(H.gasLatest(null), null, "nincs gázfájl: null");
 eq(H.gasLatest({ agsi: { series: {} } }), null, "nincs magyar sorozat: null");
 
+// ---- éves gázmérleg fogyasztónként (kitalált számok)
+const AY = { y: "2001", total: 1000, sources: { production: 200, other: 10, imports: 900, exports: 100, stock_draw: -50 },
+  sectors: { households: 400, power: 300, heat: null, industry: 100, feedstock: 0, services: 50, hydrogen: null, energy: 20, losses: 10, agriculture: 5, transport: 5 } };
+const U = H.gasUse({ annual: { years: [{ y: "2000", total: 1, sectors: {} }, AY] }, months: [{ t: "2001-10", power: 30 }, { t: "2001-11", power: null }] });
+eq([U.y, U.total], ["2001", 1000], "a legfrissebb év");
+eq([U.users[0].k, U.users[1].k, U.users[U.users.length - 1].k], ["households", "power", "other"], "fogyasztók nagyság szerint, az egyéb a végén");
+eq(U.users.find((u) => u.k === "heat").v, null, "a hiányzó fogyasztó nem nulla");
+eq(U.users.find((u) => u.k === "other").v, 110, "egyéb = összes − közölt fogyasztók");
+eq(U.injected, 50, "betárolásos évben a tároló a felhasználói oldalon van");
+ok(!U.sources.some((x) => x.k === "storage") && U.sources.find((x) => x.k === "imports").v === 800, "nettó behozatal; betárolásnál nincs tárolói forrás");
+eq(U.sources.find((x) => x.k === "statdiff").v, 40, "a források és a felhasználás eltérése külön tétel");
+eq(U.month, { t: "2001-10", v: 30 }, "a legutóbbi hónap, amelyre van erőművi gázadat");
+eq([H.gasUse(null), H.gasUse({ months: [] })], [null, null], "éves adat nélkül nincs bontás");
+
 // ---- időjárás
 const W = J("demo-weather.json"), wa = H.weatherAt(W, W.ts[10]);
 ok(wa && typeof wa.wind === "number" && typeof wa.rad === "number" && typeof wa.temp === "number", "időjárás az órára");
@@ -103,7 +117,7 @@ eq(H.weatherAt(W2, W2.ts[10]).wind, null, "hiányzó szélérték: null, nem 0")
 // ---- az ábrák: demo-fájlokból, HU és EN
 const Dd = J("demo-data.json"), Ed = J("demo-engineer.json"), Fd = J("demo-frequency.json");
 const S = { D: Dd, E: Ed, F: Fd, H: J("demo-history.json"), X: J("demo-hupx.json"), P: null, demo: true, nowMs: Date.parse(Dd.generated_utc) };
-const X = { gas: G, weather: W };
+const X = { gas: G, weather: W, gasBalance: J("demo-gazmerleg.json") };
 for (const lang of ["hu", "en"]) {
   ctx.GFI18n = { language: lang };
   for (const id of H.IDS) {

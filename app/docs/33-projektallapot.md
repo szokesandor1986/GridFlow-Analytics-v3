@@ -77,6 +77,7 @@ Buktatók:
 | #73 | [éjszakai átadás](atadas-2026-12-25.md), [modulspecifikációk](32-modulspecifikaciok.md) |
 | #74 | három hibás akadálymentes felirat |
 | #75 | gázmérleg-kártya: az eltérő hónapok jelölése, az időablak-sáv nem takarja |
+| gázábra | a Földgáz fejezet nagy ábrája: honnan jön és ki használja el, minden fogyasztó, mozgó szalagok (`feat/gaz-fogyasztok`) |
 
 Élőben ellenőrizve 2026-12-25-én: a lenyitott és végiggörgetett fejezetek betöltődtek, a kalkulátor és a gázmérleg
 látszik (a #75 javítása 09:15-kor, magyar idő szerint). A gázmérleg adata a gázos gyűjtő egy jóváhagyott kézi
@@ -106,7 +107,8 @@ hiányozhat egy ábra: a megjelenítés sorrendjét is át kell alakítani, kül
 - Nincs megvizsgálva: billentyűzetes végighaladás, valódi képernyőolvasó, Safari.
 
 ### 6.5 Tartalmi hiányok
-- Gáz: nincs ágazati felhasználás, fűtési foknap, napi hivatalos felhasználás.
+- Gáz: a fogyasztónkénti bontás csak éves (Eurostat `nrg_cb_gas`, a legfrissebb év a megjelenítés idején a 2024-es);
+  nincs havi vagy napi ágazati adat, fűtési foknap, napi hivatalos felhasználás.
 - Kalkulátor: nincs trigeneráció, hőtároló, valós erőművi adat.
 - Tudásbázis, transzformátor-modul, Petersen-tekercs: **csak specifikáció** ([32](32-modulspecifikaciok.md)).
 - Nincsenek külön angol `/en/` címek ([31](31-keresobeallitas.md), javaslat).
