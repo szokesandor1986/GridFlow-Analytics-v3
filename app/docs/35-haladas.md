@@ -582,4 +582,5 @@ Az E24 és az E25 tulajdonosi jóváhagyásra vár (névadatok, példahálózat)
 - **Hibás forrásadat kiszűrve:** Ausztria egy órára 60 061 MW szivattyúzást közölt. Ez a tározós oldal ábráját is elrontotta volna, ezért a szűrő a közös modellben van. Az A3 csak azokat a napokat veszi be, amelyeken a termelés, az import és a fogyasztás összeillik.
 - **Független próba:** a mért naptermelés közepe mind a 19 országban 20 percen belül egyezik a számított deleléssel.
 - **Hiányzik:** az A3 évek közti változása, mert az Eurostat-gyűjtés jóváhagyásra vár (2. döntés).
+- **Lenyíló kérdések:** zárva is látszik a kérdés és az egymondatos válasz. A négy nyitott ábrával az oldal 9 képernyőnél hosszabb lett volna a megengedett 8 helyett. Az öt idősoros előnézet széles képernyőn három oszlopban van.
 - Tesztek: `tests/test_gfeuan.js` és `tests/test_euan_browser.py` (új). A böngészőteszt egy valódi hibát is fogott: a jelölővonal eltakarta az óra értékét a mutató elől.

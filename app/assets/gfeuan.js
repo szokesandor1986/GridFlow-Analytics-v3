@@ -1,8 +1,9 @@
-/* EuroPhase – négy kérdés Európáról (E26, A1–A4): mikor töltenek a szivattyús tározók, hogyan vonul végig a napenergia, kinek mekkora a nettó
+/* EuroPhase – kérdések Európáról (E26, A1–A4): mikor töltenek a szivattyús tározók, hogyan vonul végig a napenergia, kinek mekkora a nettó
    importja, és hol a legnagyobb az esti rámpa. Adat: countries.json, europe.json, storage.json, engineer.json, data.json (ENTSO-E) a gfeuropa.js közös
    modelljén át. Minden válasz számított, mindig a letöltött utolsó napokból; mindegyiknél ott az időszak, a lefedettség és a számítás módja.
    A hiányzó óra nem nulla: a hiányos nap, illetve a hiányos ország kimarad, és a lap kiírja, hány. Az együttmozgás nem bizonyít okot.
-   A számoló rész böngésző nélkül is fut (tests/test_gfeuan.js). Magyar és angol. Global: GFEuAn. */
+   A számoló rész böngésző nélkül is fut (tests/test_gfeuan.js). Magyar és angol. A további kérdéseket (gfeuan2.js) a more lista
+   adja: mind ugyanabban a nézetben jelenik meg. Global: GFEuAn. */
 (function (root, factory) {
   const api = factory(root); if (typeof module === "object" && module.exports) module.exports = api; else root.GFEuAn = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
@@ -171,7 +172,7 @@
       meta.push([t("Számítás", "Method"), t("Az árat az energiával súlyoztuk. A színes sáv az óránkénti átlag: termelés mínusz szivattyúzás. Az idő budapesti idő.", "Prices are weighted by energy. The coloured strip is the hourly average of generation minus pumping. Times are Budapest time.")]);
     } else if (k === "wave") {
       const min = Math.round((Q.end.mid - Q.first.mid) * 60), long = Math.floor(min / 60), rest2 = min % 60;
-      a = t("A naptermelés közepe " + long + " óra " + rest2 + " perc alatt ért végig Európán.", "The middle of solar generation took " + long + " hours " + rest2 + " minutes to cross Europe.");
+      a = t("A naptermelés közepe " + (long ? long + " óra " : "") + rest2 + " perc alatt ért végig Európán.", "The middle of solar generation took " + (long ? long + (long === 1 ? " hour " : " hours ") : "") + rest2 + " minutes to cross Europe.");
       p.push(t("Elsőként itt: " + nm(Q.first.z) + ", " + hm(Q.first.mid, Q.first.last) + ". Utoljára itt: " + nm(Q.end.z) + ", " + hm(Q.end.mid, Q.end.last) + ".", "First: " + nm(Q.first.z) + ", " + hm(Q.first.mid, Q.first.last) + ". Last: " + nm(Q.end.z) + ", " + hm(Q.end.mid, Q.end.last) + "."));
       const dif = (v) => (Math.abs(v) < 0.5 ? t("a napi átlaggal egyezett", "matched the daily average") : v < 0 ? t("a napi átlagnál " + N(-v) + " €/MWh-val olcsóbb volt", "was " + N(-v) + " €/MWh below the daily average") : t("a napi átlagnál " + N(v) + " €/MWh-val drágább volt", "was " + N(v) + " €/MWh above the daily average"));
       if (Q.hi.n) p.push(t("Ahol délben a termelés legalább ötöde napenergia volt (" + Q.hi.n + " ország), ott a déli ár " + dif(Q.hi.v) + ".", "Where solar made up at least a fifth of generation at midday (" + Q.hi.n + (Q.hi.n === 1 ? " country" : " countries") + "), the midday price " + dif(Q.hi.v) + ".") + (Q.lo.n ? " " + t("A többi országban " + dif(Q.lo.v) + " (középső értékek).", "In the other countries it " + dif(Q.lo.v) + " (medians).") : ""));
@@ -200,7 +201,7 @@
   }
 
   // ================================================================ felület
-  const KEYS = ["pumped", "wave", "trade", "ramps"], ID = { pumped: "kerdes-tarozo", wave: "kerdes-naphullam", trade: "kerdes-import", ramps: "kerdes-rampa" }, TOP = 12;
+  const KEYS = ["pumped", "wave", "trade", "ramps"], ID = { pumped: "kerdes-tarozo", wave: "kerdes-naphullam", trade: "kerdes-import", ramps: "kerdes-rampa" }, TOP = 12, MORE = [];
   /** Kerek beosztás a két szélső érték közé, legfeljebb öt osztással. */
   function scale(lo, hi) {
     const d = Math.max(1e-9, hi - lo), p = Math.pow(10, Math.floor(Math.log10(d / 4))), s = [1, 2, 2.5, 5, 10].map((x) => x * p).find((x) => d / x <= 4.6), a = Math.floor(lo / s + 1e-9) * s, b = Math.ceil(hi / s - 1e-9) * s, ticks = [];
@@ -225,33 +226,36 @@
     const key = (a) => '<p class="ea-key">' + a.map((x) => "<span>" + (x[0] ? '<i class="' + x[0] + '"></i>' : "") + x[1] + "</span>").join("") + "</p>", eur = (v) => N(v), unit = (x) => x + ", €/MWh";
     const small = root.matchMedia ? root.matchMedia("(max-width: 700px)") : { matches: false };
     /** A sorok; ha sok van, előbb csak egy részük, alatta gomb a többihez. A tengely mindig az összes sorhoz tartozik. */
-    const list = (k, Q, two, hd, one) => {
-      const R = small.matches ? cut(Q.rows, 8, k === "wave" ? "even" : k === "trade" ? "ends" : "head") : Q.rows.length > 20 ? cut(Q.rows, TOP, "head") : Q.rows, more = R.length < Q.rows.length, n = Q.rows.length;
-      return '<ol class="ea-rows' + (two ? " two" : "") + '">' + hd + (st.all[k] ? Q.rows : R).map(one).join("") + "</ol>" + (more ? '<button type="button" class="ea-more" data-more="' + k + '" aria-expanded="' + !!st.all[k] + '">' + (st.all[k] ? t("Rövidebb lista", "Shorter list") : t("Mind a " + n, "All " + n) + (k === "pumped" ? t(" ország és árzóna", " countries and zones") : t(" ország", " countries"))) + "</button>" : "");
+    const list = (k, Q, o, hd, one) => {
+      const two = o.two, R = small.matches ? cut(Q.rows, 8, o.how) : Q.rows.length > 20 ? cut(Q.rows, TOP, o.how) : Q.rows, more = R.length < Q.rows.length, n = Q.rows.length;
+      return '<ol class="ea-rows' + (two ? " two" : "") + '">' + hd + (st.all[k] ? Q.rows : R).map(one).join("") + "</ol>" + (more ? '<button type="button" class="ea-more" data-more="' + k + '" aria-expanded="' + !!st.all[k] + '">' + (st.all[k] ? t("Rövidebb lista", "Shorter list") : t("Mind a " + n, "All " + n) + " " + (o.word ? t(o.word[0], o.word[1]) : t("ország", "countries"))) + "</button>" : "");
     };
     const draw = {
       pumped(Q) {
         const S = scale(Math.min(...Q.rows.map((r) => Math.min(r.buy, r.sell))), Math.max(...Q.rows.map((r) => Math.max(r.buy, r.sell))));
-        return key([["p", t("szivattyúz", "pumping")], ["g", t("termel", "generating")], ["no", t("nincs adat", "no data")]]) + list("pumped", Q, true, head([[t("Melyik órában", "Hour of day"), hours(0, 24, 6)], [unit(t("Ár szivattyúzáskor és termeléskor", "Price when pumping and generating")), axis(S, eur)]], unit(t("Különbség", "Difference"))),
+        return key([["p", t("szivattyúz", "pumping")], ["g", t("termel", "generating")], ["no", t("nincs adat", "no data")]]) + list("pumped", Q, { two: true, how: "head", word: ["ország és árzóna", "countries and zones"] }, head([[t("Melyik órában", "Hour of day"), hours(0, 24, 6)], [unit(t("Ár szivattyúzáskor és termeléskor", "Price when pumping and generating")), axis(S, eur)]], unit(t("Különbség", "Difference"))),
           (r) => row(r, [strip(r.net.map((v) => (num(v) ? [v < 0 ? "p" : "g", Math.min(1, Math.abs(v) / r.top)] : null))), grid(S) + '<i class="ln" ' + span(S.at(r.buy), S.at(r.sell)) + '></i><i class="dt p" ' + left(S.at(r.buy)) + '></i><i class="dt g" ' + left(S.at(r.sell)) + "></i>"], sign(r.diff), ""));
       },
       wave(Q) {
         const off = local(Q.to - H, HOME).h - new Date(Q.to - H).getUTCHours(), sh = (off + 24) % 24, on = Q.rows.reduce((s, r) => { r.avg.forEach((v, h) => { if (v > 0.005 * r.top) { s[0] = Math.min(s[0], h); s[1] = Math.max(s[1], h); } }); return s; }, [23, 0]), a = on[0], b = on[1] + 1, d = Q.rows.map((r) => r.drop).filter(num);
         const S = scale(Math.min(0, ...d), Math.max(1, ...d)), pos = (h) => left(100 * (h - a) / (b - a)), ax = '<span class="ea-ax">' + Array.from({ length: b - a + 1 }, (_, i) => a + i + sh).filter((h) => h % 3 === 0).map((h) => "<span " + pos(h - sh) + ">" + h + "</span>").join("") + "</span>";
-        return key([["s", t("naptermelés, a saját csúcsához képest", "solar output relative to its own peak")], ["md", t("a termelés közepe", "middle of generation")], ["nn", t("delelés (számított)", "solar noon (calculated)")], ["", t("nap: a napenergia aránya délben", "solar: share of solar at midday")]]) + list("wave", Q, true, head([[t("Melyik órában", "Hour of day"), ax], [unit(t("Déli ár a napi átlaghoz képest", "Midday price against the daily average")), axis(S, (v) => sign(v))]], t("Közép", "Middle")),
+        return key([["s", t("naptermelés, a saját csúcsához képest", "solar output relative to its own peak")], ["md", t("a termelés közepe", "middle of generation")], ["nn", t("delelés (számított)", "solar noon (calculated)")], ["", t("nap: a napenergia aránya délben", "solar: share of solar at midday")]]) + list("wave", Q, { two: true, how: "even" }, head([[t("Melyik órában", "Hour of day"), ax], [unit(t("Déli ár a napi átlaghoz képest", "Midday price against the daily average")), axis(S, (v) => sign(v))]], t("Közép", "Middle")),
           (r) => row(r, [strip(r.avg.slice(a, b).map((v) => ["s", Math.min(1, v / r.top)]), a) + '<i class="nn" ' + pos(r.noon) + '></i><i class="md" ' + pos(r.mid) + "></i>", num(r.drop) ? grid(S) + '<i class="br ' + (r.drop < 0 ? "p" : "g") + '" ' + span(S.at(0), S.at(r.drop)) + "></i>" : '<small class="nd">' + t("nincs teljes napi ár", "no complete daily prices") + "</small>"], EU.clock(r.last + r.mid * H), num(r.share) ? t("nap: ", "solar: ") + EU.pct(r.share, en()) : ""));
       },
       trade(Q) {
         const S = scale(Math.min(0, ...Q.rows.map((r) => r.lo)), Math.max(0, ...Q.rows.map((r) => r.hi)));
-        return key([["i", t("nettó import", "net imports")], ["e", t("nettó export", "net exports")], ["rg", t("napi legkisebb és legnagyobb", "lowest and highest day")]]) + list("trade", Q, false, head([[t("A fogyasztás százalékában", "Per cent of demand"), axis(S, (v) => sign(v))]], ""),
+        return key([["i", t("nettó import", "net imports")], ["e", t("nettó export", "net exports")], ["rg", t("napi legkisebb és legnagyobb", "lowest and highest day")]]) + list("trade", Q, { how: "ends" }, head([[t("A fogyasztás százalékában", "Per cent of demand"), axis(S, (v) => sign(v))]], ""),
           (r) => row(r, [grid(S) + '<i class="br ' + (r.v < 0 ? "e" : "i") + '" ' + span(S.at(0), S.at(r.v)) + '></i><i class="rg" ' + span(S.at(r.lo), S.at(r.hi)) + "></i>"], sign(r.v) + (en() ? "%" : "\u00a0%"), sign(r.net) + " GWh"));
       },
       ramps(Q) {
         const S = scale(Math.min(0, ...Q.rows.map((r) => Math.min(...r.days.map((q) => q.pct)))), Math.max(1, ...Q.rows.map((r) => Math.max(...r.days.map((q) => q.pct)))));
-        return key([["r", t("középső érték", "median")], ["dy", t("egy-egy nap", "single days")]]) + list("ramps", Q, false, head([[t("Három óra alatti növekedés a napi átlagfogyasztás százalékában", "Three-hour rise, per cent of average daily demand"), axis(S, (v) => N(v))]], ""),
+        return key([["r", t("középső érték", "median")], ["dy", t("egy-egy nap", "single days")]]) + list("ramps", Q, { how: "head" }, head([[t("Három óra alatti növekedés a napi átlagfogyasztás százalékában", "Three-hour rise, per cent of average daily demand"), axis(S, (v) => N(v))]], ""),
           (r) => row(r, [grid(S) + '<i class="br r" ' + span(S.at(0), S.at(r.pct)) + "></i>" + r.days.map((q) => '<i class="dy" ' + left(S.at(q.pct)) + "></i>").join("")], EU.pct(r.pct, en()), N(r.mw) + " MW"));
       }
     };
+    const extra = {}, all = KEYS.map((k) => ({ k, id: ID[k], title: TITLE[k] }));
+    MORE.map((f) => f({ t, N, nm, sign, scale, grid, axis, strip, row, head, key, list, left, span, unit, en })).forEach((v) => v.keys.forEach((k) => { extra[k] = v; draw[k] = v.draw[k]; all.push({ k, id: v.ids[k], title: v.title[k] }); }));
+    const say = (k, Q) => (Q ? (extra[k] ? extra[k].answer : answer)(k, Q, en()) : null), LINK = Object.assign({ trade: ["adatelemzesek/importfuggoseg-2020-2026.html", "Magyarország importfüggősége 2020 óta", "Hungary’s import dependence since 2020"] }, ...Object.values(extra).map((v) => v.link));
     /** Ugyanaz számokkal: a színes sávok óránkénti értékei is olvashatók. */
     function table(k, Q) {
       const c = (v, d) => (num(v) ? "<td>" + N(v, d) + "</td>" : '<td class="no">–</td>'), th = (a) => "<thead><tr>" + a.map((x) => '<th scope="col">' + x + "</th>").join("") + "</tr></thead>", z = (r) => '<th scope="row">' + esc(nm(r.z)) + "</th>", hh = Array.from({ length: 24 }, (_, h) => h);
@@ -259,39 +263,65 @@
         wave: () => th([t("Ország", "Country"), t("Termelés közepe", "Middle"), t("Delelés", "Solar noon"), t("Legnagyobb, MW", "Peak, MW"), t("Déli arány, %", "Midday share, %"), t("Déli ár eltérése, €/MWh", "Midday price difference, €/MWh"), t("Teljes nap", "Complete days")]) + Q.rows.map((r) => "<tr>" + z(r) + "<td>" + EU.clock(r.last + r.mid * H) + "</td><td>" + EU.clock(r.last + r.noon * H) + "</td>" + c(r.peak) + c(r.share) + c(r.drop, 1) + c(r.days) + "</tr>").join(""),
         trade: () => th([t("Ország", "Country"), t("Nettó import, GWh", "Net imports, GWh"), t("Fogyasztás, GWh", "Demand, GWh"), t("Arány, %", "Share, %"), t("Legkisebb nap, %", "Lowest day, %"), t("Legnagyobb nap, %", "Highest day, %"), t("Megbízható nap", "Reliable days")]) + Q.rows.map((r) => "<tr>" + z(r) + c(r.net) + c(r.load) + c(r.v, 1) + c(r.lo, 1) + c(r.hi, 1) + c(r.n) + "</tr>").join(""),
         ramps: () => th([t("Ország", "Country"), t("Középső, %", "Median, %"), t("Középső, MW", "Median, MW"), t("Átlagfogyasztás, MW", "Average demand, MW"), t("Kezdete, helyi idő", "Start, local time"), t("Nap", "Days")]) + Q.rows.map((r) => "<tr>" + z(r) + c(r.pct, 1) + c(r.mw) + c(r.avg) + "<td>" + r.h + ":00</td>" + c(r.days.length) + "</tr>").join("") };
-      return "<table>" + T[k]() + "</table>";
+      return "<table>" + (extra[k] ? extra[k].table[k](Q, { c, th, z }) : T[k]()) + "</table>";
     }
-    function render() {
-      const open = {}; host.querySelectorAll("details[open]").forEach((d) => { open[d.getAttribute("data-d")] = 1; });
-      host.innerHTML = KEYS.map((k) => {
-        const Q = st.Q && st.Q[k], A = Q && answer(k, Q, en()), none = st.failed || st.Q ? t("Ehhez most nincs elég adat.", "There are not enough data for this right now.") : t("Az adatok betöltése…", "Loading data…");
-        return '<article class="ea" id="' + ID[k] + '" data-k="' + k + '"><div class="ea-t"><h3>' + esc(TITLE[k][en() ? 1 : 0]) + "</h3>" + (A ? '<p class="ea-a">' + esc(A.a) + "</p>" + A.p.map((x) => "<p>" + esc(x) + "</p>").join("") : '<p class="ea-w">' + none + "</p>") +
-          (k === "trade" && A ? '<p><a href="adatelemzesek/importfuggoseg-2020-2026.html">' + t("Magyarország importfüggősége 2020 óta", "Hungary’s import dependence since 2020") + "</a></p>" : "") + '</div><div class="ea-c">' + (A ? draw[k](Q) + '<div class="eu-tip" aria-hidden="true"></div>' : "") + "</div>" +
-          (A ? '<details class="mod-fold ea-how" data-d="h-' + k + '"' + (open["h-" + k] ? " open" : "") + "><summary>" + t("Időszak, lefedettség, számítás", "Period, coverage, method") + "</summary><dl>" + A.meta.map((x) => "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>").join("") + "<dt>" + t("Forrás", "Source") + "</dt><dd>" + t("ENTSO-E Transparency Platform, előzetes adatok; az eredmény saját számítás.", "ENTSO-E Transparency Platform, preliminary data; the result is our own calculation.") + "</dd></dl></details>" +
-            '<details class="mod-fold ea-tab" data-d="t-' + k + '"' + (open["t-" + k] ? " open" : "") + "><summary>" + t("Minden érték táblázatban", "Every value in a table") + '</summary><div data-t="' + k + '">' + (open["t-" + k] ? table(k, Q) : "") + "</div></details>" : "") + "</article>";
-      }).join("");
-      host.setAttribute("data-ready", st.Q ? "1" : "0");
+    let open = null;
+    function article(q) {
+      const k = q.k, Q = st.Q && st.Q[k], A = say(k, Q), none = st.failed || Q ? t("Ehhez most nincs elég adat.", "There are not enough data for this right now.") : t("Az adatok betöltése…", "Loading data…"), fold = (id, title, cls, inner) => '<details class="mod-fold ' + cls + '" data-d="' + id + '"' + (open[id] ? " open" : "") + "><summary>" + title + "</summary>" + inner + "</details>";
+      const top = '<article class="ea" id="' + q.id + '" data-k="' + k + '" data-s="' + (Q || st.failed ? 1 : 0) + '">' + (A ? '<details class="ea-q" data-d="q-' + k + '"' + (open["q-" + k] ? " open" : "") + '><summary class="ea-s">' : '<div class="ea-s">') + "<h3>" + esc(q.title[en() ? 1 : 0]) + '</h3><span class="' + (A ? 'ea-a">' + esc(A.a) : 'ea-w">' + none) + "</span>" + (A ? "" : "</div></article>");
+      return !A ? top : top + '</summary><div class="ea-b"><div class="ea-t">' + A.p.map((x) => "<p>" + esc(x) + "</p>").join("") +
+        (LINK[k] ? '<p><a href="' + LINK[k][0] + '">' + t(LINK[k][1], LINK[k][2]) + "</a></p>" : "") + '</div><div class="ea-c">' + draw[k](Q) + '<div class="eu-tip" aria-hidden="true"></div></div>' +
+        fold("h-" + k, t("Időszak, lefedettség, számítás", "Period, coverage, method"), "ea-how", "<dl>" + A.meta.map((x) => "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>").join("") + "<dt>" + t("Forrás", "Source") + "</dt><dd>" + t("ENTSO-E Transparency Platform, előzetes adatok; az eredmény saját számítás.", "ENTSO-E Transparency Platform, preliminary data; the result is our own calculation.") + "</dd></dl>") +
+          fold("t-" + k, t("Minden érték táblázatban", "Every value in a table"), "ea-tab", '<div data-t="' + k + '">' + (open["t-" + k] ? table(k, Q) : "") + "</div>") + "</div></details></article>";
     }
-    host.addEventListener("click", (e) => { const b = e.target.closest("[data-more]"); if (!b) return; const k = b.getAttribute("data-more"); st.all[k] = !st.all[k]; render(); const n = host.querySelector('[data-more="' + k + '"]'); if (n) n.focus({ preventScroll: true }); });
-    host.addEventListener("toggle", (e) => { const b = e.target.querySelector && e.target.querySelector("[data-t]"); if (b && e.target.open && !b.firstChild) { const k = b.getAttribute("data-t"); b.innerHTML = table(k, st.Q[k]); } }, true);
+    /** A címben megadott kérdés; ha nincs ilyen, null. */
+    const asked = () => all.find((x) => "#" + x.id === root.location.hash) || null;
+    /** Mindet vagy csak egy kérdést rajzol újra. Zárva is látszik a kérdés és a válasz; elsőre a címben megadott vagy (nagy képernyőn) az első kérdés van nyitva, utána az marad nyitva, amit a látogató kinyitott. */
+    function render(only) {
+      if (!open) { open = {}; if (asked() || !small.matches) open["q-" + (asked() || all[0]).k] = 1; }
+      host.querySelectorAll("details").forEach((d) => { open[d.getAttribute("data-d")] = d.open ? 1 : 0; });
+      const on = doc.activeElement, held = on && on.tagName === "SUMMARY" && host.contains(on) && on.parentNode.getAttribute("data-d");
+      const q = typeof only === "string" && all.find((x) => x.k === only), el = q && doc.getElementById(q.id);
+      if (el) { const box = doc.createElement("div"); box.innerHTML = article(q); el.replaceWith(box.firstChild); } else host.innerHTML = all.map((x) => article(x)).join("");
+      host.setAttribute("data-ready", st.Q ? "1" : "0"); watch();
+      if (held && !host.contains(doc.activeElement)) { const d = host.querySelector('[data-d="' + held + '"]>summary'); if (d) d.focus({ preventScroll: true }); }
+    }
+    host.addEventListener("click", (e) => { const b = e.target.closest("[data-more]"); if (!b) return; const k = b.getAttribute("data-more"); st.all[k] = !st.all[k]; render(k); const n = host.querySelector('[data-more="' + k + '"]'); if (n) n.focus({ preventScroll: true }); });
+    host.addEventListener("toggle", (e) => { const b = e.target.matches && e.target.matches(".ea-tab") && e.target.querySelector("[data-t]"); if (b && e.target.open && !b.firstChild) { const k = b.getAttribute("data-t"); b.innerHTML = table(k, st.Q[k]); } }, true);
     // rámutatás vagy koppintás egy órára: mennyi volt akkor
     function tip(e) {
       const c = e.target.closest && e.target.closest("[data-h]"), art = e.target.closest && e.target.closest(".ea"), k = art && art.getAttribute("data-k");
       host.querySelectorAll(".eu-tip.on").forEach((x) => { if (!c || !art.contains(x)) x.className = "eu-tip"; }); if (!c || !st.Q) return;
       const r = st.Q[k].rows.find((x) => x.z === c.closest("[data-z]").getAttribute("data-z")), box = art.querySelector(".ea-c"), el = art.querySelector(".eu-tip"), n = +c.getAttribute("data-h"), a = box.getBoundingClientRect(), b = c.getBoundingClientRect(); let h, v, w;
+      if (extra[k]) { const x = extra[k].tip(k, st.Q[k], r, n); put("<b>" + esc(nm(r.z)) + '</b><span class="v">' + x.v + " <small>" + x.u + "</small></span>" + x.x); return; }
       if (k === "pumped") { h = n; v = r.net[n]; w = v < 0 ? t("szivattyúzás", "pumping") : t("termelés", "generation"); } else { const on = +c.ownerSVGElement.getAttribute("data-from") || 0; h = +EU.clock(r.last + (on + n) * H).slice(0, 2); v = r.avg[on + n]; w = t("naptermelés", "solar output"); }
-      const p2 = (x) => String(x % 24).padStart(2, "0"); el.innerHTML = "<b>" + esc(nm(r.z)) + '</b><span class="v">' + N(Math.abs(v)) + " <small>MW " + w + "</small></span>" + t("átlagosan ", "on average, ") + p2(h) + "–" + p2(h + 1) + t(" óra között", ""); el.className = "eu-tip on";
-      el.style.left = Math.max(0, Math.min(a.width - el.offsetWidth, b.left - a.left + b.width / 2 - el.offsetWidth / 2)) + "px"; const top = b.top - a.top - el.offsetHeight - 6; el.style.top = (top < 0 ? b.bottom - a.top + 6 : top) + "px";
+      const p2 = (x) => String(x % 24).padStart(2, "0"); put("<b>" + esc(nm(r.z)) + '</b><span class="v">' + N(Math.abs(v)) + " <small>MW " + w + "</small></span>" + t("átlagosan ", "on average, ") + p2(h) + "–" + p2(h + 1) + t(" óra között", ""));
+      function put(html) {
+        el.innerHTML = html; el.className = "eu-tip on"; el.style.left = Math.max(0, Math.min(a.width - el.offsetWidth, b.left - a.left + b.width / 2 - el.offsetWidth / 2)) + "px"; const top = b.top - a.top - el.offsetHeight - 6; el.style.top = (top < 0 ? b.bottom - a.top + 6 : top) + "px";
+      }
     }
     host.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") tip(e); }); host.addEventListener("click", tip); host.addEventListener("pointerleave", () => tip({ target: host }));
-    doc.addEventListener("gf-language", render); if (small.addEventListener) small.addEventListener("change", render); render();
+    // a sok kis fájlból álló kérdés csak akkor töltődik, amikor a közelébe érnek
+    let near = null, start = {};
+    function watch() {
+      const wait = all.filter((x) => start[x.k]); if (near) near.disconnect(); if (!wait.length) return;
+      if (!root.IntersectionObserver) { wait.forEach((x) => begin(x.k)); return; }
+      near = new root.IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) begin(e.target.getAttribute("data-k")); }), { rootMargin: "200px 0px" }); wait.forEach((x) => near.observe(doc.getElementById(x.id)));
+    }
+    function begin(k) { const f = start[k]; if (!f) return null; delete start[k]; return f().catch(() => null).then((Q) => { st.Q[k] = Q || { rows: [] }; render(k); aim(); }); }
+    let moved = false; ["wheel", "touchstart", "keydown", "pointerdown"].forEach((e) => root.addEventListener(e, () => { moved = true; }, { passive: true, once: true }));
+    /** A kérdésre mutató cím: a dobozok csak betöltés után kapják meg a tartalmukat, ezért utána újra odagörget, amíg a látogató nem mozdul. */
+    function aim() { const x = root.location.hash && doc.getElementById(root.location.hash.slice(1)); if (!moved && x && host.contains(x) && x !== host) x.scrollIntoView(); }
+    root.addEventListener("hashchange", () => { const q = asked(), d = q && doc.querySelector("#" + q.id + ">details"); if (d && !d.open) { d.open = true; doc.getElementById(q.id).scrollIntoView(); } });
+    const redraw = () => render(); doc.addEventListener("gf-language", redraw); if (small.addEventListener) small.addEventListener("change", redraw); render();
     const get = (f) => (given ? Promise.resolve(given[f]) : root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null));
     return Promise.all(["countries.json", "europe.json", "engineer.json", "storage.json", "data.json"].map(get)).then((a) => {
-      const m = EU.model(a[0], a[1], a[2]); if (a[3]) EU.addStorage(m, a[3]); if (!m.ts.length) st.failed = true; else st.Q = { pumped: a[3] ? pumped(m) : { rows: [] }, wave: wave(m), trade: trade(m, a[0], a[4]), ramps: ramps(m) }; render();
-      const aim = root.location.hash && doc.getElementById(root.location.hash.slice(1)); if (aim && host.contains(aim) && aim !== host) aim.scrollIntoView();      // a kérdésre mutató cím: a doboz csak most kapta meg a tartalmát
+      const m = EU.model(a[0], a[1], a[2]); if (a[3]) EU.addStorage(m, a[3]); if (!m.ts.length) st.failed = true; else st.Q = { pumped: a[3] ? pumped(m) : { rows: [] }, wave: wave(m), trade: trade(m, a[0], a[4]), ramps: ramps(m) };
+      if (st.Q) Object.keys(extra).forEach((k) => { start[k] = () => extra[k].load[k](get, m, a[0], a[4]); });
+      render(); aim(); if (st.Q) Object.keys(extra).filter((k) => !extra[k].lazy[k]).forEach(begin);
       return st.Q;
     });
   }
 
-  return { local, days, loadAt, pumped, wave, trade, ramps, netRows, rest, noon, solarAt, priceAt, median, answer, scale, cut, mount, TITLE, MINE, NEED, FLEET, SPAN, tzOf };
+  return { local, days, loadAt, pumped, wave, trade, ramps, netRows, rest, noon, solarAt, priceAt, median, answer, scale, cut, mount, more: MORE, TITLE, MINE, NEED, FLEET, SPAN, tzOf };
 });
