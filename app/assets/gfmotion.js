@@ -71,14 +71,15 @@
 
   function mount() {
     css();
-    var host = doc.querySelector(".gftools");
-    if (!host || doc.getElementById("motionBtn")) return;
-    var os = M.osReduces(nativeMM), b = doc.createElement("button");
-    b.type = "button"; b.className = "themebtn motionbtn"; b.id = "motionBtn";
+    // Ha a gomb helye már a HTML-ben megvan (index.html), azt töltjük ki: az utólag beszúrt gomb eltolná a fejlécet és alatta az egész lapot (E00).
+    var host = doc.querySelector(".gftools"), ready = doc.getElementById("motionBtn");
+    if (!host || (ready && !ready.hasAttribute("data-motion-slot"))) return;
+    var os = M.osReduces(nativeMM), b = ready || doc.createElement("button");
+    b.type = "button"; b.className = "themebtn motionbtn"; b.id = "motionBtn"; b.removeAttribute("data-motion-slot");
     var st = M.buttonState(os, M.isOff());
     b.textContent = st.text; b.title = st.title; b.setAttribute("aria-pressed", st.pressed ? "true" : "false"); b.disabled = st.disabled;
     b.addEventListener("click", function () { writeStore(M.isOff() ? null : "off"); root.location.reload(); });
-    host.insertBefore(b, host.firstChild);
+    if (!ready) host.insertBefore(b, host.firstChild);
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", mount); else mount();
 

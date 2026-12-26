@@ -448,6 +448,7 @@
     if (window.innerWidth > 1100 && rows(ul) > 1) h.setAttribute("data-nav-fit", "4");
   }
   function schedule() { if (!raf) raf = requestAnimationFrame(fit); }
+  window.GFNavFit = fit;   // az index.html a fejléc után azonnal hívja: a menü már az első megjelenéskor a végleges szélességű (E00)
   window.addEventListener("resize", schedule);
   window.addEventListener("load", schedule);
   document.addEventListener("gf-language", schedule);
