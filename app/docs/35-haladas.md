@@ -46,7 +46,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E23 Atomerőmű-család: EPR, forralóvizes, CANDU | kész, a gyűjtőágban | [#114](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/114) |
 | E26 A1–A4 elemzés | kész, a gyűjtőágban; az A3 évek közti része a 2. döntésre vár | [#115](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/115) |
 | E27 A6–A8 elemzés | kész, a gyűjtőágban; az A5 és az L6 a 2. döntésre vár | [#116](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/116) |
-| E28a Hulladékhasznosító mű | kész, a gyűjtőágban | PRLINK |
+| E28a Hulladékhasznosító mű | kész, a gyűjtőágban | [#117](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/117) |
 
 ## Visszaállás
 
