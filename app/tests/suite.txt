@@ -178,5 +178,6 @@ offline   tests/test_gfegynap.js   # napállás, egy nap órái, hiányzó adat 
 offline   tests/test_css_braces.py
 offline   tests/test_gfphs.js   # szivattyús tározó: a példagép fizikája, a két elrendezés rajza (E15)
 offline   tests/test_gfoffshore.js   # tengeri szél: a példagép a közölt táblázathoz mérve, a kábelek és a billenés független számítása, a két alap rajza (E17)
+offline   tests/test_gfhvdc.js   # egyenáramú összeköttetés: veszteség, megfordítás, hullámalakok, a kábelek listája és a mért átvitel határai, a két átalakító rajza (E18)
 offline   tests/test_gfcaes.js   # sűrített levegős tározó: a példagép fizikája, a példanap, a két változat rajza (E16)
 offline   tests/test_gftarozo.js   # a lélegző tározó: idősor, készlet, hiány, megállapítások (E15, L4)

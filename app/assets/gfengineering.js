@@ -9,6 +9,7 @@
     ["wind", "Szélerőmű", "Wind turbine", "GFIsoWind"],
     ["offshore", "Tengeri szélerőmű", "Offshore wind turbine", "GFIsoOffshore"],
     ["solar", "Naperőmű", "Solar power plant", "GFIsoSolar"],
+    ["hvdc", "Egyenáramú összeköttetés", "Direct-current link", "GFIsoHvdc"],
     ["sub", "Alállomás", "Substation", "GFIsoSubstation"],
     ["battery", "Akkumulátoros tároló", "Battery storage", "GFIsoBESS"],
     ["caes", "Sűrített levegős tározó", "Compressed-air storage", "GFIsoCAES"],
@@ -16,7 +17,7 @@
   // Rövid gombfeliratok a típusváltó gombsorhoz (a hosszú név a rajz címe marad).
   const shortLabel = {
     ccgt: ["Gázerőmű", "Gas plant"], nuclear: ["Atomerőmű", "Nuclear"], hydro: ["Vízerőmű", "Hydro"], phs: ["Szivattyús tározó", "Pumped storage"], wind: ["Szélerőmű", "Wind"], offshore: ["Tengeri szél", "Offshore wind"],
-    solar: ["Naperőmű", "Solar"], sub: ["Alállomás", "Substation"], battery: ["Tároló", "Storage"], caes: ["Sűrített levegő", "Compressed air"],
+    solar: ["Naperőmű", "Solar"], hvdc: ["Egyenáramú kábel", "HVDC link"], sub: ["Alállomás", "Substation"], battery: ["Tároló", "Storage"], caes: ["Sűrített levegő", "Compressed air"],
   };
   function mount(host) {
     if (!host || host.querySelector(".gf-engineering")) return;
@@ -27,7 +28,7 @@
     const known = (id) => types.some((t) => t[0] === id), outer = host.dataset.types ? document.querySelector(host.dataset.types) : null;
     const asked = outer && new URLSearchParams(location.search).get("t");
     let selected = known(asked) ? asked : known(host.dataset.tech) ? host.dataset.tech : "ccgt", cleanup = null;
-    const TOUR = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", sub: "substation", battery: "battery", caes: "caes" };
+    const TOUR = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", hvdc: "hvdc", sub: "substation", battery: "battery", caes: "caes" };
     const hasScene = (id) => !!window.GFTour?.has?.(TOUR[id]);
     const tourStates = {};
     let view = ["schematic", "tour", "iso"].includes(host.dataset.view) ? host.dataset.view : "schematic";
@@ -37,12 +38,13 @@
       ["iso", "3D animáció", "3D animation"],
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
-    const defaults={ccgt:"2",nuclear:"1",hydro:"3",phs:"3",wind:"2",offshore:"4",solar:"1",sub:"5",battery:"1",caes:"1"};
+    const defaults={ccgt:"2",nuclear:"1",hydro:"3",phs:"3",wind:"2",offshore:"4",solar:"1",hvdc:"4",sub:"5",battery:"1",caes:"1"};
     // Ahol két elrendezés vagy változat van: a választógombok; mode: az üzemmódok (ha vannak); only: üzemmód, amelyre csak az egyik elrendezés képes.
     const CHOICE={
       phs:{set:["Gépelrendezés","Machine arrangement",[["rev","Reverzibilis gép","Reversible machine"],["tern","Háromgépes","Three-machine"]]],mode:[["turbine","Termel","Generating"],["pump","Szivattyúz","Pumping"]],only:{tern:["short","Mindkettő egyszerre","Both at once"]}},
       caes:{set:["Változat","Version",[["dia","Földgázzal","With natural gas"],["adi","Hőtárolóval","With heat store"]]],mode:[["run","Kisüt","Discharging"],["charge","Tölt","Charging"]]},
       offshore:{set:["Alap","Foundation",[["fix","Rögzített","Fixed"],["flo","Úszó","Floating"]]]},
+      hvdc:{set:["Átalakító","Converter",[["vsc","Modulos (VSC)","Modular (VSC)"],["lcc","Tirisztoros (LCC)","Thyristor (LCC)"]]]},
     };
     const states=Object.fromEntries(types.map(([id])=>[id,{view:"spatial",part:defaults[id],animate:true,direction:"discharge",param:50,set:CHOICE[id]?.set[2][0][0],mode:CHOICE[id]?.mode?.[0][0]}]));
     function render() {

@@ -10,6 +10,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | DEA | Dán Energiaügynökség és Energinet: Technology Data, a 2020-as oszlop | új, ma megépíthető egység műszaki adata | a katalógus munkafüzetei, a PyPSA/technology-data tárolóban őrzött példány |
 | EIA | U.S. EIA, EIA-860 adatlap, 2025-ös adatév | az üzemelő amerikai egységek üzemeltetői önbevallása | PUDL-adatbázis (Catalyst Cooperative, CC BY 4.0), generátorszintű tábla |
 | EX | az oldal végigvezetett animációjának példagépe | közölt feltevésekből számolt érték | `assets/gftour*.js` |
+| HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
 
 Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, nyilvános európai kimutatást nem találtunk. A lapon ezt a megjegyzés mondja ki.
 
@@ -36,6 +37,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Tengeri szélerőmű | 8,4 MW, 167 m rotor | DEA: „21 Offshore turbines” lap, 2020-as oszlop; a 2025-ös oszlop 15 MW és 236 m |
 | | 50 % | DEA: 4400 teljes terhelésű óra (2020); 4400 / 8760 = 50,2 % |
 | | 6° | EX: az úszó példagép legnagyobb tartós dőlése, 5,8° (lásd lent) |
+| Egyenáramú összeköttetés | 1400 MW, ±525 kV | HV: a NordLink közölt adata |
+| | 96 % | EX: 1400 MW-ból 1347 MW érkezik meg 600 km után (lásd lent) |
+| | 765 km | HV: Viking Link, a lista leghosszabb kábele |
 | Naperőmű | 40 MW | DEA: nagy, földre telepített naperőmű mérete |
 | | 20,5 % | DEA: a modul hatásfoka |
 | | 20 W/m² | EX: ennyi besugárzás alatt a példagép invertere nem táplál be |
@@ -163,6 +167,85 @@ megfelelő érték áll. A táblázat minden közölt pontját a teszt (`tests/t
 [Lauria és mtsai, 2016](https://iris.uniroma1.it/retrieve/handle/11573/870666/230003/Lauria_Very_2016.pdf) és [Chalmers](https://odr.chalmers.se/bitstreams/9fa2f2f6-00ed-405a-a23f-dda93301d661/download) (váltakozó vagy egyenfeszültség);
 [EPRS, 2020](https://www.europarl.europa.eu/RegData/etudes/BRIE/2020/659313/EPRS_BRI(2020)659313_EN.pdf) és [WindEurope](https://windeurope.org/wp-content/uploads/files/about-wind/reports/Floating-offshore-statement.pdf) (vízmélység);
 [Hywind Tampen](https://www.equinor.com/energy/hywind-tampen).
+
+## Egyenáramú összeköttetés (E18)
+
+**Példa** (`assets/gftour-hvdc.js`, `GFTour.hvdcPhysics`). A NordLink közölt adataihoz közeli összeköttetés; a veszteség számolt érték, nem mérés.
+
+| Kiindulás | Érték | Forrás |
+|---|---|---|
+| Teljesítmény, feszültség, hossz | 1400 MW, ±525 kV, 600 km (a NordLink 623 km) | TenneT, Hitachi Energy |
+| Kábel | réz, 1600 mm²; 0,0113 Ω/km 20 °C-on | egy közölt 525 kV-os, 2500 mm²-es kábel 0,0072 Ω/km-e a keresztmetszettel átszámítva |
+| Üzemi hőmérséklet | 40 °C, így 0,0122 Ω/km | példaérték |
+| Egy állomás vesztesége teljes terhelésen | modulos 1,0 %, tirisztoros 0,75 % | a szakirodalmi sáv: kb. 1 %, illetve 0,7–0,8 % |
+| Tirisztoros állomás meddőigénye | a hatásos teljesítmény 60 %-a | tankönyvi közelítés |
+| Tirisztoros állomás legkisebb teljesítménye | 10 % | példaérték, forrást nem találtunk rá |
+
+- Kábelveszteség: 2 · I² · R · l = 2 · (1320 A)² · 0,0122 Ω/km · 600 km = 25,5 MW. A két állomással együtt 53 MW, vagyis 1347 MW érkezik meg (96,2 %).
+- Az állomás vesztesége három részből áll: üresjárási, az árammal arányos és a négyzetével arányos rész. A három rész aránya feltevés.
+- **Miért nem váltakozó áram?** Egy 400 kV-os, 0,2 µF/km-es kábel töltőárama 14,5 A kilométerenként. Egy 1200 A-es kábelt ez kb. 83 km után teljesen kitölt, ha csak az egyik végéről táplálják.
+- **Hullámalak.** A tizenkét ütemű híd elvi áramában csak a 11., 13., 23., 25. felharmonikus marad, 1/11, 1/13… nagysággal; ezt a teszt Fourier-összegzéssel ellenőrzi.
+- **Megfordítás.** A modulosnál az áram iránya, a tirisztorosnál a feszültség előjele vált.
+
+**A lista** (`assets/gfhvdc.js`). A két végpontú, üzemelő, 300 MW-os és nagyobb összeköttetések, amelyek országhatárt vagy tengert kereszteznek. Nincs benne a tengeri szélparkok csatlakozása és a vezeték nélküli átalakító.
+Az alap a PyPSA-Eur listája (CC BY 4.0, The PyPSA-Eur Authors); a 2017 utániaknál az üzemeltetők közlése. A helyek az átalakítóállomások. A hossz és az évszám forrásonként néhány százalékkal, illetve egy évvel eltérhet.
+
+| Név | Határ | MW | kV | km | Első üzem | Átalakító |
+|---|---|---|---|---|---|---|
+| Western HVDC Link | GB, belföldi | 2200 | 600 | 422 | 2017 | LCC |
+| IFA (Cross-Channel) | GB–FR | 2000 | 270 | 73 | 1986 | LCC |
+| INELFE | FR–ES | 2000 | 320 | 64 | 2015 | VSC |
+| Skagerrak 1–4 | DK–NO | 1700 | 500 | 244 | 1976 | LCC + VSC |
+| NordLink | NO–DE | 1400 | 525 | 623 | 2020 | VSC |
+| North Sea Link | NO–GB | 1400 | 515 | 720 | 2021 | VSC |
+| Viking Link | DK–GB | 1400 | 525 | 765 | 2023 | VSC |
+| Savoie–Piemont | FR–IT | 1200 | 320 | 190 | 2022 | VSC |
+| Caithness–Moray | GB, belföldi | 1200 | 320 | 160 | 2018 | VSC |
+| Fenno-Skan 1–2 | FI–SE | 1200 | 500 | 303 | 1989 | LCC |
+| BritNed | GB–NL | 1000 | 450 | 260 | 2011 | LCC |
+| SAPEI | IT, belföldi | 1000 | 500 | 435 | 2011 | LCC |
+| Nemo Link | GB–BE | 1000 | 400 | 140 | 2019 | VSC |
+| ALEGrO | BE–DE | 1000 | 320 | 90 | 2020 | VSC |
+| IFA2 | FR–GB | 1000 | 320 | 204 | 2021 | VSC |
+| ElecLink | GB–FR | 1000 | 320 | 72 | 2022 | VSC |
+| Attica–Crete | GR, belföldi | 1000 | 500 | – | 2025 | VSC |
+| Konti-Skan 1–2 | DK–SE | 715 | 285 | 149 | 1965 | LCC |
+| NorNed | NO–NL | 700 | 450 | 580 | 2008 | LCC |
+| NordBalt | SE–LT | 700 | 300 | 450 | 2015 | VSC |
+| COBRAcable | DK–NL | 700 | 320 | 325 | 2019 | VSC |
+| Estlink 2 | FI–EE | 650 | 450 | 171 | 2014 | LCC |
+| Baltic Cable | SE–DE | 600 | 450 | 262 | 1994 | LCC |
+| Kontek | DK–DE | 600 | 400 | 170 | 1996 | LCC |
+| SwePol | SE–PL | 600 | 450 | 245 | 2000 | LCC |
+| Storebælt | DK, belföldi | 600 | 400 | 56 | 2010 | LCC |
+| MON.ITA | IT–ME | 600 | 500 | 445 | 2019 | LCC |
+| Shetland HVDC | GB, belföldi | 600 | 320 | 260 | 2024 | VSC |
+| GRITA | GR–IT | 500 | 400 | 310 | 2001 | LCC |
+| Moyle | GB, belföldi | 500 | 250 | 64 | 2001 | LCC |
+| East–West Interconnector | IE–GB | 500 | 200 | 261 | 2012 | VSC |
+| Greenlink | IE–GB | 500 | 320 | 200 | 2025 | VSC |
+| Cometa | ES, belföldi | 400 | 250 | 247 | 2011 | LCC |
+| Estlink 1 | FI–EE | 350 | 150 | 105 | 2006 | VSC |
+| SACOI 2 | IT, belföldi | 300 | 200 | 422 | 1992 | LCC |
+
+- **Fenno-Skan:** 1200 MW a Fingrid mai adata; az első kábel csökkentett feszültséggel, 400 MW-tal jár.
+- **Skagerrak:** a négy kábel névleges teljesítménye; a sajtó szerint a 2. kábel 2026 júniusa óta áll (−245 MW).
+- **Viking Link:** a névleges 1400 MW-ot a dán hálózat korlátozhatja.
+- **MON.ITA:** csak az első, 600 MW-os sarok üzemel.
+- **Attika–Kréta:** a kábel hosszára egyértelmű adatot nem találtunk, ezért a lap nem ír hosszt.
+
+**Mennyit visz most?** Az ENTSO-E fizikai határáramlása, csak azon a 14 határon, amelyet kizárólag egyenáramú kábel keresztez. Ahol váltakozó áramú vezeték is van (például Dánia–Németország, Franciaország–Spanyolország),
+ott a mérés nem választja szét a kettőt, ezért kimarad. Az utolsó hat óra közül a legteljesebb látszik. 5 MW alatt „most nem visz energiát”; a hiányzó adat külön áll, nem nulla.
+Ellenőrzés a 2026. december 26-i élő adattal: a tárolt órák legnagyobb mért átvitele a jól kihasznált határokon a névleges teljesítmény 89–108 %-a, tehát a hozzárendelés és a teljesítmények összhangban vannak a méréssel.
+
+**Források.** A PyPSA-Eur fájljait a nyilvános tárolóból olvastuk; a többit a keresőben olvasható kivonatuk alapján vettük át, mert a munkakörnyezetből nem voltak megnyithatók (2026. december 26.):
+[PyPSA-Eur](https://github.com/PyPSA/pypsa-eur) (CC BY 4.0);
+NordLink: [TenneT](https://netztransparenz.tennet.eu/fileadmin/user_upload/Our_Grid/Interconnections/NordLink_Opening_Ceremony/Publications/21-015_FS-Nordlink_Technical-EN.pdf), [Hitachi Energy](https://www.hitachienergy.com/case-studies/nordlink);
+[Viking Link](https://www.nationalgrid.com/national-grid-ventures/viking-link); [NorNed](https://www.hitachienergy.com/case-studies/norned); [Greenlink](https://www.eirgrid.ie/news/greenlink-interconnector-boost-ireland-and-uk-energy-resilience); [ElecLink](https://getlinkgroup.com/en/our-group/eleclink);
+[Nemo Link](https://www.nationalgrid.com/stories/grid-at-work/nemo-link-open-business); [COBRAcable](https://en.energinet.dk/infrastructure-projects/finished-projects/cobracable); [Caithness–Moray és Shetland](https://www.hitachienergy.com/case-studies/caithness-moray-hvdc-link);
+[Savoie–Piemont](https://www.rte-france.com/en/projects/savoie-piemont-190-km-of-european-solidarity-from-chambery-to-turin); [MON.ITA](https://balkangreenenergynews.com/italy-montenegro-undersea-power-interconnector-put-in-operation/); [Attika–Kréta](https://www.enerdata.net/publications/daily-energy-news/1-gw-attica-crete-interconnection-starts-operations-greece.html);
+[Fenno-Skan](https://www.fingrid.fi/en/grid/construction/fenno-skan-3/); [Skagerrak 2](https://hvdcworld.com/news/skagerrak-2-cable-fault-cuts-norway-denmark-capacity-by-245-mw);
+állomásveszteség: [áttekintés, Strathclyde](https://strathprints.strath.ac.uk/68378/1/Alassi_etal_RSER_2019_HVDC_transmission_technology_review_market_trends_and_future_outlook.pdf), [KwaZulu-Natal](https://researchspace.ukzn.ac.za/bitstreams/2e9bc523-91fe-4ed3-b86e-1a7e56cbe94b/download); a kábel ellenállása: [Prysmian](https://www.prysmian.com/staticres/525-kV-HVDC/8/); a tirisztoros átalakító: [Strathclyde, tankönyvi fejezet](https://personal.strath.ac.uk/barry.williams/Book/Chapter%2023.pdf).
 
 ## Mi hova került az Erőművek oldalon
 

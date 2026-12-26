@@ -1,5 +1,6 @@
 /* EuroPhase – erőműtérkép vászonra rajzolva (E13): kb. 2000 pont, folyamatos mozgatással és nagyítással telefonon is. Ugyanez a térkép van az
    Erőművek oldalon és a technológiaoldalakon. Alap: gfeumap.js (országok, területtartó vetület); a pontok helye ugyanabban a koordinátarendszerben van.
+   Egyenáramú összeköttetés (E18): ha egy elemnek két végpontja van (ends), pont helyett vonal készül belőle; szaggatott, ha dash.
    Az országok és a pontok képkockánként újrarajzolódnak, ezért a vonalak nagyítva is élesek. A pont területe a teljesítménnyel arányos.
    A vászon képernyőolvasóval nem bejárható: ugyanezek az adatok mindig szerepelnek listában is a térkép mellett. Global: GFPlantMap. */
 (function (root) {
@@ -25,7 +26,7 @@
     const c = cv.getContext("2d"), st = { list: [], vis: [], sel: null, hi: [], one: null }, col = {};
     let W = 0, H = 0, dpr = 1, home = { x: 450, y: 400, s: 1 }, v = null, raf = 0, fly = 0, goal = null, dead = false;
 
-    function colors() { const g = root.getComputedStyle(box), q = (n) => g.getPropertyValue(n).trim(); Object.assign(col, { land: q("--m-land"), line: q("--m-line"), far: q("--m-far") || q("--m-land"), hi: q("--m-none"), ink: q("--ink"), halo: q("--m-halo"), n: q("--f-nuclear"), f: q("--f-gas"), r: q("--f-wind"), font: g.fontFamily }); }
+    function colors() { const g = root.getComputedStyle(box), q = (n) => g.getPropertyValue(n).trim(); Object.assign(col, { land: q("--m-land"), line: q("--m-line"), far: q("--m-far") || q("--m-land"), hi: q("--m-none"), ink: q("--ink"), halo: q("--m-halo"), n: q("--f-nuclear"), f: q("--f-gas"), r: q("--f-wind"), l: q("--link"), font: g.fontFamily }); }
     function size() {
       const w = box.clientWidth, h = box.clientHeight; if (!w || !h || (w === W && h === H)) return !!W;
       const kept = v && v.s > home.s * 1.01 ? { x: v.x, y: v.y, z: v.s / home.s } : null, b = w < 560 ? HOME.narrow : HOME.wide;
@@ -37,8 +38,19 @@
       q.s = clamp(q.s, home.s, home.s * MAX); const b = W < 560 ? HOME.narrow : HOME.wide, hw = W / 2 / q.s, hh = H / 2 / q.s, bw = Math.max(b[2], W / home.s) / 2, bh = Math.max(b[3], H / home.s) / 2;
       q.x = clamp(q.x, home.x - Math.max(0, bw - hw), home.x + Math.max(0, bw - hw)); q.y = clamp(q.y, home.y - Math.max(0, bh - hh), home.y + Math.max(0, bh - hh)); return q;
     }
-    const zoom = () => v.s / home.s, grow = () => Math.min(4.2, Math.sqrt(zoom())), least = () => (st.vis.length > 700 ? 1.25 : st.vis.length > 150 ? 2 : 2.8), rad = (p) => Math.max(least(), Math.sqrt(p.mw) / 11.5) * grow() * (W < 560 ? 0.86 : 1);   // kevés pontnál a legkisebb is jól látszik
+    const zoom = () => v.s / home.s, grow = () => Math.min(4.2, Math.sqrt(zoom())), least = () => (st.vis.length > 700 ? 1.25 : st.vis.length > 150 ? 2 : 2.8), rad = (p) => p.ends ? 5 : Math.max(least(), Math.sqrt(p.mw) / 11.5) * grow() * (W < 560 ? 0.86 : 1);   // kevés pontnál a legkisebb is jól látszik
     const X = (p) => (p.at[0] - v.x) * v.s + W / 2, Y = (p) => (p.at[1] - v.y) * v.s + H / 2;
+    // összeköttetés (p.ends: a két végpont): vonal, a vastagsága a teljesítménnyel nő; p.off: az azonos végpontú vonalak egymás mellé kerülnek
+    const thick = (p) => (1 + Math.sqrt(p.mw) / 17) * Math.min(2, grow()) * (W < 560 ? 0.8 : 1);
+    function seg(p) { const a = X({ at: p.ends[0] }), b = Y({ at: p.ends[0] }), d = X({ at: p.ends[1] }), e = Y({ at: p.ends[1] }), n = Math.hypot(d - a, e - b) || 1, o = (p.off || 0) * (thick(p) + 1.4), ox = -(e - b) / n * o, oy = (d - a) / n * o; return [a + ox, b + oy, d + ox, e + oy]; }
+    function links() {
+      const list = st.vis.filter((p) => p.ends); if (!list.length) return; c.lineCap = "round";
+      const go = (p, w, color, dash) => { const q = seg(p); c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[2], q[3]); c.lineWidth = w; c.strokeStyle = color; c.setLineDash(dash || []); c.stroke(); };
+      list.slice().sort((a, b) => (a === st.sel) - (b === st.sel) || b.mw - a.mw).forEach((p) => {
+        const w = thick(p), on = p === st.sel; go(p, w + (on ? 7 : 2.4), on ? col.ink : col.halo); if (on) go(p, w + 3, col.halo); go(p, w, st.one || col.l, p.dash ? [w * 1.6, w * 2] : null); c.setLineDash([]);
+        const q = seg(p); [[q[0], q[1]], [q[2], q[3]]].forEach((z) => { c.beginPath(); c.arc(z[0], z[1], w * 0.5 + (W < 560 ? 0.9 : 1.6), 0, 6.2832); c.fillStyle = col.halo; c.fill(); c.lineWidth = W < 560 ? 1.1 : 1.5; c.strokeStyle = st.one || col.l; c.stroke(); });
+      });
+    }
 
     function draw() {
       raf = 0; if (dead || !size()) return;
@@ -48,6 +60,7 @@
       c.globalAlpha = 0.45; c.fillStyle = col.far; c.fill(S.far); c.stroke(S.far); c.globalAlpha = 1; c.fillStyle = col.land; c.fill(S.all);
       c.fillStyle = col.hi; st.hi.forEach((z) => S.by[z] && c.fill(S.by[z])); c.stroke(S.all);
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      links();
       const seen = st.vis.filter((p) => { const x = X(p), y = Y(p), r = rad(p) + 2; return x > -r && y > -r && x < W + r && y < H + r; });
       // nagyság szerint négy rétegben, színenként egy menetben: így a kicsi pont sosem kerül a nagy alá, és kevés a rajzolási lépés
       TIERS.forEach((lo, i) => ["f", "r", "n"].forEach((g) => {
@@ -57,7 +70,7 @@
         if (on.length) { ring(on); c.globalAlpha = 0.86; c.fillStyle = st.one || col[g]; c.fill(); c.globalAlpha = 1; c.lineWidth = 0.7; c.strokeStyle = col.line; c.stroke(); }
         if (off.length) { ring(off); c.lineWidth = 1.5; c.strokeStyle = st.one || col[g]; c.stroke(); }
       }));
-      if (st.sel) { c.beginPath(); c.arc(X(st.sel), Y(st.sel), rad(st.sel) + 3.5, 0, 6.2832); c.lineWidth = 2.2; c.strokeStyle = col.ink; c.stroke(); }
+      if (st.sel && !st.sel.ends) { c.beginPath(); c.arc(X(st.sel), Y(st.sel), rad(st.sel) + 3.5, 0, 6.2832); c.lineWidth = 2.2; c.strokeStyle = col.ink; c.stroke(); }
       names(seen);
     }
     // nevek: csak ráközelítve, a legnagyobbaktól, amíg elférnek
@@ -92,7 +105,8 @@
 
     // ---- egér, ujj, billentyű
     const at = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-    function find(q, reach) { let best = null, bd = Infinity; st.vis.forEach((p) => { const d = Math.hypot(X(p) - q[0], Y(p) - q[1]) - rad(p); if (d < reach && d < bd) { bd = d; best = p; } }); return best; }
+    const far = (q, s) => { const x = s[2] - s[0], y = s[3] - s[1], k = clamp(((q[0] - s[0]) * x + (q[1] - s[1]) * y) / (x * x + y * y || 1), 0, 1); return Math.hypot(q[0] - s[0] - k * x, q[1] - s[1] - k * y); };   // egy pont távolsága egy szakasztól
+    function find(q, reach) { let best = null, bd = Infinity; st.vis.forEach((p) => { const d = p.ends ? far(q, seg(p)) - thick(p) / 2 : Math.hypot(X(p) - q[0], Y(p) - q[1]) - rad(p); if (d < reach && d < bd) { bd = d; best = p; } }); return best; }
     function hideTip() { tip.className = "eu-tip"; }
     function showTip(p) { if (!opt.tip) return; tip.innerHTML = opt.tip(p); tip.className = "eu-tip on"; const w = tip.offsetWidth, h = tip.offsetHeight, x = X(p), y = Y(p); tip.style.left = clamp(x + 14, 6, Math.max(6, W - w - 6)) + "px"; tip.style.top = clamp(y - h - 12 < 4 ? y + 16 : y - h - 12, 4, Math.max(4, H - h - 4)) + "px"; }
     const ptr = new Map(); let moved = 0, two = null;

@@ -15,6 +15,7 @@ const scenes = [
   ["PHS", require("../assets/gfiso-phs.js"), 7, "Felső tározó", "Upper reservoir"],
   ["CAES", require("../assets/gfiso-caes.js"), 7, "Sókavernák", "Salt caverns"],
   ["Offshore", require("../assets/gfiso-offshore.js"), 7, "Rotor: lapátok és agy", "Rotor: blades and hub"],
+  ["Hvdc", require("../assets/gfiso-hvdc.js"), 7, "Tenger alatti kábelpár", "Submarine cable pair"],
 ];
 for (const [name, M, count, huName, enName] of scenes) {
   console.log(name);

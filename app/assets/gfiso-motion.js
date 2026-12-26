@@ -136,6 +136,7 @@
     const explanations={
       nuclear:["Meleg és hideg primer ág, szekunder gőz, hűtővíz és illusztratív lapátsorok.","Hot and cold primary legs, secondary steam, cooling water and illustrative blade rows."],
       hydro:["A víz útja a turbinán át az alvíz felé; a zsilipállások nincsenek szimulálva.","Water passes through the turbine to the tailwater; sluice positions are not simulated."],
+      hvdc:["A villamos energia útja a két hálózat között; a két kábelen az áram ellentétes irányú. Nem mért áramlás.","The path of the electrical energy between the two grids; the current runs in opposite directions in the two cables. Not a measured flow."],
       offshore:["A rotor forgása és a villamos energia útja a partig; nem mért szélsebesség vagy teljesítmény.","Rotor rotation and the electrical energy path to the shore; not measured wind speed or power."],
       wind:["A rotor forgása és a villamos energia útja; nem mért szélsebesség vagy fordulatszám.","Rotor rotation and electrical energy path; not measured wind speed or RPM."],
       solar:["Besugárzás, DC- és AC-energiaút; a modulok dőlésszöge rögzített.","Irradiance and DC/AC energy paths; the module tilt is fixed."],
