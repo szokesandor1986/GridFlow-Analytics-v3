@@ -1,0 +1,34 @@
+  <section id="egy-nap" class="spa-sec nn" aria-labelledby="h-egy-nap">
+    <header class="sec-head"><p class="pg-eyebrow"><a href="index.html" data-en="Europe now">Európa most</a></p><h1 id="h-egy-nap" data-en="A day in Europe">Európa egy napja</h1><p class="sec-sub" data-en="The sun rises from east to west. Solar generation grows with it, and the price of electricity changes.">Keletről nyugatra felkel a nap. Vele nő a naperőművek termelése, és változik a villamos energia ára.</p></header>
+    <div class="nn-ctl"><div class="nn-days" id="nnDays" role="group" aria-label="Melyik nap" data-i18n-ignore></div>
+      <div class="eu-play off" id="nnPlay" data-i18n-ignore><button type="button" aria-label="A nap 24 órájának lejátszása" disabled></button><input type="range" min="0" max="23" step="1" value="12" aria-label="Óra" disabled><output>&nbsp;</output></div>
+      <div class="eu-seg nn-seg" id="nnSeg" role="group" aria-label="Melyik térkép"><button type="button" data-map="sun" data-en="Sun">Nap</button><button type="button" data-map="price" data-en="Price">Ár</button></div>
+    </div>
+    <div class="nn-figs" id="nnFigs" data-map="sun">
+      <div class="nn-fig a">
+        <div class="nn-head"><h2 data-en="Daylight and solar generation">Fény és naptermelés</h2><p class="nn-num" id="nnSunNum" data-i18n-ignore>&nbsp;</p><p class="nn-note" id="nnSunNote" data-i18n-ignore>&nbsp;</p></div>
+        <div class="nn-map sun" id="nnSunMap" data-i18n-ignore></div><div class="eu-key nn-key" id="nnSunKey" data-i18n-ignore></div>
+        <div class="nn-bars" id="nnSunBars" data-i18n-ignore></div>
+      </div>
+      <div class="nn-fig b">
+        <div class="nn-head"><h2 data-en="Day-ahead price">Másnapi ár</h2><p class="nn-num" id="nnPriceNum" data-i18n-ignore>&nbsp;</p><p class="nn-note" id="nnPriceNote" data-i18n-ignore>&nbsp;</p></div>
+        <div class="nn-map" id="nnPriceMap" data-i18n-ignore></div><div class="eu-key nn-key" id="nnPriceKey" data-i18n-ignore></div>
+        <div class="nn-bars" id="nnPriceBars" data-i18n-ignore></div>
+      </div>
+    </div>
+    <p class="nn-miss" id="nnMiss" data-i18n-ignore>&nbsp;</p>
+    <div class="nn-pick"><label class="nn-zone" data-gf-nocap><span data-en="Columns:">Oszlopok:</span><select id="nnZone" data-i18n-ignore><option value="">Egész Európa</option></select></label><p class="hint" id="nnBarsKey" data-i18n-ignore>&nbsp;</p></div>
+  </section>
+
+  <section id="nap-tanulsag" class="spa-sec eu-sec" aria-labelledby="h-nap-tanulsag">
+    <header class="sec-head"><h2 id="h-nap-tanulsag" data-en="What the day showed">Mit mutatott a nap?</h2></header>
+    <ul class="eu-odd" id="nnOdd" data-i18n-ignore><li><p class="hint">Az adatok betöltése…</p></li></ul>
+    <details class="mod-fold eu-tab" id="nnTab"><summary data-en="Every hour in a table">Minden óra táblázatban</summary><div id="nnTabBody" data-i18n-ignore></div></details>
+    <details class="mod-fold" id="nnHow"><summary data-en="Sources and method">Források és módszer</summary><ul class="nn-how">
+      <li data-en="Solar generation and day-ahead prices: ENTSO-E Transparency Platform, hourly averages. The values are preliminary and may change later.">Naperőművek termelése és másnapi ár: ENTSO-E Transparency Platform, óránkénti átlagok. Az értékek előzetesek, később változhatnak.</li>
+      <li data-en="The European total covers only the countries that reported solar generation that day. Rooftop systems are included to a different extent in each country.">Az európai összegben csak azok az országok vannak benne, amelyek aznap közöltek naperőművi termelést. A háztetőkre telepített rendszerek országonként eltérő mértékben szerepelnek benne.</li>
+      <li data-en="An hour is hatched if countries with at least one tenth of the usual solar generation did not report. If it is dark throughout the hour, a missing value does not count as a gap.">Egy óra akkor vonalkázott, ha a szokásos naptermelés legalább tizedét adó országok adata hiányzik. Ahol az óra alatt végig sötét van, ott a hiányzó érték nem számít hiánynak.</li>
+      <li data-en="The median price is the middle value of the bidding zones, not weighted by demand.">A középső ár az árzónák árának mediánja, a fogyasztással nem súlyozva.</li>
+      <li data-en="The line of sunrise and sunset is calculated from the position of the sun (NOAA approximation, for a sun height of −0.83°). Cloud cover is not shown.">A napkelte és a napnyugta vonala a nap helyzetéből számított (a NOAA közelítő képletével, −0,83° napmagasságra). A felhőzet nincs rajta.</li>
+    </ul></details>
+  </section>

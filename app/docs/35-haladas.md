@@ -30,6 +30,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E11 Magyarország oldal | kész, a gyűjtőágban | [#95](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/95) |
 | E12 Piac és Stabilitás | kész, a gyűjtőágban | [#96](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/96) |
 | E13 Erőművek | kész, a gyűjtőágban | [#97](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/97) |
+| E14 Európa egy napja | kész, a gyűjtőágban | [#98](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/98) |
 
 ## Visszaállás
 
@@ -305,3 +306,21 @@ lista, amelyet teszt jár végig; (5) a hosszkorlát alóli kivétel törlése.
 - **Mérve** (demó adat): Erőművek asztali gépen 5,3, telefonon 9,9 képernyő (határ: 6 és 12); a technológiaoldalak 2,6–3,9, telefonon legfeljebb 6,3. A hosszkorlát alól több oldal nem kap kivételt.
 - **Tesztek:** `test_gftech.js` (95 ellenőrzés), `test_eromuvek_browser.py` (189 ellenőrzés). A műszaki rajzok régi tesztjei az új helyen ugyanazt nézik.
 - **Marad:** 14 típusnak (például tározós és szivattyús vízerőmű, tengeri szél, szén) még nincs rajza; ez az E16 dolga. A katalógus kimondja.
+
+### E14 – Európa egy napja (2026-12-26)
+
+**Terv:** (1) tiszta számítás teszttel: napállás, a nappal határa a térkép vetületén, egy helyi nap órái, hiányzó órák; (2) két egyforma térkép közös órával: balra a fény és a
+naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, Európára vagy egy országra; (4) lejátszó, nap- és országválasztó, telefonon egyszerre egy térkép;
+(5) három megállapítás a napról, táblázat, módszer; (6) belépés a főoldalról; (7) tesztek, képek négy szélességen.
+
+- **Miért két térkép:** ha az árat az éjszaka árnyéka alá színeznénk, a sötétebb szín hamis árat mutatna. Külön térképen mindkettő pontosan leolvasható, és egymás mellett látszik, mi mivel változik.
+- **Mi mozog:** a nap folyamatosan halad, mert a helyzete számított. A mért értékek óránként lépnek, mert óránkénti átlagok; két óra közé nem becsülünk.
+- **Hiányzó óra:** vonalkázott, akkor is, ha csak a szokásos naptermelés legalább tizedét adó országok adata hiányzik; a hiányzó országok névvel szerepelnek. Ahol az óra alatt végig sötét van,
+  ott a hiányzó naperőművi érték nem hiány. Hiányos napon nincs napi összeg, és a csúcs csak a teljes órákra érvényes. A mai nap hátralévő órái: „még nem jött adat”.
+- **Ellenőrizve élő adattal** (2026. december 24–26.): december 25-én a csúcs 42,6 GW volt 12 és 13 óra között, ebből Spanyolország 17,8 GW; a középső ár déltől 16 óráig 147-ről 159 €/MWh-ra nőtt.
+- **Napállás:** a számítás egyezik a Naptermelés napja modul külön képletével; Budapestre december 25-én 7:31-es napkeltét és 15:57-es napnyugtát ad.
+- **Kész, ha:** 24 óra lejátszható, a hiányzó órák jelölve – mindkettőt teszt nézi. Csökkentett mozgásnál óránként egy állókép van.
+- **Mérve:** az oldal asztali gépen 2,1, telefonon 3,4 képernyő. Négyszeresen lassított processzorral egy kép kirajzolása 9 ms (telefon méretben 3 ms), másodpercenként kb. 30 képpel.
+- **Hol nyílik:** a főoldal lejátszója mellett az „Európa egy napja” hivatkozásból (`egynap.html`). A menüben nincs külön pontja, ott az Európa a kijelölt.
+- **Tesztek:** `test_gfegynap.js` (40 ellenőrzés), `test_egynap_browser.py` (80 ellenőrzés).
+- **Marad:** a felhőzet nincs a térképen. Az adatok legfeljebb három napra mennek vissza, mert az élő árfájl ennyit tartalmaz; régebbi nap választásához az archívum kellene.

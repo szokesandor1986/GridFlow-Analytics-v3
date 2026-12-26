@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory() as tmp:
     fooldal = (dist / "fooldal.html").read_text(encoding="utf-8")
     check('rel="canonical" href="https://europhase.eu/magyarorszag.html"' in fooldal, "a régi főoldal tartalma a Magyarország oldalon él tovább")
     main_pages = ["", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]
-    check(all(seo.BASE + m in urls for m in main_pages + ["technologia.html"]), "mind a kilenc főoldal és a technológiaoldal a sitemapban van")
+    check(all(seo.BASE + m in urls for m in main_pages + ["technologia.html", "egynap.html"]), "mind a kilenc főoldal, a technológiaoldal és az Európa egy napja a sitemapban van")
     images = [seo._find(r'property="og:image"\s+content="([^"]*)"', (dist / (m or "index.html")).read_text(encoding="utf-8")) for m in main_pages]
     check(len(set(images)) == len(main_pages), "minden főoldalnak saját megosztóképe van")
     check(all((ROOT / i[len(seo.BASE):]).is_file() for i in images), "a megosztóképek léteznek")
