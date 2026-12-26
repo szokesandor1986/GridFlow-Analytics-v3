@@ -3,7 +3,7 @@
 Ezt a fájlt a `scripts/build_plants_eu.py` írja, kézzel ne szerkeszd. A javítások és a nyitott pontok a `plants-eu-fixes.json`-ban vannak.
 
 - **Forrás:** [powerplantmatching](https://github.com/PyPSA/powerplantmatching/blob/4832b83fb64b91c29b1ff179c8e6302666721e55/powerplants.csv), CC BY 4.0, letöltve 2026-12-25.
-- **Tartalom:** 1820 erőmű 100 MW-tól, 35 ország. Magyarország a `plants3.json`-ban van.
+- **Tartalom:** 1819 erőmű 100 MW-tól, 35 ország. Magyarország a `plants3.json`-ban van.
 - **Pontosság:** közösségi, összefésült adat, nem hatósági nyilvántartás. A teljesítmény tájékoztató.
 
 ## Mi történt a nyers adattal
@@ -18,7 +18,7 @@ Ezt a fájlt a `scripts/build_plants_eu.py` írja, kézzel ne szerkeszd. A javí
 | összevont atomblokk | 73 |
 | ismeretlen helyű | 5 |
 | összevont kettős tétel | 7 |
-| kézi javítás, forrással | 126 |
+| kézi javítás, forrással | 127 |
 
 ## Országonként, GW
 
@@ -39,7 +39,7 @@ Csak a legalább 100 MW-os erőművek, ezért a szél, a nap és a kis vízerőm
 | ES | 228 | 7,4 | 1,2 | 26,7 | 13,1 | 4,5 | 22,4 | 0,1 | – | – | 75,5 |
 | FI | 72 | 4,6 | 1,1 | 2,4 | 1,3 | 4,9 | 0,3 | 2,4 | – | – | 17,1 |
 | FR | 130 | 65,7 | 1,9 | 10,0 | 16,9 | 4,3 | 1,1 | 0,1 | 0,1 | – | 100,1 |
-| GB | 141 | 6,5 | – | 36,9 | 3,4 | 26,1 | 0,5 | 3,7 | 0,9 | – | 78,1 |
+| GB | 140 | 6,5 | – | 36,9 | 3,4 | 26,1 | 0,5 | 3,6 | 0,9 | – | 78,0 |
 | GR | 47 | – | 0,7 | 9,1 | 3,2 | 0,2 | 4,2 | – | – | – | 17,2 |
 | HR | 12 | – | 0,3 | 0,9 | 1,5 | 0,4 | – | – | – | – | 3,1 |
 | IE | 33 | – | – | 6,6 | 0,3 | 0,8 | 0,5 | – | 0,2 | – | 8,3 |
@@ -82,7 +82,7 @@ erőműveket tartalmazza, ezért a szél, a nap és a kis vízerőművek összeg
 | ES | 2025 | 7,4 / 7,1 | 28,0 / 38,0 | 13,1 / 20,1 | 4,4 / 33,3 | 20,8 / 52,6 |
 | FI | 2024 | 4,6 / 4,4 | 6,0 / 7,5 | 1,3 / 3,2 | 4,1 / 8,4 | 0,0 / 1,2 |
 | FR | 2024 | 65,7 / 61,4 | 12,0 / 20,4 | 16,6 / 26,0 | 3,8 / 24,2 | 1,1 / 25,1 |
-| GB | – | 6,5 / – | 40,0 / – | 3,4 / – | 19,0 / – | 0,5 / – |
+| GB | – | 6,5 / – | 39,9 / – | 3,4 / – | 19,0 / – | 0,5 / – |
 | GR | 2024 | 0,0 / 0,0 | 8,0 / 11,0 | 3,2 / 3,5 | 0,0 / 5,4 | 4,2 / 8,8 |
 | HR | 2024 | 0,0 / 0,0 | 1,2 / 1,3 | 1,5 / 2,2 | 0,4 / 1,3 | 0,0 / 0,9 |
 | IE | 2025 | 0,0 / 0,0 | 6,4 / 5,3 | 0,3 / 0,5 | 0,8 / 5,1 | 0,5 / 2,1 |
@@ -148,6 +148,7 @@ Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % f
 
 | Ország | Mi | Miért nyitott |
 |---|---|---|
+| DE | Stuttgart-Münster (179 MW) | A telepen a hulladékot és a földgázt külön blokkok égetik; a hulladékos rész külön teljesítményét nem találtuk meg. |
 | DE | Rheinhafen, Marbach, Walsum 10, Gersteinwerk | Egyes blokkok hálózati tartalékban lehetnek; a piaci és a tartalék rész nincs szétválasztva. |
 | DE | Heizkraftwerk Berlin-Mitte és „Gud Sud” (237 MW) | Ugyanazon a ponton állnak; nem tudtuk eldönteni, hogy külön egység-e. |
 | PL | Rybnik, Jaworzno, Skawina | A 2026 végi blokkállapotot nem tudtuk igazolni; a rybniki 888 MW számított érték. |
@@ -295,6 +296,7 @@ Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % f
 | 424 | Jose Maria Oriol | javítva | A forrás gépies neve helyett az erőmű ismert neve (Alcántara); más adat nem változik. | https://www.iberdrola.com/about-us/power/hydroelectric-energy/hydroelectric-power-plant-alcantara |
 | 20612 | Millbrook | javítva | A nyílt ciklusú gázturbina kész, de a hálózati csatlakozás késése miatt a Drax 2026. júliusi beszámolója szerint az üzembe helyezése csúszik. Újabb közlést 2026 decemberében nem találtunk. | https://www.drax.com/what-we-do/open-cycle-gas-turbines-ocgts/ |
 | 22727 | Progress | javítva | A nyílt ciklusú gázturbina kész, de a hálózati csatlakozás késése miatt a Drax 2026. júliusi beszámolója szerint az üzembe helyezése csúszik. Újabb közlést 2026 decemberében nem találtunk. | https://www.drax.com/what-we-do/open-cycle-gas-turbines-ocgts/ |
+| 4302 | Edmonton Ecopark | kihagyva | A 125 MW-ból 55 MW működik, a másik 70 MW még épül (2027-re tervezik); a működő rész a 100 MW-os határ alatt van. | https://www.gem.wiki/Edmonton_Ecopark_power_station |
 | 20759 | Moneypoint | javítva | 2025 júniusa óta olajtüzelésű, piacon kívüli tartalék, 2029-ig. | https://www.rte.ie/news/2025/0620/1519429-moneypoint-co-clare |
 
 ## Szabállyal összevont kettős tételek

@@ -19,6 +19,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | CA | The Essential CANDU, a UNENE egyetemi tankönyve | jellemző üzemi adat | lásd az E23 szakaszt |
 | NV | Energifakta Norge, az NVE adataival | Norvégia tározóinak közölt kapacitása | lásd az E22 szakaszt |
 | UB | német szövetségi környezetvédelmi hivatal (UBA), szén-dioxid-tényezők, 2024. december | hivatali tényező, a hatásfokkal osztva számolt érték | lásd az E21 szakaszt |
+| WE, WK, WL, WB | CEWEP, KU Leuven, 2010/75/EU irányelv, a budapesti mű éves jelentései | közölt európai és magyar adatok | lásd az E28a szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
 
 Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, nyilvános európai kimutatást nem találtunk. A lapon ezt a megjegyzés mondja ki.
@@ -42,6 +43,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Szén- és lignittüzelésű erőmű | 912–1100 MW | CO: egy blokk bruttó teljesítménye, RDK 8 és Neurath F/G |
 | | 43–46 % nettó hatásfok | CO: Neurath 43 %, RDK 8 46 % (az üzemeltető közlése; a szaklap 47,5 %-ot is ír, a kisebbet használjuk) |
 | | 740–950 kg szén-dioxid minden MWh-ra | UB: 94,3 kg/GJ · 3,6 / 0,46 = 738 kg és 113,1 kg/GJ · 3,6 / 0,43 = 947 kg, tízre kerekítve |
+| Hulladékhasznosító mű | 101 millió tonna évente | WE: 499 európai mű 2023-ban |
+| | 22–28 % nettó villamos hatásfok | WK: a hulladéktüzelésű művek sávja; az amszterdami mű 30 % fölött van |
+| | 850 °C, 2 másodpercig | WL: a 2010/75/EU irányelv 50. cikke; 1 %-nál több halogén esetén 1100 °C |
 | Kapcsolt termelés | 286 TWh | CH: hővel együtt termelt villamos energia az Európai Unióban, 286 077 GWh |
 | | 10,1 % | CH: 286 077 / 2 828 799 GWh teljes bruttó termelés |
 | | 2,3 MWh hő minden MWh villamos energiához | CH: 2 366 572 TJ hő = 657 381 GWh; 657 381 / 286 077 = 2,30 |
@@ -382,6 +386,42 @@ A számítás az `assets/gftour-chp.js` `GFTour.chpPhysics` függvényében van,
 országok: [Eurostat, nrg_chp_cpfe](https://ec.europa.eu/eurostat/databrowser/view/nrg_chp_cpfe/default/table), [Eurostat, nrg_ind_peh](https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_peh/default/table);
 Kiel, 20 gázmotor és hőtároló: [GE](https://www.ge.com/news/press-releases/centerpiece-kiel-coastal-power-plant-complete), [INNIO](https://www.innio.com/en/news-media/press-releases/germany-launches-one-of-europe-s-most-modern-gas-fired-power-plants-replacing-coal-fired-power-station/), [Stadtwerke Kiel](https://www.stadtwerke-kiel.de/fileadmin/user_upload/Medien/Dokumente/Publikationen/stadtwerke-kiel-unternehmensbroschueren-kuestenkraftwerk-kiel.pdf);
 Avedøre 2 (49 % fűtés nélkül): [Power Technology](https://www.power-technology.com/projects/avedore/), [State of Green](https://stateofgreen.com/en/solutions/chp-multi-fuel-avedoere-2-in-copenhagen-design/).
+
+## Hulladékhasznosító mű (E28a)
+
+A számítás az `assets/gftour-wte.js` `GFTour.wtePhysics` függvényében van, a független ellenőrzés a `tests/test_gfwte_tour.js`-ben. A csúszka a távhőigény: a tűz közben egyformán ég, mert a hulladék folyamatosan érkezik.
+
+**Honnan olvastuk.** Az itt felsorolt forrásokat a munkagép hálózata nem engedte megnyitni, ezért az adatok a keresőben látható kivonatokból valók (2026. december 26.). Ahol a kivonatok eltértek, az eltérést leírjuk.
+
+| Adat | Érték | Eredet |
+|---|---|---|
+| Kazánok | 4 db, egyenként 15 t/h | a [budapesti mű éves jelentése](https://kormanyhivatalok.hu/system/files/dokumentum/pest/2025-04/mohu_hhm_hulladekegeto-jelentes_2024.pdf) |
+| Fűtőérték | 9,8 MJ/kg | európai átlag, [CEWEP](https://www.cewep.eu/wp-content/uploads/2017/11/372_LCA_Jan_Manders.pdf) |
+| Friss gőz | 45 bar, 400 °C | a korrózió miatti szokásos határ, [DTU](https://backend.orbit.dtu.dk/ws/files/5150732/Final%20resume%20report.pdf); Budapesten 40 bar, 405 °C |
+| A kazán hatásfoka | 82 % | feltevés |
+| Nettó villamos hatásfok távhő nélkül | 22 % | a [KU Leuven](https://lirias.kuleuven.be/retrieve/529212) 22–28 %-os sávjának alja |
+| Önfogyasztás | 0,1 MWh/t | az uniós útmutató (BREF, 2006) 0,062–0,257 MWh/t sávjából |
+| Legnagyobb távhő | 80 MW | feltevés; a gőz 74 %-a kell hozzá |
+| A távhő villamos „ára” | 0,18 MW / MW | számolt, lásd lent |
+| Salak | 21 % | budapesti közlés; más cikkek 20–25 %-ot, a nemzetközi források 15–25 %-ot írnak |
+| Szűrőmaradék | 50 kg/t | az uniós útmutató 40–65 kg/t sávjából, félszáraz tisztításra |
+| Szén-dioxid | 1 t/t, ebből 63 % növényi eredetű | a tömeg feltevés (27 % széntartalom), a növényi rész a CEWEP európai átlaga |
+
+**Levezetés.**
+- A tűz hője: 60 t/h · 9,8 MJ/kg / 3,6 = 163,3 MW. A gőznek ebből 133,9 MW jut.
+- Gőz: 3205 kJ/kg (45 bar, 400 °C) mínusz 546 kJ/kg (130 °C-os tápvíz) = 2659 kJ/kg, vagyis 181 t/h. Ez 3 tonna gőz egy tonna hulladékra; Budapesten 40/15 = 2,7, kisebb fűtőértékkel.
+- A távhő ára: a 2,5 bar-on kivett gőz a kondenzátorig még kb. 390 kJ/kg munkát adna, a hőcserélőben viszont 2140 kJ/kg hőt ad le. A hányados 0,18. A teszt ezt gőztáblázati értékekből külön számolja ki.
+- Távhő nélkül 35,9 MW jut a hálózatra, legnagyobb távhőnél 21,5 MW és 80 MW hő: a hasznosítás 22-ről 62 %-ra nő.
+- Fosszilis szén-dioxid: 60 t/h · 0,37 = 22,2 t/h, tonnánként 370 kg. A közölt sáv 260–780 kg/t. Egy hasznos MWh-ra 618, illetve 219 kg. A hasznos energia itt a villamos energia és a hő egyszerű összege; a lap ezt kiírja.
+
+**Amit egyszerűsítettünk.** Egy kazánt rajzolunk a négy helyett. A salakból kivont vas mennyiségére nem találtunk közölt adatot, ezért a lap nem ír számot. A budapesti mű hűtésének módját sem tudjuk, a rajzon ezért csak „hűtés” áll.
+
+**Hol van Európában?** A `plants-eu.json` hét, legalább 100 MW-os tétele.
+- Az angliai Edmonton Ecopark kikerült a listából: a 125 MW-ból [55 MW működik](https://www.gem.wiki/Edmonton_Ecopark_power_station), a többi épül.
+- A szintén angliai Riverside 126 MW-ja helyes: a második blokk [2026 decemberében](https://waste-management-world.com/waste-to-energy/kanadevia-inova-hands-over-riverside-2-waste-to-energy-plant-to-cory-group/) átadva.
+- A stuttgarti telepen földgázt is égetnek; a hulladékos rész külön teljesítménye nyitott pont.
+
+**Mennyit termel most?** Az ENTSO-E biomassza-, biogáz- és hulladékcsoportja együtt, mert a gyűjtés egy értékként tárolja őket.
 
 ## Szén- és lignitblokk (E21)
 

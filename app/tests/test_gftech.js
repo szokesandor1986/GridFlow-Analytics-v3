@@ -7,7 +7,7 @@ const T = require("../assets/gftech.js"), read = (f) => JSON.parse(fs.readFileSy
 const EU = read("plants-eu.json"), HU = read("plants3.json"), types = Object.keys(EU.types);
 
 console.log("[leírások]");
-ok(T.TECHS.length === 17 && T.TECHS.map((x) => x.id).join() === "nuclear,reactors,ccgt,ocgt,coal,chp,hydro,hydrores,phs,wind,offshore,solar,csp,battery,caes,hvdc,sub", "tizenhét technológia, a rajzokkal azonos kóddal");
+ok(T.TECHS.length === 18 && T.TECHS.map((x) => x.id).join() === "nuclear,reactors,ccgt,ocgt,coal,wte,chp,hydro,hydrores,phs,wind,offshore,solar,csp,battery,caes,hvdc,sub", "tizennyolc technológia, a rajzokkal azonos kóddal");
 for (const x of T.TECHS) {
   const both = [x.t, x.s, x.q, x.lead, ...x.pro, ...x.con, ...x.nums.flatMap((k) => [k[0], k[3]])];
   ok(both.every((p) => Array.isArray(p) && p.length === 2 && p[0] && p[1]), x.id + ": minden szöveg magyarul és angolul");
@@ -25,7 +25,7 @@ for (const x of T.TECHS) {
 
 console.log("[a számok és az animációk számítói]");
 globalThis.GFTour = undefined; const Tour = require("../assets/gftour.js");
-["offshore", "hvdc", "csp", "ocgt", "coal", "chp", "hydro", "hydrores", "phs", "caes", "ccgt", "nuclear", "reactors", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
+["offshore", "hvdc", "csp", "ocgt", "coal", "wte", "chp", "hydro", "hydrores", "phs", "caes", "ccgt", "nuclear", "reactors", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
 const doc = fs.readFileSync(path.join(ROOT, "docs/40-technologia-adatok.md"), "utf8"), val = (id, i) => [].concat(T.byId(id).nums[i][1])[0];
 ok(Math.round(1485 * 0.34) === +val("nuclear", 0) && val("nuclear", 1) === "34", "atomerőmű: 1485 MW hő × 34 % = 505 MW");
 { const D = globalThis.GFTour.REACTORS.D, x = T.byId("reactors"), L = T.join(EU, HU, () => [0, 0]), v = T.ofTech(L, x), e = ["cdu", "bwr", "epr"].map((k) => 100 * D[k].E / D[k].P); ok(val("reactors", 0) === D.cdu.E + "–" + D.epr.E && val("reactors", 1) === Math.min(...e).toFixed(0) + "–" + Math.max(...e).toFixed(0), "reaktortípusok: a teljesítmény és a hatásfok a példagépeké");

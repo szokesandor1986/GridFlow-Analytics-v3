@@ -46,6 +46,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E23 Atomerőmű-család: EPR, forralóvizes, CANDU | kész, a gyűjtőágban | [#114](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/114) |
 | E26 A1–A4 elemzés | kész, a gyűjtőágban; az A3 évek közti része a 2. döntésre vár | [#115](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/115) |
 | E27 A6–A8 elemzés | kész, a gyűjtőágban; az A5 és az L6 a 2. döntésre vár | [#116](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/116) |
+| E28a Hulladékhasznosító mű | kész, a gyűjtőágban | PRLINK |
 
 ## Visszaállás
 
@@ -603,3 +604,22 @@ Az A5 és az átalakulás filmje (L6) az Eurostat-gyűjtésre vár. Az A6–A8 a
 - **Lelet az élő archívumban:** a 2024-es hónapokból a legtöbb zónánál hiányzik a magyar árral számolt korreláció, pedig az óránkénti árak megvannak. A lap hiányként mutatja. A pótlás az élő archívumot érinti, ezért döntésre vár (5. döntés).
 - **Az E23 javítása:** az Erőművek oldal a két új kártyával 6,2 képernyő lett a 6 helyett, ezt a PR ellenőrzése fogta meg. Széles képernyőn öt oszlop van, így 5,9.
 - Tesztek: `tests/test_gfeuan2.js` (új, 71 ellenőrzés), `tests/test_euan_browser.py` bővítve (209 ellenőrzés).
+
+### E28a – Hulladékhasznosító mű (2026-12-26)
+
+A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek, amelyekhez már van erőmű a térképen, de még nincs rajz.
+
+**Terv:**
+1. Források: a budapesti mű jelentései, az európai szövetség és az uniós szabály adatai.
+2. Energia- és tömegmérleg tiszta függvénnyel, előbb a teszttel; a gőz munkája külön, gőztáblázatból ellenőrizve.
+3. Végigvezetett animáció a bunkertől a salakig, a távhőigényt állító csúszkával.
+4. Térhatású rajz a közös készletből, technológiaoldal, katalógus, „a nap technológiája”.
+5. Képek 1440, 390, 320 px-en, dokumentáció, tesztlista.
+
+- **Kilenc lépés**, magyarul és angolul: bunker, rostély, kazán, turbina és távhő, hasznosítás, füstgáztisztítás, salak, szén-dioxid.
+- **A fő tanulság számmal:** távhővel a tűz hőjének 62 %-a hasznosul, nélküle 22 %-a. Számolt értékek, a lap is így írja.
+- **Javítás az erőműlistában:** az Edmonton Ecopark 125 MW-jából csak 55 MW működik, ezért kikerült a 100 MW fölötti művek közül.
+- **Két régi hiba javítva:** telefonon a csúszka vége kilóghatott a keretéből, és a főoldal hossza a „nap technológiája” szövegétől függött; egy napon túllépte volna a határt.
+- **Nyitott pont:** a stuttgarti telep hulladékos részének külön teljesítménye.
+- A forrásokat csak keresési kivonatból tudtuk olvasni; ez a [40-es dokumentumban](40-technologia-adatok.md) is benne van.
+- Teszt: `tests/test_gfwte_tour.js` (új, 223 ellenőrzés), a közös rajz-, animáció- és oldaltesztek bővítve.
