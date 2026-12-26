@@ -18,6 +18,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
 | E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
 | E02 Többoldalas váz | kész | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
+| E04 Európai erőműlista | készül: az Eurostat-összevetés hiányzik | – |
 
 ## Napló
 
@@ -84,3 +85,20 @@ oldalankénti tartalomfájl adja, hogy a fejléc, a menü és a lábléc sehol n
   Figyelő doboz jelzéskor továbbra is ugrik egyet (korábbi tulajdonosi döntés), ezt az E11 rendezi.
 - A pull request első futása két hibát talált, mindkettő javítva, teszttel rögzítve: a Rendszerkép két hivatkozása puszta horgony
   volt; angol induláskor a lassan érkező nyelvi szkript előtt elkészült szöveg magyar maradt. Öt adatforrás-felirat angolul is megvan.
+
+### E04 – Európai erőműlista (2026-12-25)
+
+**Terv:** (1) a forrásfájl egy rögzített változatából dolgozunk, ellenőrzőösszeggel; (2) ami általános hiba, azt szabály javítja; (3) ami egyedi, az a
+`plants-eu-fixes.json`-ba kerül, indoklással és forrással; (4) minden kihagyott, összevont és nem igazolt tétel egy jelentésbe kerül; (5) teszt egy kis,
+valódi mintán és a kész fájlon; (6) országonkénti összevetés az Eurostattal.
+
+- **Kész:** `plants-eu.json`: 1825 erőmű 35 országból, 237 KB. A részletek: [36-europai-eromulista.md](36-europai-eromulista.md).
+- **A nyers fájlban a koncepcióban leírtnál több hiba volt:**
+  - A lezárási év nem megbízható: egyetlen blokk leállása az egész erőművet lezártnak mutatja (Opole, Turów, Koszovó). 17 erőművet hoztunk vissza, ebből három tartalékban áll.
+  - A már leállított blokkok teljesítménye sokszor benne maradt (Neurath 4211 helyett 2120 MW).
+  - Vízerőműveknél az 1970-es indulási év a hiány jele; nálunk ilyenkor nincs évszám.
+  - Az észt olajpala-erőművek teljesen hiányoztak.
+  - A német tengeri szélparkok toronyként szerepeltek; parkonként összevontuk őket.
+  - Öt nagy szélpark és egy gázerőmű még csak részben üzemel; ezek jelölést kaptak.
+- **Kihagytuk** azt a 30 tételt, amely csak a JRC tárolóleltárából ismert, mert annak a felhasználási joga tisztázatlan.
+- **Nyitva:** 13 pont, amit nem tudtunk igazolni, a jelentésben név szerint; és az Eurostat-összevetés.
