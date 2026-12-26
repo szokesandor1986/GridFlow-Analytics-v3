@@ -39,6 +39,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E18 Egyenáramú átalakító és tenger alatti kábel | kész, a gyűjtőágban | [#107](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/107) |
 | E19 Naphőerőmű sóolvadékos tárolóval | kész, a gyűjtőágban | [#108](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/108) |
 | E19a Napkövető és kétoldalas napelem | kész, a gyűjtőágban | [#109](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/109) |
+| E20 Kapcsolt termelés | kész, a gyűjtőágban | [#110](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/110) |
 
 ## Visszaállás
 
@@ -481,3 +482,19 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - A lap azt is megmutatja, amikor a követő nem jobb: derült decemberi napon 18 %-kal kevesebbet ad, mert dél felé nem tud dőlni.
 - **Gyengébb forrás:** a hátoldal háromnegyedes hatásfoka és a 60 fokos végállás példaérték, a lap is így írja. A napkövetők európai arányára csak egy másodlagos piaci jelentést találtunk, ezért nem írunk róla számot.
 - Tesztek: `tests/test_gfsolartrack.js` (új), és a naperőmű a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
+
+### E20 – Kapcsolt termelés (2026-12-26)
+
+**Terv:**
+1. Előbb a szakmai modell: ellennyomású és gőzelvételes gőzturbina, gázmotor, azonos legnagyobb hőteljesítménnyel; tiszta függvények, független teszttel.
+2. Végigvezetett animáció nyolc lépésben a tüzelőtől a házak fűtéséig; a csúszka a város hőigénye, a váltó a géptípus.
+3. Térhatású rajz mindhárom géppel, közös hőtárolóval, távhővezetékkel és házakkal.
+4. Országonkénti térkép a kapcsolt termelésről, az Eurostat éves adataiból.
+5. A megtakarítás ugyanazzal a képlettel számol, mint a már meglévő kapcsolt számító.
+
+- **A térkép itt országot mutat, nem erőművet.** Az erőműlista kapcsolt jelölése megbízhatatlan, hőt nem adó erőműveket is jelöl. Az Eurostat éves táblája hiteles, ezért ez az alap: 27 ország, 2024.
+- **Új, kézzel futó építő:** `scripts/build_chp_eu.py` írja a `plants-chp.json` fájlt. Nem gyűjtő, a `data` ágat nem érinti; évente egyszer elég újra futtatni.
+- Az Egyesült Királyság és Svájc kimarad, mert ebben a táblában nincs adatuk. Ez nincs nullának mutatva.
+- A lap azt is megmutatja, amikor a kapcsolt erőmű nem takarékos: a gőzelvételes gép hőigény nélkül 59 %-kal több tüzelőt használ, mint a külön termelés.
+- **Gyengébb forrás:** a gőzfolyamat hatásfokai és a gázmotor 45 + 45 %-a kerekített példaérték, a lap is így írja. A gázmotorok számát és a hőtárolót a kieli erőmű közölt adataihoz igazítottuk.
+- Tesztek: `tests/test_gfchp_tour.js` és `tests/test_chp_eu.py` (új), és a tizenharmadik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.

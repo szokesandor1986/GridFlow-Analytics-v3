@@ -17,6 +17,7 @@ VIEWS = [
     ("caes", "gfiso-caes", 7, "Compressed-air storage", "Sűrített levegős tározó", "1"),
     ("offshore", "gfiso-offshore", 7, "Offshore wind turbine", "Tengeri szélerőmű", "2"),
     ("csp", "gfiso-csp", 8, "Parabolic trough", "Parabolavályús", "5"),
+    ("chp", "gfiso-chp", 8, "Combined heat and power", "Kapcsolt erőmű", "3"),
     ("hvdc", "gfiso-hvdc", 7, "Modular (VSC)", "Modulos (VSC)", "2"),
 ]
 
@@ -89,7 +90,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","nuclear","hydro","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
+    for tech in ["ccgt","nuclear","chp","hydro","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -129,6 +130,18 @@ def verify_parameters(browser, base, width, theme, motion, output):
             assert name()!=oil and "toronnyal" in panel.locator("h4").inner_text() and eng.locator('[data-set="tower"]').evaluate("e=>e===document.activeElement")
             eng.locator('[data-set="trough"]').click()
             assert name()==oil
+        elif tech=="chp":
+            # kapcsolt termelés: három gép, üzemmód nincs; kazánláng csak a gőzös gépeknél
+            assert slider.count()==0
+            assert eng.locator('[data-set]').count()==3 and eng.locator('[data-mode]').count()==0
+            name=lambda: panel.locator('[data-iso-part="4"]').first.get_attribute("aria-label")
+            seen=[name()]; assert panel.locator("svg .gfiso-flame").count()>0
+            eng.locator('[data-set="ext"]').click(); seen.append(name())
+            assert "gőzelvételes" in panel.locator("h4").inner_text() and eng.locator('[data-set="ext"]').evaluate("e=>e===document.activeElement")
+            eng.locator('[data-set="eng"]').click(); seen.append(name())
+            assert len(set(seen))==3 and "gázmotorok" in panel.locator("h4").inner_text() and panel.locator("svg .gfiso-flame").count()==0
+            eng.locator('[data-set="bp"]').click()
+            assert name()==seen[0]
         elif tech=="hvdc":
             # egyenáramú összeköttetés: két átalakító, üzemmód nincs; a szűrők és a simítótekercs csak a tirisztorosnál
             assert slider.count()==0

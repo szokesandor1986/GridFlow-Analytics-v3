@@ -179,6 +179,8 @@ offline   tests/test_css_braces.py
 offline   tests/test_gfphs.js   # szivattyús tározó: a példagép fizikája, a két elrendezés rajza (E15)
 offline   tests/test_gfoffshore.js   # tengeri szél: a példagép a közölt táblázathoz mérve, a kábelek és a billenés független számítása, a két alap rajza (E17)
 offline   tests/test_gfhvdc.js   # egyenáramú összeköttetés: veszteség, megfordítás, hullámalakok, a kábelek listája és a mért átvitel határai, a két átalakító rajza (E18)
+offline   tests/test_gfchp_tour.js   # kapcsolt termelés: gőzállapotok, hőmérleg három géppel, megtakarítás, hőtároló, szövegek, a három rajz (E20)
+offline   tests/test_chp_eu.py   # kapcsolt termelés országonként: az Eurostat-építő szabályai és a kész plants-chp.json (E20)
 offline   tests/test_gfsolartrack.js   # napkövető, kétoldalas napelem: a tábla szöge, visszabillenés, hátoldali fény, éves többlet a közölthöz mérve, a rajz (E19a)
 offline   tests/test_gfcsp.js   # naphőerőmű: napállás, hőmérleg, éves termelés a közölthöz mérve, sótömeg, a tükrök iránya, a két tükörmező rajza (E19)
 offline   tests/test_gfcaes.js   # sűrített levegős tározó: a példagép fizikája, a példanap, a két változat rajza (E16)

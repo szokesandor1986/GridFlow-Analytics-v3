@@ -237,3 +237,13 @@
 .tr-svg .gho{fill:none;stroke:var(--tr-ink2);stroke-width:1.2;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}.tr-svg :is([data-p="way"],[data-p="gho"],[data-p="drv"],[data-p="bnc"],[data-p="shd"]):not(.on) :is(text,.gho,.bn,.w,.ln){opacity:0}
 .tr-svg .air.sun.bn{stroke:#ffb86b;stroke-width:1.8;opacity:.95}
 .tr-svg .crv{fill:none;stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}.tr-svg .c-fix{stroke:#3f8fe8}.tr-svg .c-trk{stroke:#c98a12}.tr-svg .c-bif{stroke:#2aa48d}
+/* kapcsolt hő- és villamosenergia-termelés (gftour-chp.js, E20): három gép, távhővezeték-pár, hőtároló, P–Q ábra, tüzelőmérleg */
+.tr-svg :is(.ext-only,.eng-only),.tr-svg:is(.v-ext,.v-eng) .bp-only,.tr-svg.v-eng .stm-only{display:none}.tr-svg.v-ext .ext-only,.tr-svg.v-eng .eng-only{display:inline}
+.tr-svg .pip.gs{stroke:#3a6b52}.tr-svg .pip.ex{stroke:#5a4a44}.tr-svg .pip.wrm{stroke:#7a6440}.tr-svg .win{fill:#ffd9a8;fill-opacity:.5}.tr-svg .rad{stroke:#ff9f6b;stroke-width:1.1}
+.tr-svg .tk-h{fill:#e8743c;fill-opacity:.5}.tr-svg .tk-c{fill:#3f8fe8;fill-opacity:.3}.tr-svg .cyl{fill:#0e171d;stroke:var(--tr-wire);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.tr-svg .pst{animation:tr-pst .9s ease-in-out infinite alternate;animation-delay:calc(var(--ph,0) * -1.8s)}@keyframes tr-pst{from{transform:translateY(-6px)}to{transform:translateY(34px)}}
+.tr-svg .pst.still,.tr.paused .pst{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .pst{animation:none;transform:translateY(calc(var(--ph,0) * 60px - 6px))}}
+.tr-svg .un{fill:#1b262c;stroke:var(--tr-mut);stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .run .un{fill:#c98a12;stroke:#ffe0a3}
+.tr-svg .c-bp{stroke:#3f8fe8}.tr-svg .c-ext{stroke:#c98a12}.tr-svg .c-eng{stroke:#2aa48d}.tr-svg .crv.faint{opacity:.4;stroke-dasharray:5 5}.tr-svg .c-reg{fill:#c98a12;fill-opacity:.16;stroke:none}.tr-svg .gr{opacity:.28}
+.tr-svg .pq-d{fill:var(--tr-ink);stroke:var(--tr-bg);stroke-width:2;vector-effect:non-scaling-stroke}.tr-svg .q-e{fill:#c98a12}.tr-svg .q-q{fill:#c2452f}.tr-svg .q-l{fill:#55656c}
+.tr-svg.has-focus :is([data-p="pqd"],[data-p="bal"]):not(.on){opacity:0}

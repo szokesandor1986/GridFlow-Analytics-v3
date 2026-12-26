@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 mkdir -p dist
 # oldalak: a kilenc főoldal (scripts/build_pages.py) és a különálló modulok
 cp *.html dist/
-cp europe-geo.json hu-geo.json plants.json plants3.json dist/
+cp europe-geo.json hu-geo.json plants*.json dist/
 cp -r assets dist/assets
 cp -r adatelemzesek dist/                   # adatvezérelt elemzések (statikus HTML, az ábrák böngészőben rajzolódnak)
 cp history.json gas.json dist/ 2>/dev/null || true
