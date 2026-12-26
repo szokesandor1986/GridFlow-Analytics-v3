@@ -9,6 +9,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 |---|---|---|---|
 | 1 | Az E00 élesítése | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) a `main`-re | semmi, a mostani oldalt javítja |
 | 2 | Az E01a élesítése: az épülő új oldal előnézete a `/uj/` címen | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) a `main`-re | amíg nincs fent, az új oldal csak képernyőképeken látható |
+| 4 | 🔶 Az E03 látványterv elfogadása: [37-latvanyterv.md](37-latvanyterv.md) | PRLINK a gyűjtőágba | E08, E09, E10, E13 megjelenése |
 
 ## Állapot
 
@@ -17,7 +18,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E00 Két hiba | kész, a `main`-re jóváhagyásra vár; a gyűjtőágban benne van | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) |
 | E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
 | E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
-| E02 Többoldalas váz | kész | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
+| E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
+| E03 Látványterv | 🔶 kész, tulajdonosi elfogadásra vár | PRLINK |
 
 ## Napló
 
@@ -84,3 +86,14 @@ oldalankénti tartalomfájl adja, hogy a fejléc, a menü és a lábléc sehol n
   Figyelő doboz jelzéskor továbbra is ugrik egyet (korábbi tulajdonosi döntés), ezt az E11 rendezi.
 - A pull request első futása két hibát talált, mindkettő javítva, teszttel rögzítve: a Rendszerkép két hivatkozása puszta horgony
   volt; angol induláskor a lassan érkező nyelvi szkript előtt elkészült szöveg magyar maradt. Öt adatforrás-felirat angolul is megvan.
+
+### E03 – Látványterv (2026-12-26)
+
+**Terv:** (1) egy valódi nap kivonata a `data` ágból; (2) három működő mintaoldal, a mostani színekkel és rajzokkal; (3) kevés adatú ország is;
+(4) képernyőképek 1440, 390 és 320 px-en, sötétben és világosban; (5) mérés a 2. fejezet határaihoz.
+
+- **Kész:** [37-latvanyterv.md](37-latvanyterv.md), a mintaoldalak a `docs/latvanyterv/` mappában (nem kerülnek ki az éles oldalra).
+- Minden kép meg lett nézve. Javítva: kicsi térkép, azonos kék a vízenergián és a fogyasztáson, egymásra csúszó feliratok, eltűnő fejléc világosban.
+- A minta korlátai a 37-es leírásban: órás ár kilenc országra, határáramlás csak a magyar határokra.
+- Az `europe-geo.json` vetülete nem volt leírva; az ismert határokra illesztve területtartó azimutális (55° é. sz., 14° k. h.), 0,6 képpont középső eltéréssel.
+  Az E09 és az E13 ezt használhatja az erőművek elhelyezéséhez.

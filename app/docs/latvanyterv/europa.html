@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="hu" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<script>var t=new URLSearchParams(location.search).get("t");if(t)document.documentElement.dataset.theme=t==="light"?"light":"dark";</script>
+<link rel="stylesheet" href="../../assets/gf.css"><link rel="stylesheet" href="../../assets/gfspa.css"><link rel="stylesheet" href="../../assets/gfv3.css"><link rel="stylesheet" href="../../assets/gfpages.css">
+<title>Látványterv: Európa (főoldal)</title><link rel="stylesheet" href="terv.css">
+</head>
+<body class="terv home" data-menu="0">
+<main>
+<div class="hero">
+  <div class="top"><div><p class="when">2026. december 24., 20:00</p><h1>Európa most</h1></div>
+    <form class="find" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L22 22"/></svg><input list="cl" placeholder="Ország keresése" aria-label="Ország keresése"><datalist id="cl"></datalist></form></div>
+  <div class="eu"><div class="mapbox" id="map"></div><dl class="nums" id="nums"></dl></div>
+  <div class="bar"><div class="seg" role="group" aria-label="Térképréteg"><button type="button" data-l="price">Ár</button><button type="button" data-l="flow">Áramlás</button><button type="button" data-l="gen">Termelés</button><button type="button" data-l="co2">CO₂</button><button type="button" data-l="plants">Erőművek</button></div>
+    <div class="play"><button type="button" aria-label="A nap lejátszása">▶</button><input type="range" min="0" max="23" step="1" aria-label="Óra"><output></output></div></div>
+  <div class="under"><p class="hint"><b id="what" style="color:var(--ink);font-weight:600"></b> <span id="src"></span></p><div class="scale" id="scale"></div></div>
+</div>
+<section><h2>Mi a különös ma?</h2><ul class="odd" id="odd"></ul></section>
+<section><div class="go">
+  <a href="orszag.html?z=HU"><span class="k">Magyarország, 20:00</span><span class="t" id="hut"></span><div class="pic" style="display:block"><div class="split"><span>Fogyasztás</span><b id="hul"></b></div><div class="mixbar" id="hub" role="img" aria-label="A fogyasztás forrása"></div><div class="split" style="margin:-2px 0 16px"><span>hazai termelés</span><span>nettó import (számított)</span></div><div class="split"><span>A hazai termelés forrásai</span></div><div id="hum"></div></div><p class="f" id="huf"></p></a>
+  <a href="technologia.html"><span class="k">A nap technológiája</span><span class="t">Hogyan működik az atomerőmű?</span><div class="pic" id="iso"></div><p class="f">Térhatású rajz és nyolc lépés a hasadástól a hálózatig.</p></a>
+  <a href="#"><span class="k">Friss elemzés</span><span class="t">A villamos energia ára Európában</span><div class="pic" id="spark"></div><p class="f">Zónánkénti átlagár, 2026. december 1–23.</p></a>
+</div></section>
+<p class="foot">Forrás: ENTSO-E Transparency Platform. Erőművek: powerplantmatching (CC BY 4.0). A hiányzó adat sraffozva látszik, nem nullaként.</p>
+</main>
+<script src="adat.js"></script><script src="terkep.js"></script><script src="../../assets/gfiso-core.js"></script><script src="../../assets/gfiso-motion.js"></script><script src="../../assets/gfiso-pwr.js"></script><script src="terv.js"></script>
+<script>
+var T=Terv,$=T.$,nf=T.nf;T.chrome();T.europe($("#map"));T.odd($("#odd"));
+$("#cl").innerHTML=Object.keys(T.D.zones).map(function(z){return '<option value="'+T.name(z)+'">';}).join("");
+$("#find").onsubmit=function(e){e.preventDefault();var v=$("input",this).value,z=Object.keys(T.D.zones).find(function(k){return T.name(k).toLowerCase()===v.toLowerCase();});if(z)location.href="orszag.html?z="+z;};$("#find input").onchange=function(){$("#find").requestSubmit();};
+var H=T.D.zones.HU,h=T.HOUR,g=H.gen[h];$("#hut").textContent="A fogyasztás "+nf(100*g/H.load[h])+" %-át termelte meg az ország";T.mixbar($("#hum"),"HU",h);
+$("#hul").textContent=nf(H.load[h])+" MW";$("#hub").innerHTML='<i style="flex:'+g+' 1 0;background:var(--ink2)"></i><i style="flex:'+(H.load[h]-g)+' 1 0;background:var(--muted);opacity:.55"></i>';
+$("#huf").textContent="Másnapi ár: "+nf(H.price[h])+" €/MWh, a termelés CO₂-intenzitása: "+nf(H.co2[h])+" g/kWh.";
+var I=window.GFIsoPWR;$("#iso").innerHTML='<svg viewBox="'+I.viewBox()+'" aria-hidden="true">'+I.scene(false)+"</svg>";
+(function(){var P=T.price,pick=["RO","HU","AT","CZ","DE_LU","FR","ES","FI"],s=pick.map(function(z,i){var y=8+i*22,w=178*P[z]/320;return '<text x="94" y="'+(y+11)+'" text-anchor="end" font-size="12.5" fill="var(--ink2)">'+(z==="DE_LU"?"Németország":T.name(z))+'</text><rect x="102" y="'+y+'" width="'+w+'" height="13" rx="3" fill="'+(z==="HU"?"var(--c2)":"var(--muted)")+'"/><text x="'+(108+w)+'" y="'+(y+11)+'" font-size="12.5" font-weight="600" fill="var(--ink)">'+nf(P[z])+"</text>";}).join("");$("#spark").innerHTML='<svg viewBox="0 0 320 184" role="img" aria-label="Átlagárak">'+s+"</svg>";})();
+</script>
+</body></html>
