@@ -19,6 +19,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E00 Két hiba | kész, a `main`-re jóváhagyásra vár; a gyűjtőágban benne van | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) |
 | E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
 | E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
+| E02 Többoldalas váz | kész | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
+| E04 Európai erőműlista | kész; 16 nem igazolt pont a jelentésben | – |
 | E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
 | E06 Eurostat-gyűjtő | kész; az ütemezett indítás jóváhagyásra vár | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
 | E05 Tárolás külön mezőben | kész; az élő bekapcsolása jóváhagyásra vár | – |
@@ -90,6 +92,29 @@ oldalankénti tartalomfájl adja, hogy a fejléc, a menü és a lábléc sehol n
   volt; angol induláskor a lassan érkező nyelvi szkript előtt elkészült szöveg magyar maradt. Öt adatforrás-felirat angolul is megvan.
 - **Utólagos javítás (2026-12-26):** a `#nowMapBox` hivatkozás néha a doboz fölé ugrott. A dobozt a kód teszi ki, így a lap első ugrásakor még nincs meg.
   Most a lap megvárja és a helyén tartja, de ha az olvasó közben görget, nem rántja vissza. Teszt: `test_oldalak_browser.py`.
+
+### E04 – Európai erőműlista (2026-12-25)
+
+**Terv:** (1) a forrásfájl egy rögzített változatából dolgozunk, ellenőrzőösszeggel; (2) ami általános hiba, azt szabály javítja; (3) ami egyedi, az a
+`plants-eu-fixes.json`-ba kerül, indoklással és forrással; (4) minden kihagyott, összevont és nem igazolt tétel egy jelentésbe kerül; (5) teszt egy kis,
+valódi mintán és a kész fájlon; (6) országonkénti összevetés az Eurostattal.
+
+- **Kész:** `plants-eu.json`: 1821 erőmű 35 országból, 236 KB. A részletek: [36-europai-eromulista.md](36-europai-eromulista.md).
+- **A nyers fájlban a koncepcióban leírtnál több hiba volt:**
+  - A lezárási év nem megbízható: egyetlen blokk leállása az egész erőművet lezártnak mutatja (Opole, Turów, Koszovó). 17 erőművet hoztunk vissza, ebből három tartalékban áll.
+  - A már leállított blokkok teljesítménye sokszor benne maradt (Neurath 4211 helyett 2120 MW).
+  - Vízerőműveknél az 1970-es indulási év a hiány jele; nálunk ilyenkor nincs évszám.
+  - Az észt olajpala-erőművek teljesen hiányoztak.
+  - A német tengeri szélparkok toronyként szerepeltek; parkonként összevontuk őket.
+  - Öt nagy szélpark és egy gázerőmű még csak részben üzemel; ezek jelölést kaptak.
+- **Kihagytuk** azt a 30 tételt, amely csak a JRC tárolóleltárából ismert, mert annak a felhasználási joga tisztázatlan.
+- **Összevetés az Eurostattal** (rögzített kapacitásadat: `data-src/eurostat-kapacitas.json`): csoportonként atom, tüzelőanyag, víz, szél és nap, az
+  utolsó közölt évben. Az eltérések okkal együtt a jelentésben vannak; ahol nem találtuk az okot, ott „nem tisztázott” áll (Norvégia, Szerbia, részben Dánia és Szlovákia).
+  Svájcról, Nagy-Britanniáról, Ukrajnáról és Koszovóról nincs Eurostat-kapacitás.
+- **Az összevetés hét hibát talált a listában, mind javítva, forrással:** két még épülő szélpark (Albánia, Észak-Macedónia), egy 2020-ban bezárt ír
+  tőzegerőmű, a leállított fiumei erőmű, a šoštanji bezárt blokkok, a még próbaüzemi Mochovce 4, és Moneypoint, amely ma már csak tartalék.
+- Az atomerőművek teljesítménye a listában bruttó, az Eurostaté nettó; ez magyarázza a francia és a finn többletet.
+- **Nyitva:** 16 pont, amit nem tudtunk igazolni, a jelentésben név szerint.
 
 ### E06 – Eurostat villamosenergia-gyűjtő (2026-12-26)
 
