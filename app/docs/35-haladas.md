@@ -338,8 +338,11 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
   A nyers választ innen nem tudtam megnézni, mert ahhoz kulcs kell.
 - **Szabály:** ahol a tárolt napokban volt legalább 100 MW naptermelés, ott egy napsütéses órát (5 foknál magasabb napállás) is tartalmazó nullasor nappali órái hiánynak számítanak. Az éjszakai nulla marad.
   Ahol a sor végig nulla (most Írország), ott az ország nem közöl naptermelést, ezért nem mutatjuk.
+- **Második eset:** Montenegróban a szén- és a vízerőművek adata ugyanabban az órában, december 25-én éjfélkor esett 200, illetve 295 MW-ról pontosan nullára. Szabály: ha legalább két erőműfajta egyszerre,
+  legalább 100 MW-ról esik nullára, az hiány, amíg a nullasor tart. Ez Írországban is kilenc órát kiszűrt,
+  ahol például a gáz 1990, a szél 2866 MW-ról egyetlen órára nullára ugrott. Egyetlen fajta leállása (például a horvát szénerőmű) valódi nulla marad.
 - **Eredmény:** a kétes órákban Németország vonalkázott, a termelése, a nap- és szélaránya és a CO₂-értéke „nincs adat”, az európai összegből névvel hiányzik. A hiányzók közül a legnagyobb áll elöl.
   A magyarázat az országoldalon és az Európa egy napja oldalon is olvasható.
-- **Tesztek:** `test_gfeuropa.js` (+8), `test_egynap_browser.py` (+3), `test_orszag_browser.py` (+3). A demóadatban egyetlen sor sem kétes.
+- **Tesztek:** `test_gfeuropa.js` (+11), `test_egynap_browser.py` (+3), `test_orszag_browser.py` (+3). A demóadatban egyetlen sor sem kétes.
 - **Marad:** ha a hamis nulla nyolc napnál tovább tart, a tárolt napokban már nem lesz összehasonlítási alap, és az ország „nem közöl naptermelést” állapotba kerül. A mostani (nem `/uj/`) oldal és az archívum
   a hamis nullát tartalmazza; ezek javítása a `main`-t és a gyűjtőt érinti, ezért döntésre vár.

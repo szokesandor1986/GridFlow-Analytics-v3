@@ -107,6 +107,10 @@ check(G.model(null, E, null).now >= 0 && G.gen(G.model(null, E, null), "DE_LU", 
   check(!d.g.IE.solar && G.gen(d, "IE", 59) === 1000 && d.odd.IE.none, "ahol minden óra nulla, ott az ország nem közöl naptermelést");
   check(d.g.BA.solar[11] === 0 && !d.odd.BA && !d.odd.FR && !d.odd.FI, "kis erőműparknál és hibátlan sornál nincs beavatkozás");
   check(/0 MW-nak közli/.test(G.doubtNote(d, ["DE_LU"], 59, 59, false)) && /not credible/.test(G.doubtNote(d, ["DE_LU"], 59, 59, true)) && G.doubtNote(d, ["DE_LU"], 0, 23, false) === "" && /Németország/.test(G.doubtNote(d, ["DE_LU", "FR"], 59, 59, false)), "magyarázat két nyelven, csak az érintett órákra");
+  const two = { hourly_ts: ts, zones: { ME: { generation: { coal: wind.map((v, k) => (k < 48 ? 200 : 0)), hydro: wind.map((v, k) => (k < 48 || k > 80 ? 300 : 0)), wind } }, HR: { generation: { coal: wind.map((v, k) => (k < 48 ? 200 : 0)), hydro: wind } } } }, w = G.model(two, null, null);
+  check(w.g.ME.coal[48] === null && w.g.ME.hydro[80] === null && w.g.ME.hydro[81] === 300 && G.gen(w, "ME", 60) === null && G.gen(w, "ME", 47) === 1500, "ha két erőműfajta ugyanabban az órában esik nullára, az hiány");
+  check(w.g.HR.coal[60] === 0 && G.gen(w, "HR", 60) === 1000 && !w.odd.HR, "egyetlen erőműfajta leállása valódi nulla marad");
+  check(/több erőműfajtára/.test(G.doubtNote(w, ["ME"], 50, 60, false)) && G.doubtNote(w, ["ME"], 0, 20, false) === "", "ennek is van magyarázata");
   const J = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "demo-" + f), "utf8")), demo = G.model(J("countries.json"), J("europe.json"), J("engineer.json")); check(Object.keys(demo.odd).length === 0, "a demóadatban nincs kétes sor");
 }
 check(G.model(null, null, null).now === -1, "adat nélkül nincs „most”");

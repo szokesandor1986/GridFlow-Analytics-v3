@@ -71,12 +71,22 @@
     return out;
   }
 
+  /** Ha legalább két erőműfajta ugyanabban az órában legalább 100 MW-ról pontosan 0-ra esik, az nem leállás, hanem adathiba: amíg a sor nulla, hiánynak számít. */
+  function drops(m, z, g) {
+    const F = Object.keys(g).filter((f) => f !== "solar");
+    for (let i = 1; i < m.ts.length; i++) {
+      const hit = F.filter((f) => g[f][i] === 0 && g[f][i - 1] >= FLEET); if (hit.length < 2) continue;
+      hit.forEach((f) => { const a = g[f] = g[f].slice(); for (let k = i; k < a.length && a[k] === 0; k++) { a[k] = null; const o = m.odd[z] = m.odd[z] || {}; (o.drop = o.drop || {})[k] = 1; } });
+    }
+  }
   /** Magyarázat a kihagyott nullákhoz egy vagy több országra, a [from, to] órákra; ha nincs ilyen, üres. */
   function doubtNote(m, zones, from, to, en) {
-    const hit = (z) => m.odd[z] && m.odd[z].at && Object.keys(m.odd[z].at).some((i) => i >= from && i <= to), some = zones.filter(hit), none = zones.filter((z) => m.odd[z] && m.odd[z].none);
+    const at = (z, k) => m.odd[z] && m.odd[z][k] && Object.keys(m.odd[z][k]).some((i) => i >= from && i <= to), hit = (z) => at(z, "at"), some = zones.filter(hit), none = zones.filter((z) => m.odd[z] && m.odd[z].none);
     if (some.length) return en ? "The source reports 0 MW of solar output even in daylight" + (zones.length > 1 ? " for " + some.map((z) => name(z, en)).join(", ") : "") + ". That is not credible, so it counts as missing."
       : "A forrás " + (zones.length > 1 ? some.map((z) => name(z, en)).join(", ") + " naptermelését" : "a naptermelést") + " nappalra is 0 MW-nak közli. Ez nem hihető, ezért hiánynak számít.";
-    return none.length && zones.length === 1 ? (en ? "The source reports 0 MW of solar output for every hour, so it is not shown." : "A forrás a naptermelést minden órára 0 MW-nak közli, ezért nem mutatjuk.") : "";
+    if (zones.length > 1) return "";
+    return [at(zones[0], "drop") && (en ? "The source reports 0 MW for several plant types at once. That is not credible, so it counts as missing." : "A forrás egyszerre több erőműfajtára is 0 MW-ot közöl. Ez nem hihető, ezért hiánynak számít."),
+      none.length && (en ? "The source reports 0 MW of solar output for every hour, so it is not shown." : "A forrás a naptermelést minden órára 0 MW-nak közli, ezért nem mutatjuk.")].filter(Boolean).join(" ");
   }
 
   // ================================================================ adatmodell: minden sor ugyanarra az órasorra igazítva
@@ -96,6 +106,7 @@
         g[f] = f === "solar" || f === "wind" ? a.map((v) => (num(v) ? Math.max(0, v) : null)) : a;       // az éjszakai önfogyasztás nem termelés
         if (f === "solar" && !(g[f] = doubt(m, z, g[f]))) delete g[f];
       });
+      drops(m, z, g);
       if (Object.keys(g).length) m.g[z] = g;
       const l = load && align(ts, src, load.actual); if (l && l.some(num)) m.l[z] = l;
     };
