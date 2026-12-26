@@ -388,8 +388,8 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - A sémarajzon a feliratok a rajz fölé kerültek, így nem takarja el őket egy később rajzolt elem. A számmal kezdődő adatok (például 0,69 kV) ott elmaradnak, a vezetett nézetben megvannak.
 - A kamera mozgása alatt a feliratok kis kijelzőn nem látszanak, a megérkezéskor jelennek meg.
 - A szivattyús tározó jelenete eddig kisebb alapbetűvel készült, mint a többi; most azonos.
-- A motor közös a forgó tömeg animációjával is, ezért az is megkapta.
-- Teszt: `tests/test_felirat_browser.py` (új): 8 technológia, 390, 320 és 1440 px, a sémarajz, minden lépés, a csúszka két vége, elforgatott telefon.
+- A motor közös a forgó tömeg animációjával, ezért az is megkapta. Ott a választógomb mobilon rálógott a rajzra; most fölötte áll.
+- Teszt: `tests/test_felirat_browser.py` (új): 8 technológia és a forgó tömeg, 390, 320 és 1440 px, a sémarajz, minden lépés, a csúszka két vége, elforgatott telefon.
 ### E05b – A tározógyűjtés élesítése (2026-12-26)
 
 **Terv:** a jóváhagyott kapcsoló a `main`-re; utána a `main` vissza a gyűjtőágba, hogy a két ág gyűjtője azonos legyen.

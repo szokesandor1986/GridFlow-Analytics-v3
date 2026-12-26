@@ -166,7 +166,8 @@
 .tr-svg .air.stm{stroke:#e9f1ee}
 @media (prefers-reduced-motion:reduce){.tr-svg .kin,.tr-svg .sup{animation:none}.tr-svg:is(.s4,.s5,.s6,.s7) .needle{animation:none;transform:rotate(var(--fa,0deg))}}
 
-@media (max-width:820px){.tr:not(.tr-overview) .tr-main{padding-top:48px}}
+/* a választógomb mobilon a rajz fölött áll, nem rajta: hosszabb felirattal két sorba törhet */
+@media (max-width:820px){.tr-seg{position:static;transform:none;width:fit-content;max-width:calc(100% - 16px);margin:8px 8px 8px auto}.tr:not(.tr-overview) .tr-main{padding-top:1px}}
 
 /* szivattyús tározó (gftour-phs.js): két elrendezés, az üzemállapot szerinti áramlás */
 .tr-svg .tn-only,.tr-svg .ar,.tr-svg .lv{display:none}
