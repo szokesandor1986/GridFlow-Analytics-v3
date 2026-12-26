@@ -155,6 +155,24 @@
     return b > 0 ? a / b : null;
   }
   const price = (m, z, i) => (m.price[z] && num(m.price[z][i]) ? m.price[z][i] : null);
+  /** Szivattyús tározók (storage.json) a modell óráihoz igazítva: m.sto[z] = { gen, pump }; mindkettő ≥ 0, a hiányzó óra null, a nem közölt irány maga null. */
+  function addStorage(m, S) {
+    m.sto = {};
+    Object.keys(S && S.zones || {}).forEach((z) => { const o = {}; ["gen", "pump"].forEach((k) => { const a = align(m.ts, S.hourly_ts, S.zones[z][k]); o[k] = a && a.some(num) ? a : null; }); if (o.gen || o.pump) m.sto[z] = o; });
+    return m;
+  }
+  /** Egy ország szivattyús tározói egy órában: { gen, pump } (null: abban az órában nem közölt irány); null, ha az ország egyáltalán nem közöl ilyen adatot. */
+  function store(m, z, i) {
+    const S = m && m.sto || {}, list = S[z] ? [z] : (SPLIT[z] || []).filter((p) => S[p]); if (!list.length) return null;
+    const sum = (k) => { const h = list.filter((p) => S[p][k]); if (!h.length) return null; let s = 0; for (const p of h) { if (!num(S[p][k][i])) return null; s += S[p][k][i]; } return s; };
+    return { gen: sum("gen"), pump: sum("pump") };
+  }
+  /** Van, aki egy órára csak az egyik irányt közli: azt, amerre a tározó épp dolgozik (2026-ban Szlovákia, Belgium, Norvégia és az olasz zónák).
+      Ott a másik irány hiánya a közlés módja, nem kimaradt óra; nullának ettől még nem vesszük. */
+  function oneWay(m, z) {
+    const S = m && m.sto || {}, list = S[z] ? [z] : (SPLIT[z] || []).filter((p) => S[p]);
+    return list.some((p) => { const g = S[p].gen, u = S[p].pump; if (!g || !u) return false; let one = 0, any = 0; g.forEach((v, i) => { const a = num(v), b = num(u[i]); if (a || b) any++; if (a !== b) one++; }); return any > 0 && one >= any / 2; });
+  }
   /** Az alak értéke; ha az árzónára nincs termelési adat, de az országra van, az ország értéke áll ott. */
   const of = (fn, m, z, i) => { const v = fn(m, z, i); return v == null && PARENT[z] && fn !== price ? fn(m, PARENT[z], i) : v; };
 
@@ -314,7 +332,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame };
+  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, addStorage, store, oneWay };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
@@ -342,6 +360,7 @@
     { id: "nuclear", js: "gfiso-pwr.js", g: "GFIsoPWR", t: ["Hogyan működik az atomerőmű?", "How does a nuclear plant work?"], f: ["Térhatású rajz, a hasadástól a hálózatig.", "A 3D drawing, from fission to the grid."] },
     { id: "ccgt", js: "gfiso-ccgt.js", g: "GFIsoCCGT", t: ["Hogyan működik a kombinált ciklusú gázerőmű?", "How does a combined-cycle gas plant work?"], f: ["Egy gázturbina és egy gőzturbina ugyanabból a tüzelőanyagból.", "A gas turbine and a steam turbine from the same fuel."] },
     { id: "hydro", js: "gfiso-hydro.js", g: "GFIsoHydro", t: ["Hogyan működik a vízerőmű?", "How does a hydropower plant work?"], f: ["A víz útja a duzzasztótól a turbináig.", "The path of water from the dam to the turbine."] },
+    { id: "phs", js: "gfiso-phs.js", g: "GFIsoPHS", t: ["Hogyan tárol energiát a hegyre emelt víz?", "How does water lifted up a mountain store energy?"], f: ["Két medence, köztük egy gép, amely termelni és szivattyúzni is tud.", "Two reservoirs with a machine between them that can both generate and pump."] },
     { id: "wind", js: "gfiso-wind.js", g: "GFIsoWind", t: ["Hogyan működik a szélerőmű?", "How does a wind turbine work?"], f: ["Mi van a gondolában, és mit csinál.", "What is inside the nacelle and what it does."] },
     { id: "solar", js: "gfiso-solar.js", g: "GFIsoSolar", t: ["Hogyan működik a naperőmű?", "How does a solar plant work?"], f: ["A cellától az inverteren át a hálózatig.", "From the cell through the inverter to the grid."] },
     { id: "battery", js: "gfiso-bess.js", g: "GFIsoBESS", t: ["Hogyan működik az akkumulátoros tároló?", "How does battery storage work?"], f: ["Töltés és kisütés, konténerről konténerre.", "Charging and discharging, container by container."] }

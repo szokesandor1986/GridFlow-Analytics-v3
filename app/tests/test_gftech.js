@@ -7,7 +7,7 @@ const T = require("../assets/gftech.js"), read = (f) => JSON.parse(fs.readFileSy
 const EU = read("plants-eu.json"), HU = read("plants3.json"), types = Object.keys(EU.types);
 
 console.log("[leírások]");
-ok(T.TECHS.length === 7 && T.TECHS.map((x) => x.id).join() === "nuclear,ccgt,hydro,wind,solar,battery,sub", "hét technológia, a rajzokkal azonos kóddal");
+ok(T.TECHS.length === 8 && T.TECHS.map((x) => x.id).join() === "nuclear,ccgt,hydro,phs,wind,solar,battery,sub", "nyolc technológia, a rajzokkal azonos kóddal");
 for (const x of T.TECHS) {
   const both = [x.t, x.s, x.q, x.lead, ...x.pro, ...x.con, ...x.nums.flatMap((k) => [k[0], k[3]])];
   ok(both.every((p) => Array.isArray(p) && p.length === 2 && p[0] && p[1]), x.id + ": minden szöveg magyarul és angolul");
@@ -25,10 +25,11 @@ for (const x of T.TECHS) {
 
 console.log("[a számok és az animációk számítói]");
 globalThis.GFTour = undefined; const Tour = require("../assets/gftour.js");
-["hydro", "ccgt", "nuclear", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
+["hydro", "phs", "ccgt", "nuclear", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
 const doc = fs.readFileSync(path.join(ROOT, "docs/40-technologia-adatok.md"), "utf8"), val = (id, i) => [].concat(T.byId(id).nums[i][1])[0];
 ok(Math.round(1485 * 0.34) === +val("nuclear", 0) && val("nuclear", 1) === "34", "atomerőmű: 1485 MW hő × 34 % = 505 MW");
 ok((1000 * 9.81 * 110 * 9 * 0.9 / 1e6).toFixed(1).replace(".", ",") === val("hydro", 0), "vízerőmű: ρ·g·Q·H·η = 8,7 MW");
+ok((1000 * 9.81 * 100 * 400 * 0.9 / 1e6).toFixed(0) === val("phs", 0) && 100 * 0.9 * 0.88 > 70 && 100 * 0.9 * 0.88 < 80, "szivattyús tározó: 353 MW, és a példagép 79,2 %-os körhatásfoka a forrás 70–80 %-os sávjában van");
 { const P = 40 * 0.95, L = 0.025 + 0.15; ok((100 * P / (P + L)).toFixed(1).replace(".", ",") === val("sub", 1), "transzformátor: 38 MW / (38 MW + 0,175 MW) = 99,5 %"); }
 for (const [f, re] of [["gftour-nuclear.js", /1485/], ["gftour-hydro.js", /110/], ["gftour-battery.js", /20/]]) ok(re.test(fs.readFileSync(path.join(ROOT, "assets", f), "utf8")), f + ": a példagép adata a kódban");
 for (const x of T.TECHS) for (const k of x.nums) { const v = Array.isArray(k[1]) ? k[1][0] : k[1]; ok(doc.includes(v), x.id + ": a „" + v + "” levezetése a docs/40-ben"); }

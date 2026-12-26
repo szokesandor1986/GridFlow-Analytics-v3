@@ -12,7 +12,7 @@
   T.nf = nf; T.tr = tr; T.esc = esc; T.clamp = clamp;
 
   // ---------------------------------------------------------------- a jelenetek nyilvántartása
-  // Egy jelenet: { id, camBase, cam:{név:[x,y,w,h]}, svg(), steps(st), variants?, variantsLabel?{hu,en}, param, insets?, apply(st, ctx), aria(), src() }
+  // Egy jelenet: { id, camBase, cam:{név:[x,y,w,h]}, svg(), steps(st) [egy lépés set mezője a csúszka ajánlott értéke], variants?, variantsLabel?{hu,en}, param, insets?, apply(st, ctx), aria(), src() }
   var SC = T.scenes = T.scenes || {};
   T.register = function (id, def) { def.id = id; SC[id] = def; return def; };
   T.has = function (id) { return !!SC[id]; };
@@ -260,7 +260,8 @@
       (sc.insets || []).forEach(function (o) { var el = host.querySelector('[data-inset="' + o.id + '"]'); if (el) el.classList.toggle("on", cur.inset === o.id); });
       flyTo(sc.cam[cur.cam], instant);
     }
-    function go(i) { st.i = ((i % n) + n) % n; render(); }
+    // set: a lépés a saját mondanivalójához állítja a csúszkát (pl. szivattyúzás); a néző utána szabadon mozgathatja
+    function go(i) { st.i = ((i % n) + n) % n; var to = sc.steps(st)[st.i].set; if (to != null && to !== st.v) { st.v = to; physics(); insetsUpdate(false); } render(); }
     function build() {
       cancelAnimationFrame(raf);
       var P = sc.param, S0 = sc.steps(st), k;
@@ -285,7 +286,7 @@
       $("next").addEventListener("click", function () { go(st.i + 1); });
       dots.addEventListener("click", function (e) { var d = e.target.closest(".tr-dot"); if (d) go(+d.dataset.i); });
       $("v").addEventListener("input", function (e) { st.v = +e.target.value; physics(); $("calc").innerHTML = sc.steps(st)[st.i].calc; insetsUpdate(false); });
-      host.querySelectorAll(".tr-seg button").forEach(function (bt) { bt.addEventListener("click", function () { st.variant = bt.dataset.d; host.querySelectorAll(".tr-seg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === bt)); }); render(); physics(); }); });
+      host.querySelectorAll(".tr-seg button").forEach(function (bt) { bt.addEventListener("click", function () { st.variant = bt.dataset.d; host.querySelectorAll(".tr-seg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === bt)); }); render(); physics(); insetsUpdate(false); }); });
       pb.addEventListener("click", function () { st.paused = !st.paused; root_.classList.toggle("paused", st.paused); pbLabel(); physics(); });
       root_.addEventListener("keydown", function (e) { if (e.target.matches("input")) return; if (e.key === "ArrowRight") { go(st.i + 1); e.preventDefault(); } if (e.key === "ArrowLeft") { go(st.i - 1); e.preventDefault(); } });
       insetsUpdate(true); physics(); render(true);

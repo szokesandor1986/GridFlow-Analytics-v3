@@ -5,6 +5,7 @@
     ["ccgt", "Kombinált ciklusú gázturbinás erőmű", "Combined-cycle gas turbine power plant", "GFIsoCCGT"],
     ["nuclear", "Nyomottvizes atomerőmű", "Pressurised water reactor", "GFIsoPWR"],
     ["hydro", "Vízerőmű", "Hydropower plant", "GFIsoHydro"],
+    ["phs", "Szivattyús tározó", "Pumped-storage plant", "GFIsoPHS"],
     ["wind", "Szélerőmű", "Wind turbine", "GFIsoWind"],
     ["solar", "Naperőmű", "Solar power plant", "GFIsoSolar"],
     ["sub", "Alállomás", "Substation", "GFIsoSubstation"],
@@ -12,7 +13,7 @@
   ];
   // Rövid gombfeliratok a típusváltó gombsorhoz (a hosszú név a rajz címe marad).
   const shortLabel = {
-    ccgt: ["Gázerőmű", "Gas plant"], nuclear: ["Atomerőmű", "Nuclear"], hydro: ["Vízerőmű", "Hydro"], wind: ["Szélerőmű", "Wind"],
+    ccgt: ["Gázerőmű", "Gas plant"], nuclear: ["Atomerőmű", "Nuclear"], hydro: ["Vízerőmű", "Hydro"], phs: ["Szivattyús tározó", "Pumped storage"], wind: ["Szélerőmű", "Wind"],
     solar: ["Naperőmű", "Solar"], sub: ["Alállomás", "Substation"], battery: ["Tároló", "Storage"],
   };
   function mount(host) {
@@ -24,7 +25,7 @@
     const known = (id) => types.some((t) => t[0] === id), outer = host.dataset.types ? document.querySelector(host.dataset.types) : null;
     const asked = outer && new URLSearchParams(location.search).get("t");
     let selected = known(asked) ? asked : known(host.dataset.tech) ? host.dataset.tech : "ccgt", cleanup = null;
-    const TOUR = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", wind: "wind", solar: "solar", sub: "substation", battery: "battery" };
+    const TOUR = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", phs: "phs", wind: "wind", solar: "solar", sub: "substation", battery: "battery" };
     const hasScene = (id) => !!window.GFTour?.has?.(TOUR[id]);
     const tourStates = {};
     let view = ["schematic", "tour", "iso"].includes(host.dataset.view) ? host.dataset.view : "schematic";
@@ -34,8 +35,8 @@
       ["iso", "3D animáció", "3D animation"],
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
-    const defaults={ccgt:"2",nuclear:"1",hydro:"3",wind:"2",solar:"1",sub:"5",battery:"1"};
-    const states=Object.fromEntries(types.map(([id])=>[id,{view:"spatial",part:defaults[id],animate:true,direction:"discharge",param:50}]));
+    const defaults={ccgt:"2",nuclear:"1",hydro:"3",phs:"3",wind:"2",solar:"1",sub:"5",battery:"1"};
+    const states=Object.fromEntries(types.map(([id])=>[id,{view:"spatial",part:defaults[id],animate:true,direction:"discharge",param:50,set:"rev",mode:"turbine"}]));
     function render() {
       cleanup?.();cleanup=null;
       section.replaceChildren();
@@ -113,11 +114,42 @@
         if(typeof dispose==="function")cleanup=dispose;
       } else {
         const animated=state.view==="spatial"&&!!window.GFIsoMotion;
-        window[type[3]]?.mount(spatial,{...options,animated});
+        if(selected==="phs")section.insertBefore(choices(state),spatial);
+        window[type[3]]?.mount(spatial,{...options,animated,set:state.set,mode:state.mode});
         if(animated)cleanup=window.GFIsoMotion.attach(spatial.firstElementChild,{...options,tech:selected,battery:selected==="battery",direction:state.direction,onDirectionChange:id=>{state.direction=id;}});
       }
       if(state.view==="spatial")window.GFIsoMotion?.parameter(spatial.firstElementChild,selected,{value:state.param,onChange:v=>{state.param=v;}});
       if (selected === "solar" && window.GFSolarDay) window.GFSolarDay.mount(section);   // a nap menete: animált visszajátszás
+    }
+    // Szivattyús tározó: a két gépelrendezés és az üzemmód választója; a hidraulikus rövidzár csak a háromgépes elrendezésben lehetséges.
+    function choices(state) {
+      const box = document.createElement("div"), tern = state.set === "tern";
+      box.className = "gf-eng-bar gf-eng-choice";
+      const group = (key, label, list) => {
+        const g = document.createElement("span");
+        g.className = "gf-eng-view";
+        g.setAttribute("role", "group");
+        g.setAttribute("aria-label", label);
+        for (const [id, hu, en] of list) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "ex-chip";
+          b.dataset[key] = id;
+          b.textContent = tr(hu, en);
+          b.setAttribute("aria-pressed", String(state[key] === id));
+          b.onclick = () => {
+            state[key] = id;
+            if (state.set !== "tern" && state.mode === "short") state.mode = "pump";
+            render();
+            section.querySelector('button[data-' + key + '="' + id + '"]').focus({ preventScroll: true });
+          };
+          g.append(b);
+        }
+        box.append(g);
+      };
+      group("set", tr("Gépelrendezés", "Machine arrangement"), [["rev", "Reverzibilis gép", "Reversible machine"], ["tern", "Háromgépes", "Three-machine"]]);
+      group("mode", tr("Üzemmód", "Operating mode"), [["turbine", "Termel", "Generating"], ["pump", "Szivattyúz", "Pumping"]].concat(tern ? [["short", "Mindkettő egyszerre", "Both at once"]] : []));
+      return box;
     }
     function pick(id) { if (known(id) && id !== selected) { selected = id; render(); } }
     host.gfPick = pick;

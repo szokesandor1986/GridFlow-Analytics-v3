@@ -9,8 +9,8 @@ from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "ccgt", "nuclear", "solar", "sub", "battery"]
-ALL = ["ccgt", "nuclear", "hydro", "wind", "solar", "sub", "battery"]
+WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery"]
+ALL = ["ccgt", "nuclear", "hydro", "phs", "wind", "solar", "sub", "battery"]
 ACC = "áéíóöőúüű"
 
 
@@ -76,7 +76,8 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mx)
     assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ",")), tr.locator('[data-k="vv"]').inner_text()
     assert tr.locator('[data-k="calc"]').inner_text() != before, (tech, "a csúszka nem változtat a számoláson")
-    rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mn)
+    # a szivattyús tározó csúszkája többlettől hiányig tart: ott a nulla (egyensúly) az álló gép
+    rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", "0" if tech == "phs" else mn)
     assert "áll" in tr.locator('[data-k="calc"]').inner_text(), (tech, "legkisebb állásnál nem áll a gép", tr.locator('[data-k="calc"]').inner_text())
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", rng.get_attribute("value") or "70")
     # akkumulátoros tároló: a töltés / kisütés váltó (két gomb, hozzáférhető név) más szöveget és megfordított áramlást ad
