@@ -61,6 +61,10 @@ for z, rec in cn["zones"].items():
 cn["demo"] = True
 cn["source"] = "DEMO – szintetikus adat, nem valós mérés"
 col.write_json(str(ROOT / "demo-countries.json"), cn)
+st = col.storage.collect(col.GroupClient(client), col.Batch(120), now=NOW, hours=168, groups=col.ZONE_GROUPS, names=col.ALL_ZONES)
+st["demo"] = True
+st["source"] = "DEMO – szintetikus adat, nem valós mérés"
+col.write_json(str(ROOT / "demo-storage.json"), st)
 print("országok:", len(cn["zones"]), "| hibák:", len(cn["errors"]))
 
 sys.modules["collector"] = col
