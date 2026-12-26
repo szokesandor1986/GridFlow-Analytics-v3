@@ -98,7 +98,7 @@ RUNTIME = {"magyarorszag.html": ["nowMapBox", "nowSystemTitle", "nowDailyTitle",
 # Betöltési sorrend (a függőségek sorrendje); amit egy oldal nem használ, az kimarad.
 HEAD_SCRIPTS = ["gfi18n.js", "gfchp.js", "gfcreator.js", "gfshare.js", "gfhistory-compare.js", "gfoutlook.js"]      # defer
 BODY_SCRIPTS = """gfmotion gfchart gfpub gfhist gfhomefb gfday gfstage gfan gfflex gfreg gfhome gfplants gfcap gfalert gfsystem gfsankey
-gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n gfplant gftour gftour-csp gftour-hvdc gftour-offshore gftour-hydro gftour-phs gftour-caes gftour-ccgt gftour-nuclear
+gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n gfplant gftour gftour-solartrack gftour-csp gftour-hvdc gftour-offshore gftour-hydro gftour-phs gftour-caes gftour-ccgt gftour-nuclear
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
@@ -117,7 +117,7 @@ HOSTS = {
 HERO_FIRST = ("eromuvek", "elemzesek")
 # Nem exportáló kiegészítők: a megnevezett szkripttel együtt töltődnek.
 EXTENDS = {
-    "gftour.js": ["gftour-csp.js", "gftour-hvdc.js", "gftour-offshore.js", "gftour-hydro.js", "gftour-phs.js", "gftour-caes.js", "gftour-ccgt.js", "gftour-nuclear.js", "gftour-solar.js", "gftour-substation.js", "gftour-battery.js"],
+    "gftour.js": ["gftour-solartrack.js", "gftour-csp.js", "gftour-hvdc.js", "gftour-offshore.js", "gftour-hydro.js", "gftour-phs.js", "gftour-caes.js", "gftour-ccgt.js", "gftour-nuclear.js", "gftour-solar.js", "gftour-substation.js", "gftour-battery.js"],
     "gfplant-scenes.js": ["gfplant-scenes2.js", "gfplant-scenes3.js", "gfplant-ke.js"],
     "gfinertia.js": ["gftour-inertia.js"],
 }

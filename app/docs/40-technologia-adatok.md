@@ -285,6 +285,45 @@ Andasol: [SolarPACES/NREL](https://solarpaces.nrel.gov/andasol-1), [SAM-esettanu
 Gemasolar: [SolarPACES/NREL](https://solarpaces.nrel.gov/project/gemasolar-thermosolar-plant-solar-tres), [SAM-esettanulmány](https://sam.nrel.gov/images/web_page_files/sam_case_csp_salt_tower_gemasolar_2013-1-15.pdf), [Sener](https://www.group.sener/en/?p=44362);
 spanyol összkép: [Protermosolar](https://img.interempresas.net/docs-futur/FuturEnergy_Dic19-Ene20_85-87_protermosolar.pdf); a turbinák hatásfoka: [NREL ATB](https://atb.nrel.gov/electricity/2021/concentrating_solar_power); a só jellemzői: [NREL/ssc](https://github.com/NREL/ssc).
 
+## Napkövető és kétoldalas napelem (E19a)
+
+A számítás az `assets/gftour-solartrack.js` `GFTour.trackAt` és `GFTour.trackDay` függvényében van, a független ellenőrzés a `tests/test_gfsolartrack.js`-ben.
+
+| Adat | Érték | Mi ez |
+|---|---|---|
+| Helyszín, nap | 37,2° északi szélesség; derült június 21. és december 21. | feltevés, ugyanaz, mint a naphőerőműnél |
+| Példaerőmű | 5 MW<sub>p</sub>, a naperőmű-jelenet modulja és invertere | feltevés |
+| Rögzített összehasonlító | délre néz, 30°-os dőlés | feltevés |
+| Napkövető | észak–déli tengely, 2,3 m széles tábla, 1,5 m magas tengely, 6,6 m sorköz (sorkitöltés: 0,35), végállás 60° | feltevés; a 0,35 az NREL és a Sandia példaértéke is |
+| Hátoldal | az előoldal hatásfokának 75 %-a | példaérték |
+| Fényvisszaverés | fű 20 %, száraz homok 36 %, friss hó 82 % | közölt értékek (PVsyst, RatedPower) |
+
+**Levezetés.**
+- A tábla szöge a Nap kelet–nyugati síkra vetített iránya: tan θ = nyugati összetevő / függőleges összetevő, legfeljebb 60°.
+- Visszabillenés: ha cos θ kisebb, mint a sorkitöltés, a tábla arccos(cos θ / 0,35) szöggel visszafordul. Így a fényre merőlegesen mérve a sorköz és a táblaszélesség épp egyenlő, a szomszéd nem kap árnyékot.
+- Elölről: közvetlen sugárzás a beesési szöggel, 10 % szórt fény, és a talajról visszavert rész.
+- Hátulról: a tábla öt pontjából 60 irányban nézzük, mit lát: napos talajt, árnyékos talajt, égboltot vagy szomszéd sort.
+- A teljesítmény ugyanaz a képlet, mint a naperőmű-jelenetben (`GFTour.solarPhysics`).
+
+**Eredmény egy 5 MW-os erőműre.**
+
+| | Rögzített | Napkövető | Napkövető, kétoldalas (fű) |
+|---|---|---|---|
+| Derült júniusi nap | 33,7 MWh | 47,9 MWh (+42 %) | 49,8 MWh |
+| Derült decemberi nap | 19,4 MWh | 15,9 MWh (−18 %) | 16,6 MWh |
+
+**Ellenőrzés.** Az év minden tizedik napját derültnek véve a követés 15,7 %-kal, a kétoldalas modul füvön további 4,1 %-kal ad többet.
+Az NREL mérések és számítások alapján 15–25 %-ot, illetve 4–15 %-ot közöl. Homokon és friss havon a modell 7, illetve 14–15 %-ot ad.
+Egy spanyol mérés szintén azt találta, hogy a követő márciustól szeptemberig ad többet, a többi napon a rögzített.
+
+**Mit nem veszünk figyelembe?** Felhős napokat, a szelet, a tartócső árnyékát a hátoldalon és az inverter teljesítménykorlátját. Ezek módosítják az éves többletet, ezért a lap a közölt sávot írja, nem a modell értékét.
+
+**Források** (a keresőben olvasható kivonatuk alapján, 2026. december 26.; az oldalak a munkakörnyezetből nem voltak megnyithatók):
+éves többlet: [Ayala Pelaez és mások, 2019 (NREL)](https://www.osti.gov/biblio/1514849); sorkitöltés: [Sandia](https://pvpmc.sandia.gov/download/3462); spanyol mérés: [Applied Sciences, 2025](https://mdpi.com/2076-3417/15/8/4571);
+visszabillenés: [NREL](https://www.nrel.gov/docs/fy20osti/76626.pdf), [Sandia](https://pvpmc.sandia.gov/modeling-steps/1-weather-design-inputs/array-orientation/single-axis-tracki);
+fényvisszaverés: [Sandia, a PVsyst értékei](https://pvpmc.sandia.gov/?p=313), [RatedPower](https://ratedpower.com/glossary/albedo/);
+szélvédő állás: [Solar Power World](https://www.solarpowerworldonline.com/2023/06/the-importance-of-wind-testing-when-choosing-a-solar-tracker-supplier/).
+
 ## Mi hova került az Erőművek oldalon
 
 | Korábban | Most |

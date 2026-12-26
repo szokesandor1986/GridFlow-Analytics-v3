@@ -8,7 +8,7 @@
     const T = root.GFTech, EU = root.GFEuropa, P = root.GFEromuvek, $ = (id) => doc.getElementById(id), esc = root.GF.esc, demo = new URLSearchParams(root.location.search).has("demo");
     const en = () => !!(root.GFI18n && root.GFI18n.language === "en"), t = (hu, e) => (en() ? e : hu), two = (a) => (Array.isArray(a) ? a[en() ? 1 : 0] : a), N = (v, d) => EU.nf(v, d, en());
     const carry = (h) => root.GF.carry(h, root.location.search), wanted = () => { const x = new URLSearchParams(root.location.search).get("t"); return T.byId(x) ? x : "nuclear"; };
-    let x = T.byId(wanted()), L = null, failed = false, m = null, late = null, map = null, run = true, seen = false, sto = null, breath = null, shown = false, hv = null;
+    let x = T.byId(wanted()), L = null, failed = false, m = null, late = null, map = null, run = true, seen = false, sto = null, breath = null, shown = false, hv = null, trk = null, landed = false; const trkState = {};
     const host = $("engHost");
 
     // ---- cím, három szám, mozgó rajz
@@ -59,6 +59,11 @@
       const ro = new ResizeObserver(to), end = () => { ro.disconnect(); ev.forEach((n) => root.removeEventListener(n, end)); };
       [$("technologia"), $("engHead")].forEach((e) => ro.observe(e)); ev.forEach((n) => root.addEventListener(n, end, { passive: true })); root.setTimeout(end, 4000);
     }
+    // ---- naperőmű: a napkövető, kétoldalas változat külön vezetett animációja (gftour-solartrack.js)
+    function tracker() {
+      const sec = $("napkoveto"); sec.hidden = !x.track; if (!x.track) { if (trk) { trk.destroy(); trk = null; $("tkHost").replaceChildren(); } return; }
+      if (trk) return; trk = root.GFTour.mount($("tkHost"), { scene: "solartrack", state: trkState }); if (!landed && root.location.hash === "#napkoveto") land(sec); landed = true;
+    }
     function reservoir() {
       const sec = $("tarozo"), z = new URLSearchParams(root.location.search).get("tarozo"); sec.hidden = !x.storage; if (breath) { breath.destroy(); breath = null; } if (!x.storage || !m) return;
       if (!sto) { sto = get("storage.json").then((S) => { EU.addStorage(m, S); if (x.storage) { reservoir(); output(); } }); return; }
@@ -106,9 +111,10 @@
       $("tcSrc").innerHTML = "<li>" + (S && S.src ? S.src() : "") + "</li>" + used.map((k) => "<li><b>" + esc(x.nums.filter((n) => n[4] === k).map((n) => two(n[0])).join(", ")) + ":</b> " + esc(two(T.SRC[k])) + (T.SRC[k][2] ? ' <a href="' + T.SRC[k][2] + '" rel="noopener">' + new URL(T.SRC[k][2]).hostname + "</a>" : "") + "</li>").join("") +
         (x.types.length ? "<li><b>" + t("Térkép és lista:", "Map and list:") + "</b> " + t("powerplantmatching (CC BY 4.0), 100 MW-tól; Magyarország: © OpenStreetMap-közreműködők. Névleges, tájékoztató adat. Az országok alakja: Natural Earth.", "powerplantmatching (CC BY 4.0), from 100 MW; Hungary: © OpenStreetMap contributors. Nameplate data for orientation. Country shapes: Natural Earth.") + "</li>" : "") +
         (x.links ? "<li><b>" + t("Térkép és lista:", "Map and list:") + "</b> " + t("PyPSA-Eur (CC BY 4.0), az újabbaknál az üzemeltetők közlései. Névleges, tájékoztató adat; 300 MW-tól, a tengeri szélparkok csatlakozásai nélkül. Az országok alakja: Natural Earth.", "PyPSA-Eur (CC BY 4.0), for newer links the statements of the operators. Nameplate data for orientation; from 300 MW, without the connections of offshore wind farms. Country shapes: Natural Earth.") + "</li><li><b>" + t("Átvitel most:", "Transfer now:") + "</b> ENTSO-E Transparency Platform" + t(", mért fizikai határáramlás.", ", measured physical cross-border flows.") + "</li>" : "") +
+        (x.track ? "<li><b>" + t("Napkövető és kétoldalas napelem:", "Tracking and bifacial panels:") + "</b> " + root.GFTour.scenes.solartrack.src() + " " + t("Éves többlet: NREL, mérések és számítások.", "Annual gain: NREL, measurements and models.") + ' <a href="https://www.osti.gov/biblio/1514849" rel="noopener">OSTI 1514849</a></li>' : "") +
         (x.now ? "<li><b>" + t("Termelés most:", "Generation now:") + "</b> ENTSO-E Transparency Platform" + t(", az utolsó óra, amelyről a legtöbb ország közölt.", ", the last hour most countries reported.") + "</li>" : "") + "<li>" + t("A rajz és az animáció elvi, nem méretarányos; nem egy konkrét erőmű és nem kapcsolási utasítás.", "The drawing and the animation are conceptual and not to scale; not a specific plant and not a switching instruction.") + "</li>";
     }
-    function all() { head(); picture(); reservoir(); where(); output(); text(); }
+    function all() { head(); picture(); tracker(); reservoir(); where(); output(); text(); }
     function go(id, push) {
       const n = T.byId(id); if (!n || n === x) return; x = n;
       if (push) { const u = new URL(root.location.href); u.searchParams.set("t", id); u.hash = ""; root.history.pushState(null, "", u); }
