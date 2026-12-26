@@ -104,6 +104,9 @@ check(G.model(null, E, null).now >= 0 && G.gen(G.model(null, E, null), "DE_LU", 
   check(de[50] === 0 && de[69] === 0 && de[2] === 0 && de[11] > 7000 && de[84] > 0, "az éjszakai nulla és a valódi érték marad");
   check(G.gen(d, "DE_LU", 59) === null && G.share(d, "DE_LU", 59) === null && G.gen(d, "DE_LU", 50) === 1000, "a kétes órában az ország összege és aránya sem ismert");
   check(G.totals(d, 80).missing.join() === "DE_LU" && G.totals(d, 80).n === 4, "az európai összegből Németország hiányzik, megnevezve");
+  check(d.now === 95, "a legfrissebb óra látszik, ha minden megjött (" + d.now + ")");
+  { const z = JSON.parse(JSON.stringify(c)); for (let k = 82; k < 96; k++) z.zones.DE_LU.generation.solar[k] = 0; Object.values(z.zones).forEach((x) => Object.values(x.generation).forEach((a) => a.splice(84, 12, ...Array(12).fill(null))));
+    const w = G.model(z, null, null); check(w.now === 83 && G.totals(w, w.now).missing[0] === "DE_LU", "a hibás német adat nem tartja vissza a legfrissebb órát (" + w.now + ")"); }
   check(!d.g.IE.solar && G.gen(d, "IE", 59) === 1000 && d.odd.IE.none, "ahol minden óra nulla, ott az ország nem közöl naptermelést");
   check(d.g.BA.solar[11] === 0 && !d.odd.BA && !d.odd.FR && !d.odd.FI, "kis erőműparknál és hibátlan sornál nincs beavatkozás");
   check(/0 MW-nak közli/.test(G.doubtNote(d, ["DE_LU"], 59, 59, false)) && /not credible/.test(G.doubtNote(d, ["DE_LU"], 59, 59, true)) && G.doubtNote(d, ["DE_LU"], 0, 23, false) === "" && /Németország/.test(G.doubtNote(d, ["DE_LU", "FR"], 59, 59, false)), "magyarázat két nyelven, csak az érintett órákra");

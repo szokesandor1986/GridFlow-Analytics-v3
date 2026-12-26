@@ -32,7 +32,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E12 Piac és Stabilitás | kész, a gyűjtőágban | [#96](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/96) |
 | E13 Erőművek | kész, a gyűjtőágban | [#97](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/97) |
 | E14 Európa egy napja | kész, a gyűjtőágban | [#98](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/98) |
-| E14a Hamis nullák | kész, a gyűjtőágban | [#99](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/99) |
+| E14a Hamis nullák | kész, a gyűjtőágban | [#99](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/99), utójavítás: [#100](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/100) |
 
 ## Visszaállás
 
@@ -346,3 +346,5 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - **Tesztek:** `test_gfeuropa.js` (+11), `test_egynap_browser.py` (+3), `test_orszag_browser.py` (+3). A demóadatban egyetlen sor sem kétes.
 - **Marad:** ha a hamis nulla nyolc napnál tovább tart, a tárolt napokban már nem lesz összehasonlítási alap, és az ország „nem közöl naptermelést” állapotba kerül. A mostani (nem `/uj/`) oldal és az archívum
   a hamis nullát tartalmazza; ezek javítása a `main`-t és a gyűjtőt érinti, ezért döntésre vár.
+- **Utójavítás:** az első változat után a főoldal délután a reggel 7 órát mutatta, mert Németország adatára várt. A hamis nulla nem késik, hanem hibás, ezért már nem tartja vissza a legfrissebb órát;
+  az összegből továbbra is névvel hiányzik.
