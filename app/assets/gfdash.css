@@ -16,7 +16,7 @@
 .gm-g-220{stroke:var(--gv-220);stroke-width:calc(1.5px*var(--gm-gk,1))}
 .gm-g-110{stroke:var(--gv-110);stroke-width:calc(.9px*var(--gm-gk,1));opacity:.75}
 .gm-gh-750 .gm-g-750,.gm-gh-400 .gm-g-400,.gm-gh-330 .gm-g-330,.gm-gh-220 .gm-g-220,.gm-gh-110 .gm-g-110,.gm-gh-110 .gm-sg-110{display:none}
-.gm-grid-legend li.off{opacity:.45;text-decoration:line-through}.gm-grid-legend li{cursor:pointer}
+.gm-grid-legend button.off{color:var(--ink2);text-decoration:line-through}.gm-grid-legend button.off i{opacity:.45}
 /* egy szint kiemelése a jelmagyarázatra állva */
 .gm-hl .gm-gl{opacity:.12}
 .gm-hl-750 .gm-g-750,.gm-hl-400 .gm-g-400,.gm-hl-330 .gm-g-330,.gm-hl-220 .gm-g-220,.gm-hl-110 .gm-g-110{opacity:1;stroke-width:calc(3px*var(--gm-gk,1))}
@@ -41,8 +41,8 @@
 .gm-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:color-mix(in srgb,var(--surface) 94%,transparent);color:var(--ink);border:1px solid var(--grid);border-radius:6px;padding:6px 12px;font:400 12.5px/1.3 system-ui,sans-serif;pointer-events:none;z-index:5}
 /* jelmagyarázat a hálózatrétegnek */
 .gm-grid-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink2);line-height:1.3}
-.gm-grid-legend li{display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:2px 4px;border-radius:4px}
-.gm-grid-legend li:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.gm-grid-legend button{font:inherit;color:inherit;background:none;border:0;display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:2px 4px;border-radius:4px}
+.gm-grid-legend button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .gm-grid-legend i{display:inline-block;width:26px;height:0;border-top:2.4px solid var(--c);border-radius:2px}
 .gm-grid-legend .l-750{--c:var(--gv-750)}.gm-grid-legend .l-400{--c:var(--gv-400)}.gm-grid-legend .l-330{--c:var(--gv-330)}.gm-grid-legend .l-220{--c:var(--gv-220)}.gm-grid-legend .l-110{--c:var(--gv-110)}
 .gm-grid-legend .l-750 i{border-top-width:3.4px}.gm-grid-legend .l-400 i{border-top-width:2.8px}.gm-grid-legend .l-110 i{border-top-width:1.6px}
@@ -52,14 +52,14 @@
    Sötét grafit alap, kékes árnyalattal; a színek halványak és tompák, nincs fény- és izzáshatás.
    A címek Garamond (mondatkezdő nagybetű), a szöveg és a számok rendszer-sans; a behozatal agyagszín, a kivitel zsálya-zöld, a „most" sárgaréz. */
 :root{
-  --imp:#b8703f; --exp:#3f8f7c; --brass:#a9823c; --panel:#fcfcfb; --panel-line:var(--grid);
+  --imp:#b8703f; --exp:#3f8f7c; --imp-t:#a4602f; --exp-t:#2f7564; --brass:#a9823c; --panel:#fcfcfb; --panel-line:var(--grid);
   --serif-gf:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 :root[data-theme="dark"]{
   --page:#0e1319; --surface:#141a21; --ink:#e5e9ed; --ink2:#a8b3be; --muted:#7c8894; --grid:#232c36; --neutral:#1b232c;
   --link:#8fb3d6; --focus:#8fb3d6; --turq:#8fb3d6; --hdr-ink:#e5e9ed; --hdr-ink2:#93a0ad; --bgreen:#6fae9a; --borange:#c9a066;
   --gm-sea:#0b1015; --gm-nb:#10171d; --gm-hu:#18212a; --gm-county:#27313c; --gm-line:#9db4c9; --gm-water:#4d6f8f; --gm-lbl:#8793a0;
-  --imp:#cf8d5c; --exp:#6fae9a; --brass:#c9a066; --panel:#161d25; --panel-line:#252f3a;
+  --imp:#cf8d5c; --exp:#6fae9a; --imp-t:#cf8d5c; --exp-t:#6fae9a; --brass:#c9a066; --panel:#161d25; --panel-line:#252f3a;
   --c1:#5f90c4; --c2:#c47a4e; --c3:#53a08a; --c4:#c7a24f; --c5:#b57792; --c6:#7fa35c; --c7:#8d86c3; --c8:#b46f6f;
   --f-bio:var(--s-bio); --f-nuclear:var(--s-nuclear); --f-gas:var(--s-gas); --f-hydro:var(--s-hydro); --f-coal:var(--s-coal); --f-wind:var(--s-wind); --f-solar:var(--s-solar); --f-other:var(--s-other);
 }
@@ -86,7 +86,7 @@ header.site.spa-head nav.mainnav a:hover{background:color-mix(in srgb,var(--ink)
 .dt-fh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .dt-fv{font:600 34px/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}.dt-fv.nd{color:var(--muted)}
 .dt-fu{font:400 14px/1 var(--sans);color:var(--muted)}
-.dt-fs{font:600 13px/1 var(--sans);color:var(--exp)}.dt-fs.warn{color:var(--borange)}
+.dt-fs{font:600 13px/1 var(--sans);color:var(--exp-t)}.dt-fs.warn{color:var(--borange)}
 .dt-spark{display:block;width:100%;height:44px;margin:6px 0 0}
 .dt-spark polyline{fill:none;stroke:var(--link);stroke-width:1.5;stroke-linejoin:round}
 .dt-spark .z{stroke:var(--grid);stroke-width:1;stroke-dasharray:3 4}
@@ -175,10 +175,10 @@ details.mod-fold>.mod{padding:0 16px 14px}
 .dash-chips li{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n v" "d v";align-items:center;column-gap:8px;padding:6px 10px;border-left:3px solid var(--imp);background:var(--panel);border-radius:4px}
 .dash-chips li.ce{border-left-color:var(--exp)}
 .dash-chips .cn{grid-area:n;font:500 12px/1.2 var(--sans);color:var(--ink2);min-width:0;overflow-wrap:anywhere}
-.dash-chips .cd{grid-area:d;font:400 11.5px/1.2 var(--sans);color:var(--imp)}
-.dash-chips li.ce .cd{color:var(--exp)}
-.dash-chips .cv{grid-area:v;font:600 17px/1 var(--sans);color:var(--imp);white-space:nowrap;font-variant-numeric:tabular-nums}
-.dash-chips li.ce .cv{color:var(--exp)}
+.dash-chips .cd{grid-area:d;font:400 11.5px/1.2 var(--sans);color:var(--imp-t)}
+.dash-chips li.ce .cd{color:var(--exp-t)}
+.dash-chips .cv{grid-area:v;font:600 17px/1 var(--sans);color:var(--imp-t);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dash-chips li.ce .cv{color:var(--exp-t)}
 .dash-chips small{font:400 12px/1 var(--sans);color:var(--muted)}
 :root[data-theme="light"] .dash-chips li{background:#fff;box-shadow:0 0 0 1px #d4dde4}
 
@@ -261,7 +261,7 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 .spa-now .now-detail-grid dt{font-size:13px;color:var(--ink2);line-height:1.4}
 .spa-now .now-detail-grid dd{font:600 clamp(20px,2vw,28px)/1.3 var(--sans);font-variant-numeric:tabular-nums;margin:6px 0;overflow-wrap:anywhere}
 .spa-now .now-detail-grid dd small{font-size:12px;color:var(--muted)}
-.spa-now .now-detail-grid p{font-size:12px;color:var(--ink2);margin:0;line-height:1.45}
+.spa-now .now-detail-grid dd.n{font:400 12px/1.45 var(--sans);color:var(--ink2);margin:0}
 @media(max-width:850px){.spa-now .now-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.spa-now .now-detail-grid{grid-template-columns:1fr}}
 

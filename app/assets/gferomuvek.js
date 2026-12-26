@@ -23,7 +23,7 @@
   }
   const drawing = (tech) => (root[tech.iso] ? Promise.resolve(root[tech.iso]) : Promise.all(["gfiso-core.js", "gfiso-motion.js", "gfiso-kit.js"].concat(tech.files).map(script)).then(() => root[tech.iso]));
   // a rajz elemei itt nem gombok (azok a végigvezetett nézetben kattinthatók), ezért a billentyűzet sem áll meg rajtuk
-  const bare = (G, move, set) => G.scene(move, set ? { set } : undefined).replace(/ role="button" tabindex="0"/g, "");
+  const bare = (G, move, set) => G.scene(move, set ? { set } : undefined).replace(/ role="button" tabindex="0"( aria-label="[^"]*")?/g, "");
   const svg = (G, label, set) => '<svg viewBox="' + (G.viewBox ? G.viewBox() : "0 0 610 365") + '" ' + (label ? 'role="img" aria-label="' + root.GF.esc(label) + '"' : 'aria-hidden="true"') + ' focusable="false">' + bare(G, true, set) + "</svg>";
   const key = (chosen) => (chosen ? [] : T.CLASSES).map((x) => '<span><i class="s c" style="background:var(--f-' + x[2] + ')"></i>' + two(x[1]) + "</span>").join("") + '<span><i class="s c o"></i>' + t("nem üzemel, tartalék vagy most indul", "not operating, reserve or starting") + "</span>";
   const nameOf = (p) => (en() ? p.n.replace(/^Névtelen \S+/, "Unnamed plant") : p.n);   // a név nélküli magyar kiserőművek

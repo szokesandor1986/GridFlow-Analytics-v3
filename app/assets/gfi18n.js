@@ -1008,6 +1008,25 @@
     Nagyítás: "Zoom in",
     Kicsinyítés: "Zoom out",
     "Magyarország nézet": "Hungary view",
+    "A teljesítményigény hirtelen meghaladja a betáplálást. A zavar az összekapcsolt európai rendszerben jelenik meg; a hiányt nem egyetlen ország termelési mérlege viseli.": "Demand for power suddenly exceeds the power fed in. The disturbance appears across the interconnected European system; the shortfall is not carried by the generation balance of a single country.",
+    "A szinkron gépek forgó tömege átmenetileg fedezi a hiány egy részét. A forgás lassul, ezért a frekvencia esik; a tehetetlenség mérsékli a változás gyorsaságát. Az inverteres termelés nem ad közvetlenül szinkron forgó tömeget, de megfelelő vezérléssel gyors frekvenciatámogatást nyújthat.": "The rotating mass of synchronous machines temporarily covers part of the shortfall. The machines slow down, so the frequency falls; inertia limits how fast it changes. Inverter-based generation does not directly provide synchronous rotating mass, but with suitable control it can give fast frequency support.",
+    "A frekvenciaeltérésre a szabályozott egységek automatikusan reagálnak. Az elsődleges frekvenciaszabályozás (FCR) másodpercek alatt fékezi a változást; a frekvencia ekkor még eltérhet az 50 Hz-től.": "Controlled units respond automatically to the frequency deviation. Frequency containment reserve (FCR) slows the change within seconds; at this point the frequency may still differ from 50 Hz.",
+    "A másodlagos, automatikus szabályozás (aFRR) a rendszerirányító jelére változtatja a teljesítményt. Perces időskálán visszavezeti a frekvenciát 50 Hz közelébe, és segít helyreállítani az ütemezett határáramlásokat.": "Automatic frequency restoration reserve (aFRR) changes its output on a signal from the system operator. Over minutes it brings the frequency back close to 50 Hz and helps restore the scheduled cross-border flows.",
+    "A betáplált és kivett teljesítmény ismét egyensúlyban van, a frekvencia visszatér 50 Hz közelébe. A tartalékok rendezése felkészíti a rendszert a következő zavarra.": "Power fed in and power taken out are balanced again, and the frequency returns close to 50 Hz. Restoring the reserves prepares the system for the next disturbance.",
+    "Óra kiválasztása": "Choose an hour",
+    "betöltés…": "loading…",
+    "Ehhez a naphoz nincs archív adat.": "There are no archived data for this day.",
+    "a tény átlagosan alacsonyabb": "actual is lower on average",
+    "A menetrendezett áramlás nem érhető el az ENTSO-E-n.": "Scheduled flows are not available from ENTSO-E.",
+    "Az eltérési mennyiség nem érhető el.": "The imbalance volume is not available.",
+    "Határonkénti kapacitásadat nem érhető el.": "Capacity data by border are not available.",
+    "aFRR: az aktivált szabályozási teljesítményt csak Magyarországra gyűjtjük.": "aFRR: activated balancing power is collected for Hungary only.",
+    "mFRR: az aktivált szabályozási teljesítményt csak Magyarországra gyűjtjük.": "mFRR: activated balancing power is collected for Hungary only.",
+    "aFRR: az árakat csak Magyarországra gyűjtjük.": "aFRR: prices are collected for Hungary only.",
+    "mFRR: az árakat csak Magyarországra gyűjtjük.": "mFRR: prices are collected for Hungary only.",
+    "Ennél az országnál a nettó import a határokon mért fizikai áramlások különbsége (bejövő − kimenő). Az ENTSO-E termelési adata nem teljes (a kis erőművek és háztartási napelemek általában hiányoznak), ezért a termelés + import ritkán zárja pontosan a fogyasztást. A határonkénti áramlás, a blokkszintű termelés, a kiesések és az aFRR/mFRR csak Magyarországra készül. Az óránkénti grafikonokon egérrel húzd végig a kívánt szakaszt a nagyításhoz, dupla kattintással vissza.": "For this country, net import is the difference between the physical flows measured at the borders (inbound − outbound). ENTSO-E generation data are not complete (small plants and household solar are usually missing), so generation + import rarely matches consumption exactly. Flows by border, unit-level generation, outages and aFRR/mFRR are prepared for Hungary only. On the hourly charts, drag over a section to zoom in and double-click to zoom out.",
+    "HU – Magyarország nézet": "HU – Hungary view",
+    "EU – Európa nézet": "EU – Europe view",
     "Európa nézet": "Europe view",
     "Kiesések és korlátozások": "Outages and restrictions",
     "Korlátozó hálózati elemek": "Critical network elements",
@@ -2088,7 +2107,7 @@
     "Források, képletek, az adatminőségi jelölések (mért, számított, becsült, előrejelzett, hiányzó), összevonási szabályok és a korlátok. A": "Sources, formulas, data quality labels (measured, calculated, estimated, forecast, missing), aggregation rules and limitations. The",
     "oldal a színeket és a jelöléseket rögzíti.": "page records the colours and markings.",
     "Földgáz és tárolók": "Natural gas and storage",
-    "EuroPhase – kezdőlap": "EuroPhase – home",
+    "EuroPhase European Energy Intelligence – kezdőlap": "EuroPhase European Energy Intelligence – home",
     "Határok és árak": "Borders and prices",
     "Hét adatmodul, egy szabály: minden szám mellett ott a forrása és a minősége": "Seven data modules, one rule: every number carries its source and quality",
     "Hőmérséklet, szél, napsugárzás, felhőzet és csapadék magyar településekre, és hatásuk a termelésre és a fogyasztásra.": "Temperature, wind, solar radiation, cloud cover and precipitation for Hungarian towns, and their effect on generation and consumption.",
@@ -2722,7 +2741,7 @@
     [new RegExp("^a (" + NUM + ") MW beépített teljesítményhez$"), "for the $1 MW installed capacity"],
     [/^Nem közölt határ az egész időszakban: (.+)\. A nettó import ezek nélkül számított\.$/, (m, l) => "Border not reported during the whole period: " + l.split(", ").map(cn).join(", ") + ". Net import is calculated without them."],
     [/^Nincs elég adat a mixhez: (.+)\. Ahol egy csoportot a zóna nem jelent, ott a részaránya nem szerepel \(nem nulla\)\.$/, "Not enough data for the mix: $1. Where a zone does not report a group, its share is not shown (not zero)."],
-    [/^Nem közölt adat: (.+)\.$/, (m, l) => "Not reported: " + l.replace(/hálózati kiesés/g, "network outage").replace(/szabályozási energia/g, "balancing energy").replace(/menetrend/g, "schedule").replace(/(^|, )ár /g, "$1price ")],
+    [/^Nem közölt adat: (.+)\.$/, (m, l) => "Not reported: " + l.replace(/hálózati kiesés/g, "network outage").replace(/szabályozási energia/g, "balancing energy").replace(/menetrend/g, "schedule").replace(/határáramlás/g, "cross-border flow").replace(/(^|, )ár /g, "$1price ")],
     [new RegExp("^a HUPX REMIT-közlései szerint, (\\d+) közlés; az ENTSO-E (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), (m, n, mw) => "according to HUPX REMIT notices, " + count(n, "notice") + "; ENTSO-E reports " + mw + " MW (partly the same, so they are not added together)"],
     [new RegExp("^az ENTSO-E közlései szerint, (\\d+) közlés; a HUPX (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), (m, n, mw) => "according to ENTSO-E notices, " + count(n, "notice") + "; HUPX reports " + mw + " MW (partly the same, so they are not added together)"],
     [/^az ENTSO-E közlései szerint, (\d+) közlés$/, (m, n) => "according to ENTSO-E notices, " + count(n, "notice")],
@@ -2833,6 +2852,11 @@
     [/^Nincs adat: (.+)$/, (m, cs) => "No data: " + auditCountries(cs)],
     [/^Ehhez a mutatóhoz nincs érték a legutóbbi gyűjtésben: (.+)\.$/, (m, cs) => "No value for this indicator in the latest collection: " + auditCountries(cs) + "."],
     [/^Kimaradt vagy üres lekérdezések \((\d+)\): ((?:(?:ár [A-Z0-9_]+|áramlás [A-Z0-9_]+->[A-Z0-9_]+)(?:; |$))+)$/, (m,n,items) => "Missing or empty queries (" + n + "): " + items.replace(/(?:^|; )(ár|áramlás) /g, (a,k) => (a.startsWith("; ") ? "; " : "") + (k === "ár" ? "price " : "flow "))],
+    [/^Időablak: (\d{4}-\d\d-\d\d) napi átlag \(archívum\)\.$/, (m, d) => "Time window: " + d + ", daily average (archive)."],
+    [/^Időablak: (\d{1,2} [A-Z][a-z]{2} \d\d:\d\d–\d\d:\d\d)\.$/, "Time window: $1."],
+    [/^(\d+) zóna$/, (m, n) => count(n, "zone")],
+    [/^CO₂-intenzitás, (.+)$/, (m, c) => "CO₂ intensity, " + cn(c)],
+    [/^([^:.,]+) \(összevetés\)$/, (m, c) => cn(c) + " (comparison)"],
     [/^Időablak: az elmúlt 24 óra átlaga \((.+)\)\.$/, (m, d) => "Time window: last 24-hour average (" + anyDate(d) + ")."],
     [/^az elmúlt 24 óra átlaga \((.+)\)$/, (m,d) => "last 24-hour average (" + anyDate(d) + ")"],
     [/^Az aktuális óra ára mind az (\d+) zónában \(táblázat\)$/, "Current-hour prices in all $1 zones (table)"],
@@ -3220,14 +3244,9 @@
     const b = document.getElementById("gfLangBtn");
     if (b) {
       b.textContent = lang === "hu" ? "EN" : "HU";
-      b.setAttribute(
-        "aria-label",
-        lang === "hu" ? "Switch to English (partial translation)" : "Váltás magyar nyelvre",
-      );
+      b.setAttribute("aria-label", lang === "hu" ? "EN – Switch to English" : "HU – Váltás magyar nyelvre");
       b.lang = lang === "hu" ? "en" : "hu"; // a felirat a másik nyelven szól: a képernyőolvasó is azon olvassa
     }
-    const note = document.getElementById("gfLangNote");
-    if (note) note.hidden = lang !== "en";
   }
   function set(value) {
     if (value !== "hu" && value !== "en") return;

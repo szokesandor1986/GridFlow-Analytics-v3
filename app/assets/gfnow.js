@@ -438,7 +438,7 @@
       // ---- azonos órarácsú számított műszaki mutatók
       var detail = host.querySelector("#nowDetail"), dr = [];
       function metric(label, value, unit, note) {
-        dr.push('<div><dt>' + esc(label) + '</dt><dd>' + (value == null ? 'nincs adat' : esc(value) + ' <small>' + esc(unit) + '</small>') + '</dd><p>' + esc(note) + '</p></div>');
+        dr.push('<div><dt>' + esc(label) + '</dt><dd>' + (value == null ? 'nincs adat' : esc(value) + ' <small>' + esc(unit) + '</small>') + '</dd><dd class="n">' + esc(note) + '</dd></div>');
       }
       var allBorders = m && m.netKnown === 7;
       var complete = m && m.genComplete && allBorders;
@@ -688,7 +688,7 @@
     }
     host.querySelector("#nowKey").innerHTML = '<span class="txt">A szaggatott nyíl a fizikai határáramlás összege országonként (nem az egyes távvezetékeket mutatja): <b class="k-imp">narancs = behozatal</b>, <b class="k-exp">zöldeskék = kivitel</b>; a vastagság a MW értékkel nő, a nyíl az energia irányába mozog.</span><span>Az erőműjel kitöltése: teli, gyűrűs = termel; üres = 0 MW; halvány = nincs élő mérés. Pulzáló gyűrű: bejelentett kiesés (narancs: nem tervezett, kék: tervezett).</span>';
     // átviteli hálózat: feszültségszintenként külön szín; a nagyítás Európáig tart (EU gomb)
-    var lg = host.querySelector("#nowGridLg"); lg.innerHTML = root.GFMap.gridLegendHTML(); root.GFMap.bindGridLegend(map, lg.querySelector("ul"));
+    var lg = host.querySelector("#nowGridLg"); lg.innerHTML = root.GFMap.gridLegendHTML(); root.GFMap.bindGridLegend(map, lg.querySelector(".gm-grid-legend"));
     const byPlant = root.GFPlants.matchUnits(mp, E?.units || []).byPlant;
     const unitHours = new Map((E?.hourly_ts || []).map((ts,i) => [Date.parse(ts),i]));
     root.GFMapReplay.mount(host.querySelector("#nowMapBox"), S, m, function(frame) {

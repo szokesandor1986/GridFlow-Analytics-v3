@@ -272,7 +272,7 @@
       return !A ? top : top + '</summary><div class="ea-b"><div class="ea-t">' + A.p.map((x) => "<p>" + esc(x) + "</p>").join("") +
         (LINK[k] ? '<p><a href="' + LINK[k][0] + '">' + t(LINK[k][1], LINK[k][2]) + "</a></p>" : "") + '</div><div class="ea-c">' + draw[k](Q) + '<div class="eu-tip" aria-hidden="true"></div></div>' +
         fold("h-" + k, t("Időszak, lefedettség, számítás", "Period, coverage, method"), "ea-how", "<dl>" + A.meta.map((x) => "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>").join("") + "<dt>" + t("Forrás", "Source") + "</dt><dd>" + t("ENTSO-E Transparency Platform, előzetes adatok; az eredmény saját számítás.", "ENTSO-E Transparency Platform, preliminary data; the result is our own calculation.") + "</dd></dl>") +
-          fold("t-" + k, t("Minden érték táblázatban", "Every value in a table"), "ea-tab", '<div data-t="' + k + '">' + (open["t-" + k] ? table(k, Q) : "") + "</div>") + "</div></details></article>";
+          fold("t-" + k, t("Minden érték táblázatban", "Every value in a table"), "ea-tab", '<div data-t="' + k + '" tabindex="0">' + (open["t-" + k] ? table(k, Q) : "") + "</div>") + "</div></details></article>";
     }
     /** A címben megadott kérdés; ha nincs ilyen, null. */
     const asked = () => all.find((x) => "#" + x.id === root.location.hash) || null;

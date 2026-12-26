@@ -481,7 +481,7 @@
     });
     var gchk = host.querySelector("#pvGrid"), glg = host.querySelector("#pvGridLg");
     if (gchk) gchk.addEventListener("change", function () {
-      if (gchk.checked && !glg.innerHTML) { glg.innerHTML = root.GFMap.gridLegendHTML(); root.GFMap.bindGridLegend(map, glg.querySelector("ul")); }
+      if (gchk.checked && !glg.innerHTML) { glg.innerHTML = root.GFMap.gridLegendHTML(); root.GFMap.bindGridLegend(map, glg.querySelector(".gm-grid-legend")); }
       glg.hidden = !gchk.checked; map.setGrid(gchk.checked);
     });
     function applyFilter() { map.setVisible(function (id) { return active[byId[id].kind]; }); renderList(); }

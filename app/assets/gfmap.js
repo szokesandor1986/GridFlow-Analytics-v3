@@ -167,15 +167,14 @@
 
   // Az átviteli hálózat jelmagyarázata (HTML) és forrásmegjelölése; a feszültségszint fölé állva a térkép kiemeli a szintet.
   M.gridLegendHTML = function () {
-    return '<ul class="gm-grid-legend" aria-label="Átviteli hálózat: feszültségszintek">' + M.GRID_CLASSES.map(function (c) { return '<li class="l-' + c.k + (c.k === "110" ? " off" : "") + '" data-k="' + c.k + '" role="button" aria-pressed="' + (c.k === "110" ? "false" : "true") + '" title="' + esc(c.note) + ' – kattintásra be/ki" tabindex="0"><i aria-hidden="true"></i>' + esc(c.label) + "</li>"; }).join("") + "</ul>" +
+    return '<div class="gm-grid-legend" role="group" aria-label="Átviteli hálózat: feszültségszintek">' + M.GRID_CLASSES.map(function (c) { return '<button type="button" class="l-' + c.k + (c.k === "110" ? " off" : "") + '" data-k="' + c.k + '" aria-pressed="' + (c.k === "110" ? "false" : "true") + '" title="' + esc(c.note) + ' – kattintásra be/ki"><i aria-hidden="true"></i>' + esc(c.label) + "</button>"; }).join("") + "</div>" +
       '<p class="gm-grid-src">Vezetékek: az ENTSO-E „Interconnected Network of ENTSO-E 2024” térképének rajzából kiolvasva (© ENTSO-E); a vonalvezetés a térkép rajzának pontosságával követi a valóságot, nem hivatalos adatállomány. A magyarországi 110–150 kV-os réteg és az alállomások neve: © OpenStreetMap-közreműködők (ODbL). Egyenáramú vezetékeket nem rajzolunk; a vezetékek terhelését nem mutatjuk.</p>';
   };
   M.bindGridLegend = function (map, ul) {
     function tog(li) { var k = li.getAttribute("data-k"), off = !li.classList.contains("off"); li.classList.toggle("off", off); li.setAttribute("aria-pressed", String(!off)); map.setGridLevel(k, !off); }
-    [].forEach.call(ul.querySelectorAll("li[data-k]"), function (li) { if (li.classList.contains("off")) map.setGridLevel(li.getAttribute("data-k"), false); });
-    ul.addEventListener("click", function (e) { var li = e.target.closest && e.target.closest("li[data-k]"); if (li) tog(li); });
-    ul.addEventListener("keydown", function (e) { var li = e.target.closest && e.target.closest("li[data-k]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tog(li); } });
-    function on(e) { var li = e.target.closest && e.target.closest("li[data-k]"); map.highlightGrid(li ? li.getAttribute("data-k") : null); }
+    [].forEach.call(ul.querySelectorAll("button[data-k]"), function (li) { if (li.classList.contains("off")) map.setGridLevel(li.getAttribute("data-k"), false); });
+    ul.addEventListener("click", function (e) { var li = e.target.closest && e.target.closest("button[data-k]"); if (li) tog(li); });
+    function on(e) { var li = e.target.closest && e.target.closest("button[data-k]"); map.highlightGrid(li ? li.getAttribute("data-k") : null); }
     ul.addEventListener("pointerover", on); ul.addEventListener("focusin", on);
     ul.addEventListener("pointerleave", function () { map.highlightGrid(null); }); ul.addEventListener("focusout", function () { map.highlightGrid(null); });
   };
@@ -312,7 +311,7 @@
     if (opts.zoomControls !== false) {
       var ctl = document.createElement("div"); ctl.className = "gm-zoom";
       ctl.innerHTML = '<button type="button" data-z="in" aria-label="Nagyítás">+</button><button type="button" data-z="out" aria-label="Kicsinyítés">−</button>' +
-        (world ? '<button type="button" data-z="reset" class="gm-txt" aria-label="Magyarország nézet">HU</button><button type="button" data-z="eu" class="gm-txt" aria-label="Európa nézet">EU</button>' : '<button type="button" data-z="reset" aria-label="Teljes ország">⌂</button>');
+        (world ? '<button type="button" data-z="reset" class="gm-txt" aria-label="HU – Magyarország nézet">HU</button><button type="button" data-z="eu" class="gm-txt" aria-label="EU – Európa nézet">EU</button>' : '<button type="button" data-z="reset" aria-label="Teljes ország">⌂</button>');
       ctl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var z = b.getAttribute("data-z"); if (z === "in") zoomBy(1.5); else if (z === "out") zoomBy(1 / 1.5); else if (z === "eu") europe(); else reset(); });
       host.appendChild(ctl);
     }

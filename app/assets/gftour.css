@@ -1,5 +1,5 @@
 /* GridFlow – vezetett, lépéses jelenet (GFTour). A kártya mindig sötét "műszerablak", a téma nem változtatja. */
-.tr{--tr-bg:#090f14;--tr-panel:#0c141a;--tr-line:#1d2b31;--tr-line2:#2a3d45;--tr-ink:#e9f1ee;--tr-ink2:#a3b6b1;--tr-mut:#6f8680;--tr-wire:#c5d2df;--tr-acc:#8ab4ff;--tr-fill:rgba(138,180,255,.07);--tr-mech:#b8a9ff;--tr-el:#f2b84b;--tr-air:#7fc4e6;
+.tr{--tr-bg:#090f14;--tr-panel:#0c141a;--tr-line:#1d2b31;--tr-line2:#2a3d45;--tr-ink:#e9f1ee;--tr-ink2:#a3b6b1;--tr-mut:#7a918b;--tr-wire:#c5d2df;--tr-acc:#8ab4ff;--tr-fill:rgba(138,180,255,.07);--tr-mech:#b8a9ff;--tr-el:#f2b84b;--tr-air:#7fc4e6;
   display:grid;grid-template-columns:minmax(260px,360px) 1fr;min-height:660px;border:1px solid var(--tr-line);border-radius:14px;overflow:hidden;background:var(--tr-bg);color:var(--tr-ink);font-family:var(--sans,system-ui,sans-serif);position:relative}
 .tr *{box-sizing:border-box}
 .tr-side{display:flex;flex-direction:column;padding:22px 22px 18px;background:var(--tr-panel);border-right:1px solid var(--tr-line);min-height:100%}

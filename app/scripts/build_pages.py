@@ -338,7 +338,7 @@ def render(p, parts, graph, template, en=0):
     return out
 
 
-LANG_BUTTON = (' lang="en" aria-label="Switch to English (partial translation)">EN</button>', ' lang="hu" aria-label="Váltás magyar nyelvre">HU</button>')
+LANG_BUTTON = (' lang="en" aria-label="EN – Switch to English">EN</button>', ' lang="hu" aria-label="HU – Váltás magyar nyelvre">HU</button>')
 
 
 def render_en(p, parts, graph, template, words, missing):

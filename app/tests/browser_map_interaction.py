@@ -54,7 +54,7 @@ def verify(browser, base, width, theme, output):
     details.locator("summary").click()
 
     # 4. feszültségszintek: kétszeri kattintás oda-vissza, a rajz és az állapot együtt változik, a végén az eredeti állapot
-    levels = box.locator(".gm-grid-legend li[data-k]")
+    levels = box.locator(".gm-grid-legend button[data-k]")
     assert levels.count() >= 2
     for i in range(levels.count()):
         level = levels.nth(i)
