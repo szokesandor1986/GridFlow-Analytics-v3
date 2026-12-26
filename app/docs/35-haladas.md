@@ -21,6 +21,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E02 Többoldalas váz | kész | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
 | E05 Tárolás külön mezőben | kész; az élő bekapcsolása jóváhagyásra vár | – |
 | E04 Európai erőműlista | készül: az Eurostat-összevetés hiányzik | – |
+| E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
+| E06 Eurostat-gyűjtő | a program és a tesztjei készek; valódi válaszon még nem futott | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
 
 ## Napló
 
@@ -117,3 +119,17 @@ valódi mintán és a kész fájlon; (6) országonkénti összevetés az Eurosta
   - Öt nagy szélpark és egy gázerőmű még csak részben üzemel; ezek jelölést kaptak.
 - **Kihagytuk** azt a 30 tételt, amely csak a JRC tárolóleltárából ismert, mert annak a felhasználási joga tisztázatlan.
 - **Nyitva:** 13 pont, amit nem tudtunk igazolni, a jelentésben név szerint; és az Eurostat-összevetés.
+### E06 – Eurostat villamosenergia-gyűjtő (2026-12-26)
+
+**Terv:** (1) `eurostat_el.py` az `eurostat_gas.py` mintájára, egy fájlba hat készlet: havi termelés, éves kapacitás, megújuló arány,
+importfüggőség, lakossági és vállalati ár; (2) saját országkódjaink (Görögország `EL` → `GR`, Egyesült Királyság `UK` → `GB`); (3) a hiányzó érték
+null, részösszeg nincs; (4) teszt kitalált mintán, hálózat nélkül; (5) az ütemezett indítás jóváhagyásra vár.
+
+- **Kész:** a program és 29 ellenőrzés (mértékegység, országkód, hiány, kiesés). Más mértékegységnél az egész készlet kimarad.
+- **Önellenőrzés:** a program minden kód jelentését összeveti az Eurostat válaszában kapott címkével. Ha nem egyezik, a sor kimarad, és a fájl leírja.
+- Ha egy készlet nem jön meg, a tárolt példánya marad, jelölve; teljes kiesésnél a jó fájl nem íródik felül.
+- **Felhasználás:** az [Eurostat szabálya](https://ec.europa.eu/eurostat/help/copyright-notice) szerint az EU, az EFTA és a hivatalos tagjelöltek adata
+  forrásmegjelöléssel szabadon használható. Nálunk csak az Egyesült Királyság és Koszovó marad ki ebből: nem kereskedelmi célra. Ez pontosabb és
+  enyhébb a koncepció 6. fejezeténél, amely minden nem EU- és nem EFTA-országot ide sorolt.
+- **Nem ellenőrizve:** a pontos kódok valódi válaszon, mert ez a munkakörnyezet az `ec.europa.eu` címet nem éri el. Ellenőrzés: `python eurostat_el.py --codes`.
+- **Jóváhagyásra vár:** az ütemezett lekérés és a mentés a `data` ágra (új gyűjtő indítása).
