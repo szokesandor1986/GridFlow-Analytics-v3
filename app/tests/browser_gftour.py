@@ -102,7 +102,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     pause = tr.locator('[data-k="pause"]')
     if motion:
         assert pause.get_attribute("aria-pressed") == "false"
-        assert tr.locator(".air").first.evaluate("e => getComputedStyle(e).animationName") != "none"
+        assert tr.locator(".el" if tech == "hvdc" else ".air").first.evaluate("e => getComputedStyle(e).animationName") != "none", tech   # a kábelnél csak az áram útja mozog
     else:
         for sel in (".air", ".bsx", ".bs", ".pole", ".flame", ".glow"):
             if tr.locator(sel).count():
