@@ -45,6 +45,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E22 Tározós vízerőmű: Francis és Pelton | kész, a gyűjtőágban | [#113](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/113) |
 | E23 Atomerőmű-család: EPR, forralóvizes, CANDU | kész, a gyűjtőágban | [#114](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/114) |
 | E26 A1–A4 elemzés | kész, a gyűjtőágban; az A3 évek közti része a 2. döntésre vár | [#115](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/115) |
+| E27 A6–A8 elemzés | kész, a gyűjtőágban; az A5 és az L6 a 2. döntésre vár | PRLINK |
 
 ## Visszaállás
 
@@ -583,3 +584,21 @@ Az E24 és az E25 tulajdonosi jóváhagyásra vár (névadatok, példahálózat)
 - **Független próba:** a mért naptermelés közepe mind a 19 országban 20 percen belül egyezik a számított deleléssel.
 - **Hiányzik:** az A3 évek közti változása, mert az Eurostat-gyűjtés jóváhagyásra vár (2. döntés).
 - Tesztek: `tests/test_gfeuan.js` és `tests/test_euan_browser.py` (új). A böngészőteszt egy valódi hibát is fogott: a jelölővonal eltakarta az óra értékét a mutató elől.
+
+### E27, első rész – Európai elemzések, A6–A8 (2026-12-26)
+
+Az A5 és az átalakulás filmje (L6) az Eurostat-gyűjtésre vár. Az A6–A8 a már gyűjtött adatból is megválaszolható, ezért külön rész.
+
+**Terv:**
+1. Külön Python-számítással előbb a számok az élő adatból, hogy legyen mihez hasonlítani.
+2. A három számítás tiszta függvényekkel, külön fájlban (`gfeuan2.js`), a közös nézet bővítésével.
+3. Tesztek kézzel felírt világon, a mintafájlon külön úton újraszámolva, magyar és angol szöveggel.
+4. A forgó tömeg sok kis fájlja csak akkor töltődjön, amikor a látogató odaér.
+5. Képek 1440, 390, 320 px-en, dokumentáció, tesztlista.
+
+- **Három új kérdés**, így már hét van az Elemzések oldalon: árak együttmozgása a magyar árral, a termelés CO₂-intenzitása, forgó tömeg. A számítás és a források: [41-europai-elemzesek.md](41-europai-elemzesek.md).
+- **A forgó tömeg és a CO₂-intenzitás becslés**, a lap ki is írja, a forgó tömegnél bizonytalansági sávval.
+- **Hiányos termelés kiszűrve:** Hollandia és Észak-Macedónia közölt termelése és importja a fogyasztás 85 %-át sem éri el, ezért ott az összetétel sem igaz.
+- **Lelet az élő archívumban:** a 2024-es hónapokból a legtöbb zónánál hiányzik a magyar árral számolt korreláció, pedig az óránkénti árak megvannak. A lap hiányként mutatja. A pótlás az élő archívumot érinti, ezért döntésre vár (5. döntés).
+- **Az E23 javítása:** az Erőművek oldal a két új kártyával 6,2 képernyő lett a 6 helyett, ezt a PR ellenőrzése fogta meg. Széles képernyőn öt oszlop van, így 5,9.
+- Tesztek: `tests/test_gfeuan2.js` (új, 71 ellenőrzés), `tests/test_euan_browser.py` bővítve (209 ellenőrzés).
