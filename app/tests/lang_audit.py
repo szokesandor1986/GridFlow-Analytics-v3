@@ -95,6 +95,8 @@ def audit_page(browser, args, name):
     for sec in SECTIONS:
         page.evaluate("id => GFSpa.ensure(id)", sec)
     page.evaluate("() => Promise.all(document.querySelectorAll('.mod[data-src]') ? [...document.querySelectorAll('.mod[data-src]')].map(m=>m.__mounted) : [])")
+    # A fülek tartalma is a vizsgálat része (E11): mindegyiket megnyitjuk, aztán egyszerre mutatjuk az összes panelt.
+    page.evaluate("() => { document.querySelectorAll('.pg-tabs [role=tab]').forEach(b => b.click()); document.querySelectorAll('.pg-tabs~[role=tabpanel], .mod-pane').forEach(p => { p.hidden = false; }); }")
     # Newly mounted modules can themselves contain disclosures.
     page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
     for sec in SECTIONS:
