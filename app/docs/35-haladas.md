@@ -9,7 +9,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 |---|---|---|---|
 | 1 | Az E00 élesítése | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) a `main`-re | semmi, a mostani oldalt javítja |
 | 2 | Az E01a élesítése: az épülő új oldal előnézete a `/uj/` címen | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) a `main`-re | amíg nincs fent, az új oldal csak képernyőképeken látható |
-| 4 | 🔶 Az E03 látványterv elfogadása: [37-latvanyterv.md](37-latvanyterv.md) | PRLINK a gyűjtőágba | E08, E09, E10, E13 megjelenése |
+| 4 | 🔶 Az E03 látványterv elfogadása: [37-latvanyterv.md](37-latvanyterv.md) | [#87](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/87) a gyűjtőágba | E08, E09, E10, E13 megjelenése |
 
 ## Állapot
 
@@ -19,7 +19,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
 | E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
 | E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
-| E03 Látványterv | 🔶 kész, tulajdonosi elfogadásra vár | PRLINK |
+| E03 Látványterv | 🔶 kész, tulajdonosi elfogadásra vár | [#87](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/87) |
 
 ## Napló
 
