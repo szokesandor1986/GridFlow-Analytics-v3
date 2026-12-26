@@ -28,6 +28,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E09 Főoldal | kész, a gyűjtőágban | [#93](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/93) |
 | E10 Országoldal | kész, a gyűjtőágban | [#94](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/94) |
 | E11 Magyarország oldal | kész, a gyűjtőágban | [#95](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/95) |
+| E12 Piac és Stabilitás | kész, a gyűjtőágban | [#96](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/96) |
 
 ## Visszaállás
 
@@ -261,3 +262,24 @@ nagy ábra, közvetlenül a fő számok után; (3) a térkép mellé kerül, ami
 - **Mérve:** 1440×900-on 7,9, 390×844-en 14,0 képernyő demó adattal (határ: 8 és 16); valós adattal ennél rövidebb. A kivétel törölve a `test_oldalak_browser.py` listájáról.
 - **Tesztek:** a régi tesztek előbb megnyitják a fület, aztán ugyanazt nézik, mint eddig. A `test_oldalak_browser.py` minden fület megnyit, és ott is keres üres modult és túlcsordulást.
 - **Talált hiba:** a napi görbék „Ma” gombja angolul is magyar maradt. Javítva.
+- **Betöltés:** a Figyelő doboz és a Rendszerkép helye előre foglalt; 1024 px-en az elrendezés ugrása (CLS) 0,174 helyett 0,003.
+
+### E12 – Piac és Stabilitás oldal (2026-12-26)
+
+**Terv:** (1) a hosszú, külön fájlban élő modulok (`europa.html`, `forgotomeg.html`, `stresszradar.html`) kártyáit is fülekre osztani, a modulok átírása nélkül;
+(2) a közös beállítás a fülek fölött marad, vagy átköltözik a nyitott fülre; (3) a régi hivatkozások és ugrások megnyitják a megfelelő fület; (4) tételes ellenőrző
+lista, amelyet teszt jár végig; (5) a hosszkorlát alóli kivétel törlése.
+
+- **Ellenőrző lista:** [39-piac-stabilitas-ellenorzolista.md](39-piac-stabilitas-ellenorzolista.md), 61 sor. A `test_piac_browser.py` mindegyiket megnyitja. Semmi nem veszett el.
+- **Fülek:** Piac és határok: Ártérkép, Árnaptár, Határáramlások, Előretekintés és tartalékok. Európa: Áramlási térkép, Árak, Zónák térképe, Árak összevetése,
+  Magyar termelés és fogyasztás, Import, export, évek. Forgó tömeg: Egy kiesés lépésről lépésre, Forgó tömeg most, Nap, szél, gyors tartalék, Hosszabb távon, Zónák,
+  Módszer és ellenőrzés. Kiegyenlítő energia: Stresszradar, Óránként, Összefoglaló táblázat, Módszer; ez eddig egy zárt lenyíló mögött volt.
+- **Közös elem:** `S.group` (`assets/gfspa.js`): az oldal HTML-je mondja meg, melyik kártya melyik fülre kerül (`data-cards`). A rejtett panel a képernyőn kívül, teljes
+  szélességben marad, így az ábrái jó méretben készülnek el, a mozgásuk pedig áll. A billentyűzet és a felolvasó nem lép bele.
+- **Talált hiba:** az árnaptár az oldalak szétbontása (E02) óta üres volt a Piac oldalon, mert csak a Magyarország oldal töltötte ki. Javítva; a teszt a számait a
+  demó adatból, a kódtól függetlenül is kiszámolja, az óraátállítás napját is.
+- **Hiányzó adat:** ha az előretekintés fájlja nem érhető el, a fül kimondja; eddig a rész szó nélkül eltűnt.
+- **Régi hivatkozás:** a `hatarok.html` most a Határáramlások fülre visz, nem csak a fejezet tetejére.
+- **Mérve** (demó adat): Piac 18,7 helyett 4,6, telefonon 5,7 képernyő; Stabilitás 13,9 helyett 5,6, telefonon 10,1 (határ: 8 és 16). A két kivétel törölve a `test_oldalak_browser.py` listájáról.
+- **Tesztek:** a füles oldalak közös ellenőrzése külön segédfájlba került (`tests/fules_oldal.py`), a Magyarország oldal tesztje is ezt használja. A régi tesztek a látogató
+  útján nyitják meg a füleket, és ugyanazt nézik, mint eddig.

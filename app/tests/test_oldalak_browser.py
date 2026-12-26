@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright                              # n
 LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "piac.html": 8, "stabilitas.html": 8,
          "elemzesek.html": 8, "tudasbazis.html": 8, "adatok.html": 8}
 # oldal: (mostani asztali hossz felfelé kerekítve, melyik csomag dolgozza át) – 2026-12-25-i mérés
-PENDING = {"piac.html": (19.5, "E12"), "stabilitas.html": (14.5, "E12"), "eromuvek.html": (7, "E13")}
+PENDING = {"eromuvek.html": (7, "E13")}
 
 # régi hivatkozás -> (oldal, szakasz); az index.html után álló horgonyok, illetve a közvetlenül megnyitott modulfájlok
 OLD_LINKS = {
@@ -29,7 +29,7 @@ OLD_LINKS = {
     "#eromuvek": "eromuvek.html#eromuvek", "#engHead": "eromuvek.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
     "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "elemzesek.html#elemzesek", "#magyarazo": "tudasbazis.html#magyarazo",
     "#historikus": "adatok.html#adattar", "#modszertan": "adatok.html#modszertan",
-    "foldgaz.html": "magyarorszag.html#gaz", "hatarok.html": "piac.html#piac", "stresszradar.html": "stabilitas.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
+    "foldgaz.html": "magyarorszag.html#gaz", "hatarok.html": "piac.html#hatarok", "stresszradar.html": "stabilitas.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
 }
 SIZES = ((1440, 900), (390, 844), (320, 700))
 

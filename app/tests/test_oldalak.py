@@ -34,7 +34,7 @@ LEGACY = {
 MODULES = {
     "fooldal.html": "magyarorszag.html#most", "figyelo.html": "magyarorszag.html#most", "muszaki.html": "magyarorszag.html#most",
     "rendszerkep.html": "magyarorszag.html#halozat", "idojaras.html": "magyarorszag.html#idojaras", "aszaly.html": "magyarorszag.html#aszaly",
-    "foldgaz.html": "magyarorszag.html#gaz", "hatarok.html": "piac.html#piac", "europa.html": "piac.html#europa",
+    "foldgaz.html": "magyarorszag.html#gaz", "hatarok.html": "piac.html#hatarok", "europa.html": "piac.html#europa",
     "nemzetkozi.html": "orszagok.html#orszagtabla", "forgotomeg.html": "stabilitas.html#forgotomeg", "stresszradar.html": "stabilitas.html#kiegyenlites",
     "magyarazo.html": "tudasbazis.html#magyarazo", "historikus.html": "adatok.html#adattar", "modszertan.html": "adatok.html#modszertan",
     "rolunk.html": "adatok.html#rolunk", "modul-eromuvek.html": "eromuvek.html#eromuvek", "modul-elemzesek.html": "elemzesek.html#elemzesek",

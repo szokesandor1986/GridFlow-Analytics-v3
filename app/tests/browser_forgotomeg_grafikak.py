@@ -24,8 +24,10 @@ def run(browser, base, width, theme, lang):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(f"{base}/stabilitas.html?demo&lang={lang}#forgotomeg", wait_until="networkidle")
-    page.wait_for_selector("#forgotomeg #cHeat svg", timeout=30000)
-    page.wait_for_selector("#forgotomeg #cZones .zr", timeout=30000)
+    page.wait_for_selector("#forgotomeg #cHeat svg", timeout=30000, state="attached")
+    page.wait_for_selector("#forgotomeg #cZones .zr", timeout=30000, state="attached")
+    page.locator("#tInLong").click()        # a hőtérkép a „Hosszabb távon”, a zónasáv a „Zónák” fülön van (E12)
+    check(page.locator("#forgotomeg #cHeat").is_visible(), f"{tag}: a hőtérkép a saját fülén látszik")
     if width >= 600:  # a hőtérkép a kész elrendezés szélességéhez igazodik; megvárjuk az újrarajzolást
         page.wait_for_function("document.querySelectorAll('#forgotomeg #cHeat svg')[0].querySelectorAll('text[aria-hidden=true]').length>=192", timeout=15000)
     page.wait_for_timeout(600)
@@ -48,6 +50,7 @@ def run(browser, base, width, theme, lang):
     check("sötétebb" not in hint and "darker" not in hint, f"{tag}: a szöveg nem a témától függő „sötétebb” szót használja")
     if lang == "en":
         check(not any(c in ACC for c in legend), f"{tag}: nincs magyar maradék a jelmagyarázatban")
+    page.locator("#tInZone").click()
     me = page.locator("#forgotomeg #cZones .zr.me")
     check(me.count() == 1, f"{tag}: a zónasávban pontosan egy kiemelt sor")
     if me.count() == 1:

@@ -15,7 +15,7 @@
   var SECTION_OF = {
     "figyelo.html": "most", "fooldal.html": "most", "muszaki.html": "most",
     "modul-eromuvek.html": "eromuvek",
-    "europa.html": "europa", "nemzetkozi.html": "orszagtabla", "hatarok.html": "piac",
+    "europa.html": "europa", "nemzetkozi.html": "orszagtabla", "hatarok.html": "hatarok",
     "rendszerkep.html": "halozat", "magyarazo.html": "magyarazo", "forgotomeg.html": "forgotomeg", "stresszradar.html": "kiegyenlites",
     "idojaras.html": "idojaras", "aszaly.html": "aszaly", "foldgaz.html": "gaz",
     "modul-elemzesek.html": "elemzesek", "historikus.html": "adattar",
@@ -25,7 +25,7 @@
 
   // Szakasz címe a mostani oldalról nézve: ugyanazon az oldalon "#piac", máshonnan "piac.html#piac".
   S.href = function (id) { return root.GF && root.GF.href ? root.GF.href(id) : "#" + id; };
-  // Egy modulhivatkozás célja: "hatarok.html" -> "piac.html#piac"; ismeretlen vagy külső cím: null.
+  // Egy modulhivatkozás célja: "hatarok.html" -> "piac.html#hatarok"; ismeretlen vagy külső cím: null.
   S.hrefCel = function (href) {
     if (!href || /^(https?:|mailto:|tel:|#|data:)/i.test(href)) return null;
     var f = href.split("#")[0].split("?")[0].replace(/^(\.\.?\/)+/, "");
