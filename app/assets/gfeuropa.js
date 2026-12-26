@@ -140,7 +140,13 @@
     let s = null; for (const p of SPLIT[z]) { const v = part(m, p, i, fuels); if (v != null) s = (s || 0) + v; }
     return gen(m, z, i) == null ? null : s;
   }
-  const share = (m, z, i) => { const a = gen(m, z, i), v = a == null ? null : part(m, z, i, ["solar", "wind"]); return v == null ? null : 100 * v / a; };
+  /** Az arányok alapja: a termelő erőműfajták összege. A szivattyúzás és az önfogyasztás negatív sora nem csökkenti, különben az arány 100 % fölé mehetne. */
+  function made(m, z, i) {
+    if (gen(m, z, i) == null) return null;
+    const list = row(m.g[z], i) != null ? [m.g[z]] : SPLIT[z].map((p) => m.g[p]);
+    return list.reduce((s, g) => Object.keys(g).reduce((a, f) => a + Math.max(0, g[f][i]), s), 0);
+  }
+  const share = (m, z, i) => { const a = made(m, z, i), v = a == null ? null : part(m, z, i, ["solar", "wind"]); return v == null ? null : 100 * v / a; };
   const load = (m, z, i) => { const l = m.l[z]; return l && num(l[i]) ? l[i] : null; };
   function co2(m, z, i) {
     const list = m.g[z] ? [m.g[z]] : (SPLIT[z] || []).map((p) => m.g[p]);
@@ -153,18 +159,19 @@
   const of = (fn, m, z, i) => { const v = fn(m, z, i); return v == null && PARENT[z] && fn !== price ? fn(m, PARENT[z], i) : v; };
 
   /** A „most”: a legutóbbi óra, amelyre a szokásos termelés legalább 90 %-a megérkezett. Egy-egy kimaradó ország nem tartja vissza az egészet:
-      legfeljebb hat órát lépünk vissza attól az órától, amelyre az országok fele már jelentett. */
+      legfeljebb hat órát lépünk vissza attól az órától, amelyre az országok fele már jelentett. A hamis nulla megjött, csak hibás: arra nem érdemes várni. */
   function latest(m, nowMs) {
+    const bad = (z, i) => { const o = m.odd[z]; return !!o && !!(o.at && o.at[i] || o.drop && o.drop[i]); }, came = (z, i) => gen(m, z, i) != null || bad(z, i);
     const n = m.ts.length; if (!n) return -1;
     const W = {};
     COUNTRIES.forEach((z) => { let s = 0, k = 0; for (let i = 0; i < n; i++) { const v = gen(m, z, i); if (v != null) { s += v; k++; } } if (k) W[z] = s / k; });
     const list = Object.keys(W), all = list.reduce((s, z) => s + W[z], 0);
     let top = -1;
-    for (let i = n - 1; i >= 0 && top < 0; i--) if (list.filter((z) => gen(m, z, i) != null).length * 2 >= list.length && list.length) top = i;
+    for (let i = n - 1; i >= 0 && top < 0; i--) if (list.filter((z) => came(z, i)).length * 2 >= list.length && list.length) top = i;
     if (top < 0) { const t = nowMs || Date.now(); for (let i = n - 1; i >= 0; i--) if (Date.parse(m.ts[i]) <= t) return i; return n - 1; }
     let best = top, cov = -1;
     for (let i = top; i >= Math.max(0, top - 6); i--) {
-      const c = list.reduce((s, z) => s + (gen(m, z, i) != null ? W[z] : 0), 0) / all;
+      const c = list.reduce((s, z) => s + (came(z, i) ? W[z] : 0), 0) / all;
       if (c >= 0.9) return i;
       if (c > cov + 0.001) { cov = c; best = i; }
     }
@@ -177,7 +184,7 @@
       const v = gen(m, z, i);
       if (v == null) { for (let k = Math.max(0, m.now - 47); k <= m.now; k++) { const w = gen(m, z, k); if (w != null) { out.missing.push([z, w]); break; } } return; }
       out.gen += v; out.n++;
-      const p = part(m, z, i, ["solar", "wind"]); if (p != null) { out.inv += p; out.base += v; }
+      const p = part(m, z, i, ["solar", "wind"]); if (p != null) { out.inv += p; out.base += made(m, z, i); }
     });
     out.missing = out.missing.sort((a, b) => b[1] - a[1]).map((x) => x[0]);     // a legnagyobb hiányzó áll elöl
     if (out.base) out.share = 100 * out.inv / out.base;
