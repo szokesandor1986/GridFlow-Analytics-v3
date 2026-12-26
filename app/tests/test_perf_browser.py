@@ -4,7 +4,7 @@ A számokat kiírja; csak oldalhiba, a régihez képest jelentősen rosszabb vag
 (a demó adatnál a Figyelő jelez, így a telefonos jelzéses eset is benne van).
 A CLS-t a mobil nézet többi szélességén is méri (320–1100 px, a menügombos nézet; E00). Széles képernyőn jelzéskor a Figyelő
 tulajdonosi döntés szerint a lap tetejére kerül, ez ott ugrást okoz: ezt csak kiírja, nem buktatja.
-A többi főoldalt telefonos nézetben egyszer méri: a CLS-határ mindegyikre érvényes; az LCP-t kiírja (a határát az E09 csomag teszi kötelezővé).
+A többi főoldalt telefonos nézetben egyszer méri: a CLS-határ mindegyikre érvényes, az LCP-határ (E09) a főoldalra; a többi LCP-jét kiírja.
 Futtatás:  python -I tests/test_perf_browser.py"""
 import contextlib
 import functools
@@ -28,6 +28,7 @@ RUNS = 3
 PAGE = "magyarorszag.html"
 OTHERS = ("index.html", "orszagok.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html")
 CLS_LIMIT = 0.1            # a koncepció (docs/34) 2. fejezetének határa
+LCP_LIMIT = 4000           # ms, lassított mobilon; a koncepció határa a főoldalra
 MOBILE_WIDTHS = (320, 600, 820, 1024)   # a 390 px-es telefont a fő mérés adja
 OBSERVE = """window.__m={lcp:0,cls:0,shifts:[]};
 const nev=n=>{n=n&&n.nodeType!==1?n.parentElement:n; if(!n) return '?'; const h=n.id?n:n.closest('[id]'); return n.tagName.toLowerCase()+(n.id?'#'+n.id:(typeof n.className==='string'&&n.className.trim()?'.'+n.className.trim().split(/[ ]+/)[0]:'')+(h?' @#'+h.id:''))};
@@ -144,6 +145,8 @@ def main():
                 failures.append("%s: %s (szoveg: %d)" % (name, errors[:3], result["main"]))
             if result["cls"] > CLS_LIMIT:
                 failures.append("nagy elrendezés-ugrás: %s, 390 px: %.3f (határ: %.2f)" % (name, result["cls"], CLS_LIMIT))
+            if name == "index.html" and not 0 < result["lcp"] < LCP_LIMIT:
+                failures.append("lassú főoldal: a legnagyobb elem %.0f ms alatt jelenik meg (határ: %d ms)" % (result["lcp"], LCP_LIMIT))
         browser.close()
     print("%-24s %8s %8s %8s %8s" % ("valtozat (median/%d)" % RUNS, "FCP ms", "LCP ms", "DCL ms", "CLS"))
     for name, r in results.items():

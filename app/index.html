@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="assets/gfscene.css">
 <link rel="stylesheet" href="assets/gfpulse.css">
 <link rel="stylesheet" href="assets/gfpages.css">
+<link rel="stylesheet" href="assets/gfeuropa.css">
 <script src="assets/gf.js"></script>
 <script src="assets/gfquality.js"></script>
 <script src="assets/gfi18n.js" defer></script>
@@ -72,27 +73,33 @@
   <div id="demoBanner"></div>
   <!-- a demó figyelmeztetése azonnal kerüljön a helyére, ne a szkriptek lefutása után tolja lejjebb a tartalmat -->
   <script>if (new URLSearchParams(location.search).has("demo")) document.getElementById("demoBanner").innerHTML = '<div class="banner demo" role="status"><b>DEMO ADAT</b> – szintetikus, nem valós mérés. A kitalált minta csak az oldal működését mutatja. <a href="' + location.pathname + '" style="color:inherit;text-decoration:underline;font-weight:600">Kilépés a valós adatokhoz</a></div>';</script>
-  <header class="pg-head">
-    <p class="pg-eyebrow" data-en="Europe">Európa</p>
-    <h1 data-en="What is happening in Europe right now?">Mi történik most Európában?</h1>
-  </header>
 
-  <section id="europa-most" class="spa-sec" aria-labelledby="h-europa-most">
-    <header class="sec-head"><h2 id="h-europa-most" data-en="Prices and flows across Europe">Árak és áramlás Európában</h2><p class="sec-sub" data-en="Day-ahead market price and physical cross-border flow by country. Pick a layer and an hour.">Másnapi piaci ár és fizikai határáramlás országonként. Válassz réteget és órát.</p></header>
-    <div id="prHost"><p class="hint">Az árak betöltése…</p></div>
+  <section id="europa-most" class="spa-sec eu-now" aria-labelledby="h-europa-most">
+    <div class="eu-fig">
+      <header class="sec-head"><p class="eu-when" id="euWhen" data-i18n-ignore>&nbsp;</p><h1 id="h-europa-most" data-en="Europe now">Európa most</h1>
+        <form class="eu-find" id="euFind" role="search" data-gf-nocap><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L22 22"/></svg><input id="euQ" list="euList" autocomplete="off" placeholder="Ország keresése" aria-label="Ország keresése"><datalist id="euList"></datalist></form>
+      </header>
+      <div class="eu-map" id="euMap" data-i18n-ignore></div>
+      <dl class="eu-nums" id="euNums" data-i18n-ignore><div class="eu-num big"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div></dl>
+    </div>
+    <div class="eu-bar">
+      <div class="eu-seg" id="euSeg" role="group" aria-label="Térképréteg"><button type="button" data-layer="price" data-en="Price">Ár</button><button type="button" data-layer="flow" data-en="Flows">Áramlás</button><button type="button" data-layer="gen" aria-pressed="true" data-en="Generation">Termelés</button><button type="button" data-layer="co2">CO₂</button><button type="button" data-layer="plants" data-en="Plants">Erőművek</button></div>
+      <div class="eu-play" id="euPlay" data-i18n-ignore><button type="button" aria-label="Az elmúlt 24 óra lejátszása"></button><input type="range" min="0" max="23" step="1" value="23" aria-label="Óra"><output>&nbsp;</output></div>
+    </div>
+    <div class="eu-under" id="euUnder" data-i18n-ignore><p>&nbsp;</p></div>
+    <details class="mod-fold eu-tab" id="euTab"><summary data-en="Every country in a table">Minden ország táblázatban</summary><div id="euTabBody" data-i18n-ignore></div></details>
   </section>
 
-  <section id="oldalak" class="spa-sec" aria-labelledby="h-oldalak">
-    <header class="sec-head"><h2 id="h-oldalak" data-en="Explore further">Nézd meg részletesen</h2></header>
-    <div class="pg-cards">
-      <a class="pg-card" href="magyarorszag.html"><b data-en="Hungary">Magyarország</b><span data-en="What is happening in Hungary, in detail?">Mi történik itthon, részletesen?</span></a>
-      <a class="pg-card" href="orszagok.html"><b data-en="Countries">Országok</b><span data-en="How does each country work?">Hogyan működik egy adott ország?</span></a>
-      <a class="pg-card" href="eromuvek.html"><b data-en="Power plants">Erőművek</b><span data-en="What generates, where and how?">Mi termel, hol és hogyan?</span></a>
-      <a class="pg-card" href="piac.html"><b data-en="Market and grid">Piac és hálózat</b><span data-en="What does it cost, and where does it flow?">Mennyibe kerül, és merre áramlik?</span></a>
-      <a class="pg-card" href="stabilitas.html"><b data-en="Stability">Stabilitás</b><span data-en="How flexible is the system?">Mennyire rugalmas a rendszer?</span></a>
-      <a class="pg-card" href="elemzesek.html"><b data-en="Analyses">Elemzések</b><span data-en="What do the long time series show?">Mit mutatnak a hosszú idősorok?</span></a>
-      <a class="pg-card" href="tudasbazis.html"><b data-en="Knowledge base">Tudásbázis</b><span data-en="How does it work?">Hogyan működik?</span></a>
-      <a class="pg-card" href="adatok.html"><b data-en="Data">Adatok</b><span data-en="Where does it come from, and how accurate is it?">Honnan van, és mennyire pontos?</span></a>
+  <section id="kulonos" class="spa-sec eu-sec" aria-labelledby="h-kulonos">
+    <header class="sec-head"><h2 id="h-kulonos" data-en="What stands out today?">Mi a különös ma?</h2></header>
+    <ul class="eu-odd" id="euOdd" data-i18n-ignore><li><p class="hint">Az adatok betöltése…</p></li></ul>
+  </section>
+
+  <section id="tovabb" class="spa-sec eu-sec" aria-label="Tovább" data-i18n-ignore>
+    <div class="eu-go">
+      <a href="magyarorszag.html" id="euHu"></a>
+      <a href="eromuvek.html#engHead" id="euTech"></a>
+      <a href="elemzesek.html" id="euAn"></a>
     </div>
   </section>
 </main>
@@ -108,9 +115,8 @@
 </footer>
 
 <script src="assets/gfmotion.js"></script>
-<script src="assets/gfmap-hu.js"></script>
-<script src="assets/gfmap.js"></script>
-<script src="assets/gfmarket3.js"></script>
+<script src="assets/gfeumap.js"></script>
+<script src="assets/gfeuropa.js"></script>
 <script src="assets/gfspa.js"></script>
 <script src="assets/gfreading.js"></script>
 <script src="assets/gfpage.js"></script>

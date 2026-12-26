@@ -23,13 +23,13 @@ SRC = ROOT / "scripts" / "pages"
 BASE = "https://europhase.eu/"
 
 # fájl: menünév, kérdés (h1), böngészőcím, leírás – (magyar, angol); szülő: amelyik menüpont alá tartozik;
-# szakasz: a lapon belüli ugrósor; kép: a megosztókép (assets/og/), amelyet a scripts/build_og.py rajzol
+# css: csak ezen az oldalon kellő stíluslap; szakasz: a lapon belüli ugrósor; kép: a megosztókép (assets/og/), amelyet a scripts/build_og.py rajzol
 PAGES = [
     dict(file="index.html", menu=("Európa", "Europe"), h1=("Mi történik most Európában?", "What is happening in Europe right now?"),
          title=("EuroPhase – az európai villamosenergia-rendszer most", "EuroPhase – the European electricity system now"),
          desc=("Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, részletesen Magyarországról.",
                "Independent, unofficial analyses from public data: electricity prices, cross-border flows, generation and power plants in Europe, with Hungary in detail."),
-         image="europa"),
+         image="europa", own_h1=True, css=["gfeuropa.css"]),
     dict(file="orszagok.html", menu=("Országok", "Countries"), h1=("Hogyan működik egy adott ország?", "How does each country work?"),
          title=("Országok – villamosenergia-rendszerek összehasonlítása | EuroPhase", "Countries – electricity systems compared | EuroPhase"),
          desc=("Európai országok villamosenergia-rendszere egymás mellett: ár, nap- és szélenergia aránya, CO₂-intenzitás, import és export, azonos módszerrel számolva.",
@@ -89,14 +89,14 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-hydro gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-hydro gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfoutlook.js", 'id="gfOutlook"': "gfoutlook.js",
-    'id="covHost"': "gfcoverage.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }
@@ -116,6 +116,8 @@ OPTIONAL = {
     "gfgas3.js": {"GFNow"},                                                  # közös segédfüggvény, ha már betöltődött
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
+    # a „nap technológiája” rajza: a kártya közelébe görgetve tölti be a gfeuropa.js
+    "gfeuropa.js": {"GFIsoPWR", "GFIsoCCGT", "GFIsoHydro", "GFIsoWind", "GFIsoSolar", "GFIsoBESS"},
 }
 # Ami feltételes, de ezen az oldalon kell: doboz -> szkriptek
 WITH_HOST = {
@@ -235,7 +237,6 @@ def routes(parts):
         for i in re.findall(r'<[^>]*?\sid="([\w-]+)"', body):
             seen.setdefault(i, []).append(name)
     out = {i: pages[0] for i, pages in seen.items() if len(pages) == 1 and not i.startswith("h-")}
-    out["prHost"] = "piac.html"                # a főoldalon is van, de a régi hivatkozás a piaci szakaszra mutatott
     out.update({i: page for page, ids in RUNTIME.items() for i in ids})
     return dict(sorted(out.items()))
 
@@ -279,6 +280,7 @@ def render(p, parts, graph, template):
         "url": BASE if home else BASE + p["file"], "image": f"{BASE}assets/og/{p['image']}.jpg",
         "verify": '<meta name="google-site-verification" content="_Yn3t9aDYVa3y_Ho_TrVFS2aei-Y2wkyaa6hlVLsRJE">\n' if home else "",
         "head_js": "\n".join(f'<script src="assets/{n}" defer></script>' for n in head_js),
+        "css": "".join(f'<link rel="stylesheet" href="assets/{n}">\n' for n in p.get("css", ())),
         "body_js": "\n".join(f'<script src="assets/{n}"></script>' for n in body_js),
         "menu": menu_html(p["file"]), "noscript": noscript_nav(), "h1": esc(p["h1"][0]), "page_head": page_head(p), "body": body,
         "skip": p["nav"][0][0] if p.get("nav") else "main",

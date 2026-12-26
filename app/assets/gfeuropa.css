@@ -1,0 +1,134 @@
+/* EuroPhase – főoldal (E09): élő Európa-térkép, fő számok, megállapítások, három továbbvezető kártya. Csak az index.html tölti be. */
+:root{--m-land:#e9e8e1;--m-line:#f9f9f7;--m-none:#d3d1c6;--m-dot:#0b0b0b;--m-halo:#ffffff}
+:root[data-theme="dark"]{--m-land:#1b242d;--m-line:#0e1319;--m-none:#35424f;--m-dot:#ffffff;--m-halo:#0e1319}
+main.spa .eu-now{padding-top:0;border-top:0}
+.eu-fig{position:relative}
+.eu-now .sec-head{margin:0;max-width:none}
+.eu-now h1{margin:0;font-family:var(--serif-gf);font-weight:600;font-size:clamp(30px,3.6vw,46px);line-height:1.08;letter-spacing:-.015em;color:var(--ink)}
+.eu-when{margin:0 0 4px;font-size:14px;line-height:1.4;color:var(--ink2);font-variant-numeric:tabular-nums}
+.eu-find{position:relative;display:flex;align-items:center;gap:8px;height:42px;margin:14px 0 0;padding:0 14px;box-sizing:border-box;border:1px solid var(--grid);border-radius:999px;background:var(--surface)}
+.eu-find input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.eu-find input::placeholder{color:var(--ink2);opacity:1}
+.eu-find:focus-within{border-color:var(--focus,var(--link));box-shadow:0 0 0 1px var(--focus,var(--link))}
+.eu-find svg{flex:none;width:16px;height:16px;stroke:var(--ink2);fill:none;stroke-width:2}
+.eu-find .no{position:absolute;left:14px;top:calc(100% + 4px);font-size:13px;color:var(--ink2);white-space:nowrap}
+
+/* térkép: alul az országok, fölötte külön rétegen a mozgó pontok és a feliratok, így a mozgás nem rajzoltatja újra az országokat */
+.eu-map{position:relative;aspect-ratio:1180/590}
+.eu-map svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.eu-over{pointer-events:none;will-change:transform}
+.eu-base{touch-action:pan-y}
+.eu-z{fill:var(--m-land);stroke:var(--m-line);stroke-width:.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.eu-z[data-z]{cursor:pointer;transition:fill .35s}
+.eu-z.none{fill:url(#euHatch)}
+.eu-hi path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.eu-lab{font-weight:650;text-anchor:middle;font-variant-numeric:tabular-nums;paint-order:stroke;stroke-linejoin:round}
+.eu-lab.f{fill:var(--ink);stroke:var(--m-halo)}
+.eu-ln{fill:none;stroke:var(--ink);stroke-opacity:.6;stroke-linecap:butt}
+.eu-ar{fill:var(--ink)}
+.eu-dt{fill:none;stroke-linecap:round;stroke:var(--m-dot);stroke-width:2.6;animation:eu-run var(--dur,1s) linear infinite paused}
+.eu-dt.o{stroke:var(--m-halo);stroke-width:4.2;stroke-opacity:.7}
+.eu-map.on .eu-dt{animation-play-state:running}
+@keyframes eu-run{from{stroke-dashoffset:0}to{stroke-dashoffset:calc(-1*var(--gap,10px))}}
+.eu-pl{stroke:var(--m-line);stroke-width:.4;fill-opacity:.88}
+.eu-pl.n{fill:var(--f-nuclear)}.eu-pl.f{fill:var(--f-gas)}.eu-pl.r{fill:var(--f-wind)}
+.eu-tip{position:absolute;z-index:3;min-width:170px;max-width:260px;padding:10px 12px;box-sizing:border-box;border:1px solid var(--grid);border-radius:10px;background:var(--surface);color:var(--ink);font-size:13.5px;line-height:1.4;pointer-events:none;opacity:0;visibility:hidden;box-shadow:0 6px 24px rgba(0,0,0,.22)}
+.eu-tip.on{opacity:1;visibility:visible}.eu-tip.pin{pointer-events:auto}
+.eu-tip b{display:block;padding-right:20px;font-size:14.5px;font-weight:650}
+.eu-tip .v{display:block;margin:1px 0 4px;font-size:20px;font-weight:650;line-height:1.2}.eu-tip .v small{font-size:13px;font-weight:500;color:var(--ink2)}
+.eu-tip dl{display:grid;grid-template-columns:auto auto;gap:1px 14px;margin:0;color:var(--ink2)}.eu-tip dd{margin:0;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eu-tip a{display:inline-block;margin-top:8px;color:var(--link);font-weight:600}
+.eu-tip button{position:absolute;right:4px;top:4px;width:32px;height:32px;margin:0;padding:0;border:0;background:none;color:var(--ink2);font-size:18px;line-height:1;cursor:pointer}
+.eu-tip:not(.pin) :is(a,button){display:none}
+
+/* fő számok */
+.eu-nums{margin:0}
+.eu-num{min-width:0;padding:12px 0;border-bottom:1px solid var(--grid)}
+.eu-num:last-child{border-bottom:0}
+.eu-num dt{font-size:14px;line-height:1.35;color:var(--ink2)}
+.eu-num dd{margin:1px 0 0;font-size:30px;font-weight:650;line-height:1.12;letter-spacing:-.015em;color:var(--ink);font-variant-numeric:tabular-nums}
+.eu-num dd small{font-size:16px;font-weight:500;color:var(--ink2);letter-spacing:0}
+.eu-num dd.n{margin:3px 0 0;min-height:2.7em;font-size:13px;font-weight:400;line-height:1.35;letter-spacing:0;color:var(--ink2)}
+.eu-num.big dd:not(.n){font-size:42px}
+.eu-num.no dd:not(.n){color:var(--ink2);font-size:20px;font-weight:500;line-height:1.68}
+
+/* rétegváltó és visszajátszás */
+.eu-bar{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-top:8px;padding-top:12px;border-top:1px solid var(--grid)}
+.eu-seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--neutral)}
+.eu-seg button{margin:0;min-height:38px;padding:0 16px;border:0;border-radius:9px;background:none;color:var(--ink2);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.eu-seg button:hover{color:var(--ink)}
+.eu-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:650;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.eu-play{display:flex;align-items:center;gap:12px;flex:1 1 300px;min-width:0}
+.eu-play button{position:relative;flex:none;width:42px;height:42px;margin:0;padding:0;border:1px solid var(--grid);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer}
+.eu-play button::before{content:"";position:absolute;left:16px;top:13px;border:solid transparent;border-width:7px 0 7px 12px;border-left-color:currentColor}
+.eu-play button.run::before{left:14px;top:13px;width:3px;height:14px;border:solid currentColor;border-width:0 4px}
+.eu-play input{flex:1;min-width:0;height:32px;margin:0;accent-color:var(--ink)}
+.eu-play output{flex:none;min-width:108px;font-size:16px;font-weight:650;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.eu-play.off{opacity:.45}
+.eu-under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 24px;margin-top:10px;min-height:44px}
+.eu-under p{margin:0;max-width:78ch;font-size:14px;line-height:1.5;color:var(--ink2)}.eu-under p b{color:var(--ink);font-weight:600}.eu-under .gq{margin:0 6px 0 2px;vertical-align:1px}
+.eu-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px;line-height:22px;color:var(--ink2)}
+.eu-key .r{display:block;width:150px;height:9px;border-radius:5px}
+.eu-key .s{display:inline-block;width:14px;height:10px;margin-right:5px;border-radius:3px;vertical-align:-1px}.eu-key .c{width:10px;border-radius:50%}
+.eu-key .h{background:repeating-linear-gradient(135deg,var(--m-land) 0 3px,var(--m-none) 3px 6px)}
+.eu-tab{margin-top:14px}
+.eu-tab table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.eu-tab :is(th,td){padding:7px 6px;border-bottom:1px solid var(--grid);text-align:right;white-space:normal;color:var(--ink)}
+.eu-tab :is(th,td):first-child{padding-left:0;text-align:left;font-weight:500;overflow-wrap:anywhere}.eu-tab thead th{color:var(--ink2);font-weight:600;vertical-align:bottom}.eu-tab thead small{display:block;font-weight:400}
+.eu-tab td.no{color:var(--muted)}
+#euTabBody{padding:0 16px 14px}
+
+/* mi a különös ma: három mondat, szabály írja a számokból */
+main.spa .eu-sec{padding-top:30px;border-top:0}
+.eu-sec .sec-head{margin-bottom:12px;max-width:none}.eu-sec .sec-head h2{font-size:clamp(23px,2.2vw,30px)}
+.eu-odd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;margin:0;padding:0;list-style:none;min-height:150px}
+.eu-odd li{padding:14px 0 0;border-top:2px solid var(--ink2)}
+.eu-odd b{display:block;margin-bottom:4px;font-size:18px;font-weight:650;line-height:1.3;color:var(--ink);text-wrap:balance}
+.eu-odd p{margin:0;font-size:15px;line-height:1.5;color:var(--ink2)}
+
+/* három továbbvezető kártya */
+.eu-go{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:20px}
+.eu-go>a{display:flex;flex-direction:column;min-width:0;min-height:340px;padding:18px 20px;box-sizing:border-box;border:1px solid var(--grid);border-radius:14px;background:var(--panel,var(--surface));color:var(--ink);text-decoration:none}
+.eu-go>a:is(:hover,:focus-visible){border-color:var(--ink2)}
+.eu-go .k{font-size:14px;color:var(--ink2)}
+.eu-go .t{margin:2px 0 12px;font-family:var(--serif-gf);font-size:22px;font-weight:600;line-height:1.2;text-wrap:balance}
+.eu-go .pic{flex:1;display:flex;align-items:center;justify-content:center;min-height:180px}
+.eu-go .pic svg{width:100%;height:190px}.eu-go .pic g[pointer-events="none"]{display:none}
+.eu-go .f{margin:12px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.eu-split{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink2)}.eu-split b{color:var(--ink);font-weight:650;white-space:nowrap}
+.eu-mix{display:flex;gap:2px;height:26px;margin:4px 0 8px}.eu-mix i{display:block;min-width:3px;border-radius:4px}
+.eu-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--ink2)}.eu-leg i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;vertical-align:-1px}.eu-leg b{color:var(--ink);font-weight:600}
+.eu-bars{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 10px;align-content:center;align-items:center;font-size:13.5px;color:var(--ink2)}
+.eu-bars i{display:block;height:13px;min-width:2px;border-radius:0 4px 4px 0;background:var(--muted)}.eu-bars i.hu{background:var(--c2)}.eu-bars b{color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+
+@media (min-width:1001px){
+  .eu-now .sec-head{position:absolute;z-index:2;left:0;right:0;top:0;padding:26px 0 0;pointer-events:none}.eu-now .sec-head>*{pointer-events:auto}.eu-now h1{display:inline-block}
+  .eu-find{width:clamp(190px,19vw,250px)}
+  .eu-now .gf-cam{top:22px}
+  .eu-nums{position:absolute;right:0;top:66px;bottom:0;width:236px;padding-left:26px;border-left:1px solid var(--grid);display:flex;flex-direction:column;justify-content:space-between}
+  .eu-num{padding:7px 0}.eu-num dd.n{min-height:1.35em}
+}
+@media (max-width:1000px){
+  .eu-now .sec-head{padding:22px 0 10px}
+  .eu-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:6px}
+  .eu-num,.eu-num:last-child{border-bottom:0;border-top:1px solid var(--grid);padding:10px 0}
+  .eu-num.big{grid-column:1/-1}.eu-num.big dd.n{min-height:1.35em}
+  .eu-go{grid-template-columns:minmax(0,1fr)}.eu-go>a{min-height:0}.eu-go #euTech,.eu-go #euAn,.eu-go #euHu{min-height:330px}
+}
+/* telefonon: cím → térkép → rétegváltó → fő számok → a többi */
+@media (max-width:760px){
+  .eu-now{display:flex;flex-direction:column}
+  .eu-fig{display:contents}
+  .eu-now .sec-head{order:0;padding:14px 0 6px}
+  .eu-map{order:1;aspect-ratio:556/572}
+  .eu-bar{order:2;margin-top:4px;padding-top:4px;border-top:0}.eu-under{order:3;min-height:112px;align-content:flex-start}.eu-nums{order:4}.eu-tab{order:5}
+  .eu-seg{width:100%;box-sizing:border-box}.eu-seg button{flex:1 1 auto;min-height:44px;padding:0 4px}
+  .eu-play{flex-basis:100%}
+  .eu-num dd{font-size:26px}.eu-num.big dd:not(.n){font-size:36px}
+  .eu-odd{grid-template-columns:minmax(0,1fr);min-height:420px}.eu-odd li{margin-bottom:14px;padding-top:10px}
+  .eu-go .pic{min-height:150px}.eu-go .pic svg{height:160px}.eu-go :is(#euTech,#euAn,#euHu){min-height:300px}
+  .eu-tip.pin{left:8px!important;right:8px;top:auto!important;bottom:8px;max-width:none}.eu-tip.pin.up{top:8px!important;bottom:auto}
+  .eu-tab :is(th,td){padding:7px 3px;font-size:13px}#euTabBody{padding:0 10px 12px}
+}
+@media (max-width:360px){.eu-seg button{font-size:14px;padding:0 2px}.eu-play output{min-width:96px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){.eu-z[data-z]{transition:none}.eu-dt{animation:none;display:none}}

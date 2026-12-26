@@ -25,6 +25,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E06 Eurostat-gyűjtő | kész, a gyűjtőágban; az ütemezett indítás jóváhagyásra vár | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
 | E07 Lefedettségi táblázat | kész, a gyűjtőágban | [#91](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/91) |
 | E08 Közös animációs készlet | kész, a gyűjtőágban | [#92](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/92) |
+| E09 Főoldal | kész, a gyűjtőágban | [#93](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/93) |
 
 ## Visszaállás
 
@@ -206,3 +207,19 @@ null, részösszeg nincs; (4) teszt kitalált mintán, hálózat nélkül; (5) a
 - **Mintalap:** `stilus.html`, „Géprajz-készlet”, csúszkával és „nincs adat” kapcsolóval. Megnézve 1440, 390 és 320 px-en, sötét és világos témában.
 - **Közben javítva a mintalapon:** 320 px-en egy régi legördülő 12 px-szel kilógott, és a „Mozgás” gomb ott nem hatott.
 - A szél-, a nap-, az akkumulátoros, a gázturbinás és az alállomási rajz változatlan. Átállításuk nem szükséges, új elemet az E15–E23 csomagok hoznak.
+
+### E09 – Főoldal (2026-12-26)
+
+**Terv:** (1) saját, könnyű térképalap Natural Earth-ből, árzónákra bontva; (2) a számok külön, felület nélkül tesztelhető részben (`assets/gfeuropa.js` eleje);
+(3) az elfogadott látványterv szerinti lap: térkép, rétegváltó, 24 órás visszajátszás, keresés, öt fő szám, három megállapítás, három kártya; (4) a betöltési
+határok kötelezővé tétele; (5) teszt a hiányzó adatra is.
+
+- **Térkép:** 50 árzóna, 82 határ, tömörítve 24 KB (`assets/gfeumap.js`, készíti: `scripts/build_europe_map.py`). Öt réteg: ár, áramlás, termelés, CO₂, erőművek.
+  A mozgó pontok a határáramlást jelentik: sűrűbben, ahol több. A képernyőn kívül és kikapcsolt mozgásnál állnak. Az erőműlista csak a réteg megnyitásakor töltődik le.
+- **A „most” szabálya:** az utolsó óra, amelyre a szokásos európai termelés legalább 90 %-a megérkezett. Az összeg mellett ott áll, hány országé, és ki hiányzik.
+- **Mi a különös ma?** Három mondat, szabályok írják a számokból (heti csúcs, negatív ár, árkülönbség, egyoldalú import). Nincs benne kézzel írt állítás.
+- **Hiányzó adat:** sávozott terület és „nincs adat”, soha nem 0. Az európai fájl nélkül a magyar termelés sem jelenik meg európai összegként (teszt közben talált hiba).
+- **Mérve:** 1440×900-on 2,1 képernyő (határ: 4), telefonon 4,1 (határ: az asztali kétszerese). Lassított mobilon a legnagyobb elem 1,3 s alatt látszik (határ: 4 s,
+  ettől a csomagtól kötelező), az elrendezés nem ugrik el (CLS 0,000).
+- **Megosztott kép:** a képkészítő eddig elhagyta a rajzok mintázatait és a feliratok körvonalát, ettől a térképszámok eltűntek. Javítva, minden oldalon.
+- Az országok kártyája egyelőre az Országok oldalra visz, az E10 után a saját lapjukra. A régi ártérkép változatlanul a Piac oldalon van.
