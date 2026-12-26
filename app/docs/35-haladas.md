@@ -18,11 +18,11 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E00 Két hiba | kész, a `main`-re jóváhagyásra vár; a gyűjtőágban benne van | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) |
 | E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
 | E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
-| E02 Többoldalas váz | kész | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
 | E05 Tárolás külön mezőben | kész; az élő bekapcsolása jóváhagyásra vár | – |
 | E04 Európai erőműlista | készül: az Eurostat-összevetés hiányzik | – |
 | E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
 | E06 Eurostat-gyűjtő | a program és a tesztjei készek; valódi válaszon még nem futott | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
+| E07 Lefedettségi táblázat | kész | – |
 
 ## Napló
 
@@ -133,3 +133,16 @@ null, részösszeg nincs; (4) teszt kitalált mintán, hálózat nélkül; (5) a
   enyhébb a koncepció 6. fejezeténél, amely minden nem EU- és nem EFTA-országot ide sorolt.
 - **Nem ellenőrizve:** a pontos kódok valódi válaszon, mert ez a munkakörnyezet az `ec.europa.eu` címet nem éri el. Ellenőrzés: `python eurostat_el.py --codes`.
 - **Jóváhagyásra vár:** az ütemezett lekérés és a mentés a `data` ágra (új gyűjtő indítása).
+
+### E07 – Lefedettségi táblázat (2026-12-26)
+
+**Terv:** (1) `coverage.py`: a közzététel végén, a már kész fájlokból számol, új lekérés nélkül; (2) 42 ország, kilenc adatfajta, hat állapot;
+(3) az Adatok oldal első szakasza lesz, magyarul és angolul; (4) teszt minden állapotra és a többi listával való egyezésre; (5) képek három méretben.
+
+- **Kész:** ár, fogyasztás, termelés, határáramlás, előrejelzés, tározók, többéves adat, statisztika, erőművek. Az országra kattintva látszik az utolsó
+  adat ideje, a hiány oka és a forrás. Szűrő: csak EU-27.
+- **Állapotok:** friss, hiányos, késik, nincs adat, még nem gyűjtjük, nem értelmezhető. Az alak is jelzi őket, nem csak a szín.
+- **Szabályok:** tényadat tizenkét órán túl késik; hiányos, ha az utolsó 48 óra kevesebb mint 90 %-a van meg, vagy hiányzik egy zóna vagy határ.
+- **Mérés:** a szakasz 1440 px-en 1,8, 390 px-en 2,6 képernyő; a legkisebb felirat 13 px; 320 px-en sem lóg ki.
+- **Nem ellenőrizve:** valódi közzétételen még nem futott; az első éles futás a gyűjtőág élesítésével jön. Addig demó adattal látszik.
+- A `/uj/` előnézeten a táblázat helyén „most nem érhető el” áll, amíg a `main` nem számolja ki a `coverage.json` fájlt.

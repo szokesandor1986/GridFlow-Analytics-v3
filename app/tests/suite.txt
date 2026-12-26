@@ -128,6 +128,8 @@ offline   tests/test_suite_manifest.py
 offline   tests/test_oldalak.py      # a kilenc főoldal az építő kimenete; régi horgonyok, címek, szkriptek (E02)
 offline   tests/test_storage.py      # szivattyús tározó: termelés és szivattyúzás külön, a régi hydro változatlan (E05)
 offline   tests/test_plants_eu.py   # európai erőműlista: szabályok, kézi javítások, a kész fájl (E04)
+offline   tests/test_coverage.py   # országonkénti lefedettség: állapotok, zónák, egyezés a többi listával (E07)
+offline   tests/test_gfcoverage.js   # a táblázat szövegei és rajza (E07)
 offline   tests/test_oldalak.js      # gf.js: horgony → oldal, átirányítás, menü, kétnyelvű váz (E02)
 
 # --- browser (Playwright, saját szerver)
@@ -135,6 +137,7 @@ browser   tests/test_spa.py        # egyoldalas szerkezet; három ISMERT tervez�
 browser   tests/test_historikus.py
 browser   tests/test_perf_browser.py
 browser   tests/test_oldalak_browser.py   # régi linkek, oldalhossz, túlcsordulás, menü (E02)
+browser   tests/test_coverage_browser.py   # lefedettségi táblázat: feliratok, nyitás, szűrő, nyelv (E07)
 browser   tests/test_menu_browser.py   # 320–1440 px között mindig van menü vagy menügomb (E00)
 browser   tests/test_flex_browser.py
 browser   tests/test_reg_browser.py
