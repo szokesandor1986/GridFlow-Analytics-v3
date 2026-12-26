@@ -143,6 +143,8 @@ def addresses(base):
         b = pw.chromium.launch()
         # váltás oda-vissza: szűrő és horgony marad, az előzmények nem nőnek, a választás megmarad a következő lapon is
         w = Watch(b, base, "/piac.html?demo&valami=1#europa"); p = w.page; p.wait_for_selector("#gfLangBtn"); n = p.evaluate("history.length"); w.switch()
+        icons = p.evaluate("""() => Promise.all([...document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]')].map(l => fetch(l.href).then(r => r.status)))""")
+        ok(bool(icons) and set(icons) == {200}, "nyelvváltás után a lapfül ikonja is létező címre mutat (%s)" % icons)
         ok(at(w) == "/en/piac.html?demo&valami=1#europa" and p.evaluate("history.length") == n, "váltás angolra: a szűrő és a horgony marad (%s)" % at(w))
         btn = p.locator("#gfLangBtn"); ok(btn.inner_text() == "HU" and btn.get_attribute("lang") == "hu" and btn.get_attribute("aria-label") == "Váltás magyar nyelvre" and p.locator("#gfLangNote").is_visible(), "a gomb a másik nyelven szól, az angol megjegyzés látszik")
         w.switch(); ok(at(w) == "/piac.html?demo&valami=1#europa" and btn.get_attribute("lang") == "en" and not p.locator("#gfLangNote").is_visible(), "vissza magyarra (%s)" % at(w))

@@ -3198,7 +3198,11 @@
         to = new URL(location.href);
         to.searchParams.set("lang", lang);
       }
-      if (String(to) !== location.href) history.replaceState(history.state, "", to);
+      if (String(to) !== location.href) {
+        // A böngésző a lapfül ikonját az új címhez képest keresi újra: előbb teljes címet kap, különben az /en/ alatt nem létezne.
+        for (const el of document.querySelectorAll?.('link[rel~="icon"],link[rel="apple-touch-icon"]') || []) el.setAttribute("href", el.href);
+        history.replaceState(history.state, "", to);
+      }
       // A kért magyar (?lang=hu) a főoldalak címéből kikerül: ha az angol volt megjegyezve, a kérés írja felül, különben az újratöltés angolra váltana.
       if (!always && lang === "hu" && localStorage.getItem("gf-lang") === "en") localStorage.setItem("gf-lang", "hu");
     } catch (e) {}
