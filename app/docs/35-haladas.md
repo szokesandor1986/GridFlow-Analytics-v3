@@ -376,6 +376,7 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
   de nullának sem veszi: a másik irány „nincs közölve”, készletet ott nem számol. Ha közben volt adathiány (például Spanyolország, december 24.), a készlet mellett kiírja, mikortól számol.
 - **Az átnézésben talált hibák, javítva:** 320 px-en a hivatkozott ország szakasza elcsúszott a fölötte betöltődő rajztól; az országoldal tározósora 390 px-en kilógott jobbra; a csak termelést közlő ország
   jelmagyarázata szivattyúzást is ígért. Mindháromra teszt van.
+- **Javítás a feltöltés után:** ahol a gépen nincs meg az alapbetű, ott egy szélesebb lép a helyére. Ezzel az országoldal adatlistája 320 px-en és a tározóábra címe 390 px-en kilógott; mindkettő javítva.
 - **Maradt:** a vezetett animációk feliratai mobilon 4–5 px-esek, minden technológiánál, régóta. Külön csomag javítja (E15a).
 - Tesztek: `tests/test_gfphs.js`, `tests/test_gftarozo.js`, `tests/test_tarozo_browser.py` (újak), és a nyolcadik technológia a meglévő rajz-, animáció- és erőműoldal-tesztekben.
 
