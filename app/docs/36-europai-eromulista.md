@@ -18,7 +18,7 @@ Ezt a fájlt a `scripts/build_plants_eu.py` írja, kézzel ne szerkeszd. A javí
 | összevont atomblokk | 73 |
 | ismeretlen helyű | 5 |
 | összevont kettős tétel | 7 |
-| kézi javítás, forrással | 114 |
+| kézi javítás, forrással | 120 |
 
 ## Országonként, GW
 
@@ -82,7 +82,7 @@ erőműveket tartalmazza, ezért a szél, a nap és a kis vízerőművek összeg
 | ES | 2025 | 7,4 / 7,1 | 28,0 / 38,0 | 13,1 / 20,1 | 4,4 / 33,3 | 20,8 / 52,6 |
 | FI | 2024 | 4,6 / 4,4 | 6,0 / 7,5 | 1,3 / 3,2 | 4,1 / 8,4 | 0,0 / 1,2 |
 | FR | 2024 | 65,7 / 61,4 | 12,0 / 20,4 | 16,6 / 26,0 | 3,8 / 24,2 | 1,1 / 25,1 |
-| GB | – | 6,5 / – | 40,6 / – | 3,4 / – | 19,0 / – | 0,5 / – |
+| GB | – | 6,5 / – | 40,0 / – | 3,4 / – | 19,0 / – | 0,5 / – |
 | GR | 2024 | 0,0 / 0,0 | 8,0 / 11,0 | 3,2 / 3,5 | 0,0 / 5,4 | 4,2 / 8,8 |
 | HR | 2024 | 0,0 / 0,0 | 1,2 / 1,3 | 1,5 / 2,2 | 0,4 / 1,3 | 0,0 / 0,9 |
 | IE | 2025 | 0,0 / 0,0 | 6,4 / 5,3 | 0,3 / 0,5 | 0,8 / 5,1 | 0,5 / 2,1 |
@@ -133,6 +133,8 @@ Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % f
 | GB | Dogger Bank | 3600 | üzembe helyezés alatt |
 | GB | East Anglia ONE és THREE | 2114 | üzembe helyezés alatt |
 | GB | Sofia | 1400 | üzembe helyezés alatt |
+| GB | Millbrook | 299 | üzembe helyezés alatt |
+| GB | Progress | 299 | üzembe helyezés alatt |
 | GR | Ptolemaida V | 660 | tartalékban |
 | IE | Moneypoint | 915 | tartalékban |
 | IT | Brindisi Sud | 2640 | tartalékban |
@@ -279,6 +281,12 @@ Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % f
 | 9681 | Rijeka | kihagyva | A környezetvédelmi engedély 2023 végén lejárt, a HEP megszüntette a blokk működését; az Eurostatnál a horvát olajos kapacitás 2024-ben 303 MW-ról 0-ra csökkent. | https://en.wikipedia.org/wiki/Rijeka_Thermal_Power_Station |
 | 811 | Sostanj | javítva | A tétel a leállított 1–4. blokkot is összeadta. Az 5. (345 MW) és a 6. blokk (600 MW) maradt. | https://balkangreenenergynews.com/rs/glavni-blok-jedine-slovenacke-elektrane-na-ugalj-nece-raditi-do-jeseni/ |
 | 20669 | Mochovce | javítva | A 4. blokk (471 MW) még próbaüzemben van: 2026. október 15-én kapcsolták először a hálózatra. Az üzembe helyezés után vissza kell venni. | https://www.world-nuclear-news.org/articles/mochovce-4-connected-to-the-grid |
+| 4263 | Bnbm Gaskw Bib Gt | javítva | A forrás gépies neve helyett az erőmű ismert neve; más adat nem változik. | https://www.rwe.com/en/the-group/countries-and-locations/biblis-gas-turbine-power-plant |
+| 8378 | Bnbm Gaskraftwerk Leipheim | javítva | A forrás gépies neve helyett az erőmű ismert neve; más adat nem változik. | https://www.zfk.de/energie/strom/netzstabilisierung-leag-gaskraftwerk-leipheim-geht-in-betrieb |
+| 1362 | Taylor Lane Gt | javítva | A forrás gépies neve helyett az erőmű ismert neve; más adat nem változik. | https://www.gem.wiki/Taylor's_Lane_GT_power_station |
+| 6200 | Castlelost Flexgen | javítva | A forrás gépies neve helyett az erőmű ismert neve; más adat nem változik. | https://www.gem.wiki/Castlelost_Flexgen_power_station |
+| 20612 | Millbrook | javítva | A nyílt ciklusú gázturbina kész, de a hálózati csatlakozás késése miatt a Drax 2026. júliusi beszámolója szerint az üzembe helyezése csúszik. Újabb közlést 2026 decemberében nem találtunk. | https://www.drax.com/what-we-do/open-cycle-gas-turbines-ocgts/ |
+| 22727 | Progress | javítva | A nyílt ciklusú gázturbina kész, de a hálózati csatlakozás késése miatt a Drax 2026. júliusi beszámolója szerint az üzembe helyezése csúszik. Újabb közlést 2026 decemberében nem találtunk. | https://www.drax.com/what-we-do/open-cycle-gas-turbines-ocgts/ |
 | 20759 | Moneypoint | javítva | 2025 júniusa óta olajtüzelésű, piacon kívüli tartalék, 2029-ig. | https://www.rte.ie/news/2025/0620/1519429-moneypoint-co-clare |
 
 ## Szabállyal összevont kettős tételek

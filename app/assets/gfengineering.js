@@ -3,6 +3,7 @@
   const tr = (a, b) => (window.GFI18n?.language === "en" ? b : a);
   const types = [
     ["ccgt", "Kombinált ciklusú gázturbinás erőmű", "Combined-cycle gas turbine power plant", "GFIsoCCGT"],
+    ["ocgt", "Nyílt ciklusú gázturbina", "Open-cycle gas turbine", "GFIsoOCGT"],
     ["nuclear", "Nyomottvizes atomerőmű", "Pressurised water reactor", "GFIsoPWR"],
     ["coal", "Szén- és lignittüzelésű erőmű", "Hard coal and lignite plant", "GFIsoCoal"],
     ["chp", "Kapcsolt hő- és villamosenergia-termelés", "Combined heat and power", "GFIsoCHP"],
@@ -19,7 +20,7 @@
   ];
   // Rövid gombfeliratok a típusváltó gombsorhoz (a hosszú név a rajz címe marad).
   const shortLabel = {
-    ccgt: ["Gázerőmű", "Gas plant"], nuclear: ["Atomerőmű", "Nuclear"], coal: ["Szénerőmű", "Coal plant"], chp: ["Kapcsolt termelés", "Heat and power"], hydro: ["Vízerőmű", "Hydro"], phs: ["Szivattyús tározó", "Pumped storage"], wind: ["Szélerőmű", "Wind"], offshore: ["Tengeri szél", "Offshore wind"],
+    ccgt: ["Gázerőmű", "Gas plant"], ocgt: ["Gázturbina", "Gas turbine"], nuclear: ["Atomerőmű", "Nuclear"], coal: ["Szénerőmű", "Coal plant"], chp: ["Kapcsolt termelés", "Heat and power"], hydro: ["Vízerőmű", "Hydro"], phs: ["Szivattyús tározó", "Pumped storage"], wind: ["Szélerőmű", "Wind"], offshore: ["Tengeri szél", "Offshore wind"],
     solar: ["Naperőmű", "Solar"], csp: ["Naphőerőmű", "Solar thermal"], hvdc: ["Egyenáramú kábel", "HVDC link"], sub: ["Alállomás", "Substation"], battery: ["Tároló", "Storage"], caes: ["Sűrített levegő", "Compressed air"],
   };
   function mount(host) {
@@ -31,7 +32,7 @@
     const known = (id) => types.some((t) => t[0] === id), outer = host.dataset.types ? document.querySelector(host.dataset.types) : null;
     const asked = outer && new URLSearchParams(location.search).get("t");
     let selected = known(asked) ? asked : known(host.dataset.tech) ? host.dataset.tech : "ccgt", cleanup = null;
-    const TOUR = { ccgt: "ccgt", coal: "coal", chp: "chp", nuclear: "nuclear", hydro: "hydro", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", csp: "csp", hvdc: "hvdc", sub: "substation", battery: "battery", caes: "caes" };
+    const TOUR = { ccgt: "ccgt", ocgt: "ocgt", coal: "coal", chp: "chp", nuclear: "nuclear", hydro: "hydro", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", csp: "csp", hvdc: "hvdc", sub: "substation", battery: "battery", caes: "caes" };
     const hasScene = (id) => !!window.GFTour?.has?.(TOUR[id]);
     const tourStates = {};
     let view = ["schematic", "tour", "iso"].includes(host.dataset.view) ? host.dataset.view : "schematic";
@@ -41,11 +42,12 @@
       ["iso", "3D animáció", "3D animation"],
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
-    const defaults={ccgt:"2",coal:"3",chp:"3",nuclear:"1",hydro:"3",phs:"3",wind:"2",offshore:"4",solar:"1",csp:"4",hvdc:"4",sub:"5",battery:"1",caes:"1"};
+    const defaults={ccgt:"2",ocgt:"2",coal:"3",chp:"3",nuclear:"1",hydro:"3",phs:"3",wind:"2",offshore:"4",solar:"1",csp:"4",hvdc:"4",sub:"5",battery:"1",caes:"1"};
     // Ahol két elrendezés vagy változat van: a választógombok; mode: az üzemmódok (ha vannak); only: üzemmód, amelyre csak az egyik elrendezés képes.
     const CHOICE={
       phs:{set:["Gépelrendezés","Machine arrangement",[["rev","Reverzibilis gép","Reversible machine"],["tern","Háromgépes","Three-machine"]]],mode:[["turbine","Termel","Generating"],["pump","Szivattyúz","Pumping"]],only:{tern:["short","Mindkettő egyszerre","Both at once"]}},
       caes:{set:["Változat","Version",[["dia","Földgázzal","With natural gas"],["adi","Hőtárolóval","With heat store"]]],mode:[["run","Kisüt","Discharging"],["charge","Tölt","Charging"]]},
+      ocgt:{set:["Géptípus","Machine type",[["frame","Ipari gép","Industrial"],["aero","Hajtóműből","Aircraft-derived"]]]},
       coal:{set:["Tüzelő","Fuel",[["hard","Kőszén","Hard coal"],["lig","Lignit","Lignite"]]]},
       chp:{set:["Géptípus","Machine type",[["bp","Ellennyomás","Back-pressure"],["ext","Gőzelvétel","Extraction"],["eng","Gázmotor","Gas engines"]]]},
       offshore:{set:["Alap","Foundation",[["fix","Rögzített","Fixed"],["flo","Úszó","Floating"]]]},

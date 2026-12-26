@@ -11,6 +11,7 @@
     EIA: ["U.S. Energy Information Administration, EIA-860 adatlap, 2025-ös adatév (üzemelő egységek); a PUDL-adatbázisból (Catalyst Cooperative, CC BY 4.0).", "U.S. Energy Information Administration, Form EIA-860, data year 2025 (operating units); from the PUDL database (Catalyst Cooperative, CC BY 4.0).", "https://www.eia.gov/electricity/data/eia860/"],
     CS: ["Solar Millennium és SolarPACES/NREL, az Andasol 1 közölt adatai: 50 MW, 28 500 t só, 7,5 óra tárolás, 510 120 m² tükör.", "Solar Millennium and SolarPACES/NREL, published data of Andasol 1: 50 MW, 28,500 t of salt, 7.5 h of storage, 510,120 m² of mirrors.", "https://solarpaces.nrel.gov/andasol-1"],
     CO: ["Az üzemeltetők közlése: EnBW (Karlsruhe, RDK 8: 912 MW bruttó, 46 % nettó) és RWE (Neurath, F és G blokk: egyenként 1100 MW, 43 % nettó).", "Statements of the operators: EnBW (Karlsruhe, RDK 8: 912 MW gross, 46% net) and RWE (Neurath, units F and G: 1,100 MW each, 43% net).", "https://www.enbw.com/media/konzern/docs/energieerzeugung/broschuere-rheinhafen-dampfkraftwerk-karlsruhe.pdf"],
+    OC: ["Kormányhivatali engedélyek (Sajószöged: 12,5 perc; Litér: 120 MW, PG 9171 E géptípus) és a GE közlése (LM2500XPRESS: 5 perc).", "Hungarian permits (Sajószöged: 12.5 minutes; Litér: 120 MW, machine type PG 9171 E) and a statement by GE (LM2500XPRESS: 5 minutes).", "https://kormanyhivatalok.hu/system/files/dokumentum/borsod-abauj-zemplen/2025-05/bo-32-03049-13-2025.pdf"],
     UB: ["Német Szövetségi Környezetvédelmi Hivatal (UBA), szén-dioxid-tényezők, 2024. december; osztva a fenti hatásfokokkal.", "German Environment Agency (UBA), carbon dioxide emission factors, December 2024; divided by the efficiencies above.", "https://umweltbundesamt.de/sites/default/files/medien/3630/bilder/dateien/7_tab_emissionsfaktoren_2024-12-17_1.pdf"],
     HV: ["Az üzemeltetők és a gyártó közlése: TenneT és Hitachi Energy (NordLink), National Grid (Viking Link).", "Statements of the operators and the manufacturer: TenneT and Hitachi Energy (NordLink), National Grid (Viking Link).", "https://www.hitachienergy.com/case-studies/nordlink"],
     CH: ["Eurostat, nrg_chp_cpfe és nrg_ind_peh tábla, 2024-es adatév (CC BY 4.0).", "Eurostat, tables nrg_chp_cpfe and nrg_ind_peh, data year 2024 (CC BY 4.0).", "https://ec.europa.eu/eurostat/databrowser/view/nrg_chp_cpfe/default/table"],
@@ -18,7 +19,7 @@
   };
   const ex = ["példagép", "example machine"];
   /* Kész technológiák: van térhatású rajz és végigvezetett animáció. nums: [felirat, érték, mértékegység, megjegyzés, forrás].
-     core: a kameraút végén kiemelt berendezés a rajzon; now: melyik közölt termelési adat tartozik hozzá (null: nincs ilyen adat). */
+     core: a kameraút végén kiemelt berendezés a rajzon; ids: név szerint felvett erőművek, ha a lista típuskódja nem különbözteti meg (források: docs/40); now: melyik közölt termelési adat tartozik hozzá (null: nincs ilyen adat). */
   const TECHS = [
     { id: "nuclear", types: ["nuclear"], k: "n", fuel: "nuclear", iso: "GFIsoPWR", files: ["gfiso-pwr.js"], core: "1", t: ["Atomerőmű", "Nuclear power plant"], s: ["Atomerőmű", "Nuclear"],
       q: ["Hogyan lesz a hasadásból villamos energia?", "How does fission become electricity?"],
@@ -38,10 +39,20 @@
       map: ["Csak a kombinált ciklusú erőművek. Magyarországról az szerepel, amelynek a gáz- és a gőzturbinája is ismert a forrásból.", "Combined-cycle plants only. For Hungary, those whose gas and steam turbines are both known from the source."],
       pro: [["A hőerőművek között magas a hatásfoka.", "Its efficiency is high among thermal plants."], ["Néhány óra alatt hidegen is elindul, és jól követi a terhelést.", "It starts within hours even from cold and follows the load well."], ["Hőt is adhat távfűtésre vagy iparnak.", "It can also supply heat for district heating or industry."]],
       con: [["Földgázt éget, ezért szén-dioxidot és nitrogén-oxidot bocsát ki.", "It burns natural gas, so it emits carbon dioxide and nitrogen oxides."], ["Részterhelésen romlik a hatásfoka.", "Its efficiency drops at part load."], ["A termelés költsége a földgáz árától függ.", "Its generating cost depends on the price of gas."]] },
+    { id: "ocgt", types: [], ids: ["liter", "sajoszoged", "lorinci", "de-biblis", "de-leipheim", "gb-hirwaun", "gb-indian-queens", "gb-cowes", "gb-taylor-s-lane", "fr-vaires", "fr-montereau", "fr-brennilis", "fr-vitry-arrighi", "fr-gennevilliers", "fr-dirinon",
+        "ie-castlelost", "ie-cushaling", "ie-rhode", "ie-tawnaghmore", "fi-forssa", "fi-kellosaari", "se-halmstad", "si-brestanica", "it-larino"], k: "f", fuel: "gas", iso: "GFIsoOCGT", files: ["gfiso-ocgt.js"], core: "2", typ: ["Közölt adatok; a példagép a litéri erőmű géptípusa. ", "Published data; the example machine is of a type used in Hungary. "], t: ["Nyílt ciklusú gázturbina", "Open-cycle gas turbine"], s: ["Gázturbina", "Gas turbine"],
+      q: ["Melyik erőmű indul el percek alatt?", "Which power plant starts within minutes?"],
+      lead: ["Levegőt sűrít, gázt vagy olajat éget benne, és a forró gáz turbinát hajt. Drágán termel, de percek alatt elindul, ezért tartaléknak és csúcsidőre tartják.", "It compresses air, burns gas or oil in it, and the hot gas drives a turbine. It generates at a high cost but starts within minutes, so it is kept as a reserve and for peak times."],
+      nums: [[["Indítási idő", "Start-up time"], ["12,5", "12.5"], ["perc", "min"], ["a sajószögedi tartalékerőmű; a hajtóműből készült gépek kb. 5 perc", "a Hungarian reserve plant; aircraft-derived machines about 5 minutes"], "OC"], [["Egy gép", "One machine"], "40–125", "MW", ["a nagy ipari gépek; a litéri 120 MW-os", "large industrial machines; the one drawn has 120 MW"], "DEA"],
+        [["Hatásfok", "Efficiency"], "42", "%", ["új gépé; a litéri típusé 34, a kombinált ciklusé 59 %", "of a new machine; the one drawn has 34%, a combined cycle 59%"], "DEA"]],
+      now: null, nowNote: ["Az ENTSO-E tüzelő szerint összesíti a gáz- és olajtüzelésű erőműveket, ezért a nyílt ciklusú gépekről külön nincs adat. Ez hiányzó adat, nem nulla.", "ENTSO-E adds up gas- and oil-fired plants by fuel, so there are no separate data for open-cycle machines. This is missing data, not zero."],
+      map: ["Gázzal vagy olajjal működő gépek. Csak azok az erőművek, amelyekről külön forrásból tudjuk, hogy nyílt ciklusú gázturbinával dolgoznak. Az erőműlista ezt nem jelöli, ezért a térkép nem teljes.", "Machines running on gas or oil. Only plants known from a separate source to use open-cycle gas turbines. The plant list does not mark this, so the map is not complete."],
+      pro: [["Percek alatt teljes teljesítményre ér, üzemzavarkor is.", "It reaches full power within minutes, also in an emergency."], ["Kis helyen elfér, olcsón és gyorsan megépíthető.", "It needs little space and is quick and cheap to build."], ["Sok gép gázzal és olajjal is működik, így gázhiány idején is számítani lehet rá.", "Many machines run on gas and on oil, so they can be relied on even when gas is short."]],
+      con: [["A hő nagyobb része a kéményen távozik, ezért sok tüzelőt fogyaszt.", "Most of the heat leaves through the stack, so it uses a lot of fuel."], ["Fosszilis tüzelőt éget: minden megawattórára több szén-dioxid jut, mint kombinált ciklusban.", "It burns fossil fuel: each megawatt-hour causes more carbon dioxide than in a combined cycle."], ["Évente csak kevés órát jár, ezért a készenlétét külön meg kell fizetni.", "It runs only a few hours a year, so its standby has to be paid for separately."]] },
     { id: "coal", types: ["hard_coal", "lignite"], k: "f", fuel: "coal", iso: "GFIsoCoal", files: ["gfiso-coal.js"], core: "3", typ: ["Két létező erőmű közölt adatai; a szén-dioxid ezekből számolva. ", "Published data of two existing plants; the carbon dioxide is calculated from them. "], t: ["Szén- és lignittüzelésű erőmű", "Hard coal and lignite plant"], s: ["Szénerőmű", "Coal plant"],
       q: ["Mi történik a szénnel, mire villamos energia lesz belőle?", "What happens to coal before it becomes electricity?"],
       lead: ["A szenet porrá őrlik és elégetik, a hője nagy nyomású gőzt fejleszt, a gőz turbinát hajt. Európa sok országában még ma is számít, de ez bocsátja ki a legtöbb szén-dioxidot.", "Coal is ground to dust and burned, its heat makes high-pressure steam, and the steam drives a turbine. It still matters in many European countries, but it emits the most carbon dioxide."],
-      nums: [[["Egy nagy blokk", "One large unit"], "912–1100", "MW", ["bruttó teljesítmény, Karlsruhe és Neurath", "gross output, Karlsruhe and Neurath"], "CO"], [["Hatásfok", "Efficiency"], "43–46", "%", ["nettó, lignittel, illetve kőszénnel", "net, with lignite and with hard coal"], "CO"],
+      nums: [[["Egy nagy blokk", "One large unit"], ["912–1100", "912–1,100"], "MW", ["bruttó teljesítmény, Karlsruhe és Neurath", "gross output, Karlsruhe and Neurath"], "CO"], [["Hatásfok", "Efficiency"], "43–46", "%", ["nettó, lignittel, illetve kőszénnel", "net, with lignite and with hard coal"], "CO"],
         [["Szén-dioxid", "Carbon dioxide"], "740–950", "kg", ["minden megawattórára, számolt érték", "for every megawatt-hour, calculated"], "UB"]],
       now: ["coal"], nowNote: ["Kőszén, lignit, tőzeg és olajpala együtt.", "Hard coal, lignite, peat and oil shale together."],
       map: ["Legalább 100 MW-os kőszén- és lignittüzelésű erőművek; a tartalékban állók is.", "Hard coal and lignite plants of at least 100 MW, including those in reserve."],
@@ -171,8 +182,12 @@
     const g = f.g && GROUPS.find((x) => x[0] === f.g), q = f.q ? plain(f.q) : "";
     return list.filter((p) => (!g || g[2].indexOf(p.t) >= 0) && (!f.t || p.t === f.t) && (!f.c || p.c === f.c || p.w === f.c) && (!f.min || p.mw >= f.min) && (!q || plain(p.n).indexOf(q) >= 0));
   }
-  /** Egy technológia erőművei a listából, minden típuskódjával (pl. kőszén és lignit együtt); a sorrend a listáé. */
-  const ofTech = (list, x) => list.filter((p) => x.types.indexOf(p.t) >= 0);
+  /** Egy technológia erőművei a listából: név szerint (ids), különben minden típuskódjával (pl. kőszén és lignit együtt); a sorrend a listáé. */
+  const ofTech = (list, x) => list.filter((p) => (x.ids ? x.ids.indexOf(p.id) >= 0 : x.types.indexOf(p.t) >= 0));
+  /** Egy erőmű technológiája: előbb a név szerint felvett erőművek (ids), azután a típuskód. */
+  const ofPlant = (p) => TECHS.find((x) => x.ids && x.ids.indexOf(p.id) >= 0) || ofType(p.t);
+  /** Az erőmű társai a listában: ugyanaz a név szerint felvett technológia, különben ugyanaz a típuskód. */
+  const kin = (list, p) => { const x = ofPlant(p); return x && x.ids ? ofTech(list, x) : list.filter((y) => y.t === p.t); };
   const sum = (list) => list.reduce((s, p) => s + p.mw, 0);
   /** A közölt termelés országonként, csökkenő sorban; none: ahonnan az órában nincs forrásonkénti adat. */
   function now(EU, m, fuels, i) {
@@ -187,5 +202,5 @@
     const all = (k) => rows.reduce((s, o) => s + (o[k] || 0), 0);
     return { rows: rows.sort((a, b) => Math.max(b.gen || 0, b.pump || 0) - Math.max(a.gen || 0, a.pump || 0)), none, zero, gen: all("gen"), pump: all("pump"), any: Object.keys(S).length > 0 };
   }
-  return { SRC, TECHS, GROUPS, CLASSES, byId, ofType, groupOf, huType, join, pick, ofTech, plain, sum, now, storage };
+  return { SRC, TECHS, GROUPS, CLASSES, byId, ofType, groupOf, huType, join, pick, ofTech, ofPlant, kin, plain, sum, now, storage };
 });

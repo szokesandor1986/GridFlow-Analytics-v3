@@ -13,6 +13,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | CS | az Andasol 1 közölt adatai | egy létező erőmű adata | Solar Millennium, SolarPACES/NREL; lásd az E19 szakaszt |
 | CH | Eurostat, `nrg_chp_cpfe` és `nrg_ind_peh`, 2024-es adatév | az uniós országok éves, közölt adatai | az Eurostat adatszolgáltatása, CC BY 4.0; lásd az E20 szakaszt |
 | CO | az RDK 8 (Karlsruhe) és a neurathi F és G blokk közölt adatai | két létező erőmű adata | EnBW, RWE; lásd az E21 szakaszt |
+| OC | kormányhivatali engedélyek (Sajószöged, Litér) és a GE közlése | létező erőművek és géptípusok közölt adatai | lásd az E21a szakaszt |
 | UB | német szövetségi környezetvédelmi hivatal (UBA), szén-dioxid-tényezők, 2024. december | hivatali tényező, a hatásfokkal osztva számolt érték | lásd az E21 szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
 
@@ -28,6 +29,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Kombinált ciklusú gázerőmű | 100–500 MW | DEA: egy blokk jellemző mérete |
 | | 59 % | DEA: nettó hatásfok névleges terhelésen (éves átlagban 56 %) |
 | | 1–2,5 óra | DEA: meleg indítás 1 óra, hideg 2,5 óra. Az EIA szerint 1941 amerikai egységből 1571 indul 1–12 óra alatt, ez összhangban van vele |
+| Nyílt ciklusú gázturbina | 12,5 perc | OC: a sajószögedi erőmű rendelkezésre állása teljes teljesítményig; a hajtóműből készült LM2500XPRESS hidegen 5 perc |
+| | 40–125 MW | DEA: „04 Gas turb. simple cycle, L” lap; a litéri gép 120 MW (OC) |
+| | 42 % | DEA: új, nagy ipari gép; a litéri géptípus 33,8 % (10 650 kJ/kWh), a kombinált ciklus 59 % (DEA) |
 | Szén- és lignittüzelésű erőmű | 912–1100 MW | CO: egy blokk bruttó teljesítménye, RDK 8 és Neurath F/G |
 | | 43–46 % nettó hatásfok | CO: Neurath 43 %, RDK 8 46 % (az üzemeltető közlése; a szaklap 47,5 %-ot is ír, a kisebbet használjuk) |
 | | 740–950 kg szén-dioxid minden MWh-ra | UB: 94,3 kg/GJ · 3,6 / 0,46 = 738 kg és 113,1 kg/GJ · 3,6 / 0,43 = 947 kg, tízre kerekítve |
@@ -69,7 +73,8 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 
 - A típus a `plants-eu.json` típuskódja. A rajz mindig egy típusra vonatkozik; ahol a típus tágabb a rajznál (minden atomerőmű, bármilyen reaktorral), azt a térkép alcíme kimondja.
 - Magyar gázerőmű csak akkor „kombinált ciklusú”, ha a neve vagy a felsorolt gépei ezt igazolják. Ez ma Gönyű, Csepel és Kispest; a többi „egyéb gáztüzelésű”.
-- Rajz nélküli típusok (tározós vízerőmű, szén, olaj, biomassza és más): a térképen és a szűrőben megvannak, a katalógus kimondja, hogy rajzuk még nincs. Ezek az E18–E23 csomagokra várnak.
+- A nyílt ciklusú gázturbinát a típuskód nem jelöli, ezért ott név szerinti lista van (`GFTech` `ids`), erőművenként forrással; lásd az E21a szakaszt.
+- Rajz nélküli típusok (tározós vízerőmű, olaj, biomassza és más): a térképen és a szűrőben megvannak, a katalógus kimondja, hogy rajzuk még nincs. A tározós vízerőmű az E22 csomagra vár.
 
 ## Mennyit termel most
 
@@ -403,6 +408,61 @@ RDK 8: [EnBW](https://www.enbw.com/media/konzern/docs/energieerzeugung/broschuer
 Neurath F és G: [RWE](https://www.rwe.com/en/the-group/countries-and-locations/neurath-power-plant/), [NS Energy](https://www.nsenergybusiness.com/features/featureneurath-f-and-g-set-new-benchmarks/), 500 MW változás 15 perc alatt: [IEEE Spectrum](https://spectrum.ieee.org/quicker-coal-power), [Modern Power Systems](https://www.modernpowersystems.com/news/neurath-f-g-lignite-units-inaugurated-with-a-special-demonstration-of-speed/);
 szén-dioxid-tényezők: [UBA, 2024. december](https://umweltbundesamt.de/sites/default/files/medien/3630/bilder/dateien/7_tab_emissionsfaktoren_2024-12-17_1.pdf);
 fűtőértékek: [Dr. Web, Braunkohle](https://www.drweb.de/braunkohle/); hidegindítás: [arXiv 1502.00120](https://arxiv.org/abs/1502.00120).
+
+## Nyílt ciklusú gázturbina (E21a)
+
+A számítás az `assets/gftour-ocgt.js` `GFTour.ocgtPhysics` függvényében van, a független ellenőrzés a `tests/test_gfocgt_tour.js`-ben.
+
+| Adat | Ipari gép (a litéri PG 9171 E mintájára) | Hajtóműből készült gép (LM2500XPRESS mintájára, Biblis) |
+|---|---|---|
+| Teljesítmény | 120 MW közölt (engedély) | 34 MW közölt |
+| Hatásfok | 33,8 %: a géptípus közölt 10 650 kJ/kWh hőfogyasztásából | 39,5 % közölt, legfeljebb |
+| Teljes terhelésig | 12,5 perc: a sajószögedi erőmű közölt adata, a szakaszok hossza feltevés | 5 perc: a gyártó közlése hideg gépre, a szakaszok hossza feltevés |
+| Nyomásviszony | 12,6 (jellemző érték) | 23 (jellemző érték) |
+| Levegő | 400 kg/s (kerekített példaérték) | 92 kg/s (kerekített példaérték) |
+| Kompresszor hatásfoka | 90 % politropikus (feltevés) | 90 % politropikus (feltevés) |
+| Egyéb veszteség | a tüzelőhő 2 %-a (feltevés) | a tüzelőhő 2 %-a (feltevés) |
+
+**Levezetés.**
+- Tüzelőhő: 120 / 0,338 = 355 MW, illetve 34 / 0,395 = 86 MW. 50 MJ/kg fűtőértékkel ez 7,1, illetve 1,7 kg földgáz másodpercenként. Terhelés nélkül, teljes fordulaton a gép a teljes tüzelő negyedét fogyasztja (feltevés).
+- Sűrítés: 288 K · 12,6^(0,2857 / 0,9) = 644 K, vagyis 371 °C; ehhez 400 kg/s · 1,01 kJ/kgK · 356 K = 144 MW kell. A második gépnél 506 °C és 46 MW.
+- A turbina a kompresszor és a generátor teljesítményének összegét adja: 264, illetve 80 MW.
+- Távozó hő: 355 − 120 − 7 = 228 MW, ettől a füstgáz 533 °C-os. A géptípus közölt értéke 540 °C körül van, a számított érték ezt közelíti.
+- Szén-dioxid: 56,1 kg/GJ · 3,6 / 0,338 = 598 kg minden megawattórára; a kombinált ciklus 342 kg/MWh.
+- Az év: 0,36 TWh / 1850 MW = 195 óra, vagyis 8,1 nap teljes terhelésen; 195 · 13 / 921 = 2,7 óra indításonként. A biblisi engedély évi 1500 órát enged, ez 62,5 nap.
+
+**Amit egyszerűsítettünk.** A valóságban a hajtóműből készült gép kompresszorának fordulata nem 3000, és terheléssel változik; a rajz ezt nem írja ki. Az ipari gépek egy részét nem a generátor, hanem külön motor vagy dízelgép forgatja meg.
+
+**Hol van Európában?** Az erőműlista (`plants-eu.json`) nem jelöli megbízhatóan, hogy egy gáz- vagy olajtüzelésű erőmű nyílt ciklusú gázturbina-e: a legtöbbet gőzturbinásnak írja. Ezért a térképen csak az a 24 erőmű van, amelyről külön forrás ezt mondja. A lap kimondja, hogy a térkép nem teljes. Nem vettük fel, mert nem tudtuk igazolni: Huutokoski, Olkiluoto, Lahall, Kimstad, Stallbacka, Ahrensfelde. Millbrook és Progress még nem üzemel.
+
+| Erőmű | Azonosító | Forrás |
+|---|---|---|
+| Litér | `liter` | [kormányhivatali engedély, 2025](https://kormanyhivatalok.hu/system/files/dokumentum/veszprem/2025-12/7765-12-25_alairt.pdf), [2026](https://www.kormanyhivatalok.hu/system/files/dokumentum/veszprem/2026-08/5934-15-26_alairt.pdf) |
+| Sajószöged | `sajoszoged` | [kormányhivatali engedély, 2025](https://kormanyhivatalok.hu/system/files/dokumentum/borsod-abauj-zemplen/2025-05/bo-32-03049-13-2025.pdf) |
+| Lőrinci | `lorinci` | [egységes környezethasználati engedély, 2026](https://kormanyhivatalok.hu/system/files/dokumentum/heves/2026-03/kvo_00041-13_2026_mvm-balance_ekhe_modegyseges-szerk_alairt.pdf) |
+| Biblis | `de-biblis` | [GE](https://www.ge.com/news/press-releases/rwes-300-mw-biblis-grid-stability-power-plant-powered-by-ges-aeroderivative), [RWE](https://www.rwe.com/en/the-group/countries-and-locations/biblis-gas-turbine-power-plant) |
+| Leipheim | `de-leipheim` | [ZfK](https://www.zfk.de/energie/strom/netzstabilisierung-leag-gaskraftwerk-leipheim-geht-in-betrieb) |
+| Hirwaun | `gb-hirwaun` | [Drax](https://www.drax.com/uk/what-we-do/hirwaun-power/) |
+| Indian Queens | `gb-indian-queens` | [Triton Power](https://tritonpower.co.uk/indian-queens) |
+| Cowes | `gb-cowes` | [RWE](https://uk.rwe.com/locations/ocgt-power-plants-and-gas-engine-power-plants) |
+| Taylor's Lane | `gb-taylor-s-lane` | [Global Energy Monitor](https://www.gem.wiki/Taylor's_Lane_GT_power_station) |
+| Castlelost | `ie-castlelost` | [az ír környezetvédelmi hivatal engedélye](https://epawebapp.epa.ie/licences/lic_eDMS/090151b280866415.pdf) |
+| Cushaling (Edenderry) | `ie-cushaling` | [EirGrid](https://cms.eirgrid.ie/sites/default/files/publications/TSO-Connected-Non-Renewable-Generation%281%29.pdf) |
+| Rhode, Tawnaghmore | `ie-rhode`, `ie-tawnaghmore` | [SSE](https://ssethermal.com/flexible-generation/operational/rhode), [SSE](https://ssethermal.com/flexible-generation/operational/tawnaghmore) |
+| Vaires, Montereau, Vitry-Arrighi, Gennevilliers, Brennilis, Dirinon | `fr-vaires`, `fr-montereau`, `fr-vitry-arrighi`, `fr-gennevilliers`, `fr-brennilis`, `fr-dirinon` | [EDF, 2026: 13 gép, 6 telephely, 1850 MW](https://edf.fr/sites/groupe/files/2026-04/Dossier%20de%20presse%20CCG%20Bl%C3%A9nod%202026.pdf) |
+| Forssa | `fi-forssa` | [Fingrid](https://fingrid.fi/en/electricity-market/reserves_and_balancing/reserve-power-plants) |
+| Kellosaari | `fi-kellosaari` | [Helen](https://prod.helen.fi/en/company/energy/energy-production/power-plants/kellosaari-stand-by-power-plant) |
+| Halmstad | `se-halmstad` | [Uniper](https://www.uniper.energy/sv/sverige/kraftverk-i-sverige/gasturbiner) |
+| Brestanica | `si-brestanica` | [The Slovenia Times](https://sloveniatimes.com/25336/brestanica-thermal-plant-inaugurates-new-gas-fired-unit) |
+| Larino | `it-larino` | [az olasz környezetvédelmi minisztérium](https://va.mite.gov.it/File/Documento/256913) |
+
+**Mennyit termel most?** Az ENTSO-E tüzelő szerint összesít, a nyílt ciklusú gépekről nincs külön adat. A lap ezt kiírja, nullát nem mutat.
+
+**További források** (minden itt felsorolt oldalt a keresőben olvasható kivonata alapján használtunk, 2026. december 26.; a gyártói és hatósági oldalak közvetlenül innen nem nyithatók meg):
+az 5 perces indulás és a 39,5 %: [GE, Biblis](https://www.ge.com/news/press-releases/ge-debuts-worlds-first-lm2500xpress-power-plant-for-rwes-grid-stability-power-plant), [GE Vernova](https://www.gevernova.com/gas-power/resources/case-studies/rwe-generation/de);
+40–125 MW és 42 %, a kombinált ciklus 59 %-a: a dán technológiai katalógus „04 Gas turb. simple cycle, L” lapja;
+egy- és kéttengelyes gépek: [Texas A&M, Tutorial 7](https://turbolab.tamu.edu/wp-content/uploads/2018/08/Tutorial_7.pdf);
+a földgáz szén-dioxid-tényezője: UBA, mint a szénnél.
 
 ## Mi hova került az Erőművek oldalon
 

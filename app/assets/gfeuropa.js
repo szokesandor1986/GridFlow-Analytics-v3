@@ -359,6 +359,7 @@
   const TECH = [
     { id: "nuclear", js: "gfiso-pwr.js", g: "GFIsoPWR", t: ["Hogyan működik az atomerőmű?", "How does a nuclear plant work?"], f: ["Térhatású rajz, a hasadástól a hálózatig.", "A 3D drawing, from fission to the grid."] },
     { id: "ccgt", js: "gfiso-ccgt.js", g: "GFIsoCCGT", t: ["Hogyan működik a kombinált ciklusú gázerőmű?", "How does a combined-cycle gas plant work?"], f: ["Egy gázturbina és egy gőzturbina ugyanabból a tüzelőanyagból.", "A gas turbine and a steam turbine from the same fuel."] },
+    { id: "ocgt", js: "gfiso-ocgt.js", g: "GFIsoOCGT", t: ["Melyik erőmű indul el percek alatt?", "Which power plant starts within minutes?"], f: ["Nyílt ciklusú gázturbina, levegőszűrőtől a kéményig.", "An open-cycle gas turbine, from the air filter to the stack."] },
     { id: "hydro", js: "gfiso-hydro.js", g: "GFIsoHydro", t: ["Hogyan működik a vízerőmű?", "How does a hydropower plant work?"], f: ["A víz útja a duzzasztótól a turbináig.", "The path of water from the dam to the turbine."] },
     { id: "phs", js: "gfiso-phs.js", g: "GFIsoPHS", t: ["Hogyan tárol energiát a hegyre emelt víz?", "How does water lifted up a mountain store energy?"], f: ["Két medence, köztük egy gép, amely termelni és szivattyúzni is tud.", "Two reservoirs with a machine between them that can both generate and pump."] },
     { id: "coal", js: "gfiso-coal.js", g: "GFIsoCoal", t: ["Mi történik a szénnel?", "What happens to coal?"], f: ["Malom, kazán, turbina, füstgáztisztítás, hűtőtorony.", "Mill, boiler, turbine, flue gas cleaning and cooling tower."] },
