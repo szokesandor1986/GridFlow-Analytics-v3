@@ -256,6 +256,20 @@ jobs:
       - name: Közzététel előtti ellenőrzés és build-azonosító
         run: python scripts/stamp_dist.py dist --sha "$GITHUB_SHA" --data-sha "${DATA_SHA:-}" --run "$GITHUB_RUN_ID"
 
+      # Az új oldal előnézete a /uj/ címen (docs/34, E01a): az epites/europa ág statikus fájljai, a főoldal adatfájljaival.
+      # Szándékosan a mostani oldal minden lépése és a végső ellenőrzés UTÁN áll: ha az ág hiányzik vagy hibás, csak az előnézet
+      # marad ki. Az ágról programot nem futtat, a másolást a main saját szkriptje végzi.
+      - name: Az új oldal előnézete (/uj/)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          git fetch --depth 1 origin epites/europa
+          sha=$(git rev-parse FETCH_HEAD)
+          rm -rf "$RUNNER_TEMP/elonezet" && mkdir -p "$RUNNER_TEMP/elonezet"
+          git -C .. archive "$sha" app | tar -x -C "$RUNNER_TEMP/elonezet"
+          python scripts/build_preview.py --src "$RUNNER_TEMP/elonezet/app" --dist dist --sha "$sha"
+
       - name: Közzétett fájlok listája (diagnosztika)
         run: |
           echo "== dist gyökér =="; ls -la dist | head -60

@@ -8,8 +8,8 @@
   const xy=p=>p.map(v=>v.toFixed(1)).join(",");
   const projection={x:"-.82 .43 0 -1",y:".96 .43 0 -1",z:".96 .43 -.82 .43"};
   // Use the physical rotor plane, not a spin on the screen. Symmetric blade groups have a centre at (0,0).
-  function rotor(axis,center,kind,content){
-    return '<g transform="matrix('+projection[axis]+' '+center.join(" ")+')"><g class="gfiso-rotor" data-iso-rotor="'+kind+'">'+content+'</g></g>';
+  function rotor(axis,center,kind,content,reverse=false){
+    return '<g transform="matrix('+projection[axis]+' '+center.join(" ")+')"><g class="gfiso-rotor'+(reverse?" gfiso-rev":"")+'" data-iso-rotor="'+kind+'">'+content+'</g></g>';
   }
   function disc(axis,center,r,kind="shaft",n=18,hub=.32){
     let s=poly(circle(r),"#688894","#405864",.65);

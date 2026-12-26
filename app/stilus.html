@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="assets/gf.css">
 <script src="assets/gf.js"></script>
 <script src="assets/gfquality.js"></script>
+<script src="assets/gfmotion.js"></script>
+<link rel="stylesheet" href="assets/gfnetwork-inspector.css">
 <style>
 .doc{max-width:1000px}
 .doc h2{font-size:var(--fs-xl);margin:0 0 var(--sp-2)}
@@ -34,6 +36,14 @@ table.qt td:last-child{min-width:240px}
 .lgd{display:flex;flex-wrap:wrap;gap:6px 16px;margin:var(--sp-3) 0 0;font-size:var(--fs-sm);color:var(--ink2)}
 .lgd span{display:inline-flex;align-items:center;gap:6px}
 .lgd i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.kit-ctl{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:var(--sp-3) 0;font-size:var(--fs-md);color:var(--ink)}
+.kit-ctl label{display:inline-flex;align-items:center;gap:8px;min-height:40px;max-width:100%;min-width:0}
+.kit-ctl input[type=range]{flex:0 1 180px;width:180px;min-width:0;accent-color:var(--turq)}
+.kit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:var(--sp-3)}
+.kit-grid figure{margin:0;border:1px solid var(--grid);border-radius:var(--r-sm);overflow:hidden;background:var(--panel)}
+.kit-grid svg{display:block;width:100%;height:230px}
+.kit-grid figcaption{padding:8px 12px 12px;font-size:var(--fs-sm);line-height:1.45;color:var(--ink2)}
+.kit-grid figcaption b{display:block;font-size:var(--fs-md);color:var(--ink)}
 .axis{font-size:11px;fill:var(--muted)}
 .lbl{font-size:12px;font-weight:650;fill:var(--ink)}
 </style>
@@ -136,6 +146,14 @@ table.qt td:last-child{min-width:240px}
       <text x="20" y="62" class="axis">Folyó nyíl: a szaggatás eltolódása jelzi az irányt és az átvitelt</text>
     </svg>
   </section>
+
+  <section class="card" id="keszlet" aria-labelledby="h-ke">
+    <h2 id="h-ke">Géprajz-készlet</h2>
+    <p>A térhatású erőműrajzok közös elemei (<code>assets/gfiso-kit.js</code>). Szemléltető rajzok, nem egy konkrét gép adatai. A részecskék sűrűsége a mennyiséggel arányos, az irányuk az áramlás iránya, a sebességük állandó. A nulla és a hiányzó adat rajza különbözik.</p>
+    <div class="kit-ctl"><label>Mennyiség <input type="range" id="kitv" min="0" max="100" step="5" value="65"><output id="kito" class="num">65%</output></label>
+      <label><input type="checkbox" id="kitn"> nincs adat</label></div>
+    <div class="kit-grid" id="kitgrid"></div>
+  </section>
 </main>
 <script>
 (function () {
@@ -200,6 +218,57 @@ table.qt td:last-child{min-width:240px}
   function go() { if (done) return; done = true; Q.countUp(hero, 6840, function (x) { return Math.round(x).toLocaleString("hu-HU"); }); }
   if ("IntersectionObserver" in window) { new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { go(); o.disconnect(); } }).observe(hero); } else go();
   Q.pauseOffscreen(document);
+})();
+</script>
+<script src="assets/gfiso-core.js"></script>
+<script src="assets/gfiso-motion.js"></script>
+<script src="assets/gfiso-kit.js"></script>
+<script>
+(function () {
+  // Géprajz-készlet: minden elem egy mintaábrán. v: 0–1, null: nincs adat.
+  var K = GFIsoCore, T = GFIsoKit, grid = document.getElementById("kitgrid"), range = document.getElementById("kitv"), none = document.getElementById("kitn");
+  var rock = [[30, "rock"], [150, "salt"], [30, "rock"], [14, "earth"], [4, "grass"]];
+  var tiles = [
+    ["turbine", "", "Fölnyitott ház, növekvő lapátsorok.", function () { return T.turbine({ t0: 0, t1: 44, c1: 0, c2: 30, r0: 12, cut: true }) + K.cyl("x", 44, 52, 0, 30, 4, 4, "url(#gfiso-w)") + T.turbine({ t0: 52, t1: 112, c1: 0, c2: 30, r0: 14, r1: 26, cut: true, stages: [57, 70, 84, 98, 110] }); }],
+    ["runner", "", "Kaplan, Francis és Pelton.", function () { return T.runner({ kind: "kaplan", at: [0, 0, 0], r: 30 }) + T.runner({ kind: "francis", at: [62, 0, 0], r: 30 }) + T.runner({ kind: "pelton", axis: "x", at: [118, 0, 4], r: 30 }); }],
+    ["generator", "", "Állórész, tekercselés és forgó pólusok.", function () { return T.generator({ t0: 0, t1: 70, c1: 0, c2: 30, r: 26, bands: [14, 28, 42, 56], open: true, box: { t: 24, u: -8, v: 24, len: 18, w: 16, h: 9 } }); }],
+    ["pump", "", "Fekvő gép, villamos motorral.", function () { return T.pump({ x: 0, y: 0, z: 30, r: 22 }); }],
+    ["pump", " – csigaház", "Álló tengely; visszafelé forogva turbina.", function () { return T.pump({ form: "volute", x: 0, y: 0, z: 0, r: 34, suction: 26, dir: -1 }); }],
+    ["boiler", "", "A láng mérete a terhelést követi.", function (v) { return T.boiler({ x: 0, y: 0, w: 84, d: 64, h: 120, load: v == null ? 0 : v }); }, 1],
+    ["basin", "", "A vízszint a mennyiséget követi.", function (v) { return T.basin({ x: 0, y: 0, z: 0, w: 170, d: 130, h: 46, level: v }); }, 1],
+    ["cavern", " – sókaverna", "A pontok sűrűsége a nyomás.", function (v) { return T.ground({ x: -70, y: -60, z: -220, w: 140, d: 60, layers: rock }) + T.cavern({ x: 0, y: 0, z0: -185, z1: -55, r: 36, fill: v, well: 8 }); }, 1],
+    ["cavern", " – gépterem", "Boltíves tér a sziklában.", function () { return T.ground({ x: -80, y: -90, z: -60, w: 200, d: 90, layers: [[120, "rock"], [10, "grass"]] }) + T.cavern({ shape: "hall", x: -40, y: 0, z: -40, w: 120, h: 70, d: 60 }); }],
+    ["transformer", "", "Edény, radiátorok, konzervátor, átvezetők.", function () { return T.transformer({ x: 0, y: 0, z: 0, w: 34, d: 36, h: 30, fins: { n: 5, off: 4, pitch: 6.4, lift: 5, len: 7, t: 3.2, h: 22 }, conservator: { axis: "y", from: 3, to: 33, at: 12, up: 8, r: 3.6 }, bushings: { x: 22, y: [9, 18, 27], h: 14, w: 3, r: 2.6, sw: 0.6 } }); }],
+    ["pipe", "", "Közegenként más szín: gőz, víz, gáz.", function () { return ["steam", "water", "gas"].map(function (m, i) { return T.pipe({ pts: [[0, i * 26, 0], [70, i * 26, 0], [70, i * 26, 34], [130, i * 26, 34]], medium: m, w: 5, flow: true, flowW: 2.6 }); }).join(""); }],
+    ["stream", "", "Fent a beállított mennyiség, lent a fele.", function (v) { return [1, 0.5].map(function (k, i) { return T.stream({ pts: [[0, i * 34, 0], [80, i * 34, 0], [80, i * 34, 34], [150, i * 34, 34]], medium: i ? "air" : "water", rate: v == null ? null : v * k, w: 4 }); }).join(""); }, 1]
+  ];
+  // közös színátmenetek egyszer, láthatatlan rajzban
+  var defs = document.createElement("div");
+  defs.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + K.defs + "</svg>";
+  grid.before(defs.firstChild);
+  var val = function () { return none.checked ? null : range.value / 100; }, figs = [];
+  tiles.forEach(function (t) {
+    var f = document.createElement("figure"), name = T.names[t[0]][0] + t[1];
+    f.className = "gfiso-animated"; f.dataset.kit = t[0];
+    f.innerHTML = '<svg role="img" aria-label="' + name + ', szemléltető rajz" preserveAspectRatio="xMidYMid meet"></svg><figcaption><b>' + name + "</b>" + t[2] + "</figcaption>";
+    grid.append(f);
+    var svg = f.firstChild;
+    svg.innerHTML = t[3](1);
+    var b = svg.getBBox();
+    svg.setAttribute("viewBox", [b.x - 8, b.y - 8, b.width + 16, b.height + 16].map(function (n) { return n.toFixed(1); }).join(" "));
+    figs.push([f, svg, t]);
+  });
+  function draw(all) {
+    document.getElementById("kito").textContent = none.checked ? "–" : range.value + "%";
+    range.disabled = none.checked;
+    figs.forEach(function (x) { if (all || x[2][4]) x[1].innerHTML = x[2][3](val()); });
+  }
+  range.addEventListener("input", function () { draw(); }); none.addEventListener("change", function () { draw(); });
+  draw(true);
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("gfiso-playing", e.isIntersecting); }); });
+    figs.forEach(function (x) { io.observe(x[0]); });
+  }
 })();
 </script>
 </body>

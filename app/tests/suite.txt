@@ -18,6 +18,8 @@ offline   tests/test_energycharts.py
 offline   tests/test_seo.py
 offline   tests/test_due_workflows.py
 offline   tests/test_publish_guard.py
+offline   tests/test_build_preview.py   # az új oldal előnézete (/uj/): hibája nem állíthatja meg a mostani oldalt (E01a)
+offline   tests/test_preview_shim.js
 offline   tests/test_hupx.py
 offline   tests/test_ovf.py
 offline   tests/test_no_v2.py
@@ -94,6 +96,7 @@ offline   tests/test_gfshare.js
 offline   tests/test_gfiso_ccgt_flow.js
 offline   tests/test_gfiso_ccgt_detailed.js
 offline   tests/test_gfiso_motion.js
+offline   tests/test_gfiso_kit.js
 offline   tests/test_gfiso_parameters.js
 offline   tests/test_map_replay.js
 offline   tests/test_gfnetsearch.js
@@ -137,6 +140,7 @@ browser   tests/test_spa.py        # egyoldalas szerkezet; három ISMERT tervez�
 browser   tests/test_historikus.py
 browser   tests/test_perf_browser.py
 browser   tests/test_oldalak_browser.py   # régi linkek, oldalhossz, túlcsordulás, menü (E02)
+browser   tests/test_kit_browser.py
 browser   tests/test_coverage_browser.py   # lefedettségi táblázat: feliratok, nyitás, szűrő, nyelv (E07)
 browser   tests/test_menu_browser.py   # 320–1440 px között mindig van menü vagy menügomb (E00)
 browser   tests/test_flex_browser.py

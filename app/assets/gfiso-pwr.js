@@ -4,7 +4,8 @@
   const K=root.GFIsoCore||(typeof require!=="undefined"?require("./gfiso-core.js"):null);
   const {tr,P,line,path3,prism,ring,cyl,bands,G,U,defs,mark,poly,boxOf,mountScene}=K;
   const M=()=>root.GFIsoMotion||(typeof require!=="undefined"?require("./gfiso-motion.js"):null);
-  const STEAM="#c4694a",HOT="#c4694a",COLD="#4f86a0",WATER="#4f86a0";
+  const Q=root.GFIsoKit||(typeof require!=="undefined"?require("./gfiso-kit.js"):null);
+  const STEAM="#c4694a",HOT="#c4694a",WATER="#4f86a0";
   const {CONC,STEEL}=K;
   const parts=[
     ["1","Reaktor","Reactor","A reaktortartály a zónát és a primer hűtővizet tartalmazza. A hasadásból származó hő a primer hűtőközegbe kerül. A tartály fedelén vannak a szabályozó kazetták hajtásai, és a fedél az üzemanyag-átrakáshoz levehető.","The reactor vessel holds the core and the primary coolant. Heat from fission is carried away by the primary coolant. The control assembly drives sit on the vessel head, and the head is removable for refuelling."],
@@ -32,9 +33,10 @@
     const dy=yk-RC.y,nz=[RC.x-sgn*14,RC.y+.35*dy,32],px=left?60:100,py=yk+15;
     let s=cyl("x",a,b,yk,20,9,9,U(G.g))+bands("x",[a+10,a+22,a+34],yk,20,9.4);
     s+=cyl("z",4,27,xn,yk,2.6,2.6,U(G.m))+cyl("z",4,27,xf,yk,2.6,2.6,U(G.m));
-    s+=path3([nz,[px,yk,32],[xn,yk,32],[xn,yk,27]],HOT,3)+(animated?M().flow([nz,[px,yk,32],[xn,yk,32],[xn,yk,27]],"primaryHot",1.9):"");                          // hot leg: reactor -> steam generator
-    s+=path3([[xf,yk,20],[xf,py,20],[px,py,20],[px,py,16],[RC.x-sgn*14,RC.y+.35*dy+7,16]],COLD,3)+(animated?M().flow([[xf,yk,20],[xf,py,20],[px,py,20],[px,py,16],[RC.x-sgn*14,RC.y+.35*dy+7,16]],"primaryCold",1.9):""); // cold leg: steam generator -> pump -> reactor
-    s+=cyl("z",0,18,px,py,4.6,4.6,U(G.m))+cyl("z",18,30,px,py,3.6,3.6,U(G.g));
+    // meleg ág: reaktor -> gőzfejlesztő; hideg ág: gőzfejlesztő -> szivattyú -> reaktor
+    s+=Q.pipe({pts:[nz,[px,yk,32],[xn,yk,32],[xn,yk,27]],medium:"hot",w:3,flow:animated,flowW:1.9});
+    s+=Q.pipe({pts:[[xf,yk,20],[xf,py,20],[px,py,20],[px,py,16],[RC.x-sgn*14,RC.y+.35*dy+7,16]],medium:"cold",w:3,flow:animated,flowW:1.9});
+    s+=Q.pump({form:"can",x:px,y:py,z:0,h:18,r:4.6,mh:12,mr:3.6});
     return s;
   }
   function reactor(){
@@ -86,11 +88,9 @@
     const cond=g;
     g=cyl("x",186,238,yc-24,34,6.5,6.5,U(G.m))+bands("x",[200,212,224],yc-24,34,6.9);   // separator-reheater
     g+=path3([[200,yc,58],[200,yc-24,58],[200,yc-24,41]],STEAM,2.4)+path3([[236,yc-24,41],[236,yc-24,64],[235,yc,64],[235,yc,ZC+17]],"#c98a5c",2.4)+path3([[236,yc-24,64],[275,yc-24,64],[275,yc,64],[275,yc,ZC+17]],"#c98a5c",2.4);
-    g+=(animated?M().cutRotorX(190,212,yc,ZC,10,[193,200,209]):cyl("x",190,212,yc,ZC,10,10,U(G.m))+bands("x",[196,204],yc,ZC,10.3))+cyl("x",212,218,yc,ZC,4,4,U(G.w))
-      +(animated?M().cutRotorX(218,252,yc,ZC,16,[221,231,241,250]):cyl("x",218,252,yc,ZC,16,16,U(G.m))+bands("x",[226,235,244],yc,ZC,16.3))+cyl("x",252,258,yc,ZC,4,4,U(G.w))
-      +(animated?M().cutRotorX(258,292,yc,ZC,16,[261,271,281,290]):cyl("x",258,292,yc,ZC,16,16,U(G.m))+bands("x",[266,275,284],yc,ZC,16.3))+cyl("x",292,298,yc,ZC,4,4,U(G.w))
-      +cyl("x",298,352,yc,ZC,18,18,U(G.g))+bands("x",[310,322,334,344],yc,ZC,18.4)+cyl("x",352,366,yc,ZC,9,9,U(G.h))+bands("x",[359],yc,ZC,9.4,"#6a4129")
-      +iso(322,yc-7,ZC+17,14,14,8,["#cbd7dc","#6c808a","#8a9ca4"]);
+    const part=(t0,t1,r,bandsAt,stages)=>Q.turbine({t0,t1,c1:yc,c2:ZC,r0:r,bands:bandsAt,cut:animated,stages})+cyl("x",t1,t1+6,yc,ZC,4,4,U(G.w));
+    g+=part(190,212,10,[196,204],[193,200,209])+part(218,252,16,[226,235,244],[221,231,241,250])+part(258,292,16,[266,275,284],[261,271,281,290])
+      +Q.generator({t0:298,t1:352,c1:yc,c2:ZC,r:18,bands:[310,322,334,344],collars:[{len:14,r:9,fill:"h",bands:[359],bandCol:"#6a4129"}],box:{t:24,u:-7,v:17,len:14,w:14,h:8}});
     if(animated){
       g+=M().flow([[200,yc,58],[200,yc-24,58],[200,yc-24,41]],"steam",1.5)
         +M().flow([[236,yc-24,41],[236,yc-24,64],[235,yc,64],[235,yc,ZC+17]],"steam",1.5)
@@ -101,10 +101,8 @@
   function transformer(yc,animated){
     const x=418,y=yc-18;
     let s=path3([[340,yc,ZC+19],[340,yc,ZC+30],[426,yc,ZC+30],[426,yc,36]],"#566a74",4.2)
-      +iso(x,y,0,34,36,30,["#b4c6cc","#617c85","#819ba2"]);
-    for(let i=0;i<5;i++)s+=iso(x+34,y+4+i*6.4,5,7,3.2,22,["#a2b6bc","#536d77","#779098"]);
-    s+=cyl("y",y+3,y+33,x+12,38,3.6,3.6,U(G.m));
-    [-9,0,9].forEach(o=>{s+=line([P(x+22,yc+o,30),P(x+22,yc+o,44)],"#4b5f69",3)+poly(ring("z",44,x+22,yc+o,2.6),"#c18a56","#7d5430",.6);});
+      +Q.transformer({x,y,z:0,w:34,d:36,h:30,fins:{n:5,off:4,pitch:6.4,lift:5,len:7,t:3.2,h:22},
+        conservator:{axis:"y",from:3,to:33,at:12,up:8,r:3.6},bushings:{x:22,y:[9,18,27],h:14,w:3,r:2.6,sw:.6}});
     if(animated)s+=M().flow([[340,yc,ZC+19],[340,yc,ZC+30],[426,yc,ZC+30],[426,yc,36]],"energy",2.4);
     return s;
   }
