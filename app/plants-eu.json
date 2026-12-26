@@ -876,7 +876,7 @@
 {"id":"gb-dogger-bank","n":"Dogger Bank","t":"wind_off","c":"GB","mw":3600,"lat":55.967,"lon":2.33,"y":2023,"src":"ppm:16067","s":"starting"},
 {"id":"gb-drax","n":"Drax","t":"bio","c":"GB","mw":2580,"lat":53.737,"lon":-0.999,"y":1975,"src":"ppm:4192"},
 {"id":"gb-pembroke","n":"Pembroke","t":"ccgt","c":"GB","mw":2350,"lat":51.684,"lon":-5.002,"y":2011,"src":"ppm:308"},
-{"id":"gb-east-anglia-one-es-three","n":"East Anglia ONE és THREE","t":"wind_off","c":"GB","mw":2114,"lat":52.137,"lon":2.173,"y":2020,"src":"ppm:16255","s":"starting"},
+{"id":"gb-east-anglia-one-es-three","n":"East Anglia ONE + THREE","t":"wind_off","c":"GB","mw":2114,"lat":52.137,"lon":2.173,"y":2020,"src":"ppm:16255","s":"starting"},
 {"id":"gb-dinorwig","n":"Dinorwig","t":"phs","c":"GB","mw":2016,"lat":53.121,"lon":-4.115,"y":null,"src":"ppm:16"},
 {"id":"gb-staythorpe","n":"Staythorpe","t":"ccgt","c":"GB","mw":1772,"lat":53.074,"lon":-0.859,"y":2010,"src":"ppm:695"},
 {"id":"gb-keadby","n":"Keadby","t":"ccgt","c":"GB","mw":1658,"lat":53.594,"lon":-0.75,"y":1994,"src":"ppm:790"},
@@ -1815,6 +1815,6 @@
 {"id":"ua-shostkinska","n":"Shostkinska","t":"gas","c":"UA","mw":114,"lat":51.886,"lon":33.456,"y":1962,"src":"ppm:5140"},
 {"id":"ua-perovo-solar-farm","n":"Perovo Solar Farm","t":"solar","c":"UA","mw":105,"lat":44.957,"lon":33.932,"y":2011,"src":"ppm:11825"},
 {"id":"ua-primorskaya-wind-farm","n":"Primorskaya Wind Farm","t":"wind_on","c":"UA","mw":100,"lat":46.758,"lon":36.501,"y":2019,"src":"ppm:22708"},
-{"id":"xk-kosovo-a-es-b","n":"Kosovo A és B","t":"lignite","c":"XK","mw":1288,"lat":42.681,"lon":21.077,"y":1962,"src":"ppm:3214","units":5},
+{"id":"xk-kosovo-a-es-b","n":"Kosovo A + B","t":"lignite","c":"XK","mw":1288,"lat":42.681,"lon":21.077,"y":1962,"src":"ppm:3214","units":5},
 {"id":"xk-gjakova-solar-farm","n":"Gjakova Solar Farm","t":"solar","c":"XK","mw":150,"lat":42.587,"lon":20.902,"y":2026,"src":"ppm:17205"},
 {"id":"xk-bajgora-wind-farm","n":"Bajgora Wind Farm","t":"wind_on","c":"XK","mw":103,"lat":42.975,"lon":21.019,"y":2021,"src":"ppm:13086"}]}

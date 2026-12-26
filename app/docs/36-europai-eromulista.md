@@ -131,7 +131,7 @@ Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % f
 | DE | Scholven | 690 | tartalékban |
 | DE | Nordseecluster A | 660 | üzembe helyezés alatt |
 | GB | Dogger Bank | 3600 | üzembe helyezés alatt |
-| GB | East Anglia ONE és THREE | 2114 | üzembe helyezés alatt |
+| GB | East Anglia ONE + THREE | 2114 | üzembe helyezés alatt |
 | GB | Sofia | 1400 | üzembe helyezés alatt |
 | GB | Millbrook | 299 | üzembe helyezés alatt |
 | GB | Progress | 299 | üzembe helyezés alatt |
