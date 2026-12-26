@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright                              # n
 
 EU, HU = (json.load(open(os.path.join(ROOT, f), encoding="utf-8")) for f in ("plants-eu.json", "plants3.json"))
 EU["plants"] = [x for x in EU["plants"] if x["lat"] is not None]             # az ismeretlen helyűeket a térkép alatti megjegyzés számolja meg
-TECHS = ("nuclear", "ccgt", "hydro", "wind", "solar", "battery", "sub")
+TECHS = ("nuclear", "ccgt", "hydro", "phs", "wind", "solar", "battery", "sub")
 FAIL, COUNT = [], 0
 
 
@@ -179,10 +179,10 @@ def catalogue(browser, base):
     print("[katalógus]")
     t = Tab(browser, base, "/eromuvek.html?demo"); p = t.page; ready(p)
     ok(p.evaluate("typeof GFIsoHydro") in ("undefined", "object"), "rajzok igény szerint")
-    p.locator("#emCat").scroll_into_view_if_needed(); p.wait_for_function("document.querySelectorAll('#emCat .pic svg').length === 7", timeout=20000)
-    ok(p.eval_on_selector_all("#emCat a", "a=>a.map(x=>x.dataset.tech)") == list(TECHS), "hét technológia kártyával és rajzzal")
+    p.locator("#emCat").scroll_into_view_if_needed(); p.wait_for_function("document.querySelectorAll('#emCat .pic svg').length === 8", timeout=20000)
+    ok(p.eval_on_selector_all("#emCat a", "a=>a.map(x=>x.dataset.tech)") == list(TECHS), "nyolc technológia kártyával és rajzzal")
     ok(p.locator("#emCat [tabindex]").count() == 0, "a kártya rajzán nincs külön billentyűzet-állomás")
-    rest = p.locator("#emRest [data-type]").count(); have = {x["t"] for x in EU["plants"]} | {"bio", "geo", "gas"}; ok(rest == len(have - {"nuclear", "ccgt", "hydro_ror", "wind_on", "solar", "battery"}), "a rajz nélküli típusok is fel vannak sorolva (%d)" % rest)
+    rest = p.locator("#emRest [data-type]").count(); have = {x["t"] for x in EU["plants"]} | {"bio", "geo", "gas"}; ok(rest == len(have - {"nuclear", "ccgt", "hydro_ror", "phs", "wind_on", "solar", "battery"}), "a rajz nélküli típusok is fel vannak sorolva (%d)" % rest)
     p.locator('#emCat [data-tech="hydro"]').click(); p.wait_for_url("**/technologia.html?t=hydro*"); ok("demo" in p.url, "a kártya a technológiaoldalra visz, a mód megmarad")
     t.close("katalógus")
 
@@ -203,9 +203,12 @@ def tech_page(browser, base):
             p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); ok(p.locator("#tcTop li").count() == 10 and "GW" in p.locator("#tcCount").inner_text(), x + ": a tíz legnagyobb")
         if x == "battery":
             ok("nincs adat" in p.locator("#tcNow").inner_text() and p.locator(".tc-bars").count() == 0, "tároló: a hiányzó adat ki van írva, nem nulla")
+        elif x == "phs":
+            p.wait_for_selector("#tcNow .tz-two li"); ok(p.locator("#tcNow .tz-two li").count() == 12 and p.locator("#tcWhen .gq-measured").count() == 1 and "Nagy-Britannia" in p.locator("#tcNow").inner_text(), x + ": országonként a termelés és a szivattyúzás külön")
         elif x != "sub":
             ok(p.locator(".tc-bars li").count() == 10 and p.locator("#tcWhen .gq-measured").count() == 1 and "ENTSO-E" in p.locator("#tcNow").inner_text(), x + ": országonkénti termelés, mértként jelölve")
-    ok(len(titles) == 7, "minden technológiának saját címe van")
+    ok(p.locator("#tarozo").is_hidden(), "a lélegző tározó csak a szivattyús tározó oldalán látszik")
+    ok(len(titles) == 8, "minden technológiának saját címe van")
     p.go_back(); p.wait_for_function("document.querySelector('#tcNav [aria-pressed=true]').dataset.tech === 'battery'"); ok("t=battery" in p.url, "a Vissza gomb az előző technológiára visz")
     # mozgás: gombbal megállítható, és a képernyőn kívül magától áll
     ok("gfiso-playing" in p.locator("#tcPic").get_attribute("class"), "a felső rajz mozog"); p.locator("#tcRun").click(); ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class"), "és megállítható"); p.locator("#tcRun").click()
