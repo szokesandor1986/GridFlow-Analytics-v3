@@ -29,11 +29,11 @@
     function where() {
       const has = x.types.length > 0; $("hol").hidden = !has; if (!has || !L) return;
       const v = T.pick(L, { t: x.types[0] }), top = v.slice(0, 10), where = new Set(v.map((p) => p.c)).size;
-      $("tcCount").innerHTML = "<b>" + N(v.length) + "</b> " + t("erőmű " + where + " országban, összesen ", "plants in " + where + " countries, ") + "<b>" + P.power(T.sum(v)) + "</b>" + t(" beépített teljesítmény. ", " installed in total. ") + esc(two(x.map));
+      $("tcCount").innerHTML = "<b>" + N(v.length) + "</b> " + t("erőmű " + where + " országban, összesen ", v.length === 1 ? "plant, " : "plants in " + where + (where === 1 ? " country, " : " countries, ")) + "<b>" + P.power(T.sum(v)) + "</b>" + t(" beépített teljesítmény. ", " installed in total. ") + esc(two(x.map));
       if (!map) { map = root.GFPlantMap.create($("tcMap"), { tip: P.tipHTML, hint: P.hint, onSelect: (p) => chosen(p), onView: (z) => $("tcMap").parentNode.classList.toggle("in", z > 1.01) }); P.wireZoom($("tcZoom"), map); }
       map.set(v); map.select(null); map.home(0);
       map.label(two(x.t) + t(": hol van Európában. A legnagyobbak a térkép mellett listában is olvashatók.", ": where in Europe. The largest are also listed next to the map."));
-      $("tcZoom").innerHTML = P.zoomBar(); $("tcTopH").textContent = top.length === 10 ? t("A tíz legnagyobb", "The ten largest") : t("A legnagyobbak", "The largest"); $("tcTop").innerHTML = top.map((p) => P.row(p, P.land(p.c) + (p.s ? ", " + t("nem üzemel", "not operating") : ""))).join(""); chosen(null);
+      $("tcZoom").innerHTML = P.zoomBar(); $("tcTopH").textContent = top.length === 10 ? t("A tíz legnagyobb", "The ten largest") : top.length === 1 ? t("Az egyetlen", "The only one") : t("A legnagyobbak", "The largest"); $("tcTop").innerHTML = top.map((p) => P.row(p, P.land(p.c) + (p.s ? ", " + t("nem üzemel", "not operating") : ""))).join(""); chosen(null);
       const see = (x.see || []).map((g) => [g[0], g[1].map((id) => L.find((p) => p.id === id)).filter(Boolean)]).filter((g) => g[1].length); $("tcSee").hidden = !see.length;
       $("tcSee").innerHTML = see.map((g) => "<span>" + esc(two(g[0])) + ": " + g[1].map((p) => '<button type="button" data-id="' + p.id + '">' + esc(P.nameOf(p)) + "</button> (" + esc(P.land(p.c)) + ")").join(", ") + ".</span>").join(" ");
     }
@@ -79,7 +79,7 @@
     // ---- előnyök, korlátok, források
     function text() {
       const li = (a) => a.map((p) => "<li>" + esc(two(p)) + "</li>").join(""); $("tcPro").innerHTML = li(x.pro); $("tcCon").innerHTML = li(x.con);
-      const used = Array.from(new Set(x.nums.map((n) => n[4]))), scene = { nuclear: "nuclear", ccgt: "ccgt", hydro: "hydro", phs: "phs", wind: "wind", solar: "solar", battery: "battery", sub: "substation" }[x.id], S = root.GFTour && root.GFTour.scenes[scene];
+      const used = Array.from(new Set(x.nums.map((n) => n[4]))), scene = { nuclear: "nuclear", ccgt: "ccgt", hydro: "hydro", phs: "phs", wind: "wind", solar: "solar", battery: "battery", caes: "caes", sub: "substation" }[x.id], S = root.GFTour && root.GFTour.scenes[scene];
       $("tcSrc").innerHTML = "<li>" + (S && S.src ? S.src() : "") + "</li>" + used.map((k) => "<li><b>" + esc(x.nums.filter((n) => n[4] === k).map((n) => two(n[0])).join(", ")) + ":</b> " + esc(two(T.SRC[k])) + (T.SRC[k][2] ? ' <a href="' + T.SRC[k][2] + '" rel="noopener">' + new URL(T.SRC[k][2]).hostname + "</a>" : "") + "</li>").join("") +
         (x.types.length ? "<li><b>" + t("Térkép és lista:", "Map and list:") + "</b> " + t("powerplantmatching (CC BY 4.0), 100 MW-tól; Magyarország: © OpenStreetMap-közreműködők. Névleges, tájékoztató adat. Az országok alakja: Natural Earth.", "powerplantmatching (CC BY 4.0), from 100 MW; Hungary: © OpenStreetMap contributors. Nameplate data for orientation. Country shapes: Natural Earth.") + "</li>" : "") +
         (x.now ? "<li><b>" + t("Termelés most:", "Generation now:") + "</b> ENTSO-E Transparency Platform" + t(", az utolsó óra, amelyről a legtöbb ország közölt.", ", the last hour most countries reported.") + "</li>" : "") + "<li>" + t("A rajz és az animáció elvi, nem méretarányos; nem egy konkrét erőmű és nem kapcsolási utasítás.", "The drawing and the animation are conceptual and not to scale; not a specific plant and not a switching instruction.") + "</li>";

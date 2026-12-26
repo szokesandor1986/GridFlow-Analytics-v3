@@ -4,13 +4,14 @@ nézet- és nyelvváltáskor, 1440/390/320 px, sötét/világos, mozgás be és 
 Használat: python3 tests/browser_gftour.py http://127.0.0.1:8765 [--screenshots DIR]
 Az alapértelmezett nézet az animált 3D (nincs álló séma és álló 3D); a vezetett animáció csak ott kínálja fel a gombot, ahol a technológiához van jelenet."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery"]
-ALL = ["ccgt", "nuclear", "hydro", "phs", "wind", "solar", "sub", "battery"]
+WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes"]
+ALL = ["ccgt", "nuclear", "hydro", "phs", "wind", "solar", "sub", "battery", "caes"]
 ACC = "áéíóöőúüű"
 
 
@@ -74,7 +75,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     tr.locator(".tr-dot").nth(4).click()
     before = tr.locator('[data-k="calc"]').inner_text()
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mx)
-    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ",")), tr.locator('[data-k="vv"]').inner_text()
+    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), mx + ":00" if tech == "caes" else mx), tr.locator('[data-k="vv"]').inner_text()
     assert tr.locator('[data-k="calc"]').inner_text() != before, (tech, "a csúszka nem változtat a számoláson")
     # a szivattyús tározó csúszkája többlettől hiányig tart: ott a nulla (egyensúly) az álló gép
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", "0" if tech == "phs" else mn)
@@ -314,13 +315,23 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.screenshots:
         a.screenshots.mkdir(parents=True, exist_ok=True)
-    with sync_playwright() as pw:
-        try:
-            browser = pw.chromium.launch(channel="chrome")
-        except Exception:
-            browser = pw.chromium.launch()
-        for width in (1440, 390, 320):
-            for theme in ("dark", "light"):
-                verify(browser, a.base.rstrip("/"), width, theme, True, a.screenshots)
-        verify(browser, a.base.rstrip("/"), 1440, "dark", False, a.screenshots)
-        browser.close()
+    jobs = [(width, theme, True) for width in (1440, 390, 320) for theme in ("dark", "light")] + [(1440, "dark", False)]
+
+    def run(job):
+        # a hét beállítás független: mindegyik saját böngészőben fut, négy egyszerre (egymás után 12 perc volt)
+        with sync_playwright() as pw:
+            try:
+                browser = pw.chromium.launch(channel="chrome")
+            except Exception:
+                browser = pw.chromium.launch()
+            try:
+                verify(browser, a.base.rstrip("/"), *job, a.screenshots)
+            finally:
+                browser.close()
+    with ThreadPoolExecutor(4) as pool:
+        for job, done in [(job, pool.submit(run, job)) for job in jobs]:
+            try:
+                done.result()
+            except BaseException:
+                print("HIBA:", job, flush=True)
+                raise

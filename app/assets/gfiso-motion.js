@@ -140,6 +140,7 @@
       solar:["Besugárzás, DC- és AC-energiaút; a modulok dőlésszöge rögzített.","Irradiance and DC/AC energy paths; the module tilt is fixed."],
       sub:["Szemléltető energiaút a készülékek között; nem kapcsolási állapot.","Example energy path between devices; not a switching state."],
       phs:["A víz és az energia iránya a választott üzemmód szerint; nem mért teljesítmény vagy vízállás.","Direction of water and energy for the selected mode; not measured power or water level."],
+      caes:["A levegő és az energia iránya a választott üzemmód szerint; nem mért teljesítmény vagy nyomás.","Direction of air and energy for the selected mode; not measured power or pressure."],
       battery:["Választható példa töltésre vagy kisütésre; nem mért teljesítmény vagy töltöttség.","Selectable charging or discharging example; not measured power or state of charge."]
     };
     if(explanations[options.tech]){

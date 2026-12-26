@@ -14,6 +14,7 @@ VIEWS = [
     ("battery", "gfiso-bess", 6, "Battery energy", "Akkumulátoros", "3"),
     ("hydro", "gfiso-hydro", 8, "Hydropower plant", "Vízerőmű", "3"),
     ("phs", "gfiso-phs", 7, "Pumped storage", "Szivattyús tározó", "3"),
+    ("caes", "gfiso-caes", 7, "Compressed-air storage", "Sűrített levegős tározó", "1"),
 ]
 
 
@@ -85,7 +86,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","nuclear","hydro","phs","wind","solar","battery","sub"]:
+    for tech in ["ccgt","nuclear","hydro","phs","wind","solar","battery","caes","sub"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -106,6 +107,20 @@ def verify_parameters(browser, base, width, theme, motion, output):
             eng.locator('[data-mode="short"]').click()
             eng.locator('[data-set="rev"]').click()
             assert eng.locator('[data-mode="pump"]').get_attribute("aria-pressed")=="true"
+        elif tech=="caes":
+            # sűrített levegő: változat és üzemmód; láng csak a földgázos változat kisütésekor, az energia iránya az üzemmódé
+            assert slider.count()==0
+            assert eng.locator('[data-mode]').count()==2 and panel.locator("svg .gfiso-flame").count()==2
+            idle=lambda: panel.locator("svg .gfiso-idle").count()
+            assert idle()>0
+            eng.locator('[data-mode="charge"]').click()
+            assert panel.locator("svg .gfiso-flame").count()==0 and idle()>0 and eng.locator('[data-mode="charge"]').evaluate("e=>e===document.activeElement")
+            eng.locator('[data-set="adi"]').click()
+            assert "hőtárolóval" in panel.locator("h4").inner_text() and eng.locator('[data-mode]').count()==2
+            eng.locator('[data-mode="run"]').click()
+            assert panel.locator("svg .gfiso-flame").count()==0
+            eng.locator('[data-set="dia"]').click()
+            assert panel.locator("svg .gfiso-flame").count()==2
         elif tech!="sub":
             assert slider.count()==1
             shape=panel.locator("[data-iso-demo]").first
