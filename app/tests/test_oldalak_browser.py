@@ -124,6 +124,21 @@ def behaviour(base):
         late.locator("#pmSrc").scroll_into_view_if_needed(timeout=8000); late.wait_for_timeout(600)
         ok("hourly prices" in late.locator("#pmSrc").inner_text(), "késve érkező nyelvi szkript után is angol az ártérkép forrássora")
         late.close()
+        # hivatkozás olyan dobozra, amelyet a kód tesz ki, lassú adattal, és horgonyzó görgetés nélkül (ilyen a Safari): ami fölötte később megnő,
+        # nem tolja el; de ha az olvasó közben görget, a lap nem rántja vissza
+        off = "() => Math.round(document.getElementById('nowMapBox').getBoundingClientRect().top - document.querySelector('header.site').getBoundingClientRect().bottom)"
+        for scrolled in (False, True):
+            slow = b.new_context(viewport={"width": 1280, "height": 900}).new_page()
+            slow.route("**/demo-data.json*", lambda r: (time.sleep(2), r.continue_()))
+            slow.goto(base + "/magyarorszag.html?demo#nowMapBox", wait_until="load")
+            slow.add_style_tag(content="*{overflow-anchor:none!important}")
+            if scrolled:
+                slow.mouse.move(600, 600); slow.mouse.wheel(0, 500); slow.wait_for_timeout(300)
+            slow.evaluate("() => { const d = document.createElement('div'); d.style.height = '300px'; document.getElementById('nowHost').before(d); }")
+            slow.wait_for_timeout(2500); settle(slow)
+            at = slow.evaluate(off)
+            ok(at < -5 or at > 120 if scrolled else -5 <= at <= 120, "a kódból készülő cél %s (%d px a fejléc alatt)" % ("az olvasó görgetése után nem ugrik vissza" if scrolled else "a helyén marad, ha fölötte nő a tartalom", at))
+            slow.close()
         # erőmű megnyitása a másik oldalról
         page.goto(base + "/magyarorszag.html?demo", wait_until="load")
         plant = page.evaluate("async () => { const r = await GFPlants3.shared(); return r.P.plants.find(x => /Paks/.test(x.name)).id; }")

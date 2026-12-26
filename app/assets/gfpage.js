@@ -83,9 +83,22 @@
     var at = root.GF.place(id);
     return at && document.getElementById(at.id) ? at.id : null;
   }
+  // Egyes célokat (pl. #nowMapBox) csak az adat megérkezése után tesz ki a kód: amint megvan, odaugrunk, hacsak az olvasó közben el nem görgetett.
+  var lateStop = null;
+  function whenBuilt(raw) {
+    var at = root.GF.place(raw); if (!at || at.page !== root.GF.page || !root.MutationObserver) return;
+    var kinds = ["wheel", "touchstart", "keydown", "mousedown"], timer = 0;
+    var mo = new MutationObserver(function () { if (document.getElementById(at.id)) { lateStop(); jump(); } });
+    lateStop = function () { mo.disconnect(); clearTimeout(timer); lateStop = null; kinds.forEach(function (t) { root.removeEventListener(t, off); }); };
+    var off = function () { if (lateStop) lateStop(); };
+    kinds.forEach(function (t) { root.addEventListener(t, off, { passive: true }); });
+    mo.observe($("#main"), { childList: true, subtree: true });
+    timer = setTimeout(off, 30000);
+  }
   function jump() {
+    if (lateStop) lateStop();
     var id = here(rawHash());
-    if (!id) { root.GF.route(); return; }
+    if (!id) { if (!root.GF.route()) whenBuilt(rawHash()); return; }
     var el = document.getElementById(id);
     openFoldIn(el); root.GFSpa.ensure(id);
     el.scrollIntoView({ behavior: "instant", block: "start" });
