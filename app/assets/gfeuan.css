@@ -1,0 +1,40 @@
+/* EuroPhase – négy kérdés Európáról (E26): balra a válasz, jobbra soronként egy ország. A buborék és a lenyíló rész a gfeuropa.css-ből és a gfpages.css-ből jön. */
+.ea{--p:var(--f-hydro);--g:var(--f-gas);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 48px;padding:34px 0 26px;border-top:1px solid var(--grid)}
+.ea:first-child{border-top:0;padding-top:10px}
+.ea h3{margin:0 0 14px;font-size:25px;font-weight:650;line-height:1.25;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
+.ea-t p{margin:0 0 10px;font-size:16px;line-height:1.55;color:var(--ink2)}
+.ea-t .ea-a{margin-bottom:12px;font-size:19px;font-weight:600;line-height:1.4;color:var(--ink)}
+.ea-t a{color:var(--link)}
+.ea-c{position:relative;min-width:0}
+.ea-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--ink2)}.ea-key span{display:inline-flex;align-items:center;gap:7px}
+.ea-key i{flex:none;display:block;width:14px;height:12px;border-radius:2px}.ea-key .p{background:var(--p)}.ea-key .g{background:var(--g)}.ea-key .s{background:var(--f-solar)}.ea-key .i{background:var(--imp)}.ea-key .e{background:var(--exp)}.ea-key .r{background:var(--f-solar)}
+.ea-key .no{width:9px;height:2px;background:var(--ink2)}.ea-key .md{width:3px;height:15px;background:var(--ink)}.ea-key .nn{width:0;height:15px;border-left:2px dotted var(--ink2);border-radius:0}.ea-key .rg{height:2px;background:var(--ink)}.ea-key .dy{width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:2px solid var(--ink)}
+.ea-rows{margin:0;padding:0;list-style:none}
+.ea-rows li{display:grid;grid-template-columns:172px minmax(0,1fr) 88px;gap:0 18px;align-items:center;min-height:34px;font-size:15px;line-height:1.25;color:var(--ink)}
+.ea-rows.two li{grid-template-columns:172px minmax(0,1fr) minmax(0,1fr) 88px}
+.ea-rows .pl{position:relative;display:block;height:34px}
+.ea-rows .vl{display:block;text-align:right;font-variant-numeric:tabular-nums}.ea-rows .vl b{display:block;font-weight:650;white-space:nowrap}.ea-rows .vl small{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.ea-rows .hu .nm{font-weight:700}.ea-rows .hu{background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:6px}
+.ea-rows .hd{align-items:end;font-size:13.5px;color:var(--ink2)}.ea-rows .hd .pl{height:auto}.ea-rows .hd em{display:block;margin-bottom:4px;font-style:normal;line-height:1.3}
+.ea-ax{position:relative;display:block;height:20px;font-size:12.5px;font-variant-numeric:tabular-nums}.ea-ax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.ea-ax span:first-child{transform:none}.ea-ax span:last-child{transform:translateX(-100%)}
+.ea-st{position:absolute;inset:6px 0;display:block;width:100%;height:22px}.ea-st .b{fill:var(--neutral)}.ea-st .p{fill:var(--p)}.ea-st .g{fill:var(--g)}.ea-st .s{fill:var(--f-solar)}.ea-st .no{fill:var(--ink2)}
+.ea-rows .pl i{position:absolute;display:block;pointer-events:none}
+.ea-rows .t{top:0;bottom:0;width:1px;background:var(--grid)}.ea-rows .t.z{background:var(--ink2);opacity:.75}
+.ea-rows .ln{top:16px;height:2px;background:var(--ink2)}.ea-rows .dt{top:11px;width:12px;height:12px;margin-left:-6px;border-radius:50%;box-shadow:0 0 0 2px var(--page)}.ea-rows .dt.p{background:var(--p)}.ea-rows .dt.g{background:var(--g)}
+.ea-rows .br{top:9px;height:16px;border-radius:3px}.ea-rows .br.p{background:var(--p)}.ea-rows .br.g{background:var(--g)}.ea-rows .br.i{background:var(--imp)}.ea-rows .br.e{background:var(--exp)}.ea-rows .br.r{background:var(--f-solar);opacity:.8}
+.ea-rows .rg{top:16px;height:2px;background:var(--ink)}.ea-rows .dy{top:13px;width:8px;height:8px;margin-left:-4px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%;background:var(--page)}
+.ea-rows .md{top:3px;bottom:3px;width:3px;margin-left:-1.5px;background:var(--ink);box-shadow:0 0 0 1px var(--page)}.ea-rows .nn{top:3px;bottom:3px;width:0;border-left:2px dotted var(--ink)}
+.ea-rows .nd{position:absolute;inset:0;display:flex;align-items:center;font-size:13px;color:var(--ink2)}
+.ea-more{min-height:44px;margin:12px 0 0;padding:0 18px;border:1px solid var(--grid);border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.ea-more:hover{border-color:var(--ink2)}
+.ea details{grid-column:1/-1;margin-top:18px}.ea details+details{margin-top:8px}
+.ea-how dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 22px;margin:0;padding:0 16px 16px;font-size:15px;line-height:1.5}.ea-how dt{font-weight:650;color:var(--ink)}.ea-how dd{margin:0;max-width:96ch;color:var(--ink2)}
+.ea-tab>div{padding:0 16px 14px;overflow-x:auto}.ea-tab table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.ea-tab :is(th,td){padding:6px 12px 6px 0;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}.ea-tab th:first-child{text-align:left}.ea-tab thead th{color:var(--ink2);font-weight:600}
+@media (max-width:1100px){.ea{grid-template-columns:minmax(0,1fr)}.ea-t{max-width:72ch;margin-bottom:14px}}
+@media (max-width:700px){
+  .ea{padding:26px 0 20px}.ea h3{font-size:22px}.ea-t .ea-a{font-size:18px}
+  .ea-rows li,.ea-rows.two li{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:6px 0}.ea-rows .nm{grid-column:1;grid-row:1}.ea-rows .vl{grid-column:2;grid-row:1}.ea-rows .vl b,.ea-rows .vl small{display:inline}.ea-rows .vl small{margin-left:6px;font-size:13px}
+  .ea-rows .pl{grid-column:1/-1}.ea-rows .hd{padding-bottom:2px}.ea-rows .hd :is(.nm,.vl){display:none}.ea-rows .hd .pl+.pl{margin-top:4px}
+  .ea-rows .hu{margin:0 -8px;padding:6px 8px!important}
+  .ea-how dl{grid-template-columns:minmax(0,1fr);gap:0}.ea-how dd{margin-bottom:10px}
+}

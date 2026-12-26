@@ -157,9 +157,16 @@
   const price = (m, z, i) => (m.price[z] && num(m.price[z][i]) ? m.price[z][i] : null);
   /** Szivattyús tározók (storage.json) a modell óráihoz igazítva: m.sto[z] = { gen, pump }; mindkettő ≥ 0, a hiányzó óra null, a nem közölt irány maga null. */
   function addStorage(m, S) {
-    m.sto = {};
-    Object.keys(S && S.zones || {}).forEach((z) => { const o = {}; ["gen", "pump"].forEach((k) => { const a = align(m.ts, S.hourly_ts, S.zones[z][k]); o[k] = a && a.some(num) ? a : null; }); if (o.gen || o.pump) m.sto[z] = o; });
+    m.sto = {}; m.spike = {};
+    Object.keys(S && S.zones || {}).forEach((z) => { const o = {}; ["gen", "pump"].forEach((k) => { const a = credible(m, z, align(m.ts, S.hourly_ts, S.zones[z][k])); o[k] = a && a.some(num) ? a : null; }); if (o.gen || o.pump) m.sto[z] = o; });
     return m;
+  }
+  /** Egy-egy órára a forrás lehetetlenül nagy tározóértéket is közöl (2026-12-26: Ausztria 60 061 MW). 15 000 MW fölött, vagy ha legalább 1000 MW és a sor szokásos
+      nagy értékének (a nem nulla órák 95. százaléka) ötszörösénél is több, az érték hiánynak számít. A kihagyott érték: m.spike[z][óra]. */
+  const CAP = 15000, JUMP = 5;
+  function credible(m, z, a) {
+    if (!a) return a; const v = a.filter((x) => num(x) && x > 0).sort((x, y) => x - y), q = v.length >= 12 ? v[Math.floor(0.95 * (v.length - 1))] : Infinity;
+    return a.map((x, i) => { if (!num(x) || !(x > CAP || x >= 1000 && x > JUMP * q)) return x; (m.spike[z] = m.spike[z] || {})[i] = x; return null; });
   }
   /** Egy ország szivattyús tározói egy órában: { gen, pump } (null: abban az órában nem közölt irány); null, ha az ország egyáltalán nem közöl ilyen adatot. */
   function store(m, z, i) {
@@ -332,7 +339,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, addStorage, store, oneWay };
+  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };

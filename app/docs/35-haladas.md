@@ -44,6 +44,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E21a Nyílt ciklusú gázturbina | kész, a gyűjtőágban | [#112](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/112) |
 | E22 Tározós vízerőmű: Francis és Pelton | kész, a gyűjtőágban | [#113](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/113) |
 | E23 Atomerőmű-család: EPR, forralóvizes, CANDU | kész, a gyűjtőágban | [#114](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/114) |
+| E26 A1–A4 elemzés | kész, a gyűjtőágban; az A3 évek közti része a 2. döntésre vár | [#115](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/115) |
 
 ## Visszaállás
 
@@ -565,3 +566,20 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - **Javítás a paksi lapon:** a maradékhő egy óra után 1,5 %, egy nap után 0,4 % (eddig 1 % és 0,5 % volt), hogy a két lap ugyanazokat a közölt arányokat mutassa.
 - **Gyengébb forrás:** az üzemeltetői és hatósági oldalakat keresőkivonatból láttuk. A zónák elrendezése és az éves átrakási ábra elvi, a lap így is írja.
 - Tesztek: `tests/test_gfreactors.js` (új), és a tizenhetedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
+
+### E26 – Európai elemzések, A1–A4 (2026-12-26)
+
+Az E24 és az E25 tulajdonosi jóváhagyásra vár (névadatok, példahálózat), ezért a következő független csomag ez.
+
+**Terv:**
+1. Előbb az élő adat: melyik kérdésre lehet most hitelesen válaszolni, és hol hibás a forrás.
+2. Számoló rész tiszta függvényekkel, kézzel felírt kis világon tesztelve, a mintafájlon külön úton is újraszámolva.
+3. Egy közös nézet a négy kérdésre: egymondatos válasz, országonként egy sor, alatta időszak, lefedettség, számítás, táblázat.
+4. Magyarország mindig látszik; telefonon rövid lista, gombbal a teljes.
+5. Bejegyzés az Elemzések oldalra, a tesztlistára és a dokumentációba.
+
+- **Négy kérdés az Elemzések oldal tetején**, magyarul és angolul: szivattyús tározók, naphullám, importfüggőség, esti rámpa. A számítás leírása: [41-europai-elemzesek.md](41-europai-elemzesek.md).
+- **Hibás forrásadat kiszűrve:** Ausztria egy órára 60 061 MW szivattyúzást közölt. Ez a tározós oldal ábráját is elrontotta volna, ezért a szűrő a közös modellben van. Az A3 csak azokat a napokat veszi be, amelyeken a termelés, az import és a fogyasztás összeillik.
+- **Független próba:** a mért naptermelés közepe mind a 19 országban 20 percen belül egyezik a számított deleléssel.
+- **Hiányzik:** az A3 évek közti változása, mert az Eurostat-gyűjtés jóváhagyásra vár (2. döntés).
+- Tesztek: `tests/test_gfeuan.js` és `tests/test_euan_browser.py` (új). A böngészőteszt egy valódi hibát is fogott: a jelölővonal eltakarta az óra értékét a mutató elől.
