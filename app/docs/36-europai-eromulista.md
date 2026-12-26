@@ -3,7 +3,7 @@
 Ezt a fájlt a `scripts/build_plants_eu.py` írja, kézzel ne szerkeszd. A javítások és a nyitott pontok a `plants-eu-fixes.json`-ban vannak.
 
 - **Forrás:** [powerplantmatching](https://github.com/PyPSA/powerplantmatching/blob/4832b83fb64b91c29b1ff179c8e6302666721e55/powerplants.csv), CC BY 4.0, letöltve 2026-12-25.
-- **Tartalom:** 1825 erőmű 100 MW-tól, 35 ország. Magyarország a `plants3.json`-ban van.
+- **Tartalom:** 1821 erőmű 100 MW-tól, 35 ország. Magyarország a `plants3.json`-ban van.
 - **Pontosság:** közösségi, összefésült adat, nem hatósági nyilvántartás. A teljesítmény tájékoztató.
 
 ## Mi történt a nyers adattal
@@ -18,7 +18,7 @@ Ezt a fájlt a `scripts/build_plants_eu.py` írja, kézzel ne szerkeszd. A javí
 | összevont atomblokk | 73 |
 | ismeretlen helyű | 5 |
 | összevont kettős tétel | 7 |
-| kézi javítás, forrással | 106 |
+| kézi javítás, forrással | 113 |
 
 ## Országonként, GW
 
@@ -26,7 +26,7 @@ Csak a legalább 100 MW-os erőművek, ezért a szél, a nap és a kis vízerőm
 
 | Ország | Db | Atom | Szén | Gáz, olaj | Víz | Szél | Nap | Bio | Tároló | Egyéb | Összesen |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| AL | 6 | – | – | – | 1,5 | 0,1 | 0,1 | – | – | – | 1,8 |
+| AL | 5 | – | – | – | 1,5 | – | 0,1 | – | – | – | 1,7 |
 | AT | 48 | – | – | 4,6 | 10,1 | 0,2 | 0,2 | – | – | – | 15,0 |
 | BA | 15 | – | 2,1 | – | 1,6 | 0,1 | 0,1 | – | – | – | 4,0 |
 | BE | 30 | 2,1 | – | 6,5 | 1,3 | 2,3 | 0,1 | – | – | – | 12,3 |
@@ -41,15 +41,15 @@ Csak a legalább 100 MW-os erőművek, ezért a szél, a nap és a kis vízerőm
 | FR | 130 | 65,7 | 1,9 | 10,0 | 16,9 | 4,3 | 1,1 | 0,1 | 0,1 | – | 100,1 |
 | GB | 141 | 6,5 | – | 36,9 | 3,4 | 26,1 | 0,5 | 3,7 | 0,9 | – | 78,1 |
 | GR | 47 | – | 0,7 | 9,1 | 3,2 | 0,2 | 4,2 | – | – | – | 17,2 |
-| HR | 13 | – | 0,3 | 1,2 | 1,5 | 0,4 | – | – | – | – | 3,4 |
-| IE | 34 | – | 0,1 | 6,6 | 0,3 | 0,8 | 0,5 | – | 0,2 | – | 8,5 |
+| HR | 12 | – | 0,3 | 0,9 | 1,5 | 0,4 | – | – | – | – | 3,1 |
+| IE | 33 | – | – | 6,6 | 0,3 | 0,8 | 0,5 | – | 0,2 | – | 8,3 |
 | IT | 149 | – | 5,8 | 48,1 | 13,6 | 0,8 | 1,3 | 0,1 | 0,4 | 0,1 | 70,2 |
 | LT | 5 | – | – | 1,0 | 1,0 | 0,5 | 0,1 | – | – | – | 2,6 |
 | LU | 1 | – | – | – | 1,3 | – | – | – | – | – | 1,3 |
 | LV | 6 | – | – | 1,0 | 1,5 | – | 0,1 | – | – | – | 2,7 |
 | MD | 2 | – | – | 1,2 | – | – | – | – | – | – | 1,2 |
 | ME | 3 | – | 0,2 | – | 0,6 | – | – | – | – | – | 0,9 |
-| MK | 8 | – | 0,8 | 0,4 | 0,3 | 0,4 | 0,1 | – | – | – | 2,0 |
+| MK | 7 | – | 0,8 | 0,4 | 0,3 | – | 0,1 | – | – | – | 1,6 |
 | NL | 68 | 0,5 | 3,5 | 12,5 | – | 8,3 | 1,0 | 0,9 | – | – | 26,6 |
 | NO | 104 | – | – | 0,5 | 21,6 | 3,5 | – | – | – | – | 25,7 |
 | PL | 74 | – | 25,5 | 6,3 | 1,9 | 2,9 | 1,1 | 0,4 | – | – | 38,1 |
@@ -57,14 +57,72 @@ Csak a legalább 100 MW-os erőművek, ezért a szél, a nap és a kis vízerőm
 | RO | 58 | 1,4 | 1,6 | 5,7 | 3,6 | 3,6 | 1,3 | – | 0,2 | – | 17,4 |
 | RS | 18 | – | 4,8 | 0,6 | 2,7 | 0,4 | – | – | – | – | 8,5 |
 | SE | 117 | 7,2 | – | 3,2 | 10,0 | 10,4 | 0,1 | 1,6 | – | – | 32,5 |
-| SI | 8 | 0,7 | 1,5 | 0,5 | 0,4 | – | – | – | – | – | 3,1 |
-| SK | 9 | 2,9 | 0,2 | 0,8 | 1,7 | – | – | – | – | – | 5,6 |
+| SI | 8 | 0,7 | 1,1 | 0,5 | 0,4 | – | – | – | – | – | 2,7 |
+| SK | 9 | 2,5 | 0,2 | 0,8 | 1,7 | – | – | – | – | – | 5,1 |
 | UA | 32 | 13,8 | 3,5 | 4,3 | 6,6 | 0,3 | 0,7 | – | – | – | 29,2 |
 | XK | 3 | – | 1,3 | – | – | 0,1 | 0,1 | – | – | – | 1,5 |
 
 ## Összevetés az Eurostattal
 
-**Még nem készült el:** az Eurostat kapacitásadata (E06) kell hozzá.
+Forrás: Eurostat [nrg_inf_epc](https://ec.europa.eu/eurostat/databrowser/view/nrg_inf_epc/default/table), nettó beépített teljesítmény, letöltve 2026-12-26. A cella: a mi listánk / az Eurostat, GW. A mi listánk csak a 100 MW-os és nagyobb
+erőműveket tartalmazza, ezért a szél, a nap és a kis vízerőművek összege jóval kisebb. Csak az számít, ami az Eurostat évében már üzemelt.
+
+| Ország | Év | Atom | Tüzelőanyag | Víz | Szél | Nap |
+|---|---|---|---|---|---|---|
+| AL | 2024 | 0,0 / 0,0 | 0,0 / 0,1 | 1,5 / 2,7 | 0,0 / 0,0 | 0,1 / 0,7 |
+| AT | 2024 | 0,0 / 0,0 | 4,6 / 5,6 | 9,9 / 15,2 | 0,2 / 4,1 | 0,2 / 8,1 |
+| BA | 2024 | 0,0 / 0,0 | 2,1 / 2,0 | 1,6 / 2,3 | 0,0 / 0,2 | 0,0 / 0,6 |
+| BE | 2025 | 2,1 / 2,1 | 6,5 / 8,7 | 1,3 / 1,4 | 2,3 / 5,8 | 0,1 / 10,8 |
+| BG | 2024 | 2,1 / 2,0 | 5,5 / 5,5 | 2,1 / 3,4 | 0,2 / 0,7 | 1,2 / 4,6 |
+| CH | – | 3,1 / – | – | 12,2 / – | – | – |
+| CZ | 2024 | 4,2 / 4,3 | 8,1 / 12,1 | 1,7 / 2,3 | 0,0 / 0,4 | 0,1 / 4,0 |
+| DE | 2024 | 0,0 / 0,0 | 55,8 / 90,2 | 6,7 / 10,8 | 10,0 / 72,7 | 2,2 / 91,2 |
+| DK | 2024 | 0,0 / 0,0 | 3,1 / 7,4 | 0,0 / 0,0 | 2,7 / 7,5 | 1,1 / 3,9 |
+| EE | 2024 | 0,0 / 0,0 | 1,7 / 1,8 | 0,0 / 0,0 | 0,4 / 0,7 | 0,1 / 0,9 |
+| ES | 2025 | 7,4 / 7,1 | 28,0 / 38,0 | 13,1 / 20,1 | 4,4 / 33,3 | 20,8 / 52,6 |
+| FI | 2024 | 4,6 / 4,4 | 6,0 / 7,5 | 1,3 / 3,2 | 4,1 / 8,4 | 0,0 / 1,2 |
+| FR | 2024 | 65,7 / 61,4 | 12,0 / 20,4 | 16,6 / 26,0 | 3,8 / 24,2 | 1,1 / 25,1 |
+| GB | – | 6,5 / – | 40,6 / – | 3,4 / – | 19,0 / – | 0,5 / – |
+| GR | 2024 | 0,0 / 0,0 | 8,0 / 11,0 | 3,2 / 3,5 | 0,0 / 5,4 | 4,2 / 8,8 |
+| HR | 2024 | 0,0 / 0,0 | 1,2 / 1,3 | 1,5 / 2,2 | 0,4 / 1,3 | 0,0 / 0,9 |
+| IE | 2025 | 0,0 / 0,0 | 6,4 / 5,3 | 0,3 / 0,5 | 0,8 / 5,1 | 0,5 / 2,1 |
+| IT | 2024 | 0,0 / 0,0 | 53,2 / 60,0 | 13,6 / 23,3 | 0,8 / 13,0 | 1,3 / 35,4 |
+| LT | 2024 | 0,0 / 0,0 | 1,0 / 1,9 | 1,0 / 0,9 | 0,0 / 1,8 | 0,1 / 2,4 |
+| LU | 2025 | 0,0 / 0,0 | 0,0 / 0,2 | 1,3 / 1,3 | 0,0 / 0,2 | 0,0 / 0,7 |
+| LV | 2024 | 0,0 / 0,0 | 1,0 / 1,2 | 1,5 / 1,6 | 0,0 / 0,1 | 0,0 / 0,7 |
+| MD | 2024 | 0,0 / 0,0 | 1,2 / 0,5 | 0,0 / 0,0 | 0,0 / 0,2 | 0,0 / 0,4 |
+| ME | 2024 | 0,0 / 0,0 | 0,2 / 0,2 | 0,6 / 0,7 | 0,0 / 0,1 | 0,0 / 0,1 |
+| MK | 2024 | 0,0 / 0,0 | 1,2 / 1,1 | 0,3 / 0,7 | 0,0 / 0,1 | 0,1 / 0,9 |
+| NL | 2025 | 0,5 / 0,5 | 16,8 / 23,9 | 0,0 / 0,0 | 8,3 / 11,8 | 0,8 / 25,9 |
+| NO | 2024 | 0,0 / 0,0 | 0,5 / 0,5 | 21,6 / 34,5 | 3,5 / 5,1 | 0,0 / 0,8 |
+| PL | 2024 | 0,0 / 0,0 | 30,7 / 34,4 | 1,9 / 2,3 | 1,8 / 10,2 | 1,0 / 21,7 |
+| PT | 2025 | 0,0 / 0,0 | 4,0 / 5,9 | 7,2 / 8,4 | 2,2 / 5,6 | 1,4 / 6,8 |
+| RO | 2024 | 1,4 / 1,4 | 5,2 / 5,5 | 3,6 / 6,7 | 3,1 / 3,1 | 0,8 / 4,3 |
+| RS | 2024 | 0,0 / 0,0 | 5,4 / 5,1 | 2,7 / 3,1 | 0,4 / 0,6 | 0,0 / 0,2 |
+| SE | 2024 | 7,2 / 7,0 | 4,8 / 8,2 | 10,0 / 16,3 | 9,8 / 16,8 | 0,0 / 4,8 |
+| SI | 2025 | 0,7 / 0,7 | 1,5 / 1,7 | 0,4 / 1,4 | 0,0 / 0,0 | 0,0 / 1,6 |
+| SK | 2024 | 2,5 / 2,5 | 1,0 / 2,3 | 1,7 / 2,5 | 0,0 / 0,0 | 0,0 / 0,7 |
+| UA | – | 13,8 / – | 7,8 / – | 6,6 / – | 0,3 / – | 0,7 / – |
+| XK | – | – | 1,3 / – | – | 0,1 / – | 0,1 / – |
+
+### Eltérések
+
+Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % fölötti eltérése, és ahol a hivatalosnak a fele sincs meg.
+
+| Ország | Csoport | Lista, GW | Eurostat, GW | Jelzés | Ok |
+|---|---|---|---|---|---|
+| DK | Tüzelőanyag | 3,1 | 7,4 | a fele sincs meg | A 100 MW alatti erőművek a forrás szerint további 0,9 GW-ot adnak. A többi hiány nem tisztázott. |
+| FI | Atom | 4,6 | 4,4 | több a hivatalosnál | A lista bruttó, az Eurostat nettó teljesítményt közöl (Olkiluoto 1: 920 és 890 MW, Loviisa 1: 531 és 507 MW). |
+| FI | Víz | 1,3 | 3,2 | a fele sincs meg | A 100 MW alatti vízerőművek a forrás szerint további 1,9 GW-ot adnak; azokkal együtt az összeg egyezik. |
+| FR | Atom | 65,7 | 61,4 | több a hivatalosnál | A lista bruttó, az Eurostat nettó teljesítményt közöl (például Cattenom egy blokkja 1362 bruttó és 1300 nettó MW). A lista a 2024. decemberben hálózatra kapcsolt Flamanville 3-at is tartalmazza. |
+| IE | Tüzelőanyag | 6,4 | 5,3 | több a hivatalosnál | Moneypoint (915 MW) 2025 óta piacon kívüli tartalék; az Eurostat olajos és szenes sora szerint már nem számolják. |
+| LT | Víz | 1,0 | 0,9 | több a hivatalosnál | A kruonisi szivattyús tározó névleges teljesítménye 900 MW, az Eurostat 760 MW-ot közöl. |
+| MD | Tüzelőanyag | 1,2 | 0,5 | több a hivatalosnál | A kucsurgani erőmű (910 MW) a Dnyeszter menti területen áll; az Eurostat moldovai adatában nem látszik. |
+| MK | Tüzelőanyag | 1,2 | 1,1 | több a hivatalosnál | A negotinói olajerőmű (198 MW) az Eurostatnál 2024-re már nem szerepel. |
+| NO | Tüzelőanyag | 0,5 | 0,5 | több a hivatalosnál | nem tisztázott |
+| RS | Tüzelőanyag | 5,4 | 5,1 | több a hivatalosnál | nem tisztázott |
+| SI | Víz | 0,4 | 1,4 | a fele sincs meg | A 100 MW alatti vízerőművek a forrás szerint további 0,8 GW-ot adnak; a maradék eltérés 0,1 GW. |
+| SK | Tüzelőanyag | 1,0 | 2,3 | a fele sincs meg | A 100 MW alatti erőművek a forrás szerint további 0,3 GW-ot adnak. A többi hiány nem tisztázott. |
 
 ## Nem folyamatosan termelő erőművek
 
@@ -76,6 +134,7 @@ Csak a legalább 100 MW-os erőművek, ezért a szél, a nap és a kis vízerőm
 | GB | East Anglia ONE és THREE | 2114 | üzembe helyezés alatt |
 | GB | Sofia | 1400 | üzembe helyezés alatt |
 | GR | Ptolemaida V | 660 | tartalékban |
+| IE | Moneypoint | 915 | tartalékban |
 | IT | Brindisi Sud | 2640 | tartalékban |
 | IT | Torrevaldaliga Nord | 1980 | tartalékban |
 | PL | Baltic Power | 1140 | üzembe helyezés alatt |
@@ -99,6 +158,9 @@ Csak a legalább 100 MW-os erőművek, ezért a szél, a nap és a kis vízerőm
 | GB | Coryton | Az üzemállapotot nem tudtuk igazolni. |
 | több | Szél- és naperőművek indulási év nélkül | Többségük egyetlen forrásból (GEM) ismert; lehet köztük még épülő. |
 | UA | Minden erőmű | A háborús károk miatt a tényleges állapot nem ellenőrizhető; a névleges teljesítmény szerepel. A forrásban lezártnak jelölt szénerőműveket (pl. Trypilska) nem hoztuk vissza. |
+| IE | Adatközpontok saját erőművei (Microsoft 258 és 167 MW, Echelon 204 és 120 MW) | Egyetlen forrásból ismertek, az Eurostat kapacitásában nem látszanak. Lehet, hogy csak tartalékok, vagy még épülnek. |
+| MK | Negotino (198 MW, olaj) | Az Eurostat 2024-re már nem jelent olajos kapacitást az országban; a lezárását nem tudtuk igazolni. |
+| SK | Mochovce 4 (471 MW) | Próbaüzem; a kereskedelmi indulás után vissza kell venni. |
 
 ## Kézi javítások
 
@@ -210,6 +272,13 @@ Csak a legalább 100 MW-os erőművek, ezért a szél, a nap és a kis vízerőm
 | add-ee-eesti | Eesti | pótolva | Az észt olajpala-erőművek hiányoznak a forrásfájlból. | https://public-docs.enefit.com/ettevottest/investorile/2025/EE-aruanne-2025-EN_FINAL.pdf (teljesítmény); https://en.wikipedia.org/wiki/Narva_Power_Plants (hely) |
 | add-ee-balti | Balti | pótolva | Az észt olajpala-erőművek hiányoznak a forrásfájlból. | https://public-docs.enefit.com/ettevottest/investorile/2025/EE-aruanne-2025-EN_FINAL.pdf (teljesítmény); https://en.wikipedia.org/wiki/Narva_Power_Plants (hely) |
 | add-ee-auvere | Auvere | pótolva | Az észt olajpala-erőművek hiányoznak a forrásfájlból. | https://public-docs.enefit.com/ettevottest/investorile/2025/EE-aruanne-2025-EN_FINAL.pdf (teljesítmény); https://en.wikipedia.org/wiki/Narva_Power_Plants (hely) |
+| 19764 | Lezhe Wind Farm | kihagyva | Még épül; az Eurostat szerint Albániában 2024-ben nem volt szélerőmű. | https://gem.wiki/Lezhe_wind_farm |
+| 24505 | Stip Wind Farm | kihagyva | Még épül: a finanszírozás 2026-ban zárult le, az első ütem 131 MW lesz. Az Eurostat szerint az ország összes szélereje 73 MW. | https://www.energyglobal.com/wind/10092026/alcazarenergy-partners-achieves-financial-close-on-tipwind-farm/ |
+| 3321 | West Offaly Production | kihagyva | Bezárt tőzegerőmű: 2020. december 11-én állt le végleg. | https://en.wikipedia.org/wiki/West_Offaly_Power_Station |
+| 9681 | Rijeka | kihagyva | A környezetvédelmi engedély 2023 végén lejárt, a HEP megszüntette a blokk működését; az Eurostatnál a horvát olajos kapacitás 2024-ben 303 MW-ról 0-ra csökkent. | https://en.wikipedia.org/wiki/Rijeka_Thermal_Power_Station |
+| 811 | Sostanj | javítva | A tétel a leállított 1–4. blokkot is összeadta. Az 5. (345 MW) és a 6. blokk (600 MW) maradt. | https://balkangreenenergynews.com/rs/glavni-blok-jedine-slovenacke-elektrane-na-ugalj-nece-raditi-do-jeseni/ |
+| 20669 | Mochovce | javítva | A 4. blokk (471 MW) még próbaüzemben van: 2026. október 15-én kapcsolták először a hálózatra. Az üzembe helyezés után vissza kell venni. | https://www.world-nuclear-news.org/articles/mochovce-4-connected-to-the-grid |
+| 20759 | Moneypoint | javítva | 2025 júniusa óta olajtüzelésű, piacon kívüli tartalék, 2029-ig. | https://www.rte.ie/news/2025/0620/1519429-moneypoint-co-clare |
 
 ## Szabállyal összevont kettős tételek
 

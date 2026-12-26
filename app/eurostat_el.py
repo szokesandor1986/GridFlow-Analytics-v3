@@ -45,35 +45,34 @@ SIEC = {
     "RA300": ("wind", r"^wind(?!.*shore)"),
     "RA310": ("wind_onshore", r"on ?-?shore"),
     "RA320": ("wind_offshore", r"off ?-?shore"),
-    "RA400": ("solar", r"^solar(?!.*(thermal|photovoltaic))"),
     "RA410": ("solar_thermal", r"solar thermal"),
-    "RA420": ("solar_pv", r"photovoltaic"),
-    "RA500": ("tide", r"tid(e|al)"),
+    "RA420": ("solar_pv", r"photovoltaic$"),
     "CF": ("combustible", r"^combustible fuels$"),
-    "CF_R": ("combustible_ren", r"combustible.*renewable"),
-    "CF_NR": ("combustible_nonren", r"combustible.*non-renewable"),
     "C0000": ("coal", r"^coal"),
     "G3000": ("gas", r"^natural gas"),
-    "O4000XBIO": ("oil", r"^oil"),
     "X9900": ("other", r"^other"),
 }
-PARTS = ("combustible", "nuclear", "hydro", "geothermal", "wind", "solar", "tide", "other")   # ezek összege a teljes
+# A havi termelésnél és az éves kapacitásnál más-más kód szerepel ugyanarra.
+SIEC_GEN = dict(SIEC, **{"RA400": ("solar", r"^solar$"), "O4000XBIO": ("oil", r"^oil"), "RA500_5160": ("other_ren", r"^other renewable"),
+                         "CF_R": ("combustible_ren", r"combustible.*renewable"), "CF_NR_OTH": ("combustible_other", r"combustible.*non-renewable")})
+SIEC_CAP = dict(SIEC, **{"O4000": ("oil", r"^oil"), "RA500": ("other_ren", r"^tide"), "R5000_W6000": ("biofuels_waste", r"^biofuels and waste")})
+SUMS = {"cap": {"solar": ("solar_pv", "solar_thermal")}}      # a kapacitásnál nincs közölt napenergia-összeg: a két közölt tagból, ha mindkettő megvan
+PARTS = ("combustible", "nuclear", "hydro", "geothermal", "wind", "solar", "other_ren", "other")   # ezek összege a teljes
 
-# unit: a várt egység kódja; one: rögzített dimenziók; add: összeadandó kódok; keys: a kért sorok kódja -> (név, címkeminta)
+# unit: a várt egység kódja; one: rögzített dimenziók; keys: a kért sorok kódja -> (név, címkeminta)
 SETS = {
-    "gen": dict(id="nrg_cb_pem", freq="M", since="2016-01", unit="GWH", dim="siec", keys=SIEC, digits=1),
-    "cap": dict(id="nrg_inf_epc", freq="A", since="2010", unit="MW", dim="siec", keys=SIEC, digits=1, one={"plant_tec": "CAP_NET_ELC"},
-                add={"operator": ("PRR_MAIN", "PRR_AUTO")}),
+    "gen": dict(id="nrg_cb_pem", freq="M", since="2016-01", unit="GWH", dim="siec", keys=SIEC_GEN, digits=1),
+    "cap": dict(id="nrg_inf_epc", freq="A", since="2010", unit="MW", dim="siec", keys=SIEC_CAP, digits=1, one={"plant_tec": "CAP_NET_ELC", "operator": "TOTAL"}),
     "ren": dict(id="nrg_ind_ren", freq="A", since="2010", unit="PC", dim="nrg_bal", digits=1,
-                keys={"REN": ("all", r"^renewable energy sources$"), "REN_ELC": ("electricity", r"electricity"), "REN_HEAT_CL": ("heat", r"heating and cooling$"),
+                keys={"REN": ("all", r"overall"), "REN_ELC": ("electricity", r"electricity"), "REN_HEAT_CL": ("heat", r"heating and cooling$"),
                       "REN_TRA": ("transport", r"transport")}),
     "dep": dict(id="nrg_ind_id", freq="A", since="2010", unit="PC", dim="siec", digits=1,
-                keys={"TOTAL": ("total", r"^total"), "G3000": ("gas", r"^natural gas"), "O4000XBIO": ("oil", r"oil"), "C0000X0350-0370": ("coal", r"solid fossil")}),
+                keys={"TOTAL": ("total", r"^total"), "G3000": ("gas", r"^natural gas"), "O4000XBIO": ("oil", r"^oil and petroleum"), "C0000X0350-0370": ("coal", r"solid fossil")}),
     "price_home": dict(id="nrg_pc_204", freq="S", since="2015-S1", unit="KWH", dim="tax", digits=4,
-                       one={"currency": "EUR", "nrg_cons": "KWH2500-4999", "product": "6000"},
+                       one={"currency": "EUR", "nrg_cons": "KWH2500-4999", "siec": "E7000"},
                        keys={"I_TAX": ("all_taxes", r"all taxes.*included"), "X_TAX": ("no_taxes", r"excluding taxes")}),
     "price_firm": dict(id="nrg_pc_205", freq="S", since="2015-S1", unit="KWH", dim="tax", digits=4,
-                       one={"currency": "EUR", "nrg_cons": "MWH500-1999", "product": "6000"},
+                       one={"currency": "EUR", "nrg_cons": "MWH500-1999", "siec": "E7000"},
                        keys={"X_VAT": ("no_vat", r"excluding vat"), "X_TAX": ("no_taxes", r"excluding taxes")}),
 }
 UNITS = {"gen": "GWh", "cap": "MW", "ren": "%", "dep": "%", "price_home": "EUR/kWh", "price_firm": "EUR/kWh"}
@@ -111,13 +110,7 @@ def parse(doc, spec):
         if want not in index[d]:
             raise ValueError("%s: a várt %s=%s nincs a válaszban (%s)" % (spec["id"], d, want, ", ".join(sorted(index[d])[:8])))
         base += index[d][want] * stride[d]
-    add = [0]
-    for d, codes in spec.get("add", {}).items():
-        lost = [c for c in codes if c not in index.get(d, {})]
-        if lost:
-            raise ValueError("%s: a(z) %s dimenzióban nincs %s" % (spec["id"], d, ", ".join(lost)))
-        add = [a + index[d][c] * stride[d] for a in add for c in codes]
-    used = set(spec.get("one", {})) | set(spec.get("add", {})) | {"unit", "freq", "geo", "time", spec["dim"]}
+    used = set(spec.get("one", {})) | {"unit", "freq", "geo", "time", spec["dim"]}
     for d, n in zip(ids, size):
         if d not in used and n != 1:
             raise ValueError("%s: váratlan dimenzió: %s=%d" % (spec["id"], d, n))
@@ -146,9 +139,9 @@ def parse(doc, spec):
             series, marks = [], {}
             for p in periods:
                 at = base + offset + gi * stride["geo"] + index["time"][p] * stride["time"]
-                parts = [values.get(str(at + a)) for a in add]
-                series.append(None if any(v is None for v in parts) else round(sum(parts), spec["digits"]))
-                mark = "".join(sorted({c for a in add for c in (status.get(str(at + a)) or "") if c in "pes"}))
+                v = values.get(str(at))
+                series.append(None if v is None else round(v, spec["digits"]))
+                mark = "".join(sorted({c for c in status.get(str(at)) or "" if c in "pes"}))
                 if mark and series[-1] is not None:
                     marks[p] = mark
             if any(v is not None for v in series):
@@ -156,6 +149,36 @@ def parse(doc, spec):
                 if marks:
                     flags.setdefault(place, {})[key] = marks
     return periods, data, flags, notes
+
+
+# Mi minek a része. A kapacitásnál a tüzelőanyag kimarad: ott a vegyes tüzelésű erőművek külön kódokon vannak, így a csupa 0 bontás igaz is lehet.
+INSIDE = {"gen": {"wind": ("wind_onshore", "wind_offshore"), "solar": ("solar_pv", "solar_thermal"),
+                  "combustible": ("coal", "gas", "oil", "combustible_ren", "combustible_other")},
+          "cap": {"wind": ("wind_onshore", "wind_offshore")}}
+
+
+def drop_false_zeros(name, data):
+    """Néhány ország a részletes bontás helyére 0-t ír, miközben az egész nem 0 (pl. Ukrajna 2022-ben). Ez hiány, nem mért nulla: null lesz belőle."""
+    count = 0
+    for rows in data.values():
+        for whole, members in INSIDE.get(name, {}).items():
+            here = [m for m in members if m in rows]
+            for i, v in enumerate(rows.get(whole, [])):
+                if v and v > 1 and here and all(rows[m][i] in (0, None) for m in here) and any(rows[m][i] == 0 for m in here):
+                    for m in here:
+                        count += rows[m][i] is not None
+                        rows[m][i] = None
+        for key in [k for k, v in rows.items() if all(x is None for x in v)]:
+            del rows[key]
+    return count
+
+
+def add_sums(name, periods, data):
+    """Származtatott sorok (SUMS): csak abban az időszakban van érték, amelyikben minden tag megvan."""
+    for key, members in SUMS.get(name, {}).items():
+        for rows in data.values():
+            if all(m in rows for m in members):
+                rows[key] = [None if any(rows[m][i] is None for m in members) else round(sum(rows[m][i] for m in members), 1) for i in range(len(periods))]
 
 
 def check_sum(name, periods, data):
@@ -182,6 +205,14 @@ def block(name, doc):
     periods, data, flags, notes = parse(doc, spec)
     if not data:
         raise ValueError("%s: nincs egyetlen érték sem" % spec["id"])
+    if "TOTAL" in spec["keys"] and name in ("gen", "cap"):
+        for place in [c for c, rows in data.items() if "total" not in rows]:      # pl. Svájc: egyetlen melléksor, összes nélkül
+            del data[place]
+            notes.append("%s, %s: a közölt sorok között nincs összes; az ország kimarad" % (spec["id"], place))
+    lost = drop_false_zeros(name, data)
+    if lost:
+        notes.append("%s: %d nulla helyett hiány: a részletes bontás csupa 0, az egész viszont nem az" % (spec["id"], lost))
+    add_sums(name, periods, data)
     if name in ("gen", "cap"):
         notes += check_sum(spec["id"], periods, data)
     return {"dataset": spec["id"], "link": VIEW % spec["id"], "unit": UNITS[name], "updated": doc.get("updated"),

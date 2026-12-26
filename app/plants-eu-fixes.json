@@ -108,7 +108,14 @@
   {"id": "12038", "name": "Oresundsverket", "do": "merge", "into": "7391", "why": "Ugyanaz az erőmű; teljes teljesítménye 448 MW.", "source": "https://www.uniper.energy/sweden/power-plants-sweden/oresundsverket"},
   {"id": "add-ee-eesti", "name": "Eesti", "do": "add", "set": {"country": "EE", "type": "oil_shale", "mw": 770, "lat": 59.2694, "lon": 27.9019, "year": null}, "why": "Az észt olajpala-erőművek hiányoznak a forrásfájlból.", "source": "https://public-docs.enefit.com/ettevottest/investorile/2025/EE-aruanne-2025-EN_FINAL.pdf (teljesítmény); https://en.wikipedia.org/wiki/Narva_Power_Plants (hely)"},
   {"id": "add-ee-balti", "name": "Balti", "do": "add", "set": {"country": "EE", "type": "oil_shale", "mw": 185, "lat": 59.3533, "lon": 28.1228, "year": null}, "why": "Az észt olajpala-erőművek hiányoznak a forrásfájlból.", "source": "https://public-docs.enefit.com/ettevottest/investorile/2025/EE-aruanne-2025-EN_FINAL.pdf (teljesítmény); https://en.wikipedia.org/wiki/Narva_Power_Plants (hely)"},
-  {"id": "add-ee-auvere", "name": "Auvere", "do": "add", "set": {"country": "EE", "type": "oil_shale", "mw": 270, "lat": 59.27, "lon": 27.9, "year": 2015}, "why": "Az észt olajpala-erőművek hiányoznak a forrásfájlból.", "source": "https://public-docs.enefit.com/ettevottest/investorile/2025/EE-aruanne-2025-EN_FINAL.pdf (teljesítmény); https://en.wikipedia.org/wiki/Narva_Power_Plants (hely)"}
+  {"id": "add-ee-auvere", "name": "Auvere", "do": "add", "set": {"country": "EE", "type": "oil_shale", "mw": 270, "lat": 59.27, "lon": 27.9, "year": 2015}, "why": "Az észt olajpala-erőművek hiányoznak a forrásfájlból.", "source": "https://public-docs.enefit.com/ettevottest/investorile/2025/EE-aruanne-2025-EN_FINAL.pdf (teljesítmény); https://en.wikipedia.org/wiki/Narva_Power_Plants (hely)"},
+  {"id": "19764", "name": "Lezhe Wind Farm", "do": "drop", "why": "Még épül; az Eurostat szerint Albániában 2024-ben nem volt szélerőmű.", "source": "https://gem.wiki/Lezhe_wind_farm"},
+  {"id": "24505", "name": "Stip Wind Farm", "do": "drop", "why": "Még épül: a finanszírozás 2026-ban zárult le, az első ütem 131 MW lesz. Az Eurostat szerint az ország összes szélereje 73 MW.", "source": "https://www.energyglobal.com/wind/10092026/alcazarenergy-partners-achieves-financial-close-on-tipwind-farm/"},
+  {"id": "3321", "name": "West Offaly Production", "do": "drop", "why": "Bezárt tőzegerőmű: 2020. december 11-én állt le végleg.", "source": "https://en.wikipedia.org/wiki/West_Offaly_Power_Station"},
+  {"id": "9681", "name": "Rijeka", "do": "drop", "why": "A környezetvédelmi engedély 2023 végén lejárt, a HEP megszüntette a blokk működését; az Eurostatnál a horvát olajos kapacitás 2024-ben 303 MW-ról 0-ra csökkent.", "source": "https://en.wikipedia.org/wiki/Rijeka_Thermal_Power_Station"},
+  {"id": "811", "name": "Sostanj", "do": "set", "set": {"mw": 945, "units": 2}, "why": "A tétel a leállított 1–4. blokkot is összeadta. Az 5. (345 MW) és a 6. blokk (600 MW) maradt.", "source": "https://balkangreenenergynews.com/rs/glavni-blok-jedine-slovenacke-elektrane-na-ugalj-nece-raditi-do-jeseni/"},
+  {"id": "20669", "name": "Mochovce", "do": "set", "set": {"mw": 1471, "units": 3}, "why": "A 4. blokk (471 MW) még próbaüzemben van: 2026. október 15-én kapcsolták először a hálózatra. Az üzembe helyezés után vissza kell venni.", "source": "https://www.world-nuclear-news.org/articles/mochovce-4-connected-to-the-grid"},
+  {"id": "20759", "name": "Moneypoint", "do": "set", "set": {"s": "reserve"}, "why": "2025 júniusa óta olajtüzelésű, piacon kívüli tartalék, 2029-ig.", "source": "https://www.rte.ie/news/2025/0620/1519429-moneypoint-co-clare"}
  ],
  "open": [
   {"country": "DE", "what": "Rheinhafen, Marbach, Walsum 10, Gersteinwerk", "why": "Egyes blokkok hálózati tartalékban lehetnek; a piaci és a tartalék rész nincs szétválasztva."},
@@ -123,6 +130,21 @@
   {"country": "ES", "what": "Ca’s Tresorer, Soto de Ribera szénblokk", "why": "Az üzemállapotot nem tudtuk igazolni."},
   {"country": "GB", "what": "Coryton", "why": "Az üzemállapotot nem tudtuk igazolni."},
   {"country": "több", "what": "Szél- és naperőművek indulási év nélkül", "why": "Többségük egyetlen forrásból (GEM) ismert; lehet köztük még épülő."},
-  {"country": "UA", "what": "Minden erőmű", "why": "A háborús károk miatt a tényleges állapot nem ellenőrizhető; a névleges teljesítmény szerepel. A forrásban lezártnak jelölt szénerőműveket (pl. Trypilska) nem hoztuk vissza."}
+  {"country": "UA", "what": "Minden erőmű", "why": "A háborús károk miatt a tényleges állapot nem ellenőrizhető; a névleges teljesítmény szerepel. A forrásban lezártnak jelölt szénerőműveket (pl. Trypilska) nem hoztuk vissza."},
+  {"country": "IE", "what": "Adatközpontok saját erőművei (Microsoft 258 és 167 MW, Echelon 204 és 120 MW)", "why": "Egyetlen forrásból ismertek, az Eurostat kapacitásában nem látszanak. Lehet, hogy csak tartalékok, vagy még épülnek."},
+  {"country": "MK", "what": "Negotino (198 MW, olaj)", "why": "Az Eurostat 2024-re már nem jelent olajos kapacitást az országban; a lezárását nem tudtuk igazolni."},
+  {"country": "SK", "what": "Mochovce 4 (471 MW)", "why": "Próbaüzem; a kereskedelmi indulás után vissza kell venni."}
+ ],
+ "eurostat": [
+  {"country": "FR", "group": "Atom", "why": "A lista bruttó, az Eurostat nettó teljesítményt közöl (például Cattenom egy blokkja 1362 bruttó és 1300 nettó MW). A lista a 2024. decemberben hálózatra kapcsolt Flamanville 3-at is tartalmazza."},
+  {"country": "FI", "group": "Atom", "why": "A lista bruttó, az Eurostat nettó teljesítményt közöl (Olkiluoto 1: 920 és 890 MW, Loviisa 1: 531 és 507 MW)."},
+  {"country": "FI", "group": "Víz", "why": "A 100 MW alatti vízerőművek a forrás szerint további 1,9 GW-ot adnak; azokkal együtt az összeg egyezik."},
+  {"country": "SI", "group": "Víz", "why": "A 100 MW alatti vízerőművek a forrás szerint további 0,8 GW-ot adnak; a maradék eltérés 0,1 GW."},
+  {"country": "LT", "group": "Víz", "why": "A kruonisi szivattyús tározó névleges teljesítménye 900 MW, az Eurostat 760 MW-ot közöl."},
+  {"country": "MD", "group": "Tüzelőanyag", "why": "A kucsurgani erőmű (910 MW) a Dnyeszter menti területen áll; az Eurostat moldovai adatában nem látszik."},
+  {"country": "IE", "group": "Tüzelőanyag", "why": "Moneypoint (915 MW) 2025 óta piacon kívüli tartalék; az Eurostat olajos és szenes sora szerint már nem számolják."},
+  {"country": "MK", "group": "Tüzelőanyag", "why": "A negotinói olajerőmű (198 MW) az Eurostatnál 2024-re már nem szerepel."},
+  {"country": "DK", "group": "Tüzelőanyag", "why": "A 100 MW alatti erőművek a forrás szerint további 0,9 GW-ot adnak. A többi hiány nem tisztázott."},
+  {"country": "SK", "group": "Tüzelőanyag", "why": "A 100 MW alatti erőművek a forrás szerint további 0,3 GW-ot adnak. A többi hiány nem tisztázott."}
  ]
 }

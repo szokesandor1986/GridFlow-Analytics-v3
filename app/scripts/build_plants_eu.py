@@ -231,6 +231,8 @@ def apply_fixes(rows, fixes):
         if r is None or not (tokens(f["name"]) & tokens(r["name"]) or f["name"] == r["name"]):
             raise SystemExit("A kézi javítás nem talál tételt: %s (%s)" % (f["id"], f["name"]))
         if f["do"] == "drop":
+            if len(r.get("parts", [])) > 1:
+                raise SystemExit("Összevont tételből egy blokk nem törölhető, az egész eltűnne; add meg a maradékot set-tel: %s (%s)" % (f["id"], f["name"]))
             drop.add(id(r))
         elif f["do"] == "merge":                             # `into`: melyik tételbe olvad; `sum`: a teljesítmény összeadódik-e (külön gépegység) vagy nem (kettős tétel)
             t = by.get(f["into"])

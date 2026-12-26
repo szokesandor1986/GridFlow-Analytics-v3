@@ -94,6 +94,13 @@ ok("%d erőmű 100 MW-tól" % len(P) in txt and all(f["source"] in txt for f in 
 
 ok(9000 < sum(p["mw"] for p in P if p["c"] == "DE" and p["t"] == "wind_off") < 14000, "a német tengeri szélparkok benne vannak")
 
+try:
+    b.apply_fixes([dict(ppm="1", parts=["1", "2"], name="Alfa", mw=900)], [dict(id="2", name="Alfa", do="drop", why="x", source="y")])
+    ok(False, "blokk törlése összevont tételből")
+except SystemExit:
+    ok(True, "összevont atomerőmű egy blokkja nem törölheti az egész erőművet")
+ok(get["Mochovce"]["mw"] == 1471 and get["Mochovce"]["units"] == 3 and get["Moneypoint"]["s"] == "reserve", "Mochovce próbaüzemi blokk nélkül; Moneypoint tartalék")
+
 # ---- összevetés az Eurostat kapacitásával (kitalált számok)
 def plant(c, t, mw, y=2000, **k):
     return dict(c=c, t=t, mw=mw, y=y, **k)
