@@ -262,3 +262,9 @@
 .tr-svg .plt-only,.tr-svg.v-pelton .fcs-only{display:none}.tr-svg.v-pelton .plt-only{display:inline}
 .tr-svg .jet{fill:none;stroke:#cfeefc;stroke-width:5;stroke-linecap:round}.tr-svg .ndl{fill:var(--tr-mech)}.tr-svg .wtr.sq{fill:rgba(96,164,214,.5)}
 .tr-svg.has-focus :is([data-p="pl"],[data-p="ef"],[data-p="kw"]):not(.on){opacity:0}
+
+/* reaktorcsalád (gftour-reactors.js) */
+.tr-svg :is(.bwr-only,.cdu-only),.tr-svg:is(.v-bwr,.v-cdu) .epr-only{display:none}.tr-svg.v-bwr .bwr-only,.tr-svg.v-cdu .cdu-only{display:inline}
+.tr-svg .wtr.dto{fill:rgba(127,150,230,.2);stroke:none}.tr-svg .fa{fill:#ff9f6b;fill-opacity:calc(.28 + .6 * var(--fl,1));stroke:none}.tr-svg .crx{fill:none;stroke:var(--tr-mech);stroke-width:1.4;vector-effect:non-scaling-stroke}.tr-svg .melt{stroke-dasharray:3 4;opacity:.8}
+.tr-svg text.k.big{font-size:calc(30px * var(--k,1))}.tr-svg .yb{fill:#5aa8ff;fill-opacity:.55}.tr-svg .yg{fill:none;stroke:var(--tr-mut);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}.tr-svg .ytk{fill:none;stroke:#0b1220;stroke-width:1.6;vector-effect:non-scaling-stroke}.tr-svg .yr :is(rect,path){opacity:.45}.tr-svg.v-epr [data-y="epr"] rect,.tr-svg.v-bwr [data-y="bwr"] rect,.tr-svg.v-cdu [data-y="cdu"] :is(rect,path){opacity:1}.tr-svg .dhb{fill:#ff9f6b;fill-opacity:.7}
+.tr-svg.has-focus :is([data-p="co"],[data-p="lp"],[data-p="fu"],[data-p="dh"]):not(.on){opacity:0}

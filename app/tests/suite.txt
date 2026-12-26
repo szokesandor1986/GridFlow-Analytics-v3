@@ -179,6 +179,7 @@ offline   tests/test_css_braces.py
 offline   tests/test_gfphs.js   # szivattyús tározó: a példagép fizikája, a két elrendezés rajza (E15)
 offline   tests/test_gfoffshore.js   # tengeri szél: a példagép a közölt táblázathoz mérve, a kábelek és a billenés független számítása, a két alap rajza (E17)
 offline   tests/test_gfhvdc.js   # egyenáramú összeköttetés: veszteség, megfordítás, hullámalakok, a kábelek listája és a mért átvitel határai, a két átalakító rajza (E18)
+offline   tests/test_gfreactors.js   # atomerőmű-család: telített gőz, hőmérleg, urán, maradékhő, zónák, szövegek, a három rajz (E23)
 offline   tests/test_gfhydrores.js   # tározós vízerőmű: teljesítmény, sugár, fordulat, hatásfokgörbék, a tó napjai, szövegek, a két rajz (E22)
 offline   tests/test_gfocgt_tour.js   # nyílt ciklusú gázturbina: energiamérleg, nyomásviszony, indítási menet, az év órái, szövegek, a két rajz (E21a)
 offline   tests/test_gfcoal_tour.js   # szén- és lignitblokk: energia- és anyagmérleg, széntartalom, hatásfok részterhelésen, szövegek, a két rajz (E21)

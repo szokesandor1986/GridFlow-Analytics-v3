@@ -10,8 +10,8 @@ from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores"]
-ALL = ["ccgt", "ocgt", "nuclear", "coal", "chp", "hydro", "hydrores", "phs", "wind", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp"]
+WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors"]
+ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "chp", "hydro", "hydrores", "phs", "wind", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp"]
 ACC = "áéíóöőúüű"
 
 

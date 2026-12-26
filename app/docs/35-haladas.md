@@ -43,6 +43,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E21 Szén- és lignitblokk | kész, a gyűjtőágban | [#111](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/111) |
 | E21a Nyílt ciklusú gázturbina | kész, a gyűjtőágban | [#112](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/112) |
 | E22 Tározós vízerőmű: Francis és Pelton | kész, a gyűjtőágban | [#113](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/113) |
+| E23 Atomerőmű-család: EPR, forralóvizes, CANDU | kész, a gyűjtőágban | [#114](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/114) |
 
 ## Visszaállás
 
@@ -548,3 +549,19 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - **Gyengébb forrás:** a részterhelési hatásfokgörbe kis vízerőművekre készült egyetemi táblázatból és kerekített pontokból áll; a lap „jellemző görbének” írja. A többi forrást keresőkivonatból olvastuk.
 - A lista nem mondja meg, melyik erőműben milyen turbina van; a lap ezt kiírja.
 - Tesztek: `tests/test_gfhydrores.js` (új), és a tizenhatodik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
+
+### E23 – Atomerőmű-család: EPR, forralóvizes, CANDU (2026-12-26)
+
+**Terv:**
+1. Előbb a szakmai modell három létező blokk közölt adataival: Olkiluoto 3 (EPR), Olkiluoto 1 (forralóvizes), Cernavodă 1 (CANDU); tiszta függvény, független teszttel.
+2. Végigvezetett animáció kilenc lépésben a reaktortól a maradékhőig; a csúszka a reaktor hője, a váltó a reaktortípus.
+3. Három térhatású metszet közös turbinacsarnokkal: négy hurok és olvadékcsapda; egy kör és kondenzációs medence; fekvő csatornák és átrakógépek.
+4. Európa-térkép név szerint felvett erőművekkel, mert a lista a reaktor típusát nem jelöli; erőművenként a blokkok leírása.
+5. Az Erőművek oldal a kiválasztott erőmű saját reaktortípusához vigyen; bejegyzés a katalógusba, a főoldalra és a tesztekbe.
+
+- **Új technológiaoldal:** hét erőmű hat országban, 16,7 GW, a blokkok felsorolásával. A többi atomerőmű, köztük Paks, a nyomottvizes lapon marad.
+- **Erőmű és rajz összekötve:** Forsmark kameraútja a forralóvizes rajzra fut ki, Cernavodăé a CANDU-ra; a „Hogyan működik?” hivatkozás is a megfelelő változattal nyílik (`?t=reactors&v=bwr`).
+- **Önellenőrzés a közölt adatokkal:** a közölt gőzmennyiség gőztáblával számolva mindhárom gépnél 1 %-on belül adja a közölt hőt; a számolt évi uránszükséglet egyezik az üzemeltető adatával.
+- **Javítás a paksi lapon:** a maradékhő egy óra után 1,5 %, egy nap után 0,4 % (eddig 1 % és 0,5 % volt), hogy a két lap ugyanazokat a közölt arányokat mutassa.
+- **Gyengébb forrás:** az üzemeltetői és hatósági oldalakat keresőkivonatból láttuk. A zónák elrendezése és az éves átrakási ábra elvi, a lap így is írja.
+- Tesztek: `tests/test_gfreactors.js` (új), és a tizenhetedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.

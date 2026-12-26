@@ -8,6 +8,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; console.log("  ok  ", m); };
 const scenes = [
   ["CCGT", require("../assets/gfiso-ccgt.js"), 9, "Gázturbina", "Gas turbine"],
   ["PWR", require("../assets/gfiso-pwr.js"), 10, "Reaktor", "Reactor"],
+  ["Reactors", require("../assets/gfiso-reactors.js"), 9, "Négy hurok: gőzfejlesztők és szivattyúk", "Four loops: steam generators and pumps"],
   ["Wind", require("../assets/gfiso-wind.js"), 6, "Rotor: lapátok és agy", "Rotor: blades and hub"],
   ["Solar", require("../assets/gfiso-solar.js"), 6, "PV-modulok", "PV modules"],
   ["BESS", require("../assets/gfiso-bess.js"), 6, "Akkumulátorkonténerek", "Battery containers"],

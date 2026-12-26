@@ -23,8 +23,8 @@
   }
   const drawing = (tech) => (root[tech.iso] ? Promise.resolve(root[tech.iso]) : Promise.all(["gfiso-core.js", "gfiso-motion.js", "gfiso-kit.js"].concat(tech.files).map(script)).then(() => root[tech.iso]));
   // a rajz elemei itt nem gombok (azok a végigvezetett nézetben kattinthatók), ezért a billentyűzet sem áll meg rajtuk
-  const bare = (G, move) => G.scene(move).replace(/ role="button" tabindex="0"/g, "");
-  const svg = (G, label) => '<svg viewBox="' + (G.viewBox ? G.viewBox() : "0 0 610 365") + '" ' + (label ? 'role="img" aria-label="' + root.GF.esc(label) + '"' : 'aria-hidden="true"') + ' focusable="false">' + bare(G, true) + "</svg>";
+  const bare = (G, move, set) => G.scene(move, set ? { set } : undefined).replace(/ role="button" tabindex="0"/g, "");
+  const svg = (G, label, set) => '<svg viewBox="' + (G.viewBox ? G.viewBox() : "0 0 610 365") + '" ' + (label ? 'role="img" aria-label="' + root.GF.esc(label) + '"' : 'aria-hidden="true"') + ' focusable="false">' + bare(G, true, set) + "</svg>";
   const key = (chosen) => (chosen ? [] : T.CLASSES).map((x) => '<span><i class="s c" style="background:var(--f-' + x[2] + ')"></i>' + two(x[1]) + "</span>").join("") + '<span><i class="s c o"></i>' + t("nem üzemel, tartalék vagy most indul", "not operating, reserve or starting") + "</span>";
   const nameOf = (p) => (en() ? p.n.replace(/^Névtelen \S+/, "Unnamed plant") : p.n);   // a név nélküli magyar kiserőművek
   const tipHTML = (p) => "<b>" + root.GF.esc(nameOf(p)) + '</b><span class="v">' + N(p.mw) + " <small>MW</small></span>" + root.GF.esc(two(p.type) + ", " + land(p.c)) + (p.s ? "<br>" + two(STATE[p.s]) : "");
@@ -78,11 +78,12 @@
     // a kameraút célja: a kijelölt erőmű, különben a szűrés legnagyobb rajzolt technológiájú tagja; szűrés nélkül Paks
     const target = () => (sel && T.ofPlant(sel) ? sel : sel ? null : (!f.g && !f.t && !f.c && !f.q && byId("paks")) || vis().find((p) => T.ofPlant(p) && !p.s) || vis().find((p) => T.ofPlant(p)) || null);
     const tourButton = (p) => (p ? '<button type="button" class="em-go" data-tour="' + esc(p.id) + '">' + t("Kameraút: Európától a gépekig", "Camera tour: from Europe to the machines") + (sel ? "" : "<small>" + t("Példa: ", "Example: ") + esc(p.n) + "</small>") + "</button>" : "");
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1), techLink = (p) => { const k = T.kindOf(p); return "technologia.html?t=" + T.ofPlant(p).id + (k ? "&v=" + k[0] : ""); };
     function detail(p) {
-      const same = L.filter((x) => x.c === p.c && x.t === p.t && !x.s), r = same.indexOf(p) + 1, tech = T.ofPlant(p);
-      const rows = [[t("Beépített teljesítmény", "Installed capacity"), N(p.mw, p.mw < 10 ? 1 : 0) + " MW"], [t("Első üzembe helyezés", "First commissioned"), p.y || t("nem ismert", "not known")], p.units ? [t("Egységek száma", "Number of units"), N(p.units)] : null, p.w ? [t("Közös erőmű", "Shared with"), land(p.w)] : null, p.s ? [t("Állapot", "Status"), two(STATE[p.s])] : null, r && same.length > 1 ? [t("Nagyság szerint az országban, típusán belül", "By size within its type in the country"), t(r + ". (" + same.length + " közül)", "no. " + r + " of " + same.length)] : null].filter(Boolean);
+      const same = L.filter((x) => x.c === p.c && x.t === p.t && !x.s), r = same.indexOf(p) + 1, tech = T.ofPlant(p), kind = T.kindOf(p);
+      const rows = [[t("Beépített teljesítmény", "Installed capacity"), N(p.mw, p.mw < 10 ? 1 : 0) + " MW"], [t("Első üzembe helyezés", "First commissioned"), p.y || t("nem ismert", "not known")], p.units ? [t("Egységek száma", "Number of units"), N(p.units)] : null, kind ? [t("Reaktorok", "Reactors"), two(kind[2])] : null, p.w ? [t("Közös erőmű", "Shared with"), land(p.w)] : null, p.s ? [t("Állapot", "Status"), two(STATE[p.s])] : null, r && same.length > 1 ? [t("Nagyság szerint az országban, típusán belül", "By size within its type in the country"), t(r + ". (" + same.length + " közül)", "no. " + r + " of " + same.length)] : null].filter(Boolean);
       return '<button type="button" class="em-back">' + t("‹ Vissza a listához", "‹ Back to the list") + '</button><h3 tabindex="-1">' + esc(nameOf(p)) + '</h3><p class="em-ty"><i class="em-d ' + p.k + (p.s ? " o" : "") + '" aria-hidden="true"></i>' + esc(two(p.type) + ", " + land(p.c)) + "</p><dl>" + rows.map((x) => "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>").join("") + "</dl>" + tourButton(target()) +
-        (tech ? '<p class="em-ln"><a href="' + carry("technologia.html?t=" + tech.id) + '">' + t("Hogyan működik? ", "How does it work? ") + esc(two(tech.t)) + " →</a></p>" : '<p class="hint">' + t("Ehhez a típushoz még nincs animált rajz.", "There is no animated drawing for this type yet.") + "</p>") +
+        (tech ? '<p class="em-ln"><a href="' + carry(techLink(p)) + '">' + t("Hogyan működik? ", "How does it work? ") + esc(kind ? cap(two(kind[1])) : two(tech.t)) + " →</a></p>" : '<p class="hint">' + t("Ehhez a típushoz még nincs animált rajz.", "There is no animated drawing for this type yet.") + "</p>") +
         (p.c === "HU" ? '<p class="em-ln"><a href="#eromuvek" data-plant="' + esc(p.id) + '">' + t("Mennyit termel most? ↓", "How much is it generating now? ↓") + "</a></p>" : "");
     }
     function select(p, fly) { if (tour) stop(); sel = p || null; map.select(sel); panel(); if (p && fly) map.fit([p.at[0] - 90, p.at[1] - 70, 180, 140], 900); }
@@ -94,11 +95,12 @@
     // ================================================================ kameraút (L3): Európa → ország → erőmű → a berendezés belseje, egyetlen ráközelítéssel
     const iso = $("emIso");
     function caption(p, i) {
-      const tech = T.ofPlant(p), all = T.kin(L, p).filter((x) => !x.s), own = all.filter((x) => x.c === p.c), G = root[tech.iso], part = G && G.parts && G.parts.find((x) => x[0] === tech.core), name = two(tech.ids ? tech.t : p.type).toLowerCase();
+      const tech = T.ofPlant(p), kind = T.kindOf(p), all = T.kin(L, p).filter((x) => !x.s), own = all.filter((x) => x.c === p.c), G = root[tech.iso], part = G && G.parts && G.parts.find((x) => x[0] === tech.core), name = kind ? two(kind[1]) : two(tech.ids ? tech.t : p.type).toLowerCase();
+      if (kind && i < 2) return i === 0 ? [t("Európa", "Europe"), t("A listában " + N(all.length) + " erőműben van ilyen reaktor. Típus: " + name + ".", (all.length === 1 ? "One plant" : N(all.length) + " plants") + " in the list " + (all.length === 1 ? "has" : "have") + " a reactor of this kind. Type: " + name + ".")] : [land(p.c), t("Ebből " + N(own.length) + " van itt.", N(own.length) + " of them " + (own.length === 1 ? "is" : "are") + " here.")];
       if (i === 0) return [t("Európa", "Europe"), t(N(all.length) + " ilyen erőmű szerepel a listában, összesen " + power(T.sum(all)) + ". Típus: " + name + ".", N(all.length) + " such plants are in the list, " + power(T.sum(all)) + " in total. Type: " + name + ".")];
       if (i === 1) return [land(p.c), own.length ? t("Ebből " + N(own.length) + " van itt, összesen " + power(T.sum(own)) + ".", N(own.length) + " of them " + (own.length === 1 ? "is" : "are") + " here, " + power(T.sum(own)) + " in total.") : t("Itt van a kiválasztott erőmű.", "The chosen plant is here.")];
-      if (i === 2) return [nameOf(p), N(p.mw) + " MW" + (p.y ? t(", az első üzembe helyezés éve " + p.y, ", first commissioned in " + p.y) : "") + "." + (p.s ? " " + t("Állapot: ", "Status: ") + two(STATE[p.s]) + "." : "")];
-      return [two(tech.t), (part ? t("Kiemelve: ", "Highlighted: ") + (en() ? part[2] : part[1]) + ". " : "") + t("Szemléltető példagép, nem a kiválasztott erőmű rajza.", "An illustrative example machine, not a drawing of the chosen plant.")];
+      if (i === 2) return [nameOf(p), N(p.mw) + " MW" + (p.y ? t(", az első üzembe helyezés éve " + p.y, ", first commissioned in " + p.y) : "") + "." + (p.s ? " " + t("Állapot: ", "Status: ") + two(STATE[p.s]) + "." : "") + (kind ? " " + t("Reaktorok: ", "Reactors: ") + two(kind[2]) + "." : "")];
+      return [kind ? cap(two(kind[1])) : two(tech.t), (part ? t("Kiemelve: ", "Highlighted: ") + (en() ? part[2] : part[1]) + ". " : "") + t("Szemléltető példagép, nem a kiválasztott erőmű rajza.", "An illustrative example machine, not a drawing of the chosen plant.")];
     }
     function start(p) {
       sel = p; map.show(T.kin(L, p)); map.select(p); $("emForm").hidden = true; tour = { p, i: -1, run: !still(), id: Symbol("tour") }; $("emStage").classList.add("tour"); drawing(T.ofPlant(p)).catch(() => {}); step(0);
@@ -110,7 +112,7 @@
       const { p, i, run } = tour, c = caption(p, i), tech = T.ofPlant(p), names = [t("Európa", "Europe"), t("Ország", "Country"), t("Erőmű", "Plant"), t("Berendezés", "Equipment")], had = side.contains(doc.activeElement) && doc.activeElement.getAttribute("data-s");
       side.className = "em-side go"; side.innerHTML = '<ol class="em-steps">' + names.map((n, k) => '<li><button type="button" data-s="' + k + '"' + (k === i ? ' aria-current="step"' : "") + ">" + n + "</button></li>").join("") + '</ol><h3 tabindex="-1">' + esc(c[0]) + "</h3><p>" + esc(c[1]) + '</p><div class="em-btns"><button type="button" class="ex-chip" data-s="prev"' + (i ? "" : " disabled") + ">" + t("‹ Előző", "‹ Back") + "</button>" +
         (still() ? "" : '<button type="button" class="ex-chip" data-s="run">' + (run ? t("Szünet", "Pause") : i === STEPS - 1 ? t("Újra", "Again") : t("Lejátszás", "Play")) + "</button>") + '<button type="button" class="ex-chip" data-s="next"' + (i < STEPS - 1 ? "" : " disabled") + ">" + t("Következő ›", "Next ›") + "</button></div>" +
-        (i === STEPS - 1 ? '<p class="em-ln"><a href="' + carry("technologia.html?t=" + tech.id) + '">' + t("Végigvezetve, lépésenként →", "Guided, step by step →") + "</a></p>" : "") + '<button type="button" class="em-back" data-s="stop">' + t("Kilépés a kameraútból", "Leave the camera tour") + "</button>";
+        (i === STEPS - 1 ? '<p class="em-ln"><a href="' + carry(techLink(p)) + '">' + t("Végigvezetve, lépésenként →", "Guided, step by step →") + "</a></p>" : "") + '<button type="button" class="em-back" data-s="stop">' + t("Kilépés a kameraútból", "Leave the camera tour") + "</button>";
       if (had) { const b = side.querySelector('[data-s="' + had + '"]:not([disabled])') || side.querySelector("h3"); b.focus({ preventScroll: true }); }
     }
     function step(i) {
@@ -122,11 +124,11 @@
     function hide() { if (!iso.classList.contains("on")) return Promise.resolve(); iso.classList.remove("on"); return delay(still() ? 0 : 500).then(() => { if (!iso.classList.contains("on")) iso.innerHTML = ""; }); }
     /** Az utolsó állomás: a térkép tovább közelít, a pontból kör nyílik, benne a rajz; utána a kivágat a fő berendezésre fut rá. */
     function inside(me) {
-      const p = me.p, tech = T.ofPlant(p), live = () => me === tour && me.i === 3;
+      const p = me.p, tech = T.ofPlant(p), kind = T.kindOf(p), live = () => me === tour && me.i === 3;
       return drawing(tech).then((G) => {
         if (!live()) return; board();
         const near = map.fit([p.at[0] - 22, p.at[1] - 17, 44, 34], 0), at = map.point(p) || [200, 200, 10];
-        iso.innerHTML = svg(G, two(tech.t) + t(", térhatású rajz", ", spatial drawing")); const sv = iso.firstChild; iso.style.setProperty("--x", at[0].toFixed(1) + "px"); iso.style.setProperty("--y", at[1].toFixed(1) + "px"); iso.style.setProperty("--r", at[2].toFixed(1) + "px");
+        iso.innerHTML = svg(G, (kind ? cap(two(kind[1])) : two(tech.t)) + t(", térhatású rajz", ", spatial drawing"), kind && kind[0]); const sv = iso.firstChild; iso.style.setProperty("--x", at[0].toFixed(1) + "px"); iso.style.setProperty("--y", at[1].toFixed(1) + "px"); iso.style.setProperty("--r", at[2].toFixed(1) + "px");
         const lit = () => sv.querySelectorAll('[data-iso-part="' + tech.core + '"]').forEach((g) => { g.style.filter = "drop-shadow(0 0 2px #ffd166) drop-shadow(0 0 5px rgba(255,209,102,.75))"; });
         if (still()) { iso.classList.add("on"); lit(); return near; }
         void iso.offsetWidth; iso.classList.add("on"); map.fit([p.at[0] - 7, p.at[1] - 5.5, 14, 11], 1100);

@@ -145,6 +145,7 @@
     toolbar.append(toggle,status);wrap.insertBefore(toolbar,wrap.children[1]);
     const explanations={
       nuclear:["Meleg és hideg primer ág, szekunder gőz, hűtővíz és illusztratív lapátsorok.","Hot and cold primary legs, secondary steam, cooling water and illustrative blade rows."],
+      reactors:["A hűtővíz, a gőz és a villamos energia útja a reaktortól a hálózatig. Nem mért áramlás.","The path of the coolant, of the steam and of the electrical energy from the reactor to the grid. Not a measured flow."],
       hydro:["A víz útja a turbinán át az alvíz felé; a zsilipállások nincsenek szimulálva.","Water passes through the turbine to the tailwater; sluice positions are not simulated."],
       ocgt:["A levegő útja a szűrőháztól a kompresszoron, az égőtéren és a turbinán át a kéményig, a tüzelőé az égőtérig, a villamos energiáé a hálózatig. Nem mért áramlás.","The path of the air from the filter house through the compressor, the combustor and the turbine to the stack, of the fuel to the combustor, and of the electrical energy to the grid. Not a measured flow."],
       coal:["A szén vagy lignit útja a malmokon át a kazánba, a gőzé a turbinán át, a füstgázé a tisztítóberendezéseken át a kéményig, a villamos energiáé a hálózatig. Nem mért áramlás.","The path of the coal or lignite through the mills to the boiler, of the steam through the turbine, of the flue gas through the cleaning equipment to the stack, and of the electrical energy to the grid. Not a measured flow."],
