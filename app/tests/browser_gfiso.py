@@ -167,6 +167,16 @@ def verify_parameters(browser, base, width, theme, motion, output):
             assert "Relative" in panel.locator(".gfiso-parameter span").inner_text() or tech in ("solar","battery")
             page.evaluate("GFI18n.set('hu')")
             assert slider.input_value()=="80"
+        if tech=="solar":   # a napszak csúszkája a napkövető táblákat is elfordítja, a rögzítetteket nem
+            assert eng.locator('[data-set]').count()==2 and eng.locator('[data-mode]').count()==0
+            def tables(v):
+                panel.locator('[data-iso-parameter]').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}",v)
+                return panel.locator('[data-iso-part="1"] polygon').evaluate_all("a=>a.map(e=>e.getAttribute('points')).join('|')")
+            assert tables("10")==tables("90")
+            eng.locator('[data-set="track"]').click()
+            assert "napkövető" in panel.locator("h4").inner_text() and eng.locator('[data-set="track"]').evaluate("e=>e===document.activeElement")
+            morning=tables("10");assert morning and morning!=tables("90")
+            eng.locator('[data-set="fix"]').click()
         if motion:
             # 10/K.4: the animation runs by default; the layout above may still shift, so the drawing is scrolled into view again until it plays
             for _ in range(20):

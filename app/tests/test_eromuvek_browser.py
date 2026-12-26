@@ -204,6 +204,12 @@ def tech_page(browser, base):
             p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); one = x == "caes"; ok(p.locator("#tcTop li").count() == (1 if one else 10) and ("MW" if one else "GW") in p.locator("#tcCount").inner_text(), x + (": az egyetlen ilyen erőmű" if one else ": a tíz legnagyobb"))
             if x == "offshore":   # az állapot szó szerint a listáé: ami még épül vagy indul, arra nem írjuk, hogy „nem üzemel”
                 rows = p.locator("#tcTop").inner_text(); ok("üzembe helyezés alatt" in rows and "nem üzemel" not in rows, "tengeri szél: az induló szélpark állapota pontos")
+        ok(p.locator("#napkoveto").is_visible() == (x == "solar"), x + ": a napkövető rész csak a naperőműnél látszik")
+        if x == "solar":   # napkövető, kétoldalas napelem: második vezetett animáció ugyanazon az oldalon, évszakváltóval
+            tk = p.locator("#tkHost"); ok(tk.locator(".tr-dot").count() == 7 and tk.locator(".tr-seg button").all_inner_texts() == ["Június", "December"], "napkövető: hét lépés, két évszak")
+            tk.locator(".tr-dot").nth(6).click(); jun = tk.locator(".tr-calc").inner_text(); tk.locator('[data-d="dec"]').click(); dec = tk.locator(".tr-calc").inner_text()
+            ok("+42" in jun and "−18" in dec and "kevesebbet" in tk.locator(".tr-title").inner_text(), "napkövető: nyáron többet, télen kevesebbet ad (%s / %s)" % (jun[:60], dec[:60]))
+            ok("OSTI 1514849" in p.locator("#tcSrc").text_content(), "napkövető: az éves többlet forrása a listában")
         if x in ("battery", "caes", "csp"):
             ok("nincs adat" in p.locator("#tcNow").inner_text() and p.locator(".tc-bars").count() == 0, x + ": a hiányzó adat ki van írva, nem nulla")
         elif x == "phs":
@@ -235,6 +241,8 @@ def tech_page(browser, base):
             ok(not left and p.title().endswith("| EuroPhase") and "how does it work" in p.title(), "angolul nincs magyar maradék %s" % left[:4])
         t.close("technológiaoldal %d" % w)
 
+    t = Tab(browser, base, "/technologia.html?demo&t=solar&lang=en#napkoveto"); p = t.page; p.wait_for_selector("#technologia[data-ready]"); p.wait_for_function("Math.abs(document.querySelector('#napkoveto').getBoundingClientRect().top)<160"); ok(True, "a #napkoveto cím a napkövető részhez visz")
+    text = p.locator("#napkoveto").inner_text(); ok(not re.findall(r"\S*[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]\S*", text), "napkövető angolul: nincs magyar maradék"); t.close("napkövető, angol")
     t = Tab(browser, base, "/technologia.html?demo&t=ismeretlen"); p = t.page; p.wait_for_selector("#technologia[data-ready]"); ok(p.locator('#tcNav [aria-pressed="true"]').get_attribute("data-tech") == "nuclear", "ismeretlen kódnál az atomerőmű nyílik meg"); t.close("ismeretlen kód")
     # hiányzó adat: a termelés és az erőműlista kiesése nem töri el az oldalt
     ctx = browser.new_context(viewport={"width": 1440, "height": 900}); p = ctx.new_page(); errors = []; p.on("pageerror", lambda e: errors.append(str(e)[:160]))

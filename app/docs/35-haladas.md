@@ -38,6 +38,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E17 Tengeri szél, rögzített és úszó | kész, a gyűjtőágban | [#106](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/106) |
 | E18 Egyenáramú átalakító és tenger alatti kábel | kész, a gyűjtőágban | [#107](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/107) |
 | E19 Naphőerőmű sóolvadékos tárolóval | kész, a gyűjtőágban | [#108](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/108) |
+| E19a Napkövető és kétoldalas napelem | kész, a gyűjtőágban | [#109](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/109) |
 
 ## Visszaállás
 
@@ -466,3 +467,17 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - A térképen a legalább 100 MW-os telephelyek vannak, mind Spanyolországban. A legtöbb erőmű 50 MW-os, ezért nem látszik; a lap ezt leírja.
 - **Gyengébb forrás:** a tükrök optikai hatásfoka, a csövek hővesztesége és a tornyos turbina hatásfoka kerekített példaérték; ezeket az éves termelés igazolja, nem külön adat.
 - Tesztek: `tests/test_gfcsp.js` (új), és a tizenkettedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
+
+### E19a – Napkövető és kétoldalas napelem (2026-12-26)
+
+**Terv:**
+1. Előbb a szakmai modell: a tábla szöge a napszakkal, a visszabillenés alacsony napállásnál, a hátoldalra jutó fény; tiszta függvények, független teszttel.
+2. Végigvezetett animáció hét lépésben a naperőmű oldalán, külön részben (`technologia.html?t=solar#napkoveto`); a csúszka a napszak, a váltó az évszak.
+3. A naperőmű térhatású rajza két tartóval: rögzített és napkövető; a „Napszak” csúszka a napkövető táblákat is elfordítja.
+4. Összevetés egy délre néző, rögzített erőművel, júniusban és decemberben.
+
+- Nem lett önálló technológiaoldal: ugyanaz a modul és ugyanaz az inverter, csak a tartó és a hátlap más. A térkép és a mért termelés a naperőművekkel közös, mert az adatforrások nem választják szét őket.
+- **A modell a közölt sávokban van:** a követés éves többlete 15,7 % (forrás: 15–25 %), a kétoldalas modulé füvön 4,1 % (forrás: 4–15 %).
+- A lap azt is megmutatja, amikor a követő nem jobb: derült decemberi napon 18 %-kal kevesebbet ad, mert dél felé nem tud dőlni.
+- **Gyengébb forrás:** a hátoldal háromnegyedes hatásfoka és a 60 fokos végállás példaérték, a lap is így írja. A napkövetők európai arányára csak egy másodlagos piaci jelentést találtunk, ezért nem írunk róla számot.
+- Tesztek: `tests/test_gfsolartrack.js` (új), és a naperőmű a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.

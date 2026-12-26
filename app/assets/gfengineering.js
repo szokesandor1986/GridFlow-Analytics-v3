@@ -45,6 +45,7 @@
       phs:{set:["Gépelrendezés","Machine arrangement",[["rev","Reverzibilis gép","Reversible machine"],["tern","Háromgépes","Three-machine"]]],mode:[["turbine","Termel","Generating"],["pump","Szivattyúz","Pumping"]],only:{tern:["short","Mindkettő egyszerre","Both at once"]}},
       caes:{set:["Változat","Version",[["dia","Földgázzal","With natural gas"],["adi","Hőtárolóval","With heat store"]]],mode:[["run","Kisüt","Discharging"],["charge","Tölt","Charging"]]},
       offshore:{set:["Alap","Foundation",[["fix","Rögzített","Fixed"],["flo","Úszó","Floating"]]]},
+      solar:{set:["Tartó","Structure",[["fix","Rögzített","Fixed"],["track","Napkövető","Tracking"]]]},
       csp:{set:["Tükörmező","Mirror field",[["trough","Parabolavályú","Parabolic trough"],["tower","Torony","Tower"]]]},
       hvdc:{set:["Átalakító","Converter",[["vsc","Modulos (VSC)","Modular (VSC)"],["lcc","Tirisztoros (LCC)","Thyristor (LCC)"]]]},
     };
@@ -131,7 +132,7 @@
         const animated=state.view==="spatial"&&!!window.GFIsoMotion;
         if(CHOICE[selected])section.insertBefore(choices(state,CHOICE[selected]),spatial);
         window[type[3]]?.mount(spatial,{...options,animated,set:state.set,mode:state.mode});
-        if(animated)cleanup=window.GFIsoMotion.attach(spatial.firstElementChild,{...options,tech:selected,battery:selected==="battery",direction:state.direction,onDirectionChange:id=>{state.direction=id;}});
+        if(animated)cleanup=window.GFIsoMotion.attach(spatial.firstElementChild,{...options,tech:selected,set:state.set,battery:selected==="battery",direction:state.direction,onDirectionChange:id=>{state.direction=id;}});
       }
       if(state.view==="spatial")window.GFIsoMotion?.parameter(spatial.firstElementChild,selected,{value:state.param,onChange:v=>{state.param=v;}});
       if (selected === "solar" && window.GFSolarDay) window.GFSolarDay.mount(section);   // a nap menete: animált visszajátszás
