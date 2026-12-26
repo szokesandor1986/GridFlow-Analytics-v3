@@ -26,6 +26,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E07 Lefedettségi táblázat | kész, a gyűjtőágban | [#91](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/91) |
 | E08 Közös animációs készlet | kész, a gyűjtőágban | [#92](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/92) |
 | E09 Főoldal | kész, a gyűjtőágban | [#93](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/93) |
+| E10 Országoldal | kész, a gyűjtőágban | [#94](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/94) |
 
 ## Visszaállás
 
@@ -223,3 +224,20 @@ határok kötelezővé tétele; (5) teszt a hiányzó adatra is.
   ettől a csomagtól kötelező), az elrendezés nem ugrik el (CLS 0,000).
 - **Megosztott kép:** a képkészítő eddig elhagyta a rajzok mintázatait és a feliratok körvonalát, ettől a térképszámok eltűntek. Javítva, minden oldalon.
 - Az országok kártyája egyelőre az Országok oldalra visz, az E10 után a saját lapjukra. A régi ártérkép változatlanul a Piac oldalon van.
+
+### E10 – Országoldal (2026-12-26)
+
+**Terv:** (1) az `orszagok.html` maga lesz az országoldal, a cím `?orszag=AT` része választ; (2) a számok külön, felület nélkül tesztelhető részben
+(`assets/gforszag.js` eleje); (3) egy közös sablon az elfogadott látványterv szerint: energiaút, öt fő szám, az elmúlt nap, lefedettségi lista, erőművek; (4) a teszt
+minden országot és árzónát végignéz, hiányos adattal is; (5) a meglévő összehasonlító táblázat megmarad, és az országnevei ide mutatnak.
+
+- **Energiaút:** a sáv szélessége a teljesítmény, a két oldal összege mindig egyenlő. A nettó import számított (fogyasztás − termelés), a határáramlás külön sor, mért adat.
+  A szivattyúzás és az erőművi önfogyasztás a fogyasztói oldalon látszik, nem tűnik el.
+- **Melyik óra látszik:** az utolsó, amelyre termelés és fogyasztás is van. Ha az egyik hat óránál jobban késik, a másik utolsó órája. Elakadt adatnál ki van írva: „Az utolsó közölt óra”.
+- **Hiányos ország:** a hiányzó oldal sávozott, „nincs adat” felirattal; ha egyik oldal sincs meg, szöveg áll az ábra helyén. A „Mi látszik, és mi nem?” lista az elmúlt 24 órából
+  számolja, mi teljes és mi hiányzik. A teszt mind az 54 országra és árzónára lefut 1440 és 390 px-en: nincs üres ábra, takarás vagy levágott szöveg.
+- **Erőművek:** 100 MW-tól a térképen, a tíz legnagyobb táblázatban. Árzónánál az egész ország listája látszik, és ez ki is van írva.
+- **Talált hiba:** az összehasonlító táblázat betöltéskor kitörölte a címből a többi beállítást, így a kiválasztott ország frissítéskor elveszett volna. Javítva, tesztje van.
+- **Mérve:** 1440×900-on legfeljebb 5,8 képernyő (határ: 6). Ehhez a termelési mix, a havi hőtérkép és a módszertani szöveg lenyitható részbe került; semmi nem tűnt el.
+- **Nyitva:** a forrás néha egy-egy órára 0-t közöl a hiányzó adat helyett (Írország, 2026-12-25 19:00: szél és gáz 0 MW). Az oldal a közölt értéket mutatja; a kiszűrése a gyűjtő
+  dolga lenne, ez külön döntés.

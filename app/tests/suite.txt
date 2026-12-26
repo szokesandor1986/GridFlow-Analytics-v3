@@ -98,6 +98,7 @@ offline   tests/test_gfiso_ccgt_detailed.js
 offline   tests/test_gfiso_motion.js
 offline   tests/test_gfiso_kit.js
 offline   tests/test_gfeuropa.js   # a főoldal számai, skálái és megállapításai (E09)
+offline   tests/test_gforszag.js   # az országoldal számai hiányos országoknál is (E10)
 offline   tests/test_gfiso_parameters.js
 offline   tests/test_map_replay.js
 offline   tests/test_gfnetsearch.js
@@ -143,6 +144,7 @@ browser   tests/test_perf_browser.py
 browser   tests/test_oldalak_browser.py   # régi linkek, oldalhossz, túlcsordulás, menü (E02)
 browser   tests/test_kit_browser.py
 browser   tests/test_fooldal_browser.py   # élő Európa-térkép, rétegek, visszajátszás, keresés, hiányzó adat (E09)
+browser   tests/test_orszag_browser.py   # országoldal: energiaút, hiányos országok, országváltás (E10)
 browser   tests/test_coverage_browser.py   # lefedettségi táblázat: feliratok, nyitás, szűrő, nyelv (E07)
 browser   tests/test_menu_browser.py   # 320–1440 px között mindig van menü vagy menügomb (E00)
 browser   tests/test_flex_browser.py
