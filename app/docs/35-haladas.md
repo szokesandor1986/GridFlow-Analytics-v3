@@ -7,25 +7,30 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 
 | # | Mi | Hol | Mi függ tőle |
 |---|---|---|---|
-| 1 | Az E00 élesítése | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) a `main`-re | semmi, a mostani oldalt javítja |
-| 2 | Az E01a élesítése: az épülő új oldal előnézete a `/uj/` címen | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) a `main`-re | amíg nincs fent, az új oldal csak képernyőképeken látható |
-| 3 | A szivattyús tározók élő gyűjtésének bekapcsolása (E05) | a `gyujto-update.yml`-ben a gyűjtő sorába `--storage` kell, a visszahozott fájlok listájába `storage.json` | a tározók élő adata az országoldalakon; addig „nincs adat” |
-| 4 | Az Eurostat-gyűjtő indítása (E06): hetente egy lekérés, mentés a `data` ágra | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) a gyűjtőágba kerül, magától nem indul | az országoldal statisztikája, az A3 és az A5 elemzés |
-| 5 | Az élő gyűjtő időkerete: az országadatok végéről minden alkalommal kimaradnak lekérdezések (E07 napló) | külön javítás a `main`-re, ha kéred | a külföldi nap- és szél-előrejelzés az országoldalakon |
+| 1 | A szivattyús tározók élő gyűjtésének bekapcsolása (E05) | a `gyujto-update.yml`-ben a gyűjtő sorába `--storage` kell, a visszahozott fájlok listájába `storage.json` | a tározók élő adata az országoldalakon; addig „nincs adat” |
+| 2 | Az Eurostat-gyűjtő indítása (E06): hetente egy lekérés, mentés a `data` ágra | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) a gyűjtőágba kerül, magától nem indul | az országoldal statisztikája, az A3 és az A5 elemzés |
+| 3 | Az élő gyűjtő időkerete: az országadatok végéről minden alkalommal kimaradnak lekérdezések (E07 napló) | külön javítás a `main`-re, ha kéred | a külföldi nap- és szél-előrejelzés az országoldalakon |
 
 ## Állapot
 
 | Csomag | Állapot | Pull request |
 |---|---|---|
-| E00 Két hiba | kész, a `main`-re jóváhagyásra vár; a gyűjtőágban benne van | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) |
+| E00 Két hiba | **él** (2026-12-26), a gyűjtőágban is benne van | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) |
 | E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
-| E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
+| E01a Előnézet a `/uj/` címen | a tulajdonos jóváhagyta, a `main`-be olvasztva (2026-12-26) | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
 | E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85), javítás: [#89](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/89) |
 | E03 Látványterv | kész, a tulajdonos elfogadta (2026-12-26), a gyűjtőágban | [#87](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/87) |
 | E04 Európai erőműlista | kész, a gyűjtőágban; 16 nem igazolt pont a jelentésben | [#90](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/90) |
 | E05 Tárolás külön mezőben | kész, a gyűjtőágban; az élő bekapcsolása jóváhagyásra vár | [#86](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/86) |
 | E06 Eurostat-gyűjtő | kész, a gyűjtőágban; az ütemezett indítás jóváhagyásra vár | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
 | E07 Lefedettségi táblázat | kész, a gyűjtőágban | [#91](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/91) |
+| E08 Közös animációs készlet | kész, pull requestben | |
+
+## Visszaállás
+
+Az élesítés előtti `main`: `eaa6bcb` (2026-12-26). A két élesített csomag külön összeolvasztás, ezért külön is visszavonható:
+E00 = `84fdf2e`, E01a = `1a8b68e`. A visszavonás egy új commit (`git revert -m 1 <azonosító>`), adat nem vész el vele, és a `main`-re küldése
+azonnal közzétesz. Az új oldal a gyűjtőágban készül, a mostani főoldalt az átállásig nem írja felül.
 
 ## Napló
 
@@ -56,8 +61,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 
 - Az új oldal a főoldal adatfájljait olvassa (`../data.json` stb.), saját gyűjtése nincs. `noindex`, és nincs az oldaltérképben.
 - Ha az ág hiányzik, hibás vagy túl nagy, a `/uj/` kimarad vagy a korábbi marad, a mostani oldal ettől függetlenül kimegy. Erre teszt van.
-- A teljes tesztsor zöld a pull requesten. **Nem ellenőrizve:** az éles közzététel, mert az a `main`-be olvasztással indul.
-
+- A teljes tesztsor zöld a pull requesten.
+@@UJ@@
 ### E02 – Többoldalas váz (2026-12-25)
 
 **Terv:** (1) a kilenc oldal, a menü és a régi horgonyok célja egy táblázatban (`scripts/build_pages.py`); (2) az oldalakat egy sablon és
@@ -183,3 +188,18 @@ null, részösszeg nincs; (4) teszt kitalált mintán, hálózat nélkül; (5) a
   hatból hatszor, 90–325 kimaradt lekérdezés). Ami a sor végén áll, az marad ki: a külföldi nap- és szél-előrejelzés és a kiegyenlítő ár, rossz esetben a
   fogyasztás-előrejelzés és a határáramlások egy része is. A táblázat ezt most már kiírja. A javítás a mostani éles gyűjtőt érinti, ezért jóváhagyás kell hozzá.
 - A `/uj/` előnézeten a táblázat helyén „most nem érhető el” áll, amíg a `main` nem számolja ki a `coverage.json` fájlt.
+
+### E08 – Közös animációs készlet (2026-12-26)
+
+**Terv:** (1) egy fájl adja a közös gépelemeket, ugyanabban a vetítésben, mint a mostani rajzok (`assets/gfiso-kit.js`); (2) a vízerőmű és az atomerőmű
+áll át rá, mert együtt a legtöbb elemet használják; (3) a változatlanságot ujjlenyomat bizonyítja, állva és mozgás közben, magyarul és angolul;
+(4) mintalap minden elemről; (5) teszt a mozgás jelentésére: mennyiség, irány, nulla és hiány.
+
+- **Kész elemek:** turbina (zárt és fölnyitott), Kaplan-, Francis- és Pelton-járókerék, generátor, szivattyú (fekvő, csigaházas, kis álló), kazán, medence,
+  kaverna (sókaverna és gépterem), transzformátor, cső, részecskeáramlás. Kiegészítés: földrétegek és tetszőleges alaprajzú hasáb.
+- **Két meglévő rajz átállt:** az atomerőmű és a vízerőmű. A rajz mindkét nyelven, állva és mozogva is bitre azonos a korábbival, a képernyőkép képpontra.
+- **A mozgás jelentése:** a részecskék sűrűsége a mennyiséggel arányos, az irányuk az áramlásé, a sebességük állandó. Nullánál üres a pálya, hiányzó
+  adatnál szaggatott. Ugyanez a szabály a medence szintjére és a kaverna nyomására. Kikapcsolt mozgásnál a részecskék állva látszanak.
+- **Mintalap:** `stilus.html`, „Géprajz-készlet”, csúszkával és „nincs adat” kapcsolóval. Megnézve 1440, 390 és 320 px-en, sötét és világos témában.
+- **Közben javítva a mintalapon:** 320 px-en egy régi legördülő 12 px-szel kilógott, és a „Mozgás” gomb ott nem hatott.
+- A szél-, a nap-, az akkumulátoros, a gázturbinás és az alállomási rajz változatlan. Átállításuk nem szükséges, új elemet az E15–E23 csomagok hoznak.

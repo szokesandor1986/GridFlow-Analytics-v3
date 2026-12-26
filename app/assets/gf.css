@@ -347,7 +347,7 @@ nav.views a{flex:none;white-space:nowrap;padding:6px 14px;border-radius:var(--r-
 nav.views a:hover{color:var(--ink);background:var(--neutral)}
 nav.views a[aria-current="page"]{background:var(--navy-deep);color:var(--hdr-ink)}
 @media (forced-colors:active){nav.views a[aria-current="page"]{outline:2px solid CanvasText}}
-@media (max-width:560px){nav.crumb .modsel{margin-left:0;width:100%}nav.crumb select{max-width:100%;flex:1}}
+@media (max-width:560px){nav.crumb .modsel{margin-left:0;width:100%}nav.crumb select{min-width:0;max-width:100%;flex:1}}
 
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--sp-4);margin:var(--sp-5) 0 0}
 .tile{position:relative;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-5);margin:0;color:var(--ink);text-decoration:none;
