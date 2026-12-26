@@ -10,6 +10,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | DEA | Dán Energiaügynökség és Energinet: Technology Data, a 2020-as oszlop | új, ma megépíthető egység műszaki adata | a katalógus munkafüzetei, a PyPSA/technology-data tárolóban őrzött példány |
 | EIA | U.S. EIA, EIA-860 adatlap, 2025-ös adatév | az üzemelő amerikai egységek üzemeltetői önbevallása | PUDL-adatbázis (Catalyst Cooperative, CC BY 4.0), generátorszintű tábla |
 | EX | az oldal végigvezetett animációjának példagépe | közölt feltevésekből számolt érték | `assets/gftour*.js` |
+| CS | az Andasol 1 közölt adatai | egy létező erőmű adata | Solar Millennium, SolarPACES/NREL; lásd az E19 szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
 
 Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, nyilvános európai kimutatást nem találtunk. A lapon ezt a megjegyzés mondja ki.
@@ -43,6 +44,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Naperőmű | 40 MW | DEA: nagy, földre telepített naperőmű mérete |
 | | 20,5 % | DEA: a modul hatásfoka |
 | | 20 W/m² | EX: ennyi besugárzás alatt a példagép invertere nem táplál be |
+| Naphőerőmű | 50 MW | CS: az Andasol 1 nettó teljesítménye |
+| | 15 % éves átlagos hatásfok | számolt: 165 GWh nettó termelés / (510 120 m² tükör · 2136 kWh/m² évi közvetlen sugárzás) = 15,1 % |
+| | 7,5 óra tárolás | CS: 1010 MWh hő, 28 500 tonna só; a turbina hőigénye 50 MW / 0,381 = 131 MW, ebből 7,7 óra jön ki |
 | Akkumulátoros tároló | 20 MW, 41 MWh | EX: 22 konténeres példagép |
 | | 91 % | DEA: lítiumion, oda-vissza, a váltakozó áramú oldalon |
 | | 0,08 mp | DEA: üresjáratból teljes kisütésig |
@@ -246,6 +250,40 @@ NordLink: [TenneT](https://netztransparenz.tennet.eu/fileadmin/user_upload/Our_G
 [Savoie–Piemont](https://www.rte-france.com/en/projects/savoie-piemont-190-km-of-european-solidarity-from-chambery-to-turin); [MON.ITA](https://balkangreenenergynews.com/italy-montenegro-undersea-power-interconnector-put-in-operation/); [Attika–Kréta](https://www.enerdata.net/publications/daily-energy-news/1-gw-attica-crete-interconnection-starts-operations-greece.html);
 [Fenno-Skan](https://www.fingrid.fi/en/grid/construction/fenno-skan-3/); [Skagerrak 2](https://hvdcworld.com/news/skagerrak-2-cable-fault-cuts-norway-denmark-capacity-by-245-mw);
 állomásveszteség: [áttekintés, Strathclyde](https://strathprints.strath.ac.uk/68378/1/Alassi_etal_RSER_2019_HVDC_transmission_technology_review_market_trends_and_future_outlook.pdf), [KwaZulu-Natal](https://researchspace.ukzn.ac.za/bitstreams/2e9bc523-91fe-4ed3-b86e-1a7e56cbe94b/download); a kábel ellenállása: [Prysmian](https://www.prysmian.com/staticres/525-kV-HVDC/8/); a tirisztoros átalakító: [Strathclyde, tankönyvi fejezet](https://personal.strath.ac.uk/barry.williams/Book/Chapter%2023.pdf).
+
+## Naphőerőmű sóolvadékos tárolóval (E19)
+
+A számítás az `assets/gftour-csp.js` `GFTour.cspDay` és `GFTour.cspPhysics` függvényében van, a független ellenőrzés a `tests/test_gfcsp.js`-ben.
+
+| Adat | Vályús változat | Tornyos változat |
+|---|---|---|
+| Minta | Andasol 1 (ES) | Gemasolar (ES) |
+| Villamos teljesítmény | 50 MW nettó | 19,9 MW |
+| Tükörfelület | 510 120 m² | 2650 · 115 m² = 304 750 m² |
+| Hőhordozó | olaj, 293 → 393 °C | olvadt só, 290 → 565 °C |
+| Tároló | 1010 MWh hő, 28 500 t só, két tartály, 36 m átmérő, 14 m magas | 15 óra, ebből számolt 746 MWh hő, kb. 6400 t só |
+| Turbina hatásfoka | 38,1 % (közölt) | 40 % (példaérték) |
+| A mező legnagyobb hőteljesítménye | 400 MW (korlát, derült napon nem éri el) | 120 MW (közölt) |
+| Tükör és elnyelő együtt | 70 % (példaérték) | 55 % (példaérték) |
+| Hőveszteség | 20 MW (példaérték) | 5 MW (példaérték) |
+
+**Levezetés.**
+- A Nap magassága: sin h = sin φ · sin δ + cos φ · cos δ · cos ω, φ = 37,2°, δ = 23,45° · sin(360° · (284 + n) / 365). A csúszka valódi napidőt mutat, délben delel a Nap.
+- Derült égbolt közvetlen sugárzása: 1353 · 0,7^(AM^0,678) W/m² (Meinel), a légtömeg Kasten és Young képletével.
+- A vályú tengelye észak–déli, ezért a beesési szög koszinusza √(1 − s²), ahol s a napirány észak–déli összetevője. A sorok közötti távolság a tükörszélesség háromszorosa; ebből jön a reggeli és esti árnyékolás.
+- A tornyos mező hatásfoka alacsony napállásnál csökken: 55 % · (1 − e^(−h/12°)).
+- A turbina teljes teljesítményen megy, amíg a mező és a tároló együtt bírja. Ami a teli tárolóba nem fér, azt a tükrök elfordításával elengedik. Ötperces lépések, a nap a saját végéről indul újra.
+- A só fajhője 1443 + 0,172 · T J/kgK (a SAM program nyilvános anyagjellemzői között). Ebből az Andasol hőtartalmához 25 800 t só kell; a közölt 28 500 t több, mert a tartály alján mindig marad só.
+
+**Ellenőrzés a közölt éves termeléshez.** A modell egy év minden napját derültnek veszi, ezért az eredményt a közölt évi közvetlen sugárzásra (2136 kWh/m²) arányítjuk: a vályús erőmű 195 GWh, a tornyos 106 GWh.
+A források az Andasolra 158–200 GWh-t, a Gemasolarra 80–110 GWh-t írnak. A lapon ezért csak egy derült nap értékei szerepelnek, „számolt érték” jelöléssel.
+
+**Mennyit termel most?** Az ENTSO-E a naphőerőművet és a napelemet egy sorban közli, ezért külön érték nincs. A lap ezt hiányzó adatként írja ki, nem nullaként.
+
+**Források** (a keresőben olvasható kivonatuk alapján, 2026. december 26.; az oldalak a munkakörnyezetből nem voltak megnyithatók, a SAM anyagjellemzőit a nyilvános kódból olvastuk):
+Andasol: [SolarPACES/NREL](https://solarpaces.nrel.gov/andasol-1), [SAM-esettanulmány](https://sam.nrel.gov/images/web_page_files/sam_case_csp_physical_trough_andasol-1_2013-1-15.pdf), [Solar Millennium](http://large.stanford.edu/publications/power/references/docs/Andasol1-3engl.pdf), [üzemi tapasztalatok](https://sterg.sun.ac.za/wp-content/uploads/2018/07/Dinter-741.pdf), [Wikipédia](https://en.wikipedia.org/wiki/Andasol_solar_power_station);
+Gemasolar: [SolarPACES/NREL](https://solarpaces.nrel.gov/project/gemasolar-thermosolar-plant-solar-tres), [SAM-esettanulmány](https://sam.nrel.gov/images/web_page_files/sam_case_csp_salt_tower_gemasolar_2013-1-15.pdf), [Sener](https://www.group.sener/en/?p=44362);
+spanyol összkép: [Protermosolar](https://img.interempresas.net/docs-futur/FuturEnergy_Dic19-Ene20_85-87_protermosolar.pdf); a turbinák hatásfoka: [NREL ATB](https://atb.nrel.gov/electricity/2021/concentrating_solar_power); a só jellemzői: [NREL/ssc](https://github.com/NREL/ssc).
 
 ## Mi hova került az Erőművek oldalon
 

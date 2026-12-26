@@ -222,3 +222,12 @@
 @media (prefers-reduced-motion:reduce){.tr-svg :is(.hv-in,.hv-by){animation:none}.tr-svg .hv-by{opacity:0}}
 .tr-svg:is(.v-vsc,.v-lcc)[data-small].s8 :is(.k.far,:is([data-p="grid"],[data-p="gridb"],[data-p="traf"],[data-p="trafb"],[data-p="filt"],[data-p="hall"],[data-p="hallb"]) text){display:none}
 .tr-svg:is(.v-vsc,.v-lcc)[data-small].s8 [data-p="dir"]{transform:translateY(-58px)}
+/* naphőerőmű (gftour-csp.js): két tükörmező, a Nappal forduló tükrök, sószint a tartályokban, napi görbék */
+.tr-svg .twr-only,.tr-svg.v-tower .trg-only{display:none}.tr-svg.v-tower .twr-only{display:inline}
+.tr-svg .mir{fill:none;stroke:#cfe6f2;stroke-width:3.4;stroke-linecap:round;vector-effect:non-scaling-stroke}.tr-svg .rcv{fill:#ff9f6b;stroke:#5a2c16;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .hotln{fill:none;stroke:#ff9f6b;stroke-width:2;vector-effect:non-scaling-stroke}
+.tr-svg .arc{stroke-dasharray:2 5;opacity:.6}.tr-svg.night :is(.rays,[data-k="sun"]){opacity:0}.tr-svg .rays .air.sun{opacity:.55}
+.tr-svg .pip{fill:none;stroke:#7d4a33;stroke-width:5;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.75}.tr-svg .pip.cold{stroke:#5b5540}.tr-svg .pip.stp{stroke:#4b5c66}.tr-svg .pip.wt{stroke:#2d5872}.tr-svg .air.warm{stroke:#d9bd74}
+.tr-svg .slt{stroke:none;transition:none}.tr-svg .slt.hot{fill:#e8743c;fill-opacity:.62}.tr-svg .slt.cold{fill:#a88b4a;fill-opacity:.55}
+.tr-svg .gls{fill:rgba(170,214,236,.1);stroke:#a9cfe0;stroke-width:1.4;vector-effect:non-scaling-stroke}.tr-svg .stl{fill:#3a2a26;stroke:#8d6a5a;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.tr-svg .b-q{fill:#ffd166;fill-opacity:.6}.tr-svg .b-s{fill:#e8743c;fill-opacity:.62}.tr-svg .b-p{fill:var(--tr-el);fill-opacity:.8}.tr-svg .cur{fill:none;stroke:var(--tr-ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.tr-svg.has-focus :is([data-p="tube"],[data-p="day"]):not(.on) text,.tr-svg:not(.has-focus) [data-p="near"],.tr-svg.has-focus [data-p="near"]:not(.on){opacity:0}

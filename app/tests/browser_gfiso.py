@@ -16,6 +16,7 @@ VIEWS = [
     ("phs", "gfiso-phs", 7, "Pumped storage", "Szivattyús tározó", "3"),
     ("caes", "gfiso-caes", 7, "Compressed-air storage", "Sűrített levegős tározó", "1"),
     ("offshore", "gfiso-offshore", 7, "Offshore wind turbine", "Tengeri szélerőmű", "2"),
+    ("csp", "gfiso-csp", 8, "Parabolic trough", "Parabolavályús", "5"),
     ("hvdc", "gfiso-hvdc", 7, "Modular (VSC)", "Modulos (VSC)", "2"),
 ]
 
@@ -88,7 +89,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","nuclear","hydro","phs","wind","offshore","solar","battery","caes","hvdc","sub"]:
+    for tech in ["ccgt","nuclear","hydro","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -119,6 +120,15 @@ def verify_parameters(browser, base, width, theme, motion, output):
             assert panel.locator("svg .gfiso-rotor").count()==1 and panel.locator('[data-iso-part="4"]').count()>=1
             eng.locator('[data-set="fix"]').click()
             assert panel.locator("h4").inner_text()==fixed
+        elif tech=="csp":
+            # naphőerőmű: két tükörmező, üzemmód nincs; a hőcserélő helyett a tornyosnál sóvezeték
+            assert slider.count()==0
+            assert eng.locator('[data-set]').count()==2 and eng.locator('[data-mode]').count()==0
+            name=lambda: panel.locator('[data-iso-part="3"]').first.get_attribute("aria-label")
+            oil=name(); eng.locator('[data-set="tower"]').click()
+            assert name()!=oil and "toronnyal" in panel.locator("h4").inner_text() and eng.locator('[data-set="tower"]').evaluate("e=>e===document.activeElement")
+            eng.locator('[data-set="trough"]').click()
+            assert name()==oil
         elif tech=="hvdc":
             # egyenáramú összeköttetés: két átalakító, üzemmód nincs; a szűrők és a simítótekercs csak a tirisztorosnál
             assert slider.count()==0

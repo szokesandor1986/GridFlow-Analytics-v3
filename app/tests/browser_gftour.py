@@ -10,8 +10,8 @@ from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc"]
-ALL = ["ccgt", "nuclear", "hydro", "phs", "wind", "solar", "sub", "battery", "caes", "offshore", "hvdc"]
+WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp"]
+ALL = ["ccgt", "nuclear", "hydro", "phs", "wind", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp"]
 ACC = "áéíóöőúüű"
 
 
@@ -72,16 +72,16 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     # csúszka: a kijelzés és a számolt érték követi; a legkisebb állásnál a gép áll
     rng = tr.locator('[data-k="v"]')
     mn, mx = rng.get_attribute("min"), rng.get_attribute("max")
-    tr.locator(".tr-dot").nth({"hvdc": 5}.get(tech, 4)).click()   # a kábelnél a hatodik lépés (veszteség) számol a teljesítménnyel
+    tr.locator(".tr-dot").nth({"hvdc": 5, "csp": 5}.get(tech, 4)).click()   # a kábelnél a veszteség, a naphőerőműnél a turbina lépése számol a teljesítménnyel
     if tech == "hvdc":   # a kábel csúszkája a két irányú teljes átvitel között jár (−100…100 %, kijelzés MW-ban), és a felső végén indul: előbb félterhelésre állítjuk
         rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", "50")
         assert tr.locator('[data-k="vv"]').inner_text() == "700 MW", tr.locator('[data-k="vv"]').inner_text()
     before = tr.locator('[data-k="calc"]').inner_text()
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mx)
-    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), {"caes": mx + ":00", "hvdc": "1400"}.get(tech, mx)), tr.locator('[data-k="vv"]').inner_text()
+    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), {"caes": mx + ":00", "csp": mx + ":00", "hvdc": "1400"}.get(tech, mx)), tr.locator('[data-k="vv"]').inner_text()
     assert tr.locator('[data-k="calc"]').inner_text() != before, (tech, "a csúszka nem változtat a számoláson")
     # a szivattyús tározó csúszkája többlettől hiányig tart, a kábelé egyik iránytól a másikig: ott a nulla az álló gép
-    rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", "0" if tech in ("phs", "hvdc") else mn)
+    rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", {"phs": "0", "hvdc": "0", "csp": "4"}.get(tech, mn))   # a naphőerőmű hajnali négykor áll: addigra kiürül a tárolója
     assert ("nem visz" if tech == "hvdc" else "áll") in tr.locator('[data-k="calc"]').inner_text(), (tech, "legkisebb állásnál nem áll a gép", tr.locator('[data-k="calc"]').inner_text())
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", rng.get_attribute("value") or "70")
     # akkumulátoros tároló: a töltés / kisütés váltó (két gomb, hozzáférhető név) más szöveget és megfordított áramlást ad
