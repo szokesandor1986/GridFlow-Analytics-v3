@@ -90,7 +90,7 @@ for p in bp.PAGES:
     check((ROOT / "assets" / "og" / (p["image"] + ".jpg")).read_bytes()[:2] == b"\xff\xd8", p["file"] + ": megosztókép")
     check(text.count('id="gfBuild"') == 1, p["file"] + ": pontosan egy verziósor")
     h1 = len(re.findall(r"<h1\b", text))
-    check(h1 == (0 if p.get("own_h1") else 1), p["file"] + ": egy h1 (a Magyarország oldalét a gfnow.js adja)")
+    check(h1 == (0 if p["file"] == "magyarorszag.html" else 1), p["file"] + ": egy h1 (a Magyarország oldalét a gfnow.js adja)")
     ids = ids_of(p["file"])
     check(len(ids) == len(set(ids)), "%s: nincs ismétlődő azonosító %s" % (p["file"], sorted({i for i in ids if ids.count(i) > 1})))
     check([i for i, _, _ in p.get("nav", ()) if i not in ids] == [], p["file"] + ": az ugrósor minden pontja létezik")

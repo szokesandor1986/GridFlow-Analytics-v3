@@ -684,8 +684,8 @@ def check(browser, url, width, theme):
     settle()
     snapshot('#kiegyenlites .mod[data-src="stresszradar.html"] #cDet', "balancing")
     snapshot('#forgotomeg .mod[data-src="forgotomeg.html"] #cE', "inertia")
-    # --- Európa most: az ártérkép
-    visit("index")
+    # --- Piac: az ártérkép (a főoldal új térképét a test_fooldal_browser.py nézi)
+    visit("piac")
     loc("#pmRange").wait_for()
     loc('#prHost [data-t="delta"]').click()
     interval = loc("#pmRange").input_value()

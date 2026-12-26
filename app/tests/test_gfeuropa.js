@@ -1,0 +1,118 @@
+// A főoldal számai (assets/gfeuropa.js) böngésző nélkül: melyik óra a „most”, mi hiány és mi nulla, összegek, CO₂, áramlási irány, megállapítások.
+"use strict";
+const fs = require("fs"), path = require("path");
+const M = require("../assets/gfeumap.js"), G = require("../assets/gfeuropa.js");
+let n = 0;
+const check = (c, m) => { n++; if (!c) { console.error("HIBA:", m); process.exitCode = 1; } };
+const near = (a, b, m) => check(typeof a === "number" && Math.abs(a - b) < 1e-6, m + " (" + a + " / " + b + ")");
+const iso = (h) => new Date(Date.UTC(2026, 11, 20, h)).toISOString().replace(".000Z", "Z");
+const fill = (v, len) => Array.from({ length: len }, (_, i) => (typeof v === "function" ? v(i) : v));
+
+// ---- 60 óra, a 57. óra (20 + 57) az utolsó, amelyre a termelés 90 %-a megvan; a 58. órára csak egy kis ország jelentett
+const H = 60, NOW = 57, ts = fill(iso, H), upTo = (k, v) => (i) => (i <= k ? (typeof v === "function" ? v(i) : v) : null);
+const C = {
+  hourly_ts: ts, names: { DE_LU: "Németország–Luxemburg", LT: "Litvánia", NO: "Norvégia", NO_1: "Norvégia NO1 (délkelet)", XK: "Koszovó", IT_NORD: "Észak-Olaszország", AL: "Albánia" },
+  co2: { factors: { nuclear: 12, gas: 490, coal: 820, solar: 48, wind: 11, bio: 230, hydro: 24, other: 700 } },
+  zones: {
+    DE_LU: { generation: { wind: fill(upTo(NOW, 30000), H), solar: fill(upTo(NOW, -5), H), coal: fill(upTo(NOW, 20000), H) }, load: { actual: fill(upTo(NOW, 60000), H) } },
+    LT: { generation: { wind: fill(upTo(NOW + 1, 900), H), gas: fill(upTo(NOW + 1, 300), H) }, load: { actual: fill(upTo(NOW, 1500), H) } },
+    XK: { generation: { coal: fill(upTo(NOW - 3, 600), H) } },
+    NO_1: { generation: { hydro: fill(upTo(NOW, 1000), H), wind: fill(upTo(NOW, 0), H) } }, NO_2: { generation: { hydro: fill(upTo(NOW, 3000), H), wind: fill(upTo(NOW, 1000), H) } },
+    NO_3: { generation: { hydro: fill(upTo(NOW, 1000), H) } }, NO_4: { generation: { hydro: fill(upTo(NOW, 1000), H) } }, NO_5: { generation: { hydro: fill(upTo(NOW, 1000), H) } },
+    AL: { generation: {} }
+  }
+};
+C.zones.NO = { generation: { hydro: fill(upTo(NOW, 7000), H), wind: fill(upTo(NOW, 1000), H) } };
+const X = { hourly_ts: ts, generation: { nuclear: fill(upTo(NOW, 2000), H), gas: fill(upTo(NOW, 1000), H), solar: fill(upTo(NOW, 0), H), wind: fill(upTo(NOW, 100), H) }, load: { actual: fill(upTo(NOW, 5000), H) } };
+const E = {
+  ts: ts, names: C.names, flow_ts: ts,
+  zones: { HU: fill(100, H), DE_LU: fill(20, H), LT: fill(80, H), NO_1: fill(-5, H), RO: fill(100, H) },
+  flows: [{ a: "HU", b: "SK", mw: fill(upTo(NOW, -3000), H) }, { a: "HU", b: "RS", mw: fill(upTo(NOW, 500), H) }, { a: "DE_LU", b: "FR", mw: fill(upTo(NOW, null), H) }, { a: "SE", b: "LT", mw: fill(upTo(NOW, 300), H) }]
+};
+const m = G.model(C, E, X);
+
+check(m.ts[m.now] === ts[NOW], "a „most” az utolsó óra, amelyre a termelés 90 %-a megjött");
+check(m.from === m.now - 23 && m.to === m.now, "a csúszka 24 órát fog át");
+// ---- hiány és nulla
+check(G.share(m, "AL", m.now) === null && G.gen(m, "AL", m.now) === null, "üres termelés: hiány, nem nulla");
+check(G.gen(m, "XK", m.now) === null && G.gen(m, "XK", m.now - 3) === 600, "a lemaradó ország a lemaradt órában hiányzik");
+check(G.share(m, "XK", m.now - 3) === null, "akinél nincs nap- és szélsor, annál az arány hiányzik, nem 0 %");
+near(G.share(m, "NO_1", m.now), 0, "a közölt nulla az nulla");
+near(G.gen(m, "DE_LU", m.now), 50000, "a naperőművek éjszakai önfogyasztása (−5 MW) termelésként 0");
+near(G.share(m, "DE_LU", m.now), 60, "nap és szél aránya");
+check(G.gen(m, "HU", m.now) === 3100 && G.load(m, "HU", m.now) === 5000, "Magyarország az engineer.json-ból");
+{
+  const c2 = JSON.parse(JSON.stringify(C)); c2.zones.DE_LU.generation.coal[NOW] = null;
+  check(G.gen(G.model(c2, E, X), "DE_LU", NOW) === null, "ha egy máskor közölt erőműfajta hiányzik, az összeg is hiányzik");
+}
+// ---- CO₂: az aggregate.py képlete, a negatív érték kimarad
+near(G.co2(m, "DE_LU", m.now), (30000 * 11 + 20000 * 820) / 50000, "CO₂-intenzitás a közölt tényezőkkel");
+// ---- összesen: egy ország egyszer számít, akkor is, ha árzónákra bomlik
+const t = G.totals(m, m.now);
+check(G.totals(G.model(null, E, X), NOW).gen === null && G.totals(G.model(null, E, X), NOW).share === null, "az európai fájl nélkül a magyar termelés nem lehet európai összeg");
+near(t.gen, 50000 + 1200 + 8000 + 3100, "összes termelés: Norvégia egyszer");
+near(t.share, 100 * (30000 + 900 + 1000 + 100) / (50000 + 1200 + 8000 + 3100), "európai arány");
+check(t.n === 4 && t.missing.join() === "XK", "hány ország, és ki hiányzik (" + t.n + ", " + t.missing + ")");
+{
+  const c3 = JSON.parse(JSON.stringify(C)); delete c3.zones.NO;
+  near(G.totals(G.model(c3, E, X), NOW).gen, t.gen, "országösszeg nélkül az árzónák összege számít");
+  c3.zones.NO_5.generation.hydro[NOW] = null;
+  check(G.totals(G.model(c3, E, X), NOW).missing.indexOf("NO") >= 0, "hiányzó árzónával az ország hiányzik, nem kisebb");
+}
+// ---- ár: legdrágább, legolcsóbb, holtverseny
+const pr = G.extremes(m, m.now);
+check(pr.hi.v === 100 && pr.hi.zones.join() === "HU,RO" && pr.lo.v === -5 && pr.lo.zones.join() === "NO_1", "szélső árak, egyenlőségnél mindegyik zóna");
+// ---- áramlás: + a-ból b-be
+const fl = G.flows(m, m.now);
+check(fl.length === 3 && fl[0].from === "SK" && fl[0].to === "HU" && fl[0].mw === 3000 && fl[0].key === "HU-SK", "irány és sorrend: Szlovákia → Magyarország");
+check(!fl.some((f) => f.key === "DE_LU-FR"), "hiányzó áramlás nem jelenik meg nullaként");
+const hu = G.partners(m, "HU", m.now);
+near(hu.net, 2500, "nettó import: be − ki"); check(hu.in[0].z === "SK" && hu.out[0].z === "RS", "partnerek");
+check(G.partners(m, "FR", m.now) === null, "ismeretlen határnál nincs nettó érték");
+// ---- pontsűrűség: a teljesítménnyel arányos, állandó sebességgel
+check(G.gap(4000) * 2 === G.gap(2000) || Math.abs(G.gap(4000) * 2 - G.gap(2000)) / G.gap(2000) < 0.13, "kétszeres teljesítmény: feleakkora távolság");
+check(G.gap(0) === null && G.gap(null) === null && G.gap(20) === null, "nulla, hiányzó és elhanyagolható áramlásnál nincs pont");
+near(G.dur(2000) * G.SPEED, G.gap(2000), "a pontok sebessége állandó");
+// ---- megállapítások
+for (const en of [false, true]) {
+  const f = G.findings(m, en);
+  check(f.length === 3 && new Set(f.map((x) => x.id.split(":")[0])).size === 3, "három különböző téma (" + f.map((x) => x.id) + ")");
+  check(f.every((x) => x.title && x.text && !/undefined|NaN|null/.test(x.title + x.text)), "kész mondatok: " + JSON.stringify(f));
+  check(en ? !/[őűáéíóú]/i.test(f.map((x) => x.title + x.text).join("").replace(/Németország–Luxemburg|Litvánia|Szlovákia/g, "")) : true, "angolul nincs magyar szöveg: " + JSON.stringify(f));
+}
+{
+  const f = G.findings(m, false), by = Object.fromEntries(f.map((x) => [x.id.split(":")[0], x]));
+  check(/Litvánia termelésének 75/.test(by.gen.title), "a legnagyobb arányú ország: " + by.gen.title);
+  check(/Magyarország/.test(by.flow.title) && /60/.test(by.flow.title) && /3000 MW/.test(by.flow.text.replace(/\s/g, " ")) && /500 MW/.test(by.flow.text.replace(/\s/g, " ")), "egy határ a fogyasztáshoz mérve: " + by.flow.title + " " + by.flow.text);
+  check(by.price.id === "price:negative" && /−5/.test(by.price.text), "negatív ár: " + by.price.title + " " + by.price.text);
+  const e2 = JSON.parse(JSON.stringify(E)); delete e2.zones.NO_1;
+  check(/5-szörös|5,0-szeres/.test(G.findings(G.model(C, e2, X), false).find((x) => x.id === "price:spread").title), "árkülönbség aránya");
+  const e3 = JSON.parse(JSON.stringify(E)); e3.zones = {};
+  const f3 = G.findings(G.model(C, e3, X), false);
+  check(!f3.some((x) => /^price/.test(x.id)) && f3.length === 3, "ár nélkül más téma lép a helyére: " + f3.map((x) => x.id));
+  check(G.findings(G.model(null, e3, null), false).length === 0, "adat nélkül nincs megállapítás");
+}
+// ---- részleges adatfájlok
+check(G.model(null, E, null).now >= 0 && G.gen(G.model(null, E, null), "DE_LU", 5) === null, "csak árral is van időtengely");
+check(G.model(null, null, null).now === -1, "adat nélkül nincs „most”");
+// ---- színskála: hiányzó értékre nincs szín, a határon túli érték a szélső színt kapja
+check(G.color("share", null, true) === null && G.color("share", 500, true) === G.color("share", 80, true), "skála");
+check(G.priceScale(m).lo <= -5 && G.priceScale(m).hi >= 100, "az árskála a 24 óra áraihoz igazodik");
+// ---- a térkép alapja és az adatok zónái
+const shapes = Object.keys(M.shapes);
+check(shapes.length === 50 && shapes.every((z) => M.labels[z] && M.labels[z].length === 3 && G.NAMES[z]), "minden alaknak van felirathelye és neve");
+check(Object.values(M.links).every((l) => l.length === 4 && l.every(Number.isFinite)), "határszakaszok");
+const src = fs.readFileSync(path.join(__dirname, "..", "collector.py"), "utf8").match(/EUROPE_PAIRS = \[([\s\S]*?)\n\]/)[1];
+const pairs = [...src.matchAll(/\("(\w+)", "(\w+)"\)/g)].map((x) => x[1] + "-" + x[2]);
+check(pairs.length > 80 && pairs.filter((k) => !M.links[k]).join() === "TR-GE", "minden gyűjtött határ rajta van, a kivágáson kívüli kivételével: " + pairs.filter((k) => !M.links[k]));
+// a vetület a térkép alakjaihoz illeszkedik: Budapest a magyar felirat közelében, Lisszabon Portugália partján
+const bp = G.project(47.4979, 19.0402), li = G.project(38.72, -9.14);
+check(Math.hypot(bp[0] - M.labels.HU[0], bp[1] - M.labels.HU[1]) < 12, "vetület: Budapest " + bp);
+check(Math.hypot(li[0] - M.labels.PT[0], li[1] - M.labels.PT[1]) < 45, "vetület: Lisszabon " + li);
+// ---- a valódi és a demó fájl szerkezete
+for (const pre of ["demo-"]) {
+  const rd = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", pre + f), "utf8"));
+  const d = G.model(rd("countries.json"), rd("europe.json"), rd("engineer.json"));
+  check(d.now >= 23 && G.totals(d, d.now).n >= 25 && G.flows(d, d.now).length > 40 && G.findings(d, false).length === 3, "demó adat: " + G.totals(d, d.now).n + " ország, " + G.flows(d, d.now).length + " határ");
+}
+if (!process.exitCode) console.log("OK · főoldal számai:", n, "ellenőrzés");

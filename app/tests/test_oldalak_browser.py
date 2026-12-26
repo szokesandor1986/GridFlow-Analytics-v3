@@ -120,7 +120,9 @@ def behaviour(base):
         # angol nyelv, lassan érkező nyelvi szkript: ami előtte elkészült (gyors adat), az sem maradhat magyarul
         late = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
         late.route("**/gfi18n.js*", lambda r: (time.sleep(1.5), r.continue_()))
-        late.goto(base + "/index.html?demo&lang=en", wait_until="load")
+        late.goto(base + "/index.html?demo&lang=en", wait_until="load"); late.wait_for_selector("#euMap[data-ready]"); late.wait_for_timeout(300)
+        ok(late.locator("h1").inner_text() == "Europe now" and "Generation" in late.locator("#euNums").inner_text(), "késve érkező nyelvi szkript után is angol a főoldal")
+        late.goto(base + "/piac.html?demo&lang=en", wait_until="load")
         late.locator("#pmSrc").scroll_into_view_if_needed(timeout=8000); late.wait_for_timeout(600)
         ok("hourly prices" in late.locator("#pmSrc").inner_text(), "késve érkező nyelvi szkript után is angol az ártérkép forrássora")
         late.close()
