@@ -60,10 +60,10 @@ main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost):h
 .cov-top .themebtn[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
 .cov{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
 .cov :is(th,td){white-space:normal}
-.cov thead th{padding:8px 6px;border-bottom:1px solid var(--ink2);color:var(--ink);font-size:14px;font-weight:600;line-height:1.25;text-align:center;vertical-align:bottom}
-.cov thead th:first-child{width:21%;padding-left:0;text-align:left}
+.cov thead th{padding:8px 2px;border-bottom:1px solid var(--ink2);color:var(--ink);font-size:14px;font-weight:600;line-height:1.25;text-align:center;vertical-align:bottom}
+.cov thead th:first-child{width:19%;padding-left:0;text-align:left}
 .cov thead small{display:block;margin-top:4px;color:var(--muted);font-size:13px;font-weight:400}
-@media (min-width:821px){.cov thead th{position:sticky;top:var(--nav-h,64px);z-index:1;background:var(--page)}}
+@media (min-width:1280px){.cov thead th{position:sticky;top:var(--nav-h,64px);z-index:1;background:var(--page)}}
 .cov tbody th{padding:0;text-align:left;font-weight:500}
 .cov tbody tr{border-bottom:1px solid var(--grid)}
 .cov td{position:relative;padding:0}
@@ -77,13 +77,18 @@ main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost):h
 .cov-d dt{font-size:14.5px;font-weight:600}
 .cov-d dd{grid-column:2;margin:0;color:var(--ink2);font-size:14px;line-height:1.4}
 .cov-d dd small{display:block;color:var(--muted);font-size:13px}
-@media (max-width:820px){
-  .cov-when{margin:0;flex-basis:100%}
+/* Keskenyebb lapon a vízszintes fejléc szavai nem férnének el: elforgatva állnak. */
+@media (max-width:1279px){
   .cov thead th{height:192px;padding:6px 0;font-size:13px}
   .cov thead th:not(:first-child)>span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;text-align:left}
   .cov thead small{display:inline;margin:0}
-  .cov thead th:first-child{width:34%}
   .cov thead th:first-child small{display:block}
+  .cov thead th:first-child{width:26%}
+  .cov-d{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:820px){
+  .cov-when{margin:0;flex-basis:100%}
+  .cov thead th:first-child{width:34%}
   .cov button{min-height:40px;font-size:14px;line-height:1.2}
   .cov button::after{display:none}
   .cov-d{grid-template-columns:minmax(0,1fr)}

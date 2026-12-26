@@ -174,6 +174,8 @@ null, részösszeg nincs; (4) teszt kitalált mintán, hálózat nélkül; (5) a
 - **Állapotok:** friss, hiányos, késik, nincs adat, most kimaradt, még nem gyűjtjük, nem értelmezhető. Az alak is jelzi őket, nem csak a szín.
 - **Szabályok:** tényadat tizenkét órán túl késik; hiányos, ha az utolsó 48 óra kevesebb mint 90 %-a van meg, vagy hiányzik egy zóna vagy határ.
 - **Mérés:** a szakasz 1440 px-en 1,8, 390 px-en 2,6 képernyő; a legkisebb felirat 13 px; 320 px-en sem lóg ki. Az Adatok oldal így 5,3 képernyő asztalin és 7,9 telefonon.
+- **A pull request első futása két hibát talált,** mindkettő javítva: a `test_spa.py` még a régi szakaszlistát várta, és a táblázat fejléce szélesebb betűtípusnál
+  kilógott. Táblagépen (821–1100 px) ez a rendes betűvel is így volt. Most 1280 px alatt a fejléc elforgatva áll, és a teszt köztes szélességeken is mér.
 - **Az élő oldal adatain ellenőrizve** (2026-12-26, a nyilvános fájlokból): másnapi ár 34, fogyasztás 31, termelés 32, határáramlás 28, Eurostat 36 országnál
   friss. Ez két hibát mutatott meg, mindkettő javítva, teszttel: a kimaradt lekérdezés nem „nincs adat”, és a forgó tömeghez gyűjtött részleges
   történeti sorok is látszanak. A közzétételben még nem futott; az első éles futás a gyűjtőág élesítésével jön.

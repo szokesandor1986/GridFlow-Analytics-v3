@@ -31,7 +31,7 @@ ICONS = """() => { const at = (e) => { const r = e.getBoundingClientRect(); retu
 
 with serve() as base, sync_playwright() as p:
     b = p.chromium.launch()
-    for w, h, lang in ((1440, 900, "hu"), (1440, 900, "en"), (390, 844, "hu"), (390, 844, "en"), (320, 700, "hu"), (320, 700, "en")):
+    for w, h, lang in ((1440, 900, "hu"), (1440, 900, "en"), (1280, 800, "hu"), (1024, 800, "hu"), (821, 800, "hu"), (768, 1024, "en"), (390, 844, "hu"), (390, 844, "en"), (320, 700, "hu"), (320, 700, "en")):
         page = b.new_context(viewport={"width": w, "height": h}).new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
