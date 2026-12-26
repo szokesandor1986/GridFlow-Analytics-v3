@@ -323,4 +323,5 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - **Mérve:** az oldal asztali gépen 2,1, telefonon 3,4 képernyő. Négyszeresen lassított processzorral egy kép kirajzolása 9 ms (telefon méretben 3 ms), másodpercenként kb. 30 képpel.
 - **Hol nyílik:** a főoldal lejátszója mellett az „Európa egy napja” hivatkozásból (`egynap.html`). A menüben nincs külön pontja, ott az Európa a kijelölt.
 - **Tesztek:** `test_gfegynap.js` (40 ellenőrzés), `test_egynap_browser.py` (80 ellenőrzés).
+- **Talált hiba:** ha a történeti adattár nem érhető el, a Stabilitás oldal Zónák fülén örökre ott maradt „A zónák betöltése…”. Most kiírja, hogy az adat nem érhető el.
 - **Marad:** a felhőzet nincs a térképen. Az adatok legfeljebb három napra mennek vissza, mert az élő árfájl ennyit tartalmaz; régebbi nap választásához az archívum kellene.

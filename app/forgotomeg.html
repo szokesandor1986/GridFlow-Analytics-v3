@@ -892,6 +892,7 @@ ul.lim li{margin:3px 0}
       renderPair(); renderSupport(); renderInv();
       msg("cNow", tr("A forgó tömeg adata jelenleg nem érhető el.", "Rotational energy data is currently unavailable."));
       $("cWin").hidden = true;
+      $("zoneBody").innerHTML = '<p class="hint">' + tr("A zónák adata jelenleg nem érhető el.", "Zone data is currently unavailable.") + "</p>";
       return;
     }
     const demo = !!manifest.demo;

@@ -366,6 +366,8 @@ def test_forgotomeg_nincs_adat(browser, base):
     pg.wait_for_timeout(2500)
     txt = pg.evaluate("document.getElementById('cNow').innerText")
     check("jelenleg nem érhető el" in txt, "Forgó tömeg: adat nélkül érthető üzenet (%s)" % txt[:50])
+    zones = pg.evaluate("document.getElementById('zoneBody').textContent")
+    check("jelenleg nem érhető el" in zones and "betöltése" not in zones, "Forgó tömeg: a zónák helyén sem marad ott a betöltés felirata (%s)" % zones[:50])
     check(pg.evaluate("document.querySelectorAll('#chE svg').length") == 0, "Forgó tömeg: adat nélkül nincs kitalált ábra")
     check(pg.evaluate("document.getElementById('cHow').style.display") != "none", "Forgó tömeg: a módszertani rész adat nélkül is olvasható")
     check(not errs, "Forgó tömeg: adat nélkül sincs JS-hiba %s" % errs[:2])
