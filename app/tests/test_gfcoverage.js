@@ -16,6 +16,7 @@ ok(/forgó|összes termelés/.test(C.describe("hist", { s: "part", l: "2019", un
 is(C.describe("stat", { s: "ok", l: "2026-09" }, false), "Friss, utolsó adat: 2026. szeptember.", "hónap");
 is(C.describe("stat", { s: "off" }, true), "Not collected yet.", "még nem gyűjtjük");
 is(C.describe("plants", { s: "ok", n: 1 }, true), "1 power plant.", "egyes szám");
+ok(/kimaradt/.test(C.describe("fc", { s: "miss" }, false)) && /Missed/.test(C.describe("fc", { s: "miss" }, true)) && !/közöl/.test(C.describe("fc", { s: "miss" }, false)), "a kimaradt lekérdezés nem a forrás hiánya");
 ok(["price", "load", "hist", "plants"].every((k) => !/0/.test(C.describe(k, { s: "none" }, false).replace("100", ""))), "a hiányból nem lesz nulla");
 
 const all = C.rows(D, false, false), eu = C.rows(D, true, false);

@@ -23,6 +23,12 @@ FIT = """() => { const box = document.querySelector('#covHost').getBoundingClien
   const small = Math.min(...[...document.querySelectorAll('#covHost *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && !e.closest('.sr')).map(e => parseFloat(getComputedStyle(e).fontSize)));
   return { bad, small, over: document.documentElement.scrollWidth - innerWidth, right: box.right <= innerWidth + 1 }; }"""
 
+# minden állapot jele ott van, ahol a cellája, és akkora, mint a többi (egy állapotnév ne ütközzön a lap valamelyik osztályával, ahogy a „skip” tette)
+ICONS = """() => { const at = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; };
+  return Object.keys(GFCoverage.STATES).filter(s => { const svg = document.querySelector('.cov tr.r td').cloneNode(true); svg.innerHTML = '<svg class="cov-i ' + s + '" viewBox="0 0 16 16"></svg>';
+    const row = document.querySelector('.cov tr.r'); row.replaceChild(svg, row.cells[1]); const a = at(svg.firstChild), b = at(svg);
+    return Math.abs(a[0] - b[0]) > 1 || Math.abs(a[1] - b[1]) > 1 || a[2] !== 16 || a[3] !== 16; }); }"""
+
 with serve() as base, sync_playwright() as p:
     b = p.chromium.launch()
     for w, h, lang in ((1440, 900, "hu"), (1440, 900, "en"), (390, 844, "hu"), (390, 844, "en"), (320, 700, "hu"), (320, 700, "en")):
@@ -47,6 +53,7 @@ with serve() as base, sync_playwright() as p:
             check("Poland" in page.inner_text('.cov [data-c="PL"]') and page.locator(".cov tr.r").count() == 27, "nyelvváltás után a szűrő és a nyitott ország megmarad")
             page.click('.cov [data-c="PL"]')
             check(page.locator("#cov-PL").count() == 0, "ismételt kattintásra bezárul")
+            check(page.evaluate(ICONS) == [], "minden állapot jele a cellája közepén, 16 px (%s)" % page.evaluate(ICONS))
         page.context.close()
     page = b.new_context().new_page()
     page.route("**/demo-coverage.json*", lambda r: r.fulfill(status=404, body=""))

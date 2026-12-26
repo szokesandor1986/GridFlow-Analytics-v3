@@ -6,6 +6,7 @@ A közzététel futtatja, a már elkészült fájlokból; új adatot nem kér le
   ok    megvan és friss           part  hiányos: nem minden zóna, határ vagy óra van meg
   old   megvan, de késik          none  gyűjtjük, de a forrás most nem ad adatot
   off   még nem gyűjtjük          na    nem értelmezhető (nincs ilyen erőmű)
+  miss  gyűjtjük, de ebből a frissítésből kimaradt (elfogyott az idő, vagy a lekérés hibára futott)
 
 Egy cella: s állapot, l az utolsó adat ideje (UTC óra, hónap vagy év), p a hiánytalan órák aránya az utolsó 48 órából (%),
 have/all és unit a részleges lefedettséghez (zóna, határ, adatsor), n darabszám. Ami nincs, az kimarad; a hiányból sosem lesz 0.
@@ -92,9 +93,9 @@ def stream(ts, rows, now, ahead=False):
 
 def join(cells, unit):
     """Zónák cellái -> az ország cellája. Ha van zóna adat nélkül, az ország hiányos; az idő a legrégebbi, az arány a legkisebb."""
-    have = [c for c in cells if c["s"] not in ("none", "off")]
+    have = [c for c in cells if c["s"] not in ("none", "off", "miss")]
     if not have:
-        return {"s": cells[0]["s"] if cells else "none"}
+        return {"s": "miss" if any(c["s"] == "miss" for c in cells) else cells[0]["s"] if cells else "none"}
     out = {"s": next((s for s in ("old", "part") if any(c["s"] == s for c in have)), "ok")}
     for key in ("l", "p"):
         if any(key in c for c in have):
@@ -111,18 +112,26 @@ def cover(files, now):
     eu, cn, en, hu, st, es, eu_plants, hu_plants, man = (files.get(k) for k in ("europe", "countries", "engineer", "data", "storage", "eurostat-el", "plants-eu", "plants3", "manifest"))
     off = {"s": "off"}
 
+    def missed(cell, src, rows, query):
+        """Üres cella: ha a gyűjtő „missing” listáján nincs rajta, akkor nem a forrás nem közölt adatot, hanem a lekérdezés maradt ki."""
+        empty = cell["s"] == "none" and not any(rows) and "missing" in src
+        return {"s": "miss"} if empty and query not in src["missing"] else cell
+
     def price(c):
         if not eu:
             return off
-        return join([stream(eu.get("ts"), [eu.get("zones", {}).get(z)], now, ahead=True) for z in zones_of(c)], "zone")
+        row = eu.get("zones", {}).get
+        return join([missed(stream(eu.get("ts"), [row(z)], now, ahead=True), eu, [row(z)], "ár " + z) for z in zones_of(c)], "zone")
 
-    def hourly(c, pick, ahead=False):
-        """HU az engineer.json-ból, a többi a countries.json-ból."""
+    def hourly(c, query, pick, ahead=False):
+        """HU az engineer.json-ból, a többi a countries.json-ból. query: a lekérdezés neve a gyűjtő „missing” listáján."""
         src = en if c == "HU" else cn
         if not src:
             return off
-        recs = [src] if c == "HU" else [src.get("zones", {}).get(z, {}) for z in whole_of(c, src.get("zones", {}))]
-        return join([stream(src.get("hourly_ts"), pick(r), now, ahead) for r in recs], "zone")
+        if c == "HU":
+            return stream(src.get("hourly_ts"), pick(src), now, ahead)
+        recs = [(z, pick(src.get("zones", {}).get(z, {}))) for z in whole_of(c, src.get("zones", {}))]
+        return join([missed(stream(src.get("hourly_ts"), r, now, ahead), src, r, query + " " + z) for z, r in recs], "zone")
 
     def flow(c):
         if c == "HU":
@@ -165,17 +174,15 @@ def cover(files, now):
     def hist(c):
         if not man:
             return off
-        cats = [man.get("zones", {}).get(z, {}).get("cats", {}) for z in zones_of(c)]
-        years = [y for z in cats for y in z.get("price_da", z.get("generation", z.get("inv_gen", {}))).get("years", [])]
-        if not years:
-            return {"s": "none"}
-        have = sum(1 for k in HIST if all(k in z for z in cats))
-        latest = min(max((max(z[k]["years"]) for k in HIST if k in z), default=0) for z in cats)
-        state = "part" if have < len(HIST) else "ok" if latest >= now.year - 1 else "old"
-        out = {"s": state, "l": str(min(years))}
-        if have < len(HIST):                        # sok zónáról csak az összes termelés és a nap–szél rész van meg (a forgó tömeg becsléséhez)
-            out.update({"have": have, "all": len(HIST), "unit": "series"} if have else {"unit": "inv"})
-        return out
+        zones = man.get("zones", {})
+        cats = [zones.get(z, {}).get("cats", {}) for z in ([c] if c in zones else zones_of(c))]
+        have = [k for k in HIST if all(z.get(k, {}).get("years") for z in cats)]
+        if not have:                                # sok zónáról csak az összes termelés és a nap–szél rész van meg, napi bontásban (a forgó tömeg becsléséhez)
+            first = [min(z["inv_gen"]["cov"]) for z in cats if z.get("inv_gen", {}).get("cov")]
+            return {"s": "part", "l": max(first), "unit": "inv"} if first and len(first) == len(cats) else {"s": "none"}
+        latest = min(max(z[k]["years"][-1] for k in have) for z in cats)
+        out = {"s": "part" if len(have) < len(HIST) else "ok" if latest >= now.year - 1 else "old", "l": str(min(z[k]["years"][0] for z in cats for k in have))}
+        return dict(out, have=len(have), all=len(HIST), unit="series") if len(have) < len(HIST) else out
 
     def stat(c):
         if not es:
@@ -198,9 +205,9 @@ def cover(files, now):
         n = len(src["plants"]) if c == "HU" else sum(1 for p in src["plants"] if p["c"] == c)
         return {"s": "ok", "n": n} if n else {"s": "none"}
 
-    make = {"price": price, "load": lambda c: hourly(c, lambda r: [(r.get("load") or {}).get("actual")]),
-            "gen": lambda c: hourly(c, lambda r: list((r.get("generation") or {}).values())), "flow": flow,
-            "fc": lambda c: hourly(c, lambda r: list((r.get("solar_wind_forecast") or {}).values()), ahead=True),
+    make = {"price": price, "load": lambda c: hourly(c, "fogyasztás", lambda r: [(r.get("load") or {}).get("actual")]),
+            "gen": lambda c: hourly(c, "termelés", lambda r: list((r.get("generation") or {}).values())), "flow": flow,
+            "fc": lambda c: hourly(c, "nap/szél előrejelzés", lambda r: list((r.get("solar_wind_forecast") or {}).values()), ahead=True),
             "storage": storage, "hist": hist, "stat": stat, "plants": plants}
     return {"schema": 1, "generated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "demo": any((f or {}).get("demo") for f in (eu, cn, en)),
             "window_h": WINDOW_H, "late_h": LATE_H,
@@ -237,7 +244,7 @@ def main(argv=None):
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     for k in KINDS:
         states = [c["d"][k[0]]["s"] for c in out["countries"]]
-        print("%-26s" % k[1], ", ".join("%s %d" % (s, states.count(s)) for s in ("ok", "part", "old", "none", "off", "na") if s in states))
+        print("%-26s" % k[1], ", ".join("%s %d" % (s, states.count(s)) for s in ("ok", "part", "old", "none", "miss", "off", "na") if s in states))
     return 0
 
 

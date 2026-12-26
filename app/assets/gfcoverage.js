@@ -8,12 +8,14 @@
   "use strict";
   const STATES = {
     ok: ["friss", "fresh"], part: ["hiányos", "incomplete"], old: ["késik", "late"], none: ["nincs adat", "no data"],
+    miss: ["most kimaradt", "missed this time"],
     off: ["még nem gyűjtjük", "not collected yet"], na: ["nem értelmezhető", "not applicable"]
   };
-  // alakok: teli kör, fél kör, óra, vonal, szaggatott kör, üres
+  // alakok: teli kör, fél kör, óra, vonal, visszatérő nyíl, szaggatott kör, üres
   const SHAPE = {
     ok: '<circle class="f" cx="8" cy="8" r="6"/>', part: '<circle cx="8" cy="8" r="5.6"/><path class="f" d="M8 2.4a5.6 5.6 0 0 0 0 11.2z"/>',
-    old: '<circle cx="8" cy="8" r="5.6"/><path d="M8 4.8V8l2.2 1.6"/>', none: '<path d="M4 8h8"/>', off: '<circle cx="8" cy="8" r="5.4"/>', na: ""
+    old: '<circle cx="8" cy="8" r="5.6"/><path d="M8 4.8V8l2.2 1.6"/>', none: '<path d="M4 8h8"/>',
+    miss: '<path d="M12.6 6.2A5 5 0 1 0 13 8.6M12.9 3v3.3H9.6"/>', off: '<circle cx="8" cy="8" r="5.4"/>', na: ""
   };
   const STALE_MS = 6 * 36e5;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -34,6 +36,7 @@
     const t = (hu, e) => (en ? e : hu), last = c.l ? when(c.l, en) : "", bits = [];
     if (c.s === "na") return t("Nem ismerünk ott 100 MW-os szivattyús tározót.", "We know of no pumped storage plant of 100 MW there.");
     if (c.s === "off") return t("Még nem gyűjtjük.", "Not collected yet.");
+    if (c.s === "miss") return t("Ebből a frissítésből kimaradt, a következőnél újra lekérjük.", "Missed in this update; we ask for it again in the next one.");
     if (c.s === "none") {
       if (kind === "hist") return t("Nincs a tárban.", "Not in the archive.");
       if (kind === "plants") return t("A forrásban nincs 100 MW-os vagy nagyobb erőmű.", "The source lists no plant of 100 MW or more.");

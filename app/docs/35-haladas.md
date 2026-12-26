@@ -10,6 +10,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | 1 | Az E00 élesítése | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) a `main`-re | semmi, a mostani oldalt javítja |
 | 2 | Az E01a élesítése: az épülő új oldal előnézete a `/uj/` címen | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) a `main`-re | amíg nincs fent, az új oldal csak képernyőképeken látható |
 | 3 | A szivattyús tározók élő gyűjtésének bekapcsolása (E05) | a `gyujto-update.yml`-ben a gyűjtő sorába `--storage` kell, a visszahozott fájlok listájába `storage.json` | a tározók élő adata az országoldalakon; addig „nincs adat” |
+| 4 | A három kulcsoldal terve (E03): elfogadod-e, és melyik réteg nyissa a kezdőoldal térképét (javaslat: Termelés) | [#87](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/87) | a kezdőoldal (E09), az országoldal (E10), a technológiai oldalak |
 | 5 | Az Eurostat-gyűjtő indítása (E06): hetente egy lekérés, mentés a `data` ágra | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) a gyűjtőágba kerül, magától nem indul | az országoldal statisztikája, az A3 és az A5 elemzés |
 
 ## Állapot
@@ -19,16 +20,12 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E00 Két hiba | kész, a `main`-re jóváhagyásra vár; a gyűjtőágban benne van | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) |
 | E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
 | E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
-| E05 Tárolás külön mezőben | kész; az élő bekapcsolása jóváhagyásra vár | – |
-| E04 Európai erőműlista | készül: az Eurostat-összevetés hiányzik | – |
-| E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
-| E06 Eurostat-gyűjtő | a program és a tesztjei készek; valódi válaszon még nem futott | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
-| E07 Lefedettségi táblázat | kész | – |
-| E02 Többoldalas váz | kész | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
-| E04 Európai erőműlista | kész; 16 nem igazolt pont a jelentésben | – |
-| E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
-| E06 Eurostat-gyűjtő | kész; az ütemezett indítás jóváhagyásra vár | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
-| E05 Tárolás külön mezőben | kész; az élő bekapcsolása jóváhagyásra vár | – |
+| E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85), javítás: [#89](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/89) |
+| E03 Látványterv | kész, tulajdonosi elfogadásra vár | [#87](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/87) |
+| E04 Európai erőműlista | kész, a gyűjtőágban; 16 nem igazolt pont a jelentésben | [#90](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/90) |
+| E05 Tárolás külön mezőben | kész, a gyűjtőágban; az élő bekapcsolása jóváhagyásra vár | [#86](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/86) |
+| E06 Eurostat-gyűjtő | kész, a gyűjtőágban; az ütemezett indítás jóváhagyásra vár | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
+| E07 Lefedettségi táblázat | kész, a gyűjtőágban | – |
 
 ## Napló
 
@@ -171,13 +168,17 @@ null, részösszeg nincs; (4) teszt kitalált mintán, hálózat nélkül; (5) a
 
 ### E07 – Lefedettségi táblázat (2026-12-26)
 
-**Terv:** (1) `coverage.py`: a közzététel végén, a már kész fájlokból számol, új lekérés nélkül; (2) 42 ország, kilenc adatfajta, hat állapot;
+**Terv:** (1) `coverage.py`: a közzététel végén, a már kész fájlokból számol, új lekérés nélkül; (2) 42 ország, kilenc adatfajta, hét állapot;
 (3) az Adatok oldal első szakasza lesz, magyarul és angolul; (4) teszt minden állapotra és a többi listával való egyezésre; (5) képek három méretben.
 
 - **Kész:** ár, fogyasztás, termelés, határáramlás, előrejelzés, tározók, többéves adat, statisztika, erőművek. Az országra kattintva látszik az utolsó
   adat ideje, a hiány oka és a forrás. Szűrő: csak EU-27.
-- **Állapotok:** friss, hiányos, késik, nincs adat, még nem gyűjtjük, nem értelmezhető. Az alak is jelzi őket, nem csak a szín.
+- **Állapotok:** friss, hiányos, késik, nincs adat, most kimaradt, még nem gyűjtjük, nem értelmezhető. Az alak is jelzi őket, nem csak a szín.
 - **Szabályok:** tényadat tizenkét órán túl késik; hiányos, ha az utolsó 48 óra kevesebb mint 90 %-a van meg, vagy hiányzik egy zóna vagy határ.
 - **Mérés:** a szakasz 1440 px-en 1,8, 390 px-en 2,6 képernyő; a legkisebb felirat 13 px; 320 px-en sem lóg ki.
-- **Nem ellenőrizve:** valódi közzétételen még nem futott; az első éles futás a gyűjtőág élesítésével jön. Addig demó adattal látszik.
+- **Az élő oldal adatain ellenőrizve** (2026-12-26, a nyilvános fájlokból): másnapi ár 34, fogyasztás 31, termelés 32, határáramlás 28, Eurostat 36 országnál
+  friss. Ez két hibát mutatott meg, mindkettő javítva, teszttel: a kimaradt lekérdezés nem „nincs adat”, és a forgó tömeghez gyűjtött részleges
+  történeti sorok is látszanak. A közzétételben még nem futott; az első éles futás a gyűjtőág élesítésével jön.
+- **Észrevétel az élő gyűjtőről:** az országadatok 420 másodperces időkerete néha elfogy. Az utolsó 14 futásból kettőben 90, illetve 179 lekérdezés maradt ki,
+  az utóbbinál minden külföldi nap- és szél-előrejelzés. A táblázat ezt most már kiírja. A javítás a mostani éles gyűjtőt érinti, ezért külön, jóváhagyott csomag legyen.
 - A `/uj/` előnézeten a táblázat helyén „most nem érhető el” áll, amíg a `main` nem számolja ki a `coverage.json` fájlt.

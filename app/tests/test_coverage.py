@@ -49,13 +49,13 @@ FILES = {
     "storage": {"hourly_ts": TS, "zones": {"AT": {"gen": upto(-1), "pump": upto(-1)}, "FR": {"gen": upto(-1), "pump": [None] * N}}, "no_data": ["SK"], "failed": []},
     "eurostat-el": {"sets": {"gen": {"periods": ["2025-10", "2025-11"], "data": {"AT": {"total": [1, None]}, "SK": {"total": [1, 2]}}}, "cap": {"periods": ["2024"], "data": {"AT": {"total": [9]}}}}},
     "plants-eu": {"plants": [{"c": "AT"}, {"c": "AT"}]}, "plants3": {"plants": [{}] * 5},
-    "manifest": {"zones": {"AT": {"cats": {k: {"years": [2019, 2026]} for k in C.HIST}}, "FR": {"cats": {"inv_gen": {"years": [2019, 2026]}}}, "UA": {"cats": {k: {"years": [2019, 2022]} for k in C.HIST}},
+    "manifest": {"zones": {"AT": {"cats": {k: {"years": [2019, 2026]} for k in C.HIST}}, "FR": {"cats": {"inv_gen": {"years": [], "cov": {"2019": .9, "2026": .8}}}}, "IT": {"cats": {"inv_gen": {"years": [], "cov": {"2021": .9}}}}, "UA": {"cats": {k: {"years": [2019, 2022]} for k in C.HIST}},
                            "RS": {"cats": {"load": {"years": [2020, 2026]}, "generation": {"years": [2020, 2026]}}}}},
 }
 OUT = C.cover(FILES, NOW)
 D = {c["c"]: c["d"] for c in OUT["countries"]}
 check(len(D) == 42 and sum(c["eu"] for c in OUT["countries"]) == 27, "42 ország, közte az EU-27")
-check(all(set(d) == {k[0] for k in C.KINDS} and all(v["s"] in ("ok", "part", "old", "none", "off", "na") for v in d.values()) for d in D.values()), "minden országnál minden adatfajtának van állapota")
+check(all(set(d) == {k[0] for k in C.KINDS} and all(v["s"] in ("ok", "part", "old", "none", "miss", "off", "na") for v in d.values()) for d in D.values()), "minden országnál minden adatfajtának van állapota")
 check(D["AT"]["price"]["s"] == D["AT"]["load"]["s"] == D["AT"]["gen"]["s"] == D["AT"]["fc"]["s"] == "ok", "Ausztria: minden megvan")
 check(D["DE"]["price"] == D["LU"]["price"] and D["DE"]["load"]["s"] == "ok", "Németország és Luxemburg közös árzónája")
 check((D["SE"]["price"]["s"], D["SE"]["price"]["have"], D["SE"]["price"]["all"]) == ("part", 2, 4), "Svédország: négyből két zóna ára, hiányos")
@@ -68,8 +68,19 @@ check(D["GB"]["price"]["s"] == D["GB"]["load"]["s"] == "none", "ahol nincs adat,
 check(D["HU"]["load"]["s"] == D["HU"]["flow"]["s"] == "ok" and D["HU"]["plants"] == {"s": "ok", "n": 5}, "Magyarország a saját fájljaiból")
 check(D["AT"]["storage"]["s"] == "ok" and D["FR"]["storage"]["s"] == "part" and D["SK"]["storage"]["s"] == "none" and D["HU"]["storage"]["s"] == "na", "tározó: két irány, egy irány, nem közöl, nem értelmezhető")
 check(D["AT"]["hist"] == {"s": "ok", "l": "2019"} and D["FR"]["hist"] == {"s": "part", "l": "2019", "unit": "inv"} and D["UA"]["hist"]["s"] == "old" and D["RS"]["hist"]["have"] == 2, "többéves adat: teljes, csak a forgó tömeghez, megszakadt, ár nélkül")
+check(D["IT"]["hist"] == {"s": "part", "l": "2021", "unit": "inv"} and D["BE"]["hist"] == {"s": "none"}, "Olaszország az országos sorból; ami nincs a tárban, az nincs")
 check(D["AT"]["stat"] == {"s": "ok", "l": "2025-10"} and D["SK"]["stat"]["s"] == "part" and D["FR"]["stat"]["s"] == "none", "Eurostat: az utolsó valódi hónap; csak havi adat; nincs")
 check(D["AT"]["plants"] == {"s": "ok", "n": 2} and D["MT"]["plants"] == {"s": "none"}, "erőművek száma")
+# ---- kimaradt lekérdezés: a gyűjtő jelzi, mire kapott „nincs adat” választ; ami abban sincs benne, azt meg sem kérdeztük (elfogyott az idő) vagy hibára futott
+missed = copy.deepcopy(FILES)
+missed["countries"]["missing"] = ["fogyasztás GB", "nap/szél előrejelzés BE", "termelés SK"]
+missed["europe"]["missing"] = ["ár GB"]
+for z in ("AT", "SK"):
+    missed["countries"]["zones"][z] = {k: v for k, v in full.items() if k != "solar_wind_forecast" and (z, k) != ("SK", "generation")}
+M = {c["c"]: c["d"] for c in C.cover(missed, NOW)["countries"]}
+check(M["AT"]["fc"] == {"s": "miss"} and M["BE"]["fc"] == {"s": "none"}, "kimaradt lekérdezés nem „nincs adat”")
+check((M["GB"]["load"]["s"], M["GB"]["gen"]["s"], M["SK"]["gen"]["s"], M["GB"]["price"]["s"], M["BE"]["price"]["s"]) == ("none", "miss", "none", "none", "miss"), "fogyasztás, termelés, ár: ugyanígy")
+check(M["SE"]["price"]["s"] == "part" and M["IT"]["load"]["s"] == "part" and M["AT"]["load"]["s"] == "ok", "a részleges és a teljes adat állapota nem változik")
 part = copy.copy(FILES)
 part.update({"storage": None, "eurostat-el": None, "engineer": None})
 P = {c["c"]: c["d"] for c in C.cover(part, NOW)["countries"]}
