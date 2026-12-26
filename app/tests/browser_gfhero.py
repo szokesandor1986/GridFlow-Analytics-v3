@@ -218,6 +218,7 @@ def verify_pages_path(browser, app_dir):
             time.sleep(1.2)
             for file, id_ in [(f, i) for f, ids in PAGES.items() for i in ids]:
                 ctx, page, errors, failed = open_page(browser, f"http://127.0.0.1:{port}", 1440, "dark", True, path="/GridFlow-Analytics-v3/" + file + "?demo")
+                if id_ in TABS: page.locator(TABS[id_]).click()   # füles fejezetben (E11) az ábra a saját fülén van
                 page.locator(f"#gh-{id_} .gh-svg").wait_for(state="attached" if id_ == "modszertan" else "visible", timeout=15000)  # a Módszertan ábrája alapból összecsukott
                 assert not [u for u in failed if re.search(r"gf(hero|rendszer|system)\.|demo-(gas|weather)", u)], failed
                 assert not errors, errors

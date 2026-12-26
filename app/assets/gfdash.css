@@ -471,6 +471,13 @@ html[data-theme] .watch-strip[data-state=nodata]{border-left:4px dotted var(--mu
   .dash-top[data-wait] .dt-time{min-height:111px}
   .dash-top[data-wait] #nowNums{min-height:447px}
 }
+/* Ugyanígy a Figyelő doboz és a Rendszerkép (E11): a mért legkisebb kitöltött magasságuk, amíg az adat meg nem jön. */
+.dash-top[data-wait]~#nowWatch{min-height:146px;box-sizing:border-box}
+.dash-top[data-wait]~#rzHost:empty{min-height:1500px;box-sizing:border-box}
+@media(min-width:941px){.dash-top[data-wait]~#nowWatch{min-height:122px}}
+@media(min-width:981px){.dash-top[data-wait]~#rzHost:empty{min-height:763px}}
+@media(min-width:1101px){.dash-top[data-wait]~#rzHost:empty{min-height:829px}}
+@media(min-width:1280px){.dash-top[data-wait]~#rzHost:empty{min-height:928px}}
 .now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
 .now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}
 
