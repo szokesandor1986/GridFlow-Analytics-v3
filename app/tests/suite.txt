@@ -149,6 +149,7 @@ browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrz�
 browser   tests/test_piac_browser.py           # Piac és Stabilitás oldal: ellenőrző lista (docs/39), modulon belüli fülek, árnaptár, régi hivatkozások, elrendezés (E12)
 browser   tests/test_eromuvek_browser.py     # Erőművek: szűrő, térkép, kameraút (L3), katalógus; technológiaoldal (E13)
 browser   tests/test_tarozo_browser.py     # Szivattyús tározó oldala: lélegző tározó (L4), ország, hiányzó adat, országoldal (E15)
+browser   tests/test_felirat_browser.py   # a technológiai rajzok feliratai mobilon: méret, átfedés, kilógás (E15a)
 browser   tests/test_egynap_browser.py      # Európa egy napja (L2): lejátszás, hiányzó órák, ország, nap, téma, telefon (E14)
 browser   tests/test_coverage_browser.py   # lefedettségi táblázat: feliratok, nyitás, szűrő, nyelv (E07)
 browser   tests/test_menu_browser.py   # 320–1440 px között mindig van menü vagy menügomb (E00)

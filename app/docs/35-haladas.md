@@ -34,6 +34,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E14 Európa egy napja | kész, a gyűjtőágban | [#98](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/98) |
 | E14a Hamis nullák | kész, a gyűjtőágban | [#99](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/99), utójavítás: [#100](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/100) |
 | E15 Szivattyús tározó és a lélegző tározó | kész, a gyűjtőágban | [#103](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/103) |
+| E15a Olvasható feliratok mobilon | kész, a gyűjtőágban | [#104](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/104) |
 
 ## Visszaállás
 
@@ -374,3 +375,15 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
   jelmagyarázata szivattyúzást is ígért. Mindháromra teszt van.
 - **Maradt:** a vezetett animációk feliratai mobilon 4–5 px-esek, minden technológiánál, régóta. Külön csomag javítja (E15a).
 - Tesztek: `tests/test_gfphs.js`, `tests/test_gftarozo.js`, `tests/test_tarozo_browser.py` (újak), és a nyolcadik technológia a meglévő rajz-, animáció- és erőműoldal-tesztekben.
+
+### E15a – Olvasható feliratok mobilon (2026-12-26)
+
+**Terv:** a technológiai rajzok feliratai a kijelzőhöz igazodjanak, ne a rajzzal együtt zsugorodjanak; a közös motorban, hogy mind a nyolc technológiára egyszerre érvényes legyen.
+
+- **Mérés előtte:** 390 px-en 4,3–4,9 px, 320 px-en 3,5–4 px, mind a nyolc technológiánál. **Utána:** legalább 10 px mindenhol; 1440 px-en semmi nem változik.
+- Ami a nagyobb betűvel összeérne vagy kilógna, legfeljebb egy sornyit odébb kerül; ha úgy sem fér el, elmarad. Sorrend: a lépés kiemelt felirata az első, a kiegészítő az utolsó.
+- A sémarajzon a feliratok a rajz fölé kerültek, így nem takarja el őket egy később rajzolt elem. A számmal kezdődő adatok (például 0,69 kV) ott elmaradnak, a vezetett nézetben megvannak.
+- A kamera mozgása alatt a feliratok kis kijelzőn nem látszanak, a megérkezéskor jelennek meg.
+- A szivattyús tározó jelenete eddig kisebb alapbetűvel készült, mint a többi; most azonos.
+- A motor közös a forgó tömeg animációjával is, ezért az is megkapta.
+- Teszt: `tests/test_felirat_browser.py` (új): 8 technológia, 390, 320 és 1440 px, a sémarajz, minden lépés, a csúszka két vége, elforgatott telefon.
