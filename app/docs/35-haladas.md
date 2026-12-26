@@ -348,3 +348,4 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
   a hamis nullát tartalmazza; ezek javítása a `main`-t és a gyűjtőt érinti, ezért döntésre vár.
 - **Utójavítás:** az első változat után a főoldal délután a reggel 7 órát mutatta, mert Németország adatára várt. A hamis nulla nem késik, hanem hibás, ezért már nem tartja vissza a legfrissebb órát;
   az összegből továbbra is névvel hiányzik.
+- **Arányok:** Szicíliánál a nap és a szél aránya 103 % volt, mert a szivattyúzás negatív értéke csökkentette az osztót. Az arány alapja most a termelő erőműfajták összege; a nettó termelés nem változott.

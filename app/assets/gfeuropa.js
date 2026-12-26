@@ -140,7 +140,13 @@
     let s = null; for (const p of SPLIT[z]) { const v = part(m, p, i, fuels); if (v != null) s = (s || 0) + v; }
     return gen(m, z, i) == null ? null : s;
   }
-  const share = (m, z, i) => { const a = gen(m, z, i), v = a == null ? null : part(m, z, i, ["solar", "wind"]); return v == null ? null : 100 * v / a; };
+  /** Az arányok alapja: a termelő erőműfajták összege. A szivattyúzás és az önfogyasztás negatív sora nem csökkenti, különben az arány 100 % fölé mehetne. */
+  function made(m, z, i) {
+    if (gen(m, z, i) == null) return null;
+    const list = row(m.g[z], i) != null ? [m.g[z]] : SPLIT[z].map((p) => m.g[p]);
+    return list.reduce((s, g) => Object.keys(g).reduce((a, f) => a + Math.max(0, g[f][i]), s), 0);
+  }
+  const share = (m, z, i) => { const a = made(m, z, i), v = a == null ? null : part(m, z, i, ["solar", "wind"]); return v == null ? null : 100 * v / a; };
   const load = (m, z, i) => { const l = m.l[z]; return l && num(l[i]) ? l[i] : null; };
   function co2(m, z, i) {
     const list = m.g[z] ? [m.g[z]] : (SPLIT[z] || []).map((p) => m.g[p]);
@@ -178,7 +184,7 @@
       const v = gen(m, z, i);
       if (v == null) { for (let k = Math.max(0, m.now - 47); k <= m.now; k++) { const w = gen(m, z, k); if (w != null) { out.missing.push([z, w]); break; } } return; }
       out.gen += v; out.n++;
-      const p = part(m, z, i, ["solar", "wind"]); if (p != null) { out.inv += p; out.base += v; }
+      const p = part(m, z, i, ["solar", "wind"]); if (p != null) { out.inv += p; out.base += made(m, z, i); }
     });
     out.missing = out.missing.sort((a, b) => b[1] - a[1]).map((x) => x[0]);     // a legnagyobb hiányzó áll elöl
     if (out.base) out.share = 100 * out.inv / out.base;
