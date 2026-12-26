@@ -17,14 +17,14 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 |---|---|---|
 | E00 Két hiba | **él** (2026-12-26), a gyűjtőágban is benne van | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) |
 | E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
-| E01a Előnézet a `/uj/` címen | a tulajdonos jóváhagyta, a `main`-be olvasztva (2026-12-26) | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
+| E01a Előnézet a `/uj/` címen | **él** (2026-12-26): [europhase.eu/uj](https://europhase.eu/uj/) | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
 | E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85), javítás: [#89](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/89) |
 | E03 Látványterv | kész, a tulajdonos elfogadta (2026-12-26), a gyűjtőágban | [#87](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/87) |
 | E04 Európai erőműlista | kész, a gyűjtőágban; 16 nem igazolt pont a jelentésben | [#90](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/90) |
 | E05 Tárolás külön mezőben | kész, a gyűjtőágban; az élő bekapcsolása jóváhagyásra vár | [#86](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/86) |
 | E06 Eurostat-gyűjtő | kész, a gyűjtőágban; az ütemezett indítás jóváhagyásra vár | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
 | E07 Lefedettségi táblázat | kész, a gyűjtőágban | [#91](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/91) |
-| E08 Közös animációs készlet | kész, pull requestben | |
+| E08 Közös animációs készlet | kész, a gyűjtőágban | [#92](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/92) |
 
 ## Visszaállás
 
@@ -45,6 +45,7 @@ azonnal közzétesz. Az új oldal a gyűjtőágban készül, a mostani főoldalt
 - **Nem teljesül:** 1440 px-en 0,38 marad, mert jelzéskor a Figyelő korábbi tulajdonosi döntés szerint a lap tetejére kerül;
   angolul 1024 px-en 0,41, a szótáras fordítás miatt. Mindkettő a mostani főoldalé, az újon nem lesz ilyen elem.
 - Teszt: `tests/test_menu_browser.py` (új), `tests/test_perf_browser.py` (a határ 0,25 → 0,1).
+- **Él** (2026-12-26 07:42 UTC). Az élő oldalon 1040 és 1090 px-en látszik a Menü gomb; az ugrás 390 px-en 0, 820 px-en 0,002, 1040 px-en 0,009.
 
 ### E01 – Szabályok (2026-12-25)
 
@@ -62,7 +63,9 @@ azonnal közzétesz. Az új oldal a gyűjtőágban készül, a mostani főoldalt
 - Az új oldal a főoldal adatfájljait olvassa (`../data.json` stb.), saját gyűjtése nincs. `noindex`, és nincs az oldaltérképben.
 - Ha az ág hiányzik, hibás vagy túl nagy, a `/uj/` kimarad vagy a korábbi marad, a mostani oldal ettől függetlenül kimegy. Erre teszt van.
 - A teljes tesztsor zöld a pull requesten.
-@@UJ@@
+- **Él** (2026-12-26 07:52 UTC): az élő `https://europhase.eu/uj/` mind a kilenc oldala hiba nélkül betölt valódi adattal, a mostani főoldal változatlan.
+  Egyetlen hiányzó fájl a `coverage.json`, mert azt a `main` még nem számolja (E07).
+
 ### E02 – Többoldalas váz (2026-12-25)
 
 **Terv:** (1) a kilenc oldal, a menü és a régi horgonyok célja egy táblázatban (`scripts/build_pages.py`); (2) az oldalakat egy sablon és
