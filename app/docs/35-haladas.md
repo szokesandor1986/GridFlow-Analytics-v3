@@ -41,6 +41,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E19a Napkövető és kétoldalas napelem | kész, a gyűjtőágban | [#109](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/109) |
 | E20 Kapcsolt termelés | kész, a gyűjtőágban | [#110](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/110) |
 | E21 Szén- és lignitblokk | kész, a gyűjtőágban | [#111](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/111) |
+| E21a Nyílt ciklusú gázturbina | kész, a gyűjtőágban | [#112](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/112) |
 
 ## Visszaállás
 
@@ -515,3 +516,18 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - A szén-dioxid a német hivatali tényezőből és a közölt hatásfokból számolt érték (738 és 947 kg/MWh). A lapok más részén használt 820 g/kWh életciklus-érték, ezért nem egyezik vele; a docs/40 leírja a különbséget.
 - **Gyengébb forrás:** a legkisebb terhelés, a füstgázveszteség és a kéntartalom kerekített példaérték; a hidegindítás ideje csak kivonatból ismert. A lap ezeket példaként vagy közelítésként írja.
 - Tesztek: `tests/test_gfcoal_tour.js` (új), és a tizennegyedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
+
+### E21a – Nyílt ciklusú gázturbina (2026-12-26)
+
+**Terv:**
+1. Előbb a szakmai modell: ipari gép (a litéri géptípus adataival) és repülőgép-hajtóműből készült gép; tiszta függvények, független teszttel.
+2. Végigvezetett animáció kilenc lépésben a levegőszűrőtől az év készenléti napjaiig; a csúszka az indítástól eltelt idő, a váltó a géptípus.
+3. Térhatású rajz mindkét géptípussal, a turbina felénk eső háza levágva.
+4. Európa-térkép csak azokról az erőművekről, amelyekről forrásunk van, hogy nyílt ciklusúak.
+5. Bejegyzés a katalógusba, a főoldalra és a tesztekbe, a források erőművenként a docs/40-ben.
+
+- **Név szerinti lista:** az erőműlista típuskódja nem különbözteti meg ezt a gépfajtát, ezért a technológia 24 erőművet azonosító szerint vesz fel. Az Erőművek oldal kameraútja és a „Hogyan működik?” hivatkozás is ezt követi (`GFTech.ofPlant`).
+- A lap kimondja, hogy a térkép nem teljes, és hogy a mostani termelésről nincs külön adat.
+- **Javítás az erőműlistában:** Millbrook és Progress (299–299 MW) üzemelőként szerepelt, pedig az üzemeltető szerint az üzembe helyezésük késik. Öt erőmű gépies neve helyett az ismert neve szerepel (Biblis, Leipheim, Brestanica, Taylor's Lane, Castlelost).
+- **Gyengébb forrás:** a gyártói és hatósági oldalakat csak keresőkivonatból láttuk; a levegőmennyiség, a veszteség és az indítás szakaszainak hossza kerekített példaérték, a lap is így írja.
+- Tesztek: `tests/test_gfocgt_tour.js` (új), és a tizenötödik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.

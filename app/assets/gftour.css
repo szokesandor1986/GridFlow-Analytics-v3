@@ -252,3 +252,9 @@
 .tr-svg .cl{fill:#2a3238;stroke:#7d8d95;stroke-width:.7;vector-effect:non-scaling-stroke}.tr-svg.v-lig .cl{fill:#5a4331;stroke:#a88a6c}.tr-svg .pip.dsp{stroke:#4a443e}.tr-svg .air.dst{stroke:#c9b39a}.tr-svg .air.gyp{stroke:#e8e6dc}
 .tr-svg .hl{paint-order:stroke;stroke:#121a23;stroke-width:5px;stroke-linejoin:round}.tr-svg .c-hard{stroke:#3f8fe8}.tr-svg .c-lig{stroke:#c98a12}.tr-svg .co-hard{fill:#3f8fe8}.tr-svg .co-lig{fill:#c98a12}.tr-svg .co-gas{fill:#55656c}.tr-svg :is(.co-hard,.co-lig).faint{opacity:.55}
 .tr-svg.has-focus :is([data-p="cot"],[data-p="eff"]):not(.on){opacity:0}
+/* nyílt ciklusú gázturbina (gftour-ocgt.js, E21a): ipari és hajtóműből készült gép, indítási menet, egy év napjai */
+.tr-svg .aero-only,.tr-svg.v-aero .fr-only{display:none}.tr-svg.v-aero .aero-only{display:inline}
+.tr-svg .tk-o{fill:#8a6a3a;fill-opacity:.6}.tr-svg .c-spd{stroke:#3f8fe8}.tr-svg .c-pow{stroke:#c98a12}
+.tr-svg .yr-u{fill:#c98a12}.tr-svg .yr-c{fill:rgba(201,138,18,.16);stroke:#c98a12;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .yr-w{fill:#2a3d45}
+.tr-svg.has-focus :is([data-p="cur"],[data-p="yr"]):not(.on){opacity:0}
+.tr-svg.s1 .z0{display:none}@media (max-width:820px){.tr-svg.s1 .z1{display:none}}
