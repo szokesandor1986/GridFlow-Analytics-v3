@@ -152,6 +152,7 @@
   run("chpHost", function (box) { root.GFChp ? root.GFChp.mount(box) : document.addEventListener("DOMContentLoaded", function () { root.GFChp.mount(box); }); });
   run("covHost", function (box) { root.GFCoverage.mount(box); });
   run("euMap", function () { root.GFEuropa.mount(document); });
+  run("cxPath", function () { root.GFCountry.mount(document); });
   run("gzHost", function (box) { root.GFGas3.mount(box); });
   // közös hálózati térkép: a kiesések és a korlátozó elemek ugyanazon a térképen
   var netReady = new Promise(function (res) {

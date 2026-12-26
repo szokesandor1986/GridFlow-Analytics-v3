@@ -77,6 +77,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
       <p class="note" id="rankNote"></p>
     </section>
 
+    <details class="mod-fold"><summary>Részletek: termelési mix és havi alakulás<small>két ábra</small></summary>
     <section class="card" id="cMix" aria-labelledby="h-mix" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C); a részarány a jelentett csoportok összegéhez viszonyít">
       <h2 id="h-mix">Termelési mix</h2>
       <p class="hint">A zónánként jelentett termelés összetétele az időszakban, százalékban. Csak azok a hónapok számítanak, amelyekben minden jelentett csoportnak van adata.</p>
@@ -90,10 +91,11 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
       <div class="chart" id="heat" style="margin-top:12px"></div>
       <p class="note" id="heatNote"></p>
     </section>
+    </details>
   </div>
 
+  <details class="mod-fold"><summary id="h-def">Mit hasonlítunk össze, és mit nem?</summary>
   <section class="card plain sec" id="cDef" aria-labelledby="h-def">
-    <h2 id="h-def">Mit hasonlítunk össze, és mit nem?</h2>
     <ul class="defs">
       <li><b>Ajánlati zóna, nem ország.</b> Az árakat az ENTSO-E ajánlati zónánként közli. A vizsgált zónák közül Németország közös ajánlati zónát alkot Luxemburggal (DE-LU), ezért az érték nem Németország egészére vonatkozik. Ukrajna adatközlése az ENTSO-E-n 2022 óta hiányos, ezért az értékei gyakran hiányoznak.</li>
       <li><b>Összevethető mutatók.</b> A day-ahead átlagár időátlag, a negatív árú órák aránya az óránkénti árakból, a nap- és szélrészarány a jelentett termelési csoportok energiájából, a CO₂-intenzitás pedig a termelés összetételéből számított életciklus-szemléletű becslés (IPCC AR5 WG3 Annex III medián-tényezők). Az esti rámpa a maradék terhelés (fogyasztás mínusz nap- és szélerőművi termelés) legnagyobb egyórás emelkedése 15 és 21 óra között (budapesti idő szerint), az időszak napjaira átlagolva, a zóna átlagos fogyasztásának százalékában.</li>
@@ -101,6 +103,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
       <li><b>Korlátok.</b> A jelentett termelés lefedettsége zónánként eltérhet, ezért a nap- és szélrészarány alulbecsülhet, a maradék terhelésre épülő esti rámpa pedig torzulhat. A részletes képleteket, az összesítés szabályait és az adatminőségi címkéket a <a href="modszertan.html">Módszertan</a> írja le.</li>
     </ul>
   </section>
+  </details>
 </main>
 <script>
 (function () {
@@ -229,7 +232,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
     h += "</tr></thead><tbody>";
     Z.forEach((z) => {
       const a = AGG[z];
-      h += '<tr' + (z === "HU" ? ' class="hu"' : "") + '><th scope="row" class="zn">' + GF.esc(ZN[z] || z) + "<small>" + GF.esc(label(z)) + (ZNOTE[z] ? " · " + GF.esc(ZNOTE[z]) : "") + "</small></th>";
+      h += '<tr' + (z === "HU" ? ' class="hu"' : "") + '><th scope="row" class="zn"><a href="' + GF.carry("orszagok.html?orszag=" + z, location.search) + '">' + GF.esc(ZN[z] || z) + "</a><small>" + GF.esc(label(z)) + (ZNOTE[z] ? " · " + GF.esc(ZNOTE[z]) : "") + "</small></th>";
       MET.forEach((m) => { h += '<td class="num">' + fmtCell(a[m.id], m) + "</td>"; });
       h += "</tr>";
     });
@@ -280,11 +283,9 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
   }
 
   function writeUrl() {
-    const p = new URLSearchParams(); if (DEMO) p.set("demo", "1"); if (qs.get("hist") === "off") p.set("hist", "off");
-    // a nyelv a megosztható cím része: nem veszhet el, amikor ez a modul a saját nézetét írja be
-    const lang = new URLSearchParams(location.search).get("lang"); if (lang) p.set("lang", lang);
-    p.set("per", S.per); p.set("met", S.met); p.set("hmet", S.hmet);
-    history.replaceState(history.state, "", "?" + p.toString() + (/[?&]modul=1/.test(location.search) ? "&modul=1" : "") + location.hash);
+    // a cím többi része (nyelv, a kiválasztott ország) nem ezé a modulé: megmarad
+    const u = new URL(location.href); [["per", S.per], ["met", S.met], ["hmet", S.hmet]].forEach((x) => u.searchParams.set(x[0], x[1]));
+    history.replaceState(history.state, "", u);
   }
   function drawAll() {
     CUR = PER.find((p) => p.id === S.per) || PER[0]; S.per = CUR.id;

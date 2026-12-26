@@ -20,6 +20,7 @@
     eromuvek: ["ENTSO-E Transparency Platform, Global Power Plant Database, © OpenStreetMap-közreműködők", "ENTSO-E Transparency Platform, Global Power Plant Database, © OpenStreetMap contributors"],
     piac: ["HUPX, ENTSO-E Transparency Platform, JAO Publication Tool", "HUPX, ENTSO-E Transparency Platform, JAO Publication Tool"],
     "europa-most": ["ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0); térkép: Natural Earth", "ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0); map: Natural Earth"],
+    orszaglapok: ["ENTSO-E Transparency Platform; erőművek: powerplantmatching (CC BY 4.0), Magyarország: OpenStreetMap; térkép: Natural Earth", "ENTSO-E Transparency Platform; plants: powerplantmatching (CC BY 4.0), Hungary: OpenStreetMap; map: Natural Earth"],
     kulonos: ["ENTSO-E Transparency Platform", "ENTSO-E Transparency Platform"],
     europa: ["ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0)", "ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0)"],
     forgotomeg: ["ENTSO-E történeti adattár; a forgó tömeg becslés, a feltevések a fejezetben", "ENTSO-E historical data; rotational energy is an estimate, assumptions in the chapter"],

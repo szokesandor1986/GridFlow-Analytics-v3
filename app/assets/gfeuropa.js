@@ -234,6 +234,18 @@
   }
 
   const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short };
+  // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
+  const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
+  const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
+  const HU_TYPES = { nuclear: ["Atomerőmű", "Nuclear"], gas: ["Gáztüzelésű", "Gas-fired"], coal: ["Széntüzelésű", "Coal-fired"], solar: ["Naperőmű", "Solar PV"], wind: ["Szélpark", "Wind farm"], hydro: ["Vízerőmű", "Hydro"], bio: ["Biomassza", "Biomass"], other: ["Egyéb", "Other"] };
+  let plantList = null;
+  /** Az erőművek nagyság szerint: név, MW, ország, típus két nyelven, energiahordozó-csoport (g), színosztály (k), hely (at), állapot (s), típuskód (id). */
+  function plants() {
+    if (!plantList) plantList = Promise.all([root.GF.getJson("plants-eu.json", { static: true }), root.GF.getJson("plants3.json", { static: true })]).then((a) => a[0].plants.filter((p) => p.lat != null).map((p) => { const T = a[0].types[p.t]; return { n: p.n, mw: p.mw, c: p.c, t: [T.hu, T.en], g: T.group, k: CLASS[T.group] || "f", id: p.t, s: p.s, at: project(p.lat, p.lon) }; })
+      .concat(a[1].plants.filter((p) => p.mw >= 100 && p.lat).map((p) => ({ n: p.name, mw: p.mw, c: "HU", t: HU_TYPES[p.fuel] || HU_TYPES.other, g: p.fuel, k: CLASS[p.fuel] || "f", id: p.fuel, at: project(p.lat, p.lon) }))).sort((x, y) => y.mw - x.mw), (e) => { plantList = null; throw e; });
+    return plantList;
+  }
+
   // ================================================================ felület
   const VB = { wide: [-20, 78, 1180, 590], narrow: [206, 92, 556, 572] };
   const LAYERS = {
@@ -243,9 +255,7 @@
     co2: { kind: "co2", unit: "g/kWh", get: co2, q: "estimated", t: ["A termelés CO₂-intenzitása", "CO₂ intensity of generation"], src: ["Az ENTSO-E termeléséből és az IPCC életciklus-tényezőiből.", "From ENTSO-E generation and IPCC life-cycle factors."] },
     plants: { unit: "MW", t: ["Erőművek 100 MW-tól", "Power plants of 100 MW or more"], src: ["Forrás: powerplantmatching (CC BY 4.0), Magyarország: OpenStreetMap, ENTSO-E. A kör területe a beépített teljesítménnyel arányos.", "Source: powerplantmatching (CC BY 4.0); Hungary: OpenStreetMap, ENTSO-E. The circle area is proportional to installed capacity."] }
   };
-  const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
   const PLANT_KEY = [["n", "atomerőmű", "nuclear"], ["f", "fosszilis és egyéb", "fossil and other"], ["r", "megújuló és tárolás", "renewable and storage"]];
-  const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   // a nap technológiája: naponta más, mindig valamelyik kész rajz
   const TECH = [
     { js: "gfiso-pwr.js", g: "GFIsoPWR", t: ["Hogyan működik az atomerőmű?", "How does a nuclear plant work?"], f: ["Térhatású rajz, a hasadástól a hálózatig.", "A 3D drawing, from fission to the grid."] },
@@ -334,15 +344,7 @@
     function highlight(z) { box.querySelector("#euHi").innerHTML = z ? zones(z).map((s) => '<path d="' + M.shapes[s] + '"/>').join("") : ""; }
 
     // ---- erőművek: csak a réteg megnyitásakor töltődnek
-    function plantsLoad() {
-      if (st.plants) return st.plants;
-      return (st.plants = Promise.all([root.GF.getJson("plants-eu.json", { static: true }), root.GF.getJson("plants3.json", { static: true })]).then((a) => {
-        const T = a[0].types, HU = { nuclear: ["Atomerőmű", "Nuclear"], gas: ["Gáztüzelésű", "Gas-fired"], coal: ["Széntüzelésű", "Coal-fired"], solar: ["Naperőmű", "Solar PV"], wind: ["Szélpark", "Wind farm"], hydro: ["Vízerőmű", "Hydro"], other: ["Egyéb", "Other"] };
-        const list = a[0].plants.filter((p) => p.lat != null && !p.s).map((p) => ({ n: p.n, mw: p.mw, c: p.c, t: [T[p.t].hu, T[p.t].en], k: CLASS[T[p.t].group] || "f", at: project(p.lat, p.lon) }))
-          .concat(a[1].plants.filter((p) => p.mw >= 100 && p.lat).map((p) => ({ n: p.name, mw: p.mw, c: "HU", t: HU[p.fuel] || HU.other, k: CLASS[p.fuel] || "f", at: project(p.lat, p.lon) })));
-        return list.sort((x, y) => y.mw - x.mw);
-      }).catch((e) => { st.plants = null; throw e; }));
-    }
+    const plantsLoad = () => plants().then((a) => a.filter((p) => !p.s));       // ami tartósan nem termel, az a térképen nem szerepel
     const rad10 = (mw) => Math.max(narrow() ? 1.1 : 0.9, Math.sqrt(mw) / (narrow() ? 15 : 13));
     function plantsDraw() {
       const g = box.querySelector("#euP");
@@ -384,14 +386,14 @@
       const m = st.m, i = st.i, own = (fn, d, u) => { const v = zones(z).length > 1 && fn === price ? null : of(fn, m, z, i); return v == null ? null : N(v, d) + " " + u; };
       if (plant) return "<b>" + esc(plant.n) + '</b><span class="v">' + N(plant.mw) + " <small>MW</small></span>" + esc(two(plant.t)) + ", " + esc(nm(NAMES[plant.c] ? plant.c : plant.c === "DE" || plant.c === "LU" ? "DE_LU" : plant.c));
       if (!m || i < 0) return "<b>" + esc(nm(z)) + "</b>" + t("nincs adat", "no data");
-      const ps = (SPLIT[z] || []).map((s) => price(m, s, i)).filter(num), rows = [], c = PARENT[z] || z, link = c === "HU" ? "magyarorszag.html" : "orszagok.html", E2 = c === "IT" ? "IT_NORD" : c, P = partners(m, E2, i);
+      const ps = (SPLIT[z] || []).map((s) => price(m, s, i)).filter(num), rows = [], c = PARENT[z] || z, link = "orszagok.html?orszag=" + c, E2 = c === "IT" ? "IT_NORD" : c, P = partners(m, E2, i);
       const pr = ps.length ? (Math.min(...ps) === Math.max(...ps) ? N(ps[0]) : N(Math.min(...ps)) + "–" + N(Math.max(...ps))) + " €/MWh" : own(price, 0, "€/MWh"), g = of(gen, m, z, i);
       const all = { price: [t("Másnapi ár", "Day-ahead price"), pr], gen: [t("Nap és szél", "Solar and wind"), own(share, 0, "%")], co2: [t("CO₂-intenzitás", "CO₂ intensity"), own(co2, 0, "g/kWh")], total: [t("Termelés", "Generation"), g == null ? null : N(g) + " MW"],
         flow: P && P.net != null ? [P.net >= 0 ? t("Nettó import", "Net import") : t("Nettó export", "Net export"), N(Math.abs(P.net)) + " MW"] : [t("Nettó import", "Net import"), null] };
       const first = all[st.layer] || all.total; Object.keys(all).forEach((k) => { if (all[k] !== first) rows.push(all[k]); });
       const partner = st.layer === "flow" && P ? P.in.slice(0, 3).map((x) => ["← " + nm(short(x.z)), N(x.mw) + " MW"]).concat(P.out.slice(0, 3).map((x) => ["→ " + nm(short(x.z)), N(x.mw) + " MW"])) : rows;
       return "<b>" + esc(nm(z)) + "</b>" + '<span class="v">' + (first[1] || "<small>" + t("nincs adat", "no data") + "</small>") + " <small>" + esc(first[0]) + "</small></span><dl>" + partner.map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + (r[1] || t("nincs adat", "no data")) + "</dd>").join("") + "</dl>" +
-        '<a data-gf-nocap href="' + root.GF.carry(link, root.location.search) + '">' + (c === "HU" ? t("Magyarország részletesen", "Hungary in detail") : t("Országok összehasonlítása", "Compare countries")) + ' →</a><button type="button" data-gf-nocap aria-label="' + t("Bezárás", "Close") + '">×</button>';
+        '<a data-gf-nocap href="' + root.GF.carry(link, root.location.search) + '">' + t("Az ország részletesen", "Country in detail") + ' →</a><button type="button" data-gf-nocap aria-label="' + t("Bezárás", "Close") + '">×</button>';
     }
     function showTip(html, x, y, pin) {
       st.pin = !!pin; tip.innerHTML = html; tip.className = "eu-tip on" + (pin ? " pin" + (y > box.clientHeight / 2 ? " up" : "") : "");
@@ -510,6 +512,6 @@
       const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); near = true; tech(); } }, { rootMargin: "500px" }); io.observe($("euTech"));
     } else { box.classList.add("on"); near = true; tech(); }
   }
-  api.mount = mount;
+  Object.assign(api, { mount, plants, FUEL });
   return api;
 });
