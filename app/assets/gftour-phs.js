@@ -178,7 +178,7 @@
   }
 
   T.register("phs", {
-    camBase: 1000, cam: CAM, svg: svg, steps: steps, apply: apply,
+    camBase: 880, cam: CAM, svg: svg, steps: steps, apply: apply,
     variants: [{ id: "rev", hu: "Reverzibilis", en: "Reversible" }, { id: "tern", hu: "Háromgépes", en: "Three-machine" }], variantsLabel: { hu: "Elrendezés", en: "Arrangement" },
     param: { min: -450, max: 350, step: 10, def: 350, hu: "A hálózaton", en: "On the grid", fmt: function (v) { return nf(Math.abs(v), 0) + " MW" + (v > 0 ? tr(" hiány", " short") : v < 0 ? tr(" többlet", " surplus") : tr(", egyensúly", ", balance")); } },
     insets: [{ id: "band", pos: "l", w: 262, dyn: true, html: bandInset }, { id: "energy", pos: "l", w: 262, html: energyInset }],
