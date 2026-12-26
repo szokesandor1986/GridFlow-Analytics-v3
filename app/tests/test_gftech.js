@@ -7,7 +7,7 @@ const T = require("../assets/gftech.js"), read = (f) => JSON.parse(fs.readFileSy
 const EU = read("plants-eu.json"), HU = read("plants3.json"), types = Object.keys(EU.types);
 
 console.log("[leírások]");
-ok(T.TECHS.length === 10 && T.TECHS.map((x) => x.id).join() === "nuclear,ccgt,hydro,phs,wind,offshore,solar,battery,caes,sub", "tíz technológia, a rajzokkal azonos kóddal");
+ok(T.TECHS.length === 11 && T.TECHS.map((x) => x.id).join() === "nuclear,ccgt,hydro,phs,wind,offshore,solar,battery,caes,hvdc,sub", "tizenegy technológia, a rajzokkal azonos kóddal");
 for (const x of T.TECHS) {
   const both = [x.t, x.s, x.q, x.lead, ...x.pro, ...x.con, ...x.nums.flatMap((k) => [k[0], k[3]])];
   ok(both.every((p) => Array.isArray(p) && p.length === 2 && p[0] && p[1]), x.id + ": minden szöveg magyarul és angolul");
@@ -25,7 +25,7 @@ for (const x of T.TECHS) {
 
 console.log("[a számok és az animációk számítói]");
 globalThis.GFTour = undefined; const Tour = require("../assets/gftour.js");
-["offshore", "hydro", "phs", "caes", "ccgt", "nuclear", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
+["offshore", "hvdc", "hydro", "phs", "caes", "ccgt", "nuclear", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
 const doc = fs.readFileSync(path.join(ROOT, "docs/40-technologia-adatok.md"), "utf8"), val = (id, i) => [].concat(T.byId(id).nums[i][1])[0];
 ok(Math.round(1485 * 0.34) === +val("nuclear", 0) && val("nuclear", 1) === "34", "atomerőmű: 1485 MW hő × 34 % = 505 MW");
 ok((1000 * 9.81 * 110 * 9 * 0.9 / 1e6).toFixed(1).replace(".", ",") === val("hydro", 0), "vízerőmű: ρ·g·Q·H·η = 8,7 MW");
@@ -34,6 +34,8 @@ ok((1000 * 9.81 * 100 * 400 * 0.9 / 1e6).toFixed(0) === val("phs", 0) && 100 * 0
   const w = T.join(EU, HU, () => [0, 0]).filter((p) => p.t === "wind_off"); ok(w.length > 50 && w.every((p) => p.mw >= 100) && T.byId("offshore").types.join() === "wind_off", "a térképszöveg állítása: legalább 100 MW-os tengeri szélparkok"); }
 { const C = globalThis.GFTour.CAES.dia, d = (v) => v.toFixed(1).replace(".", ","); ok(C.PT.toFixed(0) === val("caes", 0) && d(C.EL) + " + " + d(C.GAS) === val("caes", 1), "sűrített levegő: 321 MW, 1 kWh-hoz 0,7 kWh villamos energia és 1,6 kWh földgáz");
   const x = T.byId("caes"), all = JSON.stringify([x.nums, x.lead, x.pro, x.con, x.map]); ok(!/\d+\s*%/.test(all) && /nincs egyetlen hatásfok/.test(all), "sűrített levegő: a lap nem ír egyetlen hatásfokot, mert kétféle energiát vesz fel"); ok(T.join(EU, HU, () => [0, 0]).filter((p) => p.t === "caes").map((p) => p.id).join() === "de-huntorf", "a térképszöveg állítása: a listában egyetlen ilyen erőmű van"); }
+{ const O = globalThis.GFTour, H = require("../assets/gfhvdc.js"), n = H.byId("nordlink"), far = H.LINKS.reduce((m, x) => (x.km > m.km ? x : m), { km: 0 }); ok(n.mw === +val("hvdc", 0) && n.kv === 525 && far.id === "viking" && far.km === +val("hvdc", 2), "egyenáramú összeköttetés: a NordLink teljesítménye és a leghosszabb kábel a listából");
+  ok((100 * O.hvdcPhysics(100, "vsc").eta).toFixed(0) === val("hvdc", 1) && T.byId("hvdc").links && !T.byId("hvdc").types.length && T.TECHS.filter((x) => x.links).length === 1, "egyenáramú összeköttetés: 96 % érkezik meg; nem erőmű, a térképén vonalak vannak"); }
 { const P = 40 * 0.95, L = 0.025 + 0.15; ok((100 * P / (P + L)).toFixed(1).replace(".", ",") === val("sub", 1), "transzformátor: 38 MW / (38 MW + 0,175 MW) = 99,5 %"); }
 for (const [f, re] of [["gftour-nuclear.js", /1485/], ["gftour-hydro.js", /110/], ["gftour-battery.js", /20/]]) ok(re.test(fs.readFileSync(path.join(ROOT, "assets", f), "utf8")), f + ": a példagép adata a kódban");
 for (const x of T.TECHS) for (const k of x.nums) { const v = Array.isArray(k[1]) ? k[1][0] : k[1]; ok(doc.includes(v), x.id + ": a „" + v + "” levezetése a docs/40-ben"); }

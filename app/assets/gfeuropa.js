@@ -365,7 +365,8 @@
     { id: "offshore", js: "gfiso-offshore.js", g: "GFIsoOffshore", t: ["Hogyan áll meg a szélerőmű a tengeren?", "How does a wind turbine stand at sea?"], f: ["Cölöpön vagy úszótesten, kábellel a partig.", "On a pile or on a floating hull, with a cable to the shore."] },
     { id: "solar", js: "gfiso-solar.js", g: "GFIsoSolar", t: ["Hogyan működik a naperőmű?", "How does a solar plant work?"], f: ["A cellától az inverteren át a hálózatig.", "From the cell through the inverter to the grid."] },
     { id: "battery", js: "gfiso-bess.js", g: "GFIsoBESS", t: ["Hogyan működik az akkumulátoros tároló?", "How does battery storage work?"], f: ["Töltés és kisütés, konténerről konténerre.", "Charging and discharging, container by container."] },
-    { id: "caes", js: "gfiso-caes.js", g: "GFIsoCAES", t: ["Hogyan tárol energiát a sűrített levegő?", "How does compressed air store energy?"], f: ["Sókavernák a föld alatt, fölöttük kompresszor és turbina.", "Salt caverns underground, with a compressor and a turbine above them."] }
+    { id: "caes", js: "gfiso-caes.js", g: "GFIsoCAES", t: ["Hogyan tárol energiát a sűrített levegő?", "How does compressed air store energy?"], f: ["Sókavernák a föld alatt, fölöttük kompresszor és turbina.", "Salt caverns underground, with a compressor and a turbine above them."] },
+    { id: "hvdc", js: "gfiso-hvdc.js", g: "GFIsoHvdc", t: ["Hogyan jut át az energia a tenger alatt?", "How does energy cross under the sea?"], f: ["Két átalakítóállomás, köztük több száz kilométer kábel.", "Two converter stations with hundreds of kilometres of cable between them."] }
   ];
 
   function mount(doc) {

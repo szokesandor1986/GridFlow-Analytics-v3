@@ -207,3 +207,18 @@
 .tr-svg .frc{fill:none;stroke:#ff9f6b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .tr.paused .wave{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.tr-svg .wave{animation:none}.tr-svg .lean{transition:none}}
+/* egyenáramú összeköttetés (gftour-hvdc.js): két átalakítófajta, megforduló áram, modulok kapcsolása, kábel keresztmetszet */
+.tr-svg .lcc-only,.tr-svg.v-lcc .vsc-only{display:none}.tr-svg.v-lcc .lcc-only{display:inline}
+.tr-svg [data-k="acl"],.tr-svg [data-k="acr"],.tr-svg [data-k="dct"],.tr-svg [data-k="dcb"]{animation-duration:var(--hv,1.3s)}.tr-svg .el.rev{animation-direction:reverse}
+.tr-svg .wtr.hv-sea{fill:rgba(96,164,214,.34)}.tr-svg.has-focus :is([data-p="lead"],[data-p="mod"]:not(.on) text,[data-p="cab"]:not(.on) text,[data-p="wav"]:not(.on) text){opacity:0}.tr-svg .cut{fill:rgba(9,15,20,.72);stroke:var(--tr-line2);stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .vlv{stroke-width:1}
+.tr-svg .pnl{fill:rgba(9,15,20,.82);stroke:var(--tr-line2);stroke-width:1;vector-effect:non-scaling-stroke}
+.tr-svg .hv-sin{fill:none;stroke:var(--tr-ink2);stroke-width:1.4;opacity:.6;vector-effect:non-scaling-stroke}.tr-svg .hv-st{fill:none;stroke:var(--tr-el);stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.tr-svg .cu{fill:#d98a4e;stroke:#7a431c;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .c-arm{fill:#b4c0c6;stroke:#4d5a60;stroke-width:.8;vector-effect:non-scaling-stroke}
+.tr-svg .c-srv{fill:#1b2428;stroke:var(--tr-wire);stroke-width:1.2;vector-effect:non-scaling-stroke}.tr-svg .c-pe{fill:#26343a}.tr-svg .c-pb{fill:#8793a0}.tr-svg .c-ins{fill:#c9b48a}.tr-svg .c-scr{fill:#2c2320}
+.tr-svg .hv-in{animation:tr-flow 1.3s linear infinite,tr-hvin 5s steps(1) infinite}.tr-svg .hv-by{animation:tr-flow 1.3s linear infinite,tr-hvby 5s steps(1) infinite}
+.tr-svg text.hv-in{animation:tr-hvin 5s steps(1) infinite}.tr-svg text.hv-by{animation:tr-hvby 5s steps(1) infinite}
+@keyframes tr-hvin{0%{opacity:1}50%{opacity:0}}@keyframes tr-hvby{0%{opacity:0}50%{opacity:1}}
+.tr.paused :is(.hv-in,.hv-by){animation-play-state:paused}.tr-overview .hv-by{opacity:0}
+@media (prefers-reduced-motion:reduce){.tr-svg :is(.hv-in,.hv-by){animation:none}.tr-svg .hv-by{opacity:0}}
+.tr-svg:is(.v-vsc,.v-lcc)[data-small].s8 :is(.k.far,:is([data-p="grid"],[data-p="gridb"],[data-p="traf"],[data-p="trafb"],[data-p="filt"],[data-p="hall"],[data-p="hallb"]) text){display:none}
+.tr-svg:is(.v-vsc,.v-lcc)[data-small].s8 [data-p="dir"]{transform:translateY(-58px)}

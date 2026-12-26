@@ -36,6 +36,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E15a Olvasható feliratok mobilon | kész, a gyűjtőágban | [#104](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/104) |
 | E16 Sűrített levegős tározó | kész, a gyűjtőágban | [#105](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/105) |
 | E17 Tengeri szél, rögzített és úszó | kész, a gyűjtőágban | [#106](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/106) |
+| E18 Egyenáramú átalakító és tenger alatti kábel | kész, a gyűjtőágban | [#107](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/107) |
 
 ## Visszaállás
 
@@ -433,3 +434,18 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - **Mellékes javítás:** a technológiaoldal listája a most induló erőműre is azt írta, hogy „nem üzemel”; most a pontos állapot áll ott (üzembe helyezés alatt, tartalékban, tartósan nem termel).
 - **Maradt:** a gyűjtő a szárazföldi és a tengeri szelet együtt tárolja, ezért a „mennyit termel most” közös szám. A lap ezt kiírja.
 - Tesztek: `tests/test_gfoffshore.js` (új), és a tizedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
+
+### E18 – Egyenáramú átalakító és tenger alatti kábel (2026-12-26)
+
+**Terv:**
+1. Előbb a szakmai modell: a két átalakító és a kábel vesztesége, a megfordítás, a hullámalak és a váltakozó áramú kábel határa tiszta függvényként, független teszttel.
+2. Két változat: modulos (VSC) és tirisztoros (LCC); a kábel mindkettőnél ugyanaz.
+3. Végigvezetett animáció nyolc lépésben az egyik hálózattól a másikig; a csúszka az átvitt teljesítmény, előjellel.
+4. Térhatású metszet: állomás, kábelpár a tengerfenéken, túlparti állomás; önálló technológiaoldal a hét elemmel, magyarul és angolul.
+5. A „Hol van Európában?” itt vonalakat mutat, a „Mennyit visz most?” a mért határáramlást, de csak ott, ahol a határt kizárólag ilyen kábel keresztezi.
+
+- 35 összeköttetés, együtt 32,8 GW. A lista feltétele és minden tétel a docs/40-ben van.
+- A „Mennyit visz most?” 14 határt mutat. Ahol váltakozó áramú vezeték is van, ott a mérés nem választja szét a kettőt, ezért kimarad.
+- A térkép (`gfplantmap.js`) mostantól vonalat is tud rajzolni két pont között; a pontok rajza nem változott.
+- **Gyengébb forrás:** a tirisztoros állomás legkisebb teljesítményére nem találtunk forrást, ezért a 10 % példaérték; a lap is példaként írja.
+- Tesztek: `tests/test_gfhvdc.js` (új), és a tizenegyedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.

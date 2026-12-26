@@ -146,3 +146,12 @@ main.spa .tc+.tc{padding-top:38px;border-top:0}
   .tz-two li{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 52px;grid-template-areas:"z z z z" "pv pb gb gv";font-size:14.5px}
 }
 @media (prefers-reduced-motion:reduce){.tz-w{transition:none}}
+/* egyenáramú összeköttetések (E18): a vonal jele, és az átvitel sávjai a névleges teljesítmény keretében */
+.em-d.l{width:18px;height:0;border:0;border-top:3px solid var(--link);border-radius:0;background:none}.em-d.l.d{border-top-style:dashed}
+.tc-lk{display:inline-flex;align-items:center;gap:8px}
+.tc-hv{display:grid;gap:10px;margin:0 0 12px;padding:0;list-style:none}.tc-hv li{display:grid;grid-template-columns:minmax(230px,320px) minmax(0,1fr) 118px;gap:14px;align-items:center;font-size:15px;line-height:1.35}
+.tc-hv .z small{display:block;font-size:13px;color:var(--ink2)}.tc-hv .z i{font-style:normal;color:var(--link)}.tc-hv .b{position:relative;display:block;height:18px}
+.tc-hv .b i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}.tc-hv .c{border:1px solid var(--ink2);border-left:0;opacity:.45}.tc-hv .f{background:var(--link)}
+.tc-hv b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.tc-hv b small{display:inline-block;min-width:50px;margin-left:6px;font-size:13px;font-weight:400;color:var(--ink2)}
+.tc-hv .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tc-hvk{margin:0 0 12px}
+@media (max-width:760px){.tc-hv li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14.5px}.tc-hv .b{grid-column:1/-1;grid-row:2;height:14px}}
