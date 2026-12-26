@@ -73,7 +73,7 @@ main = [p["file"] for p in bp.PAGES if not p.get("under")]
 check(main == ["index.html", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html"],
       "a kilenc főoldal a koncepció 3. fejezetének sorrendjében")
 under = {p["file"]: p["under"] for p in bp.PAGES if p.get("under")}
-check(under == {"technologia.html": "eromuvek.html"}, "menüpont nélküli oldal csak a technológiaoldal, az Erőművek alatt %s" % under)
+check(under == {"technologia.html": "eromuvek.html", "egynap.html": "index.html"}, "menüpont nélküli oldal: a technológiaoldal az Erőművek, az Európa egy napja az Európa alatt %s" % under)
 
 print("[cím, leírás, kérdés, megosztókép]")
 for field in ("menu", "h1", "title", "desc"):

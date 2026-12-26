@@ -26,7 +26,7 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = 3
 PAGE = "magyarorszag.html"
-OTHERS = ("index.html", "orszagok.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html", "technologia.html")
+OTHERS = ("index.html", "orszagok.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html", "technologia.html", "egynap.html")
 CLS_LIMIT = 0.1            # a koncepció (docs/34) 2. fejezetének határa
 LCP_LIMIT = 4000           # ms, lassított mobilon; a koncepció határa a főoldalra
 MOBILE_WIDTHS = (320, 600, 820, 1024)   # a 390 px-es telefont a fő mérés adja

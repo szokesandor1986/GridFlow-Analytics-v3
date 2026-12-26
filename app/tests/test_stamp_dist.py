@@ -51,7 +51,7 @@ print("1b OK modul-lapok verziósora")
 MAIN = sorted(p.name for p in ROOT.glob("*.html") if " data-gf-page=" in p.read_text(encoding="utf-8"))
 texts = {n: (ROOT / n).read_text(encoding="utf-8") for n in MAIN}
 d = dist_with({"data.json": DATA, **texts})
-assert len(MAIN) == 10 and sd.main([str(d), *RUN]) == 0
+assert len(MAIN) == 11 and sd.main([str(d), *RUN]) == 0
 assert all("<code>0123456</code>" in (d / n).read_text(encoding="utf-8") for n in MAIN)
 assert sd.main([str(dist_with({"data.json": DATA, "piac.html": texts["piac.html"].replace('id="gfBuild"', "")})), *RUN]) == 1
 print("1c OK főoldalak lábléce")

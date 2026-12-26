@@ -15,6 +15,8 @@
     redditSubmit: "https://www.reddit.com/submit?"
   };
   var SRC = {
+    "egy-nap": ["ENTSO-E Transparency Platform; térkép: Natural Earth; napállás: számított", "ENTSO-E Transparency Platform; map: Natural Earth; sun position: calculated"],
+    "nap-tanulsag": ["ENTSO-E Transparency Platform; napállás: számított", "ENTSO-E Transparency Platform; sun position: calculated"],
     eromuterkep: ["powerplantmatching (CC BY 4.0), © OpenStreetMap-közreműködők", "powerplantmatching (CC BY 4.0), © OpenStreetMap contributors"],
     hol: ["powerplantmatching (CC BY 4.0), © OpenStreetMap-közreműködők", "powerplantmatching (CC BY 4.0), © OpenStreetMap contributors"],
     termeles: ["ENTSO-E Transparency Platform", "ENTSO-E Transparency Platform"],

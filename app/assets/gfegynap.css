@@ -1,0 +1,53 @@
+/* EuroPhase – Európa egy napja (E14): két egyforma térkép közös órával, alattuk óránkénti oszlopok. A közös elemek (lejátszó, jelmagyarázat, buborék) a gfeuropa.css-ből jönnek. */
+main.spa .nn{padding-top:10px;border-top:0}
+.nn .sec-head{margin:0;max-width:none}
+.nn h1{margin:0;font-family:var(--serif-gf);font-weight:600;font-size:clamp(30px,3.6vw,46px);line-height:1.08;letter-spacing:-.015em;color:var(--ink)}
+main.spa .nn .sec-sub{max-width:96ch;margin:6px 0 0}
+.nn-ctl{display:flex;align-items:center;gap:10px 28px;margin:16px 0 14px;padding:10px 0;border:solid var(--grid);border-width:1px 0}
+.nn-ctl .eu-play output{min-width:172px}.nn-ctl output small{font-size:15px;font-weight:500;color:var(--ink2)}
+.nn-seg{display:none}
+.nn-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.nn-fig{min-width:0}
+/* a két oszlop sorai (fejléc, térkép, jelmagyarázat, óránkénti oszlopok) egymás mellett maradnak akkor is, ha az egyik szöveg hosszabb */
+@supports (grid-template-rows:subgrid){.nn-figs{grid-template-rows:repeat(4,auto)}.nn-fig{display:grid;grid-row:span 4;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}}
+.nn-head{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:baseline;margin-bottom:10px}
+.nn-head h2{margin:0;font-size:19px;font-weight:650;line-height:1.3;color:var(--ink)}
+.nn-num{margin:0;font-size:30px;font-weight:650;line-height:1.1;letter-spacing:-.015em;color:var(--ink);font-variant-numeric:tabular-nums}
+.nn-num small{font-size:16px;font-weight:500;letter-spacing:0;color:var(--ink2)}.nn-num .no{font-size:18px;font-weight:500;letter-spacing:0;color:var(--ink2)}
+.nn-note{grid-column:1/-1;margin:3px 0 0;min-height:1.4em;font-size:14px;line-height:1.4;color:var(--ink2)}
+.nn-map{position:relative;aspect-ratio:730/532;overflow:hidden;border-radius:14px;cursor:pointer}
+.nn-map canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.nn-map:not(.sun){box-shadow:inset 0 0 0 1px var(--grid)}
+.nn-key{min-height:30px;margin:8px 0 6px;align-content:flex-start}
+.nn-key .d{display:inline-flex;align-items:center;gap:6px}.nn-key .d i{display:block;border-radius:50%;background:#ffc42e;box-shadow:0 0 0 1px rgba(70,40,0,.65)}
+.nn-key .gq{line-height:1.5}
+.nn-bars{min-height:144px;touch-action:pan-y;cursor:pointer}
+.nn-bars svg{display:block;width:100%;height:auto}
+.nn-bars text{font-size:12px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+.nn-bars .g{stroke:var(--grid);stroke-width:1}.nn-bars .g.z{stroke:var(--ink2);stroke-opacity:.6}
+.nn-bars .h{fill:transparent}.nn-bars .on .h{fill:var(--ink);fill-opacity:.12}
+.nn-bars .b.sun{fill:var(--f-solar);fill-opacity:.62}.nn-bars .b.price{fill:var(--f-gas);fill-opacity:.42}
+.nn-bars .on .b{fill-opacity:1}.nn-bars .t{stroke:var(--ink);stroke-width:2}
+.nn-bars .p1{fill:transparent}.nn-bars .p2{fill:var(--ink2);fill-opacity:.38}
+.nn-miss{margin:8px 0 0;min-height:1.45em;font-size:14px;line-height:1.45;color:var(--ink2)}.nn-miss.on{color:var(--ink)}
+.nn-pick{display:flex;align-items:center;gap:10px 28px;margin-top:8px;padding-top:12px;border-top:1px solid var(--grid)}
+.nn-days{display:flex;flex:none;gap:8px;min-height:42px}
+.nn-days button{min-height:42px;margin:0;padding:0 16px;border:1px solid var(--grid);border-radius:999px;background:none;color:var(--ink2);font:inherit;font-size:15px;cursor:pointer}
+.nn-days button:hover{color:var(--ink)}.nn-days button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:650}
+.nn-zone{display:flex;flex:none;align-items:center;gap:10px;font-size:15px;color:var(--ink2)}
+.nn-zone select{min-height:42px;max-width:240px;padding:0 12px;border:1px solid var(--grid);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+main.spa .nn-pick .hint{margin:0;max-width:80ch}
+.nn-how{margin:0;padding:0 16px 14px 34px;font-size:15px;line-height:1.55;color:var(--ink2)}.nn-how li{margin:0 0 6px}
+#nnTabBody{padding:0 16px 14px;overflow-x:auto}#nnTab .l{text-align:left}#nnTab th:first-child{white-space:nowrap}
+@media (max-width:1240px){.nn-note{min-height:2.8em}}
+@media (max-width:1000px){.nn-figs{gap:0 18px}.nn-num{font-size:25px}}
+@media (max-width:760px){
+  .nn-ctl{flex-wrap:wrap;gap:10px 16px;margin:12px 0}.nn-days{gap:6px}.nn-days button{padding:0 11px}.nn-seg{margin-left:auto}.nn-ctl .eu-play{order:3;flex:1 1 100%}.nn-ctl .eu-play output{min-width:100px;font-size:15px}.nn-ctl output small{display:none}.nn-pick{display:block}main.spa .nn-pick .hint{margin-top:10px}
+  .nn-seg{display:flex}.nn-seg button{min-height:42px}
+  /* egyszerre egy térkép látszik, alatta mindkét oszlopsor */
+  .nn-figs{display:flex;flex-direction:column}.nn-fig{display:contents}
+  .nn-map{order:1;aspect-ratio:520/532}.nn-key{order:2}.nn-fig.a .nn-head{order:3}.nn-fig.a .nn-bars{order:4}.nn-fig.b .nn-head{order:5;margin-top:14px}.nn-fig.b .nn-bars{order:6}
+  .nn-figs[data-map="sun"] .b :is(.nn-map,.nn-key),.nn-figs[data-map="price"] .a :is(.nn-map,.nn-key){display:none}
+  .nn-note{min-height:1.4em}
+  .nn-zone{width:100%}.nn-zone select{flex:1;min-width:0;max-width:none}
+}

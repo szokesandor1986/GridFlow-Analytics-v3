@@ -30,6 +30,12 @@ PAGES = [
          desc=("Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, részletesen Magyarországról.",
                "Independent, unofficial analyses from public data: electricity prices, cross-border flows, generation and power plants in Europe, with Hungary in detail."),
          image="europa", own_h1=True, css=["gfeuropa.css"]),
+    # 24 óra lejátszva; a menüben nincs külön pontja, a főoldalról nyílik
+    dict(file="egynap.html", under="index.html", menu=("24 óra", "24 hours"), h1=("Európa egy napja", "A day in Europe"),
+         title=("Európa egy napja – napkelte, naptermelés, ár | EuroPhase", "A day in Europe – sunrise, solar output, price | EuroPhase"),
+         desc=("24 óra lejátszva két térképen: hogyan vonul végig a napkelte Európán, hogyan nő vele a naperőművek termelése, és hogyan változik a villamos energia ára.",
+               "24 hours on two maps: how sunrise crosses Europe, how solar generation grows with it, and how the price of electricity changes."),
+         image="egynap", own_h1=True, css=["gfeuropa.css", "gfegynap.css"]),
     dict(file="orszagok.html", menu=("Országok", "Countries"), h1=("Hogyan működik egy adott ország?", "How does each country work?"),
          title=("Országok – honnan jön a villamos energia | EuroPhase", "Countries – where electricity comes from | EuroPhase"),
          desc=("Európai országok villamosenergia-rendszere egyenként és egymás mellett: termelés, fogyasztás, import, ár, CO₂-intenzitás és a legnagyobb erőművek.",
@@ -96,14 +102,14 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-hydro gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gforszag gftech gfplantmap gferomuvek gftechpage gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-hydro gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
-    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }

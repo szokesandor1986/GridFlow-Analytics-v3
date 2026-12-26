@@ -157,6 +157,7 @@
   run("chpHost", function (box) { root.GFChp ? root.GFChp.mount(box) : document.addEventListener("DOMContentLoaded", function () { root.GFChp.mount(box); }); });
   run("covHost", function (box) { root.GFCoverage.mount(box); });
   run("euMap", function () { root.GFEuropa.mount(document); });
+  run("nnPlay", function () { root.GFEgyNap.mount(document); });
   run("cxPath", function () { root.GFCountry.mount(document); });
   run("emMap", function () { root.GFEromuvek.mount(document); });
   run("tcPic", function () { root.GFTechPage.mount(document); });
