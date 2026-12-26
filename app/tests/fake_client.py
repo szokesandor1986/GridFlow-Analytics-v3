@@ -201,6 +201,17 @@ class FakeClient:
                 "Hydro Run-of-river and poundage": o["hydro"], "Other": o["other"]}
         return pd.DataFrame(cols, index=idx.tz_convert(BUD)).clip(lower=0) * zscale(zone)
 
+    def query_pumped_storage(self, zone, start, end, **kw):
+        """Kitalált szivattyús tározó: délben szivattyúz, este termel. A PL a szivattyúzást nem közli, a RO-ra nincs adat."""
+        size = {"AT": 2600, "CH": 1800, "CZ": 700, "DE_LU": 5500, "ES": 2400, "FR": 2900, "IT_NORD": 3000, "PL": 900, "PT": 1500, "SK": 600, "BE": 1000, "NO_2": 400, "NO_5": 200}.get(zone)
+        if size is None:
+            raise NoMatchingDataError
+        idx = pd.date_range(start, min(end, self._pub_end("15min")), freq="15min", tz="UTC", inclusive="left")
+        h = lh(idx)
+        gen = size * 0.8 * (np.exp(-((h - 19) ** 2) / 6) + 0.5 * np.exp(-((h - 8) ** 2) / 4))
+        pump = size * 0.9 * np.exp(-((h - 13) ** 2) / 7) + size * 0.3 * np.exp(-((h - 3) ** 2) / 5)
+        return pd.DataFrame({"gen": gen, "pump": np.nan if zone == "PL" else pump}, index=idx, dtype="float64")
+
     def query_wind_and_solar_forecast(self, zone, start, end, **kw):
         idx = pd.date_range(start, end, freq="h", tz="UTC", inclusive="left")
         o = others(idx)
