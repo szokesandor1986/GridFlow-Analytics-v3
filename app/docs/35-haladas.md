@@ -10,7 +10,9 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | 1 | Az E00 élesítése | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) a `main`-re | semmi, a mostani oldalt javítja |
 | 2 | Az E01a élesítése: az épülő új oldal előnézete a `/uj/` címen | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) a `main`-re | amíg nincs fent, az új oldal csak képernyőképeken látható |
 | 3 | A szivattyús tározók élő gyűjtésének bekapcsolása (E05) | a `gyujto-update.yml`-ben a gyűjtő sorába `--storage` kell, a visszahozott fájlok listájába `storage.json` | a tározók élő adata az országoldalakon; addig „nincs adat” |
+| 4 | A három kulcsoldal terve (E03): elfogadod-e, és melyik réteg nyissa a kezdőoldal térképét (javaslat: Termelés) | [#87](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/87) | a kezdőoldal (E09), az országoldal (E10), a technológiai oldalak |
 | 5 | Az Eurostat-gyűjtő indítása (E06): hetente egy lekérés, mentés a `data` ágra | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) a gyűjtőágba kerül, magától nem indul | az országoldal statisztikája, az A3 és az A5 elemzés |
+| 6 | Az élő gyűjtő időkerete: az országadatok végéről minden alkalommal kimaradnak lekérdezések (E07 napló) | külön javítás a `main`-re, ha kéred | a külföldi nap- és szél-előrejelzés az országoldalakon |
 
 ## Állapot
 
@@ -23,6 +25,12 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E03 Látványterv | kész, a tulajdonos elfogadta (2026-12-26), a gyűjtőágban | [#87](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/87) |
 | E06 Eurostat-gyűjtő | kész; az ütemezett indítás jóváhagyásra vár | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
 | E05 Tárolás külön mezőben | kész; az élő bekapcsolása jóváhagyásra vár | – |
+| E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85), javítás: [#89](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/89) |
+| E03 Látványterv | kész, tulajdonosi elfogadásra vár | [#87](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/87) |
+| E04 Európai erőműlista | kész, a gyűjtőágban; 16 nem igazolt pont a jelentésben | [#90](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/90) |
+| E05 Tárolás külön mezőben | kész, a gyűjtőágban; az élő bekapcsolása jóváhagyásra vár | [#86](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/86) |
+| E06 Eurostat-gyűjtő | kész, a gyűjtőágban; az ütemezett indítás jóváhagyásra vár | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
+| E07 Lefedettségi táblázat | kész, a gyűjtőágban | [#91](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/91) |
 
 ## Napló
 
@@ -104,6 +112,44 @@ oldalankénti tartalomfájl adja, hogy a fejléc, a menü és a lábléc sehol n
 - **Utólagos javítás (2026-12-26):** a `#nowMapBox` hivatkozás néha a doboz fölé ugrott. A dobozt a kód teszi ki, így a lap első ugrásakor még nincs meg.
   Most a lap megvárja és a helyén tartja, de ha az olvasó közben görget, nem rántja vissza. Teszt: `test_oldalak_browser.py`.
 
+### E05 – Tárolás külön mezőben (2026-12-26)
+
+**Terv:** (1) a szivattyús tározó termelése és szivattyúzása külön fájlba (`storage.json`), külön lekérdezésből; (2) a régi „hydro” mező számítását nem
+érintjük; (3) az irányt a forrás dokumentumából olvassuk, nem a számok előjeléből; (4) teszt az előjelre, a hiányra és a régi mezőre; (5) alapból
+kikapcsolva, mert új élő gyűjtés jóváhagyás nélkül nem indulhat.
+
+- **Kész:** `storage.py`, a gyűjtőben a `--storage` kapcsoló, demó adat, teszt (`tests/test_storage.py`).
+- **Előjel:** mindkét irány pozitív szám; a nettó = termelés − szivattyúzás, és csak akkor van értéke, ha mindkettő ismert.
+- **Hiány ≠ 0:** a kimaradt óra `null`; ha egy ország csak az egyik irányt közli, a másik „nincs közölve”; a hibás lekérés külön szerepel, nem „nincs adat”.
+- **A régi mező:** az országadat a módosítás előtt és után bájtra azonos (57 zóna, 168 óra).
+- **Terhelés:** bekapcsolva futásonként 36 rövid kérés, legfeljebb kétóránként; a percenkénti korlátba belefér.
+- **Nem ellenőrizve:** valódi ENTSO-E válaszon, mert ahhoz a kulcs kell. A teszt mintája kitalált, de a valódi dokumentum alakját követi.
+- **Később:** a többéves visszatöltés tömeges letöltés lenne, ezért csak az elemzéshez (A1), külön jóváhagyással.
+### E04 – Európai erőműlista (2026-12-25)
+
+**Terv:** (1) a forrásfájl egy rögzített változatából dolgozunk, ellenőrzőösszeggel; (2) ami általános hiba, azt szabály javítja; (3) ami egyedi, az a
+`plants-eu-fixes.json`-ba kerül, indoklással és forrással; (4) minden kihagyott, összevont és nem igazolt tétel egy jelentésbe kerül; (5) teszt egy kis,
+valódi mintán és a kész fájlon; (6) országonkénti összevetés az Eurostattal.
+
+- **Kész:** `plants-eu.json`: 1821 erőmű 35 országból, 236 KB. A részletek: [36-europai-eromulista.md](36-europai-eromulista.md).
+- **A nyers fájlban a koncepcióban leírtnál több hiba volt:**
+  - A lezárási év nem megbízható: egyetlen blokk leállása az egész erőművet lezártnak mutatja (Opole, Turów, Koszovó). 17 erőművet hoztunk vissza, ebből három tartalékban áll.
+  - A már leállított blokkok teljesítménye sokszor benne maradt (Neurath 4211 helyett 2120 MW).
+  - Vízerőműveknél az 1970-es indulási év a hiány jele; nálunk ilyenkor nincs évszám.
+  - Az észt olajpala-erőművek teljesen hiányoztak.
+  - A német tengeri szélparkok toronyként szerepeltek; parkonként összevontuk őket.
+  - Öt nagy szélpark és egy gázerőmű még csak részben üzemel; ezek jelölést kaptak.
+- **Kihagytuk** azt a 30 tételt, amely csak a JRC tárolóleltárából ismert, mert annak a felhasználási joga tisztázatlan.
+- **Nyitva:** 13 pont, amit nem tudtunk igazolni, a jelentésben név szerint; és az Eurostat-összevetés.
+### E06 – Eurostat villamosenergia-gyűjtő (2026-12-26)
+- **Összevetés az Eurostattal** (rögzített kapacitásadat: `data-src/eurostat-kapacitas.json`): csoportonként atom, tüzelőanyag, víz, szél és nap, az
+  utolsó közölt évben. Az eltérések okkal együtt a jelentésben vannak; ahol nem találtuk az okot, ott „nem tisztázott” áll (Norvégia, Szerbia, részben Dánia és Szlovákia).
+  Svájcról, Nagy-Britanniáról, Ukrajnáról és Koszovóról nincs Eurostat-kapacitás.
+- **Az összevetés hét hibát talált a listában, mind javítva, forrással:** két még épülő szélpark (Albánia, Észak-Macedónia), egy 2020-ban bezárt ír
+  tőzegerőmű, a leállított fiumei erőmű, a šoštanji bezárt blokkok, a még próbaüzemi Mochovce 4, és Moneypoint, amely ma már csak tartalék.
+- Az atomerőművek teljesítménye a listában bruttó, az Eurostaté nettó; ez magyarázza a francia és a finn többletet.
+- **Nyitva:** 16 pont, amit nem tudtunk igazolni, a jelentésben név szerint.
+
 ### E06 – Eurostat villamosenergia-gyűjtő (2026-12-26)
 
 **Terv:** (1) `eurostat_el.py` az `eurostat_gas.py` mintájára, egy fájlba hat készlet: havi termelés, éves kapacitás, megújuló arány,
@@ -124,14 +170,33 @@ null, részösszeg nincs; (4) teszt kitalált mintán, hálózat nélkül; (5) a
 - **Jóváhagyásra vár:** az ütemezett lekérés és a mentés a `data` ágra (új gyűjtő indítása).
 ### E05 – Tárolás külön mezőben (2026-12-26)
 
-**Terv:** (1) a szivattyús tározó termelése és szivattyúzása külön fájlba (`storage.json`), külön lekérdezésből; (2) a régi „hydro” mező számítását nem
-érintjük; (3) az irányt a forrás dokumentumából olvassuk, nem a számok előjeléből; (4) teszt az előjelre, a hiányra és a régi mezőre; (5) alapból
-kikapcsolva, mert új élő gyűjtés jóváhagyás nélkül nem indulhat.
+**Terv:** (1) `eurostat_el.py` az `eurostat_gas.py` mintájára, egy fájlba hat készlet: havi termelés, éves kapacitás, megújuló arány,
+importfüggőség, lakossági és vállalati ár; (2) saját országkódjaink (Görögország `EL` → `GR`, Egyesült Királyság `UK` → `GB`); (3) a hiányzó érték
+null, részösszeg nincs; (4) teszt kitalált mintán, hálózat nélkül; (5) az ütemezett indítás jóváhagyásra vár.
 
-- **Kész:** `storage.py`, a gyűjtőben a `--storage` kapcsoló, demó adat, teszt (`tests/test_storage.py`).
-- **Előjel:** mindkét irány pozitív szám; a nettó = termelés − szivattyúzás, és csak akkor van értéke, ha mindkettő ismert.
-- **Hiány ≠ 0:** a kimaradt óra `null`; ha egy ország csak az egyik irányt közli, a másik „nincs közölve”; a hibás lekérés külön szerepel, nem „nincs adat”.
-- **A régi mező:** az országadat a módosítás előtt és után bájtra azonos (57 zóna, 168 óra).
-- **Terhelés:** bekapcsolva futásonként 36 rövid kérés, legfeljebb kétóránként; a percenkénti korlátba belefér.
-- **Nem ellenőrizve:** valódi ENTSO-E válaszon, mert ahhoz a kulcs kell. A teszt mintája kitalált, de a valódi dokumentum alakját követi.
-- **Később:** a többéves visszatöltés tömeges letöltés lenne, ezért csak az elemzéshez (A1), külön jóváhagyással.
+- **Kész:** a program és 29 ellenőrzés (mértékegység, országkód, hiány, kiesés). Más mértékegységnél az egész készlet kimarad.
+- **Önellenőrzés:** a program minden kód jelentését összeveti az Eurostat válaszában kapott címkével. Ha nem egyezik, a sor kimarad, és a fájl leírja.
+- Ha egy készlet nem jön meg, a tárolt példánya marad, jelölve; teljes kiesésnél a jó fájl nem íródik felül.
+- **Felhasználás:** az [Eurostat szabálya](https://ec.europa.eu/eurostat/help/copyright-notice) szerint az EU, az EFTA és a hivatalos tagjelöltek adata
+  forrásmegjelöléssel szabadon használható. Nálunk csak az Egyesült Királyság és Koszovó marad ki ebből: nem kereskedelmi célra. Ez pontosabb és
+  enyhébb a koncepció 6. fejezeténél, amely minden nem EU- és nem EFTA-országot ide sorolt.
+- **Nem ellenőrizve:** a pontos kódok valódi válaszon, mert ez a munkakörnyezet az `ec.europa.eu` címet nem éri el. Ellenőrzés: `python eurostat_el.py --codes`.
+- **Jóváhagyásra vár:** az ütemezett lekérés és a mentés a `data` ágra (új gyűjtő indítása).
+
+### E07 – Lefedettségi táblázat (2026-12-26)
+
+**Terv:** (1) `coverage.py`: a közzététel végén, a már kész fájlokból számol, új lekérés nélkül; (2) 42 ország, kilenc adatfajta, hét állapot;
+(3) az Adatok oldal első szakasza lesz, magyarul és angolul; (4) teszt minden állapotra és a többi listával való egyezésre; (5) képek három méretben.
+
+- **Kész:** ár, fogyasztás, termelés, határáramlás, előrejelzés, tározók, többéves adat, statisztika, erőművek. Az országra kattintva látszik az utolsó
+  adat ideje, a hiány oka és a forrás. Szűrő: csak EU-27.
+- **Állapotok:** friss, hiányos, késik, nincs adat, most kimaradt, még nem gyűjtjük, nem értelmezhető. Az alak is jelzi őket, nem csak a szín.
+- **Szabályok:** tényadat tizenkét órán túl késik; hiányos, ha az utolsó 48 óra kevesebb mint 90 %-a van meg, vagy hiányzik egy zóna vagy határ.
+- **Mérés:** a szakasz 1440 px-en 1,8, 390 px-en 2,6 képernyő; a legkisebb felirat 13 px; 320 px-en sem lóg ki.
+- **Az élő oldal adatain ellenőrizve** (2026-12-26, a nyilvános fájlokból): másnapi ár 34, fogyasztás 31, termelés 32, határáramlás 28, Eurostat 36 országnál
+  friss. Ez két hibát mutatott meg, mindkettő javítva, teszttel: a kimaradt lekérdezés nem „nincs adat”, és a forgó tömeghez gyűjtött részleges
+  történeti sorok is látszanak. A közzétételben még nem futott; az első éles futás a gyűjtőág élesítésével jön.
+- **Hiba az élő gyűjtőben:** az országadatok lekérése minden alkalommal kifut a 420 másodperces időkeretből (2026-12-25 16:56 és 12-26 04:31 UTC között
+  hatból hatszor, 90–325 kimaradt lekérdezés). Ami a sor végén áll, az marad ki: a külföldi nap- és szél-előrejelzés és a kiegyenlítő ár, rossz esetben a
+  fogyasztás-előrejelzés és a határáramlások egy része is. A táblázat ezt most már kiírja. A javítás a mostani éles gyűjtőt érinti, ezért jóváhagyás kell hozzá.
+- A `/uj/` előnézeten a táblázat helyén „most nem érhető el” áll, amíg a `main` nem számolja ki a `coverage.json` fájlt.

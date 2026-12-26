@@ -48,7 +48,7 @@
 <script>try { var t = localStorage.getItem("gf-theme"); document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }</script>
 </head>
 <body data-section="spa" data-page="adatok.html" data-static>
-<a class="skip" href="#adattar" data-en="Skip to content">Ugrás a tartalomra</a>
+<a class="skip" href="#lefedettseg" data-en="Skip to content">Ugrás a tartalomra</a>
 <header class="site spa-head">
   <div class="gfbar">
     <a class="brand" href="index.html" aria-label="EuroPhase – kezdőlap">
@@ -75,8 +75,13 @@
   <header class="pg-head">
     <p class="pg-eyebrow" data-en="Data">Adatok</p>
     <h1 data-en="Where does it come from, and how accurate is it?">Honnan van, és mennyire pontos?</h1>
-    <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon"><a href="#adattar" data-en="Data archive">Adattár</a><a href="#modszertan" data-en="Methodology">Módszertan</a></nav>
+    <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon"><a href="#lefedettseg" data-en="Coverage">Lefedettség</a><a href="#adattar" data-en="Data archive">Adattár</a><a href="#modszertan" data-en="Methodology">Módszertan</a></nav>
   </header>
+
+  <section id="lefedettseg" class="spa-sec" aria-labelledby="h-lefedettseg">
+    <header class="sec-head"><h2 id="h-lefedettseg" data-en="Coverage">Lefedettség</h2><p class="sec-sub" data-en="What we have for each country, and how fresh it is.">Melyik országról mi van meg, és milyen friss.</p></header>
+    <div id="covHost"><p class="hint" data-en="Loading the coverage table…">A lefedettségi táblázat betöltése…</p></div>
+  </section>
 
   <section id="adattar" class="spa-sec" aria-labelledby="h-adattar">
     <header class="sec-head"><h2 id="h-adattar">Adattár</h2><p class="sec-sub">Időszak, felbontás, összehasonlítás és letöltés.</p></header>
@@ -113,6 +118,7 @@
 <script src="assets/gfplants3.js"></script>
 <script src="assets/gfoutage.js"></script>
 <script src="assets/gfhero.js"></script>
+<script src="assets/gfcoverage.js"></script>
 <script src="assets/gfspa.js"></script>
 <script src="assets/gfreading.js"></script>
 <script src="assets/gfpage.js"></script>
