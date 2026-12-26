@@ -94,5 +94,21 @@ ok("%d erőmű 100 MW-tól" % len(P) in txt and all(f["source"] in txt for f in 
 
 ok(9000 < sum(p["mw"] for p in P if p["c"] == "DE" and p["t"] == "wind_off") < 14000, "a német tengeri szélparkok benne vannak")
 
+# ---- összevetés az Eurostat kapacitásával (kitalált számok)
+def plant(c, t, mw, y=2000, **k):
+    return dict(c=c, t=t, mw=mw, y=y, **k)
+
+
+CAP = {"periods": ["2023", "2024"], "data": {"AA": {"nuclear": [1000, 1000], "wind": [900, 5000], "combustible": [3000, None], "hydro": [400, 400]}, "BB": {"hydro": [4000, 4000], "solar": [10, 100]}}}
+got = {(r[0], r[1]): r[2:] for r in b.differences(
+    [plant("AA", "nuclear", 900), plant("AA", "wind_on", 300), plant("AA", "wind_off", 700, y=2025), plant("AA", "ccgt", 2000), plant("AA", "bio", 900), plant("AA", "ccgt", 400, y=None),
+     plant("AA", "ccgt", 5000, s="starting"), plant("BB", "phs", 1500), plant("BB", "solar", 120, y=None), plant("CC", "nuclear", 440)], CAP)}
+ok(got[("AA", "Atom")] == (.9, 1.0, "2024", "kevesebb a hivatalosnál"), "atom: 10 % eltérés lefelé is jelzés")
+ok(got[("AA", "Szél")] == (.3, 5.0, "2024", ""), "szél: a később indult park nem számít; a kevesebb természetes")
+ok(got[("AA", "Tüzelőanyag")] == (3.3, 3.0, "2023", "több a hivatalosnál"), "az utolsó közölt év számít; az ismeretlen indulási év benne van, a még induló erőmű nincs")
+ok(got[("AA", "Víz")] == (0, .4, "2024", ""), "kis hiányra nincs jelzés")
+ok(got[("BB", "Víz")][3] == "a fele sincs meg" and got[("BB", "Nap")][3] == "", "nagy hiány jelzése; 50 MW alatti többlet nem jelzés")
+ok(got[("CC", "Atom")] == (.44, None, None, "nincs Eurostat-adat"), "ország Eurostat-adat nélkül")
+
 print("%d ellenőrzés, %d hiba" % (n, bad))
 sys.exit(1 if bad else 0)

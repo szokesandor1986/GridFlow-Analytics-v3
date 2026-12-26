@@ -320,7 +320,7 @@ def table(head, rows):
     return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(cell(c) for c in r) + " |" for r in rows] + [""]
 
 
-def report(data, raw, fixes, opened, stat, twins, pairs):
+def report(data, raw, fixes, opened, stat, twins, pairs, notes=()):
     """docs/36-europai-eromulista.md: minden, amit kihagytunk, összevontunk, javítottunk vagy nem tudtunk igazolni."""
     P, T = data["plants"], data["types"]
     gw = defaultdict(Counter)
@@ -337,7 +337,7 @@ def report(data, raw, fixes, opened, stat, twins, pairs):
     out += table(["Lépés", "Tétel (100 MW-tól)"], [[k, v] for k, v in stat.items()] + [["kézi javítás, forrással", len(fixes)]])
     out += ["## Országonként, GW", "", "Csak a legalább 100 MW-os erőművek, ezért a szél, a nap és a kis vízerőművek összege jóval kisebb az országos kapacitásnál.", ""]
     out += table(["Ország", "Db"] + [g[1] for g in GROUPS] + ["Összesen"], [[c, n[c]] + [f1(gw[c][g]) if gw[c][g] else "–" for g, _ in GROUPS] + [f1(sum(gw[c].values()))] for c in sorted(gw)])
-    out += compare(gw)
+    out += compare(P, notes)
     out += ["## Nem folyamatosan termelő erőművek", ""]
     out += table(["Ország", "Erőmű", "MW", "Állapot"], [[p["c"], p["n"], p["mw"], STATE[p["s"]]] for p in P if p.get("s")])
     out += ["## Nem igazolt, nyitott pontok", ""] + table(["Ország", "Mi", "Miért nyitott"], [[o["country"], o["what"], o["why"]] for o in opened])
@@ -355,12 +355,60 @@ def report(data, raw, fixes, opened, stat, twins, pairs):
     return "\n".join(out) + "\n"
 
 
-def compare(gw):
-    """Az Eurostat beépített teljesítményével való összevetés (eurostat-el.json, E06). Amíg az nincs meg, a jelentés ezt mondja ki."""
-    path = os.path.join(ROOT, "eurostat-el.json")
+# Az összevethető csoportok: (kulcs, magyar név, a mi típusaink, az eurostat_el.py sora). A tárolók és a geotermia kimaradnak: ott a két lista mást számol.
+PAIRS = [("nuclear", "Atom", {"nuclear"}, "nuclear"), ("fuel", "Tüzelőanyag", {"lignite", "hard_coal", "oil_shale", "ccgt", "gas", "oil", "bio", "waste"}, "combustible"),
+         ("hydro", "Víz", {"hydro_ror", "hydro_res", "phs"}, "hydro"), ("wind", "Szél", {"wind_on", "wind_off"}, "wind"), ("solar", "Nap", {"solar", "csp"}, "solar")]
+
+
+def differences(plants, cap):
+    """Országonként és csoportonként a lista összege és az Eurostat kapacitása (GW) az utolsó közölt évben: [ország, csoport, lista, Eurostat, év, jelzés].
+    Csak az a tétel számít, amelyik az adott évben már üzemelt. A lista 100 MW-tól indul, ezért a kevesebb a természetes; jelzést az kap, ami
+    több a hivatalosnál, az atomerőműnél bármely irányú 5 % fölötti eltérés, a tüzelőanyagnál és a víznél pedig, ha a hivatalosnak a fele sincs meg."""
+    out = []
+    for c in sorted({p["c"] for p in plants}):
+        rows = cap["data"].get(c, {})
+        for key, name, types, row in PAIRS:
+            values = [(y, v) for y, v in zip(cap["periods"], rows.get(row, [])) if v is not None]
+            year, official = values[-1] if values else (None, None)
+            ours = sum(p["mw"] for p in plants if p["c"] == c and p["t"] in types and p.get("s") != "starting" and (year is None or not p["y"] or p["y"] <= int(year)))
+            if official is None:
+                if ours:
+                    out.append((c, name, ours / 1000, None, None, "nincs Eurostat-adat"))
+                continue
+            gap, flag = ours - official, ""
+            if gap > max(50, .05 * official):
+                flag = "több a hivatalosnál"
+            elif key == "nuclear" and -gap > max(50, .05 * official):
+                flag = "kevesebb a hivatalosnál"
+            elif key in ("fuel", "hydro") and official > 1000 and ours < .5 * official:
+                flag = "a fele sincs meg"
+            out.append((c, name, ours / 1000, official / 1000, year, flag))
+    return out
+
+
+def compare(plants, notes):
+    """A jelentés része. Bemenet: data-src/eurostat-kapacitas.json, az eurostat_el.py kapacitáskészletének rögzített példánya."""
+    head = ["## Összevetés az Eurostattal", ""]
+    path = os.path.join(ROOT, "data-src", "eurostat-kapacitas.json")
     if not os.path.exists(path):
-        return ["## Összevetés az Eurostattal", "", "**Még nem készült el:** az Eurostat kapacitásadata (E06) kell hozzá.", ""]
-    raise NotImplementedError("Az összevetés az E06 adatfájljával együtt készül.")
+        return head + ["**Még nem készült el:** az Eurostat kapacitásadata (E06) kell hozzá.", ""]
+    cap = json.load(open(path, encoding="utf-8"))
+    rows, f = differences(plants, cap), lambda x: "–" if x is None else ("%.1f" % x).replace(".", ",")
+    known = {(n["country"], n["group"]): n["why"] for n in notes}
+    odd = [r for r in rows if r[5] and r[3] is not None]
+    lost = {(r[0], r[1]) for r in odd} ^ set(known)
+    if lost - {(r[0], r[1]) for r in odd}:
+        raise SystemExit("A plants-eu-fixes.json olyan eltérést magyaráz, amelyik már nincs: %s" % sorted(lost))
+    by = defaultdict(dict)
+    for r in rows:
+        by[r[0]][r[1]] = r
+    out = head + ["Forrás: Eurostat [%s](%s), nettó beépített teljesítmény, letöltve %s. A cella: a mi listánk / az Eurostat, GW. A mi listánk csak a 100 MW-os és nagyobb" % (cap["dataset"], cap["link"], cap["retrieved"]),
+                  "erőműveket tartalmazza, ezért a szél, a nap és a kis vízerőművek összege jóval kisebb. Csak az számít, ami az Eurostat évében már üzemelt.", ""]
+    names = [p[1] for p in PAIRS]
+    out += table(["Ország", "Év"] + names, [[c, max((r[4] for r in g.values() if r[4]), default="–")] + ["%s / %s" % (f(g[n][2]), f(g[n][3])) if n in g else "–" for n in names] for c, g in sorted(by.items())])
+    out += ["### Eltérések", "", "Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % fölötti eltérése, és ahol a hivatalosnak a fele sincs meg.", ""]
+    out += table(["Ország", "Csoport", "Lista, GW", "Eurostat, GW", "Jelzés", "Ok"], [[r[0], r[1], f(r[2]), f(r[3]), r[5], known.get((r[0], r[1]), "nem tisztázott")] for r in odd])
+    return out
 
 
 def main(argv):
@@ -381,7 +429,7 @@ def main(argv):
     with open(out, "w", encoding="utf-8") as f:
         f.write(text)
     with open(os.path.join(ROOT, "docs", "36-europai-eromulista.md"), "w", encoding="utf-8") as f:
-        f.write(report(data, rawrows, fixes, FX["open"], stat, twins, pairs))
+        f.write(report(data, rawrows, fixes, FX["open"], stat, twins, pairs, FX.get("eurostat", [])))
     print(len(data["plants"]), "erőmű,", len(text) // 1024, "kB;", dict(stat), "javítás:", len(used), "közeli pár:", len(pairs))
     return 0
 
