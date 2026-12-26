@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright                              # n
 
 EU, HU = (json.load(open(os.path.join(ROOT, f), encoding="utf-8")) for f in ("plants-eu.json", "plants3.json"))
 EU["plants"] = [x for x in EU["plants"] if x["lat"] is not None]             # az ismeretlen helyűeket a térkép alatti megjegyzés számolja meg
-TECHS = ("nuclear", "reactors", "ccgt", "ocgt", "coal", "chp", "hydro", "hydrores", "phs", "wind", "offshore", "solar", "csp", "battery", "caes", "hvdc", "sub")
+TECHS = ("nuclear", "reactors", "ccgt", "ocgt", "coal", "wte", "chp", "hydro", "hydrores", "phs", "wind", "offshore", "solar", "csp", "battery", "caes", "hvdc", "sub")
 FAIL, COUNT = [], 0
 
 
@@ -193,7 +193,7 @@ def catalogue(browser, base):
     p.locator("#emCat").scroll_into_view_if_needed(); p.wait_for_function("document.querySelectorAll('#emCat .pic svg').length === 12", timeout=20000)
     ok(p.eval_on_selector_all("#emCat a", "a=>a.map(x=>x.dataset.tech)") == list(TECHS), "minden technológia kártyával és rajzzal"); ok("két hálózatot köt össze" in p.locator('#emCat [data-tech="hvdc"]').inner_text(), "az egyenáramú összeköttetés kártyája nem erőműként szól")
     ok(p.locator("#emCat [tabindex]").count() == 0, "a kártya rajzán nincs külön billentyűzet-állomás")
-    rest = p.locator("#emRest [data-type]").count(); have = {x["t"] for x in EU["plants"]} | {"bio", "geo", "gas"}; ok(rest == len(have - {"nuclear", "ccgt", "hydro_ror", "hydro_res", "phs", "wind_on", "wind_off", "solar", "csp", "battery", "caes", "hard_coal", "lignite"}), "a rajz nélküli típusok is fel vannak sorolva (%d)" % rest)
+    rest = p.locator("#emRest [data-type]").count(); have = {x["t"] for x in EU["plants"]} | {"bio", "geo", "gas"}; ok(rest == len(have - {"nuclear", "ccgt", "hydro_ror", "hydro_res", "phs", "wind_on", "wind_off", "solar", "csp", "battery", "caes", "hard_coal", "lignite", "waste"}), "a rajz nélküli típusok is fel vannak sorolva (%d)" % rest)
     p.locator('#emCat [data-tech="hydro"]').click(); p.wait_for_url("**/technologia.html?t=hydro*"); ok("demo" in p.url, "a kártya a technológiaoldalra visz, a mód megmarad")
     t.close("katalógus")
 
@@ -206,12 +206,12 @@ def tech_page(browser, base):
         p.locator('#tcNav [data-tech="%s"]' % x).click(); p.wait_for_selector("#tcPic svg")
         ok("t=" + x in p.url and p.locator('#tcNav [aria-pressed="true"]').get_attribute("data-tech") == x and p.evaluate("document.activeElement.dataset.tech") == x, x + ": gombbal váltható, a cím követi, a fókusz marad")
         h1 = p.locator("h1").inner_text(); titles.add((h1, p.title())); ok(h1.endswith("?"), x + ": a cím kérdés: " + h1)
-        ok(p.locator("#tcNums .eu-num").count() == 3 and ("Két létező összeköttetés közölt adata" if x == "hvdc" else "Az Andasol 1 közölt adatai" if x == "csp" else "Az Európai Unió 2024-es, közölt adatai" if x == "chp" else "Két létező erőmű közölt adatai" if x == "coal" else "Közölt adatok; a példagép a litéri" if x == "ocgt" else "Közölt adatok; a hatásfok ezekből számolva" if x in ("hydrores", "reactors") else "Jellemző értékek") in p.locator("#tcTyp").inner_text(), x + ": három jellemző szám, megjelölve")
+        ok(p.locator("#tcNums .eu-num").count() == 3 and ("Két létező összeköttetés közölt adata" if x == "hvdc" else "Az Andasol 1 közölt adatai" if x == "csp" else "Az Európai Unió 2024-es, közölt adatai" if x == "chp" else "Két létező erőmű közölt adatai" if x == "coal" else "Közölt európai adatok" if x == "wte" else "Közölt adatok; a példagép a litéri" if x == "ocgt" else "Közölt adatok; a hatásfok ezekből számolva" if x in ("hydrores", "reactors") else "Jellemző értékek") in p.locator("#tcTyp").inner_text(), x + ": három jellemző szám, megjelölve")
         ok(p.locator("#engHost .gf-eng-view button").count() == 3 and p.locator('#engHost [data-view="tour"]').get_attribute("aria-pressed") == "true", x + ": végigvezetett nézet az első")
         ok(p.locator("#tcPro li").count() == 3 == p.locator("#tcCon li").count(), x + ": előnyök és korlátok")
         ok(p.locator("#hol").is_visible() == (x != "sub") and p.locator("#termeles").is_visible() == (x != "sub"), x + ": térkép és termelés csak erőműnél és tárolónál")
         if x != "sub":
-            p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); one = x == "caes"; ok(p.locator("#tcTop li").count() == (1 if one else 7 if x == "reactors" else 10) and ("MW" if one else "TWh" if x == "chp" else "GW") in p.locator("#tcCount").inner_text(), x + (": az egyetlen ilyen erőmű" if one else ": mind a hét ilyen erőmű" if x == "reactors" else ": a tíz legnagyobb"))
+            p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); one = x == "caes"; ok(p.locator("#tcTop li").count() == (1 if one else 7 if x in ("reactors", "wte") else 10) and ("MW" if one or x == "wte" else "TWh" if x == "chp" else "GW") in p.locator("#tcCount").inner_text(), x + (": az egyetlen ilyen erőmű" if one else ": mind a hét ilyen erőmű" if x in ("reactors", "wte") else ": a tíz legnagyobb"))
             if x == "offshore":   # az állapot szó szerint a listáé: ami még épül vagy indul, arra nem írjuk, hogy „nem üzemel”
                 rows = p.locator("#tcTop").inner_text(); ok("üzembe helyezés alatt" in rows and "nem üzemel" not in rows, "tengeri szél: az induló szélpark állapota pontos")
         ok(p.locator("#napkoveto").is_visible() == (x == "solar"), x + ": a napkövető rész csak a naperőműnél látszik")
@@ -232,6 +232,9 @@ def tech_page(browser, base):
         if x == "coal":   # két típuskód egy térképen: a bontás a térkép alatt olvasható
             see = p.locator("#tcSee").inner_text(); ok("Kőszéntüzelésű" in see and "Lignittüzelésű" in see and "GW" in see, x + ": a kőszén és a lignit külön összege")
             p.wait_for_selector("#tcNow .hint:has-text('ENTSO-E')"); ok("tőzeg" in p.locator("#tcNow").inner_text(), x + ": a mostani termelés csoportja megnevezve")
+        if x == "wte":   # a listán csak a nagy művek vannak: a lap megmondja, hogy a budapesti kisebb, és hogy a hulladékról külön nincs termelési adat
+            ok("budapesti" in p.locator("#hol").inner_text() and "Edmonton" not in p.locator("#tcTop").inner_text(), x + ": a lista határa kimondva, a még épülő mű nem számít bele")
+            p.wait_for_selector("#tcNow .hint:has-text('ENTSO-E')"); ok("Biomassza, biogáz és hulladék együtt" in p.locator("#tcNow").inner_text(), x + ": a mostani termelés csoportja megnevezve")
         if x == "chp":   # országonkénti éves adat: a kör országot jelent, a választott ország gépfajtánként is olvasható
             ok("286 TWh" in p.locator("#tcCount").inner_text().replace("\u00a0", " ") and p.locator("#tcTop li").first.inner_text().startswith("Németország") and "gázmotor" in p.locator("#tcSee").inner_text(), x + ": uniós összeg, Németország az első, bontás gépfajtánként")
             p.locator('#tcTop [data-id="chp-PL"]').click(); ok("Lengyelország" in p.locator("#tcSel").inner_text() and "TWh hő" in p.locator("#tcSel").inner_text().replace("\u00a0", " ") and "gőzelvételes" in p.locator("#tcSel").inner_text(), x + ": a kiválasztott ország adatai olvashatók")
@@ -247,7 +250,7 @@ def tech_page(browser, base):
         elif x != "sub":
             ok(p.locator(".tc-bars li").count() == 10 and p.locator("#tcWhen .gq-measured").count() == 1 and "ENTSO-E" in p.locator("#tcNow").inner_text(), x + ": országonkénti termelés, mértként jelölve")
     ok(p.locator("#tarozo").is_hidden(), "a lélegző tározó csak a szivattyús tározó oldalán látszik")
-    ok(len(titles) == len(TECHS) == 17, "minden technológiának saját címe van")
+    ok(len(titles) == len(TECHS) == 18, "minden technológiának saját címe van")
     p.go_back(); p.wait_for_function("document.querySelector('#tcNav [aria-pressed=true]').dataset.tech === 'hvdc'"); ok("t=hvdc" in p.url, "a Vissza gomb az előző technológiára visz")
     # mozgás: gombbal megállítható, és a képernyőn kívül magától áll
     ok("gfiso-playing" in p.locator("#tcPic").get_attribute("class"), "a felső rajz mozog"); p.locator("#tcRun").click(); ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class"), "és megállítható"); p.locator("#tcRun").click()

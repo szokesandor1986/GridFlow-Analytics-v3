@@ -10,8 +10,8 @@ from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors"]
-ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "chp", "hydro", "hydrores", "phs", "wind", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp"]
+WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors", "wte"]
+ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "wte", "chp", "hydro", "hydrores", "phs", "wind", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp"]
 ACC = "áéíóöőúüű"
 
 
@@ -110,6 +110,10 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     no_overflow(page, tech + " magyar")
     box = tr.bounding_box()
     assert box["x"] >= -1 and box["x"] + box["width"] <= width + 1, (tech, "a kártya kilóg", box)
+    slider = eng.locator(".tr-ctl input")
+    if slider.count():
+        outer, inner = eng.locator(".tr-ctl").bounding_box(), slider.bounding_box()
+        assert inner["x"] >= outer["x"] and inner["x"] + inner["width"] <= outer["x"] + outer["width"], (tech, "a csúszka kilóg a keretéből", outer, inner)
     # nézetváltás és nyelv: az állapot megmarad, angolul nincs magyar maradék
     tr.locator(".tr-dot").nth(2).click()
     eng.locator('button[data-view="iso"]').click()

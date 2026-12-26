@@ -128,9 +128,11 @@
   {"id": "424", "name": "Jose Maria Oriol", "do": "set", "set": {"name": "José María de Oriol"}, "why": "A forrás gépies neve helyett az erőmű ismert neve (Alcántara); más adat nem változik.", "source": "https://www.iberdrola.com/about-us/power/hydroelectric-energy/hydroelectric-power-plant-alcantara"},
   {"id": "20612", "name": "Millbrook", "do": "set", "set": {"s": "starting"}, "why": "A nyílt ciklusú gázturbina kész, de a hálózati csatlakozás késése miatt a Drax 2026. júliusi beszámolója szerint az üzembe helyezése csúszik. Újabb közlést 2026 decemberében nem találtunk.", "source": "https://www.drax.com/what-we-do/open-cycle-gas-turbines-ocgts/"},
   {"id": "22727", "name": "Progress", "do": "set", "set": {"s": "starting"}, "why": "A nyílt ciklusú gázturbina kész, de a hálózati csatlakozás késése miatt a Drax 2026. júliusi beszámolója szerint az üzembe helyezése csúszik. Újabb közlést 2026 decemberében nem találtunk.", "source": "https://www.drax.com/what-we-do/open-cycle-gas-turbines-ocgts/"},
+  {"id": "4302", "name": "Edmonton Ecopark", "do": "drop", "why": "A 125 MW-ból 55 MW működik, a másik 70 MW még épül (2027-re tervezik); a működő rész a 100 MW-os határ alatt van.", "source": "https://www.gem.wiki/Edmonton_Ecopark_power_station"},
   {"id": "20759", "name": "Moneypoint", "do": "set", "set": {"s": "reserve"}, "why": "2025 júniusa óta olajtüzelésű, piacon kívüli tartalék, 2029-ig.", "source": "https://www.rte.ie/news/2025/0620/1519429-moneypoint-co-clare"}
  ],
  "open": [
+  {"country": "DE", "what": "Stuttgart-Münster (179 MW)", "why": "A telepen a hulladékot és a földgázt külön blokkok égetik; a hulladékos rész külön teljesítményét nem találtuk meg."},
   {"country": "DE", "what": "Rheinhafen, Marbach, Walsum 10, Gersteinwerk", "why": "Egyes blokkok hálózati tartalékban lehetnek; a piaci és a tartalék rész nincs szétválasztva."},
   {"country": "DE", "what": "Heizkraftwerk Berlin-Mitte és „Gud Sud” (237 MW)", "why": "Ugyanazon a ponton állnak; nem tudtuk eldönteni, hogy külön egység-e."},
   {"country": "PL", "what": "Rybnik, Jaworzno, Skawina", "why": "A 2026 végi blokkállapotot nem tudtuk igazolni; a rybniki 888 MW számított érték."},
