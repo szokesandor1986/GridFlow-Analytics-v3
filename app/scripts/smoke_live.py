@@ -93,7 +93,7 @@ def check_browser(base, docs, fail, shots):
             page.on("console", lambda m: errors.append(m.text[:200]) if m.type == "error" else None)
             page.on("pageerror", lambda e: errors.append(str(e)[:200]))
             page.on("response", lambda r: missing.append(r.url) if r.status >= 400 else None)
-            page.goto(f"{base}{name}?lang={lang}", wait_until="load", timeout=120000)
+            page.goto(f"{base}{'en/' if lang == 'en' else ''}{name}", wait_until="load", timeout=120000)
             page.wait_for_timeout(5000)
             text = page.evaluate("() => document.body.innerText")
             over = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")

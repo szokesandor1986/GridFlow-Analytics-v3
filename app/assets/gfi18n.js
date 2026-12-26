@@ -1712,6 +1712,10 @@
     "Korlátozó elemek": "Limiting elements",
     "Korreláció": "Correlation",
     "Kulcs nélkül elérhető. Napi adat.": "Available without a key. Daily data.",
+    "Kulcs nélkül elérhető, forrásjelöléssel felhasználható. Havi adat, kb. két hónap késéssel; a friss hónapok előzetesek.": "Available without a key; reuse is allowed with attribution. Monthly data, about two months behind; recent months are preliminary.",
+    "havi magyar földgázmérleg: termelés, behozatal, kivitel, tárolói változás, felhasználás": "monthly Hungarian natural gas balance: production, imports, exports, storage change, consumption",
+    "Erőmű": "Power plant",
+    "– szintetikus, nem valós mérés. Az Aszály és talaj oldal kinézetének előnézete: kitalált állomások és értékek, nem valós mérés.": "– synthetic, not a real measurement. Layout preview of the Drought and soil page: invented stations and values.",
     "Kémény – Hőhasznosító kazán (HRSG)": "Stack – Heat recovery steam generator (HRSG)",
     "Késő forrásadat.": "Late source data.",
     "Külső források elérhetősége.": "Availability of external sources.",
@@ -1865,7 +1869,6 @@
     "Visszatöltés.": "Backfill.",
     "Vizuális nyelv": "Visual language",
     "VÍZERŐMŰ | HIDRAULIKUS METSZET ÉS SZINKRONGENERÁTOR": "HYDROPOWER PLANT | HYDRAULIC SECTION AND SYNCHRONOUS GENERATOR",
-    "Váltás magyar nyelvre": "Switch to Hungarian",
     "Végleges és előzetes: az ENTSO-E adat revíziós állapota": "Final and provisional: revision status of the ENTSO-E data",
     "Víz (kondenzátum, tápvíz)": "Water (condensate, feedwater)",
     "Vízenergia – termelés és beépített teljesítmény, MW (MW)": "Hydro – generation and installed capacity, MW (MW)",
@@ -2104,6 +2107,8 @@
     "A nettó import a fogyasztáshoz viszonyítva, az évszakos mintázat, az import származása és az árkülönbségek a szomszédos piacokkal.": "Net imports relative to consumption, the seasonal pattern, where imports come from and the price differences with neighbouring markets.",
     "A napelemes és szélerőművi termelés aránya a fogyasztáshoz képest, a legmagasabb inverteres arány egy-egy órában, a két forrás évszakos és időjárási kiegészítése, és a kapcsolat a becsült forgó tömeggel.": "Solar and wind generation relative to consumption, the highest inverter-based share in a single hour, the seasonal and weather complementarity of the two sources, and the link with estimated rotating mass.",
     "Elemzés · Nap és szél": "Analysis · Solar and wind",
+    "Elemzés · Import": "Analysis · Imports",
+    "Elemzés · Termelési mix": "Analysis · Generation mix",
     "Elemzés · Napenergia és árak": "Analysis · Solar energy and prices",
     "Hogyan nő a naperőművi termelés, mi történik a maradék terheléssel és az esti felfutással, és hogyan követi mindezt a HUPX day-ahead ár, a negatív árú órák és a határkeresztező import.": "How solar generation grows, what happens to residual load and the evening ramp, and how the HUPX day-ahead price, negative-price hours and cross-border imports follow.",
     "Az atom-, nap-, szél-, gáz-, szén- és egyéb termelés havi GWh-ban és részarányban, a fordulópontokkal. A 2026-os év csak a lezárt hónapokat tartalmazza.": "Nuclear, solar, wind, gas, coal and other generation in monthly GWh and as shares, with the turning points. 2026 includes closed months only.",
@@ -2543,6 +2548,7 @@
   const q = new URL(location.href).searchParams.get("lang");
   let lang = "hu";
   if (q === "en" || q === "hu") lang = q;
+  else if (window.GF?.address?.("en")) lang = window.GF.lang(); // főoldal: az /en/ cím nyelve dönt, a gyökérben a tárolt választás
   else {
     try {
       lang = localStorage.getItem("gf-lang") === "en" ? "en" : "hu";
@@ -2716,7 +2722,7 @@
     [new RegExp("^a (" + NUM + ") MW beépített teljesítményhez$"), "for the $1 MW installed capacity"],
     [/^Nem közölt határ az egész időszakban: (.+)\. A nettó import ezek nélkül számított\.$/, (m, l) => "Border not reported during the whole period: " + l.split(", ").map(cn).join(", ") + ". Net import is calculated without them."],
     [/^Nincs elég adat a mixhez: (.+)\. Ahol egy csoportot a zóna nem jelent, ott a részaránya nem szerepel \(nem nulla\)\.$/, "Not enough data for the mix: $1. Where a zone does not report a group, its share is not shown (not zero)."],
-    [/^Nem közölt adat: (.+)\.$/, (m, l) => "Not reported: " + l.replace(/hálózati kiesés/g, "network outage").replace(/szabályozási energia/g, "balancing energy").replace(/menetrend/g, "schedule")],
+    [/^Nem közölt adat: (.+)\.$/, (m, l) => "Not reported: " + l.replace(/hálózati kiesés/g, "network outage").replace(/szabályozási energia/g, "balancing energy").replace(/menetrend/g, "schedule").replace(/(^|, )ár /g, "$1price ")],
     [new RegExp("^a HUPX REMIT-közlései szerint, (\\d+) közlés; az ENTSO-E (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), (m, n, mw) => "according to HUPX REMIT notices, " + count(n, "notice") + "; ENTSO-E reports " + mw + " MW (partly the same, so they are not added together)"],
     [new RegExp("^az ENTSO-E közlései szerint, (\\d+) közlés; a HUPX (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), (m, n, mw) => "according to ENTSO-E notices, " + count(n, "notice") + "; HUPX reports " + mw + " MW (partly the same, so they are not added together)"],
     [/^az ENTSO-E közlései szerint, (\d+) közlés$/, (m, n) => "according to ENTSO-E notices, " + count(n, "notice")],
@@ -3042,6 +3048,56 @@
     "Forrás: Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API":
       "Source: General Directorate of Water Management (OVF) – Operational Water Scarcity Assessment and Forecasting System, Drought Monitoring API",
     "nem az OVF eredeti adatai": "not OVF's original data",
+    // E29: a lapok álló feliratai (scripts/pages/en.json); egyezésüket a tests/test_angol_cimek.js nézi
+    "A határáramlások betöltése…": "Loading cross-border flows…",
+    "A kiegyenlítő energia adatainak betöltése…": "Loading balancing energy data…",
+    "A magyarázat betöltése…": "Loading the explanation…",
+    "A részletes gázadatok betöltése…": "Loading detailed gas data…",
+    "A részletes rendszerállapot betöltése…": "Loading the detailed system state…",
+    "Az aszályadatok betöltése…": "Loading drought data…",
+    "Az energiamérleg betöltése…": "Loading the energy balance…",
+    "Az időjárás és a mért termelés betöltése…": "Loading weather and measured generation…",
+    "Az országok összehasonlítása betöltődik…": "Loading the country comparison…",
+    "Európai nézetek": "European views",
+    "Ezen az oldalon": "On this page",
+    "Forgó tömeg: nézetek": "Rotating mass: views",
+    "Földgáz-nézetek": "Natural gas views",
+    "Főmenü": "Main menu",
+    "Időjárási nézetek": "Weather views",
+    "Kiegyenlítő energia: nézetek": "Balancing energy: views",
+    "Magyarország erőművei": "Power plants in Hungary",
+    "Melyik térkép": "Which map",
+    "Ország keresése": "Search for a country",
+    "Országok: almenü": "Countries: submenu",
+    "Piac és hálózat: almenü": "Market and grid: submenu",
+    "Térképréteg": "Map layer",
+    "Ugrás a kiesésekhez": "Go to outages",
+    "A nap 24 órájának lejátszása": "Play the 24 hours of the day",
+    "Az adatok betöltése…": "Loading data…",
+    "Az elmúlt 24 óra lejátszása": "Play the last 24 hours",
+    "Egész Európa": "All of Europe",
+    "Energiahordozó": "Energy source",
+    "Erőműtípus": "Plant type",
+    "Erőművek 100 MW-tól": "Power plants from 100 MW",
+    "Melyik nap": "Which day",
+    "Másik ország": "Another country",
+    "Másik ország keresése": "Search for another country",
+    "Tovább": "Read on",
+    "Árzónák": "Bidding zones",
+    "Óra": "Hour",
+    "Óránkénti adatok": "Hourly data",
+    "Importfüggőség": "Import dependence",
+    "Napenergia részaránya": "Share of solar",
+    "Napenergia és esti rámpa": "Solar and the evening ramp",
+    "Negatív HUPX-árak": "Negative HUPX prices",
+    "Szomszédos zónák árai": "Prices in neighbouring zones",
+    "Termelési mix átalakulása": "Changing generation mix",
+    "Megújulók és szabályozás": "Renewables and balancing",
+    "Kiesések és importigény": "Outages and import needs",
+    "Szezonális trendek": "Seasonal trends",
+    "Részletek: termelési mix és havi alakulás": "Details: generation mix and monthly change",
+    "két ábra": "two charts",
+    "A rendszerállapot nézetei": "Views of the system status",
   };
   const countryList = (text) => text.split(", ").map((part) => auditCountry(part)).join(", ");
   patterns.push(
@@ -3049,7 +3105,8 @@
     [/^24 órás átlag: (.+?) % \((.+?) MW\) · rendelkezésre álló: (.+?) MW, nincs bejelentett kiesés ·$/, "24-hour average: $1 % ($2 MW) · available: $3 MW, no reported outage ·"],
     [/^24 órás átlag: (.+?) % \((.+?) MW\) · rendelkezésre álló: (.+?) MW \(bejelentett kiesés: (.+?) MW\)( ·)?$/, "24-hour average: $1 % ($2 MW) · available: $3 MW (reported outage: $4 MW)$5"],
     [/^⚠ meghaladja a beépített teljesítményt: a két ENTSO-E adat lefedettsége eltér$/, "⚠ exceeds installed capacity: the coverage of the two ENTSO-E datasets differs"],
-    [/^Adatminőség: (\d+) lekérdezés nem adott adatot, (\d+) hiba$/, "Data quality: $1 queries returned no data, $2 errors"],
+    [/^Adatminőség: (?:(\d+) lekérdezés nem|minden lekérdezés) adott adatot(?:, (\d+) hiba)?$/,
+      (m, none, err) => "Data quality: " + (none ? none + (none === "1" ? " query" : " queries") + " returned no data" : "every query returned data") + (err ? ", " + err + (err === "1" ? " error" : " errors") : "")],
     [/^Időszak: Legutóbbi 12 lezárt hónap \((.+)\)\. Az oszlopok csökkenő sorrendben állnak, Magyarország külön színnel\.$/,
       (m, range) => "Period: last 12 closed months (" + range.replace(/(\d{4})\. ([a-zá]+\.)/g, (x, y, mo) => (MONTHS_SHORT[mo] ? MONTHS_SHORT[mo] + " " + y : x)) + "). Columns are in descending order; Hungary has its own colour."],
     [/^(?:Franciaország|Németország–Luxemburg|Németország|Ausztria|Szlovákia)(?:, [^,]{3,40}){2,}$/, (m) => countryList(m)],
@@ -3111,6 +3168,45 @@
       attrs.set(el, a);
     }
   }
+  // Az angol cím lapja (/en/, scripts/build_pages.py) már a HTML-ben angol. A magyar eredeti a data-orig jelölésben utazik
+  // ([hely, angol, magyar] hármasok; hely: "" = szöveg, különben az attribútum neve), így oda-vissza ugyanúgy váltható.
+  // A saját szkriptjükre váró dobozok ([data-i18n-ignore]) helykitöltő szövegét a translate() kihagyja: ezeket az apply() írja át.
+  const waiting = [];
+  function adopt() {
+    for (const el of document.querySelectorAll?.("[data-orig]") || []) {
+      const a = attrs.get(el) || {};
+      for (const [at, enText, huText] of JSON.parse(el.getAttribute("data-orig"))) {
+        if (at) {
+          if (el.getAttribute(at) === enText) a[at] = { raw: huText, last: enText };
+          continue;
+        }
+        const node = [...el.childNodes].find((n) => n.nodeType === 3 && !originals.has(n) && n.nodeValue.trim() === enText);
+        if (!node) continue;
+        originals.set(node, { raw: node.nodeValue.replace(enText, () => huText), last: node.nodeValue });
+        if (el.closest("[data-i18n-ignore]")) waiting.push([node, enText, huText]);
+      }
+      attrs.set(el, a);
+      el.removeAttribute("data-orig");
+    }
+  }
+  // A cím mindig a látható nyelvé: főoldalon a könyvtár jelzi (/piac.html, /en/piac.html), máshol a ?lang= rész.
+  function address(always) {
+    try {
+      let to = window.GF?.address?.(lang);
+      if (!to) {
+        if (!always) return;
+        to = new URL(location.href);
+        to.searchParams.set("lang", lang);
+      }
+      if (String(to) !== location.href) {
+        // A böngésző a lapfül ikonját az új címhez képest keresi újra: előbb teljes címet kap, különben az /en/ alatt nem létezne.
+        for (const el of document.querySelectorAll?.('link[rel~="icon"],link[rel="apple-touch-icon"]') || []) el.setAttribute("href", el.href);
+        history.replaceState(history.state, "", to);
+      }
+      // A kért magyar (?lang=hu) a főoldalak címéből kikerül: ha az angol volt megjegyezve, a kérés írja felül, különben az újratöltés angolra váltana.
+      if (!always && lang === "hu" && localStorage.getItem("gf-lang") === "en") localStorage.setItem("gf-lang", "hu");
+    } catch (e) {}
+  }
   function apply() {
     document.documentElement.lang = lang;
     // A többoldalas váz oldalainak saját kétnyelvű címe van (data-title-en); az önálló elemzésoldalak a magyar címüket tartják meg.
@@ -3121,6 +3217,10 @@
     }
     window.GF?.texts?.(document, lang);
     translate(document.body);
+    for (const [node, enText, huText] of waiting) {
+      const [from, to] = lang === "en" ? [huText, enText] : [enText, huText];
+      if (node.nodeValue.trim() === from) node.nodeValue = node.nodeValue.replace(from, () => to);
+    }
     const b = document.getElementById("gfLangBtn");
     if (b) {
       b.textContent = lang === "hu" ? "EN" : "HU";
@@ -3128,6 +3228,7 @@
         "aria-label",
         lang === "hu" ? "Switch to English (partial translation)" : "Váltás magyar nyelvre",
       );
+      b.lang = lang === "hu" ? "en" : "hu"; // a felirat a másik nyelven szól: a képernyőolvasó is azon olvassa
     }
     const note = document.getElementById("gfLangNote");
     if (note) note.hidden = lang !== "en";
@@ -3140,11 +3241,7 @@
     try {
       localStorage.setItem("gf-lang", lang);
     } catch (e) {}
-    try {
-      const u = new URL(location.href);
-      u.searchParams.set("lang", lang);
-      history.replaceState(history.state, "", u);
-    } catch (e) {}
+    address(true);
     apply();
     document.dispatchEvent(new CustomEvent("gf-language", { detail: { lang } }));
   }
@@ -3163,6 +3260,8 @@
     const b = document.getElementById("gfLangBtn");
     if (!b) return;
     b.addEventListener("click", () => set(lang === "hu" ? "en" : "hu"));
+    adopt();
+    address(false);
     apply();
     // Angol induláskor a halasztott nyelvi szkript előtt elkészült részek (gyors adat, lassú szkript) magyarul állnak:
     // ugyanaz az esemény szól nekik, mint a kézi nyelvváltáskor. Magyar induláskor nincs teendő.

@@ -604,7 +604,7 @@
     }
     // a nap technológiája: a rajz szkriptjei csak akkor töltődnek, ha a kártya közel van a képernyőhöz
     const T0 = TECH[Math.floor(Date.now() / 864e5) % TECH.length]; let near = false;
-    const script = (src) => new Promise((res, rej) => { const s = doc.createElement("script"); s.src = "assets/" + src; s.async = false; s.onload = res; s.onerror = rej; doc.head.append(s); });
+    const script = (src) => new Promise((res, rej) => { const s = doc.createElement("script"); s.src = root.GF.at("assets/" + src); s.async = false; s.onload = res; s.onerror = rej; doc.head.append(s); });
     function tech() {
       const G = root[T0.g], pic = G ? '<svg viewBox="' + G.viewBox() + '" aria-hidden="true" focusable="false">' + G.scene(false) + "</svg>" : "";
       $("euTech").setAttribute("href", root.GF.carry("technologia.html?t=" + T0.id, root.location.search));

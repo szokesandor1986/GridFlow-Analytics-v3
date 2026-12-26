@@ -86,7 +86,7 @@ names = Counter((p["c"], p["n"], p["t"], p["mw"], p["lat"], p["lon"]) for p in P
 ok(max(names.values()) == 1, "nincs teljesen azonos tétel: %s" % [k for k, v in names.items() if v > 1][:3])
 get = {p["n"]: p for p in P}
 ok(get["Neurath"]["mw"] == 2120 and get["Prunéřov II"]["mw"] == 750, "a bezárt blokkok teljesítménye nincs benne")
-ok(get["Eesti"]["t"] == "oil_shale" and get["Kosovo A és B"]["mw"] == 1288, "a hiányzó észt és koszovói erőművek benne vannak")
+ok(get["Eesti"]["t"] == "oil_shale" and get["Kosovo A + B"]["mw"] == 1288, "a hiányzó észt és koszovói erőművek benne vannak")
 ok(get["Dogger Bank"]["s"] == "starting" and "Inch Cape Wind Farm" not in get and "Hordavind Wind Farm" not in get, "ami csak részben üzemel, jelölve van; ami még nem termel, nincs benne")
 ok(not [p["n"] for p in P if "Oblast" in p["n"]], "megyei összesítő nincs erőműként")
 txt = open(os.path.join(ROOT, "docs", "36-europai-eromulista.md"), encoding="utf-8").read()

@@ -782,16 +782,17 @@ ul.lim li{margin:3px 0}
   }
 
   async function renderZones() {
-    const body = $("zoneBody"), tok = token, mc = $("zoneMonths"); mc.innerHTML = "";
+    const body = $("zoneBody"), tok = token, mc = $("zoneMonths");
     const members = GFHist.zones().filter((z) => !(GFHist.catalog().zones[z] || {}).area && GFHist.avail(z, "inertia") && (S.area === "NORD") === NORD_Z.includes(z));
-    if (!members.length) { body.innerHTML = '<div class="nodata">' + tr("Nincs zónánkénti adat.", "No data by zone.") + '</div>'; return; }
+    if (!members.length) { mc.innerHTML = ""; body.innerHTML = '<div class="nodata">' + tr("Nincs zónánkénti adat.", "No data by zone.") + '</div>'; return; }
     try {
       const tiers = await Promise.all(members.map((z) => GFHist.tier(z, "inertia", "m").then((t) => [z, t], () => [z, null])));
       if (tok !== token) return;
       const withData = (k) => tiers.some(([, t]) => { const i = t ? t.keys.indexOf(k) : -1; return i >= 0 && t.series.total && typeof t.series.total.avg[i] === "number"; });
       const keys = Array.from(new Set([].concat.apply([], tiers.filter((x) => x[1]).map((x) => x[1].keys)))).sort().filter(withData).slice(-18);
-      if (!keys.length) { body.innerHTML = '<div class="nodata">' + tr("Egyik zónának sincs érvényes havi értéke.", "No valid monthly values for these zones.") + '</div>'; return; }
+      if (!keys.length) { mc.innerHTML = ""; body.innerHTML = '<div class="nodata">' + tr("Egyik zónának sincs érvényes havi értéke.", "No valid monthly values for these zones.") + '</div>'; return; }
       if (!S.zmonth || !keys.includes(S.zmonth)) S.zmonth = keys[keys.length - 1];
+      mc.innerHTML = "";   // csak itt: két egyszerre futó rajzolás (pl. nyelvváltás betöltés közben) különben kétszer tenné ki a gombokat
       keys.slice().reverse().forEach((k) => chip(mc, GFHist.label("m", k), S.zmonth === k, () => { S.zmonth = k; renderZones(); }));
       const rows = tiers.map(([z, t]) => { const i = t ? t.keys.indexOf(S.zmonth) : -1, s = i >= 0 && t.series.total ? t.series.total.avg[i] : null; return { code: z, name: zname(z), v: typeof s === "number" ? s : null }; });
       const zr = GI.zoneRows(rows), mx = zr.rows.length ? zr.rows[0].v : 1;
@@ -914,7 +915,7 @@ ul.lim li{margin:3px 0}
       if(!D) renderSupport();
       if (D) {
         controls(); renderFast(false); renderInv(); renderLong(false); renderHeat(); renderZones(); renderRef(false);
-      }
+      } else if ($("dpChips").children.length) controls();   // a gombok már kint vannak, az adat még úton
     };
     const recolour = () => { if (D) { renderFast(false); renderInv(); renderLong(false); renderHeat(); renderRef(false); } };
     document.addEventListener("gf-language", () => later(relabel));

@@ -54,7 +54,17 @@ d = dist_with({"data.json": DATA, **texts})
 assert len(MAIN) == 11 and sd.main([str(d), *RUN]) == 0
 assert all("<code>0123456</code>" in (d / n).read_text(encoding="utf-8") for n in MAIN)
 assert sd.main([str(dist_with({"data.json": DATA, "piac.html": texts["piac.html"].replace('id="gfBuild"', "")})), *RUN]) == 1
-print("1c OK főoldalak lábléce")
+english = {"en/" + n: (ROOT / "en" / n).read_text(encoding="utf-8") for n in MAIN}
+d = dist_with({"data.json": DATA, "hist/manifest.json": '{"generated_utc": "2026-12-23T12:23:11Z"}', **texts, **english})
+assert sd.main([str(d), *RUN]) == 0
+page = (d / "en" / "piac.html").read_text(encoding="utf-8")
+line = sd.FOOT.search(page).group(0)
+assert ">Site version:</span> v3" in line and ">flows and generation</span>" in line and "<code>0123456</code>" in line and "2026-12-23 12:23 UTC" in line
+assert "Oldalverzió" not in sd.re.sub(r'data-orig="[^"]*"', "", line) and json.loads(sd.html.unescape(sd.re.search(r'data-orig="([^"]*)"', line).group(1))) == [["", "Site version:", "Oldalverzió:"]]
+assert "Oldalverzió:" in sd.FOOT.search((d / "piac.html").read_text(encoding="utf-8")).group(0)
+assert sd.main([str(dist_with({"data.json": DATA, "en/piac.html": english["en/piac.html"].replace('id="gfBuild"', "")})), *RUN]) == 1
+assert {label for _, label in sd.PACKAGES} <= set(sd.ENGLISH), "minden adatcsomagnak van angol neve"
+print("1c OK főoldalak lábléce, angolul is")
 
 # 2. demófájl vagy demóadat: nem tehető közzé
 assert sd.main([str(dist_with({"data.json": DATA, "demo-data.json": "{}"})), *RUN]) == 1

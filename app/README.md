@@ -24,6 +24,8 @@ Kilenc rövid főoldal van. A döntések a [34-es dokumentumban](docs/34-europai
 
 - **A kilenc oldalt nem kézzel írjuk.** A sablon és a tartalom az `app/scripts/pages/` mappában van, a menü, a címek és az átirányítások listája a
   `scripts/build_pages.py`-ban. Módosítás után: `python scripts/build_pages.py`. A `--check` kapcsoló jelzi, ha a kész oldal elavult (a teszt is ezt nézi).
+  Ugyanez készíti az angol lapokat az `en/` mappába; új álló szöveg fordítása a szótárba (`assets/gfi18n.js`) vagy a
+  `scripts/pages/en.json`-ba kerül, hiányzó fordításnál az építés megáll. Az `en/` lapjait kézzel nem szerkesztjük.
 - Az építő oldalanként csak a szükséges szkripteket teszi be, függőségi sorrendben.
 - Minden régi horgony és modul-cím (`#piac`, `europa.html`…) az új helyére visz; a táblázata az `assets/gf.js`-ben van, ezt is az építő írja.
 - A részletes modulok továbbra is külön fájlok (`rendszerkep.html`, `europa.html`…), az `assets/gfspa.js` tölti be őket a képernyő közelébe érve.

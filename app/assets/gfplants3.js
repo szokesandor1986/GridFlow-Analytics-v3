@@ -650,19 +650,23 @@
 
     // ---- lefedettség és kiesések
     var cov = P3.coverage(doc, E), covEl = host.querySelector("#pvCov");
-    covEl.innerHTML = '<h4 class="pv-h">Mennyit mutat a térkép az országos kapacitásból?</h4>' +
-      '<table><thead><tr><th scope="col">Típus</th><th scope="col" class="r">ENTSO-E beépített, MW</th><th scope="col" class="r">Térképen (OSM névleges), MW</th><th scope="col">Megjegyzés</th></tr></thead><tbody>' +
-      cov.map(function (c) {
-        var note = c.installed == null ? "nincs országos adat" : c.over ? "a két forrás eltér: az OSM névleges összege nagyobb (pl. leállított egységek)" : c.rest > 0 ? "nem térképezett: " + mwTxt(c.rest) + " MW (" + Math.round(100 * (1 - c.share)) + "%)" : "teljes";
-        return "<tr><th scope=\"row\" style=\"font-weight:500\">" + esc(c.label) + '</th><td class="r">' + mwTxt(c.installed) + '</td><td class="r">' + mwTxt(c.mapped) + " (" + c.n + " erőmű)</td><td>" + esc(note) + "</td></tr>";
-      }).join("") + "</tbody></table>" +
-      '<p class="pv-note">Az országos adat az ENTSO-E 14.1.A táblázatából jön, a térképi a közösségi OpenStreetMap-adatokból; a két forrás definíciója eltér, ezért a különbség tájékoztató. A háztartási és kis napelemek jórészt nem szerepelnek a térképen. Az ENTSO-E „egyéb” csoportjában (' + mwTxt(E.installed_mw && E.installed_mw.other) + " MW) túlnyomórészt gyűjtő (szabályozási központ) tételek vannak, ezeket nem tudjuk erőműhöz kötni.</p>";
+    function coverage() {
+      covEl.innerHTML = '<h4 class="pv-h">Mennyit mutat a térkép az országos kapacitásból?</h4>' +
+        '<table><thead><tr><th scope="col">Típus</th><th scope="col" class="r">ENTSO-E beépített, MW</th><th scope="col" class="r">Térképen (OSM névleges), MW</th><th scope="col">Megjegyzés</th></tr></thead><tbody>' +
+        cov.map(function (c) {
+          var note = c.installed == null ? "nincs országos adat" : c.over ? "a két forrás eltér: az OSM névleges összege nagyobb (pl. leállított egységek)" : c.rest > 0 ? "nem térképezett: " + mwTxt(c.rest) + " MW (" + Math.round(100 * (1 - c.share)) + "%)" : "teljes";
+          return "<tr><th scope=\"row\" style=\"font-weight:500\">" + esc(c.label) + '</th><td class="r">' + mwTxt(c.installed) + '</td><td class="r">' + mwTxt(c.mapped) + " (" + c.n + " erőmű)</td><td>" + esc(note) + "</td></tr>";
+        }).join("") + "</tbody></table>" +
+        '<p class="pv-note">Az országos adat az ENTSO-E 14.1.A táblázatából jön, a térképi a közösségi OpenStreetMap-adatokból; a két forrás definíciója eltér, ezért a különbség tájékoztató. A háztartási és kis napelemek jórészt nem szerepelnek a térképen. Az ENTSO-E „egyéb” csoportjában (' + mwTxt(E.installed_mw && E.installed_mw.other) + " MW) túlnyomórészt gyűjtő (szabályozási központ) tételek vannak, ezeket nem tudjuk erőműhöz kötni.</p>";
+    }
+    coverage();
 
     renderSceneTypes();
     renderList();
     function language() {
       if (!host.isConnected || !mp.isConnected) return document.removeEventListener("gf-language", language);
       P3.refreshLabels(map, mapPlants);
+      coverage();
       renderSceneTypes(); markSceneKind(sceneKind);
       sceneInstance?.refreshLanguage?.();
       filters();

@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Ezt az oldalt a scripts/build_pages.py építi a scripts/pages/ mappából: kézzel ne szerkeszd. -->
-<html lang="hu" data-gf-page="{{file}}" data-title-en="{{title_en}}">
+<html lang="{{lang}}" data-gf-page="{{file}}" {{other_title}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,9 +8,10 @@
 <link rel="icon" type="image/svg+xml" href="assets/europhase-icon.svg">
 <link rel="apple-touch-icon" href="assets/europhase-icon-180.png">
 <link rel="canonical" href="{{url}}">
-<meta name="theme-color" content="#0d1117">
+{{alternates}}<meta name="theme-color" content="#0d1117">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="hu_HU">
+<meta property="og:locale" content="{{locale}}">
+<meta property="og:locale:alternate" content="{{other_locale}}">
 <meta property="og:site_name" content="EuroPhase – European Energy Intelligence">
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{desc}}">
@@ -55,7 +56,7 @@
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="gf-menu" data-en="Menu">Menü</button>
     <nav class="mainnav" id="gf-menu" aria-label="Főmenü"><ul>{{menu}}</ul></nav>
     <span class="hdr-live" id="hdrLive" aria-live="off"></span>
-    <span class="gftools"><button type="button" class="themebtn motionbtn" id="motionBtn" data-motion-slot disabled>Mozgás: be</button><button type="button" class="themebtn" id="themeBtn">Téma: sötét</button> <button type="button" class="themebtn" id="gfLangBtn" aria-label="Switch to English (partial translation)">EN</button></span>
+    <span class="gftools"><button type="button" class="themebtn motionbtn" id="motionBtn" data-motion-slot disabled>Mozgás: be</button><button type="button" class="themebtn" id="themeBtn">Téma: sötét</button> <button type="button" class="themebtn" id="gfLangBtn" lang="en" aria-label="Switch to English (partial translation)">EN</button></span>
   </div>
 </header>
 <p id="gfLangNote" lang="en" hidden style="margin:8px auto;padding:0 12px;max-width:1240px;font-size:.85rem">English preview: some technical content and charts are still in Hungarian.</p>
@@ -63,7 +64,7 @@
 <script>GF.early();</script>
 
 {{noscript}}
-<noscript><p class="nsmsg">Az elemzőplatform JavaScripttel működik. Az egyedi elemzések: <a href="adatelemzesek/napenergia-es-arak.html">napenergia és árak</a>, <a href="adatelemzesek/nap-es-szel.html">nap és szél</a>, <a href="adatelemzesek/importfuggoseg-2020-2026.html">importfüggőség</a>, <a href="adatelemzesek/termelesi-mix-2020-2026.html">termelési mix</a>, <a href="adatelemzesek/arak-europaban.html">árak Európában</a>. Az adatforrások és a módszertan: <a href="modszertan.html?modul=1">Módszertan</a>.</p></noscript>
+{{nsmsg}}
 
 <main id="main" tabindex="-1" class="spa">
   <div id="demoBanner"></div>

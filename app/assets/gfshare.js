@@ -266,7 +266,7 @@
     var h1 = box.querySelector(".an-hero h1, .an-hero .mod-title"), meta = box.querySelector(".an-hero .an-meta"), holder = box.closest("[data-analysis]"), banners = box.querySelector("#banners");
     var spans = meta ? [].filter.call(meta.children, function (x) { return !x.classList.contains("an-chips"); }).map(function (x) { return x.textContent.replace(/\s+/g, " ").trim(); }) : [];
     return analysisInfo({ title: h1 ? h1.textContent.trim() : "", meta: spans, lang: l,
-      href: holder ? new URL(holder.getAttribute("data-analysis"), location.href).href : location.href,      // a főoldalon belül is az elemzés saját címe
+      href: holder ? new URL(root.GF && root.GF.at ? root.GF.at(holder.getAttribute("data-analysis")) : holder.getAttribute("data-analysis"), location.href).href : location.href,      // a főoldalon belül is az elemzés saját címe
       demo: new URLSearchParams(location.search).has("demo") || !!(banners && /demo/i.test(banners.textContent)) });
   }
 

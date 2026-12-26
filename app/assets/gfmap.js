@@ -291,9 +291,10 @@
     function endDrag(e) { if (e && e.pointerId != null) delete ptrs[e.pointerId]; if (Object.keys(ptrs).length < 2) pinch = null; if (!Object.keys(ptrs).length) drag = null; }
     svg.addEventListener("pointerup", endDrag); svg.addEventListener("pointercancel", endDrag); svg.addEventListener("lostpointercapture", endDrag);
     svg.addEventListener("dblclick", function (e) { var q = vbOf(e.clientX, e.clientY); zoomAt(Z.k * 1.8, q[0], q[1]); });
-    var hintT = null, hint = document.createElement("div"); hint.className = "gm-hint"; hint.hidden = true; hint.textContent = "Nagyítás: Ctrl + görgő, dupla kattintás vagy a +/− gombok"; host.appendChild(hint);
+    var hintT = null, hint = document.createElement("div"); hint.className = "gm-hint"; hint.hidden = true; host.appendChild(hint);   // a szövege a megjelenéskor kerül bele, az épp választott nyelven
     svg.addEventListener("wheel", function (e) {
       if (!(e.ctrlKey || e.metaKey)) {            // sima görgetés az oldalt görgeti; Ctrl+görgő nagyít
+        hint.textContent = tr("Nagyítás: Ctrl + görgő, dupla kattintás vagy a +/− gombok", "Zoom: Ctrl + wheel, double-click or the +/− buttons");
         hint.hidden = false; clearTimeout(hintT); hintT = setTimeout(function () { hint.hidden = true; }, 1400); return;
       }
       e.preventDefault(); var q = vbOf(e.clientX, e.clientY);
@@ -400,7 +401,7 @@
     var gridOn = false, euDrawn = false, huDrawn = false, subEls = [], gHU = null, gEU = null;
     function loadScript(src) {
       if (SCRIPTS[src]) return SCRIPTS[src];
-      SCRIPTS[src] = new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = src; sc.async = true; sc.onload = res; sc.onerror = function () { delete SCRIPTS[src]; rej(new Error(src)); }; document.head.appendChild(sc); });
+      SCRIPTS[src] = new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = window.GF && window.GF.at ? window.GF.at(src) : src; sc.async = true; sc.onload = res; sc.onerror = function () { delete SCRIPTS[src]; rej(new Error(src)); }; document.head.appendChild(sc); });
       return SCRIPTS[src];
     }
     function drawLevels(levels, g) { levels.slice().reverse().forEach(function (l) { el("path", { d: l.d, class: "gm-gl gm-g-" + l.k, "vector-effect": "non-scaling-stroke" }, g); }); }   // a nagyobb feszültség fölül

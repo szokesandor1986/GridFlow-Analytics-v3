@@ -56,7 +56,7 @@
   // ---------------------------------------------------------------- letöltés és értelmezés
   var pages = {};
   function load(url) {
-    if (!pages[url]) pages[url] = fetch(url, { cache: "no-cache" }).then(function (r) {
+    if (!pages[url]) pages[url] = fetch(root.GF && root.GF.at ? root.GF.at(url) : url, { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status + " " + url);
       return r.text();
     }).then(function (html) {
@@ -89,6 +89,8 @@
       addStyles(pg.styles);
       var frag = document.createDocumentFragment();
       Array.prototype.forEach.call(pg.main.childNodes, function (n) { frag.appendChild(document.importNode(n, true)); });
+      // a modul képei a gyökérhez viszonyulnak, az angol lap viszont az /en/ mappában van
+      if (root.GF && root.GF.at) Array.prototype.forEach.call(frag.querySelectorAll("img[src]"), function (n) { n.setAttribute("src", root.GF.at(n.getAttribute("src"))); });
       box.textContent = "";
       box.appendChild(frag);
       Array.prototype.forEach.call(box.querySelectorAll("noscript"), function (n) { n.parentNode.removeChild(n); });
@@ -252,7 +254,8 @@
     section.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest("a[href]");
       if (!a || reader.contains(a) || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-      var href = a.getAttribute("href"); if (!S.isAnalysis(href)) return;
+      var href = a.getAttribute("href"); if (root.GF && root.GF.local) href = root.GF.local(href);
+      if (!S.isAnalysis(href)) return;
       e.preventDefault(); S.open(reader, href);
     });
   };

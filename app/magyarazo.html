@@ -104,6 +104,7 @@
       var host = document.querySelector("#x_" + k + " .exh");
       ctl[k] = GFX.mount(host, spec);
     });
+    document.addEventListener("gf-language", refresh);   // a mért érték számformátuma is a nyelvé
   }
   var PL = window.GFPlant, PS = window.GFPlantScenes, plc = {}, PLIVE = { ccgt: ccgtLive(), hydro: genLive("hydro", "Vízerőművek", null), nuclear: nuclearLive() };
   function mountPlants() {

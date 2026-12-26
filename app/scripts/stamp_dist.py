@@ -73,6 +73,24 @@ def check_data(dist):
     return errors, warnings, stamps
 
 
+# Az angol lapok (en/) build-sora: angolul áll a HTML-ben, a data-orig a visszaváltáshoz őrzi a magyar szöveget (scripts/angol_oldal.py)
+ENGLISH = {
+    "Oldalverzió:": "Site version:", "kód": "code", "közzétéve": "published", "adattár": "data snapshot",
+    "Adatcsomagok készítési ideje:": "Data packages generated:", "áramlások és termelés": "flows and generation",
+    "mérnöki adatok": "engineering data", "európai árak": "European prices", "országadatok": "country data",
+    "havi idősorok": "monthly series", "órás archívum": "hourly archive", "frekvencia": "frequency",
+    "időjárás": "weather", "földgáz": "natural gas",
+}
+
+
+def english(line):
+    """A build-sor angolul; ismeretlen címkére hibával megáll (KeyError)."""
+    def one(m):
+        en = ENGLISH[m.group(1)]
+        return '<span data-orig="%s">%s</span>' % (html.escape(json.dumps([["", en, m.group(1)]], ensure_ascii=False)), html.escape(en))
+    return re.sub(r"<span>([^<]*)</span>", one, line)
+
+
 def version(sha, built):
     esc = html.escape
     return [f'<span>Oldalverzió:</span> v3', f'<span>kód</span> <code>{esc(sha[:7])}</code>',
@@ -102,7 +120,7 @@ def main(argv=None):
     gf = dist / "assets" / "gf.js"
     code = gf.read_text(encoding="utf-8")
     # a főoldalak (data-gf-page): mindegyik lábléce ugyanazt a build-sort kapja
-    pages = {p: p.read_text(encoding="utf-8") for p in sorted(dist.glob("*.html"))}
+    pages = {p: p.read_text(encoding="utf-8") for p in sorted(dist.glob("*.html")) + sorted((dist / "en").glob("*.html"))}
     main_pages = {p: t for p, t in pages.items() if p.name == "index.html" or " data-gf-page=" in t}
     if code.count(SWITCH) != 1:
         errors.append("assets/gf.js: a DEMO kapcsoló nem található pontosan egyszer")
@@ -110,7 +128,7 @@ def main(argv=None):
         errors.append("index.html: hiányzik a csomagból")
     for p, text in main_pages.items():
         if len(FOOT.findall(text)) != 1:
-            errors.append(p.name + ": a build-sor (gfBuild) nem található pontosan egyszer")
+            errors.append(p.relative_to(dist).as_posix() + ": a build-sor (gfBuild) nem található pontosan egyszer")
     for w in warnings:
         print(f"::warning::{w}")
     if errors:
@@ -121,7 +139,10 @@ def main(argv=None):
     built = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     gf.write_text(code.replace(SWITCH, "var DEMO_ALLOWED = false;"), encoding="utf-8", newline="\n")
     for p, text in main_pages.items():
-        p.write_text(FOOT.sub(lambda m: m.group(1) + footer(a.sha, built, a.data_sha, stamps) + m.group(2), text), encoding="utf-8", newline="\n")
+        line = footer(a.sha, built, a.data_sha, stamps)
+        if p.parent.name == "en":
+            line = english(line)
+        p.write_text(FOOT.sub(lambda m: m.group(1) + line + m.group(2), text), encoding="utf-8", newline="\n")
     line = " · ".join(version(a.sha, built))
     for p, text in pages.items():
         if p not in main_pages and VER.search(text):

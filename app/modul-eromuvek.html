@@ -213,10 +213,12 @@ details.eqd .card{border-top:0;padding-top:8px}
       b.innerHTML = icon(f, 18) + "<span>" + esc(S.fuels[f]) + "</span><small>" + (ps.length ? ps.length + " db · " + nf(mw, 0) + " MW" : "nincs adat") + "</small>";
       if (!ps.length) { b.disabled = true; b.setAttribute("aria-pressed", "false"); b.title = "Ehhez az energiaforráshoz nincs hiteles, koordinátás nyílt forrásunk, ezért nem szerepel a térképen."; }
       else {
-        b.setAttribute("aria-pressed", "true");
+        if (S.visible[f] == null) S.visible[f] = true;   // újrarajzoláskor a szűrő állása megmarad
+        b.setAttribute("aria-pressed", String(S.visible[f]));
         b.addEventListener("click", function () { var on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); S.visible[f] = on; S.map.setVisible(S.visible); });
       }
-      S.visible[f] = ps.length > 0; box.appendChild(b);
+      if (!ps.length) S.visible[f] = false;
+      box.appendChild(b);
     });
   }
   function legend() {
@@ -482,15 +484,22 @@ details.eqd .card{border-top:0;padding-top:8px}
       GF.loaded();
       var miss = [];
       if (!E) miss.push("egységszintű termelési és kiesési adatok (engineer.json)");
-      var st0 = GF.banners($("banners"), { demo: demo || !!(E && E.demo), generatedUtc: E && E.generated_utc, staleHours: 3, collectHours: 1.5, dataUtc: GF.lastDataTs(E), missing: miss, what: "az egységszintű adatok", demoText: "A kitalált minta csak az oldal működését mutatja; az egységek és értékek nem valósak." });
-      $("meta").innerHTML = GF.stateTag(st0) + (E && E.generated_utc ? "<span>Egységadat generálva: " + esc(GF.stamp(E.generated_utc)) + "</span>" : "");
+      function status() {
+        var st0 = GF.banners($("banners"), { demo: demo || !!(E && E.demo), generatedUtc: E && E.generated_utc, staleHours: 3, collectHours: 1.5, dataUtc: GF.lastDataTs(E), missing: miss, what: "az egységszintű adatok", demoText: "A kitalált minta csak az oldal működését mutatja; az egységek és értékek nem valósak." });
+        $("meta").innerHTML = GF.stateTag(st0) + (E && E.generated_utc ? "<span>Egységadat generálva: " + esc(GF.stamp(E.generated_utc)) + "</span>" : "");
+      }
+      status();
       S.E = E; S.I = r[3]; S.now = demo && E && E.generated_utc ? +new Date(E.generated_utc) : Date.now();
       tech(); timeCharts(); blocks();
+      document.addEventListener("gf-language", function () { status(); tech(); timeCharts(); });   // a számformátum is a nyelvé
       if (!PL || !G) { $("map").innerHTML = '<p class="hint" style="padding:16px">Az erőművi nyilvántartás vagy a térképgeometria nem tölthető be, ezért a térkép nem jelenik meg.</p>'; return; }
       S.plants = PL.plants; S.fuels = PL.fuels; S.srcMeta = PL.sources; S.E = E; S.I = r[3]; S.visible = {};
       S.now = demo && E && E.generated_utc ? +new Date(E.generated_utc) : Date.now();
       S.pst = GFPlants.plantStates(S.plants, E, { now: S.now }); S.states = S.pst.states;
-      $("sub").textContent = "A térkép " + S.plants.length + " erőművet mutat (" + nf(S.plants.reduce(function (a, p) { return a + p.capacity_mw; }, 0), 0) + " MW beépített teljesítmény a nyílt adatbázisok szerint); tényleges termelést csak az ellenőrzött ENTSO-E egységadatból jelez.";
+      function numbers() {
+        $("sub").textContent = "A térkép " + S.plants.length + " erőművet mutat (" + nf(S.plants.reduce(function (a, p) { return a + p.capacity_mw; }, 0), 0) + " MW beépített teljesítmény a nyílt adatbázisok szerint); tényleges termelést csak az ellenőrzött ENTSO-E egységadatból jelez.";
+      }
+      numbers();
       chips(); legend();
       S.map = GFPlants.map($("map"), { geo: G, plants: S.plants, states: S.states, fuels: S.fuels, onSelect: function (id, user) {
         panel(id);
@@ -509,6 +518,10 @@ details.eqd .card{border-top:0;padding-top:8px}
       ctl.appendChild(bp); wrap.appendChild(ctl);
       var hint = document.createElement("div"); hint.className = "pmaphint"; hint.textContent = "Ctrl + görgő: nagyítás"; wrap.appendChild(hint);
       allSummary(); coverage(); installed(); unmatched(); allTable(); sources();
+      document.addEventListener("gf-language", function () {
+        numbers(); chips(); if (S.map.selected()) panel(S.map.selected()); else allSummary();
+        coverage(); installed(); unmatched(); allTable(); sources();
+      });
       var q = new URLSearchParams(location.search).get("p"); if (q && plantById(q)) S.map.select(q, false);
     });
   }
