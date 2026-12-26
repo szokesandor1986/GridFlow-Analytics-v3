@@ -773,7 +773,7 @@ def check(browser, url, width, theme):
             assert "Hőhasznosító kazán" in panel.locator("[aria-live=polite]").inner_text()
             set_lang("en")
             assert loc('.gfiso-ccgt button[data-id="5"]').get_attribute("aria-pressed") == "true"
-            detailed = loc(".ccgt-detailed")
+            detailed = loc(".gf-engineering .ccgt-detailed")      # az oldal tetején is van egy ilyen rajz
             toggle = detailed.locator('[data-ccgt-animation="toggle"]')
             expect(toggle).to_be_disabled()
             assert detailed.locator('[data-ccgt-rotor="shaft"]').count() == 22
@@ -802,7 +802,7 @@ def check(browser, url, width, theme):
             chosen = loc(".gf-engineering button[data-id]").last
             part_id = chosen.get_attribute("data-id")
             chosen.click()
-            panel = loc(".gfiso-animated")
+            panel = loc(".gf-engineering .gfiso-animated")
             expect(panel.locator(f'button[data-id="{part_id}"]')).to_have_attribute("aria-pressed", "true")
             toggle = panel.locator('[data-iso-animation="toggle"]')
             expect(toggle).to_be_disabled()
@@ -842,7 +842,7 @@ def check(browser, url, width, theme):
                     rotor = panel.locator('[data-iso-rotor]').first
                     expect(rotor).to_have_css("animation-play-state","running")
                     before = rotor.evaluate("e=>getComputedStyle(e).transform")
-                    p.wait_for_function("(old)=>getComputedStyle(document.querySelector('[data-iso-rotor]')).transform!==old",arg=before)
+                    p.wait_for_function("(old)=>getComputedStyle(document.querySelector('.gf-engineering [data-iso-rotor]')).transform!==old",arg=before)
                 toggle.click()
                 expect(current).to_have_css("animation-play-state","paused")
                 expect(current).to_have_css("opacity","0")
