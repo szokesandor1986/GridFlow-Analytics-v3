@@ -39,9 +39,19 @@
       nums: [[["Egy gépegység", "One unit"], ["8,7", "8.7"], "MW", ["Kaplan-példagép, 9 m esés", "Kaplan example machine, 9 m head"], "EX"], [["Hatásfok", "Efficiency"], "90", "%", ["példagép, turbina és generátor", "example machine, turbine and generator"], "EX"],
         [["Indítási idő", "Start-up time"], "≤ 10", ["perc", "min"], ["teljes terhelésig, az amerikai vízerőművi gépek 70 %-ánál", "to full load, for 70% of hydro units in the US"], "EIA"]],
       now: ["hydro"], nowNote: ["Az átfolyós és a tározós vízerőművek együtt.", "Run-of-river and reservoir plants together."],
-      map: ["Csak az átfolyós erőművek; a tározósok és a szivattyús tározók az Erőművek oldal térképén vannak.", "Run-of-river plants only; reservoir and pumped-storage plants are on the map of the Power plants page."],
+      map: ["Csak az átfolyós erőművek; a szivattyús tározóknak külön oldala van, a tározósok az Erőművek oldal térképén láthatók.", "Run-of-river plants only; pumped storage has its own page, and reservoir plants are on the map of the Power plants page."],
       pro: [["A víz energiájának nagy részét villamos energiává alakítja.", "It turns most of the water's energy into electricity."], ["Gyorsan indul, és jól szabályozható.", "It starts quickly and is easy to control."], ["Nincs tüzelőanyaga, üzem közben nem bocsát ki füstgázt.", "It uses no fuel and emits no flue gas during operation."]],
       con: [["A termelés a folyó vízhozamától függ, aszályban kevesebb.", "Output depends on the river flow and falls in a drought."], ["Nincs nagy tározója, a vizet nem tudja hetekre eltenni.", "It has no large reservoir, so it cannot save water for weeks."], ["A duzzasztás megváltoztatja a folyó élővilágát, hallépcső kell.", "The dam changes the life of the river, and a fish pass is needed."]] },
+    { id: "phs", types: ["phs"], k: "r", fuel: "hydro", iso: "GFIsoPHS", files: ["gfiso-phs.js"], core: "3", t: ["Szivattyús tározó", "Pumped storage"], s: ["Szivattyús tározó", "Pumped storage"],
+      q: ["Hogyan tárol villamos energiát a hegyre emelt víz?", "How does water lifted up a mountain store electricity?"],
+      lead: ["Amikor sok a villamos energia, vizet emel a felső tározóba. Amikor kevés, a víz lezúdul, és villamos energiát termel.", "When there is plenty of electricity, it lifts water to the upper reservoir. When there is little, the water rushes down and generates electricity."],
+      nums: [[["Egy gépegység", "One unit"], "353", "MW", ["példagép: 400 m esés, 100 m³/s vízhozam", "example machine: 400 m head, 100 m³/s flow"], "EX"], [["Oda-vissza", "Round trip"], "75", "%", ["a felvett energia ennyi része jön vissza; helytől függően 70–80 %", "this share of the energy taken comes back; 70–80% depending on the site"], "DEA"],
+        [["Indítási idő", "Start-up time"], "≤ 10", ["perc", "min"], ["teljes terhelésig, az amerikai szivattyús gépek 77 %-ánál", "to full load, for 77% of pumped-storage units in the US"], "EIA"]],
+      now: null, storage: true, nowNote: ["A szivattyús tározók külön adata most nem érhető el.", "Separate data for pumped storage are not available right now."],
+      map: ["Csak a szivattyús tározók; a természetes hozzáfolyású erőművek egy része is ide tartozik.", "Pumped-storage plants only; some of them also have a natural inflow."],
+      see: [[["Reverzibilis gépekkel", "With reversible machines"], ["gb-dinorwig", "be-coo"]], [["Háromgépes gépcsoportokkal", "With three-machine sets"], ["at-illwerke-vkw-kopswerk"]], [["Mindkettővel", "With both"], ["lu-vianden"]]],
+      pro: [["Sok energiát tárol, órákra vagy akár napokra elegendőt.", "It stores a lot of energy, enough for hours or even days."], ["Perceken belül termel, és a többletet is felveszi.", "It generates within minutes and can also take up a surplus."], ["Nagy forgó tömege termeléskor és szivattyúzáskor is segíti a frekvencia tartását.", "Its large rotating mass helps to hold the frequency both when generating and when pumping."]],
+      con: [["Nem termelő, hanem tároló: kevesebbet ad vissza, mint amennyit felvett.", "It is a store, not a source: it returns less than it took."], ["Két medence és nagy szintkülönbség kell hozzá, ilyen hely kevés van.", "It needs two reservoirs and a large difference in level, and such sites are few."], ["Az építése évekig tart, és megváltoztatja a tájat.", "Building it takes years and changes the landscape."]] },
     { id: "wind", types: ["wind_on"], k: "r", fuel: "wind", iso: "GFIsoWind", files: ["gfiso-wind.js"], core: "2", t: ["Szárazföldi szélerőmű", "Onshore wind turbine"], s: ["Szélerőmű", "Wind"],
       q: ["Hogyan lesz a szélből villamos energia?", "How does wind become electricity?"],
       lead: ["A lapátok lelassítják a szelet, az elvett energia forgatja a generátort. Kétszeres szélsebesség nyolcszoros teljesítményt hordoz.", "The blades slow the wind down, and the energy taken from it turns the generator. Twice the wind speed carries eight times the power."],
@@ -111,5 +121,12 @@
     EU.COUNTRIES.forEach((z) => { const v = i < 0 ? null : EU.part(m, z, i, fuels); if (v == null) { if (EU.gen(m, z, i) == null) none.push(z); } else if (v >= 0.5) rows.push({ z, mw: v }); else zero.push(z); });
     return { rows: rows.sort((a, b) => b.mw - a.mw), none, zero, total: rows.reduce((s, x) => s + x.mw, 0) };
   }
-  return { SRC, TECHS, GROUPS, CLASSES, byId, ofType, groupOf, huType, join, pick, plain, sum, now };
+  /** Szivattyús tározók egy órában, a közös modell m.sto mezőjéből: országonként a termelés és a szivattyúzás külön (null: nem közölt). none: ahonnan az órában nincs adat. */
+  function storage(EU, m, i) {
+    const rows = [], none = [], zero = [], S = m && m.sto || {};
+    EU.COUNTRIES.forEach((z) => { const o = EU.store(m, z, i); if (!o) return; if (o.gen == null && o.pump == null) none.push(z); else if ((o.gen || 0) < 0.5 && (o.pump || 0) < 0.5) (o.gen == null || o.pump == null ? none : zero).push(z); else rows.push({ z, gen: o.gen, pump: o.pump }); });
+    const all = (k) => rows.reduce((s, o) => s + (o[k] || 0), 0);
+    return { rows: rows.sort((a, b) => Math.max(b.gen || 0, b.pump || 0) - Math.max(a.gen || 0, a.pump || 0)), none, zero, gen: all("gen"), pump: all("pump"), any: Object.keys(S).length > 0 };
+  }
+  return { SRC, TECHS, GROUPS, CLASSES, byId, ofType, groupOf, huType, join, pick, plain, sum, now, storage };
 });

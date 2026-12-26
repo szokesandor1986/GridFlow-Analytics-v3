@@ -148,6 +148,8 @@ browser   tests/test_orszag_browser.py   # országoldal: energiaút, hiányos or
 browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrző lista (docs/38), fülek, régi hivatkozások, elrendezés (E11)
 browser   tests/test_piac_browser.py           # Piac és Stabilitás oldal: ellenőrző lista (docs/39), modulon belüli fülek, árnaptár, régi hivatkozások, elrendezés (E12)
 browser   tests/test_eromuvek_browser.py     # Erőművek: szűrő, térkép, kameraút (L3), katalógus; technológiaoldal (E13)
+browser   tests/test_tarozo_browser.py     # Szivattyús tározó oldala: lélegző tározó (L4), ország, hiányzó adat, országoldal (E15)
+browser   tests/test_felirat_browser.py   # a technológiai rajzok feliratai mobilon: méret, átfedés, kilógás (E15a)
 browser   tests/test_egynap_browser.py      # Európa egy napja (L2): lejátszás, hiányzó órák, ország, nap, téma, telefon (E14)
 browser   tests/test_coverage_browser.py   # lefedettségi táblázat: feliratok, nyitás, szűrő, nyelv (E07)
 browser   tests/test_menu_browser.py   # 320–1440 px között mindig van menü vagy menügomb (E00)
@@ -174,3 +176,5 @@ ci-yaml   tests/browser_forgotomeg_grafikak.py   # CI job: engineering-browser (
 offline   tests/test_gftech.js   # technológiai adatok, szűrő, erőműlista (E13)
 offline   tests/test_gfegynap.js   # napállás, egy nap órái, hiányzó adat (E14)
 offline   tests/test_css_braces.py
+offline   tests/test_gfphs.js   # szivattyús tározó: a példagép fizikája, a két elrendezés rajza (E15)
+offline   tests/test_gftarozo.js   # a lélegző tározó: idősor, készlet, hiány, megállapítások (E15, L4)

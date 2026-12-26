@@ -125,6 +125,9 @@
 .tr-overview .tr-src{margin:5px 0 0;color:var(--tr-ink2)}
 .tr-overview .tr-svg{aspect-ratio:auto;max-height:620px}
 .tr-overview .tr-svg *{animation:none!important;transition:none!important}
+/* mozgás nélkül is a saját szöghelyzetükben állnak a lapátok, nem egymáson */
+.tr-overview .tr-svg .bs{transform:scaleY(cos(var(--ph,0)*1turn))}.tr-overview .tr-svg .bsx{transform:scaleX(cos(var(--ph,0)*1turn))}
+@media (prefers-reduced-motion:reduce){.tr-svg .bs{transform:scaleY(cos(var(--ph,0)*1turn))}.tr-svg .bsx{transform:scaleX(cos(var(--ph,0)*1turn))}}
 .tr-overview-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:5px 24px;margin:0;padding:10px 24px 12px 38px;border-top:1px solid var(--tr-line);color:var(--tr-ink2);font-size:.875rem}
 
 /* rendszer-tehetetlenség jelenet (gftour-inertia.js) */
@@ -163,4 +166,24 @@
 .tr-svg .air.stm{stroke:#e9f1ee}
 @media (prefers-reduced-motion:reduce){.tr-svg .kin,.tr-svg .sup{animation:none}.tr-svg:is(.s4,.s5,.s6,.s7) .needle{animation:none;transform:rotate(var(--fa,0deg))}}
 
-@media (max-width:820px){.tr:not(.tr-overview) .tr-main{padding-top:48px}}
+/* a választógomb mobilon a rajz fölött áll, nem rajta: hosszabb felirattal két sorba törhet */
+@media (max-width:820px){.tr-seg{position:static;transform:none;width:fit-content;max-width:calc(100% - 16px);margin:8px 8px 8px auto}.tr:not(.tr-overview) .tr-main{padding-top:1px}}
+
+/* szivattyús tározó (gftour-phs.js): két elrendezés, az üzemállapot szerinti áramlás */
+.tr-svg .tn-only,.tr-svg .ar,.tr-svg .lv{display:none}
+.tr-svg.v-tern .tn-only{display:inline}.tr-svg.v-tern .rv-only{display:none}
+.tr-svg .tun{fill:none;stroke:rgba(127,196,230,.2);stroke-width:15;stroke-linejoin:round}
+.tr-svg .tun.in{stroke-width:11}
+.tr-svg .cave{fill:#0e171d;fill-opacity:.92}
+.tr-svg .fl{opacity:.85;stroke-width:1.8}
+.tr-svg .off{opacity:.1;animation-play-state:paused}
+.tr-svg .back{animation-direction:reverse}
+.tr-svg[data-spin="back"] .rv-only :is(.bsx,.pole){animation-direction:reverse}
+.tr-svg .pole.off,.tr-svg .rot.still :is(.bs,.bsx){animation-play-state:paused;opacity:1}
+.tr-svg .ar{fill:none;stroke:var(--tr-air);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.tr-svg[data-net="down"] :is(.ar.d,.lv-d),.tr-svg[data-net="up"] :is(.ar.u,.lv-u){display:inline}
+/* kis kijelzőn a felirat nem zsugorodik a rajzzal (gftour.js: feliratok kis kijelzőn); a szegély a rajz fölött is olvashatóvá teszi */
+.tr-svg[data-small] text{paint-order:stroke;stroke:var(--tr-bg);stroke-width:calc(3px*var(--k,1));stroke-opacity:.8;stroke-linejoin:round}
+.tr-svg[data-small] text.mu{fill:var(--tr-ink2)}
+.tr-svg[data-small][data-fly] text{visibility:hidden}
+.tr-svg[data-small] text[data-more]{display:none}
