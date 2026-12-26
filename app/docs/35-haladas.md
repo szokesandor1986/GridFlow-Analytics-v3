@@ -432,6 +432,7 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - Az úszó a névleges szél közelében valamivel kevesebbet ad, mert a vezérlése levágja a csúcserőt. Ez a két változat között az egyetlen termelési különbség.
 - A katalógus tizedik technológiája. A térképen a 100 MW-os és nagyobb tengeri szélparkok vannak; az úszó Hywind Tampen 100 MW alatti, ezért nincs köztük, és a jelenet szövege említi.
 - **Mellékes javítás:** a technológiaoldal listája a most induló erőműre is azt írta, hogy „nem üzemel”; most a pontos állapot áll ott (üzembe helyezés alatt, tartalékban, tartósan nem termel).
+- **Mellékes javítás:** telefonon a technológia-választó egy sorban, oldalra görgethető. A tizedik gombnál már akkorát nőtt, hogy betöltéskor lejjebb tolta az oldalt; ezt a teljesítményteszt fogta meg.
 - **Maradt:** a gyűjtő a szárazföldi és a tengeri szelet együtt tárolja, ezért a „mennyit termel most” közös szám. A lap ezt kiírja.
 - Tesztek: `tests/test_gfoffshore.js` (új), és a tizedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
 

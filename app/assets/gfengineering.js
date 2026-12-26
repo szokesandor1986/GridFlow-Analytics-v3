@@ -73,7 +73,10 @@
         };
         tg.append(b);
       }
-      if (outer) outer.replaceChildren(tg); else bar.append(tg);
+      if (outer) { // telefonon a gombsor oldalra görgethető: a kiválasztott gomb mindig középen látszik
+        outer.replaceChildren(tg); const on = tg.querySelector('[aria-pressed="true"]');
+        if (on && outer.scrollWidth > outer.clientWidth) { const a = on.getBoundingClientRect(), o = outer.getBoundingClientRect(); outer.scrollLeft += a.left + a.width / 2 - o.left - o.width / 2; }
+      } else bar.append(tg);
       const sw = document.createElement("span");
       sw.className = "gf-eng-view";
       sw.hidden = !hasScene(selected);
