@@ -18,7 +18,7 @@ Ezt a fájlt a `scripts/build_plants_eu.py` írja, kézzel ne szerkeszd. A javí
 | összevont atomblokk | 73 |
 | ismeretlen helyű | 5 |
 | összevont kettős tétel | 7 |
-| kézi javítás, forrással | 120 |
+| kézi javítás, forrással | 126 |
 
 ## Országonként, GW
 
@@ -142,6 +142,7 @@ Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % f
 | PL | Baltic Power | 1140 | üzembe helyezés alatt |
 | RO | Mintia | 1700 | üzembe helyezés alatt |
 | UA | Zaporizhzhia | 6000 | nem termel |
+| UA | Dnipro | 1539 | nem termel |
 
 ## Nem igazolt, nyitott pontok
 
@@ -163,6 +164,7 @@ Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % f
 | IE | Adatközpontok saját erőművei (Microsoft 258 és 167 MW, Echelon 204 és 120 MW) | Egyetlen forrásból ismertek, az Eurostat kapacitásában nem látszanak. Lehet, hogy csak tartalékok, vagy még épülnek. |
 | MK | Negotino (198 MW, olaj) | Az Eurostat 2024-re már nem jelent olajos kapacitást az országban; a lezárását nem tudtuk igazolni. |
 | SK | Mochovce 4 (471 MW) | Próbaüzem; a kereskedelmi indulás után vissza kell venni. |
+| több | Vízerőművek indulási éve | Ahol egy régi erőmű helyén új épült, a forrás sokszor a régi évét adja (például Lang-Sima, Saheim, Bjolvo). Csak a forrással igazolt éveket javítottuk. |
 
 ## Kézi javítások
 
@@ -285,6 +287,12 @@ Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % f
 | 8378 | Bnbm Gaskraftwerk Leipheim | javítva | A forrás gépies neve helyett az erőmű ismert neve; más adat nem változik. | https://www.zfk.de/energie/strom/netzstabilisierung-leag-gaskraftwerk-leipheim-geht-in-betrieb |
 | 1362 | Taylor Lane Gt | javítva | A forrás gépies neve helyett az erőmű ismert neve; más adat nem változik. | https://www.gem.wiki/Taylor's_Lane_GT_power_station |
 | 6200 | Castlelost Flexgen | javítva | A forrás gépies neve helyett az erőmű ismert neve; más adat nem változik. | https://www.gem.wiki/Castlelost_Flexgen_power_station |
+| 410 | Dnipro | javítva | A 2024. márciusi és júniusi támadás óta mindkét gépház áll. Az Ukrhidroenerho szerint a gépeket újra kell gyártani, a helyreállítás legalább három év; 2026-ban a sajtó is állóként írja le, újraindulásról nem találtunk közlést. | https://www.ukrinform.net/rubric-economy/3844512-ukrhydroenergo-dnipro-hpp-will-need-years-to-resume-normal-operation.html |
+| 59 | Bieudron | javítva | A Bieudron 1993 és 1998 között épült; a forrás 1934-es éve egy régebbi erőműé. | https://www.alpiq.com/energy/assets/hydropower/storage-power-plant-cleuson-dixence |
+| 1132 | He Derdap Djerdap Iron Gate | javítva | A Vaskapu I. szerb gépháza. A forrás ugyanannak a dunai gátnak a román felét és a lejjebb fekvő Vaskapu II-t is átfolyósnak sorolja; a két fél most egyformán szerepel. A teljesítmény a forrásé, az üzemeltető a felújítás után 1140 MW-ot közöl. | https://www.eps.rs/lat/djerdap/vesti/Stranice/Zavr%C5%A1ena-revitalizacija-HE-%C4%90erdap-1.aspx |
+| 51 | Harspranget | javítva | Az első gépegység 1951-ben indult; az 1919-es év a félbehagyott első építkezésé. A név az ékezetes alak. | https://powerplants.vattenfall.com/sv/harspranget/ |
+| 111 | Alto Lindoso | javítva | Az EDP szerint az erőmű 1992 óta üzemel; a forrás 1922-es éve elírás vagy egy régebbi erőműé. | https://portugal.edp.com/en/alto-lindoso-hydro-power-plant |
+| 424 | Jose Maria Oriol | javítva | A forrás gépies neve helyett az erőmű ismert neve (Alcántara); más adat nem változik. | https://www.iberdrola.com/about-us/power/hydroelectric-energy/hydroelectric-power-plant-alcantara |
 | 20612 | Millbrook | javítva | A nyílt ciklusú gázturbina kész, de a hálózati csatlakozás késése miatt a Drax 2026. júliusi beszámolója szerint az üzembe helyezése csúszik. Újabb közlést 2026 decemberében nem találtunk. | https://www.drax.com/what-we-do/open-cycle-gas-turbines-ocgts/ |
 | 22727 | Progress | javítva | A nyílt ciklusú gázturbina kész, de a hálózati csatlakozás késése miatt a Drax 2026. júliusi beszámolója szerint az üzembe helyezése csúszik. Újabb közlést 2026 decemberében nem találtunk. | https://www.drax.com/what-we-do/open-cycle-gas-turbines-ocgts/ |
 | 20759 | Moneypoint | javítva | 2025 júniusa óta olajtüzelésű, piacon kívüli tartalék, 2029-ig. | https://www.rte.ie/news/2025/0620/1519429-moneypoint-co-clare |
@@ -315,7 +323,7 @@ Azonos fajtájú erőművek egymás mellett. Többségük valóban külön egys�
 | AT | Illwerke Vkw Rodundwerk (495 MW) | Illwerke Vkw Lunerseewerk (280 MW) |
 | BG | Brikel (300 MW) | Aes Galabovo (670 MW) |
 | DE | Heizkraftwerk Berlin-Mitte (444 MW) | Gud Sud (237 MW) |
-| SE | Harspranget (818 MW) | Porjus (417 MW) |
+| SE | Harsprånget (818 MW) | Porjus (417 MW) |
 | DE | Hamborn (385 MW) | Ruhrort (318 MW) |
 | ES | San Roque Refinery (988 MW) | Campo De Gibraltar (780 MW) |
 | AT | Kaprun Limberg (480 MW) | Kaprun Limberg (740 MW) |
@@ -331,7 +339,7 @@ Azonos fajtájú erőművek egymás mellett. Többségük valóban külön egys�
 | ES | Vila Ibiza (219 MW) | Vila Ibiza (104 MW) |
 | FR | Vitry Arrighi (250 MW) | Vitry Sur Seine Cogeneration (125 MW) |
 | IT | Marghera Levante (1546 MW) | Porto Marghera Refinery (114 MW) |
-| RS | Derdap Djerdap Iron Gate (1083 MW) | Porțile de Fier I (1166 MW) |
+| RS | Djerdap I (1083 MW) | Porțile de Fier I (1166 MW) |
 | CH | Le Chatelard (112 MW) | Chatelard Vallorcine (260 MW) |
 | RO | Iberdrola Sacele Wind Farm (226 MW) | Targusor Zephir Wind Farm (179 MW) |
 | IT | Nove (154 MW) | San Floriano (180 MW) |

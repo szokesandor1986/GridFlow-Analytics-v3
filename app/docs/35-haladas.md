@@ -42,6 +42,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E20 Kapcsolt termelés | kész, a gyűjtőágban | [#110](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/110) |
 | E21 Szén- és lignitblokk | kész, a gyűjtőágban | [#111](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/111) |
 | E21a Nyílt ciklusú gázturbina | kész, a gyűjtőágban | [#112](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/112) |
+| E22 Tározós vízerőmű: Francis és Pelton | kész, a gyűjtőágban | [#113](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/113) |
 
 ## Visszaállás
 
@@ -531,3 +532,19 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - **Javítás az erőműlistában:** Millbrook és Progress (299–299 MW) üzemelőként szerepelt, pedig az üzemeltető szerint az üzembe helyezésük késik. Öt erőmű gépies neve helyett az ismert neve szerepel (Biblis, Leipheim, Brestanica, Taylor's Lane, Castlelost).
 - **Gyengébb forrás:** a gyártói és hatósági oldalakat csak keresőkivonatból láttuk; a levegőmennyiség, a veszteség és az indítás szakaszainak hossza kerekített példaérték, a lap is így írja.
 - Tesztek: `tests/test_gfocgt_tour.js` (új), és a tizenötödik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
+
+### E22 – Tározós vízerőmű: Francis és Pelton (2026-12-26)
+
+**Terv:**
+1. Előbb a szakmai modell két létező gép közölt adataival: Svartisen (Francis, 350 MW, 585 m esés) és Bieudron (Pelton, 423 MW, 1883 m esés); tiszta függvény, független teszttel.
+2. Végigvezetett animáció kilenc lépésben a tótól az egy kilowattórához kellő vízig; a csúszka a vízhozam, a váltó a turbinafajta.
+3. Térhatású metszet: gát és tó, nyomócső, gépterem a hegyben; a Francis az alvíz alatt, a Pelton fölötte.
+4. Európa-térkép a lista tározós erőműveivel, a tíz legnagyobbal; a hibás tételek javítása forrással.
+5. Bejegyzés a katalógusba, a főoldalra és a tesztekbe; a számok levezetése a docs/40-ben.
+
+- **Új technológiaoldal:** 293 tározós erőmű 23 országban, 71,2 GW. A folyami vízerőmű gombja mostantól „Folyami vízerőmű”, hogy a kettő ne keveredjen.
+- **Önellenőrzés a közölt adatokkal:** a számolt sugársebesség (191,5 m/s) és a két fordulatszám egyezik a gyártó, illetve az egyetem közlésével; a fajlagos fordulat igazolja, hogy mindkét turbina a saját sávjában dolgozik.
+- **Javítás az erőműlistában:** a Dnyipro (1539 MW) működőként szerepelt, pedig 2024 óta nem termel. A Vaskapu I. szerb fele tározós, a román fele átfolyós volt; most mindkettő átfolyós. Bieudron, Harsprånget és Alto Lindoso indulási éve javítva (1998, 1951, 1992).
+- **Gyengébb forrás:** a részterhelési hatásfokgörbe kis vízerőművekre készült egyetemi táblázatból és kerekített pontokból áll; a lap „jellemző görbének” írja. A többi forrást keresőkivonatból olvastuk.
+- A lista nem mondja meg, melyik erőműben milyen turbina van; a lap ezt kiírja.
+- Tesztek: `tests/test_gfhydrores.js` (új), és a tizenhatodik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.

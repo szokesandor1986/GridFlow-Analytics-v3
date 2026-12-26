@@ -14,6 +14,8 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | CH | Eurostat, `nrg_chp_cpfe` és `nrg_ind_peh`, 2024-es adatév | az uniós országok éves, közölt adatai | az Eurostat adatszolgáltatása, CC BY 4.0; lásd az E20 szakaszt |
 | CO | az RDK 8 (Karlsruhe) és a neurathi F és G blokk közölt adatai | két létező erőmű adata | EnBW, RWE; lásd az E21 szakaszt |
 | OC | kormányhivatali engedélyek (Sajószöged, Litér) és a GE közlése | létező erőművek és géptípusok közölt adatai | lásd az E21a szakaszt |
+| HR | Statkraft (Svartisen) és Grande Dixence SA (Bieudron) közlése | két létező erőmű adata | lásd az E22 szakaszt |
+| NV | Energifakta Norge, az NVE adataival | Norvégia tározóinak közölt kapacitása | lásd az E22 szakaszt |
 | UB | német szövetségi környezetvédelmi hivatal (UBA), szén-dioxid-tényezők, 2024. december | hivatali tényező, a hatásfokkal osztva számolt érték | lásd az E21 szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
 
@@ -41,6 +43,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Átfolyós vízerőmű | 8,7 MW | EX: ρ·g·Q·H·η = 1000 · 9,81 · 110 m³/s · 9 m · 0,9 |
 | | 90 % | EX: a turbina és a generátor együtt |
 | | ≤ 10 perc | EIA: 3981 hagyományos vízerőművi gépből 2785 (70 %) ennyi idő alatt teljes terhelésű |
+| Tározós vízerőmű | 350 MW | HR: Svartisen Francis-gépe; Bieudron Pelton-gépe 423 MW |
+| | 94 % | EX: 350 MW / (1000 · 9,81 · 70 m³/s · 543 m) = 93,9 %; Bieudron 423 MW / (9,81 · 25 · 1869) = 92,3 % |
+| | 87 TWh tárolás | NV: Norvégia nagyjából 1100 tározója együtt; ugyanez a forrás szerint Európa ilyen tárolásának kb. a fele |
 | Szivattyús tározó | 353 MW | EX: ρ·g·Q·H·η = 1000 · 9,81 · 100 m³/s · 400 m · 0,9 = 353,2 MW termeléskor; ugyanez a víz szivattyúzva ρ·g·Q·H/η = 392,4 / 0,88 = 445,9 MW |
 | | 75 % oda-vissza (70–80 %) | DEA: „Pumped hydro storage” lap, nettó teljes hatásfok. A példagép 0,90 · 0,88 = 79,2 %-a a sáv felső részén van, mert a nyomócső vesztesége nincs benne; a lap ezt kiírja |
 | | ≤ 10 perc | EIA: 150 amerikai szivattyús gépből 116 (77 %) ennyi idő alatt teljes terhelésű, 31 egy órán belül, 3 lassabban |
@@ -74,7 +79,7 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 - A típus a `plants-eu.json` típuskódja. A rajz mindig egy típusra vonatkozik; ahol a típus tágabb a rajznál (minden atomerőmű, bármilyen reaktorral), azt a térkép alcíme kimondja.
 - Magyar gázerőmű csak akkor „kombinált ciklusú”, ha a neve vagy a felsorolt gépei ezt igazolják. Ez ma Gönyű, Csepel és Kispest; a többi „egyéb gáztüzelésű”.
 - A nyílt ciklusú gázturbinát a típuskód nem jelöli, ezért ott név szerinti lista van (`GFTech` `ids`), erőművenként forrással; lásd az E21a szakaszt.
-- Rajz nélküli típusok (tározós vízerőmű, olaj, biomassza és más): a térképen és a szűrőben megvannak, a katalógus kimondja, hogy rajzuk még nincs. A tározós vízerőmű az E22 csomagra vár.
+- Rajz nélküli típusok (olaj, biomassza és más): a térképen és a szűrőben megvannak, a katalógus kimondja, hogy rajzuk még nincs.
 
 ## Mennyit termel most
 
@@ -463,6 +468,41 @@ az 5 perces indulás és a 39,5 %: [GE, Biblis](https://www.ge.com/news/press-re
 40–125 MW és 42 %, a kombinált ciklus 59 %-a: a dán technológiai katalógus „04 Gas turb. simple cycle, L” lapja;
 egy- és kéttengelyes gépek: [Texas A&M, Tutorial 7](https://turbolab.tamu.edu/wp-content/uploads/2018/08/Tutorial_7.pdf);
 a földgáz szén-dioxid-tényezője: UBA, mint a szénnél.
+
+## Tározós vízerőmű: Francis és Pelton (E22)
+
+A számítás az `assets/gftour-hydrores.js` `GFTour.hydroresPhysics` függvényében van, a független ellenőrzés a `tests/test_gfhydrores.js`-ben. A csúszka a vízhozam a teljes érték százalékában.
+
+| Adat | Francis (Svartisen mintájára) | Pelton (Bieudron mintájára) |
+|---|---|---|
+| teljesítmény | 350 MW ([SNL](https://snl.no/Svartisen_kraftverk), NTNU) | 423 MW, három gép ([Cleuson-Dixence füzet](https://grande-dixence.ch/files/CLEUSON_brochure_technique_A5_EN_BD.pdf)) |
+| teljes esés | 585 m (Statkraft, SNL) | 1883 m |
+| nettó esés | 543 m ([NTNU, H. Brekke: Hydraulic Turbines](https://www.ntnu.no/documents/381182060/1267681377/HYDRAULIC+TURBINES_Hermod+Brekke+-+2015.pdf/656e691a-f52f-4c0d-a6b1-eaf069c08ef5)) | 1869 m ([ABB Review 2/1998](https://library.e.abb.com/public/cb5623640cdeec6ac1256ec2004dc266/48-50.pdf)) |
+| vízhozam | legfeljebb 70 m³/s ([Statkraft](https://explained.statkraft.com/about-statkraft/where-we-operate/norway/svartisen-hydropower-plant/)) | 25 m³/s gépenként (75 m³/s három gépnek), öt fúvóka |
+| fordulat | 333 percenként (NTNU), ebből 9 póluspár | 428,6 percenként (ABB), ebből 7 póluspár |
+| tározó | Storglomvatn, 3506 millió m³ ([lokalhistoriewiki](https://lokalhistoriewiki.no/wiki/Storglomvatnet)) | Lac des Dix, 400 millió m³ ([Grande Dixence](https://www.grande-dixence.ch/files/GD_Brochure_technique_A5_FR_BD.pdf)) |
+
+Ezekből számolva:
+
+- **Hatásfok teljes terhelésen:** P / (ρ·g·Q·H) = 93,9 %, illetve 92,3 %. A svartiseni vízhozam „legfeljebb” érték, ezért a Francis-szám közelítés.
+- **Vízsugár:** v = √(2·g·H) = 191,5 m/s (689 km/h); az ABB ugyanezt közli. Sugaranként 5 m³/s, ebből 18 cm átmérő.
+- **Pelton-kerék:** a kanál sebessége a sugár 0,47-szerese (feltevés, az elméleti legjobb érték 0,5), ebből 4,0 m átmérő.
+- **Nyomás a cső alján:** 57,4 és 184,7 bar, álló vízre.
+- **Egy kilowattóra vize:** 0,72 m³, illetve 0,21 m³. A 9 m esésű folyami példagépnél 45 m³.
+- **A tó napjai:** 3506 millió m³ / 70 m³/s = 580 nap; 400 millió m³ / 25 m³/s = 185 nap, egy géppel, hozzáfolyás nélkül. A valóságban több gép és erőmű osztozik a vízen, a lap ezt kiírja.
+- **Turbinaválasztás:** a fajlagos fordulat (n·√Q / H^0,75) 24,8, illetve sugaranként 3,4. Mindkettő a saját turbinafajtája szokásos sávjában van.
+
+**Hatásfok részterhelésen:** a 10, 20 és 30 %-os pontok az athéni műszaki egyetem jegyzetéből valók (Francis 30 %-on 0,77; Pelton 0,78, 0,86 és 0,88; [NTUA](https://www.itia.ntua.gr/el/getfile/2050/7/documents/06_SmallHydroSupplementary.pdf)), kis vízerőművekre.
+A többi pont kerekített feltevés, a végpont a fenti számított érték. A lap „jellemző görbék, nem egy gép mérése” megjegyzéssel mutatja. A legkisebb vízhozam (30 és 10 %) szintén példaérték.
+
+**Sugárelterelő:** vészleálláskor az elterelő gyorsan félretolja a sugarat, a tű utána lassan zár, így nincs káros nyomáslökés ([Perućica-tanulmány](https://dlib.si/stream/URN:NBN:SI:doc-WH8YKD2M/e7eab2d0-6925-45b8-92f3-9b7fd07a0256/TEXT)). Zárási időt nem írunk, mert nincs rá forrásunk.
+
+**Norvégia tározói:** 87 TWh, nagyjából 1100 tározó, Európa tározóinak kb. a fele ([Energifakta Norge](https://energifaktanorge.no/en/norsk-energiforsyning/kraftproduksjon/)).
+
+**A térkép:** a lista „tározós” típusa, 293 erőmű. A lista nem mondja meg, melyikben milyen turbina van, ezért a lap sem.
+Javítások a listában: a Dnyipro 2024 óta nem termel; a Vaskapu I. szerb fele átfolyós, mint a román; három hibás indulási év és három név. Indoklás és forrás: `plants-eu-fixes.json`.
+
+A gyártói, üzemeltetői és egyetemi oldalakat keresőkivonatból olvastuk, nem az eredeti dokumentumból.
 
 ## Mi hova került az Erőművek oldalon
 
