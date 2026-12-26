@@ -36,7 +36,7 @@
     count.setAttribute("role", "status");
     sel.size = 8;
     panel.append(h, search, count, sel, dl, nav);
-    box.append(panel);
+    (box.querySelector(".map-side") || box).append(panel);
     const entries = [
       ...data.lines.map((l, i) => ({ line: l, i })),
       ...data.subs.map((a, i) => ({ sub: a, i })),

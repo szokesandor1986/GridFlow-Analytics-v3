@@ -2266,14 +2266,14 @@ def test_figyelo(browser, base):
         check(pg.evaluate("!!document.querySelector('main > section#most #nowWatch')"), "%s: a figyelő az Áttekintés része" % tag)
         summary = pg.evaluate("document.querySelector('#nowWatch .watch-summary').innerText")
         check("Rendkívül" in summary and "906,97" in summary, "%s: a rendkívüli jelzés szövege a figyelő blokkban olvasható" % tag)
-        # Tulajdonosi döntés (2026-12-19): a rendkívüli jelzés görgetés nélkül látszik. Mobil nézetben (1100 px-ig, D5) ezt az egysoros jelzés adja a lap tetején
-        # (2026-12-25: a teljes doboz a helyén marad, hogy betöltés közben ne ugorjon el a lap), széles képernyőn maga a Figyelő doboz.
-        top_sel = "#nowWatch" if label == "asztali" else "#nowStrip"
+        # Tulajdonosi döntés (2026-12-19): a rendkívüli jelzés görgetés nélkül látszik. Ezt az egysoros jelzés adja a lap tetején; a teljes doboz a helyén
+        # marad, hogy betöltés közben ne ugorjon el a lap (mobilon 2026-12-25 óta, széles képernyőn az E11 óta).
+        top_sel = "#nowStrip"
         top = pg.evaluate("s => document.querySelector(s).getBoundingClientRect().top + scrollY", top_sel)
         check(top < 260, "%s: a jelzés az oldal tetején, görgetés nélkül látszik (top=%d px)" % (tag, top))
-        if label != "asztali":
-            h, txt = pg.evaluate("(() => { const s = document.querySelector('#nowStrip'); return [s.getBoundingClientRect().height, s.innerText]; })()")
-            check(h >= 44 and "906,97" in txt, "%s: a felső egysoros jelzés látszik és a rendkívüli értéket mutatja (%d px: %s)" % (tag, h, txt))
+        check(pg.evaluate("document.querySelector('#nowWatch').getBoundingClientRect().top > document.querySelector('header.dash-top').getBoundingClientRect().bottom - 1"), "%s: a teljes Figyelő doboz jelzéskor is a fejléc alatt marad, nem tolja el a lapot" % tag)
+        h, txt = pg.evaluate("(() => { const s = document.querySelector('#nowStrip'); return [s.getBoundingClientRect().height, s.innerText]; })()")
+        check(h >= (36 if label == "asztali" else 44) and "906,97" in txt, "%s: a felső egysoros jelzés látszik és a rendkívüli értéket mutatja (%d px: %s)" % (tag, h, txt))
         pg.locator("#nowWatch summary").first.click()
         pg.wait_for_selector("#nowWatch .fg-card", timeout=15000)
         check(pg.evaluate("document.querySelectorAll('#nowWatch .fg-card.fg-extreme').length") == 1, "%s: a rendkívüli kártya a főoldalon megjelenik" % tag)

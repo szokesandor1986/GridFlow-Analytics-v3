@@ -243,6 +243,12 @@ def check(browser, url, width, theme):
         if out and chart == "historyPriceChart":
             downloaded.value.save_as(str(Path(out) / f"demo-{theme}.svg"))
 
+    def open_tab(tab):
+        """A fejezetek nézetei fülön vannak (E11): a látogató is a fülre kattint. Egyszerre pontosan egy nézet látszik."""
+        loc("#" + tab).click()
+        expect(loc("#" + tab)).to_have_attribute("aria-selected", "true")
+        assert loc("#" + tab).evaluate("b=>[...b.parentNode.children].filter(t=>!document.getElementById(t.getAttribute('aria-controls')).hidden).length") == 1
+
     settle()
     assert "reported groups" in loc("#nowMixNote").text_content()
     assert "not availability" in loc("#nowMixNote").text_content()
@@ -268,27 +274,26 @@ def check(browser, url, width, theme):
     assert "15-min price" in loc("#nowNums > div:last-child dt small").inner_text()
     assert "Hourly average" in loc("#nowNums > div:last-child dt small").inner_text()
     if width == 1440:
-        # A nyitóoldalon két fő kép van: az „Egy nap mozgásban” jelenet (#nowMotion) és a Rendszerkép (#rzHost). A jelenet az első képernyőn kezdődik,
-        # a Rendszerkép közvetlenül utána (a jelenet magassága után, de még az első két képernyőn belül); a térkép mindkettő alatt marad. A négy kulcsszám (10/B.1) a fejlécpanelben, a jelenet fölött van.
-        # Ha a jelenet nem látszik (nincs adat), a Rendszerkép kerül előre, és az első képernyőn kezdődik.
-        rz_y = loc("#rzHost").bounding_box()["y"]
-        if loc("#nowMotion").is_visible():
-            scene = loc("#nowMotion").bounding_box()
-            # 10/J (tulajdonosi döntés: a rendkívüli állapotjelzés látszik a főoldalon): jelzés esetén a Figyelő panel a lap tetején áll, és a teljes
-            # tartalom a panel magasságával lejjebb kezdődik. A jelenet változatlanul közvetlenül a fejlécpanel után jön (legfeljebb 60 px hézaggal), és az első
-            # képernyő + a jelzés magasságán belül kezdődik; jelzés nélkül 960 px a határ (10/K: a fejlécpanelben a panoráma és a napi kártyák is állnak; a korábbi 800 px a panoráma nélküli fejlécre szólt).
-            watch_h = loc("#nowWatch").bounding_box()["height"] if loc("#nowWatch").get_attribute("data-state") == "alert" else 0
-            head = loc("header.dash-top").bounding_box()
-            assert scene["y"] - (head["y"] + head["height"]) < 60, (scene, head)
-            assert scene["y"] < 960 + watch_h + 60 and rz_y >= scene["y"] + scene["height"] - 1, (scene, rz_y, watch_h)
-            assert rz_y < 2 * 900 + watch_h + 60, (rz_y, watch_h)
-        else:
-            assert rz_y < 800, rz_y
-        assert loc("#nowMap").bounding_box()["y"] > rz_y
-    # 10/K: a fejlécpanelben a hét napi összesítő kártya és az aktuális day-ahead ár áll, alatta az animált panoráma; asztali nézetben a kártyák az első képernyőn.
+        # E11: a fejléc után (jelzés esetén a Figyelő panel után) közvetlenül a Rendszerkép jön, és az első képernyőn kezdődik; a térkép alatta, a fülek között az első.
+        watch_h = loc("#nowWatch").bounding_box()["height"] if loc("#nowWatch").get_attribute("data-state") == "alert" else 0
+        head, rz = loc("header.dash-top").bounding_box(), loc("#rzHost").bounding_box()
+        assert 0 <= rz["y"] - (head["y"] + head["height"]) < 60 + (0 if watch_h else loc("#nowWatch").bounding_box()["height"]), (rz, head)
+        assert rz["y"] < 800 + watch_h, (rz, watch_h)
+        assert loc("#nowMap").bounding_box()["y"] > rz["y"] + rz["height"] - 1
+    # Az „Egy nap mozgásban” jelenet (#nowMotion), az animált panoráma és a forrásösszetétel a saját fülén van: rejtve nem látszik, megnyitva igen.
+    assert not loc("#nowMotion").is_visible() and not loc("#dtPano").is_visible()
+    open_tab("nowTDay")
+    for part in ("#nowMotion canvas", "#nowPulse", "#dtPano svg"):
+        loc(part).first.wait_for(state="visible")
+    settle()
+    snapshot("#nowPDay", "day")
+    open_tab("nowTPrice")
+    loc("#nowPriceClock .pc-grid").first.wait_for(state="visible")
+    settle()
+    open_tab("nowTMap")
+    # A fejlécpanelben a hét napi összesítő kártya és az aktuális day-ahead ár áll; asztali nézetben a kártyák az első képernyőn.
     assert loc("header.dash-top #nowNums > .nk-day").count() == 7
     assert loc("header.dash-top #nowNums > .nk-price").count() == 1
-    assert loc("header.dash-top #dtPano svg").count() >= 1
     if width == 1440:
         p.evaluate("window.scrollTo(0,0)")
         kpis = loc("#nowNums").bounding_box()
@@ -510,7 +515,7 @@ def check(browser, url, width, theme):
             fold.locator(":scope > summary").click()
         assert fold.evaluate("d => d.open")
     technical = network.locator('.mod[data-src="muszaki.html"]')
-    open_fold("muszaki.html")
+    open_tab("tNetAll")
     # A modulok a képernyő közelébe érve töltődnek (GFSpa, IntersectionObserver): a látogató a szakaszhoz görget, a teszt is.
     technical.scroll_into_view_if_needed()
     technical.locator("#fq_minLegend").get_by_text("Minute mean", exact=True).wait_for()
@@ -524,7 +529,7 @@ def check(browser, url, width, theme):
     settle()
     snapshot("#halozat #fq_cMin", "frequency")
     gas = loc('#gaz .mod[data-src="foldgaz.html"]').locator
-    loc("#gaz details.mod-fold > summary").first.click()
+    open_tab("tGzAll")
     gas("#gz_areaChips button").first.wait_for()
     gas('#gz_cWin [data-k="30"]').click()
     assert gas("#gz_cWin").evaluate("e => getComputedStyle(e).position") == ("static" if width <= 640 else "sticky")
@@ -550,7 +555,7 @@ def check(browser, url, width, theme):
     settle()
     snapshot('#gaz .mod[data-src="foldgaz.html"] #gz_cSeason', "gas-year")
     weather = loc('#idojaras .mod[data-src="idojaras.html"]').locator
-    loc("#idojaras details.mod-fold > summary").first.click()
+    open_tab("tWxAll")
     weather("#winChips button").first.wait_for()
     weather("#winChips button").first.click()
     weather("#placeChips button").filter(has_text="Budapest").click()
@@ -577,7 +582,7 @@ def check(browser, url, width, theme):
         for chart in ("nowDayPower", "nowDayPrice", "nowRelations"):
             check_svg(chart)
     # --- Stabilitás: a Hálózat szakasz hivatkozása visz át
-    network.locator('.hubjump a[href^="stabilitas.html"]').click()
+    network.locator('.pg-more a[href^="stabilitas.html"]').click()
     p.wait_for_url("**/stabilitas.html*#forgotomeg")
     expect(loc("html")).to_have_attribute("lang", "en")
     stress = loc('.mod[data-src="stresszradar.html"]')

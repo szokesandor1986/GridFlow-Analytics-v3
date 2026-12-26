@@ -5,50 +5,56 @@
 
   <section id="halozat" class="spa-sec" aria-labelledby="h-halozat">
     <header class="sec-head"><h2 id="h-halozat">Hálózat</h2><p class="sec-sub">Hogyan tartja egyensúlyban a rendszer a termelést és a fogyasztást, és mi történik, ha ez megbillen.</p></header>
-    <nav class="hubjump" aria-label="Hálózati nézetek"><a href="#integrated-map">Integrált térkép</a><a href="#net">Kiesések és korlátozások</a><a href="#outHost">Közölt kiesések</a><a href="stabilitas.html#forgotomeg">Forgó tömeg</a></nav>
-    <div class="mod" data-notitle data-only="#skCard" data-src="rendszerkep.html"><p class="hint">Az energiamérleg betöltése…</p></div>
-    <div class="mod" id="napigorbek" data-notitle data-hide="#kpis,#nowhint" data-src="fooldal.html"><p class="hint">A napi görbék betöltése…</p></div>
-    <details class="mod-fold"><summary>Részletes rendszerállapot<small>termelés, fogyasztás, frekvencia, határáramlás, egyensúly</small></summary>
-      <div class="mod" data-notitle data-hide="#snap,#cUnits,#cOut,#cHupx" data-nav data-src="muszaki.html"></div></details>
-    <header class="sub-head"><h3>Kiesések és korlátozások</h3></header>
-    <div class="net" id="net">
-      <aside class="net-side" id="netSide">
-        <div class="net-ctl" id="netCtl" role="group" aria-label="A térkép rétegei">
-          <button type="button" data-ly="plants" aria-pressed="true">Erőmű-kiesések</button>
-          <button type="button" data-ly="flows" aria-pressed="true">Határ-kiesések</button>
-          <button type="button" data-ly="cnec" aria-pressed="true">Korlátozó elemek</button>
+    <div class="pg-tabs" role="tablist" aria-label="Hálózati nézetek"><button type="button" role="tab" id="tNetDay" aria-controls="pNetDay" aria-selected="true" data-en="Daily curves">Napi görbék</button><button type="button" role="tab" id="tNetSk" aria-controls="pNetSk" aria-selected="false" data-en="Energy balance">Energiamérleg</button><button type="button" role="tab" id="tNetOut" aria-controls="pNetOut" aria-selected="false" data-en="Outages and constraints">Kiesések és korlátozások</button><button type="button" role="tab" id="tNetAll" aria-controls="pNetAll" aria-selected="false" data-en="Detailed system status">Részletes rendszerállapot</button></div>
+    <div role="tabpanel" id="pNetDay"><div class="mod" id="napigorbek" data-notitle data-hide="#kpis,#nowhint" data-src="fooldal.html"><p class="hint">A napi görbék betöltése…</p></div></div>
+    <div role="tabpanel" id="pNetSk" hidden><div class="mod" data-notitle data-only="#skCard" data-src="rendszerkep.html"><p class="hint">Az energiamérleg betöltése…</p></div></div>
+    <div role="tabpanel" id="pNetOut" hidden>
+      <nav class="hubjump" aria-label="Ugrás a kiesésekhez"><a href="#net">Kiesések és korlátozások</a><a href="#outHost">Közölt kiesések</a></nav>
+      <div class="net" id="net">
+        <aside class="net-side" id="netSide">
+          <div class="net-ctl" id="netCtl" role="group" aria-label="A térkép rétegei">
+            <button type="button" data-ly="plants" aria-pressed="true">Erőmű-kiesések</button>
+            <button type="button" data-ly="flows" aria-pressed="true">Határ-kiesések</button>
+            <button type="button" data-ly="cnec" aria-pressed="true">Korlátozó elemek</button>
+          </div>
+          <div class="net-map" id="netMap"></div>
+          <ul class="net-key" aria-label="Jelmagyarázat">
+            <li><i class="nk nk-t"></i>szűk (a RAM az Fmax kevesebb mint fele)</li>
+            <li><i class="nk nk-m"></i>közepes</li>
+            <li><i class="nk nk-l"></i>tágabb</li>
+            <li><i class="nk nk-u"></i>nem tervezett határ-kiesés</li>
+            <li><i class="nk nk-p"></i>tervezett határ-kiesés</li>
+          </ul>
+          <p class="ou-mapnote" id="netNote"></p>
+          <div class="cn-dw net-detail" id="netDetail" aria-live="polite"><p class="cn-hint">Kattints egy korlátozó elemre (színes vonal) a térképen vagy a listában: itt látod a részleteit.</p></div>
+        </aside>
+        <div class="net-main">
+          <header class="sub-head"><h4>Korlátozó hálózati elemek</h4><p class="sec-sub">A színek a JAO Core másnapi piaci kapacitásának RAM/Fmax arányát jelzik. A mért vezetékterhelés külön mennyiség.</p></header>
+          <div id="cnHost" class="cn"><p class="hint">A korlátozó elemek betöltése…</p></div>
         </div>
-        <div class="net-map" id="netMap"></div>
-        <ul class="net-key" aria-label="Jelmagyarázat">
-          <li><i class="nk nk-t"></i>szűk (a RAM az Fmax kevesebb mint fele)</li>
-          <li><i class="nk nk-m"></i>közepes</li>
-          <li><i class="nk nk-l"></i>tágabb</li>
-          <li><i class="nk nk-u"></i>nem tervezett határ-kiesés</li>
-          <li><i class="nk nk-p"></i>tervezett határ-kiesés</li>
-        </ul>
-        <p class="ou-mapnote" id="netNote"></p>
-        <div class="cn-dw net-detail" id="netDetail" aria-live="polite"><p class="cn-hint">Kattints egy korlátozó elemre (színes vonal) a térképen vagy a listában: itt látod a részleteit.</p></div>
-      </aside>
-      <div class="net-main">
-        <header class="sub-head"><h4>Korlátozó hálózati elemek</h4><p class="sec-sub">A színek a JAO Core másnapi piaci kapacitásának RAM/Fmax arányát jelzik. A mért vezetékterhelés külön mennyiség.</p></header>
-        <div id="cnHost" class="cn"><p class="hint">A korlátozó elemek betöltése…</p></div>
       </div>
+      <header class="sub-head"><h3>Közölt kiesések</h3><p class="sec-sub">ENTSO-E és HUPX: tervezett és nem tervezett kapacitáskiesések, várható visszatérés.</p></header>
+      <div id="outHost" class="ou"><p class="hint">A kiesések betöltése…</p></div>
     </div>
-    <header class="sub-head"><h3>Közölt kiesések</h3><p class="sec-sub">ENTSO-E és HUPX: tervezett és nem tervezett kapacitáskiesések, várható visszatérés.</p></header>
-    <div id="outHost" class="ou"><p class="hint">A kiesések betöltése…</p></div>
+    <div role="tabpanel" id="pNetAll" hidden><div class="mod" data-notitle data-hide="#snap,#cUnits,#cOut,#cHupx" data-nav data-src="muszaki.html"><p class="hint">A részletes rendszerállapot betöltése…</p></div></div>
+    <p class="pg-more"><a href="stabilitas.html#forgotomeg" data-en="Inertia and frequency on the Stability page →">Forgó tömeg és frekvencia a Stabilitás oldalon →</a></p>
   </section>
 
   <section id="idojaras" class="spa-sec" aria-labelledby="h-idojaras">
     <header class="sec-head"><h2 id="h-idojaras">Időjárás</h2><p class="sec-sub">Az időjárás befolyásolja a szél- és napenergia-termelést, valamint a villamosenergia-fogyasztást. Válassz réteget, húzd az időcsúszkát, kattints egy helyre a térképen.</p></header>
-    <div id="wxHost"><p class="hint">Az időjárás-térkép betöltése…</p></div>
-    <details class="mod-fold"><summary>Időjárás, termelés és fogyasztás együtt<small>hőmérséklet, napsugárzás, szél a mért termeléssel</small></summary><div class="mod" data-notitle data-nav data-src="idojaras.html"></div></details>
-    <div id="aszaly"><details class="mod-fold"><summary>Aszály és talajnedvesség<small>OVF állomások</small></summary><div class="mod" data-notitle data-nav data-src="aszaly.html"></div></details></div>
+    <div class="pg-tabs" role="tablist" aria-label="Időjárási nézetek"><button type="button" role="tab" id="tWxMap" aria-controls="pWxMap" aria-selected="true" data-en="Map">Térkép</button><button type="button" role="tab" id="tWxNow" aria-controls="pWxNow" aria-selected="false" data-en="Weather and generation now">Időjárás és termelés most</button><button type="button" role="tab" id="tWxAll" aria-controls="pWxAll" aria-selected="false" data-en="Relationships">Összefüggések</button><button type="button" role="tab" id="tWxDry" aria-controls="aszaly" aria-selected="false" data-en="Drought and soil moisture">Aszály és talajnedvesség</button></div>
+    <div role="tabpanel" id="pWxMap"><div id="wxHost"><p class="hint">Az időjárás-térkép betöltése…</p></div></div>
+    <div role="tabpanel" id="pWxNow" data-hero-slot hidden></div>
+    <div role="tabpanel" id="pWxAll" hidden><div class="mod" data-notitle data-nav data-src="idojaras.html"><p class="hint">Az időjárás és a mért termelés betöltése…</p></div></div>
+    <div role="tabpanel" id="aszaly" hidden><div class="mod" data-notitle data-nav data-src="aszaly.html"><p class="hint">Az aszályadatok betöltése…</p></div></div>
   </section>
 
   <section id="gaz" class="spa-sec" aria-labelledby="h-gaz">
     <header class="sec-head"><h2 id="h-gaz">Földgáz</h2><p class="sec-sub">A földgáz a szabályozható villamosenergia-termelés és a fűtés fontos energiahordozója: tározók, határpontok és a hazai vezetékrendszer.</p></header>
-    <div id="gzHost"><p class="hint">A gázadatok betöltése…</p></div>
-    <header class="sub-head"><h3>Kiesések a gázrendszerben</h3><p class="sec-sub">Tárolók, besajtolási és kitermelési kapacitások: mi nem elérhető a HUPX REMIT-közlései szerint.</p></header>
-    <div id="gzOutHost" class="ou"><p class="hint">A gázrendszeri kiesések betöltése…</p></div>
-    <details class="mod-fold"><summary>Földgáz részletesen: tározók, áramlások, a rendszer sémája<small>GIE AGSI+, ENTSOG, ALSI</small></summary><div class="mod" data-notitle data-nav data-src="foldgaz.html"></div></details>
+    <div class="pg-tabs" role="tablist" aria-label="Földgáz-nézetek"><button type="button" role="tab" id="tGzMap" aria-controls="pGzMap" aria-selected="true" data-en="Storage and pipelines">Tárolók és vezetékek</button><button type="button" role="tab" id="tGzWay" aria-controls="pGzWay" aria-selected="false" data-en="The path of natural gas">A földgáz útja</button><button type="button" role="tab" id="tGzOut" aria-controls="pGzOut" aria-selected="false" data-en="Outages">Kiesések</button><button type="button" role="tab" id="tGzAll" aria-controls="pGzAll" aria-selected="false" data-en="Detailed data">Részletes adatok</button></div>
+    <div role="tabpanel" id="pGzMap"><div id="gzHost"><p class="hint">A gázadatok betöltése…</p></div></div>
+    <div role="tabpanel" id="pGzWay" data-hero-slot hidden></div>
+    <div role="tabpanel" id="pGzOut" hidden><header class="sub-head"><h3>Kiesések a gázrendszerben</h3><p class="sec-sub">Tárolók, besajtolási és kitermelési kapacitások: mi nem elérhető a HUPX REMIT-közlései szerint.</p></header>
+      <div id="gzOutHost" class="ou"><p class="hint">A gázrendszeri kiesések betöltése…</p></div></div>
+    <div role="tabpanel" id="pGzAll" hidden><div class="mod" data-notitle data-nav data-src="foldgaz.html"><p class="hint">A részletes gázadatok betöltése…</p></div></div>
   </section>

@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright                              # n
 LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "piac.html": 8, "stabilitas.html": 8,
          "elemzesek.html": 8, "tudasbazis.html": 8, "adatok.html": 8}
 # oldal: (mostani asztali hossz felfelé kerekítve, melyik csomag dolgozza át) – 2026-12-25-i mérés
-PENDING = {"magyarorszag.html": (19.5, "E11"), "piac.html": (19.5, "E12"), "stabilitas.html": (14.5, "E12"), "eromuvek.html": (7, "E13")}
+PENDING = {"piac.html": (19.5, "E12"), "stabilitas.html": (14.5, "E12"), "eromuvek.html": (7, "E13")}
 
 # régi hivatkozás -> (oldal, szakasz); az index.html után álló horgonyok, illetve a közvetlenül megnyitott modulfájlok
 OLD_LINKS = {
@@ -67,7 +67,19 @@ def measure(args):
                 scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } }""")
             settle(page)
         out = page.evaluate("() => ({ height: document.documentElement.scrollHeight, wide: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll('h1').length,"
-                            " empty: [...document.querySelectorAll('main .mod[data-src]')].filter(m => !m.closest('details:not([open])') && m.getBoundingClientRect().height < 60).map(m => m.dataset.src) })")
+                            " empty: [...document.querySelectorAll('main .mod[data-src]')].filter(m => !m.closest('details:not([open]),[role=tabpanel][hidden]') && m.getBoundingClientRect().height < 60).map(m => m.dataset.src) })")
+        # a hossz a megnyitáskori állapoté; a többi fület (E11) egyenként megnyitja, és ott is ugyanazt várja: betöltött modul, túlcsordulás nélkül
+        for tab in page.evaluate("[...document.querySelectorAll('.pg-tabs [role=tab][aria-selected=false]')].map(t => t.id)"):
+            page.locator("#" + tab).click()
+            for _ in range(60):
+                empty = page.evaluate("""id => { const p = document.getElementById(document.getElementById(id).getAttribute('aria-controls')); if (p.hidden) return ['rejtve maradt: ' + id];
+                    p.scrollIntoView(); return [...p.querySelectorAll('.mod[data-src]')].filter(m => !m.closest('details:not([open])') && m.getBoundingClientRect().height < 60).map(m => m.dataset.src); }""", tab)
+                if not empty:
+                    break
+                page.wait_for_timeout(200)
+            page.wait_for_timeout(200)
+            out["empty"] += empty
+            out["wide"] = max(out["wide"], page.evaluate("document.documentElement.scrollWidth - innerWidth"))
         b.close()
     return name, w, dict(out, screens=out["height"] / h, errors=errors)
 

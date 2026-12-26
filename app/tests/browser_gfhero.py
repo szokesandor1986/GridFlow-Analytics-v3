@@ -12,6 +12,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 # melyik főoldalon melyik fejlécábra van (E02)
+TABS = {"idojaras": "#tWxNow", "gaz": "#tGzWay"}
 PAGES = {"eromuvek.html": ["eromuvek"], "elemzesek.html": ["elemzesek"], "magyarorszag.html": ["idojaras", "gaz"], "adatok.html": ["modszertan"]}
 TITLE_HU = {"eromuvek": "Az erőművek most", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", 
             "idojaras": "Időjárás és termelés egy órán", "gaz": "A földgáz útja: honnan jön, és ki használja el", "modszertan": "Honnan tudjuk, mennyire biztos egy szám"}
@@ -103,6 +104,10 @@ def verify_page(browser, base, width, theme, motion, output, file, IDS):
             assert fold.locator(":scope > summary").inner_text() == TITLE_HU[id_], (tag, fold.locator(":scope > summary").inner_text())
             fold.locator(":scope > summary").click()
             assert fold.get_attribute("open") is not None, tag
+        if id_ in TABS:
+            # füles fejezetben (E11) az ábra a saját fülén van: rejtve nem látszik, a fül megnyitása után igen
+            assert not fig.is_visible(), (tag, id_, "az ábra a saját fülén van")
+            page.locator(TABS[id_]).click()
         fig.scroll_into_view_if_needed()
         fig.locator(".gh-svg").wait_for(timeout=15000)
         assert fig.locator(".gh-ttl").text_content() == TITLE_HU[id_], (id_, fig.locator(".gh-ttl").text_content())

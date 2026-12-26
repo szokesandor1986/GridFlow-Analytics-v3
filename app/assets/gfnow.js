@@ -325,26 +325,28 @@
     const controller = host._nowAbort = new AbortController();
     const mapAnchor = host.querySelector("#integrated-map");
     host.innerHTML = '<div class="now dash">' +
-      // telefonon egysoros jelzés a lap tetején: a helye (#nowStrip) az oldal HTML-jében van; a részletes Figyelő doboz a fejléc alatt marad
+      // egysoros jelzés a lap tetején: a helye (#nowStrip) az oldal HTML-jében van; a részletes Figyelő doboz a fejléc alatt marad
       '<header class="panel dash-top" data-wait><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
-      '<div class="dt-pano" id="dtPano"></div></header>' +
+      '</header>' +
       '<div class="watch panel" id="nowWatch" data-state="pending" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div>' +
       '<p class="data-note" id="nowDataNote" role="status" data-i18n-ignore hidden></p>' +
-      '<section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section>' +
       '<section class="panel rz-wrap" id="rzHost" aria-labelledby="rzTitle"></section>' +
-      '<section id="nowPulse" class="panel now-pulse" data-i18n-ignore hidden></section>' +
-      '<nav class="dash-anchors" aria-label="Ugrás ezen a fejezeten belül"><a href="#nowMotion">Egy nap mozgásban</a><a href="#nowMapBox">Térkép</a><a href="#nowNums">Mutatók</a><a href="#nowPriceClock">Olcsó órák</a><a href="#nowWatch">Figyelő</a></nav>' +
+      '<div class="pg-tabs" role="tablist" aria-label="' + tr("A rendszerállapot nézetei", "Views of the system status") + '">' +
+      [["Map", "Térkép", "Map", 1], ["Day", "Egy nap mozgásban", "One day in motion"], ["Price", "Olcsó órák", "Cheap hours"]].map(function (x) { return '<button type="button" role="tab" id="nowT' + x[0] + '" aria-controls="nowP' + x[0] + '" aria-selected="' + !!x[3] + '" data-en="' + x[2] + '">' + x[1] + "</button>"; }).join("") + "</div>" +
+      '<div role="tabpanel" id="nowPMap">' +
       '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
-      '<div id="nowMap"></div><ul class="dash-chips" id="nowChips" aria-label="Határáramlások országonként" hidden></ul><div id="nowGridLg"></div><ul class="gm-legend" id="nowLegend" aria-label="Jelmagyarázat"></ul><p class="gm-key" id="nowKey"></p></div>' +
-      '<section id="nowPriceClock" class="panel" data-i18n-ignore hidden></section>' +
+      '<div id="nowMap"></div><ul class="dash-chips" id="nowChips" aria-label="Határáramlások országonként" hidden></ul><div class="map-side"></div><div id="nowGridLg"></div><ul class="gm-legend" id="nowLegend" aria-label="Jelmagyarázat"></ul><p class="gm-key" id="nowKey"></p></div></div>' +
+      '<div role="tabpanel" id="nowPDay" hidden><section id="nowPulse" class="panel now-pulse" data-i18n-ignore hidden></section><section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section><p class="nodata now-none" data-en="There are not enough reported hours for this view.">Ehhez a nézethez most nincs elég közölt óra.</p><div class="panel dt-pano" id="dtPano"></div></div>' +
+      '<div role="tabpanel" id="nowPPrice" hidden><section id="nowPriceClock" class="panel" data-i18n-ignore hidden></section><p class="nodata now-none" data-en="Prices are not available right now.">Az árak most nem érhetők el.</p></div>' +
       '<details class="panel now-extra"><summary>További elemzések: rendszerállapot, összetevők, napi lefolyás</summary>' +
       '<details class="panel now-detail"><summary id="nowDetailTitle">Részletes rendszerállapot</summary><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></details>' +
       '<section class="panel now-system-panel" aria-labelledby="nowSystemTitle"><h2 id="nowSystemTitle">A rendszer összetevői</h2><details class="now-more"><summary>Termelés és beépített teljesítmény technológiánként</summary><p class="now-detail-note" id="nowMixNote"></p><div class="now-mix" id="nowMix"></div></details></section>' +
       '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div class="ramp-components" id="nowRampComponents" data-i18n-ignore hidden><p class="ramp-basis now-detail-note"></p><div class="ramp-controls"><label><span></span><input type="range"></label><button type="button" class="chip"></button></div><p class="ramp-window now-detail-note"></p><div class="ramp-bars"></div><p class="ramp-context now-detail-note"></p><dl></dl></div><div id="nowRelations"></div><div id="nowBattery"></div><div id="nowCorrelation"></div></section>' +
       '</details></div>';
     if (mapAnchor) host.querySelector("#nowMapBox").before(mapAnchor);
+    if (root.GFSpa && root.GFSpa.tabs) root.GFSpa.tabs(host);
     host.querySelector(".now-extra").addEventListener("toggle", function () { root.dispatchEvent(new Event("resize")); }, { signal: controller.signal });
     root.GFPlants3.shared().then(function (S) { if (!controller.signal.aborted) build(host, S, controller.signal); });
   };

@@ -75,6 +75,9 @@ def go(pg, base, name):
 
 def scroll_all(pg):
     pg.evaluate("document.querySelectorAll('details.mod-fold').forEach(d=>d.open=true)")
+    # a fülek tartalma is a vizsgálat része: mindegyiket megnyitjuk, aztán egyszerre mutatjuk az összes panelt
+    pg.evaluate("document.querySelectorAll('.pg-tabs [role=tab]').forEach(b=>b.click())")
+    pg.evaluate("document.querySelectorAll('.pg-tabs~[role=tabpanel]').forEach(p=>{p.hidden=false})")
     H = pg.evaluate("document.body.scrollHeight"); y = 0
     while y < H:
         pg.evaluate("window.scrollTo({top:%d,behavior:'instant'})" % y); pg.wait_for_timeout(150); y += 900
@@ -100,16 +103,20 @@ def main():
             check(pg.evaluate("document.querySelectorAll('.sec-head .num').length") == 0, "%s: nincs számozott fejezetjelölő" % name)
             # alapállapot: a részletek összecsukva (az oldalak hosszát a tests/test_oldalak_browser.py ellenőrzi)
             check(pg.evaluate("document.querySelectorAll('details.mod-fold[open]').length") == 0, "%s: minden részletes modul alapból összecsukva" % name)
-            folds += pg.evaluate("document.querySelectorAll('details.mod-fold:not([open])').length")
+            folds += pg.evaluate("document.querySelectorAll('details.mod-fold:not([open]),[role=tabpanel][hidden]').length")
         check(sorted(x for v in PAGES.values() for x in v if x in SECS) == sorted(SECS), "a korábbi tizenegy fejezet mindegyike pontosan egy oldalon van")
-        check(folds >= 8, "a részletes modulok alapból összecsukva (%d)" % folds)
+        check(folds >= 8, "a részletes modulok alapból összecsukva vagy rejtett fülön (%d)" % folds)
         go(pg, base, "magyarorszag.html")
 
         # --- Most: kulcsszámok, egy térkép, határáramlások, erőművek, figyelő sor
         pg.wait_for_timeout(1500)
         check(pg.evaluate("document.querySelectorAll('#most h1').length") == 1 and "villamosenergia" in pg.evaluate("document.querySelector('#most h1').textContent"), "Most: egyetlen főcím")
         check(pg.evaluate("document.querySelectorAll('header #nowNums > .nk-day').length") == 7 and pg.evaluate("document.querySelectorAll('header #nowNums > .nk-price').length") == 1, "Most: hét napi összesítő kártya és az aktuális ár a fejlécpanelben (10/K)")
-        check(pg.evaluate("document.querySelectorAll('header #dtPano svg').length") >= 1, "Most: az animált panoráma a fejlécben van (10/K)")
+        check(not pg.locator("#dtPano").is_visible(), "Most: az animált panoráma nem terheli a fejlécet (E11)")
+        pg.locator("#nowTDay").click()
+        pg.locator("#dtPano svg").first.wait_for(state="visible")
+        check(pg.locator("#nowMotion").is_visible(), "Most: az „Egy nap mozgásban” fülön a jelenet és az animált panoráma is látszik")
+        pg.locator("#nowTMap").click()
         check(pg.evaluate("document.querySelectorAll('#nowMap svg.gm-svg').length") == 1, "Most: egyetlen térkép")
         check(pg.evaluate("document.querySelectorAll('#nowMap .gm-flow').length") >= 5, "Most: a határáramlások nyilai rajzolva (%d)" % pg.evaluate("document.querySelectorAll('#nowMap .gm-flow').length"))
         nP = pg.evaluate("document.querySelectorAll('#nowMap .gm-p').length")
@@ -124,6 +131,8 @@ def main():
             return !resources.some(url => unused.test(url)) && !window.GFBlock;
         }"""), "az elhagyott rajzmotor és stílusa nem töltődik be")
 
+        pg.locator("#tNetOut").click()
+        pg.locator("#netMap svg.gm-svg").first.wait_for(timeout=15000)
         check(pg.evaluate("[...document.querySelectorAll('#halozat svg.gm-svg')].filter(s => s.parentElement.id === 'netMap').length") == 1, "Hálózat: a kiesések és JAO-elemek megőrzött közös térképe")
         pg.locator("#netCtl [data-ly='cnec']").click()
         check(pg.locator("#netCtl [data-ly='cnec']").get_attribute("aria-pressed") == "false" and pg.locator("#netMap .gm-l-cnec").evaluate("el => el.style.display") == "none", "a JAO-réteg kikapcsolható")

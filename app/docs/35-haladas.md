@@ -27,6 +27,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E08 Közös animációs készlet | kész, a gyűjtőágban | [#92](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/92) |
 | E09 Főoldal | kész, a gyűjtőágban | [#93](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/93) |
 | E10 Országoldal | kész, a gyűjtőágban | [#94](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/94) |
+| E11 Magyarország oldal | kész, a gyűjtőágban | [#95](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/95) |
 
 ## Visszaállás
 
@@ -84,7 +85,7 @@ oldalankénti tartalomfájl adja, hogy a fejléc, a menü és a lábléc sehol n
 |---|---|---|---|---|
 | Európa | 3,0 | 4 | 4,2 | rendben |
 | Országok | 4,8 | 6 | 6,7 | rendben |
-| Magyarország | 18,8 | 8 | 30,9 | E11 rövidíti |
+| Magyarország | 18,8 → 7,9 | 8 | 30,9 → 14,0 | rendben (E11) |
 | Erőművek | 6,5 | 6 | 10,6 | E13 rövidíti |
 | Piac és hálózat | 18,7 | 8* | 23,1 | E12 rövidíti |
 | Stabilitás | 13,9 | 8* | 21,4 | E12 rövidíti |
@@ -99,7 +100,7 @@ oldalankénti tartalomfájl adja, hogy a fejléc, a menü és a lábléc sehol n
 - **Döntéseink:** a működési ábrák közül az egyensúlyé a Tudásbázisba került; a Magyarország oldalon telefonon a rendkívüli jelzés a lap legtetején van;
   a forgó tömeg hosszú ugrósora telefonon egy sor lett (eddig egy egész képernyőt foglalt).
 - **Nyitva:** a kezdőoldal még csak ártérkép és oldalkártyák: a végleges az E09, a látványterve az E03. A Magyarország oldalon 1440 px-en a
-  Figyelő doboz jelzéskor továbbra is ugrik egyet (korábbi tulajdonosi döntés), ezt az E11 rendezi.
+  Figyelő doboz jelzéskor továbbra is ugrik egyet (korábbi tulajdonosi döntés); az E11 rendezte.
 - A pull request első futása két hibát talált, mindkettő javítva, teszttel rögzítve: a Rendszerkép két hivatkozása puszta horgony
   volt; angol induláskor a lassan érkező nyelvi szkript előtt elkészült szöveg magyar maradt. Öt adatforrás-felirat angolul is megvan.
 - **Utólagos javítás (2026-12-26):** a `#nowMapBox` hivatkozás néha a doboz fölé ugrott. A dobozt a kód teszi ki, így a lap első ugrásakor még nincs meg.
@@ -241,3 +242,22 @@ minden országot és árzónát végignéz, hiányos adattal is; (5) a meglévő
 - **Mérve:** 1440×900-on legfeljebb 5,8 képernyő (határ: 6). Ehhez a termelési mix, a havi hőtérkép és a módszertani szöveg lenyitható részbe került; semmi nem tűnt el.
 - **Nyitva:** a forrás néha egy-egy órára 0-t közöl a hiányzó adat helyett (Írország, 2026-12-25 19:00: szél és gáz 0 MW). Az oldal a közölt értéket mutatja; a kiszűrése a gyűjtő
   dolga lenne, ez külön döntés.
+
+### E11 – Magyarország oldal (2026-12-26)
+
+**Terv:** (1) fülek a fejezeteken belül, egy közös, újrahasználható elemmel (`assets/gfspa.js`, `S.tabs`), mert az E12 és E13 oldalain is kell; (2) a Rendszerkép az első
+nagy ábra, közvetlenül a fő számok után; (3) a térkép mellé kerül, ami eddig alatta volt; (4) a rejtett fül tartalma csak megnyitáskor töltődik be;
+(5) a régi hivatkozások (`#net`, `#outHost`, `#aszaly`…) megnyitják a megfelelő fület; (6) tételes ellenőrző lista, amelyet teszt jár végig.
+
+- **Ellenőrző lista:** [38-magyarorszag-ellenorzolista.md](38-magyarorszag-ellenorzolista.md). A régi oldal minden funkciója benne van, a régi és az új helyével.
+  A `test_magyarorszag_browser.py` soronként megnyitja és megnézi, hogy látszik-e, és nem üres-e. Semmi nem veszett el.
+- **Fülek:** Most: Térkép, Egy nap mozgásban, Olcsó órák. Hálózat: Napi görbék, Energiamérleg, Kiesések és korlátozások, Részletes rendszerállapot.
+  Időjárás: Térkép, Időjárás és termelés most, Összefüggések, Aszály. Földgáz: Tárolók és vezetékek, A földgáz útja, Kiesések, Részletes adatok.
+  Billentyűzettel is kezelhetők (nyilak, Home, End), és angolul is olvashatók.
+- **Térkép:** széles képernyőn oldalsávot kapott; ide került a választott nézet adata, az archív visszajátszás és a hálózati elemek adatlapja. A határok MW-értéke
+  nem ismétlődik mellette, amíg a térképen látszik.
+- **Rendkívüli jelzés:** az egysoros jelzés most széles képernyőn is a lap tetején van, az ugrósor mellett, a helye kezdettől megvan. A részletes Figyelő doboz a helyén
+  marad, így jelzéskor sem ugrik el a lap. A tulajdonosi döntés (a jelzés görgetés nélkül látszik) továbbra is teljesül.
+- **Mérve:** 1440×900-on 7,9, 390×844-en 14,0 képernyő demó adattal (határ: 8 és 16); valós adattal ennél rövidebb. A kivétel törölve a `test_oldalak_browser.py` listájáról.
+- **Tesztek:** a régi tesztek előbb megnyitják a fület, aztán ugyanazt nézik, mint eddig. A `test_oldalak_browser.py` minden fület megnyit, és ott is keres üres modult és túlcsordulást.
+- **Talált hiba:** a napi görbék „Ma” gombja angolul is magyar maradt. Javítva.

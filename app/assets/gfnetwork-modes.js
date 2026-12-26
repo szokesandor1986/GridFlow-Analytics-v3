@@ -14,8 +14,9 @@
     bar.className = "network-modes";
     panel.className = "network-mode-data";
     panel.append(title, body);
-    box.append(bar);
-    box.querySelector("#nowMap").after(panel);
+    const side = box.querySelector(".map-side"); // széles képernyőn a térkép melletti sáv, a nézetváltó pedig a térkép fölött van
+    if (side) { side.prepend(panel); box.prepend(bar); }
+    else { box.append(bar); box.querySelector("#nowMap").after(panel); }
     let mode = "system",
       chosen = null,
       J = null,

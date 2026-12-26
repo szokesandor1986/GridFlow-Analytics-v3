@@ -164,6 +164,44 @@
     if (nav.__html !== html) { nav.innerHTML = html; nav.__html = html; }
   };
 
+  // ---------------------------------------------------------------- fülek
+  // <div class="pg-tabs" role="tablist"><button role="tab" aria-controls="x" aria-selected="true">…</button>…</div> <div id="x" role="tabpanel">…</div> <div id="y" role="tabpanel" hidden>…</div>
+  // A rejtett fül tartalma az első megnyitáskor indul (rejtve a méretek 0-k lennének). A tabpanel "gf-tab-show" eseményt kap.
+  function tabsOf(list) { return Array.prototype.slice.call(list.querySelectorAll("[role=tab]")); }
+  S.showTab = function (btn) {
+    tabsOf(btn.closest("[role=tablist]")).forEach(function (b) {
+      var on = b === btn, panel = document.getElementById(b.getAttribute("aria-controls"));
+      b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
+      if (!panel || panel.hidden === !on) return;
+      panel.hidden = !on;
+      if (on) { panel.dispatchEvent(new Event("gf-tab-show")); root.dispatchEvent(new Event("resize")); }
+    });
+  };
+  S.tabs = function (scope) {
+    Array.prototype.forEach.call((scope || document).querySelectorAll(".pg-tabs[role=tablist]"), function (list) {
+      if (list.__tabs) return; list.__tabs = true;
+      tabsOf(list).forEach(function (b) { b.tabIndex = b.getAttribute("aria-selected") === "true" ? 0 : -1; var p = document.getElementById(b.getAttribute("aria-controls")); if (p && b.id) p.setAttribute("aria-labelledby", b.id); });
+      list.addEventListener("click", function (e) { var b = e.target.closest("[role=tab]"); if (b) S.showTab(b); });
+      list.addEventListener("keydown", function (e) {
+        var all = tabsOf(list), i = all.indexOf(e.target), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
+        if (i < 0 || to == null) return;
+        e.preventDefault(); to = (to + all.length) % all.length; S.showTab(all[to]); all[to].focus();
+      });
+    });
+  };
+  /** Rejtett fülben lévő doboznál az első megnyitáskor futtatja a függvényt, különben azonnal. */
+  S.whenShown = function (box, fn) {
+    var p = box.closest("[role=tabpanel][hidden]");
+    if (p) p.addEventListener("gf-tab-show", function () { fn(); }, { once: true }); else fn();
+  };
+  /** Egy elem láthatóvá tétele: kinyitja az őt rejtő füleket és lenyílókat (hivatkozás, keresés). */
+  S.reveal = function (el) {
+    for (var n = el; n && n !== document.body; n = n.parentElement) {
+      if (n.matches("[role=tabpanel][hidden]")) { var b = document.querySelector('[role=tab][aria-controls="' + n.id + '"]'); if (b) S.showTab(b); }
+      if (n !== el && n.tagName === "DETAILS" && !n.open) n.open = true;
+    }
+  };
+
   // ---------------------------------------------------------------- lusta betöltés
   // .mod[data-src]: a képernyő közelébe érve tölt; a <details class="mod-fold"> az első lenyitáskor.
   S.lazy = function (scope) {
@@ -174,8 +212,8 @@
     }, { rootMargin: "1400px 0px" }) : null;
     mods.forEach(function (m) {
       var fold = m.closest("details.mod-fold"), tabp = m.closest("[role=tabpanel][hidden]");
-      if (tabp) { tabp.addEventListener("gf-tab-show", function () { go(m); }, { once: true }); return; }   // rejtett fül: az első megnyitáskor tölt (rejtve a méretek 0-k lennének)
       if (fold && !fold.open) { fold.addEventListener("toggle", function () { if (fold.open) go(m); }); return; }
+      if (tabp) { tabp.addEventListener("gf-tab-show", function () { go(m); }, { once: true }); return; }   // rejtett fül: az első megnyitáskor tölt
       if (io) io.observe(m); else go(m);
     });
     // horgonyra ugrás: a célszakasz moduljai azonnal betöltődnek
