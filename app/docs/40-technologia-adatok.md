@@ -12,6 +12,8 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | EX | az oldal végigvezetett animációjának példagépe | közölt feltevésekből számolt érték | `assets/gftour*.js` |
 | CS | az Andasol 1 közölt adatai | egy létező erőmű adata | Solar Millennium, SolarPACES/NREL; lásd az E19 szakaszt |
 | CH | Eurostat, `nrg_chp_cpfe` és `nrg_ind_peh`, 2024-es adatév | az uniós országok éves, közölt adatai | az Eurostat adatszolgáltatása, CC BY 4.0; lásd az E20 szakaszt |
+| CO | az RDK 8 (Karlsruhe) és a neurathi F és G blokk közölt adatai | két létező erőmű adata | EnBW, RWE; lásd az E21 szakaszt |
+| UB | német szövetségi környezetvédelmi hivatal (UBA), szén-dioxid-tényezők, 2024. december | hivatali tényező, a hatásfokkal osztva számolt érték | lásd az E21 szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
 
 Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, nyilvános európai kimutatást nem találtunk. A lapon ezt a megjegyzés mondja ki.
@@ -26,6 +28,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Kombinált ciklusú gázerőmű | 100–500 MW | DEA: egy blokk jellemző mérete |
 | | 59 % | DEA: nettó hatásfok névleges terhelésen (éves átlagban 56 %) |
 | | 1–2,5 óra | DEA: meleg indítás 1 óra, hideg 2,5 óra. Az EIA szerint 1941 amerikai egységből 1571 indul 1–12 óra alatt, ez összhangban van vele |
+| Szén- és lignittüzelésű erőmű | 912–1100 MW | CO: egy blokk bruttó teljesítménye, RDK 8 és Neurath F/G |
+| | 43–46 % nettó hatásfok | CO: Neurath 43 %, RDK 8 46 % (az üzemeltető közlése; a szaklap 47,5 %-ot is ír, a kisebbet használjuk) |
+| | 740–950 kg szén-dioxid minden MWh-ra | UB: 94,3 kg/GJ · 3,6 / 0,46 = 738 kg és 113,1 kg/GJ · 3,6 / 0,43 = 947 kg, tízre kerekítve |
 | Kapcsolt termelés | 286 TWh | CH: hővel együtt termelt villamos energia az Európai Unióban, 286 077 GWh |
 | | 10,1 % | CH: 286 077 / 2 828 799 GWh teljes bruttó termelés |
 | | 2,3 MWh hő minden MWh villamos energiához | CH: 2 366 572 TJ hő = 657 381 GWh; 657 381 / 286 077 = 2,30 |
@@ -361,6 +366,43 @@ A számítás az `assets/gftour-chp.js` `GFTour.chpPhysics` függvényében van,
 országok: [Eurostat, nrg_chp_cpfe](https://ec.europa.eu/eurostat/databrowser/view/nrg_chp_cpfe/default/table), [Eurostat, nrg_ind_peh](https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_peh/default/table);
 Kiel, 20 gázmotor és hőtároló: [GE](https://www.ge.com/news/press-releases/centerpiece-kiel-coastal-power-plant-complete), [INNIO](https://www.innio.com/en/news-media/press-releases/germany-launches-one-of-europe-s-most-modern-gas-fired-power-plants-replacing-coal-fired-power-station/), [Stadtwerke Kiel](https://www.stadtwerke-kiel.de/fileadmin/user_upload/Medien/Dokumente/Publikationen/stadtwerke-kiel-unternehmensbroschueren-kuestenkraftwerk-kiel.pdf);
 Avedøre 2 (49 % fűtés nélkül): [Power Technology](https://www.power-technology.com/projects/avedore/), [State of Green](https://stateofgreen.com/en/solutions/chp-multi-fuel-avedoere-2-in-copenhagen-design/).
+
+## Szén- és lignitblokk (E21)
+
+A számítás az `assets/gftour-coal.js` `GFTour.coalPhysics` függvényében van, a független ellenőrzés a `tests/test_gfcoal_tour.js`-ben.
+
+| Adat | Kőszén (RDK 8 mintájára) | Lignit (Neurath F/G mintájára) |
+|---|---|---|
+| Bruttó / nettó teljesítmény | 912 MW közölt / 850 MW kerekítve | 1100 MW közölt / 1050 MW kerekítve |
+| Nettó hatásfok teljes terhelésen | 46 % közölt | 43 % közölt |
+| Friss gőz, újrahevítés | 275 bar, 600 °C; 620 °C közölt | 272 bar, 600 °C; 605 °C közölt |
+| Fűtőérték | 27,3 MJ/kg | 8,85 MJ/kg |
+| Víztartalom | 8 % (nem írjuk ki) | 55 % (példaérték; a lausitzi lignité 57 %) |
+| Kéntartalom | 1 % (példaérték) | 0,5 % (példaérték) |
+| Füstgázzal távozó hő | 6 % (feltevés) | 10 % (feltevés) |
+| Legkisebb terhelés | 25 % (feltevés) | 40 % (feltevés) |
+| Hidegindítás | kb. 6 óra | kb. 9 óra |
+
+**Levezetés.**
+- Tüzelőhő: a teljes terhelés igénye szorozva (0,06 + 0,94 · terhelés) értékkel. A 6 % állandó rész feltevés; ebből 50 %-os terhelésen 43,4, illetve 40,6 % hatásfok adódik.
+- Kőszén teljes terhelésen: 850 / 0,46 = 1848 MW; 1848 / 27,3 = 67,7 kg/s, vagyis 244 t/h. Lignit: 1050 / 0,43 = 2442 MW, 993 t/h, ebből 546 t víz.
+- Szén-dioxid: 94,3 és 113,1 kg/GJ (UBA) alapján 627 és 994 t/h, vagyis 738 és 947 kg/MWh. Visszaszámolva a kőszén 70, a nedves lignit 27 tömegszázaléka szén; ez megfelel az ismert összetételnek, a teszt ezt is nézi.
+- Az összehasonlító gázerőmű 59 %-os, kombinált ciklusú, 56,1 kg/GJ tényezővel: 342 kg/MWh.
+- Ezek a kémény adatai. A lapok más részén a szén 820 g/kWh-s értéke szerepel: az IPCC AR5 életciklus-középértéke, amelyben a bányászat és a szállítás is benne van, ezért a kettő nem egyezik.
+- Kén-dioxid: a kén tömegének kétszerese, 97 %-os leválasztással (a dán technológiai adatlap értéke).
+- A hűtővízzel távozó hő a mérleg maradéka: 45 % mindkét blokknál.
+
+**Amit egyszerűsítettünk.** A neurathi blokkok füstgáza a valóságban a hűtőtoronyban távozhat; a rajzon mindkét változatnak kéménye van. Részterhelésen a gőz nyomása is csökken, ezért a lap a gőzadatokat teljes terhelésre írja ki.
+
+**Hol van Európában?** A `plants-eu.json` 71 kőszén- és 52 lignittüzelésű, legalább 100 MW-os erőműve, és a Mátrai Erőmű a magyar listából. A tartalékban állók is benne vannak, külön jelöléssel.
+
+**Mennyit termel most?** Az ENTSO-E négy csoportja együtt: kőszén, lignit, tőzeg, olajpala. A gyűjtés egy értékként tárolja őket.
+
+**Források** (a keresőben olvasható kivonatuk alapján, 2026. december 26.):
+RDK 8: [EnBW](https://www.enbw.com/media/konzern/docs/energieerzeugung/broschuere-rheinhafen-dampfkraftwerk-karlsruhe.pdf), [Power Magazine](https://www.powermag.com/the-world-class-coal-power-efficiency-of-rheinhafen-dampfkraftwerk-block-8/);
+Neurath F és G: [RWE](https://www.rwe.com/en/the-group/countries-and-locations/neurath-power-plant/), [NS Energy](https://www.nsenergybusiness.com/features/featureneurath-f-and-g-set-new-benchmarks/), 500 MW változás 15 perc alatt: [IEEE Spectrum](https://spectrum.ieee.org/quicker-coal-power), [Modern Power Systems](https://www.modernpowersystems.com/news/neurath-f-g-lignite-units-inaugurated-with-a-special-demonstration-of-speed/);
+szén-dioxid-tényezők: [UBA, 2024. december](https://umweltbundesamt.de/sites/default/files/medien/3630/bilder/dateien/7_tab_emissionsfaktoren_2024-12-17_1.pdf);
+fűtőértékek: [Dr. Web, Braunkohle](https://www.drweb.de/braunkohle/); hidegindítás: [arXiv 1502.00120](https://arxiv.org/abs/1502.00120).
 
 ## Mi hova került az Erőművek oldalon
 

@@ -40,6 +40,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E19 Naphőerőmű sóolvadékos tárolóval | kész, a gyűjtőágban | [#108](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/108) |
 | E19a Napkövető és kétoldalas napelem | kész, a gyűjtőágban | [#109](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/109) |
 | E20 Kapcsolt termelés | kész, a gyűjtőágban | [#110](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/110) |
+| E21 Szén- és lignitblokk | kész, a gyűjtőágban | [#111](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/111) |
 
 ## Visszaállás
 
@@ -498,3 +499,19 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - A lap azt is megmutatja, amikor a kapcsolt erőmű nem takarékos: a gőzelvételes gép hőigény nélkül 59 %-kal több tüzelőt használ, mint a külön termelés.
 - **Gyengébb forrás:** a gőzfolyamat hatásfokai és a gázmotor 45 + 45 %-a kerekített példaérték, a lap is így írja. A gázmotorok számát és a hőtárolót a kieli erőmű közölt adataihoz igazítottuk.
 - Tesztek: `tests/test_gfchp_tour.js` és `tests/test_chp_eu.py` (új), és a tizenharmadik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
+
+### E21 – Szén- és lignitblokk (2026-12-26)
+
+**Terv:**
+1. Előbb a szakmai modell: kőszén- és lignitblokk két létező erőmű közölt adataihoz igazítva; tiszta függvények, független teszttel.
+2. Végigvezetett animáció nyolc lépésben a szalagtól a szén-dioxidig; a csúszka a terhelés, a váltó a tüzelő.
+3. Térhatású rajz mindkét tüzelővel: a lignitnél füstgázzal, a kőszénnél levegővel szárító malmok.
+4. Európa-térkép a kőszén- és lignittüzelésű erőművekről együtt, a kettő külön összegével.
+5. A nyílt ciklusú gázturbina külön csomag (E21a), mert önálló technológiaoldal.
+
+- A 8. fejezet E21 csomagját kettévettem: itt a szén, az E21a-ban a nyílt ciklusú gázturbina készül el.
+- **Egy technológiához több erőműtípus is tartozhat:** a térkép, a lista és a katalógus mostantól mindet számolja (`GFTech.ofTech`). Eddig csak az elsőt vette.
+- 124 erőmű 22 országban, 96,3 GW: 71 kőszén- és 53 lignittüzelésű, köztük a Mátrai Erőmű.
+- A szén-dioxid a német hivatali tényezőből és a közölt hatásfokból számolt érték (738 és 947 kg/MWh). A lapok más részén használt 820 g/kWh életciklus-érték, ezért nem egyezik vele; a docs/40 leírja a különbséget.
+- **Gyengébb forrás:** a legkisebb terhelés, a füstgázveszteség és a kéntartalom kerekített példaérték; a hidegindítás ideje csak kivonatból ismert. A lap ezeket példaként vagy közelítésként írja.
+- Tesztek: `tests/test_gfcoal_tour.js` (új), és a tizennegyedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
