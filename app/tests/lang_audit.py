@@ -96,12 +96,15 @@ def audit_page(browser, args, name):
         page.evaluate("id => GFSpa.ensure(id)", sec)
     page.evaluate("() => Promise.all(document.querySelectorAll('.mod[data-src]') ? [...document.querySelectorAll('.mod[data-src]')].map(m=>m.__mounted) : [])")
     # A fülek tartalma is a vizsgálat része (E11): mindegyiket megnyitjuk, aztán egyszerre mutatjuk az összes panelt.
-    page.evaluate("() => { document.querySelectorAll('.pg-tabs [role=tab]').forEach(b => b.click()); document.querySelectorAll('.pg-tabs~[role=tabpanel], .mod-pane').forEach(p => { p.hidden = false; }); }")
+    show_panels = "() => document.querySelectorAll('.pg-tabs~[role=tabpanel], .mod-pane').forEach(p => { p.hidden = false; })"
+    page.evaluate("() => document.querySelectorAll('.pg-tabs [role=tab]').forEach(b => b.click())")
+    page.evaluate(show_panels)
     # Newly mounted modules can themselves contain disclosures.
     page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
     for sec in SECTIONS:
         page.evaluate("id => GFSpa.ensure(id)", sec)
         page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
+    page.evaluate(show_panels)      # a modulon belüli fülek (E12) paneljei a modul betöltésekor készülnek el
     page.wait_for_timeout(6500)  # includes the existing deferred card-navigation refresh
     for sec, ready in (("europa", "#europa #mapChart"), ("forgotomeg", "#forgotomeg #chE svg")):
         if sec in SECTIONS: page.wait_for_selector(ready, state="attached")

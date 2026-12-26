@@ -77,10 +77,12 @@ def scroll_all(pg):
     pg.evaluate("document.querySelectorAll('details.mod-fold').forEach(d=>d.open=true)")
     # a fülek tartalma is a vizsgálat része: mindegyiket megnyitjuk, aztán egyszerre mutatjuk az összes panelt
     pg.evaluate("document.querySelectorAll('.pg-tabs [role=tab]').forEach(b=>b.click())")
-    pg.evaluate("document.querySelectorAll('.pg-tabs~[role=tabpanel]').forEach(p=>{p.hidden=false})")
+    show = "document.querySelectorAll('.pg-tabs~[role=tabpanel],.mod-pane').forEach(p=>{p.hidden=false})"
+    pg.evaluate(show)
     H = pg.evaluate("document.body.scrollHeight"); y = 0
     while y < H:
         pg.evaluate("window.scrollTo({top:%d,behavior:'instant'})" % y); pg.wait_for_timeout(150); y += 900
+        pg.evaluate(show)       # a modulon belüli fülek (E12) paneljei a modul betöltésekor készülnek el
         H = pg.evaluate("document.body.scrollHeight")
     pg.wait_for_timeout(3000)
 
@@ -203,7 +205,7 @@ def main():
         check(mw >= 1000, "Piac: az árkép teljes szélességű (%d px)" % mw)
         check(pg.evaluate("document.querySelectorAll('#piac .gh, #piac [data-hero=piac]').length") == 0, "Piac: nincs „Ár és áramlás a határokon” hero-blokk")
         check("13:00" in pg.evaluate("document.querySelector('#pmWhen').textContent") and "nov. 23" in pg.evaluate("document.querySelector('#pmWhen').textContent").lower(), "Piac: alapból a jelenlegi óra áll beállítva (a demó „most” = nov. 23. 13:20 → 13:00-s óra)")
-        check(pg.locator("#piac details.mod-fold > summary").count() == 1, "Piac: a részletes határáramlás megmaradt (az országok összehasonlítása az Országok oldalon van)")
+        check(pg.locator("#piac [role=tab]").count() == 4 and pg.locator('#piac [role=tabpanel] .mod[data-src="hatarok.html"]').count() == 1, "Piac: a részletes határáramlás megmaradt, saját fülön (az országok összehasonlítása az Országok oldalon van)")
         pg.locator('#pgNav a[href="#europa"]').click()
         pg.wait_for_url("**#europa")
         pg.locator("#europa #cFmap").wait_for(state="visible")
@@ -213,14 +215,14 @@ def main():
         check(nfl >= 10, "Európa: az áramlási térkép nyilain végigfutó nyílhegyek mutatják az irányt (%d nyílhegy)" % nfl)
         nl0 = pg.evaluate("document.querySelectorAll('#europa #fmChart text.fmlab').length")
         chev = "(()=>{const e=[...document.querySelectorAll('#europa #fmChart .fmchev')].slice(0,6);return e.map(x=>x.getAttribute('transform')).join('|')})()"
-        # a térkép a fejezet tetejétől ~3800 px-re van: képernyőn kívül a nyílhegyek szándékosan állnak, ezért előbb odagörgetünk
+        # képernyőn kívül a nyílhegyek szándékosan állnak, ezért előbb odagörgetünk
         pg.mouse.wheel(0, 200); pg.wait_for_timeout(200)     # a felhasználó görgetése: az oldal ekkor nem húzza vissza a fejezet tetejét
         pg.evaluate("document.querySelector('#europa #fmChart').scrollIntoView({block:'center',behavior:'instant'})"); pg.wait_for_timeout(600)
         mv = pg.evaluate(chev)
         pg.wait_for_timeout(600)
         mv2 = pg.evaluate(chev)
         check(mv != mv2 or pg.locator("#europa #fm-move").is_disabled(), "Európa: a nyílhegyek mozognak (kivéve, ha a mozgás ki van kapcsolva)")
-        pg.evaluate("document.getElementById('europa').scrollIntoView({behavior:'instant'})"); pg.wait_for_timeout(600)
+        pg.evaluate("window.scrollTo({top:0,behavior:'instant'})"); pg.wait_for_timeout(600)      # a térkép a fejezet elején van (E12), ezért a lap tetejéről nézzük
         hidden_far = pg.evaluate("document.querySelector('#europa #fmChart').getBoundingClientRect().top > innerHeight")
         mv = pg.evaluate(chev)
         pg.wait_for_timeout(600)
@@ -235,6 +237,7 @@ def main():
         go(pg, base, "stabilitas.html")
         pg.locator('#pgNav a[href="#forgotomeg"]').click()
         pg.wait_for_url("**#forgotomeg")
+        pg.locator("#forgotomeg #tInNow").click()
         pg.locator("#forgotomeg #chE svg").first.wait_for()
         pg.wait_for_selector('#pgNav a[href="#forgotomeg"][aria-current="location"]')
         check(pg.locator('#pgNav a[href="#forgotomeg"]').get_attribute("aria-current") == "location", "Forgó tömeg: saját aktív pont az ugrósorban és betöltött idősor")

@@ -303,4 +303,16 @@
     sky(host, m);
     doc.addEventListener("gf-language", draw, o.signal ? { signal: o.signal } : undefined);
   };
+
+  /* Az árnaptár önállóan (Piac és hálózat oldal): az áttekintés doboza nélkül, a közös adatcsomagból. */
+  P.mountCalendar = function (box) {
+    return root.GFPlants3.shared().then(function (S) {
+      var cal = S && S.D && root.GFDay ? P.calendar(S.D, root.GFDay.localDate, root.GFDay.hourlyPrice) : [];
+      function draw() {
+        box.innerHTML = calendarHtml(cal) || '<p class="nodata">' + tr("Az árnaptárhoz legalább egy hét ár kell; most nincs ennyi adat.", "The price calendar needs at least a week of prices; not enough data right now.") + "</p>";
+        box.hidden = false;
+      }
+      draw(); root.document.addEventListener("gf-language", draw);
+    });
+  };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -25,6 +25,7 @@
 .tile{border-left:3px solid var(--grid);padding:2px 0 2px 10px}
 .tile .k{color:var(--ink2);font-size:12.5px}
 .tile .n{font-size:24px;font-weight:650;line-height:1.2;white-space:nowrap}
+.tile .n:has(>.txt){white-space:normal;font-size:19px;line-height:1.3}   /* szöveges érték (zónák száma): törhet, nem vágódik le */
 .tile .n small{font-size:13px;color:var(--ink2);font-weight:600}
 .tile .s{color:var(--muted);font-size:12px}
 .chart{position:relative;width:100%}
@@ -495,6 +496,7 @@ ul.lim li{margin:3px 0}
     host.innerHTML='<div class="support-tech">'+items.map(([a,flow,p,step],i)=>'<article><div class="tech-ico">'+icons[i]+'</div><h3>'+esc(a)+'</h3><div class="tech-flow">'+esc(flow)+'</div><p>'+esc(p)+'</p><button type="button" class="btn" data-tour-step="'+step+'">'+esc(tr("Megnézem a vezetett sémában ("+step+". lépés)","Show in the guided scheme (step "+step+")"))+'</button></article>').join("")+'</div>';
     host.querySelectorAll("[data-tour-step]").forEach(b=>b.addEventListener("click",()=>{
       tourHandle?.go?.(+b.dataset.tourStep-1);
+      if(window.GFSpa&&$("cTour"))GFSpa.reveal($("cTour"));   // a főoldalon a bejárás külön fülön van
       $("cTour")?.scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
     }));
   }
@@ -647,7 +649,7 @@ ul.lim li{margin:3px 0}
       [tr("Nap- és széltermelés részaránya", "Solar and wind generation share"), share == null ? "–" : nf(share, 0) + " <small>%</small>", tr("nap + szél a közölt termelésből", "solar and wind share of reported generation")],
       [tr("Legkisebb érték az ablakban", "Minimum in the selected window"), nf(st.min, 0) + " <small>GWs</small>", stampOf(D.t[st.imin]) + " · RoCoF: " + nf(GI.rocof(st.min, S.dp), 3) + " Hz/s"]
     ];
-    if (nz) tiles.push([tr("Az összegben szereplő zónák", "Zones included"), esc(nz), tr("az óra érvényes, ha minden törzszóna érvényes", "an hour requires data from every core zone")]);
+    if (nz) tiles.push([tr("Az összegben szereplő zónák", "Zones included"), '<span class="txt">' + esc(nz) + "</span>", tr("az óra érvényes, ha minden törzszóna érvényes", "an hour requires data from every core zone")]);
     const archiveTime = Date.parse(manifest?.generated_utc);
     const ageDays = LAST ? Math.floor((Date.now() - (LAST.t + 3600) * 1000) / 864e5) : 0;
     const late = GI.coreFreshness(manifest, S.area === "CE" ? CE_CORE : NORD_Z, Date.now()/1000);

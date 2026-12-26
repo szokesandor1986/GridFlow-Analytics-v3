@@ -587,28 +587,38 @@ def check(browser, url, width, theme):
     p.wait_for_url("**/stabilitas.html*#forgotomeg")
     expect(loc("html")).to_have_attribute("lang", "en")
     stress = loc('.mod[data-src="stresszradar.html"]')
-    open_fold("stresszradar.html", loc("#kiegyenlites"))
+    stress.scroll_into_view_if_needed()          # a Stresszradar nyitva van, a részei füleken (E12)
     indicator = stress.locator('[data-id="imb_short_avg"]')
     p.evaluate("history.replaceState(history.state, '', '#kiegyenlites')")
     indicator.click()
     assert "bal-ind=imb_short_avg" in p.url and p.url.endswith("#kiegyenlites")
     assert stress.locator("#detTitle").inner_text() == "Shortfall imbalance price, daily mean"
+    open_tab("tStHow")
     assert "at least 30 prior days are required" in stress.locator("#cHow").inner_text()
+    open_tab("tStNow")
+    assert indicator.get_attribute("aria-pressed") == "true"
     inertia = loc('#forgotomeg .mod[data-src="forgotomeg.html"]')
+    inertia.locator("#tourHost .tr").wait_for()
+    open_tab("tInNow")
     inertia.locator("#chE svg").first.wait_for()
-    inertia_jump = loc('#forgotomeg .fold-nav button[data-goto="cHow"]')
-    expect(inertia_jump).to_have_text(inertia.locator("#cHow h2").inner_text())
-    inertia_jump.click()
+    # ugrás egy rejtett fülön lévő részre: a hivatkozás megnyitja a fülét, és a fejléc alá görget
+    p.evaluate("""() => { const b = document.createElement('button'); b.id = 'jumpTest'; b.textContent = 'How'; b.setAttribute('data-goto', 'chLong'); document.querySelector('#forgotomeg .sec-head').append(b); }""")
+    loc("#jumpTest").click()
     p.wait_for_function("""() => {
-        const top = document.querySelector('#forgotomeg #cHow').getBoundingClientRect().top;
+        const top = document.querySelector('#forgotomeg #chLong').getBoundingClientRect().top;
         return top >= document.querySelector('header.site').getBoundingClientRect().bottom && top < innerHeight / 2;
     }""")
+    expect(loc("#tInLong")).to_have_attribute("aria-selected", "true")
+    p.evaluate("document.getElementById('jumpTest').remove()")
+    open_tab("tInHow")
+    expect(inertia.locator("#cHow h2")).to_be_visible()
     assert inertia.locator("#cWin").evaluate("e => getComputedStyle(e).position") == "static"
     inertia.locator("#dpChips").get_by_role("button", name="1,000 MW").click()
     assert "inertia-dp=1000" in p.url and "bal-ind=imb_short_avg" in p.url
     assert "Estimated rotational energy" in inertia.locator("#chE").get_attribute("aria-label")
     assert "The model assigns H = 0 to solar and wind generation" in inertia.locator("#cHow").inner_text()
     assert inertia.locator(".inertia-age").count() == 0
+    open_tab("tInRes")
     pair = inertia.locator("#cCompare")
     expect(pair.locator("h2")).to_have_text("Comparable generation, different inertia")
     expect(pair.locator(".pair-hour")).to_have_count(2)
@@ -683,12 +693,14 @@ def check(browser, url, width, theme):
     expect(support.locator("#supportTime")).to_have_value("2")
     snapshot('#forgotomeg #cSupport', "inertia-support-hu")
     snapshot('#forgotomeg #cCompare', "inertia-comparison-hu")
+    open_tab("tInHow")
     assert "A modell nap- és széltermeléshez H = 0 értéket rendel" in inertia.locator("#cHow").inner_text()
     assert "1" in inertia.locator('#dpChips [aria-pressed="true"]').inner_text()
     set_lang("en")
     assert "Initial RoCoF" in inertia.locator("#chRoc").get_attribute("aria-label")
     settle()
     snapshot('#kiegyenlites .mod[data-src="stresszradar.html"] #cDet', "balancing")
+    open_tab("tInNow")
     snapshot('#forgotomeg .mod[data-src="forgotomeg.html"] #cE', "inertia")
     # --- Piac: az ártérkép (a főoldal új térképét a test_fooldal_browser.py nézi)
     visit("piac")
