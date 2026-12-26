@@ -73,13 +73,16 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     rng = tr.locator('[data-k="v"]')
     mn, mx = rng.get_attribute("min"), rng.get_attribute("max")
     tr.locator(".tr-dot").nth(4).click()
+    if tech == "hvdc":   # a kábel csúszkája a két irányú teljes átvitel között jár (−100…100 %, kijelzés MW-ban), és a felső végén indul: előbb félterhelésre állítjuk
+        rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", "50")
+        assert tr.locator('[data-k="vv"]').inner_text() == "700 MW", tr.locator('[data-k="vv"]').inner_text()
     before = tr.locator('[data-k="calc"]').inner_text()
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mx)
-    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), mx + ":00" if tech == "caes" else mx), tr.locator('[data-k="vv"]').inner_text()
+    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), {"caes": mx + ":00", "hvdc": "1400"}.get(tech, mx)), tr.locator('[data-k="vv"]').inner_text()
     assert tr.locator('[data-k="calc"]').inner_text() != before, (tech, "a csúszka nem változtat a számoláson")
-    # a szivattyús tározó csúszkája többlettől hiányig tart: ott a nulla (egyensúly) az álló gép
-    rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", "0" if tech == "phs" else mn)
-    assert "áll" in tr.locator('[data-k="calc"]').inner_text(), (tech, "legkisebb állásnál nem áll a gép", tr.locator('[data-k="calc"]').inner_text())
+    # a szivattyús tározó csúszkája többlettől hiányig tart, a kábelé egyik iránytól a másikig: ott a nulla az álló gép
+    rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", "0" if tech in ("phs", "hvdc") else mn)
+    assert ("nem visz" if tech == "hvdc" else "áll") in tr.locator('[data-k="calc"]').inner_text(), (tech, "legkisebb állásnál nem áll a gép", tr.locator('[data-k="calc"]').inner_text())
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", rng.get_attribute("value") or "70")
     # akkumulátoros tároló: a töltés / kisütés váltó (két gomb, hozzáférhető név) más szöveget és megfordított áramlást ad
     if tech == "battery":
