@@ -1,6 +1,7 @@
 """Közös segéd a füles oldalak böngészős tesztjeihez (E11, E12): az ellenőrző lista (docs/38, docs/39) bejárása, fülek, elrendezés.
 Önmagában nem teszt; a test_magyarorszag_browser.py és a test_piac_browser.py használja."""
 import http.server
+import os
 import re
 import sys
 import threading
@@ -78,7 +79,7 @@ class Case:
 def filled(page, selector, timeout=15000):
     """Megvárja, amíg az elem megtelik; az utolsó hiba okát adja vissza (üres szöveg: rendben)."""
     if page.locator(selector).count():
-        page.locator(selector).first.scroll_into_view_if_needed(timeout=5000)
+        page.locator(selector).first.scroll_into_view_if_needed(timeout=20000)
     why = "?"
     for _ in range(timeout // 250):
         why = page.evaluate(FILLED, selector)
@@ -86,7 +87,7 @@ def filled(page, selector, timeout=15000):
             return ""
         page.wait_for_timeout(250)
         if page.locator(selector).count():
-            page.locator(selector).first.scroll_into_view_if_needed(timeout=5000) if page.locator(selector).first.is_visible() else None
+            page.locator(selector).first.scroll_into_view_if_needed(timeout=20000) if page.locator(selector).first.is_visible() else None
     return why
 
 
@@ -135,7 +136,7 @@ def layout(width, height, theme, limit):
 
 
 def run(cases):
-    """cases: (oldal, megvárt elemek, függvény) hármasok; négy szálon futnak, a végén kiírja az eredményt, és kilép."""
+    """cases: (oldal, megvárt elemek, függvény) hármasok; legfeljebb négy szálon (de magonként egyen) futnak, a végén kiírja az eredményt, és kilép."""
     def work(item):
         name, ready, fn = item
         with sync_playwright() as p:
@@ -149,7 +150,7 @@ def run(cases):
             case.ok(not case.errors, f"{name}: nincs JavaScript-hiba ({case.errors[:3]})")
             return case.out
 
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 4)) as pool:
         results = [r for out in pool.map(work, cases) for r in out]
     for good, what in results:
         print(("ok   " if good else "HIBA ") + what)
