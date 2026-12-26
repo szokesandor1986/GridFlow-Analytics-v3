@@ -42,7 +42,7 @@
 }
 
 /* Helyfoglalás betöltés alatt: amíg egy doboz csak a „betöltődik” sort mutatja, egy képernyőnyi helyet tart, így ami alatta van, nem ugrik fel-le. */
-main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost):has(>p.hint:only-child){min-height:100vh}
+main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost,#eaHost):has(>p.hint:only-child){min-height:100vh}
 .gh-wait{min-height:560px;margin:0 0 34px}
 @media (max-width:1000px){.gh-wait{min-height:100vh}}
 /* a modul ugrósora a tartalom után készül el; a helye addig is megvan (telefonon egy sor) */
