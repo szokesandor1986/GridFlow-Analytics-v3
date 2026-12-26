@@ -37,6 +37,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E16 Sűrített levegős tározó | kész, a gyűjtőágban | [#105](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/105) |
 | E17 Tengeri szél, rögzített és úszó | kész, a gyűjtőágban | [#106](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/106) |
 | E18 Egyenáramú átalakító és tenger alatti kábel | kész, a gyűjtőágban | [#107](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/107) |
+| E19 Naphőerőmű sóolvadékos tárolóval | kész, a gyűjtőágban | [#108](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/108) |
 
 ## Visszaállás
 
@@ -450,3 +451,18 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - A térkép (`gfplantmap.js`) mostantól vonalat is tud rajzolni két pont között; a pontok rajza nem változott.
 - **Gyengébb forrás:** a tirisztoros állomás legkisebb teljesítményére nem találtunk forrást, ezért a 10 % példaérték; a lap is példaként írja.
 - Tesztek: `tests/test_gfhvdc.js` (új), és a tizenegyedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
+
+### E19 – Naphőerőmű sóolvadékos tárolóval (2026-12-26)
+
+**Terv:**
+1. Előbb a szakmai modell: a Nap állása, a derült égbolt közvetlen sugárzása, a tükörmező hője, a tároló és a turbina hőmérlege egy teljes napra, tiszta függvényként, független teszttel.
+2. Két változat: parabolavályú (az Andasol közölt adataival) és torony (a Gemasolar közölt adataival).
+3. Végigvezetett animáció nyolc lépésben a napfénytől az éjszakai termelésig; a csúszka a napszak.
+4. Térhatású rajz a két tükörmezővel; önálló technológiaoldal a hét elemmel, magyarul és angolul.
+5. A csomag másik fele, a napkövető és kétoldalas modul, a naperőmű oldalára kerül, külön PR-ben (E19a), mert az napelem, nem hőerőmű.
+
+- **A modell a közölt éves termelést visszaadja:** a vályús erőműnél 195 GWh (a források 158–200 GWh-t írnak), a tornyosnál 106 GWh (80–110 GWh). Levezetés és források: docs/40.
+- Az ENTSO-E a naphőerőművet a napelemekkel együtt közli, ezért a „Mennyit termel most?” szakasz kimondja, hogy külön adat nincs. Becslést nem írunk a helyére.
+- A térképen a legalább 100 MW-os telephelyek vannak, mind Spanyolországban. A legtöbb erőmű 50 MW-os, ezért nem látszik; a lap ezt leírja.
+- **Gyengébb forrás:** a tükrök optikai hatásfoka, a csövek hővesztesége és a tornyos turbina hatásfoka kerekített példaérték; ezeket az éves termelés igazolja, nem külön adat.
+- Tesztek: `tests/test_gfcsp.js` (új), és a tizenkettedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.

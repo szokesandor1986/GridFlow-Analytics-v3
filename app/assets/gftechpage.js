@@ -17,7 +17,7 @@
       h.setAttribute("data-hu", x.q[0]); h.setAttribute("data-en", x.q[1]); h.textContent = two(x.q); html.setAttribute("data-title-hu", tab[0]); html.setAttribute("data-title-en", tab[1]); doc.title = two(tab);
       $("tcLead").textContent = two(x.lead);
       $("tcNums").innerHTML = x.nums.map((n) => '<div class="eu-num"><dt>' + esc(two(n[0])) + "</dt><dd>" + esc(two(n[1])) + " <small>" + esc(two(n[2])) + '</small></dd><dd class="n">' + esc(two(n[3])) + "</dd></div>").join("");
-      $("tcTyp").innerHTML = (x.links ? t("Két létező összeköttetés közölt adata és egy számolt példa. ", "Published data of two existing links and a calculated example. ") : t("Jellemző értékek, nem egy konkrét erőmű adatai. ", "Typical values, not data of a specific plant. ")) + '<a href="#forrasok">' + t("Források", "Sources") + "</a>";
+      $("tcTyp").innerHTML = (x.typ ? esc(two(x.typ)) : x.links ? t("Két létező összeköttetés közölt adata és egy számolt példa. ", "Published data of two existing links and a calculated example. ") : t("Jellemző értékek, nem egy konkrét erőmű adatai. ", "Typical values, not data of a specific plant. ")) + '<a href="#forrasok">' + t("Források", "Sources") + "</a>";
     }
     function picture() {
       const box = $("tcPic"), want = x;
@@ -102,7 +102,7 @@
     // ---- előnyök, korlátok, források
     function text() {
       const li = (a) => a.map((p) => "<li>" + esc(two(p)) + "</li>").join(""); $("tcPro").innerHTML = li(x.pro); $("tcCon").innerHTML = li(x.con);
-      const used = Array.from(new Set(x.nums.map((n) => n[4]))), scene = { nuclear: "nuclear", ccgt: "ccgt", hydro: "hydro", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", battery: "battery", caes: "caes", hvdc: "hvdc", sub: "substation" }[x.id], S = root.GFTour && root.GFTour.scenes[scene];
+      const used = Array.from(new Set(x.nums.map((n) => n[4]))), scene = { nuclear: "nuclear", ccgt: "ccgt", hydro: "hydro", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", csp: "csp", battery: "battery", caes: "caes", hvdc: "hvdc", sub: "substation" }[x.id], S = root.GFTour && root.GFTour.scenes[scene];
       $("tcSrc").innerHTML = "<li>" + (S && S.src ? S.src() : "") + "</li>" + used.map((k) => "<li><b>" + esc(x.nums.filter((n) => n[4] === k).map((n) => two(n[0])).join(", ")) + ":</b> " + esc(two(T.SRC[k])) + (T.SRC[k][2] ? ' <a href="' + T.SRC[k][2] + '" rel="noopener">' + new URL(T.SRC[k][2]).hostname + "</a>" : "") + "</li>").join("") +
         (x.types.length ? "<li><b>" + t("Térkép és lista:", "Map and list:") + "</b> " + t("powerplantmatching (CC BY 4.0), 100 MW-tól; Magyarország: © OpenStreetMap-közreműködők. Névleges, tájékoztató adat. Az országok alakja: Natural Earth.", "powerplantmatching (CC BY 4.0), from 100 MW; Hungary: © OpenStreetMap contributors. Nameplate data for orientation. Country shapes: Natural Earth.") + "</li>" : "") +
         (x.links ? "<li><b>" + t("Térkép és lista:", "Map and list:") + "</b> " + t("PyPSA-Eur (CC BY 4.0), az újabbaknál az üzemeltetők közlései. Névleges, tájékoztató adat; 300 MW-tól, a tengeri szélparkok csatlakozásai nélkül. Az országok alakja: Natural Earth.", "PyPSA-Eur (CC BY 4.0), for newer links the statements of the operators. Nameplate data for orientation; from 300 MW, without the connections of offshore wind farms. Country shapes: Natural Earth.") + "</li><li><b>" + t("Átvitel most:", "Transfer now:") + "</b> ENTSO-E Transparency Platform" + t(", mért fizikai határáramlás.", ", measured physical cross-border flows.") + "</li>" : "") +

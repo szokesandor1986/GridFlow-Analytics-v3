@@ -10,8 +10,8 @@ from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc"]
-ALL = ["ccgt", "nuclear", "hydro", "phs", "wind", "solar", "sub", "battery", "caes", "offshore", "hvdc"]
+WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp"]
+ALL = ["ccgt", "nuclear", "hydro", "phs", "wind", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp"]
 ACC = "áéíóöőúüű"
 
 
@@ -75,7 +75,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     tr.locator(".tr-dot").nth(4).click()
     before = tr.locator('[data-k="calc"]').inner_text()
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mx)
-    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), mx + ":00" if tech == "caes" else mx), tr.locator('[data-k="vv"]').inner_text()
+    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), mx + ":00" if tech in ("caes", "csp") else mx), tr.locator('[data-k="vv"]').inner_text()
     assert tr.locator('[data-k="calc"]').inner_text() != before, (tech, "a csúszka nem változtat a számoláson")
     # a szivattyús tározó csúszkája többlettől hiányig tart: ott a nulla (egyensúly) az álló gép
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", "0" if tech == "phs" else mn)
