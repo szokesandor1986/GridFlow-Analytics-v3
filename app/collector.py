@@ -1325,13 +1325,35 @@ def write_json(path, data):
     os.replace(tmp, path)
 
 
-def write_storage(client, out, args):
-    """Külön, a többitől független rész: a hibája nem érinti a már kiírt fájlokat, és a régi storage.json-t sem írja felül üressel."""
+def write_countries(client, args):
+    """Az országválasztó adatai (countries.json), legfeljebb --wide-every percenként."""
+    cn_out = os.path.join(os.path.dirname(os.path.abspath(args.out)), "countries.json")
+    if args.wide_every and freshness.is_fresh(cn_out, args.wide_every):
+        print(f"Országadatok: a meglévő fájl {args.wide_every} percnél frissebb, nem kérdezzük újra.")
+        return
+    try:
+        cn = collect_countries(client, hours=args.hours, budget_s=args.countries_budget, workers=args.workers)
+    except (Exception, SystemExit) as exc:  # noqa: BLE001
+        print(f"FIGYELEM: az országadatok gyűjtése meghiúsult ({exc.__class__.__name__}: {exc}); a countries.json nem íródik felül.")
+        return
+    if not cn["zones"]:
+        print("FIGYELEM: az országadatokra semmi sem érkezett; a countries.json nem íródik felül.")
+        return
+    write_json(cn_out, cn)
+    print(f"Kész: {cn_out} | zónák: {sorted(cn['zones'])} | nettó import: fizikai határáramlásból | korreláció (fogyasztás-termelés ↔ nettó import): {cn['netpos_corr']} | hibák: {len(cn['errors'])}")
+    for e in cn["errors"][:30]:
+        print("  -", e)
+
+
+def write_storage(client, args):
+    """A szivattyús tározók külön fájlja (storage.json). A gyűjtés legvégén, saját időkerettel fut: a hibája vagy a lassúsága nem érinti
+    a már kiírt fájlokat, és a meglévő storage.json-t sem írja felül üressel."""
+    out = os.path.join(os.path.dirname(os.path.abspath(args.out)), "storage.json")
     if args.wide_every and freshness.is_fresh(out, args.wide_every):
         print(f"Szivattyús tározók: a meglévő fájl {args.wide_every} percnél frissebb, nem kérdezzük újra.")
         return
     try:
-        st = storage.collect(client, Batch(args.budget, workers=args.workers), hours=args.hours, groups=ZONE_GROUPS, names=ALL_ZONES)
+        st = storage.collect(client, Batch(args.storage_budget, workers=args.workers), hours=args.hours, groups=ZONE_GROUPS, names=ALL_ZONES)
     except (Exception, SystemExit) as exc:  # noqa: BLE001
         print(f"FIGYELEM: a szivattyús tározók gyűjtése meghiúsult ({exc.__class__.__name__}); a storage.json nem íródik felül.")
         return
@@ -1339,7 +1361,9 @@ def write_storage(client, out, args):
         print("FIGYELEM: a szivattyús tározókra semmi sem érkezett; a storage.json nem íródik felül.")
         return
     write_json(out, st)
-    print(f"Kész: {out} | zónák: {sorted(st['zones'])} | nincs közölt adat: {st['no_data']} | hibák: {len(st['errors'])}")
+    print(f"Kész: {out} | zónák: {sorted(st['zones'])} | nincs közölt adat: {st['no_data']} | hibás lekérés: {st['failed']} | hibák: {len(st['errors'])}")
+    for e in st["errors"][:30]:
+        print("  -", e)
 
 
 def main():
@@ -1351,7 +1375,8 @@ def main():
     p.add_argument("--europe-budget", type=int, default=420, help="az európai árak és határáramlások időkerete másodpercben")
     p.add_argument("--countries-budget", type=int, default=420, help="az országadatok időkerete másodpercben")
     p.add_argument("--skip-countries", action="store_true", help="az országválasztó adatainak (countries.json) kihagyása")
-    p.add_argument("--storage", action="store_true", help="a szivattyús tározók külön fájlja (storage.json); alapból kikapcsolva, a bekapcsolásához tulajdonosi jóváhagyás kell")
+    p.add_argument("--storage", action="store_true", help="a szivattyús tározók külön fájlja (storage.json); kapcsoló nélkül nem készül")
+    p.add_argument("--storage-budget", type=int, default=120, help="a szivattyús tározók időkerete másodpercben")
     p.add_argument("--workers", type=int, default=12, help="egyszerre ennyi ENTSO-E kérés fut")
     p.add_argument("--europe-workers", type=int, default=24, help="az európai részhez egyszerre ennyi kérés fut (a kérések ideje a kiszolgáló válaszidejéből jön, a percenkénti korlát a --per-minute)")
     p.add_argument("--per-minute", type=int, default=200, help="legfeljebb ennyi ENTSO-E kérés percenként (a korlát 400)")
@@ -1395,9 +1420,6 @@ def main():
     except (Exception, SystemExit) as exc:  # noqa: BLE001
         print(f"FIGYELEM: az európai árak gyűjtése meghiúsult ({exc.__class__.__name__}); az europe.json nem íródik felül.")
 
-    if args.storage:
-        write_storage(client, os.path.join(os.path.dirname(os.path.abspath(args.out)), "storage.json"), args)
-
     if args.skip_engineer:
         return
     eng_out = args.engineer_out or os.path.join(os.path.dirname(os.path.abspath(args.out)), "engineer.json")
@@ -1439,24 +1461,10 @@ def main():
         print("  nyers szerkezet:", json.dumps(fin.get("raw_structure"), ensure_ascii=False)[:400])
     print("aFRR/mFRR/szabályozás adatai:", sorted(k for k, v in (eng.get("balancing") or {}).items() if v) or "nincs")
 
-    if args.skip_countries:
-        return
-    cn_out = os.path.join(os.path.dirname(os.path.abspath(args.out)), "countries.json")
-    if args.wide_every and freshness.is_fresh(cn_out, args.wide_every):
-        print(f"Országadatok: a meglévő fájl {args.wide_every} percnél frissebb, nem kérdezzük újra.")
-        return
-    try:
-        cn = collect_countries(client, hours=args.hours, budget_s=args.countries_budget, workers=args.workers)
-    except (Exception, SystemExit) as exc:  # noqa: BLE001
-        print(f"FIGYELEM: az országadatok gyűjtése meghiúsult ({exc.__class__.__name__}: {exc}); a countries.json nem íródik felül.")
-        return
-    if not cn["zones"]:
-        print("FIGYELEM: az országadatokra semmi sem érkezett; a countries.json nem íródik felül.")
-        return
-    write_json(cn_out, cn)
-    print(f"Kész: {cn_out} | zónák: {sorted(cn['zones'])} | nettó import: fizikai határáramlásból | korreláció (fogyasztás-termelés ↔ nettó import): {cn['netpos_corr']} | hibák: {len(cn['errors'])}")
-    for e in cn["errors"][:30]:
-        print("  -", e)
+    if not args.skip_countries:
+        write_countries(client, args)
+    if args.storage:
+        write_storage(client, args)
 
 
 if __name__ == "__main__":
