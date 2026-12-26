@@ -25,7 +25,7 @@
     const E = (k) => (S[k] && hours.some((h) => num(h[k])) ? hours.reduce((s, h) => s + (num(h[k]) ? h[k] : 0), 0) : null);
     const avg = (k) => { let e = 0, c = 0; hours.forEach((h) => { if (num(h[k]) && num(h.price)) { e += h[k]; c += h[k] * h.price; } }); return e > 0 ? c / e : null; };
     const top = (k) => hours.filter((h) => num(h[k]) && h[k] > 0).sort((a, b) => b[k] - a[k])[0] || null;
-    return { z, hours, both, alt, since, has: { gen: !!S.gen, pump: !!S.pump }, run, lo, hi, gen: E("gen"), pump: E("pump"), miss: hours.filter((h) => gap(h, S, alt)).length,
+    return { z, hours, odd: m.spike && m.spike[z] || {}, both, alt, since, has: { gen: !!S.gen, pump: !!S.pump }, run, lo, hi, gen: E("gen"), pump: E("pump"), miss: hours.filter((h) => gap(h, S, alt)).length,
       buy: avg("pump"), sell: avg("gen"), topPump: top("pump"), topGen: top("gen"), priced: hours.some((h) => num(h.price)) };
   }
   /** Hiányzó óra: ahol a máskor közölt irány kimaradt. Aki óránként csak az egyik irányt közli, annál az az óra hiányzik, amelyről egyik sincs meg. */
@@ -137,7 +137,7 @@
         t("Ár: másnapi piac, ENTSO-E.", "Price: day-ahead market, ENTSO-E.") + (wide ? t(" Ennek az országnak több árzónája van, itt ezek egyszerű átlaga szerepel.", " This country has several bidding zones; their simple average is shown.") : "") + t(" Az időszak addig nyúlik vissza, ameddig az ár az oldal adatában megvan.", " The period goes back as far as the price is available in the data of this page."),
         t("Készletváltozás: szivattyúzás · 0,88 − termelés / 0,90, óráról órára összeadva. A két hatásfok a példagépé. A medencék tényleges vízállását nem közlik, ezért a kép csak a mozgás irányát és arányát mutatja, nem azt, hogy mennyire van tele a tározó.", "Change in stock: pumping · 0.88 − generation / 0.90, added up hour by hour. The two efficiencies are those of the example machine. The actual water levels are not published, so the picture shows only the direction and proportion of the movement, not how full the reservoir is."),
         t("A felső tározókba folyó patakok és folyók vizét a számítás nem látja. Ahol ilyen van, ott a valódi készlet lassabban fogy.", "The calculation does not see water flowing into the upper reservoirs from streams and rivers. Where there is such inflow, the real stock falls more slowly."),
-        t("Ahol egy óra adata hiányzik, ott az ábra vonalkázott, és a készlet nem számítható. A hiány nem nulla.", "Where an hour is missing, the chart is hatched and the stock is not calculated. Missing is not zero.")].map((x) => "<li>" + esc(x) + "</li>").join("");
+        t("Ahol egy óra adata hiányzik, ott az ábra vonalkázott, és a készlet nem számítható. A hiány nem nulla.", "Where an hour is missing, the chart is hatched and the stock is not calculated. Missing is not zero.")].concat(Object.keys(D.odd).map((i) => t("Egy órára (" + when({ ms: Date.parse(m.ts[i]) }) + ") a forrás " + N(D.odd[i]) + " MW-ot közöl. Ez nem lehet valódi, ezért hiánynak számít.", "For one hour (" + when({ ms: Date.parse(m.ts[i]) }) + ") the source reports " + N(D.odd[i]) + " MW. This cannot be real, so it counts as missing."))).map((x) => "<li>" + esc(x) + "</li>").join("");
       btn.setAttribute("aria-label", st.run ? t("Lejátszás szüneteltetése", "Pause playback") : t("Az időszak lejátszása", "Play the period")); rng.setAttribute("aria-label", t("Óra", "Hour"));
     }
     function all() { picture(); text(); chart(); paint(); }

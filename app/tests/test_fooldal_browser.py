@@ -70,6 +70,7 @@ def views(c):
     screens = {}
     for width, height, theme, lang in ((1440, 900, "dark", "hu"), (1440, 900, "light", "en"), (390, 844, "light", "hu"), (320, 700, "dark", "en")):
         page = c.page("&lang=" + lang, width, height, theme)
+        page.wait_for_function("/\\d/.test([...document.querySelectorAll('#euNums .eu-num dd:not(.n)')].pop().textContent)", timeout=8000)   # a frekvencia külön fájlból jön
         tag, s, m = "%d px, %s, %s" % (width, theme, lang), page.evaluate(LAYOUT), page.evaluate(MODEL)
         screens[width, lang] = s["screens"]
         nums = page.locator("#euNums .eu-num dd:not(.n)").all_inner_texts()

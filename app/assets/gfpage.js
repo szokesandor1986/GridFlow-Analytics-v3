@@ -160,6 +160,7 @@
   run("nnPlay", function () { root.GFEgyNap.mount(document); });
   run("cxPath", function () { root.GFCountry.mount(document); });
   run("emMap", function () { root.GFEromuvek.mount(document); });
+  run("eaHost", function (box) { root.GFEuAn.mount(box); });
   run("tcPic", function () { root.GFTechPage.mount(document); });
   run("gzHost", function (box) { root.GFGas3.mount(box); });
   // közös hálózati térkép: a kiesések és a korlátozó elemek ugyanazon a térképen

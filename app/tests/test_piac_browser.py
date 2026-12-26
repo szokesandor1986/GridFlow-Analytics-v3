@@ -89,6 +89,17 @@ def missing(c):
     c.ok("nem érhető el" in page.locator("#gfOutlook").inner_text(), "előretekintés adat nélkül: a fül kimondja, hogy nincs adat")
 
 
+def settle(page, sel, low, high):
+    """Megvárja, amíg a sima görgetés odaér és megáll (legfeljebb 10 s); lassú gépen a rögzített várakozás kevés volt. A helyet utána a hívó ellenőrzi."""
+    last, same = None, 0
+    for _ in range(100):
+        top = page.evaluate("s=>Math.round(document.querySelector(s).getBoundingClientRect().top)", sel)
+        last, same = top, (same + 1 if top == last and low <= top <= high else 0)
+        if same >= 4:
+            return
+        page.wait_for_timeout(100)
+
+
 def stability_tabs(c):
     page = c.page()
     load_modules(page)
@@ -96,7 +107,7 @@ def stability_tabs(c):
     c.ok(len(state) == 2 and all(s["one"] and s["stop"] and s["named"] for s in state), f"Stabilitás: két fülsor, mindkettőben egy nyitott fül ({state})")
     page.locator("#tInRes").click()
     page.locator("#cSupport [data-tour-step]").nth(1).click()
-    page.wait_for_timeout(900)
+    settle(page, "#cTour", -60, 400)
     top = page.evaluate("document.querySelector('#cTour').getBoundingClientRect().top")
     c.ok(page.locator("#pInTour").is_visible() and page.locator("#tourHost .tr-kick").inner_text().startswith("5 / 8") and -60 <= top <= 400, f"a technológia-kártya gombja megnyitja a vezetett bemutató fülét ({top:.0f})")
     before = page.locator("#forgotomeg #cNow").inner_text()
