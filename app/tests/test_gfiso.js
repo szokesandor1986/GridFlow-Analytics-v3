@@ -16,6 +16,7 @@ const scenes = [
   ["CAES", require("../assets/gfiso-caes.js"), 7, "Sókavernák", "Salt caverns"],
   ["Offshore", require("../assets/gfiso-offshore.js"), 7, "Rotor: lapátok és agy", "Rotor: blades and hub"],
   ["CSP", require("../assets/gfiso-csp.js"), 8, "Két sótartály", "Two salt tanks"],
+  ["CHP", require("../assets/gfiso-chp.js"), 8, "Fűtési hőcserélő", "Heating condenser"],
   ["Hvdc", require("../assets/gfiso-hvdc.js"), 7, "Tenger alatti kábelpár", "Submarine cable pair"],
 ];
 for (const [name, M, count, huName, enName] of scenes) {

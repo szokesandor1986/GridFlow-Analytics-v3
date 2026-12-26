@@ -11,6 +11,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | EIA | U.S. EIA, EIA-860 adatlap, 2025-ös adatév | az üzemelő amerikai egységek üzemeltetői önbevallása | PUDL-adatbázis (Catalyst Cooperative, CC BY 4.0), generátorszintű tábla |
 | EX | az oldal végigvezetett animációjának példagépe | közölt feltevésekből számolt érték | `assets/gftour*.js` |
 | CS | az Andasol 1 közölt adatai | egy létező erőmű adata | Solar Millennium, SolarPACES/NREL; lásd az E19 szakaszt |
+| CH | Eurostat, `nrg_chp_cpfe` és `nrg_ind_peh`, 2024-es adatév | az uniós országok éves, közölt adatai | az Eurostat adatszolgáltatása, CC BY 4.0; lásd az E20 szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
 
 Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, nyilvános európai kimutatást nem találtunk. A lapon ezt a megjegyzés mondja ki.
@@ -25,6 +26,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Kombinált ciklusú gázerőmű | 100–500 MW | DEA: egy blokk jellemző mérete |
 | | 59 % | DEA: nettó hatásfok névleges terhelésen (éves átlagban 56 %) |
 | | 1–2,5 óra | DEA: meleg indítás 1 óra, hideg 2,5 óra. Az EIA szerint 1941 amerikai egységből 1571 indul 1–12 óra alatt, ez összhangban van vele |
+| Kapcsolt termelés | 286 TWh | CH: hővel együtt termelt villamos energia az Európai Unióban, 286 077 GWh |
+| | 10,1 % | CH: 286 077 / 2 828 799 GWh teljes bruttó termelés |
+| | 2,3 MWh hő minden MWh villamos energiához | CH: 2 366 572 TJ hő = 657 381 GWh; 657 381 / 286 077 = 2,30 |
 | Átfolyós vízerőmű | 8,7 MW | EX: ρ·g·Q·H·η = 1000 · 9,81 · 110 m³/s · 9 m · 0,9 |
 | | 90 % | EX: a turbina és a generátor együtt |
 | | ≤ 10 perc | EIA: 3981 hagyományos vízerőművi gépből 2785 (70 %) ennyi idő alatt teljes terhelésű |
@@ -323,6 +327,40 @@ Egy spanyol mérés szintén azt találta, hogy a követő márciustól szeptemb
 visszabillenés: [NREL](https://www.nrel.gov/docs/fy20osti/76626.pdf), [Sandia](https://pvpmc.sandia.gov/modeling-steps/1-weather-design-inputs/array-orientation/single-axis-tracki);
 fényvisszaverés: [Sandia, a PVsyst értékei](https://pvpmc.sandia.gov/?p=313), [RatedPower](https://ratedpower.com/glossary/albedo/);
 szélvédő állás: [Solar Power World](https://www.solarpowerworldonline.com/2023/06/the-importance-of-wind-testing-when-choosing-a-solar-tracker-supplier/).
+
+## Kapcsolt hő- és villamosenergia-termelés (E20)
+
+A számítás az `assets/gftour-chp.js` `GFTour.chpPhysics` függvényében van, a független ellenőrzés a `tests/test_gfchp_tour.js`-ben.
+
+| Adat | Gőzturbinák | Gázmotorok |
+|---|---|---|
+| Legnagyobb hőteljesítmény | 130 MW | 13 gép, egyenként 10 MW |
+| Villamos teljesítmény 130 MW hő mellett | 53 MW | 130 MW |
+| Friss gőz | 100 bar, 540 °C (feltevés) | – |
+| Belső hatásfok | 87 % a nagynyomású, 85 % a kisnyomású részen (feltevés) | 45 % villamos és 45 % hő (kerekített példaérték) |
+| Kazán, generátor | 90 %, 98 % (feltevés) | – |
+| Távhővíz | 95 °C-on indul, 55 °C-on tér vissza (feltevés) | ugyanaz |
+
+**Levezetés.**
+- A gőz állapotai a gőztáblázatból: 3477 kJ/kg belépéskor, 2577 kJ/kg 100 °C-on, 2207 kJ/kg a 30 °C-os kondenzátor előtt. A lecsapódott víz 419, illetve 126 kJ/kg.
+- Ellennyomás: minden kilogramm gőz 900 kJ munkát végez, utána 2158 kJ hőt ad a távhőnek. Ezért 10 MW hőhöz 4,1 MW villamos teljesítmény tartozik.
+- Gőzelvétel: ami a hőcserélőbe megy, az 370 kJ további munkáról mond le. 1 MW kieső villamos teljesítmény így 6 MW hőt ad. Hőigény nélkül 75 MW, teljes hőigénynél 53 MW a villamos teljesítmény.
+- Megtakarítás: a tüzelőt ahhoz mérjük, amennyi külön termelve kellene, 53 %-os gázerőműben és 92 %-os kazánban ((EU) 2015/2402 és (EU) 2023/2104). Ugyanez a képlet van a kapcsolt számítóban (`assets/gfchp.js`), a teszt a kettőt összeveti.
+- Eredmény: az ellennyomású gép 15 %-ot, a gázmotor 25 %-ot takarít meg. A gőzelvételes gép 0 és 15 % között, de kevés hőigénynél több tüzelőt használ, mint a külön termelés; a lap ezt is megmutatja.
+- Hőtároló: 30 000 m³ víz, 40 °C különbséggel 1350 MWh. A kieli erőmű ugyanekkora tárolójára 1500 MWh fölötti értéket közölnek, mert ott nagyobb a hőmérséklet-különbség.
+
+**Országonkénti adat.** A `plants-chp.json` fájlt a `scripts/build_chp_eu.py` készíti az Eurostat két táblájából; kézzel fut, a közzététel nem tölti le.
+- A hővel együtt termelt villamos energia a `GEP_CHPM` sor, vagyis nem az erőművek teljes termelése: a gőzelvételes gép hő nélküli termelése nincs benne.
+- A gépfajtákat az Eurostat a nagy és a kis hatásfokú egységekre külön közli; a kettő összege mindenhol kiadja a végösszeget.
+- Az Egyesült Királyság, Svájc, Norvégia és a nyugat-balkáni országok nem szerepelnek, mert ebben a táblában nincs 2024-es adatuk. A lap ezt az uniós országokra szűkített szöveggel jelzi.
+- A `plants-eu.json` erőműlista kapcsolt jelölését nem használjuk: olyan erőműveket is jelöl, amelyek nem adnak hőt.
+
+**Mennyit termel most?** Az ENTSO-E nem választja szét a kapcsolt termelést, ezért pillanatnyi érték nincs. A lap ezt hiányzó adatként írja ki.
+
+**Források** (az Eurostat tábláit közvetlenül olvastuk; a többit a keresőben olvasható kivonatuk alapján, 2026. december 26.):
+országok: [Eurostat, nrg_chp_cpfe](https://ec.europa.eu/eurostat/databrowser/view/nrg_chp_cpfe/default/table), [Eurostat, nrg_ind_peh](https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_peh/default/table);
+Kiel, 20 gázmotor és hőtároló: [GE](https://www.ge.com/news/press-releases/centerpiece-kiel-coastal-power-plant-complete), [INNIO](https://www.innio.com/en/news-media/press-releases/germany-launches-one-of-europe-s-most-modern-gas-fired-power-plants-replacing-coal-fired-power-station/), [Stadtwerke Kiel](https://www.stadtwerke-kiel.de/fileadmin/user_upload/Medien/Dokumente/Publikationen/stadtwerke-kiel-unternehmensbroschueren-kuestenkraftwerk-kiel.pdf);
+Avedøre 2 (49 % fűtés nélkül): [Power Technology](https://www.power-technology.com/projects/avedore/), [State of Green](https://stateofgreen.com/en/solutions/chp-multi-fuel-avedoere-2-in-copenhagen-design/).
 
 ## Mi hova került az Erőművek oldalon
 
