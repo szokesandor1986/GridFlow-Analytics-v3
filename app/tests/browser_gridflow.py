@@ -274,11 +274,12 @@ def check(browser, url, width, theme):
     assert "15-min price" in loc("#nowNums > div:last-child dt small").inner_text()
     assert "Hourly average" in loc("#nowNums > div:last-child dt small").inner_text()
     if width == 1440:
-        # E11: a fejléc után (jelzés esetén a Figyelő panel után) közvetlenül a Rendszerkép jön, és az első képernyőn kezdődik; a térkép alatta, a fülek között az első.
-        watch_h = loc("#nowWatch").bounding_box()["height"] if loc("#nowWatch").get_attribute("data-state") == "alert" else 0
-        head, rz = loc("header.dash-top").bounding_box(), loc("#rzHost").bounding_box()
-        assert 0 <= rz["y"] - (head["y"] + head["height"]) < 60 + (0 if watch_h else loc("#nowWatch").bounding_box()["height"]), (rz, head)
-        assert rz["y"] < 800 + watch_h, (rz, watch_h)
+        # E11: a fejléc után a Figyelő doboz (jelzéskor is a helyén marad), közvetlenül utána a Rendszerkép jön, és az első képernyőn kezdődik; a térkép alatta, a fülek között az első.
+        # A rendkívüli jelzés görgetés nélkül látszik (tulajdonosi döntés): ezt a lap tetején az egysoros jelzés adja.
+        head, watch, rz = (loc(sel).bounding_box() for sel in ("header.dash-top", "#nowWatch", "#rzHost"))
+        assert 0 <= watch["y"] - (head["y"] + head["height"]) < 60 and 0 <= rz["y"] - (watch["y"] + watch["height"]) < 60, (head, watch, rz)
+        assert rz["y"] < 800, rz
+        assert loc("#nowStrip").bounding_box()["y"] < 260 and loc("#nowStrip").get_attribute("data-state") == loc("#nowWatch").get_attribute("data-state")
         assert loc("#nowMap").bounding_box()["y"] > rz["y"] + rz["height"] - 1
     # Az „Egy nap mozgásban” jelenet (#nowMotion), az animált panoráma és a forrásösszetétel a saját fülén van: rejtve nem látszik, megnyitva igen.
     assert not loc("#nowMotion").is_visible() and not loc("#dtPano").is_visible()
