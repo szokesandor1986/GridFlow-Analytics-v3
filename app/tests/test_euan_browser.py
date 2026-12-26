@@ -92,6 +92,12 @@ def main():
         t = Tab(browser, base, "/elemzesek.html?demo", width=390); p = t.page; ready(p); show(p, "pumped"); c = p.locator('.ea[data-k="pumped"] rect[data-h="13"]').first; c.scroll_into_view_if_needed(); c.tap()
         ok("13–14" in p.locator('.ea[data-k="pumped"] .eu-tip.on').inner_text(), "koppintásra is megjelenik az óra értéke"); t.close("koppintás")
 
+        print("[betöltés közben]")
+        for w, h in ((390, 844), (1440, 900)):         # az indító szkript nélkül: ez látszik az első pillanatban
+            p = browser.new_page(viewport={"width": w, "height": h}); p.route("**/assets/gfpage.js", lambda r: r.abort()); p.goto(base + "/elemzesek.html?demo")
+            y = p.evaluate("document.getElementById('elemzesek').getBoundingClientRect().top")
+            ok(p.locator("#eaHost > p.hint").count() == 1 and y >= h, "%d px: a kérdésekre várva a következő szakasz a képernyő alatt van, így betöltéskor nem ugrik el (%d / %d)" % (w, y, h)); p.close()
+
         print("[hiányzó adat]")
         t = Tab(browser, base, "/stilus.html"); p = t.page
         p.route("**/demo-*.json", lambda r: r.fulfill(status=404, body="") if re.search(r"demo-(storage|data)\.json", r.request.url) else r.fallback())
