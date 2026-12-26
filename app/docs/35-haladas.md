@@ -7,7 +7,6 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 
 | # | Mi | Hol | Mi függ tőle |
 |---|---|---|---|
-| 1 | A szivattyús tározók élő gyűjtésének bekapcsolása (E05) | a `gyujto-update.yml`-ben a gyűjtő sorába `--storage` kell, a visszahozott fájlok listájába `storage.json` | a tározók élő adata az országoldalakon; addig „nincs adat” |
 | 2 | Az Eurostat-gyűjtő indítása (E06): hetente egy lekérés, mentés a `data` ágra | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) a gyűjtőágba kerül, magától nem indul | az országoldal statisztikája, az A3 és az A5 elemzés |
 | 3 | Az élő gyűjtő időkerete: az országadatok végéről minden alkalommal kimaradnak lekérdezések (E07 napló) | külön javítás a `main`-re, ha kéred | a külföldi nap- és szél-előrejelzés az országoldalakon |
 | 4 | A hamis nullák kezelése az élő gyűjtőben és az archívumban (E14a napló) | külön javítás a `main`-re, ha kéred | a mostani oldal ábrái és a havi összegek; az új oldalakon már megoldva |
@@ -22,7 +21,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85), javítás: [#89](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/89) |
 | E03 Látványterv | kész, a tulajdonos elfogadta (2026-12-26), a gyűjtőágban | [#87](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/87) |
 | E04 Európai erőműlista | kész, a gyűjtőágban; 16 nem igazolt pont a jelentésben | [#90](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/90) |
-| E05 Tárolás külön mezőben | kész, a gyűjtőágban; az élő bekapcsolása jóváhagyásra vár | [#86](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/86) |
+| E05 Tárolás külön mezőben | kész, a gyűjtőágban; az élő gyűjtés **bekapcsolva** (2026-12-26, tulajdonosi jóváhagyással) | [#86](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/86), élesítés: [#101](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/101) |
 | E06 Eurostat-gyűjtő | kész, a gyűjtőágban; az ütemezett indítás jóváhagyásra vár | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
 | E07 Lefedettségi táblázat | kész, a gyűjtőágban | [#91](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/91) |
 | E08 Közös animációs készlet | kész, a gyűjtőágban | [#92](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/92) |
@@ -37,8 +36,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 
 ## Visszaállás
 
-Az élesítés előtti `main`: `eaa6bcb` (2026-12-26). A két élesített csomag külön összeolvasztás, ezért külön is visszavonható:
-E00 = `84fdf2e`, E01a = `1a8b68e`. A visszavonás egy új commit (`git revert -m 1 <azonosító>`), adat nem vész el vele, és a `main`-re küldése
+Az élesítés előtti `main`: `eaa6bcb` (2026-12-26). Minden élesített csomag külön összeolvasztás, ezért külön is visszavonható:
+E00 = `84fdf2e`, E01a = `1a8b68e`, E05b (tározógyűjtés) = `f7416ff`. A visszavonás egy új commit (`git revert -m 1 <azonosító>`), adat nem vész el vele, és a `main`-re küldése
 azonnal közzétesz. Az új oldal a gyűjtőágban készül, a mostani főoldalt az átállásig nem írja felül.
 
 ## Napló
@@ -378,3 +377,11 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
   jelmagyarázata szivattyúzást is ígért. Mindháromra teszt van.
 - **Maradt:** a vezetett animációk feliratai mobilon 4–5 px-esek, minden technológiánál, régóta. Külön csomag javítja (E15a).
 - Tesztek: `tests/test_gfphs.js`, `tests/test_gftarozo.js`, `tests/test_tarozo_browser.py` (újak), és a nyolcadik technológia a meglévő rajz-, animáció- és erőműoldal-tesztekben.
+### E05b – A tározógyűjtés élesítése (2026-12-26)
+
+**Terv:** a jóváhagyott kapcsoló a `main`-re; utána a `main` vissza a gyűjtőágba, hogy a két ág gyűjtője azonos legyen.
+
+- A tulajdonos jóváhagyta („Tározógyűjtés mehet”). A `main`-re csak a tározógyűjtés került, 22 zöld ellenőrzés után.
+- A gyűjtés legvégén fut, legfeljebb 2 percig, és külön fájlba ír (`storage.json`). Ha elakad, a többi adat akkorra már kész, és az előző fájl marad.
+- A gyűjtőág `collector.py`-ja és `test_storage.py`-ja mostantól szóról szóra a `main`-é. A tesztlistában kétszer szereplő sorból egy maradt.
+- Az első valódi válasz ellenőrzése az E15 naplójában van.

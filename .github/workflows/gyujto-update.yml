@@ -111,7 +111,7 @@ jobs:
           touch dist/.nojekyll
 
       - name: Adatgyűjtés az ENTSO-E-ről
-        # A gyűjtő saját időkeretei együtt kb. 22 percet engednek; lassú API mellett (2026-12-24: 24 perc) a feladat korlátja
+        # A gyűjtő saját időkeretei együtt kb. 24 percet engednek; lassú API mellett (2026-12-24: 24 perc) a feladat korlátja
         # elvihetné az egész közzétételt. A lépés megszakítható: a fájlokat atomikusan írja, az előzők már a dist-ben vannak.
         timeout-minutes: 28
         continue-on-error: true
@@ -121,14 +121,15 @@ jobs:
           # Az előző élő fájlok visszahozása: a gyűjtő hiba esetén "nem írja felül" a fájlt, de ez csak akkor igaz,
           # ha az előző példány itt van. Nélküle egy sikertelen gyűjtés után a fájl végleg eltűnik az élő oldalról.
           base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-          for f in data.json engineer.json engineer-status.json europe.json countries.json; do
+          for f in data.json engineer.json engineer-status.json europe.json countries.json storage.json; do
             curl -fsSL --retry 4 --retry-delay 5 --retry-connrefused --max-time 60 "$base/$f" -o "dist/$f" || rm -f "dist/$f"
           done
           mkdir -p prev
           cp dist/engineer.json prev/engineer.json 2>/dev/null || true
           # Kímélet a forrással: 25 percen belül nem gyűjtünk újra (a többi adatgyűjtő workflow is elindítja ezt a futást),
           # az európai árak és az országadatok (a kérések többsége) pedig legfeljebb kétóránként frissülnek.
-          python freshness.py dist/data.json 25 || python collector.py --out dist/data.json --wide-every 120
+          # --storage: a szivattyús tározók termelése és szivattyúzása (storage.json), a gyűjtés végén, legfeljebb 2 perc; e nélkül nem készül.
+          python freshness.py dist/data.json 25 || python collector.py --out dist/data.json --wide-every 120 --storage
 
       # Ha az ENTSO-E egy-egy adatkörre nem válaszol, a gyűjtő a sikeres részekből ír új engineer.json-t; a teljesen hiányzó
       # adatsorokat ezért az előző élő fájlból, majd a történeti tárból pótoljuk (csak korábban közölt érték, a saját órájára).
