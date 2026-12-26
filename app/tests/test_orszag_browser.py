@@ -161,6 +161,21 @@ def gaps(c):
     page.context.close()
 
 
+def zeros(c):
+    """Hamis nulla: a forrás fényes nappalra is 0 MW naptermelést közöl Németországra. Ez hiány, és a lap megmondja, miért."""
+    def edit(data):
+        a = data["zones"]["DE_LU"]["generation"]["solar"]
+        last = max(i for i, v in enumerate(a) if v is not None)
+        a[last - 40:last + 1] = [0] * 41
+    page = c.page("&orszag=DE_LU&lang=hu", edit={"demo-countries.json": edit})
+    text = page.inner_text("#cxCover")
+    c.ok("0 MW-nak közli" in text and re.search(r"24 órából \d+", text) and page.locator("#cxCover .why").count() == 1, "nappali hamis nulla: a termelés hiányos, a lista megmondja, miért")
+    c.ok("a termelés hiányzik" in page.locator("#orszaglapok").inner_text(), "a nap menetén a kétes órák sávozottak")
+    page.goto(page.url.replace("orszag=DE_LU", "orszag=FR")); page.wait_for_selector('#orszaglapok[data-ready="FR"]')
+    c.ok(page.locator("#cxCover .why").count() == 0, "hibátlan országnál nincs ilyen megjegyzés")
+    page.context.close()
+
+
 def controls(c):
     page = c.page("&lang=hu")
     c.ok("Ausztria" in page.inner_text("h1") and page.title().startswith("Ausztria"), "ország nélkül Ausztria nyílik meg")
@@ -217,7 +232,7 @@ def run(fn):
 
 
 with ThreadPoolExecutor(4) as pool:
-    results = [r for out in pool.map(run, (views, every, gaps, controls)) for r in out]
+    results = [r for out in pool.map(run, (views, every, gaps, zeros, controls)) for r in out]
 server.shutdown()
 for good, what in results:
     print(("  ok   " if good else "  HIBA ") + what)

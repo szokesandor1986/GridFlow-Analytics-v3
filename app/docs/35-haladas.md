@@ -10,6 +10,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | 1 | A szivattyús tározók élő gyűjtésének bekapcsolása (E05) | a `gyujto-update.yml`-ben a gyűjtő sorába `--storage` kell, a visszahozott fájlok listájába `storage.json` | a tározók élő adata az országoldalakon; addig „nincs adat” |
 | 2 | Az Eurostat-gyűjtő indítása (E06): hetente egy lekérés, mentés a `data` ágra | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) a gyűjtőágba kerül, magától nem indul | az országoldal statisztikája, az A3 és az A5 elemzés |
 | 3 | Az élő gyűjtő időkerete: az országadatok végéről minden alkalommal kimaradnak lekérdezések (E07 napló) | külön javítás a `main`-re, ha kéred | a külföldi nap- és szél-előrejelzés az országoldalakon |
+| 4 | A hamis nullák kezelése az élő gyűjtőben és az archívumban (E14a napló) | külön javítás a `main`-re, ha kéred | a mostani oldal ábrái és a havi összegek; az új oldalakon már megoldva |
 
 ## Állapot
 
@@ -31,6 +32,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E12 Piac és Stabilitás | kész, a gyűjtőágban | [#96](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/96) |
 | E13 Erőművek | kész, a gyűjtőágban | [#97](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/97) |
 | E14 Európa egy napja | kész, a gyűjtőágban | [#98](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/98) |
+| E14a Hamis nullák | kész, a gyűjtőágban | [#99](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/99) |
 
 ## Visszaállás
 
@@ -317,7 +319,7 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - **Mi mozog:** a nap folyamatosan halad, mert a helyzete számított. A mért értékek óránként lépnek, mert óránkénti átlagok; két óra közé nem becsülünk.
 - **Hiányzó óra:** vonalkázott, akkor is, ha csak a szokásos naptermelés legalább tizedét adó országok adata hiányzik; a hiányzó országok névvel szerepelnek. Ahol az óra alatt végig sötét van,
   ott a hiányzó naperőművi érték nem hiány. Hiányos napon nincs napi összeg, és a csúcs csak a teljes órákra érvényes. A mai nap hátralévő órái: „még nem jött adat”.
-- **Ellenőrizve élő adattal** (2026. december 24–26.): december 25-én a csúcs 42,6 GW volt 12 és 13 óra között, ebből Spanyolország 17,8 GW; a középső ár déltől 16 óráig 147-ről 159 €/MWh-ra nőtt.
+- **Ellenőrizve élő adattal** (2026. december 24–26.): december 25-én a középső ár déltől 16 óráig 147-ről 159 €/MWh-ra nőtt. A naptermelés aznapi összege hiányos, lásd E14a.
 - **Napállás:** a számítás egyezik a Naptermelés napja modul külön képletével; Budapestre december 25-én 7:31-es napkeltét és 15:57-es napnyugtát ad.
 - **Kész, ha:** 24 óra lejátszható, a hiányzó órák jelölve – mindkettőt teszt nézi. Csökkentett mozgásnál óránként egy állókép van.
 - **Mérve:** az oldal asztali gépen 2,1, telefonon 3,4 képernyő. Négyszeresen lassított processzorral egy kép kirajzolása 9 ms (telefon méretben 3 ms), másodpercenként kb. 30 képpel.
@@ -325,3 +327,22 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - **Tesztek:** `test_gfegynap.js` (40 ellenőrzés), `test_egynap_browser.py` (80 ellenőrzés).
 - **Talált hiba:** ha a történeti adattár nem érhető el, a Stabilitás oldal Zónák fülén örökre ott maradt „A zónák betöltése…”. Most kiírja, hogy az adat nem érhető el.
 - **Marad:** a felhőzet nincs a térképen. Az adatok legfeljebb három napra mennek vissza, mert az élő árfájl ennyit tartalmaz; régebbi nap választásához az archívum kellene.
+
+### E14a – Hamis nullák a naptermelésben (2026-12-26)
+
+**Terv:** (1) a hihetetlen nullák felismerése a közös adatrétegben (`gfeuropa.js`); (2) ezek hiányként menjenek tovább minden új oldalra; (3) az oldal mondja meg, miért hiányzik az adat; (4) tesztek.
+
+- **Mi történt:** az E14 élő ellenőrzésén Németországon délben nem volt kör, és hiányjelzés sem. Az élő adatfájl 2026. december 25-től minden órára pontosan 0 MW német naptermelést tartalmaz, a tárolt
+  archívum is. 2026-ban ez az egyetlen ilyen nap; az előző napokon a csúcs 4,8 és 14 GW között volt. Az európai összeg így hiánytalannak látszott, pedig nem volt az.
+- **Honnan jön:** a saját gyűjtőnk a hiányzó értéket nem írja nullának, tehát a nulla már a letöltött adatban benne van: vagy az ENTSO-E közölte így, vagy a letöltő könyvtár töltötte ki.
+  A nyers választ innen nem tudtam megnézni, mert ahhoz kulcs kell.
+- **Szabály:** ahol a tárolt napokban volt legalább 100 MW naptermelés, ott egy napsütéses órát (5 foknál magasabb napállás) is tartalmazó nullasor nappali órái hiánynak számítanak. Az éjszakai nulla marad.
+  Ahol a sor végig nulla (most Írország), ott az ország nem közöl naptermelést, ezért nem mutatjuk.
+- **Második eset:** Montenegróban a szén- és a vízerőművek adata ugyanabban az órában, december 25-én éjfélkor esett 200, illetve 295 MW-ról pontosan nullára. Szabály: ha legalább két erőműfajta egyszerre,
+  legalább 100 MW-ról esik nullára, az hiány, amíg a nullasor tart. Ez Írországban is kilenc órát kiszűrt,
+  ahol például a gáz 1990, a szél 2866 MW-ról egyetlen órára nullára ugrott. Egyetlen fajta leállása (például a horvát szénerőmű) valódi nulla marad.
+- **Eredmény:** a kétes órákban Németország vonalkázott, a termelése, a nap- és szélaránya és a CO₂-értéke „nincs adat”, az európai összegből névvel hiányzik. A hiányzók közül a legnagyobb áll elöl.
+  A magyarázat az országoldalon és az Európa egy napja oldalon is olvasható.
+- **Tesztek:** `test_gfeuropa.js` (+11), `test_egynap_browser.py` (+3), `test_orszag_browser.py` (+3). A demóadatban egyetlen sor sem kétes.
+- **Marad:** ha a hamis nulla nyolc napnál tovább tart, a tárolt napokban már nem lesz összehasonlítási alap, és az ország „nem közöl naptermelést” állapotba kerül. A mostani (nem `/uj/`) oldal és az archívum
+  a hamis nullát tartalmazza; ezek javítása a `main`-t és a gyűjtőt érinti, ezért döntésre vár.

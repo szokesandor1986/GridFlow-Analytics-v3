@@ -11,20 +11,8 @@
   const EU = root.GFEuropa || (typeof require === "function" ? require("./gfeuropa.js") : null), M = root.GFEuMap || (typeof require === "function" ? require("./gfeumap.js") : null);
   const rad = Math.PI / 180, H = 36e5, num = (v) => typeof v === "number" && isFinite(v), HEAVY = 0.1, DARK = -8, RISE = -0.833;
 
-  // ================================================================ napállás (NOAA közelítő képlete, mint a gfsolarday.js-ben)
-  /** Hol áll a nap: deklináció (rad) és az a hosszúság (fok), ahol éppen delel. */
-  function sun(ms) {
-    const d = new Date(ms), doy = Math.floor((ms - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5) + 1, h = (ms % 864e5) / H, g = 2 * Math.PI / 365 * (doy - 1 + (h - 12) / 24), c = Math.cos, s = Math.sin;
-    const eqt = 229.18 * (0.000075 + 0.001868 * c(g) - 0.032077 * s(g) - 0.014615 * c(2 * g) - 0.040849 * s(2 * g));
-    return { d: 0.006918 - 0.399912 * c(g) + 0.070257 * s(g) - 0.006758 * c(2 * g) + 0.000907 * s(2 * g) - 0.002697 * c(3 * g) + 0.00148 * s(3 * g), l: 180 - (h * 60 + eqt) / 4 };
-  }
-  const elev = (lat, lon, S) => Math.asin(Math.max(-1, Math.min(1, Math.sin(lat * rad) * Math.sin(S.d) + Math.cos(lat * rad) * Math.cos(S.d) * Math.cos((lon - S.l) * rad)))) / rad;
-  /** A térkép koordinátáiból szélesség és hosszúság (az EU.project fordítottja). */
-  function unproject(x, y) {
-    const P = M.proj, c = P[0] * rad, a = (x - P[3]) / P[2], b = -(y - P[4]) / P[2], r = Math.hypot(a, b); if (!r) return [P[0], P[1]];
-    const k = 2 * Math.asin(Math.min(1, r / 2));
-    return [Math.asin(Math.cos(k) * Math.sin(c) + b * Math.sin(k) * Math.cos(c) / r) / rad, P[1] + Math.atan2(a * Math.sin(k), r * Math.cos(c) * Math.cos(k) - b * Math.sin(c) * Math.sin(k)) / rad];
-  }
+  // a napállás képlete és az országok közepe a gfeuropa.js-ben van, mert a hamis nullák kiszűréséhez minden oldalnak kell
+  const { sun, elev, unproject, CENTER } = EU;
   /** Napkelte és napnyugta két időpont között, percre; ha nincs, null. */
   function rise(lat, lon, from, to) {
     const out = { up: null, down: null }; let was = elev(lat, lon, sun(from)) > RISE;
@@ -40,10 +28,6 @@
     }
     return out;
   }
-  // országok közepe a feliratok helyéből; a felosztott országé a zónák mérettel súlyozott közepe (z: a legnagyobb zóna, ide kerül az országérték köre)
-  const CENTER = {};
-  Object.keys(M.labels).forEach((z) => { const c = EU.PARENT[z] || z, l = M.labels[z], q = CENTER[c] = CENTER[c] || { z, r: 0, x: 0, y: 0, w: 0 }, w = l[2] * l[2]; if (l[2] > q.r) { q.r = l[2]; q.z = z; } q.x += w * l[0]; q.y += w * l[1]; q.w += w; });
-  Object.keys(CENTER).forEach((c) => { const q = CENTER[c], g = unproject(q.x / q.w, q.y / q.w); CENTER[c] = { z: q.z, lat: g[0], lon: g[1] }; });
   const isDark = (z, ms) => { const c = CENTER[z]; return !!c && Math.max(elev(c.lat, c.lon, sun(ms)), elev(c.lat, c.lon, sun(ms + H / 2)), elev(c.lat, c.lon, sun(ms + H))) < DARK; };
 
   // ================================================================ adat: egy helyi nap órái
@@ -258,8 +242,8 @@
       $("nnSunNote").textContent = !h ? "\u00a0" : (st.zone ? nm(st.zone) + ". " : h.state === "part" ? t("Hiányos összeg. ", "Incomplete total. ") : "") + t("Nappal van ", "Daylight in ") + h.lit + t(" országban a ", " of the ") + st.D.countries + t(" közül.", " countries.");
       const p = r && r.price; $("nnPriceNum").innerHTML = !r ? "&nbsp;" : p ? N(p.mid) + " <small>€/MWh</small>" : none;
       $("nnPriceNote").textContent = !h ? "\u00a0" : st.zone ? nm(st.zone) + (p && p.n > 1 ? t(": az árzónák középső ára, ", ": median of its zones, ") + N(p.lo) + "–" + N(p.hi) + "." : ".") : h.price ? t("Középső ár. Legolcsóbb: ", "Median price. Lowest: ") + EU.list(h.price.loZ, en()) + " (" + N(h.price.lo) + t("), legdrágább: ", "), highest: ") + EU.list(h.price.hiZ, en()) + " (" + N(h.price.hi) + ")." : t("Erre az órára nincs közölt ár.", "No published price for this hour.");
-      const miss = h ? (h.state === "wait" ? t("Erre az órára még nem jött naperőművi adat.", "No solar data have arrived for this hour yet.") : h.miss.length ? t("Ebben az órában nincs naperőművi adat: ", "No solar data in this hour: ") + names(h.miss) + "." : "") + (h.price && h.pmiss.length ? t(" Nincs ár: ", " No price: ") + names(h.pmiss) + "." : "") : "";
-      $("nnMiss").textContent = miss || "\u00a0"; $("nnMiss").classList.toggle("on", !!miss.trim());
+      const miss = h ? (h.state === "wait" ? t("Erre az órára még nem jött naperőművi adat.", "No solar data have arrived for this hour yet.") : h.miss.length ? t("Ebben az órában nincs naperőművi adat: ", "No solar data in this hour: ") + names(h.miss) + "." : "") + (h.miss.length ? " " + EU.doubtNote(st.m, h.miss, h.i, h.i, en()) : "") + (h.price && h.pmiss.length ? t(" Nincs ár: ", " No price: ") + names(h.pmiss) + "." : "") : "";
+      $("nnMiss").textContent = miss.trim() || "\u00a0"; $("nnMiss").classList.toggle("on", !!miss.trim());
     }
     const play = $("nnPlay"), btn = play.querySelector("button"), range = play.querySelector("input"), out = play.querySelector("output");
     function ctl() {

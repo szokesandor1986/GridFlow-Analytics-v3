@@ -94,6 +94,25 @@ for (const en of [false, true]) {
 }
 // ---- részleges adatfájlok
 check(G.model(null, E, null).now >= 0 && G.gen(G.model(null, E, null), "DE_LU", 5) === null, "csak árral is van időtengely");
+// hamis nulla: a forrás fényes nappalra is pontosan 0 MW naptermelést közöl (a valóságban 2026. december 25-én fordult elő, Németországgal)
+{
+  const T0 = Date.UTC(2026, 11, 23), ts = Array.from({ length: 96 }, (_, k) => new Date(T0 + k * 36e5).toISOString().replace(".000", "")), day = (k) => k % 24 >= 7 && k % 24 <= 15;
+  const make = (peak) => ts.map((_, k) => (day(k) ? peak * Math.sin(Math.PI * (k % 24 - 6) / 10) : 0)), wind = ts.map(() => 1000), zone = (a) => ({ generation: { solar: a, wind } });
+  const bad = make(8000); for (let k = 48; k < 82; k++) bad[k] = 0;                                      // december 25. egész nap és 26. 10 óráig
+  const c = { hourly_ts: ts, zones: { DE_LU: zone(bad), FR: zone(make(6000)), IE: zone(make(0)), BA: zone(make(60).map((v, k) => (k === 11 ? 0 : v))), FI: zone(make(300)) } }, d = G.model(c, null, null), de = d.g.DE_LU.solar;
+  check(de[59] === null && de[56] === null && de[80] === null, "a nappali nullasor hiány, nem nulla");
+  check(de[50] === 0 && de[69] === 0 && de[2] === 0 && de[11] > 7000 && de[84] > 0, "az éjszakai nulla és a valódi érték marad");
+  check(G.gen(d, "DE_LU", 59) === null && G.share(d, "DE_LU", 59) === null && G.gen(d, "DE_LU", 50) === 1000, "a kétes órában az ország összege és aránya sem ismert");
+  check(G.totals(d, 80).missing.join() === "DE_LU" && G.totals(d, 80).n === 4, "az európai összegből Németország hiányzik, megnevezve");
+  check(!d.g.IE.solar && G.gen(d, "IE", 59) === 1000 && d.odd.IE.none, "ahol minden óra nulla, ott az ország nem közöl naptermelést");
+  check(d.g.BA.solar[11] === 0 && !d.odd.BA && !d.odd.FR && !d.odd.FI, "kis erőműparknál és hibátlan sornál nincs beavatkozás");
+  check(/0 MW-nak közli/.test(G.doubtNote(d, ["DE_LU"], 59, 59, false)) && /not credible/.test(G.doubtNote(d, ["DE_LU"], 59, 59, true)) && G.doubtNote(d, ["DE_LU"], 0, 23, false) === "" && /Németország/.test(G.doubtNote(d, ["DE_LU", "FR"], 59, 59, false)), "magyarázat két nyelven, csak az érintett órákra");
+  const two = { hourly_ts: ts, zones: { ME: { generation: { coal: wind.map((v, k) => (k < 48 ? 200 : 0)), hydro: wind.map((v, k) => (k < 48 || k > 80 ? 300 : 0)), wind } }, HR: { generation: { coal: wind.map((v, k) => (k < 48 ? 200 : 0)), hydro: wind } } } }, w = G.model(two, null, null);
+  check(w.g.ME.coal[48] === null && w.g.ME.hydro[80] === null && w.g.ME.hydro[81] === 300 && G.gen(w, "ME", 60) === null && G.gen(w, "ME", 47) === 1500, "ha két erőműfajta ugyanabban az órában esik nullára, az hiány");
+  check(w.g.HR.coal[60] === 0 && G.gen(w, "HR", 60) === 1000 && !w.odd.HR, "egyetlen erőműfajta leállása valódi nulla marad");
+  check(/több erőműfajtára/.test(G.doubtNote(w, ["ME"], 50, 60, false)) && G.doubtNote(w, ["ME"], 0, 20, false) === "", "ennek is van magyarázata");
+  const J = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "demo-" + f), "utf8")), demo = G.model(J("countries.json"), J("europe.json"), J("engineer.json")); check(Object.keys(demo.odd).length === 0, "a demóadatban nincs kétes sor");
+}
 check(G.model(null, null, null).now === -1, "adat nélkül nincs „most”");
 // ---- színskála: hiányzó értékre nincs szín, a határon túli érték a szélső színt kapja
 check(G.color("share", null, true) === null && G.color("share", 500, true) === G.color("share", 80, true), "skála");

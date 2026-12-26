@@ -9,7 +9,8 @@
   if (typeof module === "object" && module.exports) module.exports = api; else root.GFEuropa = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
   "use strict";
-  const num = (v) => typeof v === "number" && isFinite(v);
+  const num = (v) => typeof v === "number" && isFinite(v), H = 36e5, rad = Math.PI / 180;
+  const MAP = root && root.GFEuMap || (typeof require === "function" ? require("./gfeumap.js") : null);
 
   // ================================================================ országok és árzónák
   const NAMES = {
@@ -32,6 +33,62 @@
   const COUNTRIES = Object.keys(NAMES).filter((z) => !PARENT[z] && z !== "TR" && z !== "BY");
   const name = (z, en) => (NAMES[z] ? NAMES[z][en ? 1 : 0] : z);
 
+  // ================================================================ napállás (NOAA közelítő képlete, mint a gfsolarday.js-ben)
+  /** Hol áll a nap: deklináció (rad) és az a hosszúság (fok), ahol éppen delel. */
+  function sun(ms) {
+    const d = new Date(ms), doy = Math.floor((ms - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5) + 1, h = (ms % 864e5) / H, g = 2 * Math.PI / 365 * (doy - 1 + (h - 12) / 24), c = Math.cos, s = Math.sin;
+    const eqt = 229.18 * (0.000075 + 0.001868 * c(g) - 0.032077 * s(g) - 0.014615 * c(2 * g) - 0.040849 * s(2 * g));
+    return { d: 0.006918 - 0.399912 * c(g) + 0.070257 * s(g) - 0.006758 * c(2 * g) + 0.000907 * s(2 * g) - 0.002697 * c(3 * g) + 0.00148 * s(3 * g), l: 180 - (h * 60 + eqt) / 4 };
+  }
+  const elev = (lat, lon, S) => Math.asin(Math.max(-1, Math.min(1, Math.sin(lat * rad) * Math.sin(S.d) + Math.cos(lat * rad) * Math.cos(S.d) * Math.cos((lon - S.l) * rad)))) / rad;
+  /** A térkép koordinátáiból szélesség és hosszúság (a project fordítottja). */
+  function unproject(x, y) {
+    const P = MAP.proj, c = P[0] * rad, a = (x - P[3]) / P[2], b = -(y - P[4]) / P[2], r = Math.hypot(a, b); if (!r) return [P[0], P[1]];
+    const k = 2 * Math.asin(Math.min(1, r / 2));
+    return [Math.asin(Math.cos(k) * Math.sin(c) + b * Math.sin(k) * Math.cos(c) / r) / rad, P[1] + Math.atan2(a * Math.sin(k), r * Math.cos(c) * Math.cos(k) - b * Math.sin(c) * Math.sin(k)) / rad];
+  }
+  // országok közepe a feliratok helyéből; a felosztott országé a zónák mérettel súlyozott közepe (z: a legnagyobb zóna, ide kerül az országérték köre)
+  const CENTER = {};
+  if (MAP) Object.keys(MAP.labels).forEach((z) => { const c = PARENT[z] || z, l = MAP.labels[z], q = CENTER[c] = CENTER[c] || { z, r: 0, x: 0, y: 0, w: 0 }, w = l[2] * l[2]; if (l[2] > q.r) { q.r = l[2]; q.z = z; } q.x += w * l[0]; q.y += w * l[1]; q.w += w; });
+  Object.keys(CENTER).forEach((c) => { const q = CENTER[c], g = unproject(q.x / q.w, q.y / q.w); CENTER[c] = { z: q.z, lat: g[0], lon: g[1] }; });
+
+  // ================================================================ hamis nulla: a forrás fényes nappalra is pontosan 0 MW naptermelést közöl
+  const BRIGHT = 5, FLEET = 100;                                              // fok a látóhatár fölött; MW, ekkora csúcs fölött a déli nulla nem lehet valódi
+  /** A naperőművi sor a hihetetlen nullák nélkül. Ahol a tárolt napokban volt legalább 100 MW, ott egy napsütéses órát is tartalmazó nullasor nappali órái hiánynak
+      számítanak; ahol az egész sor nulla, ott az ország valójában nem közöl naptermelést (null). Az éjszakai nulla marad. A kihagyott órák: m.odd. */
+  function doubt(m, z, a) {
+    const l = MAP && MAP.labels[z], g = l ? unproject(l[0], l[1]) : CENTER[z] ? [CENTER[z].lat, CENTER[z].lon] : null; if (!g) return a;
+    const top = Math.max(...a.filter(num)), up = (i, add) => elev(g[0], g[1], sun(Date.parse(m.ts[i]) + add * H)), bright = (i) => a[i] === 0 && up(i, 0.5) >= BRIGHT;
+    if (top > 0 && top < FLEET) return a;
+    if (!top) { if (a.filter((v, i) => bright(i)).length < 3) return a; m.odd[z] = { none: true }; return null; }
+    const out = a.slice();
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== 0) continue;
+      let j = i, on = false; while (j < a.length && a[j] === 0) { on = on || bright(j); j++; }
+      for (let k = i; on && k < j; k++) if (Math.max(up(k, 0), up(k, 1)) > 0) { out[k] = null; (m.odd[z] = m.odd[z] || { at: {} }).at[k] = 1; }
+      i = j;
+    }
+    return out;
+  }
+
+  /** Ha legalább két erőműfajta ugyanabban az órában legalább 100 MW-ról pontosan 0-ra esik, az nem leállás, hanem adathiba: amíg a sor nulla, hiánynak számít. */
+  function drops(m, z, g) {
+    const F = Object.keys(g).filter((f) => f !== "solar");
+    for (let i = 1; i < m.ts.length; i++) {
+      const hit = F.filter((f) => g[f][i] === 0 && g[f][i - 1] >= FLEET); if (hit.length < 2) continue;
+      hit.forEach((f) => { const a = g[f] = g[f].slice(); for (let k = i; k < a.length && a[k] === 0; k++) { a[k] = null; const o = m.odd[z] = m.odd[z] || {}; (o.drop = o.drop || {})[k] = 1; } });
+    }
+  }
+  /** Magyarázat a kihagyott nullákhoz egy vagy több országra, a [from, to] órákra; ha nincs ilyen, üres. */
+  function doubtNote(m, zones, from, to, en) {
+    const at = (z, k) => m.odd[z] && m.odd[z][k] && Object.keys(m.odd[z][k]).some((i) => i >= from && i <= to), hit = (z) => at(z, "at"), some = zones.filter(hit), none = zones.filter((z) => m.odd[z] && m.odd[z].none);
+    if (some.length) return en ? "The source reports 0 MW of solar output even in daylight" + (zones.length > 1 ? " for " + some.map((z) => name(z, en)).join(", ") : "") + ". That is not credible, so it counts as missing."
+      : "A forrás " + (zones.length > 1 ? some.map((z) => name(z, en)).join(", ") + " naptermelését" : "a naptermelést") + " nappalra is 0 MW-nak közli. Ez nem hihető, ezért hiánynak számít.";
+    if (zones.length > 1) return "";
+    return [at(zones[0], "drop") && (en ? "The source reports 0 MW for several plant types at once. That is not credible, so it counts as missing." : "A forrás egyszerre több erőműfajtára is 0 MW-ot közöl. Ez nem hihető, ezért hiánynak számít."),
+      none.length && (en ? "The source reports 0 MW of solar output for every hour, so it is not shown." : "A forrás a naptermelést minden órára 0 MW-nak közli, ezért nem mutatjuk.")].filter(Boolean).join(" ");
+  }
+
   // ================================================================ adatmodell: minden sor ugyanarra az órasorra igazítva
   const FACTORS = { nuclear: 12, gas: 490, coal: 820, solar: 48, wind: 11, bio: 230, hydro: 24, other: 700 };
   function align(ts, from, arr) {
@@ -42,12 +99,14 @@
   }
   function model(C, E, X, nowMs) {
     const ts = C && C.hourly_ts || X && X.hourly_ts || E && E.ts || [];
-    const m = { ts, g: {}, l: {}, price: {}, flows: [], factors: C && C.co2 && C.co2.factors || X && X.co2 && X.co2.factors || FACTORS, now: -1, from: 0, to: 0, whole: !!(C && C.zones) };   // whole: megvan az európai termelés; enélkül csak Magyarországé ismert, és az nem Európa összege
+    const m = { ts, g: {}, l: {}, price: {}, flows: [], odd: {}, factors: C && C.co2 && C.co2.factors || X && X.co2 && X.co2.factors || FACTORS, now: -1, from: 0, to: 0, whole: !!(C && C.zones) };   // whole: megvan az európai termelés; enélkül csak Magyarországé ismert, és az nem Európa összege
     const add = (z, src, gen, load) => {
       const g = {}; Object.keys(gen || {}).forEach((f) => {
         const a = align(ts, src, gen[f]); if (!a || !a.some(num)) return;
         g[f] = f === "solar" || f === "wind" ? a.map((v) => (num(v) ? Math.max(0, v) : null)) : a;       // az éjszakai önfogyasztás nem termelés
+        if (f === "solar" && !(g[f] = doubt(m, z, g[f]))) delete g[f];
       });
+      drops(m, z, g);
       if (Object.keys(g).length) m.g[z] = g;
       const l = load && align(ts, src, load.actual); if (l && l.some(num)) m.l[z] = l;
     };
@@ -116,10 +175,11 @@
     const out = { gen: 0, inv: 0, base: 0, n: 0, missing: [], share: null };
     COUNTRIES.forEach((z) => {
       const v = gen(m, z, i);
-      if (v == null) { for (let k = Math.max(0, m.now - 47); k <= m.now; k++) if (gen(m, z, k) != null) { out.missing.push(z); break; } return; }
+      if (v == null) { for (let k = Math.max(0, m.now - 47); k <= m.now; k++) { const w = gen(m, z, k); if (w != null) { out.missing.push([z, w]); break; } } return; }
       out.gen += v; out.n++;
       const p = part(m, z, i, ["solar", "wind"]); if (p != null) { out.inv += p; out.base += v; }
     });
+    out.missing = out.missing.sort((a, b) => b[1] - a[1]).map((x) => x[0]);     // a legnagyobb hiányzó áll elöl
     if (out.base) out.share = 100 * out.inv / out.base;
     if (!out.n || !m.whole) out.gen = out.share = null;
     return out;
@@ -227,7 +287,7 @@
   }
 
   /** Szélesség–hosszúság a térkép koordinátáira (területtartó azimutális vetület, a gfeumap.js proj sorával azonos állandókkal). */
-  const PROJ = [55.1485, 13.9083, 857.9, 492.4336, 382.9486], rad = Math.PI / 180;
+  const PROJ = [55.1485, 13.9083, 857.9, 492.4336, 382.9486];
   function project(lat, lon) {
     const a = lat * rad, c = PROJ[0] * rad, d = (lon - PROJ[1]) * rad, k = Math.sqrt(2 / (1 + Math.sin(c) * Math.sin(a) + Math.cos(c) * Math.cos(a) * Math.cos(d)));
     return [PROJ[2] * k * Math.cos(a) * Math.sin(d) + PROJ[3], -PROJ[2] * k * (Math.cos(c) * Math.sin(a) - Math.sin(c) * Math.cos(a) * Math.cos(d)) + PROJ[4]];
@@ -247,7 +307,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame };
+  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };

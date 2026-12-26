@@ -222,6 +222,19 @@ def gaps(c):
     page.evaluate(SET, 22)
     c.ok(page.locator("#nnSunNum").inner_text() == "még nem jött adat" and re.search(r"\d", page.locator("#nnPriceNum").inner_text()), "a mai este: naptermelés még nincs, ár már van")
     page.close()
+    # hamis nulla: a forrás Németországra egész nap 0 MW naptermelést közöl
+    data = json.loads(json.dumps(C))
+    zero = data["zones"]["DE_LU"]["generation"]["solar"]
+    for h in range(24):
+        zero[data["hourly_ts"].index(stamp(h))] = 0
+    page = c.page(files={"demo-countries.json": data})
+    page.evaluate(SET, 12)
+    miss = page.locator("#nnMiss").inner_text()
+    c.ok("Németország" in miss and "0 MW-nak közli" in miss and page.locator("#nnSunNote").inner_text().startswith("Hiányos összeg."), "nappali hamis nulla: hiánynak számít, a szöveg megmondja, miért")
+    c.ok(page.evaluate("document.querySelector('#nnSunBars g[data-k=\"12\"]').dataset.s") == "part" and page.evaluate("document.querySelector('#nnSunBars g[data-k=\"2\"]').dataset.s") == "full", "a hamis nulla órája vonalkázott, az éjszakai nulla rendben van")
+    page.select_option("#nnZone", "DE_LU")
+    c.ok(page.locator("#nnSunNum").inner_text() == "nincs adat", "Németország: „nincs adat”, nem nulla")
+    page.close()
     page = c.page(files={"demo-countries.json": None, "demo-engineer.json": None, "demo-europe.json": None})
     c.ok("Az adatok most nem érhetők el." in page.locator("main").inner_text() and page.locator("#nnPlay button").is_disabled(), "adat nélkül: szöveg, letiltott lejátszás")
     c.ok(page.evaluate(PIX, "#nnSunMap")["colors"] >= 3, "adat nélkül is látszik a térkép")

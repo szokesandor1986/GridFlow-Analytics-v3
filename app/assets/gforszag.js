@@ -193,6 +193,7 @@
       const rows = v.cover.map((c) => { const b = v.borders, name = c.id === "flow" && !b.all ? null : two(COVER[c.id]); if (!name) return li("no", t("Áramlás a határokon", "Cross-border flows"), EU.PARENT[v.z] ? t("csak az egész országra", "whole country only") : t("nincs figyelt határ", "no border monitored"));
         return li(c.n === c.of ? "yes" : c.n ? "part" : "no", name, c.n === c.of ? t("teljes", "complete") : c.n ? t(c.of + " órából " + c.n, c.n + " of " + c.of + " hours") : c.last >= 0 ? t("utoljára: ", "last: ") + brief(c.last) : t("nem érkezett", "not received")); });
       if (st.plants && plantsOf(st.z).some((p) => p.id === "phs")) rows.push(li("no", t("Szivattyús tározók külön", "Pumped storage separately"), t("még nem gyűjtjük", "not collected yet")));
+      const why = EU.doubtNote(st.m, [v.z], Math.max(0, v.at - 23), st.m.ts.length, en()); if (why) rows.push('<li class="why">' + esc(why) + "</li>");
       $("cxCover").innerHTML = rows.join("");
     }
 
