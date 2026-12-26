@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright                              # n
 
 EU, HU = (json.load(open(os.path.join(ROOT, f), encoding="utf-8")) for f in ("plants-eu.json", "plants3.json"))
 EU["plants"] = [x for x in EU["plants"] if x["lat"] is not None]             # az ismeretlen helyűeket a térkép alatti megjegyzés számolja meg
-TECHS = ("nuclear", "ccgt", "hydro", "phs", "wind", "solar", "battery", "caes", "sub")
+TECHS = ("nuclear", "ccgt", "hydro", "phs", "wind", "offshore", "solar", "battery", "caes", "sub")
 FAIL, COUNT = [], 0
 
 
@@ -167,11 +167,12 @@ def tour(browser, base):
 
     t = Tab(browser, base, "/eromuvek.html?demo&lang=en", reduced=True); p = t.page; ready(p); p.locator('#emG [data-g="wind"]').click(); p.locator(".em-go").click(); tour_at(p, 0, 2000)
     p.wait_for_timeout(3800); ok(p.evaluate("GFEromuvek.tour().step") == 0 and p.locator('[data-s="run"]').count() == 0, "csökkentett mozgás: magától nem indul, lejátszás gomb sincs")
+    big = max((x for x in EU["plants"] if x["t"] in ("wind_on", "wind_off")), key=lambda x: x["mw"]); ok(big["t"] == "wind_off", "a szél csoport legnagyobbja tengeri, ezért az út a tengeri rajzhoz visz (%s)" % big["n"])
     for i in (1, 2, 3):
         p.locator('[data-s="next"]').click(); tour_at(p, i, 4000)
-    ok(p.locator("#emIso.on svg").count() == 1 and p.locator("#emIso svg").get_attribute("viewBox") == p.evaluate("GFIsoWind.viewBox()"), "csökkentett mozgás: gombra lép, a rajz mozgás nélkül jelenik meg")
+    ok(p.locator("#emIso.on svg").count() == 1 and p.locator("#emIso svg").get_attribute("viewBox") == p.evaluate("GFIsoOffshore.viewBox()"), "csökkentett mozgás: gombra lép, a rajz mozgás nélkül jelenik meg")
     ok("illustrative" in p.locator("#emSide").inner_text().lower() and not re.search(r"[őűŐŰ]", p.locator("#emSide").inner_text()), "angol kameraút, magyar maradék nélkül")
-    p.locator("#gfLangBtn").click(); p.wait_for_function("document.querySelector('.em-side.go h3').textContent==='Szárazföldi szélerőmű'"); ok(p.evaluate("GFEromuvek.tour().step") == 3, "nyelvváltáskor az út a helyén marad")
+    p.locator("#gfLangBtn").click(); p.wait_for_function("document.querySelector('.em-side.go h3').textContent==='Tengeri szélerőmű'"); ok(p.evaluate("GFEromuvek.tour().step") == 3, "nyelvváltáskor az út a helyén marad")
     t.close("csökkentett mozgás")
 
 
@@ -179,10 +180,10 @@ def catalogue(browser, base):
     print("[katalógus]")
     t = Tab(browser, base, "/eromuvek.html?demo"); p = t.page; ready(p)
     ok(p.evaluate("typeof GFIsoHydro") in ("undefined", "object"), "rajzok igény szerint")
-    p.locator("#emCat").scroll_into_view_if_needed(); p.wait_for_function("document.querySelectorAll('#emCat .pic svg').length === 9", timeout=20000)
-    ok(p.eval_on_selector_all("#emCat a", "a=>a.map(x=>x.dataset.tech)") == list(TECHS), "kilenc technológia kártyával és rajzzal")
+    p.locator("#emCat").scroll_into_view_if_needed(); p.wait_for_function("document.querySelectorAll('#emCat .pic svg').length === 10", timeout=20000)
+    ok(p.eval_on_selector_all("#emCat a", "a=>a.map(x=>x.dataset.tech)") == list(TECHS), "tíz technológia kártyával és rajzzal")
     ok(p.locator("#emCat [tabindex]").count() == 0, "a kártya rajzán nincs külön billentyűzet-állomás")
-    rest = p.locator("#emRest [data-type]").count(); have = {x["t"] for x in EU["plants"]} | {"bio", "geo", "gas"}; ok(rest == len(have - {"nuclear", "ccgt", "hydro_ror", "phs", "wind_on", "solar", "battery", "caes"}), "a rajz nélküli típusok is fel vannak sorolva (%d)" % rest)
+    rest = p.locator("#emRest [data-type]").count(); have = {x["t"] for x in EU["plants"]} | {"bio", "geo", "gas"}; ok(rest == len(have - {"nuclear", "ccgt", "hydro_ror", "phs", "wind_on", "wind_off", "solar", "battery", "caes"}), "a rajz nélküli típusok is fel vannak sorolva (%d)" % rest)
     p.locator('#emCat [data-tech="hydro"]').click(); p.wait_for_url("**/technologia.html?t=hydro*"); ok("demo" in p.url, "a kártya a technológiaoldalra visz, a mód megmarad")
     t.close("katalógus")
 
@@ -201,6 +202,8 @@ def tech_page(browser, base):
         ok(p.locator("#hol").is_visible() == (x != "sub") and p.locator("#termeles").is_visible() == (x != "sub"), x + ": térkép és termelés csak erőműnél és tárolónál")
         if x != "sub":
             p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); one = x == "caes"; ok(p.locator("#tcTop li").count() == (1 if one else 10) and ("MW" if one else "GW") in p.locator("#tcCount").inner_text(), x + (": az egyetlen ilyen erőmű" if one else ": a tíz legnagyobb"))
+            if x == "offshore":   # az állapot szó szerint a listáé: ami még épül vagy indul, arra nem írjuk, hogy „nem üzemel”
+                rows = p.locator("#tcTop").inner_text(); ok("üzembe helyezés alatt" in rows and "nem üzemel" not in rows, "tengeri szél: az induló szélpark állapota pontos")
         if x in ("battery", "caes"):
             ok("nincs adat" in p.locator("#tcNow").inner_text() and p.locator(".tc-bars").count() == 0, x + ": a hiányzó adat ki van írva, nem nulla")
         elif x == "phs":
@@ -208,7 +211,7 @@ def tech_page(browser, base):
         elif x != "sub":
             ok(p.locator(".tc-bars li").count() == 10 and p.locator("#tcWhen .gq-measured").count() == 1 and "ENTSO-E" in p.locator("#tcNow").inner_text(), x + ": országonkénti termelés, mértként jelölve")
     ok(p.locator("#tarozo").is_hidden(), "a lélegző tározó csak a szivattyús tározó oldalán látszik")
-    ok(len(titles) == 9, "minden technológiának saját címe van")
+    ok(len(titles) == 10, "minden technológiának saját címe van")
     p.go_back(); p.wait_for_function("document.querySelector('#tcNav [aria-pressed=true]').dataset.tech === 'caes'"); ok("t=caes" in p.url, "a Vissza gomb az előző technológiára visz")
     # mozgás: gombbal megállítható, és a képernyőn kívül magától áll
     ok("gfiso-playing" in p.locator("#tcPic").get_attribute("class"), "a felső rajz mozog"); p.locator("#tcRun").click(); ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class"), "és megállítható"); p.locator("#tcRun").click()

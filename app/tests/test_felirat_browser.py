@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A technológiai rajzok feliratai kis kijelzőn (E15a): minden látszó felirat legalább 10 képpontos, nem érnek össze és nem lógnak ki,
-minden lépésben marad felirat; nagy kijelzőn semmi nem változik. Mind a kilenc technológia, a sémarajz és a vezetett animáció, és a forgó tömeg animációja.
+minden lépésben marad felirat; nagy kijelzőn semmi nem változik. Mind a tíz technológia, a sémarajz és a vezetett animáció, és a forgó tömeg animációja.
 Futtatás:  python -I tests/test_felirat_browser.py   (kb. fél perc, négy szálon)"""
 import http.server
 import sys
@@ -16,7 +16,7 @@ except ImportError:
     sys.exit(0)
 
 ROOT = Path(__file__).resolve().parents[1]
-TECH = ["nuclear", "ccgt", "hydro", "phs", "wind", "solar", "battery", "caes", "sub"]
+TECH = ["nuclear", "ccgt", "hydro", "phs", "wind", "offshore", "solar", "battery", "caes", "sub"]
 # a látszó feliratok: méret a képernyőn, átfedés, kilógás; és amit a rendezés elmozdított vagy elrejtett
 LABELS = """() => { const s = document.querySelector('.tr-svg'), R = s.getBoundingClientRect(), k = s.getScreenCTM().a, all = [...s.querySelectorAll('text')];
   const see = (e) => { let o = 1; for (let x = e; x && x !== s; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > .5 && getComputedStyle(e).visibility === 'visible' && e.textContent.trim() && e.getBoundingClientRect().width > 0; };

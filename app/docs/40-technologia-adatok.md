@@ -33,6 +33,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Szárazföldi szélerőmű | 4,2 MW, 130 m rotor | DEA: jellemző új szárazföldi turbina |
 | | 42 % | EX: a példagép teljesítménytényezője; az elméleti határ (Betz) 16/27 = 59,3 % |
 | | 3 m/s | EX: indulási szélsebesség |
+| Tengeri szélerőmű | 8,4 MW, 167 m rotor | DEA: „21 Offshore turbines” lap, 2020-as oszlop; a 2025-ös oszlop 15 MW és 236 m |
+| | 50 % | DEA: 4400 teljes terhelésű óra (2020); 4400 / 8760 = 50,2 % |
+| | 6° | EX: az úszó példagép legnagyobb tartós dőlése, 5,8° (lásd lent) |
 | Naperőmű | 40 MW | DEA: nagy, földre telepített naperőmű mérete |
 | | 20,5 % | DEA: a modul hatásfoka |
 | | 20 W/m² | EX: ennyi besugárzás alatt a példagép invertere nem táplál be |
@@ -49,7 +52,7 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 
 - A típus a `plants-eu.json` típuskódja. A rajz mindig egy típusra vonatkozik; ahol a típus tágabb a rajznál (minden atomerőmű, bármilyen reaktorral), azt a térkép alcíme kimondja.
 - Magyar gázerőmű csak akkor „kombinált ciklusú”, ha a neve vagy a felsorolt gépei ezt igazolják. Ez ma Gönyű, Csepel és Kispest; a többi „egyéb gáztüzelésű”.
-- Rajz nélküli típusok (tározós vízerőmű, tengeri szél, szén, olaj, biomassza és más): a térképen és a szűrőben megvannak, a katalógus kimondja, hogy rajzuk még nincs. Ezek az E17–E23 csomagokra várnak.
+- Rajz nélküli típusok (tározós vízerőmű, szén, olaj, biomassza és más): a térképen és a szűrőben megvannak, a katalógus kimondja, hogy rajzuk még nincs. Ezek az E18–E23 csomagokra várnak.
 
 ## Mennyit termel most
 
@@ -118,6 +121,48 @@ kap 60 %-ot. Ezért a lap a két energiát külön írja, és a szivattyús tár
 [SSS Clutch: Huntorf](https://www.sssclutch.com/en/case-studies/huntorf);
 [a svájci kísérleti berendezés](https://www.sciencedirect.com/science/article/pii/S2352152X17305546) (alagút, kőágyas hőtároló, legfeljebb 550 °C, 63–74 % becsült körhatásfok);
 [kínai, tüzelés nélküli erőművek](https://www.ess-news.com/2026/01/27/worlds-largest-compressed-air-storage-plant-switched-on-in-china/).
+
+## Tengeri szél (E17)
+
+**Példagép** (`assets/gftour-offshore.js`, `GFTour.offshorePhysics`). A nyilvános IEA 15 MW-os referencia-turbina; két alap ugyanazzal a géppel. Nem gyártói típus és nem mért üzem.
+
+| Kiindulás | Érték | Forrás |
+|---|---|---|
+| Rotor, agymagasság | 241,35 m, 150 m | IEA-15-240-RWT, közölt táblázat |
+| Teljesítmény, tolóerő, fordulat 3–25 m/s között | „Rotor Performance” lap | ugyanott; a jelenet ennek 32 pontját őrzi, köztük egyenes |
+| Generátor | közvetlen hajtás, 95,7 %, 369 t | ugyanott |
+| Cölöp | 10 m átmérő, 30 m víz, 45 m a talajban, 1310 t | ugyanott |
+| Úszótest | VolturnUS-S: 200 m víz, 20 206 m³ vízkiszorítás, 3 lánc × 850 m, horgony 838 m-re | ugyanott, OpenFAST-modell |
+| A csúcserő levágása | 80 % | ugyanott, a vezérlő `ps_percent` értéke |
+| 220 kV-os kábel | 0,18 µF/km (1000 mm²) | Gustavsen és mtsai (SINTEF) |
+
+Feltevések: 20 gépes park, minden gépen ugyanakkora szél (az egymásra vetett árnyék nélkül); 66 kV-os belső hálózat; 60 km-es parti kábel; a meddő áram nélkül számolt gépáram.
+
+| Eredmény | Érték | Hogyan |
+|---|---|---|
+| Teljesítmény 10 m/s-nál | 12,4 MW | ½ · ρ · A · v³ · c = 241,35 m-es rotorral, 44,2 %-kal. A koncepció számpéldája (236 m, 45 %) ugyanezzel a képlettel 12,1 MW, a teszt ezt is ellenőrzi |
+| Egy fordulat névlegesen | 33 kWh | 15 MW / 7,52 1/min |
+| Legnagyobb tolóerő | 2,46 MN 10,7 m/s-nál; 24 m/s-nál már csak a harmada | közölt táblázat |
+| Áram 15 MW-nál | gépenként 131 A 66 kV-on; 20 gép 787 A 220 kV-on | P / (√3 · U) |
+| Töltőáram 60 km-en | 431 A, 164 Mvar | ω · C · U / √3 · hossz |
+| Az úszó dőlése | legfeljebb 5,8° tartós szélben | (tolóerő · 164 m − a gépház ellensúlya, 64,6 MN·m) / 2,557 GN·m/rad |
+| Az úszó saját lengésideje | 29,5 s | a közölt 0,213 rad/s-ból |
+
+**Ellenőrzés közölt adattal.** A dőléssel szembeni merevséget a közölt felhajtóerőből, tömegekből és súlypontokból számoltuk. Ugyanebből a lengésidő 29,4 s; a referenciaplatform vezérlőjében 29,5 s-nak
+megfelelő érték áll. A táblázat minden közölt pontját a teszt (`tests/test_gfoffshore.js`) visszaellenőrzi. A hullámok okozta mozgás és a kifáradás nincs a számításban.
+
+**Meddig rögzített, honnan úszó?** A fix alap kb. 50–60 m vízmélységig megszokott (Európai Parlament kutatószolgálata, WindEurope). A norvég Hywind Tampen 260–300 m-es vízben, karcsú betonúszókon áll.
+
+**Váltakozó vagy egyenfeszültség?** A határt a tanulmányok eltérően adják meg: régebben kb. 80 km, újabban 140–160 km. A lap ezért sávot ír. Az egyenfeszültségű összeköttetés rajza az E18 csomag.
+
+**Mennyit termel most?** Az oldal az összes szélenergiát mutatja, mert a gyűjtő a szárazföldit és a tengerit együtt tárolja; a lap ezt kiírja.
+
+**Források.** A referencia-turbina adatait a nyilvános tárolóból olvastuk; a többi webes forrást a keresőben olvasható kivonatuk alapján vettük át, mert a munkakörnyezetből nem voltak megnyithatók (2026. december 26.):
+[IEA-15-240-RWT](https://github.com/IEAWindTask37/IEA-15-240-RWT) (Apache 2.0, 28ae083 változat; a leírása: [NREL/TP-5000-75698](https://www.nrel.gov/docs/fy20osti/75698.pdf), [NREL/TP-5000-76773](https://www.nrel.gov/docs/fy20osti/76773.pdf), ezeket nem nyitottuk meg);
+[Gustavsen és mtsai](https://sintef.brage.unit.no/sintef-xmlui/bitstream/11250/2429848/2/Gustavsen2016vtv.pdf);
+[Lauria és mtsai, 2016](https://iris.uniroma1.it/retrieve/handle/11573/870666/230003/Lauria_Very_2016.pdf) és [Chalmers](https://odr.chalmers.se/bitstreams/9fa2f2f6-00ed-405a-a23f-dda93301d661/download) (váltakozó vagy egyenfeszültség);
+[EPRS, 2020](https://www.europarl.europa.eu/RegData/etudes/BRIE/2020/659313/EPRS_BRI(2020)659313_EN.pdf) és [WindEurope](https://windeurope.org/wp-content/uploads/files/about-wind/reports/Floating-offshore-statement.pdf) (vízmélység);
+[Hywind Tampen](https://www.equinor.com/energy/hywind-tampen).
 
 ## Mi hova került az Erőművek oldalon
 

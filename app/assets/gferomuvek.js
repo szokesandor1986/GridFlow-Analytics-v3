@@ -173,6 +173,6 @@
     }, () => { side.innerHTML = '<p class="nodata" role="alert">' + t("Az erőműlista most nem érhető el.", "The list of power plants is not available right now.") + "</p>"; $("emCat").innerHTML = ""; });
     api.map = map; api.tour = () => tour && { step: tour.i, ready: tour.ready, run: tour.run };
   }
-  const api = { mount, plants, drawing, svg, tipHTML, row, key, zoomBar, wireZoom, hint, land, nameOf, zones, power, closeUp, still };
+  const api = { STATE, mount, plants, drawing, svg, tipHTML, row, key, zoomBar, wireZoom, hint, land, nameOf, zones, power, closeUp, still };
   root.GFEromuvek = api;
 })(window);

@@ -15,6 +15,7 @@ VIEWS = [
     ("hydro", "gfiso-hydro", 8, "Hydropower plant", "Vízerőmű", "3"),
     ("phs", "gfiso-phs", 7, "Pumped storage", "Szivattyús tározó", "3"),
     ("caes", "gfiso-caes", 7, "Compressed-air storage", "Sűrített levegős tározó", "1"),
+    ("offshore", "gfiso-offshore", 7, "Offshore wind turbine", "Tengeri szélerőmű", "2"),
 ]
 
 
@@ -86,7 +87,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","nuclear","hydro","phs","wind","solar","battery","caes","sub"]:
+    for tech in ["ccgt","nuclear","hydro","phs","wind","offshore","solar","battery","caes","sub"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -107,6 +108,16 @@ def verify_parameters(browser, base, width, theme, motion, output):
             eng.locator('[data-mode="short"]').click()
             eng.locator('[data-set="rev"]').click()
             assert eng.locator('[data-mode="pump"]').get_attribute("aria-pressed")=="true"
+        elif tech=="offshore":
+            # tengeri szél: két alap, üzemmód nincs; a választás után a fókusz a gombon marad
+            assert slider.count()==0
+            assert eng.locator('[data-set]').count()==2 and eng.locator('[data-mode]').count()==0
+            fixed=panel.locator("h4").inner_text()
+            eng.locator('[data-set="flo"]').click()
+            assert "Úszó" in panel.locator("h4").inner_text() and fixed!=panel.locator("h4").inner_text() and eng.locator('[data-set="flo"]').evaluate("e=>e===document.activeElement")
+            assert panel.locator("svg .gfiso-rotor").count()==1 and panel.locator('[data-iso-part="4"]').count()>=1
+            eng.locator('[data-set="fix"]').click()
+            assert panel.locator("h4").inner_text()==fixed
         elif tech=="caes":
             # sűrített levegő: változat és üzemmód; láng csak a földgázos változat kisütésekor, az energia iránya az üzemmódé
             assert slider.count()==0

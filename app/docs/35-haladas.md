@@ -35,6 +35,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E15 Szivattyús tározó és a lélegző tározó | kész, a gyűjtőágban | [#103](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/103) |
 | E15a Olvasható feliratok mobilon | kész, a gyűjtőágban | [#104](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/104) |
 | E16 Sűrített levegős tározó | kész, a gyűjtőágban | [#105](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/105) |
+| E17 Tengeri szél, rögzített és úszó | kész, a gyűjtőágban | [#106](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/106) |
 
 ## Visszaállás
 
@@ -415,3 +416,19 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - A sűrített levegős tárolás adatát külön nem közlik, ezért a „mennyit termel most” helyén a hiány áll, nem nulla. A térképen egyetlen ilyen erőmű van, Huntorf.
 - **Mellékes javítás:** a vezetett animációkban a forró közeg nyugvó áramlási jele nem halványodott el; most igen.
 - Tesztek: `tests/test_gfcaes.js` (új), és a kilencedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
+
+### E17 – Tengeri szél, rögzített és úszó (2026-12-26)
+
+**Terv:**
+1. Előbb a szakmai modell: a nyilvános IEA 15 MW-os referencia-turbina közölt táblázata, a kábelek és az úszótest dőlése tiszta függvényként, független teszttel.
+2. Két változat ugyanazzal a géppel: cölöpön álló és lánccal horgonyzott, félig merülő úszó.
+3. Végigvezetett animáció nyolc lépésben a széltől a partig; a csúszka a szélsebesség, abból következik a teljesítmény, a tolóerő, a dőlés és az áram.
+4. Térhatású metszet a két alappal; önálló technológiaoldal a hét elemmel, magyarul és angolul.
+
+- **A modell a közölt adatokat visszaadja:** a táblázat minden pontját, és a platform közölt lengésidejét (29,4 s a 29,5 s helyett). Levezetés és források: docs/40.
+- Az úszó gép tartós dőlése legfeljebb 5,8°. A hullámok mozgatása nincs benne; a lapon „tartós szélben, számolt érték” áll.
+- Az úszó a névleges szél közelében valamivel kevesebbet ad, mert a vezérlése levágja a csúcserőt. Ez a két változat között az egyetlen termelési különbség.
+- A katalógus tizedik technológiája. A térképen a 100 MW-os és nagyobb tengeri szélparkok vannak; az úszó Hywind Tampen 100 MW alatti, ezért nincs köztük, és a jelenet szövege említi.
+- **Mellékes javítás:** a technológiaoldal listája a most induló erőműre is azt írta, hogy „nem üzemel”; most a pontos állapot áll ott (üzembe helyezés alatt, tartalékban, tartósan nem termel).
+- **Maradt:** a gyűjtő a szárazföldi és a tengeri szelet együtt tárolja, ezért a „mennyit termel most” közös szám. A lap ezt kiírja.
+- Tesztek: `tests/test_gfoffshore.js` (új), és a tizedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.
