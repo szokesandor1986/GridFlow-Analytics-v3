@@ -9,6 +9,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 |---|---|---|---|
 | 1 | Az E00 élesítése | [#82](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/82) a `main`-re | semmi, a mostani oldalt javítja |
 | 2 | Az E01a élesítése: az épülő új oldal előnézete a `/uj/` címen | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) a `main`-re | amíg nincs fent, az új oldal csak képernyőképeken látható |
+| 3 | A szivattyús tározók élő gyűjtésének bekapcsolása (E05) | a `gyujto-update.yml`-ben a gyűjtő sorába `--storage` kell, a visszahozott fájlok listájába `storage.json` | a tározók élő adata az országoldalakon; addig „nincs adat” |
 
 ## Állapot
 
@@ -19,6 +20,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
 | E02 Többoldalas váz | kész | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
 | E04 Európai erőműlista | készül: az Eurostat-összevetés hiányzik | – |
+| E05 Tárolás külön mezőben | kész; az élő bekapcsolása jóváhagyásra vár | – |
 
 ## Napló
 
@@ -102,3 +104,16 @@ valódi mintán és a kész fájlon; (6) országonkénti összevetés az Eurosta
   - Öt nagy szélpark és egy gázerőmű még csak részben üzemel; ezek jelölést kaptak.
 - **Kihagytuk** azt a 30 tételt, amely csak a JRC tárolóleltárából ismert, mert annak a felhasználási joga tisztázatlan.
 - **Nyitva:** 13 pont, amit nem tudtunk igazolni, a jelentésben név szerint; és az Eurostat-összevetés.
+### E05 – Tárolás külön mezőben (2026-12-26)
+
+**Terv:** (1) a szivattyús tározó termelése és szivattyúzása külön fájlba (`storage.json`), külön lekérdezésből; (2) a régi „hydro” mező számítását nem
+érintjük; (3) az irányt a forrás dokumentumából olvassuk, nem a számok előjeléből; (4) teszt az előjelre, a hiányra és a régi mezőre; (5) alapból
+kikapcsolva, mert új élő gyűjtés jóváhagyás nélkül nem indulhat.
+
+- **Kész:** `storage.py`, a gyűjtőben a `--storage` kapcsoló, demó adat, teszt (`tests/test_storage.py`).
+- **Előjel:** mindkét irány pozitív szám; a nettó = termelés − szivattyúzás, és csak akkor van értéke, ha mindkettő ismert.
+- **Hiány ≠ 0:** a kimaradt óra `null`; ha egy ország csak az egyik irányt közli, a másik „nincs közölve”; a hibás lekérés külön szerepel, nem „nincs adat”.
+- **A régi mező:** az országadat a módosítás előtt és után bájtra azonos (57 zóna, 168 óra).
+- **Terhelés:** bekapcsolva futásonként 36 rövid kérés, legfeljebb kétóránként; a percenkénti korlátba belefér.
+- **Nem ellenőrizve:** valódi ENTSO-E válaszon, mert ahhoz a kulcs kell. A teszt mintája kitalált, de a valódi dokumentum alakját követi.
+- **Később:** a többéves visszatöltés tömeges letöltés lenne, ezért csak az elemzéshez (A1), külön jóváhagyással.
