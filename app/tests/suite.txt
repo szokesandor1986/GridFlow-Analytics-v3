@@ -121,6 +121,7 @@ offline   tests/test_stamp_dist.py
 offline   tests/test_entsoe_fixes.py
 offline   tests/test_eur_only.py
 offline   tests/test_collector_flows.py
+offline   tests/test_storage.py      # szivattyús tározó: termelés és szivattyúzás külön, a régi hydro változatlan (E05)
 offline   tests/test_hourly.py
 offline   tests/test_hist.py
 offline   tests/test_history.py
