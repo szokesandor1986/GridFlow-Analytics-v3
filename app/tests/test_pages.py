@@ -1103,7 +1103,8 @@ def test_adatelemzesek(browser, base):
         pg = browser.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
         pg.goto("%s/index.html?demo=1&lang=%s#elemzesek" % (base, lang))
-        link = pg.locator('a[href*="adatelemzesek/arak-europaban.html"]').first
+        # az Elemzések modul kártyája; a fölötte lévő kérdések (#eaHost) hivatkozása a teljes oldalt nyitja (test_euan_browser.py)
+        link = pg.locator('#elemzesek a[href*="adatelemzesek/arak-europaban.html"]').first
         link.wait_for(state="attached", timeout=30000)
         link.evaluate("a => a.click()")
         btns = pg.locator(".an-inline .chart button", has_text="SVG")
