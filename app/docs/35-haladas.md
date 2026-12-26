@@ -18,7 +18,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E01 Szabályok | kész, a gyűjtőágban | [#83](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/83) |
 | E01a Előnézet a `/uj/` címen | kész, a `main`-re jóváhagyásra vár | [#84](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/84) |
 | E02 Többoldalas váz | kész, a gyűjtőágban | [#85](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/85) |
-| E06 Eurostat-gyűjtő | a program és a tesztjei készek; valódi válaszon még nem futott | PRLINK |
+| E06 Eurostat-gyűjtő | a program és a tesztjei készek; valódi válaszon még nem futott | [#88](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/88) |
 
 ## Napló
 
