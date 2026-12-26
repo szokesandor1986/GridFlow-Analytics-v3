@@ -95,6 +95,8 @@ oldalankénti tartalomfájl adja, hogy a fejléc, a menü és a lábléc sehol n
   Figyelő doboz jelzéskor továbbra is ugrik egyet (korábbi tulajdonosi döntés), ezt az E11 rendezi.
 - A pull request első futása két hibát talált, mindkettő javítva, teszttel rögzítve: a Rendszerkép két hivatkozása puszta horgony
   volt; angol induláskor a lassan érkező nyelvi szkript előtt elkészült szöveg magyar maradt. Öt adatforrás-felirat angolul is megvan.
+- **Utólagos javítás (2026-12-26):** a `#nowMapBox` hivatkozás néha a doboz fölé ugrott. A dobozt a kód teszi ki, így a lap első ugrásakor még nincs meg.
+  Most a lap megvárja és a helyén tartja, de ha az olvasó közben görget, nem rántja vissza. Teszt: `test_oldalak_browser.py`.
 
 ### E05 – Tárolás külön mezőben (2026-12-26)
 
