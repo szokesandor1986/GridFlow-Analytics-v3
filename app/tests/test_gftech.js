@@ -7,7 +7,7 @@ const T = require("../assets/gftech.js"), read = (f) => JSON.parse(fs.readFileSy
 const EU = read("plants-eu.json"), HU = read("plants3.json"), types = Object.keys(EU.types);
 
 console.log("[leírások]");
-ok(T.TECHS.length === 13 && T.TECHS.map((x) => x.id).join() === "nuclear,ccgt,chp,hydro,phs,wind,offshore,solar,csp,battery,caes,hvdc,sub", "tizenhárom technológia, a rajzokkal azonos kóddal");
+ok(T.TECHS.length === 14 && T.TECHS.map((x) => x.id).join() === "nuclear,ccgt,coal,chp,hydro,phs,wind,offshore,solar,csp,battery,caes,hvdc,sub", "tizennégy technológia, a rajzokkal azonos kóddal");
 for (const x of T.TECHS) {
   const both = [x.t, x.s, x.q, x.lead, ...x.pro, ...x.con, ...x.nums.flatMap((k) => [k[0], k[3]])];
   ok(both.every((p) => Array.isArray(p) && p.length === 2 && p[0] && p[1]), x.id + ": minden szöveg magyarul és angolul");
@@ -25,7 +25,7 @@ for (const x of T.TECHS) {
 
 console.log("[a számok és az animációk számítói]");
 globalThis.GFTour = undefined; const Tour = require("../assets/gftour.js");
-["offshore", "hvdc", "csp", "chp", "hydro", "phs", "caes", "ccgt", "nuclear", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
+["offshore", "hvdc", "csp", "coal", "chp", "hydro", "phs", "caes", "ccgt", "nuclear", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
 const doc = fs.readFileSync(path.join(ROOT, "docs/40-technologia-adatok.md"), "utf8"), val = (id, i) => [].concat(T.byId(id).nums[i][1])[0];
 ok(Math.round(1485 * 0.34) === +val("nuclear", 0) && val("nuclear", 1) === "34", "atomerőmű: 1485 MW hő × 34 % = 505 MW");
 ok((1000 * 9.81 * 110 * 9 * 0.9 / 1e6).toFixed(1).replace(".", ",") === val("hydro", 0), "vízerőmű: ρ·g·Q·H·η = 8,7 MW");
@@ -36,6 +36,10 @@ ok((1000 * 9.81 * 100 * 400 * 0.9 / 1e6).toFixed(0) === val("phs", 0) && 100 * 0
   const x = T.byId("caes"), all = JSON.stringify([x.nums, x.lead, x.pro, x.con, x.map]); ok(!/\d+\s*%/.test(all) && /nincs egyetlen hatásfok/.test(all), "sűrített levegő: a lap nem ír egyetlen hatásfokot, mert kétféle energiát vesz fel"); ok(T.join(EU, HU, () => [0, 0]).filter((p) => p.t === "caes").map((p) => p.id).join() === "de-huntorf", "a térképszöveg állítása: a listában egyetlen ilyen erőmű van"); }
 { const O = globalThis.GFTour, H = require("../assets/gfhvdc.js"), n = H.byId("nordlink"), far = H.LINKS.reduce((m, x) => (x.km > m.km ? x : m), { km: 0 }); ok(n.mw === +val("hvdc", 0) && n.kv === 525 && far.id === "viking" && far.km === +val("hvdc", 2), "egyenáramú összeköttetés: a NordLink teljesítménye és a leghosszabb kábel a listából");
   ok((100 * O.hvdcPhysics(100, "vsc").eta).toFixed(0) === val("hvdc", 1) && T.byId("hvdc").links && !T.byId("hvdc").types.length && T.TECHS.filter((x) => x.links).length === 1, "egyenáramú összeköttetés: 96 % érkezik meg; nem erőmű, a térképén vonalak vannak"); }
+{ const x = T.byId("coal"), K = globalThis.GFTour.COAL, D = K.D, r = (k) => 3.6 * D[k].c / D[k].e; ok(val("coal", 0) === D.hard.G + "–" + D.lig.G && val("coal", 1) === 100 * D.lig.e + "–" + 100 * D.hard.e, "szénerőmű: a kiírt teljesítmény és hatásfok a példablokkoké");
+  ok(Math.round(r("hard") / 10) * 10 + "–" + Math.round(r("lig") / 10) * 10 === val("coal", 2), "szénerőmű: a szén-dioxid a tényezőből és a hatásfokból: " + r("hard").toFixed(0) + " és " + r("lig").toFixed(0) + " kg/MWh");
+  const L = T.join(EU, HU, () => [0, 0]), v = T.ofTech(L, x), h = T.pick(L, { t: "hard_coal" }), l = T.pick(L, { t: "lignite" }); ok(v.length === h.length + l.length && h.length > 50 && l.length > 40 && v.every((p, i) => p.mw >= 100 && (!i || v[i - 1].mw >= p.mw)) && /Bełchatów/.test(v[0].n) && v.some((p) => p.id === "matra"), "szénerőmű: a térképen a kőszén és a lignit együtt, nagyság szerint, a Mátrai Erőművel");
+  ok(x.now.join() === "coal" && /tőzeg/.test(x.nowNote[0]) && T.TECHS.filter((y) => y.types.length > 1).length === 1, "szénerőmű: a mostani érték tüzelőcsoportja megnevezve"); }
 { const x = T.byId("chp"), d = read("plants-chp.json"), s = (v) => v.toFixed(1).replace(".", ","); ok((d.eu.el / 1000).toFixed(0) === val("chp", 0) && s(100 * d.eu.el / d.eu.all) === val("chp", 1) && s(d.eu.heat / d.eu.el) === val("chp", 2), "kapcsolt termelés: a három szám az Eurostat-fájlból jön ki");
   ok(x.nations && !x.types.length && T.TECHS.filter((y) => y.nations).length === 1 && x.typ[0].includes(d.year) && T.SRC.CH[0].includes(d.year) && x.now === null && /hiányzó adat, nem nulla/.test(x.nowNote[0]), "kapcsolt termelés: országonkénti adat az adatévvel; a hiányzó mostani érték nem nulla"); }
 { const C = globalThis.GFTour.CSP.trough, x = T.byId("csp"), v = T.join(EU, HU, () => [0, 0]).filter((p) => p.t === "csp"); ok(C.P === +val("csp", 0) && (100 * 165e6 / (C.A * 2136)).toFixed(0) === val("csp", 1) && Math.abs(C.E / C.Q - 7.5) < 0.3 && val("csp", 2) === "7,5", "naphőerőmű: 50 MW, 165 GWh / (510 120 m² · 2136 kWh/m²) = 15 %, 7,5 óra tárolás");

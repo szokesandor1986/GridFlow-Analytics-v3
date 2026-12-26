@@ -17,6 +17,7 @@ VIEWS = [
     ("caes", "gfiso-caes", 7, "Compressed-air storage", "Sűrített levegős tározó", "1"),
     ("offshore", "gfiso-offshore", 7, "Offshore wind turbine", "Tengeri szélerőmű", "2"),
     ("csp", "gfiso-csp", 8, "Parabolic trough", "Parabolavályús", "5"),
+    ("coal", "gfiso-coal", 8, "Hard coal power unit", "Kőszéntüzelésű erőműblokk", "3"),
     ("chp", "gfiso-chp", 8, "Combined heat and power", "Kapcsolt erőmű", "3"),
     ("hvdc", "gfiso-hvdc", 7, "Modular (VSC)", "Modulos (VSC)", "2"),
 ]
@@ -90,7 +91,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","nuclear","chp","hydro","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
+    for tech in ["ccgt","nuclear","coal","chp","hydro","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -130,6 +131,16 @@ def verify_parameters(browser, base, width, theme, motion, output):
             assert name()!=oil and "toronnyal" in panel.locator("h4").inner_text() and eng.locator('[data-set="tower"]').evaluate("e=>e===document.activeElement")
             eng.locator('[data-set="trough"]').click()
             assert name()==oil
+        elif tech=="coal":
+            # szénblokk: két tüzelő, üzemmód nincs; a malmok leírása és a kazán neve is vált
+            assert slider.count()==0
+            assert eng.locator('[data-set]').count()==2 and eng.locator('[data-mode]').count()==0
+            name=lambda: panel.locator('[data-iso-part="2"]').first.get_attribute("aria-label")
+            first=name(); assert panel.locator("svg .gfiso-flame").count()>0
+            eng.locator('[data-set="lig"]').click()
+            assert name()!=first and "lignittüzelésű" in panel.locator("h4").inner_text().lower() and eng.locator('[data-set="lig"]').evaluate("e=>e===document.activeElement")
+            eng.locator('[data-set="hard"]').click()
+            assert name()==first
         elif tech=="chp":
             # kapcsolt termelés: három gép, üzemmód nincs; kazánláng csak a gőzös gépeknél
             assert slider.count()==0
