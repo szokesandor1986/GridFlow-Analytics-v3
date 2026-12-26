@@ -3253,6 +3253,9 @@
       const [from, to] = lang === "en" ? [huText, enText] : [enText, huText];
       if (node.nodeValue.trim() === from) node.nodeValue = node.nodeValue.replace(from, () => to);
     }
+    label();
+  }
+  function label() {
     const b = document.getElementById("gfLangBtn");
     if (b) {
       b.textContent = lang === "hu" ? "EN" : "HU";
@@ -3283,10 +3286,16 @@
     number: (v, o) => new Intl.NumberFormat(locale(), o).format(v),
     date: (v, o) => new Intl.DateTimeFormat(locale(), o).format(v),
   };
+  let started = false;
   function init() {
     const b = document.getElementById("gfLangBtn");
     if (!b) return;
     b.addEventListener("click", () => set(lang === "hu" ? "en" : "hu"));
+    if (started) apply(); // az angol lapon a fordítás már fut: csak a közben elkészült fejléc van hátra
+    else start();
+  }
+  function start() {
+    started = true;
     adopt();
     address(false);
     apply();
@@ -3300,37 +3309,35 @@
       attributes: true,
       attributeFilter: ["aria-label", "aria-description", "aria-valuetext", "title", "placeholder", "data-l", "data-tooltip", "alt"],
     };
-    const pending = new Set();
-    let frame = 0;
+    // Azonnal fordít, még a kirajzolás előtt: egy képkocka késéssel a hosszabb magyar szöveg felvillanna, és a lap ugrana.
     const observer = new MutationObserver((records) => {
       if (lang !== "en") return;
+      const pending = new Set();
       for (const record of records) {
         if (record.type === "childList") {
           for (const node of record.addedNodes) pending.add(node.nodeType === 1 ? node : node.parentElement);
         } else pending.add(record.type === "attributes" ? record.target : record.target.parentElement);
       }
-      if (!frame && pending.size)
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          observer.disconnect();
-          try {
-            if (lang === "en")
-              for (const node of pending) {
-                if (!node?.isConnected) continue;
-                let parent = node.parentElement;
-                while (parent && !pending.has(parent)) parent = parent.parentElement;
-                if (!parent) translate(node);
-              }
-          } finally {
-            pending.clear();
-            observer.observe(document.body, options);
-          }
-        });
+      if (!pending.size) return;
+      observer.disconnect();
+      try {
+        for (const node of pending) {
+          if (!node?.isConnected) continue;
+          let parent = node.parentElement;
+          while (parent && !pending.has(parent)) parent = parent.parentElement;
+          if (!parent) translate(node);
+        }
+      } finally {
+        observer.observe(document.body, options);
+      }
     });
     observer.observe(document.body, options);
   }
   // A külön oldalakon a fejlécet (benne a nyelvváltót) a gf.js csak a DOMContentLoaded-kor rakja össze: a halasztott
   // szkript ekkor még előtte fut, ezért gomb nélkül nem indulhat el.
+  // Az angol lapon (/en/) ez a törzs első szkriptje, nem halasztott: a modulok előtt indul, így a feliratuk rögtön angolul jelenik meg,
+  // és nem méreteződik át a szemünk előtt (tests/test_perf_browser.py).
+  if (lang === "en" && document.readyState === "loading" && document.currentScript?.hasAttribute?.("data-first")) start();
   if (document.readyState === "loading" || (document.readyState === "interactive" && !document.getElementById("gfLangBtn")))
     document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();

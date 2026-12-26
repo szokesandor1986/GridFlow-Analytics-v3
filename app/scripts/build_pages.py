@@ -346,6 +346,11 @@ def render_en(p, parts, graph, template, words, missing):
     page, twins = render(p, parts, graph, template, 1), {x["file"] for x in PAGES}
     head, body = page.split("<body", 1)
     head = re.sub(r"<(?:link|script)\b[^>]*>", lambda m: angol_oldal.move(m.group(0), twins), head)
+    # a fordító az angol lapon a modulok előtt indul (a magyar lapon halasztott, mert ott induláskor nincs dolga)
+    late, first = '<script src="../assets/gfi18n.js" defer></script>\n', '<script src="../assets/gfi18n.js" data-first></script>\n'
+    assert head.count(late) == 1, p["file"]
+    head, at = head.replace(late, ""), body.index('<script src="assets/', body.index("</footer>"))
+    body = body[:at] + first.replace("../", "") + body[at:]
     # a nyelvváltó gomb felirata a másik nyelvé: ezt nem a szótár, hanem a gfi18n.js kezeli
     before, button, after = body.partition(LANG_BUTTON[0])
     assert button, p["file"]
