@@ -89,6 +89,17 @@ def missing(c):
     c.ok("nem érhető el" in page.locator("#gfOutlook").inner_text(), "előretekintés adat nélkül: a fül kimondja, hogy nincs adat")
 
 
+def settle(page, sel):
+    """Megvárja, amíg az odagörgetés befejeződik: a hely fél másodpercig nem változik (terhelt gépen a rögzített várakozás kevés volt)."""
+    last, same = None, 0
+    for _ in range(40):
+        page.wait_for_timeout(100)
+        top = page.evaluate("s=>Math.round(document.querySelector(s).getBoundingClientRect().top)", sel)
+        last, same = top, (same + 1 if top == last else 0)
+        if same >= 5:
+            return
+
+
 def stability_tabs(c):
     page = c.page()
     load_modules(page)
@@ -97,6 +108,7 @@ def stability_tabs(c):
     page.locator("#tInRes").click()
     page.locator("#cSupport [data-tour-step]").nth(1).click()
     page.wait_for_timeout(900)
+    settle(page, "#cTour")
     top = page.evaluate("document.querySelector('#cTour').getBoundingClientRect().top")
     c.ok(page.locator("#pInTour").is_visible() and page.locator("#tourHost .tr-kick").inner_text().startswith("5 / 8") and -60 <= top <= 400, f"a technológia-kártya gombja megnyitja a vezetett bemutató fülét ({top:.0f})")
     before = page.locator("#forgotomeg #cNow").inner_text()
