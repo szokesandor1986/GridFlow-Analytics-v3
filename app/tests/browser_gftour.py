@@ -72,7 +72,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     # csúszka: a kijelzés és a számolt érték követi; a legkisebb állásnál a gép áll
     rng = tr.locator('[data-k="v"]')
     mn, mx = rng.get_attribute("min"), rng.get_attribute("max")
-    tr.locator(".tr-dot").nth(4).click()
+    tr.locator(".tr-dot").nth({"hvdc": 5}.get(tech, 4)).click()   # a kábelnél a hatodik lépés (veszteség) számol a teljesítménnyel
     if tech == "hvdc":   # a kábel csúszkája a két irányú teljes átvitel között jár (−100…100 %, kijelzés MW-ban), és a felső végén indul: előbb félterhelésre állítjuk
         rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", "50")
         assert tr.locator('[data-k="vv"]').inner_text() == "700 MW", tr.locator('[data-k="vv"]').inner_text()
