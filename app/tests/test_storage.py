@@ -92,11 +92,42 @@ check(col.group_sum(flat, ix)["hydro"] == [1500.0, 1300.0, 1750.0, 2280.0, 2700.
 before = json.dumps(col.collect_countries(col.GroupClient(FakeClient(NOW)), now=NOW, hours=48, budget_s=60, zones=["AT", "NO"])["zones"], sort_keys=True)
 check('"storage"' not in before and '"pump"' not in before, "a countries.json szerkezete nem változott")
 
-# --- 6. a gyűjtő alapból nem kéri le: a bekapcsolás külön döntés
+# --- 6. a gyűjtő csak kapcsolóval kéri le, a legvégén; az éles futásban a kapcsoló és az előző fájl visszahozása együtt kell
 src = (ROOT / "collector.py").read_text(encoding="utf-8")
-check('"--storage", action="store_true"' in src and "if args.storage:" in src, "kapcsoló nélkül nem fut")
+check('"--storage", action="store_true"' in src and src.index("        write_countries(client, args)\n    if args.storage:\n        write_storage(client, args)") > 0, "kapcsoló nélkül nem fut, és az országadatok után következik")
 wf = (ROOT.parent / ".github" / "workflows" / "gyujto-update.yml")
 if wf.exists():
-    check("--storage" not in wf.read_text(encoding="utf-8"), "az éles futás csak tulajdonosi jóváhagyással kapcsolja be (akkor ezt a sort kell átírni)")
+    text = wf.read_text(encoding="utf-8")
+    back = [ln for ln in text.splitlines() if ln.strip().startswith("for f in data.json")]
+    check("--storage" in text and len(back) == 1 and "storage.json" in back[0], "élesben (tulajdonosi jóváhagyás: 2026-12-26) a kapcsoló és a visszahozott fájl együtt szerepel")
+
+# --- 7. a fájl írása: siker, üres válasz, hiba, friss példány
+import contextlib  # noqa: E402
+import io  # noqa: E402
+import tempfile  # noqa: E402
+import types  # noqa: E402
+
+
+class Broken(FakeClient):
+    def query_pumped_storage(self, *a, **kw):
+        raise ValueError("599")
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    f = pathlib.Path(tmp) / "storage.json"
+    args = types.SimpleNamespace(out=str(pathlib.Path(tmp) / "data.json"), wide_every=0, storage_budget=60, workers=8, hours=48)
+    log = io.StringIO()
+    real = pd.Timestamp.now(tz="UTC")
+    with contextlib.redirect_stdout(log):
+        col.write_storage(col.GroupClient(FakeClient(real)), args)
+        good = f.read_bytes()
+        slow, col.with_retry = col.with_retry, lambda fn, tries=2, wait=0: fn()
+        col.write_storage(col.GroupClient(Broken(real)), args)
+        col.with_retry = slow
+        args.wide_every = 120
+        col.write_storage(None, args)                                      # friss fájlnál a klienshez sem nyúl
+    check(json.loads(good)["zones"]["AT"]["pump"] and json.loads(good)["demo"] is False, "a fájl elkészül")
+    check(f.read_bytes() == good and "nem íródik felül" in log.getvalue() and "nem kérdezzük újra" in log.getvalue(), "hibánál és friss példánynál a meglévő fájl marad")
+    check([p.name for p in pathlib.Path(tmp).iterdir()] == ["storage.json"], "más fájlhoz nem nyúl")
 
 print("%d ellenőrzés, 0 hiba" % n)
