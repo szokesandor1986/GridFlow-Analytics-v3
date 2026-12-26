@@ -19,7 +19,7 @@ SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras
 # oldal -> szakaszai, sorrendben
 PAGES = {"index.html": ["europa-most", "oldalak"], "orszagok.html": ["orszagtabla", "orszaglapok"], "magyarorszag.html": ["most", "halozat", "idojaras", "gaz"],
          "eromuvek.html": ["eromuvek"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["elemzesek"],
-         "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["adattar", "modszertan"]}
+         "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["lefedettseg", "adattar", "modszertan"]}
 NO_NAV = ("index.html", "orszagok.html")     # rövid oldalak, ugrósor nélkül
 
 # Ismert, indokolt eltérések (kulcs: az ellenőrzés szövegének eleje). Új elemet csak tulajdonosi döntéssel vagy mérés alapján veszünk fel.

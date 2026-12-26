@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="hu" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<script>var t=new URLSearchParams(location.search).get("t");if(t)document.documentElement.dataset.theme=t==="light"?"light":"dark";</script>
+<link rel="stylesheet" href="../../assets/gf.css"><link rel="stylesheet" href="../../assets/gfspa.css"><link rel="stylesheet" href="../../assets/gfv3.css"><link rel="stylesheet" href="../../assets/gfpages.css">
+<link rel="stylesheet" href="../../assets/gftour.css"><title>Látványterv: technológiaoldal</title><link rel="stylesheet" href="terv.css">
+</head>
+<body class="terv" data-menu="2">
+<main>
+<div class="tech-top"><div class="tech-pic" id="iso"></div>
+  <div><p class="when">Erőművek, technológiák</p><h1>Hogyan lesz a hasadásból villamos energia?</h1><p class="lead">A reaktor hője vizet forral, a gőz turbinát forgat. A villamos teljesítmény a hőnek nagyjából a harmada, a többit a hűtővíz viszi el.</p>
+  <dl class="typ"><div class="num"><dt>Egy blokk</dt><dd>505 <small>MW</small></dd><p>jellemző érték, VVER-440 példagép</p></div><div class="num"><dt>Hatásfok</dt><dd>34 <small>%</small></dd><p>jellemző érték, bruttó</p></div><div class="num nodata"><dt>Indítási idő</dt><dd>–</dd><p>igazolt forrás még nincs hozzá</p></div></dl></div></div>
+<section><h2>Végigvezetve, nyolc lépésben</h2><p class="hint" style="margin-bottom:12px">A csúszka a reaktor teljesítményét állítja; a számok együtt változnak vele.</p><div id="tour"></div></section>
+<section><h2>Hol van Európában?</h2><p class="hint" id="cnt"></p><div class="two" style="margin-top:10px"><div class="mapbox mini" id="map"></div><div><h3>A tíz legnagyobb</h3><div id="top" data-by="country"></div></div></div></section>
+<section class="two"><div><h2>Mennyit termel most?</h2><p class="hint">MW, 2026. december 24., 20:00</p><div class="hb" id="hb"></div></div>
+  <div><h2>Előnyök és korlátok</h2><div class="pros" style="grid-template-columns:1fr"><ul><li>Az időjárástól függetlenül, folyamatosan termel.</li><li>Nagy forgó tömege segít tartani a frekvenciát.</li></ul><ul><li>Leállás után is hűteni kell a maradékhő miatt.</li><li>A hatásfokot a telített gőz hőmérséklete korlátozza.</li></ul></div></div></section>
+<section><details><summary>Források, feltevések, a példagép adatai</summary><p class="hint" style="max-width:75ch">Példagép: nyomottvizes blokk, 1485 MW hőteljesítmény, 34 % bruttó hatásfok; nem egy konkrét erőmű adata. A térkép és a lista minden atomerőművet mutat, a reaktor típusától függetlenül. Erőművek: powerplantmatching (CC BY 4.0). Termelés: ENTSO-E Transparency Platform.</p></details></section>
+</main>
+<script src="adat.js"></script><script src="terkep.js"></script><script src="../../assets/gfiso-core.js"></script><script src="../../assets/gfiso-motion.js"></script><script src="../../assets/gfiso-pwr.js"></script><script src="../../assets/gftour.js"></script><script src="../../assets/gftour-nuclear.js"></script><script src="terv.js"></script>
+<script>
+var T=Terv,$=T.$,nf=T.nf,h=T.HOUR,I=window.GFIsoPWR;T.chrome();
+$("#iso").innerHTML='<svg viewBox="'+I.viewBox()+'" role="img" aria-label="Nyomottvizes atomerőmű térhatású rajza">'+I.scene(true)+"</svg>";
+GFTour.mount($("#tour"),{scene:"nuclear"});
+var L=T.D.plants.filter(function(p){return p[3]==="nuclear";});$("#cnt").textContent=L.length+" telephely, összesen "+nf(L.reduce(function(s,p){return s+p[2];},0)/1000)+" GW beépített teljesítmény. A pont területe a teljesítménnyel arányos.";
+T.dotMap($("#map"),T.small()?[228,92,536,572]:[210,150,590,530],L,null,function(){return "var(--f-nuclear)";},T.small()?13:11);T.top10($("#top"),L);
+var Z=Object.keys(T.D.zones).filter(function(z){var m=T.D.zones[z].mix;return m&&m.nuclear&&m.nuclear[h]>1;}).sort(function(a,b){return T.D.zones[b].mix.nuclear[h]-T.D.zones[a].mix.nuclear[h];}),mx=T.D.zones[Z[0]].mix.nuclear[h];
+$("#hb").innerHTML=Z.map(function(z){var v=T.D.zones[z].mix.nuclear[h];return "<span>"+T.name(z)+'</span><i style="width:'+100*v/mx+'%;background:var(--f-nuclear)"></i><span>'+nf(v)+" MW</span>";}).join("")+'<span class="nd" style="grid-column:1/4;font-weight:400;white-space:normal">Franciaország, Svédország, Finnország és mások: a mintában nincs forrásonkénti adat, ezért itt nem nulla látszik, hanem hiány.</span>';
+</script>
+</body></html>

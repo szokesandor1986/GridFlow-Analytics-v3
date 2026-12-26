@@ -241,6 +241,11 @@ jobs:
           [ -f dist/status.json ] || curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "$base/status.json" -o dist/status.json || rm -f dist/status.json
           python status.py --dir dist
 
+      # Országonkénti lefedettség az Adatok oldalhoz: a már elkészült fájlokból számolja, új lekérés nincs. Hiba esetén a táblázat hiányzik, a közzététel megtörténik.
+      - name: Országonkénti lefedettség (coverage.json)
+        continue-on-error: true
+        run: python coverage.py --dir dist --out dist/coverage.json
+
       # Keresőoptimalizálás a kész csomagon: canonical, közösségi előnézet, robots.txt, sitemap.xml (demó és belső oldal nélkül).
       # Hiba esetén a közzététel kimarad, az élő oldal marad.
       - name: SEO (canonical, OG, robots, sitemap)

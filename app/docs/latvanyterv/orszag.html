@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="hu" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<script>var t=new URLSearchParams(location.search).get("t");if(t)document.documentElement.dataset.theme=t==="light"?"light":"dark";</script>
+<link rel="stylesheet" href="../../assets/gf.css"><link rel="stylesheet" href="../../assets/gfspa.css"><link rel="stylesheet" href="../../assets/gfv3.css"><link rel="stylesheet" href="../../assets/gfpages.css">
+<title>Látványterv: országoldal</title><link rel="stylesheet" href="terv.css">
+</head>
+<body class="terv" data-menu="1">
+<main>
+<div class="top"><div><p class="when">2026. december 24., 20:00</p><h1 id="h1"></h1><p class="lead" id="lead"></p></div>
+  <form class="find" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L22 22"/></svg><input list="cl" placeholder="Másik ország" aria-label="Másik ország keresése"><datalist id="cl"></datalist></form></div>
+<div class="path" id="path"></div>
+<dl class="kpis" id="kpis"></dl>
+<section class="two"><div><h2>A nap menete</h2><div class="chart" id="day"></div></div>
+  <div><h2>Mi látszik, és mi nem?</h2><ul class="cover" id="cover" style="grid-template-columns:1fr"></ul></div></section>
+<section><h2 id="ph"></h2><div class="two" style="grid-template-columns:var(--cc,minmax(0,1.1fr) minmax(0,1fr));margin-top:12px"><div class="mapbox mini" id="map"></div><div id="top"></div></div></section>
+<section><details><summary>Adattábla: termelés és fogyasztás óránként</summary><div style="overflow-x:auto" id="tbl"></div></details>
+<details><summary>Hogyan számoljuk?</summary><p class="hint" style="max-width:75ch">A nettó import a fogyasztás és a termelés különbsége, ezért „számított”. Ahol a határonkénti áramlás is megvan, ott a mért érték jelenik meg. A hiányzó óra üresen marad.</p></details></section>
+<p class="foot">Forrás: ENTSO-E Transparency Platform; CO₂-tényezők: IPCC AR5 WG3. Erőművek: powerplantmatching (CC BY 4.0).</p>
+</main>
+<script src="adat.js"></script><script src="terkep.js"></script><script src="terv.js"></script>
+<script>
+var T=Terv,$=T.$,nf=T.nf,z=T.q.get("z")||"AT",h=T.HOUR,R=T.D.zones[z]||{gen:[]},C=z==="DE_LU"?"DE":z.replace(/_.*/,"");T.chrome();
+$("#cl").innerHTML=Object.keys(T.D.zones).map(function(k){return '<option value="'+T.name(k)+'">';}).join("");
+$("#find").onsubmit=function(e){e.preventDefault();};$("#find input").onchange=function(){var v=this.value.toLowerCase(),k=Object.keys(T.D.zones).find(function(k){return T.name(k).toLowerCase()===v;});if(k)location.search="?z="+k;};
+$("#h1").textContent=T.name(z)+": honnan jön a villamos energia?";
+var p=T.path($("#path"),z,h),sh=T.share(z,h),mix=R.mix?Object.keys(R.mix).filter(function(f){return R.mix[f][h]>0;}).sort(function(a,b){return R.mix[b][h]-R.mix[a][h];}):null;
+$("#lead").textContent=mix?"A termelés "+nf(100*R.mix[mix[0]][h]/p.gen)+" %-át a "+({hydro:"víz",wind:"szél",nuclear:"atomenergia",gas:"földgáz",coal:"szén",solar:"nap",bio:"biomassza",other:"többi forrás"})[mix[0]]+" adta. "+(p.net>0?"A hiányzó "+nf(p.net)+" MW külföldről érkezett.":"A többlet, "+nf(-p.net)+" MW, külföldre ment."):"Erről az országról a mintában csak az összes termelés és a nap–szél rész van meg, ezért a kép egyszerűbb.";
+function k(t,v,u,n){return '<div class="num'+(v==null?" nodata":"")+'"><dt>'+t+"</dt><dd>"+(v==null?"nincs adat":v+(u?" <small>"+u+"</small>":""))+"</dd><p>"+n+"</p></div>";}
+$("#kpis").innerHTML=k("Fogyasztás",R.load?nf(R.load[h]/1000,1):null,"GW",R.load?"napi csúcs: "+nf(Math.max.apply(0,R.load)/1000,1)+" GW":"a mintában nem szerepel")+k("Termelés",nf(R.gen[h]/1000,1),"GW","mért, nettó")+k("Nap és szél",sh==null?null:nf(sh),"%","a termelésben")+k("CO₂-intenzitás",R.co2?nf(R.co2[h]):null,"g/kWh",R.co2?"életciklusra számítva":"részletes termelés kellene hozzá")+k("Másnapi ár",R.price?nf(R.price[h]):null,"€/MWh",R.price?"20:00–21:00":T.price[z]?"dec. 1–23. átlaga: "+nf(T.price[z])+" €/MWh":"a mintában nem szerepel");
+T.dayChart($("#day"),z,h);
+$("#cover").innerHTML=[["Összes termelés, óránként",1],["Nap és szél, óránként",!!R.inv],["Termelés forrásonként",!!R.mix],["Fogyasztás",!!R.load],["Másnapi ár, óránként",!!R.price],["Áramlás határonként",z==="HU"],["Szivattyús tározók külön",0]].map(function(x){return '<li class="'+(x[1]?"":"no")+'">'+x[0]+(x[1]?"":": a mintában nincs")+"</li>";}).join("");
+var L=T.D.plants.filter(function(p){return p[4]===C;}),col={nuclear:"nuclear",gas:"gas",coal:"coal",hydro:"hydro",storage:"hydro",wind:"wind",solar:"solar",bio:"bio",other:"other"};
+$("#ph").textContent="Erőművek 100 MW-tól: "+L.length+" telephely";
+if(L.length){T.dotMap($("#map"),T.boxOf(z),L,[z],function(p){return "var(--f-"+(col[p[3]]||"other")+")";},T.boxOf(z)[2]/30);T.top10($("#top"),L);}else $("#map").innerHTML='<p class="hint">Ehhez az árzónához nincs külön erőműlista.</p>';
+var F=R.mix?Object.keys(R.mix):[];$("#tbl").innerHTML='<table class="top10"><tbody><tr><td></td><td>Óra</td>'+(R.load?"<td>Fogyasztás</td>":"")+"<td>Termelés</td></tr>"+R.gen.map(function(v,i){return "<tr><td></td><td>"+T.hh(i)+"</td>"+(R.load?"<td>"+nf(R.load[i])+"</td>":"")+"<td>"+nf(v)+" MW</td></tr>";}).join("")+"</tbody></table>";
+if(T.small())document.documentElement.style.setProperty("--cc","minmax(0,1fr)");
+</script>
+</body></html>

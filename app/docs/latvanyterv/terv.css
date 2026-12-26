@@ -1,0 +1,162 @@
+/* Látványterv (E03): a főoldal, az országoldal és a technológiaoldal közös elemei. A színek és a betűk a gf.css változói. */
+:root{--m-land:#e9e8e1;--m-line:#f9f9f7;--m-sea:transparent;--m-none:#dddcd4;--dot:#0b0b0b;--panel:#fcfcfb;--accent:#1a5fb4;--m-own:#cfcdc2}
+:root[data-theme="dark"]{--m-land:#242422;--m-line:#0d0d0d;--m-none:#3d3d39;--dot:#ffffff;--panel:#141413;--accent:#6aa5ee;--m-own:#4a4a46}
+body.terv{margin:0;background:var(--page);color:var(--ink);overflow-x:hidden}
+.terv main{max-width:1280px;margin:0 auto;padding:0 20px 40px}
+.terv .tag{display:inline-block;padding:1px 8px;border:1px solid var(--grid);border-radius:999px;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.terv h1{margin:0;font-family:var(--serif-gf);font-weight:600;font-size:clamp(30px,3.6vw,46px);line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+.terv h2{margin:0 0 4px;font-family:var(--serif-gf);font-weight:600;font-size:clamp(23px,2.2vw,30px);line-height:1.15;letter-spacing:-.01em}
+.terv h3{margin:0;font-size:16px;font-weight:650}
+.terv .when{margin:0 0 4px;font-size:14px;color:var(--ink2)}
+.terv .lead{margin:6px 0 0;max-width:66ch;font-size:16.5px;line-height:1.5;color:var(--ink2)}
+.terv .hint{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.terv section{padding:34px 0 0}
+.terv .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;padding:24px 0 14px}
+.terv .find{display:flex;align-items:center;gap:8px;min-width:240px;height:42px;padding:0 14px;box-sizing:border-box;border:1px solid var(--grid);border-radius:999px;background:var(--panel)}
+.terv .find input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;outline:none}
+.terv .find:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.terv .find svg{flex:none;width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+
+/* fő ábra + fő számok */
+.eu{position:relative}
+.home .hero{position:relative}
+.mapbox{position:relative;min-width:0}
+.mapbox svg{min-width:0;display:block;width:100%;height:auto;touch-action:pan-y}
+.mini svg{border-radius:14px}.mini .z,.mini .pl{vector-effect:non-scaling-stroke}.mini .z{fill:var(--m-land)}.mini .z.own{fill:var(--m-own)}.mini .pl{stroke-width:1}
+.z{fill:var(--m-land);stroke:var(--m-line);stroke-width:.7;stroke-linejoin:round}
+.z.has{cursor:pointer;transition:fill .35s}
+.z.none{fill:url(#hatch)}
+.z.has:hover,.z.has:focus-visible,.z.sel{stroke:var(--ink);stroke-width:1.5;outline:none}
+.z-lab{font-size:10.5px;font-weight:650;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke-width:0}
+.flow{fill:none;stroke-dasharray:none;animation:none;stroke:var(--ink);stroke-opacity:.38;stroke-width:1}
+.dot{fill:var(--dot);stroke:var(--page);stroke-width:.5}
+.pl{stroke:var(--page);stroke-width:.35;fill-opacity:.9}
+.tip{position:absolute;z-index:3;min-width:150px;max-width:230px;padding:9px 12px;border:1px solid var(--grid);border-radius:10px;background:var(--surface);color:var(--ink);font-size:13.5px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tip.on{opacity:1}.tip b{display:block;font-size:14px}.tip .v{font-size:18px;font-weight:650}
+.nums{display:flex;flex-direction:column;justify-content:center;margin:0;border-left:1px solid var(--grid);padding-left:28px}
+.num{padding:14px 0;border-bottom:1px solid var(--grid)}
+.num:last-child{border-bottom:0}
+.num dt{font-size:14px;color:var(--ink2)}
+.num dd{margin:1px 0 0;font-size:32px;font-weight:650;line-height:1.1;letter-spacing:-.015em}
+.num dd small{font-size:16px;font-weight:500;color:var(--ink2);letter-spacing:0}
+.num p{margin:3px 0 0;font-size:13px;line-height:1.35;color:var(--muted)}
+.num.big dd{font-size:44px}
+.num.nodata dd{color:var(--muted);font-size:20px;font-weight:500}
+
+.bar{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-top:10px;padding-top:12px;border-top:1px solid var(--grid)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--neutral)}
+.seg button{margin:0;min-height:38px;padding:0 16px;border:0;border-radius:9px;background:none;color:var(--ink2);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:650;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.play{display:flex;align-items:center;gap:12px;flex:1 1 300px;min-width:0}
+.play button{flex:none;width:42px;height:42px;margin:0;padding:0;border:1px solid var(--grid);border-radius:50%;background:var(--surface);color:var(--ink);font-size:14px;cursor:pointer}
+.play input{flex:1;min-width:0;margin:0;accent-color:var(--ink)}
+.play output{flex:none;min-width:48px;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.play[aria-disabled="true"]{opacity:.45}
+.scale{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
+.scale i{display:block;width:150px;height:9px;border-radius:5px}
+.scale .sw{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:10px;min-height:22px}
+
+@media (min-width:1001px){
+  .terv:not(.home) .top{flex-wrap:nowrap}.terv:not(.home) .find{flex:none}
+  .home .top{position:absolute;z-index:2;left:0;top:0;flex-direction:column;align-items:flex-start;gap:14px;padding:26px 0 0}
+  .home .find{min-width:0;width:clamp(190px,19vw,250px)}
+  .home .nums{position:absolute;right:0;top:20px;bottom:6px;width:256px;padding-left:26px}
+}
+/* mi a különös */
+.odd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;margin:14px 0 0;padding:0;list-style:none}
+.odd li{padding:14px 0 0;border-top:2px solid var(--ink)}
+.odd b{display:block;margin-bottom:4px;font-size:18px;font-weight:650;line-height:1.3}
+.odd p{margin:0;font-size:15px;line-height:1.5;color:var(--ink2)}
+.odd a{color:var(--link)}
+
+/* három továbbvezető blokk */
+.go{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:20px}
+.go>a{display:flex;flex-direction:column;min-width:0;padding:18px 20px;border:1px solid var(--grid);border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none}
+.go>a:hover,.go>a:focus-visible{border-color:var(--ink2)}
+.go .k{font-size:13.5px;color:var(--ink2)}
+.go .t{margin:2px 0 10px;font-family:var(--serif-gf);font-size:23px;font-weight:600;line-height:1.2}
+.go .pic{flex:1;display:flex;align-items:center;justify-content:center;min-height:150px}
+.go .pic svg{width:100%;height:auto;max-height:190px}
+.go .f{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
+.mixbar{display:flex;gap:2px;height:28px;margin:4px 0 8px}
+.mixbar i{display:block;border-radius:4px;min-width:3px}
+.split{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink2)}.split b{color:var(--ink);font-weight:650}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--ink2)}
+.leg i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;vertical-align:-1px}
+.leg b{color:var(--ink);font-weight:600}
+
+/* energiaút */
+.path{margin-top:14px;padding:14px 0 6px;border-top:1px solid var(--grid)}
+.path svg{display:block;width:100%;height:auto}
+.path .lab{font-size:14px;fill:var(--ink)}.path .lab .s{fill:var(--ink2)}
+.path .cap{font-size:13px;fill:var(--ink2)}
+.path .hub{fill:var(--surface);stroke:var(--ink2);stroke-width:1.5}
+.path .hv{font-size:30px;font-weight:650;fill:var(--ink);text-anchor:middle}
+.path .hk{font-size:13px;fill:var(--ink2);text-anchor:middle}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 24px;margin:18px 0 0}
+.kpis .num{border-bottom:0;border-top:1px solid var(--grid)}
+.kpis .num dd{font-size:28px}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 44px;align-items:start}
+.chart{position:relative;margin-top:10px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.ax{font-size:12.5px;fill:var(--ink2)}
+.gl{stroke:var(--grid);stroke-width:1}
+.top10{width:100%;border-collapse:collapse;font-size:15px}
+.top10 td{padding:7px 0;border-bottom:1px solid var(--grid)}
+.top10 td:nth-child(1){width:24px;color:var(--muted);font-variant-numeric:tabular-nums}
+.top10 td:nth-child(3){color:var(--ink2);font-size:14px}
+.top10 td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:10px 0 0;padding:0;list-style:none;font-size:15px}
+.cover li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--grid)}
+.cover li::before{content:"✓";flex:none;width:16px;color:var(--bgreen);font-weight:700}
+.cover li.no::before{content:"–";color:var(--muted)}
+.cover li.no{color:var(--ink2)}
+.terv details{border-top:1px solid var(--grid)}
+.terv details:last-of-type{border-bottom:1px solid var(--grid)}
+.terv summary{padding:14px 0;font-size:16.5px;font-weight:600;cursor:pointer}
+.terv details>:not(summary){margin:0 0 16px}
+.pros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}
+.pros ul{margin:8px 0 0;padding:0;list-style:none}
+.pros li{padding:9px 0;border-top:1px solid var(--grid);font-size:15.5px;line-height:1.5}
+.tech-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px 40px;align-items:center;padding-top:22px}
+.tech-pic svg{display:block;width:100%;height:auto}
+.tech-pic g[pointer-events="none"],.go .pic g[pointer-events="none"]{display:none}
+.typ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;margin:20px 0 0}
+.typ .num{border:0;border-top:1px solid var(--grid)}.typ .num dd{font-size:25px}
+.hb{display:grid;grid-template-columns:130px minmax(0,1fr) 84px;gap:8px 12px;align-items:center;margin-top:12px;font-size:15px}
+.hb i{display:block;height:18px;border-radius:0 4px 4px 0}
+.hb span:nth-child(3n){font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.hb .nd{color:var(--muted);font-weight:400}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--grid);font-size:13.5px;line-height:1.55;color:var(--muted)}
+.deco{margin:0;padding:7px 20px;background:var(--neutral);color:var(--ink2);font-size:13.5px;text-align:center}
+.deco a{color:var(--link)}
+
+@media (max-width:1000px){
+  .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;border-left:0;padding-left:0;margin-top:6px;order:3}
+  .eu+.bar{order:2}
+  .num,.num:last-child{border-bottom:0;border-top:1px solid var(--grid);padding:10px 0 12px}
+  .num.big{grid-column:1/-1}
+  .go,.two,.tech-top{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* telefonon: cím → térkép → rétegváltó → fő számok → a többi */
+@media (max-width:760px){
+  .terv main{padding:0 16px 32px}
+  .terv .top{padding:18px 0 10px}.terv .find{flex:1 1 100%}
+  .home .hero{display:flex;flex-direction:column}
+  .home .eu{display:contents}
+  .home .mapbox{order:1;margin:0 -16px}.home .bar{order:2;margin-top:4px;border-top:0;padding-top:4px}.home .under{order:3}.home .nums{order:4;margin-top:12px}
+  .seg{width:100%;overflow-x:auto;scrollbar-width:none;box-sizing:border-box}.seg button{flex:1 0 auto;padding:0 11px;min-height:44px}
+  .play{flex-basis:100%}
+  .odd,.pros,.cover{grid-template-columns:minmax(0,1fr)}.odd li{margin-top:14px;padding-top:10px}
+  .num dd{font-size:26px}.num.big dd{font-size:36px}
+  .hb{grid-template-columns:104px minmax(0,1fr) 78px}
+  .typ{grid-template-columns:minmax(0,1fr)}.typ .num{display:grid;grid-template-columns:1fr auto;align-items:baseline}.typ .num p{grid-column:1/-1}
+  .top10 td:nth-child(3){display:none}
+  .terv section{padding-top:28px}
+}
+@media (prefers-reduced-motion:reduce){.z.has,.tip{transition:none}}
+/* telefonon az animáció felirata legalább 11 képpont: az áttekintő lépésben nincs felirat, a ráközelítésekben csak a tárgyalt rész neve látszik */
+@media (max-width:760px){.terv .tr-svg text{display:none}.terv .tr-svg:not(.s1) .on text,.terv .tr-svg:not(.s1) text.on{display:block;font-size:calc(31px*var(--k,1))}}
+.terv .tr-ctl input{min-width:0}.terv .tr-ctl label{min-width:0;flex:1}
