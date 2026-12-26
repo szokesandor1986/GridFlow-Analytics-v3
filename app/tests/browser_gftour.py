@@ -27,8 +27,8 @@ def open_page(browser, base, width, theme, motion):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.on("console", lambda m: errors.append("console: " + m.text) if m.type == "error" else None)
-    page.goto(base + "/eromuvek.html?demo&lang=hu", wait_until="networkidle")
-    page.wait_for_selector(".gf-engineering .gf-eng-types", state="attached")
+    page.goto(base + "/technologia.html?t=ccgt&demo&lang=hu", wait_until="networkidle")
+    page.wait_for_selector("#tcNav .gf-eng-types")
     if page.locator("html").get_attribute("data-theme") != theme:
         page.locator("#themeBtn").click()
         drained(page)
@@ -143,7 +143,9 @@ def verify(browser, base, width, theme, motion, output):
     select = Tech(eng)
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
 
-    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "schematic"
+    # a technológiaoldalon a végigvezetett nézet az első; a teljes, álló sémarajz egy kattintás
+    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "tour"
+    eng.locator('button[data-view="schematic"]').click()
     for tech in ALL:
         select.select_option(tech)
         want = 3 if tech in WITH_TOUR else 1
@@ -281,12 +283,14 @@ def verify(browser, base, width, theme, motion, output):
     assert tr.locator(".tr-kick").inner_text().startswith("3 / 8") or tr.locator(".tr-kick").inner_text().startswith("4 / 8")
     assert tr.locator('[data-k="next"]').inner_text().startswith("Tovább")
 
-    # Újratöltés után a teljes, álló sémarajz jelenik meg.
+    # Újratöltés után a végigvezetés az első lépésről indul; a teljes, álló sémarajz egy kattintás, és típusváltáskor is megmarad.
     page.reload(wait_until="networkidle")
-    page.wait_for_selector(".gf-engineering .gf-eng-types", state="attached")
+    page.wait_for_selector("#tcNav .gf-eng-types")
     eng = page.locator(".gf-engineering")
     eng.scroll_into_view_if_needed()
-    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "schematic"
+    assert eng.locator('.gf-eng-view button[aria-pressed="true"]').get_attribute("data-view") == "tour"
+    assert eng.locator(".tr-kick").inner_text().startswith("1 / ")
+    eng.locator('button[data-view="schematic"]').click()
     assert eng.locator(".tr-overview").count() == 1
     Tech(eng).select_option("wind")
     assert eng.locator('button[data-view="tour"]').get_attribute("aria-pressed") == "false"

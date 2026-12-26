@@ -27,7 +27,8 @@ MENU = ["index.html", "orszagok.html", "eromuvek.html", "piac.html", "elemzesek.
 SUBMENU = {"orszagok.html": ["magyarorszag.html"], "piac.html": ["stabilitas.html"]}
 DATA = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]   # a különálló modulok sora
 SUB = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]       # az aktuális rendszerkép nézetei
-SECTION_OF = {p[:-5]: "spa" for p in MAIN}
+TECH = "technologia.html"                                                    # menüpont nélküli oldal: az Erőművek alá tartozik
+SECTION_OF = {p[:-5]: "spa" for p in MAIN + [TECH]}
 SECTION_OF.update({"fooldal": "kezdolap", "modul-elemzesek": "elemzesek", "rolunk": "rolunk"})
 for _n in ("rendszerkep", "figyelo", "stilus", "hatarok", "muszaki", "europa", "idojaras", "aszaly", "forgotomeg", "stresszradar", "foldgaz", "historikus", "modul-eromuvek", "magyarazo", "nemzetkozi", "modszertan"):
     SECTION_OF[_n] = "adatok"

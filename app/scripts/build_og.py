@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Megosztókép (1200×630) minden főoldalhoz: assets/og/<oldal>.jpg. A cím, a kérdés és a leírás a scripts/build_pages.py PAGES listájából jön.
 
-Kézzel futtatandó, ha egy oldal címe változik (Playwright kell hozzá, ezért nem része a közzétételnek):  python scripts/build_og.py
+Kézzel futtatandó, ha egy oldal címe változik (Playwright kell hozzá, ezért nem része a közzétételnek):  python scripts/build_og.py [kép neve…]
 A fejsáv az assets/og-europhase.png (tulajdonosi arculati kép) felső része; a képek adatot nem tartalmaznak, így nem évülnek el.
 """
 import base64
@@ -29,7 +29,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1200, "height": 630})
-        for item in bp.PAGES:
+        for item in [p for p in bp.PAGES if len(sys.argv) < 2 or p["image"] in sys.argv[1:]]:
             page.set_content(PAGE.format(band=band, menu=html.escape(item["menu"][0]), h1=html.escape(item["h1"][0])))
             page.wait_for_timeout(150)
             page.screenshot(path=str(OUT / (item["image"] + ".jpg")), type="jpeg", quality=86)

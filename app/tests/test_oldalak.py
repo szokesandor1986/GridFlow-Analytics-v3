@@ -23,7 +23,8 @@ LEGACY = {
     "magyarorszag.html": ["most", "rendszerallapot", "figyelo", "halozat", "reszletes", "integrated-map", "net", "netMap", "cnHost", "outHost",
                           "idojaras", "aszaly", "napigorbek", "gaz", "gzHost", "gzOutHost", "wxHost", "nowHost", "nowMapBox", "nowWatch",
                           "nowSystemTitle", "nowDailyTitle", "rzHost"],
-    "eromuvek.html": ["eromuvek", "pvHost", "plant-production", "engHead", "engHost", "chpHost"],
+    "eromuvek.html": ["eromuvek", "pvHost", "plant-production", "chpHost"],
+    "technologia.html": ["engHead", "engHost"],
     "piac.html": ["piac", "terkepek", "tabPiacHu", "piacHu", "prHost", "gfPriceCal", "gfOutlook", "europa", "tabPiacEu", "piacEu"],
     "stabilitas.html": ["forgotomeg"],
     "elemzesek.html": ["elemzesek", "anReader", "flexHost", "regHost"],
@@ -68,9 +69,11 @@ with contextlib.redirect_stdout(io.StringIO()):
     check(bp.main(["--check"]) == 0, "a --check mód rendben")
 import publish                                                               # noqa: E402
 check(publish.ns_nav("../") == bp.noscript_nav("../"), "a publish.py menüje azonos az építőével")
-main = [p["file"] for p in bp.PAGES]
+main = [p["file"] for p in bp.PAGES if not p.get("under")]
 check(main == ["index.html", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html"],
       "a kilenc főoldal a koncepció 3. fejezetének sorrendjében")
+under = {p["file"]: p["under"] for p in bp.PAGES if p.get("under")}
+check(under == {"technologia.html": "eromuvek.html"}, "menüpont nélküli oldal csak a technológiaoldal, az Erőművek alatt %s" % under)
 
 print("[cím, leírás, kérdés, megosztókép]")
 for field in ("menu", "h1", "title", "desc"):
@@ -115,7 +118,7 @@ for name, target in MODULES.items():
     check(bool(m) and m.groups() == (page, anchor), "%s -> %s (%s)" % (name, target, m and m.groups()))
     check(anchor in ids_of(page), "%s: a cél létezik" % target)
     check(section_of.get(name) == anchor and routes.get(anchor) == page, "%s: a modulok közti hivatkozás ugyanoda visz" % name)
-others = {f.name for f in ROOT.glob("*.html")} - set(main) - set(MODULES) - {"stilus.html"}
+others = {f.name for f in ROOT.glob("*.html")} - set(main) - set(under) - set(MODULES) - {"stilus.html"}
 check(all(re.fullmatch(r"google[0-9a-f]+\.html", o) for o in others), "nincs más, átirányítás nélküli oldal %s" % sorted(others))
 
 print("[nem definiált gyökérváltozó]")

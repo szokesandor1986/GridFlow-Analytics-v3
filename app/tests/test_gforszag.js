@@ -70,8 +70,8 @@ check(m.now === NOW, "az európai „most” (" + m.now + ")");
 }
 // ---- tengely és térképkivágás
 [[3, 3], [999, 1000], [5089, 6000], [61000, 80000], [8.2, 10]].forEach(([x, top]) => { const s = G.scale(x); check(s.top === top && s.top >= x && s.top / s.step >= 2.9 && s.top / s.step <= 5.01, "tengely " + x + " → " + s.top + " / " + s.step); });
-Object.keys(M.shapes).forEach((z) => { const f = G.frame([M.shapes[z]], 1.4); check(f.every(isFinite) && f[2] > 0 && Math.abs(f[2] / f[3] - 1.4) < 1e-6, z + ": érvényes kivágás"); });
-{ const f = G.frame(["M0 0L1000 0L1000 1000L0 1000ZM9000 9000L9100 9000L9100 9100Z"], 1); check(f[2] < 130, "a távoli sziget nem kicsinyíti le az országot (" + f[2] + ")"); }
-Object.keys(EU.SPLIT).forEach((c) => { const all = G.frame(EU.SPLIT[c].map((z) => M.shapes[z]), 1.4), inside = (z) => { const f = G.frame([M.shapes[z]], 1.4), x = f[0] + f[2] / 2, y = f[1] + f[3] / 2; return x > all[0] && y > all[1] && x < all[0] + all[2] && y < all[1] + all[3]; }; check(EU.SPLIT[c].every(inside), c + ": több árzónánál mindegyik zóna a képen van"); });
+Object.keys(M.shapes).forEach((z) => { const f = EU.frame([M.shapes[z]], 1.4); check(f.every(isFinite) && f[2] > 0 && Math.abs(f[2] / f[3] - 1.4) < 1e-6, z + ": érvényes kivágás"); });
+{ const f = EU.frame(["M0 0L1000 0L1000 1000L0 1000ZM9000 9000L9100 9000L9100 9100Z"], 1); check(f[2] < 130, "a távoli sziget nem kicsinyíti le az országot (" + f[2] + ")"); }
+Object.keys(EU.SPLIT).forEach((c) => { const all = EU.frame(EU.SPLIT[c].map((z) => M.shapes[z]), 1.4), inside = (z) => { const f = EU.frame([M.shapes[z]], 1.4), x = f[0] + f[2] / 2, y = f[1] + f[3] / 2; return x > all[0] && y > all[1] && x < all[0] + all[2] && y < all[1] + all[3]; }; check(EU.SPLIT[c].every(inside), c + ": több árzónánál mindegyik zóna a képen van"); });
 
 console.log(process.exitCode ? "HIBA" : "MINDEN OK · " + n + " ellenőrzés");

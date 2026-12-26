@@ -735,10 +735,12 @@ def check(browser, url, width, theme):
         loc("#gfHistoryCompare > button").click()
         p.wait_for_function("document.querySelector('#gfHistoryCompare p').innerText.includes('fallback')")
         assert loc(".history-coverage tr td:last-child").evaluate_all("els=>els.length===24 && els.every(el=>el.textContent==='–')")
-    # --- Erőművek: műszaki rajzok és erőműlap
-    visit("eromuvek")
-    p.wait_for_selector(".gf-engineering .gf-eng-types", state="attached")
-    assert "reported generation and unit data" in loc("#eromuvek .sec-sub").first.text_content()
+    # --- Technológiaoldal: műszaki rajzok (E13 óta itt vannak, a típusgombok az oldal tetején; az első nézet a végigvezetett)
+    visit("technologia")
+    p.wait_for_selector("#tcNav .gf-eng-types")
+    Tech(loc(".gf-engineering").first).select_option("ccgt")
+    expect(loc('.gf-engineering [data-view="tour"]')).to_have_attribute("aria-pressed","true")
+    loc('.gf-engineering [data-view="schematic"]').click()
     expect(loc('.gf-engineering [data-view="schematic"]')).to_have_attribute("aria-pressed","true")
     expect(loc(".gf-engineering .tr-overview svg")).to_be_visible()
     snapshot(".gf-engineering .tr-overview", "schematic")
@@ -848,6 +850,38 @@ def check(browser, url, width, theme):
                 expect(toggle).to_be_disabled()
             expect(loc(f'.gf-engineering button[data-id="{part_id}"]')).to_have_attribute("aria-pressed","true")
             settle()
+    assert loc("#engHost").evaluate("e => !e.closest('details')"), "a műszaki rajzok nem lehetnek lenyílóban"
+    for view in ("schematic", "iso", "tour"):
+        btn = loc('#engHost .gf-eng-view [data-view="%s"]' % view)
+        if view == "tour" and btn.count() == 0:
+            Tech(loc("#engHost")).select_option("nuclear")
+            btn = loc('#engHost .gf-eng-view [data-view="tour"]')
+        btn.click()
+        expect(btn).to_have_attribute("aria-pressed", "true")
+        settle()
+
+    # A language change keeps the chosen plant type and view.
+    engineering = loc(".gf-engineering")
+    Tech(engineering).select_option("nuclear")
+    engineering.locator('[data-view="schematic"]').click()
+    expect(engineering.locator(".tr-overview .tr-svg")).to_be_visible()
+    assert engineering.locator(".pl, .gfb").count() == 0, "a térképi sémák saját helyükön maradnak"
+    engineering.locator('[data-view="iso"]').click()
+    for lang, label in (("hu", "3D animáció"), ("en", "3D animation")):
+        loc("#gfLangBtn").click()
+        expect(loc("html")).to_have_attribute("lang", lang)
+        expect(engineering.locator('[data-view="iso"]')).to_have_text(label)
+        expect(loc('.gf-eng-types [data-tech="nuclear"]')).to_have_attribute("aria-pressed", "true")
+        expect(engineering.locator('[data-view="iso"]')).to_have_attribute("aria-pressed", "true")
+        settle()
+
+    # --- Erőművek: a magyar rész négy fülön (térkép és lista, működés közben, termelési adatok, hő és villamos energia)
+    visit("eromuvek")
+    def hu_tab(name):
+        loc("#" + name).click()
+        expect(loc("#" + name)).to_have_attribute("aria-selected", "true")
+    p.wait_for_selector("#pvTypes [data-k]", state="attached")
+    assert "reported generation and unit data" in loc("#eromuvek .sec-sub").first.text_content()
     p.evaluate("GFSpa.ensure('eromuvek');GFPlants3.requestSelect('paks')")
     expect(loc('#pvTypes [data-k="gas"] .pn')).to_have_text("Gas-fired")
     expect(loc('#pvTypes [data-k="coal"] .pn')).to_have_text("Coal-fired")
@@ -855,10 +889,8 @@ def check(browser, url, width, theme):
     # Energy-Charts types must be localized from the source vocabulary without
     # changing the series ID or its visibility state. The outer module is opened above
     # and the source-comparison disclosure is initially closed.
-    # 10/J: a „Termelés típusonként és egységenként” lenyíló alapból zárva van; a látogatóhoz hasonlóan a fejlécre kattintva nyitjuk
-    plants_fold = loc("#eromuvek details.mod-fold").filter(has=loc('.mod[data-src="modul-eromuvek.html"]'))
-    if not plants_fold.evaluate("d => d.open"):
-        plants_fold.locator(":scope > summary").click()
+    # a termelési adatok a harmadik fülön vannak; a látogatóhoz hasonlóan a fülre kattintva töltődnek
+    hu_tab("tHuGen")
     source = loc('#eromuvek .mod[data-src="modul-eromuvek.html"] #cInst')
     source.locator("#instTbl tbody tr").first.wait_for(state="attached")
     source_fold = source.locator("..")
@@ -871,11 +903,12 @@ def check(browser, url, width, theme):
     def verify_source_types(lang, gas_visible):
         expect(source.locator("#instTbl tbody td:first-child")).to_have_text(labels[lang])
         expect(source.locator("#instChart .chips .chip")).to_have_text(labels[lang])
-        gas_chip = source.locator("#instChart").get_by_role("button", name=labels[lang][1], exact=True)
+        gas_chip = source.locator("#instChart").get_by_role("button", name=labels[lang][1], exact=True, include_hidden=True)
         expect(gas_chip).to_have_attribute("aria-pressed", "true" if gas_visible else "false")
         return gas_chip
     verify_source_types("en", True).click()
     verify_source_types("en", False)
+    hu_tab("tHuRun")
     p.wait_for_selector("#pvSide .pv-state",state="attached")
     assert "Last reported" in loc("#pvSide .pv-state").text_content()
     scene = loc("#pvScene .pl")
@@ -941,8 +974,10 @@ def check(browser, url, width, theme):
             assert "Reaktor hőteljesítménye" in scene.locator(".pl-calc").inner_text()
             expect(scene.locator(".pl-dh")).to_have_text(dossier_hu)
         settle()
+    hu_tab("tHuGen")
     verify_source_types("en", False).click()
     verify_source_types("en", True)
+    hu_tab("tHuRun")
     scene.locator(".pl-tend").click()
     expect(scene.locator(".pl-dh")).to_have_text("Click an element")
     loc("#gfLangBtn").click()
@@ -952,8 +987,8 @@ def check(browser, url, width, theme):
     settle()
 
     # 10/F.1 + E02: a fejezetek a főoldalakon, a „Működés közben” rajz erőműtípus-gombokkal is váltható (térképre kattintás nélkül),
-    # és a műszaki rajzok (séma, 3D térhatású, vezetett animáció) az Erőművek oldalon vannak, lenyíló nélkül. A teljes szakasz- és menürendet a test_oldalak.py méri.
-    assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)") == ["eromuvek"]
+    # és a műszaki rajzok (séma, 3D térhatású, vezetett animáció) a technológiaoldalon (fent), lenyíló nélkül. A teljes szakasz- és menürendet a test_oldalak.py méri.
+    assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)") == ["eromuterkep", "katalogus", "eromuvek"]
     assert loc('nav.mainnav a[aria-current="page"]').evaluate_all("els => els.map(a => a.getAttribute('href').split('?')[0])") == ["eromuvek.html"]
     kinds = loc("#pvSceneTypes [data-sk]").evaluate_all("els => els.map(b => b.dataset.sk)")
     assert {"nuclear", "gas", "coal", "solar", "wind", "hydro", "storage"} <= set(kinds), kinds
@@ -978,30 +1013,6 @@ def check(browser, url, width, theme):
         seen_scenes.add(sid)
         assert loc("#pvSide .pv-d").count() == 1, kind
     loc('#pvSceneTypes [data-sk="nuclear"]').click()
-    assert loc("#engHost").evaluate("e => !e.closest('details')"), "a műszaki rajzok nem lehetnek lenyílóban"
-    for view in ("schematic", "iso", "tour"):
-        btn = loc('#engHost .gf-eng-view [data-view="%s"]' % view)
-        if view == "tour" and btn.count() == 0:
-            Tech(loc("#engHost")).select_option("nuclear")
-            btn = loc('#engHost .gf-eng-view [data-view="tour"]')
-        btn.click()
-        expect(btn).to_have_attribute("aria-pressed", "true")
-        settle()
-
-    # A language change keeps the chosen plant type and view.
-    engineering = loc(".gf-engineering")
-    Tech(engineering).select_option("nuclear")
-    engineering.locator('[data-view="schematic"]').click()
-    expect(engineering.locator(".tr-overview .tr-svg")).to_be_visible()
-    assert engineering.locator(".pl, .gfb").count() == 0, "a térképi sémák saját helyükön maradnak"
-    engineering.locator('[data-view="iso"]').click()
-    for lang, label in (("hu", "3D animáció"), ("en", "3D animation")):
-        loc("#gfLangBtn").click()
-        expect(loc("html")).to_have_attribute("lang", lang)
-        expect(engineering.locator('[data-view="iso"]')).to_have_text(label)
-        expect(engineering.locator('.gf-eng-types [data-tech="nuclear"]')).to_have_attribute("aria-pressed", "true")
-        expect(engineering.locator('[data-view="iso"]')).to_have_attribute("aria-pressed", "true")
-        settle()
     p.close()
     print(width, theme, "OK", flush=True)
 

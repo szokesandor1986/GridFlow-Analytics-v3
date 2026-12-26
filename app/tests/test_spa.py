@@ -18,7 +18,7 @@ KNOWN_FAIL = []
 SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]   # a korábbi egyoldalas felület fejezetei
 # oldal -> szakaszai, sorrendben
 PAGES = {"index.html": ["europa-most", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "halozat", "idojaras", "gaz"],
-         "eromuvek.html": ["eromuvek"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["elemzesek"],
+         "eromuvek.html": ["eromuterkep", "katalogus", "eromuvek"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["elemzesek"],
          "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["lefedettseg", "adattar", "modszertan"]}
 NO_NAV = ("index.html", "orszagok.html")     # rövid oldalak, ugrósor nélkül
 
@@ -159,6 +159,7 @@ def main():
         import re as _re
         SCENE_ANIMS = {"exflow", "exspin", "expulse", "exbob", "gmOutPulse"}   # a gmOutPulse a térképen a kiesésjelölő; a vonalas gm-dash nem megengedett
         ALL_SCENES = ("paks", "kelenfold", "tiszalok", "matra", "liter", "ujpest", "tura_geo", "solar_r13557456", "level_szel", "alteo_tarolo", "szarvas_biogaz", "ajka")
+        pg.click("#tHuRun"); pg.wait_for_timeout(300)                  # a működő séma külön fülön van
         for pid in ALL_SCENES:
             pg.evaluate("GFPlants3.requestSelect('%s')" % pid); pg.wait_for_timeout(1100)
             n_svg = pg.evaluate("document.querySelectorAll('#pvScene:not([hidden]) .pl-svg').length")
@@ -188,9 +189,9 @@ def main():
                 check(pg.evaluate("document.querySelectorAll('#pvScene .pl-var').length") == 0, "%s: egynézetű séma, nincs nézetváltó" % pid)
             pg.evaluate("document.querySelector('#pvScene .pl-part').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
             check(pg.evaluate("(document.querySelector('#pvScene .pl-dos')||{}).textContent.length") > 60, "%s: egy elemre kattintva megjelenik az adatlap" % pid)
-        anim = pg.evaluate("(()=>{const s=new Set();document.querySelectorAll('#pvHost *').forEach(e=>{const a=getComputedStyle(e).animationName;if(a&&a!=='none')s.add(a)});return [...s]})()")
+        anim = pg.evaluate("(()=>{const s=new Set();document.querySelectorAll('#pvHost *, #pvRun *').forEach(e=>{const a=getComputedStyle(e).animationName;if(a&&a!=='none')s.add(a)});return [...s]})()")
         check(set(anim) <= SCENE_ANIMS and "gm-dash" not in anim, "az erőműnézetben egyféle (séma-) animáció van, nincs külön vonalas animáció (%s)" % anim)
-        pg.click("#pvHost .pv-back"); pg.wait_for_timeout(300)
+        pg.click("#tHuMap"); pg.click("#pvHost .pv-back"); pg.click("#tHuRun"); pg.wait_for_timeout(300)
         check(pg.evaluate("!document.querySelector('#pvScene').hidden && document.querySelectorAll('#pvScene .pl-svg').length === 1 && /Paks/i.test(document.querySelector('#pvScene').textContent)"), "a lista nézetben is látszik egy működő séma (alapból a paksi)")
         check(pg.evaluate("document.querySelectorAll('#eromuvek .tc-row, #eromuvek .plpanel').length") == 0, "a régi, második erőművi nézet nem látszik")
 

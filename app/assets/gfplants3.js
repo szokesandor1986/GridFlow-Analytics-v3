@@ -432,6 +432,11 @@
       '<div class="pv-scenetypes" id="pvSceneTypes" role="group" aria-label="Erőműtípus a rajzhoz"></div></div>' +
       '<div class="pv-scenebox" id="pvScene" hidden></div>' +
       '<div class="pv-cov" id="pvCov"></div>';
+    // az Erőművek oldalon a működő séma külön fülön van (#pvRun); rejtett fülön csak megjegyezzük, mit kell rajzolni
+    var run = document.getElementById("pvRun"), part = function (id) { return host.querySelector(id) || (run && run.querySelector(id)); }, waiting = null;
+    if (run) { run.textContent = ""; run.append(part("#pvSceneHead"), part("#pvScene")); }
+    var hiddenRun = function () { return !!(run && run.closest("[role=tabpanel][hidden]")); };
+    if (run && run.closest("[role=tabpanel]")) run.closest("[role=tabpanel]").addEventListener("gf-tab-show", function () { if (waiting) showScene(waiting); });
 
     // ---- típusösszesítő (egyben szűrő)
     var T = host.querySelector("#pvTypes");
@@ -593,15 +598,15 @@
     }
 
     // ---- működési séma a kijelölt erőműhöz (a kirajzolás a modul szintjén: P3.renderScene)
-    var sceneBox = host.querySelector("#pvScene"), FEATURED = "paks";
+    var sceneBox = part("#pvScene"), FEATURED = "paks";
     var ctx = { doc: doc, ST: ST, kindBy: kindBy, nowMs: nowMs };
     let sceneInstance;
-    var sceneHead = host.querySelector("#pvSceneHead");
-    function hideScene() { sceneInstance = null; sceneBox.hidden = true; sceneBox.innerHTML = ""; sceneHead.hidden = true; }
-    function showScene(p) { sceneBox.hidden = false; sceneHead.hidden = false; sceneBox.innerHTML = ""; var inst = sceneInstance = P3.renderScene(sceneBox, p, ctx); if (!inst) hideScene(); else markSceneKind(p.kind); return inst; }
+    var sceneHead = part("#pvSceneHead");
+    function hideScene() { waiting = null; sceneInstance = null; sceneBox.hidden = true; sceneBox.innerHTML = ""; sceneHead.hidden = true; }
+    function showScene(p) { if (hiddenRun()) { waiting = p; markSceneKind(p.kind); return null; } waiting = null; sceneBox.hidden = false; sceneHead.hidden = false; sceneBox.innerHTML = ""; var inst = sceneInstance = P3.renderScene(sceneBox, p, ctx); if (!inst) hideScene(); else markSceneKind(p.kind); return inst; }
     // Típusgombok a „Működés közben” rajzhoz: térkép nélkül is váltható az erőműtípus. Típusonként a legnagyobb mért (különben névleges)
     // teljesítményű erőmű jelenik meg, amelyhez van séma.
-    var sceneTypes = host.querySelector("#pvSceneTypes"), sceneKind = null;
+    var sceneTypes = part("#pvSceneTypes"), sceneKind = null;
     var SCENE_BTN = { nuclear: ["Atomerőmű", "Nuclear"], gas: ["Gáz", "Gas"], coal: ["Szén", "Coal"], solar: ["Naperőmű", "Solar"], wind: ["Szélerőmű", "Wind"],
       bio: ["Biomassza", "Biomass"], hydro: ["Vízerőmű", "Hydro"], storage: ["Tároló", "Storage"], other: ["Geotermikus", "Geothermal"] };
     function sceneKinds() { return doc.kinds.filter(function (k) { return plants.some(function (q) { return q.kind === k.k && P3.sceneFor(q, root.GFPlantScenes); }); }); }
@@ -634,7 +639,7 @@
     });
     // Alapnézet: kijelölés nélkül is mindig látszik egy működő séma (a paksi atomerőmű), hogy az animáció ne rejtőzzön el.
     function showFeatured() { var p = byId[selected] || byId[FEATURED] || plants.filter(function (q) { return P3.sceneFor(q, root.GFPlantScenes); })[0]; if (p) showScene(p); else hideScene(); }
-    side.addEventListener("click", function (e) { if (e.target.closest(".pv-toscene")) sceneBox.scrollIntoView({ block: "start", behavior: "smooth" }); });
+    side.addEventListener("click", function (e) { if (!e.target.closest(".pv-toscene")) return; if (run && root.GFSpa) root.GFSpa.reveal(sceneBox); (run ? sceneHead : sceneBox).scrollIntoView({ block: "start", behavior: "smooth" }); });
 
     function select(id, zoom, keepView) {
       if (!byId[id]) return;

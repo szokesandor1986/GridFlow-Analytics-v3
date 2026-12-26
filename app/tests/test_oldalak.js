@@ -48,7 +48,9 @@ console.log("[menü]");
 fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => f[0] !== "_").forEach(f => {
   const m = /<nav class="mainnav" id="gf-menu"[^>]*><ul>(.*?)<\/ul><\/nav>/.exec(fs.readFileSync(path.join(ROOT, f), "utf8"));
   ok(m && m[1] === GF.menuHTML(f, ""), f + ": a kész oldal menüje azonos a gf.js menüjével");
-  ok(m && (m[1].match(/aria-current="page"/g) || []).length === 1, f + ": pontosan egy pont az aktuális oldal");
+  // a technológiaoldalnak nincs menüpontja: ott az Erőművek a kijelölt szülő, és egyik pont sem az aktuális oldal
+  const own = f === "technologia.html"; ok(m && (m[1].match(/aria-current="page"/g) || []).length === (own ? 0 : 1), f + ": pontosan egy pont az aktuális oldal");
+  if (own) ok(m && /href="eromuvek\.html" aria-current="true"/.test(m[1]) && (m[1].match(/aria-current/g) || []).length === 1, f + ": az Erőművek pont van kijelölve");
 });
 ok(/href="\.\.\/piac\.html"/.test(GF.menuHTML("elemzesek.html", "../")), "alkönyvtárból a menü a gyökérre mutat");
 ok(/href="orszagok\.html" aria-current="true"/.test(GF.menuHTML("magyarorszag.html", "")), "az almenü oldala a szülőt is jelöli");

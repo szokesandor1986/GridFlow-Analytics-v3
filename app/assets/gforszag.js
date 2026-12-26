@@ -70,21 +70,7 @@
   }
   /** Tengely: 3–5 osztás, kerek számokkal. */
   function scale(max) { const raw = Math.max(max, 1) / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map((x) => x * p).find((x) => max / x <= 4.6) || 10 * p; return { step, top: Math.ceil(max / step - 1e-9) * step || step }; }
-  /** Az ország kerete a térképen: árzónánként a legnagyobb darab és a közeli szigetek; a távoli szigetek (Kanári-szigetek, Azori-szigetek) nem kicsinyítik le. */
-  function frame(shapes, ratio) {
-    const join = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])], area = (b) => (b[2] - b[0]) * (b[3] - b[1]);
-    const box = shapes.map((d) => {
-      const rings = d.split("M").filter(Boolean).map((r) => {
-        const rel = /[a-z]/.test(r.replace(/z/gi, "")), b = [Infinity, Infinity, -Infinity, -Infinity]; let x = 0, y = 0;
-        (r.match(/-?\d+\.?\d*/g) || []).map(Number).forEach((n, k, a) => { if (k % 2) return; if (rel && k) { x += n; y += a[k + 1]; } else { x = n; y = a[k + 1]; } b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }); return b; });
-      const main = rings.reduce((a, b) => (area(b) > area(a) ? b : a)), far = 0.45 * Math.max(main[2] - main[0], main[3] - main[1]);
-      return rings.filter((b) => b[0] > main[0] - far && b[1] > main[1] - far && b[2] < main[2] + far && b[3] < main[3] + far).reduce(join, main);
-    }).reduce(join);
-    let W = box[2] - box[0], H = box[3] - box[1]; const pad = 0.07 * Math.max(W, H); let x = box[0] - pad, y = box[1] - pad; W += 2 * pad; H += 2 * pad;
-    if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
-    return [x / 10, y / 10, W / 10, H / 10];
-  }
-  const api = { DEFAULT, FUELS, known, hour, view, borders, bands, scale, frame };
+  const api = { DEFAULT, FUELS, known, hour, view, borders, bands, scale };
 
   // ================================================================ felület
   const NAME = { gen: ["Termelés", "Generation"], import: ["Nettó import (számított)", "Net import (calculated)"], load: ["Fogyasztás", "Demand"], export: ["Nettó export (számított)", "Net export (calculated)"], own: ["Szivattyúzás és önfogyasztás", "Pumping and own use"] };
@@ -218,7 +204,7 @@
       const list = plantsOf(st.z), run = list.filter((p) => p.s !== "offline"); h.textContent = t((c !== st.z ? nm(c) + " erőművei" : "Erőművek") + " 100 MW-tól: " + list.length + " telephely", "Power plants of 100 MW or more" + (c !== st.z ? " in " + nm(c) : "") + ": " + list.length + (list.length === 1 ? " site" : " sites"));
       $("cxPlants").classList.toggle("none", !list.length);
       if (!list.length) { box.innerHTML = '<p class="cx-none">' + t("Az erőműlistában ebből az országból nincs 100 MW-os vagy nagyobb erőmű.", "The plant list has no plant of 100 MW or more in this country.") + "</p>"; top.innerHTML = ""; return; }
-      const own = parts(c).filter((z) => M.shapes[z]), W = box.clientWidth || 560, H = box.clientHeight || 400, vb = frame(own.map((z) => M.shapes[z]), W / H), k = vb[2] / W, mx = list[0].mw, r = (p) => Math.max(2.6 * k, (W < 420 ? 13 : 17) * k * Math.sqrt(p.mw / Math.max(mx, 1000)));
+      const own = parts(c).filter((z) => M.shapes[z]), W = box.clientWidth || 560, H = box.clientHeight || 400, vb = EU.frame(own.map((z) => M.shapes[z]), W / H), k = vb[2] / W, mx = list[0].mw, r = (p) => Math.max(2.6 * k, (W < 420 ? 13 : 17) * k * Math.sqrt(p.mw / Math.max(mx, 1000)));
       const shape = (z, cls) => '<path class="eu-z' + cls + '" d="' + (M.shapes[z] || M.ctx[z]) + '"/>';
       box.innerHTML = '<svg viewBox="' + vb.map((x) => x.toFixed(2)).join(" ") + '" role="img" aria-label="' + esc(nm(c) + t(" erőművei a térképen; a tíz legnagyobb a táblázatban is olvasható.", " power plants on the map; the ten largest are also listed in the table.")) + '"><g transform="scale(.1)">' + Object.keys(M.ctx).map((z) => shape(z, "")).join("") + Object.keys(M.shapes).map((z) => shape(z, own.indexOf(z) >= 0 ? " own" : "")).join("") + "</g>" +
         list.map((p, i) => '<circle data-i="' + i + '" cx="' + p.at[0].toFixed(2) + '" cy="' + p.at[1].toFixed(2) + '" r="' + r(p).toFixed(2) + '" style="fill:' + (p.g === "storage" ? "var(--ink2)" : "var(--f-" + p.g + ")") + '"' + (p.s === "offline" ? ' class="off"' : "") + "/>").join("") + '</svg><div class="eu-tip"></div>';

@@ -85,13 +85,13 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)[:160]))
-    page.goto(BASE + "/eromuvek.html?demo&lang=hu")
-    page.wait_for_selector(".gf-engineering .gf-eng-types", state="attached")
+    page.goto(BASE + "/technologia.html?t=ccgt&demo&lang=hu")
+    page.wait_for_selector("#tcNav .gf-eng-types")
     for tech, cls, rotors in (("nuclear", "gfiso-pwr", 22), ("hydro", "gfiso-hydro", 1)):
         got = page.evaluate("""([g,cls])=>{const h=document.createElement('div');document.body.append(h);window[g].mount(h,{animated:true});const w=h.querySelector('.'+cls);
           const r=[w.querySelectorAll('[data-iso-rotor]').length,w.querySelectorAll('[data-iso-part][role=button]').length];h.remove();return r}""", ["GFIsoPWR" if tech == "nuclear" else "GFIsoHydro", cls])
         check(got[0] == rotors and got[1] >= 8, "%s: a készletből rajzolt nézet a valódi oldalon is megjelenik (%s)" % (tech, got))
-    check(not errors, "az Erőművek oldalon nincs JS-hiba (%s)" % errors[:2])
+    check(not errors, "a technológiaoldalon nincs JS-hiba (%s)" % errors[:2])
     browser.close()
 server.shutdown()
 print("MINDEN OK" if not bad else "%d hiba" % bad)

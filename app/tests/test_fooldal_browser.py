@@ -82,7 +82,7 @@ def views(c):
         page.locator("#euTech").scroll_into_view_if_needed()
         page.wait_for_selector("#euTech svg polygon, #euTech svg path", state="attached", timeout=8000)
         c.ok([a.split("?")[0] for a in page.eval_on_selector_all(".eu-go a", "a=>a.map(x=>x.getAttribute('href'))")] == ["magyarorszag.html", "eromuvek.html", "elemzesek.html"] or
-             "eromuvek.html" in page.get_attribute("#euTech", "href"), tag + ": három továbbvezető kártya, a nap technológiájának rajzával")
+             "technologia.html?t=" in page.get_attribute("#euTech", "href"), tag + ": három továbbvezető kártya, a nap technológiájának rajzával")
         text = page.locator("main").inner_text()
         c.ok(not re.search(r"\b(NaN|undefined|null)\b", text), tag + ": nincs NaN, undefined vagy null a szövegben")
         if lang == "en":

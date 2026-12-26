@@ -1,0 +1,60 @@
+// Technológiák (E13, gftech.js): a kiírt jellemző számok egyeznek a végigvezetett animációk számítóival és a leírt forrással (docs/40);
+// a szűrő és az összegzés az erőműlista minden tételét számba veszi; a „mennyit termel most” a hiányt hiányként adja, nem nullaként.
+// Futtatás: node tests/test_gftech.js
+const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "..");
+let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log("  HIBA " + m); } };
+const T = require("../assets/gftech.js"), read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
+const EU = read("plants-eu.json"), HU = read("plants3.json"), types = Object.keys(EU.types);
+
+console.log("[leírások]");
+ok(T.TECHS.length === 7 && T.TECHS.map((x) => x.id).join() === "nuclear,ccgt,hydro,wind,solar,battery,sub", "hét technológia, a rajzokkal azonos kóddal");
+for (const x of T.TECHS) {
+  const both = [x.t, x.s, x.q, x.lead, ...x.pro, ...x.con, ...x.nums.flatMap((k) => [k[0], k[3]])];
+  ok(both.every((p) => Array.isArray(p) && p.length === 2 && p[0] && p[1]), x.id + ": minden szöveg magyarul és angolul");
+  ok(new Set(both.map((p) => p[0])).size > both.length * 0.8 && x.nums.length === 3 && x.pro.length === 3 && x.con.length === 3, x.id + ": három szám, három előny, három korlát");
+  ok(x.nums.every((k) => T.SRC[k[4]] && T.SRC[k[4]][0] && T.SRC[k[4]][1]), x.id + ": minden számnak van forrása");
+  ok(!both.some((p) => /(^|[^a-záéíóöőúüű])(áram|áramot|árammal)(?![a-záéíóöőúüű])/i.test(p[0]) && x.id !== "sub"), x.id + ": „villamos energia”, nem „áram”");
+  ok(x.files.every((f) => fs.existsSync(path.join(ROOT, "assets", f))), x.id + ": a rajz fájlja létezik");
+}
+["gfiso-core.js", "gfiso-motion.js", "gfiso-kit.js"].forEach((f) => { try { require("../assets/" + f); } catch (e) { ok(false, f + ": " + e.message); } });
+for (const x of T.TECHS) {
+  x.files.forEach((f) => require("../assets/" + f)); const G = require("../assets/" + x.files[x.files.length - 1]);
+  const parts = G.parts, svg = G.scene(true);
+  ok(parts.some((p) => p[0] === x.core) && svg.includes('data-iso-part="' + x.core + '"'), x.id + ": a kiemelt berendezés (" + x.core + ") a rajz része: " + (parts.find((p) => p[0] === x.core) || [])[1]);
+}
+
+console.log("[a számok és az animációk számítói]");
+globalThis.GFTour = undefined; const Tour = require("../assets/gftour.js");
+["hydro", "ccgt", "nuclear", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
+const doc = fs.readFileSync(path.join(ROOT, "docs/40-technologia-adatok.md"), "utf8"), val = (id, i) => [].concat(T.byId(id).nums[i][1])[0];
+ok(Math.round(1485 * 0.34) === +val("nuclear", 0) && val("nuclear", 1) === "34", "atomerőmű: 1485 MW hő × 34 % = 505 MW");
+ok((1000 * 9.81 * 110 * 9 * 0.9 / 1e6).toFixed(1).replace(".", ",") === val("hydro", 0), "vízerőmű: ρ·g·Q·H·η = 8,7 MW");
+{ const P = 40 * 0.95, L = 0.025 + 0.15; ok((100 * P / (P + L)).toFixed(1).replace(".", ",") === val("sub", 1), "transzformátor: 38 MW / (38 MW + 0,175 MW) = 99,5 %"); }
+for (const [f, re] of [["gftour-nuclear.js", /1485/], ["gftour-hydro.js", /110/], ["gftour-battery.js", /20/]]) ok(re.test(fs.readFileSync(path.join(ROOT, "assets", f), "utf8")), f + ": a példagép adata a kódban");
+for (const x of T.TECHS) for (const k of x.nums) { const v = Array.isArray(k[1]) ? k[1][0] : k[1]; ok(doc.includes(v), x.id + ": a „" + v + "” levezetése a docs/40-ben"); }
+
+console.log("[az erőműlista és a szűrő]");
+const project = (lat, lon) => [lon, lat], all = T.join(EU, HU, project), ts = new Set(T.GROUPS.flatMap((g) => g[2]));
+const huAll = HU.plants.filter((p) => p.mw > 0), euAll = EU.plants.filter((p) => p.lat != null); ok(EU.plants.length - euAll.length <= 10 && all.length === euAll.length + huAll.length && huAll.length > 100, "minden ismert helyű európai és minden magyar erőmű benne van (" + all.length + ")");
+const lost = types.filter((t) => !ts.has(t) && EU.plants.some((p) => p.t === t)); ok(!lost.length && [...ts].every((t) => types.includes(t)), "minden előforduló típuskód beletartozik egy szűrőcsoportba: " + lost);
+ok(T.GROUPS.reduce((s, g) => s + T.pick(all, { g: g[0] }).length, 0) === all.length, "a csoportok összege a teljes lista, átfedés nélkül");
+ok(all.every((p) => p.mw > 0 && p.at.every(isFinite) && p.c && p.n && Array.isArray(p.type) && "nfr".includes(p.k)), "minden tételnek van neve, országa, típusa, helye és pozitív teljesítménye");
+ok(all.every((p, i) => !i || all[i - 1].mw >= p.mw), "nagyság szerint csökkenő");
+ok(!all.some((p) => p.c === "HU" && EU.plants.some((q) => q.id === p.id)), "magyar erőmű csak egyszer szerepel");
+const nuc = T.pick(all, { t: "nuclear" }); ok(nuc.length === EU.plants.filter((p) => p.t === "nuclear").length + 1 && nuc.some((p) => p.id === "paks"), "atomerőmű: az európai lista és Paks");
+ok(T.pick(all, { c: "FR", t: "nuclear" }).every((p) => p.c === "FR") && T.pick(all, { min: 1000 }).every((p) => p.mw >= 1000), "ország és legkisebb teljesítmény szerint");
+ok(T.pick(all, { q: "beLCHATOW" }).some((p) => /Bełchatów/.test(p.n)) || T.pick(all, { q: "gravelines" }).length === 1, "névkeresés ékezet és kis-nagybetű nélkül");
+ok(Math.abs(T.sum(nuc) - nuc.reduce((s, p) => s + p.mw, 0)) < 1e-6, "összeg");
+ok(!all.some((p) => /kakh/i.test(p.n)), "a 2023-ban elpusztult kahovkai vízerőmű nincs a listában");
+ok(T.huType({ kind: "gas", name: "Gönyűi Kombinált Ciklusú Erőmű", units: [] }) === "ccgt" || all.some((p) => p.c === "HU" && p.t === "ccgt" && /Gönyű/.test(p.n)), "Gönyű kombinált ciklusú");
+ok(all.filter((p) => p.c === "HU" && p.t === "ccgt").length <= 4, "magyar gázerőmű csak igazolt esetben kombinált ciklusú");
+
+console.log("[mennyit termel most]");
+const E = require("../assets/gfeuropa.js"), m = E.model(read("demo-countries.json"), read("demo-europe.json"), read("demo-engineer.json")), i = m.now;
+ok(i >= 0, "van közös óra a mintaadatban");
+for (const x of T.TECHS.filter((q) => q.now)) {
+  const r = T.now(E, m, x.now, i); ok(r.rows.every((o, k) => o.mw > 0 && (!k || r.rows[k - 1].mw >= o.mw)), x.id + ": csak pozitív érték, csökkenő sorrendben");
+  ok(!r.rows.some((o) => r.none.includes(o.z)) && !r.zero.some((z) => r.none.includes(z)), x.id + ": a hiányzó ország nem szerepel sem értékként, sem nullaként");
+}
+ok(T.TECHS.filter((x) => !x.now).every((x) => x.id === "sub" || x.nowNote), "ahol nincs adat (tároló), ott szöveg mondja meg");
+console.log(n + " ellenőrzés, " + bad + " hiba"); process.exit(bad ? 1 : 0);

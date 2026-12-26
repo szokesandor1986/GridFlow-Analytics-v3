@@ -147,6 +147,7 @@ browser   tests/test_fooldal_browser.py   # élő Európa-térkép, rétegek, vi
 browser   tests/test_orszag_browser.py   # országoldal: energiaút, hiányos országok, országváltás (E10)
 browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrző lista (docs/38), fülek, régi hivatkozások, elrendezés (E11)
 browser   tests/test_piac_browser.py           # Piac és Stabilitás oldal: ellenőrző lista (docs/39), modulon belüli fülek, árnaptár, régi hivatkozások, elrendezés (E12)
+browser   tests/test_eromuvek_browser.py     # Erőművek: szűrő, térkép, kameraút (L3), katalógus; technológiaoldal (E13)
 browser   tests/test_coverage_browser.py   # lefedettségi táblázat: feliratok, nyitás, szűrő, nyelv (E07)
 browser   tests/test_menu_browser.py   # 320–1440 px között mindig van menü vagy menügomb (E00)
 browser   tests/test_flex_browser.py
@@ -169,4 +170,5 @@ ci-yaml   tests/browser_gfshare.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_forgotomeg_grafikak.py   # CI job: engineering-browser (matrix)
 
 # --- excluded (csak indokkal kerülhet ide teszt; kézzel futtatható: python -I <fájl>)
+offline   tests/test_gftech.js   # technológiai adatok, szűrő, erőműlista (E13)
 offline   tests/test_css_braces.py

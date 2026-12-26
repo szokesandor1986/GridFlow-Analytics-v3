@@ -15,6 +15,12 @@
     redditSubmit: "https://www.reddit.com/submit?"
   };
   var SRC = {
+    eromuterkep: ["powerplantmatching (CC BY 4.0), © OpenStreetMap-közreműködők", "powerplantmatching (CC BY 4.0), © OpenStreetMap contributors"],
+    hol: ["powerplantmatching (CC BY 4.0), © OpenStreetMap-közreműködők", "powerplantmatching (CC BY 4.0), © OpenStreetMap contributors"],
+    termeles: ["ENTSO-E Transparency Platform", "ENTSO-E Transparency Platform"],
+    katalogus: ["EuroPhase, elvi rajzok; powerplantmatching (CC BY 4.0)", "EuroPhase, conceptual drawings; powerplantmatching (CC BY 4.0)"],
+    engHead: ["EuroPhase, szemléltető példagép", "EuroPhase, illustrative example machine"],
+    elonyok: ["EuroPhase", "EuroPhase"],
     most: ["ENTSO-E Transparency Platform, HUPX, Open-Meteo", "ENTSO-E Transparency Platform, HUPX, Open-Meteo"],
     halozat: ["ENTSO-E Transparency Platform; térkép: ENTSO-E, © OpenStreetMap-közreműködők (ODbL)", "ENTSO-E Transparency Platform; map: ENTSO-E, © OpenStreetMap contributors (ODbL)"],
     eromuvek: ["ENTSO-E Transparency Platform, Global Power Plant Database, © OpenStreetMap-közreműködők", "ENTSO-E Transparency Platform, Global Power Plant Database, © OpenStreetMap contributors"],

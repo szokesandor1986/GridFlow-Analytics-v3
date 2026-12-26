@@ -29,6 +29,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E10 Országoldal | kész, a gyűjtőágban | [#94](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/94) |
 | E11 Magyarország oldal | kész, a gyűjtőágban | [#95](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/95) |
 | E12 Piac és Stabilitás | kész, a gyűjtőágban | [#96](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/96) |
+| E13 Erőművek | kész, a gyűjtőágban | [#97](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/97) |
 
 ## Visszaállás
 
@@ -283,3 +284,24 @@ lista, amelyet teszt jár végig; (5) a hosszkorlát alóli kivétel törlése.
 - **Mérve** (demó adat): Piac 18,7 helyett 4,6, telefonon 5,7 képernyő; Stabilitás 13,9 helyett 5,6, telefonon 10,1 (határ: 8 és 16). A két kivétel törölve a `test_oldalak_browser.py` listájáról.
 - **Tesztek:** a füles oldalak közös ellenőrzése külön segédfájlba került (`tests/fules_oldal.py`), a Magyarország oldal tesztje is ezt használja. A régi tesztek a látogató
   útján nyitják meg a füleket, és ugyanazt nézik, mint eddig.
+
+### E13 – Erőművek (2026-12-26)
+
+**Terv:** (1) közös adatréteg a két erőműlistából, tiszta függvényekkel és teszttel; (2) vászonra rajzolt térkép, mert kb. 2000 pont SVG-ben telefonon akadozna;
+(3) szűrő, lista és egy erőmű adatai a térkép mellett; (4) kameraút (L3) Európától a berendezésig, a meglévő térhatású rajzokkal; (5) technológiai katalógus
+és egy közös technológiaoldal; (6) a magyar rész fülekre; (7) a jellemző számok forrása és levezetése külön fájlban.
+
+- **Térkép:** 1926 erőmű (1815 európai 100 MW-tól és mind a 111 ismert teljesítményű magyar), kilenc csoport és altípusok szerint szűrhető, kereshető név, ország és
+  legkisebb teljesítmény szerint. Mozgatható egérrel, két ujjal és billentyűzettel. Aki nem a térképet használja, ugyanezt a listából éri el.
+- **Kameraút (L3):** Európa, ország, erőmű, berendezés. A pontból egy kör nyílik, benne a típus térhatású, mozgó rajza, majd a kép a fő berendezésre közelít. Megállítható, léptethető,
+  Escape-pel elhagyható; csökkentett mozgásnál magától nem indul. A felirat kimondja, hogy a rajz szemléltető példagép, nem a kiválasztott erőmű.
+- **Technológiaoldal:** `technologia.html?t=nuclear` és hat társa egy sablonból: mozgó rajz, három jellemző szám, végigvezetett animáció, hol van Európában, mennyit termel most,
+  előnyök és korlátok, források. A Műszaki rajzok fejezet ide költözött, a régi hivatkozás ide visz. A menüben nincs külön pontja, ott az Erőművek a kijelölt.
+- **Jellemző számok:** [40-technologia-adatok.md](40-technologia-adatok.md). Forrás: a dán energiaügynökség technológiai katalógusa, az amerikai EIA-860 kimutatás és a saját példagépek.
+- **Kész, ha:** kb. 2000 ponttal is folyamatos a mozgatás mobilon. Mérve négyszeresen lassított processzorral: egy kép kirajzolása 6 ms (60 kép/mp-hez 16,7 ms fér bele). A teszt figyeli.
+- **Hiányzó adat:** a tárolók termelésére nincs országonkénti adat, az oldal ezt kiírja; amelyik ország nem közöl forrásonkénti termelést, névvel szerepel, nem nullával. Öt erőmű helye ismeretlen,
+  ezek nincsenek a térképen, a lap ezt is kimondja.
+- **Talált hiba:** a kahovkai vízerőmű (Ukrajna, 343 MW) még működőként szerepelt a listában, pedig 2023. június 6-án elpusztult. Forrással kikerült.
+- **Mérve** (demó adat): Erőművek asztali gépen 5,3, telefonon 9,9 képernyő (határ: 6 és 12); a technológiaoldalak 2,6–3,9, telefonon legfeljebb 6,3. A hosszkorlát alól több oldal nem kap kivételt.
+- **Tesztek:** `test_gftech.js` (95 ellenőrzés), `test_eromuvek_browser.py` (189 ellenőrzés). A műszaki rajzok régi tesztjei az új helyen ugyanazt nézik.
+- **Marad:** 14 típusnak (például tározós és szivattyús vízerőmű, tengeri szél, szén) még nincs rajza; ez az E16 dolga. A katalógus kimondja.
