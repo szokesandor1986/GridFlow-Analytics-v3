@@ -1,0 +1,47 @@
+// Tengeri szélerőmű (E17): a példagép (gftour-offshore.js) a nyilvános IEA 15 MW-os referencia-turbina közölt táblázatával és platformadataival összevetve, a kábelek független számítása, és a két változat térhatású rajza (gfiso-offshore.js).
+// A táblázat forrása: IEAWindTask37/IEA-15-240-RWT, IEA-15-240-RWT_tabular.xlsx, „Rotor Performance” lap (Apache 2.0): [szél m/s, villamos teljesítmény MW, tolóerő MN, fordulat 1/min].
+// Futtatás: node tests/test_gfoffshore.js
+"use strict";
+let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log("  HIBA " + m); } }, near = (a, b, e, m) => ok(Math.abs(a - b) <= e, m + " (" + a + " helyett " + b + ")");
+globalThis.GFI18n = { language: "hu" };
+globalThis.GF = { esc: String, numberFormatter: (o) => ({ format: (v) => new Intl.NumberFormat("hu-HU", o).format(v) }) };
+require("../assets/gftour.js"); require("../assets/gftour-offshore.js"); const T = globalThis.GFTour, F = T.offshorePhysics, C = T.OFFSHORE;
+const PUB = [[3,0.043,0.202,5],[3.55,0.292,0.276,5],[4.068,0.607,0.361,5],[4.554,0.98,0.454,5],[5.006,1.401,0.551,5],[5.424,1.858,0.648,5],[5.807,2.338,0.743,5],[6.153,2.825,0.834,5],[6.462,3.304,0.918,5],[6.733,3.761,0.995,5],[6.965,4.18,1.063,5],[7.159,4.541,1.118,5.1],[7.313,4.841,1.166,5.21],[7.427,5.071,1.203,5.29],[7.501,5.224,1.227,5.34],[7.535,5.294,1.238,5.37],[7.541,5.309,1.24,5.37],[7.588,5.409,1.256,5.4],[7.676,5.598,1.285,5.47],[7.803,5.881,1.328,5.56],[7.97,6.267,1.385,5.68],[8.177,6.767,1.458,5.82],[8.422,7.395,1.547,6],[8.706,8.168,1.653,6.2],[9.027,9.106,1.777,6.43],[9.386,10.234,1.921,6.68],[9.78,11.579,2.086,6.97],[10.21,13.173,2.273,7.27],[10.659,15,2.457,7.52],[10.673,15,2.381,7.52],[11.17,15,1.958,7.52],[11.699,15,1.77,7.52],[12.259,15,1.632,7.52],[12.848,15,1.52,7.52],[13.465,15,1.424,7.52],[14.109,15,1.342,7.52],[14.778,15,1.269,7.52],[15.471,15,1.204,7.52],[16.185,15,1.146,7.52],[16.921,15,1.094,7.52],[17.674,15,1.047,7.52],[18.445,15,1.004,7.52],[19.231,15,0.965,7.52],[20.03,15,0.93,7.52],[20.841,15,0.897,7.52],[21.661,15,0.868,7.52],[22.489,15,0.841,7.52],[23.323,15,0.817,7.52],[24.16,15,0.794,7.52],[25,15,0.774,7.52]];
+
+console.log("[a példagép a közölt táblázathoz képest]");
+for (const [v, P, Th, rpm] of PUB.slice(0, -1)) { const p = F(v, "fix"); near(p.P, P, 0.02 + 0.015 * P, v + " m/s: villamos teljesítmény"); near(p.Th, Th, v > 10.6 && v < 10.7 ? 0.1 : 0.02 * Th + 0.005, v + " m/s: tolóerő"); near(p.rpm, rpm, 0.06, v + " m/s: fordulat"); }
+ok(F(2.9, "fix").off && !F(3, "fix").off && !F(24.9, "fix").off && F(25, "fix").off, "3 m/s-tól termel, 25 m/s-nál leáll"); for (const v of [0, 2.9, 25, 30]) for (const k of ["fix", "flo"]) { const p = F(v, k); ok(p.P === 0 && p.Th === 0 && p.rpm === 0 && p.I66 === 0 && p.tilt === 0, k + " " + v + " m/s: áll"); }
+{ let best = 0, at = 0; for (let v = 3; v < 25; v += 0.05) { const t = F(v, "fix").Th; if (t > best) { best = t; at = v; } } near(at, 10.66, 0.1, "a legnagyobb tolóerő a névleges szélnél van, nem viharban"); ok(F(24, "fix").Th < 0.35 * best, "24 m/s-nál a tolóerő a legnagyobbnak a harmada alatt"); }
+
+console.log("[független számítás]");
+ok(T.windPower(236, 10, 0.45).toFixed(1) === "12.1", "a koncepció 10. fejezetének számpéldája: 236 m, 10 m/s, 45 % → 12,1 MW"); near(F(10, "fix").P, T.windPower(241.35, 10, 0.4417), 0.08, "a példagép 10 m/s-nál a saját méretével és közölt teljesítménytényezőjével");
+{ const A = Math.PI * 241.35 ** 2 / 4; near(C.A, A, 5, "súrolt kör"); near(F(9, "fix").avail, 0.5 * 1.225 * A * 729 / 1e6, 0.01, "a szél teljesítménye a rotorkörön"); near(F(9, "fix").P / F(9, "fix").avail, 0.442, 0.004, "a közölt teljesítménytényező (villamos)"); ok(F(9, "fix").P / F(9, "fix").avail < 0.593, "a Betz-határ alatt");
+  near(15e3 / 7.5176 / 60, C.KREV, 0.05, "egy fordulat energiája névlegesen, kWh"); near(F(12, "fix").tip, 95, 0.2, "a lapátcsúcs legfeljebb 95 m/s");
+  near(F(12, "fix").I66, 15e6 / (Math.sqrt(3) * 66e3), 0.1, "egy gép árama 66 kV-on"); near(F(12, "fix").I220, 20 * 15e6 / (Math.sqrt(3) * 220e3), 0.5, "húsz gép árama 220 kV-on"); ok(F(12, "fix").I220 < F(12, "fix").I66 * 20 / 3, "a feszültségemelés harmadára csökkenti az áramot");
+  near(C.IC, 2 * Math.PI * 50 * 0.18e-6 * 220e3 / Math.sqrt(3) * 60, 0.5, "60 km-es 220 kV-os kábel töltőárama"); near(C.QC, 2 * Math.PI * 50 * 0.18e-6 * 220e3 ** 2 * 60 / 1e6, 0.5, "ugyanez meddő teljesítményben, Mvar"); near(C.FLH / 8760, 0.5, 0.01, "4400 óra: a teljes év fele"); }
+
+console.log("[az úszó gép billenése a közölt platformadatokból]");
+{ // felhajtóerő és vízvonal (.hst, 5–5 elem), a tömegek súlypontja (ElastoDyn), a láncok függőleges előfeszítése; a merevség ellenőrzése a közölt 0,213 rad/s lengési körfrekvenciával (ROSCO, ptfm_freq)
+  const g = 9.80665, rho = 1025, H = [0, .1114034, .2228069, .3342103, .4456137, .5570171, .6684206, .779824, .8912274, 1], M = [23006.42, 20389.27, 17746.01, 15062.8, 12342.41, 9633.1, 7026.97, 4645.48, 2596.09, 1715.03], L = 144.386 - 15; let m = 0, mz = 0, mzz = 0;
+  for (let i = 0; i < 9; i++) for (let k = 0; k < 100; k++) { const f = (k + .5) / 100, z = 15 + L * (H[i] + f * (H[i + 1] - H[i])), d = (M[i] + f * (M[i + 1] - M[i])) * L * (H[i + 1] - H[i]) / 100; m += d; mz += d * z; mzz += d * z * z; }
+  const R = [[69131 + 3 * 67921, 150, -12.031], [644857, 148.701, -5.125], [28249, 144.386, 0]]; let r = 0, rz = 0, rx = 0, rzz = 0; for (const [a, z, x] of R) { r += a; rz += a * z; rx += a * x; rzz += a * z * z; }
+  const K = 2.182166e5 * rho * g - g * (1.7838e7 * -14.4 + mz + rz) + (20206.35 * rho - 1.7838e7 - m - r) * g * 14, I = 1.2507e10 + 1.7838e7 * 14.4 ** 2 + mzz + rzz + 1.227e7 * rho, w = Math.sqrt(K / I);
+  near(w, 0.213, 0.004, "a számolt merevség visszaadja a közölt lengési körfrekvenciát"); near(C.K / 1e9, K / 1e9, 0.03, "a jelenet merevsége ugyanez"); near(C.TPER, 2 * Math.PI / w, 0.6, "a saját lengésidő");
+  const cap = 0.8 * 2.4572; for (const v of [6, 9, 10.66, 11.17, 14]) { const p = F(v, "flo"); near(p.Th, Math.min(F(v, "fix").Th, cap), 0.03, v + " m/s: a csúcserő levágva"); near(p.tilt, (p.Th * 1e6 * 164 + rx * g) / K * 180 / Math.PI, 0.1, v + " m/s: dőlés"); }
+  let mx = 0; for (let v = 3; v < 25; v += 0.1) mx = Math.max(mx, F(v, "flo").tilt); ok(mx > 5 && mx < 6.5, "a legnagyobb tartós dőlés 5–6,5° (" + mx.toFixed(2) + ")"); }
+for (let v = 3; v < 25; v += 0.25) { const a = F(v, "fix"), b = F(v, "flo"); ok(b.P <= a.P + 1e-9 && b.P > 0.85 * a.P, v + " m/s: a levágás legfeljebb 15 % teljesítménybe kerül"); ok(a.tilt === 0 && b.tilt >= 0, v + " m/s: csak az úszó dől"); }
+near(F(9, "flo").P, F(9, "fix").P, 1e-9, "a levágás alatt a két gép ugyanannyit termel"); near(F(12.5, "flo").P, 15, 1e-9, "a névleges szél fölött az úszó is eléri a 15 MW-ot"); ok(F(10.66, "flo").P < F(10.66, "fix").P, "a névleges szélnél az úszó kevesebbet termel");
+
+console.log("[jelenet]");
+const S = T.scenes.offshore; ok(S.variants.map((x) => x.id).join() === "fix,flo" && S.param.min === 0 && S.param.max === 30, "két változat, a csúszka a szél"); ok(S.param.fmt(30).split(" ")[0] === "30" && S.param.fmt(10.5).startsWith("10,5"), "a csúszka kiírása");
+for (const lang of ["hu", "en"]) { globalThis.GFI18n.language = lang; for (const variant of ["fix", "flo"]) { const st = S.steps({ v: 10, variant, i: 0 }), all = st.map((x) => x.title + x.text + x.calc).join(" "), tag = lang + " " + variant;
+  ok(st.length === 8 && new Set(st.map((x) => x.title)).size === 8 && st.every((x) => S.cam[x.cam]) && new Set(st.map((x) => x.cam)).size >= 6, tag + ": nyolc egyedi lépés, élő kamerával"); ok(st.every((x) => x.on.every((k) => S.svg().includes('data-p="' + k + '"'))), tag + ": a kiemelt részek a rajzon vannak");
+  ok(!/NaN|undefined|Infinity/.test(all + S.svg() + S.insets.map((i) => i.html({ v: 10, variant })).join("")), tag + ": nincs hibás érték"); if (lang === "en") ok(!/[áéíóöőúüű]/i.test(all.replace(/<[^>]+>/g, "") + S.src()), tag + ": nincs magyar maradék");
+  ok((/lánc|chain/i.test(all) && /dől|tilt/i.test(all)) === (variant === "flo"), tag + ": lánc és billenés csak az úszónál"); ok((/monopile/i.test(all) && /10 m/.test(all)) === (variant === "fix"), tag + ": cölöp csak a rögzítettnél"); } }
+globalThis.GFI18n.language = "hu"; ok(/nem egy konkrét erőmű/i.test(S.src()) && /IEA/.test(S.src()), "a forrássor megnevezi a referencia-gépet, és kimondja, hogy ez példa"); for (const variant of ["fix", "flo"]) for (const v of [0, 30]) ok(S.steps({ v, variant })[4].calc.includes("áll"), variant + " " + v + " m/s: a lap is azt írja, hogy áll");
+
+console.log("[térhatású rajz]");
+const G = require("../assets/gfiso-offshore.js"), seen = {};
+for (const lang of ["hu", "en"]) { globalThis.GFI18n.language = lang; for (const set of ["fix", "flo"]) { const s = G.scene(true, { set }), P = set === "flo" ? G.partsFlo : G.parts, tag = lang + " " + set; ok(!/NaN|undefined|Infinity/.test(s), tag + ": érvényes koordináták"); ok(P.every((p) => s.includes('data-iso-part="' + p[0] + '"')), tag + ": minden megnevezett rész megvan"); ok(/data-iso-rotor/.test(s) && /gfiso-current/.test(s), tag + ": forgás és energiaáramlás"); seen[set] = s; } }
+ok(seen.fix !== seen.flo, "a két alap rajza különbözik"); ok(!/gfiso-current/.test(G.scene(false)), "álló rajzon nincs mozgó elem"); ok(G.partsFlo.length === G.parts.length && G.parts.concat(G.partsFlo).every((p) => p.slice(1).every((t) => t.length > 3 && !/\d/.test(t))), "a részek leírása mindkét nyelven megvan, számadat nélkül");
+console.log(n + " ellenőrzés, " + bad + " hiba"); process.exit(bad ? 1 : 0);

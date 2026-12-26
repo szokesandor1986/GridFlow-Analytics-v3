@@ -7,6 +7,7 @@
     ["hydro", "Vízerőmű", "Hydropower plant", "GFIsoHydro"],
     ["phs", "Szivattyús tározó", "Pumped-storage plant", "GFIsoPHS"],
     ["wind", "Szélerőmű", "Wind turbine", "GFIsoWind"],
+    ["offshore", "Tengeri szélerőmű", "Offshore wind turbine", "GFIsoOffshore"],
     ["solar", "Naperőmű", "Solar power plant", "GFIsoSolar"],
     ["sub", "Alállomás", "Substation", "GFIsoSubstation"],
     ["battery", "Akkumulátoros tároló", "Battery storage", "GFIsoBESS"],
@@ -14,7 +15,7 @@
   ];
   // Rövid gombfeliratok a típusváltó gombsorhoz (a hosszú név a rajz címe marad).
   const shortLabel = {
-    ccgt: ["Gázerőmű", "Gas plant"], nuclear: ["Atomerőmű", "Nuclear"], hydro: ["Vízerőmű", "Hydro"], phs: ["Szivattyús tározó", "Pumped storage"], wind: ["Szélerőmű", "Wind"],
+    ccgt: ["Gázerőmű", "Gas plant"], nuclear: ["Atomerőmű", "Nuclear"], hydro: ["Vízerőmű", "Hydro"], phs: ["Szivattyús tározó", "Pumped storage"], wind: ["Szélerőmű", "Wind"], offshore: ["Tengeri szél", "Offshore wind"],
     solar: ["Naperőmű", "Solar"], sub: ["Alállomás", "Substation"], battery: ["Tároló", "Storage"], caes: ["Sűrített levegő", "Compressed air"],
   };
   function mount(host) {
@@ -26,7 +27,7 @@
     const known = (id) => types.some((t) => t[0] === id), outer = host.dataset.types ? document.querySelector(host.dataset.types) : null;
     const asked = outer && new URLSearchParams(location.search).get("t");
     let selected = known(asked) ? asked : known(host.dataset.tech) ? host.dataset.tech : "ccgt", cleanup = null;
-    const TOUR = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", phs: "phs", wind: "wind", solar: "solar", sub: "substation", battery: "battery", caes: "caes" };
+    const TOUR = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", sub: "substation", battery: "battery", caes: "caes" };
     const hasScene = (id) => !!window.GFTour?.has?.(TOUR[id]);
     const tourStates = {};
     let view = ["schematic", "tour", "iso"].includes(host.dataset.view) ? host.dataset.view : "schematic";
@@ -36,13 +37,14 @@
       ["iso", "3D animáció", "3D animation"],
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
-    const defaults={ccgt:"2",nuclear:"1",hydro:"3",phs:"3",wind:"2",solar:"1",sub:"5",battery:"1",caes:"1"};
-    // Ahol két elrendezés vagy változat van: a választógombok, és az üzemmód, amelyhez csak az egyik elrendezés képes.
+    const defaults={ccgt:"2",nuclear:"1",hydro:"3",phs:"3",wind:"2",offshore:"4",solar:"1",sub:"5",battery:"1",caes:"1"};
+    // Ahol két elrendezés vagy változat van: a választógombok; mode: az üzemmódok (ha vannak); only: üzemmód, amelyre csak az egyik elrendezés képes.
     const CHOICE={
       phs:{set:["Gépelrendezés","Machine arrangement",[["rev","Reverzibilis gép","Reversible machine"],["tern","Háromgépes","Three-machine"]]],mode:[["turbine","Termel","Generating"],["pump","Szivattyúz","Pumping"]],only:{tern:["short","Mindkettő egyszerre","Both at once"]}},
       caes:{set:["Változat","Version",[["dia","Földgázzal","With natural gas"],["adi","Hőtárolóval","With heat store"]]],mode:[["run","Kisüt","Discharging"],["charge","Tölt","Charging"]]},
+      offshore:{set:["Alap","Foundation",[["fix","Rögzített","Fixed"],["flo","Úszó","Floating"]]]},
     };
-    const states=Object.fromEntries(types.map(([id])=>[id,{view:"spatial",part:defaults[id],animate:true,direction:"discharge",param:50,set:CHOICE[id]?.set[2][0][0],mode:CHOICE[id]?.mode[0][0]}]));
+    const states=Object.fromEntries(types.map(([id])=>[id,{view:"spatial",part:defaults[id],animate:true,direction:"discharge",param:50,set:CHOICE[id]?.set[2][0][0],mode:CHOICE[id]?.mode?.[0][0]}]));
     function render() {
       cleanup?.();cleanup=null;
       section.replaceChildren();
@@ -69,7 +71,10 @@
         };
         tg.append(b);
       }
-      if (outer) outer.replaceChildren(tg); else bar.append(tg);
+      if (outer) { // telefonon a gombsor oldalra görgethető: a kiválasztott gomb mindig középen látszik
+        outer.replaceChildren(tg); const on = tg.querySelector('[aria-pressed="true"]');
+        if (on && outer.scrollWidth > outer.clientWidth) { const a = on.getBoundingClientRect(), o = outer.getBoundingClientRect(); outer.scrollLeft += a.left + a.width / 2 - o.left - o.width / 2; }
+      } else bar.append(tg);
       const sw = document.createElement("span");
       sw.className = "gf-eng-view";
       sw.hidden = !hasScene(selected);
@@ -144,7 +149,7 @@
           b.setAttribute("aria-pressed", String(state[key] === id));
           b.onclick = () => {
             state[key] = id;
-            if (!C.mode.concat([C.only?.[state.set] || []]).some((m) => m[0] === state.mode)) state.mode = C.mode[1][0];
+            if (C.mode && !C.mode.concat([C.only?.[state.set] || []]).some((m) => m[0] === state.mode)) state.mode = C.mode[1][0];
             render();
             section.querySelector('button[data-' + key + '="' + id + '"]').focus({ preventScroll: true });
           };
@@ -153,7 +158,7 @@
         box.append(g);
       };
       group("set", tr(C.set[0], C.set[1]), C.set[2]);
-      group("mode", tr("Üzemmód", "Operating mode"), extra ? C.mode.concat([extra]) : C.mode);
+      if (C.mode) group("mode", tr("Üzemmód", "Operating mode"), extra ? C.mode.concat([extra]) : C.mode);
       return box;
     }
     function pick(id) { if (known(id) && id !== selected) { selected = id; render(); } }
