@@ -13,6 +13,7 @@ VIEWS = [
     ("solar", "gfiso-solar", 6, "Solar power plant", "Naperőmű", "4"),
     ("battery", "gfiso-bess", 6, "Battery energy", "Akkumulátoros", "3"),
     ("hydro", "gfiso-hydro", 8, "Hydropower plant", "Vízerőmű", "3"),
+    ("hydrores", "gfiso-hydrores", 8, "Reservoir hydropower plant with a Francis turbine", "Tározós vízerőmű Francis-turbinával", "3"),
     ("phs", "gfiso-phs", 7, "Pumped storage", "Szivattyús tározó", "3"),
     ("caes", "gfiso-caes", 7, "Compressed-air storage", "Sűrített levegős tározó", "1"),
     ("offshore", "gfiso-offshore", 7, "Offshore wind turbine", "Tengeri szélerőmű", "2"),
@@ -92,7 +93,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","ocgt","nuclear","coal","chp","hydro","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
+    for tech in ["ccgt","ocgt","nuclear","coal","chp","hydro","hydrores","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -132,6 +133,15 @@ def verify_parameters(browser, base, width, theme, motion, output):
             assert name()!=oil and "toronnyal" in panel.locator("h4").inner_text() and eng.locator('[data-set="tower"]').evaluate("e=>e===document.activeElement")
             eng.locator('[data-set="trough"]').click()
             assert name()==oil
+        elif tech=="hydrores":
+            # tározós vízerőmű: két turbina, üzemmód nincs; a turbina, az alvíz és a vízbevezetés leírása is vált
+            assert slider.count()==0
+            assert eng.locator('[data-set]').count()==2 and eng.locator('[data-mode]').count()==0
+            names=lambda: [panel.locator(f'[data-iso-part="{i}"]').first.get_attribute("aria-label") for i in (3,6,8)]
+            first=names(); eng.locator('[data-set="pelton"]').click(); other=names()
+            assert all(a!=b for a,b in zip(first,other)) and "Pelton" in panel.locator("h4").inner_text() and eng.locator('[data-set="pelton"]').evaluate("e=>e===document.activeElement")
+            eng.locator('[data-set="francis"]').click()
+            assert names()==first
         elif tech=="ocgt":
             # gázturbina: két géptípus, üzemmód nincs; a hajtóműből készültnél nyolc elem, a gép neve is más
             assert slider.count()==0

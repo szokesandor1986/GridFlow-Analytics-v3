@@ -12,6 +12,7 @@ const scenes = [
   ["Solar", require("../assets/gfiso-solar.js"), 6, "PV-modulok", "PV modules"],
   ["BESS", require("../assets/gfiso-bess.js"), 6, "Akkumulátorkonténerek", "Battery containers"],
   ["Hydro", require("../assets/gfiso-hydro.js"), 8, "Duzzasztómű és felvíz", "Dam and headwater"],
+  ["HydroRes", require("../assets/gfiso-hydrores.js"), 8, "Francis-turbina", "Francis turbine"],
   ["PHS", require("../assets/gfiso-phs.js"), 7, "Felső tározó", "Upper reservoir"],
   ["CAES", require("../assets/gfiso-caes.js"), 7, "Sókavernák", "Salt caverns"],
   ["Offshore", require("../assets/gfiso-offshore.js"), 7, "Rotor: lapátok és agy", "Rotor: blades and hub"],

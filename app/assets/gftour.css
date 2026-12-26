@@ -258,3 +258,7 @@
 .tr-svg .yr-u{fill:#c98a12}.tr-svg .yr-c{fill:rgba(201,138,18,.16);stroke:#c98a12;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .yr-w{fill:#2a3d45}
 .tr-svg.has-focus :is([data-p="cur"],[data-p="yr"]):not(.on){opacity:0}
 .tr-svg.s1 .z0{display:none}@media (max-width:820px){.tr-svg.s1 .z1{display:none}}
+/* tározós vízerőmű (gftour-hydrores.js, E22): Francis- és Pelton-turbina metszetben és felülnézetben, hatásfokgörbék, egy kilowattóra vize */
+.tr-svg .plt-only,.tr-svg.v-pelton .fcs-only{display:none}.tr-svg.v-pelton .plt-only{display:inline}
+.tr-svg .jet{fill:none;stroke:#cfeefc;stroke-width:5;stroke-linecap:round}.tr-svg .ndl{fill:var(--tr-mech)}.tr-svg .wtr.sq{fill:rgba(96,164,214,.5)}
+.tr-svg.has-focus :is([data-p="pl"],[data-p="ef"],[data-p="kw"]):not(.on){opacity:0}
