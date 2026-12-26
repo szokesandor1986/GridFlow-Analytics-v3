@@ -370,6 +370,10 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - **Hiány.** A nem közölt irány „nincs közölve”, a hiányzó óra vonalkázott, egyik sem nulla. Nagy-Britannia nem közöl ide; az oldala ezt írja ki.
 - **Géptípusok.** A gyártói és üzemeltetői oldalak a munkakörnyezetből nem érhetők el, ezért a négy példaerőmű géptípusát a kereső kivonatából vettük (docs/40). Ez gyengébb forrás, mint az eredeti lap.
 - Megnézve: 1440, 390 és 320 px, sötét és világos téma, magyar és angol, demó adattal.
+- **Az első valódi gyűjtés (2026-12-26 14:41 UTC) ellenőrizve:** 23 zóna adata megjött, hibás lekérés nincs, a teljes gyűjtés 6 percen belül lefutott. Az előjelek jók: a szivattyúzás az olcsó, a termelés a drága órákra esik.
+  Nem közöl: Románia, Svédország, Ukrajna és három olasz zóna. Csak termelést közöl: Svájc, Szerbia, Szlovénia, Bulgária, Bosznia-Hercegovina.
+- **Tanulság a valódi adatból:** Szlovákia, Belgium, Norvégia és az olasz zónák egy órára csak az egyik irányt közlik, azt, amerre a tározó dolgozik. Ez a közlés módja, nem kimaradt óra. A lap ezért nem vonalkázza,
+  de nullának sem veszi: a másik irány „nincs közölve”, készletet ott nem számol. Ha közben volt adathiány (például Spanyolország, december 24.), a készlet mellett kiírja, mikortól számol.
 - **Az átnézésben talált hibák, javítva:** 320 px-en a hivatkozott ország szakasza elcsúszott a fölötte betöltődő rajztól; az országoldal tározósora 390 px-en kilógott jobbra; a csak termelést közlő ország
   jelmagyarázata szivattyúzást is ígért. Mindháromra teszt van.
 - **Maradt:** a vezetett animációk feliratai mobilon 4–5 px-esek, minden technológiánál, régóta. Külön csomag javítja (E15a).

@@ -150,6 +150,17 @@ def gaps(c):
     page.select_option(".tz-ctl select", "PL")
     c.ok(page.locator(".tz-pic text.v").nth(1).text_content() == "nincs közölve" and "csak termelés" in page.locator(".tz-ctl option:checked").inner_text(), "ha egy ország csak az egyik irányt közli, a másik „nincs közölve”")
     c.ok("–" == page.locator("#tcNow .tz-two li", has_text="Lengyelország").locator("b.p").inner_text(), "a nem közölt irány az országlistában sem nulla")
+    # óránként csak az egyik irány: nem vonalkázott, a másik irány „nincs közölve”, készlet nincs; az országoldal is ezt mondja
+    alt = json.loads(json.dumps(S))
+    a = alt["zones"]["AT"]
+    for i in range(n):
+        back = "gen" if (a["gen"][i] or 0) < (a["pump"][i] or 0) else "pump"
+        a[back][i] = None
+    page = c.page("technologia.html?demo&t=phs&tarozo=AT", files={"demo-storage.json": alt})
+    two = page.locator(".tz-pic text.v").all_text_contents()
+    c.ok(page.locator(".tz-plot .no").count() == 0 and two.count("nincs közölve") == 1 and "óránként csak az egyik irányt" in page.locator(".tz-lvl").inner_text(), "óránként egy irányt közlő ország: nem hiányként jelenik meg, a készlet nem számítható %s" % two)
+    page = c.page("orszagok.html?demo&orszag=AT", files={"demo-storage.json": alt}, wait="#cxCover a[href*='t=phs']")
+    c.ok("óránként egy irányt közöl" in page.locator("#cxCover").inner_text() and page.locator("#cxCover li.part", has_text="Szivattyús").count() == 1, "országoldal: kiírja, hogy óránként egy irányt közöl")
     # a fájl hiánya: az oldal többi része működik
     none = c.page(files={"demo-storage.json": None}, wait="#tzHost .tc-none")
     c.ok("nem érhető el" in none.locator("#tzHost").inner_text() and "nem érhető el" in none.locator("#tcNow").inner_text(), "hiányzó fájl: kiírja, nem találgat")

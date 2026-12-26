@@ -193,7 +193,7 @@
       if (st.S) for (let i = st.v.at; i >= Math.max(0, st.v.at - 6); i--) { const x = EU.store(st.m, st.z, i); if (!x) break; o = o || x; if (x.gen != null || x.pump != null) { o = x; break; } }
       if (!o) return has ? { ok: "no", text: st.S ? t("az ország nem közli", "not reported by the country") : t("most nem érhető el", "not available right now") } : null;
       const one = (v, hu, e) => (v == null ? "" : t(hu, e) + EU.nf(v, 0, en()) + "\u00a0MW"), list = [one(o.gen, "termel ", "generating "), one(o.pump, "szivattyúz ", "pumping ")].filter(Boolean);
-      return { ok: list.length === 2 ? "yes" : list.length ? "part" : "no", link: true, text: list.length ? list.join(", ") : t("nem érkezett", "not received") };
+      return { ok: list.length === 2 ? "yes" : list.length ? "part" : "no", link: true, text: list.length ? list.join(", ") + (list.length < 2 && EU.oneWay(st.m, st.z) ? t("; óránként egy irányt közöl", "; reports one direction per hour") : "") : EU.oneWay(st.m, st.z) ? t("óránként csak az egyik irányt közli", "reports only one direction per hour") : t("nem érkezett", "not received") };
     }
 
     // ---- mi látszik, és mi nem
