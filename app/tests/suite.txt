@@ -114,6 +114,7 @@ offline   tests/test_reading_position.js
 offline   tests/test_balancing.py
 offline   tests/test_gas.py
 offline   tests/test_eurostat_gas.py
+offline   tests/test_eurostat_el.py
 offline   tests/test_data_scripts.py
 offline   tests/test_stamp_dist.py
 offline   tests/test_entsoe_fixes.py
