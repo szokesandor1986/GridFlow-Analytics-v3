@@ -96,6 +96,34 @@
   GF.TAGLINE = "European Energy Intelligence";
   GF.menu = MENU;
 
+  // ---------------------------------------------------------------- a cím nyelve: /piac.html magyar, /en/piac.html angol (E29)
+  // A főoldalak két címen élnek (scripts/build_pages.py); minden más (adat, szkript, modul, önálló elemzés) csak a gyökérben van.
+  // ROOT abszolút, mert a nyelvváltás újratöltés nélkül átírja a címet, és ezzel a relatív hivatkozások alapja is más lesz.
+  // Máshol (önálló elemzés, régi modul) ROOT üres: ott a nyelvet a ?lang= és a tárolt választás adja, mint eddig.
+  var self = document.currentScript, ROOT = root.getAttribute && root.getAttribute("data-gf-page") && self && self.src ? new URL("../", self.src).href : "";
+  var TWIN = {};
+  MENU.forEach(function (m) { [m.href].concat(m.own || [], m.sub.map(function (s) { return s.href; })).forEach(function (f) { TWIN[f] = true; }); });
+  function inEnglish() { return !!ROOT && location.href.indexOf(ROOT + "en/") === 0; }
+  // A gyökérben lévő fájl címe bármelyik főoldalról. Az előnézetben (/uj/) az adatfájlok eggyel feljebb vannak (preview_shim.js).
+  GF.at = function (url) {
+    if (!ROOT || /^(?:[a-z][a-z0-9+.-]*:|[\/.#?])/i.test(url)) return url;
+    var shim = window.GFPreview, up = shim && shim.names && shim.names.indexOf(url.split(/[\/?#]/)[0]) >= 0;
+    return new URL((up ? "../" : "") + url, ROOT).href;
+  };
+  // Saját hivatkozás a gyökérhez képest: "../adatelemzesek/x.html" és "https://…/adatelemzesek/x.html" -> "adatelemzesek/x.html".
+  GF.local = function (href) {
+    if (!ROOT || !href) return href;
+    var own = href.indexOf(ROOT) === 0;
+    return own ? href.slice(ROOT.length).replace(/^en\//, "") : href.replace(/^(\.\.\/)+/, "");
+  };
+  // Ennek az oldalnak a címe a kért nyelven; a szűrők és a horgony maradnak. Nem főoldalon null.
+  GF.address = function (lang) {
+    if (!ROOT) return null;
+    var u = new URL(location.href), to = new URL((lang === "en" ? "en/" : "") + u.pathname.split("/").pop(), ROOT);
+    if (u.searchParams.has("lang")) u.searchParams.delete("lang");
+    return to.href + u.search + u.hash;
+  };
+
   // ---------------------------------------------------------------- oldalak közti hivatkozások
   // Egy horgony helye a többoldalas felületen: { page, id }, vagy null, ha ismeretlen. A régi, egyoldalas felület horgonyait is ismeri.
   GF.place = function (id) {
@@ -116,14 +144,20 @@
   };
   GF.route();
   // A nyelv és a fejlesztői demó jelzője oldalváltáskor is megmarad. Külső cím, horgony és nem HTML-cél változatlan.
+  // Főoldalról főoldalra a nyelvet a könyvtár adja (a relatív cím ott marad); angol címről a gyökérben lévő lapra ?lang=en viszi tovább.
   GF.carry = function (href, search) {
+    href = GF.local(href);
     if (!href || /^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href)) return href;
-    var m = /^([^?#]*\.html|[^?#]*\/|)(\?[^#]*)?(#.*)?$/.exec(href); if (!m || (!m[1] && !m[2])) return href;
-    var from = new URLSearchParams(search), to = new URLSearchParams(m[2] || ""), add = [];
-    ["demo", "lang"].forEach(function (k) { if (from.has(k) && !to.has(k)) add.push(k + (from.get(k) ? "=" + encodeURIComponent(from.get(k)) : "")); });
-    return add.length ? m[1] + (m[2] && m[2].length > 1 ? m[2] + "&" : "?") + add.join("&") + (m[3] || "") : href;
+    var m = /^([^?#]*\.html|[^?#]*\/|)(\?[^#]*)?(#.*)?$/.exec(href), en = inEnglish(); if (!m) return en ? GF.at(href) : href;
+    if (!m[1] && !m[2]) return href;
+    var query = (m[2] || "").slice(1).split("&").filter(function (x) { return x && !(ROOT && /^lang(=|$)/.test(x)); }).join("&");
+    var from = new URLSearchParams(search), to = new URLSearchParams(query), add = query ? [query] : [];
+    (ROOT ? ["demo"] : ["demo", "lang"]).forEach(function (k) { if (from.has(k) && !to.has(k)) add.push(k + (from.get(k) ? "=" + encodeURIComponent(from.get(k)) : "")); });
+    var away = en && !!m[1] && !TWIN[m[1]] && m[1].charAt(0) !== "/";
+    if (away) add.push("lang=en");
+    return (away ? ROOT : "") + m[1] + (add.length ? "?" + add.join("&") : "") + (m[3] || "");
   };
-  if (document.addEventListener) ["pointerdown", "click"].forEach(function (type) {
+  if (document.addEventListener) ["pointerdown", "focusin", "click"].forEach(function (type) {
     document.addEventListener(type, function (e) {
       var a = e.target && e.target.closest && e.target.closest("a[href]"); if (!a) return;
       var was = a.getAttribute("href"), now2 = GF.carry(was, location.search); if (now2 !== was) a.setAttribute("href", now2);
@@ -135,6 +169,7 @@
   // fordító (gfi18n.js) ezeket az elemeket nem írja, nyelvváltáskor ezt a függvényt hívja.
   GF.lang = function () {
     var q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "hu") return q;
+    if (inEnglish()) return "en";
     try { return localStorage.getItem("gf-lang") === "en" ? "en" : "hu"; } catch (e) { return "hu"; }
   };
   GF.texts = function (scope, lang) {
@@ -147,7 +182,7 @@
     var en = GF.lang() === "en", note = document.getElementById("gfLangNote");
     if (note) note.hidden = !en;
     if (window.GFQ && window.GFQ.tagSections) window.GFQ.tagSections(document);
-    if (en) GF.texts(document, "en");
+    if (en || inEnglish()) GF.texts(document, en ? "en" : "hu");
     if (window.GFNavFit) window.GFNavFit();
   };
 
@@ -250,7 +285,7 @@
   var shared = {};
   function fetchText(url, opt) {
     var load = function () {
-      return fetch(url, { cache: opt && opt.static ? "default" : "no-cache", signal: opt?.signal })
+      return fetch(GF.at(url), { cache: opt && opt.static ? "default" : "no-cache", signal: opt?.signal })
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
     };
     if (opt && opt.signal) return load();                       // a saját megszakítás nem érintheti a többi kérőt

@@ -2543,6 +2543,7 @@
   const q = new URL(location.href).searchParams.get("lang");
   let lang = "hu";
   if (q === "en" || q === "hu") lang = q;
+  else if (window.GF?.address?.("en")) lang = window.GF.lang(); // főoldal: az /en/ cím nyelve dönt, a gyökérben a tárolt választás
   else {
     try {
       lang = localStorage.getItem("gf-lang") === "en" ? "en" : "hu";
@@ -3042,6 +3043,30 @@
     "Forrás: Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API":
       "Source: General Directorate of Water Management (OVF) – Operational Water Scarcity Assessment and Forecasting System, Drought Monitoring API",
     "nem az OVF eredeti adatai": "not OVF's original data",
+    // E29: a lapok álló feliratai (scripts/pages/en.json); egyezésüket a tests/test_angol_cimek.js nézi
+    "A határáramlások betöltése…": "Loading cross-border flows…",
+    "A kiegyenlítő energia adatainak betöltése…": "Loading balancing energy data…",
+    "A magyarázat betöltése…": "Loading the explanation…",
+    "A részletes gázadatok betöltése…": "Loading detailed gas data…",
+    "A részletes rendszerállapot betöltése…": "Loading the detailed system state…",
+    "Az aszályadatok betöltése…": "Loading drought data…",
+    "Az energiamérleg betöltése…": "Loading the energy balance…",
+    "Az időjárás és a mért termelés betöltése…": "Loading weather and measured generation…",
+    "Az országok összehasonlítása betöltődik…": "Loading the country comparison…",
+    "Európai nézetek": "European views",
+    "Ezen az oldalon": "On this page",
+    "Forgó tömeg: nézetek": "Rotating mass: views",
+    "Földgáz-nézetek": "Natural gas views",
+    "Főmenü": "Main menu",
+    "Időjárási nézetek": "Weather views",
+    "Kiegyenlítő energia: nézetek": "Balancing energy: views",
+    "Magyarország erőművei": "Power plants in Hungary",
+    "Melyik térkép": "Which map",
+    "Ország keresése": "Search for a country",
+    "Országok: almenü": "Countries: submenu",
+    "Piac és hálózat: almenü": "Market and grid: submenu",
+    "Térképréteg": "Map layer",
+    "Ugrás a kiesésekhez": "Go to outages",
   };
   const countryList = (text) => text.split(", ").map((part) => auditCountry(part)).join(", ");
   patterns.push(
@@ -3111,6 +3136,35 @@
       attrs.set(el, a);
     }
   }
+  // Az angol cím lapja (/en/, scripts/build_pages.py) már a HTML-ben angol. A magyar eredeti a data-orig jelölésben utazik
+  // ([hely, angol, magyar] hármasok; hely: "" = szöveg, különben az attribútum neve), így oda-vissza ugyanúgy váltható.
+  function adopt() {
+    for (const el of document.querySelectorAll?.("[data-orig]") || []) {
+      const a = attrs.get(el) || {};
+      for (const [at, enText, huText] of JSON.parse(el.getAttribute("data-orig"))) {
+        if (at) {
+          if (el.getAttribute(at) === enText) a[at] = { raw: huText, last: enText };
+          continue;
+        }
+        const node = [...el.childNodes].find((n) => n.nodeType === 3 && !originals.has(n) && n.nodeValue.trim() === enText);
+        if (node) originals.set(node, { raw: node.nodeValue.replace(enText, () => huText), last: node.nodeValue });
+      }
+      attrs.set(el, a);
+      el.removeAttribute("data-orig");
+    }
+  }
+  // A cím mindig a látható nyelvé: főoldalon a könyvtár jelzi (/piac.html, /en/piac.html), máshol a ?lang= rész.
+  function address(always) {
+    try {
+      let to = window.GF?.address?.(lang);
+      if (!to) {
+        if (!always) return;
+        to = new URL(location.href);
+        to.searchParams.set("lang", lang);
+      }
+      if (String(to) !== location.href) history.replaceState(history.state, "", to);
+    } catch (e) {}
+  }
   function apply() {
     document.documentElement.lang = lang;
     // A többoldalas váz oldalainak saját kétnyelvű címe van (data-title-en); az önálló elemzésoldalak a magyar címüket tartják meg.
@@ -3140,11 +3194,7 @@
     try {
       localStorage.setItem("gf-lang", lang);
     } catch (e) {}
-    try {
-      const u = new URL(location.href);
-      u.searchParams.set("lang", lang);
-      history.replaceState(history.state, "", u);
-    } catch (e) {}
+    address(true);
     apply();
     document.dispatchEvent(new CustomEvent("gf-language", { detail: { lang } }));
   }
@@ -3163,6 +3213,8 @@
     const b = document.getElementById("gfLangBtn");
     if (!b) return;
     b.addEventListener("click", () => set(lang === "hu" ? "en" : "hu"));
+    adopt();
+    address(false);
     apply();
     // Angol induláskor a halasztott nyelvi szkript előtt elkészült részek (gyors adat, lassú szkript) magyarul állnak:
     // ugyanaz az esemény szól nekik, mint a kézi nyelvváltáskor. Magyar induláskor nincs teendő.

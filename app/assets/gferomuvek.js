@@ -18,7 +18,7 @@
   const wait = {};
   function script(f) {
     return (wait[f] = wait[f] || new Promise((res, rej) => {
-      const s = document.createElement("script"); s.src = "assets/" + f; s.async = false; s.onload = res; s.onerror = () => { delete wait[f]; rej(new Error(f)); }; document.head.append(s);
+      const s = document.createElement("script"); s.src = root.GF.at("assets/" + f); s.async = false; s.onload = res; s.onerror = () => { delete wait[f]; rej(new Error(f)); }; document.head.append(s);
     }));
   }
   const drawing = (tech) => (root[tech.iso] ? Promise.resolve(root[tech.iso]) : Promise.all(["gfiso-core.js", "gfiso-motion.js", "gfiso-kit.js"].concat(tech.files).map(script)).then(() => root[tech.iso]));

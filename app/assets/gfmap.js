@@ -400,7 +400,7 @@
     var gridOn = false, euDrawn = false, huDrawn = false, subEls = [], gHU = null, gEU = null;
     function loadScript(src) {
       if (SCRIPTS[src]) return SCRIPTS[src];
-      SCRIPTS[src] = new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = src; sc.async = true; sc.onload = res; sc.onerror = function () { delete SCRIPTS[src]; rej(new Error(src)); }; document.head.appendChild(sc); });
+      SCRIPTS[src] = new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = window.GF && window.GF.at ? window.GF.at(src) : src; sc.async = true; sc.onload = res; sc.onerror = function () { delete SCRIPTS[src]; rej(new Error(src)); }; document.head.appendChild(sc); });
       return SCRIPTS[src];
     }
     function drawLevels(levels, g) { levels.slice().reverse().forEach(function (l) { el("path", { d: l.d, class: "gm-gl gm-g-" + l.k, "vector-effect": "non-scaling-stroke" }, g); }); }   // a nagyobb feszültség fölül

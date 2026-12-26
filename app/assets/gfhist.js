@@ -50,7 +50,7 @@ window.GFHist = (function createReader() {
   // ------------------------------------------------------------ betöltés
   function get(url, fresh) {
     var k = url + (fresh ? "#f" : "");
-    if (!cache[k]) cache[k] = fetch(url, { cache: fresh ? "no-cache" : "default" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status + " " + url); return r.json(); });
+    if (!cache[k]) cache[k] = fetch(window.GF && window.GF.at ? window.GF.at(url) : url, { cache: fresh ? "no-cache" : "default" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status + " " + url); return r.json(); });
     cache[k].catch(function () { delete cache[k]; });
     return cache[k];
   }

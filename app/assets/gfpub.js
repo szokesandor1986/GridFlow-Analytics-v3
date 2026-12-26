@@ -42,7 +42,7 @@
   GFPub.dir = function (demo) { return demo ? "demo-elemzesek/" : "elemzesek/"; };
   GFPub.monthLong = function (k) { return k ? k.slice(0, 4) + ". " + MONTHS[+k.slice(5, 7) - 1] : "–"; };
   GFPub.load = function (demo) {
-    return fetch(GFPub.dir(demo) + "index.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    return fetch(GF.at(GFPub.dir(demo) + "index.json"), { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
   };
   GFPub.card = function (p, dir, opt) {
     opt = opt || {};

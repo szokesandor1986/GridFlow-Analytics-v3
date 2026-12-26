@@ -5,9 +5,9 @@ Használat (app/ könyvtárból):  python scripts/build_pages.py          megír
                                python scripts/build_pages.py --check  csak ellenőriz (a teszt is ezt hívja)
 
 Forrás:    PAGES és MODULES itt lent, a váz a scripts/pages/_vaz.html, az oldalak tartalma a scripts/pages/<oldal>.html.
-Kimenet:   a gyökérben lévő kilenc oldal; az assets/gf.js jelölt blokkja (menü, régi horgonyok); minden oldal
+Kimenet:   a gyökérben lévő kilenc oldal; ugyanezek angolul az en/ mappában (E29, scripts/angol_oldal.py); az assets/gf.js jelölt blokkja (menü, régi horgonyok); minden oldal
            JavaScript nélküli menüje. A kimenet a tárban van: a közzététel nem futtat építést.
-Kézzel a gyökérben lévő kilenc oldalt NE szerkeszd: a következő építés felülírja.
+Kézzel a gyökérben lévő kilenc oldalt és az en/ mappát NE szerkeszd: a következő építés felülírja.
 
 A szkriptlista számolt: minden oldal csak azt tölti be, amire a rajta lévő dobozoknak és moduloknak szükségük van.
 """
@@ -17,6 +17,9 @@ import json
 import pathlib
 import re
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import angol_oldal  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "scripts" / "pages"
@@ -241,9 +244,25 @@ def menu_html(current):
     return "".join(out)
 
 
-def noscript_nav(root=""):
-    links = "".join(f'<a href="{root}{p["file"]}">{esc(p["menu"][0])}</a>' for p in PAGES if not p.get("under"))
-    return f'<noscript><nav class="nsnav" aria-label="Főmenü">{links}</nav></noscript>'
+def noscript_nav(root="", en=0):
+    links = "".join(f'<a href="{root}{p["file"]}">{esc(p["menu"][en])}</a>' for p in PAGES if not p.get("under"))
+    return f'<noscript><nav class="nsnav" aria-label="{("Főmenü", "Main menu")[en]}">{links}</nav></noscript>'
+
+
+# JavaScript nélküli tájékoztató: (hivatkozás, magyar, angol)
+NS_LINKS = [("napenergia-es-arak", "napenergia és árak", "solar energy and prices"), ("nap-es-szel", "nap és szél", "solar and wind"),
+            ("importfuggoseg-2020-2026", "importfüggőség", "import dependence"), ("termelesi-mix-2020-2026", "termelési mix", "generation mix"),
+            ("arak-europaban", "árak Európában", "prices in Europe")]
+
+
+def noscript_message(p, en=0):
+    root, tail = ("../", "lang=en") if en else ("", "")
+    links = ", ".join(f'<a href="{root}adatelemzesek/{n}.html{"?" + tail if tail else ""}">{(hu, eng)[en]}</a>' for n, hu, eng in NS_LINKS)
+    about = f'<a href="{root}modszertan.html?modul=1{"&amp;" + tail if tail else ""}">{("Módszertan", "Methodology")[en]}</a>'
+    other = f'<a href="../{p["file"]}" lang="hu" hreflang="hu">Magyarul</a>' if en else f'<a href="en/{p["file"]}" lang="en" hreflang="en">In English</a>'
+    text = (f"The analysis platform works with JavaScript. Individual analyses: {links}. Data sources and methodology: {about}." if en else
+            f"Az elemzőplatform JavaScripttel működik. Az egyedi elemzések: {links}. Az adatforrások és a módszertan: {about}.")
+    return f'<noscript><p class="nsmsg">{text} {other}</p></noscript>'
 
 
 def bodies():
@@ -289,20 +308,29 @@ def page_head(p):
     return f'  <header class="pg-head">\n    {both("p", p["menu"], " class=" + chr(34) + "pg-eyebrow" + chr(34))}\n    {both("h1", p["h1"])}{nav}\n  </header>\n'
 
 
-def render(p, parts, graph, template):
+def address(p, en=0):
+    """A lap végleges címe; a főoldalé fájlnév nélküli."""
+    return BASE + ("en/" if en else "") + ("" if p["file"] == "index.html" else p["file"])
+
+
+def render(p, parts, graph, template, en=0):
     body = re.sub(r"\{\{cards:([^}]+)\}\}", cards, parts[p["file"]]).rstrip("\n")
     for sec in HERO_FIRST:
         body = re.sub(r'(<section id="%s" [^>]*>.*?</header>)' % sec, r'\1\n    <div class="gh-wait" aria-hidden="true"></div>', body, count=1, flags=re.S)
     head_js, body_js = scripts_for(parts[p["file"]], graph)
     home = p["file"] == "index.html"
     values = {
-        "file": p["file"], "title": esc(p["title"][0]), "title_en": esc(p["title"][1]), "desc": esc(p["desc"][0]),
-        "url": BASE if home else BASE + p["file"], "image": f"{BASE}assets/og/{p['image']}.jpg",
-        "verify": '<meta name="google-site-verification" content="_Yn3t9aDYVa3y_Ho_TrVFS2aei-Y2wkyaa6hlVLsRJE">\n' if home else "",
+        "file": p["file"], "title": esc(p["title"][en]), "desc": esc(p["desc"][en]), "lang": ("hu", "en")[en],
+        "other_title": f'data-title-{("en", "hu")[en]}="{esc(p["title"][1 - en])}"' + (f' data-title-en="{esc(p["title"][1])}"' if en else ""),
+        "locale": ("hu_HU", "en_GB")[en], "other_locale": ("en_GB", "hu_HU")[en],
+        # a két nyelvi cím összetartozik; aki egyik nyelvet sem kéri, annak az angolt ajánljuk
+        "alternates": "".join(f'<link rel="alternate" hreflang="{k}" href="{address(p, e)}">\n' for k, e in (("hu", 0), ("en", 1), ("x-default", 1))),
+        "url": address(p, en), "image": f"{BASE}assets/og/{p['image']}.jpg",
+        "verify": '<meta name="google-site-verification" content="_Yn3t9aDYVa3y_Ho_TrVFS2aei-Y2wkyaa6hlVLsRJE">\n' if home and not en else "",
         "head_js": "\n".join(f'<script src="assets/{n}" defer></script>' for n in head_js),
         "css": "".join(f'<link rel="stylesheet" href="assets/{n}">\n' for n in p.get("css", ())),
         "body_js": "\n".join(f'<script src="assets/{n}"></script>' for n in body_js),
-        "menu": menu_html(p["file"]), "noscript": noscript_nav(), "h1": esc(p["h1"][0]), "page_head": page_head(p), "body": body,
+        "menu": menu_html(p["file"]), "noscript": noscript_nav("", en), "nsmsg": noscript_message(p, en), "h1": esc(p["h1"][0]), "page_head": page_head(p), "body": body,
         "skip": p["nav"][0][0] if p.get("nav") else "main",
     }
     out = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], template)
@@ -310,11 +338,32 @@ def render(p, parts, graph, template):
     return out
 
 
+LANG_BUTTON = (' aria-label="Switch to English (partial translation)">EN</button>', ' aria-label="Váltás magyar nyelvre">HU</button>')
+
+
+def render_en(p, parts, graph, template, words, missing):
+    """Az angol cím lapja: a fej a saját címével, a törzs a kész magyar törzsből fordítva."""
+    page, twins = render(p, parts, graph, template, 1), {x["file"] for x in PAGES}
+    head, body = page.split("<body", 1)
+    head = re.sub(r"<(?:link|script)\b[^>]*>", lambda m: angol_oldal.move(m.group(0), twins), head)
+    # a nyelvváltó gomb felirata a másik nyelvé: ezt nem a szótár, hanem a gfi18n.js kezeli
+    before, button, after = body.partition(LANG_BUTTON[0])
+    assert button, p["file"]
+    mark = "<!--nyelvvalto-->"
+    text = angol_oldal.english("<body" + before + ">" + mark + "</button>" + after, words, twins, missing)
+    assert text.count(">" + mark + "</button>") == 1, p["file"]
+    return head + text.replace(">" + mark + "</button>", LANG_BUTTON[1])
+
+
 def outputs():
     """{fájl: tartalom} – mindaz, amit az építő ír."""
     parts, graph = bodies(), script_graph()
     template = (SRC / "_vaz.html").read_text(encoding="utf-8")
     out = {ROOT / p["file"]: render(p, parts, graph, template) for p in PAGES}
+    words, missing = json.loads((SRC / "en.json").read_text(encoding="utf-8")), set()
+    out.update({ROOT / "en" / p["file"]: render_en(p, parts, graph, template, words, missing) for p in PAGES})
+    if missing:
+        raise SystemExit("scripts/pages/en.json: hiányzó angol szöveg:\n  " + "\n  ".join(sorted(missing)))
     gf = ROOT / "assets" / "gf.js"
     code, count = re.subn(r"  // \[oldalak\].*?  // \[/oldalak\]\n", lambda m: gf_block(parts), gf.read_text(encoding="utf-8"), flags=re.S)
     if count != 1:
@@ -342,6 +391,7 @@ def main(argv=None):
             print("ELAVULT:", p.relative_to(ROOT).as_posix(), "– futtasd: python scripts/build_pages.py")
         return 1 if stale else 0
     for p, t in stale:
+        p.parent.mkdir(exist_ok=True)
         p.write_text(t, encoding="utf-8", newline="\n")
     print(f"Oldalak: {len(PAGES)}, frissített fájlok: {len(stale)}")
     return 0
