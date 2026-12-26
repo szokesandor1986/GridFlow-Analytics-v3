@@ -1,19 +1,17 @@
   <section id="piac" class="spa-sec" aria-labelledby="h-piac">
     <header class="sec-head"><h2 id="h-piac">Piac és határok</h2><p class="sec-sub">Mennyibe kerül a villamos energia Magyarországon és a szomszédos zónákban, és mennyi lép át a határokon.</p></header>
-    <nav class="hubjump" aria-label="Piaci nézetek"><a href="#europa">Európai piac</a></nav>
-    <div id="piacHu">
-    <header class="sub-head"><h3>Day-ahead ár Európában és a magyar határokon</h3></header>
-    <div id="prHost"><p class="hint">Az árak betöltése…</p></div>
-    <section id="gfPriceCal" data-i18n-ignore hidden></section>
-    <details class="mod-fold"><summary>Határkeresztező áramlások részletesen<small>határonként, egyvonalas séma</small></summary>
-      <div class="mod" data-notitle data-hide="#heroCard,#cHuPrice,#schCard" data-src="hatarok.html"></div></details>
-    <section id="gfOutlook" data-i18n-ignore hidden></section>
+    <div class="pg-tabs" role="tablist" aria-label="Piaci nézetek"><button type="button" role="tab" id="tPrMap" aria-controls="piacHu" aria-selected="true" data-en="Price map">Ártérkép</button><button type="button" role="tab" id="tPrCal" aria-controls="pPrCal" aria-selected="false" data-en="Price calendar">Árnaptár</button><button type="button" role="tab" id="tPrFlow" aria-controls="pPrFlow" aria-selected="false" data-en="Border flows">Határáramlások</button><button type="button" role="tab" id="tPrOut" aria-controls="pPrOut" aria-selected="false" data-en="Outlook and reserves">Előretekintés és tartalékok</button></div>
+    <div role="tabpanel" id="piacHu">
+      <header class="sub-head"><h3>Day-ahead ár Európában és a magyar határokon</h3></header>
+      <div id="prHost"><p class="hint">Az árak betöltése…</p></div>
     </div>
+    <div role="tabpanel" id="pPrCal" hidden><section id="gfPriceCal" data-i18n-ignore></section></div>
+    <div role="tabpanel" id="pPrFlow" hidden><div class="mod" data-notitle data-hide="#heroCard,#cHuPrice,#schCard" data-src="hatarok.html"><p class="hint">A határáramlások betöltése…</p></div></div>
+    <div role="tabpanel" id="pPrOut" hidden><section id="gfOutlook" data-i18n-ignore></section></div>
   </section>
 
   <section id="europa" class="spa-sec" aria-labelledby="h-europa">
     <header class="sec-head"><h2 id="h-europa">Európa</h2><p class="sec-sub">Árak, határáramlások és termelési szerkezet az európai villamosenergia-piacon.</p></header>
-    <div id="piacEu">
-      <div class="mod" data-notitle data-nav="full" data-src="europa.html"><p class="hint">Az európai nézet betöltése…</p></div>
-    </div>
+    <div class="pg-tabs" role="tablist" aria-label="Európai nézetek" data-for="piacEu"><button type="button" role="tab" id="tEuFlow" aria-controls="pEuFlow" aria-selected="true" data-cards="#cFmap" data-en="Flow map">Áramlási térkép</button><button type="button" role="tab" id="tEuPrice" aria-controls="pEuPrice" aria-selected="false" data-cards="#cEu" data-en="Prices">Árak</button><button type="button" role="tab" id="tEuMap" aria-controls="pEuMap" aria-selected="false" data-cards="#cMap" data-en="Zone map">Zónák térképe</button><button type="button" role="tab" id="tEuCmp" aria-controls="pEuCmp" aria-selected="false" data-cards="#cWin,#cZone,#cDuck" data-en="Price comparison">Árak összevetése</button><button type="button" role="tab" id="tEuGen" aria-controls="pEuGen" aria-selected="false" data-cards="#cWin,#cMix,#cSolar,#cLoad" data-en="Hungarian generation and demand">Magyar termelés és fogyasztás</button><button type="button" role="tab" id="tEuYear" aria-controls="pEuYear" aria-selected="false" data-cards="#cKey,#cWin,#cImp,#cYear" data-en="Imports, exports, years">Import, export, évek</button></div>
+    <div class="mod" id="piacEu" data-notitle data-src="europa.html"><p class="hint">Az európai nézet betöltése…</p></div>
   </section>

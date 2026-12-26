@@ -196,5 +196,8 @@
     root.GFMarket3.mount(box).then(function (ok) { if (!ok) spare(); }, spare);
   });
 
+  run("gfPriceCal", function (box) { root.GFPulse.mountCalendar(box); });
+  run("gfOutlook", function (box) { root.GFOutlook.mount(box); });
+
   root.GFPage = P;
 })(window);

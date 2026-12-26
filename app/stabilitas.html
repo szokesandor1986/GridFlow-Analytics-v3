@@ -79,12 +79,14 @@
 
   <section id="forgotomeg" class="spa-sec" aria-labelledby="h-forgotomeg">
     <header class="sec-head"><h2 id="h-forgotomeg">Forgó tömeg</h2><p class="sec-sub">A szinkrongépek forgórészeiben tárolt becsült energia és a frekvencia kezdeti változása hirtelen kiesés után.</p></header>
-    <div class="mod" data-notitle data-nav="full" data-src="forgotomeg.html"><p class="hint">A forgótömeg-becslés betöltése…</p></div>
+    <div class="pg-tabs" role="tablist" aria-label="Forgó tömeg: nézetek" data-for="modInertia"><button type="button" role="tab" id="tInTour" aria-controls="pInTour" aria-selected="true" data-cards="#cTour,#cAnim" data-en="An outage step by step">Egy kiesés lépésről lépésre</button><button type="button" role="tab" id="tInNow" aria-controls="pInNow" aria-selected="false" data-cards="#cE,#cMix,#cRoc" data-en="Inertia now">Forgó tömeg most</button><button type="button" role="tab" id="tInRes" aria-controls="pInRes" aria-selected="false" data-cards="#cCompare,#cInv,#cSupport" data-en="Solar, wind, fast reserves">Nap, szél, gyors tartalék</button><button type="button" role="tab" id="tInLong" aria-controls="pInLong" aria-selected="false" data-cards="#cLong,#cHeat" data-en="Longer term">Hosszabb távon</button><button type="button" role="tab" id="tInZone" aria-controls="pInZone" aria-selected="false" data-cards="#cZones" data-en="Zones">Zónák</button><button type="button" role="tab" id="tInHow" aria-controls="pInHow" aria-selected="false" data-cards="#cHow,#cRef" data-en="Method and checks">Módszer és ellenőrzés</button></div>
+    <div class="mod" id="modInertia" data-notitle data-src="forgotomeg.html"><p class="hint">A forgótömeg-becslés betöltése…</p></div>
   </section>
 
   <section id="kiegyenlites" class="spa-sec" aria-labelledby="h-kiegyenlites">
     <header class="sec-head"><h2 id="h-kiegyenlites" data-en="Balancing energy">Kiegyenlítő energia</h2><p class="sec-sub" data-en="How much balancing energy the system operator used, what it cost, and how that compares with earlier days.">Mennyi kiegyenlítő energiát használt a rendszerirányító, mennyibe került, és hol áll ez a korábbi napokhoz képest.</p></header>
-    <details class="mod-fold"><summary>Kiegyenlítő energia és Stresszradar<small>aFRR, mFRR, eltérési ár, és hol áll ez a korábbi napokhoz képest</small></summary><div class="mod" data-notitle data-src="stresszradar.html"></div></details>
+    <div class="pg-tabs" role="tablist" aria-label="Kiegyenlítő energia: nézetek" data-for="modStress"><button type="button" role="tab" id="tStNow" aria-controls="pStNow" aria-selected="true" data-cards="#cNow,#cDet" data-en="Stress radar">Stresszradar</button><button type="button" role="tab" id="tStHr" aria-controls="pStHr" aria-selected="false" data-cards="#cHr" data-en="Hour by hour">Óránként</button><button type="button" role="tab" id="tStTbl" aria-controls="pStTbl" aria-selected="false" data-cards="#cTbl" data-en="Summary table">Összefoglaló táblázat</button><button type="button" role="tab" id="tStHow" aria-controls="pStHow" aria-selected="false" data-cards="#cHow" data-en="Method">Módszer</button></div>
+    <div class="mod" id="modStress" data-notitle data-src="stresszradar.html"><p class="hint">A kiegyenlítő energia adatainak betöltése…</p></div>
   </section>
 </main>
 <script>GF.early();</script>

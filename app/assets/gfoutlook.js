@@ -328,13 +328,11 @@
   O.mount = function (host) {
     var demo = /[?&]demo\b/.test(root.location.search), state = { horizon: "week", product: null }, json = null;
     function draw() {
-      host.hidden = !json;   // adat nélkül a blokk nem jelenik meg
+      host.hidden = false;
       if (json) O.render(host, json, state);
+      else host.innerHTML = '<p class="nodata">' + tr("Az előretekintés adata most nem érhető el.", "Outlook data is not available right now.") + "</p>";
     }
     root.document.addEventListener("gf-language", function () { if (root.GF && root.GF.redraw) root.GF.redraw(host, draw); else draw(); });
     root.GF.getJson(demo ? "demo-outlook.json" : "outlook.json").then(function (j) { json = j; draw(); }).catch(draw);
   };
-
-  var host = root.document.getElementById("gfOutlook");
-  if (host) O.mount(host);
 })(typeof window !== "undefined" ? window : globalThis);

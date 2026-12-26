@@ -98,6 +98,7 @@
       });
       S.relink(box);
       S.partition(box);
+      S.group(box);
       var doc = scopedDocument(box);
       pg.scripts.forEach(function (code, i) {
         try { (new Function("document", code))(doc); }
@@ -168,13 +169,32 @@
   // <div class="pg-tabs" role="tablist"><button role="tab" aria-controls="x" aria-selected="true">…</button>…</div> <div id="x" role="tabpanel">…</div> <div id="y" role="tabpanel" hidden>…</div>
   // A rejtett fül tartalma az első megnyitáskor indul (rejtve a méretek 0-k lennének). A tabpanel "gf-tab-show" eseményt kap.
   function tabsOf(list) { return Array.prototype.slice.call(list.querySelectorAll("[role=tab]")); }
+  // Egy hosszú modul kártyái fülekre osztva: <div class="pg-tabs" role="tablist" data-for="modul"><button role="tab" aria-controls="p1" data-cards="#cA,#cB">…</button>…</div> <div class="mod" id="modul" data-src="…">
+  // A paneleket a modulban, a szkriptje futása előtt hozza létre. A fel nem sorolt kártya (pl. a közös beállítások) a fülek fölött marad; a több fülnél
+  // is felsorolt a mindenkori nyitott fülre kerül. A rejtett panel (.mod-pane, gfpages.css) megtartja a szélességét, így az ábrák ott is jó méretben készülnek el.
+  function cardsOf(b, box) { return b.getAttribute("data-cards").split(",").map(function (sel) { return box.querySelector(sel); }).filter(Boolean); }   // a felsorolás sorrendjében
+  function fill(b, panel, box) {
+    cardsOf(b, box).forEach(function (c, i) { if (c.parentElement !== panel) panel.insertBefore(c, panel.children[i] || null); });
+  }
+  S.group = function (box) {
+    var list = box.id && document.querySelector('.pg-tabs[data-for="' + box.id + '"]'); if (!list) return;
+    var made = tabsOf(list).map(function (b) {
+      var p = document.createElement("div"); p.className = "mod-pane"; p.id = b.getAttribute("aria-controls"); p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", b.id);
+      p.hidden = b.getAttribute("aria-selected") !== "true"; return p;
+    });
+    made.forEach(function (p) { box.appendChild(p); });
+    tabsOf(list).forEach(function (b, i) { if (made[i].hidden) fill(b, made[i], box); });
+    tabsOf(list).forEach(function (b, i) { if (!made[i].hidden) fill(b, made[i], box); });   // a nyitott fülé az elsőbbség
+  };
   S.showTab = function (btn) {
     tabsOf(btn.closest("[role=tablist]")).forEach(function (b) {
       var on = b === btn, panel = document.getElementById(b.getAttribute("aria-controls"));
       b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
       if (!panel || panel.hidden === !on) return;
+      var pane = panel.classList.contains("mod-pane");
+      if (on && pane) fill(b, panel, panel.parentElement);
       panel.hidden = !on;
-      if (on) { panel.dispatchEvent(new Event("gf-tab-show")); root.dispatchEvent(new Event("resize")); }
+      if (on) { panel.dispatchEvent(new Event("gf-tab-show")); if (!pane) root.dispatchEvent(new Event("resize")); }   // a modul panelje rejtve is jó széles volt
     });
   };
   S.tabs = function (scope) {
