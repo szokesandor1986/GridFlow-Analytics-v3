@@ -75,18 +75,20 @@ except ValueError as err:
 _, d2, _, n2 = E.parse(gen(labels=dict(LAB, RA300="Geothermal")), SPEC)
 check("wind" not in d2["HU"] and any("RA300" in n for n in n2), "ha a kód mást jelent, a sor kimarad, jelzéssel")
 
-# ---- éves kapacitás: két üzemeltetőcsoport összege, részösszeg nélkül
-C = [("freq", ["A"]), ("siec", ["TOTAL", "RA300"]), ("plant_tec", ["CAP_NET_ELC"]), ("operator", ["PRR_MAIN", "PRR_AUTO"]), ("unit", ["MW"]),
-     ("geo", ["EL", "HU"]), ("time", ["2000"])]
-K = lambda s, o, g: ("A", s, "CAP_NET_ELC", o, "MW", g, "2000")  # noqa: E731
-cap = doc(C, {K("TOTAL", "PRR_MAIN", "EL"): 1000, K("TOTAL", "PRR_AUTO", "EL"): 25.5, K("RA300", "PRR_MAIN", "EL"): 200, K("TOTAL", "PRR_MAIN", "HU"): 7})
-_, c, _, _ = E.parse(cap, E.SETS["cap"])
-check(c == {"GR": {"total": [1025.5]}}, "a két csoport összeadva; ha az egyik hiányzik, az összeg is hiányzik")
+# ---- éves kapacitás: üzemeltetőtől független összes; a napenergia a két közölt tagból, részösszeg nélkül
+C = [("freq", ["A"]), ("siec", ["TOTAL", "RA410", "RA420"]), ("plant_tec", ["CAP_NET_ELC", "CAP_GRS_ELC"]), ("operator", ["PRR_MAIN", "TOTAL"]), ("unit", ["MW"]),
+     ("geo", ["EL", "HU"]), ("time", ["2000", "2001"])]
+K = lambda s, g, t="2000", o="TOTAL": ("A", s, "CAP_NET_ELC", o, "MW", g, t)  # noqa: E731
+CLAB = dict(LAB, RA410="Solar thermal", RA420="Solar photovoltaic")
+cap = doc(C, {K("TOTAL", "EL"): 1025.5, K("TOTAL", "EL", o="PRR_MAIN"): 7, K("RA410", "EL"): 5, K("RA420", "EL"): 200, K("RA420", "EL", "2001"): 300, K("TOTAL", "HU"): 9, K("RA420", "HU"): 9}, CLAB)
+c = E.block("cap", cap)["data"]
+check(c["GR"]["total"] == [1025.5, None], "az összes üzemeltető értéke, nem egy csoporté")
+check(c["GR"]["solar"] == [205, None] and "solar" not in c["HU"], "napenergia összesen: csak ha mindkét tag megvan")
 try:
     E.parse(doc([d for d in C if d[0] != "operator"] + [("operator", ["X"])], {}), E.SETS["cap"])
     check(False, "hiányzó üzemeltetőcsoport")
 except ValueError:
-    check(True, "hiányzó üzemeltetőcsoportnál leáll")
+    check(True, "ha nincs összesített üzemeltető, leáll")
 try:
     E.parse(doc([("freq", ["A"]), ("nrg_bal", ["REN"]), ("extra", ["a", "b"]), ("unit", ["PC"]), ("geo", ["HU"]), ("time", ["2000"])], {}), E.SETS["ren"])
     check(False, "váratlan dimenzió")
@@ -94,10 +96,21 @@ except ValueError as err:
     check("váratlan dimenzió" in str(err), "váratlan, többértékű dimenziónál leáll, nem választ találomra")
 
 # ---- félévi árak
-P = [("freq", ["S"]), ("product", ["6000"]), ("nrg_cons", ["KWH2500-4999"]), ("unit", ["KWH"]), ("tax", ["X_TAX", "X_VAT", "I_TAX"]), ("currency", ["EUR"]),
+P = [("freq", ["S"]), ("siec", ["E7000"]), ("nrg_cons", ["KWH2500-4999"]), ("unit", ["KWH"]), ("tax", ["X_TAX", "X_VAT", "I_TAX"]), ("currency", ["EUR"]),
      ("geo", ["HU"]), ("time", ["2000-S1", "2000-S2"])]
-p = E.block("price_home", doc(P, {("S", "6000", "KWH2500-4999", "KWH", "I_TAX", "EUR", "HU", "2000-S1"): 0.12345}))
+p = E.block("price_home", doc(P, {("S", "E7000", "KWH2500-4999", "KWH", "I_TAX", "EUR", "HU", "2000-S1"): 0.12345}))
 check(p["periods"] == ["2000-S1", "2000-S2"] and p["data"] == {"HU": {"all_taxes": [0.1235, None]}} and p["unit"] == "EUR/kWh", "félévi ár, négy tizedes, null")
+
+T = [("freq", ["M"]), ("siec", ["TOTAL", "CF"]), ("unit", ["GWH"]), ("geo", ["HU", "CH"]), ("time", ["2000-01"])]
+b3 = E.block("gen", doc(T, {("M", "TOTAL", "GWH", "HU", "2000-01"): 9, ("M", "CF", "GWH", "HU", "2000-01"): 9, ("M", "CF", "GWH", "CH", "2000-01"): 1}, LAB))
+check(list(b3["data"]) == ["HU"] and any("CH: a közölt sorok" in n for n in b3["notes"]), "ország összes nélkül: kimarad, jelzéssel")
+
+# ---- hamis nullák
+z = {"UA": {"wind": [476.7, 0, 5], "wind_onshore": [0, 0, 5], "wind_offshore": [0, 0, 0]}, "AT": {"solar": [9, None], "solar_pv": [0, 0], "solar_thermal": [None, None]}}
+check(E.drop_false_zeros("gen", z) == 3 and z["UA"]["wind_onshore"] == [None, 0, 5] and z["UA"]["wind_offshore"] == [None, 0, 0], "csupa 0 bontás nem 0 egész mellett: hiány; a valódi 0 marad")
+check(z["AT"]["solar_pv"] == [None, 0] and "solar_thermal" not in z["AT"], "az egész hiányánál a közölt 0 marad; a végig üres sor kimarad")
+
+check(E.drop_false_zeros("cap", {"AT": {"combustible": [9], "coal": [0]}}) == 0, "a kapacitásnál a tüzelőanyagok csupa 0 bontása maradhat (vegyes tüzelés)")
 
 # ---- lekérés: szűrés, tárolt példány, üres válasz
 for name, spec in E.SETS.items():
