@@ -167,6 +167,12 @@
     const sum = (k) => { const h = list.filter((p) => S[p][k]); if (!h.length) return null; let s = 0; for (const p of h) { if (!num(S[p][k][i])) return null; s += S[p][k][i]; } return s; };
     return { gen: sum("gen"), pump: sum("pump") };
   }
+  /** Van, aki egy órára csak az egyik irányt közli: azt, amerre a tározó épp dolgozik (2026-ban Szlovákia, Belgium, Norvégia és az olasz zónák).
+      Ott a másik irány hiánya a közlés módja, nem kimaradt óra; nullának ettől még nem vesszük. */
+  function oneWay(m, z) {
+    const S = m && m.sto || {}, list = S[z] ? [z] : (SPLIT[z] || []).filter((p) => S[p]);
+    return list.some((p) => { const g = S[p].gen, u = S[p].pump; if (!g || !u) return false; let one = 0, any = 0; g.forEach((v, i) => { const a = num(v), b = num(u[i]); if (a || b) any++; if (a !== b) one++; }); return any > 0 && one >= any / 2; });
+  }
   /** Az alak értéke; ha az árzónára nincs termelési adat, de az országra van, az ország értéke áll ott. */
   const of = (fn, m, z, i) => { const v = fn(m, z, i); return v == null && PARENT[z] && fn !== price ? fn(m, PARENT[z], i) : v; };
 
@@ -326,7 +332,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, addStorage, store };
+  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, addStorage, store, oneWay };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
