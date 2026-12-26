@@ -83,6 +83,8 @@ def main():
         a = show(p, "mass"); ok(p.evaluate("performance.getEntriesByType('resource').filter(e => /demo-hist\\/m\\//.test(e.name)).length") >= 40 and a.locator(".ea-rows li.hu").count() == 1, "a forgó tömeg havi táblái letöltődtek, Magyarország is látszik")
         show(p, "carbon"); bars = a.page.evaluate("[...document.querySelectorAll('.ea[data-k=carbon] .ea-rows li:not(.hd)')].map(l => { const p = l.querySelector('.pl').getBoundingClientRect(), s = [...l.querySelectorAll('.sg')].reduce((a, e) => a + e.getBoundingClientRect().width, 0); return [parseFloat(l.querySelector('.vl b').textContent.replace(/[^0-9]/g, '')), s / p.width]; })")
         k = [b / v for v, b in bars if v >= 100]; ok(len(k) >= 3 and max(k) / min(k) < 1.02, "a halmozott oszlop hossza az intenzitással arányos (%s)" % [round(x, 6) for x in k[:3]]); t.close("hónapsáv")
+        t = Tab(browser, base, "/elemzesek.html?demo&lang=en"); p = t.page; ready(p); show(p, "prices").locator('a[href*="arak-europaban"]').click(); p.wait_for_url("**/adatelemzesek/arak-europaban.html*"); p.locator("main.an .an-hero h1").wait_for()
+        ok("demo" in p.url and p.evaluate("GFI18n.language") == "en", "a részletes elemzés saját oldalán nyílik, a nyelv és a demó megmarad"); t.close("részletes elemzés")
         t = Tab(browser, base, "/elemzesek.html?demo#kerdes-forgotomeg"); p = t.page; ready(p); p.wait_for_selector('.ea[data-k="mass"][data-s="1"] .ea-rows', timeout=15000); p.wait_for_timeout(300)
         ok(-20 <= p.locator("#kerdes-forgotomeg").evaluate("e => e.getBoundingClientRect().top") <= 400, "a később töltődő kérdésre mutató cím is a kérdéshez visz"); t.close("késő horgony")
 

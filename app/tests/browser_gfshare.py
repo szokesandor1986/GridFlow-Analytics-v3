@@ -102,7 +102,7 @@ def run_analysis(browser, base, width, lang, name, inline):
     page.on("pageerror", lambda e: errors.append(str(e)))
     if inline:
         page.goto(f"{base}/elemzesek.html?demo=1&lang={lang}#elemzesek", wait_until="networkidle")
-        link = page.locator(f'a[href*="adatelemzesek/{name}.html"]').first
+        link = page.locator(f'#elemzesek a[href*="adatelemzesek/{name}.html"]').first   # a lista hivatkozása; a „Kérdések Európáról” rész linkje külön oldalra visz
         link.wait_for(state="attached", timeout=30000)
         link.evaluate("a => a.click()")
         root = ".an-inline"
