@@ -125,6 +125,7 @@ offline   tests/test_history.py
 offline   tests/test_history_repair.py
 offline   tests/test_suite_manifest.py
 offline   tests/test_oldalak.py      # a kilenc főoldal az építő kimenete; régi horgonyok, címek, szkriptek (E02)
+offline   tests/test_storage.py      # szivattyús tározó: termelés és szivattyúzás külön, a régi hydro változatlan (E05)
 offline   tests/test_oldalak.js      # gf.js: horgony → oldal, átirányítás, menü, kétnyelvű váz (E02)
 
 # --- browser (Playwright, saját szerver)
