@@ -98,18 +98,18 @@ RUNTIME = {"magyarorszag.html": ["nowMapBox", "nowSystemTitle", "nowDailyTitle",
 # Betöltési sorrend (a függőségek sorrendje); amit egy oldal nem használ, az kimarad.
 HEAD_SCRIPTS = ["gfi18n.js", "gfchp.js", "gfcreator.js", "gfshare.js", "gfhistory-compare.js", "gfoutlook.js"]      # defer
 BODY_SCRIPTS = """gfmotion gfchart gfpub gfhist gfhomefb gfday gfstage gfan gfflex gfreg gfhome gfplants gfcap gfalert gfsystem gfsankey
-gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n gfplant gftour gftour-hydro gftour-ccgt gftour-nuclear
+gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n gfplant gftour gftour-hydro gftour-phs gftour-ccgt gftour-nuclear
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-hydro gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-hydro gfiso-phs gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gftarozo gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
-    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }
@@ -117,7 +117,7 @@ HOSTS = {
 HERO_FIRST = ("eromuvek", "elemzesek")
 # Nem exportáló kiegészítők: a megnevezett szkripttel együtt töltődnek.
 EXTENDS = {
-    "gftour.js": ["gftour-hydro.js", "gftour-ccgt.js", "gftour-nuclear.js", "gftour-solar.js", "gftour-substation.js", "gftour-battery.js"],
+    "gftour.js": ["gftour-hydro.js", "gftour-phs.js", "gftour-ccgt.js", "gftour-nuclear.js", "gftour-solar.js", "gftour-substation.js", "gftour-battery.js"],
     "gfplant-scenes.js": ["gfplant-scenes2.js", "gfplant-scenes3.js", "gfplant-ke.js"],
     "gfinertia.js": ["gftour-inertia.js"],
 }
@@ -131,7 +131,7 @@ OPTIONAL = {
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
     # a „nap technológiája” rajza: a kártya közelébe görgetve tölti be a gfeuropa.js
-    "gfeuropa.js": {"GFIsoPWR", "GFIsoCCGT", "GFIsoHydro", "GFIsoWind", "GFIsoSolar", "GFIsoBESS"},
+    "gfeuropa.js": {"GFIsoPWR", "GFIsoCCGT", "GFIsoHydro", "GFIsoPHS", "GFIsoWind", "GFIsoSolar", "GFIsoBESS"},
 }
 # Ami feltételes, de ezen az oldalon kell: doboz -> szkriptek
 WITH_HOST = {

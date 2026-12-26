@@ -13,6 +13,7 @@ VIEWS = [
     ("solar", "gfiso-solar", 6, "Solar power plant", "Naperőmű", "4"),
     ("battery", "gfiso-bess", 6, "Battery energy", "Akkumulátoros", "3"),
     ("hydro", "gfiso-hydro", 8, "Hydropower plant", "Vízerőmű", "3"),
+    ("phs", "gfiso-phs", 7, "Pumped storage", "Szivattyús tározó", "3"),
 ]
 
 
@@ -84,7 +85,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","nuclear","hydro","wind","solar","battery","sub"]:
+    for tech in ["ccgt","nuclear","hydro","phs","wind","solar","battery","sub"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -93,7 +94,19 @@ def verify_parameters(browser, base, width, theme, motion, output):
         assert toggle.is_disabled()==(not motion)
         if width<=600 and tech!="sub":
             assert panel.locator("svg").evaluate("e=>e.getBoundingClientRect().width <= e.parentElement.clientWidth+1"), (tech,width,"full overview fits")
-        if tech!="sub":
+        if tech=="phs":
+            # szivattyús tározó: csúszka helyett elrendezés és üzemmód; a hidraulikus rövidzár csak a háromgépes gépcsoportnál választható
+            assert slider.count()==0
+            rev=lambda: panel.locator("svg [data-iso-rotor]").first.evaluate("e=>e.classList.contains('gfiso-rev')")
+            assert eng.locator('[data-mode]').count()==2 and not rev()
+            eng.locator('[data-mode="pump"]').click()
+            assert rev() and eng.locator('[data-mode="pump"]').evaluate("e=>e===document.activeElement")
+            eng.locator('[data-set="tern"]').click()
+            assert not rev() and eng.locator('[data-mode]').count()==3 and "háromgépes" in panel.locator("h4").inner_text()
+            eng.locator('[data-mode="short"]').click()
+            eng.locator('[data-set="rev"]').click()
+            assert eng.locator('[data-mode="pump"]').get_attribute("aria-pressed")=="true"
+        elif tech!="sub":
             assert slider.count()==1
             shape=panel.locator("[data-iso-demo]").first
             has_shape=shape.count()>0

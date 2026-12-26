@@ -187,12 +187,21 @@
       plot.addEventListener("pointermove", show); plot.addEventListener("pointerdown", show); plot.addEventListener("pointerleave", () => { tip.className = "eu-tip"; xl.setAttribute("d", "M" + X(n - 1) + " " + T + "V" + (H - B)); });
     }
 
+    /** A szivattyús tározók külön sora: az utolsó közölt óra mindkét iránya; null, ha az országnak nincs ilyen erőműve és adata sem. */
+    function store() {
+      const has = st.plants && plantsOf(st.z).some((p) => p.id === "phs"); let o = null;
+      if (st.S) for (let i = st.v.at; i >= Math.max(0, st.v.at - 6); i--) { const x = EU.store(st.m, st.z, i); if (!x) break; o = o || x; if (x.gen != null || x.pump != null) { o = x; break; } }
+      if (!o) return has ? { ok: "no", text: st.S ? t("az ország nem közli", "not reported by the country") : t("most nem érhető el", "not available right now") } : null;
+      const one = (v, hu, e) => (v == null ? "" : t(hu, e) + EU.nf(v, 0, en()) + "\u00a0MW"), list = [one(o.gen, "termel ", "generating "), one(o.pump, "szivattyúz ", "pumping ")].filter(Boolean);
+      return { ok: list.length === 2 ? "yes" : list.length ? "part" : "no", link: true, text: list.length ? list.join(", ") : t("nem érkezett", "not received") };
+    }
+
     // ---- mi látszik, és mi nem
     function cover() {
       const v = st.v, li = (ok, a, b) => '<li class="' + ok + '"><span>' + a + "</span><b>" + b + "</b></li>";
       const rows = v.cover.map((c) => { const b = v.borders, name = c.id === "flow" && !b.all ? null : two(COVER[c.id]); if (!name) return li("no", t("Áramlás a határokon", "Cross-border flows"), EU.PARENT[v.z] ? t("csak az egész országra", "whole country only") : t("nincs figyelt határ", "no border monitored"));
         return li(c.n === c.of ? "yes" : c.n ? "part" : "no", name, c.n === c.of ? t("teljes", "complete") : c.n ? t(c.of + " órából " + c.n, c.n + " of " + c.of + " hours") : c.last >= 0 ? t("utoljára: ", "last: ") + brief(c.last) : t("nem érkezett", "not received")); });
-      if (st.plants && plantsOf(st.z).some((p) => p.id === "phs")) rows.push(li("no", t("Szivattyús tározók külön", "Pumped storage separately"), t("még nem gyűjtjük", "not collected yet")));
+      const s = store(); if (s) rows.push(li(s.ok, s.link ? '<a href="' + root.GF.carry("technologia.html?t=phs&tarozo=" + st.z + "#tarozo", root.location.search) + '">' + t("Szivattyús tározók külön", "Pumped storage separately") + "</a>" : t("Szivattyús tározók külön", "Pumped storage separately"), s.text));
       const why = EU.doubtNote(st.m, [v.z], Math.max(0, v.at - 23), st.m.ts.length, en()); if (why) rows.push('<li class="why">' + esc(why) + "</li>");
       $("cxCover").innerHTML = rows.join("");
     }
@@ -227,7 +236,7 @@
     function draw() { head(); if (!st.v) return; path(); flowsLine(); numbers(); day(); cover(); plants(); table(); $("orszaglapok").setAttribute("data-ready", st.z); }
     async function pick(z, push) {
       st.z = z; if (push) { const u = new URL(root.location.href); u.searchParams.set("orszag", z); u.hash = ""; root.history.pushState({ orszag: z }, "", u); }
-      if (z === "HU" && !st.hu && st.raw) { st.hu = true; const X = await get("engineer.json"); if (X) st.m = EU.model(st.raw[0], st.raw[1], X); if (st.z !== z) return; }
+      if (z === "HU" && !st.hu && st.raw) { st.hu = true; const X = await get("engineer.json"); if (X) st.m = EU.addStorage(EU.model(st.raw[0], st.raw[1], X), st.S); if (st.z !== z) return; }
       st.v = st.m ? view(st.m, z) : null; draw();
     }
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
@@ -245,7 +254,8 @@
     $("cxTab").addEventListener("toggle", table);
 
     head();
-    Promise.all([get("countries.json"), get("europe.json")]).then((a) => { st.raw = a; st.m = EU.model(a[0], a[1], null); return pick(st.z); });
+    Promise.all([get("countries.json"), get("europe.json")]).then((a) => { st.raw = a; st.m = EU.addStorage(EU.model(a[0], a[1], null), st.S); return pick(st.z); });
+    get("storage.json").then((S) => { st.S = S; if (st.m) EU.addStorage(st.m, S); if (st.v) cover(); });
     const loadPlants = () => EU.plants().then((a) => { st.plants = a; plants(); if (st.v) cover(); }, () => { $("cxMap").innerHTML = '<p class="cx-none">' + t("Az erőműlista most nem érhető el.", "The list of power plants is not available right now.") + "</p>"; $("cxPlants").classList.add("none"); });
     doc.addEventListener("gf-language", draw);
     let w = 0; const sec = $("orszaglapok"), resize = () => { if (sec.clientWidth === w) return; w = sec.clientWidth; if (st.v) { path(); day(); plants(); } };

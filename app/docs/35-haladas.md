@@ -33,6 +33,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E13 Erőművek | kész, a gyűjtőágban | [#97](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/97) |
 | E14 Európa egy napja | kész, a gyűjtőágban | [#98](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/98) |
 | E14a Hamis nullák | kész, a gyűjtőágban | [#99](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/99), utójavítás: [#100](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/100) |
+| E15 Szivattyús tározó és a lélegző tározó | kész, a gyűjtőágban | [#103](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/103) |
 
 ## Visszaállás
 
@@ -349,3 +350,27 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - **Utójavítás:** az első változat után a főoldal délután a reggel 7 órát mutatta, mert Németország adatára várt. A hamis nulla nem késik, hanem hibás, ezért már nem tartja vissza a legfrissebb órát;
   az összegből továbbra is névvel hiányzik.
 - **Arányok:** Szicíliánál a nap és a szél aránya 103 % volt, mert a szivattyúzás negatív értéke csökkentette az osztót. Az arány alapja most a termelő erőműfajták összege; a nettó termelés nem változott.
+
+### E15 – Szivattyús tározó és a lélegző tározó (2026-12-26)
+
+**Terv:**
+1. Példagép a koncepció 10. fejezetének számaival; tiszta függvény, független teszttel.
+2. Végigvezetett animáció kilenc lépésben, két elrendezéssel (reverzibilis és háromgépes); a csúszka a hálózat hiánya vagy többlete.
+3. Térhatású metszet ugyanezzel a két elrendezéssel; külön gomb a termelésre, a szivattyúzásra és a hidraulikus rövidzárra.
+4. Önálló technológiaoldal: `technologia.html?t=phs`, forrással leírt jellemző számokkal.
+5. A lélegző tározó (L4): egy ország termelése, szivattyúzása és a másnapi ár közös időtengelyen, mozgó tározóképpel, lejátszással.
+6. Az országoldal „még nem gyűjtjük” sora helyére a két irány valódi adata kerül, és a sor a lélegző tározóhoz vezet.
+
+- **Két elrendezés.** A reverzibilis gép egy járókerékkel, két forgásiránnyal dolgozik, átálláskor meg kell állnia, és csak teljes teljesítményen tud szivattyúzni. A háromgépes gépcsoport
+  forgásiránya állandó, ezért gyorsabban áll át, és hidraulikus rövidzárban szivattyúzás közben is szabályozható. A 200 MW-os többlet lépése ezt a különbséget mutatja meg: az első áll, a második pontosan felveszi.
+- **Új elem a vezetett animációkban:** egy lépés beállíthatja a csúszkát a saját mondanivalójához (`set`). A néző utána szabadon mozgathatja. A többi jelenet nem használja, azok változatlanok.
+- **Mellékes javítás:** mozgás nélkül (csökkentett mozgásnál és a sémarajzon) a járókerekek lapátjai egymáson feküdtek, ezért csak egy látszott. Most a saját szöghelyzetükben állnak, minden jelenetnél.
+- **Készlet.** A tározók valódi vízállását nem közlik. A kép a két mért irányból számított mozgást mutatja, SZÁMÍTOTT jelöléssel, és csak ott, ahol legalább 24 egymást követő óra mindkét iránya ismert.
+  A természetes hozzáfolyást nem látja; ezt a lap kiírja, és ha egy ország többet ad vissza, mint amennyit a felvett energia fedez, azt a megállapítás is kimondja.
+- **Hiány.** A nem közölt irány „nincs közölve”, a hiányzó óra vonalkázott, egyik sem nulla. Nagy-Britannia nem közöl ide; az oldala ezt írja ki.
+- **Géptípusok.** A gyártói és üzemeltetői oldalak a munkakörnyezetből nem érhetők el, ezért a négy példaerőmű géptípusát a kereső kivonatából vettük (docs/40). Ez gyengébb forrás, mint az eredeti lap.
+- Megnézve: 1440, 390 és 320 px, sötét és világos téma, magyar és angol, demó adattal.
+- **Az átnézésben talált hibák, javítva:** 320 px-en a hivatkozott ország szakasza elcsúszott a fölötte betöltődő rajztól; az országoldal tározósora 390 px-en kilógott jobbra; a csak termelést közlő ország
+  jelmagyarázata szivattyúzást is ígért. Mindháromra teszt van.
+- **Maradt:** a vezetett animációk feliratai mobilon 4–5 px-esek, minden technológiánál, régóta. Külön csomag javítja (E15a).
+- Tesztek: `tests/test_gfphs.js`, `tests/test_gftarozo.js`, `tests/test_tarozo_browser.py` (újak), és a nyolcadik technológia a meglévő rajz-, animáció- és erőműoldal-tesztekben.
