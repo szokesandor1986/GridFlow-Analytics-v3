@@ -16,7 +16,7 @@ VIEWS = [
     ("phs", "gfiso-phs", 7, "Pumped storage", "Szivattyús tározó", "3"),
     ("caes", "gfiso-caes", 7, "Compressed-air storage", "Sűrített levegős tározó", "1"),
     ("offshore", "gfiso-offshore", 7, "Offshore wind turbine", "Tengeri szélerőmű", "2"),
-    ("hvdc", "gfiso-hvdc", 7, "Direct-current link", "Egyenáramú összeköttetés", "2"),
+    ("hvdc", "gfiso-hvdc", 7, "Modular (VSC)", "Modulos (VSC)", "2"),
 ]
 
 
