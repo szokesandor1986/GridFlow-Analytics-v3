@@ -126,7 +126,7 @@ hiányozhat egy ábra: a megjelenítés sorrendjét is át kell alakítani, kül
   nincs havi vagy napi ágazati adat, fűtési foknap, napi hivatalos felhasználás.
 - Kalkulátor: nincs trigeneráció, hőtároló, valós erőművi adat.
 - Tudásbázis, transzformátor-modul, Petersen-tekercs: **csak specifikáció** ([32](32-modulspecifikaciok.md)).
-- Nincsenek külön angol `/en/` címek ([31](31-keresobeallitas.md), javaslat).
+- Az önálló elemzéseknek és a módszertannak nincs külön angol címe; a tizenegy főoldalé elkészült ([31](31-keresobeallitas.md), E29).
 - Az áttekintés rajza alatt az atomenergia 100 % fölötti értéket is mutathat (2026-12-25 reggel 102 %): a közölt
   termelés nagyobb a közölt beépített teljesítménynél. Érdemes egy rövid magyarázatot kiírni mellé.
 

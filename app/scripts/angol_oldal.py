@@ -50,8 +50,7 @@ def move(tag, twins):
 def english(page, words, twins, missing, marks=True):
     """page: a kész magyar HTML <body>-ja; words: {magyar: angol}; missing: ide gyűlnek a fordítás nélküli szövegek.
 
-    marks=False: nem ír data-orig jelölést. Ilyen a JavaScript nélküli rész és a [data-i18n-ignore] doboz: az utóbbit a saját
-    szkriptje mindkét nyelven maga tölti ki, a jelölést senki nem olvasná.
+    marks=False: nem ír data-orig jelölést (a JavaScript nélküli részben, amelyet a gfi18n.js nem ér el).
     """
     def word(text):
         if text in SAME or not LETTER.search(text):
@@ -61,7 +60,7 @@ def english(page, words, twins, missing, marks=True):
             return None
         return words[text]
 
-    out, stack = [], []          # stack: (név, a címke helye az out listában, jelölés nélkül, data-en szöveg, hármasok)
+    out, stack = [], []          # stack: (név, a címke helye az out listában, data-en szöveg, hármasok)
     for m in TOKEN.finditer(page):
         t = m.group(0)
         if t.startswith("<!--") or re.match(r"<(?:script|style)\b", t, re.I):
@@ -76,43 +75,41 @@ def english(page, words, twins, missing, marks=True):
             name = t[2:-1].strip().lower()
             while stack:
                 top = stack.pop()
-                if top[4]:
-                    out[top[1]] = put(out[top[1]], "data-orig", json.dumps(top[4], ensure_ascii=False, separators=(",", ":")))
+                if top[3] and marks:
+                    out[top[1]] = put(out[top[1]], "data-orig", json.dumps(top[3], ensure_ascii=False, separators=(",", ":")))
                 if top[0] == name:
                     break
             out.append(t)
             continue
         if t.startswith("<"):
             name = re.match(r"<([\w-]+)", t).group(1).lower()
-            bare = not marks or bool(stack and stack[-1][2]) or "data-i18n-ignore" in t
             triples, en = [], attribute(t, "data-en")
             for label in LABELS:
                 hu = attribute(t, label)
                 new = word(hu) if hu else None
                 if new is not None:
-                    if not bare:
-                        triples.append([label, new, hu])
+                    triples.append([label, new, hu])
                     t = put(t, label, new)
             t = move(t, twins)
             out.append(t)
             if name in VOID or t.endswith("/>"):
-                if triples:
+                if triples and marks:
                     out[-1] = put(out[-1], "data-orig", json.dumps(triples, ensure_ascii=False, separators=(",", ":")))
             else:
-                stack.append((name, len(out) - 1, bare, en, triples))
+                stack.append((name, len(out) - 1, en, triples))
             continue
         top = stack[-1] if stack else None
         hu = html.unescape(t.strip())
         if not hu:
             out.append(t)
-        elif top and top[3] is not None:      # [data-en]
+        elif top and top[2] is not None:      # [data-en]
             out[top[1]] = put(out[top[1]], "data-hu", html.unescape(t))
-            out.append(html.escape(top[3], quote=False))
+            out.append(html.escape(top[2], quote=False))
         else:
             new = word(hu)
             if new is not None:
-                if marks and top and not top[2]:
-                    top[4].append(["", new, hu])
+                if top:
+                    top[3].append(["", new, hu])
                 t = t.replace(t.strip(), html.escape(new, quote=False))
             out.append(t)
     return "".join(out)

@@ -89,6 +89,8 @@
       addStyles(pg.styles);
       var frag = document.createDocumentFragment();
       Array.prototype.forEach.call(pg.main.childNodes, function (n) { frag.appendChild(document.importNode(n, true)); });
+      // a modul képei a gyökérhez viszonyulnak, az angol lap viszont az /en/ mappában van
+      if (root.GF && root.GF.at) Array.prototype.forEach.call(frag.querySelectorAll("img[src]"), function (n) { n.setAttribute("src", root.GF.at(n.getAttribute("src"))); });
       box.textContent = "";
       box.appendChild(frag);
       Array.prototype.forEach.call(box.querySelectorAll("noscript"), function (n) { n.parentNode.removeChild(n); });

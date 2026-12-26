@@ -145,7 +145,10 @@
     // A generált (publish.py) elemzések listája egyelőre kimarad: csak a négy kiemelt, ellenőrzött elemzés látszik.
     var more = Promise.resolve(null);
     A.load(demo, "").then(function (r) { return r; }, function () { return null; }).then(function (r) {
-      return more.then(function (idx) { GF.loaded(); render(r, idx); });
+      return more.then(function (idx) {
+        GF.loaded(); render(r, idx);
+        document.addEventListener("gf-language", function () { render(r, idx); });   // a számformátum és az ábrák leírása is a nyelvé
+      });
     });
   }
   function render(r, idx) {

@@ -28,7 +28,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(ROOT)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:%d/" % server.server_address[1]
-MODEL = """async z=>{const g=f=>fetch(f).then(r=>r.ok?r.json():null),m=GFEuropa.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g))),v=GFCountry.view(m,z);
+MODEL = """async z=>{const g=f=>fetch(GF.at(f)).then(r=>r.ok?r.json():null),m=GFEuropa.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g))),v=GFCountry.view(m,z);
   return {gen:v.gen,load:v.load,net:v.net,share:v.share,co2:v.co2,price:v.price,sources:v.sources.length,flows:v.borders.in.length+v.borders.out.length,cover:v.cover,clock:v.at<0?'':GFEuropa.clock(m.ts[v.at])}}"""
 # üres ábra: rajz tartalom és magyarázó szöveg nélkül; kicsi vagy levágott felirat
 LAYOUT = """()=>{const q=s=>[...document.querySelectorAll('#orszaglapok '+s)],R=document.documentElement,seen=e=>e.getClientRects().length>0;
@@ -193,7 +193,7 @@ def controls(c):
     c.ok("Nincs ilyen ország" in page.inner_text("#cxFind") and "Ausztria" in page.inner_text("h1"), "ismeretlen névre szöveges válasz jön")
     page.evaluate("document.querySelector('#orszagtabla').scrollIntoView()"); page.wait_for_selector("#orszagtabla #tbl tbody a", timeout=15000)
     page.fill("#cxQ", "Csehország"); page.press("#cxQ", "Enter"); page.wait_for_selector('#orszaglapok[data-ready="CZ"]'); page.select_option("#orszagtabla #met", "neg"); page.wait_for_timeout(200)
-    c.ok("orszag=CZ" in page.url and "met=neg" in page.url and "lang=hu" in page.url and "demo" in page.url, "a táblázat nézetének címbe írása nem törli a kiválasztott országot (%s)" % page.url.split("?")[1])
+    c.ok("orszag=CZ" in page.url and "met=neg" in page.url and "demo" in page.url and page.evaluate("document.documentElement.lang") == "hu", "a táblázat nézetének címbe írása nem törli a kiválasztott országot (%s)" % page.url.split("?")[1])
     page.click('#orszagtabla #tbl a[href*="orszag=SK"]'); page.wait_for_selector('#orszaglapok[data-ready="SK"]')
     c.ok("Szlovákia" in page.inner_text("h1") and page.evaluate("document.querySelector('h1').getBoundingClientRect().top") < 400, "az összehasonlító táblázat országneve ugyanitt megnyitja az országot")
     page.fill("#cxQ", "Magyarország"); page.press("#cxQ", "Enter"); page.wait_for_selector('#orszaglapok[data-ready="HU"]')

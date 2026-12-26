@@ -297,10 +297,9 @@
       show(pulse, pulseHtml(s));
       show(priceClock, D ? clockHtml(s) : "", ps.state);
       show(cal, calendarHtml(calendar));
-      deltas(host, m, prev);
+      deltas(host, m, prev); sky(host, m);
     }
     draw();
-    sky(host, m);
     doc.addEventListener("gf-language", draw, o.signal ? { signal: o.signal } : undefined);
   };
 

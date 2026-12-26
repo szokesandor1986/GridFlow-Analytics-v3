@@ -38,8 +38,10 @@ def check_blocked_language_storage(browser, url, width):
         expect(loc("#gfLangBtn")).to_have_text(label)
         parsed = urlsplit(p.url)
         params = parse_qs(parsed.query, keep_blank_values=True)
-        for key, value in (("lang", lang), ("zone", "HU"), ("cat", "generation"), ("ser", "bio")):
+        for key, value in (("zone", "HU"), ("cat", "generation"), ("ser", "bio")):
             assert params.get(key) == [value], (key, p.url)
+        # a nyelvet a cím könyvtára jelzi (E29), nem a ?lang= rész
+        assert parsed.path == ("/en/adatok.html" if lang == "en" else "/adatok.html") and "lang" not in params, p.url
         assert "demo" in params and parsed.fragment == "adattar", p.url
         p.reload()
         expect(loc("html")).to_have_attribute("lang", lang)

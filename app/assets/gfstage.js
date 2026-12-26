@@ -294,6 +294,8 @@
       }, { threshold: 0.2 });
       io.observe(fig);
     }
+    // nyelvváltás: a számformátum is a nyelvé, ezért újrarajzol
+    root.document.addEventListener("gf-language", function () { if (!host.contains(fig)) return; hoverK = -1; drawChips(); qchips(); draw(); table(); stepText(); });
     return { models: models, current: function () { return models[cur]; }, days: avail, today: today, observation: function () { var all = dlist.map(function (d) { return models[d.day]; }); return G.observation(all, dlist.map(function (d) { return d.day; }).indexOf(cur)); } };
   }
 

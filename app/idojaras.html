@@ -433,7 +433,7 @@ function relStatus(hu, en){
   REL.message = [hu, en];
   $("relBody").innerHTML = '<p class="nodata">' + esc(tr(hu, en)) + '</p>';
 }
-async function relFetch(url){ const r = await fetch(url); if (!r.ok) throw new Error("HTTP " + r.status + " " + url); return r.json(); }
+async function relFetch(url){ const r = await fetch(GF.at(url)); if (!r.ok) throw new Error("HTTP " + r.status + " " + url); return r.json(); }
 async function relPart(root, man, rel, fallback){ const h = man.files && man.files[rel]; try{ return await relFetch(root + rel + (h ? "?v=" + h : "")); }catch(e){ return fallback === undefined ? null : fallback; } }
 async function relInit(demo){
   const hr = demo ? "demo-hist/" : "hist/", wr = demo ? "demo-wx/" : "wx/";

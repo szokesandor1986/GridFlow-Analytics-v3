@@ -120,8 +120,8 @@
   GF.address = function (lang) {
     if (!ROOT) return null;
     var u = new URL(location.href), to = new URL((lang === "en" ? "en/" : "") + u.pathname.split("/").pop(), ROOT);
-    if (u.searchParams.has("lang")) u.searchParams.delete("lang");
-    return to.href + u.search + u.hash;
+    var rest = u.search.slice(1).split("&").filter(function (x) { return x && !/^lang(=|$)/.test(x); }).join("&");
+    return to.href + (rest ? "?" + rest : "") + u.hash;
   };
 
   // ---------------------------------------------------------------- oldalak közti hivatkozások

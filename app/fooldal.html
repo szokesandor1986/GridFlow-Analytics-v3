@@ -135,7 +135,7 @@
           }
         }
         GF.banners($("banners"), Object.assign({}, bOpt, { dataUtc: GF.lastDataTs(Em), now: nowMs }));   // a ténylegesen megjelenített adat órája szerint
-        now(Em, Dm, F);
+        now(Em, Dm, F); document.addEventListener("gf-language", function () { now(Em, Dm, F); });
         GFHome.reveal();
         if (note) $("nowhint").textContent += note;
         $("stage").textContent = "";
@@ -144,7 +144,8 @@
         if (!st && !$("stage").innerHTML) $("stage").innerHTML = '<p class="nodata">A napi nézet most nem jeleníthető meg: sem a friss fájlban, sem a történeti tárban nincs elég óránkénti adat. <a href="historikus.html">Historikus adatok</a></p>';
         if (st) {
           observation(st.observation() || plainObs(st.current()));
-          $("stage").addEventListener("click", function () { setTimeout(function () { observation(st.observation() || plainObs(st.current())); }, 0); });
+          var again = function () { setTimeout(function () { observation(st.observation() || plainObs(st.current())); }, 0); };
+          $("stage").addEventListener("click", again); document.addEventListener("gf-language", again);
         }
       });
     });

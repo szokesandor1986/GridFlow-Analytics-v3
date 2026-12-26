@@ -82,7 +82,9 @@
       if (trk) return; trk = root.GFTour.mount($("tkHost"), { scene: "solartrack", state: trkState }); if (!landed && root.location.hash === "#napkoveto") land(sec); landed = true;
     }
     function reservoir() {
-      const sec = $("tarozo"), z = new URLSearchParams(root.location.search).get("tarozo"); sec.hidden = !x.storage; if (breath) { breath.destroy(); breath = null; } if (!x.storage || !m) return;
+      const sec = $("tarozo"), z = new URLSearchParams(root.location.search).get("tarozo"); sec.hidden = !x.storage; if (breath) { breath.destroy(); breath = null; }
+      const box = $("tzHost"); if (!x.storage) { box.replaceChildren(); return; } if (!box.firstChild) box.innerHTML = '<p class="hint">' + t("Az adatok betöltése…", "Loading data…") + "</p>";
+      if (!m) return;
       if (!sto) { sto = get("storage.json").then((S) => { EU.addStorage(m, S); if (x.storage) { reservoir(); output(); } }); return; }
       if (!m.sto) return;
       breath = root.GFTarozo.mount($("tzHost"), m, { zone: z, onPick: (c) => { const u = new URL(root.location.href); u.searchParams.set("tarozo", c); root.history.replaceState(null, "", u); } });
@@ -144,7 +146,7 @@
     ["tcTop", "tcSee"].forEach((id) => $(id).addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (!b) return; const p = (x.links ? hv : x.nations ? nat : L).find((q) => q.id === b.getAttribute("data-id")); chosen(p); if (p.ends) { const g = 60 + Math.hypot(p.ends[0][0] - p.ends[1][0], p.ends[0][1] - p.ends[1][1]); return map.fit([p.at[0] - g, p.at[1] - g * 0.78, 2 * g, 1.56 * g], 900); } map.fit([p.at[0] - 90, p.at[1] - 70, 180, 140], 900); }));
     doc.addEventListener("visibilitychange", motion);
     if (root.IntersectionObserver) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; motion(); }).observe($("tcPic")); else seen = true;
-    doc.addEventListener("gf-language", () => { head(); motion(); const s = $("tcPic").firstElementChild; if (s && s.tagName === "svg") s.setAttribute("aria-label", two(x.t) + t(", térhatású, mozgó rajz", ", spatial, moving drawing")); where(); output(); text(); if (breath) breath.redraw(); });
+    doc.addEventListener("gf-language", () => { head(); motion(); picture(); where(); output(); text(); if (breath) breath.redraw(); });
     if (host.gfPick) host.gfPick(x.id); else host.setAttribute("data-tech", x.id);
     all();
     P.plants().then((a) => { L = a; where(); }, () => { $("tcCount").textContent = t("Az erőműlista most nem érhető el.", "The list of power plants is not available right now."); });

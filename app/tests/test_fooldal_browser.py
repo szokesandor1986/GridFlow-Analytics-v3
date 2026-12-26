@@ -27,7 +27,7 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, direct
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:%d/index.html?demo" % server.server_address[1]
 # az elvárt értékek a nyers fájlokból
-MODEL = """async()=>{const g=f=>fetch(f).then(r=>r.ok?r.json():null),G=GFEuropa,m=G.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g)));
+MODEL = """async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.ok?r.json():null),G=GFEuropa,m=G.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g)));
   const i=m.now,T=G.totals(m,i),P=G.extremes(m,i);return {gen:T.gen,share:T.share,n:T.n,hi:P&&P.hi.v,lo:P&&P.lo.v,hu:G.share(m,'HU',i),price:Object.keys(GFEuMap.shapes).filter(z=>G.of(G.price,m,z,i)!=null).length,
   fl:G.flows(m,i).filter(f=>f.mw>=50&&GFEuMap.links[f.key]).map(f=>f.from+'>'+f.to).sort(),hours:m.to-m.from,first:G.clock(m.ts[m.from]),last:G.clock(m.ts[m.to])}}"""
 # feliratok: tényleges képpontméret és egymásra csúszás; a lap hossza és szélessége

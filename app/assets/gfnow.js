@@ -333,7 +333,7 @@
       '<div class="watch panel" id="nowWatch" data-state="pending" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div>' +
       '<p class="data-note" id="nowDataNote" role="status" data-i18n-ignore hidden></p>' +
       '<section class="panel rz-wrap" id="rzHost" aria-labelledby="rzTitle"></section>' +
-      '<div class="pg-tabs" role="tablist" aria-label="' + tr("A rendszerállapot nézetei", "Views of the system status") + '">' +
+      '<div class="pg-tabs" role="tablist" aria-label="A rendszerállapot nézetei">' +
       [["Map", "Térkép", "Map", 1], ["Day", "Egy nap mozgásban", "One day in motion"], ["Price", "Olcsó órák", "Cheap hours"]].map(function (x) { return '<button type="button" role="tab" id="nowT' + x[0] + '" aria-controls="nowP' + x[0] + '" aria-selected="' + !!x[3] + '" data-en="' + x[2] + '">' + x[1] + "</button>"; }).join("") + "</div>" +
       '<div role="tabpanel" id="nowPMap">' +
       '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
@@ -433,36 +433,45 @@
     // a nap egy pillantásra: összefoglaló, ellátási sáv, órarács, árnaptár (gfpulse.js); a panoráma a mount után kap égboltot
     Promise.resolve().then(function () { if (!signal.aborted && root.GFPulse) root.GFPulse.mount({ host: host, m: m, D: D, E: E, F: F, plants: S.P, price: price, nowMs: nowMs, signal: signal }); });
 
-    // ---- azonos órarácsú számított műszaki mutatók
-    var detail = host.querySelector("#nowDetail"), dr = [];
-    function metric(label, value, unit, note) {
-      dr.push('<div><dt>' + esc(label) + '</dt><dd>' + (value == null ? 'nincs adat' : esc(value) + ' <small>' + esc(unit) + '</small>') + '</dd><p>' + esc(note) + '</p></div>');
+    // A pillanatkép számai. Nyelvváltáskor is lefut: a szám- és dátumformátum a nyelvé, ezt a szótáras fordító nem tudja átírni.
+    function snapshot() {
+      // ---- azonos órarácsú számított műszaki mutatók
+      var detail = host.querySelector("#nowDetail"), dr = [];
+      function metric(label, value, unit, note) {
+        dr.push('<div><dt>' + esc(label) + '</dt><dd>' + (value == null ? 'nincs adat' : esc(value) + ' <small>' + esc(unit) + '</small>') + '</dd><p>' + esc(note) + '</p></div>');
+      }
+      var allBorders = m && m.netKnown === 7;
+      var complete = m && m.genComplete && allBorders;
+      var signed = function (v) { return num(v) ? (v > 0 ? "+" : "") + f0(v) : null; };
+      metric("Határonkénti nettó behozatal összege", allBorders ? f0(m.imp) : null, "MW", "Pozitív irányú nettó határáramlások összege; 7/7 határ szükséges.");
+      metric("Határonkénti nettó kivitel összege", allBorders ? f0(m.exp) : null, "MW", "Negatív irányú nettó határáramlások abszolút összege; 7/7 határ szükséges.");
+      metric("Nettó import / fogyasztás", allBorders && m.load > 0 ? nfmt(0,1).format(100*m.net/m.load) : null, "%", "Számított arány; negatív érték nettó exportot jelent.");
+      metric("Közölt termelés / fogyasztás", m && m.genComplete && m.load > 0 ? nfmt(0,1).format(100*m.genTotal/m.load) : null, "%", "Számított arány, nem önellátottsági mutató.");
+      metric("Fogyasztási előrejelzés eltérése", m && num(m.load) && num(m.loadForecast) ? signed(m.load-m.loadForecast) : null, "MW", "Tényleges fogyasztás mínusz azonos órára közölt előrejelzés.");
+      metric("Közölt adatok mérlegmaradéka", complete && num(m.load) && num(m.genTotal) && num(m.net) ? signed(m.load-m.genTotal-m.net) : null, "MW", "Fogyasztás − termelés − nettó import. Nem mért rendszerszintű szabályozási eltérés.");
+      detail.innerHTML = dr.join("");
+      host.querySelector("#nowDetailTime").textContent = m ? "Számított mutatók • " + dhm.format(new Date(m.ts)) + " (budapesti idő) • " + m.genN + "/8 termelési csoport, " + m.netKnown + "/7 határ" + (S.demo ? " • DEMO" : "") : "A számításokhoz nincs megfelelő pillanatkép.";
+
+      // ---- fejléc-panoráma: szemléltető rajz a pillanatkép órájának termeléséből (animált erőművek és az értékek; 10/K: visszakerült a négy mutatókártya helyett)
+      if (root.GFPano) { var pn = host.querySelector("#dtPano"); root.GFPano.mount(pn, m, { when: m ? dhm.format(new Date(m.ts)) : "" }); }
+
+      // ---- technológiai teljesítmények, azonos pillanatkép
+      var mix = host.querySelector("#nowMix");
+      var pct = nfmt(0, 1);
+
+      mix.innerHTML = m ? m.gen.map(function(g) {
+        var cap = num(g.installed) && g.installed > 0 ? g.installed : null;
+        var ratio = cap != null && num(g.mw) ? 100*g.mw/cap : null;
+        var share = m.genComplete && m.genTotal > 0 && num(g.mw) ? 100*g.mw/m.genTotal : null;
+        return '<article class="now-mix-item" style="--tech:var(--s-' + esc(g.key) + ',var(--brass))"><h3>' + esc(g.label) + '</h3><dl><div><dt>Termelés</dt><dd>' + (num(g.mw) ? f0(g.mw)+' MW' : 'nincs adat') + '</dd></div><div><dt>Beépített</dt><dd>' + (cap != null ? f0(cap)+' MW' : 'nincs adat') + '</dd></div><div><dt>Kihasználtság</dt><dd>' + (ratio != null ? pct.format(ratio)+' %' : 'nincs adat') + '</dd></div><div><dt>Termelési részarány</dt><dd>' + (share != null ? pct.format(share)+' %' : 'nincs adat') + '</dd></div></dl>' + (ratio != null ? '<div class="now-mix-track" aria-hidden="true"><i style="width:' + Math.max(0,Math.min(100,ratio)) + '%"></i></div>' : '') + (ratio != null && (ratio > 100 || ratio < 0) ? '<p>Az érték kívül esik a 0–100%-os tartományon; ellenőrizendő adatlefedettség.</p>' : '') + '</article>';
+      }).join("") : "<p>Termelési adatok nem érhetők el.</p>";
+
+      // ---- fejléc élő sora
+      var hl = document.getElementById("hdrLive");
+      if (hl) hl.innerHTML = (freq ? 'Frekvencia <b>' + f3(freq.hz) + " Hz</b>" : "") + (m ? '<span class="hl-t">Adat: <b>' + esc(hm.format(new Date(m.ts))) + "</b></span>" : "");
     }
-    var allBorders = m && m.netKnown === 7;
-    var complete = m && m.genComplete && allBorders;
-    var signed = function (v) { return num(v) ? (v > 0 ? "+" : "") + f0(v) : null; };
-    metric("Határonkénti nettó behozatal összege", allBorders ? f0(m.imp) : null, "MW", "Pozitív irányú nettó határáramlások összege; 7/7 határ szükséges.");
-    metric("Határonkénti nettó kivitel összege", allBorders ? f0(m.exp) : null, "MW", "Negatív irányú nettó határáramlások abszolút összege; 7/7 határ szükséges.");
-    metric("Nettó import / fogyasztás", allBorders && m.load > 0 ? nfmt(0,1).format(100*m.net/m.load) : null, "%", "Számított arány; negatív érték nettó exportot jelent.");
-    metric("Közölt termelés / fogyasztás", m && m.genComplete && m.load > 0 ? nfmt(0,1).format(100*m.genTotal/m.load) : null, "%", "Számított arány, nem önellátottsági mutató.");
-    metric("Fogyasztási előrejelzés eltérése", m && num(m.load) && num(m.loadForecast) ? signed(m.load-m.loadForecast) : null, "MW", "Tényleges fogyasztás mínusz azonos órára közölt előrejelzés.");
-    metric("Közölt adatok mérlegmaradéka", complete && num(m.load) && num(m.genTotal) && num(m.net) ? signed(m.load-m.genTotal-m.net) : null, "MW", "Fogyasztás − termelés − nettó import. Nem mért rendszerszintű szabályozási eltérés.");
-    detail.innerHTML = dr.join("");
-    host.querySelector("#nowDetailTime").textContent = m ? "Számított mutatók • " + dhm.format(new Date(m.ts)) + " (budapesti idő) • " + m.genN + "/8 termelési csoport, " + m.netKnown + "/7 határ" + (S.demo ? " • DEMO" : "") : "A számításokhoz nincs megfelelő pillanatkép.";
-
-    // ---- fejléc-panoráma: szemléltető rajz a pillanatkép órájának termeléséből (animált erőművek és az értékek; 10/K: visszakerült a négy mutatókártya helyett)
-    if (root.GFPano) { var pn = host.querySelector("#dtPano"); root.GFPano.mount(pn, m, { when: m ? dhm.format(new Date(m.ts)) : "" }); if (root.GFQ && root.GFQ.pauseOffscreen) root.GFQ.pauseOffscreen(pn); }
-
-    // ---- technológiai teljesítmények, azonos pillanatkép
-    var mix = host.querySelector("#nowMix");
-    var pct = nfmt(0, 1);
-
-    mix.innerHTML = m ? m.gen.map(function(g) {
-      var cap = num(g.installed) && g.installed > 0 ? g.installed : null;
-      var ratio = cap != null && num(g.mw) ? 100*g.mw/cap : null;
-      var share = m.genComplete && m.genTotal > 0 && num(g.mw) ? 100*g.mw/m.genTotal : null;
-      return '<article class="now-mix-item" style="--tech:var(--s-' + esc(g.key) + ',var(--brass))"><h3>' + esc(g.label) + '</h3><dl><div><dt>Termelés</dt><dd>' + (num(g.mw) ? f0(g.mw)+' MW' : 'nincs adat') + '</dd></div><div><dt>Beépített</dt><dd>' + (cap != null ? f0(cap)+' MW' : 'nincs adat') + '</dd></div><div><dt>Kihasználtság</dt><dd>' + (ratio != null ? pct.format(ratio)+' %' : 'nincs adat') + '</dd></div><div><dt>Termelési részarány</dt><dd>' + (share != null ? pct.format(share)+' %' : 'nincs adat') + '</dd></div></dl>' + (ratio != null ? '<div class="now-mix-track" aria-hidden="true"><i style="width:' + Math.max(0,Math.min(100,ratio)) + '%"></i></div>' : '') + (ratio != null && (ratio > 100 || ratio < 0) ? '<p>Az érték kívül esik a 0–100%-os tartományon; ellenőrizendő adatlefedettség.</p>' : '') + '</article>';
-    }).join("") : "<p>Termelési adatok nem érhetők el.</p>";
+    snapshot(); document.addEventListener("gf-language", snapshot, { signal });
+    if (root.GFQ && root.GFQ.pauseOffscreen) root.GFQ.pauseOffscreen(host.querySelector("#dtPano"));
 
     // ---- napi diagramok a meglévő GFDay és GFChart motorral
     var sel = host.querySelector("#nowDaySelect"), note = host.querySelector("#nowDayNote");
@@ -556,10 +565,6 @@
       }
       sel.addEventListener("change",drawDay); document.addEventListener("gf-language",drawDay,{signal}); drawDay();
     } else { sel.disabled=true; note.textContent="A napi idősor nem érhető el."; }
-
-    // ---- fejléc élő sora
-    var hl = document.getElementById("hdrLive");
-    if (hl) hl.innerHTML = (freq ? 'Frekvencia <b>' + f3(freq.hz) + " Hz</b>" : "") + (m ? '<span class="hl-t">Adat: <b>' + esc(hm.format(new Date(m.ts))) + "</b></span>" : "");
 
     // ---- frekvencia: nagy szám, állapotszöveg és az utolsó órák vonala (percátlagok)
     var dtf = host.querySelector("#dtFreq");

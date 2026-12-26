@@ -5,7 +5,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
 const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error }; ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, "assets/gfquality.js"), "utf8"), ctx);
-const S = ctx.GFQ, Q = ctx.GFQ.Q, html = fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => f[0] !== "_").map(f => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+const S = ctx.GFQ, Q = ctx.GFQ.Q, html = fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => /^[^_].*\.html$/.test(f)).map(f => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
 let n = 0, fail = 0;
 function ok(c, m) { n++; if (!c) { fail++; console.log("  HIBA " + m); } }
 

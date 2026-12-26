@@ -47,6 +47,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E26 A1–A4 elemzés | kész, a gyűjtőágban; az A3 évek közti része a 2. döntésre vár | [#115](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/115) |
 | E27 A6–A8 elemzés | kész, a gyűjtőágban; az A5 és az L6 a 2. döntésre vár | [#116](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/116) |
 | E28a Hulladékhasznosító mű | kész, a gyűjtőágban | [#117](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/117) |
+| E29 Külön angol oldalcímek | kész, a gyűjtőágban | PRLINK |
 
 ## Visszaállás
 
@@ -623,3 +624,21 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - **Nyitott pont:** a stuttgarti telep hulladékos részének külön teljesítménye.
 - A forrásokat csak keresési kivonatból tudtuk olvasni; ez a [40-es dokumentumban](40-technologia-adatok.md) is benne van.
 - Teszt: `tests/test_gfwte_tour.js` (új, 223 ellenőrzés), a közös rajz-, animáció- és oldaltesztek bővítve.
+
+### E29 – Külön angol oldalcímek (2026-12-26)
+
+**Terv:**
+1. A magyar címek nem változnak; az angol lapok az `/en/` mappába kerülnek, ugyanazzal a fájlnévvel.
+2. Az építő az angol lapot is elkészíti, már angol szöveggel; hiányzó fordításnál megáll.
+3. A nyelvváltó gomb helyben vált, és a címet is átírja; a régi `?lang=en` hivatkozások élnek tovább.
+4. Saját cím, leírás és `hreflang` a keresőknek, mindkét nyelv a sitemapban.
+5. Teszt: az angol címen megnyitott és a magyarról átváltott lap szóról szóra ugyanazt mutatja, visszafelé is.
+
+- **Tizenegy angol cím:** például `/en/piac.html`. A lap már angolul érkezik, a kereső és a JavaScript nélküli olvasó is angolt lát.
+- **Az oldalcímek közti út:** az angol lapokról a menü az angol lapokra visz; az önálló elemzések és a módszertan angolul nyílnak meg.
+- **A teszt régi hibákat is talált, ezek javítva:** nyelvváltás után több régi dobozban magyar maradt a tizedesvessző és a dátum
+  (Magyarország, Országok, Erőművek, Elemzések, Tudásbázis); betöltés közbeni váltásnál a Stabilitás lapon kétszer jelentek meg a
+  hónapgombok; néhány felirat magyarul maradt.
+- **Az előnézetben is működik** (`/uj/en/`): az adat ott is a főoldalról jön.
+- **Nyitott pont:** az önálló elemzéseknek és a módszertannak nincs külön angol címe ([31](31-keresobeallitas.md)).
+- Teszt: `tests/test_angol_cimek.py` (új, offline), `tests/test_angol_browser.py` (új, böngészős), és az oldal-, sitemap- és build-sor tesztek bővítve.

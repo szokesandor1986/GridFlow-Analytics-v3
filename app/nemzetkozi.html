@@ -315,8 +315,11 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
         const set = new Set();
         Z.forEach((z) => ["price_da", "generation"].forEach((c) => { if (DATA[z][c]) DATA[z][c].keys.forEach((k) => { if (k <= LAST) set.add(k); }); }));
         KEYS = [...set].sort();
-        const st = GF.banners($("banners"), { demo, generatedUtc: man.generated_utc, staleHours: 60, what: "a történeti adattár", demoText: "A kitalált minta csak az oldal működését mutatja." });
-        $("status").innerHTML = GF.stateTag(st) + '<span><b>Zónák:</b> ' + Z.length + "</span><span><b>Frissítve:</b> " + GF.esc(GF.stamp(man.generated_utc)) + "</span>" + (info.mode === "monthly" ? "<span><b>Adattár:</b> csak havi összesítés</span>" : "");
+        const status = () => {
+          const st = GF.banners($("banners"), { demo, generatedUtc: man.generated_utc, staleHours: 60, what: "a történeti adattár", demoText: "A kitalált minta csak az oldal működését mutatja." });
+          $("status").innerHTML = GF.stateTag(st) + '<span><b>Zónák:</b> ' + Z.length + "</span><span><b>Frissítve:</b> " + GF.esc(GF.stamp(man.generated_utc)) + "</span>" + (info.mode === "monthly" ? "<span><b>Adattár:</b> csak havi összesítés</span>" : "");
+        };
+        status();
         if (!KEYS.length) { $("body").innerHTML = '<section class="card plain"><h2>Nincs lezárt hónap</h2><p class="hint">Az adattárban még nincs lezárt hónapra érvényes adat.</p></section>'; $("per").disabled = true; return; }
         PER = periods();
         if (!PER.length) PER = [{ id: "all", label: "Elérhető lezárt hónapok (" + keyLabel(KEYS[0]) + " – " + keyLabel(KEYS[KEYS.length - 1]) + ")", keys: KEYS }];
@@ -327,6 +330,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
         $("csv").addEventListener("click", () => csv(","));
         $("csv2").addEventListener("click", () => csv("."));
         drawAll();
+        document.addEventListener("gf-language", () => { status(); drawAll(); });   // a szám- és dátumformátum is a nyelvé
       });
     });
   }
