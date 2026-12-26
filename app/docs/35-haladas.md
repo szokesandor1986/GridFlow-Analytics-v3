@@ -49,6 +49,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28a Hulladékhasznosító mű | kész, a gyűjtőágban | [#117](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/117) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | PRLINK |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | PRLINK30 |
+| E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 
 ## Visszaállás
 
