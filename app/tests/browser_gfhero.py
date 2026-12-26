@@ -12,6 +12,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 # melyik főoldalon melyik fejlécábra van (E02)
+TABS = {"idojaras": "#tWxNow", "gaz": "#tGzWay"}
 PAGES = {"eromuvek.html": ["eromuvek"], "elemzesek.html": ["elemzesek"], "magyarorszag.html": ["idojaras", "gaz"], "adatok.html": ["modszertan"]}
 TITLE_HU = {"eromuvek": "Az erőművek most", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", 
             "idojaras": "Időjárás és termelés egy órán", "gaz": "A földgáz útja: honnan jön, és ki használja el", "modszertan": "Honnan tudjuk, mennyire biztos egy szám"}
@@ -103,6 +104,10 @@ def verify_page(browser, base, width, theme, motion, output, file, IDS):
             assert fold.locator(":scope > summary").inner_text() == TITLE_HU[id_], (tag, fold.locator(":scope > summary").inner_text())
             fold.locator(":scope > summary").click()
             assert fold.get_attribute("open") is not None, tag
+        if id_ in TABS:
+            # füles fejezetben (E11) az ábra a saját fülén van: rejtve nem látszik, a fül megnyitása után igen
+            assert not fig.is_visible(), (tag, id_, "az ábra a saját fülén van")
+            page.locator(TABS[id_]).click()
         fig.scroll_into_view_if_needed()
         fig.locator(".gh-svg").wait_for(timeout=15000)
         assert fig.locator(".gh-ttl").text_content() == TITLE_HU[id_], (id_, fig.locator(".gh-ttl").text_content())
@@ -213,6 +218,7 @@ def verify_pages_path(browser, app_dir):
             time.sleep(1.2)
             for file, id_ in [(f, i) for f, ids in PAGES.items() for i in ids]:
                 ctx, page, errors, failed = open_page(browser, f"http://127.0.0.1:{port}", 1440, "dark", True, path="/GridFlow-Analytics-v3/" + file + "?demo")
+                if id_ in TABS: page.locator(TABS[id_]).click()   # füles fejezetben (E11) az ábra a saját fülén van
                 page.locator(f"#gh-{id_} .gh-svg").wait_for(state="attached" if id_ == "modszertan" else "visible", timeout=15000)  # a Módszertan ábrája alapból összecsukott
                 assert not [u for u in failed if re.search(r"gf(hero|rendszer|system)\.|demo-(gas|weather)", u)], failed
                 assert not errors, errors

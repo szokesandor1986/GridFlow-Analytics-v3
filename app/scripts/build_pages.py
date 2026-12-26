@@ -263,7 +263,7 @@ def page_head(p):
     nav = "".join(f'<a href="#{i}" data-en="{esc(en)}">{esc(hu)}</a>' for i, hu, en in p.get("nav", ()))
     nav = f'\n    <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon">{nav}</nav>' if nav else ""
     if p.get("own_h1"):                        # a Magyarország oldal főcímét az áttekintés adja
-        # telefonon a rendkívüli jelzés egysoros sávja a lap legtetején van, az ugrósor előtt; a szövegét a gfnow.js írja bele
+        # a rendkívüli jelzés egysoros sávja a lap legtetején van, az ugrósor előtt (széles képernyőn mellette); a szövegét a gfnow.js írja bele
         strip = '  <a class="watch-strip" id="nowStrip" href="#most" data-state="pending">…</a>\n' if p.get("strip") else ""
         return strip + (f'  <header class="pg-head pg-head-nav">{nav}\n  </header>\n' if nav else "")
     return f'  <header class="pg-head">\n    {both("p", p["menu"], " class=" + chr(34) + "pg-eyebrow" + chr(34))}\n    {both("h1", p["h1"])}{nav}\n  </header>\n'

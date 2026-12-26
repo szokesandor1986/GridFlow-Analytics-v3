@@ -288,6 +288,7 @@
     "Franciao.": "France",
     "Spanyolo.": "Spain",
     "Holnap": "Tomorrow",
+    "Ma": "Today",
     "holnap": "tomorrow",
     "Tegnap": "Yesterday",
     "Menetrend, MW": "Schedule, MW",

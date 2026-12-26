@@ -430,24 +430,20 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 @media (max-width:760px){.dt-time .time-meta.tm-compact>div{justify-content:flex-start}}
 /* 10/J.4: a rendkívüli állapotjelzés (Figyelő) az Áttekintés tetején; aktív jelzésnél erős keret, a szöveg és a ◇ jel is hordozza (nem csak szín) */
 .now .watch{margin:12px 0}
-/* rendkívüli állapotjelzés: széles képernyőn az Áttekintés legtetején (a cím és a mutatók fölött); nyugodt állapotban a fejlécpanel alatt marad.
-   Mobil nézetben (a menügombos szélességeken, 1100 px-ig) jelzésnél is a helyén marad, csak kiemelve (tulajdonosi döntés, D5):
-   a betöltés után a lap tetejére ugró doboz eltolta az egész képernyőt. */
+/* Rendkívüli állapotjelzés: egysoros jelzés a lap tetején (#nowStrip), a részletes Figyelő doboz pedig mindig a fejléc alatt marad.
+   A sor helye kezdettől megvan, ezért jelzéskor sem ugrik el semmi, a jelzés mégis görgetés nélkül látszik (tulajdonosi döntés, 2026-12-19; D5).
+   Széles képernyőn az ugrósor jobb oldalán áll, így nem kér külön sort. */
 .now.dash{display:flex;flex-direction:column;gap:0}
 .now.dash>*{align-self:stretch;min-width:0}
-@media(min-width:1101px){.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}}
-/* mobil nézetben egysoros jelzés a lap tetején: a helye kezdettől megvan, így semmi nem ugrik el, a jelzés mégis görgetés nélkül látszik */
-.watch-strip{display:none}
-@media(max-width:1100px){
-  html[data-theme] .watch-strip{display:flex;align-items:center;height:44px;margin:14px 0 0;padding:0 14px;border:1px solid var(--panel-line);border-radius:8px;
-    background:var(--panel);color:var(--ink);font:500 14px/1.2 var(--sans);text-decoration:none;white-space:nowrap;overflow:hidden}
-  .watch-strip>span{flex:0 0 auto}
-  .watch-strip>b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .watch-strip[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
-  .watch-strip[data-state=nodata]{border-left:4px dotted var(--muted)}
-  .watch-strip .w-mark{width:9px;height:9px;border-radius:50%;background:var(--bgreen);margin-right:9px}
-  .watch-strip .w-mark.w-a{background:none;border:2px solid var(--borange);border-radius:2px;transform:rotate(45deg) scale(.9)}
-}
+html[data-theme] .watch-strip{display:flex;align-items:center;box-sizing:border-box;height:44px;margin:14px 0 0;padding:0 14px;border:1px solid var(--panel-line);border-radius:8px;
+  background:var(--panel);color:var(--ink);font:500 14px/1.2 var(--sans);text-decoration:none;white-space:nowrap;overflow:hidden}
+.watch-strip>span{flex:0 0 auto}
+.watch-strip>b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] .watch-strip[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
+html[data-theme] .watch-strip[data-state=nodata]{border-left:4px dotted var(--muted)}
+.watch-strip .w-mark{width:9px;height:9px;border-radius:50%;background:var(--bgreen);margin-right:9px}
+.watch-strip .w-mark.w-a{background:none;border:2px solid var(--borange);border-radius:2px;transform:rotate(45deg) scale(.9)}
+@media(min-width:1101px){html[data-theme] .watch-strip{float:right;height:38px;max-width:62%;margin:11px 0 0}}
 /* A fejléc már betöltés közben lefoglalja a helyét (data-wait, amíg az adat meg nem jön), így alatta semmi nem ugrik el.
    A magasságok a kitöltött állapot mért értékei (E00: 601–1440 px, magyarul és angolul); a telefonos értékek a 600 px-es szabályban. */
 .dash-top[data-wait] #nowNums{align-content:start}
@@ -475,6 +471,13 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
   .dash-top[data-wait] .dt-time{min-height:111px}
   .dash-top[data-wait] #nowNums{min-height:447px}
 }
+/* Ugyanígy a Figyelő doboz és a Rendszerkép (E11): a mért legkisebb kitöltött magasságuk, amíg az adat meg nem jön. */
+.dash-top[data-wait]~#nowWatch{min-height:146px;box-sizing:border-box}
+.dash-top[data-wait]~#rzHost:empty{min-height:1500px;box-sizing:border-box}
+@media(min-width:941px){.dash-top[data-wait]~#nowWatch{min-height:122px}}
+@media(min-width:981px){.dash-top[data-wait]~#rzHost:empty{min-height:763px}}
+@media(min-width:1101px){.dash-top[data-wait]~#rzHost:empty{min-height:829px}}
+@media(min-width:1280px){.dash-top[data-wait]~#rzHost:empty{min-height:928px}}
 .now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
 .now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}
 

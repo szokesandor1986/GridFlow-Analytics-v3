@@ -94,3 +94,39 @@ main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost):h
   .cov-d{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:360px){.cov button{padding-right:2px;font-size:13px;letter-spacing:-.01em}}
+
+/* Fülek egy fejezeten belül (gfspa.js, S.tabs): egyszerre egy nézet látszik, a többi egy kattintásra van. Telefonon több sorba törnek, így mind látszik. */
+.pg-tabs{display:flex;flex-wrap:wrap;gap:0 22px;margin:0 0 16px;border-bottom:1px solid var(--grid)}
+.pg-tabs [role=tab]{min-height:42px;margin:0 0 -1px;padding:0 1px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink2);font:500 15.5px/1.2 var(--sans);cursor:pointer}
+.pg-tabs [role=tab]:hover{color:var(--ink)}
+.pg-tabs [aria-selected=true]{border-bottom-color:var(--turq);color:var(--ink);font-weight:600}
+.pg-tabs [role=tab]:focus-visible{outline:2px solid var(--focus,var(--link));outline-offset:2px}
+.pg-more{margin:16px 0 0;font-size:15px}.pg-more a{color:var(--link)}
+.now-none{padding:18px 0}section:not([hidden])+.now-none{display:none}
+@media (max-width:640px){.pg-tabs{gap:0 18px}.pg-tabs [role=tab]{min-height:40px;font-size:15px}}
+
+/* Magyarország oldal (E11): a térkép mellett oldalsáv, a fejezetek közt kisebb hely, a fejléc két sorban */
+.spa-sec:has(>.pg-tabs){padding-top:44px}
+.spa-sec:has(>.pg-tabs) .sec-head{margin-bottom:14px}.spa-sec:has(>.pg-tabs) .sec-head .sec-sub{max-width:90ch}
+.spa .pg-tabs~[role=tabpanel] .mod .stage.band{padding-top:4px;border-top:0}
+.spa-now .pg-tabs{margin:18px 0 12px}
+@media (min-width:1101px){
+  .spa-now .dash-top{grid-template-columns:minmax(0,1fr) 330px auto}
+  .spa-now .dash-top h1{font-size:32px}
+  .spa-now #nowMapBox{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto auto auto auto auto 1fr;gap:0 16px;align-items:start}
+  .spa-now #nowMapBox>*{grid-column:1}
+  .spa-now #nowMapBox>:is(.network-modes,.now-map-heading,.now-ctl){grid-column:1/-1}
+  .spa-now #nowMapBox>.map-side{grid-column:2;grid-row:3/8}
+  .spa-now .map-side>*{margin:0 0 10px!important}
+  .spa-now #nowMapBox .map-side .network-mode-data>div{gap:5px 14px;font-size:14px}
+  .spa-now #nowMapBox:has(#nlFlow:checked) .map-side .border-value{display:none}   /* ugyanez a szám a térkép címkéin már ott van */
+  .spa-now .map-side .map-replay{display:grid;grid-template-columns:minmax(0,1fr)}
+  .spa-now .map-side .map-replay :is(time,p){margin:0;line-height:1.45}
+  .spa-now .map-side h3{font-size:16px;margin:0 0 6px}
+  .spa-now #nowMapBox .map-side .network-inspector select[size]{height:96px}
+}
+.spa-now #nowMapBox>.network-modes{margin:0 0 12px}
+.map-side{min-width:0}
+.spa-now .dash-top+*{margin-top:12px}
+.spa-now #nowPDay .dt-pano{margin:12px 0 0;padding:10px 18px 14px;border-top:1px solid var(--panel-line);background:var(--panel)}
+#pNetOut>.hubjump{margin:0 0 14px}

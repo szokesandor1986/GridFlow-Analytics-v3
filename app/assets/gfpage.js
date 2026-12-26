@@ -47,6 +47,7 @@
 
   // ---------------------------------------------------------------- modulok, ugrás
   root.GFSpa.relink(document);
+  root.GFSpa.tabs(document);
   root.GFSpa.lazy(document);
   // a szakaszok tartalma betöltés közben nő: amíg az olvasó nem görget, a célszakasz a helyén marad
   var holdT = 0, holdRO = null, holdStop = null, readingStop = null;
@@ -71,6 +72,7 @@
   // a célba ágyazott, még zárt rész (pl. #aszaly) a hivatkozásra kinyílik; maga a szakasz nem nyit meg semmit
   function openFoldIn(el) {
     if (!el) return;
+    root.GFSpa.reveal(el);
     var f = el.closest("details.mod-fold");
     if (!f && !el.matches("main > section[id]")) f = el.querySelector("details.mod-fold");
     if (f && !f.open) f.open = true;
@@ -120,6 +122,7 @@
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-goto]"); if (!b || b.closest(".fold-nav[data-auto]")) return;
     var t = document.getElementById(b.getAttribute("data-goto")); if (!t) return;
+    openFoldIn(t);
     t.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
   });
 
@@ -134,10 +137,12 @@
   // ---------------------------------------------------------------- nézetek: csak az indul, amelynek a doboza az oldalon van
   function run(id, fn) {
     var box = document.getElementById(id); if (!box) return;
-    try { fn(box); } catch (e) {
-      if (root.console) console.error("[gfpage] " + id + ": ", e);
-      box.innerHTML = '<p class="nodata" role="alert">Ez a rész most nem érhető el.</p>';
-    }
+    root.GFSpa.whenShown(box, function () {
+      try { fn(box); } catch (e) {
+        if (root.console) console.error("[gfpage] " + id + ": ", e);
+        box.innerHTML = '<p class="nodata" role="alert">Ez a rész most nem érhető el.</p>';
+      }
+    });
   }
   var demo = new URLSearchParams(location.search).has("demo");
   run("elemzesek", function (box) { root.GFSpa.reader(box, $("#anReader")); });
@@ -157,7 +162,7 @@
   // közös hálózati térkép: a kiesések és a korlátozó elemek ugyanazon a térképen
   var netReady = new Promise(function (res) {
     var box = $("#netMap"); if (!box) { res(null); return; }
-    try {
+    root.GFSpa.whenShown(box, function () { try {
       var map = root.GFMap && root.GFMap.create && root.GFMap.create(box, { label: "Kiesések és korlátozó hálózati elemek a magyar hálózati térképen", cities: false, counties: false, rivers: false, neighbours: true, zoomControls: true });
       if (!map) { res(null); return; }
       Promise.resolve(map.setGrid ? map.setGrid(true) : null).then(function () { try { map.setGridLevel("110", false); map.setGridLevel("220", false); } catch (e) { /* a réteg nem töltődött be */ } res(map); }, function () { res(map); });
@@ -167,7 +172,7 @@
         b.setAttribute("aria-pressed", String(on)); map.layers[ly].style.display = on ? "" : "none";
         map.__hide = map.__hide || {}; map.__hide[ly === "flows" ? "outtx" : ly] = !on;
       });
-    } catch (e) { res(null); }
+    } catch (e) { res(null); } });
   });
   function outages(box, fill) {
     Promise.all([root.GFPlants3.shared(), netReady]).then(function (a) { fill(a[0], a[1]); })

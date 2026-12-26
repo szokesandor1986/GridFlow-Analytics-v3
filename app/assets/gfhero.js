@@ -922,6 +922,7 @@
   H.mount = function (id, S, X) {
     var sec = document.getElementById(id), head0 = sec && sec.querySelector(".sec-head");
     if (!sec || !head0 || sec.querySelector(".gh")) return null;
+    var slot = sec.querySelector("[data-hero-slot]");     // füles fejezetben az ábra a kijelölt fülre kerül
     var fig = document.createElement("figure"); fig.className = "gh"; fig.id = "gh-" + id; fig.setAttribute("data-hero", id);
     var after = sec.querySelector(":scope > [data-hero-after]") || head0;
     // A Módszertan ábrája („Honnan tudjuk, mennyire biztos egy szám”) alapból összecsukott; a lenyitás gombja a címe.
@@ -930,7 +931,8 @@
       fold = document.createElement("details"); fold.className = "mod-fold gh-fold"; fold.id = "gh-fold-" + id;
       foldSum = document.createElement("summary"); fold.appendChild(foldSum); fold.appendChild(fig);
       after.insertAdjacentElement("afterend", fold);
-    } else after.insertAdjacentElement("afterend", fig);
+    } else if (slot) slot.appendChild(fig);
+    else after.insertAdjacentElement("afterend", fig);
     H.release(sec);
     var mode = null, io = null, ro = null;
     function render() {
