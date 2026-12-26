@@ -25,8 +25,8 @@ def verify(browser, base, width, output):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
-    page.goto(base + "/eromuvek.html?demo&lang=hu", wait_until="networkidle")
-    page.wait_for_selector(".gf-engineering .gf-eng-types", state="attached")
+    page.goto(base + "/technologia.html?t=ccgt&demo&lang=hu", wait_until="networkidle")
+    page.wait_for_selector("#tcNav .gf-eng-types")
     select = Tech(page.locator(".gf-engineering"))
     select.scroll_into_view_if_needed()
     page.locator('.gf-engineering button[data-view="iso"]').click()
@@ -78,8 +78,8 @@ def verify_parameters(browser, base, width, theme, motion, output):
     errors=[]
     page.on("pageerror",lambda e: errors.append(str(e)))
     page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
-    page.goto(base+"/eromuvek.html?demo&lang=hu")
-    page.wait_for_selector(".gf-engineering .gf-eng-types", state="attached")
+    page.goto(base+"/technologia.html?t=ccgt&demo&lang=hu")
+    page.wait_for_selector("#tcNav .gf-eng-types")
     if page.locator("html").get_attribute("data-theme")!=theme:
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")

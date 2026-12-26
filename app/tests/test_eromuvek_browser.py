@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Erőművek és technológiaoldal (E13) böngészőben: a szűrő számai egyeznek a két erőműlistával, a térkép húzható, nagyítható és billentyűzettel is
+kezelhető, a kameraút (L3) végigfut, szüneteltethető és csökkentett mozgásnál ugrik, a katalógus és a technológiaoldal minden típussal működik.
+Futtatás: python tests/test_eromuvek_browser.py   (mintaadattal, külső hálózat nélkül)"""
+import json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_menu_browser import serve                                          # noqa: E402  (Playwright nélkül itt lép ki)
+from playwright.sync_api import sync_playwright                              # noqa: E402
+
+EU, HU = (json.load(open(os.path.join(ROOT, f), encoding="utf-8")) for f in ("plants-eu.json", "plants3.json"))
+EU["plants"] = [x for x in EU["plants"] if x["lat"] is not None]             # az ismeretlen helyűeket a térkép alatti megjegyzés számolja meg
+TECHS = ("nuclear", "ccgt", "hydro", "wind", "solar", "battery", "sub")
+FAIL, COUNT = [], 0
+
+
+def ok(cond, msg):
+    global COUNT
+    COUNT += 1
+    if not cond:
+        FAIL.append(msg); print("  HIBA " + msg)
+
+
+def number(text):
+    return int(re.sub(r"[^\d]", "", text))
+
+
+class Tab:
+    """Egy oldal egy nézetben; a JS-hibákat és a külső kéréseket gyűjti."""
+    def __init__(self, browser, base, path, width=1440, theme="light", reduced=False, init=""):
+        phone = width < 700
+        self.ctx = browser.new_context(viewport={"width": width, "height": 844 if phone else 900}, is_mobile=phone, has_touch=phone, reduced_motion="reduce" if reduced else "no-preference")
+        self.page, self.errors, self.outside = self.ctx.new_page(), [], []
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)[:200]))
+        self.page.on("console", lambda m: self.errors.append(m.text[:200]) if m.type == "error" else None)
+        self.page.route("**/*", lambda r: r.continue_() if r.request.url.startswith((base, "data:", "blob:")) else (self.outside.append(r.request.url), r.abort()))
+        self.page.add_init_script("localStorage.setItem('gf-theme','%s');%s" % (theme, init))
+        self.page.goto(base + path)
+
+    def close(self, tag):
+        ok(not self.errors, tag + ": nincs JS-hiba " + str(self.errors[:2])); ok(not self.outside, tag + ": nincs külső kérés " + str(self.outside[:2]))
+        text = self.page.locator("main").inner_text()
+        ok(not re.search(r"\b(NaN|undefined|null|Infinity)\b", text), tag + ": nincs NaN, undefined vagy null a szövegben")
+        ok(self.page.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0, tag + ": nincs vízszintes túlcsordulás")
+        self.ctx.close()
+
+
+def ready(page):
+    page.wait_for_selector("#emHost[data-ready]", timeout=15000)
+
+
+def tour_at(page, step, timeout=20000):
+    page.wait_for_function("i => { const x = GFEromuvek.tour(); return x && x.step === i && x.ready; }", arg=step, timeout=timeout)
+
+
+def filters(browser, base):
+    print("[szűrő, lista, részletek]")
+    t = Tab(browser, base, "/eromuvek.html?demo"); p = t.page; ready(p)
+    total = len(EU["plants"]) + sum(1 for x in HU["plants"] if (x.get("mw") or 0) > 0)
+    chip = lambda g: p.locator('#emG [data-g="%s"]' % g)
+    count = lambda: number(p.locator(".em-n b").first.inner_text())
+    shown = lambda: p.evaluate("GFEromuvek.map.shown().length")
+    ok(number(chip("").locator("small").inner_text()) == total == count() == shown(), "minden erőmű a listában és a térképen: %s" % total)
+    sizes = [number(x) for x in p.locator("#emG [data-g]:not([data-g='']) small").all_inner_texts()]
+    ok(len(sizes) == 9 and sum(sizes) == total, "a kilenc csoport összege a teljes lista")
+    chip("nuclear").click()
+    want = [x for x in EU["plants"] if x["t"] == "nuclear"]
+    ok(count() == len(want) + 1 == shown() and chip("nuclear").get_attribute("aria-pressed") == "true", "atomerőmű: %d tétel Pakssal együtt" % (len(want) + 1))
+    ok(p.evaluate("document.activeElement.dataset.g") == "nuclear", "a fókusz a megnyomott gombon marad")
+    chip("hydro").click(); p.locator('#emT [data-t="phs"]').click()
+    ok(count() == sum(1 for x in EU["plants"] if x["t"] == "phs"), "altípus: szivattyús tározó")
+    p.locator("#emC").select_option("AT")
+    ok(count() == sum(1 for x in EU["plants"] if x["t"] == "phs" and x["c"] == "AT"), "ország és típus együtt")
+    p.wait_for_function("GFEromuvek.map.zoom() > 3"); ok(True, "országválasztáskor a térkép ráközelít")
+    p.locator("#emC").select_option(""); chip("").click(); p.locator("#emM").select_option("2000")
+    ok(count() == sum(1 for x in EU["plants"] if x["mw"] >= 2000) + sum(1 for x in HU["plants"] if (x.get("mw") or 0) >= 2000), "legkisebb teljesítmény")
+    p.locator("#emM").select_option("0"); p.locator("#emQ").fill("BELCHATOW")
+    ok(p.locator(".em-list button").count() >= 1 and "Bełchatów" in p.locator(".em-list").inner_text(), "keresés ékezet és nagybetű nélkül")
+    p.keyboard.press("Enter"); p.wait_for_selector(".em-side h3")
+    ok("Bełchatów" in p.locator(".em-side h3").inner_text() and "Lengyelország" in p.locator(".em-ty").inner_text() and "MW" in p.locator(".em-side dl").inner_text(), "Enter megnyitja az első találatot")
+    ok(p.evaluate("document.activeElement.tagName") == "H3" and p.locator("#emForm").is_hidden(), "a fókusz a részletek címén")
+    p.locator(".em-back").click(); p.locator("#emQ").fill("qqqq")
+    ok("Nincs ilyen erőmű" in p.locator("#emSide").inner_text() and p.locator(".em-go").count() == 0, "üres találat: magyarázat, kameraút nélkül")
+    p.locator("#emQ").fill("Paks"); p.locator('.em-list [data-id="paks"]').click()
+    links = p.eval_on_selector_all(".em-side a", "a=>a.map(x=>x.getAttribute('href'))")
+    ok(any(x.startswith("technologia.html?t=nuclear") for x in links) and "#eromuvek" in links, "Paks: hivatkozás a technológiára és a magyar adatokra %s" % links)
+    p.locator("#emSide [data-plant]").click(); p.wait_for_function("document.querySelector('#pvSide').innerText.includes('Paksi Atomerőmű')", timeout=15000)
+    ok(True, "a magyar részben Paks nyílik meg")
+    # a működő séma külön fülön van, és a gomb oda visz
+    p.locator(".pv-toscene").first.click(); p.wait_for_selector("#pvRun .pl", timeout=15000)
+    ok(p.locator("#tHuRun").get_attribute("aria-selected") == "true" and p.locator("#pvScene .pl").is_visible(), "a Működési séma gomb a Működés közben fülre visz")
+    state = [x for x in EU["plants"] if x.get("s") == "offline"]
+    p.locator("#emQ").scroll_into_view_if_needed() if p.locator("#emQ").is_visible() else p.locator("#emSide .em-back").click()
+    p.locator("#emQ").fill(state[0]["n"]); p.locator('.em-list [data-id="%s"]' % state[0]["id"]).click()
+    ok("tartósan nem termel" in p.locator("#emSide").inner_text(), "a nem termelő erőmű állapota ki van írva (%s)" % state[0]["n"])
+    t.close("szűrő")
+
+    t = Tab(browser, base, "/eromuvek.html?demo&t=wind_off&lang=en", theme="dark"); p = t.page; ready(p)
+    ok(p.locator('#emT [data-t="wind_off"]').get_attribute("aria-pressed") == "true" and p.locator('#emG [data-g="wind"]').get_attribute("aria-pressed") == "true", "a cím ?t= része beállítja a szűrőt")
+    text = p.locator("#eromuterkep").inner_text() + p.locator("#katalogus").inner_text()
+    ok("Every country" in text and "plants" in text and not re.search(r"erőmű(?!v)|teljesítmény|ország|Minden", text), "angolul nincs magyar felirat")
+    p.locator("#gfLangBtn").click(); p.wait_for_function("document.querySelector('#emSide').innerText.includes('erőmű')")
+    ok(p.locator('#emT [data-t="wind_off"]').get_attribute("aria-pressed") == "true", "nyelvváltás után a szűrő megmarad")
+    p.locator('#emRest [data-type="lignite"]').click(); ok(p.locator('#emT [data-t="lignite"]').get_attribute("aria-pressed") == "true", "a rajz nélküli típus gombja a térképet szűri")
+    t.close("angol, sötét")
+
+
+def mapping(browser, base):
+    print("[térkép]")
+    t = Tab(browser, base, "/eromuvek.html?demo"); p = t.page; ready(p); box = p.locator("#emMap canvas"); z = lambda: p.evaluate("GFEromuvek.map.zoom()")
+    box.scroll_into_view_if_needed(); b = box.bounding_box(); y0 = p.evaluate("scrollY")
+    p.mouse.move(b["x"] + 400, b["y"] + 300); p.mouse.wheel(0, 200); p.wait_for_timeout(400)
+    ok(p.evaluate("scrollY") > y0 and z() < 1.01 and p.locator("#emMap .pm-hint").is_visible(), "a görgő az oldalt görgeti, a térkép súgót mutat")
+    p.evaluate("y => scrollTo({top: y, behavior: 'instant'})", y0); p.wait_for_timeout(200); p.keyboard.down("Control"); p.mouse.wheel(0, -400); p.keyboard.up("Control"); p.wait_for_timeout(300)
+    z1 = z(); ok(z1 > 1.2, "Ctrl + görgő nagyít (%.2f)" % z1)
+    v0 = p.evaluate("GFEromuvek.map.view()"); p.mouse.down(); p.mouse.move(b["x"] + 300, b["y"] + 260, steps=5); p.mouse.up(); v1 = p.evaluate("GFEromuvek.map.view()")
+    ok(abs(v1["x"] - v0["x"]) > 5 and p.locator(".em-side h3").count() == 0, "húzásra mozog, és a húzás vége nem kattintás")
+    p.locator('#emZoom [data-z="home"]').click(); p.wait_for_function("GFEromuvek.map.zoom() < 1.01"); ok(p.locator('#emZoom [data-z="home"]').is_hidden(), "Egész Európa: vissza a kezdőnézetre")
+    p.locator('#emZoom [data-z="in"]').click(); p.locator('#emZoom [data-z="in"]').click(); p.wait_for_timeout(500); ok(z() > 3, "a + gomb nagyít, gyors egymásutánban is (%.2f)" % z())
+    p.locator("#emMap .pm").focus(); p.keyboard.press("0"); p.wait_for_function("GFEromuvek.map.zoom() < 1.01"); x0 = p.evaluate("GFEromuvek.map.view().x"); p.keyboard.press("+"); p.wait_for_timeout(400); p.keyboard.press("ArrowLeft"); p.wait_for_timeout(400); z2 = z(); x2 = p.evaluate("GFEromuvek.map.view().x"); p.keyboard.press("0"); p.wait_for_function("GFEromuvek.map.zoom() < 1.01"); ok(z2 > 1.3 and x2 < x0, "billentyűzettel nagyítható, mozgatható, a 0 visszaállít")
+    # buborék és kattintás egy ismert erőművön
+    p.locator("#emQ").fill("Gravelines"); p.wait_for_timeout(200); q = p.evaluate("(()=>{const m=GFEromuvek.map;return m.point(m.shown()[0])})()"); b = box.bounding_box()
+    p.mouse.move(b["x"] + q[0], b["y"] + q[1]); p.wait_for_selector(".eu-tip:visible"); ok("Gravelines" in p.locator(".eu-tip:visible").inner_text(), "az egérre a név és a teljesítmény jelenik meg")
+    p.mouse.click(b["x"] + q[0], b["y"] + q[1]); ok("Gravelines" in p.locator(".em-side h3").inner_text(), "kattintásra a részletek nyílnak meg")
+    ok(p.locator("#emMap .pm").get_attribute("aria-label") and p.locator("#emMap .pm").get_attribute("role"), "a térképnek van neve és szerepe a képernyőolvasónak")
+    # rajzolási idő kb. 1900 ponttal, négyszeres processzorlassítással
+    p.locator(".em-back").click(); p.locator("#emQ").fill(""); c = t.ctx.new_cdp_session(p); c.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+    ms = p.evaluate("""async () => { const m = GFEromuvek.map, a = []; for (let i = 0; i < 30; i++) { m.zoomBy(i % 2 ? 1 / 1.1 : 1.1); const t = performance.now(); m.draw(); a.push(performance.now() - t); await new Promise(r => requestAnimationFrame(r)); } return a.sort((x, y) => x - y)[15]; }""")
+    c.send("Emulation.setCPUThrottlingRate", {"rate": 1}); ok(ms < 40, "egy képkocka rajzolása lassított gépen is rövid (%.1f ms)" % ms); print("   képkocka: %.1f ms" % ms)
+    t.close("térkép")
+
+    t = Tab(browser, base, "/eromuvek.html?demo", width=390); p = t.page; ready(p); p.locator("#emMap").scroll_into_view_if_needed(); p.wait_for_timeout(200)
+    c = t.ctx.new_cdp_session(p); b = p.locator("#emMap canvas").bounding_box(); cx, cy = b["x"] + 180, b["y"] + 200
+    touch = lambda kind, pts: c.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(pts)]})
+    ok(p.locator("#emMap canvas").evaluate("e=>getComputedStyle(e).touchAction") == "pan-y", "kezdőnézetben az ujj az oldalt görgeti")
+    touch("touchStart", [(cx - 30, cy), (cx + 30, cy)])
+    for d in (45, 60, 80, 100):
+        touch("touchMove", [(cx - d, cy), (cx + d, cy)])
+    touch("touchEnd", []); p.wait_for_timeout(200); ok(p.evaluate("GFEromuvek.map.zoom()") > 1.8, "két ujjal nagyítható (%.2f)" % p.evaluate("GFEromuvek.map.zoom()"))
+    ok(p.locator("#emMap canvas").evaluate("e=>getComputedStyle(e).touchAction") == "none", "nagyítva az ujj a térképet mozgatja")
+    small = p.evaluate("""[...document.querySelectorAll('#eromuterkep :is(button,select,input), #katalogus :is(a,button)')].filter(e=>e.getClientRects().length&&!e.closest('.eu-tip')).map(e=>[e.className||e.id||e.textContent,e.getBoundingClientRect().height]).filter(x=>x[1]<36)""")
+    ok(not small, "telefonon minden gomb legalább 36 képpont magas %s" % small[:3])
+    t.close("telefon")
+
+
+def tour(browser, base):
+    print("[kameraút]")
+    for width, theme in ((1440, "light"), (390, "dark")):
+        tag = "kameraút %d" % width; t = Tab(browser, base, "/eromuvek.html?demo", width=width, theme=theme); p = t.page; ready(p)
+        ok("Paksi Atomerőmű" in p.locator(".em-go").inner_text(), tag + ": szűrés nélkül Paks a példa")
+        p.locator(".em-go").click(); zooms = []
+        for i, title in enumerate(("Európa", "Magyarország", "Paksi Atomerőmű", "Atomerőmű")):
+            tour_at(p, i); zooms.append(p.evaluate("GFEromuvek.map.zoom()"))
+            ok(p.locator(".em-side h3").inner_text() == title and p.locator('.em-steps [aria-current="step"]').count() == 1, "%s: %d. állomás: %s" % (tag, i + 1, title))
+        ok(zooms[0] < 1.01 < zooms[1] < zooms[2] < zooms[3], tag + ": minden állomás közelebb van %s" % [round(x, 1) for x in zooms])
+        ok("nem a kiválasztott erőmű rajza" in p.locator("#emSide").inner_text() and p.locator("#emIso.on svg [data-iso-part]").count() >= 8, tag + ": a rajz látszik, és szemléltetőként van jelölve")
+        vb = p.locator("#emIso svg").get_attribute("viewBox").split(); full = p.evaluate("GFIsoPWR.viewBox()").split()
+        ok(float(vb[2]) < float(full[2]) * 0.9, tag + ": a végén a kiemelt berendezésre közelít")
+        box = p.locator("#emStage").bounding_box(); ok(box["y"] >= 40 and box["y"] < 160, tag + ": a térkép a képernyő tetején áll (%d)" % box["y"])
+        p.locator('[data-s="prev"]').click(); tour_at(p, 2); p.wait_for_timeout(700); ok(p.locator("#emIso svg").count() == 0 and not p.evaluate("GFEromuvek.tour().run"), tag + ": vissza az erőműhöz, a rajz eltűnik, a lejátszás áll")
+        p.locator('.em-steps [data-s="0"]').click(); tour_at(p, 0); ok(p.evaluate("GFEromuvek.map.zoom()") < 1.01, tag + ": az állomásokra közvetlenül is lehet lépni")
+        p.wait_for_timeout(3800); ok(p.evaluate("GFEromuvek.tour().step") == 0, tag + ": megállítva nem lép tovább")
+        p.locator('[data-s="run"]').click(); tour_at(p, 1); ok(True, tag + ": Lejátszásra folytatja")
+        p.keyboard.press("Escape"); ok(p.evaluate("GFEromuvek.tour()") is None and p.locator("#emIso svg").count() == 0 and p.locator(".em-back").is_visible(), tag + ": Escape kilép, az erőmű adatai maradnak")
+        t.close(tag)
+
+    t = Tab(browser, base, "/eromuvek.html?demo&lang=en", reduced=True); p = t.page; ready(p); p.locator('#emG [data-g="wind"]').click(); p.locator(".em-go").click(); tour_at(p, 0, 2000)
+    p.wait_for_timeout(3800); ok(p.evaluate("GFEromuvek.tour().step") == 0 and p.locator('[data-s="run"]').count() == 0, "csökkentett mozgás: magától nem indul, lejátszás gomb sincs")
+    for i in (1, 2, 3):
+        p.locator('[data-s="next"]').click(); tour_at(p, i, 4000)
+    ok(p.locator("#emIso.on svg").count() == 1 and p.locator("#emIso svg").get_attribute("viewBox") == p.evaluate("GFIsoWind.viewBox()"), "csökkentett mozgás: gombra lép, a rajz mozgás nélkül jelenik meg")
+    ok("illustrative" in p.locator("#emSide").inner_text().lower() and not re.search(r"[őűŐŰ]", p.locator("#emSide").inner_text()), "angol kameraút, magyar maradék nélkül")
+    p.locator("#gfLangBtn").click(); p.wait_for_function("document.querySelector('.em-side.go h3').textContent==='Szárazföldi szélerőmű'"); ok(p.evaluate("GFEromuvek.tour().step") == 3, "nyelvváltáskor az út a helyén marad")
+    t.close("csökkentett mozgás")
+
+
+def catalogue(browser, base):
+    print("[katalógus]")
+    t = Tab(browser, base, "/eromuvek.html?demo"); p = t.page; ready(p)
+    ok(p.evaluate("typeof GFIsoHydro") in ("undefined", "object"), "rajzok igény szerint")
+    p.locator("#emCat").scroll_into_view_if_needed(); p.wait_for_function("document.querySelectorAll('#emCat .pic svg').length === 7", timeout=20000)
+    ok(p.eval_on_selector_all("#emCat a", "a=>a.map(x=>x.dataset.tech)") == list(TECHS), "hét technológia kártyával és rajzzal")
+    ok(p.locator("#emCat [tabindex]").count() == 0, "a kártya rajzán nincs külön billentyűzet-állomás")
+    rest = p.locator("#emRest [data-type]").count(); have = {x["t"] for x in EU["plants"]} | {"bio", "geo", "gas"}; ok(rest == len(have - {"nuclear", "ccgt", "hydro_ror", "wind_on", "solar", "battery"}), "a rajz nélküli típusok is fel vannak sorolva (%d)" % rest)
+    p.locator('#emCat [data-tech="hydro"]').click(); p.wait_for_url("**/technologia.html?t=hydro*"); ok("demo" in p.url, "a kártya a technológiaoldalra visz, a mód megmarad")
+    t.close("katalógus")
+
+
+def tech_page(browser, base):
+    print("[technológiaoldal]")
+    t = Tab(browser, base, "/technologia.html?demo&t=nuclear"); p = t.page; p.wait_for_selector("#technologia[data-ready]")
+    titles = set()
+    for x in TECHS:
+        p.locator('#tcNav [data-tech="%s"]' % x).click(); p.wait_for_selector("#tcPic svg")
+        ok("t=" + x in p.url and p.locator('#tcNav [aria-pressed="true"]').get_attribute("data-tech") == x and p.evaluate("document.activeElement.dataset.tech") == x, x + ": gombbal váltható, a cím követi, a fókusz marad")
+        h1 = p.locator("h1").inner_text(); titles.add((h1, p.title())); ok(h1.endswith("?"), x + ": a cím kérdés: " + h1)
+        ok(p.locator("#tcNums .eu-num").count() == 3 and "Jellemző értékek" in p.locator("#tcTyp").inner_text(), x + ": három jellemző szám, megjelölve")
+        ok(p.locator("#engHost .gf-eng-view button").count() == 3 and p.locator('#engHost [data-view="tour"]').get_attribute("aria-pressed") == "true", x + ": végigvezetett nézet az első")
+        ok(p.locator("#tcPro li").count() == 3 == p.locator("#tcCon li").count(), x + ": előnyök és korlátok")
+        ok(p.locator("#hol").is_visible() == (x != "sub") and p.locator("#termeles").is_visible() == (x != "sub"), x + ": térkép és termelés csak erőműnél és tárolónál")
+        if x != "sub":
+            p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); ok(p.locator("#tcTop li").count() == 10 and "GW" in p.locator("#tcCount").inner_text(), x + ": a tíz legnagyobb")
+        if x == "battery":
+            ok("nincs adat" in p.locator("#tcNow").inner_text() and p.locator(".tc-bars").count() == 0, "tároló: a hiányzó adat ki van írva, nem nulla")
+        elif x != "sub":
+            ok(p.locator(".tc-bars li").count() == 10 and p.locator("#tcWhen .gq-measured").count() == 1 and "ENTSO-E" in p.locator("#tcNow").inner_text(), x + ": országonkénti termelés, mértként jelölve")
+    ok(len(titles) == 7, "minden technológiának saját címe van")
+    p.go_back(); p.wait_for_function("document.querySelector('#tcNav [aria-pressed=true]').dataset.tech === 'battery'"); ok("t=battery" in p.url, "a Vissza gomb az előző technológiára visz")
+    # mozgás: gombbal megállítható, és a képernyőn kívül magától áll
+    ok("gfiso-playing" in p.locator("#tcPic").get_attribute("class"), "a felső rajz mozog"); p.locator("#tcRun").click(); ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class"), "és megállítható"); p.locator("#tcRun").click()
+    p.locator("#elonyok").scroll_into_view_if_needed(); p.wait_for_function("!document.querySelector('#tcPic').className.includes('gfiso-playing')"); ok(True, "képernyőn kívül nem fut")
+    ok(p.locator('nav.mainnav a[aria-current]').evaluate_all("a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["eromuvek.html"], "a menüben az Erőművek a kijelölt")
+    p.locator("#tcTop button").first.click(); ok(p.locator('#tcTop [aria-pressed="true"]').count() == 1 and "MW" in p.locator("#tcSel").inner_text(), "névre kattintva a térkép odaközelít")
+    p.locator("#tcTyp a").click(); p.wait_for_function("document.querySelector('#forrasok').open"); ok(p.locator("#tcSrc li").count() >= 4, "a Források hivatkozás kinyitja a forráslistát")
+    t.close("technológiaoldal")
+
+    for w, theme, lang in ((390, "dark", "en"), (320, "light", "hu")):
+        t = Tab(browser, base, "/technologia.html?demo&t=ccgt&lang=" + lang, width=w, theme=theme, reduced=True); p = t.page; p.wait_for_selector("#technologia[data-ready]"); p.wait_for_selector("#tcPic svg")
+        ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class") and p.locator("#tcRun").is_hidden(), "%d: csökkentett mozgásnál álló rajz" % w)
+        h = p.evaluate("document.documentElement.scrollHeight/innerHeight"); ok(h <= 12, "%d: a hossz legfeljebb 12 képernyő (%.1f)" % (w, h))
+        if lang == "en":
+            text = " ".join(p.locator("#" + i).inner_text() for i in ("technologia", "hol", "termeles", "elonyok")); left = [x for x in re.findall(r"\S*[őűŐŰ]\S*", text)]
+            ok(not left and p.title().endswith("| EuroPhase") and "how does it work" in p.title(), "angolul nincs magyar maradék %s" % left[:4])
+        t.close("technológiaoldal %d" % w)
+
+    t = Tab(browser, base, "/technologia.html?demo&t=ismeretlen"); p = t.page; p.wait_for_selector("#technologia[data-ready]"); ok(p.locator('#tcNav [aria-pressed="true"]').get_attribute("data-tech") == "nuclear", "ismeretlen kódnál az atomerőmű nyílik meg"); t.close("ismeretlen kód")
+    # hiányzó adat: a termelés és az erőműlista kiesése nem töri el az oldalt
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}); p = ctx.new_page(); errors = []; p.on("pageerror", lambda e: errors.append(str(e)[:160]))
+    p.route(re.compile(r"(demo-(countries|europe|engineer)|plants-eu)\.json"), lambda r: r.abort()); p.goto(base + "/technologia.html?demo&t=wind"); p.wait_for_selector("#technologia[data-ready]", timeout=30000)
+    ok("nem érhető" in p.locator("#tcNow").inner_text() and "nem érhető el" in p.locator("#tcCount").inner_text() and not errors, "hálózati hiba: kiírva, hiba nélkül %s" % errors[:1])
+    p.goto(base + "/eromuvek.html?demo"); p.wait_for_selector('#emSide [role="alert"]', timeout=30000); ok(not errors, "az Erőművek oldal az európai lista nélkül is megáll %s" % errors[:1]); ctx.close()
+
+
+PARTS = dict(filters=filters, mapping=mapping, tour=tour, catalogue=catalogue, tech_page=tech_page)
+
+
+def main():
+    want = sys.argv[1:] or list(PARTS)
+    with serve() as base, sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for k in want:
+            PARTS[k](browser, base)
+        browser.close()
+    print("%d ellenőrzés, %d hiba" % (COUNT, len(FAIL)))
+    return 1 if FAIL else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -17,16 +17,16 @@ from playwright.sync_api import sync_playwright                              # n
 
 # Asztali határ képernyőben (1440×900, zárt lenyílókkal). A koncepció a főoldalra 4, az ország- és technológiaoldalra 6, Magyarországra 8
 # képernyőt ad; a többi oldalra nincs száma, ezekre a legtágabb megadott határ (8) érvényes.
-LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "piac.html": 8, "stabilitas.html": 8,
+LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "technologia.html": 6, "piac.html": 8, "stabilitas.html": 8,
          "elemzesek.html": 8, "tudasbazis.html": 8, "adatok.html": 8}
 # oldal: (mostani asztali hossz felfelé kerekítve, melyik csomag dolgozza át) – 2026-12-25-i mérés
-PENDING = {"eromuvek.html": (7, "E13")}
+PENDING = {}
 
 # régi hivatkozás -> (oldal, szakasz); az index.html után álló horgonyok, illetve a közvetlenül megnyitott modulfájlok
 OLD_LINKS = {
     "#most": "magyarorszag.html#most", "#rendszerallapot": "magyarorszag.html#most", "#nowMapBox": "magyarorszag.html#nowMapBox",
     "#halozat": "magyarorszag.html#halozat", "#outHost": "magyarorszag.html#outHost", "#aszaly": "magyarorszag.html#aszaly", "#gaz": "magyarorszag.html#gaz",
-    "#eromuvek": "eromuvek.html#eromuvek", "#engHead": "eromuvek.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
+    "#eromuvek": "eromuvek.html#eromuvek", "#engHead": "technologia.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
     "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "elemzesek.html#elemzesek", "#magyarazo": "tudasbazis.html#magyarazo",
     "#historikus": "adatok.html#adattar", "#modszertan": "adatok.html#modszertan",
     "foldgaz.html": "magyarorszag.html#gaz", "hatarok.html": "piac.html#hatarok", "stresszradar.html": "stabilitas.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
@@ -68,12 +68,13 @@ def measure(args):
             settle(page)
         out = page.evaluate("() => ({ height: document.documentElement.scrollHeight, wide: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll('h1').length,"
                             " empty: [...document.querySelectorAll('main .mod[data-src]')].filter(m => !m.closest('details:not([open]),[role=tabpanel][hidden]') && m.getBoundingClientRect().height < 60).map(m => m.dataset.src) })")
+        # (a modulba ágyazott modult a külső data-only szándékosan rejtheti: az nem hiba)
         # a hossz a megnyitáskori állapoté; a többi fület (E11) egyenként megnyitja, és ott is ugyanazt várja: betöltött modul, túlcsordulás nélkül
         for tab in page.evaluate("[...document.querySelectorAll('.pg-tabs [role=tab][aria-selected=false]')].map(t => t.id)"):
             page.locator("#" + tab).click()
             for _ in range(60):
                 empty = page.evaluate("""id => { const p = document.getElementById(document.getElementById(id).getAttribute('aria-controls')); if (p.hidden) return ['rejtve maradt: ' + id];
-                    p.scrollIntoView(); return [...p.querySelectorAll('.mod[data-src]')].filter(m => !m.closest('details:not([open])') && m.getBoundingClientRect().height < 60).map(m => m.dataset.src); }""", tab)
+                    p.scrollIntoView(); return [...p.querySelectorAll('.mod[data-src]')].filter(m => !m.closest('details:not([open])') && !m.parentElement.closest('.mod [hidden]') && m.getBoundingClientRect().height < 60).map(m => m.dataset.src); }""", tab)
                 if not empty:
                     break
                 page.wait_for_timeout(200)

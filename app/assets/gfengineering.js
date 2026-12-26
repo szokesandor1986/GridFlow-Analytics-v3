@@ -20,11 +20,14 @@
     const section = document.createElement("section");
     section.className = "gf-engineering";
     host.append(section);
-    let selected = "ccgt", cleanup = null;
+    // A technológiaoldalon (technologia.html) a típust a cím ?t= része adja, a típusgombok az oldal tetején vannak, és a váltásról az oldal is értesül.
+    const known = (id) => types.some((t) => t[0] === id), outer = host.dataset.types ? document.querySelector(host.dataset.types) : null;
+    const asked = outer && new URLSearchParams(location.search).get("t");
+    let selected = known(asked) ? asked : known(host.dataset.tech) ? host.dataset.tech : "ccgt", cleanup = null;
     const TOUR = { ccgt: "ccgt", nuclear: "nuclear", hydro: "hydro", wind: "wind", solar: "solar", sub: "substation", battery: "battery" };
     const hasScene = (id) => !!window.GFTour?.has?.(TOUR[id]);
     const tourStates = {};
-    let view = "schematic";
+    let view = ["schematic", "tour", "iso"].includes(host.dataset.view) ? host.dataset.view : "schematic";
     const views = [
       ["schematic", "Sémarajz", "Schematic"],
       ["tour", "Végigvezetett sémarajz", "Guided schematic"],
@@ -53,13 +56,13 @@
         b.setAttribute("aria-pressed", String(id === selected));
         b.onclick = () => {
           if (selected === id) return;
-          selected = id;
-          render();
-          section.querySelector('button[data-tech="' + id + '"]').focus({ preventScroll: true });
+          pick(id);
+          (outer || section).querySelector('button[data-tech="' + id + '"]').focus({ preventScroll: true });
+          host.dispatchEvent(new CustomEvent("gf-tech", { detail: id, bubbles: true }));
         };
         tg.append(b);
       }
-      bar.append(tg);
+      if (outer) outer.replaceChildren(tg); else bar.append(tg);
       const sw = document.createElement("span");
       sw.className = "gf-eng-view";
       sw.hidden = !hasScene(selected);
@@ -116,6 +119,8 @@
       if(state.view==="spatial")window.GFIsoMotion?.parameter(spatial.firstElementChild,selected,{value:state.param,onChange:v=>{state.param=v;}});
       if (selected === "solar" && window.GFSolarDay) window.GFSolarDay.mount(section);   // a nap menete: animált visszajátszás
     }
+    function pick(id) { if (known(id) && id !== selected) { selected = id; render(); } }
+    host.gfPick = pick;
     function onLanguage() {
       if (!section.isConnected) { cleanup?.();return document.removeEventListener("gf-language", onLanguage); }
       render();

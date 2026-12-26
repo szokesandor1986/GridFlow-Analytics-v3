@@ -1,6 +1,7 @@
 """A műszaki rajzok technológiaváltója gombsor (nem legördülő lista): a tesztek ezen át választanak típust.
 
-A gombsor az Erőművek fejezetben van (#engHost); `scope` a `.gf-engineering` elem (vagy annak szülője) lokátora."""
+A rajzok a technológiaoldalon vannak (technologia.html, #engHost), a gombsor ott az oldal tetején (#tcNav) áll;
+`scope` a `.gf-engineering` elem (vagy annak szülője) lokátora."""
 
 
 class Tech:
@@ -8,7 +9,8 @@ class Tech:
         self.scope = scope
 
     def _group(self):
-        return self.scope.locator(".gf-eng-types")
+        own = self.scope.locator(".gf-eng-types")
+        return own if own.count() else self.scope.page.locator("#tcNav .gf-eng-types")
 
     def select_option(self, tech):
         self._group().locator('[data-tech="%s"]' % tech).click()

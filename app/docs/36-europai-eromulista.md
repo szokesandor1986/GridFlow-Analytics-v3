@@ -3,7 +3,7 @@
 Ezt a fájlt a `scripts/build_plants_eu.py` írja, kézzel ne szerkeszd. A javítások és a nyitott pontok a `plants-eu-fixes.json`-ban vannak.
 
 - **Forrás:** [powerplantmatching](https://github.com/PyPSA/powerplantmatching/blob/4832b83fb64b91c29b1ff179c8e6302666721e55/powerplants.csv), CC BY 4.0, letöltve 2026-12-25.
-- **Tartalom:** 1821 erőmű 100 MW-tól, 35 ország. Magyarország a `plants3.json`-ban van.
+- **Tartalom:** 1820 erőmű 100 MW-tól, 35 ország. Magyarország a `plants3.json`-ban van.
 - **Pontosság:** közösségi, összefésült adat, nem hatósági nyilvántartás. A teljesítmény tájékoztató.
 
 ## Mi történt a nyers adattal
@@ -18,7 +18,7 @@ Ezt a fájlt a `scripts/build_plants_eu.py` írja, kézzel ne szerkeszd. A javí
 | összevont atomblokk | 73 |
 | ismeretlen helyű | 5 |
 | összevont kettős tétel | 7 |
-| kézi javítás, forrással | 113 |
+| kézi javítás, forrással | 114 |
 
 ## Országonként, GW
 
@@ -59,7 +59,7 @@ Csak a legalább 100 MW-os erőművek, ezért a szél, a nap és a kis vízerőm
 | SE | 117 | 7,2 | – | 3,2 | 10,0 | 10,4 | 0,1 | 1,6 | – | – | 32,5 |
 | SI | 8 | 0,7 | 1,1 | 0,5 | 0,4 | – | – | – | – | – | 2,7 |
 | SK | 9 | 2,5 | 0,2 | 0,8 | 1,7 | – | – | – | – | – | 5,1 |
-| UA | 32 | 13,8 | 3,5 | 4,3 | 6,6 | 0,3 | 0,7 | – | – | – | 29,2 |
+| UA | 31 | 13,8 | 3,5 | 4,3 | 6,2 | 0,3 | 0,7 | – | – | – | 28,8 |
 | XK | 3 | – | 1,3 | – | – | 0,1 | 0,1 | – | – | – | 1,5 |
 
 ## Összevetés az Eurostattal
@@ -102,7 +102,7 @@ erőműveket tartalmazza, ezért a szél, a nap és a kis vízerőművek összeg
 | SE | 2024 | 7,2 / 7,0 | 4,8 / 8,2 | 10,0 / 16,3 | 9,8 / 16,8 | 0,0 / 4,8 |
 | SI | 2025 | 0,7 / 0,7 | 1,5 / 1,7 | 0,4 / 1,4 | 0,0 / 0,0 | 0,0 / 1,6 |
 | SK | 2024 | 2,5 / 2,5 | 1,0 / 2,3 | 1,7 / 2,5 | 0,0 / 0,0 | 0,0 / 0,7 |
-| UA | – | 13,8 / – | 7,8 / – | 6,6 / – | 0,3 / – | 0,7 / – |
+| UA | – | 13,8 / – | 7,8 / – | 6,2 / – | 0,3 / – | 0,7 / – |
 | XK | – | – | 1,3 / – | – | 0,1 / – | 0,1 / – |
 
 ### Eltérések
@@ -274,6 +274,7 @@ Ami több a hivatalosnál (5 % fölött), az atomerőmű bármely irányú 5 % f
 | add-ee-auvere | Auvere | pótolva | Az észt olajpala-erőművek hiányoznak a forrásfájlból. | https://public-docs.enefit.com/ettevottest/investorile/2025/EE-aruanne-2025-EN_FINAL.pdf (teljesítmény); https://en.wikipedia.org/wiki/Narva_Power_Plants (hely) |
 | 19764 | Lezhe Wind Farm | kihagyva | Még épül; az Eurostat szerint Albániában 2024-ben nem volt szélerőmű. | https://gem.wiki/Lezhe_wind_farm |
 | 24505 | Stip Wind Farm | kihagyva | Még épül: a finanszírozás 2026-ban zárult le, az első ütem 131 MW lesz. Az Eurostat szerint az ország összes szélereje 73 MW. | https://www.energyglobal.com/wind/10092026/alcazarenergy-partners-achieves-financial-close-on-tipwind-farm/ |
+| 1079 | Kakhhpp | kihagyva | A kahovkai vízerőmű a gáttal együtt 2023. június 6-án elpusztult. | https://en.wikipedia.org/wiki/Kakhovka_Dam |
 | 3321 | West Offaly Production | kihagyva | Bezárt tőzegerőmű: 2020. december 11-én állt le végleg. | https://en.wikipedia.org/wiki/West_Offaly_Power_Station |
 | 9681 | Rijeka | kihagyva | A környezetvédelmi engedély 2023 végén lejárt, a HEP megszüntette a blokk működését; az Eurostatnál a horvát olajos kapacitás 2024-ben 303 MW-ról 0-ra csökkent. | https://en.wikipedia.org/wiki/Rijeka_Thermal_Power_Station |
 | 811 | Sostanj | javítva | A tétel a leállított 1–4. blokkot is összeadta. Az 5. (345 MW) és a 6. blokk (600 MW) maradt. | https://balkangreenenergynews.com/rs/glavni-blok-jedine-slovenacke-elektrane-na-ugalj-nece-raditi-do-jeseni/ |

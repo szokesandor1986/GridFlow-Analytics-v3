@@ -1,12 +1,31 @@
+  <section id="eromuterkep" class="spa-sec em" aria-labelledby="h-eromuterkep">
+    <header class="sec-head"><h2 id="h-eromuterkep" data-en="Power plants of Europe">Európa erőművei</h2></header>
+    <div class="em-chips" id="emG" role="group" aria-label="Energiahordozó" data-i18n-ignore></div>
+    <div class="em-chips sub" id="emT" role="group" aria-label="Erőműtípus" data-i18n-ignore></div>
+    <div class="em-wrap" id="emHost" data-i18n-ignore>
+      <div class="em-stage" id="emStage"><div class="em-map" id="emMap"></div><div class="em-iso" id="emIso"></div><div id="emZoom" data-gf-nocap></div></div>
+      <div class="em-col">
+        <form class="em-form" id="emForm" role="search" data-gf-nocap></form>
+        <div class="em-side" id="emSide" aria-live="polite"><p class="hint">Az erőművek betöltése…</p></div>
+      </div>
+    </div>
+    <div class="eu-under" id="emUnder" data-i18n-ignore><p>&nbsp;</p></div>
+  </section>
+
+  <section id="katalogus" class="spa-sec em" aria-labelledby="h-katalogus">
+    <header class="sec-head"><h2 id="h-katalogus" data-en="How do they work?">Hogyan működnek?</h2><p class="sec-sub" data-en="Moving drawings and guided animations: choose a technology.">Mozgó rajzok és végigvezetett animációk: válassz egy technológiát.</p></header>
+    <div class="em-cat" id="emCat" data-i18n-ignore></div>
+    <div class="em-rest" id="emRest" data-i18n-ignore></div>
+  </section>
+
   <section id="eromuvek" class="spa-sec" aria-labelledby="h-eromuvek">
     <header class="sec-head"><h2 id="h-eromuvek" data-en="Power plants in Hungary">Magyarország erőművei</h2><p class="sec-sub">Minden erőműtípus egy térképen: ki termel most, mennyit, és mit tudunk az egységeiről.</p></header>
-    <nav class="hubjump" aria-label="Erőművi nézetek"><a href="#plant-production">Termelési adatok</a><a href="magyarorszag.html#outHost">Közölt kiesések</a><a href="#engHead">Működési sémák</a></nav>
-    <details class="mod-fold" id="plant-production"><summary>Termelés típusonként és egységenként<small>diagramok, termelő egységek</small></summary>
+    <div class="pg-tabs" role="tablist" aria-label="Magyarország erőművei"><button role="tab" id="tHuMap" aria-controls="pHuMap" aria-selected="true" data-en="Map and list">Térkép és lista</button><button role="tab" id="tHuRun" aria-controls="pHuRun" aria-selected="false" data-en="In operation">Működés közben</button><button role="tab" id="tHuGen" aria-controls="plant-production" aria-selected="false" data-en="Generation data">Termelési adatok</button><button role="tab" id="tHuChp" aria-controls="pHuChp" aria-selected="false" data-en="Combined heat and power">Hő és villamos energia együtt</button></div>
+    <div role="tabpanel" id="pHuMap" aria-labelledby="tHuMap"><div id="pvHost"><p class="hint">Az erőművek betöltése…</p></div></div>
+    <div role="tabpanel" id="pHuRun" aria-labelledby="tHuRun" hidden><div id="pvRun"></div></div>
+    <div role="tabpanel" id="plant-production" aria-labelledby="tHuGen" hidden>
       <div class="mod" data-notitle data-only="#cTech,#cTime,#cInst" data-src="modul-eromuvek.html"></div>
-      <div class="mod" data-notitle data-only="#cUnits" data-src="muszaki.html"></div></details>
-    <div id="pvHost"><p class="hint">Az erőművek betöltése…</p></div>
-    <header class="sub-head" id="engHead"><h3>Erőműtípusok működése</h3><p class="sec-sub">A sémarajz az egész berendezést mutatja. A végigvezetett nézet a fő elemeket és az energia útját járja végig. Az ábrák működési elveket szemléltetnek.</p></header>
-    <div id="engHost" class="panel eng-host" data-gf-engineering></div>
-    <div id="chpHost"></div>
-
+      <div class="mod" data-notitle data-only="#cUnits" data-src="muszaki.html"></div></div>
+    <div role="tabpanel" id="pHuChp" aria-labelledby="tHuChp" hidden><div id="chpHost"></div></div>
+    <p class="hint"><a href="magyarorszag.html#outHost" data-en="Published outages on the Hungary page →">Közölt kiesések a Magyarország oldalon →</a></p>
   </section>

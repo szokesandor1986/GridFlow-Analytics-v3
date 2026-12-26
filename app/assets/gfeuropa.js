@@ -233,7 +233,21 @@
     return [PROJ[2] * k * Math.cos(a) * Math.sin(d) + PROJ[3], -PROJ[2] * k * (Math.cos(c) * Math.sin(a) - Math.sin(c) * Math.cos(a) * Math.cos(d)) + PROJ[4]];
   }
 
-  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short };
+  /** Az ország kerete a térképen: árzónánként a legnagyobb darab és a közeli szigetek; a távoli szigetek (Kanári-szigetek, Azori-szigetek) nem kicsinyítik le. */
+  function frame(shapes, ratio) {
+    const join = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])], area = (b) => (b[2] - b[0]) * (b[3] - b[1]);
+    const box = shapes.map((d) => {
+      const rings = d.split("M").filter(Boolean).map((r) => {
+        const rel = /[a-z]/.test(r.replace(/z/gi, "")), b = [Infinity, Infinity, -Infinity, -Infinity]; let x = 0, y = 0;
+        (r.match(/-?\d+\.?\d*/g) || []).map(Number).forEach((n, k, a) => { if (k % 2) return; if (rel && k) { x += n; y += a[k + 1]; } else { x = n; y = a[k + 1]; } b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }); return b; });
+      const main = rings.reduce((a, b) => (area(b) > area(a) ? b : a)), far = 0.45 * Math.max(main[2] - main[0], main[3] - main[1]);
+      return rings.filter((b) => b[0] > main[0] - far && b[1] > main[1] - far && b[2] < main[2] + far && b[3] < main[3] + far).reduce(join, main);
+    }).reduce(join);
+    let W = box[2] - box[0], H = box[3] - box[1]; const pad = 0.07 * Math.max(W, H); let x = box[0] - pad, y = box[1] - pad; W += 2 * pad; H += 2 * pad;
+    if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
+    return [x / 10, y / 10, W / 10, H / 10];
+  }
+  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
@@ -258,12 +272,12 @@
   const PLANT_KEY = [["n", "atomerőmű", "nuclear"], ["f", "fosszilis és egyéb", "fossil and other"], ["r", "megújuló és tárolás", "renewable and storage"]];
   // a nap technológiája: naponta más, mindig valamelyik kész rajz
   const TECH = [
-    { js: "gfiso-pwr.js", g: "GFIsoPWR", t: ["Hogyan működik az atomerőmű?", "How does a nuclear plant work?"], f: ["Térhatású rajz, a hasadástól a hálózatig.", "A 3D drawing, from fission to the grid."] },
-    { js: "gfiso-ccgt.js", g: "GFIsoCCGT", t: ["Hogyan működik a kombinált ciklusú gázerőmű?", "How does a combined-cycle gas plant work?"], f: ["Egy gázturbina és egy gőzturbina ugyanabból a tüzelőanyagból.", "A gas turbine and a steam turbine from the same fuel."] },
-    { js: "gfiso-hydro.js", g: "GFIsoHydro", t: ["Hogyan működik a vízerőmű?", "How does a hydropower plant work?"], f: ["A víz útja a duzzasztótól a turbináig.", "The path of water from the dam to the turbine."] },
-    { js: "gfiso-wind.js", g: "GFIsoWind", t: ["Hogyan működik a szélerőmű?", "How does a wind turbine work?"], f: ["Mi van a gondolában, és mit csinál.", "What is inside the nacelle and what it does."] },
-    { js: "gfiso-solar.js", g: "GFIsoSolar", t: ["Hogyan működik a naperőmű?", "How does a solar plant work?"], f: ["A cellától az inverteren át a hálózatig.", "From the cell through the inverter to the grid."] },
-    { js: "gfiso-bess.js", g: "GFIsoBESS", t: ["Hogyan működik az akkumulátoros tároló?", "How does battery storage work?"], f: ["Töltés és kisütés, konténerről konténerre.", "Charging and discharging, container by container."] }
+    { id: "nuclear", js: "gfiso-pwr.js", g: "GFIsoPWR", t: ["Hogyan működik az atomerőmű?", "How does a nuclear plant work?"], f: ["Térhatású rajz, a hasadástól a hálózatig.", "A 3D drawing, from fission to the grid."] },
+    { id: "ccgt", js: "gfiso-ccgt.js", g: "GFIsoCCGT", t: ["Hogyan működik a kombinált ciklusú gázerőmű?", "How does a combined-cycle gas plant work?"], f: ["Egy gázturbina és egy gőzturbina ugyanabból a tüzelőanyagból.", "A gas turbine and a steam turbine from the same fuel."] },
+    { id: "hydro", js: "gfiso-hydro.js", g: "GFIsoHydro", t: ["Hogyan működik a vízerőmű?", "How does a hydropower plant work?"], f: ["A víz útja a duzzasztótól a turbináig.", "The path of water from the dam to the turbine."] },
+    { id: "wind", js: "gfiso-wind.js", g: "GFIsoWind", t: ["Hogyan működik a szélerőmű?", "How does a wind turbine work?"], f: ["Mi van a gondolában, és mit csinál.", "What is inside the nacelle and what it does."] },
+    { id: "solar", js: "gfiso-solar.js", g: "GFIsoSolar", t: ["Hogyan működik a naperőmű?", "How does a solar plant work?"], f: ["A cellától az inverteren át a hálózatig.", "From the cell through the inverter to the grid."] },
+    { id: "battery", js: "gfiso-bess.js", g: "GFIsoBESS", t: ["Hogyan működik az akkumulátoros tároló?", "How does battery storage work?"], f: ["Töltés és kisütés, konténerről konténerre.", "Charging and discharging, container by container."] }
   ];
 
   function mount(doc) {
@@ -490,6 +504,7 @@
     const script = (src) => new Promise((res, rej) => { const s = doc.createElement("script"); s.src = "assets/" + src; s.async = false; s.onload = res; s.onerror = rej; doc.head.append(s); });
     function tech() {
       const G = root[T0.g], pic = G ? '<svg viewBox="' + G.viewBox() + '" aria-hidden="true" focusable="false">' + G.scene(false) + "</svg>" : "";
+      $("euTech").setAttribute("href", root.GF.carry("technologia.html?t=" + T0.id, root.location.search));
       $("euTech").innerHTML = card(t("A nap technológiája", "Technology of the day"), two(T0.t), '<div class="pic">' + pic + "</div>", two(T0.f));
       if (!G && near) { near = false; Promise.all(["gfiso-core.js", "gfiso-motion.js", "gfiso-kit.js", T0.js].map(script)).then(tech, () => {}); }
     }

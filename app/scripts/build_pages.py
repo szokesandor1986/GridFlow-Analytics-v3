@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A többoldalas váz (E02): a kilenc főoldal egy közös mintából épül, a menü, a lábléc és az átirányítások egy helyen vannak.
+"""A többoldalas váz (E02): a kilenc főoldal és a technológiaoldal egy közös mintából épül, a menü, a lábléc és az átirányítások egy helyen vannak.
 
 Használat (app/ könyvtárból):  python scripts/build_pages.py          megírja az oldalakat
                                python scripts/build_pages.py --check  csak ellenőriz (a teszt is ezt hívja)
@@ -45,7 +45,14 @@ PAGES = [
          title=("Erőművek – mi termel, hol és hogyan | EuroPhase", "Power plants – what generates, where and how | EuroPhase"),
          desc=("Erőművek térképen: tényleges termelés egységenként és típusonként, beépített teljesítmény, és hogyan működik a gázturbina, az atomerőmű, a szél- és a naperőmű.",
                "Power plants on a map: actual generation by unit and type, installed capacity, and how gas turbines, nuclear, wind and solar plants work."),
-         image="eromuvek"),
+         image="eromuvek", css=["gfeuropa.css", "gferomuvek.css"],
+         nav=[("eromuterkep", "Európa", "Europe"), ("katalogus", "Technológiák", "Technologies"), ("eromuvek", "Magyarország", "Hungary")]),
+    # egy technológia oldala közös sablonból (?t=nuclear); a menüben nincs külön pontja, az Erőművek alá tartozik
+    dict(file="technologia.html", under="eromuvek.html", menu=("Technológiák", "Technologies"), h1=("Hogyan működnek az erőművek?", "How do power plants work?"),
+         title=("Erőművi technológiák – hogyan működnek | EuroPhase", "Power plant technologies – how they work | EuroPhase"),
+         desc=("Atomerőmű, gázerőmű, vízerőmű, szélerőmű, naperőmű, akkumulátoros tároló és alállomás: mozgó rajz, végigvezetett animáció, európai térkép és friss termelés.",
+               "Nuclear, gas, hydro, wind and solar plants, battery storage and substations: moving drawings, guided animations, a map of Europe and current generation."),
+         image="technologia", own_h1=True, css=["gfeuropa.css", "gferomuvek.css"]),
     dict(file="piac.html", menu=("Piac és hálózat", "Market and grid"), h1=("Mennyibe kerül, és merre áramlik?", "What does it cost, and where does it flow?"),
          title=("Piac és hálózat – árak és határáramlás | EuroPhase", "Market and grid – prices and cross-border flows | EuroPhase"),
          desc=("Másnapi villamosenergia-árak és fizikai határáramlás Európában: ártérkép, árkülönbségek, a magyar határok és több éves trendek.",
@@ -89,14 +96,14 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-hydro gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gforszag gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-hydro gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gforszag gftech gfplantmap gferomuvek gftechpage gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
-    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="cxPath"': "gforszag.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }
@@ -114,6 +121,7 @@ OPTIONAL = {
     "gfpage.js": None,
     "gfplants3.js": {"GFTour", "GFPlant", "GFPlantScenes"},                 # csak az erőműnézet (pvHost) rajzolja, a közös adatbetöltés nem
     "gfgas3.js": {"GFNow"},                                                  # közös segédfüggvény, ha már betöltődött
+    "gferomuvek.js": {"GFPlants3"},                                          # a magyar részletek csak az Erőművek oldalon vannak
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
     # a „nap technológiája” rajza: a kártya közelébe görgetve tölti be a gfeuropa.js
@@ -198,9 +206,14 @@ def scripts_for(body, graph):
 
 # ------------------------------------------------------------------------------------------------ menü és átirányítás
 def menu_data():
-    return [dict(href=p["file"], t=p["menu"][0], en=p["menu"][1],
-                 sub=[dict(href=c["file"], t=c["menu"][0], en=c["menu"][1]) for c in PAGES if c.get("parent") == p["file"]])
-            for p in PAGES if not p.get("parent")]
+    out = []
+    for p in PAGES:
+        if p.get("parent") or p.get("under"):
+            continue
+        m = dict(href=p["file"], t=p["menu"][0], en=p["menu"][1], sub=[dict(href=c["file"], t=c["menu"][0], en=c["menu"][1]) for c in PAGES if c.get("parent") == p["file"]])
+        own = [c["file"] for c in PAGES if c.get("under") == p["file"]]          # menüpont nélküli oldalak: ott is ez a pont van kijelölve
+        out.append(dict(m, own=own) if own else m)
+    return out
 
 
 def menu_html(current):
@@ -209,7 +222,7 @@ def menu_html(current):
         return f'<a href="{m["href"]}"{state} data-en="{esc(m["en"])}">{esc(m["t"])}</a>'
     out = []
     for m in menu_data():
-        inner = any(s["href"] == current for s in m["sub"])
+        inner = any(s["href"] == current for s in m["sub"]) or current in m.get("own", ())
         state = ' aria-current="page"' if m["href"] == current else ' aria-current="true"' if inner else ""
         item = link(m, state)
         if m["sub"]:
@@ -222,7 +235,7 @@ def menu_html(current):
 
 
 def noscript_nav(root=""):
-    links = "".join(f'<a href="{root}{p["file"]}">{esc(p["menu"][0])}</a>' for p in PAGES)
+    links = "".join(f'<a href="{root}{p["file"]}">{esc(p["menu"][0])}</a>' for p in PAGES if not p.get("under"))
     return f'<noscript><nav class="nsnav" aria-label="Főmenü">{links}</nav></noscript>'
 
 
