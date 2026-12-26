@@ -150,3 +150,8 @@ html{scroll-padding-top:calc(var(--nav-h,72px) + 8px)}
 #most>#nowHost{min-height:100vh}
 /* a betöltés-felirat margója ne tolja le az egész tartalmat (margó-összevonás), mert eltűnésekor visszaugrana */
 #most>#nowHost>p.hint{margin:0;padding:14px 2px}
+
+/* a Stabilitás első moduljának sávjai az adattal együtt telnek meg: a helyük előre foglalt, így betöltéskor nem ugrik a lap (tests/test_perf_browser.py) */
+#modInertia .meta{min-height:19px}#modInertia #cWin{min-height:76px}#modInertia #cNow{min-height:259px}
+@media (max-width:1200px){#modInertia #cWin{min-height:122px}#modInertia #cNow{min-height:365px}}
+@media (max-width:900px){#modInertia #cWin{min-height:138px}#modInertia #cNow{min-height:343px}}

@@ -333,10 +333,19 @@
     // plants: [{id, name, kind, mw, lat, lon, st:{state, mw, frac}, label}]; o: {onSelect, tipHTML(p)}
     api.setPlants = function (plants, o) {
       o = o || {}; L.plants.innerHTML = ""; plantEls = {};
+      // a sok jel egyetlen Tab-megálló: belül a nyilak léptetnek, nagyság szerint
+      var first = true, step = function (g, key) {
+        var all = L.plants.children, i = Array.prototype.indexOf.call(all, g), n = all.length;
+        i = key === "ArrowRight" || key === "ArrowDown" ? (i + 1) % n : key === "ArrowLeft" || key === "ArrowUp" ? (i + n - 1) % n : key === "Home" ? 0 : key === "End" ? n - 1 : -1;
+        if (i >= 0) all[i].focus();
+        return i >= 0;
+      };
+      if (plants.length) { L.plants.setAttribute("role", "group"); L.plants.setAttribute("aria-label", "Erőművek, a nyilakkal léptethetők"); }
       plants.slice().sort(function (a, b) { return (b.mw || 0) - (a.mw || 0); }).forEach(function (p) {      // a nagyok alul, a kicsik fölül maradnak kattinthatók
         var xy = api.project(p.lat, p.lon), r = M.radius(p.mw);
-        var g = el("g", { class: "gm-p gm-k-" + p.kind + " gm-s-" + ((p.st && p.st.state) || "nodata"), transform: "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")", tabindex: "0", role: "button",
+        var g = el("g", { class: "gm-p gm-k-" + p.kind + " gm-s-" + ((p.st && p.st.state) || "nodata"), transform: "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")", tabindex: first ? "0" : "-1", role: "button",
           "data-id": p.id, "aria-label": p.label || p.name }, L.plants);
+        first = false;
         var inner = el("g", { class: "gm-pi" }, g);                                // ez skálázódik a nagyítással, a mérete állandó képpont
         el("circle", { r: Math.max(12, r + 5), class: "gm-hit" }, inner);          // érintésbarát találati terület
         if (p.st && p.st.state === "producing") el("path", { d: M.shapePath(p.kind, r + 3.2), class: "gm-ring" }, inner);
@@ -344,11 +353,11 @@
         el("path", { d: M.shapePath(p.kind, r), class: "gm-sym" }, inner);
         var go = function () { if (o.onSelect) o.onSelect(p.id); };
         g.addEventListener("click", function (e) { e.stopPropagation(); go(); });
-        g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+        g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } else if (step(g, e.key)) e.preventDefault(); });
         g.addEventListener("pointerenter", function (e) { if (e.pointerType === "touch") return; showTip(o.tipHTML ? o.tipHTML(p) : "<b>" + esc(p.name) + "</b>", e.clientX, e.clientY); });
         g.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; showTip(o.tipHTML ? o.tipHTML(p) : "<b>" + esc(p.name) + "</b>", e.clientX, e.clientY); });
         g.addEventListener("pointerleave", hideTip);
-        g.addEventListener("focus", function () { var b = g.getBoundingClientRect(); showTip(o.tipHTML ? o.tipHTML(p) : "<b>" + esc(p.name) + "</b>", b.left + b.width / 2, b.top); });
+        g.addEventListener("focus", function () { var old = L.plants.querySelector('[tabindex="0"]'); if (old) old.setAttribute("tabindex", "-1"); g.setAttribute("tabindex", "0"); var b = g.getBoundingClientRect(); showTip(o.tipHTML ? o.tipHTML(p) : "<b>" + esc(p.name) + "</b>", b.left + b.width / 2, b.top); });
         g.addEventListener("blur", hideTip);
         plantEls[p.id] = { g: g, inner: inner, xy: xy, r: r };
       });

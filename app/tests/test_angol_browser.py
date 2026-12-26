@@ -41,7 +41,7 @@ class Watch:
     """Egy lap; a hiányzó fájlokat, külső kéréseket és hibákat gyűjti."""
     def __init__(self, browser, base, path, width=1440, saved=None, js=True):
         self.ctx = browser.new_context(viewport={"width": width, "height": 900 if width > 700 else 844}, reduced_motion="reduce", java_script_enabled=js)
-        self.page, self.bad, self.asked, self.base = self.ctx.new_page(), [], [], base
+        self.page, self.bad, self.asked, self.base, self.known = self.ctx.new_page(), [], [], base, set()
         self.page.on("pageerror", lambda e: self.bad.append("JS: " + str(e)[:160]))
         self.page.on("response", lambda r: self.bad.append("%d %s" % (r.status, r.url)) if r.status >= 400 else None)
         self.page.on("request", lambda r: self.asked.append(r.url))
@@ -58,8 +58,10 @@ class Watch:
         p, seen = self.page, set()
         for i in range(p.locator("main button").count()):
             text = set(p.evaluate(CLICK, i) or [])
-            if any(HUNGARIAN.search(t) for t in text - seen):          # az utólag rajzolt részt a szótár a következő képkockán fordítja
+            for _ in range(12):                                          # az utólag rajzolt rész később készül el, és a szótár a következő képkockán fordítja
+                if not any(HUNGARIAN.search(t) for t in text - seen - self.known): break
                 p.wait_for_timeout(250); text = set(p.evaluate(TEXTS))
+            self.known |= text
             seen |= text
         return seen
 

@@ -119,7 +119,7 @@ hiányozhat egy ábra: a megjelenítés sorrendjét is át kell alakítani, kül
 
 ### 6.4 Mobil ábrák és akadálymentesség
 - Néhány animált ábra (bejárás, erőmű-áttekintő, hálózati térkép) felirata 320 px-en 3–4 px: átrajzolás kell.
-- Nincs megvizsgálva: billentyűzetes végighaladás, valódi képernyőolvasó, Safari.
+- Billentyűzet, kontraszt és a Safari motorja (WebKit) ellenőrizve ([35](35-haladas.md), E30). Nincs megvizsgálva: valódi képernyőolvasó és valódi iPhone.
 
 ### 6.5 Tartalmi hiányok
 - Gáz: a fogyasztónkénti bontás csak éves (Eurostat `nrg_cb_gas`, a legfrissebb év a megjelenítés idején a 2024-es);
