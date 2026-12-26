@@ -224,6 +224,7 @@ def tech_page(browser, base):
     for w, theme, lang in ((390, "dark", "en"), (320, "light", "hu")):
         t = Tab(browser, base, "/technologia.html?demo&t=ccgt&lang=" + lang, width=w, theme=theme, reduced=True); p = t.page; p.wait_for_selector("#technologia[data-ready]"); p.wait_for_selector("#tcPic svg")
         ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class") and p.locator("#tcRun").is_hidden(), "%d: csökkentett mozgásnál álló rajz" % w)
+        nav = p.evaluate("(()=>{const o=document.querySelector('#tcNav'),r=o.getBoundingClientRect(),b=o.querySelector('[aria-pressed=true]').getBoundingClientRect();return [r.height,b.left>=0&&b.right<=innerWidth,o.scrollWidth>o.clientWidth]})()"); ok(nav[0] <= 56 and nav[1] and nav[2], "%d: a technológia-választó egy sorban, a kiválasztott látszik %s" % (w, nav))
         h = p.evaluate("document.documentElement.scrollHeight/innerHeight"); ok(h <= 12, "%d: a hossz legfeljebb 12 képernyő (%.1f)" % (w, h))
         if lang == "en":
             text = " ".join(p.locator("#" + i).inner_text() for i in ("technologia", "hol", "termeles", "elonyok")); left = [x for x in re.findall(r"\S*[őűŐŰ]\S*", text)]
