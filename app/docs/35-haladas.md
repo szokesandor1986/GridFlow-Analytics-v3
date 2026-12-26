@@ -34,6 +34,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E14a Hamis nullák | kész, a gyűjtőágban | [#99](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/99), utójavítás: [#100](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/100) |
 | E15 Szivattyús tározó és a lélegző tározó | kész, a gyűjtőágban | [#103](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/103) |
 | E15a Olvasható feliratok mobilon | kész, a gyűjtőágban | [#104](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/104) |
+| E16 Sűrített levegős tározó | kész, a gyűjtőágban | [#105](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/105) |
 
 ## Visszaállás
 
@@ -399,3 +400,19 @@ naptermelés, jobbra a másnapi ár; (3) alattuk ugyanaz a 24 óra oszlopokban, 
 - A gyűjtés legvégén fut, legfeljebb 2 percig, és külön fájlba ír (`storage.json`). Ha elakad, a többi adat akkorra már kész, és az előző fájl marad.
 - A gyűjtőág `collector.py`-ja és `test_storage.py`-ja mostantól szóról szóra a `main`-é. A tesztlistában kétszer szereplő sorból egy maradt.
 - Az első valódi válasz ellenőrzése az E15 naplójában van.
+
+### E16 – Sűrített levegős tározó (2026-12-26)
+
+**Terv:**
+1. Előbb a szakmai modell: a huntorfi erőmű közölt adataiból számolt példagép, tiszta függvényként, független teszttel és a közölt teljesítménnyel, idővel, gázfogyasztással összevetve.
+2. Két változat ugyanazokkal a gépekkel: földgázzal (diabatikus) és hőtárolóval (adiabatikus).
+3. Végigvezetett animáció kilenc lépésben; a csúszka egy példanap órája, abból következik az üzemmód, a nyomás és a készlet.
+4. Térhatású metszet a két változattal és a két üzemmóddal; önálló technológiaoldal a hét elemmel, magyarul és angolul.
+
+- **A koncepció kikötése teljesül:** a földgázos változatnál a lap nem ír egyetlen hatásfokot, és nem veti össze a szivattyús tározóval. 1 kWh-hoz 0,70 kWh villamos energia és 1,55 kWh földgáz kell; ezt két külön sáv mutatja.
+  A hőtárolós változat csak villamos energiát vesz fel, ott a 69 %-os körhatásfok kiírható.
+- **A modell a közölt adatokat visszaadja:** 321 MW, 3 óra, kb. 60 MW kompresszor. Levezetés és források: docs/40.
+- **Gyengébb forrás:** a huntorfi leírásokat a munkakörnyezetből nem lehetett megnyitni, ezért a kereső kivonatából vettük. A turbina belépő hőmérsékletére a források eltérnek; a docs/40 leírja.
+- A sűrített levegős tárolás adatát külön nem közlik, ezért a „mennyit termel most” helyén a hiány áll, nem nulla. A térképen egyetlen ilyen erőmű van, Huntorf.
+- **Mellékes javítás:** a vezetett animációkban a forró közeg nyugvó áramlási jele nem halványodott el; most igen.
+- Tesztek: `tests/test_gfcaes.js` (új), és a kilencedik technológia a meglévő rajz-, animáció-, felirat- és erőműoldal-tesztekben.

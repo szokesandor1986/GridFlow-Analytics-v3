@@ -182,6 +182,15 @@
 .tr-svg .pole.off,.tr-svg .rot.still :is(.bs,.bsx){animation-play-state:paused;opacity:1}
 .tr-svg .ar{fill:none;stroke:var(--tr-air);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .tr-svg[data-net="down"] :is(.ar.d,.lv-d),.tr-svg[data-net="up"] :is(.ar.u,.lv-u){display:inline}
+/* sűrített levegős tározó (gftour-caes.js): két változat, a kaverna készlete pontokkal, a hőtároló hője */
+.tr-svg .adi-only,.tr-svg.v-adi .dia-only{display:none}.tr-svg.v-adi .adi-only{display:inline}
+.tr-svg .salt{fill:#cfd8e6;fill-opacity:.07;stroke:var(--tr-line2);stroke-width:1;vector-effect:non-scaling-stroke}
+.tr-svg .cav{fill:#0e171d;fill-opacity:.92}
+.tr-svg .tun.ap{stroke-width:9}
+.tr-svg .dt{fill:var(--tr-air);transition:opacity .4s}.tr-svg .dt.base{opacity:.3}.tr-svg .dt.no{opacity:0}
+.tr-svg .stone{fill:#ff9f6b;fill-opacity:var(--hot,1);stroke:#8d7f78;stroke-width:.8;vector-effect:non-scaling-stroke}
+.tr-svg .flame+.flame{animation-delay:-.2s}
+.tr-svg .fl.off{opacity:.1}
 /* kis kijelzőn a felirat nem zsugorodik a rajzzal (gftour.js: feliratok kis kijelzőn); a szegély a rajz fölött is olvashatóvá teszi */
 .tr-svg[data-small] text{paint-order:stroke;stroke:var(--tr-bg);stroke-width:calc(3px*var(--k,1));stroke-opacity:.8;stroke-linejoin:round}
 .tr-svg[data-small] text.mu{fill:var(--tr-ink2)}

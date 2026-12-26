@@ -363,7 +363,8 @@
     { id: "phs", js: "gfiso-phs.js", g: "GFIsoPHS", t: ["Hogyan tárol energiát a hegyre emelt víz?", "How does water lifted up a mountain store energy?"], f: ["Két medence, köztük egy gép, amely termelni és szivattyúzni is tud.", "Two reservoirs with a machine between them that can both generate and pump."] },
     { id: "wind", js: "gfiso-wind.js", g: "GFIsoWind", t: ["Hogyan működik a szélerőmű?", "How does a wind turbine work?"], f: ["Mi van a gondolában, és mit csinál.", "What is inside the nacelle and what it does."] },
     { id: "solar", js: "gfiso-solar.js", g: "GFIsoSolar", t: ["Hogyan működik a naperőmű?", "How does a solar plant work?"], f: ["A cellától az inverteren át a hálózatig.", "From the cell through the inverter to the grid."] },
-    { id: "battery", js: "gfiso-bess.js", g: "GFIsoBESS", t: ["Hogyan működik az akkumulátoros tároló?", "How does battery storage work?"], f: ["Töltés és kisütés, konténerről konténerre.", "Charging and discharging, container by container."] }
+    { id: "battery", js: "gfiso-bess.js", g: "GFIsoBESS", t: ["Hogyan működik az akkumulátoros tároló?", "How does battery storage work?"], f: ["Töltés és kisütés, konténerről konténerre.", "Charging and discharging, container by container."] },
+    { id: "caes", js: "gfiso-caes.js", g: "GFIsoCAES", t: ["Hogyan tárol energiát a sűrített levegő?", "How does compressed air store energy?"], f: ["Sókavernák a föld alatt, fölöttük kompresszor és turbina.", "Salt caverns underground, with a compressor and a turbine above them."] }
   ];
 
   function mount(doc) {
