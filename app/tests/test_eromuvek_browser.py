@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright                              # n
 
 EU, HU = (json.load(open(os.path.join(ROOT, f), encoding="utf-8")) for f in ("plants-eu.json", "plants3.json"))
 EU["plants"] = [x for x in EU["plants"] if x["lat"] is not None]             # az ismeretlen helyűeket a térkép alatti megjegyzés számolja meg
-TECHS = ("nuclear", "ccgt", "ocgt", "coal", "chp", "hydro", "hydrores", "phs", "wind", "offshore", "solar", "csp", "battery", "caes", "hvdc", "sub")
+TECHS = ("nuclear", "reactors", "ccgt", "ocgt", "coal", "chp", "hydro", "hydrores", "phs", "wind", "offshore", "solar", "csp", "battery", "caes", "hvdc", "sub")
 FAIL, COUNT = [], 0
 
 
@@ -87,6 +87,16 @@ def filters(browser, base):
     ok(any(x.startswith("technologia.html?t=nuclear") for x in links) and "#eromuvek" in links, "Paks: hivatkozás a technológiára és a magyar adatokra %s" % links)
     p.locator("#emSide [data-plant]").click(); p.wait_for_function("document.querySelector('#pvSide').innerText.includes('Paksi Atomerőmű')", timeout=15000)
     ok(True, "a magyar részben Paks nyílik meg")
+    # több reaktortípus egy technológiában: az erőmű a saját típusának rajzához és animációjához visz
+    q = Tab(browser, base, "/eromuvek.html?demo", reduced=True); g = q.page; ready(g); g.locator("#emQ").fill("Forsmark"); g.locator('.em-list [data-id="se-forsmark"]').click()
+    ln = g.locator(".em-ln a").first; ok("három forralóvizes blokk" in g.locator(".em-side dl").inner_text() and "Forralóvizes reaktor" in ln.inner_text() and "t=reactors&v=bwr" in ln.get_attribute("href"), "Forsmark: a reaktortípus olvasható, a hivatkozás a forralóvizes változatra visz")
+    g.locator(".em-go").click(); tour_at(g, 0, 2000); ok("4 erőműben van ilyen reaktor" in g.locator("#emSide").inner_text(), "Forsmark: a kameraút a forralóvizes erőműveket számolja")
+    for i in (1, 2, 3):
+        g.locator('[data-s="next"]').click(); tour_at(g, i, 4000)
+    ok(g.locator(".em-side h3").inner_text() == "Forralóvizes reaktor" and g.locator('#emIso [data-iso-part="6"]').first.get_attribute("aria-label") == "Kondenzációs medence", "Forsmark: a kameraút végén a forralóvizes rajz látszik")
+    g.goto(base + "/technologia.html?demo&t=reactors&v=cdu"); g.wait_for_selector("#engHost .tr-seg"); ok(g.locator('#engHost .tr-seg [aria-pressed="true"]').get_attribute("data-d") == "cdu", "a cím ?v= része a változatot is megadja")
+    g.locator('#engHost [data-view="iso"]').click(); ok(g.locator('#engHost [data-set="cdu"]').get_attribute("aria-pressed") == "true" and "CANDU" in g.locator("#engHost h4").first.inner_text(), "a 3D rajz is ugyanazzal a változattal nyílik")
+    g.locator('#tcNav [data-tech="hydro"]').click(); ok("v=" not in g.url, "másik technológiára váltva a változat kikerül a címből"); q.close("reaktortípusok")
     # a működő séma külön fülön van, és a gomb oda visz
     p.locator(".pv-toscene").first.click(); p.wait_for_selector("#pvRun .pl", timeout=15000)
     ok(p.locator("#tHuRun").get_attribute("aria-selected") == "true" and p.locator("#pvScene .pl").is_visible(), "a Működési séma gomb a Működés közben fülre visz")
@@ -196,12 +206,12 @@ def tech_page(browser, base):
         p.locator('#tcNav [data-tech="%s"]' % x).click(); p.wait_for_selector("#tcPic svg")
         ok("t=" + x in p.url and p.locator('#tcNav [aria-pressed="true"]').get_attribute("data-tech") == x and p.evaluate("document.activeElement.dataset.tech") == x, x + ": gombbal váltható, a cím követi, a fókusz marad")
         h1 = p.locator("h1").inner_text(); titles.add((h1, p.title())); ok(h1.endswith("?"), x + ": a cím kérdés: " + h1)
-        ok(p.locator("#tcNums .eu-num").count() == 3 and ("Két létező összeköttetés közölt adata" if x == "hvdc" else "Az Andasol 1 közölt adatai" if x == "csp" else "Az Európai Unió 2024-es, közölt adatai" if x == "chp" else "Két létező erőmű közölt adatai" if x == "coal" else "Közölt adatok; a példagép a litéri" if x == "ocgt" else "Közölt adatok; a hatásfok ezekből számolva" if x == "hydrores" else "Jellemző értékek") in p.locator("#tcTyp").inner_text(), x + ": három jellemző szám, megjelölve")
+        ok(p.locator("#tcNums .eu-num").count() == 3 and ("Két létező összeköttetés közölt adata" if x == "hvdc" else "Az Andasol 1 közölt adatai" if x == "csp" else "Az Európai Unió 2024-es, közölt adatai" if x == "chp" else "Két létező erőmű közölt adatai" if x == "coal" else "Közölt adatok; a példagép a litéri" if x == "ocgt" else "Közölt adatok; a hatásfok ezekből számolva" if x in ("hydrores", "reactors") else "Jellemző értékek") in p.locator("#tcTyp").inner_text(), x + ": három jellemző szám, megjelölve")
         ok(p.locator("#engHost .gf-eng-view button").count() == 3 and p.locator('#engHost [data-view="tour"]').get_attribute("aria-pressed") == "true", x + ": végigvezetett nézet az első")
         ok(p.locator("#tcPro li").count() == 3 == p.locator("#tcCon li").count(), x + ": előnyök és korlátok")
         ok(p.locator("#hol").is_visible() == (x != "sub") and p.locator("#termeles").is_visible() == (x != "sub"), x + ": térkép és termelés csak erőműnél és tárolónál")
         if x != "sub":
-            p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); one = x == "caes"; ok(p.locator("#tcTop li").count() == (1 if one else 10) and ("MW" if one else "TWh" if x == "chp" else "GW") in p.locator("#tcCount").inner_text(), x + (": az egyetlen ilyen erőmű" if one else ": a tíz legnagyobb"))
+            p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); one = x == "caes"; ok(p.locator("#tcTop li").count() == (1 if one else 7 if x == "reactors" else 10) and ("MW" if one else "TWh" if x == "chp" else "GW") in p.locator("#tcCount").inner_text(), x + (": az egyetlen ilyen erőmű" if one else ": mind a hét ilyen erőmű" if x == "reactors" else ": a tíz legnagyobb"))
             if x == "offshore":   # az állapot szó szerint a listáé: ami még épül vagy indul, arra nem írjuk, hogy „nem üzemel”
                 rows = p.locator("#tcTop").inner_text(); ok("üzembe helyezés alatt" in rows and "nem üzemel" not in rows, "tengeri szél: az induló szélpark állapota pontos")
         ok(p.locator("#napkoveto").is_visible() == (x == "solar"), x + ": a napkövető rész csak a naperőműnél látszik")
@@ -212,6 +222,9 @@ def tech_page(browser, base):
             ok("OSTI 1514849" in p.locator("#tcSrc").text_content(), "napkövető: az éves többlet forrása a listában")
         if x == "ocgt":   # név szerint felvett erőművek: a lista típuskódja nem különbözteti meg őket, ezért a lap kimondja, hogy a térkép nem teljes
             ok("nem teljes" in p.locator("#hol").inner_text() and "24 erőmű" in p.locator("#tcCount").inner_text().replace("\u00a0", " ") and p.locator("#tcTop li").count() == 10, x + ": csak a forrással igazolt erőművek: " + p.locator("#tcCount").inner_text())
+        if x == "reactors":   # erőművenként olvasható, hány és milyen blokk van; a termelés az összes atomerőműé
+            top = p.locator("#tcTop").inner_text(); ok("egy EPR és két forralóvizes blokk" in top and "két nehézvizes (CANDU) blokk" in top and "teljes erőmű" in p.locator("#hol").inner_text(), x + ": a blokkok az erőmű mellett")
+            p.wait_for_selector("#tcNow .hint:has-text('ENTSO-E')"); ok("reaktortípusonként itt nincs külön adat" in p.locator("#tcNow").inner_text(), x + ": a termelés az összes atomerőműé, ez ki van írva")
         if x == "hydrores":   # a norvég és az alpesi tározók; a tartósan álló Dnyiprói erőmű az állapotával együtt szerepel, a turbina fajtáját a lap nem találja ki
             top = p.locator("#tcTop").inner_text(); ok("Bieudron" in top and "Kvilldal" in top and "nem jelöli" in p.locator("#hol").inner_text(), x + ": a legnagyobb tározós erőművek: " + top[:90].replace("\n", " "))
             p.locator('#tcTop [data-id="ua-dnipro"]').click(); ok("tartósan nem termel" in p.locator("#tcSel").inner_text(), x + ": a kiválasztott, tartósan álló erőmű állapota olvasható: " + p.locator("#tcSel").inner_text())
@@ -234,7 +247,7 @@ def tech_page(browser, base):
         elif x != "sub":
             ok(p.locator(".tc-bars li").count() == 10 and p.locator("#tcWhen .gq-measured").count() == 1 and "ENTSO-E" in p.locator("#tcNow").inner_text(), x + ": országonkénti termelés, mértként jelölve")
     ok(p.locator("#tarozo").is_hidden(), "a lélegző tározó csak a szivattyús tározó oldalán látszik")
-    ok(len(titles) == len(TECHS) == 16, "minden technológiának saját címe van")
+    ok(len(titles) == len(TECHS) == 17, "minden technológiának saját címe van")
     p.go_back(); p.wait_for_function("document.querySelector('#tcNav [aria-pressed=true]').dataset.tech === 'hvdc'"); ok("t=hvdc" in p.url, "a Vissza gomb az előző technológiára visz")
     # mozgás: gombbal megállítható, és a képernyőn kívül magától áll
     ok("gfiso-playing" in p.locator("#tcPic").get_attribute("class"), "a felső rajz mozog"); p.locator("#tcRun").click(); ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class"), "és megállítható"); p.locator("#tcRun").click()

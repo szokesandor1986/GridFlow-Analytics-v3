@@ -7,7 +7,7 @@ const T = require("../assets/gftech.js"), read = (f) => JSON.parse(fs.readFileSy
 const EU = read("plants-eu.json"), HU = read("plants3.json"), types = Object.keys(EU.types);
 
 console.log("[leírások]");
-ok(T.TECHS.length === 16 && T.TECHS.map((x) => x.id).join() === "nuclear,ccgt,ocgt,coal,chp,hydro,hydrores,phs,wind,offshore,solar,csp,battery,caes,hvdc,sub", "tizenhat technológia, a rajzokkal azonos kóddal");
+ok(T.TECHS.length === 17 && T.TECHS.map((x) => x.id).join() === "nuclear,reactors,ccgt,ocgt,coal,chp,hydro,hydrores,phs,wind,offshore,solar,csp,battery,caes,hvdc,sub", "tizenhét technológia, a rajzokkal azonos kóddal");
 for (const x of T.TECHS) {
   const both = [x.t, x.s, x.q, x.lead, ...x.pro, ...x.con, ...x.nums.flatMap((k) => [k[0], k[3]])];
   ok(both.every((p) => Array.isArray(p) && p.length === 2 && p[0] && p[1]), x.id + ": minden szöveg magyarul és angolul");
@@ -25,9 +25,14 @@ for (const x of T.TECHS) {
 
 console.log("[a számok és az animációk számítói]");
 globalThis.GFTour = undefined; const Tour = require("../assets/gftour.js");
-["offshore", "hvdc", "csp", "ocgt", "coal", "chp", "hydro", "hydrores", "phs", "caes", "ccgt", "nuclear", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
+["offshore", "hvdc", "csp", "ocgt", "coal", "chp", "hydro", "hydrores", "phs", "caes", "ccgt", "nuclear", "reactors", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
 const doc = fs.readFileSync(path.join(ROOT, "docs/40-technologia-adatok.md"), "utf8"), val = (id, i) => [].concat(T.byId(id).nums[i][1])[0];
 ok(Math.round(1485 * 0.34) === +val("nuclear", 0) && val("nuclear", 1) === "34", "atomerőmű: 1485 MW hő × 34 % = 505 MW");
+{ const D = globalThis.GFTour.REACTORS.D, x = T.byId("reactors"), L = T.join(EU, HU, () => [0, 0]), v = T.ofTech(L, x), e = ["cdu", "bwr", "epr"].map((k) => 100 * D[k].E / D[k].P); ok(val("reactors", 0) === D.cdu.E + "–" + D.epr.E && val("reactors", 1) === Math.min(...e).toFixed(0) + "–" + Math.max(...e).toFixed(0), "reaktortípusok: a teljesítmény és a hatásfok a példagépeké");
+  ok(v.length === x.ids.length && v.every((p) => p.t === "nuclear" && !p.s) && Object.keys(x.kinds).sort().join() === x.ids.slice().sort().join() && Object.values(x.kinds).every((k) => x.kind[k[0]] && k.length === 3) && x.ids.every((k) => doc.includes("`" + k + "`")), "reaktortípusok: minden felvett erőmű a listában van, üzemel, van leírása és forrása: " + x.ids.filter((k) => !v.some((p) => p.id === k)));
+  const f = v.find((p) => p.id === "se-forsmark"), paks = L.find((p) => p.id === "paks"); ok(T.ofPlant(f) === x && T.kindOf(f)[0] === "bwr" && T.kin(L, f).length === 4 && T.kin(L, f).every((p) => T.kindOf(p)[0] === "bwr"), "reaktortípusok: az erőmű a saját reaktortípusának rajzát és társait kapja");
+  ok(T.ofPlant(paks).id === "nuclear" && T.kindOf(paks) === null && T.kin(L, paks).length === L.filter((p) => p.t === "nuclear").length && T.ofTech(L, T.byId("nuclear")).length === T.kin(L, paks).length, "Paks marad a nyomottvizes lapon, ahol minden atomerőmű rajta van a térképen");
+  ok(/nincs külön adat/.test(x.nowNote[0]) && /teljes erőmű/.test(x.map[0]), "reaktortípusok: a lap kimondja, hogy az összeg és a termelés mire vonatkozik"); }
 ok((1000 * 9.81 * 110 * 9 * 0.9 / 1e6).toFixed(1).replace(".", ",") === val("hydro", 0), "vízerőmű: ρ·g·Q·H·η = 8,7 MW");
 { const D = globalThis.GFTour.HYDRORES.D, x = T.byId("hydrores"), L = T.join(EU, HU, () => [0, 0]), v = T.ofTech(L, x); ok(val("hydrores", 0) === String(D.francis.P) && x.nums[0][3][0].includes(D.pelton.P + " MW") && val("hydrores", 1) === (100 * D.francis.full).toFixed(0) && x.nums[1][3][0].includes((100 * D.pelton.full).toFixed(0) + " %"), "tározós vízerőmű: a teljesítmény és a hatásfok a példagépeké");
   ok(v.length > 250 && v.every((p) => p.t === "hydro_res") && ["ch-bieudron", "no-svartisen", "no-kvilldal"].every((i) => v.some((p) => p.id === i)) && v.filter((p) => p.c === "NO").length > 50, "tározós vízerőmű: a térképen a lista tározós erőművei, köztük a két példa");

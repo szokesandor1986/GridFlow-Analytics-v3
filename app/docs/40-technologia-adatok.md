@@ -15,6 +15,8 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | CO | az RDK 8 (Karlsruhe) és a neurathi F és G blokk közölt adatai | két létező erőmű adata | EnBW, RWE; lásd az E21 szakaszt |
 | OC | kormányhivatali engedélyek (Sajószöged, Litér) és a GE közlése | létező erőművek és géptípusok közölt adatai | lásd az E21a szakaszt |
 | HR | Statkraft (Svartisen) és Grande Dixence SA (Bieudron) közlése | két létező erőmű adata | lásd az E22 szakaszt |
+| RE | TVO (Olkiluoto), World Nuclear Association (Cernavodă 1) és a CANDU 6 műszaki összefoglalója | három létező blokk adata | lásd az E23 szakaszt |
+| CA | The Essential CANDU, a UNENE egyetemi tankönyve | jellemző üzemi adat | lásd az E23 szakaszt |
 | NV | Energifakta Norge, az NVE adataival | Norvégia tározóinak közölt kapacitása | lásd az E22 szakaszt |
 | UB | német szövetségi környezetvédelmi hivatal (UBA), szén-dioxid-tényezők, 2024. december | hivatali tényező, a hatásfokkal osztva számolt érték | lásd az E21 szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
@@ -28,6 +30,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Atomerőmű | 505 MW bruttó | EX: 1485 MW hőteljesítmény × 34 % |
 | | 34 % bruttó hatásfok | EX: a példagép feltevése (VVER-440) |
 | | > 12 óra | EIA: hideg állapotból teljes terhelésig 96 blokkból 95 „12 óra fölött” jelölésű |
+| Reaktortípusok (EPR, forralóvizes, CANDU) | 650–1600 MW | RE: Cernavodă 1 és Olkiluoto 3 nettó teljesítménye; Olkiluoto 1 890 MW |
+| | 31–37 % nettó hatásfok | számolt: 650 / 2064 = 31,5 %, 890 / 2500 = 35,6 %, 1600 / 4300 = 37,2 %, a gőznek átadott hőre |
+| | 2 csatorna naponta | CA: a CANDU átrakása üzem közben |
 | Kombinált ciklusú gázerőmű | 100–500 MW | DEA: egy blokk jellemző mérete |
 | | 59 % | DEA: nettó hatásfok névleges terhelésen (éves átlagban 56 %) |
 | | 1–2,5 óra | DEA: meleg indítás 1 óra, hideg 2,5 óra. Az EIA szerint 1941 amerikai egységből 1571 indul 1–12 óra alatt, ez összhangban van vele |
@@ -79,6 +84,7 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 - A típus a `plants-eu.json` típuskódja. A rajz mindig egy típusra vonatkozik; ahol a típus tágabb a rajznál (minden atomerőmű, bármilyen reaktorral), azt a térkép alcíme kimondja.
 - Magyar gázerőmű csak akkor „kombinált ciklusú”, ha a neve vagy a felsorolt gépei ezt igazolják. Ez ma Gönyű, Csepel és Kispest; a többi „egyéb gáztüzelésű”.
 - A nyílt ciklusú gázturbinát a típuskód nem jelöli, ezért ott név szerinti lista van (`GFTech` `ids`), erőművenként forrással; lásd az E21a szakaszt.
+- A reaktor típusát sem jelöli a lista: az EPR-, forralóvizes és CANDU-erőművek név szerint vannak felvéve, erőművenként a blokkok leírásával (`kinds`); lásd az E23 szakaszt. A többi atomerőmű a nyomottvizes lapra vezet.
 - Rajz nélküli típusok (olaj, biomassza és más): a térképen és a szűrőben megvannak, a katalógus kimondja, hogy rajzuk még nincs.
 
 ## Mennyit termel most
@@ -503,6 +509,51 @@ A többi pont kerekített feltevés, a végpont a fenti számított érték. A l
 Javítások a listában: a Dnyipro 2024 óta nem termel; a Vaskapu I. szerb fele átfolyós, mint a román; három hibás indulási év és három név. Indoklás és forrás: `plants-eu-fixes.json`.
 
 A gyártói, üzemeltetői és egyetemi oldalakat keresőkivonatból olvastuk, nem az eredeti dokumentumból.
+
+## Atomerőmű-család: EPR, forralóvizes, CANDU (E23)
+
+A számítás az `assets/gftour-reactors.js` `GFTour.reactorPhysics` függvényében van, a független ellenőrzés a `tests/test_gfreactors.js`-ben. A csúszka a reaktor hője a teljes érték százalékában.
+
+| Adat | EPR (Olkiluoto 3 mintájára) | Forralóvizes (Olkiluoto 1 mintájára) | Nehézvizes, CANDU 6 (Cernavodă 1 mintájára) |
+|---|---|---|---|
+| hő | 4300 MW ([TVO](https://www.tvo.fi/uploads/File/OL3perustiedot-ENG(1).pdf)) | 2500 MW ([TVO](https://www.tvo.fi/en/index/production/plantunits/ol1andol2/structureandtechnicaldata.html)) | 2064 MW, a gőznek átadott hő ([CANDU 6 összefoglaló](https://canteach.candu.org/content%20library/candu6_technicalsummary-s.pdf)) |
+| nettó villamos teljesítmény | 1600 MW (TVO; a WNA 1575–1600 MW-ot ír) | 890 MW (TVO) | 650 MW ([WNA](https://world-nuclear.org/nuclear-reactor-database/details/Cernavoda-1)) |
+| gőz | 2443 kg/s, 78 bar, 293 °C | 1260 kg/s, 67 bar, 283 °C | 1033 kg/s, 47 bar, 260 °C |
+| reaktor nyomása | 155 bar, 296 → 329 °C, 23 135 kg/s | 70 bar | kb. 99 bar, a kilépő nehézvíz 310 °C ([nuceng.ca](https://www.nuceng.ca/canteach-rev2/library/19980102.pdf)) |
+| fordulat | 1500 percenként | 3000 percenként; a Forsmark 3 1500 ([Vattenfall](https://group.vattenfall.com/se/siteassets/sverige/forsmark/produktion/forsmarks-reaktorer-i-siffror-2016.pdf)) | 1500 percenként ([nuceng.ca](https://ww.nuceng.ca/canteach-rev2/library/20054407.pdf)) |
+| zóna | 241 kazetta | 500 kazetta, 121 kereszt alakú rúd | 380 csatorna, egyenként 12 köteg |
+| kiégés | 45 MWnap/kg urán (TVO) | 45 MWnap/kg ([INIS](https://inis.iaea.org/records/02a5z-8h556)) | 7,5 MWnap/kg ([Essential CANDU](https://unene.ca/essentialcandu/pdf/TheEssentialCANDU-Vol1.pdf)) |
+
+Ezekből számolva:
+
+- **Hatásfok:** 1600 / 4300 = 37,2 %, 890 / 2500 = 35,6 %, 650 / 2064 = 31,5 %. A CANDU-nál a moderátorba jutó hő nincs benne a nevezőben; azzal együtt kb. 30 % lenne. A lap kiírja, hogy a gőznek átadott hőre számol.
+- **Ellenőrzés gőztáblával:** a közölt gőzmennyiség, nyomás és tápvíz-hőmérséklet mindhárom gépnél 1 %-on belül a közölt hőt adja; a gőzhőmérséklet a telítési hőmérséklet (IAPWS-IF97).
+- **Urán naponta:** hő / kiégés = 96, 56 és 286 kg. Évente ez kb. 32 tonna és 19 tonna; a TVO 32 és kb. 20 tonnát közöl. A CANDU-nál a moderátor hője is benne van: napi 15 köteg (18,7 kg urán kötegenként), a közölt érték 16–18.
+- **Moderátor:** a gőznek átadott hőn felül kb. 4 %, azaz 83 MW ([Rouben-jegyzet](https://canteach.candu.org/Content%20Library/20031111.pdf)); kb. 70 °C, nincs nyomás alatt.
+- **Maradékhő:** azonnal 6,5 %, egy óra múlva 1,5 %, egy nap múlva 0,4 %, egy hét múlva 0,2 % ([Decay heat](https://en.wikipedia.org/wiki/Decay_heat), [BASE](https://base.bund.de/shareddocs/glossareintraege/en/D/decay-heat.html)). Kerekített arányok; a Way–Wigner-képlettel nagyságrendben egyeznek.
+  A paksi lap eddig 1 %-ot és 0,5 %-ot írt; most ugyanezeket az arányokat használja.
+
+**Biztonság:** négy külön rendszer négy épületben, kettős fal ([TVO](https://www.tvo.fi/en/index/production/plantunits/ol3/safetyfeatures.html), [STUK](https://stuk.fi/documents/150192312/163596711/OL3_contruction_safety_assessment.pdf)); az olvadékcsapda 170 m² ([ASNR](https://recherche-expertise.asnr.fr/page/irsn-research-program-assessment-spreading-core-catchers)).
+Forralóvizes: hat belső szivattyú, alulról mozgatott rudak, kondenzációs medence, nitrogénnel töltött védőtartály (TVO). CANDU: két független leállító rendszer, közönséges vizes szabályozó rekeszek, tetőtartály ([nuceng.ca](https://ww.nuceng.ca/canteach-rev2/library/19980105.pdf)).
+
+**Késés:** Olkiluoto 3 építése 2005-ben kezdődött, 2009-re tervezték, 2023-ban kezdte a kereskedelmi üzemet ([Statista](https://www.statista.com/chart/36138/cost-overruns-and-construction-delays-of-epr-nuclear-reactors-in-europe/)); Flamanville 3 építése 2007-ben kezdődött, négy évet terveztek, és 2024. december 21-én kapcsolták először a hálózatra
+([NEI](https://www.neimagazine.com/news/further-flamanville-delays-echo-problems-at-olkiluoto-3-10451582/), [WNN](https://wnn.world-nuclear.org/articles/delay-in-flamanville-3-attaining-full-power)). A blokkok mostani üzemállapotát a lap nem írja ki.
+
+**A térkép:** a lista nem jelöli a reaktor típusát, ezért hét erőművet név szerint vettünk fel. Az összeg a teljes erőműé, más típusú blokkokkal együtt.
+
+| Azonosító | Blokkok | Forrás |
+|---|---|---|
+| `fi-olkiluoto` | egy EPR és két forralóvizes | TVO |
+| `fr-flamanville` | egy EPR és két régebbi nyomottvizes | [EDF](https://www.edf.fr/en/the-edf-group/dedicated-sections/journalists/all-press-releases/update-on-the-flamanville-epr-the-reactor-has-reached-100-of-nuclear-thermal-power) |
+| `se-forsmark` | három forralóvizes | Vattenfall, [Nordisk Kärnkraft](https://www.nordiskkarnkraft.se/en/se) |
+| `se-oskarshamn` | egy forralóvizes | Nordisk Kärnkraft |
+| `ch-leibstadt` | egy forralóvizes | [WNA](https://world-nuclear.org/nuclear-reactor-database/details/LEIBSTADT) |
+| `es-cofrentes` | egy forralóvizes | [Foro Nuclear](https://www.foronuclear.org/wp-content/uploads/energia2024/cap.3/03.14.htm) |
+| `ro-cernavoda` | két nehézvizes (CANDU 6) | WNA |
+
+**Feltevések:** 25 %-os legkisebb teljesítmény, állandó hatásfok részterhelésen. A kazetták elrendezése és az éves átrakási ábra elvi; a kazetták, csatornák és rudak száma a közölt.
+
+Az üzemeltetői, gyártói és hatósági oldalakat keresőkivonatból olvastuk, nem az eredeti dokumentumból.
 
 ## Mi hova került az Erőművek oldalon
 

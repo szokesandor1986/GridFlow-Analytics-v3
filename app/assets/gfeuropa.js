@@ -358,6 +358,7 @@
   // a nap technológiája: naponta más, mindig valamelyik kész rajz
   const TECH = [
     { id: "nuclear", js: "gfiso-pwr.js", g: "GFIsoPWR", t: ["Hogyan működik az atomerőmű?", "How does a nuclear plant work?"], f: ["Térhatású rajz, a hasadástól a hálózatig.", "A 3D drawing, from fission to the grid."] },
+    { id: "reactors", js: "gfiso-reactors.js", g: "GFIsoReactors", t: ["Hányféle atomreaktor működik Európában?", "How many kinds of nuclear reactor work in Europe?"], f: ["Négy hurok, egyetlen kör vagy fekvő csövek: három reaktor belülről.", "Four loops, a single circuit or horizontal tubes: three reactors from the inside."] },
     { id: "ccgt", js: "gfiso-ccgt.js", g: "GFIsoCCGT", t: ["Hogyan működik a kombinált ciklusú gázerőmű?", "How does a combined-cycle gas plant work?"], f: ["Egy gázturbina és egy gőzturbina ugyanabból a tüzelőanyagból.", "A gas turbine and a steam turbine from the same fuel."] },
     { id: "ocgt", js: "gfiso-ocgt.js", g: "GFIsoOCGT", t: ["Melyik erőmű indul el percek alatt?", "Which power plant starts within minutes?"], f: ["Nyílt ciklusú gázturbina, levegőszűrőtől a kéményig.", "An open-cycle gas turbine, from the air filter to the stack."] },
     { id: "hydro", js: "gfiso-hydro.js", g: "GFIsoHydro", t: ["Hogyan működik a vízerőmű?", "How does a hydropower plant work?"], f: ["A víz útja a duzzasztótól a turbináig.", "The path of water from the dam to the turbine."] },

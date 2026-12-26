@@ -9,6 +9,7 @@ from eng_helper import Tech
 VIEWS = [
     ("ccgt", "gfiso-ccgt", 9, "Combined-cycle", "Kombinált", "9"),
     ("nuclear", "gfiso-pwr", 10, "Pressurised-water", "Nyomottvizes", "1"),
+    ("reactors", "gfiso-reactors", 9, "Third-generation pressurised-water unit (EPR)", "Harmadik generációs nyomottvizes blokk (EPR)", "1"),
     ("wind", "gfiso-wind", 6, "Wind turbine", "Szélerőmű", "2"),
     ("solar", "gfiso-solar", 6, "Solar power plant", "Naperőmű", "4"),
     ("battery", "gfiso-bess", 6, "Battery energy", "Akkumulátoros", "3"),
@@ -93,7 +94,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","ocgt","nuclear","coal","chp","hydro","hydrores","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
+    for tech in ["ccgt","ocgt","nuclear","reactors","coal","chp","hydro","hydrores","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -133,6 +134,18 @@ def verify_parameters(browser, base, width, theme, motion, output):
             assert name()!=oil and "toronnyal" in panel.locator("h4").inner_text() and eng.locator('[data-set="tower"]').evaluate("e=>e===document.activeElement")
             eng.locator('[data-set="trough"]').click()
             assert name()==oil
+        elif tech=="reactors":
+            # atomerőmű-család: három reaktor, üzemmód nincs; mind a hét reaktoroldali rész neve vált, a turbinacsarnok közös
+            assert slider.count()==0
+            assert eng.locator('[data-set]').count()==3 and eng.locator('[data-mode]').count()==0
+            names=lambda: [panel.locator(f'[data-iso-part="{i}"]').first.get_attribute("aria-label") for i in range(1,10)]
+            seen=[names()]
+            for key,word in (("bwr","Forralóvizes"),("cdu","CANDU")):
+                eng.locator(f'[data-set="{key}"]').click(); seen.append(names())
+                assert word in panel.locator("h4").inner_text() and eng.locator(f'[data-set="{key}"]').evaluate("e=>e===document.activeElement")
+            assert all(len({s[i] for s in seen})>1 for i in range(6)) and all(s[7:]==seen[0][7:] for s in seen)
+            eng.locator('[data-set="epr"]').click()
+            assert names()==seen[0]
         elif tech=="hydrores":
             # tározós vízerőmű: két turbina, üzemmód nincs; a turbina, az alvíz és a vízbevezetés leírása is vált
             assert slider.count()==0
