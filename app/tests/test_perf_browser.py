@@ -1,9 +1,10 @@
 """Betöltési mérés mobil nézetben, lassított hálózaton és processzoron, demó adattal (CI-ben fut).
-Összehasonlítja a mostani index.html-t azzal a változattal, amelyben a modulszkriptek a <head>-ben blokkolnak (a régi sorrend).
+A legtöbb modult tartalmazó Magyarország oldalt hasonlítja össze azzal a változattal, amelyben a modulszkriptek a <head>-ben blokkolnak (a régi sorrend).
 A számokat kiírja; csak oldalhiba, a régihez képest jelentősen rosszabb vagy 0,1 feletti elrendezés-ugrás (CLS) buktatja el
 (a demó adatnál a Figyelő jelez, így a telefonos jelzéses eset is benne van).
 A CLS-t a mobil nézet többi szélességén is méri (320–1100 px, a menügombos nézet; E00). Széles képernyőn jelzéskor a Figyelő
 tulajdonosi döntés szerint a lap tetejére kerül, ez ott ugrást okoz: ezt csak kiírja, nem buktatja.
+A többi főoldalt telefonos nézetben egyszer méri: a CLS-határ mindegyikre érvényes; az LCP-t kiírja (a határát az E09 csomag teszi kötelezővé).
 Futtatás:  python -I tests/test_perf_browser.py"""
 import contextlib
 import functools
@@ -24,6 +25,8 @@ except ImportError:
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = 3
+PAGE = "magyarorszag.html"
+OTHERS = ("index.html", "orszagok.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html")
 CLS_LIMIT = 0.1            # a koncepció (docs/34) 2. fejezetének határa
 MOBILE_WIDTHS = (320, 600, 820, 1024)   # a 390 px-es telefont a fő mérés adja
 OBSERVE = """window.__m={lcp:0,cls:0,shifts:[]};
@@ -39,7 +42,7 @@ class Server(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
 @contextlib.contextmanager
 def serve(old_html):
-    """Úgy szolgál ki, mint a GitHub Pages: a szöveges fájlokat tömörítve. A ?variant=regi a régi sorrendű index.html."""
+    """Úgy szolgál ki, mint a GitHub Pages: a szöveges fájlokat tömörítve. A ?variant=regi a régi sorrendű oldal."""
     cache = {}
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -54,7 +57,7 @@ def serve(old_html):
                 return super().do_GET()
             key = (path, variant)
             if key not in cache:
-                if variant and path.endswith("index.html"):
+                if variant and path.endswith(PAGE):
                     data = old_html.encode("utf-8")
                 else:
                     with open(path, "rb") as fh:
@@ -77,13 +80,13 @@ def serve(old_html):
 
 def blocking_variant(html):
     """A régi sorrend: a törzs végére tett modulszkriptek vissza a <head> végére."""
-    pattern = re.compile(r'^<script src="assets/(?!gf\.js|gfquality\.js)[\w.-]+\.js"></script>\n', re.M)
+    pattern = re.compile(r'^<script src="assets/(?!gf\.js|gfquality\.js|gfpage\.js)[\w.-]+\.js"></script>\n', re.M)
     head, body = html.split("</head>", 1)
     moved = pattern.findall(body)
     return head + "".join(moved) + "</head>" + pattern.sub("", body), len(moved)
 
 
-def measure(browser, base, query="", width=390):
+def measure(browser, base, query="", width=390, name=PAGE):
     size = {"width": width, "height": 844 if width <= 600 else 1024 if width <= 1100 else 900}
     context = browser.new_context(viewport=size, is_mobile=width <= 1100, has_touch=width <= 1100)
     page = context.new_page()
@@ -94,20 +97,20 @@ def measure(browser, base, query="", width=390):
     cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": 150, "downloadThroughput": 200_000, "uploadThroughput": 100_000})
     cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
     page.add_init_script(OBSERVE)
-    page.goto(base + "/index.html?demo=1" + query, wait_until="load", timeout=120_000)
+    page.goto(base + "/" + name + "?demo=1" + query, wait_until="load", timeout=120_000)
     page.wait_for_timeout(4000)
     result = page.evaluate("""() => ({fcp: (performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime || 0,
       lcp: window.__m.lcp, cls: window.__m.cls, shifts: window.__m.shifts, dcl: performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,
-      main: document.querySelector('#most') ? document.querySelector('#most').innerText.length : 0})""")
+      main: document.querySelector('main > section.spa-sec, #most').innerText.length})""")
     context.close()
     return result, errors
 
 
 def main():
-    with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, PAGE), encoding="utf-8") as fh:
         html = fh.read()
     old, count = blocking_variant(html)
-    assert count > 50, "a modulszkripteknek a törzs végén kell lenniük (%d)" % count
+    assert count > 30, "a modulszkripteknek a törzs végén kell lenniük (%d)" % count
     failures = []
     with sync_playwright() as p, serve(old) as base:
         browser = p.chromium.launch()
@@ -134,6 +137,13 @@ def main():
                 failures.append("%d px, %s: %s" % (width, lang, errors[:3]))
             if strict and result["cls"] > CLS_LIMIT:
                 failures.append("nagy elrendezés-ugrás %d px szélességen: %.3f (határ: %.2f)" % (width, result["cls"], CLS_LIMIT))
+        for name in OTHERS:
+            result, errors = measure(browser, base, "&lang=hu", 390, name)
+            print("CLS  390 px, %-16s %.3f  LCP %5.0f ms  %s" % (name, result["cls"], result["lcp"], [(round(x["v"], 3), x["s"]) for x in result["shifts"]]))
+            if errors or result["main"] < 60:
+                failures.append("%s: %s (szoveg: %d)" % (name, errors[:3], result["main"]))
+            if result["cls"] > CLS_LIMIT:
+                failures.append("nagy elrendezés-ugrás: %s, 390 px: %.3f (határ: %.2f)" % (name, result["cls"], CLS_LIMIT))
         browser.close()
     print("%-24s %8s %8s %8s %8s" % ("valtozat (median/%d)" % RUNS, "FCP ms", "LCP ms", "DCL ms", "CLS"))
     for name, r in results.items():

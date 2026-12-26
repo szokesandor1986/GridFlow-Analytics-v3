@@ -11,14 +11,15 @@ import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-IDS = ["eromuvek", "elemzesek", "idojaras", "gaz", "modszertan"]
+# melyik főoldalon melyik fejlécábra van (E02)
+PAGES = {"eromuvek.html": ["eromuvek"], "elemzesek.html": ["elemzesek"], "magyarorszag.html": ["idojaras", "gaz"], "adatok.html": ["modszertan"]}
 TITLE_HU = {"eromuvek": "Az erőművek most", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", 
             "idojaras": "Időjárás és termelés egy órán", "gaz": "A földgáz útja: honnan jön, és ki használja el", "modszertan": "Honnan tudjuk, mennyire biztos egy szám"}
 ACC = "áéíóöőúüű"
 NOISE = ("404", "accounts.google.com", "ERR_BLOCKED", "Failed to load resource")
 
 
-def open_page(browser, base, width, theme, motion, path="/?demo"):
+def open_page(browser, base, width, theme, motion, path):
     ctx = browser.new_context(viewport={"width": width, "height": 900 if width > 600 else 844}, reduced_motion="no-preference" if motion else "reduce")
     page = ctx.new_page()
     errors, failed = [], []
@@ -84,7 +85,12 @@ def ensure_fold_open(page):
 
 
 def verify(browser, base, width, theme, motion, output):
-    ctx, page, errors, failed = open_page(browser, base, width, theme, motion)
+    for file, ids in PAGES.items():
+        verify_page(browser, base, width, theme, motion, output, file, ids)
+
+
+def verify_page(browser, base, width, theme, motion, output, file, IDS):
+    ctx, page, errors, failed = open_page(browser, base, width, theme, motion, "/" + file + "?demo")
     tag = f"{width}-{theme}-{'mozgas' if motion else 'allo'}"
     for id_ in IDS:
         sel = f"#gh-{id_}"
@@ -122,45 +128,48 @@ def verify(browser, base, width, theme, motion, output):
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (tag, "oldal-túlcsordulás")
 
     # negatív ár: a kacsagörbén jelölve (a demóban van negatív árú óra)
-    assert page.locator("#gh-elemzesek .gh-negp").count() >= 1, "negatív árú órák jelölve"
+    if "elemzesek" in IDS: assert page.locator("#gh-elemzesek .gh-negp").count() >= 1, "negatív árú órák jelölve"
     # a közölt 0 érték nem hiány: a gázbesajtolás 0 GWh/nap "zero" állapotú cső, nem "gap"
-    assert page.locator('#gh-gaz .gh-pipe[data-s="zero"]').count() >= 1, "közölt 0: zero állapot"
+    if "gaz" in IDS: assert page.locator('#gh-gaz .gh-pipe[data-s="zero"]').count() >= 1, "közölt 0: zero állapot"
     # transzformátor-jelkép az alállomásnál
-    assert page.locator("#gh-eromuvek .gh-trafo").count() == 1 and page.locator("#rzHost .rz-tr").count() >= 2, "transzformátor-jelkép"
+    if "eromuvek" in IDS: assert page.locator("#gh-eromuvek .gh-trafo").count() == 1, "transzformátor-jelkép"
+    if file == "magyarorszag.html": assert page.locator("#rzHost .rz-tr").count() >= 2, "transzformátor-jelkép a Rendszerképen"
     check_plant_label_spacing(page, width)
 
-    # mozgás: be/ki és a GFMotion kapcsoló
-    run = page.locator('#gh-eromuvek .gh-pipe[data-s="on"] .gh-pr').first
-    anim = run.evaluate("e => getComputedStyle(e).animationName")
-    if motion:
-        assert anim != "none", anim
-        page.locator("#motionBtn").click()
-        page.wait_for_timeout(200)
-        assert run.evaluate("e => getComputedStyle(e).animationName") == "none", "a GFMotion kapcsoló leállítja az ábrák mozgását"
-        page.locator("#motionBtn").click()
-        page.wait_for_timeout(200)
-        assert run.evaluate("e => getComputedStyle(e).animationName") != "none"
-    else:
-        assert anim == "none", anim
-        assert page.locator("#gh-eromuvek .gh-pipe[data-s=\"on\"] .gh-ph").count() >= 3, "mozgás nélkül is van nyílhegy"
+    if "eromuvek" in IDS:
+        # mozgás: be/ki és a GFMotion kapcsoló
+        run = page.locator('#gh-eromuvek .gh-pipe[data-s="on"] .gh-pr').first
+        anim = run.evaluate("e => getComputedStyle(e).animationName")
+        if motion:
+            assert anim != "none", anim
+            page.locator("#motionBtn").click()
+            page.wait_for_timeout(200)
+            assert run.evaluate("e => getComputedStyle(e).animationName") == "none", "a GFMotion kapcsoló leállítja az ábrák mozgását"
+            page.locator("#motionBtn").click()
+            page.wait_for_timeout(200)
+            assert run.evaluate("e => getComputedStyle(e).animationName") != "none"
+        else:
+            assert anim == "none", anim
+            assert page.locator("#gh-eromuvek .gh-pipe[data-s=\"on\"] .gh-ph").count() >= 3, "mozgás nélkül is van nyílhegy"
+        if motion and width >= 1000 and theme == "dark":
+            page.locator("#gh-eromuvek").scroll_into_view_if_needed()
+            page.wait_for_timeout(47000)     # korábban 45 s után megállt
+            assert page.locator('#gh-eromuvek .gh-pipe[data-s="on"] .gh-pr').first.evaluate("e => getComputedStyle(e).animationPlayState") == "running", (tag, "45 s után is mozog")
 
-    # mentés: a gázábra képként és animálva; az animált fájlban benne vannak a kulcskockák és a forrás
-    with page.expect_download() as dl:
-        page.locator('#gh-gaz .gh-save button[data-k="svg"]').click()
-    svg_text = Path(dl.value.path()).read_text(encoding="utf-8")
-    assert dl.value.suggested_filename.endswith(".svg") and "Forrás: " in svg_text and "europhase.eu" in svg_text, (tag, "SVG mentés")
-    assert ("@keyframes" in svg_text) == motion, (tag, "az animált SVG a mozgás-beállítást követi")
-    with page.expect_download() as dl:
-        page.locator('#gh-gaz .gh-save button[data-k="png"]').click()
-    assert dl.value.suggested_filename.endswith(".png") and Path(dl.value.path()).read_bytes()[:4] == b"\x89PNG", (tag, "PNG mentés")
-    if motion and width >= 1000 and theme == "dark":
-        page.locator("#gh-eromuvek").scroll_into_view_if_needed()
-        page.wait_for_timeout(47000)     # korábban 45 s után megállt
-        assert page.locator('#gh-eromuvek .gh-pipe[data-s="on"] .gh-pr').first.evaluate("e => getComputedStyle(e).animationPlayState") == "running", (tag, "45 s után is mozog")
+    if "gaz" in IDS:
+        # mentés: a gázábra képként és animálva; az animált fájlban benne vannak a kulcskockák és a forrás
+        with page.expect_download() as dl:
+            page.locator('#gh-gaz .gh-save button[data-k="svg"]').click()
+        svg_text = Path(dl.value.path()).read_text(encoding="utf-8")
+        assert dl.value.suggested_filename.endswith(".svg") and "Forrás: " in svg_text and "europhase.eu" in svg_text, (tag, "SVG mentés")
+        assert ("@keyframes" in svg_text) == motion, (tag, "az animált SVG a mozgás-beállítást követi")
+        with page.expect_download() as dl:
+            page.locator('#gh-gaz .gh-save button[data-k="png"]').click()
+        assert dl.value.suggested_filename.endswith(".png") and Path(dl.value.path()).read_bytes()[:4] == b"\x89PNG", (tag, "PNG mentés")
 
     if output and width in (390, 1440):
         output.mkdir(parents=True, exist_ok=True)
-        ensure_fold_open(page)
+        if "modszertan" in IDS: ensure_fold_open(page)
         for id_ in IDS:
             page.locator(f"#gh-{id_}").screenshot(path=output / f"fejlec-{id_}-hu-{tag}.png", animations="disabled")
 
@@ -181,7 +190,7 @@ def verify(browser, base, width, theme, motion, output):
             assert ratio >= 4.5, (tag, id_, "EN kontraszt", name, ratio)
         assert fig.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), (tag, id_, "EN: túlcsordul")
     if output and width in (390, 1440) and theme == "dark" and motion:
-        ensure_fold_open(page)
+        if "modszertan" in IDS: ensure_fold_open(page)
         for id_ in IDS:
             page.locator(f"#gh-{id_}").screenshot(path=output / f"fejlec-{id_}-en-{tag}.png", animations="disabled")
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (tag, "oldal-túlcsordulás EN")
@@ -192,7 +201,7 @@ def verify(browser, base, width, theme, motion, output):
     assert not [u for u in failed if "gfhero" in u], failed
     assert not errors, errors
     ctx.close()
-    print(f"OK {tag} · fejléc-ábrák: jelenlét, kompozíció, kontraszt, HU/EN/HU, mozgás/GFMotion, hiányzó ≠ nulla, adattábla, konzol", flush=True)
+    print(f"OK {tag} {file} · fejléc-ábrák: jelenlét, kompozíció, kontraszt, HU/EN/HU, mozgás/GFMotion, hiányzó ≠ nulla, adattábla, konzol", flush=True)
 
 
 def verify_pages_path(browser, app_dir):
@@ -202,12 +211,12 @@ def verify_pages_path(browser, app_dir):
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             time.sleep(1.2)
-            ctx, page, errors, failed = open_page(browser, f"http://127.0.0.1:{port}", 1440, "dark", True, path="/GridFlow-Analytics-v3/index.html?demo")
-            for id_ in IDS:
+            for file, id_ in [(f, i) for f, ids in PAGES.items() for i in ids]:
+                ctx, page, errors, failed = open_page(browser, f"http://127.0.0.1:{port}", 1440, "dark", True, path="/GridFlow-Analytics-v3/" + file + "?demo")
                 page.locator(f"#gh-{id_} .gh-svg").wait_for(state="attached" if id_ == "modszertan" else "visible", timeout=15000)  # a Módszertan ábrája alapból összecsukott
-            assert not [u for u in failed if re.search(r"gf(hero|rendszer|system)\.|demo-(gas|weather)", u)], failed
-            assert not errors, errors
-            ctx.close()
+                assert not [u for u in failed if re.search(r"gf(hero|rendszer|system)\.|demo-(gas|weather)", u)], failed
+                assert not errors, errors
+                ctx.close()
         finally:
             srv.terminate()
     print("OK pages-útvonal · /GridFlow-Analytics-v3/ alatt mind az öt fejléc-ábra betöltődik", flush=True)

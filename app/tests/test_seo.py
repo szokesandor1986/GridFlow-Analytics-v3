@@ -57,10 +57,18 @@ with tempfile.TemporaryDirectory() as tmp:
     redirecting = [p for p in dist.glob("*.html") if seo.REDIRECT.search(p.read_text(encoding="utf-8"))]
     check(len(redirecting) >= 15, "az átirányító modul-oldalak felismerése (%d)" % len(redirecting))
     check(not [p.name for p in redirecting if seo.BASE + p.name in urls], "átirányító oldal nincs a sitemapban")
-    check(all('rel="canonical" href="%s"' % seo.BASE in p.read_text(encoding="utf-8") for p in redirecting), "az átirányító oldalak canonicalja a főoldal")
+    for p in redirecting:
+        text = p.read_text(encoding="utf-8")
+        target = seo.REDIRECT.search(text).group(1)
+        check(seo.BASE + target in urls and 'rel="canonical" href="%s"' % (seo.BASE + target) in text, p.name + ": a canonical az a főoldal, amelyre átirányít (%s)" % target)
 
     fooldal = (dist / "fooldal.html").read_text(encoding="utf-8")
-    check('rel="canonical" href="https://europhase.eu/"' in fooldal, "a régi főoldal a főoldalra mutat")
+    check('rel="canonical" href="https://europhase.eu/magyarorszag.html"' in fooldal, "a régi főoldal tartalma a Magyarország oldalon él tovább")
+    main_pages = ["", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]
+    check(all(seo.BASE + m in urls for m in main_pages), "mind a kilenc főoldal a sitemapban van")
+    images = [seo._find(r'property="og:image"\s+content="([^"]*)"', (dist / (m or "index.html")).read_text(encoding="utf-8")) for m in main_pages]
+    check(len(set(images)) == len(main_pages), "minden főoldalnak saját megosztóképe van")
+    check(all((ROOT / i[len(seo.BASE):]).is_file() for i in images), "a megosztóképek léteznek")
     home = (dist / "index.html").read_text(encoding="utf-8")
     ld = re.findall(r'<script type="application/ld\+json">(.*?)</script>', home, re.S)
     check(len(ld) == 1 and json.loads(ld[0])["url"] == seo.BASE, "egy érvényes WebSite JSON-LD a főoldalon")

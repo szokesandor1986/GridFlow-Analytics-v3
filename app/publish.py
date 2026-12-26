@@ -836,9 +836,11 @@ def paras(items):
 QUALITY_TXT = {"végleges": ("final", "Végleges"), "előzetes": ("prelim", "Előzetes"), "hiányzik": ("miss", "Hiányzik")}
 
 
-MENU = [("index.html", "Főoldal"), ("elemzesek.html", "Elemzések"), ("rendszerkep.html", "Adatok: aktuális rendszerkép"), ("historikus.html", "Historikus adatok"),
-        ("eromuvek.html", "Erőművek és termelőegységek"), ("magyarazo.html", "Hogyan működik?"), ("idojaras.html", "Időjárási adatok"), ("aszaly.html", "Aszály és talaj"), ("forgotomeg.html", "Forgó tömeg"), ("stresszradar.html", "Stresszradar"), ("foldgaz.html", "Földgáz és tárolók"),
-        ("nemzetkozi.html", "Nemzetközi összehasonlítás"), ("modszertan.html", "Módszertan és adatforrások"), ("rolunk.html", "Rólunk")]
+# A főoldalak a JavaScript nélküli menühöz. Forrása a scripts/build_pages.py PAGES listája (a gyűjtő futásakor a scripts/ nincs kéznél);
+# az egyezést a tests/test_oldalak.py ellenőrzi.
+MENU = [("index.html", "Európa"), ("orszagok.html", "Országok"), ("magyarorszag.html", "Magyarország"), ("eromuvek.html", "Erőművek"),
+        ("piac.html", "Piac és hálózat"), ("stabilitas.html", "Stabilitás"), ("elemzesek.html", "Elemzések"), ("tudasbazis.html", "Tudásbázis"),
+        ("adatok.html", "Adatok")]
 
 
 def ns_nav(root):

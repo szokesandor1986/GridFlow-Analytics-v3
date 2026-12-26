@@ -2,6 +2,7 @@
 Only local demo fixtures are served. Optional screenshots go to GRIDFLOW_TEST_OUTPUT.
 """
 import os
+import sys
 import xml.etree.ElementTree as ET
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -27,7 +28,7 @@ def check_blocked_language_storage(browser, url, width):
         return original.call(this, key, ...args);
       };
     }""")
-    p.goto(url + "index.html?demo&zone=HU&cat=generation&ser=bio&lang=en#adattar")
+    p.goto(url + "adatok.html?demo&zone=HU&cat=generation&ser=bio&lang=en#adattar")
     p.wait_for_function("window.GFI18n && document.documentElement.lang === 'en'")
     loc = p.locator
     expect(loc("#gfLangBtn")).to_have_text("HU")
@@ -53,9 +54,8 @@ def check_language_scroll(browser, url, width):
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
-    p.goto(url + "index.html?demo&zone=HU&cat=generation&lang=hu#adattar")
+    p.goto(url + "magyarorszag.html?demo&zone=HU&cat=generation&lang=hu#gaz")          # a leghosszabb oldal: négy szakasz, tizennégy modul
     p.wait_for_selector(".network-inspector")
-    p.wait_for_selector("#gfHistoryCompare input", state="attached")
     p.evaluate("""() => {
       for (const section of document.querySelectorAll('main > section[id]')) GFSpa.ensure(section.id);
       // The promises stay reachable from window. Awaiting them inside one evaluate failed twice in CI with
@@ -129,7 +129,7 @@ def check_language_scroll(browser, url, width):
     }""")
     # Cancel the initial hash hold, just as a reader does before scrolling.
     p.keyboard.press("Shift")
-    for section, lang in (("adattar", "en"), ("elemzesek", "hu")):
+    for section, lang in (("gaz", "en"), ("idojaras", "hu")):
         # Establish a stable, actually visible starting anchor. Repositioning
         # is only allowed BEFORE clicking; the production helper alone must
         # correct the subsequent injected shift. Require 600 ms of stable
@@ -190,8 +190,8 @@ def check_language_scroll(browser, url, width):
         assert not errors, (width, section, errors, trace)
         assert abs(after["spacer"] - (280 if lang == "en" else 0)) <= 1, (width, section, lang, after)
         assert abs(after["offset"] - offset) <= 12, (width, section, lang, before, after, trace)
-        expect(p.locator('#gf-menu a[aria-current="location"]')).to_have_attribute("href", "#" + section)
-        assert urlsplit(p.url).fragment == "adattar", p.url
+        expect(p.locator('#pgNav a[aria-current="location"]')).to_have_attribute("href", "#" + section)
+        assert urlsplit(p.url).fragment == "gaz", p.url
     p.close()
     print(width, "language reading-position OK", flush=True)
 
@@ -202,8 +202,15 @@ def check(browser, url, width, theme):
     p.on("pageerror", lambda exc: errors.append(str(exc)))
     p.set_default_timeout(12000)
     p.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
-    p.goto(url + "index.html?demo&lang=en")
     loc = p.locator
+
+    def visit(name):
+        """A többoldalas váz (E02) egyik főoldala; a téma és az angol nyelv az oldalak között megmarad."""
+        p.goto(url + name + ".html?demo")
+        expect(loc("html")).to_have_attribute("lang", "en")
+        expect(loc("html")).to_have_attribute("data-theme", theme)
+
+    p.goto(url + "magyarorszag.html?demo&lang=en")
     p.wait_for_selector(".network-inspector")
     p.wait_for_selector(".now-extra", state="attached")
     p.evaluate("document.querySelector('.now-extra').open = true")
@@ -226,6 +233,16 @@ def check(browser, url, width, theme):
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), (width, theme, "overflow")
         assert not errors, errors
 
+    def check_svg(chart):
+        with p.expect_download() as downloaded:
+            loc(f"#{chart} button[aria-label^='Download SVG']").click()
+        data = downloaded.value.path().read_bytes()
+        root = ET.fromstring(data)
+        assert root.tag.endswith("svg") and b"DEMO" in data and b"data-cursor" not in data
+        assert b"var(--" not in data
+        if out and chart == "historyPriceChart":
+            downloaded.value.save_as(str(Path(out) / f"demo-{theme}.svg"))
+
     settle()
     assert "reported groups" in loc("#nowMixNote").text_content()
     assert "not availability" in loc("#nowMixNote").text_content()
@@ -243,7 +260,6 @@ def check(browser, url, width, theme):
     settle()
     assert "reported groups" in loc("#nowMixNote").text_content()
     assert "-6.91" in loc("#nowNums > div:last-child dd").text_content()
-    assert "reported generation and unit data" in loc("#eromuvek .sec-sub").first.text_content()
     assert "Gas storage, cross-border gas flows" in loc("#gaz .sec-sub").first.text_content()
     assert "System balance" in loc("#nowWhen").inner_text()
     assert "DEMO" in loc("#nowWhen").inner_text()
@@ -380,21 +396,6 @@ def check(browser, url, width, theme):
         if mode == "eu":
             p.wait_for_function("document.querySelector('.network-mode-data').innerText.includes('Countries with prices')")
         settle()
-    p.evaluate("GFSpa.ensure('piac')")
-    loc("#pmRange").wait_for()
-    loc('#prHost [data-t="delta"]').click()
-    interval = loc("#pmRange").input_value()
-    assert "Hourly price" in loc("#pmSel .sub").inner_text()
-    assert "hourly prices" in loc("#pmSrc").inner_text()
-    assert "Physical flows and market constraints require separate data." in loc("#pmHelp").inner_text()
-    assert loc("#pmPlay").get_attribute("aria-label") == "Play"
-    set_lang("hu")
-    assert "piaci kapacitáskorlátokat" in loc("#pmHelp").inner_text()
-    assert loc('#prHost [data-t="delta"]').get_attribute("aria-pressed") == "true"
-    assert loc("#pmRange").input_value() == interval
-    set_lang("en")
-    assert "Countries ranked by price" in loc("#pmRank").inner_text()
-    settle()
     loc("#wxRange").wait_for()
     rain = loc('#wxHost [data-l="precipitation"]')
     rain.click()
@@ -500,11 +501,11 @@ def check(browser, url, width, theme):
     assert "30/30 complete common gas days" in gas_link.inner_text()
     settle()
     network = loc("#halozat")
-    assert "How the grid balances generation and demand" in network.locator(":scope > header .sec-sub").inner_text()
+    assert "How the grid balances generation and demand" in network.locator(":scope > header.sec-head .sec-sub").inner_text()
     assert "Generation and demand (ENTSO-E)" in network.locator(".sec-data").inner_text()
-    def open_fold(src):
+    def open_fold(src, scope=network):
         # 10/J: a részletes modulok alapból összecsukva vannak; a látogató a fejlécre kattintva nyitja meg (a kattintás a valódi úton történik)
-        fold = network.locator("details.mod-fold").filter(has=loc('.mod[data-src="%s"]' % src))
+        fold = scope.locator("details.mod-fold").filter(has=loc('.mod[data-src="%s"]' % src))
         if not fold.evaluate("d => d.open"):
             fold.locator(":scope > summary").click()
         assert fold.evaluate("d => d.open")
@@ -515,17 +516,79 @@ def check(browser, url, width, theme):
     technical.locator("#fq_minLegend").get_by_text("Minute mean", exact=True).wait_for()
     technical.locator('#fq_win [data-k="14"]').click()
     assert technical.locator("#fq_histLegend").get_by_text("Past 14 days", exact=True).count() == 1
-    stress = network.locator('.mod[data-src="stresszradar.html"]')
-    open_fold("stresszradar.html")
+    set_lang("hu")
+    assert "Percátlag" in technical.locator("#fq_minLegend").inner_text()
+    assert technical.locator('#fq_win [data-k="14"]').get_attribute("aria-pressed") == "true"
+    set_lang("en")
+    assert "Minute mean" in technical.locator("#fq_minLegend").inner_text()
+    settle()
+    snapshot("#halozat #fq_cMin", "frequency")
+    gas = loc('#gaz .mod[data-src="foldgaz.html"]').locator
+    loc("#gaz details.mod-fold > summary").first.click()
+    gas("#gz_areaChips button").first.wait_for()
+    gas('#gz_cWin [data-k="30"]').click()
+    assert gas("#gz_cWin").evaluate("e => getComputedStyle(e).position") == ("static" if width <= 640 else "sticky")
+    gas("#gz_areaChips").get_by_role("button", name="Germany", exact=True).click()
+    gas("#gz_flowMap > svg[role=img]").wait_for()
+    gas("#gz_mapSlider").press("ArrowLeft")
+    gas_date = gas("#gz_mapSlider").input_value()
+    assert gas("#gz_cSeason h2").inner_text() == "Storage fullness by gas year"
+    assert "Source: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
+    assert gas("#gz_flowTable th").first.inner_text() == "Border point"
+    assert "Demo data" in gas("#meta").inner_text()
+    set_lang("hu")
+    assert gas("#gz_cSeason h2").inner_text() == "Töltöttség gázévenként"
+    assert "Forrás: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
+    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Németország"
+    assert gas('#gz_cWin [data-k="30"]').get_attribute("aria-pressed") == "true"
+    assert gas("#gz_mapSlider").input_value() == gas_date
+    set_lang("en")
+    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Germany"
+    assert gas("#gz_lngCountries th").first.inner_text() == "Country"
+    assert gas("#gz_cRemit h2").inner_text() == "Gas infrastructure outages reported by HUPX"
+    loc("#gaz .fold-nav[data-auto]").get_by_role("button", name="Storage fullness by gas year").wait_for()
+    settle()
+    snapshot('#gaz .mod[data-src="foldgaz.html"] #gz_cSeason', "gas-year")
+    weather = loc('#idojaras .mod[data-src="idojaras.html"]').locator
+    loc("#idojaras details.mod-fold > summary").first.click()
+    weather("#winChips button").first.wait_for()
+    weather("#winChips button").first.click()
+    weather("#placeChips button").filter(has_text="Budapest").click()
+    assert "Synthetic demo data" in weather("#meta").inner_text()
+    assert "Hungary now and over the next 24 hours" in weather("#cNow h2").inner_text()
+    assert "Global irradiance" in weather("#sunChart svg[tabindex]").get_attribute("aria-label")
+    assert weather("#placeTable th").first.inner_text() == "Location"
+    weather("#relBody .relfig").first.wait_for()
+    relation_year = weather('#relYears [aria-pressed="true"]').inner_text()
+    assert "Weather and electricity system correlations" == weather("#h-rel").inner_text()
+    set_lang("hu")
+    assert "±1 nap" == weather('#winChips [aria-pressed="true"]').inner_text()
+    assert weather("#placeChips button").filter(has_text="Budapest").get_attribute("aria-pressed") == "true"
+    assert weather('#relYears [aria-pressed="true"]').inner_text() == relation_year
+    assert weather("#placeTable th").first.inner_text() == "Hely"
+    set_lang("en")
+    assert weather('#winChips [aria-pressed="true"]').inner_text() == "±1 day"
+    assert weather("#tempChart svg[tabindex]").get_attribute("aria-label").startswith("Temperature")
+    weather("#relBody").get_by_text("Chart data table", exact=True).first.wait_for()
+    assert weather("#h-rel").inner_text() == "Weather and electricity system correlations"
+    settle()
+    snapshot('#idojaras .mod[data-src="idojaras.html"] #cSun', "weather-analysis")
+    if width == 1440:
+        for chart in ("nowDayPower", "nowDayPrice", "nowRelations"):
+            check_svg(chart)
+    # --- Stabilitás: a Hálózat szakasz hivatkozása visz át
+    network.locator('.hubjump a[href^="stabilitas.html"]').click()
+    p.wait_for_url("**/stabilitas.html*#forgotomeg")
+    expect(loc("html")).to_have_attribute("lang", "en")
+    stress = loc('.mod[data-src="stresszradar.html"]')
+    open_fold("stresszradar.html", loc("#kiegyenlites"))
     indicator = stress.locator('[data-id="imb_short_avg"]')
-    p.evaluate("history.replaceState(history.state, '', '#halozat')")
+    p.evaluate("history.replaceState(history.state, '', '#kiegyenlites')")
     indicator.click()
-    assert "bal-ind=imb_short_avg" in p.url and p.url.endswith("#halozat") and "lang=en" in p.url
+    assert "bal-ind=imb_short_avg" in p.url and p.url.endswith("#kiegyenlites")
     assert stress.locator("#detTitle").inner_text() == "Shortfall imbalance price, daily mean"
     assert "at least 30 prior days are required" in stress.locator("#cHow").inner_text()
     inertia = loc('#forgotomeg .mod[data-src="forgotomeg.html"]')
-    network.locator('.hubjump a[href="#forgotomeg"]').click()
-    p.wait_for_url("**#forgotomeg")
     inertia.locator("#chE svg").first.wait_for()
     inertia_jump = loc('#forgotomeg .fold-nav button[data-goto="cHow"]')
     expect(inertia_jump).to_have_text(inertia.locator("#cHow h2").inner_text())
@@ -602,8 +665,6 @@ def check(browser, url, width, theme):
             support.locator("#supportTime").press("End")
         expect(support.locator("#supportPlay")).to_be_disabled()
     set_lang("hu")
-    assert "Percátlag" in technical.locator("#fq_minLegend").inner_text()
-    assert technical.locator('#fq_win [data-k="14"]').get_attribute("aria-pressed") == "true"
     assert stress.locator("#detTitle").inner_text() == "Hiány-oldali eltérési ár, napi átlag"
     assert indicator.get_attribute("aria-pressed") == "true"
     assert "Becsült forgó tömeg" in inertia.locator("#chE").get_attribute("aria-label")
@@ -619,62 +680,47 @@ def check(browser, url, width, theme):
     assert "A modell nap- és széltermeléshez H = 0 értéket rendel" in inertia.locator("#cHow").inner_text()
     assert "1" in inertia.locator('#dpChips [aria-pressed="true"]').inner_text()
     set_lang("en")
-    assert "Minute mean" in technical.locator("#fq_minLegend").inner_text()
     assert "Initial RoCoF" in inertia.locator("#chRoc").get_attribute("aria-label")
     settle()
-    snapshot("#halozat #fq_cMin", "frequency")
-    snapshot('#halozat .mod[data-src="stresszradar.html"] #cDet', "balancing")
+    snapshot('#kiegyenlites .mod[data-src="stresszradar.html"] #cDet', "balancing")
     snapshot('#forgotomeg .mod[data-src="forgotomeg.html"] #cE', "inertia")
-    gas = loc('#gaz .mod[data-src="foldgaz.html"]').locator
-    loc("#gaz details.mod-fold > summary").first.click()
-    gas("#gz_areaChips button").first.wait_for()
-    gas('#gz_cWin [data-k="30"]').click()
-    assert gas("#gz_cWin").evaluate("e => getComputedStyle(e).position") == ("static" if width <= 640 else "sticky")
-    gas("#gz_areaChips").get_by_role("button", name="Germany", exact=True).click()
-    gas("#gz_flowMap > svg[role=img]").wait_for()
-    gas("#gz_mapSlider").press("ArrowLeft")
-    gas_date = gas("#gz_mapSlider").input_value()
-    assert gas("#gz_cSeason h2").inner_text() == "Storage fullness by gas year"
-    assert "Source: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
-    assert gas("#gz_flowTable th").first.inner_text() == "Border point"
-    assert "Demo data" in gas("#meta").inner_text()
+    # --- Európa most: az ártérkép
+    visit("index")
+    loc("#pmRange").wait_for()
+    loc('#prHost [data-t="delta"]').click()
+    interval = loc("#pmRange").input_value()
+    assert "Hourly price" in loc("#pmSel .sub").inner_text()
+    expect(loc("#pmSrc")).to_contain_text("hourly prices")          # friss oldalbetöltés után a forrássor a képernyő alatt, késleltetve készül el
+    expect(loc("#pmHelp")).to_contain_text("Physical flows and market constraints require separate data.")
+    assert loc("#pmPlay").get_attribute("aria-label") == "Play"
     set_lang("hu")
-    assert gas("#gz_cSeason h2").inner_text() == "Töltöttség gázévenként"
-    assert "Forrás: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
-    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Németország"
-    assert gas('#gz_cWin [data-k="30"]').get_attribute("aria-pressed") == "true"
-    assert gas("#gz_mapSlider").input_value() == gas_date
+    assert "piaci kapacitáskorlátokat" in loc("#pmHelp").inner_text()
+    assert loc('#prHost [data-t="delta"]').get_attribute("aria-pressed") == "true"
+    assert loc("#pmRange").input_value() == interval
     set_lang("en")
-    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Germany"
-    assert gas("#gz_lngCountries th").first.inner_text() == "Country"
-    assert gas("#gz_cRemit h2").inner_text() == "Gas infrastructure outages reported by HUPX"
-    loc("#gaz .fold-nav[data-auto]").get_by_role("button", name="Storage fullness by gas year").wait_for()
+    assert "Countries ranked by price" in loc("#pmRank").inner_text()
     settle()
-    snapshot('#gaz .mod[data-src="foldgaz.html"] #gz_cSeason', "gas-year")
-    weather = loc('#idojaras .mod[data-src="idojaras.html"]').locator
-    loc("#idojaras details.mod-fold > summary").first.click()
-    weather("#winChips button").first.wait_for()
-    weather("#winChips button").first.click()
-    weather("#placeChips button").filter(has_text="Budapest").click()
-    assert "Synthetic demo data" in weather("#meta").inner_text()
-    assert "Hungary now and over the next 24 hours" in weather("#cNow h2").inner_text()
-    assert "Global irradiance" in weather("#sunChart svg[tabindex]").get_attribute("aria-label")
-    assert weather("#placeTable th").first.inner_text() == "Location"
-    weather("#relBody .relfig").first.wait_for()
-    relation_year = weather('#relYears [aria-pressed="true"]').inner_text()
-    assert "Weather and electricity system correlations" == weather("#h-rel").inner_text()
-    set_lang("hu")
-    assert "±1 nap" == weather('#winChips [aria-pressed="true"]').inner_text()
-    assert weather("#placeChips button").filter(has_text="Budapest").get_attribute("aria-pressed") == "true"
-    assert weather('#relYears [aria-pressed="true"]').inner_text() == relation_year
-    assert weather("#placeTable th").first.inner_text() == "Hely"
-    set_lang("en")
-    assert weather('#winChips [aria-pressed="true"]').inner_text() == "±1 day"
-    assert weather("#tempChart svg[tabindex]").get_attribute("aria-label").startswith("Temperature")
-    weather("#relBody").get_by_text("Chart data table", exact=True).first.wait_for()
-    assert weather("#h-rel").inner_text() == "Weather and electricity system correlations"
+    # --- Adatok: havi összevetés
+    visit("adatok")
+    p.wait_for_selector("#gfHistoryCompare input", state="attached")
+    loc("#gfHistoryCompare input").fill("2025")
+    loc("#gfHistoryCompare > button").click()
+    p.wait_for_selector(".history-coverage tr", state="attached")
+    loc(".history-coverage summary").click()
+    assert loc(".history-coverage tr").count() == 25
     settle()
-    snapshot('#idojaras .mod[data-src="idojaras.html"] #cSun', "weather-analysis")
+    snapshot("#gfHistoryCompare", "history")
+    if width == 1440:
+        assert loc("#historyPriceChart").get_attribute("aria-label").find("last value") >= 0
+        check_svg("historyPriceChart")
+        p.route("**/demo-hist/manifest.json*", lambda r:r.abort())
+        loc("#gfHistoryCompare > button").click()
+        p.wait_for_function("document.querySelector('#gfHistoryCompare p').innerText.includes('fallback')")
+        assert loc(".history-coverage tr td:last-child").evaluate_all("els=>els.length===24 && els.every(el=>el.textContent==='–')")
+    # --- Erőművek: műszaki rajzok és erőműlap
+    visit("eromuvek")
+    p.wait_for_selector(".gf-engineering .gf-eng-types", state="attached")
+    assert "reported generation and unit data" in loc("#eromuvek .sec-sub").first.text_content()
     expect(loc('.gf-engineering [data-view="schematic"]')).to_have_attribute("aria-pressed","true")
     expect(loc(".gf-engineering .tr-overview svg")).to_be_visible()
     snapshot(".gf-engineering .tr-overview", "schematic")
@@ -784,32 +830,6 @@ def check(browser, url, width, theme):
                 expect(toggle).to_be_disabled()
             expect(loc(f'.gf-engineering button[data-id="{part_id}"]')).to_have_attribute("aria-pressed","true")
             settle()
-    loc("#gfHistoryCompare input").fill("2025")
-    loc("#gfHistoryCompare > button").click()
-    p.wait_for_selector(".history-coverage tr", state="attached")
-    loc(".history-coverage summary").click()
-    assert loc(".history-coverage tr").count() == 25
-    settle()
-    snapshot("#gfHistoryCompare", "history")
-    if width == 1440:
-        assert loc("#historyPriceChart").get_attribute("aria-label").find("last value") >= 0
-        for chart in ("historyPriceChart", "nowDayPower", "nowDayPrice", "nowRelations"):
-            with p.expect_download() as downloaded:
-                loc(f"#{chart} button[aria-label^='Download SVG']").click()
-            data = downloaded.value.path().read_bytes()
-            root = ET.fromstring(data)
-            assert root.tag.endswith("svg") and b"DEMO" in data and b"data-cursor" not in data
-            assert b"var(--" not in data
-            if out and chart == "historyPriceChart":
-                downloaded.value.save_as(str(Path(out) / f"demo-{theme}.svg"))
-        p.route("**/demo-hist/manifest.json*", lambda r:r.abort())
-        loc("#gfHistoryCompare > button").click()
-        p.wait_for_function("document.querySelector('#gfHistoryCompare p').innerText.includes('fallback')")
-        assert loc(".history-coverage tr td:last-child").evaluate_all("els=>els.length===24 && els.every(el=>el.textContent==='–')")
-        p.goto(url+"index.html?demo")
-        p.wait_for_selector(".network-inspector")
-        assert loc("html").get_attribute("lang") == "en"
-        assert loc("html").get_attribute("data-theme") == theme
     p.evaluate("GFSpa.ensure('eromuvek');GFPlants3.requestSelect('paks')")
     expect(loc('#pvTypes [data-k="gas"] .pn')).to_have_text("Gas-fired")
     expect(loc('#pvTypes [data-k="coal"] .pn')).to_have_text("Coal-fired")
@@ -818,10 +838,10 @@ def check(browser, url, width, theme):
     # changing the series ID or its visibility state. The outer module is opened above
     # and the source-comparison disclosure is initially closed.
     # 10/J: a „Termelés típusonként és egységenként” lenyíló alapból zárva van; a látogatóhoz hasonlóan a fejlécre kattintva nyitjuk
-    plants_fold = loc("#eromuvek details.mod-fold").filter(has=loc('.mod[data-src="eromuvek.html"]'))
+    plants_fold = loc("#eromuvek details.mod-fold").filter(has=loc('.mod[data-src="modul-eromuvek.html"]'))
     if not plants_fold.evaluate("d => d.open"):
         plants_fold.locator(":scope > summary").click()
-    source = loc('#eromuvek .mod[data-src="eromuvek.html"] #cInst')
+    source = loc('#eromuvek .mod[data-src="modul-eromuvek.html"] #cInst')
     source.locator("#instTbl tbody tr").first.wait_for(state="attached")
     source_fold = source.locator("..")
     if not source_fold.evaluate("e=>e.open"):
@@ -913,11 +933,10 @@ def check(browser, url, width, theme):
     expect(scene.locator(".pl-dh")).to_have_text("Click an element")
     settle()
 
-    # 10/F.1: a Hálózat fejezet az Áttekintés után van, a „Működés közben” rajz erőműtípus-gombokkal is váltható (térképre kattintás nélkül),
-    # és a műszaki rajzok (séma, 3D térhatású, vezetett animáció) az Erőművek fejezetben vannak, lenyíló nélkül.
-    chapters = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]
-    assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)") == chapters
-    assert loc("nav.mainnav a").evaluate_all("els => els.map(a => a.getAttribute('href'))") == ["#" + chapter for chapter in chapters]
+    # 10/F.1 + E02: a fejezetek a főoldalakon, a „Működés közben” rajz erőműtípus-gombokkal is váltható (térképre kattintás nélkül),
+    # és a műszaki rajzok (séma, 3D térhatású, vezetett animáció) az Erőművek oldalon vannak, lenyíló nélkül. A teljes szakasz- és menürendet a test_oldalak.py méri.
+    assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)") == ["eromuvek"]
+    assert loc('nav.mainnav a[aria-current="page"]').evaluate_all("els => els.map(a => a.getAttribute('href').split('?')[0])") == ["eromuvek.html"]
     kinds = loc("#pvSceneTypes [data-sk]").evaluate_all("els => els.map(b => b.dataset.sk)")
     assert {"nuclear", "gas", "coal", "solar", "wind", "hydro", "storage"} <= set(kinds), kinds
     seen_scenes = set()
@@ -953,10 +972,6 @@ def check(browser, url, width, theme):
 
     # A language change keeps the chosen plant type and view.
     engineering = loc(".gf-engineering")
-    # The desktop coverage check above reloads the document; the extra
-    # overview panel starts collapsed after that reload. Open it like a user.
-    if not loc(".now-extra").evaluate("e => e.open"):
-        loc(".now-extra > summary").click()
     Tech(engineering).select_option("nuclear")
     engineering.locator('[data-view="schematic"]').click()
     expect(engineering.locator(".tr-overview .tr-svg")).to_be_visible()
@@ -979,7 +994,7 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(
             executable_path=os.getenv("GRIDFLOW_BROWSER_PATH") or None,
             channel=os.getenv("GRIDFLOW_CHROME") or None, headless=True)
-        for width in (1440, 390, 320):
+        for width in [int(w) for w in sys.argv[1:]] or (1440, 390, 320):          # pl.: python tests/browser_gridflow.py 390
             check_blocked_language_storage(browser, f"http://127.0.0.1:{server.server_port}/", width)
             check_language_scroll(browser, f"http://127.0.0.1:{server.server_port}/", width)
             for theme in ("dark", "light"):

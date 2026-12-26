@@ -68,16 +68,17 @@
 
   // ---------------------------------------------------------------- oldalváz: fejléc, főmenü, almenü, lábléc
   // A <body data-section="..." data-page="..." data-root="../"> attribútumaiból épül; az útvonalak relatívak (alkönyvtárban is működnek).
-  // Három főmenüpont; az Adatok a belépőoldalra (adatok.html, csempék) visz. A modulokon morzsasor (nav.crumb) és modulváltó (select) van, a Rendszerkép nézeteit a nav.views választó adja.
-  var MENU = [
-    { id: "kezdolap", href: "index.html", t: "Főoldal" },
-    { id: "elemzesek", href: "elemzesek.html", t: "Elemzések" },
-    { id: "adatok", href: "adatok.html", t: "Adatok" }
-  ];
+  // Főmenü és a régi horgonyok helye: egyetlen forrása a scripts/build_pages.py. A modulokon morzsasor (nav.crumb) és modulváltó (select) van,
+  // a Rendszerkép nézeteit a nav.views választó adja.
+  // [oldalak] – ezt a blokkot a scripts/build_pages.py írja, kézzel ne szerkeszd
+  var MENU = [{"href":"index.html","t":"Európa","en":"Europe","sub":[]},{"href":"orszagok.html","t":"Országok","en":"Countries","sub":[{"href":"magyarorszag.html","t":"Magyarország","en":"Hungary"}]},{"href":"eromuvek.html","t":"Erőművek","en":"Power plants","sub":[]},{"href":"piac.html","t":"Piac és hálózat","en":"Market and grid","sub":[{"href":"stabilitas.html","t":"Stabilitás","en":"Stability"}]},{"href":"elemzesek.html","t":"Elemzések","en":"Analyses","sub":[]},{"href":"tudasbazis.html","t":"Tudásbázis","en":"Knowledge base","sub":[]},{"href":"adatok.html","t":"Adatok","en":"Data","sub":[]}];
+  var ROUTES = {"adattar":"adatok.html","anReader":"elemzesek.html","archive-browser":"adatok.html","aszaly":"magyarorszag.html","chpHost":"eromuvek.html","cnHost":"magyarorszag.html","elemzesek":"elemzesek.html","engHead":"eromuvek.html","engHost":"eromuvek.html","eromuvek":"eromuvek.html","europa":"piac.html","europa-most":"index.html","flexHost":"elemzesek.html","forgotomeg":"stabilitas.html","gaz":"magyarorszag.html","gfHistoryCompare":"adatok.html","gfOutlook":"piac.html","gfPriceCal":"piac.html","gzHost":"magyarorszag.html","gzOutHost":"magyarorszag.html","halozat":"magyarorszag.html","idojaras":"magyarorszag.html","integrated-map":"magyarorszag.html","kiegyenlites":"stabilitas.html","magyarazo":"tudasbazis.html","modszertan":"adatok.html","most":"magyarorszag.html","napigorbek":"magyarorszag.html","net":"magyarorszag.html","netCtl":"magyarorszag.html","netDetail":"magyarorszag.html","netMap":"magyarorszag.html","netNote":"magyarorszag.html","netSide":"magyarorszag.html","nowDailyTitle":"magyarorszag.html","nowDetail":"magyarorszag.html","nowHost":"magyarorszag.html","nowMapBox":"magyarorszag.html","nowNums":"magyarorszag.html","nowPulse":"magyarorszag.html","nowRelations":"magyarorszag.html","nowSystemTitle":"magyarorszag.html","nowWatch":"magyarorszag.html","oldalak":"index.html","orszaglapok":"orszagok.html","orszagtabla":"orszagok.html","outHost":"magyarorszag.html","piac":"piac.html","piacEu":"piac.html","piacHu":"piac.html","plant-production":"eromuvek.html","prHost":"piac.html","pvHost":"eromuvek.html","regHost":"elemzesek.html","rolunk":"adatok.html","rzHost":"magyarorszag.html","technologiak":"tudasbazis.html","wxHost":"magyarorszag.html"};
+  var ALIAS = {"rendszerallapot":"most","figyelo":"most","reszletes":"halozat","terkepek":"piac","historikus":"adattar","tabPiacEu":"europa","tabPiacHu":"piac"};
+  // [/oldalak]
   var DATA = [
     { href: "rendszerkep.html", t: "Aktuális rendszerkép", also: ["hatarok.html", "muszaki.html", "europa.html"] },
     { href: "historikus.html", t: "Historikus adatok" },
-    { href: "eromuvek.html", t: "Erőművek és termelőegységek" },
+    { href: "modul-eromuvek.html", t: "Erőművek és termelőegységek" },
     { href: "magyarazo.html", t: "Hogyan működik?" },
     { href: "idojaras.html", t: "Időjárási adatok" },
     { href: "aszaly.html", t: "Aszály és talaj" },
@@ -94,22 +95,107 @@
   GF.SLOGAN = "Safety first. Power always.";
   GF.TAGLINE = "European Energy Intelligence";
   GF.menu = MENU;
+
+  // ---------------------------------------------------------------- oldalak közti hivatkozások
+  // Egy horgony helye a többoldalas felületen: { page, id }, vagy null, ha ismeretlen. A régi, egyoldalas felület horgonyait is ismeri.
+  GF.place = function (id) {
+    var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : null; };
+    var to = own(ALIAS, id) || id, page = own(ROUTES, to);
+    return page ? { page: page, id: to } : null;
+  };
+  GF.page = root.getAttribute && root.getAttribute("data-gf-page") || "";
+  // Szakasz címe a mostani oldalról nézve: ugyanazon az oldalon "#piac", máshonnan "piac.html#piac".
+  GF.href = function (id) { var at = GF.place(id); return at && at.page !== GF.page ? at.page + "#" + at.id : "#" + id; };
+  function anchor() { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return location.hash.slice(1); } }
+  // Régi mélyhivatkozás (europhase.eu/#gaz): még a tartalom letöltése előtt a megfelelő oldalra visz, a szűrők (?zone=…) megmaradnak.
+  GF.route = function () {
+    var at = GF.page && location.hash ? GF.place(anchor()) : null;
+    if (!at || at.page === GF.page) return false;
+    location.replace(at.page + location.search + "#" + at.id);
+    return true;
+  };
+  GF.route();
+  // A nyelv és a fejlesztői demó jelzője oldalváltáskor is megmarad. Külső cím, horgony és nem HTML-cél változatlan.
+  GF.carry = function (href, search) {
+    if (!href || /^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href)) return href;
+    var m = /^([^?#]*\.html|[^?#]*\/|)(\?[^#]*)?(#.*)?$/.exec(href); if (!m || (!m[1] && !m[2])) return href;
+    var from = new URLSearchParams(search), to = new URLSearchParams(m[2] || ""), add = [];
+    ["demo", "lang"].forEach(function (k) { if (from.has(k) && !to.has(k)) add.push(k + (from.get(k) ? "=" + encodeURIComponent(from.get(k)) : "")); });
+    return add.length ? m[1] + (m[2] && m[2].length > 1 ? m[2] + "&" : "?") + add.join("&") + (m[3] || "") : href;
+  };
+  if (document.addEventListener) ["pointerdown", "click"].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      var a = e.target && e.target.closest && e.target.closest("a[href]"); if (!a) return;
+      var was = a.getAttribute("href"), now2 = GF.carry(was, location.search); if (now2 !== was) a.setAttribute("href", now2);
+    }, true);
+  });
+
+  // ---------------------------------------------------------------- a váz szövegei két nyelven
+  // [data-en]: a magyar szöveg a tartalom, az angol az attribútum. A váz így már az első megjelenéskor a végleges nyelvű; a szótáras
+  // fordító (gfi18n.js) ezeket az elemeket nem írja, nyelvváltáskor ezt a függvényt hívja.
+  GF.lang = function () {
+    var q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "hu") return q;
+    try { return localStorage.getItem("gf-lang") === "en" ? "en" : "hu"; } catch (e) { return "hu"; }
+  };
+  GF.texts = function (scope, lang) {
+    Array.prototype.forEach.call(scope.querySelectorAll("[data-en]"), function (n) {
+      if (!n.hasAttribute("data-hu")) n.setAttribute("data-hu", n.textContent);
+      var v = n.getAttribute(lang === "en" ? "data-en" : "data-hu"); if (n.textContent !== v) n.textContent = v;
+    });
+  };
+  GF.early = function () {
+    var en = GF.lang() === "en", note = document.getElementById("gfLangNote");
+    if (note) note.hidden = !en;
+    if (window.GFQ && window.GFQ.tagSections) window.GFQ.tagSections(document);
+    if (en) GF.texts(document, "en");
+    if (window.GFNavFit) window.GFNavFit();
+  };
+
+  // A főmenü HTML-je; ugyanezt a szerkezetet írja a scripts/build_pages.py a kész oldalakba.
+  GF.menuHTML = function (current, prefix) {
+    var link = function (m, state) { return '<a href="' + prefix + m.href + '"' + state + ' data-en="' + GF.esc(m.en) + '">' + GF.esc(m.t) + "</a>"; };
+    return MENU.map(function (m) {
+      var inner = m.sub.some(function (s) { return s.href === current; });
+      var item = link(m, m.href === current ? ' aria-current="page"' : inner ? ' aria-current="true"' : "");
+      if (m.sub.length) {
+        var sid = "gf-sub-" + m.href.replace(/\.html$/, "");
+        item += '<button type="button" class="sub-toggle" aria-expanded="false" aria-controls="' + sid + '" aria-label="' + GF.esc(m.t) + ': almenü"></button>' +
+          '<ul class="sub" id="' + sid + '">' + m.sub.map(function (s) { return "<li>" + link(s, s.href === current ? ' aria-current="page"' : "") + "</li>"; }).join("") + "</ul>";
+      }
+      return "<li" + (m.sub.length ? ' class="has-sub"' : "") + ">" + item + "</li>";
+    }).join("");
+  };
+  // Menügomb (mobil) és almenük: egérrel ráálláskor is nyílnak (CSS), a gomb billentyűzettel és érintéssel működik.
+  GF.wireMenu = function (h) {
+    var tg = h.querySelector(".menu-toggle"), menu = h.querySelector("#gf-menu"); if (!tg || !menu) return;
+    var subs = Array.prototype.slice.call(menu.querySelectorAll(".sub-toggle"));
+    function open(b, on) { b.setAttribute("aria-expanded", String(on)); b.parentNode.classList.toggle("open", on); }
+    function main(on) { tg.setAttribute("aria-expanded", String(on)); menu.classList.toggle("open", on); }
+    tg.addEventListener("click", function () { main(tg.getAttribute("aria-expanded") !== "true"); });
+    subs.forEach(function (b) { b.addEventListener("click", function () { var on = b.getAttribute("aria-expanded") !== "true"; subs.forEach(function (x) { open(x, x === b && on); }); }); });
+    document.addEventListener("click", function (e) { subs.forEach(function (b) { if (!b.parentNode.contains(e.target)) open(b, false); }); });
+    menu.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var b = subs.filter(function (x) { return x.getAttribute("aria-expanded") === "true"; })[0];
+      if (b) { open(b, false); b.focus(); } else if (menu.classList.contains("open")) { main(false); tg.focus(); }
+    });
+  };
   function shell() {
     var body = document.body, main = document.querySelector("main"); if (!main || body.querySelector("header.site")) return;
     var root = body.getAttribute("data-root") || "", sec = body.getAttribute("data-section") || "", page = body.getAttribute("data-page") || "";
     var h = document.createElement("header"); h.className = "site";
-    var items = MENU.map(function (m) {
-      return '<li><a href="' + root + m.href + '"' + (m.id === sec ? ' aria-current="' + (page && page !== m.href ? "true" : "page") + '"' : "") + ">" + GF.esc(m.t) + "</a></li>";
-    }).join("");
+    // a főmenüben az a főoldal a jelölt, amelyen a modul tartalma él: ugyanaz, ahová a modul átirányítása visz
+    var skip = document.querySelector("script[data-spa-skip]"), to = skip && /replace\("([\w-]+\.html)"/.exec(skip.textContent);
+    var home = to ? to[1] : sec === "elemzesek" ? "elemzesek.html" : "";
+    var items = GF.menuHTML(home, root);
     h.innerHTML = '<div class="gfbar"><a class="brand" href="' + root + 'index.html" aria-label="EuroPhase – kezdőlap">' +
       '<svg class="logo" viewBox="-5.2 6.3 245.5 245.5" width="30" height="30" aria-hidden="true" focusable="false"><rect x="-5.2" y="6.3" width="245.5" height="245.5" rx="54.0" fill="#01122a"/><path fill="#03fafc" d="M206.1 89.8C201.5 89.1 197.2 85.8 187.5 75.6C178.3 65.8 174 61.9 166.6 56.7C161.4 53 153 48.4 148.2 46.7C147.5 46.4 146.3 46 145.5 45.7C143.8 45.1 141.3 44.3 139.1 43.8C138.2 43.6 137.2 43.3 136.9 43.2C136.6 43.1 135.5 42.9 134.5 42.7C133.5 42.5 132 42.3 131.1 42.1C125.4 41.1 117 40.7 111.1 41.4C109 41.6 106.9 41.8 106.3 41.8C105.8 41.8 104.6 42 103.7 42.2C102.8 42.4 101.3 42.7 100.4 42.8C99.5 42.9 98.2 43.2 97.5 43.4C96.7 43.6 95.9 43.8 95.7 43.8C95.4 43.8 94.7 44 94 44.2C93.4 44.4 92.5 44.7 91.9 44.8C91.3 44.9 90.6 45.1 90.2 45.3C89.8 45.4 88.4 45.9 87.1 46.3C70.8 51.4 53.7 61.9 37.2 76.7C31.1 82.2 30.7 82.2 34.1 76.8C46.1 57.6 64.8 42.4 85.7 34.8C90.5 33 91.4 32.7 93.4 32.2C95.9 31.6 97.4 31.2 99.3 30.7C100.3 30.4 101.5 30.2 101.9 30.2C102.4 30.2 103.4 30 104.2 29.8C105 29.6 106.9 29.3 108.4 29.2C109.9 29.1 112.3 28.9 113.8 28.7C117.2 28.3 120.1 28.3 123.9 28.7C125.5 28.9 128.1 29.1 129.6 29.2C131.1 29.3 133 29.6 133.9 29.8C134.8 30 135.8 30.2 136.3 30.2C136.7 30.2 137.9 30.4 138.9 30.7C141.2 31.3 143 31.8 144.5 32.1C145.2 32.3 147.1 32.9 148.8 33.5C151.7 34.5 152.7 34.9 156.2 36.3C161.8 38.5 170.5 43.5 176.4 47.9C180.7 51.1 183.6 53.5 187.7 57.7C196 65.9 201.8 74.1 207.2 84.9C208.3 87.1 209 88.8 209.1 89.2L209.1 89.9L208.1 89.9C207.6 89.9 206.7 89.9 206.1 89.8Z"/><path fill="#9be5fa" d="M159.1 138.8C150.1 137.7 141.3 133.8 133.1 127.2C129.3 124.2 126.7 121.6 116.6 110.7C105.7 99.1 96.6 92.9 85 89.5C79.9 88 71.7 88 65.7 89.4C64.8 89.6 63.8 89.8 63.4 89.9C50 92.5 30 107.5 19.6 122.8C17.7 125.5 17 125.5 17.3 122.5C18.4 111.8 19.6 107.7 23.3 102.6C30.5 92.4 45.4 81.9 58.5 77.7C62.2 76.5 63.4 76.2 65 76C65.8 75.9 67 75.6 67.6 75.4C69.3 74.9 81.8 74.9 84 75.5C84.8 75.7 86 75.9 86.7 76C89.6 76.5 95.6 78.6 99.6 80.6C109 85.2 117.3 92.1 127.8 104C149.3 128.2 166.7 132 188.7 117.3C194 113.8 198.8 109.6 206.1 102.3C212.3 96.1 212.3 96.1 212.9 98.2C213 98.5 213.2 99.4 213.5 100.3C214 102 214.7 104.6 215.4 107.5C216 110.1 216.1 109.9 210.7 115.3C198.4 127.6 185.8 135.5 175.1 137.7C174.3 137.9 172.9 138.2 171.9 138.4C169.9 138.9 161.9 139.1 159.1 138.8Z"/><path fill="#07caaf" d="M112.7 229.7C112.3 229.6 110.8 229.5 109.4 229.3C108 229.1 106.4 229 105.7 228.9C105 228.8 103 228.5 101.1 228.1C99.2 227.7 97.1 227.2 96.4 227.1C94 226.7 87.3 224.4 82.9 222.7C63.4 214.9 45.4 199.6 34.1 181.3C28.9 173 28.8 172.4 31.3 172.7C37.6 173.4 43.3 177.1 54.9 187.8C68.9 200.8 76.4 206 88.6 211.2C91.7 212.5 99.5 215 100.5 215C100.7 215 101.4 215.1 102 215.3C109.1 217.3 124.2 217.9 131.3 216.6C131.8 216.5 133.3 216.3 134.5 216.1C135.7 215.9 137 215.7 137.4 215.6C137.8 215.5 138.9 215.2 139.8 215C143.4 214.2 144.8 213.9 149.3 212.4C151.2 211.7 152.7 211.2 154.2 210.6C154.7 210.4 156 209.9 157.2 209.4C158.3 209 159.4 208.5 159.6 208.4C159.7 208.3 161.9 207.3 164.3 206.1C173.7 201.5 183.3 195.4 194.7 186.6C200.6 182.1 201.3 182 198.6 186C192.5 194.8 184.5 203.3 176.4 209.5C174.6 210.9 167.2 216 167 216C166.9 216 165.8 216.6 164.6 217.3C157.1 221.6 145.2 226.3 140 227.1C139.5 227.2 138.8 227.4 138.4 227.5C138 227.6 136.9 227.9 136.1 228C135.2 228.1 133.6 228.4 132.6 228.6C128.5 229.4 116.7 230.1 112.7 229.7ZM154.4 189.9C154 189.8 153 189.7 152.2 189.5C151.4 189.3 149.9 189.1 149 188.9C144.6 188.1 141.3 187.1 135.4 184.5C132.1 183 124.8 178.5 121.6 176C121 175.5 119.9 174.6 119.1 174C116.8 172.3 114.5 170.1 107.5 163.4C94.9 151.3 91.2 148.3 83.1 143.9C74 138.9 61.4 137.5 53.3 140.6C52.8 140.8 51.5 141.3 50.6 141.6C49.7 142 48.5 142.4 48.1 142.7C47.7 142.9 46.7 143.5 45.9 143.9C40.6 146.7 35.7 150.7 29.1 157.4C26.5 160.1 24.8 161.6 24.6 161.6C24 161.5 23 158.9 21.5 153.7C21.2 152.7 20.8 151.1 20.5 150.2C19.8 147.8 19.8 147.8 23 144.5C32.4 135 45 127.3 53.5 125.9C53.9 125.8 55 125.6 55.9 125.4C58.4 124.8 63.8 124.6 67.5 124.8C71.1 125 71.2 125.1 74.5 125.8C80.7 127.3 84.3 128.6 89.5 131.5C97.2 135.7 103.3 140.4 113.5 150.4C124.1 160.8 129.3 165 136.1 169C152.5 178.6 167.6 178.3 183.8 168.1C186 166.7 187.6 165.5 190.9 163C198.6 157.1 209.3 145.4 215.5 136.1C217.3 133.4 218.1 133.3 217.9 135.9C217.7 138.1 216.8 144.5 216.5 145.6C216.4 146.2 216.1 147.4 216 148.1C215.9 148.9 215.5 150.5 215.1 151.5C214.7 152.6 214.2 153.9 214.1 154.3C210.5 164.3 197.1 177.2 183.4 183.9C176.9 187.1 171.5 188.8 164 189.8C162.8 190 156 190 154.4 189.9Z"/></svg>' +
       '<span class="bt"><span class="bn">Euro<i>Phase</i></span><span class="bs">' + GF.TAGLINE + "</span></span></a>" +
-      '<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="gf-menu">Menü</button>' +
+      '<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="gf-menu" data-en="Menu">Menü</button>' +
       '<nav class="mainnav" id="gf-menu" aria-label="Főmenü"><ul>' + items + "</ul></nav><span class=\"gftools\"></span></div>";
     body.insertBefore(h, main);
-    var tg = h.querySelector(".menu-toggle"), menu = h.querySelector("#gf-menu");
-    tg.addEventListener("click", function () { var o = tg.getAttribute("aria-expanded") === "true"; tg.setAttribute("aria-expanded", String(!o)); menu.classList.toggle("open", !o); });
-    menu.addEventListener("keydown", function (e) { if (e.key === "Escape") { tg.setAttribute("aria-expanded", "false"); menu.classList.remove("open"); tg.focus(); } });
+    if (GF.lang() === "en" && document.querySelector('script[src$="gfi18n.js"]')) GF.texts(h, "en");
+    GF.wireMenu(h);
     themeButton(h.querySelector(".gftools"));
     // Nyelvváltó csak ott, ahol a szótár is betöltődik (közvetlenül megnyitott elemző oldalak, adatok.html); a gfi18n.js köti be.
     if (document.querySelector('script[src$="gfi18n.js"]')) {
@@ -132,7 +218,7 @@
     }
     if (!body.querySelector("footer.site")) {
       var f = document.createElement("footer"); f.className = "site";
-      f.innerHTML = '<div class="gfin"><p><b>EuroPhase</b> – független, nem hivatalos, nem kereskedelmi elemzések a magyar villamosenergia-rendszerről. <i>' + GF.SLOGAN + "</i></p>" +
+      f.innerHTML = '<div class="gfin"><p><b>EuroPhase</b> – <span data-en="independent, unofficial, non-commercial analyses of the European electricity system.">független, nem hivatalos, nem kereskedelmi elemzések az európai villamosenergia-rendszerről.</span> <i>' + GF.SLOGAN + "</i></p>" +
         '<p><a href="' + root + 'rolunk.html">Rólunk</a> · <a href="' + root + 'modszertan.html">Módszertan és adatforrások</a></p>' +
         '<p>Adatforrások: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ és ALSI, ENTSOG, HUPX, Országos Vízügyi Főigazgatóság (OVF) Aszálymonitoring, Global Power Plant Database (WRI, CC BY 4.0), JRC Hydropower database (CC BY 4.0). Az adatok tájékoztató jellegűek, nem valós idejűek; a minőségi címkék és a számítások leírása: <a href="' + root + 'modszertan.html">Módszertan</a>.</p></div>';
       body.appendChild(f);
@@ -435,12 +521,12 @@
   var raf = 0;
   function rows(ul) {
     var tops = {}, n = 0;
-    ul.querySelectorAll("a").forEach(function (a) { var t = Math.round(a.getBoundingClientRect().top); if (!tops[t]) { tops[t] = 1; n++; } });
+    ul.querySelectorAll(":scope > li > a").forEach(function (a) { var t = Math.round(a.getBoundingClientRect().top); if (!tops[t]) { tops[t] = 1; n++; } });
     return n;
   }
   function fit() {
     raf = 0;
-    var h = document.querySelector("header.site.spa-head"), ul = h && h.querySelector("nav.mainnav ul");
+    var h = document.querySelector("header.site.spa-head"), ul = h && h.querySelector("nav.mainnav > ul");
     if (!h) return;
     h.removeAttribute("data-nav-fit");
     if (!ul || !ul.getClientRects().length) return;

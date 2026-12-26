@@ -325,8 +325,7 @@
     const controller = host._nowAbort = new AbortController();
     const mapAnchor = host.querySelector("#integrated-map");
     host.innerHTML = '<div class="now dash">' +
-      // telefonon egysoros jelzés a lap tetején (a helye kezdettől megvan); a részletes Figyelő doboz a fejléc alatt marad
-      '<a class="watch-strip" id="nowStrip" href="#nowWatch" data-state="pending">…</a>' +
+      // telefonon egysoros jelzés a lap tetején: a helye (#nowStrip) az oldal HTML-jében van; a részletes Figyelő doboz a fejléc alatt marad
       '<header class="panel dash-top" data-wait><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
@@ -589,7 +588,7 @@
     if (!map) return;
     var Dm = root.GFMapData;
     var named = [], networkModes = null, mp = [], flowModel = m, currentPlants = [];
-    function openPlant(id){ if(root.GFSpa && GFSpa.ensure) GFSpa.ensure("eromuvek"); root.GFPlants3.requestSelect(id); var t=document.getElementById("eromuvek"); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}); }
+    function openPlant(id){ if(root.GFPage){ root.GFPage.openPlant(id); return; } if(root.GFSpa && GFSpa.ensure) GFSpa.ensure("eromuvek"); root.GFPlants3.requestSelect(id); var t=document.getElementById("eromuvek"); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}); }
     function nameLabels(show) { Array.prototype.forEach.call(map.svg.querySelectorAll(".gm-cn"), function (n) { n.style.display = show || named.indexOf(n.getAttribute("data-c")) < 0 ? "" : "none"; }); }
     function drawFlows() {
       map.clear("flows"); map.clearFixed(); named = []; var cards = [], chips = [], chipBox = host.querySelector("#nowChips");
@@ -726,9 +725,10 @@
       wEl.dataset.state = w.state;   // alert | calm | nodata: az oldal tetején lévő jelzés kerete ebből színeződik
       const valueText = l => num(l.value) ? new Intl.NumberFormat(root.GFI18n?.locale() || "hu-HU",
         {maximumFractionDigits:l.unit === "Hz" ? 3 : 2}).format(l.value) + " " + l.unit : "";
-      const strip = host.querySelector("#nowStrip");
+      const strip = document.getElementById("nowStrip");
       if (strip) {
         strip.dataset.state = w.state;
+        strip.setAttribute("href", "#nowWatch");      // a Figyelő doboz csak most van meg; addig a szakaszra mutat
         const first = w.lines[0];
         strip.innerHTML = w.state === "alert"
           ? '<span class="w-mark w-a" aria-hidden="true"></span><b>' + esc(first.title) + "</b><span>" +

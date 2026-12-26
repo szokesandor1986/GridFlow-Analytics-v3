@@ -10,24 +10,29 @@
   "use strict";
   var S = {};
 
-  // fájl -> szakasz azonosító (a modulok közti hivatkozások átírásához)
+  // modulfájl -> szakasz azonosító (a modulok közti hivatkozások átírásához; a modulfájlok átirányítása is ide visz,
+  // az egyezést a tests/test_oldalak.py ellenőrzi). Azt, hogy a szakasz melyik oldalon van, a GF.place mondja meg.
   var SECTION_OF = {
-    "index.html": "most", "figyelo.html": "most", "fooldal.html": "most", "muszaki.html": "most", "adatok.html": "most",
-    "eromuvek.html": "eromuvek",
-    "europa.html": "europa", "nemzetkozi.html": "piac", "hatarok.html": "piac",
-    "rendszerkep.html": "halozat", "magyarazo.html": "halozat", "forgotomeg.html": "forgotomeg", "stresszradar.html": "halozat",
+    "figyelo.html": "most", "fooldal.html": "most", "muszaki.html": "most",
+    "modul-eromuvek.html": "eromuvek",
+    "europa.html": "europa", "nemzetkozi.html": "orszagtabla", "hatarok.html": "piac",
+    "rendszerkep.html": "halozat", "magyarazo.html": "magyarazo", "forgotomeg.html": "forgotomeg", "stresszradar.html": "kiegyenlites",
     "idojaras.html": "idojaras", "aszaly.html": "aszaly", "foldgaz.html": "gaz",
-    "elemzesek.html": "elemzesek", "historikus.html": "adattar",
-    "modszertan.html": "modszertan", "rolunk.html": "modszertan", "stilus.html": "modszertan"
+    "modul-elemzesek.html": "elemzesek", "historikus.html": "adattar",
+    "modszertan.html": "modszertan", "rolunk.html": "rolunk", "stilus.html": "modszertan"
   };
   S.SECTION_OF = SECTION_OF;
 
-  // Egy modulhivatkozás célja az egyoldalas felületen: "hatarok.html" -> "#terkepek"; ismeretlen vagy külső cím: null.
+  // Szakasz címe a mostani oldalról nézve: ugyanazon az oldalon "#piac", máshonnan "piac.html#piac".
+  S.href = function (id) { return root.GF && root.GF.href ? root.GF.href(id) : "#" + id; };
+  // Egy modulhivatkozás célja: "hatarok.html" -> "piac.html#piac"; ismeretlen vagy külső cím: null.
   S.hrefCel = function (href) {
     if (!href || /^(https?:|mailto:|tel:|#|data:)/i.test(href)) return null;
-    var f = href.split("#")[0].split("?")[0].replace(/^\.\//, "");
+    var f = href.split("#")[0].split("?")[0].replace(/^(\.\.?\/)+/, "");
     if (/^(adatelemzesek|elemzesek|demo-elemzesek)\//.test(f)) return null;   // az egyedi elemzések nyílnak az elemzés-szakaszban
-    return SECTION_OF[f] ? "#" + SECTION_OF[f] : null;
+    if (SECTION_OF[f]) return S.href(SECTION_OF[f]);
+    // főoldal az elemzések "../" gyökerével: a főoldalak mind egy szinten vannak
+    return /^\.\.\//.test(href) && /^[\w-]+\.html$/.test(f) ? href.replace(/^(\.\.\/)+/, "") : null;
   };
 
   // ---------------------------------------------------------------- szűkített document
@@ -206,38 +211,6 @@
       if (reader.scrollIntoView) reader.scrollIntoView({ behavior: "smooth", block: "start" }); });
   };
 
-
-  // ---------------------------------------------------------------- adatminőség a fejezetek élén
-  // Minden fejezet fejléce alatt kis sor mondja meg, milyen minőségű adat van a fejezetben (a meglévő MÉRT / SZÁMÍTOTT / BECSÜLT / ELŐREJELZETT
-  // címkékkel, lásd a Módszertan „Adatminőségi címkék” részét) és honnan jön. Egy sor = [címke-fajta, rövid szöveg].
-  S.SEC_DATA = {
-    eromuvek: [["measured", "ENTSO-E blokkszintű termelés, a 100 MW feletti egységekről"], ["estimated", "a többi erőmű mozgása a típus átlagos kihasználtságából jön, nem saját mérés"]],
-    piac: [["measured", "ENTSO-E: day-ahead zónaár és fizikai határáramlás"], ["calculated", "nettó import, rangsorok és havi trendek az ENTSO-E adatokból"]],
-    europa: [["measured", "ENTSO-E: day-ahead zónaár és fizikai határáramlás"], ["calculated", "nettó import, rangsorok és havi trendek az ENTSO-E adatokból"]],
-    halozat: [["measured", "termelés és fogyasztás (ENTSO-E), frekvencia (Energy-Charts, Fraunhofer ISE)"], ["calculated", "az egyensúly és a stresszmutatók a mért adatokból"]],
-    forgotomeg: [["estimated", "a forgó tömeg becslés, a feltevések közölve"]],
-    idojaras: [["forecast", "Open-Meteo modell: a jövőbeli órák előrejelzés, a múltbeliek modellértékek, nem műszeres mérés"], ["measured", "aszály és talajnedvesség: OVF mérőállomások"]],
-    gaz: [["measured", "tárolók töltöttsége (GIE AGSI+, ALSI) és határponti áramlás (ENTSOG), napi adat; a hazai vezetékrendszer rajza OpenStreetMap-adat, nem hatósági térkép"]],
-    elemzesek: [["calculated", "valódi adatokból számolt válaszok; az előzetes vagy végleges állapot az alapadatból öröklődik"]],
-    adattar: [["measured", "ENTSO-E és Energy-Charts idősorok UTC rácson"], ["calculated", "az összesítés csak akkor érvényes, ha az elemi értékek legalább 70 %-a megvan"]]
-  };
-  // A sor HTML-je. chip(kind): a címke HTML-je (a böngészőben GF.q(kind, "", true)).
-  S.secDataHTML = function (id, chip) {
-    var rows = S.SEC_DATA[id]; if (!rows) return "";
-    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-    return rows.map(function (r) { return '<span class="sd-item">' + chip(r[0]) + '<span class="gqsrc">' + esc(r[1]) + "</span></span>"; }).join("") +
-      '<a class="sd-more" href="#modszertan">Mit jelentenek a címkék?</a>';
-  };
-  S.tagSections = function (doc) {
-    if (!root.GF || !root.GF.q) return;
-    Object.keys(S.SEC_DATA).forEach(function (id) {
-      var sec = doc.getElementById(id), head = sec && sec.querySelector(".sec-head");
-      if (!head || head.querySelector(".sec-data")) return;
-      var p = doc.createElement("p"); p.className = "sec-data"; p.setAttribute("aria-label", "Az adatok minősége ebben a fejezetben");
-      p.innerHTML = S.secDataHTML(id, function (k) { return root.GF.q(k, "", true); });
-      head.appendChild(p);
-    });
-  };
 
   if (typeof document !== "undefined") {
     document.addEventListener("gf-language", function () {

@@ -6,7 +6,8 @@ import sys
 from playwright.sync_api import sync_playwright
 
 fails = []
-IDS = ["halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]
+# melyik fejezet melyik főoldalon van (E02), és az adott oldalon hány fejezetnek van fényképezőgombja
+PAGE = {"piac": ("piac.html", 2), "europa": ("piac.html", 2), "forgotomeg": ("stabilitas.html", 2), "gaz": ("magyarorszag.html", 3)}
 
 
 def check(ok, msg):
@@ -23,10 +24,11 @@ def run(browser, base, width, theme, lang, sec):
     errors, requests = [], []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("request", lambda r: requests.append(r.url))
-    page.goto(f"{base}/index.html?demo&lang={lang}#{sec}", wait_until="networkidle")
+    file, n_cam = PAGE[sec]
+    page.goto(f"{base}/{file}?demo&lang={lang}#{sec}", wait_until="networkidle")
     page.wait_for_timeout(1800)
     cams = page.locator("main section.spa-sec .gf-cam").count()
-    check(cams == len(IDS), f"{tag}: minden fejezetnek van fényképezőgombja ({cams})")
+    check(cams == n_cam, f"{tag}: az oldal minden fejezetének van fényképezőgombja ({cams})")
     btn = page.locator(f"#{sec} .gf-cam")
     name = btn.get_attribute("aria-label")
     check(("image" in name.lower()) if lang == "en" else ("kép" in name.lower()), f"{tag}: a gomb elérhető neve a nyelven szól ({name})")
@@ -93,13 +95,13 @@ def run(browser, base, width, theme, lang, sec):
 
 def run_analysis(browser, base, width, lang, name, inline):
     """Az adatvezérelt elemzés saját gombja: külön megnyitott oldalon és a főoldalon belül; a kép és a szöveg az elemzésé."""
-    tag = f"{width}px {lang} {'főoldalon belül' if inline else 'külön oldal'} {name}"
+    tag = f"{width}px {lang} {'az Elemzések oldalon belül' if inline else 'külön oldal'} {name}"
     ctx = browser.new_context(viewport={"width": width, "height": 900 if width > 600 else 844}, reduced_motion="reduce", accept_downloads=True)
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     if inline:
-        page.goto(f"{base}/index.html?demo=1&lang={lang}#elemzesek", wait_until="networkidle")
+        page.goto(f"{base}/elemzesek.html?demo=1&lang={lang}#elemzesek", wait_until="networkidle")
         link = page.locator(f'a[href*="adatelemzesek/{name}.html"]').first
         link.wait_for(state="attached", timeout=30000)
         link.evaluate("a => a.click()")

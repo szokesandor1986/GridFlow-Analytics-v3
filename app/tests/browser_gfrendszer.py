@@ -16,7 +16,7 @@ CLOCK = re.compile(r"^\d{2}:\d{2}–\d{2}:\d{2}( \(GMT\+\d\))?$")
 NOISE = ("404", "accounts.google.com", "ERR_BLOCKED", "Failed to load resource")
 
 
-def open_page(browser, base, width, theme, motion, path="/?demo"):
+def open_page(browser, base, width, theme, motion, path="/magyarorszag.html?demo"):
     ctx = browser.new_context(viewport={"width": width, "height": 900 if width > 600 else 844},
                               reduced_motion="no-preference" if motion else "reduce")
     page = ctx.new_page()
@@ -233,7 +233,7 @@ def verify_pages_path(browser, app_dir):
         srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=tmp, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             time.sleep(1.2)
-            ctx, page, errors, failed = open_page(browser, f"http://127.0.0.1:{port}", 1440, "dark", True, path="/GridFlow-Analytics-v3/index.html?demo")
+            ctx, page, errors, failed = open_page(browser, f"http://127.0.0.1:{port}", 1440, "dark", True, path="/GridFlow-Analytics-v3/magyarorszag.html?demo")
             page.locator("#rzHost .rz-svg").wait_for(timeout=15000)
             assert not [u for u in failed if re.search(r"gf(rendszer|system|now|day)\.", u)], failed
             assert not errors, errors

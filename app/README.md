@@ -6,9 +6,30 @@
 
 Ez a repó (javasolt név: `GridFlow-Analytics-v2`) a korábbi két oldalcsalád egyesítése: a v2 térképei, az ábrák és a hozzáférhetőség, valamint a v1 szélessége (a Rendszerállapot, az Európai piac, az Időjárás és a Földgáz oldal). A v1 repó (`GridFlow-Analytics`) változatlan marad.
 
-> **Érvényesség (2026-12-25):** az itt leírt egyoldalas szerkezet a `main` ág mostani oldala. Az új, több rövid oldalból álló szerkezet a [34-es dokumentumban](docs/34-europai-koncepcio.md) van, a haladása a [35-ösben](docs/35-haladas.md).
+## Az oldal szerkezete (E02, többoldalas váz)
 
-## Az oldal szerkezete (v3, 2026. december 6.)
+Kilenc rövid főoldal van. A döntések a [34-es dokumentumban](docs/34-europai-koncepcio.md), a haladás a [35-ösben](docs/35-haladas.md).
+
+| Oldal | Fájl | Szakaszok |
+|---|---|---|
+| Európa | `index.html` | ártérkép, oldalkártyák |
+| Országok | `orszagok.html` | összehasonlító táblázat, országlapok |
+| Országok › Magyarország | `magyarorszag.html` | most, hálózat, időjárás és aszály, földgáz |
+| Erőművek | `eromuvek.html` | erőműtérkép, termelés, működési sémák |
+| Piac és hálózat | `piac.html` | magyar piac, európai piac |
+| Piac és hálózat › Stabilitás | `stabilitas.html` | forgó tömeg, kiegyenlítő energia |
+| Elemzések | `elemzesek.html` | elemzések, rugalmasság |
+| Tudásbázis | `tudasbazis.html` | technológiák, magyarázatok |
+| Adatok | `adatok.html` | adattár, módszertan, rólunk |
+
+- **A kilenc oldalt nem kézzel írjuk.** A sablon és a tartalom az `app/scripts/pages/` mappában van, a menü, a címek és az átirányítások listája a
+  `scripts/build_pages.py`-ban. Módosítás után: `python scripts/build_pages.py`. A `--check` kapcsoló jelzi, ha a kész oldal elavult (a teszt is ezt nézi).
+- Az építő oldalanként csak a szükséges szkripteket teszi be, függőségi sorrendben.
+- Minden régi horgony és modul-cím (`#piac`, `europa.html`…) az új helyére visz; a táblázata az `assets/gf.js`-ben van, ezt is az építő írja.
+- A részletes modulok továbbra is külön fájlok (`rendszerkep.html`, `europa.html`…), az `assets/gfspa.js` tölti be őket a képernyő közelébe érve.
+  Névütközés miatt kettő új nevet kapott: `modul-eromuvek.html`, `modul-elemzesek.html`.
+
+## A korábbi, egyoldalas szerkezet (v3, 2026. december 6.; a `main` ágon még ez él)
 
 Az oldal egyetlen lap (`index.html`), nyolc fejezettel: **Most · Erőművek · Piac és határok · Hálózat · Időjárás és gáz · Elemzések · Adattár · Módszertan**. Alapból csak az „első nézet” látszik (kb. 8000 px a korábbi 65 000 px helyett); a részletes ábrák fejezetenként lenyíló részben vannak, és az első megnyitáskor töltődnek be. A régi horgonyok (`#rendszerallapot`, `#terkepek`, `#magyarazo`, `#historikus`…) az új fejezetre visznek; a régi modul-oldalak (`historikus.html` stb.) az egyoldalas nézet megfelelő fejezetére irányítanak.
 
@@ -22,9 +43,10 @@ Az oldal egyetlen lap (`index.html`), nyolc fejezettel: **Most · Erőművek · 
 
 Az erőműveken **egyféle** animáció van (mozgó szaggatott vonal: közölt, nem nulla teljesítmény), és csak közölt adathoz kötődik. A típusszínek a térképen és a diagramokon azonosak (`--s-*`). A régi `gfexplain`/`gfplant` magyarázó jelenetek a kódban megmaradtak, de nem látszanak. Az MEKH és a MAVIR adatait **nem** használtuk. Részletek: `docs/07-atalakitas-v3.md`, a Módszertan `#forrasok` és `#eromuvek` pontja. Az alábbi, régebbi oldaltérkép a modulok fájljait írja le; ezek ma az egyes fejezetek lenyíló részeiben jelennek meg.
 
-## Oldaltérkép
+## A modulok fájljai (korábbi oldaltérkép)
 
-Három főmenüpont van: **Főoldal – Elemzések – Adatok**. Az Adatok belépőoldala (`adatok.html`) tíz csempén mutatja a modulokat; a modulokon morzsasor és modulváltó van, az Aktuális rendszerkép négy nézetét szegmentált választó adja.
+A menü azóta változott (lásd fent), a modulok fájljai és feladata nem. A lenti `elemzesek.html` ma `modul-elemzesek.html`, az `eromuvek.html` ma
+`modul-eromuvek.html`; a csempés `adatok.html` helyén az új Adatok oldal van. Akkor három főmenüpont volt: **Főoldal – Elemzések – Adatok**. Az Adatok belépőoldala (`adatok.html`) tíz csempén mutatja a modulokat; a modulokon morzsasor és modulváltó van, az Aktuális rendszerkép négy nézetét szegmentált választó adja.
 
 | Hely a menüben | Fájl | Mit ad |
 |---|---|---|
@@ -390,13 +412,13 @@ Hat lépésenként magyarázó, animált ábra, új adatforrás és új gyűjté
 - **Ellenőrzendő az első éles futáson:** a v2 válasz szerkezete (`series`, `data`, `unit`) és a típusnevek; ismeretlen egységnél az oldal nem vált át és nem vet össze.
 
 
-## Egyoldalas felület (index.html)
+## Egyoldalas felület (index.html) – a `main` ágon; a gyűjtőágban a többoldalas váz váltotta
 
 Az `index.html` az egyetlen belépési pont: rögzített menü, nyolc szekció (Rendszerállapot, Térképek, Elemzések, Villamosenergia-piac, Erőművek, Időjárás, aszály és földgáz, Historikus adatok, Módszertan; az Aszály és talaj modul az Időjárás szakaszban, az `#aszaly` horgonyon nyílik, nincs új menüpont). A korábbi oldalak (`europa.html`, `historikus.html` stb.) modulforrásként megmaradnak: az `assets/gfspa.js` a görgetéskor lustán betölti őket a megfelelő szekcióba (a modul `<main>` tartalmát és szkriptjeit egy saját hatókörű `document`-tel futtatja, így az azonosítók nem ütköznek). A régi címek átirányítanak az egyoldalas nézetre; önállóan `?modul=1` paraméterrel nyithatók meg (a tesztek így használják őket). Az energiahordozók színe állandó: `--s-nuclear`, `--s-gas`, `--s-wind`, `--s-solar`, `--s-hydro`, `--s-coal`, `--s-bio`, `--s-other`, `--s-import`, `--s-export`, `--s-load` (a `--f-*` ugyanezekre mutat), a `GFChart` az azonos azonosítójú sorozatot automatikusan ezzel színezi.
 
 ## Bemutató- és magyarázó modulok (v3, 2026. december)
 
-Az alábbi kis modulok az egyoldalas felület (`index.html`) fejezeteibe kerülnek; mindegyik tiszta számítási részből (Node-ban tesztelhető) és vékony rajzoló rétegből áll, hiányzó adatnál nem nullát, hanem „nincs adat” állapotot mutat, és tiszteletben tartja a csökkentett mozgást.
+Az alábbi kis modulok a főoldalak szakaszaiba kerülnek; mindegyik tiszta számítási részből (Node-ban tesztelhető) és vékony rajzoló rétegből áll, hiányzó adatnál nem nullát, hanem „nincs adat” állapotot mutat, és tiszteletben tartja a csökkentett mozgást.
 
 | Modul | Hol jelenik meg | Mit csinál | Teszt |
 |---|---|---|---|

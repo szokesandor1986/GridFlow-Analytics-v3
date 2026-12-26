@@ -21,7 +21,7 @@ def open_page(browser, base, width, theme, motion):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     page.on("console", lambda m: errors.append("console: " + m.text) if m.type == "error" else None)
-    page.goto(base + "/index.html?demo&lang=hu#forgotomeg", wait_until="networkidle")
+    page.goto(base + "/stabilitas.html?demo&lang=hu#forgotomeg", wait_until="networkidle")
     page.wait_for_selector("#forgotomeg #tourHost .tr", timeout=30000)
     if page.locator("html").get_attribute("data-theme") != theme:
         page.locator("#themeBtn").click()

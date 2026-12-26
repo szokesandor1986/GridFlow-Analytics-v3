@@ -124,11 +124,14 @@ offline   tests/test_hist.py
 offline   tests/test_history.py
 offline   tests/test_history_repair.py
 offline   tests/test_suite_manifest.py
+offline   tests/test_oldalak.py      # a kilenc főoldal az építő kimenete; régi horgonyok, címek, szkriptek (E02)
+offline   tests/test_oldalak.js      # gf.js: horgony → oldal, átirányítás, menü, kétnyelvű váz (E02)
 
 # --- browser (Playwright, saját szerver)
 browser   tests/test_spa.py        # egyoldalas szerkezet; három ISMERT tervezési eltérés a fájl KNOWN listájában
 browser   tests/test_historikus.py
 browser   tests/test_perf_browser.py
+browser   tests/test_oldalak_browser.py   # régi linkek, oldalhossz, túlcsordulás, menü (E02)
 browser   tests/test_menu_browser.py   # 320–1440 px között mindig van menü vagy menügomb (E00)
 browser   tests/test_flex_browser.py
 browser   tests/test_reg_browser.py

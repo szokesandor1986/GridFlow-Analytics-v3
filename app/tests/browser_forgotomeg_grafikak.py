@@ -23,7 +23,7 @@ def run(browser, base, width, theme, lang):
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(f"{base}/index.html?demo&lang={lang}#forgotomeg", wait_until="networkidle")
+    page.goto(f"{base}/stabilitas.html?demo&lang={lang}#forgotomeg", wait_until="networkidle")
     page.wait_for_selector("#forgotomeg #cHeat svg", timeout=30000)
     page.wait_for_selector("#forgotomeg #cZones .zr", timeout=30000)
     if width >= 600:  # a hőtérkép a kész elrendezés szélességéhez igazodik; megvárjuk az újrarajzolást

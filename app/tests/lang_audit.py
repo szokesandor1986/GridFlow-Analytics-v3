@@ -9,7 +9,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-SECTIONS = ["most", "eromuvek", "piac", "europa", "halozat", "elemzesek", "adattar", "idojaras", "gaz", "modszertan", "forgotomeg"]
+# A többoldalas váz (E02) kilenc főoldala; a szakaszokat maga az oldal adja, így új szakasz sem maradhat ki a mérésből.
+PAGES = ["index", "orszagok", "magyarorszag", "eromuvek", "piac", "stabilitas", "elemzesek", "tudasbazis", "adatok"]
+# a tizenegy korábbi fejezet: egyik sem tűnhet el a felosztás során
+MUST_HAVE = {"most", "eromuvek", "piac", "europa", "halozat", "elemzesek", "adattar", "idojaras", "gaz", "modszertan", "forgotomeg"}
 JS = r"""
 () => {
   const hu = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/;
@@ -44,7 +47,8 @@ JS = r"""
 }
 """
 
-def audit(browser, args):
+def audit_page(browser, args, name):
+    """Egy főoldal teljes leltára, minden lenyílót kinyitva."""
     page = browser.new_page(viewport={"width": args.width, "height": 900}, reduced_motion="reduce")
     errs, console_errors = [], []
     page.on("pageerror", lambda e: errs.append(str(e)))
@@ -75,7 +79,9 @@ def audit(browser, args):
     page.on("response", http_response)
     page.on("requestfailed", request_failure)
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base+"/") else r.abort())
-    page.goto(base + "/index.html?demo&lang=" + args.lang, wait_until="networkidle")
+    page.goto(base + "/" + name + ".html?demo&lang=" + args.lang, wait_until="networkidle")
+    SECTIONS = page.locator("main > section.spa-sec[id]").evaluate_all("els => els.map(e => e.id)")
+    assert SECTIONS, name
     if args.theme and page.locator("html").get_attribute("data-theme") != args.theme:
         page.locator("#themeBtn").click()
     # A.8: egy modul stílusa (pl. :root{--imp,--exp}) nem írhatja át az oldal globális tokenjeit. A tokeneket a modulok
@@ -95,8 +101,8 @@ def audit(browser, args):
         page.evaluate("id => GFSpa.ensure(id)", sec)
         page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
     page.wait_for_timeout(6500)  # includes the existing deferred card-navigation refresh
-    page.wait_for_selector("#europa #mapChart", state="attached")
-    page.wait_for_selector("#forgotomeg #chE svg", state="attached")
+    for sec, ready in (("europa", "#europa #mapChart"), ("forgotomeg", "#forgotomeg #chE svg")):
+        if sec in SECTIONS: page.wait_for_selector(ready, state="attached")
     page.evaluate("lang => GFI18n.set(lang)", args.lang)
     page.wait_for_timeout(800)
     # A nyelvi esemény után a modulok újrarajzolnak, a fordító pedig a következő képkockában dolgozza fel az új csomópontokat.
@@ -114,7 +120,63 @@ def audit(browser, args):
     page.evaluate("() => { const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='false') m.click(); document.querySelectorAll('.nav-more details, .now-extra').forEach(d=>d.open=true); }")
     lang = page.evaluate("GFI18n.language")
     records = page.evaluate(JS)
-    installed_type_labels = page.locator('#eromuvek .mod[data-src="eromuvek.html"] #instTbl tbody td:first-child').all_text_contents()
+    installed_type_labels = page.locator('#eromuvek .mod[data-src="modul-eromuvek.html"] #instTbl tbody td:first-child').all_text_contents()
+    # A.7: mondatok és feliratok, amelyek az angol nézetben korábban (az audit szerint) magyarul maradtak: az Aszály
+    # összetett dinamikus mondatai, a keskeny nézet térképjelzése és tengelyfeliratai, valamint a PNG-mentés gomb.
+    hungarian_leftovers = [(r["module"], r["kind"], r["text"][:90]) for r in records
+                           if args.lang == "en" and r["text"].startswith((
+                               "Lefedettség (napok", "Időszak: ", "A 25 és 0 °C", "Forrás: DEMO", "Source: DEMO – szintetikus",
+                               "↔ A térkép szélesebb", "Nedvesség (V/V", "Hőmérséklet (°C)", "Mentés képként"))]
+    tokens_after = page.evaluate(read_tokens, GLOBAL_TOKENS)
+    token_leaks = {n: [tokens_before[n], tokens_after[n]] for n in GLOBAL_TOKENS if tokens_before[n] != tokens_after[n]}
+    coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
+    overflow = page.evaluate("document.documentElement.scrollWidth > innerWidth+1")
+    # E.1: asztali szélességen (a mobil menü 1100 px-ig tart; a sáv 1280 px-től éri el a teljes 1280 px-t) a fejezetek menüje
+    # egy sorban van. A sor kiderül a menüpontok felső koordinátájából; keskeny nézetben a mobil menü nem ez a sor.
+    nav_rows = page.evaluate("""() => { const ul=document.querySelector('header.site nav.mainnav ul');
+      if(!ul || !ul.getClientRects().length) return null;
+      const a=[...ul.querySelectorAll(':scope > li > a')].filter(x=>x.getClientRects().length);
+      return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size}; }""")
+    # E.3: a kisebb laptopok sávja (1101–1279 px) is egy sor; asztali futásban átméretezve mérjük, majd visszaállítjuk.
+    nav_narrow = {}
+    if args.width >= 1280:
+        for w in (1101, 1180):
+            page.set_viewport_size({"width":w,"height":900}); page.wait_for_timeout(500)
+            nav_narrow[w] = page.evaluate("""() => { const h=document.querySelector('header.site');
+              const a=[...h.querySelectorAll('nav.mainnav > ul > li > a')].filter(x=>x.getClientRects().length);
+              return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size,
+                      fit:h.getAttribute('data-nav-fit'), overflow:document.documentElement.scrollWidth > innerWidth+1}; }""")
+        page.set_viewport_size({"width":args.width,"height":900}); page.wait_for_timeout(500)
+    if args.screenshots:
+        page.evaluate("""() => { document.querySelectorAll('.nav-more details').forEach(d=>d.open=false);
+          const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='true') m.click(); }""")
+        args.screenshots.mkdir(parents=True,exist_ok=True)
+        for sec in SECTIONS:
+            page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
+            page.screenshot(path=args.screenshots/f"{args.lang}-{args.width}-{args.theme or 'default'}-{name}-{sec}.png",animations="disabled")
+        # Capture the actual newly translated modules, not just section tops.
+        for module, target in [("europa.html", "#mapChart"), ("hatarok.html", "#netChart"),
+                               ("aszaly.html", "#soilChart")]:
+            chart = page.locator(f'.mod[data-src="{module}"] {target}')
+            if chart.count() == 1 and chart.is_visible():
+                chart.evaluate("e => e.scrollIntoView({block:'center',behavior:'instant'})")
+                page.screenshot(path=args.screenshots/f"{args.lang}-{args.width}-{args.theme or 'default'}-{module[:-5]}-chart.png",animations="disabled")
+    page.close()
+    hits = [h for h in records if h["accent"]]
+    return {"page":name, "sections":SECTIONS, "lang":lang, "width":args.width, "theme":args.theme, "errors":errs,
+              "console_errors":console_errors, "http_errors":http_errors,
+              "failed_requests":failed_requests, "live_data_requests":live_data_requests,
+              "installed_type_labels":installed_type_labels,
+              "hungarian_leftovers":hungarian_leftovers,
+              "token_leaks":token_leaks,
+              "overflow":overflow, "nav_rows":nav_rows, "nav_narrow":nav_narrow, "coverage":coverage,
+              "hits":hits, "records":records}
+
+
+def audit(browser, args):
+    parts = [audit_page(browser, args, name) for name in PAGES]
+    SECTIONS = [s for part in parts for s in part["sections"]]
+    records = [r for part in parts for r in part["records"]]
     expected_types = {
         "en": ["Solar", "Fossil gas", "Nuclear", "Fossil brown coal/lignite", "Wind onshore", "Hydro Run-of-River"],
         "hu": ["Napenergia", "Fosszilis földgáz", "Atomenergia", "Fosszilis barnaszén/lignit", "Szárazföldi szélenergia", "Átfolyásos vízenergia"],
@@ -142,74 +204,31 @@ def audit(browser, args):
                    and (r["text"] == expected if kind == "text" else expected in r["text"])
                    for r in records)
     ]
-    # A.7: mondatok és feliratok, amelyek az angol nézetben korábban (az audit szerint) magyarul maradtak: az Aszály
-    # összetett dinamikus mondatai, a keskeny nézet térképjelzése és tengelyfeliratai, valamint a PNG-mentés gomb.
-    hungarian_leftovers = [(r["module"], r["kind"], r["text"][:90]) for r in records
-                           if args.lang == "en" and r["text"].startswith((
-                               "Lefedettség (napok", "Időszak: ", "A 25 és 0 °C", "Forrás: DEMO", "Source: DEMO – szintetikus",
-                               "↔ A térkép szélesebb", "Nedvesség (V/V", "Hőmérséklet (°C)", "Mentés képként"))]
-    tokens_after = page.evaluate(read_tokens, GLOBAL_TOKENS)
-    token_leaks = {n: [tokens_before[n], tokens_after[n]] for n in GLOBAL_TOKENS if tokens_before[n] != tokens_after[n]}
-    coverage = page.evaluate("""ids=>Object.fromEntries(ids.map(id=>{const el=document.querySelector("main > section.spa-sec#"+id);return [id,{exists:!!el,modules:[...(el?.querySelectorAll('.mod[data-src]')||[])].map(m=>({src:m.dataset.src,mounted:!!m.__mounted,busy:m.hasAttribute('aria-busy')}))}]}))""", SECTIONS)
-    overflow = page.evaluate("document.documentElement.scrollWidth > innerWidth+1")
-    # E.1: asztali szélességen (a mobil menü 1100 px-ig tart; a sáv 1280 px-től éri el a teljes 1280 px-t) a fejezetek menüje
-    # egy sorban van. A sor kiderül a menüpontok felső koordinátájából; keskeny nézetben a mobil menü nem ez a sor.
-    nav_rows = page.evaluate("""() => { const ul=document.querySelector('header.site nav.mainnav ul');
-      if(!ul || !ul.getClientRects().length) return null;
-      const a=[...ul.querySelectorAll('a')].filter(x=>x.getClientRects().length);
-      return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size}; }""")
-    # E.3: a kisebb laptopok sávja (1101–1279 px) is egy sor; asztali futásban átméretezve mérjük, majd visszaállítjuk.
-    nav_narrow = {}
-    if args.width >= 1280:
-        for w in (1101, 1180):
-            page.set_viewport_size({"width":w,"height":900}); page.wait_for_timeout(500)
-            nav_narrow[w] = page.evaluate("""() => { const h=document.querySelector('header.site');
-              const a=[...h.querySelectorAll('nav.mainnav ul a')].filter(x=>x.getClientRects().length);
-              return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size,
-                      fit:h.getAttribute('data-nav-fit'), overflow:document.documentElement.scrollWidth > innerWidth+1}; }""")
-        page.set_viewport_size({"width":args.width,"height":900}); page.wait_for_timeout(500)
-    if args.screenshots:
-        page.evaluate("""() => { document.querySelectorAll('.nav-more details').forEach(d=>d.open=false);
-          const m=document.querySelector('.menu-toggle'); if(m && m.getClientRects().length && m.getAttribute('aria-expanded')==='true') m.click(); }""")
-        args.screenshots.mkdir(parents=True,exist_ok=True)
-        for sec in SECTIONS:
-            page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
-            page.screenshot(path=args.screenshots/f"{args.lang}-{args.width}-{args.theme or 'default'}-{sec}.png",animations="disabled")
-        # Capture the actual newly translated modules, not just section tops.
-        for module, target in [("europa.html", "#mapChart"), ("hatarok.html", "#netChart"),
-                               ("aszaly.html", "#soilChart")]:
-            chart = page.locator(f'.mod[data-src="{module}"] {target}')
-            if chart.count() == 1 and chart.is_visible():
-                chart.evaluate("e => e.scrollIntoView({block:'center',behavior:'instant'})")
-                page.screenshot(path=args.screenshots/f"{args.lang}-{args.width}-{args.theme or 'default'}-{module[:-5]}-chart.png",animations="disabled")
-    page.close()
-    hits = [h for h in records if h["accent"]]
-    result = {"lang":lang, "width":args.width, "theme":args.theme, "errors":errs,
-              "console_errors":console_errors, "http_errors":http_errors,
-              "failed_requests":failed_requests, "live_data_requests":live_data_requests,
-              "installed_type_labels":installed_type_labels,
-              "missing_module_labels":missing_module_labels,
-              "hungarian_leftovers":hungarian_leftovers,
-              "token_leaks":token_leaks,
-              "overflow":overflow, "nav_rows":nav_rows, "nav_narrow":nav_narrow, "coverage":coverage,
-              "hits":hits, "records":records}
+    result = {"lang":args.lang, "width":args.width, "theme":args.theme, "missing_module_labels":missing_module_labels, "pages":parts}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=1),encoding="utf-8")
-    print("lang",lang,"hits",len(hits),"unique",len({(h["sec"],h["kind"],h["text"]) for h in hits}),"pageerrors",len(errs),"overflow",overflow,flush=True)
-    for sec in ["navigation",*SECTIONS]:
-        print(sec,"records",sum(r["sec"]==sec for r in records),"accent candidates",sum(r["sec"]==sec for r in hits),flush=True)
-    if http_errors or failed_requests:
-        print("local HTTP errors", json.dumps(http_errors, ensure_ascii=False),
-              "local failed requests", json.dumps(failed_requests, ensure_ascii=False), flush=True)
-    assert lang==args.lang and not errs and not overflow, (lang,errs,overflow)
-    assert not live_data_requests, ("DEMO requested live snapshot paths", live_data_requests)
+    assert MUST_HAVE <= set(SECTIONS), ("a former chapter is not on any page", MUST_HAVE - set(SECTIONS))
+    for part in parts:
+        name, hits = part["page"], part["hits"]
+        print(name,"lang",part["lang"],"hits",len(hits),"unique",len({(h["sec"],h["kind"],h["text"]) for h in hits}),"pageerrors",len(part["errors"]),"overflow",part["overflow"],flush=True)
+        for sec in ["navigation",*part["sections"]]:
+            print(" ",sec,"records",sum(r["sec"]==sec for r in part["records"]),"accent candidates",sum(r["sec"]==sec for r in hits),flush=True)
+        if part["http_errors"] or part["failed_requests"]:
+            print("local HTTP errors", json.dumps(part["http_errors"], ensure_ascii=False),
+                  "local failed requests", json.dumps(part["failed_requests"], ensure_ascii=False), flush=True)
+    for part in parts:
+        name = part["page"]
+        assert part["lang"]==args.lang and not part["errors"] and not part["overflow"], (name,part["lang"],part["errors"],part["overflow"])
+        assert not part["live_data_requests"], (name, "DEMO requested live snapshot paths", part["live_data_requests"])
+        assert not part["hungarian_leftovers"], (name, "A.7 Hungarian sentence left in the English view", part["hungarian_leftovers"])
+        assert not part["token_leaks"], (name, "A.8 a module changed a global colour token", part["token_leaks"])
+        nav_rows = part["nav_rows"]
+        assert not (args.width >= 1280 and (not nav_rows or nav_rows["links"] != 7 or nav_rows["rows"] != 1)), (name, "E.1 the main menu wraps to several rows", args.width, nav_rows)
+        assert all(v["links"] == 7 and v["rows"] == 1 and not v["overflow"] for v in part["nav_narrow"].values()), (name, "E.3 the main menu wraps between 1101 and 1279 px", part["nav_narrow"])
+        assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in part["coverage"].values()), (name, part["coverage"])
     assert not missing_module_labels, ("A.6 module label missing", missing_module_labels)
-    assert not hungarian_leftovers, ("A.7 Hungarian sentence left in the English view", hungarian_leftovers)
-    assert not token_leaks, ("A.8 a module changed a global colour token", token_leaks)
-    assert not (args.width >= 1280 and nav_rows and nav_rows["rows"] != 1), ("E.1 the main menu wraps to several rows", args.width, nav_rows)
-    assert all(v["links"] == len(SECTIONS) and v["rows"] == 1 and not v["overflow"] for v in nav_narrow.values()), ("E.3 the main menu wraps between 1101 and 1279 px", nav_narrow)
-    assert installed_type_labels == expected_types[args.lang], (args.lang, installed_type_labels)
-    assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in coverage.values()),coverage
+    installed = next(part["installed_type_labels"] for part in parts if part["page"] == "eromuvek")
+    assert installed == expected_types[args.lang], (args.lang, installed)
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()

@@ -164,11 +164,11 @@ def main():
     pb.build(raw, out, demo=True, verbose=False)
     check(os.stat(p0).st_mtime_ns == t0, "az újrafuttatás nem írja át a változatlan fájlt")
 
-    print("[Kezdőlap <noscript> témalistája]")
-    idx_html = read(os.path.join(ROOT, "index.html"))
+    print("[Elemzések oldal <noscript> témalistája]")
+    idx_html = read(os.path.join(ROOT, "elemzesek.html"))
     ns = re.findall(r"<noscript><ul>(.*?)</ul></noscript>", idx_html, re.S)
     links = re.findall(r'<a href="elemzesek/([a-z0-9-]+)\.html">(.*?)</a>', ns[0]) if ns else []
-    check(sorted(l[0] for l in links) == sorted(slugs), "a Kezdőlap noscript-listája pontosan a tíz témát tartalmazza")
+    check(sorted(l[0] for l in links) == sorted(slugs), "az Elemzések oldal noscript-listája pontosan a tíz témát tartalmazza")
     topic = {p["slug"]: p["topic"] for p in pubs}
     check(all(html.unescape(t) == topic[sl] for sl, t in links), "a noscript-lista szövege a téma neve")
 

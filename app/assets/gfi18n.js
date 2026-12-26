@@ -2175,6 +2175,11 @@
     "CC BY 4.0, forrás: energy-charts.info. A nyers másodperces adatot nem tároljuk.": "CC BY 4.0, source: energy-charts.info. We do not store the raw second-by-second data.",
     "ENTSO-E Transparency Platform, kiegyenlítő energia (17.1.F, 17.1.G, 17.1.H, 12.3.E)": "ENTSO-E Transparency Platform, balancing energy (17.1.F, 17.1.G, 17.1.H, 12.3.E)",
     "ENTSO-E blokkszintű termelés (A73) és egységenkénti beépített teljesítmény (A71)": "ENTSO-E unit-level generation (A73) and installed capacity per unit (A71)",
+    "az egyensúly a mért adatokból": "the balance, from measured data",
+    "kiegyenlítő energia és eltérési ár (ENTSO-E)": "balancing energy and imbalance price (ENTSO-E)",
+    "a Stresszradar helyezése a korábbi napok között, a mért adatokból": "the Stress radar’s rank among earlier days, from measured data",
+    "ENTSO-E: ár, termelés, fogyasztás és fizikai határáramlás": "ENTSO-E: price, generation, load and physical cross-border flow",
+    "a CO₂-intenzitás életciklus-tényezőkkel becsült": "CO₂ intensity estimated with life-cycle factors",
     "ENTSO-E blokkszintű termelés, a 100 MW feletti egységekről": "ENTSO-E unit-level generation, for units above 100 MW",
     "Legnagyobb esti (15–22 óra) rámpa: a havi 99. percentilis, MW/h": "Largest evening (15–22 h) ramp: monthly 99th percentile, MW/h",
     "Magyar day-ahead ár: déli (10–16) és esti (18–22) átlag, €/MWh": "Hungarian day-ahead price: midday (10–16) and evening (18–22) average, €/MWh",
@@ -3073,7 +3078,7 @@
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = walker.nextNode())) {
-      if (!n.parentElement || n.parentElement.closest("script,style,textarea,code,pre,[data-i18n-ignore]"))
+      if (!n.parentElement || n.parentElement.closest("script,style,textarea,code,pre,[data-i18n-ignore],[data-en]"))
         continue;
       const current = n.nodeValue;
       let o = originals.get(n);
@@ -3107,10 +3112,13 @@
   }
   function apply() {
     document.documentElement.lang = lang;
-    document.title =
-      lang === "en"
-        ? "EuroPhase – Hungarian electricity system"
-        : "EuroPhase – a magyar villamosenergia-rendszer most";
+    // A többoldalas váz oldalainak saját kétnyelvű címe van (data-title-en); az önálló elemzésoldalak a magyar címüket tartják meg.
+    const html = document.documentElement, titleEN = html.getAttribute?.("data-title-en");
+    if (titleEN) {
+      if (!html.hasAttribute("data-title-hu")) html.setAttribute("data-title-hu", document.title);
+      document.title = lang === "en" ? titleEN : html.getAttribute("data-title-hu");
+    }
+    window.GF?.texts?.(document, lang);
     translate(document.body);
     const b = document.getElementById("gfLangBtn");
     if (b) {
@@ -3155,6 +3163,9 @@
     if (!b) return;
     b.addEventListener("click", () => set(lang === "hu" ? "en" : "hu"));
     apply();
+    // Angol induláskor a halasztott nyelvi szkript előtt elkészült részek (gyors adat, lassú szkript) magyarul állnak:
+    // ugyanaz az esemény szól nekik, mint a kézi nyelvváltáskor. Magyar induláskor nincs teendő.
+    if (lang === "en") document.dispatchEvent(new CustomEvent("gf-language", { detail: { lang, initial: true } }));
     const options = {
       subtree: true,
       childList: true,
