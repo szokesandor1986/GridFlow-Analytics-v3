@@ -1,6 +1,6 @@
 # 37 – Látványterv (E03)
 
-Három oldal terve: főoldal, országoldal, technológiaoldal. 🔶 **Tulajdonosi elfogadásra vár.** Az E08–E10 és az E13 csomag ezt valósítja meg.
+Három oldal terve: főoldal, országoldal, technológiaoldal. **A tulajdonos 2026-12-26-án elfogadta.** Az E08–E10 és az E13 csomag ezt valósítja meg.
 
 A terv működő oldal, nem csak kép: `docs/latvanyterv/europa.html`, `orszag.html?z=AT`, `technologia.html`. A `docs/` mappa nem kerül ki az
 éles oldalra. A számok valódiak: 2026. december 24., 20:00, a `data` ág tárolt adataiból (`scripts/build_latvanyterv.py`).
@@ -53,7 +53,8 @@ A terv működő oldal, nem csak kép: `docs/latvanyterv/europa.html`, `orszag.h
 - **Az atomerőmű indítási idejére** nem találtunk igazolt forrást; a terv ezt kiírja, nem becsül.
 - A terv csak magyar. Az oldalak magyarul és angolul készülnek.
 
-## Miben döntsön a tulajdonos?
+## Döntés (2026-12-26)
 
-1. Elfogadja-e a három oldal elrendezését és hangulatát?
-2. Melyik réteggel nyíljon a főoldal? Javaslat: **Termelés** (nap és szél aránya), mert erre van a legtöbb országból óránkénti adat.
+1. A tulajdonos elfogadta a három oldal elrendezését és hangulatát.
+2. A főoldal a **Termelés** réteggel nyílik (nap és szél aránya), mert erre van a legtöbb országból óránkénti adat. Ez a mi javaslatunk volt; később
+   egyetlen beállítással átírható.
