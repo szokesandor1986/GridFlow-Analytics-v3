@@ -56,7 +56,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28h Fázistoló transzformátor | kész, a gyűjtőágban | PRLINK28H |
 | E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | PRLINK28I |
 | E28j Folyékonylevegős tároló | kész, a gyűjtőágban | PRLINK28J |
-| E28k Lendkerekes tároló | kész, a gyűjtőágban | PRLINK28K |
+| E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
 | E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | [127](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/127) |
 | E28h Fázistoló transzformátor | kész, a gyűjtőágban | [126](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/126) |
 | E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | [125](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/125) |
