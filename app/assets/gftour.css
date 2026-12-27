@@ -263,6 +263,14 @@
 .tr-svg .t-sun{fill:#f2b83c}.tr-svg .t-earth{fill:#3d7f6a;stroke:#1b2226;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .t-moon{fill:#d7dde0;stroke:#5c6a74;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .t-bulge{fill:rgba(74,146,196,.6)}.tr-svg .t-rg{fill:#3f8fe8}.tr-svg .t-en{fill:#c98a12}
 .tr-svg.has-focus :is([data-p="gate"],[data-p="cycle"],[data-p="moon"]):not(.on){opacity:0}
 @media (prefers-reduced-motion:reduce){.tr-svg .tlv,.tr-svg .tgt{transition:none}}
+/* geotermikus erőmű (gftour-geo.js, E28c): kőzet, víztartó réteg, két kút, melegedés a mélységgel, a hő útja */
+.tr-svg .g-rock{fill:url(#geoG);stroke:none}.tr-svg .g-ly{opacity:.35}.tr-svg .g-res{fill:#c2502e;fill-opacity:.62}.tr-svg .g-dot{fill:#ffc7a6;fill-opacity:.55}.tr-svg .ground.gl{fill:none;stroke:var(--tr-wire)}
+.tr-svg .g-w1{fill:none;stroke:#c9d4d6;stroke-width:14}.tr-svg .g-w2{fill:none;stroke:#1a2326;stroke-width:10}.tr-svg .g-but{fill:rgba(110,196,146,.3)}.tr-svg .g-bb{fill:#bfeed3;fill-opacity:.85}
+.tr-svg .g-gh{fill:rgba(190,230,214,.24);stroke:var(--tr-wire);stroke-width:1.2;vector-effect:non-scaling-stroke}.tr-svg .g-pl{fill:none;stroke:#7fd6a5;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.tr-svg .g-c{fill:none;stroke-width:2.8;vector-effect:non-scaling-stroke}.tr-svg .g-c.g-world{stroke:#8ea3ad}.tr-svg .g-c.g-hu{stroke:#3f8fe8}.tr-svg .g-c.g-tw{stroke:#e0703f}.tr-svg .g-p{stroke:#fff;stroke-width:1.5}.tr-svg .g-p.g-world{fill:#8ea3ad}.tr-svg .g-p.g-hu{fill:#3f8fe8}.tr-svg .g-p.g-tw{fill:#e0703f}
+.tr-svg text.g-t{font-weight:600;font-size:calc(13px * var(--k,1))}.tr-svg text.g-world{fill:#b9c8ce}.tr-svg text.g-hu{fill:#8cbcf5}.tr-svg text.g-tw{fill:#ffae8a}.tr-svg .g-use{fill:#2aa48d;fill-opacity:.2;stroke:none}
+.tr-svg .g-bh{fill:#a63c2b}.tr-svg .g-bn{fill:#c98a12}.tr-svg .g-bo{fill:#8a5a86}.tr-svg .g-bc{fill:#4a5f6a}
+.tr-svg.has-focus :is([data-p="dep"],[data-p="use"],[data-p="dry"]):not(.on){opacity:0}
 /* nyílt ciklusú gázturbina (gftour-ocgt.js, E21a): ipari és hajtóműből készült gép, indítási menet, egy év napjai */
 .tr-svg .aero-only,.tr-svg.v-aero .fr-only{display:none}.tr-svg.v-aero .aero-only{display:inline}
 .tr-svg .tk-o{fill:#8a6a3a;fill-opacity:.6}.tr-svg .c-spd{stroke:#3f8fe8}.tr-svg .c-pow{stroke:#c98a12}

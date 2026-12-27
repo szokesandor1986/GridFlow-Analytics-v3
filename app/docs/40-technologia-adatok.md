@@ -20,6 +20,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | NV | Energifakta Norge, az NVE adataival | Norvégia tározóinak közölt kapacitása | lásd az E22 szakaszt |
 | UB | német szövetségi környezetvédelmi hivatal (UBA), szén-dioxid-tényezők, 2024. december | hivatali tényező, a hatásfokkal osztva számolt érték | lásd az E21 szakaszt |
 | TI | EDF, Tethys (Pacific Northwest National Laboratory) | a La Rance közölt adatai | lásd az E28b szakaszt |
+| GT, GE | A turai bővítés környezetvédelmi iratai, Enel Green Power; EGEC | közölt magyar, olasz és európai adatok | lásd az E28c szakaszt |
 | WE, WK, WL, WB | CEWEP, KU Leuven, 2010/75/EU irányelv, a budapesti mű éves jelentései | közölt európai és magyar adatok | lásd az E28a szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
 
@@ -59,6 +60,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Árapály-erőmű | 240 MW | TI: La Rance, 24 bulbagép, egyenként 10 MW, 1966 óta |
 | | 500 GWh évente | TI: kerekített közlés; az egyes évek 491 (2009), 523 (2010), 502 (2018) és 506 GWh (2023). 500 000 / (240 · 8760) = 24 %, ezért „a teljesítmény negyede” |
 | | 8,2 m | TI: az átlagos árapály-különbség; a legnagyobb 13,5 m |
+| Geotermikus erőmű | 3,5–120 MW | GT: a turai erőmű névleges teljesítménye (nettó 2,7 MW), illetve Valle Secolo két 60 MW-os gépe |
+| | 125 °C | GT: a turai V-1A kút; a V-1 kút vize 127 °C, a régebbi közlések 129 °C-ot is írnak |
+| | 20 TWh évente | GE: 150 erőmű, 3,53 GW 2025 végén, Törökországgal és Izlanddal; ebből az Európai Unióban 1,02 GW |
 | Szivattyús tározó | 353 MW | EX: ρ·g·Q·H·η = 1000 · 9,81 · 100 m³/s · 400 m · 0,9 = 353,2 MW termeléskor; ugyanez a víz szivattyúzva ρ·g·Q·H/η = 392,4 / 0,88 = 445,9 MW |
 | | 75 % oda-vissza (70–80 %) | DEA: „Pumped hydro storage” lap, nettó teljes hatásfok. A példagép 0,90 · 0,88 = 79,2 %-a a sáv felső részén van, mert a nyomócső vesztesége nincs benne; a lap ezt kiírja |
 | | ≤ 10 perc | EIA: 150 amerikai szivattyús gépből 116 (77 %) ennyi idő alatt teljes terhelésű, 31 egy órán belül, 3 lassabban |
@@ -422,6 +426,43 @@ A számítás az `assets/gftour-tidal.js` `GFTour.tideCycle` és `tideAt` függv
 **Hol van Európában?** A `plants-eu.json` egyetlen tétele: `fr-la-rance`.
 
 **Mennyit termel most?** Külön nincs adat: a gyűjtés az ENTSO-E „Marine” típusát az „egyéb” csoportba teszi, más forrásokkal együtt. Hiányzó adat, nem nulla.
+
+## Geotermikus erőmű (E28c)
+
+A számítás az `assets/gftour-geo.js` `GFTour.geoPhysics` függvényében van, az ellenőrzése a `tests/test_gfgeo_tour.js`-ben. A csúszka a kút mélysége.
+
+**Honnan olvastuk.** A forrásokat a munkagép hálózata nem engedte megnyitni, ezért az adatok a keresőben látható kivonatokból valók (2026. december 27.).
+
+| Adat | Érték | Eredet |
+|---|---|---|
+| Turai termelőkutak | V-1: 1489 m, 127 °C, 300 m³/h; V-1A: 1800 m, 125 °C, 700 m³/h | a bővítés környezetvédelmi iratai: [Magyar Geotermális Egyesület](https://mgte.hu/a-turai-geotermikus-eromu-tervezett-boviteserol/), [e-gépész](https://e-gepesz.hu/megkapta-a-kornyezetvedelmi-engedelyt-a-turai-geotermikus-eromu-a-bovitesre/) |
+| Visszasajtoló kutak | T-1: 1952 m; Tu-4: 2093 m | ugyanott |
+| Az erőműben a víz lehűl | átlagosan 64 °C-ra | ugyanott |
+| A két kút vizéből | 7,7 MW, ebből nettó 5,9 MW | ugyanott; ez a tervezett Tura-2, a beépített teljesítménye 10,5 MW |
+| A mai erőmű | 3,5 MW névleges, 2,7 MW nettó, 7 MW hő | [ThinkGeoEnergy](https://www.thinkgeoenergy.com/eia-documents-provide-details-on-planned-expansion-of-tura-geothermal-site-in-hungary/), [üzembe helyezés](https://www.thinkgeoenergy.com/commissioning-under-way-for-first-geothermal-heat-power-plant-hungary/) |
+| Munkaközeg, gép | bután; a gyártó szerint csavarorsós expander | [Kaishan](https://www.thinkgeoenergy.com/kaishan-proud-to-see-its-first-geothermal-heat-and-power-plant-operating-in-hungary/) |
+| Melegedés lefelé | Magyarország 45 °C/km, a világ 30 °C/km | [Pannon-medence, 2024](https://egusphere.copernicus.org/preprints/2024/egusphere-2024-308/egusphere-2024-308-manuscript-version4.pdf); a [Földtani Közlöny](https://ojs.mtak.hu/index.php/foldtanikozlony/article/view/3668) kb. 5 °C/100 m-t és másfélszeres arányt ír |
+| Valle Secolo 2. gépe | 111,1 kg/s gőz, 5,5 bar, 204 °C, 0,08 bar, 57 MW, nettó 52,2 MW | [tervezési táblázat](https://es.scribd.com/document/36726082/Art-1); a [DergiPark-tanulmány](https://dergipark.org.tr/download/article-file/65842) ugyanezzel a gőzárammal számol |
+| Valle Secolo | két 60 MW-os gép, 1991 | [Enel Green Power](https://www.enelgreenpower.com/our-projects/operating/geothermal-power-plant-larderello), [GEM](https://www.gem.wiki/Valle_Secolo_geothermal_power_plant) |
+| Európa | 150 erőmű, 3,53 GW, kb. 20 TWh | [EGEC](https://www.egec.org/media-publications/egec-market-report-2025/) |
+| Talaj és hűtés hőmérséklete | 11 °C és 12 °C | feltevés |
+
+**Levezetés.**
+- Melegedés Turán: (125 − 11) / 1,8 km = 63 °C kilométerenként. A csúszka végig ezzel számol.
+- A víz hője: 1000 m³/h · 939 kg/m³ = 261 kg/s; 261 · 4,2 · (125 − 64) = 66,8 MW.
+- Elvi legjobb hatásfok lehűlő forrásnál (háromszög-körfolyamat, DiPippo): (T − T₀)/(T + T₀) kelvinben, 125 °C-on 16,5 %. A közölt 7,7 MW ennek 70 %-a. Más hőmérsékletnél is ezt a 70 %-ot használjuk.
+- Önfogyasztás: 7,7 − 5,9 = 1,8 MW, minden mélységnél ugyanennyi, mert ugyanannyi vizet kell mozgatni.
+- Így 84 °C alatt a szivattyúk mindent elvinnének. Ez egyezik azzal, hogy ilyen erőművet 80–100 °C fölött szoktak építeni.
+- Nettó hatásfok 125 °C-on: 5,9 / 66,8 = 8,8 %.
+- Az üvegház 7 MW-ja a 261 kg/s vizet 64-ről 58 °C-ra hűti.
+- A toszkánai gép ellenőrzése gőztáblázattal: 5,5 bar és 204 °C, 0,08 bar kondenzátor: 111,1 kg/s · 655 kJ/kg = 73 MW veszteségmentesen; a közölt 57 MW ennek 78 %-a.
+- Európa: 20 TWh / (3,53 GW · 8760 óra) = 65 %, „az idő kétharmada”.
+
+**Amit egyszerűsítettünk.** Egy termelőkutat rajzolunk a kettő helyett, és turbinát a csavaros gép helyett; a lap ezt kiírja. A turai hűtés módját nem ismerjük, ezért a rajzon „hűtő” áll. A valóságban a vízhozam is változik a mélységgel, erre nincs egyszerű szabály.
+
+**Hol van Európában?** A `plants-eu.json` egyetlen tétele (`it-valle-secolo-geothermal`) és a magyar lista turai erőműve. A 100 MW-os alsó határ miatt a térkép nem teljes; a lap ezt kiírja.
+
+**Mennyit termel most?** Külön nincs adat: a gyűjtés az ENTSO-E „Geothermal” típusát az „egyéb” csoportba teszi. Hiányzó adat, nem nulla.
 
 ## Hulladékhasznosító mű (E28a)
 
