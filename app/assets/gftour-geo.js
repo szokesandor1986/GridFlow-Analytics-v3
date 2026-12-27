@@ -109,7 +109,7 @@
   // ---------------------------------------------------------------- lépések
   function steps(st) {
     var p = T.geoPhysics(st.v), e = T.geoPhysics(D.z), small = function (hu, en) { return "<small>" + tr(hu, en) + "</small>"; }, mw = function (v) { return nf(v, 1) + " MW"; }, c0 = function (v) { return nf(v, 0) + " °C"; }, L = T.geoLimit, km = nf(p.z, 1) + " km", t0 = p.m * 1000;
-    var off = tr("Ilyen langyos vízzel a gép nem termel: a szivattyúk többet vinnének el, mint amennyit ad.", "With water this cool the machine does not generate: the pumps would take more than it gives.");
+    var off = tr("Ilyen langyos vízzel a gép áll: a szivattyúk többet vinnének el, mint amennyit ad.", "With water this cool the machine stands still: the pumps would take more than it gives.");
     return [
       { id: "all", cam: "all", on: ["under", "wells", "water", "hx", "but", "turb", "grid", "cool", "green"], set: D.z,
         kick: tr("Az egész", "The whole"), title: tr("A Föld melege felhozza a vizet, a víz forgatja a gépet", "The heat of the Earth comes up with water and turns the machine"),

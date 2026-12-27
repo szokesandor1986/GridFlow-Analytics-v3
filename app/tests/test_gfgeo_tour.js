@@ -30,7 +30,7 @@ for (const lang of ["hu", "en"]) for (const v of [0.5, 1, 1.2, 1.8, 3]) {
   ok(st.length === 9 && new Set(st.map((s) => s.title)).size === 9 && !/NaN|undefined|Infinity|∞|null|−\d/.test(txt), tag + ": kilenc lépés, különböző címek, nincs hibás vagy negatív szám"); if (lang === "hu") ok(!/(^|[^a-záéíóöőúüű])(áram|áramot|árammal)(?![a-záéíóöőúüű])/i.test(txt), tag + ": „villamos energia”, nem „áram”"); else ok(!/[őűŐŰáéíóúÁÉÍÓÚ]/.test(txt), tag + ": nincs magyar szó az angol szövegben");
   ok(st.every((s) => /<small>/.test(s.calc)), tag + ": minden számnál ott az eredete");
 }
-globalThis.GFI18n.language = "hu"; { const c = (v, id) => S.steps({ v, i: 0 }).find((s) => s.id === id).calc; ok(/5,9\sMW/.test(c(1.8, "all")) && /nem termel/.test(c(1, "all")) && /74\s°C/.test(c(1, "depth")) && /9\s%/.test(c(1.8, "use")) && /58\s°C/.test(c(1.8, "green")), "a kiírt értékek a számításból jönnek"); }
+globalThis.GFI18n.language = "hu"; { const c = (v, id) => S.steps({ v, i: 0 }).find((s) => s.id === id).calc; ok(/5,9\sMW/.test(c(1.8, "all")) && /a gép áll/.test(c(1, "all")) && /74\s°C/.test(c(1, "depth")) && /9\s%/.test(c(1.8, "use")) && /58\s°C/.test(c(1.8, "green")), "a kiírt értékek a számításból jönnek"); }
 
 console.log("[térhatású rajz]");
 require("../assets/gfiso-core.js"); require("../assets/gfiso-motion.js"); require("../assets/gfiso-kit.js"); const G = require("../assets/gfiso-geo.js");
