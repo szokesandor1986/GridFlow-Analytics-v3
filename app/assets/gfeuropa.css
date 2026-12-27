@@ -139,5 +139,5 @@ main.spa .eu-sec{padding-top:30px;border-top:0}
 @media(max-width:760px){.eu-pano{min-height:250px}}
 /* Erőművek működés közben: ugyanaz a végigvezetett rajz, mint a technológia oldalon (gftour.js) */
 .eu-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.eu-kinds .ex-chip{margin:0;min-height:40px}
-.eu-plant{min-height:560px}.eu-plant .hint{margin:0}.eu-more{margin:10px 0 0;font-size:15px}.eu-more a{display:inline-block;padding:8px 0;color:var(--link)}
+.eu-plant{min-height:560px}.eu-plant .hint{margin:0}.eu-more{margin:10px 0 0;font-size:15px}.eu-more a{display:inline-block;margin-right:22px;padding:8px 0;color:var(--link)}
 @media(max-width:820px){.eu-plant{min-height:880px}}

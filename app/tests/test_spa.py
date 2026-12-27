@@ -98,7 +98,7 @@ def main():
             ids = pg.evaluate("[...document.querySelectorAll('main > section[id]')].map(s=>s.id)")
             check(ids == secs, "%s: a szakaszok a megadott sorrendben %s" % (name, ids))
             nav = pg.evaluate("[...document.querySelectorAll('#pgNav a')].map(a=>a.getAttribute('href').slice(1))")
-            check(nav == ([] if len(secs) == 1 or name in NO_NAV else secs), "%s: az ugrósor pontosan a szakaszokra mutat %s" % (name, nav))
+            check(nav == ([] if len(secs) == 1 or name in NO_NAV else secs + (["pvRun", "pvElec"] if name == "eromuvek.html" else [])), "%s: az ugrósor pontosan a szakaszokra mutat (az Erőműveknél a két rajzra is) %s" % (name, nav))
             links = pg.evaluate("[...document.querySelectorAll('header nav.mainnav a')].map(a=>a.getAttribute('href').split('?')[0])")
             check(sorted(links) == sorted(PAGES) and links == (menu or links), "%s: a menü a kilenc oldalra mutat, mindenhol ugyanabban a sorrendben" % name)
             menu = links
