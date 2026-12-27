@@ -855,3 +855,7 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - A követő számolt határa (2-szeres hálózat) egybeesik a szabvány „nagyon gyenge” határával; ezt teszt őrzi.
 - Az uniós szabályról csak annyit ír a lap, hogy 2026 nyarán tervezet volt.
 - A katalógusban 33 technológia van; a koncepció E28-as listája ezzel elfogyott.
+**Közös hiba és javítás (minden vezetett rajzra):** a lapátok forgás közben élükre fordulnak, vagyis a nagyításuk átmegy a nullán. Állandó vonalvastagsággal
+(`vector-effect: non-scaling-stroke`) a böngésző ilyenkor végtelen nagy területtel számol. Az SMR rajzán a hatodik lapát épp élén állva indult, ezért az első kattintás
+10–30 másodpercre megakadt. A forgó elemek vonala most a kamerához igazított, rendes vastagságot kap; ugyanaz a kattintás 0,0 másodperc. A `browser_gftour.py` minden
+rajznál ellenőrzi, hogy forgó elemen ne maradjon ilyen vonal.
