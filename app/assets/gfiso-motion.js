@@ -165,6 +165,7 @@
       phs:["A víz és az energia iránya a választott üzemmód szerint; nem mért teljesítmény vagy vízállás.","Direction of water and energy for the selected mode; not measured power or water level."],
       caes:["A levegő és az energia iránya a választott üzemmód szerint; nem mért teljesítmény vagy nyomás.","Direction of air and energy for the selected mode; not measured power or pressure."],
       h2:["A víz útja az elektrolizálóba, az oxigéné a kéménybe, a hidrogéné a sűrítőn át a kavernába és onnan a turbináig, végül a villamos energiáé a hálózatig. Nem mért áramlás.","The path of water into the electrolyser, of oxygen to its vent, of hydrogen through the compressor into the cavern and on to the turbine, and of the electricity to the grid. Not a measured flow."],
+      syn:["A szinkrongép és a lendkerék forgása, és a teljesítmény útja a gyűjtősín, a transzformátorok és a két készülék között. Nem mért áramlás.","The rotation of the synchronous machine and the flywheel, and the path of power between the busbar, the transformers and the two devices. Not a measured flow."],
       battery:["Választható példa töltésre vagy kisütésre; nem mért teljesítmény vagy töltöttség.","Selectable charging or discharging example; not measured power or state of charge."]
     };
     if(explanations[options.tech]){
