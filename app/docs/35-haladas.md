@@ -71,7 +71,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E34 A szén-, gázturbina-, geotermikus és biomassza-rajz angolul | kész, a gyűjtőágban | [139](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/139) |
 | E35 Villamos egyvonalas rajz minden erőműnél, gombnyomás nélkül | kész, a gyűjtőágban | [140](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/140) |
 | E36 Gomb a működési és a villamos rajzokhoz az oldal tetején | kész, a gyűjtőágban | [141](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/141) |
-| E37 Országok menü: legördülő országlista | kész, a gyűjtőágban | PRLINK37 |
+| E37 Országok menü: legördülő országlista | kész, a gyűjtőágban | [142](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/142) |
 
 ## Visszaállás
 
