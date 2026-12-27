@@ -1,5 +1,7 @@
 # GridFlow Analytics v3 – előrehaladás
 
+> **Lezárt napló (2026-12-27).** A bejegyzések az akkori állapotot rögzítik; nem tennivalók. A mostani állapot: [app/docs/35-haladas.md](app/docs/35-haladas.md).
+
 > **2026-12-24 · Tulajdonosi döntés:** a GridFlow v2 különálló, kikapcsolt projekt; a v3 semmit nem olvas belőle és nem függ tőle (a v2-t érintő workflow-k kivezetve, `app/tests/test_no_v2.py` őrzi). Az alábbi bejegyzések az akkori állapotot rögzítik, a bennük szereplő v2-hivatkozások csak történeti jegyzetek.
 
 2026. december 25. (éjszakai program) · külön ágak, mainbe nem olvasztva

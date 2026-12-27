@@ -367,9 +367,10 @@
     }
 
     // ---- idősor-diagram (a kiválasztott ország töltöttsége) és kurzor
-    var CW = 640, CH = 118, PL = 6, PR = 6, PT = 10, PB = 20, NS = "http://www.w3.org/2000/svg", chartHost = $("#gzChart"), ccur = null;
+    var CW0 = 640, CW = CW0, CH = 118, PL = 6, PR = 6, PT = 10, PB = 20, NS = "http://www.w3.org/2000/svg", chartHost = $("#gzChart"), ccur = null;
     function xOf(i, n) { return PL + (CW - PL - PR) * i / Math.max(1, n - 1); }
     function chart() {
+      CW = Math.min(CW0, chartHost.clientWidth || CW0);          // keskeny kijelzőn a felirat nem zsugorodik a rajzzal
       var dd = days(), n = dd.length, vals, lbl, lo = 0, hi = 100, unit = "%";
       if (st.tab === "storage") { var s = A.series[st.sel]; vals = s ? s.full : []; lbl = (country(st.sel)) + tr(" – tároló töltöttsége", " – storage fullness"); }
       else if (st.tab === "flows" || st.tab === "pipes") {
@@ -404,7 +405,12 @@
       });
       closeArea();
       var s2 = '<svg viewBox="0 0 ' + CW + " " + CH + '" class="wxc" role="img" aria-label="' + esc(lbl) + '">';
-      for (var i = 1; i < n; i++) if (dd[i].slice(0, 4) !== dd[i - 1].slice(0, 4)) s2 += '<line class="day" x1="' + xOf(i, n).toFixed(1) + '" x2="' + xOf(i, n).toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/><text class="dl" x="' + (xOf(i, n) + 4).toFixed(1) + '" y="' + (CH - 6) + '">' + dd[i].slice(0, 4) + "</text>";
+      var free = PL + 38;                                        // az évszám csak ott, ahol az előző mellett elfér
+      for (var i = 1; i < n; i++) if (dd[i].slice(0, 4) !== dd[i - 1].slice(0, 4)) {
+        var x = xOf(i, n), fits = x + 4 >= free && x + 32 <= CW;
+        s2 += '<line class="day" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/>' + (fits ? '<text class="dl" x="' + (x + 4).toFixed(1) + '" y="' + (CH - 6) + '">' + dd[i].slice(0, 4) + "</text>" : "");
+        if (fits) free = x + 40;
+      }
       s2 += '<text class="dl" x="' + (PL + 2) + '" y="' + (CH - 6) + '">' + dd[0].slice(0, 4) + "</text>";
       s2 += '<path class="area" d="' + area + '"/><path class="pt" d="' + d0 + '"/>';
       s2 += '<text class="yl" x="' + (CW - PR) + '" y="' + (PT + 8) + '" text-anchor="end">' + f(hi, hi < 10 ? 1 : 0) + " " + unit + '</text><text class="yl" x="' + (CW - PR) + '" y="' + (CH - PB - 2) + '" text-anchor="end">0</text>';
@@ -415,6 +421,7 @@
       if (!ccur) return; var n = chartHost._n, i = st.i, x = xOf(i, n), v = chartHost._v[i]; ccur.querySelector("line").setAttribute("x1", x.toFixed(1)); ccur.querySelector("line").setAttribute("x2", x.toFixed(1));
       var c = ccur.querySelector(".c2"); c.style.display = num(v) ? "" : "none"; if (num(v)) { c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", chartHost._y(v).toFixed(1)); }
     }
+    if (window.ResizeObserver) new ResizeObserver(function () { if (ccur && chartHost.clientWidth && Math.min(CW0, chartHost.clientWidth) !== CW) chart(); }).observe(chartHost);
     var dragging = false;
     function scrub(e) { var r = chartHost.getBoundingClientRect(), u = (e.clientX - r.left) / r.width * CW, n = chartHost._n; setIdx(Math.round((u - PL) / (CW - PL - PR) * (n - 1))); }
     chartHost.addEventListener("pointerdown", function (e) { dragging = true; chartHost.setPointerCapture && chartHost.setPointerCapture(e.pointerId); stopPlay(); scrub(e); });

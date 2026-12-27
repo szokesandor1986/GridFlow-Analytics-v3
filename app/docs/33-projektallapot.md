@@ -138,6 +138,7 @@ MAVIR-engedély írásos példányát meg kell őrizni, a HUPX-nél a REMIT-fel�
 ### 6.7 Elavult dokumentáció
 `app/AGENTS.md` „Current implementation”, „Tests” és „Next work packages” része, a menüsorrend leírása,
 `app/README.md`, `app/HANDOFF-PARALLEL.md`, a `PROGRESS.md` régi bejegyzései.
+**Javítva** az E31 csomagban (2026-12-27): az érintett részek frissültek, a régi naplók elejére lezáró megjegyzés került.
 
 ## 7. A tulajdonos teendői és döntései
 

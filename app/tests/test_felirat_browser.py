@@ -50,7 +50,7 @@ def check(browser, tech, width, lang, motion):
         page.wait_for_timeout(1500 if motion else 160)
         r = page.evaluate(LABELS, host)
         seen.append(r["n"])
-        if small and r["n"] and r["min"] < 9.9:
+        if small and r["n"] and r["min"] < 10.9:
             bad.append("%s: %.1f px-es felirat" % (what, r["min"]))
         if small and (r["hit"] or r["out"]):
             bad.append("%s: összeér %s, kilóg %s" % (what, r["hit"][:3], r["out"][:3]))

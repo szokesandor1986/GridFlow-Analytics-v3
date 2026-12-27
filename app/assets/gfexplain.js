@@ -41,11 +41,16 @@
   var UID = 0;
   function reduced() { try { return !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } }
 
-  // spec: {id, title, lead, variants:[{id,label}], variant, steps(variant)->[{t,x}], scene(variant)->SVG belső szöveg, viewBox, alt,
+  // spec: {id, title, lead, variants:[{id,label}], variant, steps(variant)->[{t,x}], scene(variant)->SVG belső szöveg, viewBox, phone, alt,
   //        live()->HTML vagy "", note, interval(ms)}
   X.mount = function (host, spec) {
     var uid = "ex" + (++UID), variant = spec.variant || (spec.variants && spec.variants[0] && spec.variants[0].id) || "", step = 1, playing = !reduced(), timer = null, steps = [], inView = true;
-    var vb = spec.viewBox || "0 0 640 400";
+    // keskeny kijelzőre külön elrendezés is megadható (spec.phone = {viewBox, scene}): a széles rajz betűi ott olvashatatlanul aprók lennének
+    var narrow = spec.phone && root.matchMedia ? root.matchMedia("(max-width:900px)") : null;
+    function fig() {
+      var ph = narrow && narrow.matches;
+      return '<svg class="ex-svg' + (ph ? " ex-phone" : "") + '" viewBox="' + (ph ? spec.phone.viewBox : spec.viewBox || "0 0 640 400") + '" role="img" aria-label="' + esc(spec.alt || spec.title) + '" preserveAspectRatio="xMidYMid meet">' + (ph ? spec.phone : spec).scene(variant) + "</svg>";
+    }
 
     function build() {
       steps = spec.steps(variant);
@@ -59,7 +64,7 @@
       h += '<div class="ex-body"><div class="ex-text"><p class="ex-count" aria-hidden="true"></p><h4 class="ex-st"></h4><p class="ex-sx"></p>';
       h += '<div class="ex-ctl"><button type="button" class="ex-btn ex-prev" aria-label="Előző lépés">‹</button><button type="button" class="ex-btn ex-play" aria-pressed="false"></button><button type="button" class="ex-btn ex-next" aria-label="Következő lépés">›</button></div>';
       h += '<div class="ex-dots" role="group" aria-label="Lépések">' + steps.map(function (s, i) { return '<button type="button" class="ex-dot" data-i="' + (i + 1) + '" aria-label="' + (i + 1) + ". lépés: " + esc(s.t) + '"></button>'; }).join("") + "</div></div>";
-      h += '<div class="ex-fig"><svg class="ex-svg" viewBox="' + vb + '" role="img" aria-label="' + esc(spec.alt || spec.title) + '" preserveAspectRatio="xMidYMid meet">' + spec.scene(variant) + "</svg></div></div>";
+      h += '<div class="ex-fig">' + fig() + "</div></div>";
       h += '<div class="ex-live"></div>';
       if (spec.note) h += '<p class="ex-note">' + spec.note + "</p>";
       h += "</section>";
@@ -107,6 +112,7 @@
     }
 
     build(); bind(); live(); show(); go();
+    if (narrow && narrow.addEventListener) narrow.addEventListener("change", function () { var r = root_(); if (r) { r.querySelector(".ex-fig").innerHTML = fig(); show(); } });
     if (root.IntersectionObserver) {
       new root.IntersectionObserver(function (es) { inView = es[0].isIntersecting; go(); }, { threshold: 0.15 }).observe(host);
     }

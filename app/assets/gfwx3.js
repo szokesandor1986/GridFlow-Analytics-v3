@@ -191,10 +191,11 @@
     $("#wxRange").addEventListener("input", function () { setTime(+this.value); });
 
     // ---- idősor-diagram: országos átlag + a kiválasztott hely; az idő itt is állítható
-    var CW = 640, CH = 118, PL = 6, PR = 6, PT = 10, PB = 20, NS = "http://www.w3.org/2000/svg";
+    var CW0 = 640, CW = CW0, CH = 118, PL = 6, PR = 6, PT = 10, PB = 20, NS = "http://www.w3.org/2000/svg";
     var chartHost = $("#wxChart"), ccur = null;
     function xOf(i) { return PL + (CW - PL - PR) * i / Math.max(1, G.nt - 1); }
     function chart() {
+      CW = Math.min(CW0, chartHost.clientWidth || CW0);          // keskeny kijelzőn a felirat nem zsugorodik a rajzzal
       var key = SERIES[st.layer], nat = S[key], name = st.layer === "wind_speed_10m" ? "wind_speed_10m" : st.layer, pt = F.series(G, name, st.pick.lat, st.pick.lon);
       var all = nat.concat(pt).filter(num), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
       if (st.layer === "precipitation" || st.layer === "shortwave_radiation") lo = 0; if (st.layer === "cloud_cover") { lo = 0; hi = 100; } if (hi - lo < 1e-6) hi = lo + 1;
@@ -202,8 +203,13 @@
       function yOf(v) { return PT + (CH - PT - PB) * (1 - (v - lo) / (hi - lo)); }
       function path(a) { var d = "", pen = false; a.forEach(function (v, i) { if (!num(v)) { pen = false; return; } d += (pen ? "L" : "M") + xOf(i).toFixed(1) + " " + yOf(v).toFixed(1); pen = true; }); return d; }
       var L = F.LAYERS[st.layer], nm = X.midnights(G), s = '<svg viewBox="0 0 ' + CW + ' ' + CH + '" class="wxc" role="img" aria-label="' + esc(layerLabel(st.layer)) + tr(" – országos átlag és a kiválasztott hely", " – national average and selected location") + '">';
-      nm.forEach(function (m) { s += '<line class="day" x1="' + xOf(m.i).toFixed(1) + '" x2="' + xOf(m.i).toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/><text class="dl" x="' + (xOf(m.i) + 4).toFixed(1) + '" y="' + (CH - 6) + '">' + esc(m.label) + '</text>'; });
-      s += '<text class="dl" x="' + (PL + 2) + '" y="' + (CH - 6) + '">' + esc(X.firstDay(G)) + '</text>';
+      // a nap neve csak ott, ahol a következő vonalig, illetve a rajz széléig elfér
+      function day(t, x, end) { if (x + t.length * 6.6 <= end) s += '<text class="dl" x="' + x.toFixed(1) + '" y="' + (CH - 6) + '">' + esc(t) + '</text>'; }
+      nm.forEach(function (m, i) {
+        var x = xOf(m.i); s += '<line class="day" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/>';
+        day(m.label, x + 4, nm[i + 1] ? xOf(nm[i + 1].i) + 2 : CW);
+      });
+      day(X.firstDay(G), PL + 2, nm.length ? xOf(nm[0].i) + 2 : CW);
       s += '<path class="area" d="' + path(nat) + "L" + xOf(G.nt - 1).toFixed(1) + " " + yOf(lo).toFixed(1) + "L" + xOf(0).toFixed(1) + " " + yOf(lo).toFixed(1) + 'Z"/><path class="nat" d="' + path(nat) + '"/><path class="pt" d="' + path(pt) + '"/>';
       s += '<text class="yl" x="' + (CW - PR) + '" y="' + (PT + 8) + '" text-anchor="end">' + f(hi, L.digits) + '</text><text class="yl" x="' + (CW - PR) + '" y="' + (CH - PB - 2) + '" text-anchor="end">' + f(lo, L.digits) + ' ' + esc(layerUnit(st.layer)) + '</text>';
       if (!demo && nowIdx > 0 && nowIdx < G.nt - 1) s += '<line class="now" x1="' + xOf(nowIdx).toFixed(1) + '" x2="' + xOf(nowIdx).toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/><text class="nl" x="' + (xOf(nowIdx) - 3).toFixed(1) + '" y="' + (PT + 8) + '" text-anchor="end">' + tr("most", "now") + '</text>';
@@ -218,6 +224,7 @@
       c1.style.display = num(a) ? "" : "none"; c2.style.display = num(b) ? "" : "none";
       if (num(a)) { c1.setAttribute("cx", x.toFixed(1)); c1.setAttribute("cy", y(a).toFixed(1)); } if (num(b)) { c2.setAttribute("cx", x.toFixed(1)); c2.setAttribute("cy", y(b).toFixed(1)); }
     }
+    if (window.ResizeObserver) new ResizeObserver(function () { if (ccur && chartHost.clientWidth && Math.min(CW0, chartHost.clientWidth) !== CW) chart(); }).observe(chartHost);
     function scrub(e) { var r = chartHost.getBoundingClientRect(), u = (e.clientX - r.left) / r.width * CW; setTime(Math.round((u - PL) / (CW - PL - PR) * (G.nt - 1))); }
     var dragging = false;
     chartHost.addEventListener("pointerdown", function (e) { dragging = true; chartHost.setPointerCapture && chartHost.setPointerCapture(e.pointerId); stopPlay(); scrub(e); });

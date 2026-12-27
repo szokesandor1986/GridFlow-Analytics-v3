@@ -8,21 +8,23 @@ Ez a repó (javasolt név: `GridFlow-Analytics-v2`) a korábbi két oldalcsalád
 
 ## Az oldal szerkezete (E02, többoldalas váz)
 
-Kilenc rövid főoldal van. A döntések a [34-es dokumentumban](docs/34-europai-koncepcio.md), a haladás a [35-ösben](docs/35-haladas.md).
+Tizenegy rövid főoldal van, mindegyik angolul is (`en/`). A döntések a [34-es dokumentumban](docs/34-europai-koncepcio.md), a haladás a [35-ösben](docs/35-haladas.md).
 
 | Oldal | Fájl | Szakaszok |
 |---|---|---|
-| Európa | `index.html` | ártérkép, oldalkártyák |
-| Országok | `orszagok.html` | összehasonlító táblázat, országlapok |
+| Európa | `index.html` | élő Európa-térkép rétegváltóval, keresés, fő számok |
+| Európa › Európa egy napja | `egynap.html` | 24 óra két térképen, közös órával |
+| Országok | `orszagok.html` | összehasonlító táblázat, országlapok egy közös sablonból |
 | Országok › Magyarország | `magyarorszag.html` | most, hálózat, időjárás és aszály, földgáz |
-| Erőművek | `eromuvek.html` | erőműtérkép, termelés, működési sémák |
+| Erőművek | `eromuvek.html` | európai erőműtérkép szűrővel, technológiai katalógus |
+| Erőművek › egy technológia | `technologia.html?t=…` | mozgó rajz, jellemző számok, végigvezetett animáció, térkép, termelés |
 | Piac és hálózat | `piac.html` | magyar piac, európai piac |
 | Piac és hálózat › Stabilitás | `stabilitas.html` | forgó tömeg, kiegyenlítő energia |
-| Elemzések | `elemzesek.html` | elemzések, rugalmasság |
+| Elemzések | `elemzesek.html` | kérdések Európáról, magyar elemzések, rugalmasság |
 | Tudásbázis | `tudasbazis.html` | technológiák, magyarázatok |
-| Adatok | `adatok.html` | adattár, módszertan, rólunk |
+| Adatok | `adatok.html` | lefedettség, adattár, módszertan, rólunk |
 
-- **A kilenc oldalt nem kézzel írjuk.** A sablon és a tartalom az `app/scripts/pages/` mappában van, a menü, a címek és az átirányítások listája a
+- **Az oldalakat nem kézzel írjuk.** A sablon és a tartalom az `app/scripts/pages/` mappában van, a menü, a címek és az átirányítások listája a
   `scripts/build_pages.py`-ban. Módosítás után: `python scripts/build_pages.py`. A `--check` kapcsoló jelzi, ha a kész oldal elavult (a teszt is ezt nézi).
   Ugyanez készíti az angol lapokat az `en/` mappába; új álló szöveg fordítása a szótárba (`assets/gfi18n.js`) vagy a
   `scripts/pages/en.json`-ba kerül, hiányzó fordításnál az építés megáll. Az `en/` lapjait kézzel nem szerkesztjük.
@@ -124,6 +126,9 @@ Amíg a `hist/` nincs meg, a Historikus adatok és a Nemzetközi összehasonlít
 **Méret és futásidő.** A `hist/` tár becsült mérete 70–100 MB; a 20 percenkénti közzététel ezt minden futásnál feltölti, ezért a futás hosszabb lehet. Ha ez gond, a közzététel ritkítható (az `update.yml` `cron` sora), vagy a tár külön tárhelyre tehető (lásd a döntési pontokat a `docs/02-adatarchitektura.md`-ben).
 
 ## Tesztek
+
+A teljes lista a `tests/suite.txt`; ez az egyetlen forrás. Futtatás: `bash scripts/run_tests.sh`, utána `bash scripts/run_tests.sh --browser`.
+A pull requesteken a `v3-review-tests.yml` futtatja ugyanezt. Az alábbi felsorolás régebbi, és csak a korábbi modulok tesztjeit magyarázza.
 
 ```
 python -I tests/test_site.py        # oldalszerkezet, hivatkozások, menü, noscript tartalék, szóhasználat (böngésző nélkül)

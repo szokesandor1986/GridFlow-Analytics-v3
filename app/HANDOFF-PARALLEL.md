@@ -1,5 +1,7 @@
 # GridFlow v3 – parallel development handoff
 
+> **Closed (2026-12-27).** This is a record of December 2026. The branch was merged long ago, and nothing below is a task any more. Current state: [docs/35-haladas.md](docs/35-haladas.md); rules: [AGENTS.md](AGENTS.md).
+
 Branch: `development/gridflow-parallel`, based on `3e26e9fd1c4c935281d1879dd9372cf7eac51b65` of `development/gridflow-visual`.
 
 ## Completed (committed, integration not yet verified)
