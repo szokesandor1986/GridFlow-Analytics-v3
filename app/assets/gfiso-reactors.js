@@ -71,10 +71,10 @@
     let s=g("6",prism(158,-262,0,34,52,44,["#d5d8d0","#8d948e","#abb1ab"]))+g("4",floor(111)+wall(105,6,116)+wall(92,4,106,"#dfe2dc","#abb2ac"));
     const items=[];
     sg.forEach((p,i)=>{const q=pu[i],a=Math.atan2(p[1]-CY,p[0]-CX),b=Math.atan2(q[1]-CY,q[0]-CX),hot=[at(13,a,38),[p[0],p[1],24]],cold=[[p[0],p[1],20],[q[0],q[1],20],at(13,b,32)];
-      items.push([near(p),g("2",path3(hot,"#6d3a22",5)+path3(hot,HOT,3.4)+path3(cold,"#2f5668",5)+path3(cold,COLD,3.4)+(on?F(hot,"hot")+F(cold,"water"):"")+sgen(p[0],p[1],16))]);items.push([near(q)+.1,g("2",can(q[0],q[1],14))]);});
-    const pr=at(64,FI+Math.PI*.89,0);items.push([near(pr),g("3",path3([[pr[0],pr[1],32],at(13,FI+Math.PI*.7,38)],HOT,2)+cyl("z",28,72,pr[0],pr[1],6.4,6.4,U(G.m))+bands("z",[40,56],pr[0],pr[1],6.7)+cyl("z",72,77,pr[0],pr[1],6.4,2.6,U(G.m)))]);
+      items.push([near(p),()=>g("2",path3(hot,"#6d3a22",5)+path3(hot,HOT,3.4)+path3(cold,"#2f5668",5)+path3(cold,COLD,3.4)+(on?F(hot,"hot")+F(cold,"water"):"")+sgen(p[0],p[1],16))]);items.push([near(q)+.1,()=>g("2",can(q[0],q[1],14))]);});
+    const pr=at(64,FI+Math.PI*.89,0);items.push([near(pr),()=>g("3",path3([[pr[0],pr[1],32],at(13,FI+Math.PI*.7,38)],HOT,2)+cyl("z",28,72,pr[0],pr[1],6.4,6.4,U(G.m))+bands("z",[40,56],pr[0],pr[1],6.7)+cyl("z",72,77,pr[0],pr[1],6.4,2.6,U(G.m)))]);
     let v=vessel(14,20,48,flat(-11.4,11.4,14,48,"#5f9db8")+coreAt(8,20,42,5));for(const u of [-6,0,6])v+=line([S(u,56),S(u,42)],"#d9e2e6",1.4)+cyl("z",56,80,CX+u*UX,CY+u*UY,1.7,1.7,U(G.w));
-    items.push([near([CX,CY]),g("1",v)]);items.sort((a,b)=>a[0]-b[0]).forEach(x=>{s+=x[1];});
+    items.push([near([CX,CY]),()=>g("1",v)]);items.sort((a,b)=>a[0]-b[0]).forEach(x=>{s+=x[1]();});
     // olvadékcsapda: a reaktor alól csatorna vezet a lapos, vízzel hűtött térbe
     const T=(u,v,z)=>P(CX+u*UX+v*Math.cos(FI),CY+u*UY+v*Math.sin(FI),z);
     s+=g("5",poly([T(-6,18,1),T(6,18,1),T(6,42,1),T(-6,42,1)],"#4b5a61","#35444b",.8)+poly([T(-34,40,1),T(34,40,1),T(34,72,1),T(-34,72,1)],"#4b5a61","#35444b",.9)+poly([T(-31,43,1),T(31,43,1),T(31,69,1),T(-31,69,1)],"#7c8d94","#35444b",.6)+[-24,-16,-8,0,8,16,24].map(u=>line([T(u,46,1.2),T(u,67,1.2)],ORANGE,1.5,"4 4")).join("")+line([T(0,19,1.2),T(0,42,1.2)],ORANGE,1.8,"4 4"));

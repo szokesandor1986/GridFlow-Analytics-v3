@@ -46,6 +46,7 @@ for (const [name, M, count, huName, enName] of scenes) {
   const svg = M.scene();
   ok(!/NaN|undefined|Infinity/.test(svg), name + ": a rajzban nincs érvénytelen koordináta");
   ok(ids.every(id => svg.includes('data-iso-part="' + id + '"')), name + ": minden elemhez tartozik kattintható csoport");
+  { const first = {}; for (const m of svg.matchAll(/<g data-iso-part="(\w+)"( role="button")?/g)) if (!(m[1] in first)) first[m[1]] = !!m[2]; ok(ids.every(id => first[id]), name + ": minden elem legelső darabja a billentyűzettel elérhető gomb"); }
   ok(ids.every(id => svg.includes(">" + id + "</text>")), name + ": minden elemnek van sorszámjelzője");
   ok((svg.match(/tabindex="0"/g) || []).length === count, name + ": elemenként pontosan egy billentyűzettel elérhető csoport");
   ok((svg.match(/role="button"/g) || []).length === count, name + ": elemenként egy gomb szerepű csoport");
