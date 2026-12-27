@@ -4,7 +4,7 @@
 main.spa .em .sec-head,main.spa .tc .sec-head{margin-bottom:12px;max-width:none}
 
 /* villamos rajzok típusonként, a térkép alatt */
-.em-el{margin-top:22px}.em-el h3{margin:0;font-size:19px}#emElec{margin-top:16px}
+#eromuterkep .eu-under p{max-width:none}.em-el{margin-top:18px}.em-el h3{margin:0;font-size:19px}#emElec{margin-top:16px}
 .em-toel{display:block;padding:10px 14px;border:1px solid var(--ink2);border-radius:8px;text-align:center;font-weight:600;text-decoration:none}.em-side .em-toel{color:var(--ink)}
 @media(max-width:600px){#emElT{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:44px}#emElT .ex-chip{min-height:44px}}
 

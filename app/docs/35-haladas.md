@@ -72,6 +72,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E35 Villamos egyvonalas rajz minden erőműnél, gombnyomás nélkül | kész, a gyűjtőágban | [140](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/140) |
 | E36 Gomb a működési és a villamos rajzokhoz az oldal tetején | kész, a gyűjtőágban | [141](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/141) |
 | E37 Országok menü: legördülő országlista | kész, a gyűjtőágban | [142](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/142) |
+| E38 Villamos rajz minden európai erőműhöz | kész, a gyűjtőágban | PRLINK38 |
 
 ## Visszaállás
 
@@ -928,3 +929,17 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Adathiány:** a jelzés az elmúlt 48 óra közölt adataiból készül (`countries.json`, `europe.json`): „nincs adat”, illetve „nincs ár”, „nincs fogyasztás”, „nincs termelés”. A fájlok csak a lista első nyitásakor töltődnek be.
 - **Oldal nélküli országok:** Belarusz, Izland, Málta és Törökország nem közöl adatot, ezért nem hivatkozás, hanem „nincs adat” jelzésű sor. Grúzia nincs a listán: közöl adatot, de az európai térképen kívül esik, és nincs országoldala.
 - **Teszt:** `test_oldalak.js` (a lista egyezik a térkép országaival; az állapot számítása), `test_oldalak_browser.py` (kattintás, betűrend, jelzések, Escape, országváltás).
+
+### E38 – Villamos rajz minden európai erőműhöz (2026-12-27)
+
+**Ok:** tulajdonosi kérés: az erőművek fejezetben legyen villamos sémarajz az összes erőműhöz; ahol a kapcsolást nem ismerjük, lehet azonos rajz.
+
+- **Európai térkép:** az Erőművek oldalon a térkép alatt új doboz mutatja a villamos egyvonalas rajzot. Egy erőmű kiválasztásakor az ő rajza jelenik meg, a nevével és a teljesítményével; a típusgombokkal erőmű nélkül is megnyitható. Az oldalsávban „Villamos rajz ↓” gomb visz oda, az ugrósor „Villamos rajzok” pontja is ide mutat.
+- **Hány rajz van:** az erőműlista 20 típusához 21 különböző rajz tartozik. A VVER-440-es atomerőművek (Paks, Mochovce, Bohunice, Dukovany, Loviisa) saját rajzot kapnak, a Kelenföldi Erőmű szintén. Az „egyéb” típushoz nincs rajz, mert nem tudjuk, milyen berendezés; ezt a doboz kiírja.
+- **Korlát:** az erőművek tényleges kapcsolását nem ismerjük. Minden rajz alatt ott áll, hogy típus szerinti, elvi rajz, ezért az azonos típusú erőműveknél ugyanaz látszik.
+- **Új rajzok (`assets/gfplant-el.js`):** nyomottvizes atomerőmű, olaj, hulladék, naphő, sűrített levegős tároló, tározós vízerőmű, árapály, szivattyús tározó, tengeri szél (exportkábel, meddőkompenzálás).
+- **Technológia oldal:** a kiválasztott típusnál „Villamos egyvonalas rajz →” hivatkozás a típus legnagyobb erőművének rajzára; az új `?e=` paraméter közvetlenül egy erőművet nyit meg.
+- **Mozgás:** a leállított vagy még nem termelő erőmű rajza áll.
+- **Angol:** 151 új szöveg; a kulcsellenőrzés a „pl.” rövidítést is magyarnak veszi.
+- **Hossz:** az oldal 5,9 képernyő a CI betűivel (határ: 6).
+- **Teszt:** `test_gfplant_el.js` (21 rajz, minden típus kap rajzot), `test_eromuvek_browser.py` új része (kiválasztás, típusgombok, hivatkozások, telefon, leállított erőmű).

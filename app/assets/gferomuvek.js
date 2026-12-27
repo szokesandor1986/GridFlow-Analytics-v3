@@ -93,9 +93,11 @@
     const circuit = (p) => (p && root.GFPlantScenes && root.GFPlantScenes.electricFor ? root.GFPlantScenes.electricFor(p.t, p.n, p.id) : null);
     // típusválasztó a villamos rajzokhoz: a típus legnagyobb működő erőműve nyílik ki (ha nincs ilyen, a legnagyobb)
     const biggest = (ty) => { const v = L.filter((p) => p.t === ty).sort((a, b) => b.mw - a.mw); return v.find((p) => !p.s) || v[0] || null; };
+    const SHORT = { nuclear: ["Atom", "Nuclear"], lignite: ["Lignit", "Lignite"], hard_coal: ["Kőszén", "Hard coal"], oil_shale: ["Olajpala", "Oil shale"], ccgt: ["Kombinált ciklus", "Combined cycle"], gas: ["Gázturbina", "Gas turbine"], oil: ["Olaj", "Oil"], hydro_ror: ["Folyami víz", "Run-of-river"], hydro_res: ["Tározós víz", "Reservoir hydro"], phs: ["Szivattyús tározó", "Pumped storage"],
+      tidal: ["Árapály", "Tidal"], wind_on: ["Szél", "Onshore wind"], wind_off: ["Tengeri szél", "Offshore wind"], solar: ["Napelem", "Solar PV"], csp: ["Naphő", "Solar thermal"], bio: ["Biomassza", "Biomass"], waste: ["Hulladék", "Waste"], geo: ["Geotermikus", "Geothermal"], battery: ["Akkumulátor", "Battery"], caes: ["Sűrített levegő", "Compressed air"] };
     function circuits() {
       const box = $("emElT"), KEYS = Object.keys((root.GFPlantScenes || {}).EL_TYPES || {}); box.setAttribute("aria-label", t("Erőműtípus a villamos rajzhoz", "Power plant type for the electrical diagram"));
-      box.innerHTML = L ? KEYS.map((k) => [k, biggest(k)]).filter((x) => x[1]).map((x) => '<button type="button" class="ex-chip" data-el="' + x[0] + '" aria-pressed="' + (!!sel && sel.t === x[0]) + '">' + esc(two(x[1].type)) + "</button>").join("") : "";
+      box.innerHTML = L ? KEYS.map((k) => [k, biggest(k)]).filter((x) => x[1]).map((x) => '<button type="button" class="ex-chip" data-el="' + x[0] + '" aria-pressed="' + (!!sel && sel.t === x[0]) + '">' + esc(two(SHORT[x[0]] || x[1].type)) + "</button>").join("") : "";
     }
     function openCircuit(ty) { const p = biggest(ty); if (!p) return; f.t = null; f.g = null; f.c = ""; f.min = 0; f.q = ""; form(); apply(); select(p, true); }
     // az oldal „Villamos rajzok” gombja és a kívülről jövő hivatkozás: ha még nincs kijelölt erőmű, egy nagy atomerőmű rajza nyílik ki
