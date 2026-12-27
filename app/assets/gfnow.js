@@ -329,7 +329,7 @@
       '<header class="panel dash-top" data-wait><div class="dt-title"><h1>A magyar villamosenergia-rendszer állapota</h1><p class="now-lead">A nyilvános adatok legutóbbi közölt órája: mennyit fogyasztunk, ki termel, és merre áramlik a villamos energia a határokon.</p></div>' +
       '<div class="dt-freq" id="dtFreq" aria-live="off"></div><div class="dt-time"><p class="now-when" id="nowWhen"></p></div>' +
       '<dl class="now-nums dash-kpis" id="nowNums"><div><dt>Adatok betöltése…</dt><dd class="nd">–</dd></div></dl>' +
-      '</header>' +
+      '<div class="dt-pano" id="dtPano"></div></header>' +
       '<div class="watch panel" id="nowWatch" data-state="pending" aria-live="polite"><h2>Figyelő</h2><p>A rendkívüli jelenségek ellenőrzése…</p></div>' +
       '<p class="data-note" id="nowDataNote" role="status" data-i18n-ignore hidden></p>' +
       '<section class="panel rz-wrap" id="rzHost" aria-labelledby="rzTitle"></section>' +
@@ -338,7 +338,7 @@
       '<div role="tabpanel" id="nowPMap">' +
       '<div class="panel now-map dash-map" id="nowMapBox"><div class="now-ctl" role="group" aria-label="Térképrétegek"><label><input type="checkbox" id="nlFlow" checked> Határáramlások</label><label><input type="checkbox" id="nlPlants" checked> Erőművek</label><label><input type="checkbox" id="nlGrid" checked> Átviteli hálózat</label><span class="now-ctl-h">Nagyítás: +/− gomb, dupla kattintás, Ctrl + görgő; EU gomb: Európa</span></div>' +
       '<div id="nowMap"></div><ul class="dash-chips" id="nowChips" aria-label="Határáramlások országonként" hidden></ul><div class="map-side"></div><div id="nowGridLg"></div><ul class="gm-legend" id="nowLegend" aria-label="Jelmagyarázat"></ul><p class="gm-key" id="nowKey"></p></div></div>' +
-      '<div role="tabpanel" id="nowPDay" hidden><section id="nowPulse" class="panel now-pulse" data-i18n-ignore hidden></section><section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section><p class="nodata now-none" data-en="There are not enough reported hours for this view.">Ehhez a nézethez most nincs elég közölt óra.</p><div class="panel dt-pano" id="dtPano"></div></div>' +
+      '<div role="tabpanel" id="nowPDay" hidden><section id="nowPulse" class="panel now-pulse" data-i18n-ignore hidden></section><section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section><p class="nodata now-none" data-en="There are not enough reported hours for this view.">Ehhez a nézethez most nincs elég közölt óra.</p></div>' +
       '<div role="tabpanel" id="nowPPrice" hidden><section id="nowPriceClock" class="panel" data-i18n-ignore hidden></section><p class="nodata now-none" data-en="Prices are not available right now.">Az árak most nem érhetők el.</p></div>' +
       '<details class="panel now-extra"><summary>További elemzések: rendszerállapot, összetevők, napi lefolyás</summary>' +
       '<details class="panel now-detail"><summary id="nowDetailTitle">Részletes rendszerállapot</summary><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></details>' +

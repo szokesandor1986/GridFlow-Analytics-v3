@@ -617,6 +617,15 @@
         t("A másnapi ár átlaga az elmúlt 24 órában, €/MWh.", "Average day-ahead price over the past 24 hours, €/MWh."));
       tech();
     }
+    // a magyar rendszer mozgó rajza: a gépek a legutóbbi közölt óra termeléséhez igazodva járnak (gfpano.js); csak akkor töltődik, ha közel van a képernyőhöz
+    let panoNear = false;
+    function pano() {
+      const h = $("euPano"); if (!h || !panoNear || !st.ready) return;
+      if (!root.GFPano || !root.GFSystem) { if (!pano.asked) { pano.asked = true; Promise.all(["gfsystem.js", "gfpano.js"].map(script)).then(pano, () => {}); } return; }
+      const m = st.E ? root.GFSystem.model({ E: st.E, nowMs: Date.now() }) : null;
+      root.GFPano.mount(h, m, { when: m ? new Date(m.ts).toLocaleString(en() ? "en-GB" : "hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "" });
+      if (root.GFQ && root.GFQ.pauseOffscreen) root.GFQ.pauseOffscreen(h);
+    }
     // a nap technológiája: a rajz szkriptjei csak akkor töltődnek, ha a kártya közel van a képernyőhöz
     const T0 = TECH[Math.floor(Date.now() / 864e5) % TECH.length]; let near = false;
     const script = (src) => new Promise((res, rej) => { const s = doc.createElement("script"); s.src = root.GF.at("assets/" + src); s.async = false; s.onload = res; s.onerror = rej; doc.head.append(s); });
@@ -631,19 +640,20 @@
     frame(); options(); fill(); under(); ctl(); cards();
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
-      st.m = model(a[0], a[1], a[2]); st.i = st.m.now; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards();
+      st.m = model(a[0], a[1], a[2]); st.i = st.m.now; st.E = a[2]; st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); pano();
       if (st.layer === "plants") plantsDraw();
       box.setAttribute("data-ready", "1");
     });
     get("frequency.json").then((F) => { st.F = F && F.minute && F.minute.mean ? F : null; if (st.m) numbers(); });
-    doc.addEventListener("gf-language", () => { options(); hour(); odd(); cards(); if (st.pin && !st.sel) unpin(); });
+    doc.addEventListener("gf-language", () => { options(); hour(); odd(); cards(); pano(); if (st.pin && !st.sel) unpin(); });
     doc.addEventListener("gf-theme", () => { fill(); labels(); under(); });
     let w = 0; const resize = () => { if (box.clientWidth === w) return; w = box.clientWidth; frame(); labels(); Object.keys(kept).forEach((k) => { kept[k].sig = ""; }); flowsDraw(); if (st.list) plantsDraw(); if (!st.sel) unpin(); };
     if (root.ResizeObserver) new ResizeObserver(resize).observe(box); else root.addEventListener("resize", resize);
     if (root.IntersectionObserver) {
       new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; box.classList.toggle("on", on); if (!on) stop(); }, { threshold: 0.05 }).observe(box);
       const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); near = true; tech(); } }, { rootMargin: "500px" }); io.observe($("euTech"));
-    } else { box.classList.add("on"); near = true; tech(); }
+      const ip = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ip.disconnect(); panoNear = true; pano(); } }, { rootMargin: "500px" }); ip.observe($("euPano"));
+    } else { box.classList.add("on"); near = true; tech(); panoNear = true; pano(); }
   }
   Object.assign(api, { mount, plants, FUEL });
   return api;

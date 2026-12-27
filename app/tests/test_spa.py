@@ -17,7 +17,7 @@ FAIL = []
 KNOWN_FAIL = []
 SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]   # a korábbi egyoldalas felület fejezetei
 # oldal -> szakaszai, sorrendben
-PAGES = {"index.html": ["europa-most", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "halozat", "idojaras", "gaz"],
+PAGES = {"index.html": ["europa-most", "magyar", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "halozat", "idojaras", "gaz"],
          "eromuvek.html": ["eromuterkep", "katalogus", "eromuvek"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["europai-kerdesek", "elemzesek"],
          "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["lefedettseg", "adattar", "modszertan"]}
 NO_NAV = ("index.html", "orszagok.html")     # rövid oldalak, ugrósor nélkül
@@ -114,10 +114,10 @@ def main():
         pg.wait_for_timeout(1500)
         check(pg.evaluate("document.querySelectorAll('#most h1').length") == 1 and "villamosenergia" in pg.evaluate("document.querySelector('#most h1').textContent"), "Most: egyetlen főcím")
         check(pg.evaluate("document.querySelectorAll('header #nowNums > .nk-day').length") == 7 and pg.evaluate("document.querySelectorAll('header #nowNums > .nk-price').length") == 1, "Most: hét napi összesítő kártya és az aktuális ár a fejlécpanelben (10/K)")
-        check(not pg.locator("#dtPano").is_visible(), "Most: az animált panoráma nem terheli a fejlécet (E11)")
+        pg.locator("header #dtPano svg").first.wait_for(state="visible")
+        check(pg.evaluate("document.querySelector('#dtPano').getAnimations({ subtree: true }).filter(a => a.playState === 'running').length") > 0, "Most: az animált panoráma a fejlécben van, és mozog (a tulajdonos kérése, E32)")
         pg.locator("#nowTDay").click()
-        pg.locator("#dtPano svg").first.wait_for(state="visible")
-        check(pg.locator("#nowMotion").is_visible(), "Most: az „Egy nap mozgásban” fülön a jelenet és az animált panoráma is látszik")
+        check(pg.locator("#nowMotion").is_visible(), "Most: az „Egy nap mozgásban” fülön a jelenet látszik")
         pg.locator("#nowTMap").click()
         check(pg.evaluate("document.querySelectorAll('#nowMap svg.gm-svg').length") == 1, "Most: egyetlen térkép")
         check(pg.evaluate("document.querySelectorAll('#nowMap .gm-flow').length") >= 5, "Most: a határáramlások nyilai rajzolva (%d)" % pg.evaluate("document.querySelectorAll('#nowMap .gm-flow').length"))

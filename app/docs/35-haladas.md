@@ -66,6 +66,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
 | E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | [136](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/136) |
+| E32 A magyar rendszer mozgó rajza újra látható | kész, a gyűjtőágban | PRLINK32 |
 
 ## Visszaállás
 
@@ -862,3 +863,13 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 rajznál ellenőrzi, hogy forgó elemen ne maradjon ilyen vonal.
 
 - Nyelvi teszt (`tests/lang_audit.py`): lassú gépen nem várta meg az egymásba ágyazott modulokat, ezért egyszer hibásan jelzett (az E28o ellenőrzésén). Most addig ismétli a betöltést, amíg új modul már nem jön.
+
+### E32 – A magyar rendszer mozgó rajza újra látható (2026-12-27)
+
+**Ok:** a tulajdonos jelezte, hogy a kezdőlapról eltűntek animációk, pedig a megállapodás szerint minden marad. Az élő panoráma (forgó szélkerekek, napelemek, gáz- és atomerőmű,
+távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle mögé került, a kezdőlapról pedig hiányzott.
+
+- **Kezdőlap:** új „Magyarország most” sáv a térkép alatt, ugyanazzal a rajzzal. A számai a már betöltött `engineer.json`-ból jönnek, új adatkérés nincs; a két modul csak a sáv közelében töltődik be.
+- **Magyarország oldal:** a panoráma visszakerült a fejlécbe, ahogy a régi kezdőlapon volt.
+- **Teszt:** a `test_fooldal_browser.py` és a `test_spa.py` ellenőrzi, hogy a rajz látszik és mozog. A `test_spa.py` korábbi elvárása (a panoráma ne legyen a fejlécben) a tulajdonos kérésére megfordult.
+- **Tanulság:** ami a régi oldalon elsőre látszott, azt fül mögé tenni csak külön jelzéssel szabad.

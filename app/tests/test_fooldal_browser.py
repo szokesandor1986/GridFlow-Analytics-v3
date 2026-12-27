@@ -91,6 +91,11 @@ def views(c):
         c.ok(len(nums) == 5 and number(nums[0]) == round(m["gen"] / 1000) and number(nums[1]) == round(m["share"]) and number(nums[2]) == round(m["hi"]) and number(nums[3]) == round(m["lo"]) and 49 < number(nums[4]) < 51,
              "%s: az öt fő szám az adatfájlból számolt érték (%s)" % (tag, [n.replace("\n", " ") for n in nums]))
         c.ok(page.locator("#euOdd li b").count() == 3 and all(len(t) > 20 for t in page.locator("#euOdd li p").all_inner_texts()), tag + ": három megállapítás, mindegyik indoklással")
+        page.locator("#euPano").scroll_into_view_if_needed()     # a magyar rendszer mozgó rajza (E32): látszik, mozog, és a számai az adatfájlból jönnek
+        page.wait_for_selector("#euPano .pano-svg", timeout=8000); page.wait_for_timeout(400)
+        run = page.evaluate("document.querySelector('#euPano').getAnimations({ subtree: true }).filter(a => a.playState === 'running').length")
+        c.ok(run >= 5 and page.locator("#euPano .pano-leg li").count() == 5 and not page.locator("#euPano .pk.off").count(), "%s: a magyar rendszer rajza látszik és mozog (%d mozgó elem)" % (tag, run))
+        c.ok(page.evaluate("() => { const a = document.querySelector('.eu-hu a').getBoundingClientRect(), b = document.querySelector('#magyar .gfcam, #magyar [class*=cam], #magyar button'); if (!b) return true; const r = b.getBoundingClientRect(); return a.right <= r.left || a.left >= r.right || a.bottom <= r.top || a.top >= r.bottom; }"), tag + ": a gomb nem takarja a hivatkozást")
         page.locator("#euTech").scroll_into_view_if_needed()
         page.wait_for_selector("#euTech svg polygon, #euTech svg path", state="attached", timeout=8000)
         c.ok([a.split("?")[0] for a in page.eval_on_selector_all(".eu-go a", "a=>a.map(x=>x.getAttribute('href'))")] == ["magyarorszag.html", "eromuvek.html", "elemzesek.html"] or

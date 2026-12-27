@@ -133,3 +133,7 @@ main.spa .eu-sec{padding-top:30px;border-top:0}
 }
 @media (max-width:360px){.eu-seg button{font-size:14px;padding:0 2px}.eu-play output{min-width:96px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){.eu-z[data-z]{transition:none}.eu-dt{animation:none;display:none}}
+/* A magyar rendszer mozgó rajza (gfpano.js). A magassága előre megvan, hogy betöltéskor ne ugorjon az oldal. */
+.eu-hu{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px;padding-right:52px}
+.eu-pano{min-height:270px;border-top:1px solid var(--grid);border-bottom:1px solid var(--grid)}.eu-pano .pano-leg,.eu-pano .pano-note{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+@media(max-width:760px){.eu-pano{min-height:250px}}
