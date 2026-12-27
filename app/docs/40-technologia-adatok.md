@@ -21,6 +21,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | UB | német szövetségi környezetvédelmi hivatal (UBA), szén-dioxid-tényezők, 2024. december | hivatali tényező, a hatásfokkal osztva számolt érték | lásd az E21 szakaszt |
 | TI | EDF, Tethys (Pacific Northwest National Laboratory) | a La Rance közölt adatai | lásd az E28b szakaszt |
 | GT, GE | A turai bővítés környezetvédelmi iratai, Enel Green Power; EGEC | közölt magyar, olasz és európai adatok | lásd az E28c szakaszt |
+| IP, CY, OS, EM | 2018/2066 rendelet VI. melléklete (IPCC 2006), EAC, Oil Shale folyóirat, EEA-kézikönyv | irányszámok és közölt adatok | a rövid adatlapokon; lásd az E28e szakaszt |
 | BP, BU | Veolia, Pannonpower, Sumitomo SHI FW; Eurostat `nrg_bal_peh` | közölt magyar, lengyel és uniós adatok | lásd az E28d szakaszt |
 | WE, WK, WL, WB | CEWEP, KU Leuven, 2010/75/EU irányelv, a budapesti mű éves jelentései | közölt európai és magyar adatok | lásd az E28a szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
@@ -101,7 +102,7 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 - Magyar gázerőmű csak akkor „kombinált ciklusú”, ha a neve vagy a felsorolt gépei ezt igazolják. Ez ma Gönyű, Csepel és Kispest; a többi „egyéb gáztüzelésű”.
 - A nyílt ciklusú gázturbinát a típuskód nem jelöli, ezért ott név szerinti lista van (`GFTech` `ids`), erőművenként forrással; lásd az E21a szakaszt.
 - A reaktor típusát sem jelöli a lista: az EPR-, forralóvizes és CANDU-erőművek név szerint vannak felvéve, erőművenként a blokkok leírásával (`kinds`); lásd az E23 szakaszt. A többi atomerőmű a nyomottvizes lapra vezet.
-- Rajz nélküli típusok (olaj és más): a térképen és a szűrőben megvannak, a katalógus kimondja, hogy rajzuk még nincs.
+- Az egyéb gáztüzelésű, az olaj- és az olajpala-tüzelésű típusnak rövid adatlapja van a katalógus alatt (`GFTech` `BRIEFS`), külön rajz nélkül; lásd az E28e szakaszt.
 
 ## Mennyit termel most
 
@@ -505,6 +506,25 @@ A számítás az `assets/gftour-bio.js` `GFTour.bioPhysics` függvényében van,
 **Hol van Európában?** A `plants-eu.json` 37 tétele és a hazai lista biomassza-erőművei. A 100 MW-os alsó határ miatt a térkép nem teljes; a lap ezt kiírja.
 
 **Mennyit termel most?** Az országok a biomasszát, a biogázt és a hulladékot egy csoportban közlik; a lap ezt kiírja.
+
+## Rövid adatlapok: egyéb gáztüzelés, olaj, olajpala (E28e)
+
+Szövegük és számaik az `assets/gftech.js` `BRIEFS` listájában vannak, az Erőművek oldal katalógusa alatt látszanak. Ellenőrzés: `tests/test_gftech.js`, „rövid adatlapok”.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Földgáz az unió termelésében | 16,9 % | Eurostat `nrg_bal_peh`, 2025: 486,6 / 2873,9 TWh, minden géptípus |
+| Kohógáz és más ipari gáz | 22 TWh | ugyanott, „Manufactured gases” (C0350–0370): 22,1 TWh, ebből Németország 8,5 TWh; a kokszolói és a pala-gáz is benne van |
+| Szén-dioxid | kohógáz 260, földgáz 56,1, olajpala 107, kőszén 94,6 kg/GJ | IPCC 2006, a [2018/2066 rendelet](https://legislation.gov.uk/eur/2018/2066/annex/VI/2020-12-31/data.xht) VI. melléklete |
+| Fűtőérték | kohógáz 2,47, földgáz 48,0, olajpala 8,9, kőszén 25,8 MJ/kg | ugyanott; ebből a „huszadannyi” (48 / 2,47 = 19) és a „harmadannyi” (25,8 / 8,9 = 2,9) |
+| A kohógáz szén-monoxid-tartalma | 21–28 % | [EMEP/EEA-kézikönyv](https://www.eea.europa.eu/publications/EMEPCORINAIR3/B323vs2.1.pdf) |
+| Ciprus | 73 % olajból | Eurostat, 2025: 4293 / 5898 GWh |
+| Olaj az unióban | 1,6 % | Eurostat, 2025: 44,6 / 2873,9 TWh |
+| Olajos gépek hatásfoka | 30–42 % | [EAC, Dekelia](https://pilot.eac.com.cy/en/generation/power-plant-capacity/dhekelia-power-station/): gőzös egység kb. 30 %, dízelmotor kb. 42 % |
+| Észtország | 18 % olajpalából | Eurostat, 2025: 1135 / 6144 GWh; 2023-ban 1970 / 5745 GWh = 34 %. A palaolaj-gyártás gáza külön tétel (803 GWh) |
+| Az olajpala hamuja | 49,1 % | [Oil Shale, 2013](https://kirj.ee/public/oilshale_pdf/2013/issue_2S/Oil-2013-2S-294-304.pdf) |
+
+Az Eurostat-számokat a hivatalos felületről töltöttük le, a többit keresési kivonatból olvastuk (2026. december 27.).
 
 ## Hulladékhasznosító mű (E28a)
 

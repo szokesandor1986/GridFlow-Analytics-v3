@@ -199,7 +199,10 @@ def catalogue(browser, base):
     ok(seen() == shelves[0][1] and p.locator('#emPolc [aria-pressed="true"]').get_attribute("data-polc") == shelves[0][0], "először az első polc látszik")
     for g, n in shelves[1:] + shelves[:1]:
         p.locator('#emPolc [data-polc="%s"]' % g).click(); ok(seen() == n and p.locator("#emPolc [aria-pressed=\"true\"]").count() == 1 and p.evaluate("document.activeElement.dataset.polc") == g, "%s: a gombra csak ez a polc látszik (%d), a fókusz marad" % (g, n))
-    rest = p.locator("#emRest [data-type]").count(); have = {x["t"] for x in EU["plants"]} | {"bio", "geo", "gas"}; ok(rest == len(have - {"nuclear", "ccgt", "hydro_ror", "hydro_res", "phs", "wind_on", "wind_off", "solar", "csp", "battery", "caes", "hard_coal", "lignite", "waste", "tidal", "geo", "bio"}), "a rajz nélküli típusok is fel vannak sorolva (%d)" % rest)
+    ok(p.eval_on_selector_all("#emRest [data-type]", "a=>a.map(x=>x.dataset.type)") == ["gas", "oil", "oil_shale"], "a rajz nélküli típusok rövid adatlapot kapnak")
+    cards = p.eval_on_selector_all(".em-brief", "a=>a.map(x=>[x.id, x.querySelector('.cnt').textContent, x.querySelectorAll('.eu-num').length, x.querySelectorAll('details li a[href^=https]').length])"); ok(len(cards) == 3 and all(re.match(r"\d+ erőmű, [\d,]+\sGW$", c[1]) and c[2] == 3 and c[3] >= 2 for c in cards), "adatlaponként darabszám, három szám és forráslista: %s" % cards)
+    p.locator("#emQ").fill("Karlshamn"); p.locator(".em-list [data-id]").first.click(); link = p.locator('#emSide a[href="#adatlap-oil"]'); ok(link.count() == 1 and "Olajtüzelésű erőmű" in link.inner_text(), "az olajos erőmű adatlapja a rövid leírásra mutat"); link.click(); p.wait_for_timeout(300); ok(p.evaluate("(()=>{const r=document.querySelector('#adatlap-oil').getBoundingClientRect();return r.top>=0&&r.top<innerHeight})()"), "a hivatkozás az adatlaphoz visz")
+    p.locator("#emSide .em-back").click(); p.locator("#emQ").fill("")
     p.locator('#emCat [data-tech="hydro"]').click(); p.wait_for_url("**/technologia.html?t=hydro*"); ok("demo" in p.url, "a kártya a technológiaoldalra visz, a mód megmarad")
     t.close("katalógus")
 

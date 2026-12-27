@@ -49,6 +49,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28a Hulladékhasznosító mű | kész, a gyűjtőágban | [#117](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/117) |
 | E28b Árapály-erőmű | kész, a gyűjtőágban | PRLINK28B |
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | PRLINK28C |
+| E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | PRLINK28D |
+| E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
 | E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
 | E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
@@ -723,4 +725,12 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - **Javítás menet közben:** a feliratok tesztje az árapály-erőmű sémarajzán túl kevés feliratot, a geotermikus rajzon nagy kijelzőn is elmozduló feliratokat talált; mindkettő a saját csomagjában javítva.
 - A legtöbb forrást csak keresési kivonatból tudtuk olvasni; ez a [40-es dokumentumban](40-technologia-adatok.md) is benne van.
 - Teszt: `tests/test_gfbio_tour.js` (új, 186 ellenőrzés), a közös rajz-, animáció- és oldaltesztek bővítve.
+
+### E28e – Rövid adatlapok: egyéb gáztüzelés, olaj, olajpala (2026-12-27)
+
+**Terv:** a koncepció szerint ezekhez rövid adatlap kell, külön nagy animáció nélkül. Forrás az Eurostat és az IPCC, a három lap a katalógus alá kerül, és az érintett erőművek adatai odavezetnek.
+
+- Három adatlap, két rövid bekezdéssel, három számmal és forráslistával, magyarul és angolul.
+- Eddig a térkép 172 erőművénél csak annyi állt, hogy „még nincs animált rajz”; most mindegyik a saját leírására vezet.
+- A teszt ezután megköveteli, hogy a lista minden erőműtípusának legyen rajza vagy rövid adatlapja.
 - A sok új kártyától az Erőművek oldal hosszabb lett a hat képernyős határnál (6,1). A katalógus ezért négy polcra oszlik (nap, szél, víz; atom és hő; tárolás; hálózat), és egyszerre egy látszik: az oldal 5,2 képernyő. Teszt őrzi, hogy minden technológia pontosan egy polcon álljon.

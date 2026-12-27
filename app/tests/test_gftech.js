@@ -63,7 +63,16 @@ ok((1000 * 9.81 * 100 * 400 * 0.9 / 1e6).toFixed(0) === val("phs", 0) && 100 * 0
   ok(v.length === 10 && v.every((p) => p.c === "ES" && p.mw >= 100) && /Spanyolország/.test(x.map[0]) && x.now === null && /hiányzó adat, nem nulla/.test(x.nowNote[0]), "naphőerőmű: a térképen tíz spanyol telephely; a hiányzó külön adat nem nulla"); }
 { const P = 40 * 0.95, L = 0.025 + 0.15; ok((100 * P / (P + L)).toFixed(1).replace(".", ",") === val("sub", 1), "transzformátor: 38 MW / (38 MW + 0,175 MW) = 99,5 %"); }
 for (const [f, re] of [["gftour-nuclear.js", /1485/], ["gftour-hydro.js", /110/], ["gftour-battery.js", /20/]]) ok(re.test(fs.readFileSync(path.join(ROOT, "assets", f), "utf8")), f + ": a példagép adata a kódban");
-for (const x of T.TECHS) for (const k of x.nums) { const v = Array.isArray(k[1]) ? k[1][0] : k[1]; ok(doc.includes(v), x.id + ": a „" + v + "” levezetése a docs/40-ben"); }
+for (const x of T.TECHS.concat(T.BRIEFS)) for (const k of x.nums) { const v = Array.isArray(k[1]) ? k[1][0] : k[1]; ok(doc.includes(v), x.id + ": a „" + v + "” levezetése a docs/40-ben"); }
+
+console.log("[rövid adatlapok]");
+{ // Eurostat nrg_bal_peh, GWh, frissítve 2026. december 17-én
+  const E = { gas: 486560.521, made: 22116.163, oil: 44550.308, all: 2873897.975 }, CY = [4292.82, 5898.253], EE = { 2023: [1970.391, 5745.043], 2024: [1492.938, 6367.833], 2025: [1135.409, 6144.498] }, B = (id, i) => [].concat(T.BRIEFS.find((x) => x.id === id).nums[i][1])[0], pc = (a, b, d) => (100 * a / b).toFixed(d).replace(".", ",");
+  ok(B("gas", 0) === pc(E.gas, E.all, 1) && B("gas", 1) === (E.made / 1000).toFixed(0) && B("oil", 0) === pc(...CY, 0) && B("oil", 1) === pc(E.oil, E.all, 1) && B("oil_shale", 0) === pc(...EE[2025], 0) && T.BRIEFS[2].nums[0][3][0].includes(pc(...EE[2023], 0) + " %") && EE[2023][0] > EE[2024][0] && EE[2024][0] > EE[2025][0], "a százalékok az Eurostat-számokból jönnek ki, és az észt olajpala tényleg évről évre fogy");
+  ok(Math.round(48 / 2.47 / 5) === 4 && Math.round(25.8 / 8.9) === 3 && [B("gas", 2), B("oil_shale", 1), B("oil_shale", 2)].join() === "260,8,9,107", "a huszadnyi és a harmadnyi energia az irányszámokból");
+  ok(T.BRIEFS.every((x) => x.text.length === 2 && x.nums.length === 3 && [x.t, ...x.text, ...x.nums.flatMap((n) => [n[0], n[3]])].every((p) => p.length === 2 && p[0] && p[1] && p[0] !== p[1] && !/[áéíóöőúüű]/i.test(p[1]) && !/(^|[^a-záéíóöőúüű])(áram|áramot|árammal)(?![a-záéíóöőúüű])/i.test(p[0])) && x.nums.map((n) => n[4]).concat(x.src || []).every((k) => T.SRC[k] && /^https:/.test(T.SRC[k][2]))), "minden adatlap két bekezdés és három szám, két nyelven, forrással");
+  const used = Array.from(new Set(EU.plants.map((p) => p.t).concat(HU.plants.map(T.huType).filter(Boolean))));
+  ok(used.length > 18 && used.every((t) => (T.ofType(t) ? 1 : 0) + (T.briefOf(t) ? 1 : 0) === 1), "a lista minden erőműtípusának van rajza vagy rövid adatlapja: " + used.filter((t) => !T.ofType(t) && !T.briefOf(t))); }
 
 console.log("[az erőműlista és a szűrő]");
 ok(T.TECHS.every((x) => T.SHELVES.filter((g) => g.has.includes(x.id)).length === 1) && T.SHELVES.reduce((n, g) => n + g.has.length, 0) === T.TECHS.length && T.SHELVES.every((g) => g.t[0] && g.t[1] && g.t[0] !== g.t[1] && g.has.length <= 10), "minden technológia pontosan egy polcon áll a katalógusban, és egy polcon legfeljebb tíz van");
