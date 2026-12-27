@@ -44,7 +44,7 @@
     return s + dt(142, 377, tr("víz", "water"), "end") + dt(170, 180, tr("oxigén a levegőbe", "oxygen to the air"), "start") + mu(312, 204, tr("elektrolizáló", "electrolyser"), "middle") + "</g>";
   }
   function field() {
-    return '<g data-p="wind">' + mill(22, 190, 74, 14) + mill(104, 158, 62, 52) + mu(60, 62, tr("fölösleges szélenergia", "surplus wind energy"), "middle") + '</g><g data-p="feed">' + wire("M30 356 H176 V310 H210", "ef") + k(112, 344, "", "middle", "pin") + "</g>";
+    return '<g data-p="wind">' + mill(22, 190, 74, 14) + mill(104, 158, 62, 52) + mu(60, 62, tr("fölösleges szélenergia", "surplus wind energy"), "middle") + '</g><g data-p="feed">' + wire("M30 356 H176 V310 H210", "ef") + k(62, 344, "", "middle", "pin") + "</g>";
   }
   // sűrítő, kút, sókaverna: a pontok a hidrogén
   function cave() {
@@ -60,18 +60,18 @@
     for (i = 1; i < 6; i++) { x = 640 + i * 8.6; q += "M" + x.toFixed(1) + " " + (AX - 34 + i * 3 + 3) + " V" + (AX + 34 - i * 3 - 3) + " "; } for (i = 1; i < 6; i++) { x = 722 + i * 11.6; q += "M" + x.toFixed(1) + " " + (AX - 16 - i * 3.7 + 3).toFixed(1) + " V" + (AX + 16 + i * 3.7 - 3).toFixed(1) + " "; }
     s += '<g class="rot" data-k="rot" style="--rs:.8s"><path class="bs ln" d="' + q + '"/></g><path class="flame" d="M698 276 c12 -4 22 -10 22 -14 c0 -5 -10 -9 -22 -12 Z"/>' + flow("M604 236 H640 M604 288 H640", "wat", "bf") + '<path class="w" d="M630 ' + G + " V" + (AX + 44) + " H870 V" + G + ' Z"/>' + mu(706, 206, tr("gázturbina", "gas turbine"), "middle") + dt(600, 240, tr("levegő", "air"), "end") + "</g>";
     s += '<g data-p="exh">' + both("M790 " + (AX - 8) + " H806 V150", "ex", "exg", "bf") + dt(806, 138, tr("vízgőz és nitrogén", "water vapour and nitrogen"), "middle") + "</g>";
-    return s + '<g data-p="gen"><rect class="w" x="836" y="' + (AX - 24) + '" width="58" height="48" rx="4"/><circle class="ln" cx="865" cy="' + AX + '" r="13"/><path class="ln" d="M858 ' + AX + ' q3.5 -8 7 0 t7 0"/>' + mu(865, 226, tr("generátor", "generator"), "middle") + '</g><g data-p="grid">' + wire("M894 " + AX + " H920 V188 H950", "bw") + pylon(958, 178) + mu(958, 160, tr("hálózat", "grid"), "middle") + "</g>";
+    return s + '<g data-p="gen"><rect class="w" x="836" y="' + (AX - 24) + '" width="58" height="48" rx="4"/><circle class="ln" cx="865" cy="' + AX + '" r="13"/><path class="ln" d="M858 ' + AX + ' q3.5 -8 7 0 t7 0"/>' + dt(865, 226, tr("generátor", "generator"), "middle") + '</g><g data-p="grid">' + wire("M894 " + AX + " H920 V188 H950", "bw") + pylon(958, 178) + mu(958, 160, tr("hálózat", "grid"), "middle") + "</g>";
   }
 
   // ---- egy cella közelről: bal oldalon oxigén, jobb oldalon hidrogén
   function cellPanel() {
-    var x = -32, s = '<rect class="pnl" x="' + x + '" y="640" width="540" height="300" rx="10"/>' + k(x + 24, 670, tr("egy cella közelről", "one cell up close"), "start"), i;
+    var x = -32, s = '<rect class="pnl" x="' + x + '" y="640" width="540" height="300" rx="10"/>', i;
     s += '<path class="h-wat" d="M100 700 H236 V880 H100 Z M244 700 H380 V880 H244 Z"/><path class="w" d="M92 692 H104 V888 H92 Z M376 692 H388 V888 H376 Z"/><path class="h-mem" d="M234 692 H246 V888 H234 Z"/>';
     s += '<path class="ln m" d="M98 692 V678 H190 M382 692 V678 H290"/><rect class="w" x="190" y="668" width="100" height="20" rx="3"/>' + ib(202, 683, "+") + ib(278, 683, "−") + mu(240, 662, tr("áramforrás", "power supply"), "middle") + '<g data-k="bub">';
     for (i = 0; i < 9; i++) s += '<circle class="h-o" cx="' + (112 + (i % 3) * 10) + '" cy="' + (872 - i * 17) + '" r="6.5" style="animation-delay:-' + (2.4 * frac(i, 0.618)).toFixed(2) + 's"/>';
     for (i = 0; i < 18; i++) s += '<circle class="h-h" cx="' + (344 + (i % 4) * 8) + '" cy="' + (874 - i * 9) + '" r="4.2" style="animation-delay:-' + (2.4 * frac(i, 0.618)).toFixed(2) + 's"/>';
     for (i = 0; i < 4; i++) s += flow("M170 " + (730 + i * 40) + " H318", "h2f", "hf");
-    s += "</g>" + mu(84, 790, tr("oxigén", "oxygen"), "end") + mu(396, 790, tr("hidrogén", "hydrogen"), "start") + mu(240, 912, tr("hártya: csak a hidrogén magja jut át", "membrane: only the hydrogen nucleus gets through"), "middle");
+    s += "</g>" + mu(84, 790, tr("oxigén", "oxygen"), "end") + mu(396, 790, tr("hidrogén", "hydrogen"), "start") + mu(240, 912, tr("hártya: csak a hidrogén magja jut át", "membrane: only hydrogen nuclei pass"), "middle");
     return s;
   }
   // ---- mennyi marad: 100 egységből
