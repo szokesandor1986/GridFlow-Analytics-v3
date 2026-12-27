@@ -532,6 +532,84 @@ A modul az `assets/gftour-agr.js` (végigvezetett rajz) és az `assets/gfiso-agr
 
 Az erőműlistában: `gb-torness`, `gb-heysham-b1` (Heysham 2), `gb-hartlepool-a1`, `gb-heysham-a1` (Heysham 1). A Sizewell B nyomottvizes, ezért az atomerőmű lapjára mutat. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Az ATOMICA a gőzre 498 °C-ot ír; a lap az üzemeltető adatát használja.
 
+## Hálózatkövető és hálózatképző inverter (E28q)
+
+A modul az `assets/gftour-inv.js` (végigvezetett rajz) és az `assets/gfiso-inv.js` (térhatású rajz). Angolul: grid-following és grid-forming inverter. Csúszka: a hálózat ereje az inverter teljesítményéhez mérve (rövidzárási viszonyszám), 0–10. Ellenőrzés: `tests/test_gfinv_tour.js`.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Erős és gyenge hálózat | 3 fölött erős, 2 és 3 között gyenge, 2 alatt nagyon gyenge | IEEE Std 1204-1997, [MedPower 2024](https://eprints.soton.ac.uk/495949/1/MedPower2024_full_paper_2576.pdf) idézi |
+| A követő modellje | áramforrás, teljes terhelés, meddő betáplálás nélkül: 1 = u² + (i/s)², u·i = 1 | számolva; 2 alatt nincs megoldás, 2-nél 71 %, 3-nál 93 %, 8-nál 99 % a feszültség |
+| A követő lekapcsolása | 90 % alatt | feltevés; a valóságban beállítás kérdése, és meddő betáplálással tovább bírja. A [CIGRE](https://cse.cigre.org/cse-n037/grid-forming-and-grid-following-inverters-a-dynamic-performance-evaluation-using-rms-emt-and-small-signal-analysis) szerint a jól behangolt követő sokszor hasonlóan teljesít |
+| A hálózatképző modellje | feszültségforrás: p = s·sin δ, legfeljebb 45 fokig | feltevés; 1-nél 71 %, 2-től 100 % |
+| A környék fogyasztása | az inverter teljesítményének 30 %-a | feltevés |
+| Ütemugrás | a rajzon 40 fok = 2,2 ezredmásodperc | számolva: 50 hertznél egy fok 55,6 milliomod másodperc; a hullámok szemléltetések |
+| A hálózatképző válasza | 5 ezredmásodpercen belül | [NESO, GC0137](https://www.neso.energy/document/289921/download); a meghatározást azóta pontosították |
+| Gyors akkumulátoros szabályozás | legfeljebb 1 másodperc | [NESO, Dynamic Containment](https://www.neso.energy/industry-information/balancing-services/frequency-response-services/dynamic-services-dcdmdr) |
+| Elsődleges tartalék (FCR) | teljesen 30 másodperc alatt | [2017/1485 EU-rendelet](https://eur-lex.europa.eu/eli/reg/2017/1485/oj) |
+| Zárlati áram | forgó gép kb. 6-szoros, inverter 1,2–1,5-szeres | [NREL](https://www.nrel.gov/grid/protection), [SEL](https://selinc.com/api/download/141972/?lang=en) |
+| Írország | egyszerre legfeljebb 75 % forgó gép nélkül; cél 95 % 2030-ra | [EirGrid, 2025–2035](https://cms.eirgrid.ie/sites/default/files/publications/EirGrid-SONI-Operational-Policy-Roadmap-2025-2035.pdf) és [2023-as terv](https://cms.eirgrid.ie/sites/default/files/2023-07/Shaping-Our-Electricity-Future-Roadmap_Version-1.1.pdf) |
+| Blackhillock, Skócia | 200 MW, 2025 | [EDF](https://www.edfenergy.com/large-business/talk-power/blogs/zenobe_blackhillock) |
+| Hornsdale és Dalrymple, Ausztrália | 150 MW (2022) és 30 MW (2018) | [ESIG](https://www.esig.energy/australian-landscape-of-grid-forming-batteries/) |
+| Bordesholm, Németország | 10 MW, 2019; egy óráig a hálózatról leválasztva | [SMA](https://www.sma.de/en/large-scale/grid-forming-solutions), [Energy Storage News](https://www.energy-storage.news/german-town-disconnects-from-grid-goes-100-renewable-for-an-hour/) |
+| Uniós szabály (NC RfG 2.0) | a bizottsági tervezet véleményezése 2026. augusztus 25-én zárult; az elfogadásáról nem találtunk forrást | [BDEW](https://www.bdew.de/media/documents/2026-08-25_BDEW-on-RfG2.0_and_ITC-Reg.pdf); az 1 MW-os határ [sajtóhír](https://www.pv-magazine.com/2025/11/12/europe-to-require-grid-forming-capability-for-new-storage-above-1-mw), a lap nem írja |
+| Magyarország | 30 kVA-es kísérleti tároló terepi próbája | [Taczi és társai, 2026](https://real.mtak.hu/246506/) |
+
+A 2025. áprilisi spanyol és portugál áramszünetet a lap nem említi: a záró jelentésről olvasott összefoglalók nem kötik a hálózatképző inverterhez. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
+
+## Úszó naperőmű és agrár-napelem (E28p)
+
+A modul az `assets/gftour-dual.js` (végigvezetett rajz) és az `assets/gfiso-dual.js` (térhatású rajz). Csúszka: a lefedettség, a terület hány százaléka fölött van napelem. Ellenőrzés: `tests/test_gfdual_tour.js`.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Napelem teljesítménye | 210 W/m² | feltevés: 21 %-os modul |
+| Éves termelés | 1200 kWh kilowattonként | feltevés: magyarországi, kerekített érték |
+| Termelés egy hektáron | 35 %-os lefedettségnél 0,7 MW, évi kb. 900 MWh | számolva a fentiekből |
+| Szokásos naperőmű lefedettsége | 45 % (kb. 0,95 MW hektáronként) | feltevés, ehhez mérjük a villamos energiát |
+| Termés | teljes lefedettségnél 55 %-kal kevesebb, arányosan | egyszerű becslés, az átlagos 2017-es évhez igazítva (18–19 % veszteség: [Hohenheimi Egyetem](https://uni-hohenheim.de/uploads/tx_newspmfe/pm_17-10_Agrophotovoltaik_-_Ernte_English_2017-11-27_status_10.pdf)) |
+| Területhaszon, számolva | 81 + 78 = 159 % (35 %-os lefedettség) | saját számítás |
+| Területhaszon, mérve | 160 % (2017), 186 % (2018, a burgonyával) | [Fraunhofer ISE](https://www.ise.fraunhofer.de/en/press-media/press-releases/2019/agrophotovoltaics-hight-harvesting-yield-in-hot-summer-of-2018.html); 194 kW, kb. harmad hektár, 5 m szabad magasság |
+| Legkisebb termés | az összehasonlító termés 66 %-a | DIN SPEC 91434, [Rödl összefoglalója](https://roedl.com/insights/renewable-energy/2024/july/solar-package-1-agri-pv) |
+| Párolgás | évi 90 cm, azaz 9000 m³ hektáronként | kerekített, magyarországi nagyságrend; sajtóforrásból a Balatonra |
+| Megmaradó víz | 35 %-os lefedettségnél 2200 m³ hektáronként | feltevés: a takart részen 70 %-kal kisebb a párolgás; nem mért adat |
+| Hűtés | 5–10 % többlet egy forrás szerint | [IFC](https://www.ifc.org:443/content/dam/ifc/doc/mgrt/ifc-energynotes-floatingsolar-web.pdf); a mérések eltérnek, ezért a lap nem ír számot |
+| Elméleti lehetőség | évi 9434 TWh, 114 555 tározó 30 %-os lefedésével, tározónként legfeljebb 30 km² | [Nature Sustainability](https://www.nature.com/articles/s41893-023-01089-6) |
+| A világ igénye | 31 779 TWh (2025), ennek 30 %-a a fenti | [Ember](https://ember-energy.org/latest-insights/global-electricity-review-2026/2025-in-review/) |
+| Perthes, Franciaország | 74,3 MW úszó naperőmű, 2025 (a lapon 74) | [PV Tech](https://www.pv-tech.org/q-energy-powers-europes-largest-74-3mw-floating-pv-plant-in-france/); ebből 2 MW a parton áll |
+| Tützpatz, Németország | 76 MW agrár-napelem, 2025 | [Vattenfall](https://group.vattenfall.com/press-and-media/newsroom/2024/farming-and-solar-energy-a-win-win-solution/) |
+| Obourg, Belgium | 31 MW úszó, 2026 | [PV Tech](https://www.pv-tech.org/totalenergies-holcim-energise-31mw-belgian-floating-solar-plant/) |
+| Alqueva, Portugália | 5 MW úszó kb. 4 hektáron, évi 7,5 GWh, szivattyús tározón | [EDP](https://www.edp.com/en/innovation/floating-pv-technology-portugal) |
+| Magyarország | nagyobb ilyen telepről nem találtunk adatot | keresés, 2026. december |
+
+A nappali–esti görbe szemléltetés, nem mérés. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
+
+## Szén-dioxid-leválasztás és -tárolás, CCS (E28o) – fejlesztés alatt
+
+A modul az `assets/gftour-ccs.js` (végigvezetett rajz) és az `assets/gfiso-ccs.js` (térhatású rajz). Csúszka: a leválasztott hányad; nullánál a leválasztó áll. Ellenőrzés: `tests/test_gfccs_tour.js`. A kártya, a számok, a bevezető és a rajz alatti sor is kimondja, hogy a technológia fejlesztés alatt áll.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Példaerőmű | 800 MW, 58 % hatásfok leválasztás nélkül | feltevés, korszerű kombinált ciklusú blokk |
+| Földgáz CO₂-tartalma | 0,202 t/MWh hő | IPCC-alapérték: 56,1 kg/GJ |
+| Kibocsátás leválasztás nélkül | 279 t óránként, 348 kg/MWh (a lapon 350) | 800 / 0,58 · 0,202 |
+| Hatásfokromlás | 8 pont 90 %-os leválasztásnál, 58-ról 50 %-ra | [Manzolini és társai](https://re.public.polimi.it/retrieve/e0c31c0e-7d49-4599-e053-1705fe0aef77/Thermodynamic%20assessment%20of%20amine%20based%20CO2%20capture%20technologies_11311-834127_Manzolini.pdf): 7,6–8,4 pont; [Utrechti Egyetem](https://dspace.library.uu.nl/bitstream/handle/1874/27086/nws-e-2007-119.pdf?sequence=1): kb. 8 |
+| Teljesítmény 90 %-nál | 690 MW; 87 MW a gőz, 23 MW a sűrítő | a romlást a leválasztott tonnával arányosnak vettük (0,44 MWh/t); sűrítés 93 kWh/t: [SINTEF](https://www.sintef.no/globalassets/project/recap/recap-deliverable-d4-appendix-a.pdf) |
+| Több gáz | kb. 16 % ugyanannyi villamos energiához | 800 / 690 |
+| Kibocsátás 90 %-nál | 40 kg/MWh | 27,9 t / 690 MW; csak a kémény, a gáz útja (metán) nélkül |
+| Szénerőmű összevetésnek | 850 kg/MWh | 94,6 kg/GJ (IPCC, feketeszén), 40 % hatásfok |
+| Leválasztott mennyiség | 251 t óránként, kb. 6000 t naponta, évi 1,5 millió t | évi 6000 üzemóra feltevés |
+| Sűrűség | 1,9 és kb. 750 kg/m³, négyszázszoros különbség | anyagjellemzők 15 °C-on légköri nyomáson, illetve 110 bar és kb. 35 °C mellett, kerekítve |
+| Northern Lights tároló, Norvégia | évi 1,5 millió t, 2600 m a tengerfenék alatt, 2025 augusztusa óta | [Equinor](https://www.equinor.com/news/20250825-first-CO2-volumes-stored-at-northern-lights) |
+| Boundary Dam szénerőmű, Kanada | 2014 óta; 2025-ben 721 239 t (0,72 millió) | [SaskPower](https://saskpower.com/about-us/our-company/blog/2026/bd3-status-update-q4-2025) |
+| Brevik cementgyár, Norvégia | 2025 júniusa óta; terv szerint évi 0,4 millió t, a gyár kibocsátásának fele | [Heidelberg Materials](https://www.heidelbergmaterials.com/en/node/522849) |
+| Teesside gázerőmű, Anglia | épül; 742 MW, évi legfeljebb 2 millió t, indulás 2028 | [Net Zero Teesside](https://www.netzeroteesside.co.uk/), [GE Vernova](https://www.gevernova.com/gas-power/resources/case-studies/nzt-power) |
+| A világ leválasztói | 113 telep, évi 68 millió t kapacitás (2026. július) | [Global CCS Institute](https://www.globalccsinstitute.com/global-status-of-ccs/); a kapacitás nem a ténylegesen leválasztott mennyiség |
+| A világ kibocsátása | 38,1 milliárd t fosszilis CO₂, 2025 | [Carbon Brief](https://www.carbonbrief.org/analysis-fossil-fuel-co2-emissions-to-set-new-record-in-2025-as-land-sink-recovers/); 68 / 38 100 = 0,2 % |
+| Magyarország | 2023-ig senki sem kért engedélyt; 12 lehetséges hely | [az Európai Bizottság országjelentése](https://ec.europa.eu/assets/clima/ccs/2023/policy_ccs_country_report_2023_hungary_en.pdf) |
+
+A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
+
 ## Kis moduláris reaktor, SMR (E28n) – tervezett típus
 
 A modul az `assets/gftour-smr.js` (végigvezetett rajz) és az `assets/gfiso-smr.js` (térhatású rajz). Csúszka: a teljesítmény; nullánál a reaktor áll, és a medence hűti. Ellenőrzés: `tests/test_gfsmr_tour.js`. A kártya, a számok és a bevezető is kimondja, hogy ez tervezett típus.

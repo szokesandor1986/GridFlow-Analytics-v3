@@ -1,5 +1,7 @@
 # GridFlow v3 – folytatási pont
 
+> **Lezárt napló (2026-12-27).** A bejegyzések az akkori állapotot rögzítik; nem tennivalók. A mostani állapot: [docs/35-haladas.md](docs/35-haladas.md), a munkasor: [docs/34-europai-koncepcio.md](docs/34-europai-koncepcio.md) 8. fejezete.
+
 ## 2026. december 17. – külön konszolidációs ág
 
 **Claude Code átvétel (10/A.7):** a Codex ma már nem ír az ágra. Helyben, valódi Chromiummal a teljes Node/Python csomag és a böngészős regresszió zöld a 64fdb40-en; az angol nézetben megmaradt négy Aszály-mondat és négy keskeny-nézetes felirat lefordítva, új nyelvi kapu a nyelvi auditban. A GFOutlook 320 px sötét CI-hiba helyben nem reprodukálható, a gyökérok nem igazolt. Részletek: [18-v3-konszolidacio.md](docs/18-v3-konszolidacio.md).

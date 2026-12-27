@@ -10,13 +10,13 @@ from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors", "wte", "tidal", "geo", "bio", "h2", "syn", "pst", "agr", "laes", "fly", "heat", "flow", "smr"]
-ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "solar", "sub", "battery", "caes", "h2", "offshore", "hvdc", "csp", "syn", "pst", "agr", "laes", "fly", "heat", "flow", "smr"]
+WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors", "wte", "tidal", "geo", "bio", "h2", "syn", "pst", "agr", "laes", "fly", "heat", "flow", "smr", "ccs", "dual", "inv"]
+ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "solar", "sub", "battery", "caes", "h2", "offshore", "hvdc", "csp", "syn", "pst", "agr", "laes", "fly", "heat", "flow", "smr", "ccs", "dual", "inv"]
 ACC = "áéíóöőúüű"
 
 
 def hungarian(text):
-    return [w for w in text.replace("Pécs", "").split() if any(c in ACC for c in w.lower())]          # a helynév angolul is ékezetes
+    return [w for w in text.replace("Pécs", "").replace("Türkiye", "").split() if any(c in ACC for c in w.lower())]          # a helynév és az ország neve angolul is ékezetes
 
 
 def open_page(browser, base, width, theme, motion):
@@ -46,7 +46,7 @@ def no_overflow(page, what):
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (what, "oldal-túlcsordulás")
 
 
-FLOW_CLS = {"hvdc": ".el", "fly": ".f-sp", "heat": ".q-ar", "flow": ".vf-run", "smr": ".sm-run"}   # ahol nem levegő- vagy gőzáram mozog: a kábelnél az áram útja, a lendkeréknél a forgó tömeg, a többinél a saját közege
+FLOW_CLS = {"hvdc": ".el", "fly": ".f-sp", "heat": ".q-ar", "flow": ".vf-run", "smr": ".sm-run", "ccs": ".cc-run", "dual": ".du-ray", "inv": ".iv-lk"}   # ahol nem levegő- vagy gőzáram mozog: a kábelnél az áram útja, a lendkeréknél a forgó tömeg, a többinél a saját közege
 
 
 def no_frozen_stroke(page, tech):

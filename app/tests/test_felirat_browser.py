@@ -16,7 +16,7 @@ except ImportError:
     sys.exit(0)
 
 ROOT = Path(__file__).resolve().parents[1]
-TECH = ["nuclear", "reactors", "agr", "ccgt", "ocgt", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "offshore", "solar", "csp", "battery", "caes", "laes", "fly", "heat", "flow", "smr", "h2", "hvdc", "sub", "syn", "pst"]
+TECH = ["nuclear", "reactors", "agr", "ccgt", "ocgt", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "offshore", "solar", "csp", "battery", "caes", "laes", "fly", "heat", "flow", "smr", "ccs", "dual", "h2", "hvdc", "sub", "syn", "inv", "pst"]
 # a látszó feliratok: méret a képernyőn, átfedés, kilógás; és amit a rendezés elmozdított vagy elrejtett
 LABELS = """(host) => { const s = document.querySelector(host + ' .tr-svg'), R = s.getBoundingClientRect(), k = s.getScreenCTM().a, all = [...s.querySelectorAll('text')];
   const see = (e) => { let o = 1; for (let x = e; x && x !== s; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > .5 && getComputedStyle(e).visibility === 'visible' && e.textContent.trim() && e.getBoundingClientRect().width > 0; };
@@ -50,7 +50,7 @@ def check(browser, tech, width, lang, motion):
         page.wait_for_timeout(1500 if motion else 160)
         r = page.evaluate(LABELS, host)
         seen.append(r["n"])
-        if small and r["n"] and r["min"] < 9.9:
+        if small and r["n"] and r["min"] < 10.9:
             bad.append("%s: %.1f px-es felirat" % (what, r["min"]))
         if small and (r["hit"] or r["out"]):
             bad.append("%s: összeér %s, kilóg %s" % (what, r["hit"][:3], r["out"][:3]))

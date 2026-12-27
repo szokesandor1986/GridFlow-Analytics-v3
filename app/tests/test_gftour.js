@@ -7,7 +7,7 @@ const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, I
 ctx.GF = { esc: s => String(s), nf: x => String(x),
   numberFormatter: o => ({ format: v => new Intl.NumberFormat(ctx.GFI18n && ctx.GFI18n.language === "en" ? "en-GB" : "hu-HU", o).format(v) }) };
 vm.createContext(ctx);
-["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-offshore.js", "assets/gftour-hvdc.js", "assets/gftour-csp.js", "assets/gftour-coal.js", "assets/gftour-wte.js", "assets/gftour-bio.js", "assets/gftour-h2.js", "assets/gftour-syn.js", "assets/gftour-pst.js", "assets/gftour-agr.js", "assets/gftour-laes.js", "assets/gftour-fly.js", "assets/gftour-heat.js", "assets/gftour-flow.js", "assets/gftour-smr.js", "assets/gftour-tidal.js", "assets/gftour-geo.js", "assets/gftour-ocgt.js", "assets/gftour-chp.js", "assets/gftour-solartrack.js", "assets/gftour-hydro.js", "assets/gftour-hydrores.js", "assets/gftour-phs.js", "assets/gftour-caes.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-reactors.js", "assets/gftour-solar.js", "assets/gftour-substation.js", "assets/gftour-battery.js", "assets/gftour-inertia.js", "assets/gfinertia.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
+["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-offshore.js", "assets/gftour-hvdc.js", "assets/gftour-csp.js", "assets/gftour-coal.js", "assets/gftour-wte.js", "assets/gftour-bio.js", "assets/gftour-h2.js", "assets/gftour-syn.js", "assets/gftour-pst.js", "assets/gftour-agr.js", "assets/gftour-laes.js", "assets/gftour-fly.js", "assets/gftour-heat.js", "assets/gftour-flow.js", "assets/gftour-smr.js", "assets/gftour-ccs.js", "assets/gftour-dual.js", "assets/gftour-inv.js", "assets/gftour-tidal.js", "assets/gftour-geo.js", "assets/gftour-ocgt.js", "assets/gftour-chp.js", "assets/gftour-solartrack.js", "assets/gftour-hydro.js", "assets/gftour-hydrores.js", "assets/gftour-phs.js", "assets/gftour-caes.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-reactors.js", "assets/gftour-solar.js", "assets/gftour-substation.js", "assets/gftour-battery.js", "assets/gftour-inertia.js", "assets/gfinertia.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
 const T = ctx.GFTour, P3 = ctx.GFPlants3;
 let n = 0, fail = 0;
 function ok(c, m) { n++; if (!c) { fail++; console.log("  HIBA " + m); } }
@@ -42,7 +42,7 @@ console.log("[jelenet-nyilvántartás]");
 const SC = T.scenes;
 ok(T.has("wind") && !T.has("nincs-ilyen") && SC.wind && SC.wind.id === "wind", "a szélerőmű-jelenet regisztrálva van, ismeretlen azonosító nincs");
 ok(typeof T.mount === "function" && T.mount({}, { scene: "nincs-ilyen" }) === null, "ismeretlen jelenetre a mount null-t ad, nem hibázik");
-const ACC = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/;
+const ACC = { test: (t) => /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/.test(String(t).replace(/Türkiye/g, "")) };          // az ország angol neve is ékezetes
 const text = h => String(h).replace(/<[^>]*>/g, " ");
 
 console.log("[minden jelenet: lépések, kamera, kiemelt elemek, kétnyelvűség]");

@@ -6,28 +6,26 @@
 
 EuroPhase is an independent, non-commercial engineering dashboard for the Hungarian electricity system (the power system of Hungary and its seven physical borders). It shows what the system is doing now, how it got there, and how it compares with its neighbours, in Hungarian and English, for engineers, researchers and interested non-specialists.
 
-The site is a static single page. Data is collected on a schedule by GitHub Actions, stored on the `data` branch and published to GitHub Pages. The browser only reads finished files: it holds no secrets and calls no third-party API.
+The site is static. Data is collected on a schedule by GitHub Actions, stored on the `data` branch and published to GitHub Pages. The browser only reads finished files: it holds no secrets and calls no third-party API.
 
 > Unofficial. Not affiliated with, endorsed by or operated by ENTSO-E, MAVIR, HUPX, JAO, GIE or any other data provider.
 
 ## What it shows
 
-One page, with the following sections in the menu:
+The rebuilt site has eleven short pages, each with an English twin under `en/`. Until the owner approves the switch it is previewed at <https://europhase.eu/uj/>, and the earlier single page stays at the main address.
 
-| Section | Contents |
+| Page | Contents |
 |---|---|
-| Overview | The current state of the system: generation by technology, consumption, physical cross-border flows, day-ahead price, frequency, and an hourly replay of the last 48 hours |
-| Power plants | A map of Hungarian power plants (about 114 plants, 9 technologies) with status, a 24-hour curve and unit-level data where ENTSO-E publishes it |
-| Market and borders | Day-ahead prices, bidding-zone map and ranking, border flows, balancing indicators |
-| Grid | An interactive map of the transmission network (substations and lines by voltage level, an inspector, a European price view) |
-| Weather | Hourly weather and its relation to generation, plus drought and soil-moisture data from the Hungarian water authority (OVF) |
-| Gas | Storage fill levels, LNG and Hungarian border points |
-| Analyses | Data-driven analyses built from the historical store |
-| Data library | The historical store (hourly, from 2019, 10 bidding zones), downloads, data lineage |
-| Methodology | Sources, formulas, data-quality labels, limits |
-| Rotating mass | An estimate of the kinetic energy of the synchronous areas, with a sensitivity band |
-
-Technical illustrations of seven plant and grid technologies (combined-cycle gas, nuclear, hydro, wind, solar, substation, battery) are available in animated views.
+| Europe | Live map of Europe with layers (day-ahead price, physical flows, share of solar and wind, CO₂ intensity, power plants), 24-hour replay, search, key figures |
+| One day of Europe | Two maps with a shared clock: daylight and solar output on the left, the day-ahead price on the right |
+| Countries | A comparison table and one page per country from a shared template |
+| Hungary | The most detailed country: the system now, the transmission grid, weather and drought, natural gas |
+| Power plants | European plants from 100 MW (in Hungary smaller ones too), filters, and a catalogue of technologies |
+| Technology pages | For each technology: an animated guided drawing, a spatial drawing, typical figures with sources, a map and the published generation where they exist |
+| Markets and Stability | Day-ahead prices, border flows, balancing energy, rotating mass |
+| Analyses | Questions about Europe and Hungary, answered from the historical store |
+| Knowledge base | How things work, step by step |
+| Data | Coverage table, data library with downloads, methodology |
 
 ## Data principles
 
@@ -66,15 +64,15 @@ python3 tests/serve_demo.py 8766        # serves the site with demo data
 # then open http://127.0.0.1:8766/?demo=1
 
 bash scripts/run_tests.sh --node        # unit tests (Node)
-python3 -I tests/test_spa.py            # page structure and menu
-python3 -I tests/test_suite_manifest.py # every test file is registered
+bash scripts/run_tests.sh               # everything that needs no browser
+bash scripts/run_tests.sh --browser     # browser tests (Playwright, takes long)
 ```
 
 Browser tests (Playwright) are run in CI by the `v3-review-tests` workflow on every change; locally they are started against the demo server, for example `python3 tests/browser_map_interaction.py http://127.0.0.1:8766`. Some of them take several minutes.
 
 ## Status and limits
 
-- **Languages.** The interface is Hungarian and English. The translation is still partial; the site says so, and the notice stays until a full audit passes.
+- **Languages.** The interface is Hungarian and English. On the rebuilt site a test opens every tab and fold and fails on leftover Hungarian text.
 - **Not an operational tool.** The numbers are from public sources, often with a delay of two hours or more. Do not use the site for operational or trading decisions.
 - **Estimates are labelled.** The rotating-mass figure, for example, is an estimate with a sensitivity band, not a measurement.
 - **Coverage.** Wind and many small solar plants have no reliable open coordinates; the plant map says what it does not cover instead of inventing markers.
@@ -83,7 +81,7 @@ Browser tests (Playwright) are run in CI by the `v3-review-tests` workflow on ev
 ## Documentation
 
 - [`app/AGENTS.md`](app/AGENTS.md): project rules, data semantics and the checklist for changes (English).
-- [`app/docs/`](app/docs/): audit, data architecture, design notes and the development log. The newest entries are at the top of [`app/docs/18-v3-konszolidacio.md`](app/docs/18-v3-konszolidacio.md). Most of this material is in Hungarian.
+- [`app/docs/`](app/docs/): audit, data architecture, design notes and the development log. The plan of the rebuild is in [`app/docs/34-europai-koncepcio.md`](app/docs/34-europai-koncepcio.md), its progress in [`app/docs/35-haladas.md`](app/docs/35-haladas.md), the source of every technology figure in [`app/docs/40-technologia-adatok.md`](app/docs/40-technologia-adatok.md). Most of this material is in Hungarian.
 - [`PROGRESS.md`](PROGRESS.md): history of the migration.
 - [`app/README.md`](app/README.md): the older Hungarian module-by-module description. It predates v3 in parts, so this file takes precedence where they differ.
 

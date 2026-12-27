@@ -217,10 +217,10 @@
         var d = st.tab === "delta" && c !== "HU", hu = P.priceAt(E, "HU", st.i), val = d ? (hu ? pr.v - hu.v : null) : pr.v;
         var g = map.el("g", { transform: "translate(" + anchor[c][0].toFixed(1) + "," + anchor[c][1].toFixed(1) + ")", "pointer-events": "none" }, labG), inner = map.el("g", {}, g);
         var t = map.el("text", { x: 0, y: 0, "text-anchor": "middle", class: "mk-v" + (c === "HU" ? " hu" : "") }, inner); t.textContent = !num(val) ? "–" : d ? (val > 0 ? "+" : val < 0 ? "−" : "") + f(Math.abs(val), 0) : f(val, 0);
-        var s = map.el("text", { x: 0, y: c === "HU" ? 15 : 12, "text-anchor": "middle", class: "mk-n" }, inner); s.textContent = c;
+        var s = map.el("text", { x: 0, y: c === "HU" ? 15 : 12.5, "text-anchor": "middle", class: "mk-n" }, inner); s.textContent = c;
         map.addFixed(inner); inner.setAttribute("data-c", c);
       });
-      declutter();
+      declutter(); declutterSoon();                              // ha közben mozog a térkép, a megérkezés után még egyszer
     }
     // Átfedő feliratok elrejtése (a magyar felirat előbb, utána a lista sorrendje); nagyításkor több fér ki, ezért újraszámoljuk.
     function declutter() {

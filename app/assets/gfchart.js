@@ -249,6 +249,7 @@
     } else {
       vis.forEach(function (x) { x.s.values.forEach(function (v) { if (v != null && !isNaN(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }); });
     }
+    if (!isFinite(hi)) return [Infinity, -Infinity];      // egyetlen közölt érték sincs: a hívó „nincs adat” szöveget ír, nem üres tengelyt
     if (zeroBase) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
     return [lo, hi];
   }
@@ -256,6 +257,14 @@
     var d = document.createElement("div"); d.className = "nodata"; d.style.padding = "24px 8px"; d.textContent = msg || (window.GFI18n?.t("Nincs közölt adat a kiválasztott időszakra.") || "Nincs közölt adat a kiválasztott időszakra."); ctx.wrap.appendChild(d); return null;
   }
   function fmtv(o) { return o.vfmt || function (v) { return nf(v, o.dec); }; }
+
+  function noVal() { return '<span class="nodata">' + (window.GFI18n?.t("nincs adat") || "nincs adat") + "</span>"; }
+  // A felugró ablak összegsora. Ha egyik látható sorozatnak sincs adata, az összeg sem ismert (nem nulla); ha csak egy részének, a felirat a közölt részösszeget mondja.
+  function sumRow(vis, i, o, vf) {
+    var t = function (s) { return window.GFI18n?.t(s) || s; }, got = vis.map(function (x) { return x.s.values[i]; }).filter(function (v) { return v != null && !isNaN(v); });
+    return { label: t(got.length && got.length < vis.length ? "Közölt összeg" : "Összesen"), color: "transparent",
+      text: got.length ? GF.esc(vf(got.reduce(function (a, b) { return a + b; }, 0))) + " " + GF.esc(o.unit || "") : noVal() };
+  }
 
   // ---- vonaldiagram. o: {labels:[str], series:[{id,label,values,color,dash}], unit, dec, height, zero, ticks, longLabel(i), title, vfmt, yfmt, bands, ranges, marks:[{i,label}], noTotal (a tükrözött fel/le oszlopoknál nincs értelmes összeg)}
   GFChart.line = function (host, o) {
@@ -309,7 +318,7 @@
             if (v != null && !isNaN(v)) dots.push(el("circle", { "data-cursor":"", cx: X(i), cy: Y(v), r: 4.5, style: "fill:" + color(x.i, x.s) + ";stroke:var(--surface);stroke-width:2;pointer-events:none" }, svg));
             var rg = (o.ranges || []).filter(function (r) { return r.of === (x.s.id != null ? x.s.id : x.i); })[0], rt = "";
             if (rg && v != null && !isNaN(v) && rg.lo[i] != null && rg.hi[i] != null) rt = ' <span class="nodata">(' + GF.esc(rg.label || "sáv") + ": " + GF.esc(vf(rg.lo[i])) + "–" + GF.esc(vf(rg.hi[i])) + ")</span>";
-            return { label: x.s.label, color: color(x.i, x.s), text: v == null || isNaN(v) ? '<span class="nodata">nincs adat</span>' : GF.esc(vf(v)) + (o.unit ? " " + GF.esc(o.unit) : "") + rt };
+            return { label: x.s.label, color: color(x.i, x.s), text: v == null || isNaN(v) ? noVal() : GF.esc(vf(v)) + (o.unit ? " " + GF.esc(o.unit) : "") + rt };
           });
           return { x: X(i), head: (o.longLabel ? o.longLabel(i) : o.labels[i]), rows: rows };
         },
@@ -358,8 +367,8 @@
       return {
         svg: svg, plot: { l: m.l, t: m.t, w: pw, h: ph }, count: n, kind: "line", cross: cross,
         at: function (i) {
-          var tot = 0, rows = vis.map(function (x) { var v = x.s.values[i]; if (v != null && !isNaN(v)) tot += v; return { label: x.s.label, color: color(x.i, x.s), text: v == null || isNaN(v) ? '<span class="nodata">nincs adat</span>' : GF.esc(vf(v)) + " " + GF.esc(o.unit || "") }; }).reverse();
-          rows.push({ label: "Összesen", color: "transparent", text: GF.esc(vf(tot)) + " " + GF.esc(o.unit || "") });
+          var rows = vis.map(function (x) { var v = x.s.values[i]; return { label: x.s.label, color: color(x.i, x.s), text: v == null || isNaN(v) ? noVal() : GF.esc(vf(v)) + " " + GF.esc(o.unit || "") }; }).reverse();
+          rows.push(sumRow(vis, i, o, vf));
           return { x: X(i), head: (o.longLabel ? o.longLabel(i) : o.labels[i]), rows: rows };
         }
       };
@@ -397,8 +406,8 @@
       return {
         svg: svg, plot: { l: m.l, t: m.t, w: pw, h: ph }, count: n, kind: "bars",
         at: function (i) {
-          var rows = vis.map(function (x) { var v = x.s.values[i]; return { label: x.s.label, color: color(x.i, x.s), text: v == null || isNaN(v) ? '<span class="nodata">nincs adat</span>' : GF.esc(vf(v)) + " " + GF.esc(o.unit || "") }; });
-          if (o.stacked && vis.length > 1 && !o.noTotal) { var t = 0; vis.forEach(function (x) { var v = x.s.values[i]; if (v != null && !isNaN(v)) t += v; }); rows.push({ label: "Összesen", color: "transparent", text: GF.esc(vf(t)) + " " + GF.esc(o.unit || "") }); }
+          var rows = vis.map(function (x) { var v = x.s.values[i]; return { label: x.s.label, color: color(x.i, x.s), text: v == null || isNaN(v) ? noVal() : GF.esc(vf(v)) + " " + GF.esc(o.unit || "") }; });
+          if (o.stacked && vis.length > 1 && !o.noTotal) rows.push(sumRow(vis, i, o, vf));
           return { x: m.l + (i + 0.5) * slot, head: (o.longLabel ? o.longLabel(i) : o.labels[i]), rows: rows };
         },
         mark: function (i) { if (i < 0) { hl.style.display = "none"; return; } hl.setAttribute("x", m.l + i * slot); hl.setAttribute("width", slot); hl.style.display = ""; }
@@ -487,7 +496,7 @@
       svg.addEventListener("pointermove", function (e) {
         var t = e.target; if (!t.getAttribute || t.getAttribute("data-r") == null) { tip.style.display = "none"; return; }
         var rr = +t.getAttribute("data-r"), cc = +t.getAttribute("data-c"), v = vals[rr][cc];
-        tip.innerHTML = '<div class="t">' + GF.esc(o.rowLabels[rr] + " · " + (o.colLongLabels ? o.colLongLabels[cc] : o.colLabels[cc])) + '</div><div class="row"><span>' + GF.esc(o.title || "Érték") + '</span><b class="num">' + (v == null || isNaN(v) ? '<span class="nodata">nincs adat</span>' : GF.esc(vfn(v)) + " " + GF.esc(o.unit || "")) + "</b></div>";
+        tip.innerHTML = '<div class="t">' + GF.esc(o.rowLabels[rr] + " · " + (o.colLongLabels ? o.colLongLabels[cc] : o.colLabels[cc])) + '</div><div class="row"><span>' + GF.esc(o.title || "Érték") + '</span><b class="num">' + (v == null || isNaN(v) ? noVal() : GF.esc(vfn(v)) + " " + GF.esc(o.unit || "")) + "</b></div>";
         tip.style.display = "block";
         var b = host.getBoundingClientRect(), x = e.clientX - b.left + 14, y = e.clientY - b.top + 10;
         if (x + tip.offsetWidth > b.width) x = e.clientX - b.left - tip.offsetWidth - 14;

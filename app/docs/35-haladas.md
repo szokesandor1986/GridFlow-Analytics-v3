@@ -47,33 +47,25 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E26 A1–A4 elemzés | kész, a gyűjtőágban; az A3 évek közti része a 2. döntésre vár | [#115](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/115) |
 | E27 A6–A8 elemzés | kész, a gyűjtőágban; az A5 és az L6 a 2. döntésre vár | [#116](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/116) |
 | E28a Hulladékhasznosító mű | kész, a gyűjtőágban | [#117](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/117) |
-| E28b Árapály-erőmű | kész, a gyűjtőágban | PRLINK28B |
-| E28c Geotermikus erőmű | kész, a gyűjtőágban | PRLINK28C |
-| E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | PRLINK28D |
-| E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | PRLINK28E |
-| E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | PRLINK28F |
-| E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | PRLINK28G |
-| E28h Fázistoló transzformátor | kész, a gyűjtőágban | PRLINK28H |
-| E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | PRLINK28I |
-| E28j Folyékonylevegős tároló | kész, a gyűjtőágban | PRLINK28J |
-| E28k Lendkerekes tároló | kész, a gyűjtőágban | PRLINK28K |
-| E28l Hőtároló kőtorony | kész, a gyűjtőágban | PRLINK28L |
-| E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | PRLINK28M |
-| E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | [132](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/132) |
-| E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | [131](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/131) |
-| E28l Hőtároló kőtorony | kész, a gyűjtőágban | [130](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/130) |
-| E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
-| E28j Folyékonylevegős tároló | kész, a gyűjtőágban | [128](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/128) |
-| E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | [127](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/127) |
-| E28h Fázistoló transzformátor | kész, a gyűjtőágban | [126](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/126) |
-| E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | [125](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/125) |
-| E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
-| E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
-| E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
-| E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
 | E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
+| E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
+| E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
+| E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
+| E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
+| E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | [125](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/125) |
+| E28h Fázistoló transzformátor | kész, a gyűjtőágban | [126](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/126) |
+| E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | [127](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/127) |
+| E28j Folyékonylevegős tároló | kész, a gyűjtőágban | [128](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/128) |
+| E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
+| E28l Hőtároló kőtorony | kész, a gyűjtőágban | [130](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/130) |
+| E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | [131](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/131) |
+| E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | [132](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/132) |
+| E28o CO₂-leválasztás és -tárolás (fejlesztés alatt) | kész, a gyűjtőágban | [133](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/133) |
+| E28p Úszó naperőmű és agrár-napelem | kész, a gyűjtőágban | [134](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/134) |
+| E28q Hálózatkövető és hálózatképző inverter | kész, a gyűjtőágban | [135](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/135) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
+| E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | [136](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/136) |
 
 ## Visszaállás
 
@@ -827,7 +819,46 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - A „tervezett” jelölés a katalógus kártyáján, a számoknál, a bevezetőben, a típuslistában és a rajz alatt is ott van; teszt őrzi.
 - A katalógusban 30 technológia van.
 
+### E28o – Szén-dioxid-leválasztás és -tárolás, CCS (2026-12-27)
+
+**Terv:** a koncepció „CCS, fejlesztés alatt jelöléssel: leválasztás, sűrítés, tárolás, energiaigény” sora. Példa egy 800 MW-os gázerőmű; a csúszka a leválasztott hányad. Nullánál minden a kéményen megy ki, így az energiaigény és a haszon egyszerre látszik. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, elnyelőtorony, kihajtótorony, sűrítő, leválasztás nélkül, a tároló, az ára, mit ér, hol tart ma.
+- A lap kimondja a korlátait is: a gáz útján elszökő metán nincs a számban, és a világ leválasztói a kibocsátás 0,2 %-át tudják befogni.
+- A katalógusban 31 technológia van.
+
+### E28p – Úszó naperőmű és agrár-napelem (2026-12-27)
+
+**Terv:** a koncepció „hűtés, kettős területhasználat” sora. Egy lap, két fele: balra a víztározó, jobbra a szántóföld. A közös csúszka a lefedettség: ettől függ a villamos energia, a termés és a megmaradó víz. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, az úszó naperőmű, víz és napelem, az agrár-napelem, kié legyen a fény, mit ér együtt, vízerőmű mellett, mennyi lehetne, hol tart ma.
+- A számolt területhaszon (159 %) a 2017-es mérést (160 %) adja vissza; ezt teszt őrzi.
+- A lap kimondja, hogy nagyobb magyar telepről nem találtunk adatot.
+- A katalógusban 32 technológia van.
+
+### E28q – Hálózatkövető és hálózatképző inverter (2026-12-27)
+
+**Terv:** a koncepció „viselkedés hálózati zavarnál” sora, a technológiák listájának utolsó eleme. Egy rajzon a kétféle inverter: balra a követő napelemmel, jobbra a hálózatképző akkumulátorral, középen a hálózat. A csúszka a hálózat ereje, nullánál a hálózat kiesett. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: a két szerep, a követő, a hálózatképző, ütemugrás, gyengülő hálózat, válaszidők, zárlat, Írország korlátja, hol tart ma.
+- A követő számolt határa (2-szeres hálózat) egybeesik a szabvány „nagyon gyenge” határával; ezt teszt őrzi.
+- Az uniós szabályról csak annyit ír a lap, hogy 2026 nyarán tervezet volt.
+- A katalógusban 33 technológia van; a koncepció E28-as listája ezzel elfogyott.
+
+### E31 – Karbantartás (2026-12-27)
+
+**Terv:** a koncepció szerint, ha a munkasor elfogyott, ez a négy dolog jön: az ábrák mobilos feliratai, az angol szövegek, a tesztlefedettség és az elavult leírások. Előbb mérés minden oldalon, aztán javítás, végül teszt, hogy ne romolhasson vissza.
+
+- **Feliratok:** 390 px-en öt ábra felirata volt 11 px alatt (a legkisebb 3,9 px). Az időjárás és a gáztárolók idősora most a tényleges szélességre készül; az ártérkép és az áramlástérkép betűi nagyobbak, és az országkódot nem takarja nyíl. A technológiai rajzok legkisebb betűje 10-ről 11 px-re nőtt.
+- **Frekvencia-ábra:** 900 px alatt külön, telefonra tervezett rajz mutatja ugyanazt a hét lépést. A görbe a már megrajzolt részt megtartja; eddig az utolsó lépésnél eltűnt. A széles rajzon három egymásra csúszó felirat a helyére került.
+- **Hiány nem nulla:** a közös diagramok felugró összegsora eddig 0-t írt arra az órára, amelyikre semmilyen adat nem volt. Most „nincs adat”; ha csak egy rész hiányzik, a felirat „Közölt összeg”. Üres időszakra az oszlop- és területdiagram is szöveget ad, nem üres tengelyt.
+- **Angol szövegek:** 5386 különböző szó helyesírás-ellenőrzése; Törökország neve mindenhol „Türkiye”, a felugró ablakok összegsora is lefordítva.
+- **Leírások:** `AGENTS.md`, a két `README.md`, a régi haladási fájlok és a 33-as leírás 6.7 pontja a mostani állapotot írja le. Az `AGENTS.md`-ben teendőlista van új technológia felvételéhez.
+- **Három új teszt:** `test_abrafelirat_browser.py` (minden oldal feliratai), `test_gfchart_browser.py` (közös diagramok), `test_haladas.py` (e napló rendje).
+- **Nyitva:** a `gfblock.js` és a `gfiso-ccgt-flow.js` fájlt már egyik oldal sem használja; törlésük a tulajdonosra vár.
 **Közös hiba és javítás (minden vezetett rajzra):** a lapátok forgás közben élükre fordulnak, vagyis a nagyításuk átmegy a nullán. Állandó vonalvastagsággal
 (`vector-effect: non-scaling-stroke`) a böngésző ilyenkor végtelen nagy területtel számol. Az SMR rajzán a hatodik lapát épp élén állva indult, ezért az első kattintás
 10–30 másodpercre megakadt. A forgó elemek vonala most a kamerához igazított, rendes vastagságot kap; ugyanaz a kattintás 0,0 másodperc. A `browser_gftour.py` minden
 rajznál ellenőrzi, hogy forgó elemen ne maradjon ilyen vonal.
+
+- Nyelvi teszt (`tests/lang_audit.py`): lassú gépen nem várta meg az egymásba ágyazott modulokat, ezért egyszer hibásan jelzett (az E28o ellenőrzésén). Most addig ismétli a betöltést, amíg új modul már nem jön.
