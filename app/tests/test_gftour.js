@@ -279,5 +279,10 @@ const svgIn = SC.inertia.svg();
 ok(["gas", "trip", "hyd", "pv", "gfm", "syn", "bus", "load", "freq"].every(id => svgIn.includes('data-p="' + id + '"')) && iHu.every(x => x.on.every(id => svgIn.includes('data-p="' + id + '"'))), "a lépések által kiemelt elemek mind szerepelnek a rajzban");
 ok(SC.inertia.insets.every(i => typeof i.html({ v: 3000, variant: "now", ctx: ictx, i: 0 }) === "string") && /Földgáz/.test(SC.inertia.insets[2].html({ v: 3000, ctx: ictx })), "a beszúrt ábrák szöveget adnak, az osztályábra a részarányokat");
 
+console.log("[az álló sémarajz teljes]");
+{ const css = require("fs").readFileSync(require("path").join(__dirname, "../assets/gftour.css"), "utf8"), hid = new Set(); [...css.matchAll(/([^{}]*)\{[^}]*opacity:0[^}]*\}/g)].forEach(m => [...m[1].matchAll(/:not\(\.has-focus\) \[data-p="?([a-z0-9]+)/g)].forEach(x => hid.add(x[1])));
+  ok(hid.has("near"), "a stíluslapból kiolvasható, melyik rész rejtett az álló rajzon");
+  for (const id of Object.keys(SC)) { let st = null; try { st = SC[id].steps({ v: SC[id].param ? SC[id].param.def : 0, variant: undefined, ctx: ictx, i: 0 })[0]; } catch (e) { continue; } ok(!st.on.some(p => hid.has(p)), id + ": az első lépés részei az álló sémarajzon is látszanak"); } }
+
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);
