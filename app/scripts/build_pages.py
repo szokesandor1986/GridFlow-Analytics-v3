@@ -220,6 +220,15 @@ def scripts_for(body, graph):
 
 
 # ------------------------------------------------------------------------------------------------ menü és átirányítás
+def countries():
+    """Az Országok menü listája: [kód, magyar, angol, van-e oldala]. A nevek forrása a gfeuropa.js NAMES táblája; a négy utolsóról nincs közölt adat, oldaluk sincs."""
+    text = (ROOT / "assets" / "gfeuropa.js").read_text(encoding="utf-8")
+    block = re.search(r"const NAMES = \{(.*?)\n  \};", text, re.S).group(1)
+    names = {k: (hu, en) for k, hu, en in re.findall(r'(\w+): \["([^"]+)", "([^"]+)"\]', block)}
+    names.update(IS=("Izland", "Iceland"), MT=("Málta", "Malta"))
+    return [[k, hu, en, 0 if k in ("TR", "BY", "IS", "MT") else 1] for k, (hu, en) in names.items() if "_" not in k or k == "DE_LU"]
+
+
 def menu_data():
     out = []
     for p in PAGES:
@@ -289,6 +298,7 @@ def gf_block(parts):
     dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))
     return ("  // [oldalak] – ezt a blokkot a scripts/build_pages.py írja, kézzel ne szerkeszd\n"
             f"  var MENU = {dump(menu_data())};\n"
+            f"  var COUNTRIES = {dump(countries())};\n"
             f"  var ROUTES = {dump(routes(parts))};\n"
             f"  var ALIAS = {dump(ALIAS)};\n"
             "  // [/oldalak]\n")

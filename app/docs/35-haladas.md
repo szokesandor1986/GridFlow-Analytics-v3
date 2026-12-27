@@ -71,6 +71,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E34 A szén-, gázturbina-, geotermikus és biomassza-rajz angolul | kész, a gyűjtőágban | [139](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/139) |
 | E35 Villamos egyvonalas rajz minden erőműnél, gombnyomás nélkül | kész, a gyűjtőágban | [140](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/140) |
 | E36 Gomb a működési és a villamos rajzokhoz az oldal tetején | kész, a gyűjtőágban | [141](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/141) |
+| E37 Országok menü: legördülő országlista | kész, a gyűjtőágban | PRLINK37 |
 
 ## Visszaállás
 
@@ -918,3 +919,12 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Kezdőlap:** az „Erőművek működés közben” sáv alatt új hivatkozás visz a villamos rajzokhoz.
 - **Ugrósor:** rejtett fülön lévő cél már nem lehet az aktív pont (`gfpage.js`).
 - **Teszt:** a `test_eromuvek_browser.py` új része 1440 és 390 képponton ellenőrzi, hogy a rajz az oldal tetejéről, másik fülről és a kezdőlapról is egy kattintás.
+
+### E37 – Országok menü: legördülő országlista (2026-12-27)
+
+**Ok:** tulajdonosi kérés: az Országok menüre kattintva gördüljenek le az elérhető országok, és látszódjon, ha valahol nincs adat.
+
+- **Menü:** az „Országok” pontra kattintva (vagy ráállva) mind a 40 ország látszik, betűrendben, elöl Magyarországgal. Az ország neve a saját oldalára visz. Új lapon nyitva (Ctrl, középső gomb) és JavaScript nélkül a régi viselkedés marad. Telefonon a menün belül nyílik, két oszlopban.
+- **Adathiány:** a jelzés az elmúlt 48 óra közölt adataiból készül (`countries.json`, `europe.json`): „nincs adat”, illetve „nincs ár”, „nincs fogyasztás”, „nincs termelés”. A fájlok csak a lista első nyitásakor töltődnek be.
+- **Oldal nélküli országok:** Belarusz, Izland, Málta és Törökország nem közöl adatot, ezért nem hivatkozás, hanem „nincs adat” jelzésű sor. Grúzia nincs a listán: közöl adatot, de az európai térképen kívül esik, és nincs országoldala.
+- **Teszt:** `test_oldalak.js` (a lista egyezik a térkép országaival; az állapot számítása), `test_oldalak_browser.py` (kattintás, betűrend, jelzések, Escape, országváltás).
