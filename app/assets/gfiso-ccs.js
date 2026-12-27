@@ -49,7 +49,7 @@
     s+=g("3",tower(40,-46,14,78,G.b)+bands("z",[20,40,60],40,-46,14.3,"#2f6680",1)+pipe(st,"steam",4))+flow(st,"steam",1.5);
     // sűrítő motorral
     const up=[[40,-46,84],[40,-46,96],[74,-46,96],[74,-46,44]],CZ=22,CY=-46;
-    s+=g("4",prism(60,CY-18,0,48,36,7,Q.C.skid)+cyl("x",64,84,CY,CZ,15,9,U(G.b))+bands("x",[69,75,80],CY,CZ,12.4)+cyl("x",84,90,CY,CZ,2.6,2.6,U(G.m))+cyl("x",90,106,CY,CZ,9,9,U(G.g))+bands("x",[95,101],CY,CZ,9.3)+tube(up,3.2))+flow(up,"air",1.5);
+    s+=g("4",prism(60,CY-18,0,48,36,7,Q.C.skid)+Q.turbine({t0:62,t1:84,c1:CY,c2:CZ,r0:15,r1:9,cut:true,stages:[66,71,76,81]})+cyl("x",84,90,CY,CZ,2.6,2.6,U(G.m))+cyl("x",90,106,CY,CZ,9,9,U(G.g))+bands("x",[95,101],CY,CZ,9.3)+tube(up,3.2))+flow(up,"air",1.5);
     // csővezeték a felvágott oldalon, kút a tárolóba
     const y=GR0.y1,cp=[[74,CY+16,12],[74,y,12],[74,y,-14],[104,y,-14],[126,y,-36],[160,y,-36],[160,y,Z2-8]];
     s+=g("5",tube(cp,3.4))+flow(cp,"air",1.6)+flow([[160,y,Z2-8],[206,y,Z2-8]],"air",1.4)+flow([[160,y,Z2-8],[116,y,Z2-8]],"air",1.4);
