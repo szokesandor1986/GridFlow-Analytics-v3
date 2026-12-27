@@ -46,7 +46,7 @@ def no_overflow(page, what):
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (what, "oldal-túlcsordulás")
 
 
-FLOW_CLS = {"hvdc": ".el", "fly": ".spin", "heat": ".q-ar", "flow": ".vf-run", "smr": ".sm-run", "ccs": ".cc-run"}   # ahol nem levegő- vagy gőzáram mozog: a kábelnél az áram útja, a lendkeréknél a forgó tömeg, a többinél a saját közege
+FLOW_CLS = {"hvdc": ".el", "fly": ".f-sp", "heat": ".q-ar", "flow": ".vf-run", "smr": ".sm-run", "ccs": ".cc-run"}   # ahol nem levegő- vagy gőzáram mozog: a kábelnél az áram útja, a lendkeréknél a forgó tömeg, a többinél a saját közege
 
 
 def verify_generic(page, eng, tech, width, theme, motion, output, tag):
