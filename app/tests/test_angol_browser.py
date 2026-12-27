@@ -30,6 +30,9 @@ TEXTS = """() => { const never = [...document.querySelectorAll('.mod[data-only] 
     if (n.nodeType === 3) { const p = n.parentElement; if (!p || p.closest('script,style,noscript,textarea,#gfLangBtn')) continue; const t = n.nodeValue.replace(/\\s+/g, ' ').trim(); if (t) out.push(t); }
     else if (n.id !== 'gfLangBtn') for (const k of ['aria-label', 'title', 'placeholder', 'alt']) { const v = n.getAttribute(k); if (v) out.push('@' + v); }
   } return out; }"""
+CLICK = """async i => { const b = [...document.querySelectorAll('main button')][i];
+  if (!b || b.disabled || !b.getClientRects().length || b.matches('.gf-cam') || /PNG|SVG|CSV|Fullscreen|Full screen/i.test(b.textContent + b.title + (b.getAttribute('aria-label') || ''))) return null;
+  b.click(); for (let k = 0; k < 4; k++) await new Promise(r => requestAnimationFrame(r)); return (""" + TEXTS + """)(); }"""
 # A nevek mindkét nyelven így állnak: személy, hivatal, ország, város, alállomás, erőmű (az erőműveké a nyilvántartásból)
 NAMES = ("Szőke Sándor", "Országos Vízügyi Főigazgatóság", "Türkiye", "Bełchatów")
 
@@ -38,7 +41,7 @@ class Watch:
     """Egy lap; a hiányzó fájlokat, külső kéréseket és hibákat gyűjti."""
     def __init__(self, browser, base, path, width=1440, saved=None, js=True):
         self.ctx = browser.new_context(viewport={"width": width, "height": 900 if width > 700 else 844}, reduced_motion="reduce", java_script_enabled=js)
-        self.page, self.bad, self.asked, self.base = self.ctx.new_page(), [], [], base
+        self.page, self.bad, self.asked, self.base, self.known = self.ctx.new_page(), [], [], base, set()
         self.page.on("pageerror", lambda e: self.bad.append("JS: " + str(e)[:160]))
         self.page.on("response", lambda r: self.bad.append("%d %s" % (r.status, r.url)) if r.status >= 400 else None)
         self.page.on("request", lambda r: self.asked.append(r.url))
@@ -49,6 +52,18 @@ class Watch:
 
     def switch(self):
         self.page.locator("#gfLangBtn").click()
+
+    def buttons(self):
+        """Minden látható gombot végignyom (a képmentést és a letöltést nem), és közben gyűjti a szövegeket: a lépések, választók feliratai is sorra kerülnek."""
+        p, seen = self.page, set()
+        for i in range(p.locator("main button").count()):
+            text = set(p.evaluate(CLICK, i) or [])
+            for _ in range(12):                                          # az utólag rajzolt rész később készül el, és a szótár a következő képkockán fordítja
+                if not any(HUNGARIAN.search(t) for t in text - seen - self.known): break
+                p.wait_for_timeout(250); text = set(p.evaluate(TEXTS))
+            self.known |= text
+            seen |= text
+        return seen
 
     def everything(self):
         """Minden fület végignyit, minden lenyíló részt kinyit: az is letöltődik, ami csak ekkor kell."""
@@ -89,8 +104,6 @@ def compare(task):
             if click:
                 p.evaluate("window.__marad = 1"); w.switch()
             text = w.all()
-            if key == "en":
-                tabs = w.everything(); full = set(w.all()); ok(True, "%s: %d fül megnyitva" % (name, tabs))
             if click:
                 ok(p.evaluate("window.__marad") == 1, "%s %s: a váltás nem tölti újra a lapot" % (name, key))
             lang = "en" if key.endswith("en") else "hu"
@@ -100,6 +113,9 @@ def compare(task):
             wrong = [u for u in w.asked if "/en/" in u and not re.search(r"/en/([\w-]+\.html)?(\?|$)", u)]
             ok(not wrong, "%s %s: az /en/ alatt csak lap van, adat és szkript nem %s" % (name, key, wrong[:3]))
             ok(p.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, "%s %s: nincs vízszintes túlcsordulás" % (name, key))
+            if key == "en":
+                tabs = w.everything(); full = set(w.all()) | w.buttons()
+                ok(not w.bad and not [u for u in w.asked if "/en/" in u and not re.search(r"/en/([\w-]+\.html)?(\?|$)", u)], "%s: %d fül és minden gomb végignyomva, hiba nélkül %s" % (name, tabs, w.bad[:4]))
             w.ctx.close()
         for a, b in (("en", "hu→en"), ("hu", "en→hu")):
             d = [list((seen[x][0] - seen[y][0]).items())[:5] for x, y in ((a, b), (b, a))]
@@ -122,7 +138,7 @@ CITIES = {"Kecskemét", "Székesfehérvár", "Nyíregyháza", "Pécs", "Győr", 
 
 def data_names():
     """A mintaadat nagybetűvel kezdődő, rövid nevei; mondat és felirat nem számít névnek (a névben nincs kettőspont, és nem ponttal zárul, csak rövidítéssel)."""
-    out = {"Mátra", "Kelenföld", "Oroszlány", "Aszálymonitoring"}
+    out = {"Mátra", "Kelenföld", "Oroszlány", "Aszálymonitoring", "José María de Oriol", "Sajószöged", "Litér"}
     def walk(v):
         if isinstance(v, dict):
             for x in v.values(): walk(x)
@@ -146,8 +162,8 @@ def addresses(base):
         icons = p.evaluate("""() => Promise.all([...document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]')].map(l => fetch(l.href).then(r => r.status)))""")
         ok(bool(icons) and set(icons) == {200}, "nyelvváltás után a lapfül ikonja is létező címre mutat (%s)" % icons)
         ok(at(w) == "/en/piac.html?demo&valami=1#europa" and p.evaluate("history.length") == n, "váltás angolra: a szűrő és a horgony marad (%s)" % at(w))
-        btn = p.locator("#gfLangBtn"); ok(btn.inner_text() == "HU" and btn.get_attribute("lang") == "hu" and btn.get_attribute("aria-label") == "Váltás magyar nyelvre" and p.locator("#gfLangNote").is_visible(), "a gomb a másik nyelven szól, az angol megjegyzés látszik")
-        w.switch(); ok(at(w) == "/piac.html?demo&valami=1#europa" and btn.get_attribute("lang") == "en" and not p.locator("#gfLangNote").is_visible(), "vissza magyarra (%s)" % at(w))
+        btn = p.locator("#gfLangBtn"); ok(btn.inner_text() == "HU" and btn.get_attribute("lang") == "hu" and btn.get_attribute("aria-label") == "HU – Váltás magyar nyelvre", "a gomb a másik nyelven szól")
+        w.switch(); ok(at(w) == "/piac.html?demo&valami=1#europa" and btn.get_attribute("lang") == "en", "vissza magyarra (%s)" % at(w))
         w.switch(); p.goto(base + "/adatok.html?demo"); p.wait_for_function("location.pathname === '/en/adatok.html'"); ok(p.locator("h1").inner_text() == H1["adatok.html"], "a megjegyzett angol a következő lapon is érvényes")
         w.ctx.close()
         # régi hivatkozás és ellentmondó kérés

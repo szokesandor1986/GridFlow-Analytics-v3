@@ -11,13 +11,12 @@ function boot({ query = "", saved = null, denyRead = false, denyWrite = false })
     addEventListener(type, fn) { handlers[type] = fn; },
     setAttribute(k, v) { this[k] = v; }
   };
-  const note = {};
   const location = {href: "https://example.test/?demo&zone=HU&ser=bio" + query + "#adattar"};
   const state = { retained: true };
   const window = {};
   const document = {
     readyState: "complete", documentElement: {}, body: null,
-    getElementById(id) { return id === "gfLangBtn" ? button : id === "gfLangNote" ? note : null; },
+    getElementById(id) { return id === "gfLangBtn" ? button : null; },
     dispatchEvent(e) { events.push([e.type, e.detail.lang, window.GFI18n.language, e.detail.previousLang]); }
   };
   const localStorage = {
@@ -40,7 +39,7 @@ function boot({ query = "", saved = null, denyRead = false, denyWrite = false })
     assert.equal(lang(), expected);
     assert.equal(document.documentElement.lang, expected);
     assert.equal(button.textContent, expected === "en" ? "HU" : "EN");
-    assert.equal(note.hidden, expected !== "en");
+    assert.equal(button["aria-label"], expected === "en" ? "HU – Váltás magyar nyelvre" : "EN – Switch to English");   // a látható felirat a hangos név része
   }
   function click(expected) {
     const previous = lang();

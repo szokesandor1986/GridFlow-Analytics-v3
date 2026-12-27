@@ -192,7 +192,7 @@
       const grid = box.querySelector("#nlGrid");
       if (!grid.checked) grid.click();
       const key = entry.line ? entry.line.k : entry.sub[2];
-      const level = box.querySelector('#nowGridLg li[data-k="' + key + '"].off');
+      const level = box.querySelector('#nowGridLg button[data-k="' + key + '"].off');
       if (level) level.click();
       api.selectGrid(entry.line ? "line" : "sub", entry.i);
     });

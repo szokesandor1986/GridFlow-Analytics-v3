@@ -48,6 +48,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E27 A6–A8 elemzés | kész, a gyűjtőágban; az A5 és az L6 a 2. döntésre vár | [#116](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/116) |
 | E28a Hulladékhasznosító mű | kész, a gyűjtőágban | [#117](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/117) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
+| E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
 
 ## Visszaállás
 
@@ -642,3 +643,29 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - **Az előnézetben is működik** (`/uj/en/`): az adat ott is a főoldalról jön.
 - **Nyitott pont:** az önálló elemzéseknek és a módszertannak nincs külön angol címe ([31](31-keresobeallitas.md)).
 - Teszt: `tests/test_angol_cimek.py` (új, offline), `tests/test_angol_browser.py` (új, böngészős), és az oldal-, sitemap- és build-sor tesztek bővítve.
+
+### E30 – Teljes ellenőrzés (2026-12-26)
+
+**Terv:**
+1. Nyelv: az angol lapokon minden fül, lenyíló rész és gomb végignyomva; ami magyar maradt, lefordítva; a teszt ezt ezután mindig megnézi.
+2. Akadálymentesség: gépi vizsgálat (axe-core, WCAG 2.1 A és AA) mind a 11 lapon, világos és sötét, 1440 és 390 px; Tab-végighaladás.
+3. Mobil: vízszintes túlcsordulás, felirat-méret, oldalhossz a meglévő tesztekkel.
+4. Safari: a GitHubon a Safari motorja (WebKit) is megnyitja mind a 11 lapot mindkét nyelven.
+5. Sebesség: a lassított mobilos mérés minden lapra.
+6. Jogok: minden felhasznált forrás szerepel-e a Módszertan listájában és a láblécben.
+
+**Mit talált, és mi lett vele:**
+
+| Terület | Talált hiba | Javítás |
+|---|---|---|
+| Nyelv | öt lépés szövege a Tudásbázisban, húsz felirat a Magyarország és a Piac lap más országra, órára vagy napra állított nézetében magyar maradt | lefordítva; a „részben magyar” figyelmeztetés lekerült |
+| Akadálymentesség | halvány szövegek (kontraszt 2,6–4,5), nem görgethető táblázatok billentyűzettel, hibás listaszerkezet, gombok hangos nevéből hiányzó látható felirat | javítva |
+| Billentyűzet | a hazai erőműtérkép több mint száz Tab-megállót adott | egy megálló, belül a nyilak léptetnek |
+| Sebesség | a Stabilitás és a Technológia lap asztali nézetben, az angol Magyarország lap táblagépen betöltéskor ugrott (0,28–0,62; a határ 0,1) | a később érkező részek helye előre foglalt, az angol fordító a modulok előtt indul; most mindenhol 0,1 alatt, és a teszt ezt asztali és angol nézetben is kötelezően méri |
+| Jogok | a Módszertan forráslistájából hiányzott a powerplantmatching, a PyPSA-Eur és az Eurostat kapcsolt termelési adata | pótolva, a láblécben is |
+
+- **Mért sebesség** (lassított telefon és hálózat): a főoldal 1,4 másodperc alatt jelenik meg, a leglassabb lap 2,6 alatt; a határ 4.
+- **Ami nem hiba:** az axe a logó hivatkozására jelez, mert a két soros felirat közé nem lát szóközt; a hangos neve helyes.
+- **Ami nincs vizsgálva:** valódi iPhone és valódi képernyőolvasó. A WebKit a Safari motorja, de nem maga a telefon.
+- **Gyorsabb tesztsor:** a leghosszabb GitHub-munka két részben, párhuzamosan fut (`scripts/run_tests.sh --browser pages` és `rest`).
+- Teszt: `tests/browser_safari.py` (új), `tests/test_angol_browser.py`, `tests/browser_map_interaction.py` és `tests/test_suite_manifest.py` bővítve.

@@ -89,7 +89,7 @@ for p in bp.PAGES:
     body = re.sub(r'\sdata-(?:orig|hu|title-hu)="[^"]*"|<button[^>]*id="gfLangBtn".*?</button>', "", body, flags=re.S)
     left = [x for x in re.findall(r">([^<]+)<", body) + re.findall(r'\s(?:%s)="([^"]*)"' % "|".join(ao.LABELS), body) if HUNGARIAN.search(NAMES.sub("", html.unescape(x)))]
     check(not left, "%s: magyar szöveg az angol lapon: %s" % (name, left[:5]))
-    check('lang="hu" aria-label="Váltás magyar nyelvre">HU</button>' in en, name + ": a nyelvváltó gomb")
+    check('lang="hu" aria-label="HU – Váltás magyar nyelvre">HU</button>' in en, name + ": a nyelvváltó gomb")
     # JavaScript nélkül egy-egy hivatkozás vált nyelvet
     check('<a href="../%s" lang="hu" hreflang="hu">Magyarul</a>' % name in en and '<a href="en/%s" lang="en" hreflang="en">In English</a>' % name in hu, name + ": a másik nyelv JavaScript nélkül")
     for kind, url in re.findall(r'\s(href|src)="([^"]*)"', re.sub(r"<script(?![^>]*\ssrc=).*?</script>", "", en, flags=re.S).replace('<a href="../%s" lang="hu"' % name, "")):

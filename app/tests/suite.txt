@@ -173,6 +173,7 @@ ci-yaml   tests/browser_map_interaction.py   # CI job: engineering-browser (matr
 ci-yaml   tests/browser_forgotomeg_tour.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gfshare.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_forgotomeg_grafikak.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_safari.py   # CI job: safari-engine (WebKit); helyben: python tests/browser_safari.py (Chromium)
 
 # --- excluded (csak indokkal kerülhet ide teszt; kézzel futtatható: python -I <fájl>)
 offline   tests/test_gftech.js   # technológiai adatok, szűrő, erőműlista (E13)

@@ -506,10 +506,10 @@
       }
       var s = A.series[st.sel], v = s ? G.valueAt(s.full, ai) : null, nm = country(st.sel);
       var same = s ? G.sameDay(dates, s.full, iso(), 4) : [];
-      var hu = st.sel === "HU" && s?.inj ? '<div class="gz-ie"><div><dt>' + tr("Betáplálás", "Injection") + '</dt><dd>' +
+      var hu = st.sel === "HU" && s?.inj ? '<dl class="gz-ie"><div><dt>' + tr("Betáplálás", "Injection") + '</dt><dd>' +
         f(G.valueAt(s.inj, ai, 0), 0) + ' <small>' + flowUnit() + '</small></dd></div><div><dt>' +
         tr("Kivétel", "Withdrawal") + '</dt><dd>' + f(G.valueAt(s.wdr || [], ai, 0), 0) + ' <small>' +
-        flowUnit() + '</small></dd></div></div>' : "";
+        flowUnit() + '</small></dd></div></dl>' : "";
       el.innerHTML = "<h3>" + esc(nm) + '</h3><p class="sub">' + esc(dateLabel(dates[ai])) + '</p><p class="gz-big"><b>' +
         f(v, 1) + '</b> <small>%</small></p><div class="gz-bar"><i style="width:' +
         (num(v) ? Math.min(100, v) : 0).toFixed(1) + '%"></i></div><p class="gz-sm">' +
@@ -572,7 +572,7 @@
       if (demo) $(".wx-demo").textContent = tr("demó adat", "demo data");
       map.svg.setAttribute("aria-label", tr("Európai földgáztérkép", "European gas map"));
       [["in", "Nagyítás", "Zoom in"], ["out", "Kicsinyítés", "Zoom out"],
-        ["reset", "Magyarország nézet", "Hungary view"], ["eu", "Európa nézet", "Europe view"]].forEach(function (z) {
+        ["reset", "HU – Magyarország nézet", "HU – Hungary view"], ["eu", "EU – Európa nézet", "EU – Europe view"]].forEach(function (z) {
         var button = $('#gzMap [data-z="' + z[0] + '"]');
         if (button) button.setAttribute("aria-label", tr(z[1], z[2]));
       });

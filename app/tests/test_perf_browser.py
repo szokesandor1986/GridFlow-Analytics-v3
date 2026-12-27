@@ -5,6 +5,7 @@ A számokat kiírja; csak oldalhiba, a régihez képest jelentősen rosszabb vag
 A CLS-t a mobil nézet többi szélességén is méri (320–1100 px, a menügombos nézet; E00). Széles képernyőn jelzéskor a Figyelő
 tulajdonosi döntés szerint a lap tetejére kerül, ez ott ugrást okoz: ezt csak kiírja, nem buktatja.
 A többi főoldalt telefonos nézetben egyszer méri: a CLS-határ mindegyikre érvényes, az LCP-határ (E09) a főoldalra; a többi LCP-jét kiírja.
+Asztali szélességen és az angol címeken (/en/) is mindegyikre érvényes a CLS-határ (E30); ezek a mérések kettesével futnak.
 Futtatás:  python -I tests/test_perf_browser.py"""
 import contextlib
 import functools
@@ -16,6 +17,7 @@ import socketserver
 import statistics
 import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
 
 try:
     from playwright.sync_api import sync_playwright
@@ -29,6 +31,7 @@ PAGE = "magyarorszag.html"
 OTHERS = ("index.html", "orszagok.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html", "technologia.html", "egynap.html")
 CLS_LIMIT = 0.1            # a koncepció (docs/34) 2. fejezetének határa
 LCP_LIMIT = 4000           # ms, lassított mobilon; a koncepció határa a főoldalra
+ENGLISH = (("index.html", 390), (PAGE, 390), (PAGE, 1024), (PAGE, 1440), ("stabilitas.html", 1024), ("stabilitas.html", 1440), ("technologia.html", 1440), ("piac.html", 1024))
 MOBILE_WIDTHS = (320, 600, 820, 1024)   # a 390 px-es telefont a fő mérés adja
 OBSERVE = """window.__m={lcp:0,cls:0,shifts:[]};
 const nev=n=>{n=n&&n.nodeType!==1?n.parentElement:n; if(!n) return '?'; const h=n.id?n:n.closest('[id]'); return n.tagName.toLowerCase()+(n.id?'#'+n.id:(typeof n.className==='string'&&n.className.trim()?'.'+n.className.trim().split(/[ ]+/)[0]:'')+(h?' @#'+h.id:''))};
@@ -129,9 +132,7 @@ def main():
             print("--- %s: a legnagyobb elrendezés-ugrások (utolsó futás)" % name)
             for shift in sorted(runs[-1]["shifts"], key=lambda x: -x["v"])[:8]:
                 print("   %.3f  %6d ms  %s" % (shift["v"], shift["t"], " | ".join(shift["s"])))
-        # Magyarul minden mobil szélesség határt kap. Angolul és széles képernyőn csak kiírjuk: angolul a szótáras fordítás az adat
-        # megérkezése utáni képkockában fut le, és az átméretezett szöveg új sorba törhet (ismert, az új oldalakon megszűnik).
-        for width, lang, strict in [(w, "hu", True) for w in MOBILE_WIDTHS] + [(390, "en", False), (1024, "en", False), (1440, "hu", False)]:
+        for width, lang, strict in [(w, "hu", True) for w in MOBILE_WIDTHS] + [(1440, "hu", False)]:
             result, errors = measure(browser, base, "&lang=" + lang, width)
             print("CLS %4d px, %s%s: %.3f %s" % (width, lang, "" if strict else " (tájékoztató)", result["cls"], [(round(x["v"], 3), x["s"]) for x in result["shifts"]]))
             if errors:
@@ -148,6 +149,21 @@ def main():
             if name == "index.html" and not 0 < result["lcp"] < LCP_LIMIT:
                 failures.append("lassú főoldal: a legnagyobb elem %.0f ms alatt jelenik meg (határ: %d ms)" % (result["lcp"], LCP_LIMIT))
         browser.close()
+
+        def shift(tasks):
+            out = []
+            with sync_playwright() as own:
+                b = own.chromium.launch()
+                for name, width in tasks:
+                    out.append((name, width) + measure(b, base, "", width, name))
+                b.close()
+            return out
+        tasks = [(n, 1440) for n in OTHERS] + [("en/" + n, w) for n, w in ENGLISH]
+        with ThreadPoolExecutor(2) as pool:
+            for name, width, result, errors in sum(pool.map(shift, (tasks[0::2], tasks[1::2])), []):
+                print("CLS %4d px, %-19s %.3f  %s" % (width, name, result["cls"], [(round(x["v"], 3), x["s"]) for x in result["shifts"]]))
+                if errors or result["cls"] > CLS_LIMIT:
+                    failures.append("%s, %d px: elrendezés-ugrás %.3f (határ: %.2f), oldalhiba: %s" % (name, width, result["cls"], CLS_LIMIT, errors[:3]))
     print("%-24s %8s %8s %8s %8s" % ("valtozat (median/%d)" % RUNS, "FCP ms", "LCP ms", "DCL ms", "CLS"))
     for name, r in results.items():
         print("%-24s %8.0f %8.0f %8.0f %8.3f" % (name, r["fcp"], r["lcp"], r["dcl"], r["cls"]))

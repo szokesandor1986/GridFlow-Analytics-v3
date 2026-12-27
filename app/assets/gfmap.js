@@ -167,15 +167,14 @@
 
   // Az átviteli hálózat jelmagyarázata (HTML) és forrásmegjelölése; a feszültségszint fölé állva a térkép kiemeli a szintet.
   M.gridLegendHTML = function () {
-    return '<ul class="gm-grid-legend" aria-label="Átviteli hálózat: feszültségszintek">' + M.GRID_CLASSES.map(function (c) { return '<li class="l-' + c.k + (c.k === "110" ? " off" : "") + '" data-k="' + c.k + '" role="button" aria-pressed="' + (c.k === "110" ? "false" : "true") + '" title="' + esc(c.note) + ' – kattintásra be/ki" tabindex="0"><i aria-hidden="true"></i>' + esc(c.label) + "</li>"; }).join("") + "</ul>" +
+    return '<div class="gm-grid-legend" role="group" aria-label="Átviteli hálózat: feszültségszintek">' + M.GRID_CLASSES.map(function (c) { return '<button type="button" class="l-' + c.k + (c.k === "110" ? " off" : "") + '" data-k="' + c.k + '" aria-pressed="' + (c.k === "110" ? "false" : "true") + '" title="' + esc(c.note) + ' – kattintásra be/ki"><i aria-hidden="true"></i>' + esc(c.label) + "</button>"; }).join("") + "</div>" +
       '<p class="gm-grid-src">Vezetékek: az ENTSO-E „Interconnected Network of ENTSO-E 2024” térképének rajzából kiolvasva (© ENTSO-E); a vonalvezetés a térkép rajzának pontosságával követi a valóságot, nem hivatalos adatállomány. A magyarországi 110–150 kV-os réteg és az alállomások neve: © OpenStreetMap-közreműködők (ODbL). Egyenáramú vezetékeket nem rajzolunk; a vezetékek terhelését nem mutatjuk.</p>';
   };
   M.bindGridLegend = function (map, ul) {
     function tog(li) { var k = li.getAttribute("data-k"), off = !li.classList.contains("off"); li.classList.toggle("off", off); li.setAttribute("aria-pressed", String(!off)); map.setGridLevel(k, !off); }
-    [].forEach.call(ul.querySelectorAll("li[data-k]"), function (li) { if (li.classList.contains("off")) map.setGridLevel(li.getAttribute("data-k"), false); });
-    ul.addEventListener("click", function (e) { var li = e.target.closest && e.target.closest("li[data-k]"); if (li) tog(li); });
-    ul.addEventListener("keydown", function (e) { var li = e.target.closest && e.target.closest("li[data-k]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tog(li); } });
-    function on(e) { var li = e.target.closest && e.target.closest("li[data-k]"); map.highlightGrid(li ? li.getAttribute("data-k") : null); }
+    [].forEach.call(ul.querySelectorAll("button[data-k]"), function (li) { if (li.classList.contains("off")) map.setGridLevel(li.getAttribute("data-k"), false); });
+    ul.addEventListener("click", function (e) { var li = e.target.closest && e.target.closest("button[data-k]"); if (li) tog(li); });
+    function on(e) { var li = e.target.closest && e.target.closest("button[data-k]"); map.highlightGrid(li ? li.getAttribute("data-k") : null); }
     ul.addEventListener("pointerover", on); ul.addEventListener("focusin", on);
     ul.addEventListener("pointerleave", function () { map.highlightGrid(null); }); ul.addEventListener("focusout", function () { map.highlightGrid(null); });
   };
@@ -312,7 +311,7 @@
     if (opts.zoomControls !== false) {
       var ctl = document.createElement("div"); ctl.className = "gm-zoom";
       ctl.innerHTML = '<button type="button" data-z="in" aria-label="Nagyítás">+</button><button type="button" data-z="out" aria-label="Kicsinyítés">−</button>' +
-        (world ? '<button type="button" data-z="reset" class="gm-txt" aria-label="Magyarország nézet">HU</button><button type="button" data-z="eu" class="gm-txt" aria-label="Európa nézet">EU</button>' : '<button type="button" data-z="reset" aria-label="Teljes ország">⌂</button>');
+        (world ? '<button type="button" data-z="reset" class="gm-txt" aria-label="HU – Magyarország nézet">HU</button><button type="button" data-z="eu" class="gm-txt" aria-label="EU – Európa nézet">EU</button>' : '<button type="button" data-z="reset" aria-label="Teljes ország">⌂</button>');
       ctl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var z = b.getAttribute("data-z"); if (z === "in") zoomBy(1.5); else if (z === "out") zoomBy(1 / 1.5); else if (z === "eu") europe(); else reset(); });
       host.appendChild(ctl);
     }
@@ -334,10 +333,19 @@
     // plants: [{id, name, kind, mw, lat, lon, st:{state, mw, frac}, label}]; o: {onSelect, tipHTML(p)}
     api.setPlants = function (plants, o) {
       o = o || {}; L.plants.innerHTML = ""; plantEls = {};
+      // a sok jel egyetlen Tab-megálló: belül a nyilak léptetnek, nagyság szerint
+      var first = true, step = function (g, key) {
+        var all = L.plants.children, i = Array.prototype.indexOf.call(all, g), n = all.length;
+        i = key === "ArrowRight" || key === "ArrowDown" ? (i + 1) % n : key === "ArrowLeft" || key === "ArrowUp" ? (i + n - 1) % n : key === "Home" ? 0 : key === "End" ? n - 1 : -1;
+        if (i >= 0) all[i].focus();
+        return i >= 0;
+      };
+      if (plants.length) { L.plants.setAttribute("role", "group"); L.plants.setAttribute("aria-label", "Erőművek, a nyilakkal léptethetők"); }
       plants.slice().sort(function (a, b) { return (b.mw || 0) - (a.mw || 0); }).forEach(function (p) {      // a nagyok alul, a kicsik fölül maradnak kattinthatók
         var xy = api.project(p.lat, p.lon), r = M.radius(p.mw);
-        var g = el("g", { class: "gm-p gm-k-" + p.kind + " gm-s-" + ((p.st && p.st.state) || "nodata"), transform: "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")", tabindex: "0", role: "button",
+        var g = el("g", { class: "gm-p gm-k-" + p.kind + " gm-s-" + ((p.st && p.st.state) || "nodata"), transform: "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")", tabindex: first ? "0" : "-1", role: "button",
           "data-id": p.id, "aria-label": p.label || p.name }, L.plants);
+        first = false;
         var inner = el("g", { class: "gm-pi" }, g);                                // ez skálázódik a nagyítással, a mérete állandó képpont
         el("circle", { r: Math.max(12, r + 5), class: "gm-hit" }, inner);          // érintésbarát találati terület
         if (p.st && p.st.state === "producing") el("path", { d: M.shapePath(p.kind, r + 3.2), class: "gm-ring" }, inner);
@@ -345,11 +353,11 @@
         el("path", { d: M.shapePath(p.kind, r), class: "gm-sym" }, inner);
         var go = function () { if (o.onSelect) o.onSelect(p.id); };
         g.addEventListener("click", function (e) { e.stopPropagation(); go(); });
-        g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+        g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } else if (step(g, e.key)) e.preventDefault(); });
         g.addEventListener("pointerenter", function (e) { if (e.pointerType === "touch") return; showTip(o.tipHTML ? o.tipHTML(p) : "<b>" + esc(p.name) + "</b>", e.clientX, e.clientY); });
         g.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; showTip(o.tipHTML ? o.tipHTML(p) : "<b>" + esc(p.name) + "</b>", e.clientX, e.clientY); });
         g.addEventListener("pointerleave", hideTip);
-        g.addEventListener("focus", function () { var b = g.getBoundingClientRect(); showTip(o.tipHTML ? o.tipHTML(p) : "<b>" + esc(p.name) + "</b>", b.left + b.width / 2, b.top); });
+        g.addEventListener("focus", function () { var old = L.plants.querySelector('[tabindex="0"]'); if (old) old.setAttribute("tabindex", "-1"); g.setAttribute("tabindex", "0"); var b = g.getBoundingClientRect(); showTip(o.tipHTML ? o.tipHTML(p) : "<b>" + esc(p.name) + "</b>", b.left + b.width / 2, b.top); });
         g.addEventListener("blur", hideTip);
         plantEls[p.id] = { g: g, inner: inner, xy: xy, r: r };
       });

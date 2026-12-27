@@ -606,7 +606,7 @@
     const T0 = TECH[Math.floor(Date.now() / 864e5) % TECH.length]; let near = false;
     const script = (src) => new Promise((res, rej) => { const s = doc.createElement("script"); s.src = root.GF.at("assets/" + src); s.async = false; s.onload = res; s.onerror = rej; doc.head.append(s); });
     function tech() {
-      const G = root[T0.g], pic = G ? '<svg viewBox="' + G.viewBox() + '" aria-hidden="true" focusable="false">' + G.scene(false) + "</svg>" : "";
+      const G = root[T0.g], pic = G ? '<svg viewBox="' + G.viewBox() + '" aria-hidden="true" focusable="false">' + G.scene(false).replace(/ role="button" tabindex="0"( aria-label="[^"]*")?/g, "") + "</svg>" : "";
       $("euTech").setAttribute("href", root.GF.carry("technologia.html?t=" + T0.id, root.location.search));
       $("euTech").innerHTML = card(t("A nap technológiája", "Technology of the day"), two(T0.t), '<div class="pic">' + pic + "</div>", two(T0.f));
       if (!G && near) { near = false; Promise.all(["gfiso-core.js", "gfiso-motion.js", "gfiso-kit.js", T0.js].map(script)).then(tech, () => {}); }

@@ -127,6 +127,7 @@ def values(c):
     page.mouse.click(b["x"] + 40 + (b["width"] - 40) * 20.5 / 24, b["y"] + 70)
     c.ok(page.locator("#nnPlay output").inner_text().endswith("20:00–21:00"), "az oszlopra kattintva az az óra jön be")
     page.locator("#nnTab summary").click()
+    c.ok(page.locator("#nnTabBody").evaluate("e => { e.focus(); return document.activeElement === e; }"), "telefonon az oldalra görgethető táblázat billentyűzettel is elérhető")
     rows = page.locator("#nnTabBody tbody tr")
     rows.nth(12).wait_for()
     got = number(rows.nth(12).locator("td").first.inner_text())
