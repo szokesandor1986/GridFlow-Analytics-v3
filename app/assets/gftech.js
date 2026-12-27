@@ -261,6 +261,13 @@
     ["bio", ["Biomassza, hulladék", "Biomass, waste"], ["bio", "waste"], "r"], ["storage", ["Akkumulátor, sűrített levegő", "Battery, compressed air"], ["battery", "caes"], "r"], ["other", ["Geotermikus", "Geothermal"], ["geo"], "r"],
   ];
   const CLASSES = [["n", ["atomerőmű", "nuclear"], "nuclear"], ["f", ["fosszilis", "fossil"], "gas"], ["r", ["megújuló és tárolás", "renewable and storage"], "wind"]];
+  // a katalógus polcai: egyszerre egy látszik, hogy az oldal sok technológiával se legyen hosszú; minden technológia pontosan egy polcon áll
+  const SHELVES = [
+    { id: "ter", t: ["Nap, szél, víz", "Sun, wind, water"], has: ["wind", "offshore", "solar", "csp", "hydro", "hydrores", "tidal"] },
+    { id: "ho", t: ["Atom és hő", "Nuclear and thermal"], has: ["nuclear", "reactors", "ccgt", "ocgt", "coal", "wte", "bio", "chp", "geo"] },
+    { id: "tar", t: ["Tárolás", "Storage"], has: ["phs", "battery", "caes"] },
+    { id: "hal", t: ["Hálózat", "Grid"], has: ["hvdc", "sub"] }];
+  const shelfOf = (id) => SHELVES.find((x) => x.has.includes(id));
   const byId = (id) => TECHS.find((x) => x.id === id) || null, ofType = (t) => TECHS.find((x) => x.types.indexOf(t) >= 0) || null, groupOf = (t) => GROUPS.find((g) => g[2].indexOf(t) >= 0) || null, briefOf = (t) => BRIEFS.find((x) => x.types.indexOf(t) >= 0) || null;
 
   /** A magyar lista típusa az európai típuskódokon. A gázerőmű csak akkor kombinált ciklusú, ha a neve vagy a felsorolt gépei ezt mutatják. */
@@ -303,5 +310,5 @@
     const all = (k) => rows.reduce((s, o) => s + (o[k] || 0), 0);
     return { rows: rows.sort((a, b) => Math.max(b.gen || 0, b.pump || 0) - Math.max(a.gen || 0, a.pump || 0)), none, zero, gen: all("gen"), pump: all("pump"), any: Object.keys(S).length > 0 };
   }
-  return { SRC, TECHS, BRIEFS, GROUPS, CLASSES, byId, ofType, briefOf, groupOf, huType, join, pick, ofTech, ofPlant, kindOf, kin, plain, sum, now, storage };
+  return { SRC, TECHS, SHELVES, shelfOf, BRIEFS, GROUPS, CLASSES, byId, ofType, briefOf, groupOf, huType, join, pick, ofTech, ofPlant, kindOf, kin, plain, sum, now, storage };
 });
