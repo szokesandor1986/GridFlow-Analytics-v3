@@ -75,6 +75,7 @@ console.log("[rövid adatlapok]");
   ok(used.length > 18 && used.every((t) => (T.ofType(t) ? 1 : 0) + (T.briefOf(t) ? 1 : 0) === 1), "a lista minden erőműtípusának van rajza vagy rövid adatlapja: " + used.filter((t) => !T.ofType(t) && !T.briefOf(t))); }
 
 console.log("[az erőműlista és a szűrő]");
+ok(T.TECHS.every((x) => T.SHELVES.filter((g) => g.has.includes(x.id)).length === 1) && T.SHELVES.reduce((n, g) => n + g.has.length, 0) === T.TECHS.length && T.SHELVES.every((g) => g.t[0] && g.t[1] && g.t[0] !== g.t[1] && g.has.length <= 10), "minden technológia pontosan egy polcon áll a katalógusban, és egy polcon legfeljebb tíz van");
 const project = (lat, lon) => [lon, lat], all = T.join(EU, HU, project), ts = new Set(T.GROUPS.flatMap((g) => g[2]));
 const huAll = HU.plants.filter((p) => p.mw > 0), euAll = EU.plants.filter((p) => p.lat != null); ok(EU.plants.length - euAll.length <= 10 && all.length === euAll.length + huAll.length && huAll.length > 100, "minden ismert helyű európai és minden magyar erőmű benne van (" + all.length + ")");
 const lost = types.filter((t) => !ts.has(t) && EU.plants.some((p) => p.t === t)); ok(!lost.length && [...ts].every((t) => types.includes(t)), "minden előforduló típuskód beletartozik egy szűrőcsoportba: " + lost);
