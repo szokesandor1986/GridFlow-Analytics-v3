@@ -296,7 +296,7 @@
   // a katalógus polcai: egyszerre egy látszik, hogy az oldal sok technológiával se legyen hosszú; minden technológia pontosan egy polcon áll
   const SHELVES = [
     { id: "ter", t: ["Nap, szél, víz", "Sun, wind, water"], has: ["wind", "offshore", "solar", "csp", "hydro", "hydrores", "tidal"] },
-    { id: "ho", t: ["Atom és hő", "Nuclear and thermal"], has: ["nuclear", "reactors", "ccgt", "ocgt", "coal", "wte", "bio", "chp", "geo"] },
+    { id: "ho", t: ["Atom és hő", "Nuclear and thermal"], has: ["nuclear", "reactors", "agr", "ccgt", "ocgt", "coal", "wte", "bio", "chp", "geo"] },
     { id: "tar", t: ["Tárolás", "Storage"], has: ["phs", "battery", "caes", "h2"] },
     { id: "hal", t: ["Hálózat", "Grid"], has: ["hvdc", "sub", "syn", "pst"] }];
   const shelfOf = (id) => SHELVES.find((x) => x.has.includes(id));
