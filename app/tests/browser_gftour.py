@@ -76,6 +76,8 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     if tech == "hvdc":   # a kábel csúszkája a két irányú teljes átvitel között jár (−100…100 %, kijelzés MW-ban), és a felső végén indul: előbb félterhelésre állítjuk
         rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", "50")
         assert tr.locator('[data-k="vv"]').inner_text() == "700 MW", tr.locator('[data-k="vv"]').inner_text()
+    if rng.input_value() == mx:   # ahol a lépés a felső végállásról indul, ott előbb félállásba tesszük: így látszik, hogy a számolás követi a csúszkát
+        rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", str((float(mn) + float(mx)) / 2))
     before = tr.locator('[data-k="calc"]').inner_text()
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mx)
     assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), {"caes": mx + ":00", "csp": mx + ":00", "hvdc": "1400", "geo": "3,0", "bio": "75", "pst": mx + "°"}.get(tech, mx)), tr.locator('[data-k="vv"]').inner_text()
