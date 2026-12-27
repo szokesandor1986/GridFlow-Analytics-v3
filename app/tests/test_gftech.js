@@ -7,7 +7,7 @@ const T = require("../assets/gftech.js"), read = (f) => JSON.parse(fs.readFileSy
 const EU = read("plants-eu.json"), HU = read("plants3.json"), types = Object.keys(EU.types);
 
 console.log("[leírások]");
-ok(T.TECHS.length === 27 && T.TECHS.map((x) => x.id).join() === "nuclear,reactors,agr,ccgt,ocgt,coal,wte,bio,chp,hydro,hydrores,tidal,geo,phs,wind,offshore,solar,csp,battery,caes,laes,fly,h2,hvdc,sub,syn,pst", "huszonhét technológia, a rajzokkal azonos kóddal");
+ok(T.TECHS.length === 28 && T.TECHS.map((x) => x.id).join() === "nuclear,reactors,agr,ccgt,ocgt,coal,wte,bio,chp,hydro,hydrores,tidal,geo,phs,wind,offshore,solar,csp,battery,caes,laes,fly,heat,h2,hvdc,sub,syn,pst", "huszonnyolc technológia, a rajzokkal azonos kóddal");
 for (const x of T.TECHS) {
   const both = [x.t, x.s, x.q, x.lead, ...x.pro, ...x.con, ...x.nums.flatMap((k) => [k[0], k[3]])];
   ok(both.every((p) => Array.isArray(p) && p.length === 2 && p[0] && p[1]), x.id + ": minden szöveg magyarul és angolul");
@@ -25,7 +25,7 @@ for (const x of T.TECHS) {
 
 console.log("[a számok és az animációk számítói]");
 globalThis.GFTour = undefined; const Tour = require("../assets/gftour.js");
-["offshore", "hvdc", "csp", "ocgt", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "caes", "h2", "syn", "pst", "agr", "laes", "fly", "ccgt", "nuclear", "reactors", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
+["offshore", "hvdc", "csp", "ocgt", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "caes", "h2", "syn", "pst", "agr", "laes", "fly", "heat", "ccgt", "nuclear", "reactors", "solar", "substation", "battery"].forEach((k) => require("../assets/gftour-" + k + ".js"));
 const doc = fs.readFileSync(path.join(ROOT, "docs/40-technologia-adatok.md"), "utf8"), val = (id, i) => [].concat(T.byId(id).nums[i][1])[0];
 ok(Math.round(1485 * 0.34) === +val("nuclear", 0) && val("nuclear", 1) === "34", "atomerőmű: 1485 MW hő × 34 % = 505 MW");
 { const D = globalThis.GFTour.REACTORS.D, x = T.byId("reactors"), L = T.join(EU, HU, () => [0, 0]), v = T.ofTech(L, x), e = ["cdu", "bwr", "epr"].map((k) => 100 * D[k].E / D[k].P); ok(val("reactors", 0) === D.cdu.E + "–" + D.epr.E && val("reactors", 1) === Math.min(...e).toFixed(0) + "–" + Math.max(...e).toFixed(0), "reaktortípusok: a teljesítmény és a hatásfok a példagépeké");
@@ -60,6 +60,7 @@ ok((1000 * 9.81 * 100 * 400 * 0.9 / 1e6).toFixed(0) === val("phs", 0) && 100 * 0
   ok(keys.length > 30 && new Set(keys).size === keys.length, "minden forrás kódja egyedi (különben az egyik lap a másik hivatkozását mutatná): " + keys.filter((k, i) => keys.indexOf(k) !== i));
   ok(/Highview/.test(T.SRC[T.byId("laes").nums[0][4]][0]) && /Highview/.test(T.SRC[T.byId("laes").nums[2][4]][0]) && /TenneT/.test(T.SRC[T.byId("hvdc").nums[0][4]][0]), "a folyékonylevegős és az egyenáramú lap a saját forrására mutat"); }
 { const D = globalThis.GFTour.FLY, x = T.byId("fly"); ok(val("fly", 0) === String(D.m / 1000) && x.nums[0][3][0].includes(String(D.n)) && val("fly", 1) === String(D.eff) && val("fly", 2) === String(200 * D.fP), "lendkerék: a lap számai a jelenet adatai"); ok(!x.types.length && x.map === null && x.card.length === 2 && /nem nulla/.test(x.nowNote[0]), "lendkerék: nincs róla térkép, a hiányzó adat nem nulla"); }
+{ const D = globalThis.GFTour.HEAT, x = T.byId("heat"); ok(val("heat", 0) === String(D.E) && val("heat", 1) === String(D.hot) && val("heat", 2) === String(D.V.E) && x.nums[2][3][0].includes(String(D.V.y)), "hőtároló: a lap számai a jelenet adatai"); ok(!x.types.length && x.map === null && x.card.length === 2 && /nem nulla/.test(x.nowNote[0]), "hőtároló: nincs róla térkép, a hiányzó adat nem nulla"); }
 { const D = globalThis.GFTour.LAES, x = T.byId("laes"); ok(val("laes", 0) === String(D.E) && x.nums[0][3][0].includes(D.P + " MW") && val("laes", 1) === D.lo + "–" + D.hi && val("laes", 2).includes(String(D.vol)) && x.nums[2][3][0].includes("−" + -D.cold + " °C"), "folyékony levegő: a lap számai a jelenet adatai"); ok(!x.types.length && x.map === null && x.card.length === 2, "folyékony levegő: nincs róla térkép, a kártya saját szöveget kap"); ok(val("phs", 1) === String(D.phs) && val("h2", 0) === String(D.h2), "folyékony levegő: az összehasonlítás a katalógus másik két lapjának értéke"); }
 { const D = globalThis.GFTour.PST, x = T.byId("pst"); ok(val("pst", 0) === String(D.S) && val("pst", 1) === "±" + D.a && val("pst", 2) === String(D.t) && x.nums[1][3][0].includes(globalThis.GFTour.pstPhysics(D.a).ms.toFixed(1).replace(".", ",") + " ezredmásodperc"), "fázistoló: a lap számai a jelenet adatai"); ok(!x.types.length && x.map === null && x.card.length === 2, "nem erőmű: nincs térképe"); }
 { const D = globalThis.GFTour.SYN, x = T.byId("syn"); ok(val("syn", 0) === String(D.E) && x.nums[0][3][0].includes(D.MWh.toFixed(1).replace(".", ",") + " MWh") && val("syn", 1) === "±" + D.Q && val("syn", 2) === D.ms.join("–") && x.nums[2][3][0].includes(D.sc.join("–")), "szinkronkompenzátor és STATCOM: a lap számai a jelenet adatai"); ok(!x.types.length && x.map === null && x.card.length === 2, "nem erőmű: nincs térképe"); }
