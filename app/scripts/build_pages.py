@@ -101,11 +101,11 @@ RUNTIME = {"magyarorszag.html": ["nowMapBox", "nowSystemTitle", "nowDailyTitle",
 # Betöltési sorrend (a függőségek sorrendje); amit egy oldal nem használ, az kimarad.
 HEAD_SCRIPTS = ["gfi18n.js", "gfchp.js", "gfcreator.js", "gfshare.js", "gfhistory-compare.js", "gfoutlook.js"]      # defer
 BODY_SCRIPTS = """gfmotion gfchart gfpub gfhist gfhomefb gfday gfstage gfan gfflex gfreg gfhome gfplants gfcap gfalert gfsystem gfsankey
-gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n gfplant gftour gftour-solartrack gftour-csp gftour-coal gftour-wte gftour-bio gftour-chp gftour-hvdc gftour-offshore gftour-hydro gftour-hydrores gftour-tidal gftour-geo gftour-phs gftour-caes gftour-h2 gftour-syn gftour-pst gftour-ccgt gftour-ocgt gftour-nuclear gftour-reactors
+gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n gfplant gftour gftour-solartrack gftour-csp gftour-coal gftour-wte gftour-bio gftour-chp gftour-hvdc gftour-offshore gftour-hydro gftour-hydrores gftour-tidal gftour-geo gftour-phs gftour-caes gftour-h2 gftour-syn gftour-pst gftour-agr gftour-ccgt gftour-ocgt gftour-nuclear gftour-reactors
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gftarozo gfeuan gfeuan2 gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gftarozo gfeuan gfeuan2 gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
@@ -120,7 +120,7 @@ HOSTS = {
 HERO_FIRST = ("eromuvek", "elemzesek")
 # Nem exportáló kiegészítők: a megnevezett szkripttel együtt töltődnek.
 EXTENDS = {
-    "gftour.js": ["gftour-solartrack.js", "gftour-csp.js", "gftour-coal.js", "gftour-wte.js", "gftour-bio.js", "gftour-chp.js", "gftour-hvdc.js", "gftour-offshore.js", "gftour-hydro.js", "gftour-hydrores.js", "gftour-tidal.js", "gftour-geo.js", "gftour-phs.js", "gftour-caes.js", "gftour-h2.js", "gftour-syn.js", "gftour-pst.js", "gftour-ccgt.js", "gftour-ocgt.js", "gftour-nuclear.js", "gftour-reactors.js", "gftour-solar.js", "gftour-substation.js", "gftour-battery.js"],
+    "gftour.js": ["gftour-solartrack.js", "gftour-csp.js", "gftour-coal.js", "gftour-wte.js", "gftour-bio.js", "gftour-chp.js", "gftour-hvdc.js", "gftour-offshore.js", "gftour-hydro.js", "gftour-hydrores.js", "gftour-tidal.js", "gftour-geo.js", "gftour-phs.js", "gftour-caes.js", "gftour-h2.js", "gftour-syn.js", "gftour-pst.js", "gftour-agr.js", "gftour-ccgt.js", "gftour-ocgt.js", "gftour-nuclear.js", "gftour-reactors.js", "gftour-solar.js", "gftour-substation.js", "gftour-battery.js"],
     "gfplant-scenes.js": ["gfplant-scenes2.js", "gfplant-scenes3.js", "gfplant-ke.js"],
     "gfinertia.js": ["gftour-inertia.js"],
     "gfeuan.js": ["gfeuan2.js"],

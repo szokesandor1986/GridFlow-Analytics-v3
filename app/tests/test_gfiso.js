@@ -25,6 +25,7 @@ const scenes = [
   ["H2", require("../assets/gfiso-h2.js"), 7, "Sókaverna", "Salt cavern"],
   ["Syn", require("../assets/gfiso-syn.js"), 6, "Lendkerék", "Flywheel"],
   ["Pst", require("../assets/gfiso-pst.js"), 6, "Fokozatkapcsoló", "Tap changer"],
+  ["Agr", require("../assets/gfiso-agr.js"), 8, "Gázkeringtetők", "Gas circulators"],
   ["Tidal", require("../assets/gfiso-tidal.js"), 8, "Tenger", "The sea"],
   ["Wte", require("../assets/gfiso-wte.js"), 8, "Garat és rostély", "Hopper and grate"],
   ["CHP", require("../assets/gfiso-chp.js"), 8, "Fűtési hőcserélő", "Heating condenser"],
@@ -45,6 +46,7 @@ for (const [name, M, count, huName, enName] of scenes) {
   const svg = M.scene();
   ok(!/NaN|undefined|Infinity/.test(svg), name + ": a rajzban nincs érvénytelen koordináta");
   ok(ids.every(id => svg.includes('data-iso-part="' + id + '"')), name + ": minden elemhez tartozik kattintható csoport");
+  { const first = {}; for (const m of svg.matchAll(/<g data-iso-part="(\w+)"( role="button")?/g)) if (!(m[1] in first)) first[m[1]] = !!m[2]; ok(ids.every(id => first[id]), name + ": minden elem legelső darabja a billentyűzettel elérhető gomb"); }
   ok(ids.every(id => svg.includes(">" + id + "</text>")), name + ": minden elemnek van sorszámjelzője");
   ok((svg.match(/tabindex="0"/g) || []).length === count, name + ": elemenként pontosan egy billentyűzettel elérhető csoport");
   ok((svg.match(/role="button"/g) || []).length === count, name + ": elemenként egy gomb szerepű csoport");

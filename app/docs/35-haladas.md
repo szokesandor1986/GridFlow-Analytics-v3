@@ -53,6 +53,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | PRLINK28E |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | PRLINK28F |
 | E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | PRLINK28G |
+| E28h Fázistoló transzformátor | kész, a gyűjtőágban | PRLINK28H |
+| E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | [127](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/127) |
 | E28h Fázistoló transzformátor | kész, a gyűjtőágban | [126](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/126) |
 | E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | [125](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/125) |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
@@ -764,4 +766,12 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, két út, a hullám késése, honnan jön az elfordítás, a fokozatkapcsoló, a készülék, a szomszéd országokon átfutó kerülő teljesítmény, mit nem tud, mire jó.
 - Közölt adatok: a német TenneT készülékei (1420 MVA, ±24°, 940 t), a helyszínek az ENTSO-E adatlapjáról.
 - Nem erőmű, ezért nincs térképe és termelési adata. A katalógusban 24 technológia van.
+
+### E28i – Gázhűtésű reaktor, AGR (2026-12-27)
+
+**Terv:** a négy még működő brit gázhűtésű erőmű eddig a nyomottvizes rajzot kapta, ez hiba. Saját lap kell nekik. A csúszka a hőteljesítmény. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, a gáz útja, a grafit, a betontartály, a turbina, a hőmérsékletek, a mérleg, az öregedés, mi lett belőle.
+- Közölt adatok a Torness 2-ről; a négy erőmű a térképen is erre a lapra mutat, a Sizewell B marad a nyomottvizesnél.
+- A katalógusban 25 technológia van.
 - A sok új kártyától az Erőművek oldal hosszabb lett a hat képernyős határnál (6,1). A katalógus ezért négy polcra oszlik (nap, szél, víz; atom és hő; tárolás; hálózat), és egyszerre egy látszik: az oldal 5,2 képernyő. Teszt őrzi, hogy minden technológia pontosan egy polcon álljon.

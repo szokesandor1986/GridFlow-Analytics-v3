@@ -10,6 +10,7 @@ VIEWS = [
     ("ccgt", "gfiso-ccgt", 9, "Combined-cycle", "Kombinált", "9"),
     ("nuclear", "gfiso-pwr", 10, "Pressurised-water", "Nyomottvizes", "1"),
     ("reactors", "gfiso-reactors", 9, "Third-generation pressurised-water unit (EPR)", "Harmadik generációs nyomottvizes blokk (EPR)", "1"),
+    ("agr", "gfiso-agr", 8, "Advanced gas-cooled reactor (AGR)", "Gázhűtésű reaktor (AGR)", "1"),
     ("wind", "gfiso-wind", 6, "Wind turbine", "Szélerőmű", "2"),
     ("solar", "gfiso-solar", 6, "Solar power plant", "Naperőmű", "4"),
     ("battery", "gfiso-bess", 6, "Battery energy", "Akkumulátoros", "3"),
@@ -101,7 +102,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","ocgt","nuclear","reactors","coal","wte","bio","chp","hydro","hydrores","tidal","geo","phs","wind","offshore","solar","csp","battery","caes","h2","hvdc","sub","syn","pst"]:
+    for tech in ["ccgt","ocgt","nuclear","reactors","agr","coal","wte","bio","chp","hydro","hydrores","tidal","geo","phs","wind","offshore","solar","csp","battery","caes","h2","hvdc","sub","syn","pst"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -182,7 +183,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
             assert name()!=first and "lignittüzelésű" in panel.locator("h4").inner_text().lower() and eng.locator('[data-set="lig"]').evaluate("e=>e===document.activeElement")
             eng.locator('[data-set="hard"]').click()
             assert name()==first
-        elif tech in ("tidal","geo","bio","h2","syn","pst"):
+        elif tech in ("tidal","geo","bio","h2","syn","pst","agr"):
             # egyetlen változat, csúszka és üzemmód nélkül; a forgó rész és a rajz minden eleme látszik
             assert slider.count()==0
             assert eng.locator('[data-set]').count()==0 and eng.locator('[data-mode]').count()==0
