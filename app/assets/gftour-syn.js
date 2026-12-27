@@ -36,7 +36,7 @@
   function machine() {
     var s = '<g data-p="syn">' + trafo(232) + q(232, 223, 270) + '<path class="w o" d="M168 270 H296 V366 H168 Z"/><path class="w" d="M182 366 H282 L290 ' + G + ' H174 Z"/><path class="s-st" d="M176 278 H288 V292 H176 Z M176 344 H288 V358 H176 Z"/>', i, r;
     s += '<path class="ln m" d="M150 ' + AY + ' H470"/><g class="rot" data-k="rot" style="--rs:.9s"><rect class="w" x="184" y="296" width="96" height="44" rx="4"/><path class="bs ln" d="M196 298 V338 M212 298 V338 M228 298 V338 M244 298 V338 M260 298 V338"/></g>';
-    s += '<path class="w" d="M144 ' + G + " V330 H158 V" + G + " Z M306 " + G + " V330 H320 V" + G + ' Z"/>' + mu(246, 260, tr("szinkrongép", "rotating machine"), "start") + "</g>";
+    s += '<path class="w" d="M144 ' + G + " V330 H158 V" + G + " Z M306 " + G + " V330 H320 V" + G + ' Z"/>' + mu(232, 402, tr("szinkrongép", "rotating machine"), "middle") + "</g>";
     s += '<g data-p="fly"><path class="w o" d="M344 236 H452 V' + G + ' H344 Z"/><g class="rot" style="--rs:.9s"><path class="w" d="M380 252 H416 V' + (2 * AY - 252 - 8) + ' H380 Z"/><path class="bs ln" d="M386 256 V372 M398 256 V372 M410 256 V372"/></g><path class="w" d="M464 ' + G + " V330 H478 V" + G + ' Z"/>' + mu(398, 226, tr("lendkerék", "flywheel"), "middle") + "</g>";
     return s;
   }
@@ -49,15 +49,15 @@
 
   // ---- a feszültség egy hosszú vezeték mentén, támasszal és nélküle
   function voltPanel() {
-    var x = -26, s = '<rect class="pnl" x="' + x + '" y="640" width="540" height="334" rx="10"/><path class="ln thin" d="M' + (x + 60) + " 716 V886 H" + (x + 516) + '"/>' + ib(x + 52, 794, "100 %", "end") + '<path class="s-ref" d="M' + (x + 60) + " 790 H" + (x + 510) + '"/>';
+    var x = -26, s = '<rect class="pnl" x="' + x + '" y="640" width="540" height="334" rx="10"/><path class="ln thin" d="M' + (x + 60) + " 716 V886 H" + (x + 516) + '"/>' + ib(x + 68, 778, "100 %", "start") + '<path class="s-ref" d="M' + (x + 60) + " 790 H" + (x + 510) + '"/>';
     s += '<path class="s-c0" data-k="c0" d=""/><path class="s-c1" d="M' + (x + 60) + " 790 Q" + (x + 285) + " 796 " + (x + 510) + ' 793"/><circle class="s-pt" cx="' + (x + 510) + '" cy="793" r="6"/>' + mu(x + 60, 912, tr("erőmű", "power plant"), "start") + mu(x + 510, 912, tr("távoli város", "distant city"), "end");
-    return s + '<path class="s-c1" d="M' + (x + 70) + " 684 h26" + '"/>' + mu(x + 104, 689, tr("támasszal", "with support")) + '<path class="s-c0" d="M' + (x + 270) + " 684 h26" + '"/>' + mu(x + 304, 689, tr("a hálózat mostani feszültsége", "present grid voltage")) + mu(x + 285, 946, tr("a feszültség a vezeték mentén", "voltage along the line"), "middle");
+    return s + '<path class="s-c1" d="M' + (x + 70) + " 684 h26" + '"/>' + mu(x + 104, 689, tr("támasszal", "with support")) + '<path class="s-c0" d="M' + (x + 270) + " 684 h26" + '"/>' + mu(x + 304, 689, tr("támasz nélkül", "without support")) + mu(x + 285, 946, tr("a feszültség a vezeték mentén", "voltage along the line"), "middle");
   }
   // ---- hullámok: a készülék és a hálózat feszültsége
   function wavePath(x0, y0, a, w) { for (var d = "", i = 0; i <= 80; i++) d += (i ? " L" : "M") + (x0 + w * i / 80).toFixed(1) + " " + (y0 - a * Math.sin(4 * Math.PI * i / 80)).toFixed(1); return d; }
   function wavePanel() {
     var x = 560, s = '<rect class="pnl" x="' + x + '" y="640" width="540" height="334" rx="10"/><path class="ln thin" d="M' + (x + 24) + " 816 H" + (x + 516) + '"/>';
-    return s + '<path class="s-w0" d="' + wavePath(x + 24, 816, 70, 492) + '"/><path class="s-w1" data-k="w1" d=""/><path class="s-w0" d="M' + (x + 40) + ' 684 h26"/>' + mu(x + 74, 689, tr("a hálózat feszültsége", "voltage of the grid")) + '<path class="s-w1" d="M' + (x + 280) + ' 684 h26"/>' + mu(x + 314, 689, tr("a készüléké", "voltage of the device")) + k(x + 270, 946, "", "middle", "wt");
+    return s + '<path class="s-w0" d="' + wavePath(x + 24, 816, 70, 492) + '"/><path class="s-w1" data-k="w1" d=""/><path class="s-w0" d="M' + (x + 40) + ' 684 h26"/>' + mu(x + 74, 689, tr("a hálózat feszültsége", "grid voltage")) + '<path class="s-w1" d="M' + (x + 280) + ' 684 h26"/>' + mu(x + 314, 689, tr("a készüléké", "device voltage")) + k(x + 270, 946, "", "middle", "wt");
   }
   // ---- két készülék összevetése
   function cmpPanel() {
@@ -67,9 +67,9 @@
   }
   // ---- frekvencia egy kiesés után
   function freqPanel() {
-    var x = 1732, s = '<rect class="pnl" x="' + x + '" y="640" width="540" height="334" rx="10"/><path class="ln thin" d="M' + (x + 60) + " 700 V886 H" + (x + 516) + '"/>' + ib(x + 54, 732, "50 Hz", "end");
+    var x = 1732, s = '<rect class="pnl" x="' + x + '" y="640" width="540" height="334" rx="10"/><path class="ln thin" d="M' + (x + 60) + " 700 V886 H" + (x + 516) + '"/>' + ib(x + 66, 754, "50 Hz", "start");
     s += '<path class="s-c0" d="M' + (x + 60) + " 728 H" + (x + 140) + " L" + (x + 230) + " 866 Q" + (x + 268) + " 890 " + (x + 320) + " 842 T" + (x + 510) + ' 790"/><path class="s-c1" d="M' + (x + 60) + " 728 H" + (x + 140) + " L" + (x + 270) + " 800 Q" + (x + 330) + " 822 " + (x + 390) + " 792 T" + (x + 510) + ' 764"/><path class="s-ref" d="M' + (x + 140) + " 704 V886" + '"/>' + mu(x + 146, 716, tr("kiesik egy erőmű", "a plant trips"), "start");
-    return s + mu(x + 300, 776, tr("sok forgó tömeg", "much rotating mass"), "start") + mu(x + 316, 874, tr("kevés forgó tömeg", "little rotating mass"), "start") + mu(x + 285, 946, tr("a frekvencia másodpercről másodpercre", "frequency second by second"), "middle");
+    return s + mu(x + 300, 750, tr("sok forgó tömeg", "much rotating mass"), "start") + mu(x + 316, 874, tr("kevés forgó tömeg", "little rotating mass"), "start") + mu(x + 285, 946, tr("a frekvencia másodpercről másodpercre", "frequency second by second"), "middle");
   }
 
   function svg() {
