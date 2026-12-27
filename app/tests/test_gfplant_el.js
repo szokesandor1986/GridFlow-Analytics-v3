@@ -16,8 +16,15 @@ ok(SC.electric("bio", "steam") !== SC.electric("bio", "gas"), "a kazános biomas
 // a mondat szavai: az „áram” csak áramerősségként vagy egyenáram, váltakozó áram alakban állhat
 const BAD = /áramtermel|áramrendszer|villamos áram(?!\p{L})|(?<!váltakozó )(?<!\p{L})áramot (?:termel|ad|szolgáltat|állít)/iu, BADJS = /NaN|undefined|Infinity/;
 const ELECTRIC = /generátor|inverter|gyűjtősín|hálózat|sín/i;
-for (const [id, v] of ALL) {
-  const s = SC.electric(id, v), tag = s.id, svg = s.scene(vals(s)), used = P.sceneParts(svg), ids = Object.keys(s.parts);
+// az európai erőműlista minden típusának van rajza; a típus szerinti rajzok közül mindegyik új is sorra kerül
+const EU = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "plants-eu.json"), "utf8")), kinds = [...new Set(EU.plants.map((p) => p.t))];
+ok(kinds.length >= 18 && kinds.every((k) => SC.electricFor(k, "x")), "mind a " + EU.plants.length + " európai erőműhöz van villamos rajz (" + kinds.length + " típus)" + kinds.filter((k) => !SC.electricFor(k, "x")).join());
+ok(Object.keys(EU.types).filter((k) => k !== "other").every((k) => SC.electricFor(k)), "a lista minden megnevezett típusához van rajz"); ok(SC.electricFor("other") === null, "ismeretlen típushoz nincs rajz");
+ok(SC.electricFor("nuclear", "Paks").id === "nuclear-el" && SC.electricFor("nuclear", "Dukovany").id === "nuclear-el" && SC.electricFor("nuclear", "Gravelines").id === "npp-el" && SC.electricFor("ccgt", "Kelenföld", "kelenfold").id === SC.electric("kelenfold").id, "VVER-440: két turbógenerátor; más atomerőmű: általános rajz; Kelenföld: a saját rajza");
+const SPECS = ALL.map(([id, v]) => SC.electric(id, v)); for (const k in SC.EL_TYPES) { const s = SC.electricFor(k); if (!SPECS.some((x) => x.id === s.id)) SPECS.push(s); }
+ok(SPECS.length === 21, "huszonegy különböző villamos rajz (" + SPECS.length + ")");
+for (const s of SPECS) {
+  const tag = s.id, svg = s.scene(vals(s)), used = P.sceneParts(svg), ids = Object.keys(s.parts);
   ok(s.title === "Villamos egyvonalas séma" && s.alt.length > 40 && ELECTRIC.test(s.alt) && s.intro.length > 60 && /nem|szemlélteti/.test(s.note), tag + ": cím, leírás, bevezető és korlátozó megjegyzés");
   ok(used.length >= 10 && used.every((x) => s.parts[x]) && ids.every((x) => used.includes(x)), tag + ": minden kattintható elemnek van adatlapja, és minden adatlapnak rajza (" + used.length + ")");
   const raw = (svg.match(/data-part="[^"]+"/g) || []); ok(raw.length === new Set(raw).size, tag + ": egy elem egyszer szerepel");

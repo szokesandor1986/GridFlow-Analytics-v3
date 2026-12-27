@@ -12,12 +12,12 @@
   var J = "jellemző", C = SC.ccgt.parts;
 
   // ---- rajzelemek: a feszültségszint adja a vonal színét (hv, gen: borostyán; mv: lila; lv: arany; dc: ciklámen)
-  var CLS = { hv: "", gen: "", mv: "pl-mv", lv: "pl-lvw", dc: "pl-dcw" };
+  var CLS = { hv: "", gen: "", mv: "pl-mv", lv: "pl-lvw", dc: "pl-dcw", saf: "pl-lvw" };
   function mu(x, y, s, a) { return T(x, y, s, "mu", a || "middle"); }
   function mu2(x, y, a, b, an) { return mu(x, y, a, an) + (b ? mu(x, y + 12, b, an) : ""); }
   function w(pts, l) { return WIRE(pts, CLS[l], l); }
   function dash(pts, l) { return WIRE(pts, "pl-dash", l); }
-  function flow(pts, l, secs) { return PIPE(pts, { mv: "elm", lv: "ell", dc: "dhs" }[l] || "el", { secs: secs || 2.4, w: 3, layer: l }); }
+  function flow(pts, l, secs) { return PIPE(pts, { mv: "elm", lv: "ell", saf: "ell", dc: "dhs" }[l] || "el", { secs: secs || 2.4, w: 3, layer: l }); }
   // a villamos energia útja több feszültségszinten át: szakaszonként a szint színével
   function route(secs, parts) { return parts.map(function (q) { return flow(q[1], q[0], secs); }).join(""); }
   function dot(x, y) { return '<circle class="pl-dot" cx="' + x + '" cy="' + y + '" r="3.2"/>'; }
@@ -44,9 +44,17 @@
 
   var LAY = {
     hv: ["Nagyfeszültség", "var(--pl-el)"], gen: ["Generátorkör", "var(--pl-el)"], mv: ["Középfeszültség", "var(--c7)"],
-    lv: ["Kisfeszültség", "var(--c4)"], dc: ["Egyenáramú oldal", "var(--c5)"], prot: ["Védelem", "var(--ink2)"]
+    lv: ["Kisfeszültség", "var(--c4)"], dc: ["Egyenáramú oldal", "var(--c5)"], prot: ["Védelem", "var(--ink2)"],
+    saf: ["Biztonsági ellátás", "var(--c4)"]
   };
   function layers(ids) { return ids.map(function (i) { return { id: i, label: LAY[i][0], color: LAY[i][1] }; }); }
+
+  // kisfeszültségű rész: a középfeszültségű sínről (magassága y) leágazó transzformátor, sín, akkumulátor és dízelgenerátor
+  function lowVoltage(y) {
+    return w([[690, y], [690, y + 22]], "mv") + SYM.breaker(690, y + 29) + w([[690, y + 36], [690, y + 46]], "mv") + PART("lvbus", [656, y + 42, 262, 62], SYM.trafo(690, y + 61, 10) + w([[690, y + 78], [690, y + 94]], "lv") + P.bus(660, y + 94, 910, "lv", "pl-lv") + mu(714, y + 65, "0,4 kV-os trafó", "start"), "mv lv") + mu(918, y + 98, "0,4 kV sín", "start") +
+      w([[720, y + 94], [720, y + 110]], "lv") + PART("ups", [664, y + 106, 112, 40], box(668, y + 110, 104, 32, "akkumulátor,", "szünetmentes"), "lv") +
+      w([[850, y + 94], [850, y + 79]], "lv") + PART("diesel", [830, y + 34, 124, 48], SYM.breaker(850, y + 74, false) + SYM.gen(850, y + 50, 15, "D") + mu(872, y + 54, "dízelgenerátor", "start"), "lv");
+  }
 
   // ============================================================ TURBÓGENERÁTOROS BLOKK (szén, gázturbina, biomassza)
   function block(o) {
@@ -75,11 +83,7 @@
     // indító frekvenciaváltó (gázturbinánál)
     if (o.sfc) s += w([[570, 346], [570, 330]], "mv") + PART("sfc", [548, 180, 132, 152], SYM.breaker(570, 323) + w([[570, 316], [570, 300]], "mv") + SYM.trafo(570, 283, 10) + w([[570, 266], [570, 240]], "mv") + conv(570, 220, "~", "~") + mu2(602, 216, "indító", "frekvenciaváltó", "start"), "mv") + dash([[546, 220], [x + 90, 220], [x + 24, 268]], "gen");
     s += PART("motors", [o.m[0][0] - 48, 352, o.m[o.m.length - 1][0] - o.m[0][0] + 96, 104], o.m.map(function (m) { return motor(m[0], 346, "mv", m[1], m[2]); }).join(""), "mv");
-    // kisfeszültség
-    s += w([[690, 346], [690, 368]], "mv") + SYM.breaker(690, 375) + w([[690, 382], [690, 392]], "mv") + PART("lvbus", [656, 388, 262, 62], SYM.trafo(690, 407, 10) + w([[690, 424], [690, 440]], "lv") + P.bus(660, 440, 910, "lv", "pl-lv") + mu(714, 411, "0,4 kV-os trafó", "start"), "mv lv") + mu(918, 444, "0,4 kV sín", "start");
-    s += w([[720, 440], [720, 456]], "lv") + PART("ups", [664, 452, 112, 40], box(668, 456, 104, 32, "akkumulátor,", "szünetmentes"), "lv");
-    s += w([[850, 440], [850, 425]], "lv") + PART("diesel", [830, 380, 124, 48], SYM.breaker(850, 420, false) + SYM.gen(850, 396, 15, "D") + mu(872, 400, "dízelgenerátor", "start"), "lv");
-    return s;
+    return s + lowVoltage(346);
   }
   function blockParts(g, sfc, motors) {
     var p = {
@@ -248,6 +252,110 @@
 
   // ============================================================ A SÉMÁK
   var NOTE = "Elvi séma: nem egy konkrét erőmű pontos kapcsolási rajza. A feszültségszintek és a jellemző értékek nagyságrendek; a megszakítók állása a szokásos üzemi állapotot mutatja.";
+  // ============================================================ ATOMERŐMŰ: egy nagy turbógenerátor, két üzemi sín, külön biztonsági sínek
+  function npp() {
+    var s = "", x = 300;
+    s += mu(60, 40, "nagyfeszültségű gyűjtősín (pl. 400 kV)", "start") + PART("hvbus", [56, 44, 590, 18], P.bus(60, 52, 640, "hv"), "hv") + w([[600, 52], [600, 26]], "hv") + up(600, 14, "hv") + mu(588, 26, "távvezeték a hálózatba", "end");
+    s += PART("hvbay", [x - 24, 62, 48, 56], w([[x, 52], [x, 68]], "hv") + SYM.disc(x, 77) + w([[x, 86], [x, 98]], "hv") + SYM.breaker(x, 105) + w([[x, 112], [x, 126]], "hv"), "hv");
+    s += PART("blocktrafo", [x - 22, 122, 160, 54], SYM.trafo(x, 149, 15) + mu(x + 24, 153, "blokktranszformátor", "start"), "hv gen") + w([[x, 173], [x, 189]], "gen");
+    s += PART("gcb", [x - 22, 184, 170, 32], SYM.breaker(x, 196) + mu(x + 18, 200, "generátor-megszakító", "start"), "gen") + w([[x, 203], [x, 254]], "gen") + dot(x, 230);
+    s += PART("gen", [x - 60, 250, 120, 84], SYM.gen(x, 278, 24, "G") + mu2(x, 318, "gőzturbina generátora", "kb. 20–27 kV"), "gen") + flow([[x, 254], [x, 52], [600, 52], [600, 26]], "gen");
+    s += dash([[166, 149], [x - 16, 149]], "prot") + PART("prot_trafo", [60, 129, 108, 40], box(64, 133, 102, 32, "87T 50/51", "Buchholz"), "prot");
+    s += dash([[166, 216], [206, 216], [x - 22, 266]], "prot") + PART("prot_gen", [60, 196, 108, 40], box(64, 200, 102, 32, "87G 64G 40", "32 46 59 81"), "prot");
+    s += dash([[166, 282], [x - 24, 282]], "gen") + PART("exc", [60, 262, 108, 40], box(64, 266, 102, 32, "gerjesztés", "AVR"), "gen");
+    // két üzemi transzformátor, két üzemi sín
+    s += w([[x, 230], [580, 230], [580, 246]], "gen") + dot(420, 230) + w([[420, 230], [420, 246]], "gen");
+    s += PART("auxtrafo", [404, 240, 300, 50], SYM.trafo(420, 265, 12) + SYM.trafo(580, 265, 12) + mu2(440, 262, "üzemi", "transzformátorok", "start"), "gen mv");
+    [420, 580].forEach(function (q) { s += w([[q, 284], [q, 311]], "mv") + SYM.breaker(q, 318) + w([[q, 325], [q, 346]], "mv") + route(3, [["gen", [[x, 230], [q, 230], [q, 265]]], ["mv", [[q, 265], [q, 346]]]]); });
+    s += PART("mvbus", [56, 336, 888, 20], P.bus(60, 346, 450, "mv", "pl-mv") + P.bus(530, 346, 940, "mv", "pl-mv") + w([[450, 346], [483, 346]], "mv") + SYM.breaker(490, 346, false) + w([[497, 346], [530, 346]], "mv"), "mv") + mu(60, 338, "1. üzemi sín (pl. 6–10 kV)", "start") + mu(940, 338, "2. üzemi sín", "end");
+    // független tartalék betáplálás
+    s += mu(700, 40, "független tartalék hálózat (pl. 120 kV)", "start") + P.bus(700, 52, 940, "hv") + w([[760, 52], [760, 68]], "hv") + SYM.disc(760, 77) + w([[760, 86], [760, 98]], "hv") + SYM.breaker(760, 105) + w([[760, 112], [760, 126]], "hv");
+    s += PART("reservetrafo", [738, 122, 150, 54], SYM.trafo(760, 149, 15) + mu2(784, 146, "tartalék üzemi", "transzformátor", "start"), "hv mv") + w([[760, 173], [760, 311]], "mv") + SYM.breaker(760, 318, false) + w([[760, 325], [760, 346]], "mv");
+    s += PART("motors", [62, 352, 236, 104], motor(110, 346, "mv", "fő keringtető", "szivattyú") + motor(240, 346, "mv", "tápszivattyú", ""), "mv") + PART("motors2", [572, 352, 246, 104], motor(620, 346, "mv", "hűtővíz-", "szivattyú") + motor(750, 346, "mv", "kondenzátum-", "szivattyú"), "mv");
+    // biztonsági sínek, egymástól függetlenül
+    [[60, 370, 1], [530, 880, 2]].forEach(function (q) {
+      var a = q[0], f = q[1], n = q[2];
+      s += w([[f, 346], [f, 393]], "mv") + SYM.breaker(f, 400) + w([[f, 407], [f, 500]], "saf") + route(3, [["mv", [[f, 346], [f, 393]]], ["saf", [[f, 407], [f, 500]]]]);
+      s += PART("safbus" + n, [a - 4, 490, 418, 20], P.bus(a, 500, a + 410, "saf", "pl-lv"), "saf") + mu(a, 490, n + ". biztonsági sín", "start");
+      s += PART("pump" + n, [a, 506, 110, 104], motor(a + 50, 500, "saf", "üzemzavari", "hűtőszivattyú"), "saf");
+      s += w([[a + 180, 500], [a + 180, 522]], "saf") + PART("diesel" + n, [a + 130, 518, 100, 78], SYM.breaker(a + 180, 529, false) + w([[a + 180, 536], [a + 180, 548]], "saf") + SYM.gen(a + 180, 564, 16, "D") + mu(a + 180, 594, "dízelgenerátor"), "saf");
+      s += w([[a + 310, 500], [a + 310, 540]], "saf") + PART("ups" + n, [a + 246, 536, 130, 44], box(a + 250, 540, 122, 36, "akkumulátor,", "inverter"), "saf");
+    });
+    return s;
+  }
+  function nppParts() {
+    var p = {
+      hvbus: from("hvbus", ["hvbay", "blocktrafo"]), hvbay: from("hvbay", ["hvbus", "blocktrafo", "prot_trafo"]),
+      blocktrafo: sheet("Blokktranszformátor", NET, "A generátor feszültségét a hálózatéra emeli. Egy 1000 MW feletti blokknál gyakran három egyfázisú egységből áll, mert egyben nem lehetne odaszállítani.", [["Áttétel", "pl. 24/400 kV", J]], ["hvbay", "gcb", "prot_trafo"]),
+      gcb: from("gcb", ["blocktrafo", "gen", "auxtrafo"]),
+      gen: genSheet("Reaktoronként általában egy nagy turbógenerátor termel, a tekercselését hidrogén és víz hűti. Egyes típusoknál, például a paksi VVER-440-nél, két kisebb gép jut egy reaktorra.", [["Teljesítmény", "500–1700 MW", J], ["Kapocsfeszültség", "20–27 kV", J], ["Fordulatszám", "1500 vagy 3000 1/min"]], ["exc", "gcb", "prot_gen"]),
+      exc: from("exc", ["gen"]), prot_gen: from("prot_gen", ["gen"]), prot_trafo: from("prot_trafo", ["blocktrafo"]),
+      auxtrafo: sheet("Üzemi transzformátorok", AUX, "Üzem közben a blokk a saját termeléséből látja el a szivattyúit. Két transzformátor két külön sínt táplál, így egy hiba nem viszi el az összes szivattyút.", [["Saját fogyasztás", "a termelés 5–7 %-a", J]], ["gcb", "mvbus"]),
+      reservetrafo: sheet("Független tartalék betáplálás", AUX, "Másik hálózatról jövő betáplálás. Ha a blokk leáll vagy leválik, automatika kapcsolja át rá az üzemi síneket.", [["Átkapcsolás", "másodpercen belül", J]], ["mvbus"]),
+      mvbus: sheet("Üzemi gyűjtősínek", AUX, "A nagy motorok két külön sínre vannak elosztva. A köztük lévő síncsatoló rendes üzemben nyitva van.", [["Feszültség", "6–10 kV", J]], ["auxtrafo", "reservetrafo", "motors", "motors2", "safbus1", "safbus2"]),
+      motors: sheet("Reaktorköri és tápvízszivattyúk", AUX, "A fő keringtető szivattyú a reaktor hőjét viszi a gőzfejlesztőkhöz, a tápszivattyú a vizet pótolja bennük. Forralóvizes reaktorban keringető szivattyúk, gázhűtésűben gázfúvók vannak a helyén.", [["Teljesítmény", "néhány MW darabonként", J]], ["mvbus"]),
+      motors2: sheet("Hűtővíz- és kondenzátumszivattyúk", AUX, "A hűtővíz-szivattyú a kondenzátort hűti, a kondenzátumszivattyú a lecsapódott vizet viszi vissza a gőzkörbe.", [["Teljesítmény", "néhány MW darabonként", J]], ["mvbus"])
+    };
+    [1, 2].forEach(function (n) {
+      var o = n + ". ág";
+      p["safbus" + n] = sheet("Biztonsági gyűjtősín, " + o, "Biztonsági ellátás", "Az üzemi sínről kap betáplálást, de ha az megszűnik, leválik róla, és a saját dízelgenerátora látja el. Az ágak térben is el vannak választva.", [["Ágak száma", "2–4, ebből az ábrán kettő látható", J]], ["mvbus", "pump" + n, "diesel" + n, "ups" + n]);
+      p["pump" + n] = sheet("Üzemzavari hűtőszivattyú, " + o, "Biztonsági ellátás", "Akkor is hűti a reaktort, ha a rendes hűtés kiesik. Leállás után is hűteni kell, mert a bomláshő még napokig jelentős.", [["Bomláshő", "a leállás után egy órával a teljes hő kb. 1–1,5 %-a", J]], ["safbus" + n]);
+      p["diesel" + n] = sheet("Biztonsági dízelgenerátor, " + o, "Biztonsági ellátás", "Ha a hálózat és a blokk is kiesik, magától elindul, és lépcsőzetesen veszi fel a szivattyúkat.", [["Indulási idő", "10–15 másodperc", J]], ["safbus" + n]);
+      p["ups" + n] = sheet("Akkumulátor és inverter, " + o, "Biztonsági ellátás", "A mérések, a védelmek és a vezénylő akkor is megszakítás nélkül működnek, amíg a dízelgenerátor elindul.", [["Áthidalási idő", "néhány óra", J]], ["safbus" + n]);
+    });
+    return p;
+  }
+
+  // ============================================================ SZIVATTYÚS TÁROZÓ: ugyanaz a gép termel és szivattyúz
+  function phs() {
+    var s = "", x = 240;
+    s += mu(60, 40, "nagyfeszültségű gyűjtősín (pl. 220–400 kV)", "start") + PART("hvbus", [56, 44, 880, 18], P.bus(60, 52, 930, "hv"), "hv") + w([[900, 52], [900, 30]], "hv") + up(900, 14, "hv") + down(900, 42, "hv") + mu(884, 26, "hálózat: termelés és szivattyúzás", "end");
+    s += PART("hvbay", [x - 24, 62, 48, 56], w([[x, 52], [x, 68]], "hv") + SYM.disc(x, 77) + w([[x, 86], [x, 98]], "hv") + SYM.breaker(x, 105) + w([[x, 112], [x, 126]], "hv"), "hv");
+    s += PART("blocktrafo", [x - 22, 122, 160, 50], SYM.trafo(x, 149, 15) + mu(x + 24, 153, "blokktranszformátor", "start"), "hv gen") + w([[x, 173], [x, 193]], "gen") + dot(x, 181);
+    s += PART("gcb", [x - 22, 190, 170, 24], SYM.breaker(x, 200) + mu(x + 18, 206, "gép-megszakító", "start"), "gen") + w([[x, 207], [x, 218]], "gen");
+    s += PART("rev", [x - 30, 216, 210, 34], R(x - 26, 218, 52, 30, "pl-eq", 4) + LN([[x - 14, 223], [x + 14, 243]]) + LN([[x + 14, 223], [x - 14, 243]]) + mu(x + 34, 237, "fázissorrend-váltó", "start"), "gen") + w([[x, 248], [x, 276]], "gen") + dot(x, 262);
+    s += PART("gen", [x - 30, 272, 140, 58], SYM.gen(x, 300, 24, "MG") + mu(x + 32, 316, "motor-generátor", "start"), "gen") + flow([[x, 276], [x, 52], [900, 52], [900, 30]], "gen");
+    s += dash([[166, 149], [x - 16, 149]], "prot") + PART("prot_trafo", [60, 129, 108, 40], box(64, 133, 102, 32, "87T 50/51", "Buchholz"), "prot");
+    s += dash([[166, 232], [190, 232], [x - 20, 288]], "prot") + PART("prot_gen", [60, 212, 108, 40], box(64, 216, 102, 32, "87G 64G 40", "32 46 59 81"), "prot");
+    s += dash([[166, 304], [x - 24, 304]], "gen") + PART("exc", [60, 284, 108, 40], box(64, 288, 102, 32, "gerjesztés", "AVR"), "gen");
+    // indító frekvenciaváltó
+    s += w([[x, 262], [456, 262]], "gen") + PART("sfc", [452, 238, 150, 130], conv(480, 262, "~", "~") + mu2(512, 258, "indító", "frekvenciaváltó", "start") + w([[480, 282], [480, 302]], "mv") + SYM.trafo(480, 319, 10) + w([[480, 336], [480, 344]], "mv") + SYM.breaker(480, 351, false), "gen mv") + w([[480, 358], [480, 376]], "mv");
+    // segédüzem
+    s += w([[x, 181], [640, 181], [640, 246]], "gen") + PART("auxtrafo", [622, 240, 116, 50], SYM.trafo(640, 265, 12) + mu2(660, 262, "segédüzemi", "trafó", "start"), "gen mv") + w([[640, 284], [640, 341]], "mv") + SYM.breaker(640, 348) + w([[640, 355], [640, 376]], "mv") + route(3, [["gen", [[x, 181], [640, 181], [640, 265]]], ["mv", [[640, 265], [640, 376]]]]);
+    s += w([[800, 52], [800, 68]], "hv") + SYM.disc(800, 77) + w([[800, 86], [800, 98]], "hv") + SYM.breaker(800, 105) + w([[800, 112], [800, 126]], "hv") + PART("reservetrafo", [778, 122, 140, 54], SYM.trafo(800, 149, 15) + mu2(824, 146, "tartalék", "segédüzemi trafó", "start"), "hv mv") + w([[800, 173], [800, 341]], "mv") + SYM.breaker(800, 348, false) + w([[800, 355], [800, 376]], "mv");
+    s += PART("mvbus", [56, 366, 820, 20], P.bus(60, 376, 870, "mv", "pl-mv"), "mv") + mu2(880, 374, "segédüzemi", "sín (pl. 6 kV)", "start");
+    s += PART("motors", [62, 382, 440, 104], motor(110, 376, "mv", "hűtővíz-", "szivattyú") + motor(230, 376, "mv", "golyóscsap", "olajszivattyúja") + motor(350, 376, "mv", "szivárgóvíz-", "szivattyú") + motor(460, 376, "mv", "járókerék-", "kifúvás"), "mv");
+    return s + lowVoltage(376);
+  }
+
+  // ============================================================ TENGERI SZÉLPARK: turbinák, tengeri alállomás, exportkábel, szárazföldi alállomás
+  function offshore() {
+    var s = "", x = 300;
+    s += mu(60, 40, "szárazföldi alállomás (pl. 400 kV)", "start") + PART("hvbus", [56, 44, 880, 18], P.bus(60, 52, 930, "hv"), "hv") + w([[900, 52], [900, 26]], "hv") + up(900, 14, "hv") + mu(888, 26, "nagyfeszültségű hálózat", "end");
+    s += w([[x, 52], [x, 71]], "hv") + SYM.breaker(x, 78) + w([[x, 85], [x, 98]], "hv") + PART("ontrafo", [x - 22, 94, 210, 54], SYM.trafo(x, 121, 15) + mu2(x + 24, 118, "szárazföldi transzformátor", "(pl. 220/400 kV)", "start"), "hv") + w([[x, 145], [x, 318]], "hv");
+    s += w([[x, 170], [560, 170]], "hv") + dot(x, 170) + PART("comp", [556, 148, 250, 44], box(560, 152, 112, 36, "söntfojtó", "(meddő)") + w([[672, 170], [690, 170]], "hv") + box(690, 152, 112, 36, "STATCOM", "(feszültség)"), "hv");
+    s += PART("prot", [60, 129, 150, 40], box(64, 133, 142, 32, "kábel- és trafóvédelem", "87L 87T 21"), "prot") + dash([[206, 149], [284, 149]], "prot");
+    // part és tenger
+    s += LN([[40, 216], [960, 216]], "pl-dash") + mu(948, 208, "szárazföld", "end") + mu(948, 232, "tenger", "end");
+    s += PART("cable", [x - 12, 222, 260, 66], LN([[x, 222], [x, 288]], "pl-thick") + mu2(x + 18, 250, "tenger alatti exportkábel", "(pl. 220 kV, 30–100 km)", "start"), "hv");
+    // tengeri alállomás
+    s += R(190, 298, 750, 104, "pl-bound", 8) + mu(560, 318, "tengeri alállomás (platform)");
+    s += PART("offtrafo", [x - 22, 314, 200, 54], SYM.trafo(x, 341, 15) + mu2(x + 24, 338, "tengeri transzformátor", "(pl. 66/220 kV)", "start"), "hv mv") + w([[x, 365], [x, 390]], "mv");
+    s += PART("mvbus", [216, 380, 690, 20], P.bus(220, 390, 900, "mv", "pl-mv"), "mv") + mu(590, 380, "66 kV-os gyűjtősín", "start");
+    s += w([[760, 390], [760, 372]], "mv") + PART("platform", [740, 306, 190, 68], SYM.trafo(760, 353, 11) + w([[760, 335], [760, 322], [800, 322]], "lv") + box(800, 306, 126, 32, "platform segédüzeme", "és dízelgenerátora"), "mv lv");
+    // turbinasorok
+    var g = "";
+    [230, 330, 430].forEach(function (q) { g += w([[q, 390], [q, 418]], "mv") + SYM.breaker(q, 425) + w([[q, 432], [q, 456]], "mv") + SYM.gen(q, 472, 16, "G") + w([[q, 488], [q, 512]], "mv") + SYM.gen(q, 528, 16, "G"); });
+    s += PART("array", [206, 402, 248, 146], g, "mv") + mu(330, 566, "turbinasorok, sorba fűzve (soronként 5–10 gép)");
+    [230, 330, 430].forEach(function (q) { s += flow([[q, 456], [q, 390], [x, 390]], "mv"); });
+    // egy gép belül
+    s += w([[860, 390], [860, 418]], "mv") + SYM.breaker(860, 425) + w([[860, 432], [860, 446]], "mv") + PART("mvtrafo", [840, 442, 140, 54], SYM.trafo(860, 469, 13) + mu2(880, 466, "gépi trafó", "(3/66 kV)", "start"), "mv lv");
+    s += w([[860, 490], [860, 520], [804, 520]], "lv") + PART("conv", [662, 496, 146, 70], conv(780, 520, "=", "~") + w([[756, 520], [714, 520]], "dc") + conv(690, 520, "~", "=") + mu(735, 560, "teljes átalakító"), "lv dc") + w([[666, 520], [604, 520]], "lv");
+    s += PART("gen", [530, 494, 80, 72], SYM.gen(580, 520, 24, "G") + mu(570, 560, "generátor"), "lv") + mu(735, 480, "egy turbina belül");
+    s += route(2.6, [["lv", [[604, 520], [666, 520]]], ["dc", [[714, 520], [756, 520]]], ["lv", [[804, 520], [860, 520], [860, 490]]], ["mv", [[860, 446], [860, 390], [x, 390], [x, 350]]]]) + flow([[x, 332], [x, 52], [900, 52], [900, 26]], "hv");
+    return s;
+  }
+
   function spec(id, title, alt, intro, h, ids, parts, scene, note) {
     return { id: id, title: title, viewBox: "0 0 1000 " + h, alt: alt, intro: intro, note: note || NOTE, layers: layers(ids), parts: parts, tour: Object.keys(parts), scene: scene };
   }
@@ -374,6 +482,68 @@
     kelenfold: ["A 120 kV-os csatlakozás, a generátorkörök és a 6,3 kV-os segédüzem az erőmű rajza szerint.",
       "A Kelenföldi Erőmű villamos egyvonalas sémája: 120 kV-os gyűjtősín, blokk-transzformátorok, generátorok, 6,3 kV-os segédüzemi sín, 0,4 kV-os elosztó", "0 16 1300 654"]
   };
+  // ============================================================ az európai erőműlista további típusai
+  EL.npp = spec("npp-el", TITLE, "Atomerőművi blokk villamos egyvonalas sémája: turbógenerátor, blokktranszformátor, két üzemi sín, független tartalék betáplálás, két biztonsági sín dízelgenerátorral és akkumulátorral",
+    "A generátor a blokktranszformátoron át a nagyfeszültségű hálózatra termel, és közben a saját szivattyúit is ellátja. A reaktor hűtéséhez szükséges fogyasztók külön biztonsági sínekről járnak, saját dízelgenerátorral és akkumulátorral.", 616, ["hv", "gen", "mv", "saf", "prot"], nppParts(), npp);
+  EL.oil = spec("oil-el", TITLE, "Olajtüzelésű blokk villamos egyvonalas sémája: generátor, blokktranszformátor, segédüzem, olajszivattyúk és ventilátorok motorjai",
+    "A kazán gőze turbinát hajt, a generátor a blokktranszformátoron át a nagyfeszültségű sínre termel. Sok olajtüzelésű blokk csak tartalékban áll, ilyenkor a segédüzem a hálózatról kap villamos energiát.", 496, ALL,
+    blockParts(["A gőzturbina 3000 fordulat/perccel forgatja. A gerjesztés állítja a feszültséget és a meddőteljesítményt.", [["Kapocsfeszültség", "10–20 kV", J], ["Fordulatszám", "3000 1/min (50 Hz, egy póluspár)"]]], false,
+      "Az olajszivattyúk a felmelegített fűtőolajat nyomják az égőkhöz. Mellettük a légfúvó, a tápszivattyú és a hűtővíz-szivattyú a nagy fogyasztó. A saját fogyasztás a termelés 5–8 %-a."),
+    function () { return block({ hv: HV, g: ["gőzturbina", "generátora"], mv: ["segédüzemi", "sín (pl. 6 kV)"], m: [[110, "fűtőolaj-", "szivattyú"], [230, "légfúvó", ""], [360, "tápszivattyú", ""], [500, "hűtővíz-", "szivattyú"]] }); });
+  EL.wte = spec("wte-el", TITLE, "Hulladékhasznosító mű villamos egyvonalas sémája: generátor, blokktranszformátor, segédüzem, füstgáztisztító és rostély motorjai",
+    "A hulladék elégetésével termelt gőz turbinát hajt. A villamos energia egy része helyben marad: a füstgáztisztító ventilátorai és szivattyúi folyamatosan járnak.", 496, ALL,
+    blockParts(["A gőzturbina hajtja, gyakran hajtóművön át. A mű elsősorban a hulladék mennyiségéhez igazodik, ezért egyenletesen termel.", [["Kapocsfeszültség", "6–11 kV", J], ["Fordulatszám", "1500 vagy 3000 1/min", J]]], false,
+      "A rostély hidraulikája, az égéslevegő ventilátora, a füstgázt a tisztítón átszívó ventilátor és a tápszivattyú. A saját fogyasztás a termelés 15–25 %-a, a füstgáztisztítás miatt."),
+    function () { return block({ hv: HV, g: ["gőzturbina", "generátora"], mv: ["segédüzemi", "sín (pl. 6 kV)"], m: [[110, "rostély", "hidraulikája"], [230, "lég-", "ventilátor"], [360, "füstgáz-", "ventilátor"], [500, "tápszivattyú", ""]] }); });
+  EL.csp = spec("csp-el", TITLE, "Naphőerőmű villamos egyvonalas sémája: gőzturbina generátora, blokktranszformátor, segédüzem, sóolvadék-szivattyúk és tükörmezőhajtás",
+    "Itt nem a napelem, hanem gőzturbina termel: a tükrök hője sóolvadékot vagy olajat melegít, az pedig gőzt fejleszt. A villamos oldal ezért olyan, mint egy hőerőműé, és a tárolt hőből este is ad villamos energiát.", 496, ALL,
+    blockParts(["A gőzturbina hajtja. Naponta indul és áll le, ezért a szinkronozás itt napi művelet.", [["Teljesítmény", "20–150 MW", J], ["Kapocsfeszültség", "6–15 kV", J]]], false,
+      "A sóolvadék-szivattyúk keringtetik a hőtároló közeget, a tükörmező hajtásai a Napot követik. Éjszaka fűteni kell a csöveket, hogy a só ne fagyjon meg."),
+    function () { return block({ hv: HV, g: ["gőzturbina", "generátora"], mv: ["segédüzemi", "sín (pl. 6 kV)"], m: [[110, "sóolvadék-", "szivattyú"], [230, "tápszivattyú", ""], [360, "hűtő-", "ventilátorok"], [500, "tükörmező", "hajtása"]] }); });
+  EL.caes = spec("caes-el", TITLE, "Sűrített levegős tározó villamos egyvonalas sémája: motor-generátor, blokktranszformátor, indító frekvenciaváltó, segédüzem",
+    "Egy gép két feladatot lát el. Töltéskor motorként a kompresszort hajtja, és a hálózatból vesz fel villamos energiát; kisütéskor a turbina forgatja, és termel. A mozgás a kisütés irányát mutatja.", 496, ALL,
+    blockParts(["Motor-generátor: tengelykapcsoló köti a kompresszorhoz vagy a turbinához. Töltéskor motor, kisütéskor generátor.", [["Teljesítmény", "néhányszor tíz MW-tól néhány száz MW-ig", J], ["Fordulatszám", "3000 1/min (50 Hz, egy póluspár)"]]], true,
+      "A kompresszorok közti hűtők szivattyúi, a kenőolaj- és a hűtővíz-szivattyú. Töltéskor a fő fogyasztó maga a kompresszor, azt a motor-generátor hajtja."),
+    function () { return block({ hv: HV, g: ["motor-", "generátor"], mv: ["segédüzemi", "sín (pl. 6 kV)"], sfc: true, m: [[130, "kenőolaj-", "szivattyú"], [280, "léghűtő-", "szivattyú"], [430, "hűtővíz-", "szivattyú"]] }); });
+  EL.hydrores = spec("hydrores-el", TITLE, "Tározós vízerőmű villamos egyvonalas sémája: gépenként generátor és blokktranszformátor, segédüzem, dízelgenerátor",
+    "A magasból érkező víz kevés, de nagy gépet hajt, ezért gépenként külön blokktranszformátor van. Az ábrán egy gép látható. Percek alatt indul, így a csúcsidőben és a hálózat szabályozásában is részt vesz.", 496, ALL,
+    blockParts(["Pelton- vagy Francis-turbina hajtja. Gyorsabban forog, mint egy folyami vízerőmű gépe, de így is sok pólusa van.", [["Fordulatszám", "200–750 1/min", J], ["Összefüggés", "f = p · n / 60 (p: póluspárok száma)"]]], false,
+      "A turbinaszabályozó olajszivattyúja, a nyomócső elzáró szerelvénye, a gépek hűtővize és a szivárgóvíz elvezetése. A saját fogyasztás a termelés 1 %-a körül van."),
+    function () { return block({ hv: HV, g: ["vízturbina", "generátora"], mv: ["segédüzemi", "sín (pl. 6 kV)"], m: [[110, "szabályozó-", "olajszivattyú"], [230, "elzáró-", "szerelvény"], [360, "hűtővíz-", "szivattyú"], [500, "szivárgóvíz-", "szivattyú"]] }); });
+  EL.tidal = Object.assign({}, EL.hydro, { id: "tidal-el", alt: "Árapály-erőmű villamos egyvonalas sémája: csőturbinás generátorok közös sínen, közös transzformátor, segédüzem, tartalék betáplálás",
+    intro: "A gátban sok kis csőturbina sorakozik, a generátoraik közös sínre dolgoznak. A gépek az apály és a dagály ütemében, naponta többször indulnak és állnak le; az ábrán négy látható közülük." });
+  EL.phs = spec("phs-el", TITLE, "Szivattyús tározó villamos egyvonalas sémája: motor-generátor, fázissorrend-váltó, indító frekvenciaváltó, blokktranszformátor, segédüzem",
+    "Ugyanaz a gép termel és szivattyúz. Szivattyúzáshoz ellenkező irányba kell forognia, ezért a fázissorrend-váltó két fázist felcserél, a gépet pedig a frekvenciaváltó pörgeti fel. A mozgás a termelés irányát mutatja.", 526, ALL,
+    Object.assign(blockParts(["Termeléskor a turbina hajtja, szivattyúzáskor motorként ő hajtja a szivattyút. Újabb erőművekben változtatható a fordulatszáma, így szivattyúzás közben is szabályozható.", [["Teljesítmény", "50–400 MW gépenként", J], ["Fordulatszám", "200–600 1/min", J]]], true,
+      "A golyóscsap olajszivattyúja, a hűtővíz és a szivárgóvíz szivattyúja, valamint a kompresszor, amely indítás előtt levegővel szorítja ki a vizet a járókerék mellől."),
+      { rev: sheet("Fázissorrend-váltó", GEN, "Szakaszoló, amely két fázist felcserél. Így a forgó mágneses mező és vele a gép az ellenkező irányba forog: turbinából szivattyú lesz.", [["Átállás", "néhány perc termelésről szivattyúzásra", J]], ["gcb", "gen"]) }), phs);
+  EL.offshore = spec("offshore-el", TITLE, "Tengeri szélpark villamos egyvonalas sémája: turbinasorok, tengeri alállomás, tenger alatti kábel és szárazföldi alállomás a hálózatig, meddőkompenzációval",
+    "A turbinák sorba fűzve, 66 kV-on kapcsolódnak a tengeri alállomáshoz. Az feljebb emeli a feszültséget, és egy tenger alatti kábel viszi a partra a villamos energiát.", 580, ["hv", "mv", "lv", "dc", "prot"], {
+      hvbus: from("hvbus", ["ontrafo"]),
+      ontrafo: sheet("Szárazföldi transzformátor", NET, "A kábel feszültségét az országos hálózat feszültségére emeli.", [["Áttétel", "pl. 220/400 kV", J]], ["hvbus", "cable", "comp", "prot"]),
+      comp: sheet("Söntfojtó és STATCOM", NET, "A hosszú váltakozó áramú kábel kondenzátorként viselkedik, és meddőteljesítményt termel. A söntfojtó ezt elnyeli, a STATCOM gyorsan szabályozza a feszültséget.", [["Kábel meddőteljesítménye", "kb. 3–5 Mvar/km 220 kV-on", J]], ["cable", "ontrafo"]),
+      cable: sheet("Tenger alatti exportkábel", NET, "Három ér egy közös páncélozásban, az aljzatba ásva. Kb. 80–100 km felett már egyenáramú (HVDC) kapcsolat éri meg, átalakítóval mindkét végén.", [["Feszültség", "132–275 kV váltakozó", J], ["Átvitel", "300–400 MW kábelenként", J]], ["offtrafo", "ontrafo", "comp"]),
+      offtrafo: sheet("Tengeri transzformátor", NET, "A platformon áll, zárt térben, a sós levegőtől védve. Gyakran kettő van belőle, hogy az egyik hibájánál a park egy része tovább termelhessen.", [["Áttétel", "pl. 66/220 kV", J]], ["mvbus", "cable"]),
+      mvbus: sheet("66 kV-os gyűjtősín", NET, "Gázszigetelésű, zárt kapcsolóberendezés a platformon. Minden turbinasornak saját megszakítója van.", [["Feszültség", "régebbi parkokban 33 kV, az újakban 66 kV", J]], ["offtrafo", "array", "platform"]),
+      platform: sheet("Platform segédüzeme", AUX, "Világítás, szellőzés, védelmek és irányítás. Ha a kábel kiesik, dízelgenerátor tartja életben, a turbinák fűtésével és forgatásával együtt.", [["Teljesítmény", "néhány száz kW", J]], ["mvbus"]),
+      array: sheet("Turbinasorok", "Turbina", "A gépek kábelei tornyról toronyra mennek, a sor vége felé egyre kevesebb teljesítményt visznek.", [["Egy sor teljesítménye", "50–90 MW 66 kV-on", J]], ["mvbus", "mvtrafo"]),
+      mvtrafo: sheet("Gépi transzformátor", "Turbina", "A turbina tornyában vagy gondolájában ül, és a sor feszültségére emeli a gép feszültségét.", [["Áttétel", "pl. 0,69–3,3/66 kV", J]], ["conv", "array"]),
+      conv: sheet("Teljes átalakító", "Turbina", "A generátor teljes teljesítménye átmegy rajta: egyenirányítja, majd 50 Hz-es váltakozó árammá alakítja. Így a rotor a széltől függő fordulatszámmal foroghat.", [["Veszteség", "2–4 %", J]], ["gen", "mvtrafo"]),
+      gen: sheet("Szélturbina generátora", "Turbina", "A mai tengeri gépekben többnyire állandó mágneses szinkrongenerátor van, gyakran hajtómű nélkül, mert a tengeren kevesebb a karbantartási alkalom.", [["Teljesítmény", "8–15 MW gépenként", J]], ["conv"]),
+      prot: sheet("Kábel- és transzformátorvédelem", PROT, "Összehasonlítja a kábel két végén mért áramot; ha eltérnek, azonnal lekapcsolja a kábelt.", [["ANSI-számok", "87L (kábel-különbözeti), 87T (transzformátor-különbözeti), 21 (távolsági)"]], ["ontrafo", "cable"])
+    }, offshore);
+
+  // Az európai erőműlista típusa (plants-eu.json, t) -> rajz. A VVER-440-es blokkokban két turbógenerátor van, mint Pakson; a többi atomerőműnél az általános rajz jön.
+  var TYPES = { nuclear: "npp", lignite: "coal", hard_coal: "coal", oil_shale: "coal", ccgt: "ccgt", gas: "gt", oil: "oil", hydro_ror: "hydro", hydro_res: "hydrores", phs: "phs", tidal: "tidal", wind_on: "wind", wind_off: "offshore",
+    solar: "solar", csp: "csp", bio: "biosteam", waste: "wte", geo: "geo", battery: "storage", caes: "caes" };
+  /** Egy erőmű villamos rajza a típusa és a neve alapján; ha a típushoz nincs rajz, null. */
+  SC.electricFor = function (type, name, id) {
+    if (id === "kelenfold") return SC.electric("kelenfold");
+    if (type === "nuclear" && /paks|mochovce|bohunice|dukovany|loviisa/i.test(name || "")) return SC.electric("nuclear");
+    var k = TYPES[type]; return k ? EL[k] || SC.electric(k) : null;
+  };
+  SC.EL_TYPES = TYPES;
+
   /** Az erőműséma (GFPlantScenes kulcsa) villamos rajza; a biomasszánál a nézet (steam vagy gas) dönt. Ha nincs, null. */
   SC.electric = function (id, variant) { return id === "bio" ? EL[variant === "gas" ? "biogas" : "biosteam"] : EL[id] || extract(SC[id]); };
   SC.EL = EL;

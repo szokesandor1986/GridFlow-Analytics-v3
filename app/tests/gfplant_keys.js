@@ -7,6 +7,7 @@ const I = require("../assets/gfplant-i18n.js");
 const IDS = ["ccgt", "nuclear", "hydro", "wind", "solar", "storage", "coal", "gt", "geo", "bio"];
 const SCN = globalThis.GFPlantScenes, EL = {};   // coal-el, gt-el…: villamos rajzok; ccgt-m, nuclear-m, kelenfold-m: a működési rajz, ha a villamos külön látszik
 for (const [id, v] of [["ccgt"], ["nuclear"], ["kelenfold"], ["coal"], ["gt"], ["geo"], ["solar"], ["wind"], ["storage"], ["hydro"], ["bio", "steam"], ["bio", "gas"]]) { const e = SCN.electric(id, v); EL[e.id] = e; }
+for (const t of Object.keys(SCN.EL_TYPES)) { const e = SCN.electricFor(t); EL[e.id] = e; }   // az európai erőműlista minden típusa
 for (const id of ["ccgt", "nuclear", "kelenfold"]) EL[id + "-m"] = SCN.technical(SCN[id]);
 IDS.push(...Object.keys(EL));
 const specOf = (id) => EL[id] || SCN[id];

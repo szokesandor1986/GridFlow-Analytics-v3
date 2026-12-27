@@ -3,6 +3,11 @@
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 main.spa .em .sec-head,main.spa .tc .sec-head{margin-bottom:12px;max-width:none}
 
+/* villamos rajzok típusonként, a térkép alatt */
+.em-el{margin-top:22px}.em-el h3{margin:0;font-size:19px}#emElec{margin-top:16px}
+.em-toel{display:block;padding:10px 14px;border:1px solid var(--ink2);border-radius:8px;text-align:center;font-weight:600;text-decoration:none}.em-side .em-toel{color:var(--ink)}
+@media(max-width:600px){#emElT{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:44px}#emElT .ex-chip{min-height:44px}}
+
 /* szűrő */
 .em-chips{display:flex;flex-wrap:wrap;gap:6px}
 .em-chips .ex-chip{min-height:36px;padding:5px 11px;font-size:14px;white-space:nowrap}.em-chips .ex-chip small{margin-left:3px;font-size:12.5px;opacity:.85;font-variant-numeric:tabular-nums}
@@ -87,7 +92,7 @@ main.spa #technologia{padding-top:16px;border-top:0}
 .tc-lead{min-height:4.5em;margin:12px 0 0;font-size:17px;line-height:1.5;color:var(--ink2)}
 .tc-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;min-height:120px;margin:18px 0 0}
 .tc-nums .eu-num,.tc-nums .eu-num:last-child{border-bottom:0;border-top:1px solid var(--grid)}.tc-nums .eu-num dd:not(.n){font-size:25px}.tc-nums dd small{white-space:nowrap}
-.tc-typ{margin:4px 0 0;font-size:13px;color:var(--ink2)}
+.tc-typ{margin:4px 0 0;font-size:13px;color:var(--ink2)}.tc-el{margin:12px 0 0;font-size:15px}.tc-el a{color:var(--link)}
 .tc .sec-head h2{font-size:clamp(24px,2.4vw,32px)}
 main.spa .tc+.tc{padding-top:38px;border-top:0}
 .tc .eng-host{margin:0;padding:0}.tc .gf-engineering{margin:0;padding:0;border:0;border-radius:0}.tc .gf-eng-bar{display:flex;margin-bottom:12px}.tc .gf-eng-view{display:flex;flex-wrap:wrap;gap:6px}
