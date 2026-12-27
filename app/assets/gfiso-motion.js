@@ -164,6 +164,7 @@
       hydrores:["A víz útja a tóból a nyomócsövön és a turbinán át az alvízig, a villamos energiáé a generátortól a hálózatig. Nem mért áramlás.","The path of the water from the lake through the penstock and the turbine to the tailwater, and of the electrical energy from the generator to the grid. Not a measured flow."],
       phs:["A víz és az energia iránya a választott üzemmód szerint; nem mért teljesítmény vagy vízállás.","Direction of water and energy for the selected mode; not measured power or water level."],
       caes:["A levegő és az energia iránya a választott üzemmód szerint; nem mért teljesítmény vagy nyomás.","Direction of air and energy for the selected mode; not measured power or pressure."],
+      h2:["A víz útja az elektrolizálóba, az oxigéné a kéménybe, a hidrogéné a sűrítőn át a kavernába és onnan a turbináig, végül a villamos energiáé a hálózatig. Nem mért áramlás.","The path of water into the electrolyser, of oxygen to its vent, of hydrogen through the compressor into the cavern and on to the turbine, and of the electricity to the grid. Not a measured flow."],
       battery:["Választható példa töltésre vagy kisütésre; nem mért teljesítmény vagy töltöttség.","Selectable charging or discharging example; not measured power or state of charge."]
     };
     if(explanations[options.tech]){

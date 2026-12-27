@@ -51,6 +51,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | PRLINK28C |
 | E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | PRLINK28D |
 | E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | PRLINK28E |
+| E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | PRLINK28F |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
 
@@ -730,3 +731,12 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Három adatlap, két rövid bekezdéssel, három számmal és forráslistával, magyarul és angolul.
 - Eddig a térkép 172 erőművénél csak annyi állt, hogy „még nincs animált rajz”; most mindegyik a saját leírására vezet.
 - A teszt ezután megköveteli, hogy a lista minden erőműtípusának legyen rajza vagy rövid adatlapja.
+
+### E28f – Hidrogénlánc: elektrolizáló, sókaverna, gázturbina (2026-12-27)
+
+**Terv:** a teljes lánc egy rajzon, a koncepció 10. fejezetének számaival (52 kWh/kg, 33,33 kWh/kg, 55 %), a veszteségek kiemelésével. A csúszka a fölösleges teljesítmény. Előbb a mérleg és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, vízbontás egy cellában, az elektrolizáló, a sókaverna, a gázturbina, mennyi marad 100 kWh-ból, miért kell nagy üreg, mire használják a gyárak, mire jó a hálózatnak.
+- A lap kimondja, hogy ilyen teljes lánc nagyban még nem működik Európában, és hogy a hatásfokban nincs benne a sűrítés.
+- Nincs térkép, mert a listán nincs ilyen erőmű; a termelésnél a hiányzó adat ki van írva.
+- A katalógusban 22 technológia van.

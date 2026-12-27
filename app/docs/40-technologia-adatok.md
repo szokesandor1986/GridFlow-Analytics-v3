@@ -22,6 +22,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | TI | EDF, Tethys (Pacific Northwest National Laboratory) | a La Rance közölt adatai | lásd az E28b szakaszt |
 | GT, GE | A turai bővítés környezetvédelmi iratai, Enel Green Power; EGEC | közölt magyar, olasz és európai adatok | lásd az E28c szakaszt |
 | IP, CY, OS, EM | 2018/2066 rendelet VI. melléklete (IPCC 2006), EAC, Oil Shale folyóirat, EEA-kézikönyv | irányszámok és közölt adatok | a rövid adatlapokon; lásd az E28e szakaszt |
+| H2, HS | CETO (JRC), INOVYN–Storengy HySecure | közölt adatok | a hidrogénlánc lapján; lásd az E28f szakaszt |
 | BP, BU | Veolia, Pannonpower, Sumitomo SHI FW; Eurostat `nrg_bal_peh` | közölt magyar, lengyel és uniós adatok | lásd az E28d szakaszt |
 | WE, WK, WL, WB | CEWEP, KU Leuven, 2010/75/EU irányelv, a budapesti mű éves jelentései | közölt európai és magyar adatok | lásd az E28a szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
@@ -506,6 +507,28 @@ A számítás az `assets/gftour-bio.js` `GFTour.bioPhysics` függvényében van,
 **Hol van Európában?** A `plants-eu.json` 37 tétele és a hazai lista biomassza-erőművei. A 100 MW-os alsó határ miatt a térkép nem teljes; a lap ezt kiírja.
 
 **Mennyit termel most?** Az országok a biomasszát, a biogázt és a hulladékot egy csoportban közlik; a lap ezt kiírja.
+
+## Hidrogénlánc (E28f)
+
+A modul az `assets/gftour-h2.js` (végigvezetett rajz) és az `assets/gfiso-h2.js` (térhatású rajz). Csúszka: a fölösleges villamos teljesítmény, 0–100 MW. Ellenőrzés: `tests/test_gfh2_tour.js`. Példarendszer: Európában ilyen teljes lánc nagyban még nem működik, ezt a lap kimondja.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Villamos energia egy kg hidrogénhez | 52 kWh | a koncepció 10. fejezete |
+| Alsó fűtőérték | 33,33 kWh/kg | ugyanott |
+| Elektrolizáló hatásfoka | 64 % | 33,33 / 52 |
+| Gázturbinás (kombinált ciklusú) erőmű | 55 % | a koncepció feltevése |
+| Körhatásfok | 35,3 % | 0,641 · 0,55, sűrítés és tárolás nélkül |
+| Víz és oxigén | 8,9 és 7,9 kg egy kg hidrogénhez | 2 H₂O → 2 H₂ + O₂; moláris tömegek: 18,015, 2,016, 15,999 g/mol |
+| Sókaverna készlete | több mint 1000 t, a példában 1000 t | [HySecure, 1. szakasz](https://assets.publishing.service.gov.uk/media/5e4ab9bee5274a6d34ddadc9/Phase_1_-_Inovyn_-_HySecure.pdf): több mint 300 000 m³; 1000 t · 33,33 = 33 GWh |
+| Villamos energia egy teli kavernából | 18 GWh | 33,33 · 0,55 |
+| Sűrítés | kb. 0,9 kWh/kg | számolva: állandó hőmérsékletű sűrítés 30-ról 170 barra 300 K-en, 65 %-os hatásfokkal (feltevés); a 170 bar az [etzeli kísérlet](https://www.energieforschung.de/en/home/news/salt-caverns-hydrogen-storage-facilities-h2cast) nyomása |
+| Teesside | 1970 óta tárolnak hidrogént, három kavernában | [Catapult](https://es.catapult.org.uk/insight/hydrogen-salt-cavern-storage/) |
+| Ludwigshafen | 54 MW, 72 köteg, 2025. augusztus óta | [CETO, JRC144106](https://table.media/assets/europe/20260116_europe_jrc144106_01.pdf). Egy piaci jelentés szerint a lingeni 100 MW-os üzem 2025 decemberében elindult; hivatalos forrás ezt nem erősítette meg, ezért a lap nem ír „legnagyobbat” |
+| Próbaturbina | 12 MW, 100 % hidrogénnel is járt | HYFLEXPOWER, Saillat: [CORDIS](https://cordis.europa.eu/article/id/442831-advancing-the-hydrogen-way-to-renewable-electricity-supply), [Siemens Energy](https://www.siemens-energy.com/us/en/home/press-releases/hyflexpower-consortium-successfully-operates-a-gas-turbine-with-.html) |
+| Összehasonlítás | szivattyús tározó 75 %, akkumulátor 91 % | Dán Energiaügynökség, lásd az akkumulátornál és a tározónál |
+
+A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Nincs a rajzban: a víztisztítás és a hűtés fogyasztása, a kavernában maradó párnagáz és a szivárgás.
 
 ## Rövid adatlapok: egyéb gáztüzelés, olaj, olajpala (E28e)
 

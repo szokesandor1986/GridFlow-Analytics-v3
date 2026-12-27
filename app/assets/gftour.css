@@ -295,3 +295,9 @@
 .tr.paused :is(.b-bb,.b-bg){animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg :is(.b-bb,.b-bg){animation:none}}
 .tr-svg .b-cv{fill:none;stroke:#dcb884;stroke-width:2.8;vector-effect:non-scaling-stroke}.tr-svg .b-no{fill:#ff9f6b;fill-opacity:.14}.tr-svg .b-pt{fill:#dcb884;stroke:#fff;stroke-width:1.5}.tr-svg .b-co{fill:#b08a55}
 .tr-svg .b-tr{fill:#4d8f50}.tr-svg .b-tk{fill:none;stroke:#8a6438;stroke-width:3}.tr-svg .b-cow{fill:#d9cdb8;stroke:none}.tr-svg .b-dm{fill:rgba(110,196,146,.32);stroke:#7fd6a5;stroke-width:1.4;vector-effect:non-scaling-stroke}.tr-svg .b-sl{fill:#7a5f36;fill-opacity:.75}.tr-svg .air.slu{stroke:#c79a62;opacity:.9}
+/* hidrogénlánc (gftour-h2.js, E28f): hidrogén türkiz, oxigén kék, só halvány, a visszakapott energia sárga */
+.tr-svg .air.h2f{stroke:#7fe3d6;opacity:.95}.tr-svg .air.oxy{stroke:#9fc6ff;opacity:.85}.tr-svg .air.exg{stroke:#dfe6e8;opacity:.8}.tr-svg .pip.hy{stroke:#1f5c57}.tr-svg .pip.ox{stroke:#35507a}
+.tr-svg .h-salt{fill:#cfd3d1;fill-opacity:.13;stroke:#cfd3d1;stroke-opacity:.4;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .h-cav{fill:#0c1417;stroke:#cfd3d1;stroke-width:1.6;vector-effect:non-scaling-stroke}.tr-svg .h-dot{fill:#7fe3d6;fill-opacity:.85}
+.tr-svg .h-wat{fill:#2d5872;fill-opacity:.55}.tr-svg .h-mem{fill:#e0c27a;fill-opacity:.7}.tr-svg .h-h{fill:rgba(127,227,214,.35);stroke:#7fe3d6;stroke-width:1.2;vector-effect:non-scaling-stroke;animation:tr-bub 1.7s linear infinite}.tr-svg .h-o{fill:rgba(159,198,255,.35);stroke:#9fc6ff;stroke-width:1.2;vector-effect:non-scaling-stroke;animation:tr-bub 2.4s linear infinite}
+.tr.paused :is(.h-h,.h-o){animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg :is(.h-h,.h-o){animation:none}}
+.tr-svg text.ib.dk{fill:#0b181b}.tr-svg .h-b0{fill:#7fbf7a}.tr-svg .h-b1{fill:#7fe3d6}.tr-svg .h-b2{fill:#ffcf6b}.tr-svg .h-lost{fill:#e8743c;fill-opacity:.22}.tr-svg .h-hot{fill:#e8743c;fill-opacity:.7}
