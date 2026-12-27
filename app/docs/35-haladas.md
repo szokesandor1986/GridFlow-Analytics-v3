@@ -56,6 +56,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28h Fázistoló transzformátor | kész, a gyűjtőágban | PRLINK28H |
 | E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | PRLINK28I |
 | E28j Folyékonylevegős tároló | kész, a gyűjtőágban | PRLINK28J |
+| E28k Lendkerekes tároló | kész, a gyűjtőágban | PRLINK28K |
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
 | E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
@@ -778,3 +779,12 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, a hűtés, a térfogat, a tartály, a kisütés, a hő- és hidegtároló, a körforgás, a hatásfok, hol tart ma.
 - A lap kimondja, hogy nagy telep még nem működik, és hogy az 50–60 % becsült érték.
 - A katalógusban 26 technológia van.
+
+### E28k – Lendkerekes tároló (2026-12-27)
+
+**Terv:** másodpercekre való tároló, egy holland gyártó közölt méretével. A csúszka a fordulatszám. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, a korong, a négyzetes szabály, a légüres ház, a villamos gép, nehéz vagy gyors, mire jó, mire nem jó, hol tart ma.
+- A gyártói közlés (92 %, egymillió töltés) külön jelölve van, mert nem független mérés.
+- Közben kiderült, hogy a folyékonylevegős lap két forráskódja ütközött két régebbivel; az E28j-ben javítva, és teszt őrzi, hogy minden kód egyedi legyen.
+- A katalógusban 27 technológia van.
