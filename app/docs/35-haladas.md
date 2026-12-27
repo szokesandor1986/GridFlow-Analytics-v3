@@ -53,6 +53,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | PRLINK28E |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | PRLINK28F |
 | E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | PRLINK28G |
+| E28h Fázistoló transzformátor | kész, a gyűjtőágban | PRLINK28H |
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
 | E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
@@ -751,3 +752,11 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, miért kalandozik el a feszültség, a forgó gép, a lendkerék, a STATCOM, a két hullám, mit ér a forgó tömeg, összevetés, mire jó.
 - Közölt adatok: Moneypoint (4000 MWs), Kusenhorst (±300 Mvar), Opladen (hálózatképző STATCOM).
 - Nem erőmű, ezért nincs térképe és termelési adata. A katalógusban 23 technológia van.
+
+### E28h – Fázistoló transzformátor (2026-12-27)
+
+**Terv:** egy rövid és egy hosszú vezeték ugyanazon két pont között. A csúszka az elfordítás szöge, ebből számolódik a két út terhelése. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, két út, a hullám késése, honnan jön az elfordítás, a fokozatkapcsoló, a készülék, a szomszéd országokon átfutó kerülő teljesítmény, mit nem tud, mire jó.
+- Közölt adatok: a német TenneT készülékei (1420 MVA, ±24°, 940 t), a helyszínek az ENTSO-E adatlapjáról.
+- Nem erőmű, ezért nincs térképe és termelési adata. A katalógusban 24 technológia van.
