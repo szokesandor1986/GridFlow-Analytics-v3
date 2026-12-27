@@ -10,7 +10,7 @@
   const NUM = /\d+(?:[  ]\d{3})*(?:,\d+)?/g;
   const en = () => root.GFI18n?.language === "en";
   const dict = () => root.GFPlantEN || {};
-  const HUN = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/;
+  const HUN = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]|\bpl\./;
 
   // magyar szám → angol: tizedesvessző → pont, nem törhető szóköz vagy szóköz ezres elválasztó → vessző
   const fmt = (v) => String(v).replace(/[  ](?=\d{3}\b)/g, ",").replace(",", ".").replace(/(\d),(\d{3})(?!\d)/g, "$1,$2");

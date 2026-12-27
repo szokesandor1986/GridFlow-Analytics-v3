@@ -53,7 +53,13 @@
     }
     const split = (tech, all) => chp.types.map((q) => [q, tech[q[0]]]).filter((q) => q[1] >= 0.005 * all).sort((a, b) => b[1] - a[1]).map((q) => esc(two([q[0][1], q[0][2]])) + " " + pct(100 * q[1] / all, 0)).join(", ");
     const nationText = (p) => "<b>" + esc(P.land(p.c)) + "</b>, " + chp.year + ": " + TWH(p.mw) + t(" villamos energia hővel együtt, az ország termelésének ", " of electricity generated together with heat, ") + pct(100 * p.mw / p.all, 1) + t("-a", " of the country's generation") + (p.nation.heat ? t("; hozzá ", "; with it ") + TWH(p.nation.heat) + t(" hő", " of heat") : "") + ". " + (p.nation.tech ? t("Gépfajta szerint: ", "By type of machine: ") + split(p.nation.tech, p.mw) + "." : t("A gépfajták szerinti bontás hiányos.", "The breakdown by type of machine is incomplete."));
+    /** Hivatkozás a technológia legnagyobb erőművének villamos rajzára (Erőművek oldal). */
+    function circuit() {
+      const p = L && T.ofTech(L, x).filter((q) => !q.s)[0];
+      $("tcEl").innerHTML = p && (x.types.length || x.ids) ? '<a href="' + root.GF.carry("eromuvek.html?e=" + encodeURIComponent(p.id) + "#emElec", root.location.search) + '">' + t("Villamos egyvonalas rajz →", "Electrical single-line diagram →") + "</a>" : "&nbsp;";
+    }
     function where() {
+      circuit();
       const has = x.types.length > 0 || !!x.ids || !!x.links || !!x.nations; $("hol").hidden = !has; if (!has) return; if (x.links) return lines(); if (x.nations) return nations(); if (!L) return;
       const v = T.ofTech(L, x), top = v.slice(0, 10), where = new Set(v.map((p) => p.c)).size;
       $("tcCount").innerHTML = "<b>" + N(v.length) + "</b> " + t("erőmű " + where + " országban, összesen ", v.length === 1 ? "plant, " : "plants in " + where + (where === 1 ? " country, " : " countries, ")) + "<b>" + P.power(T.sum(v)) + "</b>" + t(" beépített teljesítmény. ", " installed in total. ") + esc(two(x.map));
