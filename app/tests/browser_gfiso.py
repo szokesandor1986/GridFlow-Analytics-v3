@@ -11,7 +11,7 @@ VIEWS = [
     ("nuclear", "gfiso-pwr", 10, "Pressurised-water", "Nyomottvizes", "1"),
     ("reactors", "gfiso-reactors", 9, "Third-generation pressurised-water unit (EPR)", "Harmadik generációs nyomottvizes blokk (EPR)", "1"),
     ("agr", "gfiso-agr", 8, "Advanced gas-cooled reactor (AGR)", "Gázhűtésű reaktor (AGR)", "1"),
-    ("laes", "gfiso-laes", 7, "Liquid air energy storage", "Folyékonylevegős tároló", "2"),
+    ("laes", "gfiso-laes", 7, "Liquid air energy storage", "Folyékonylevegős tároló", "5"),
     ("fly", "gfiso-fly", 7, "Flywheel energy store", "Lendkerekes tároló", "1"),
     ("wind", "gfiso-wind", 6, "Wind turbine", "Szélerőmű", "2"),
     ("solar", "gfiso-solar", 6, "Solar power plant", "Naperőmű", "4"),

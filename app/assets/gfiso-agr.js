@@ -40,15 +40,15 @@
   function reactor(g,on){
     const right=FI-Math.PI/2,left=FI+Math.PI/2,A=[left+deg(18),left+deg(58),right-deg(58),right-deg(18)];
     let s=g("4",poly(ring("z",.4,CX,CY,RI+RT),"#c3c9c3","#6b777b",.8)+wall(RI,RT,H,"#d3d6cf","#98a19c")+[0,1,2,3,4,5,6].map(i=>{const a=FI+Math.PI/2+(i+.5)*Math.PI/7,p=at(RI+RT*.55,a,H);return cyl("z",H,H+4,p[0],p[1],2.6,2.6,U(G.b));}).join(""));
-    const items=A.map(a=>{const p=at(58,a,0),t=[at(20,a,104),[p[0],p[1],104],[p[0],p[1],95]],b=[[p[0],p[1],29],[p[0],p[1],17]];return [near(p),g("3",circulator(a))+g("2",boiler(a))+(on?F(t,"hot")+F(b,"water"):"")];});
+    const items=A.map(a=>{const p=at(58,a,0),t=[at(20,a,104),[p[0],p[1],104],[p[0],p[1],95]],b=[[p[0],p[1],29],[p[0],p[1],17]];return [near(p),()=>g("3",circulator(a))+g("2",boiler(a))+(on?F(t,"hot")+F(b,"water"):"")];});
     // zóna a metszősíkban: grafittéglák, köztük csatornák az uránrudakkal
     let c=flat(-34,34,26,92,"#59656d","#2d3940",1)+[1,2,3,4,5].map(i=>line([S(-34,26+i*11),S(34,26+i*11)],"#7b8890",.6)).join("");
     for(let i=0;i<7;i++){const u=-28.5+i*9.5;c+=flat(u-2.1,u+2.1,26,92,"#26333a")+flat(u-1,u+1,30,88,ORANGE);}
     const back=poly(half(34,92).concat([S(34,92)]),"#7d8a92","#2d3940",.8);
     const hood=line(Array.from({length:13},(_,i)=>{const a=Math.PI*i/12;return S(40*Math.cos(a),96+14*Math.sin(a));}),"#d9e2e6",1.6)+line([S(-40,96),S(-40,22)],"#d9e2e6",1.4)+line([S(40,96),S(40,22)],"#d9e2e6",1.4);
     let r="";for(const u of [-19,0,19])r+=line([S(u,H+2),S(u,74)],"#e3ebee",1.6);
-    items.push([near([CX,CY]),g("1",back+c+hood+r)+(on?F([at(50,left,18),at(12,left,18)],"water",1.5)+F([at(50,right,18),at(12,right,18)],"water",1.5)+F([[CX-23.7*UX,CY-23.7*UY,30],[CX-23.7*UX,CY-23.7*UY,98]],"hot",1.4)+F([[CX+23.7*UX,CY+23.7*UY,30],[CX+23.7*UX,CY+23.7*UY,98]],"hot",1.4):"")]);
-    items.sort((a,b)=>a[0]-b[0]).forEach(x=>{s+=x[1];});
+    items.push([near([CX,CY]),()=>g("1",back+c+hood+r)+(on?F([at(50,left,18),at(12,left,18)],"water",1.5)+F([at(50,right,18),at(12,right,18)],"water",1.5)+F([[CX-23.7*UX,CY-23.7*UY,30],[CX-23.7*UX,CY-23.7*UY,98]],"hot",1.4)+F([[CX+23.7*UX,CY+23.7*UY,30],[CX+23.7*UX,CY+23.7*UY,98]],"hot",1.4):"")]);
+    items.sort((a,b)=>a[0]-b[0]).forEach(x=>{s+=x[1]();});   // a csoport csak a sorrend után készül el, így a legelső darab lesz a billentyűzettel elérhető gomb
     // átrakógép: híd a tartály hátsó peremén, rajta a gép
     const B0=S(-92,H+6),B1=S(92,H+6);
     s+=g("5",line([B0,B1],"#8f7134",5)+line([S(-92,H+9),S(92,H+9)],"#d9b36b",2.4)+cyl("z",H-6,H+10,CX,CY,3.4,3.4,U(G.g))+cyl("z",H+10,H+40,CX,CY,9,9,"#d9b36b")+bands("z",[H+18,H+30],CX,CY,9.2)+cyl("z",H+40,H+45,CX,CY,9,5,"#b08d4a"));
