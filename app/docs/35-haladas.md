@@ -56,6 +56,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28h Fázistoló transzformátor | kész, a gyűjtőágban | PRLINK28H |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
 | E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
+| E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
 | E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
@@ -762,3 +763,4 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, két út, a hullám késése, honnan jön az elfordítás, a fokozatkapcsoló, a készülék, a szomszéd országokon átfutó kerülő teljesítmény, mit nem tud, mire jó.
 - Közölt adatok: a német TenneT készülékei (1420 MVA, ±24°, 940 t), a helyszínek az ENTSO-E adatlapjáról.
 - Nem erőmű, ezért nincs térképe és termelési adata. A katalógusban 24 technológia van.
+- A sok új kártyától az Erőművek oldal hosszabb lett a hat képernyős határnál (6,1). A katalógus ezért négy polcra oszlik (nap, szél, víz; atom és hő; tárolás; hálózat), és egyszerre egy látszik: az oldal 5,2 képernyő. Teszt őrzi, hogy minden technológia pontosan egy polcon álljon.
