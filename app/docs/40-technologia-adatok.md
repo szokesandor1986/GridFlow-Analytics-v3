@@ -22,6 +22,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | TI | EDF, Tethys (Pacific Northwest National Laboratory) | a La Rance közölt adatai | lásd az E28b szakaszt |
 | GT, GE | A turai bővítés környezetvédelmi iratai, Enel Green Power; EGEC | közölt magyar, olasz és európai adatok | lásd az E28c szakaszt |
 | IP, CY, OS, EM | 2018/2066 rendelet VI. melléklete (IPCC 2006), EAC, Oil Shale folyóirat, EEA-kézikönyv | irányszámok és közölt adatok | a rövid adatlapokon; lásd az E28e szakaszt |
+| MP, KH, GV | Siemens Energy (Moneypoint), Siemens (Kusenhorst), GE Vernova | közölt gyártói adatok | a szinkronkompenzátor és STATCOM lapján; lásd az E28g szakaszt |
 | H2, HS | CETO (JRC), INOVYN–Storengy HySecure | közölt adatok | a hidrogénlánc lapján; lásd az E28f szakaszt |
 | BP, BU | Veolia, Pannonpower, Sumitomo SHI FW; Eurostat `nrg_bal_peh` | közölt magyar, lengyel és uniós adatok | lásd az E28d szakaszt |
 | WE, WK, WL, WB | CEWEP, KU Leuven, 2010/75/EU irányelv, a budapesti mű éves jelentései | közölt európai és magyar adatok | lásd az E28a szakaszt |
@@ -507,6 +508,25 @@ A számítás az `assets/gftour-bio.js` `GFTour.bioPhysics` függvényében van,
 **Hol van Európában?** A `plants-eu.json` 37 tétele és a hazai lista biomassza-erőművei. A 100 MW-os alsó határ miatt a térkép nem teljes; a lap ezt kiírja.
 
 **Mennyit termel most?** Az országok a biomasszát, a biogázt és a hulladékot egy csoportban közlik; a lap ezt kiírja.
+
+## Szinkronkompenzátor és STATCOM (E28g)
+
+A modul az `assets/gftour-syn.js` (végigvezetett rajz) és az `assets/gfiso-syn.js` (térhatású rajz). Csúszka: a hálózat feszültsége, 95–105 %. Ellenőrzés: `tests/test_gfsyn_tour.js`.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Forgási energia | 4000 MWs | [Siemens Energy, Moneypoint](https://www.siemens-energy.com/global/en/home/stories/irelands-great-grid-stabilizer.html); 4000 / 3600 = 1,1 MWh |
+| A gép teljesítménye esésnél | 160 MW | P = 2·E·(df/dt)/f = 2 · 4000 · 1 / 50, másodpercenként 1 Hz esésnél (példa) |
+| Fél hertz esés alatt leadott energia | 80 MWs, a készlet 2 %-a | E·(1 − (49,5/50)²) |
+| STATCOM teljesítménye | ±300 Mvar | [Siemens-adatlap, Kusenhorst](https://assets.new.siemens.com/siemens/assets/api/uuid:906ca370-98f2-41ee-835e-4f0e677ae87a/Factsheet-STATCOM-Kusenhorst-EN.pdf) |
+| A forgó gép teljesítménye | ±300 Mvar | feltevés, hogy a kettő összevethető legyen |
+| Szabályozás | a teljes ±300 Mvar 3 % eltérésnél | feltevés; közte arányos. Telítésben a STATCOM teljesítménye a feszültséggel arányos |
+| A készülék hulláma | U + x·q/U, x = 10 % | feltevés; a rajzon az eltérés ötszörös |
+| Szabályozási idő | STATCOM 20–40 ms, forgó gép 1–3 s | [GE Vernova, 2026](https://www.gevernova.com/power-conversion/sites/default/files/2026-02/GEA35590_Power-Stability_WP_Hybrid-Synchronous-Condenser-Solutions_EN_20260216.pdf), gyártói adat |
+| Zárlatkor | a STATCOM legfeljebb a névlegeset adja | [CIGRE-előadás, TU Graz](https://www.tugraz.at/fileadmin/user_upload/tugrazExternal/f560810f-089d-42d8-ae6d-8e82a8454ca9/files/lf/Session_B3/236_LF_Neumann_Robert.pdf) és [ABB](https://library.e.abb.com/public/a3c3e8b124244a7598aa1b450526784c/synchronous%20condensers%20webinar_9AKK108191_dec2020pdf.pdf) |
+| Opladen | ±300 Mvar, hálózatképző; a zárlati teljesítmény 25 %-ánál is tartotta a feszültséget | [Hitachi Energy](https://www.hitachienergy.com/news-and-events/customer-stories/strengthening-system-stability-with-europe-s-first-grid-forming-transmission-statcom), gyártói közlés |
+
+A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). A moneypointi lendkerék tömegéről a források eltérnek (130 és 177 tonna), ezért a lap nem ír tömeget. Magyarországi példát nem találtunk, ezért a lap nem is említ.
 
 ## Hidrogénlánc (E28f)
 

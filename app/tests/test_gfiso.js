@@ -23,6 +23,7 @@ const scenes = [
   ["Geo", require("../assets/gfiso-geo.js"), 8, "Termelőkút", "Production well"],
   ["Bio", require("../assets/gfiso-bio.js"), 8, "Fatelep", "Wood yard"],
   ["H2", require("../assets/gfiso-h2.js"), 7, "Sókaverna", "Salt cavern"],
+  ["Syn", require("../assets/gfiso-syn.js"), 6, "Lendkerék", "Flywheel"],
   ["Tidal", require("../assets/gfiso-tidal.js"), 8, "Tenger", "The sea"],
   ["Wte", require("../assets/gfiso-wte.js"), 8, "Garat és rostély", "Hopper and grate"],
   ["CHP", require("../assets/gfiso-chp.js"), 8, "Fűtési hőcserélő", "Heating condenser"],

@@ -384,7 +384,8 @@
     { id: "caes", js: "gfiso-caes.js", g: "GFIsoCAES", t: ["Hogyan tárol energiát a sűrített levegő?", "How does compressed air store energy?"], f: ["Sókavernák a föld alatt, fölöttük kompresszor és turbina.", "Salt caverns underground, with a compressor and a turbine above them."] },
     { id: "h2", js: "gfiso-h2.js", g: "GFIsoH2", t: ["Hogyan tárol a hidrogén villamos energiát?", "How does hydrogen store electricity?"], f: ["Elektrolizáló, sókaverna és gázturbina: százból harmincöt jön vissza.", "Electrolyser, salt cavern and gas turbine: of a hundred, thirty-five come back."] },
     { id: "csp", js: "gfiso-csp.js", g: "GFIsoCSP", t: ["Hogyan termel a Nap éjszaka is?", "How can the Sun generate at night?"], f: ["Tükrök, két sótartály és egy gőzturbina.", "Mirrors, two salt tanks and a steam turbine."] },
-    { id: "hvdc", js: "gfiso-hvdc.js", g: "GFIsoHvdc", t: ["Hogyan jut át az energia a tenger alatt?", "How does energy cross under the sea?"], f: ["Két átalakítóállomás, köztük több száz kilométer kábel.", "Two converter stations with hundreds of kilometres of cable between them."] }
+    { id: "hvdc", js: "gfiso-hvdc.js", g: "GFIsoHvdc", t: ["Hogyan jut át az energia a tenger alatt?", "How does energy cross under the sea?"], f: ["Két átalakítóállomás, köztük több száz kilométer kábel.", "Two converter stations with hundreds of kilometres of cable between them."] },
+    { id: "syn", js: "gfiso-syn.js", g: "GFIsoSyn", t: ["Mi tartja a feszültséget, ha nincs ott erőmű?", "What holds the voltage where there is no power plant?"], f: ["Egy generátor, amelyet semmi sem hajt, és egy elektronikus társa.", "A generator that nothing drives, and its electronic partner."] }
   ];
 
   function mount(doc) {

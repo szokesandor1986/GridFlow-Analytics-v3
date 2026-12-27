@@ -36,7 +36,7 @@
   function machine() {
     var s = '<g data-p="syn">' + trafo(232) + q(232, 223, 270) + '<path class="w o" d="M168 270 H296 V366 H168 Z"/><path class="w" d="M182 366 H282 L290 ' + G + ' H174 Z"/><path class="s-st" d="M176 278 H288 V292 H176 Z M176 344 H288 V358 H176 Z"/>', i, r;
     s += '<path class="ln m" d="M150 ' + AY + ' H470"/><g class="rot" data-k="rot" style="--rs:.9s"><rect class="w" x="184" y="296" width="96" height="44" rx="4"/><path class="bs ln" d="M196 298 V338 M212 298 V338 M228 298 V338 M244 298 V338 M260 298 V338"/></g>';
-    s += '<path class="w" d="M144 ' + G + " V330 H158 V" + G + " Z M306 " + G + " V330 H320 V" + G + ' Z"/>' + mu(232, 252, "", "middle") + mu(140, 262, tr("szinkrongép", "synchronous machine"), "end") + "</g>";
+    s += '<path class="w" d="M144 ' + G + " V330 H158 V" + G + " Z M306 " + G + " V330 H320 V" + G + ' Z"/>' + mu(246, 260, tr("szinkrongép", "rotating machine"), "start") + "</g>";
     s += '<g data-p="fly"><path class="w o" d="M344 236 H452 V' + G + ' H344 Z"/><g class="rot" style="--rs:.9s"><path class="w" d="M380 252 H416 V' + (2 * AY - 252 - 8) + ' H380 Z"/><path class="bs ln" d="M386 256 V372 M398 256 V372 M410 256 V372"/></g><path class="w" d="M464 ' + G + " V330 H478 V" + G + ' Z"/>' + mu(398, 226, tr("lendkerék", "flywheel"), "middle") + "</g>";
     return s;
   }
@@ -44,13 +44,13 @@
   function statcom() {
     var s = '<g data-p="stat">' + trafo(780) + q(780, 223, 262) + '<path class="w o" d="M648 ' + G + " V262 H912 V" + G + ' Z"/><path class="elb" d="M692 274 H868"/></g><g data-p="mod">', c, i, x, y;
     for (c = 0; c < 3; c++) { x = 672 + c * 80; s += '<path class="ln m" d="M' + (x + 28) + " 274 V" + (G - 8) + '"/>'; for (i = 0; i < 6; i++) { y = 280 + i * 15.6; s += '<rect class="s-mod" x="' + x + '" y="' + y.toFixed(1) + '" width="56" height="12.4" rx="2"/><rect class="s-on" data-k="mod" x="' + x + '" y="' + y.toFixed(1) + '" width="56" height="12.4" rx="2" style="animation-delay:-' + ((c / 3 + i / 9) % 1 * 1.8).toFixed(2) + 's"/>'; } }
-    return s + "</g>" + '<g data-p="statl">' + mu(926, 262, "STATCOM", "start") + dt(926, 330, tr("kondenzátoros modulok", "capacitor modules"), "start") + "</g>";
+    return s + "</g>" + '<g data-p="statl">' + mu(794, 253, "STATCOM", "start") + dt(780, 402, tr("kondenzátoros modulok", "capacitor modules"), "middle") + "</g>";
   }
 
   // ---- a feszültség egy hosszú vezeték mentén, támasszal és nélküle
   function voltPanel() {
-    var x = -26, s = '<rect class="pnl" x="' + x + '" y="640" width="540" height="334" rx="10"/><path class="ln thin" d="M' + (x + 60) + " 716 V886 H" + (x + 516) + '"/>' + ib(x + 52, 740, "100 %", "end") + '<path class="s-ref" d="M' + (x + 60) + " 736 H" + (x + 510) + '"/>';
-    s += '<path class="s-c0" data-k="c0" d=""/><path class="s-c1" d="M' + (x + 60) + " 736 Q" + (x + 285) + " 744 " + (x + 510) + ' 740"/><circle class="s-pt" data-k="vp" cx="' + (x + 510) + '" cy="740" r="6"/>' + mu(x + 60, 912, tr("erőmű", "power plant"), "start") + mu(x + 510, 912, tr("távoli város", "distant city"), "end");
+    var x = -26, s = '<rect class="pnl" x="' + x + '" y="640" width="540" height="334" rx="10"/><path class="ln thin" d="M' + (x + 60) + " 716 V886 H" + (x + 516) + '"/>' + ib(x + 52, 794, "100 %", "end") + '<path class="s-ref" d="M' + (x + 60) + " 790 H" + (x + 510) + '"/>';
+    s += '<path class="s-c0" data-k="c0" d=""/><path class="s-c1" d="M' + (x + 60) + " 790 Q" + (x + 285) + " 796 " + (x + 510) + ' 793"/><circle class="s-pt" cx="' + (x + 510) + '" cy="793" r="6"/>' + mu(x + 60, 912, tr("erőmű", "power plant"), "start") + mu(x + 510, 912, tr("távoli város", "distant city"), "end");
     return s + '<path class="s-c1" d="M' + (x + 70) + " 684 h26" + '"/>' + mu(x + 104, 689, tr("támasszal", "with support")) + '<path class="s-c0" d="M' + (x + 270) + " 684 h26" + '"/>' + mu(x + 304, 689, tr("a hálózat mostani feszültsége", "present grid voltage")) + mu(x + 285, 946, tr("a feszültség a vezeték mentén", "voltage along the line"), "middle");
   }
   // ---- hullámok: a készülék és a hálózat feszültsége
@@ -75,11 +75,11 @@
   function svg() {
     return '<path class="ground" d="M-900 ' + G + ' H2700 V1500 H-900 Z"/>' + grid() + machine() + statcom() + '<g data-p="volt">' + voltPanel() + '</g><g data-p="wave">' + wavePanel() + '</g><g data-p="cmp">' + cmpPanel() + '</g><g data-p="freq">' + freqPanel() + "</g>";
   }
-  var CAM = { all: [-40, -100, 1130, 700.6], syn: [40, 60, 580, 359.6], fly: [120, 170, 420, 260.4], stat: [560, 60, 580, 359.6], volt: [-44, 628, 576, 357.1], wave: [542, 628, 576, 357.1], cmp: [1128, 628, 576, 357.1], freq: [1714, 628, 576, 357.1] };
+  var CAM = { all: [-40, -175, 1130, 700.6], syn: [40, 60, 580, 359.6], fly: [120, 170, 420, 260.4], stat: [560, 60, 580, 359.6], volt: [-44, 628, 576, 357.1], wave: [542, 628, 576, 357.1], cmp: [1128, 628, 576, 357.1], freq: [1714, 628, 576, 357.1] };
 
   // ---------------------------------------------------------------- lépések
   function steps(st) {
-    var p = T.synPhysics(st.v), small = function (hu, en) { return "<small>" + tr(hu, en) + "</small>"; }, W = ["grid", "syn", "fly", "stat", "mod", "statl"], M = function (v) { return nf(Math.abs(v), 0) + " Mvar"; }, pc = nf(p.V, 1) + tr("\u00a0%", "%");
+    var p = T.synPhysics(st.v), small = function (hu, en) { return "<small>" + tr(hu, en) + "</small>"; }, W = ["grid", "syn", "fly", "stat", "mod", "statl"], M = function (v) { return nf(Math.abs(v), 0) + " Mvar"; }, pc = nf(p.V, p.V % 1 ? 1 : 0) + tr("\u00a0%", "%");
     var idle = tr("A feszültség a helyén áll, ezért most egyik készülék sem avatkozik be.", "The voltage stands where it should, so neither device acts now."), say = function (v, hu, en) { return p.on ? tr("A feszültség <b>" + pc + "</b>: " + hu + " <b>" + M(v) + "</b> meddő teljesítményt " + (v > 0 ? "ad" : "nyel el") + ".", "The voltage is <b>" + pc + "</b>: " + en + " " + (v > 0 ? "supplies" : "absorbs") + " <b>" + M(v) + "</b> of reactive power.") : idle; };
     return [
       { id: "all", cam: "all", on: W, inset: "q", set: 98,
@@ -99,7 +99,7 @@
         text: tr("<p>A gép tengelyére <b>lendkereket</b> is tesznek. Ha kiesik egy erőmű, a frekvencia esni kezd, a kerék pedig a lendületéből ad át energiát, külön parancs nélkül.</p><p>Az írországi <b>Moneypointban</b>, egy volt széntüzelésű erőmű mellett 2022 óta forog egy ilyen óriás.</p>", "<p>A <b>flywheel</b> is put on the shaft of the machine. If a plant trips, the frequency starts to fall and the wheel gives energy from its momentum, without any command.</p><p>At <b>Moneypoint</b> in Ireland, next to a former coal plant, such a giant has been turning since 2022.</p>"),
         calc: tr("Amíg a frekvencia másodpercenként " + D.r + " Hz-et esik, a gép <b>" + nf(D.P, 0) + " MW</b>-ot ad.", "While the frequency falls by " + D.r + " Hz per second, the machine gives <b>" + nf(D.P, 0) + " MW</b>.") + small("Számolva a moneypointi gép közölt " + nf(D.E, 0) + " MWs forgási energiájából. Ez összesen csak " + nf(D.MWh, 1) + " MWh: egy akkumulátoros konténernél is kevesebb, de azonnal kéznél van.", "Calculated from the published " + nf(D.E, 0) + " MWs of rotational energy at Moneypoint. This is only " + nf(D.MWh, 1) + " MWh in all: less than one battery container, but it is there at once.") },
       { id: "stat", cam: "stat", on: ["stat", "mod", "statl", "grid"], inset: "q", set: 98,
-        kick: "STATCOM", title: tr("Forgás nélkül, kapcsolókkal", "With switches instead of rotation"),
+        kick: tr("STATCOM-állomás", "STATCOM station"), title: tr("Forgás nélkül, kapcsolókkal", "With switches instead of rotation"),
         text: tr("<p>A STATCOM-ban nincs mozgó gép. Sok egyforma <b>modul</b> van benne, mindegyikben egy kondenzátor és néhány gyors kapcsoló.</p><p>A modulok lépcsőnként rakják össze a szükséges <b>feszültséghullámot</b>. Ezért sokkal gyorsabban szabályoz, mint a forgó gép.</p>", "<p>A STATCOM has no moving machine. It holds many identical <b>modules</b>, each with a capacitor and a few fast switches.</p><p>The modules build the <b>voltage wave</b> that is needed step by step. This is why it controls much faster than a rotating machine.</p>"),
         calc: say(p.stat, "a STATCOM", "the STATCOM") + small("Számolva. Létező példa: Kusenhorst (Németország), ±300 Mvar. Szabályozási idő: STATCOM " + D.ms.join("–") + " ms, forgó gép " + D.sc.join("–") + " s, gyártói adat.", "Calculated. An existing example: Kusenhorst (Germany), ±300 Mvar. Control time: STATCOM " + D.ms.join("–") + " ms, rotating machine " + D.sc.join("–") + " s, manufacturer's data.") },
       { id: "wave", cam: "wave", on: ["wave"], set: 98,
@@ -115,7 +115,7 @@
         text: tr("<p>A forgó gép <b>zárlatkor</b> rövid ideig a névlegesnél jóval többet tud adni, és forgó tömege is van.</p><p>A STATCOM <b>gyors</b>, és nincs benne kopó gép, de zárlatkor nem adhat többet a névlegesnél. Az új, „hálózatképző” változat már forgó tömeget is <b>utánoz</b>.</p>", "<p>In a <b>fault</b> the rotating machine can give far more than its rating for a short time, and it has rotating mass.</p><p>The STATCOM is <b>fast</b> and has no machine that wears, but in a fault it cannot give more than its rating. The new “grid-forming” version can even <b>imitate</b> rotating mass.</p>"),
         calc: tr("Németországban, <b>Opladenben</b> a hálózatképző STATCOM akkor is tartotta a feszültséget, amikor a zárlati teljesítmény a szokásos <b>negyedére</b> csökkent.", "At <b>Opladen</b> in Germany the grid-forming STATCOM held the voltage even when the short-circuit strength fell to a <b>quarter</b> of the usual.") + small("A gyártó, a Hitachi Energy közlése egy ±300 Mvar-os készülékről.", "Stated by the manufacturer, Hitachi Energy, about a device of ±300 Mvar.") },
       { id: "why", cam: "all", on: W, inset: "q", set: 102,
-        kick: tr("Mire jó?", "What is it good for?"), title: tr("Ahol bezár az erőmű, ott marad utána hely", "Where a plant closes, it leaves a gap"),
+        kick: tr("Mire jó?", "What is it good for?"), title: tr("Ahol bezár egy erőmű, hiány marad utána", "Where a plant closes, it leaves a gap"),
         text: tr("<p>A bezárt széntüzelésű erőművek helyén kész a hálózati csatlakozás. Sok helyen a régi <b>generátort</b> alakítják át, vagy új gépet tesznek mellé.</p><p>Egyik készülék sem pótolja a hiányzó <b>termelést</b>. Azt teszik lehetővé, hogy a szél és a nap energiája biztonságosan átjusson a hálózaton.</p>", "<p>Closed coal plants leave a ready grid connection behind. In many places the old <b>generator</b> is converted, or a new machine is put next to it.</p><p>Neither device replaces missing <b>generation</b>. They make it possible for the energy of wind and sun to get through the grid safely.</p>"),
         calc: say(p.stat, "a STATCOM", "the STATCOM") + small("Magas feszültségnél a készülék elnyeli a meddő teljesítményt, alacsonynál adja. Számolva.", "At high voltage the device absorbs reactive power, at low voltage it supplies it. Calculated.") }
     ];
@@ -128,7 +128,7 @@
   function apply(st, c) {
     var p = T.synPhysics(st.v), el = c.svg, each = function (id, f) { [].forEach.call(el.querySelectorAll('[data-k="' + id + '"]'), f); }, show = function (id, on) { each(id, function (e) { e.style.display = on ? "" : "none"; }); };
     show("up", p.q > 0); show("dn", p.q < 0); each("volt", function (e) { e.textContent = nf(p.kV, 0) + " kV"; }); each("mod", function (e) { e.style.animationPlayState = p.on ? "" : "paused"; });
-    var y = 736 + (100 - p.V) * 24, x = -26; each("c0", function (e) { e.setAttribute("d", "M" + (x + 60) + " 736 Q" + (x + 285) + " " + (736 + (y - 736) * 0.25).toFixed(1) + " " + (x + 510) + " " + y.toFixed(1)); });
+    var y = 790 + (100 - p.V) * 14, x = -26; each("c0", function (e) { e.setAttribute("d", "M" + (x + 60) + " 790 Q" + (x + 285) + " " + (790 + (y - 790) * 0.25).toFixed(1) + " " + (x + 510) + " " + y.toFixed(1)); });
     each("w1", function (e) { e.setAttribute("d", wavePath(584, 816, 70 * (1 + 5 * (p.E - p.V) / p.V), 492)); });
     each("wt", function (e) { e.textContent = p.q > 0 ? tr("nagyobb hullám: ad", "bigger wave: supplies") : p.q < 0 ? tr("kisebb hullám: elnyel", "smaller wave: absorbs") : tr("egyforma hullám: nem avatkozik be", "equal waves: it does not act"); });
     el.style.setProperty("--fl", (1.6 - 0.9 * Math.abs(p.q)).toFixed(2));
@@ -136,7 +136,7 @@
 
   T.register("syn", {
     camBase: 920, cam: CAM, svg: svg, steps: steps, apply: apply,
-    param: { min: 95, max: 105, step: 0.5, def: 98, hu: "A hálózat feszültsége", en: "Voltage of the grid", fmt: function (v) { return nf(v, 1) + tr("\u00a0%", "%"); } },
+    param: { min: 95, max: 105, step: 0.5, def: 98, hu: "A hálózat feszültsége", en: "Voltage of the grid", fmt: function (v) { return nf(v, v % 1 ? 1 : 0) + tr("\u00a0%", "%"); } },
     insets: [{ id: "q", pos: "l", w: 226, dyn: true, html: qInset }],
     aria: function () { return tr("Szinkronkompenzátor lendkerékkel és egy STATCOM animált rajza egy 400 kV-os hálózaton, lépésenként nagyítva", "Animated drawing of a synchronous condenser with flywheel and a STATCOM on a 400 kV grid, zoomed step by step"); },
     src: function () { return tr("Szemléltető példa: két ±300 Mvar-os készülék egy 400 kV-os csomóponton; nem egy konkrét állomás, és nem méretarányos rajz.", "Illustrative example: two devices of ±300 Mvar at a 400 kV node; not a specific station, and not to scale."); }

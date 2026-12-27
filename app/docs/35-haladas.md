@@ -52,6 +52,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | PRLINK28D |
 | E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | PRLINK28E |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | PRLINK28F |
+| E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | PRLINK28G |
 | E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
@@ -741,3 +742,11 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - A lap kimondja, hogy ilyen teljes lánc nagyban még nem működik Európában, és hogy a hatásfokban nincs benne a sűrítés.
 - Nincs térkép, mert a listán nincs ilyen erőmű; a termelésnél a hiányzó adat ki van írva.
 - A katalógusban 22 technológia van.
+
+### E28g – Szinkronkompenzátor és STATCOM (2026-12-27)
+
+**Terv:** a két készülék egy rajzon, mert ugyanazt a feladatot végzik kétféleképpen. A csúszka a hálózat feszültsége, ebből számolódik a meddő teljesítmény. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, miért kalandozik el a feszültség, a forgó gép, a lendkerék, a STATCOM, a két hullám, mit ér a forgó tömeg, összevetés, mire jó.
+- Közölt adatok: Moneypoint (4000 MWs), Kusenhorst (±300 Mvar), Opladen (hálózatképző STATCOM).
+- Nem erőmű, ezért nincs térképe és termelési adata. A katalógusban 23 technológia van.
