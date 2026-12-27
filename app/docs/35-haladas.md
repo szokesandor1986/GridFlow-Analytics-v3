@@ -60,6 +60,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28l Hőtároló kőtorony | kész, a gyűjtőágban | PRLINK28L |
 | E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | PRLINK28M |
 | E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | PRLINK28N |
+| E28o CO₂-leválasztás és -tárolás (fejlesztés alatt) | kész, a gyűjtőágban | PRLINK28O |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
 | E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
 | E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
@@ -819,3 +820,11 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, a reaktor, a gőz útja, az akna, hűtés leállás után, a maradék hő, a méret, az ára, hol tart ma.
 - A „tervezett” jelölés a katalógus kártyáján, a számoknál, a bevezetőben, a típuslistában és a rajz alatt is ott van; teszt őrzi.
 - A katalógusban 30 technológia van.
+
+### E28o – Szén-dioxid-leválasztás és -tárolás, CCS (2026-12-27)
+
+**Terv:** a koncepció „CCS, fejlesztés alatt jelöléssel: leválasztás, sűrítés, tárolás, energiaigény” sora. Példa egy 800 MW-os gázerőmű; a csúszka a leválasztott hányad. Nullánál minden a kéményen megy ki, így az energiaigény és a haszon egyszerre látszik. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, elnyelőtorony, kihajtótorony, sűrítő, leválasztás nélkül, a tároló, az ára, mit ér, hol tart ma.
+- A lap kimondja a korlátait is: a gáz útján elszökő metán nincs a számban, és a világ leválasztói a kibocsátás 0,2 %-át tudják befogni.
+- A katalógusban 31 technológia van.

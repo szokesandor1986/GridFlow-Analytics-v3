@@ -532,6 +532,32 @@ A modul az `assets/gftour-agr.js` (végigvezetett rajz) és az `assets/gfiso-agr
 
 Az erőműlistában: `gb-torness`, `gb-heysham-b1` (Heysham 2), `gb-hartlepool-a1`, `gb-heysham-a1` (Heysham 1). A Sizewell B nyomottvizes, ezért az atomerőmű lapjára mutat. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Az ATOMICA a gőzre 498 °C-ot ír; a lap az üzemeltető adatát használja.
 
+## Szén-dioxid-leválasztás és -tárolás, CCS (E28o) – fejlesztés alatt
+
+A modul az `assets/gftour-ccs.js` (végigvezetett rajz) és az `assets/gfiso-ccs.js` (térhatású rajz). Csúszka: a leválasztott hányad; nullánál a leválasztó áll. Ellenőrzés: `tests/test_gfccs_tour.js`. A kártya, a számok, a bevezető és a rajz alatti sor is kimondja, hogy a technológia fejlesztés alatt áll.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Példaerőmű | 800 MW, 58 % hatásfok leválasztás nélkül | feltevés, korszerű kombinált ciklusú blokk |
+| Földgáz CO₂-tartalma | 0,202 t/MWh hő | IPCC-alapérték: 56,1 kg/GJ |
+| Kibocsátás leválasztás nélkül | 279 t óránként, 348 kg/MWh (a lapon 350) | 800 / 0,58 · 0,202 |
+| Hatásfokromlás | 8 pont 90 %-os leválasztásnál, 58-ról 50 %-ra | [Manzolini és társai](https://re.public.polimi.it/retrieve/e0c31c0e-7d49-4599-e053-1705fe0aef77/Thermodynamic%20assessment%20of%20amine%20based%20CO2%20capture%20technologies_11311-834127_Manzolini.pdf): 7,6–8,4 pont; [Utrechti Egyetem](https://dspace.library.uu.nl/bitstream/handle/1874/27086/nws-e-2007-119.pdf?sequence=1): kb. 8 |
+| Teljesítmény 90 %-nál | 690 MW; 87 MW a gőz, 23 MW a sűrítő | a romlást a leválasztott tonnával arányosnak vettük (0,44 MWh/t); sűrítés 93 kWh/t: [SINTEF](https://www.sintef.no/globalassets/project/recap/recap-deliverable-d4-appendix-a.pdf) |
+| Több gáz | kb. 16 % ugyanannyi villamos energiához | 800 / 690 |
+| Kibocsátás 90 %-nál | 40 kg/MWh | 27,9 t / 690 MW; csak a kémény, a gáz útja (metán) nélkül |
+| Szénerőmű összevetésnek | 850 kg/MWh | 94,6 kg/GJ (IPCC, feketeszén), 40 % hatásfok |
+| Leválasztott mennyiség | 251 t óránként, kb. 6000 t naponta, évi 1,5 millió t | évi 6000 üzemóra feltevés |
+| Sűrűség | 1,9 és kb. 750 kg/m³, négyszázszoros különbség | anyagjellemzők 15 °C-on légköri nyomáson, illetve 110 bar és kb. 35 °C mellett, kerekítve |
+| Northern Lights tároló, Norvégia | évi 1,5 millió t, 2600 m a tengerfenék alatt, 2025 augusztusa óta | [Equinor](https://www.equinor.com/news/20250825-first-CO2-volumes-stored-at-northern-lights) |
+| Boundary Dam szénerőmű, Kanada | 2014 óta; 2025-ben 721 239 t (0,72 millió) | [SaskPower](https://saskpower.com/about-us/our-company/blog/2026/bd3-status-update-q4-2025) |
+| Brevik cementgyár, Norvégia | 2025 júniusa óta; terv szerint évi 0,4 millió t, a gyár kibocsátásának fele | [Heidelberg Materials](https://www.heidelbergmaterials.com/en/node/522849) |
+| Teesside gázerőmű, Anglia | épül; 742 MW, évi legfeljebb 2 millió t, indulás 2028 | [Net Zero Teesside](https://www.netzeroteesside.co.uk/), [GE Vernova](https://www.gevernova.com/gas-power/resources/case-studies/nzt-power) |
+| A világ leválasztói | 113 telep, évi 68 millió t kapacitás (2026. július) | [Global CCS Institute](https://www.globalccsinstitute.com/global-status-of-ccs/); a kapacitás nem a ténylegesen leválasztott mennyiség |
+| A világ kibocsátása | 38,1 milliárd t fosszilis CO₂, 2025 | [Carbon Brief](https://www.carbonbrief.org/analysis-fossil-fuel-co2-emissions-to-set-new-record-in-2025-as-land-sink-recovers/); 68 / 38 100 = 0,2 % |
+| Magyarország | 2023-ig senki sem kért engedélyt; 12 lehetséges hely | [az Európai Bizottság országjelentése](https://ec.europa.eu/assets/clima/ccs/2023/policy_ccs_country_report_2023_hungary_en.pdf) |
+
+A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
+
 ## Kis moduláris reaktor, SMR (E28n) – tervezett típus
 
 A modul az `assets/gftour-smr.js` (végigvezetett rajz) és az `assets/gfiso-smr.js` (térhatású rajz). Csúszka: a teljesítmény; nullánál a reaktor áll, és a medence hűti. Ellenőrzés: `tests/test_gfsmr_tour.js`. A kártya, a számok és a bevezető is kimondja, hogy ez tervezett típus.
