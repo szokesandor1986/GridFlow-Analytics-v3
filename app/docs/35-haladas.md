@@ -723,3 +723,4 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - **Javítás menet közben:** a feliratok tesztje az árapály-erőmű sémarajzán túl kevés feliratot, a geotermikus rajzon nagy kijelzőn is elmozduló feliratokat talált; mindkettő a saját csomagjában javítva.
 - A legtöbb forrást csak keresési kivonatból tudtuk olvasni; ez a [40-es dokumentumban](40-technologia-adatok.md) is benne van.
 - Teszt: `tests/test_gfbio_tour.js` (új, 186 ellenőrzés), a közös rajz-, animáció- és oldaltesztek bővítve.
+- A sok új kártyától az Erőművek oldal hosszabb lett a hat képernyős határnál (6,1). A katalógus ezért négy polcra oszlik (nap, szél, víz; atom és hő; tárolás; hálózat), és egyszerre egy látszik: az oldal 5,2 képernyő. Teszt őrzi, hogy minden technológia pontosan egy polcon álljon.

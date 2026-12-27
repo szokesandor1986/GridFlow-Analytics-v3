@@ -195,6 +195,10 @@ def catalogue(browser, base):
     p.locator("#emCat").scroll_into_view_if_needed(); p.wait_for_function("document.querySelectorAll('#emCat .pic svg').length === 12", timeout=20000)
     ok(p.eval_on_selector_all("#emCat a", "a=>a.map(x=>x.dataset.tech)") == list(TECHS), "minden technológia kártyával és rajzzal"); ok("két hálózatot köt össze" in p.locator('#emCat [data-tech="hvdc"]').inner_text(), "az egyenáramú összeköttetés kártyája nem erőműként szól")
     ok(p.locator("#emCat [tabindex]").count() == 0, "a kártya rajzán nincs külön billentyűzet-állomás")
+    shelves = p.evaluate("GFTech.SHELVES.map(g => [g.id, g.has.length])"); seen = lambda: p.locator("#emCat a:visible").count()
+    ok(seen() == shelves[0][1] and p.locator('#emPolc [aria-pressed="true"]').get_attribute("data-polc") == shelves[0][0], "először az első polc látszik")
+    for g, n in shelves[1:] + shelves[:1]:
+        p.locator('#emPolc [data-polc="%s"]' % g).click(); ok(seen() == n and p.locator("#emPolc [aria-pressed=\"true\"]").count() == 1 and p.evaluate("document.activeElement.dataset.polc") == g, "%s: a gombra csak ez a polc látszik (%d), a fókusz marad" % (g, n))
     rest = p.locator("#emRest [data-type]").count(); have = {x["t"] for x in EU["plants"]} | {"bio", "geo", "gas"}; ok(rest == len(have - {"nuclear", "ccgt", "hydro_ror", "hydro_res", "phs", "wind_on", "wind_off", "solar", "csp", "battery", "caes", "hard_coal", "lignite", "waste", "tidal", "geo", "bio"}), "a rajz nélküli típusok is fel vannak sorolva (%d)" % rest)
     p.locator('#emCat [data-tech="hydro"]').click(); p.wait_for_url("**/technologia.html?t=hydro*"); ok("demo" in p.url, "a kártya a technológiaoldalra visz, a mód megmarad")
     t.close("katalógus")
