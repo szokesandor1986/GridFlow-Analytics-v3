@@ -69,6 +69,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E32 A magyar rendszer mozgó rajza újra látható | kész, a gyűjtőágban | [137](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/137) |
 | E33 Az erőművek mozgó rajzai elsőre láthatóan | kész, a gyűjtőágban | [138](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/138) |
 | E34 A szén-, gázturbina-, geotermikus és biomassza-rajz angolul | kész, a gyűjtőágban | [139](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/139) |
+| E35 Villamos egyvonalas rajz minden erőműnél, gombnyomás nélkül | kész, a gyűjtőágban | PRLINK35 |
 
 ## Visszaállás
 
@@ -894,3 +895,16 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Szótár:** 488 új angol szöveg a `gfplant-en.js`-ben (feliratok, adatlapok, feltevések, képletek).
 - **Teszt:** a `test_gfplant_en.js` mind a tíz rajzot ellenőrzi, a rövidítéseket is.
 - **Javítás:** a geotermikus hőmérleg leírása zöld sávot írt, a rajzon a villamos rész borostyánsárga; a szöveg most a rajzot követi.
+
+### E35 – Villamos egyvonalas rajz minden erőműnél, gombnyomás nélkül (2026-12-27)
+
+**Ok:** a tulajdonos jelezte, hogy az erőműveknél a villamos rajzokat hiányolja. A gázerőmű, az atomerőmű és a Kelenföldi Erőmű villamos rajza megvolt, de a működési rajz egyik nézetváltó gombja mögött; a többi típushoz a régi oldalon sem készült.
+
+- **Erőművek oldal:** a működési rajz alatt mindig látszik a kiválasztott erőmű villamos egyvonalas rajza, saját adatlapokkal, rétegszűrővel, nagyítással és végigvezetéssel. A típusgombok mellett „Villamos rajz ↓” hivatkozás visz oda. A működési rajz nézetváltójából a villamos nézet kikerült, hogy ne legyen kétszer.
+- **Új rajzok (`assets/gfplant-el.js`):** szén, gázturbina, vízerőmű, naperőmű, szélerőmű (kétoldalról táplált és teljes átalakítós gép egymás mellett), akkumulátoros tároló, biomassza, biogáz, geotermikus. A gáz-, az atom- és a kelenföldi rajz a meglévő; az első kettő mozgást is kapott.
+- **Mozgás:** a szaggatás a villamos energia útja a generátortól vagy az invertertől a hálózatig és a segédüzemig, a feszültségszint színével. Ugyanaz a mért termelés indítja és állítja le, mint a működési rajzot; a tárolónál áll, mert nincs mérés.
+- **Korlát:** elvi sémák, egy erőmű tényleges kapcsolását nem közlik; ezt minden rajz alatt kiírjuk. A feszültségszintek és a jellemző értékek nagyságrendek.
+- **Hossz:** a számítás a rajz mellé, az adatlap alá került, a három rövid adatlap (egyéb gáz, olaj, olajpala) pedig a katalógus új „Más tüzelőanyagok” polcára. Az oldal így 5,8 képernyő a CI betűivel (határ: 6), telefonon 11,0 (határ: 12).
+- **Angol:** 440 új szöveg, benne a Kelenföldi Erőmű eddig magyar rajza. Néhány félrefordított felirat javítva (nyomástartó, szabályozórudak, hidroakkumulátorok).
+- **Tesztek:** új `test_gfplant_el.js` (12 rajz: adatlapok, rétegek, kilógó és egymást takaró feliratok); a `test_spa.py` mind a tizenkét vizsgált erőműnél ellenőrzi, hogy a villamos rajz kattintás nélkül látszik és együtt mozog a működési rajzzal; a `test_eromuvek_browser.py` az új polcot is nézi.
+- **Betöltés:** az Erőművek oldal 33 olyan rajzfájlt is betöltött, amelyet nem használ (a Technológia oldal vezetett rajzai). Ezek kimaradnak: 3439 KB helyett 2454 KB szkript.

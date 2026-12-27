@@ -443,7 +443,7 @@ button.ou-nm:hover{color:var(--link);text-decoration-color:var(--link)}
 :root[data-theme="dark"]{--pl-el:#e8a33a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pl-el:#e8a33a}}
 .pl-wire,.pl-bus{stroke:var(--pl-el)}
-.pl-arr{fill:var(--pl-el)}
+.pl-arr{fill:var(--pl-el)}.pl-arr.pl-arr-mv{fill:var(--c7)}
 .pl-k-el{stroke:var(--pl-el)}
 .pl-svg .pl-eq,.pl-svg .pl-eq2{filter:drop-shadow(0 1.6px 1.4px rgba(0,0,0,.22))}
 .pl-svg .pl-sym{filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}

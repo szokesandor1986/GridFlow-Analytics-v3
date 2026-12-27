@@ -776,6 +776,7 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 .pl-chip i{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--k,var(--ink2));border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
 .pl-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px 20px;align-items:start}
 @media (max-width:1080px){.pl-body{grid-template-columns:minmax(0,1fr)}}
+.pl-main,.pl-col{min-width:0}
 .pl-fig{min-width:0;overflow-x:auto;border:1px solid var(--grid);border-radius:12px;background:var(--surface)}
 .pl-svg{display:block;width:100%;min-width:780px;height:auto}
 .pl-svg [data-l]{transition:opacity .25s}
@@ -847,7 +848,7 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 .pl-t.xs{font-size:10px}
 .pl-bound{fill:none;stroke:var(--ink2);stroke-width:2.2;stroke-dasharray:10 5}
 .pl-ghost{fill:none;stroke:var(--ink2);stroke-width:1.4;opacity:.45}
-.pl-wire.pl-dcw{stroke:var(--c5)}
+.pl-wire.pl-dcw,.pl-bus.pl-dcw{stroke:var(--c5)}
 
 /* GFPlant: paraméter-csúszkák és számítási panel */
 .pl-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 24px;margin:0 0 12px}

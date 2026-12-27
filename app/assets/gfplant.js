@@ -96,7 +96,7 @@
     function localizedSpec() { return root.GFPlantI18n ? root.GFPlantI18n.localize(sourceSpec) : sourceSpec; }
     spec = localizedSpec();
     // Plant names are proper names. Translate the generic title before replacing its prefix.
-    function title() { return options.plantName ? options.plantName + " – " + spec.title.replace(/^[^–]*– /, "") : spec.title; }
+    function title() { if (!options.plantName) return spec.title; var t = spec.title.replace(/^[^–]*– /, ""); return options.plantName + " – " + (options.compact ? t.charAt(0).toLowerCase() + t.slice(1) : t); }
     function T(x) { return root.GFPlantI18n ? root.GFPlantI18n.tr(x) : x; }
     function UI(x) { return root.GFPlantI18n ? root.GFPlantI18n.ui(x) : x; }
     var uid = "pl" + (++UID), variant = spec.variant || (spec.variants && spec.variants[0] && spec.variants[0].id) || "";
@@ -122,7 +122,7 @@
     function build() {
       var h = '<section class="pl' + (state.moving ? "" : " pl-paused") + '" id="' + uid + '" aria-labelledby="' + uid + 't">';
       h += '<header class="pl-head"><h3 id="' + uid + 't">' + esc(title()) + "</h3>";
-      if (spec.lead) h += '<p class="ex-lead">' + esc(spec.lead) + "</p>";
+      if (spec.lead && !options.compact) h += '<p class="ex-lead">' + esc(spec.lead) + "</p>";
       h += "</header>";
       h += '<div class="pl-bar">';
       if (spec.variants && spec.variants.length > 1) {
@@ -143,11 +143,9 @@
         }).join("") + "</div>";
       }
       h += '<div class="pl-body"><div class="pl-main"><div class="pl-fig"><svg class="pl-svg" viewBox="' + esc(spec.viewBox || "0 0 1000 620") + '" role="group" aria-label="' + esc(spec.alt || title()) + '" preserveAspectRatio="xMidYMid meet"></svg></div>';
-      if (spec.calc) h += '<div class="pl-calc" aria-live="polite"></div>';
-      h += '</div><aside class="pl-dos" aria-live="polite"></aside></div>';
-      h += '<div class="ex-live pl-live"></div>';
-      if (spec.note) h += '<p class="ex-note">' + spec.note + "</p>";
-      h += "</section>";
+      // a rajz alatt a mozgás alapja és a megjegyzés, mellette az adatlap és a számítás
+      h += '<div class="ex-live pl-live"></div>' + (spec.note ? '<p class="ex-note">' + spec.note + "</p>" : "") + "</div>";
+      h += '<div class="pl-col"><aside class="pl-dos" aria-live="polite"></aside>' + (spec.calc ? '<div class="pl-calc" aria-live="polite"></div>' : "") + "</div></div></section>";
       host.innerHTML = UI(h);
     }
 

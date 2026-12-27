@@ -27,6 +27,7 @@ offline   tests/test_gfovf.js
 offline   tests/test_gfscheme.js
 offline   tests/test_gfexplain.js
 offline   tests/test_gfplant.js
+offline   tests/test_gfplant_el.js
 offline   tests/test_jao.py
 offline   tests/test_jao_core.py
 offline   tests/test_weather.py

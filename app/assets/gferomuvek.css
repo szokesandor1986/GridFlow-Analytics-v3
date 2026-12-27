@@ -59,14 +59,14 @@ main.spa .em .sec-head,main.spa .tc .sec-head{margin-bottom:12px;max-width:none}
 .em-side.go .em-back{margin-top:12px}
 
 /* katalógus */
-.em-cat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;min-height:480px;align-content:start}.em-polc{margin-bottom:14px;min-height:36px}.em-card[hidden]{display:none}
+.em-cat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;min-height:480px;align-content:start}.em-polc{margin-bottom:14px;min-height:36px}.em-card[hidden],.em-cat[hidden]{display:none}
 @media (max-width:1300px){.em-cat{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:1301px){.em-cat .em-card{padding:12px 14px}.em-cat .em-card .pic{height:112px;margin-bottom:6px}.em-cat .em-card b{font-size:17px}}
 .em-card{display:flex;flex-direction:column;gap:3px;min-width:0;padding:14px 16px;border:1px solid var(--grid);border-radius:14px;background:var(--panel,var(--surface));color:var(--ink);text-decoration:none}
 .em-card:is(:hover,:focus-visible){border-color:var(--ink2)}
 .em-card .pic{display:block;height:132px;margin-bottom:8px}.em-card svg{display:block;width:100%;height:100%}
 .em-card b{font-family:var(--serif-gf);font-size:19px;font-weight:600;line-height:1.2}.em-card span{font-size:14px;line-height:1.4;color:var(--ink2);overflow-wrap:anywhere}
-.em-rest{min-height:120px;margin-top:26px}.em-rest h3{margin:0;font:600 24px/1.2 var(--serif-gf)}.em-rest>p{margin:4px 0 14px;font-size:15px;color:var(--ink2)}
+.em-rest{min-height:480px}.em-rest h3{margin:0;font:600 24px/1.2 var(--serif-gf)}.em-rest>p{margin:4px 0 14px;font-size:15px;color:var(--ink2)}
 .em-briefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.em-brief{display:flex;flex-direction:column;min-width:0;padding:16px 18px;border:1px solid var(--grid);border-radius:14px;background:var(--panel,var(--surface));scroll-margin-top:80px}
 .em-brief h4{margin:0;font:600 19px/1.25 var(--serif-gf)}.em-brief .cnt{margin:2px 0 0;font-size:14px;color:var(--ink2)}.em-brief p{margin:10px 0 0;font-size:15.5px;line-height:1.55}.em-brief .tc-nums{min-height:0;margin-top:14px;padding-bottom:4px}.em-brief .tc-nums .eu-num dd:not(.n){font-size:21px}.em-brief .tc-nums .eu-num dd small{font-size:14px}
 .em-brief .ft{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 14px;margin-top:auto;padding-top:12px}.em-brief .ft .ex-chip{min-height:36px}.em-brief details{flex:1 1 140px;min-width:0;font-size:14px}.em-brief summary{min-height:36px;padding:8px 0;cursor:pointer;color:var(--ink2)}.em-brief ul{margin:0;padding-left:18px;color:var(--ink2);overflow-wrap:anywhere}
