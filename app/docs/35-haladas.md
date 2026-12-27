@@ -57,6 +57,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | PRLINK28I |
 | E28j Folyékonylevegős tároló | kész, a gyűjtőágban | PRLINK28J |
 | E28k Lendkerekes tároló | kész, a gyűjtőágban | PRLINK28K |
+| E28l Hőtároló kőtorony | kész, a gyűjtőágban | PRLINK28L |
+| E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | [131](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/131) |
 | E28l Hőtároló kőtorony | kész, a gyűjtőágban | [130](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/130) |
 | E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
 | E28j Folyékonylevegős tároló | kész, a gyűjtőágban | [128](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/128) |
@@ -739,6 +741,7 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - **Javítás menet közben:** a feliratok tesztje az árapály-erőmű sémarajzán túl kevés feliratot, a geotermikus rajzon nagy kijelzőn is elmozduló feliratokat talált; mindkettő a saját csomagjában javítva.
 - A legtöbb forrást csak keresési kivonatból tudtuk olvasni; ez a [40-es dokumentumban](40-technologia-adatok.md) is benne van.
 - Teszt: `tests/test_gfbio_tour.js` (új, 186 ellenőrzés), a közös rajz-, animáció- és oldaltesztek bővítve.
+- A sok új kártyától az Erőművek oldal hosszabb lett a hat képernyős határnál (6,1). A katalógus ezért négy polcra oszlik (nap, szél, víz; atom és hő; tárolás; hálózat), és egyszerre egy látszik: az oldal 5,2 képernyő. Teszt őrzi, hogy minden technológia pontosan egy polcon álljon.
 
 ### E28e – Rövid adatlapok: egyéb gáztüzelés, olaj, olajpala (2026-12-27)
 
@@ -797,7 +800,6 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - A gyártói közlés (92 %, egymillió töltés) külön jelölve van, mert nem független mérés.
 - Közben kiderült, hogy a folyékonylevegős lap két forráskódja ütközött két régebbivel; az E28j-ben javítva, és teszt őrzi, hogy minden kód egyedi legyen.
 - A katalógusban 27 technológia van.
-- A sok új kártyától az Erőművek oldal hosszabb lett a hat képernyős határnál (6,1). A katalógus ezért négy polcra oszlik (nap, szél, víz; atom és hő; tárolás; hálózat), és egyszerre egy látszik: az oldal 5,2 képernyő. Teszt őrzi, hogy minden technológia pontosan egy polcon álljon.
 
 ### E28l – Hőtároló kőtorony (2026-12-27)
 
@@ -806,3 +808,11 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, a töltés, miért kő, a méret, a fűtés, mikor tölt, kő, só vagy víz, mire nem jó, hol tart ma.
 - A lap kimondja, hogy ez hőt ad vissza, nem villamos energiát, és hogy köbméterenként nem tárol többet, mint a meleg víz.
 - A katalógusban 28 technológia van.
+
+### E28m – Folyadékáramos akkumulátor (2026-12-27)
+
+**Terv:** a koncepció „folyadékáramos akkumulátor: külön méretezhető teljesítmény és energia” sora. A csúszka a töltöttség; a két folyadék színe ezzel együtt változik. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, a folyadék színe, egy cella, a köteg, a szivattyúk, a méret, előny és hátrány, a legnagyobbak, mikor éri meg.
+- Külön panel mutatja, hogy a cellaköteg adja a teljesítményt, a tartály pedig az időt.
+- A katalógusban 29 technológia van.
