@@ -286,7 +286,7 @@
     { id: "ter", t: ["Nap, szél, víz", "Sun, wind, water"], has: ["wind", "offshore", "solar", "csp", "hydro", "hydrores", "tidal"] },
     { id: "ho", t: ["Atom és hő", "Nuclear and thermal"], has: ["nuclear", "reactors", "ccgt", "ocgt", "coal", "wte", "bio", "chp", "geo"] },
     { id: "tar", t: ["Tárolás", "Storage"], has: ["phs", "battery", "caes", "h2"] },
-    { id: "hal", t: ["Hálózat", "Grid"], has: ["hvdc", "sub", "syn"] }];
+    { id: "hal", t: ["Hálózat", "Grid"], has: ["hvdc", "sub", "syn", "pst"] }];
   const shelfOf = (id) => SHELVES.find((x) => x.has.includes(id));
   const byId = (id) => TECHS.find((x) => x.id === id) || null, ofType = (t) => TECHS.find((x) => x.types.indexOf(t) >= 0) || null, groupOf = (t) => GROUPS.find((g) => g[2].indexOf(t) >= 0) || null, briefOf = (t) => BRIEFS.find((x) => x.types.indexOf(t) >= 0) || null;
 
