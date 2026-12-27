@@ -36,15 +36,15 @@
   function machine() {
     var s = '<g data-p="syn">' + trafo(232) + q(232, 223, 270) + '<path class="w o" d="M168 270 H296 V366 H168 Z"/><path class="w" d="M182 366 H282 L290 ' + G + ' H174 Z"/><path class="s-st" d="M176 278 H288 V292 H176 Z M176 344 H288 V358 H176 Z"/>', i, r;
     s += '<path class="ln m" d="M150 ' + AY + ' H470"/><g class="rot" data-k="rot" style="--rs:.9s"><rect class="w" x="184" y="296" width="96" height="44" rx="4"/><path class="bs ln" d="M196 298 V338 M212 298 V338 M228 298 V338 M244 298 V338 M260 298 V338"/></g>';
-    s += '<path class="w" d="M144 ' + G + " V330 H158 V" + G + " Z M306 " + G + " V330 H320 V" + G + ' Z"/>' + mu(232, 402, tr("szinkrongép", "rotating machine"), "middle") + "</g>";
-    s += '<g data-p="fly"><path class="w o" d="M344 236 H452 V' + G + ' H344 Z"/><g class="rot" style="--rs:.9s"><path class="w" d="M380 252 H416 V' + (2 * AY - 252 - 8) + ' H380 Z"/><path class="bs ln" d="M386 256 V372 M398 256 V372 M410 256 V372"/></g><path class="w" d="M464 ' + G + " V330 H478 V" + G + ' Z"/>' + mu(398, 226, tr("lendkerék", "flywheel"), "middle") + "</g>";
+    s += '<path class="w" d="M144 ' + G + " V330 H158 V" + G + " Z M306 " + G + " V330 H320 V" + G + ' Z"/>' + mu(232, 418, tr("szinkrongép", "rotating machine"), "middle") + "</g>";
+    s += '<g data-p="fly"><path class="w o" d="M344 236 H452 V' + G + ' H344 Z"/><g class="rot" style="--rs:.9s"><path class="w" d="M380 252 H416 V' + (2 * AY - 252 - 8) + ' H380 Z"/><path class="bs ln" d="M386 256 V372 M398 256 V372 M410 256 V372"/></g><path class="w" d="M464 ' + G + " V330 H478 V" + G + ' Z"/>' + mu(398, 226, tr("lendkerék", "flywheel"), "middle") + dt(486, 350, tr("csapágy", "bearing"), "start") + "</g>";
     return s;
   }
   // STATCOM: három fázisoszlop, mindegyikben sok egyforma modul kondenzátorral
   function statcom() {
     var s = '<g data-p="stat">' + trafo(780) + q(780, 223, 262) + '<path class="w o" d="M648 ' + G + " V262 H912 V" + G + ' Z"/><path class="elb" d="M692 274 H868"/></g><g data-p="mod">', c, i, x, y;
     for (c = 0; c < 3; c++) { x = 672 + c * 80; s += '<path class="ln m" d="M' + (x + 28) + " 274 V" + (G - 8) + '"/>'; for (i = 0; i < 6; i++) { y = 280 + i * 15.6; s += '<rect class="s-mod" x="' + x + '" y="' + y.toFixed(1) + '" width="56" height="12.4" rx="2"/><rect class="s-on" data-k="mod" x="' + x + '" y="' + y.toFixed(1) + '" width="56" height="12.4" rx="2" style="animation-delay:-' + ((c / 3 + i / 9) % 1 * 1.8).toFixed(2) + 's"/>'; } }
-    return s + "</g>" + '<g data-p="statl">' + mu(794, 253, "STATCOM", "start") + dt(780, 402, tr("kondenzátoros modulok", "capacitor modules"), "middle") + "</g>";
+    return s + "</g>" + '<g data-p="statl">' + mu(794, 253, "STATCOM", "start") + dt(804, 200, tr("transzformátor", "transformer"), "start") + dt(780, 418, tr("kondenzátoros modulok", "capacitor modules"), "middle") + "</g>";
   }
 
   // ---- a feszültség egy hosszú vezeték mentén, támasszal és nélküle
@@ -75,7 +75,7 @@
   function svg() {
     return '<path class="ground" d="M-900 ' + G + ' H2700 V1500 H-900 Z"/>' + grid() + machine() + statcom() + '<g data-p="volt">' + voltPanel() + '</g><g data-p="wave">' + wavePanel() + '</g><g data-p="cmp">' + cmpPanel() + '</g><g data-p="freq">' + freqPanel() + "</g>";
   }
-  var CAM = { all: [-40, -175, 1130, 700.6], syn: [40, 60, 580, 359.6], fly: [120, 170, 420, 260.4], stat: [560, 60, 580, 359.6], volt: [-44, 628, 576, 357.1], wave: [542, 628, 576, 357.1], cmp: [1128, 628, 576, 357.1], freq: [1714, 628, 576, 357.1] };
+  var CAM = { all: [-40, -175, 1130, 700.6], syn: [40, 76, 580, 359.6], fly: [120, 170, 420, 260.4], stat: [560, 76, 580, 359.6], volt: [-44, 628, 576, 357.1], wave: [542, 628, 576, 357.1], cmp: [1128, 628, 576, 357.1], freq: [1714, 628, 576, 357.1] };
 
   // ---------------------------------------------------------------- lépések
   function steps(st) {
