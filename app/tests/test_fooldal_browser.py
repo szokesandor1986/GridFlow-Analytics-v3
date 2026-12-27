@@ -37,6 +37,16 @@ LAYOUT = """()=>{const b=document.querySelector('.eu-over'),k=b.getBoundingClien
   return {n:l.length,px:Math.min(...l.map(e=>parseFloat(e.style.fontSize)*k)),hit,clip,over:document.documentElement.scrollWidth-innerWidth,screens:document.documentElement.scrollHeight/innerHeight,zones:document.querySelectorAll('.eu-z[data-z]').length}}"""
 
 
+# a nap technológiája naponta más: a teszt mindig a leghosszabb kérdést kapja, hogy a lap hossza egyik napon se lépje át a határt
+PICK, LONG = "Math.floor(Date.now() / 864e5) % TECH.length", "TECH.reduce((a, x, i) => two(x.t).length > two(TECH[a].t).length ? i : a, 0)"
+
+
+def longest(route):
+    text = (ROOT / "assets/gfeuropa.js").read_text(encoding="utf-8")
+    assert text.count(PICK) == 1, "a nap technológiájának választása átíródott"
+    route.fulfill(body=text.replace(PICK, LONG), content_type="text/javascript; charset=utf-8")
+
+
 class Case:
     """Egy vizsgálat a saját böngészőjében; az eredmények sorban gyűlnek, hogy a szálak kiírása ne keveredjen."""
 
@@ -48,6 +58,7 @@ class Case:
 
     def page(self, query="", width=1440, height=900, theme="dark", ready=True, block=(), **ctx):
         page = self.browser.new_context(viewport={"width": width, "height": height}, **ctx).new_page()
+        page.route("**/gfeuropa.js*", longest)
         page.on("pageerror", lambda e: self.errors.append(str(e)[:200]))
         page.add_init_script("try{localStorage.setItem('gf-theme','%s')}catch(e){}" % theme)
         for name in block:
