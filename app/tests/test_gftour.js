@@ -63,7 +63,7 @@ for (const id of Object.keys(SC)) {
     ok(S.every(st => !st.inset || (sc.insets || []).some(o => o.id === st.inset)), `${tag}: az inset-hivatkozások léteznek`);
     ok(S.every(st => !/NaN|undefined|Infinity/.test(st.title + st.text + st.calc)), `${tag}: nincs NaN / undefined a szövegben`);
     ok(new Set(S.map(st => st.title)).size === S.length, `${tag}: minden lépés címe egyedi`);
-    if (lang === "en") ok(![svg, sc.aria(), sc.src(), ...S.flatMap(st => [st.title, st.kick, text(st.text), text(st.calc)]), ...(sc.insets || []).map(o => text(o.html({ v })))].some(t => ACC.test(t)), `${tag}: angolul nincs magyar ékezetes betű`);
+    if (lang === "en") ok(![svg, sc.aria(), sc.src(), ...S.flatMap(st => [st.title, st.kick, text(st.text), text(st.calc)]), ...(sc.insets || []).map(o => text(o.html({ v })))].some(t => ACC.test(String(t).replace(/Pécs/g, ""))), `${tag}: angolul nincs magyar ékezetes betű`);
   }
   ctx.GFI18n = { language: "hu" };
   const h = SC[id].steps({ v: SC[id].param.def, variant: sc.variants ? sc.variants[0].id : "" }), e = (ctx.GFI18n = { language: "en" }, SC[id].steps({ v: SC[id].param.def, variant: sc.variants ? sc.variants[0].id : "" }));
