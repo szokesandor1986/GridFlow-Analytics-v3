@@ -364,3 +364,8 @@
 .tr-svg .du-ray{fill:none;stroke:#ffdf9a;stroke-opacity:.75;stroke-width:1.6;stroke-dasharray:3 10;vector-effect:non-scaling-stroke;animation:tr-flow 2.4s linear infinite}.tr-svg .du-ev{fill:none;stroke:#bfe3f3;stroke-width:1.8;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;animation:tr-flow 3.2s linear infinite}
 .tr-svg .du-b0{fill:#7fb4ff}.tr-svg .du-b1{fill:#79c26c}.tr-svg .du-b2{fill:#ffcf6b}.tr-svg .du-a0{fill:#ffcf6b;fill-opacity:.45;stroke:#ffcf6b;stroke-width:2;vector-effect:non-scaling-stroke}.tr-svg .du-a1{fill:#7fb4ff;fill-opacity:.4;stroke:#7fb4ff;stroke-width:2;vector-effect:non-scaling-stroke}
 .tr.paused .du-ray,.tr.paused .du-ev{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .du-ray,.tr-svg .du-ev{animation:none}}
+/* Ami forgás közben élére fordul (tr-side, tr-sidex: a nagyítás átmegy a nullán), nem kaphat állandó vonalvastagságot: a böngésző ilyenkor
+   végtelen nagy területtel számol, és 10–30 másodpercre megakad. A --k ugyanazt a vastagságot adja a kamera minden állásában. */
+.tr-svg .bs,.tr-svg .bsx,.tr-svg .bs *,.tr-svg .bsx *{vector-effect:none}
+.tr-svg :is(.bs,.bsx) :is(.bw,.ln),.tr-svg .bs.ln{stroke-width:calc(1.3px*var(--k,1))}.tr-svg :is(.bs,.bsx) .ln.bl{stroke-width:calc(1.5px*var(--k,1))}
+.tr-svg :is(.bs,.bsx) .ln.thin{stroke-width:calc(.9px*var(--k,1))}.tr-svg :is(.bs,.bsx) .pole{stroke-width:calc(4px*var(--k,1));stroke-dasharray:calc(5px*var(--k,1)) calc(9px*var(--k,1))}

@@ -845,3 +845,7 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - A számolt területhaszon (159 %) a 2017-es mérést (160 %) adja vissza; ezt teszt őrzi.
 - A lap kimondja, hogy nagyobb magyar telepről nem találtunk adatot.
 - A katalógusban 32 technológia van.
+**Közös hiba és javítás (minden vezetett rajzra):** a lapátok forgás közben élükre fordulnak, vagyis a nagyításuk átmegy a nullán. Állandó vonalvastagsággal
+(`vector-effect: non-scaling-stroke`) a böngésző ilyenkor végtelen nagy területtel számol. Az SMR rajzán a hatodik lapát épp élén állva indult, ezért az első kattintás
+10–30 másodpercre megakadt. A forgó elemek vonala most a kamerához igazított, rendes vastagságot kap; ugyanaz a kattintás 0,0 másodperc. A `browser_gftour.py` minden
+rajznál ellenőrzi, hogy forgó elemen ne maradjon ilyen vonal.
