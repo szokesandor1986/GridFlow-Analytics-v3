@@ -58,6 +58,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28j Folyékonylevegős tároló | kész, a gyűjtőágban | PRLINK28J |
 | E28k Lendkerekes tároló | kész, a gyűjtőágban | PRLINK28K |
 | E28l Hőtároló kőtorony | kész, a gyűjtőágban | PRLINK28L |
+| E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | PRLINK28M |
+| E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | [132](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/132) |
 | E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | [131](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/131) |
 | E28l Hőtároló kőtorony | kész, a gyűjtőágban | [130](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/130) |
 | E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
@@ -816,3 +818,16 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, a folyadék színe, egy cella, a köteg, a szivattyúk, a méret, előny és hátrány, a legnagyobbak, mikor éri meg.
 - Külön panel mutatja, hogy a cellaköteg adja a teljesítményt, a tartály pedig az időt.
 - A katalógusban 29 technológia van.
+
+### E28n – Kis moduláris reaktor, SMR (2026-12-27)
+
+**Terv:** a koncepció „SMR, tervezett jelöléssel” sora. Példa a BWRX–300, mert ez épül elsőként, és Magyarország is erről írt alá szándéknyilatkozatot. A csúszka a teljesítmény; nullánál a magától működő hűtés látszik. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, a reaktor, a gőz útja, az akna, hűtés leállás után, a maradék hő, a méret, az ára, hol tart ma.
+- A „tervezett” jelölés a katalógus kártyáján, a számoknál, a bevezetőben, a típuslistában és a rajz alatt is ott van; teszt őrzi.
+- A katalógusban 30 technológia van.
+
+**Közös hiba és javítás (minden vezetett rajzra):** a lapátok forgás közben élükre fordulnak, vagyis a nagyításuk átmegy a nullán. Állandó vonalvastagsággal
+(`vector-effect: non-scaling-stroke`) a böngésző ilyenkor végtelen nagy területtel számol. Az SMR rajzán a hatodik lapát épp élén állva indult, ezért az első kattintás
+10–30 másodpercre megakadt. A forgó elemek vonala most a kamerához igazított, rendes vastagságot kap; ugyanaz a kattintás 0,0 másodperc. A `browser_gftour.py` minden
+rajznál ellenőrzi, hogy forgó elemen ne maradjon ilyen vonal.

@@ -532,6 +532,26 @@ A modul az `assets/gftour-agr.js` (végigvezetett rajz) és az `assets/gfiso-agr
 
 Az erőműlistában: `gb-torness`, `gb-heysham-b1` (Heysham 2), `gb-hartlepool-a1`, `gb-heysham-a1` (Heysham 1). A Sizewell B nyomottvizes, ezért az atomerőmű lapjára mutat. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Az ATOMICA a gőzre 498 °C-ot ír; a lap az üzemeltető adatát használja.
 
+## Kis moduláris reaktor, SMR (E28n) – tervezett típus
+
+A modul az `assets/gftour-smr.js` (végigvezetett rajz) és az `assets/gfiso-smr.js` (térhatású rajz). Csúszka: a teljesítmény; nullánál a reaktor áll, és a medence hűti. Ellenőrzés: `tests/test_gfsmr_tour.js`. A kártya, a számok és a bevezető is kimondja, hogy ez tervezett típus.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Példa | BWRX–300: 300 MW villamos, 870 MW hő; természetes keringés; leállás után 7 nap hűtés külső energia nélkül | [GE Vernova](https://www.gevernova.com/nuclear/resources/article/bwrx-300-smr-proven-technology-for-reliable-power) |
+| Darlington, Kanada | épül; négy blokkra 20,9 milliárd kanadai dollár, ebből az első 6,1, a közös létesítmények 1,6 milliárd | [World Nuclear News](https://www.world-nuclear-news.org/articles/what-is-the-budget-for-canadas-first-smr-project); a lap 7,7 milliárdot ír az elsőre, és (20,9 − 7,7) / 3 = 4,4 milliárdot a következőkre |
+| Csúszás | az első blokk drágább lesz és később készül el, az új érték nem ismert (2026 ősze) | [World Nuclear News](https://www.world-nuclear-news.org/articles/opg-to-revise-timeline-and-cost-of-first-smr-unit) |
+| Európai tervek | Wylfa (fejlesztési szerződés, 2026), Temelín (előkészítő szerződés, 2026), Włocławek (elvi döntés, együttműködési szerződés, 2026) | [ANS, Wylfa](https://www.ans.org/news/2026-04-15/article-7937/rollsroyce-gben-contract-kickstarts-uks-smr-plans-for-wylfa-site/), [ANS, Temelín](https://www.ans.org/news/2026-04-27/article-7984/rollsroyceez-smr-project-at-temeln-moves-forward/), [WNN, Włocławek](https://wnn.world-nuclear.org/articles/osge-signs-agreement-with-wloclawek-for-smr-plant); a brit és a cseh terv másik típus (Rolls-Royce SMR, 470 MW) |
+| Magyarország | szándéknyilatkozat legfeljebb tíz blokk előkészítéséről, 2025 | [World Nuclear News](https://world-nuclear-news.org/articles/hungary-looking-at-deployment-of-us-small-modular-reactors) |
+| Működő kis reaktorok | két erőmű: Oroszország (úszó, 2020) és Kína (2023) | [Stanford](https://understand-energy.stanford.edu/news/understand-small-modular-reactors); a kínai Linglong One indulásáról a források eltérnek |
+| Maradékhő | 6 % a leálláskor, 1 % egy óra, 0,44 % (3,9 MW) egy nap, 0,24 % (2,1 MW) hét nap múlva | Way–Wigner-képlet: 0,0622 · (t^−0,2 − (t + T)^−0,2), T = 1 év |
+| Elforrt víz | kb. 700 m³ hét nap alatt | a képlet összege 870 MW-tal / (0,31 + 2,26 MJ/kg); saját számítás, nem gyártói adat |
+| Keringés | a hő köbgyökével nő | egyszerű becslés |
+| Évi termelés | 2,4 TWh | 300 MW · 8760 óra · 90 % (feltevés); a magyar fogyasztás kb. 47 TWh, kerekítve |
+| Összevetés | egy paksi blokk 500 MW, egy EPR 1600 MW | kerekített, közölt értékek |
+
+A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
+
 ## Folyadékáramos akkumulátor (E28m)
 
 A modul az `assets/gftour-flow.js` (végigvezetett rajz) és az `assets/gfiso-flow.js` (térhatású rajz). Csúszka: a töltöttség. Ellenőrzés: `tests/test_gfflow_tour.js`.

@@ -15,6 +15,7 @@ VIEWS = [
     ("fly", "gfiso-fly", 7, "Flywheel energy store", "Lendkerekes tároló", "1"),
     ("heat", "gfiso-heat", 7, "Heat store (rock tower)", "Hőtároló (kőtorony)", "1"),
     ("flow", "gfiso-flow", 7, "Flow battery", "Folyadékáramos akkumulátor", "4"),
+    ("smr", "gfiso-smr", 7, "Small modular reactor (SMR)", "Kis moduláris reaktor (SMR)", "2"),
     ("wind", "gfiso-wind", 6, "Wind turbine", "Szélerőmű", "2"),
     ("solar", "gfiso-solar", 6, "Solar power plant", "Naperőmű", "4"),
     ("battery", "gfiso-bess", 6, "Battery energy", "Akkumulátoros", "3"),
@@ -106,7 +107,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","ocgt","nuclear","reactors","agr","coal","wte","bio","chp","hydro","hydrores","tidal","geo","phs","wind","offshore","solar","csp","battery","caes","laes","fly","heat","flow","h2","hvdc","sub","syn","pst"]:
+    for tech in ["ccgt","ocgt","nuclear","reactors","agr","coal","wte","bio","chp","hydro","hydrores","tidal","geo","phs","wind","offshore","solar","csp","battery","caes","laes","fly","heat","flow","smr","h2","hvdc","sub","syn","pst"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -187,7 +188,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
             assert name()!=first and "lignittüzelésű" in panel.locator("h4").inner_text().lower() and eng.locator('[data-set="lig"]').evaluate("e=>e===document.activeElement")
             eng.locator('[data-set="hard"]').click()
             assert name()==first
-        elif tech in ("tidal","geo","bio","h2","syn","pst","agr","laes","fly","heat","flow"):
+        elif tech in ("tidal","geo","bio","h2","syn","pst","agr","laes","fly","heat","flow","smr"):
             # egyetlen változat, csúszka és üzemmód nélkül; a forgó rész és a rajz minden eleme látszik
             assert slider.count()==0
             assert eng.locator('[data-set]').count()==0 and eng.locator('[data-mode]').count()==0

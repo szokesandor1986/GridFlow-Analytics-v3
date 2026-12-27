@@ -30,6 +30,7 @@ const scenes = [
   ["Fly", require("../assets/gfiso-fly.js"), 7, "Acélkorong", "Steel disc"],
   ["Heat", require("../assets/gfiso-heat.js"), 7, "Forró kőzúzalék", "Hot crushed rock"],
   ["Flow", require("../assets/gfiso-flow.js"), 7, "Cellakötegek", "Cell stacks"],
+  ["Smr", require("../assets/gfiso-smr.js"), 7, "Reaktortartály", "Reactor vessel"],
   ["Tidal", require("../assets/gfiso-tidal.js"), 8, "Tenger", "The sea"],
   ["Wte", require("../assets/gfiso-wte.js"), 8, "Garat és rostély", "Hopper and grate"],
   ["CHP", require("../assets/gfiso-chp.js"), 8, "Fűtési hőcserélő", "Heating condenser"],

@@ -10,8 +10,8 @@ from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors", "wte", "tidal", "geo", "bio", "h2", "syn", "pst", "agr", "laes", "fly", "heat", "flow"]
-ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "solar", "sub", "battery", "caes", "h2", "offshore", "hvdc", "csp", "syn", "pst", "agr", "laes", "fly", "heat", "flow"]
+WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors", "wte", "tidal", "geo", "bio", "h2", "syn", "pst", "agr", "laes", "fly", "heat", "flow", "smr"]
+ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "solar", "sub", "battery", "caes", "h2", "offshore", "hvdc", "csp", "syn", "pst", "agr", "laes", "fly", "heat", "flow", "smr"]
 ACC = "áéíóöőúüű"
 
 
@@ -46,7 +46,13 @@ def no_overflow(page, what):
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (what, "oldal-túlcsordulás")
 
 
-FLOW_CLS = {"hvdc": ".el", "fly": ".f-sp", "heat": ".q-ar", "flow": ".vf-run"}   # ahol nem levegő- vagy gőzáram mozog: a kábelnél az áram útja, a lendkeréknél a forgó tömeg, a többinél a saját közege
+FLOW_CLS = {"hvdc": ".el", "fly": ".f-sp", "heat": ".q-ar", "flow": ".vf-run", "smr": ".sm-run"}   # ahol nem levegő- vagy gőzáram mozog: a kábelnél az áram útja, a lendkeréknél a forgó tömeg, a többinél a saját közege
+
+
+def no_frozen_stroke(page, tech):
+    """Ami forgás közben élére fordul (a nagyítás átmegy a nullán), állandó vonalvastagsággal 10–30 másodpercre megakasztja a böngészőt."""
+    bad = page.evaluate("() => [...document.querySelectorAll('.tr-svg :is(.bs,.bsx), .tr-svg :is(.bs,.bsx) *')].filter(e => getComputedStyle(e).vectorEffect !== 'none').map(e => e.getAttribute('class'))")
+    assert not bad, (tech, "állandó vonalvastagság forgó elemen", sorted(set(map(str, bad))))
 
 
 def verify_generic(page, eng, tech, width, theme, motion, output, tag):
@@ -59,6 +65,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     assert 6 <= n <= 10, (tech, n)
     refs = page.evaluate("""() => { const out = new Set(); document.querySelectorAll('.tr-svg .w, .tr-svg .bw, .tr-svg .ground').forEach(e => { const m = /url\\(["']?#([^"')]+)/.exec(getComputedStyle(e).fill); if (m) out.add(m[1]); }); return [...out].map(id => [id, !!document.getElementById(id)]); }""")
     assert refs and all(ok for _, ok in refs), (tech, "hiányzó színátmenet", refs)
+    no_frozen_stroke(page, tech)
     titles, boxes = [], set()
     for i in range(n):
         tr.locator(".tr-dot").nth(i).click()
@@ -178,6 +185,7 @@ def verify(browser, base, width, theme, motion, output):
     tr.wait_for()
     assert tr.locator(".tr-dot").count() == 8
     assert tr.locator("svg.tr-svg [data-p]").count() >= 10
+    no_frozen_stroke(page, "wind")
     # a CSS színátmeneteire (fill: url(#trG…)) mutató hivatkozások mind léteznek: a hiányzó hivatkozás átlátszó alakzatot adna
     refs = page.evaluate("""() => { const out = new Set(); document.querySelectorAll('.tr-svg .w, .tr-svg .bw, .tr-svg .ground, .tr-svg .disc').forEach(e => { const m = /url\\(["']?#([^"')]+)/.exec(getComputedStyle(e).fill); if (m) out.add(m[1]); }); return [...out].map(id => [id, !!document.getElementById(id)]); }""")
     assert refs and all(ok for _, ok in refs), ("hiányzó színátmenet", refs)
