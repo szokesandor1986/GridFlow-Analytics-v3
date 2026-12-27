@@ -170,7 +170,7 @@
   }
 
   T.register("geo", {
-    camBase: 1040, cam: CAM, svg: svg, steps: steps, apply: apply,
+    camBase: 920, cam: CAM, svg: svg, steps: steps, apply: apply,
     param: { min: 0.5, max: 3, step: 0.1, def: D.z, hu: "A kút mélysége", en: "Depth of the well", fmt: function (v) { return nf(v, 1) + " km"; } },
     insets: [],
     aria: function () { return tr("Geotermikus erőmű animált metszete: két mély kút, köztük a forró vizes kőzetréteg, a felszínen hőcserélő, turbina, hűtő és üvegház, lépésenként nagyítva", "Animated section of a geothermal power plant: two deep wells with the layer of hot water between them, and a heat exchanger, turbine, cooler and greenhouse on the surface, zoomed step by step"); },
