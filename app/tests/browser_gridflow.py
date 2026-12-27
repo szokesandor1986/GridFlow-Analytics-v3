@@ -362,7 +362,7 @@ def check(browser, url, width, theme):
     sel = loc(".network-inspector select")
     sel.select_option("0")
     assert loc("#nowMap path.gm-sel").get_attribute("d") == p.evaluate("GFGridDataHU.lines[0].d")
-    loc('#nowGridLg li[data-k="110"]').click()
+    loc('#nowGridLg button[data-k="110"]').click()
     assert sel.input_value() == "-1"
     assert not loc(".network-inspector dd").count()
     sub = loc('#nowMap [data-sub-index="0"]')

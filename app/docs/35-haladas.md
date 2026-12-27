@@ -50,7 +50,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28b Árapály-erőmű | kész, a gyűjtőágban | PRLINK28B |
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | PRLINK28C |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
-| E30 Teljes ellenőrzés | kész, a gyűjtőágban | PRLINK30 |
+| E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
 
 ## Visszaállás
 
