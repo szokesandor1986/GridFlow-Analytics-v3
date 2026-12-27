@@ -54,6 +54,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | PRLINK28F |
 | E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | PRLINK28G |
 | E28h Fázistoló transzformátor | kész, a gyűjtőágban | PRLINK28H |
+| E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | PRLINK28I |
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
 | E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
@@ -760,3 +761,11 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, két út, a hullám késése, honnan jön az elfordítás, a fokozatkapcsoló, a készülék, a szomszéd országokon átfutó kerülő teljesítmény, mit nem tud, mire jó.
 - Közölt adatok: a német TenneT készülékei (1420 MVA, ±24°, 940 t), a helyszínek az ENTSO-E adatlapjáról.
 - Nem erőmű, ezért nincs térképe és termelési adata. A katalógusban 24 technológia van.
+
+### E28i – Gázhűtésű reaktor, AGR (2026-12-27)
+
+**Terv:** a négy még működő brit gázhűtésű erőmű eddig a nyomottvizes rajzot kapta, ez hiba. Saját lap kell nekik. A csúszka a hőteljesítmény. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, a gáz útja, a grafit, a betontartály, a turbina, a hőmérsékletek, a mérleg, az öregedés, mi lett belőle.
+- Közölt adatok a Torness 2-ről; a négy erőmű a térképen is erre a lapra mutat, a Sizewell B marad a nyomottvizesnél.
+- A katalógusban 25 technológia van.

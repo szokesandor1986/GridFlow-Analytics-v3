@@ -25,6 +25,7 @@ const scenes = [
   ["H2", require("../assets/gfiso-h2.js"), 7, "Sókaverna", "Salt cavern"],
   ["Syn", require("../assets/gfiso-syn.js"), 6, "Lendkerék", "Flywheel"],
   ["Pst", require("../assets/gfiso-pst.js"), 6, "Fokozatkapcsoló", "Tap changer"],
+  ["Agr", require("../assets/gfiso-agr.js"), 8, "Gázkeringtetők", "Gas circulators"],
   ["Tidal", require("../assets/gfiso-tidal.js"), 8, "Tenger", "The sea"],
   ["Wte", require("../assets/gfiso-wte.js"), 8, "Garat és rostély", "Hopper and grate"],
   ["CHP", require("../assets/gfiso-chp.js"), 8, "Fűtési hőcserélő", "Heating condenser"],

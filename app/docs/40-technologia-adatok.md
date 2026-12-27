@@ -22,6 +22,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | TI | EDF, Tethys (Pacific Northwest National Laboratory) | a La Rance közölt adatai | lásd az E28b szakaszt |
 | GT, GE | A turai bővítés környezetvédelmi iratai, Enel Green Power; EGEC | közölt magyar, olasz és európai adatok | lásd az E28c szakaszt |
 | IP, CY, OS, EM | 2018/2066 rendelet VI. melléklete (IPCC 2006), EAC, Oil Shale folyóirat, EEA-kézikönyv | irányszámok és közölt adatok | a rövid adatlapokon; lásd az E28e szakaszt |
+| TN, GC, ON, LX | World Nuclear Association (Torness 2), EDF Energy (Cambridge), ONR, World Nuclear News | közölt adatok | a gázhűtésű reaktor lapján; lásd az E28i szakaszt |
 | SP, RH, PT | Siemens Energy (TenneT), Reinhausen (Würgau), ENTSO-E | közölt adatok | a fázistoló transzformátor lapján; lásd az E28h szakaszt |
 | MP, KH, GV | Siemens Energy (Moneypoint), Siemens (Kusenhorst), GE Vernova | közölt gyártói adatok | a szinkronkompenzátor és STATCOM lapján; lásd az E28g szakaszt |
 | H2, HS | CETO (JRC), INOVYN–Storengy HySecure | közölt adatok | a hidrogénlánc lapján; lásd az E28f szakaszt |
@@ -509,6 +510,26 @@ A számítás az `assets/gftour-bio.js` `GFTour.bioPhysics` függvényében van,
 **Hol van Európában?** A `plants-eu.json` 37 tétele és a hazai lista biomassza-erőművei. A 100 MW-os alsó határ miatt a térkép nem teljes; a lap ezt kiírja.
 
 **Mennyit termel most?** Az országok a biomasszát, a biogázt és a hulladékot egy csoportban közlik; a lap ezt kiírja.
+
+## Gázhűtésű reaktor, AGR (E28i)
+
+A modul az `assets/gftour-agr.js` (végigvezetett rajz) és az `assets/gfiso-agr.js` (térhatású rajz). Csúszka: a reaktor hőteljesítménye. Ellenőrzés: `tests/test_gfagr_tour.js`. Eddig a négy brit gázhűtésű erőmű a nyomottvizes rajzra mutatott; mostantól a saját lapjára.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Hőteljesítmény, bruttó, nettó | 1623 MW, 682 MW, 605 MW (terv: 645) | [World Nuclear Association, Torness 2](https://world-nuclear.org/nuclear-reactor-database/details/TORNESS-2) |
+| Hatásfok | bruttó 42 %, nettó 37 % | 682 / 1623 és 605 / 1623 |
+| A gáz hőmérséklete a zóna után | 640 °C | [EDF Energy, Cambridge-i előadás](https://www-energies-mphils.eng.cam.ac.uk/sites/default/files/edf-energy-ng-cambridge-09022012.pdf) (650 °C) és [Wikipedia](https://en.wikipedia.org/wiki/Advanced_gas-cooled_reactor) (kb. 640 °C, tervezve 648 °C); az [ATOMICA](https://atomica.jaea.go.jp/data/pdf/ATOMICA_02-01-01-07.pdf.zip) a Tornessre kb. 635 °C-ot ír |
+| A gáz hőmérséklete a kazán alján | 278 °C | Wikipedia, ugyanott |
+| Gáznyomás, víznyomás a kazánban | 40 bar, 160 bar | EDF Energy, ugyanott |
+| Gőz | 540 °C | EDF Energy, ugyanott; a Wikipedia 543 °C-ot ír |
+| A nyomottvizes reaktor vize | kb. 325 °C | Wikipedia, ugyanott; a gőze (293 °C) az EPR közölt adata, lásd az E23 szakaszt |
+| Keringő gáz | kb. 3,9 t/s | 1623 MW / (1,15 kJ/(kg·K) · 362 K); a fajhő feltevés |
+| Saját fogyasztás | 77 MW | bruttó mínusz nettó |
+| Meddig termelnek | 2030 márciusáig | [World Nuclear News, 2026. július](https://wnn.world-nuclear.org/articles/further-life-extension-of-two-uk-nuclear-power-stations) (Heysham 1, Hartlepool) és [2024. december](https://wnn.world-nuclear.org/articles/life-extensions-announced-for-four-uk-plants) (Heysham 2, Torness) |
+| A grafit öregedése | leírás, szám nélkül | [ONR](https://www.onr.org.uk/our-work/what-we-regulate/operational-power-stations/current-issues/graphite-core-ageing) |
+
+Az erőműlistában: `gb-torness`, `gb-heysham-b1` (Heysham 2), `gb-hartlepool-a1`, `gb-heysham-a1` (Heysham 1). A Sizewell B nyomottvizes, ezért az atomerőmű lapjára mutat. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Az ATOMICA a gőzre 498 °C-ot ír; a lap az üzemeltető adatát használja.
 
 ## Fázistoló transzformátor (E28h)
 

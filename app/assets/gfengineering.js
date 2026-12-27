@@ -6,6 +6,7 @@
     ["ocgt", "Nyílt ciklusú gázturbina", "Open-cycle gas turbine", "GFIsoOCGT"],
     ["nuclear", "Nyomottvizes atomerőmű", "Pressurised water reactor", "GFIsoPWR"],
     ["reactors", "Reaktortípusok", "Reactor types", "GFIsoReactors"],
+    ["agr", "Gázhűtésű reaktor (AGR)", "Gas-cooled reactor (AGR)", "GFIsoAgr"],
     ["coal", "Szén- és lignittüzelésű erőmű", "Hard coal and lignite plant", "GFIsoCoal"],
     ["wte", "Hulladékhasznosító mű", "Waste-to-energy plant", "GFIsoWte"],
     ["bio", "Biomassza-erőmű és biogáz", "Biomass power plant and biogas", "GFIsoBio"],
@@ -29,7 +30,7 @@
   ];
   // Rövid gombfeliratok a típusváltó gombsorhoz (a hosszú név a rajz címe marad).
   const shortLabel = {
-    ccgt: ["Gázerőmű", "Gas plant"], ocgt: ["Gázturbina", "Gas turbine"], nuclear: ["Atomerőmű", "Nuclear"], reactors: ["Reaktortípusok", "Reactor types"], coal: ["Szénerőmű", "Coal plant"], wte: ["Hulladékból energia", "Energy from waste"], bio: ["Biomassza", "Biomass"], chp: ["Kapcsolt termelés", "Heat and power"], hydro: ["Folyami vízerőmű", "River hydro"], hydrores: ["Tározós vízerőmű", "Reservoir hydro"], tidal: ["Árapály", "Tidal"], geo: ["Geotermikus", "Geothermal"], phs: ["Szivattyús tározó", "Pumped storage"], wind: ["Szélerőmű", "Wind"], offshore: ["Tengeri szél", "Offshore wind"],
+    ccgt: ["Gázerőmű", "Gas plant"], ocgt: ["Gázturbina", "Gas turbine"], nuclear: ["Atomerőmű", "Nuclear"], reactors: ["Reaktortípusok", "Reactor types"], agr: ["Gázhűtésű reaktor", "Gas-cooled reactor"], coal: ["Szénerőmű", "Coal plant"], wte: ["Hulladékból energia", "Energy from waste"], bio: ["Biomassza", "Biomass"], chp: ["Kapcsolt termelés", "Heat and power"], hydro: ["Folyami vízerőmű", "River hydro"], hydrores: ["Tározós vízerőmű", "Reservoir hydro"], tidal: ["Árapály", "Tidal"], geo: ["Geotermikus", "Geothermal"], phs: ["Szivattyús tározó", "Pumped storage"], wind: ["Szélerőmű", "Wind"], offshore: ["Tengeri szél", "Offshore wind"],
     solar: ["Naperőmű", "Solar"], csp: ["Naphőerőmű", "Solar thermal"], hvdc: ["Egyenáramú kábel", "HVDC link"], sub: ["Alállomás", "Substation"], syn: ["Feszültségtartás", "Voltage support"], pst: ["Terelés", "Flow control"], battery: ["Tároló", "Storage"], caes: ["Sűrített levegő", "Compressed air"], h2: ["Hidrogén", "Hydrogen"],
   };
   function mount(host) {
@@ -41,7 +42,7 @@
     const known = (id) => types.some((t) => t[0] === id), outer = host.dataset.types ? document.querySelector(host.dataset.types) : null;
     const asked = outer && new URLSearchParams(location.search).get("t");
     let selected = known(asked) ? asked : known(host.dataset.tech) ? host.dataset.tech : "ccgt", cleanup = null;
-    const TOUR = { ccgt: "ccgt", ocgt: "ocgt", coal: "coal", wte: "wte", bio: "bio", chp: "chp", nuclear: "nuclear", reactors: "reactors", hydro: "hydro", hydrores: "hydrores", tidal: "tidal", geo: "geo", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", csp: "csp", hvdc: "hvdc", sub: "substation", battery: "battery", caes: "caes", h2: "h2", syn: "syn", pst: "pst" };
+    const TOUR = { ccgt: "ccgt", ocgt: "ocgt", coal: "coal", wte: "wte", bio: "bio", chp: "chp", nuclear: "nuclear", reactors: "reactors", agr: "agr", hydro: "hydro", hydrores: "hydrores", tidal: "tidal", geo: "geo", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", csp: "csp", hvdc: "hvdc", sub: "substation", battery: "battery", caes: "caes", h2: "h2", syn: "syn", pst: "pst" };
     const hasScene = (id) => !!window.GFTour?.has?.(TOUR[id]);
     const tourStates = {};
     let view = ["schematic", "tour", "iso"].includes(host.dataset.view) ? host.dataset.view : "schematic";
@@ -51,7 +52,7 @@
       ["iso", "3D animáció", "3D animation"],
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
-    const defaults={ccgt:"2",ocgt:"2",coal:"3",wte:"2",bio:"3",chp:"3",nuclear:"1",reactors:"1",hydro:"3",hydrores:"3",tidal:"5",geo:"3",phs:"3",wind:"2",offshore:"4",solar:"1",csp:"4",hvdc:"4",sub:"5",battery:"1",caes:"1",h2:"5",syn:"2",pst:"1"};
+    const defaults={ccgt:"2",ocgt:"2",coal:"3",wte:"2",bio:"3",chp:"3",nuclear:"1",reactors:"1",agr:"1",hydro:"3",hydrores:"3",tidal:"5",geo:"3",phs:"3",wind:"2",offshore:"4",solar:"1",csp:"4",hvdc:"4",sub:"5",battery:"1",caes:"1",h2:"5",syn:"2",pst:"1"};
     // Ahol két elrendezés vagy változat van: a választógombok; mode: az üzemmódok (ha vannak); only: üzemmód, amelyre csak az egyik elrendezés képes.
     const CHOICE={
       phs:{set:["Gépelrendezés","Machine arrangement",[["rev","Reverzibilis gép","Reversible machine"],["tern","Háromgépes","Three-machine"]]],mode:[["turbine","Termel","Generating"],["pump","Szivattyúz","Pumping"]],only:{tern:["short","Mindkettő egyszerre","Both at once"]}},
