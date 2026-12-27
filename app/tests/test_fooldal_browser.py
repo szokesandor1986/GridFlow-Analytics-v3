@@ -2,6 +2,7 @@
 Az elvárt számokat ugyanabból az adatfájlból, a felülettől függetlenül számolja ki (GFEuropa.model), és azt is nézi, mi látszik hiányzó adatnál.
 Futtatás:  python -I tests/test_fooldal_browser.py   (kb. fél perc, négy szálon)"""
 import http.server
+import json
 import re
 import sys
 import threading
@@ -16,6 +17,10 @@ except ImportError:
     sys.exit(0)
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def serve(body):
+    return lambda route: route.fulfill(status=200, content_type="application/json", body=body)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -74,13 +79,15 @@ class Case:
     def ok(self, cond, what):
         self.out.append((bool(cond), what))
 
-    def page(self, query="", width=1440, height=900, theme="dark", ready=True, block=(), **ctx):
+    def page(self, query="", width=1440, height=900, theme="dark", ready=True, block=(), swap=None, **ctx):
         page = self.browser.new_context(viewport={"width": width, "height": height}, **ctx).new_page()
         page.route("**/gfeuropa.js*", longest)
         page.on("pageerror", lambda e: self.errors.append(str(e)[:200]))
         page.add_init_script("try{localStorage.setItem('gf-theme','%s')}catch(e){}" % theme)
         for name in block:
             page.route("**/%s*" % name, lambda r: r.fulfill(status=404, body="nincs"))
+        for name, body in (swap or {}).items():
+            page.route("**/%s*" % name, serve(body))
         self.asked = []
         page.on("request", lambda r: self.asked.append(r.url.split("/")[-1].split("?")[0]))
         page.goto(BASE + query, wait_until="load")
@@ -242,6 +249,26 @@ def zoom(c):
     page.context.close()
 
 
+def late(c):
+    """A határadatok fele az utolsó három órából hiányzik, ahogy élőben szokott: az áramlás a legfrissebb teljes órán nyílik, a frissebbek elérhetők."""
+    raw = json.loads((ROOT / "demo-europe.json").read_text(encoding="utf-8")); whole = c.page(); m = whole.evaluate(MODEL); last = whole.evaluate("()=>document.querySelector('#euPlay input').value"); whole.context.close()
+    stamps = raw.get("flow_ts") or raw["ts"]; keep = [i for i, t in enumerate(stamps) if any(p["mw"][i] is not None for p in raw["flows"])]
+    for k, p in enumerate(sorted(raw["flows"], key=lambda p: -sum(abs(x or 0) for x in p["mw"]))):
+        if k % 2 == 0:
+            p["mw"] = [None if i in keep[-3:] else x for i, x in enumerate(p["mw"])]
+    page = c.page(swap={"demo-europe.json": json.dumps(raw)}); slide = lambda: int(page.input_value("#euPlay input")); arrows = lambda: page.locator("#euFl .eu-ar").count()
+    now = page.evaluate("async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.json()),m=GFEuropa.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g)));return [m.now-m.from,m.flowNow-m.from,GFEuropa.clock(m.ts[m.flowNow])]}")
+    full = arrows()
+    c.ok(str(now[0]) == last and slide() == now[1] < now[0] and now[2] in page.inner_text("#euWhen") and now[2] in page.inner_text("#euUnder") and "a legfrissebb óra, amelyre a zömük megvan" in page.inner_text("#euUnder"), "késő határadatnál az áramlás a legfrissebb teljes órán nyílik, és ezt ki is írja (%s óra, %d nyíl)" % (now[2], full))
+    c.ok(now[2] in page.inner_text("#euBal"), "a kiadó és vevő országok kártyája ugyanazt az órát mutatja")
+    page.click('#euSeg [data-layer="price"]'); c.ok(slide() == now[0] and m["last"] in page.inner_text("#euWhen") and "határadatok órákkal" not in page.inner_text("#euUnder"), "az ár rétege a legfrissebb órán áll")
+    page.click('#euSeg [data-layer="flow"]'); c.ok(slide() == now[1] and arrows() == full, "vissza az áramlásra: megint a teljes óra")
+    page.evaluate("n=>{const r=document.querySelector('#euPlay input');r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}))}", now[0])
+    c.ok(arrows() < full and "még nem érkezett meg minden határ adata" in page.inner_text("#euUnder"), "a csúszkával a frissebb óra is megnézhető, a hiány jelzésével (%d nyíl)" % arrows())
+    page.click('#euSeg [data-layer="price"]'); page.click('#euSeg [data-layer="flow"]'); c.ok(slide() == now[0], "a látogató választotta óra rétegváltáskor megmarad")
+    page.context.close()
+
+
 def thick(page):
     """Az első nyíl várt szárvastagsága a hozzá tartozó mért teljesítményből."""
     return page.evaluate("async()=>{const f=document.querySelector('#euFl [data-f]').getAttribute('data-f').split('>'),g=x=>fetch(GF.at(x)).then(r=>r.json()),m=GFEuropa.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g)));return GFEuropa.thick(GFEuropa.flows(m,m.now).find(x=>x.from===f[0]&&x.to===f[1]).mw)}")
@@ -293,7 +320,7 @@ def run(fn):
 
 
 with ThreadPoolExecutor(4) as pool:
-    results = [r for out in pool.map(run, (views, layers, controls, zoom, gaps)) for r in out]
+    results = [r for out in pool.map(run, (views, layers, controls, zoom, late, gaps)) for r in out]
 server.shutdown()
 for good, what in results:
     print(("  ok   " if good else "  HIBA ") + what)

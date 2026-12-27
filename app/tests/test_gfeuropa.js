@@ -149,6 +149,17 @@ check(G.view(1440, 766, 336)[2] < 1180, "nagyobb, mint a korábbi 1180 egységes
   check(G.balColor(null, true) === null, "hiányzó egyenlegnek nincs színe");
   check(G.thick(50) > 3 && G.thick(3000) > G.thick(1000) && G.thick(9000) === G.thick(5000), "a nyíl a teljesítménnyel vastagszik, felső határral");
 }
+// ---- az áramlás órája: a legfrissebb, amelyre a megszokott forgalom legalább 80 %-a megérkezett
+{
+  const row = (mw, miss) => Array.from({ length: 24 }, (_, i) => (miss.includes(i) ? null : mw)), at = (...p) => G.flowHour({ now: 23, from: 0, to: 23, flows: p.map((x) => ({ mw: x })) });
+  check(at(row(500, []), row(-500, [])) === 23, "teljes adatnál a legutolsó óra");
+  check(at(row(500, []), row(-500, [22, 23])) === 21, "a fele hiányzik: visszalép az utolsó teljes órára");
+  check(at(row(900, []), row(100, [20, 21, 22, 23])) === 23, "egy kis határ hiánya (10 %) nem számít");
+  check(at(row(100, []), row(900, [20, 21, 22, 23])) === 19, "a nagyé igen: a teljesítmény a súly, nem a darabszám");
+  check(at(row(500, []), row(500, Array.from({ length: 24 }, (_, i) => i))) === 23, "az egész nap néma határ nem számít bele");
+  check(at(row(500, [23]), row(500, [...Array(24).keys()].filter((i) => i % 2 === 0)), row(300, [...Array(24).keys()].filter((i) => i % 2))) === 21, "ha egyik óra sem elég teljes, a legteljesebb közül a legfrissebb");
+  check(G.flowHour({ now: 23, from: 0, to: 23, flows: [] }) === 23 && G.flowHour({ now: -1, from: 0, to: 0, flows: [] }) === -1, "határadat vagy óra nélkül nem mozdul");
+}
 // ---- a valódi és a demó fájl szerkezete
 for (const pre of ["demo-"]) {
   const rd = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", pre + f), "utf8"));

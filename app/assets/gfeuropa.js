@@ -116,7 +116,7 @@
       Object.keys(E.zones || {}).forEach((z) => { const a = align(ts, E.ts, E.zones[z]); if (a && a.some(num)) m.price[z] = a; });
       (E.flows || []).forEach((p) => { const a = align(ts, E.flow_ts || E.ts, p.mw); if (a && a.some(num)) m.flows.push({ a: p.a, b: p.b, key: p.a + "-" + p.b, mw: a }); });
     }
-    m.now = latest(m, nowMs); m.to = m.now; m.from = Math.max(0, m.now - 23);
+    m.now = latest(m, nowMs); m.to = m.now; m.from = Math.max(0, m.now - 23); m.flowNow = flowHour(m);
     return m;
   }
   /** Összes termelés egy sorból; ha egy máskor közölt erőműfajta hiányzik, az összeg sem ismert. */
@@ -200,6 +200,15 @@
       if (c >= 0.9) return i;
       if (c > cov + 0.001) { cov = c; best = i; }
     }
+    return best;
+  }
+  /** A legfrissebb óra, amelyre a határáramlások zöme megérkezett: a megszokott forgalom legalább 80 %-a, a határok átlagos teljesítményével súlyozva.
+      A határadatok órákkal a termelés után érkeznek; enélkül a térkép félig üresen nyílna. Ha egyik óra sem ilyen, a legteljesebb. */
+  function flowHour(m) {
+    if (m.now < 0) return m.now;
+    const W = m.flows.map((p) => { let s = 0, k = 0; for (let i = m.from; i <= m.to; i++) if (num(p.mw[i])) { s += Math.abs(p.mw[i]); k++; } return k ? s / k : 0; }), all = W.reduce((s, w) => s + w, 0);
+    let best = m.now, cov = 0;
+    if (all) for (let i = m.now; i >= m.from; i--) { const c = m.flows.reduce((s, p, j) => s + (num(p.mw[i]) ? W[j] : 0), 0) / all; if (c >= 0.8) return i; if (c > cov + 0.001) { cov = c; best = i; } }
     return best;
   }
   /** Európai összeg egy órára: melyik ország van benne, és ki hiányzik a szokásosak közül. */
@@ -348,7 +357,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, balColor, thick, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay };
+  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, balColor, thick, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
@@ -418,7 +427,7 @@
     const en = () => !!(root.GFI18n && root.GFI18n.language === "en"), t = (hu, e) => (en() ? e : hu), two = (a) => a[en() ? 1 : 0], N = (v, d) => nf(v, d, en()), nm = (z) => name(z, en());
     const dark = () => doc.documentElement.getAttribute("data-theme") !== "light", still = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const mq = root.matchMedia("(max-width:760px)"), narrow = () => mq.matches, wanted = new URLSearchParams(root.location.search).get("r");
-    const st = { layer: LAYERS[wanted] ? wanted : "flow", m: null, i: -1, zoom: 1, at: null, scale: null, F: undefined, sel: null, pin: false, timer: 0, plants: null, failed: false };
+    const st = { layer: LAYERS[wanted] ? wanted : "flow", m: null, i: -1, zoom: 1, at: null, scale: null, F: undefined, sel: null, pin: false, timer: 0, plants: null, failed: false, moved: false };       // moved: a látogató már választott órát
     const NS = "http://www.w3.org/2000/svg", GEN = ["nuclear", "hydro", "wind", "solar", "bio", "gas", "coal", "other"];
 
     // ---- rajz: az országok egyszer készülnek el, később csak a kitöltésük változik
@@ -537,7 +546,8 @@
         : L.fill ? "<span>" + t("kivitel", "exporting") + '</span><i class="r" style="background:linear-gradient(90deg,' + [-1, -0.5, -0.15, 0, 0.15, 0.5, 1].map((x) => balColor(x * BAL.top, dark())).join(",") + ')"></i><span>' + t("behozatal", "importing") + '</span><span><i class="s h"></i>' + t("nincs teljes adat", "incomplete data") + "</span>"
         : st.layer === "plants" ? PLANT_KEY.map((x) => '<span><i class="s c" style="background:var(--f-' + { n: "nuclear", f: "gas", r: "wind" }[x[0]] + ')"></i>' + t(x[1], x[2]) + "</span>").join("") : "";
       const dots = L.fill && narrow() ? t(" Ezen a méreten csak a 200 MW fölötti áramlások látszanak.", " At this size only flows above 200 MW are shown.") : L.kind ? t(" A nyilak a határáramlást mutatják: vastagabban, ahol több.", " The arrows show cross-border flow: thicker where there is more.") : "";
-      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + (L.q ? '<span class="gq gq-' + L.q + '"><span class="sw" aria-hidden="true"></span>' + (L.q === "measured" ? t("MÉRT", "MEASURED") : t("BECSÜLT", "ESTIMATED")) + "</span> " : "") + esc(two(L.src)) + (st.layer === "plants" && st.list ? " " + N(st.list.length) + t(" erőmű.", " plants.") : "") + dots + "</p>" + (key ? '<div class="eu-key">' + key + "</div>" : "");
+      const late = !L.fill || !st.m || st.i < 0 || st.i < st.m.flowNow ? "" : st.i > st.m.flowNow ? t(" Erre az órára még nem érkezett meg minden határ adata.", " Not every border has reported for this hour yet.") : st.m.flowNow < st.m.now ? t(" A határadatok órákkal később érkeznek: ez a legfrissebb óra, amelyre a zömük megvan.", " Border data arrive hours late: this is the latest hour with most of them in.") : "";
+      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + (L.q ? '<span class="gq gq-' + L.q + '"><span class="sw" aria-hidden="true"></span>' + (L.q === "measured" ? t("MÉRT", "MEASURED") : t("BECSÜLT", "ESTIMATED")) + "</span> " : "") + esc(two(L.src)) + (st.layer === "plants" && st.list ? " " + N(st.list.length) + t(" erőmű.", " plants.") : "") + dots + late + "</p>" + (key ? '<div class="eu-key">' + key + "</div>" : "");
     }
     function number(cls, k, v, u, note) { return '<div class="eu-num' + cls + '"><dt>' + k + "</dt><dd>" + v + (u ? " <small>" + u + "</small>" : "") + '</dd><dd class="n">' + note + "</dd></div>"; }
     function numbers() {
@@ -628,13 +638,15 @@
       [].forEach.call($("euSeg").children, (b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-layer") === st.layer)));
     }
     function hour() { head(); fill(); labels(); flowsDraw(); numbers(); under(); ctl(); table(); if (st.pin && st.sel) tip.innerHTML = detail(st.sel); }
-    function layer(l) { st.layer = l; unpin(); if (l === "plants") stop(); fill(); labels(); flowsDraw(); plantsDraw(); under(); ctl(); }
+    /** Amíg a látogató nem választ órát, minden réteg a saját legfrissebb használható óráján áll. */
+    const start = () => (st.layer === "flow" ? st.m.flowNow : st.m.now);
+    function layer(l) { st.layer = l; unpin(); if (l === "plants") stop(); else if (st.m && st.i >= 0 && !st.moved && start() !== st.i) { st.i = start(); head(); numbers(); table(); } fill(); labels(); flowsDraw(); plantsDraw(); under(); ctl(); }
     function stop() { if (!st.timer) return; clearInterval(st.timer); st.timer = 0; ctl(); }
     $("euSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-layer]"); if (b) layer(b.getAttribute("data-layer")); });
-    range.addEventListener("input", () => { stop(); st.i = st.m.from + +range.value; hour(); });
+    range.addEventListener("input", () => { stop(); st.moved = true; st.i = st.m.from + +range.value; hour(); });
     btn.addEventListener("click", () => {
       if (st.timer) return stop();
-      if (st.i >= st.m.to) st.i = st.m.from;
+      if (st.i >= st.m.to || !st.moved) st.i = st.m.from; st.moved = true;
       st.timer = setInterval(() => { if (st.i >= st.m.to) return stop(); st.i++; hour(); }, 800); hour();
     });
 
@@ -655,7 +667,7 @@
     const card = (k, h, pic, f) => '<span class="k">' + k + '</span><span class="t">' + h + "</span>" + pic + '<span class="f">' + f + "</span>";
     /** A legnagyobb nettó exportőrök és importőrök a határáramlásokból; csak az az ország, amelynek minden határáról van adat. */
     function balance() {
-      const m = st.m, i = m ? m.now : -1, all = m && i >= 0 ? COUNTRIES.map((z) => ({ z, p: partners(m, z, i) })).filter((x) => x.p && x.p.net != null && Math.abs(x.p.net) >= 1).map((x) => ({ z: x.z, v: -x.p.net })).sort((a, b) => b.v - a.v) : [];
+      const m = st.m, i = m ? m.flowNow : -1, all = m && i >= 0 ? COUNTRIES.map((z) => ({ z, p: partners(m, z, i) })).filter((x) => x.p && x.p.net != null && Math.abs(x.p.net) >= 1).map((x) => ({ z: x.z, v: -x.p.net })).sort((a, b) => b.v - a.v) : [];
       const pick = all.length > 6 ? all.filter((x) => x.v > 0).slice(0, 3).concat(all.filter((x) => x.v < 0).slice(-3)) : all, top = Math.max(1, ...pick.map((x) => Math.abs(x.v)));
       $("euBal").setAttribute("href", root.GF.carry("orszagok.html", root.location.search));
       $("euBal").innerHTML = card(t("Országok", "Countries") + (i >= 0 ? ", " + clock(m.ts[i]) : ""), t("Ki ad el, és ki vesz villamos energiát?", "Who is selling and who is buying electricity?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i class="' + (x.v > 0 ? "sell" : "buy") + '" style="width:' + (100 * Math.abs(x.v) / top).toFixed(1) + '%"></i><b>' + (x.v > 0 ? "+" : "") + N(x.v / 1000, 1) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("A határáramlások most nem érhetők el.", "Cross-border flows are not available right now.") + "</span></div>",
@@ -714,7 +726,7 @@
     words(); frame(); options(); fill(); under(); ctl(); cards(); kinds();
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
-      st.m = model(a[0], a[1], a[2]); st.i = st.m.now; st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); day24();
+      st.m = model(a[0], a[1], a[2]); st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); day24();
       if (st.layer === "plants") plantsDraw();
       box.setAttribute("data-ready", "1");
     });
