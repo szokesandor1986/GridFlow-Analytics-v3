@@ -532,6 +532,31 @@ A modul az `assets/gftour-agr.js` (végigvezetett rajz) és az `assets/gfiso-agr
 
 Az erőműlistában: `gb-torness`, `gb-heysham-b1` (Heysham 2), `gb-hartlepool-a1`, `gb-heysham-a1` (Heysham 1). A Sizewell B nyomottvizes, ezért az atomerőmű lapjára mutat. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Az ATOMICA a gőzre 498 °C-ot ír; a lap az üzemeltető adatát használja.
 
+## Hálózatkövető és hálózatképző inverter (E28q)
+
+A modul az `assets/gftour-inv.js` (végigvezetett rajz) és az `assets/gfiso-inv.js` (térhatású rajz). Angolul: grid-following és grid-forming inverter. Csúszka: a hálózat ereje az inverter teljesítményéhez mérve (rövidzárási viszonyszám), 0–10. Ellenőrzés: `tests/test_gfinv_tour.js`.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Erős és gyenge hálózat | 3 fölött erős, 2 és 3 között gyenge, 2 alatt nagyon gyenge | IEEE Std 1204-1997, [MedPower 2024](https://eprints.soton.ac.uk/495949/1/MedPower2024_full_paper_2576.pdf) idézi |
+| A követő modellje | áramforrás, teljes terhelés, meddő betáplálás nélkül: 1 = u² + (i/s)², u·i = 1 | számolva; 2 alatt nincs megoldás, 2-nél 71 %, 3-nál 93 %, 8-nál 99 % a feszültség |
+| A követő lekapcsolása | 90 % alatt | feltevés; a valóságban beállítás kérdése, és meddő betáplálással tovább bírja. A [CIGRE](https://cse.cigre.org/cse-n037/grid-forming-and-grid-following-inverters-a-dynamic-performance-evaluation-using-rms-emt-and-small-signal-analysis) szerint a jól behangolt követő sokszor hasonlóan teljesít |
+| A hálózatképző modellje | feszültségforrás: p = s·sin δ, legfeljebb 45 fokig | feltevés; 1-nél 71 %, 2-től 100 % |
+| A környék fogyasztása | az inverter teljesítményének 30 %-a | feltevés |
+| Ütemugrás | a rajzon 40 fok = 2,2 ezredmásodperc | számolva: 50 hertznél egy fok 55,6 milliomod másodperc; a hullámok szemléltetések |
+| A hálózatképző válasza | 5 ezredmásodpercen belül | [NESO, GC0137](https://www.neso.energy/document/289921/download); a meghatározást azóta pontosították |
+| Gyors akkumulátoros szabályozás | legfeljebb 1 másodperc | [NESO, Dynamic Containment](https://www.neso.energy/industry-information/balancing-services/frequency-response-services/dynamic-services-dcdmdr) |
+| Elsődleges tartalék (FCR) | teljesen 30 másodperc alatt | [2017/1485 EU-rendelet](https://eur-lex.europa.eu/eli/reg/2017/1485/oj) |
+| Zárlati áram | forgó gép kb. 6-szoros, inverter 1,2–1,5-szeres | [NREL](https://www.nrel.gov/grid/protection), [SEL](https://selinc.com/api/download/141972/?lang=en) |
+| Írország | egyszerre legfeljebb 75 % forgó gép nélkül; cél 95 % 2030-ra | [EirGrid, 2025–2035](https://cms.eirgrid.ie/sites/default/files/publications/EirGrid-SONI-Operational-Policy-Roadmap-2025-2035.pdf) és [2023-as terv](https://cms.eirgrid.ie/sites/default/files/2023-07/Shaping-Our-Electricity-Future-Roadmap_Version-1.1.pdf) |
+| Blackhillock, Skócia | 200 MW, 2025 | [EDF](https://www.edfenergy.com/large-business/talk-power/blogs/zenobe_blackhillock) |
+| Hornsdale és Dalrymple, Ausztrália | 150 MW (2022) és 30 MW (2018) | [ESIG](https://www.esig.energy/australian-landscape-of-grid-forming-batteries/) |
+| Bordesholm, Németország | 10 MW, 2019; egy óráig a hálózatról leválasztva | [SMA](https://www.sma.de/en/large-scale/grid-forming-solutions), [Energy Storage News](https://www.energy-storage.news/german-town-disconnects-from-grid-goes-100-renewable-for-an-hour/) |
+| Uniós szabály (NC RfG 2.0) | a bizottsági tervezet véleményezése 2026. augusztus 25-én zárult; az elfogadásáról nem találtunk forrást | [BDEW](https://www.bdew.de/media/documents/2026-08-25_BDEW-on-RfG2.0_and_ITC-Reg.pdf); az 1 MW-os határ [sajtóhír](https://www.pv-magazine.com/2025/11/12/europe-to-require-grid-forming-capability-for-new-storage-above-1-mw), a lap nem írja |
+| Magyarország | 30 kVA-es kísérleti tároló terepi próbája | [Taczi és társai, 2026](https://real.mtak.hu/246506/) |
+
+A 2025. áprilisi spanyol és portugál áramszünetet a lap nem említi: a záró jelentésről olvasott összefoglalók nem kötik a hálózatképző inverterhez. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
+
 ## Úszó naperőmű és agrár-napelem (E28p)
 
 A modul az `assets/gftour-dual.js` (végigvezetett rajz) és az `assets/gfiso-dual.js` (térhatású rajz). Csúszka: a lefedettség, a terület hány százaléka fölött van napelem. Ellenőrzés: `tests/test_gfdual_tour.js`.

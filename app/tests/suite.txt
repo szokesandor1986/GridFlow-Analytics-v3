@@ -199,6 +199,7 @@ offline   tests/test_gfflow_tour.js   # folyadékáramos akkumulátor: folyadék
 offline   tests/test_gfsmr_tour.js   # kis moduláris reaktor: maradékhő, víz, ár, szövegek, a két rajz (E28n)
 offline   tests/test_gfccs_tour.js   # szén-dioxid-leválasztás és -tárolás: mérleg, energiaigény, szövegek, a két rajz (E28o)
 offline   tests/test_gfdual_tour.js   # úszó naperőmű és agrár-napelem: területhaszon, víz, szövegek, a két rajz (E28p)
+offline   tests/test_gfinv_tour.js   # hálózatkövető és hálózatképző inverter: gyenge hálózat, ütemugrás, szövegek, a két rajz (E28q)
 offline   tests/test_gftidal_tour.js   # árapály-erőmű: vízmérleg, energiamérleg, a közölt névleges pontok, egy teljes árapály menete, szövegek, a két rajz (E28b)
 offline   tests/test_gfwte_tour.js   # hulladékhasznosító mű: energia- és tömegmérleg, független gőztáblázati ellenőrzés, a távhő villamos ára, közölt sávok, szövegek, a két rajz (E28a)
 offline   tests/test_gfchp_tour.js   # kapcsolt termelés: gőzállapotok, hőmérleg három géppel, megtakarítás, hőtároló, szövegek, a három rajz (E20)

@@ -62,6 +62,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | PRLINK28N |
 | E28o CO₂-leválasztás és -tárolás (fejlesztés alatt) | kész, a gyűjtőágban | PRLINK28O |
 | E28p Úszó naperőmű és agrár-napelem | kész, a gyűjtőágban | PRLINK28P |
+| E28q Hálózatkövető és hálózatképző inverter | kész, a gyűjtőágban | PRLINK28Q |
 | E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | [127](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/127) |
 | E28h Fázistoló transzformátor | kész, a gyűjtőágban | [126](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/126) |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
@@ -840,3 +841,12 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - A számolt területhaszon (159 %) a 2017-es mérést (160 %) adja vissza; ezt teszt őrzi.
 - A lap kimondja, hogy nagyobb magyar telepről nem találtunk adatot.
 - A katalógusban 32 technológia van.
+
+### E28q – Hálózatkövető és hálózatképző inverter (2026-12-27)
+
+**Terv:** a koncepció „viselkedés hálózati zavarnál” sora, a technológiák listájának utolsó eleme. Egy rajzon a kétféle inverter: balra a követő napelemmel, jobbra a hálózatképző akkumulátorral, középen a hálózat. A csúszka a hálózat ereje, nullánál a hálózat kiesett. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: a két szerep, a követő, a hálózatképző, ütemugrás, gyengülő hálózat, válaszidők, zárlat, Írország korlátja, hol tart ma.
+- A követő számolt határa (2-szeres hálózat) egybeesik a szabvány „nagyon gyenge” határával; ezt teszt őrzi.
+- Az uniós szabályról csak annyit ír a lap, hogy 2026 nyarán tervezet volt.
+- A katalógusban 33 technológia van; a koncepció E28-as listája ezzel elfogyott.

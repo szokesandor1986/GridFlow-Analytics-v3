@@ -394,6 +394,7 @@
     { id: "csp", js: "gfiso-csp.js", g: "GFIsoCSP", t: ["Hogyan termel a Nap éjszaka is?", "How can the Sun generate at night?"], f: ["Tükrök, két sótartály és egy gőzturbina.", "Mirrors, two salt tanks and a steam turbine."] },
     { id: "hvdc", js: "gfiso-hvdc.js", g: "GFIsoHvdc", t: ["Hogyan jut át az energia a tenger alatt?", "How does energy cross under the sea?"], f: ["Két átalakítóállomás, köztük több száz kilométer kábel.", "Two converter stations with hundreds of kilometres of cable between them."] },
     { id: "syn", js: "gfiso-syn.js", g: "GFIsoSyn", t: ["Mi tartja a feszültséget, ha nincs ott erőmű?", "What holds the voltage where there is no power plant?"], f: ["Egy generátor, amelyet semmi sem hajt, és egy elektronikus társa.", "A generator that nothing drives, and its electronic partner."] },
+    { id: "inv", js: "gfiso-inv.js", g: "GFIsoInv", t: ["Mit tesz az inverter, ha megzavarodik a hálózat?", "What does an inverter do when the grid is disturbed?"], f: ["Az egyik követi a hálózat ütemét, a másik maga adja.", "One follows the rhythm of the grid, the other sets it."] },
     { id: "pst", js: "gfiso-pst.js", g: "GFIsoPst", t: ["Hogyan terelik a teljesítményt egyik vezetékről a másikra?", "How is power diverted from one line to another?"], f: ["Egy transzformátor, amely elfordítja a hullámot.", "A transformer that turns the wave."] }
   ];
 
