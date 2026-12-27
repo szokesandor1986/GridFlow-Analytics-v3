@@ -50,6 +50,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28b Árapály-erőmű | kész, a gyűjtőágban | PRLINK28B |
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | PRLINK28C |
 | E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | PRLINK28D |
+| E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | PRLINK28E |
+| E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
 | E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
 | E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
@@ -733,4 +735,13 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Három adatlap, két rövid bekezdéssel, három számmal és forráslistával, magyarul és angolul.
 - Eddig a térkép 172 erőművénél csak annyi állt, hogy „még nincs animált rajz”; most mindegyik a saját leírására vezet.
 - A teszt ezután megköveteli, hogy a lista minden erőműtípusának legyen rajza vagy rövid adatlapja.
+
+### E28f – Hidrogénlánc: elektrolizáló, sókaverna, gázturbina (2026-12-27)
+
+**Terv:** a teljes lánc egy rajzon, a koncepció 10. fejezetének számaival (52 kWh/kg, 33,33 kWh/kg, 55 %), a veszteségek kiemelésével. A csúszka a fölösleges teljesítmény. Előbb a mérleg és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, vízbontás egy cellában, az elektrolizáló, a sókaverna, a gázturbina, mennyi marad 100 kWh-ból, miért kell nagy üreg, mire használják a gyárak, mire jó a hálózatnak.
+- A lap kimondja, hogy ilyen teljes lánc nagyban még nem működik Európában, és hogy a hatásfokban nincs benne a sűrítés.
+- Nincs térkép, mert a listán nincs ilyen erőmű; a termelésnél a hiányzó adat ki van írva.
+- A katalógusban 22 technológia van.
 - A sok új kártyától az Erőművek oldal hosszabb lett a hat képernyős határnál (6,1). A katalógus ezért négy polcra oszlik (nap, szél, víz; atom és hő; tárolás; hálózat), és egyszerre egy látszik: az oldal 5,2 képernyő. Teszt őrzi, hogy minden technológia pontosan egy polcon álljon.

@@ -188,6 +188,7 @@ offline   tests/test_gfocgt_tour.js   # nyílt ciklusú gázturbina: energiamér
 offline   tests/test_gfcoal_tour.js   # szén- és lignitblokk: energia- és anyagmérleg, széntartalom, hatásfok részterhelésen, szövegek, a két rajz (E21)
 offline   tests/test_gfgeo_tour.js   # geotermikus erőmű: hőmérleg, a közölt turai adatok, független gőztáblázati ellenőrzés a toszkánai gépre, szövegek, a két rajz (E28c)
 offline   tests/test_gfbio_tour.js   # biomassza-erőmű és biogáz: hőmérleg, a közölt pécsi és szarvasi adatok, Eurostat-arányok, szövegek, a két rajz (E28d)
+offline   tests/test_gfh2_tour.js   # hidrogénlánc: anyag- és energiamérleg, körhatásfok, szövegek, a két rajz (E28f)
 offline   tests/test_gftidal_tour.js   # árapály-erőmű: vízmérleg, energiamérleg, a közölt névleges pontok, egy teljes árapály menete, szövegek, a két rajz (E28b)
 offline   tests/test_gfwte_tour.js   # hulladékhasznosító mű: energia- és tömegmérleg, független gőztáblázati ellenőrzés, a távhő villamos ára, közölt sávok, szövegek, a két rajz (E28a)
 offline   tests/test_gfchp_tour.js   # kapcsolt termelés: gőzállapotok, hőmérleg három géppel, megtakarítás, hőtároló, szövegek, a három rajz (E20)
