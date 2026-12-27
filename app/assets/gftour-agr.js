@@ -39,11 +39,12 @@
   }
   function hall() {
     var s = part("hall", '<path class="ln thin" d="M516 ' + G + " V210 H846 V" + G + '"/>') + part("sea", '<path class="wtr sea" d="M600 470 H1500 V530 H600 Z"/>' + mu(860, 504, tr("tengervíz", "sea water"), "middle"));
-    s += part("steam", flow("M376 206 H470 V" + AY + " H560", "stm") + mu(480, 198, tr("gőz", "steam"), "middle")) + part("feed", flow("M580 404 H470 V328 H376", "wat"));
+    s += part("steam", flow("M376 206 H470 V" + AY + " H560", "stm") + mu(446, 194, tr("gőz", "steam"), "start")) + part("feed", flow("M580 404 H470 V328 H376", "wat"));
     s += part("turb", '<path class="w" d="M560 ' + (AY - 18) + " V" + (AY + 18) + " L720 " + (AY + 52) + " V" + (AY - 52) + ' Z"/><g class="rot" data-k="rot">' + blades([582, 610, 638, 666, 694]) + '</g><path class="ln m" d="M560 ' + AY + ' H732"/>' + mu(640, 238, tr("turbina", "turbine"), "middle"));
-    s += part("gen", rect(732, 264, 70, 72, "w", 4) + '<g class="rot" data-k="rot"><path class="pole" d="M742 282 H792 M742 300 H792 M742 318 H792"/></g>' + mu(767, 254, tr("generátor", "generator"), "middle"));
+    s += part("grid", wire("M802 300 H858") + '<circle class="w" cx="872" cy="291" r="13"/><circle class="w" cx="872" cy="309" r="13"/>' + wire("M885 300 H900 V196 H1000") + '<path class="ln" d="M948 ' + G + " L960 180 L972 " + G + " M940 196 H980 M946 216 H974 M952 340 L966 260 M968 340 L954 260" + '"/>');
+    s += part("gen", rect(732, 264, 70, 72, "w", 4) + '<g class="rot" data-k="rot"><path class="pole" d="M742 282 H792 M742 300 H792 M742 318 H792"/></g>' + mu(744, 254, tr("generátor", "generator"), "start"));
     s += part("cond", '<path class="w t" d="M640 ' + (AY + 35) + " L720 " + (AY + 52) + ' V372 H640 Z"/>' + flow("M680 340 V376", "stm", 1) + rect(580, 372, 180, 44, "w", 3) + '<path class="ln thin" d="M592 390 H748 M592 399 H748 M592 408 H748"/>' + flow("M740 492 V416", "cw") + flow("M620 416 V492", "cw") + dt(772, 398, tr("kondenzátor", "condenser"), "start"));
-    return s + part("grid", wire("M802 300 H858") + '<circle class="w" cx="872" cy="291" r="13"/><circle class="w" cx="872" cy="309" r="13"/>' + wire("M885 300 H900 V196 H1000") + '<path class="ln" d="M948 ' + G + " L960 180 L972 " + G + " M940 196 H980 M946 216 H974 M952 340 L966 260 M968 340 L954 260" + '"/>');
+    return s;
   }
   function pnl(x) { return '<rect class="pnl" x="' + x + '" y="640" width="540" height="334" rx="10"/>'; }
   // ---- a grafit lassító hatása: egy neutron útja két üzemanyagpálca között
@@ -56,7 +57,7 @@
   // ---- hőmérsékletek: nyomottvizes és gázhűtésű
   function tempPanel() {
     var x = 560, B = 900, h = function (t) { return t * 0.3; }, bar = function (cx, t, c) { return '<rect class="' + c + '" x="' + (cx - 26) + '" y="' + (B - h(t)).toFixed(1) + '" width="52" height="' + h(t).toFixed(1) + '" rx="3"/>' + k(cx, (B - h(t) - 9).toFixed(1), t + " °C", "middle"); };
-    return pnl(x) + bar(x + 100, D.pwr.hot, "ag-b0") + bar(x + 168, D.hot, "ag-b1") + bar(x + 366, D.pwr.ts, "ag-b0") + bar(x + 434, D.ts, "ag-b1") + '<path class="ln thin" d="M' + (x + 40) + " " + B + " H" + (x + 500) + '"/>' + mu(x + 134, 924, tr("a reaktor után", "after the reactor"), "middle") + mu(x + 400, 924, tr("gőz a turbinánál", "steam at the turbine"), "middle") + rect(x + 96, 945, 14, 12, "ag-b0", 2) + mu(x + 118, 956, tr("nyomottvizes (EPR)", "pressurised water (EPR)"), "start") + rect(x + 330, 945, 14, 12, "ag-b1", 2) + mu(x + 352, 956, tr("gázhűtésű", "gas-cooled"), "start");
+    return pnl(x) + bar(x + 100, D.pwr.hot, "ag-b0") + bar(x + 168, D.hot, "ag-b1") + bar(x + 366, D.pwr.ts, "ag-b0") + bar(x + 434, D.ts, "ag-b1") + '<path class="ln thin" d="M' + (x + 40) + " " + B + " H" + (x + 500) + '"/>' + mu(x + 134, 924, tr("a reaktor után", "after the reactor"), "middle") + mu(x + 400, 924, tr("gőz a turbinánál", "steam at the turbine"), "middle") + rect(x + 40, 945, 14, 12, "ag-b0", 2) + mu(x + 60, 956, tr("nyomottvizes (EPR)", "pressurised water (EPR)"), "start") + rect(x + 380, 945, 14, 12, "ag-b1", 2) + mu(x + 400, 956, tr("gázhűtésű", "gas-cooled"), "start");
   }
   // ---- hőből villamos energia: mennyi marad a végén
   function netPanel() {
