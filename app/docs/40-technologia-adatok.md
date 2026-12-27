@@ -532,6 +532,33 @@ A modul az `assets/gftour-agr.js` (végigvezetett rajz) és az `assets/gfiso-agr
 
 Az erőműlistában: `gb-torness`, `gb-heysham-b1` (Heysham 2), `gb-hartlepool-a1`, `gb-heysham-a1` (Heysham 1). A Sizewell B nyomottvizes, ezért az atomerőmű lapjára mutat. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Az ATOMICA a gőzre 498 °C-ot ír; a lap az üzemeltető adatát használja.
 
+## Úszó naperőmű és agrár-napelem (E28p)
+
+A modul az `assets/gftour-dual.js` (végigvezetett rajz) és az `assets/gfiso-dual.js` (térhatású rajz). Csúszka: a lefedettség, a terület hány százaléka fölött van napelem. Ellenőrzés: `tests/test_gfdual_tour.js`.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Napelem teljesítménye | 210 W/m² | feltevés: 21 %-os modul |
+| Éves termelés | 1200 kWh kilowattonként | feltevés: magyarországi, kerekített érték |
+| Termelés egy hektáron | 35 %-os lefedettségnél 0,7 MW, évi kb. 900 MWh | számolva a fentiekből |
+| Szokásos naperőmű lefedettsége | 45 % (kb. 0,95 MW hektáronként) | feltevés, ehhez mérjük a villamos energiát |
+| Termés | teljes lefedettségnél 55 %-kal kevesebb, arányosan | egyszerű becslés, az átlagos 2017-es évhez igazítva (18–19 % veszteség: [Hohenheimi Egyetem](https://uni-hohenheim.de/uploads/tx_newspmfe/pm_17-10_Agrophotovoltaik_-_Ernte_English_2017-11-27_status_10.pdf)) |
+| Területhaszon, számolva | 81 + 78 = 159 % (35 %-os lefedettség) | saját számítás |
+| Területhaszon, mérve | 160 % (2017), 186 % (2018, a burgonyával) | [Fraunhofer ISE](https://www.ise.fraunhofer.de/en/press-media/press-releases/2019/agrophotovoltaics-hight-harvesting-yield-in-hot-summer-of-2018.html); 194 kW, kb. harmad hektár, 5 m szabad magasság |
+| Legkisebb termés | az összehasonlító termés 66 %-a | DIN SPEC 91434, [Rödl összefoglalója](https://roedl.com/insights/renewable-energy/2024/july/solar-package-1-agri-pv) |
+| Párolgás | évi 90 cm, azaz 9000 m³ hektáronként | kerekített, magyarországi nagyságrend; sajtóforrásból a Balatonra |
+| Megmaradó víz | 35 %-os lefedettségnél 2200 m³ hektáronként | feltevés: a takart részen 70 %-kal kisebb a párolgás; nem mért adat |
+| Hűtés | 5–10 % többlet egy forrás szerint | [IFC](https://www.ifc.org:443/content/dam/ifc/doc/mgrt/ifc-energynotes-floatingsolar-web.pdf); a mérések eltérnek, ezért a lap nem ír számot |
+| Elméleti lehetőség | évi 9434 TWh, 114 555 tározó 30 %-os lefedésével, tározónként legfeljebb 30 km² | [Nature Sustainability](https://www.nature.com/articles/s41893-023-01089-6) |
+| A világ igénye | 31 779 TWh (2025), ennek 30 %-a a fenti | [Ember](https://ember-energy.org/latest-insights/global-electricity-review-2026/2025-in-review/) |
+| Perthes, Franciaország | 74,3 MW úszó naperőmű, 2025 (a lapon 74) | [PV Tech](https://www.pv-tech.org/q-energy-powers-europes-largest-74-3mw-floating-pv-plant-in-france/); ebből 2 MW a parton áll |
+| Tützpatz, Németország | 76 MW agrár-napelem, 2025 | [Vattenfall](https://group.vattenfall.com/press-and-media/newsroom/2024/farming-and-solar-energy-a-win-win-solution/) |
+| Obourg, Belgium | 31 MW úszó, 2026 | [PV Tech](https://www.pv-tech.org/totalenergies-holcim-energise-31mw-belgian-floating-solar-plant/) |
+| Alqueva, Portugália | 5 MW úszó kb. 4 hektáron, évi 7,5 GWh, szivattyús tározón | [EDP](https://www.edp.com/en/innovation/floating-pv-technology-portugal) |
+| Magyarország | nagyobb ilyen telepről nem találtunk adatot | keresés, 2026. december |
+
+A nappali–esti görbe szemléltetés, nem mérés. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
+
 ## Szén-dioxid-leválasztás és -tárolás, CCS (E28o) – fejlesztés alatt
 
 A modul az `assets/gftour-ccs.js` (végigvezetett rajz) és az `assets/gfiso-ccs.js` (térhatású rajz). Csúszka: a leválasztott hányad; nullánál a leválasztó áll. Ellenőrzés: `tests/test_gfccs_tour.js`. A kártya, a számok, a bevezető és a rajz alatti sor is kimondja, hogy a technológia fejlesztés alatt áll.

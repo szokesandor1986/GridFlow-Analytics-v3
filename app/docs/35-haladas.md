@@ -61,6 +61,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | PRLINK28M |
 | E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | PRLINK28N |
 | E28o CO₂-leválasztás és -tárolás (fejlesztés alatt) | kész, a gyűjtőágban | PRLINK28O |
+| E28p Úszó naperőmű és agrár-napelem | kész, a gyűjtőágban | PRLINK28P |
 | E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | [127](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/127) |
 | E28h Fázistoló transzformátor | kész, a gyűjtőágban | [126](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/126) |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
@@ -830,3 +831,12 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, elnyelőtorony, kihajtótorony, sűrítő, leválasztás nélkül, a tároló, az ára, mit ér, hol tart ma.
 - A lap kimondja a korlátait is: a gáz útján elszökő metán nincs a számban, és a világ leválasztói a kibocsátás 0,2 %-át tudják befogni.
 - A katalógusban 31 technológia van.
+
+### E28p – Úszó naperőmű és agrár-napelem (2026-12-27)
+
+**Terv:** a koncepció „hűtés, kettős területhasználat” sora. Egy lap, két fele: balra a víztározó, jobbra a szántóföld. A közös csúszka a lefedettség: ettől függ a villamos energia, a termés és a megmaradó víz. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, az úszó naperőmű, víz és napelem, az agrár-napelem, kié legyen a fény, mit ér együtt, vízerőmű mellett, mennyi lehetne, hol tart ma.
+- A számolt területhaszon (159 %) a 2017-es mérést (160 %) adja vissza; ezt teszt őrzi.
+- A lap kimondja, hogy nagyobb magyar telepről nem találtunk adatot.
+- A katalógusban 32 technológia van.
