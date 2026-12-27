@@ -59,6 +59,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28k Lendkerekes tároló | kész, a gyűjtőágban | PRLINK28K |
 | E28l Hőtároló kőtorony | kész, a gyűjtőágban | PRLINK28L |
 | E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | PRLINK28M |
+| E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | PRLINK28N |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
 | E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
 | E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
@@ -810,3 +811,11 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, a folyadék színe, egy cella, a köteg, a szivattyúk, a méret, előny és hátrány, a legnagyobbak, mikor éri meg.
 - Külön panel mutatja, hogy a cellaköteg adja a teljesítményt, a tartály pedig az időt.
 - A katalógusban 29 technológia van.
+
+### E28n – Kis moduláris reaktor, SMR (2026-12-27)
+
+**Terv:** a koncepció „SMR, tervezett jelöléssel” sora. Példa a BWRX–300, mert ez épül elsőként, és Magyarország is erről írt alá szándéknyilatkozatot. A csúszka a teljesítmény; nullánál a magától működő hűtés látszik. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, a reaktor, a gőz útja, az akna, hűtés leállás után, a maradék hő, a méret, az ára, hol tart ma.
+- A „tervezett” jelölés a katalógus kártyáján, a számoknál, a bevezetőben, a típuslistában és a rajz alatt is ott van; teszt őrzi.
+- A katalógusban 30 technológia van.
