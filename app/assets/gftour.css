@@ -262,6 +262,7 @@
 .tr-svg text.tl-s,.tr-svg text.tl-b{font-weight:600;font-size:calc(13px * var(--k,1))}.tr-svg text.tl-s{fill:#8cbcf5}.tr-svg text.tl-b{fill:#6fdccd}
 .tr-svg .t-sun{fill:#f2b83c}.tr-svg .t-earth{fill:#3d7f6a;stroke:#1b2226;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .t-moon{fill:#d7dde0;stroke:#5c6a74;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .t-bulge{fill:rgba(74,146,196,.6)}.tr-svg .t-rg{fill:#3f8fe8}.tr-svg .t-en{fill:#c98a12}
 .tr-svg.has-focus :is([data-p="gate"],[data-p="cycle"],[data-p="moon"]):not(.on){opacity:0}
+@media (max-width:820px){.tr-svg:is(.s1,.s9) .dt{display:none}}
 @media (prefers-reduced-motion:reduce){.tr-svg .tlv,.tr-svg .tgt{transition:none}}
 /* geotermikus erőmű (gftour-geo.js, E28c): kőzet, víztartó réteg, két kút, melegedés a mélységgel, a hő útja */
 .tr-svg .g-rock{fill:url(#geoG);stroke:none}.tr-svg .g-ly{opacity:.35}.tr-svg .g-res{fill:#c2502e;fill-opacity:.62}.tr-svg .g-dot{fill:#ffc7a6;fill-opacity:.55}.tr-svg .ground.gl{fill:none;stroke:var(--tr-wire)}
