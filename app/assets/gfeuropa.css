@@ -127,7 +127,7 @@ main.spa .eu-sec{padding-top:30px;border-top:0}
   .eu-play{flex-basis:100%}
   .eu-num dd{font-size:26px}.eu-num.big dd:not(.n){font-size:36px}
   .eu-odd{grid-template-columns:minmax(0,1fr);min-height:420px}.eu-odd li{margin-bottom:14px;padding-top:10px}
-  .eu-go{gap:14px}.eu-go>a{padding:15px 18px}.eu-go .f{margin-top:8px}.eu-go .pic{min-height:150px}.eu-go .pic svg{height:160px}.eu-go :is(#euTech,#euAn,#euHu){min-height:300px}
+  .eu-go{gap:12px}.eu-go>a{padding:14px 18px}.eu-go .t{font-size:20px;line-height:1.22;margin-bottom:10px}.eu-go .f{margin-top:8px}.eu-go .pic{min-height:140px}.eu-go .pic svg{height:140px}.eu-go :is(#euTech,#euAn,#euHu){min-height:276px}
   .eu-tip.pin{left:8px!important;right:8px;top:auto!important;bottom:8px;max-width:none}.eu-tip.pin.up{top:8px!important;bottom:auto}
   .eu-tab :is(th,td){padding:7px 3px;font-size:13px}#euTabBody{padding:0 10px 12px}
 }

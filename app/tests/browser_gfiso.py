@@ -25,6 +25,7 @@ VIEWS = [
     ("bio", "gfiso-bio", 8, "Biomass power plant and biogas", "Biomassza-erőmű és biogáz", "3"),
     ("h2", "gfiso-h2", 7, "Hydrogen chain", "Hidrogénlánc", "5"),
     ("syn", "gfiso-syn", 6, "Synchronous condenser and STATCOM", "Szinkronkompenzátor és STATCOM", "2"),
+    ("pst", "gfiso-pst", 6, "Phase-shifting transformer", "Fázistoló transzformátor", "1"),
     ("tidal", "gfiso-tidal", 8, "Tidal power plant", "Árapály-erőmű", "5"),
     ("wte", "gfiso-wte", 8, "Waste-to-energy plant", "Hulladékhasznosító mű", "2"),
     ("chp", "gfiso-chp", 8, "Combined heat and power", "Kapcsolt erőmű", "3"),
@@ -100,7 +101,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","ocgt","nuclear","reactors","coal","wte","bio","chp","hydro","hydrores","tidal","geo","phs","wind","offshore","solar","csp","battery","caes","h2","hvdc","sub","syn"]:
+    for tech in ["ccgt","ocgt","nuclear","reactors","coal","wte","bio","chp","hydro","hydrores","tidal","geo","phs","wind","offshore","solar","csp","battery","caes","h2","hvdc","sub","syn","pst"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -181,7 +182,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
             assert name()!=first and "lignittüzelésű" in panel.locator("h4").inner_text().lower() and eng.locator('[data-set="lig"]').evaluate("e=>e===document.activeElement")
             eng.locator('[data-set="hard"]').click()
             assert name()==first
-        elif tech in ("tidal","geo","bio","h2","syn"):
+        elif tech in ("tidal","geo","bio","h2","syn","pst"):
             # egyetlen változat, csúszka és üzemmód nélkül; a forgó rész és a rajz minden eleme látszik
             assert slider.count()==0
             assert eng.locator('[data-set]').count()==0 and eng.locator('[data-mode]').count()==0

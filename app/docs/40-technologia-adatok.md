@@ -22,6 +22,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | TI | EDF, Tethys (Pacific Northwest National Laboratory) | a La Rance közölt adatai | lásd az E28b szakaszt |
 | GT, GE | A turai bővítés környezetvédelmi iratai, Enel Green Power; EGEC | közölt magyar, olasz és európai adatok | lásd az E28c szakaszt |
 | IP, CY, OS, EM | 2018/2066 rendelet VI. melléklete (IPCC 2006), EAC, Oil Shale folyóirat, EEA-kézikönyv | irányszámok és közölt adatok | a rövid adatlapokon; lásd az E28e szakaszt |
+| SP, RH, PT | Siemens Energy (TenneT), Reinhausen (Würgau), ENTSO-E | közölt adatok | a fázistoló transzformátor lapján; lásd az E28h szakaszt |
 | MP, KH, GV | Siemens Energy (Moneypoint), Siemens (Kusenhorst), GE Vernova | közölt gyártói adatok | a szinkronkompenzátor és STATCOM lapján; lásd az E28g szakaszt |
 | H2, HS | CETO (JRC), INOVYN–Storengy HySecure | közölt adatok | a hidrogénlánc lapján; lásd az E28f szakaszt |
 | BP, BU | Veolia, Pannonpower, Sumitomo SHI FW; Eurostat `nrg_bal_peh` | közölt magyar, lengyel és uniós adatok | lásd az E28d szakaszt |
@@ -508,6 +509,24 @@ A számítás az `assets/gftour-bio.js` `GFTour.bioPhysics` függvényében van,
 **Hol van Európában?** A `plants-eu.json` 37 tétele és a hazai lista biomassza-erőművei. A 100 MW-os alsó határ miatt a térkép nem teljes; a lap ezt kiírja.
 
 **Mennyit termel most?** Az országok a biomasszát, a biogázt és a hulladékot egy csoportban közlik; a lap ezt kiírja.
+
+## Fázistoló transzformátor (E28h)
+
+A modul az `assets/gftour-pst.js` (végigvezetett rajz) és az `assets/gfiso-pst.js` (térhatású rajz). Csúszka: az elfordítás, 0–24°. Ellenőrzés: `tests/test_gfpst_tour.js`.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Névleges teljesítmény | 1420 MVA, 410 kV | [Siemens Energy, a német TenneT nyolc készüléke](https://www.siemens-energy.com/global/en/offerings/references/phase-shifting-transformers-for-the-german-energy-transition.html) |
+| Legnagyobb elfordítás | ±24° | ugyanott |
+| Üzemi tömeg | 940 t | [Reinhausen, Würgau](https://reinhausen.com/impulses/affordable-energy-transition-and-co2-reduction/940-tons-of-power-regulation) |
+| Késés | 24° = 1,3 ms | α / 360° · 20 ms (50 Hz) |
+| A hozzáadott feszültség | 24°-nál 42 % | 2 · sin(α/2), a feszültség nagyságát nem változtató készülékre |
+| Fokozatok Mikułowában | 65 | [szakcikk a mikułowai készülékek szabályozásáról](https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-5d976a19-912f-406e-a6e1-997cb8bef8f2/c/f688db7f_Opala_Automatic_Adjustment_of_.pdf) |
+| Hol állnak | Hradec 4, Röhrsdorf 2, Mikułowa 4, Vierraden 4 (ebből 2 a lap készültekor még terv) | [ENTSO-E technológiai adatlap](https://www.entsoe.eu/technopedia/techsheets/phase-shifting-transformers/) |
+| Körforgás Lengyelországon és Csehországon át | leírás, szám nélkül | ugyanott és [Clean Energy Wire](https://www.cleanenergywire.org/factsheets/loop-flows-why-wind-power-northern-germany-putting-east-european-grids-under-pressure) |
+| Példahálózat | 2400 MW, 100 és 250 km, 0,3 Ω/km, vezetékenként 1400 MW, a készülék reaktanciája 10 % | feltevések |
+
+A megoszlás veszteség nélkül számolódik: P1 = U²/X1 · sin(θ − α), P2 = U²/X2 · sin θ, ahol X1-ben a készülék reaktanciája is benne van, és P1 + P2 = 2400 MW. Készülék nélkül a közvetlen útra 2400 · 75 / 105 = 1714 MW jutna; a készülékkel elfordítás nélkül 1548, 12°-nál 1288, 24°-nál 1041 MW. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). A teljesítménycsökkenés mért értékét a határokon nem találtuk meg, ezért a lap nem ír ilyet.
 
 ## Szinkronkompenzátor és STATCOM (E28g)
 
