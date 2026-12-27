@@ -240,7 +240,7 @@ def tech_page(browser, base):
             ok("286 TWh" in p.locator("#tcCount").inner_text().replace("\u00a0", " ") and p.locator("#tcTop li").first.inner_text().startswith("Németország") and "gázmotor" in p.locator("#tcSee").inner_text(), x + ": uniós összeg, Németország az első, bontás gépfajtánként")
             p.locator('#tcTop [data-id="chp-PL"]').click(); ok("Lengyelország" in p.locator("#tcSel").inner_text() and "TWh hő" in p.locator("#tcSel").inner_text().replace("\u00a0", " ") and "gőzelvételes" in p.locator("#tcSel").inner_text(), x + ": a kiválasztott ország adatai olvashatók")
             ok("nrg_chp_cpfe" in p.locator("#tcSrc").text_content() and "CC BY 4.0" in p.locator("#tcSrc").text_content(), x + ": az Eurostat a forráslistában")
-        if x in ("battery", "caes", "csp", "chp", "ocgt"):
+        if x in ("battery", "caes", "csp", "chp", "ocgt", "tidal"):
             ok("nincs adat" in p.locator("#tcNow").inner_text() and p.locator(".tc-bars").count() == 0, x + ": a hiányzó adat ki van írva, nem nulla")
         elif x == "phs":
             p.wait_for_selector("#tcNow .tz-two li"); ok(p.locator("#tcNow .tz-two li").count() == 12 and p.locator("#tcWhen .gq-measured").count() == 1 and "Nagy-Britannia" in p.locator("#tcNow").inner_text(), x + ": országonként a termelés és a szivattyúzás külön")
