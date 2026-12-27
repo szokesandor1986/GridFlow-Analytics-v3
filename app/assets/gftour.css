@@ -320,3 +320,9 @@
 .tr-svg .ag-at{fill:#71838d}.tr-svg .ag-n{fill:none;stroke:#ffe08a;stroke-width:2.2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;animation:tr-flow 3s linear infinite}.tr.paused .ag-n{animation-play-state:paused}.tr-svg .ag-dot{fill:#ff8a5c;stroke:#fff;stroke-width:1.4}.tr-svg .ag-dot.lo{fill:#8fb7ff}
 .tr-svg .ag-b0{fill:#8fb7ff}.tr-svg .ag-b1{fill:#ff9f6b}.tr-svg .ag-b2{fill:#ffcf6b}.tr-svg .ag-b3{fill:#7fd6a5}.tr-svg .ag-bk{fill:#26323a}.tr-svg .ag-key{fill:#17222a;stroke:#8fa3ad;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .ag-pin{fill:#ffb36b}.tr-svg .ag-crk{fill:none;stroke:#ff6f61;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 @media (prefers-reduced-motion:reduce){.tr-svg :is(.ag-fan,.ag-n){animation:none}}
+/* folyékonylevegős tároló (gftour-laes.js, E28j): kék = folyadék és hideg, narancs = meleg */
+.tr-svg .l-liq{fill:#5aa8ff;fill-opacity:.6;stroke:none}.tr-svg .l-in{fill:#0c1417;stroke:none}.tr-svg .l-ph{fill:#ff9f6b;fill-opacity:.75}.tr-svg .l-pc{fill:#7fc4e6;fill-opacity:.7}
+.tr-svg .l-air{fill:rgba(190,212,220,.16);stroke:#a9c0c9;stroke-width:1.2;vector-effect:non-scaling-stroke}.tr-svg .l-liqc{fill:#5aa8ff;fill-opacity:.75;stroke:#cfe6ff;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.tr-svg .l-bh{fill:rgba(255,159,107,.22);stroke:#ff9f6b;stroke-width:1.3;vector-effect:non-scaling-stroke}.tr-svg .l-bc{fill:rgba(127,196,230,.2);stroke:#7fc4e6;stroke-width:1.3;vector-effect:non-scaling-stroke}
+.tr-svg .l-ar{fill:none;stroke-width:3;stroke-dasharray:9 7;vector-effect:non-scaling-stroke;animation:tr-flow 1.6s linear infinite}.tr-svg .l-ar.h{stroke:#ff9f6b}.tr-svg .l-ar.c{stroke:#7fc4e6}.tr-svg .l-ar.l{stroke:#5aa8ff}.tr-svg .l-rev{animation-direction:reverse}
+.tr-svg .l-b0{fill:#8fa3ad}.tr-svg .l-b1{fill:#5aa8ff}.tr-svg .l-half{fill-opacity:.45}.tr.paused .l-ar{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .l-ar{animation:none}}
