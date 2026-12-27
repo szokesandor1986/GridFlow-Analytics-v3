@@ -16,7 +16,7 @@ except ImportError:
     sys.exit(0)
 
 ROOT = Path(__file__).resolve().parents[1]
-TECH = ["nuclear", "reactors", "agr", "ccgt", "ocgt", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "offshore", "solar", "csp", "battery", "caes", "laes", "fly", "h2", "hvdc", "sub", "syn", "pst"]
+TECH = ["nuclear", "reactors", "agr", "ccgt", "ocgt", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "offshore", "solar", "csp", "battery", "caes", "laes", "fly", "heat", "h2", "hvdc", "sub", "syn", "pst"]
 # a látszó feliratok: méret a képernyőn, átfedés, kilógás; és amit a rendezés elmozdított vagy elrejtett
 LABELS = """(host) => { const s = document.querySelector(host + ' .tr-svg'), R = s.getBoundingClientRect(), k = s.getScreenCTM().a, all = [...s.querySelectorAll('text')];
   const see = (e) => { let o = 1; for (let x = e; x && x !== s; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > .5 && getComputedStyle(e).visibility === 'visible' && e.textContent.trim() && e.getBoundingClientRect().width > 0; };

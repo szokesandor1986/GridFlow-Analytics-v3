@@ -56,6 +56,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28h Fázistoló transzformátor | kész, a gyűjtőágban | PRLINK28H |
 | E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | PRLINK28I |
 | E28j Folyékonylevegős tároló | kész, a gyűjtőágban | PRLINK28J |
+| E28k Lendkerekes tároló | kész, a gyűjtőágban | PRLINK28K |
+| E28l Hőtároló kőtorony | kész, a gyűjtőágban | [130](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/130) |
 | E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
 | E28j Folyékonylevegős tároló | kész, a gyűjtőágban | [128](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/128) |
 | E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | [127](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/127) |
@@ -796,3 +798,11 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Közben kiderült, hogy a folyékonylevegős lap két forráskódja ütközött két régebbivel; az E28j-ben javítva, és teszt őrzi, hogy minden kód egyedi legyen.
 - A katalógusban 27 technológia van.
 - A sok új kártyától az Erőművek oldal hosszabb lett a hat képernyős határnál (6,1). A katalógus ezért négy polcra oszlik (nap, szél, víz; atom és hő; tárolás; hálózat), és egyszerre egy látszik: az oldal 5,2 képernyő. Teszt őrzi, hogy minden technológia pontosan egy polcon álljon.
+
+### E28l – Hőtároló kőtorony (2026-12-27)
+
+**Terv:** a koncepció „Hőtárolás (homok, víz, sóolvadék)” sora, finn példával. A csúszka a töltöttség. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, a töltés, miért kő, a méret, a fűtés, mikor tölt, kő, só vagy víz, mire nem jó, hol tart ma.
+- A lap kimondja, hogy ez hőt ad vissza, nem villamos energiát, és hogy köbméterenként nem tárol többet, mint a meleg víz.
+- A katalógusban 28 technológia van.

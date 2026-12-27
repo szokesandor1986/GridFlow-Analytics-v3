@@ -532,6 +532,29 @@ A modul az `assets/gftour-agr.js` (végigvezetett rajz) és az `assets/gfiso-agr
 
 Az erőműlistában: `gb-torness`, `gb-heysham-b1` (Heysham 2), `gb-hartlepool-a1`, `gb-heysham-a1` (Heysham 1). A Sizewell B nyomottvizes, ezért az atomerőmű lapjára mutat. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Az ATOMICA a gőzre 498 °C-ot ír; a lap az üzemeltető adatát használja.
 
+## Hőtároló kőtorony (E28l)
+
+A modul az `assets/gftour-heat.js` (végigvezetett rajz) és az `assets/gfiso-heat.js` (térhatású rajz). Csúszka: a tároló töltöttsége. Ellenőrzés: `tests/test_gfheat_tour.js`.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Pornainen | 1 MW, 100 MWh hő, kb. 2000 t zúzott zsírkő, 13 m magas, 15 m széles; 2025 júniusában indult | [Energy-Storage.News](https://www.energy-storage.news/100mwh-sand-battery-goes-into-commercial-operation-in-finland/) |
+| Meddig elég | közel egy hónap nyáron, közel egy hét télen | ugyanott; a lap 30, illetve 7 nappal számol |
+| A helyi távhő kibocsátása | közel 70 %-kal kevesebb | ugyanott, tervezett érték |
+| Kankaanpää | 4 m széles, 7 m magas, 100 t | [Vatajankoski](https://www.vatajankoski.fi/en/projects/sand-battery) |
+| Legnagyobb hőmérséklet | 600 °C, Kankaanpää | [UNRIC](https://unric.org/en/sand-warms-up-the-finnish-polar-night/) |
+| Vääksy | 2 MW, 250 MWh, 2027 nyarára ígérik | [Polar Night Energy, 2026. június](https://polarnightenergy.com/news/lahti-energias-sand-battery-construction-progresses-on-schedule/) |
+| Varanto, Vantaa | 90 GWh, 1,1 millió m³, három barlang, 140 °C, 2030-ra ígérik | [Vantaan Energia](https://www.vantaanenergia.fi/en/about-us/projects/varanto-the-cavern-thermal-energy-storage/) és a cég 2025-ös éves jelentése |
+| Sóolvadék | 1010 MWh, Andasol 1 | a naphőerőmű lapja |
+| Átlagos fölmelegedés | 180 °C | 100 MWh / (2000 t · 1 kJ/kgK); a fajhő feltevés |
+| Hő köbméterenként | kő 44 kWh, víz 45 kWh | 100 MWh / 2297 m³ (külső méret); víz: 970 kg/m³ · 4,19 · 40 °C (50 és 90 °C között, feltevés) |
+| Felület a térfogathoz | a kis toronynál 3,1-szer annyi | (2/h + 4/d) hányadosa |
+| Napi töltés | télen 14, nyáron 3 óra | 100 MWh / 7 nap, illetve 30 nap, 1 MW-os töltéssel; a töltőteljesítmény feltevés |
+| Vissza villamos energiává | kb. 35 % | feltevés, kis gőzturbinával; ilyen kőtorony nem működik |
+| Hőszivattyú | háromszoros | feltevés, nagyságrend |
+
+A Pornainenre közölt oda-vissza hatásfokot nem találtunk, ezért a lap nem ír ilyet, és a hőveszteséget nem számolja. Az árgörbe elvi rajz. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
+
 ## Lendkerekes tároló (E28k)
 
 A modul az `assets/gftour-fly.js` (végigvezetett rajz) és az `assets/gfiso-fly.js` (térhatású rajz). Csúszka: a fordulatszám a legnagyobb százalékában. Ellenőrzés: `tests/test_gffly_tour.js`.
