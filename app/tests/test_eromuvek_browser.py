@@ -113,7 +113,7 @@ def filters(browser, base):
     ok("Every country" in text and "plants" in text and not re.search(r"erőmű(?!v)|teljesítmény|ország|Minden", text), "angolul nincs magyar felirat")
     p.locator("#gfLangBtn").click(); p.wait_for_function("document.querySelector('#emSide').innerText.includes('erőmű')")
     ok(p.locator('#emT [data-t="wind_off"]').get_attribute("aria-pressed") == "true", "nyelvváltás után a szűrő megmarad")
-    p.locator('#emRest [data-type="oil"]').click(); ok(p.locator('#emT [data-t="oil"]').get_attribute("aria-pressed") == "true", "a rajz nélküli típus gombja a térképet szűri")
+    p.locator('#emPolc [data-polc="lap"]').click(); p.locator('#emRest [data-type="oil"]').click(); ok(p.locator('#emT [data-t="oil"]').get_attribute("aria-pressed") == "true", "a rajz nélküli típus gombja a térképet szűri")
     t.close("angol, sötét")
 
 
@@ -199,10 +199,13 @@ def catalogue(browser, base):
     ok(seen() == shelves[0][1] and p.locator('#emPolc [aria-pressed="true"]').get_attribute("data-polc") == shelves[0][0], "először az első polc látszik")
     for g, n in shelves[1:] + shelves[:1]:
         p.locator('#emPolc [data-polc="%s"]' % g).click(); ok(seen() == n and p.locator("#emPolc [aria-pressed=\"true\"]").count() == 1 and p.evaluate("document.activeElement.dataset.polc") == g, "%s: a gombra csak ez a polc látszik (%d), a fókusz marad" % (g, n))
+    ok(not p.locator("#emRest").is_visible(), "a rövid adatlapok külön polcon vannak"); p.locator('#emPolc [data-polc="lap"]').click()
+    ok(p.locator("#emRest .em-brief:visible").count() == 3 and seen() == 0 and p.locator('#emPolc [aria-pressed="true"]').count() == 1 and p.evaluate("document.activeElement.dataset.polc") == "lap", "a Más tüzelőanyagok polcon a három rövid adatlap látszik"); p.locator('#emPolc [data-polc="ho"]').click()
     ok(p.eval_on_selector_all("#emRest [data-type]", "a=>a.map(x=>x.dataset.type)") == ["gas", "oil", "oil_shale"], "a rajz nélküli típusok rövid adatlapot kapnak")
     cards = p.eval_on_selector_all(".em-brief", "a=>a.map(x=>[x.id, x.querySelector('.cnt').textContent, x.querySelectorAll('.eu-num').length, x.querySelectorAll('details li a[href^=https]').length])"); ok(len(cards) == 3 and all(re.match(r"\d+ erőmű, [\d,]+\sGW$", c[1]) and c[2] == 3 and c[3] >= 2 for c in cards), "adatlaponként darabszám, három szám és forráslista: %s" % cards)
     p.locator("#emQ").fill("Karlshamn"); p.locator(".em-list [data-id]").first.click(); link = p.locator('#emSide a[href="#adatlap-oil"]'); ok(link.count() == 1 and "Olajtüzelésű erőmű" in link.inner_text(), "az olajos erőmű adatlapja a rövid leírásra mutat"); link.click(); p.wait_for_timeout(300); ok(p.evaluate("(()=>{const r=document.querySelector('#adatlap-oil').getBoundingClientRect();return r.top>=0&&r.top<innerHeight})()"), "a hivatkozás az adatlaphoz visz")
     p.locator("#emSide .em-back").click(); p.locator("#emQ").fill("")
+    ok(p.locator('#emPolc [data-polc="lap"]').get_attribute("aria-pressed") == "true" and p.locator("#adatlap-oil").is_visible(), "a hivatkozás kinyitja a rövid adatlapok polcát"); p.locator('#emPolc [data-polc="ter"]').click()
     p.locator('#emCat [data-tech="hydro"]').click(); p.wait_for_url("**/technologia.html?t=hydro*"); ok("demo" in p.url, "a kártya a technológiaoldalra visz, a mód megmarad")
     t.close("katalógus")
 

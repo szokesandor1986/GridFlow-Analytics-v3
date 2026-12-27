@@ -16,14 +16,14 @@
     <header class="sec-head"><h2 id="h-katalogus" data-en="How do they work?">Hogyan működnek?</h2><p class="sec-sub" data-en="Moving drawings and guided animations: choose a technology.">Mozgó rajzok és végigvezetett animációk: válassz egy technológiát.</p></header>
     <div class="em-chips em-polc" id="emPolc" role="group" data-i18n-ignore></div>
     <div class="em-cat" id="emCat" data-i18n-ignore></div>
-    <div class="em-rest" id="emRest" data-i18n-ignore></div>
+    <div class="em-rest" id="emRest" data-i18n-ignore hidden></div>
   </section>
 
   <section id="eromuvek" class="spa-sec" aria-labelledby="h-eromuvek">
     <header class="sec-head"><h2 id="h-eromuvek" data-en="Power plants in Hungary">Magyarország erőművei</h2><p class="sec-sub">Minden erőműtípus egy térképen: ki termel most, mennyit, és mit tudunk az egységeiről.</p></header>
     <div class="pg-tabs" role="tablist" aria-label="Magyarország erőművei"><button role="tab" id="tHuRun" aria-controls="pHuRun" aria-selected="true" data-en="In operation">Működés közben</button><button role="tab" id="tHuMap" aria-controls="pHuMap" aria-selected="false" data-en="Map and list">Térkép és lista</button><button role="tab" id="tHuGen" aria-controls="plant-production" aria-selected="false" data-en="Generation data">Termelési adatok</button><button role="tab" id="tHuChp" aria-controls="pHuChp" aria-selected="false" data-en="Combined heat and power">Hő és villamos energia együtt</button></div>
     <div role="tabpanel" id="pHuMap" aria-labelledby="tHuMap" hidden><div id="pvHost"><p class="hint">Az erőművek betöltése…</p></div></div>
-    <div role="tabpanel" id="pHuRun" aria-labelledby="tHuRun"><div id="pvRun"></div></div>
+    <div role="tabpanel" id="pHuRun" aria-labelledby="tHuRun"><div id="pvRun"></div><div id="pvElec" class="pv-elec" hidden></div></div>
     <div role="tabpanel" id="plant-production" aria-labelledby="tHuGen" hidden>
       <div class="mod" data-notitle data-only="#cTech,#cTime,#cInst" data-src="modul-eromuvek.html"></div>
       <div class="mod" data-notitle data-only="#cUnits" data-src="muszaki.html"></div></div>

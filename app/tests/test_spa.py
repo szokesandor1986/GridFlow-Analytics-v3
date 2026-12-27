@@ -171,6 +171,10 @@ def main():
                 continue
             check(n_svg == 1, "%s: megjelenik a működési séma" % pid)
             check(pg.evaluate("document.querySelectorAll('#pvScene .pl-run').length") >= 1, "%s: a sémában áramló közegek vannak" % pid)
+            # a villamos egyvonalas rajz gombnyomás nélkül, a működési rajz alatt látszik, és ugyanazt a termelést követi
+            el = pg.evaluate("""(() => { const e = document.querySelector('#pvElec'), s = e.querySelector('.pl-svg'), a = document.querySelector('#pvScene').getBoundingClientRect(), r = s && s.getBoundingClientRect();
+              return s && { alatta: r.top >= a.bottom, magas: r.height, cim: e.querySelector('h3').textContent, elem: e.querySelectorAll('.pl-part').length, mozgo: e.querySelectorAll('.pl-run').length, all: e.querySelector('.pl').classList.contains('pl-paused') === document.querySelector('#pvScene .pl').classList.contains('pl-paused'), regi: document.querySelectorAll('#pvScene [data-v="el"]').length }; })()""")
+            check(el and el["alatta"] and el["magas"] > 200 and "villamos egyvonalas séma" in el["cim"] and el["elem"] >= 10 and el["mozgo"] >= 2 and el["all"] and el["regi"] == 0, "%s: a villamos rajz a működési rajz alatt mindig látszik, a mozgása együtt jár vele (%s)" % (pid, el))
             live = pg.evaluate("(document.querySelector('#pvScene .pl-live')||{}).textContent||''")
             paused = pg.evaluate("document.querySelector('#pvScene .pl').classList.contains('pl-paused')")
             m = _re.search(r"(\d+) blokkból (\d+) termel", live)
@@ -193,7 +197,11 @@ def main():
                 check(pg.evaluate("document.querySelectorAll('#pvScene .pl-var').length") == 0, "%s: egynézetű séma, nincs nézetváltó" % pid)
             pg.evaluate("document.querySelector('#pvScene .pl-part').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
             check(pg.evaluate("(document.querySelector('#pvScene .pl-dos')||{}).textContent.length") > 60, "%s: egy elemre kattintva megjelenik az adatlap" % pid)
-        anim = pg.evaluate("(()=>{const s=new Set();document.querySelectorAll('#pvHost *, #pvRun *').forEach(e=>{const a=getComputedStyle(e).animationName;if(a&&a!=='none')s.add(a)});return [...s]})()")
+        pg.evaluate("document.querySelector('#pvElec .pl-part').dispatchEvent(new MouseEvent('click',{bubbles:true}))")
+        check(pg.evaluate("document.querySelector('#pvElec .pl-dos').textContent.length") > 60, "a villamos rajz elemére kattintva is megjelenik az adatlap")
+        pg.click(".pv-toelec"); pg.wait_for_timeout(900)
+        check(pg.evaluate("(()=>{const r=document.querySelector('#pvElec').getBoundingClientRect();return r.top>=-4&&r.top<innerHeight/2})()"), "a Villamos rajz hivatkozás a rajzhoz visz")
+        anim = pg.evaluate("(()=>{const s=new Set();document.querySelectorAll('#pvHost *, #pvRun *, #pvElec *').forEach(e=>{const a=getComputedStyle(e).animationName;if(a&&a!=='none')s.add(a)});return [...s]})()")
         check(set(anim) <= SCENE_ANIMS and "gm-dash" not in anim, "az erőműnézetben egyféle (séma-) animáció van, nincs külön vonalas animáció (%s)" % anim)
         pg.click("#tHuMap"); pg.click("#pvHost .pv-back"); pg.click("#tHuRun"); pg.wait_for_timeout(300)
         check(pg.evaluate("!document.querySelector('#pvScene').hidden && document.querySelectorAll('#pvScene .pl-svg').length === 1 && /Paks/i.test(document.querySelector('#pvScene').textContent)"), "a lista nézetben is látszik egy működő séma (alapból a paksi)")

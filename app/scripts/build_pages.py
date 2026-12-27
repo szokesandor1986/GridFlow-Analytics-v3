@@ -102,7 +102,7 @@ RUNTIME = {"magyarorszag.html": ["nowMapBox", "nowSystemTitle", "nowDailyTitle",
 HEAD_SCRIPTS = ["gfi18n.js", "gfchp.js", "gfcreator.js", "gfshare.js", "gfhistory-compare.js", "gfoutlook.js"]      # defer
 BODY_SCRIPTS = """gfmotion gfchart gfpub gfhist gfhomefb gfday gfstage gfan gfflex gfreg gfhome gfplants gfcap gfalert gfsystem gfsankey
 gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n gfplant gftour gftour-solartrack gftour-csp gftour-coal gftour-wte gftour-bio gftour-chp gftour-hvdc gftour-offshore gftour-hydro gftour-hydrores gftour-tidal gftour-geo gftour-phs gftour-caes gftour-h2 gftour-syn gftour-pst gftour-agr gftour-laes gftour-fly gftour-heat gftour-flow gftour-smr gftour-ccs gftour-dual gftour-inv gftour-ccgt gftour-ocgt gftour-nuclear gftour-reactors
-gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfstress
+gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfplant-el gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
 gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gftarozo gfeuan gfeuan2 gfspa gfreading gfpage""".split()
@@ -121,10 +121,13 @@ HERO_FIRST = ("eromuvek", "elemzesek")
 # Nem exportáló kiegészítők: a megnevezett szkripttel együtt töltődnek.
 EXTENDS = {
     "gftour.js": ["gftour-solartrack.js", "gftour-csp.js", "gftour-coal.js", "gftour-wte.js", "gftour-bio.js", "gftour-chp.js", "gftour-hvdc.js", "gftour-offshore.js", "gftour-hydro.js", "gftour-hydrores.js", "gftour-tidal.js", "gftour-geo.js", "gftour-phs.js", "gftour-caes.js", "gftour-h2.js", "gftour-syn.js", "gftour-pst.js", "gftour-agr.js", "gftour-laes.js", "gftour-fly.js", "gftour-heat.js", "gftour-flow.js", "gftour-smr.js", "gftour-ccs.js", "gftour-dual.js", "gftour-inv.js", "gftour-ccgt.js", "gftour-ocgt.js", "gftour-nuclear.js", "gftour-reactors.js", "gftour-solar.js", "gftour-substation.js", "gftour-battery.js"],
-    "gfplant-scenes.js": ["gfplant-scenes2.js", "gfplant-scenes3.js", "gfplant-ke.js"],
+    "gfplant-scenes.js": ["gfplant-scenes2.js", "gfplant-scenes3.js", "gfplant-ke.js", "gfplant-el.js"],
     "gfinertia.js": ["gftour-inertia.js"],
     "gfeuan.js": ["gfeuan2.js"],
 }
+# Ahol a kiegészítőkből semmi sem kell: jelölő -> a szkriptek, amelyek itt a kiegészítőik nélkül töltődnek.
+# Az Erőművek oldal a gftour.js-ből csak a szélerőmű rajzát mutatja, az magában a gftour.js-ben van; a többi vezetett rajz a Technológia oldalé.
+WITHOUT_EXTENDS = {'id="pvHost"': {"gftour.js"}}
 # Feltételes hivatkozások: a kód a másik modul nélkül is teljes (`root.X &&` őrrel), ezért önmagában nem húzza be.
 # Kulcs: a hivatkozó fájl; érték: a globális nevek. A None a közös indító: mindenre hivatkozik, de csak a meglévő dobozokhoz nyúl (HOSTS).
 OPTIONAL = {
@@ -204,10 +207,11 @@ def scripts_for(body, graph):
         for p in sorted((ROOT / "adatelemzesek").glob("*.html")):
             need |= {owner[g] for g in re.findall(r"\bGF\w*", p.read_text(encoding="utf-8")) if g in owner}
     need &= set(names)
+    bare = set().union(*(scripts for mark, scripts in WITHOUT_EXTENDS.items() if mark in body))
     todo = list(need)
     while todo:
         n = todo.pop()
-        for m in set(refs[n]) | set(EXTENDS.get(n, ())):
+        for m in set(refs[n]) | set(() if n in bare else EXTENDS.get(n, ())):
             if m not in need:
                 need.add(m)
                 todo.append(m)

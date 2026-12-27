@@ -164,6 +164,7 @@
     s += WIRE([[x, 294], [x + 110, 294], [x + 110, 346]], "", "mv");
     s += PS("auxtrafo", [x + 94, 342, 32, 44], SYM.trafo(x + 110, 364, 12), "mv") + T2(x + 128, 360, "segédüzemi", "trafó", "start");
     s += WIRE([[x + 110, 380], [x + 110, 425]], "pl-mv", "mv") + SYM.breaker(x + 110, 432, true) + WIRE([[x + 110, 439], [x + 110, 474]], "pl-mv", "mv");
+    s += PIPE([[x, 312], [x, 84], [910, 84], [910, 34]], "el", { secs: 2.4, w: 3, layer: "gen hv" }) + PIPE([[x, 294], [x + 110, 294], [x + 110, 364]], "el", { secs: 3, w: 3, layer: "gen" }) + PIPE([[x + 110, 364], [x + 110, 474]], "elm", { secs: 3, w: 3, layer: "mv" });
     return s;
   }
 
@@ -443,6 +444,7 @@
     s += WIRE([[bx, 262], [bx + 70, 262], [bx + 70, 277]], "", "gen");
     s += pv("auxtr", [bx + 50, 274, 100, 50], SYM.trafo(bx + 70, 298, 13) + T(bx + 90, 296, "üzemi", "mu xs", "start") + T(bx + 90, 308, "transzformátor", "mu xs", "start"), "mv");
     s += G("mv", WIRE([[bx + 70, 320], [bx + 70, 342]], "pl-mv", "mv") + SYM.breaker(bx + 70, 349) + WIRE([[bx + 70, 356], [bx + 70, 370]], "pl-mv", "mv"));
+    s += PIPE([[bx, 274], [bx, 50]], "el", { secs: 2.4, w: 3, layer: "gen hv" }) + PIPE([[bx, 262], [bx + 70, 262], [bx + 70, 298]], "el", { secs: 3, w: 3, layer: "gen" }) + PIPE([[bx + 70, 298], [bx + 70, 370]], "elm", { secs: 3, w: 3, layer: "mv" });
     return s;
   }
   function nucEl() {

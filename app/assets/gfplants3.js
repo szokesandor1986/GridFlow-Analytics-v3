@@ -309,7 +309,8 @@
         h = "<span><b>" + P3.statusText(st) + ":</b> " + mwTxt(L.mw) + " MW" +
           (L.frac == null ? "" : " (" + mwTxt(100 * L.frac) + "% of reported installed capacity)") +
           ", ENTSO-E, " + esc(when(st.t)) + " (Budapest time). Motion follows reported output.</span>";
-        if (bl) h += "<span><b>Units:</b> " + bl.running + "/" + bl.n + " generating. Unknown: " + bl.unknown + ". " +
+        if (bl && bl.unknown === bl.n) h += "<span><b>Units:</b> " + bl.n + "; no current measurement per unit, only the plant total.</span>";
+        else if (bl) h += "<span><b>Units:</b> " + bl.running + "/" + bl.n + " generating. Unknown: " + bl.unknown + ". " +
           bl.items.map(i => i.b + ". " + (i.mw == null ? "no data" : mwTxt(i.mw) + " MW" + (i.complete ? "" : " (partial)"))).join(", ") + "</span>";
       } else if (L.basis === "kind") {
         h = "<span><b>National total:</b> " + esc(translate(kl.l)) + " · " + mwTxt(L.mw) +
@@ -345,7 +346,8 @@
     return typeof v === "number" && isFinite(v) && bt <= 3 * 3600e3 ? { v: v, place: best.name, t: W.ts[bi], km: Math.sqrt(bd) * 111 } : null;
   };
   // A séma kirajzolása a box-ba. ctx: {doc, ST, kindBy}. Kimenet: a GFPlant példány, vagy null, ha ehhez az erőműhöz nincs séma.
-  P3.renderScene = function (box, p, ctx) {
+  // elecBox (nem kötelező): ide kerül az erőmű villamos egyvonalas rajza, a működési rajztól külön, mindig látható helyre.
+  P3.renderScene = function (box, p, ctx, elecBox) {
     var doc = ctx.doc, ST = ctx.ST, kindBy = ctx.kindBy, sceneBox = box;
     var SC = root.GFPlantScenes, id = P3.sceneFor(p, SC);
     if (!id || !root.GFPlant) return null;
@@ -357,7 +359,7 @@
       if (!x.latest || +x.latest.t !== +st.t || st.state === "stale") delete unitsLive[key];
     }
     var bl = P3.blocks(p, unitsLive);
-    var base = SC[id], spec = {}; for (var k in base) spec[k] = base[k];
+    var base = elecBox && SC.technical ? SC.technical(SC[id]) : SC[id], spec = {}; for (var k in base) spec[k] = base[k];
     var vw = P3.sceneVariant(p);
     if (vw && base.variants) { spec.variants = base.variants.filter(function (v) { return v.id === vw; }); spec.variant = vw; if (base.single && base.single[vw]) { spec.lead = base.single[vw].lead; spec.intro = base.single[vw].intro; } }
     if (id === "nuclear" && L.basis === "unit" && L.frac != null) {
@@ -386,6 +388,14 @@
     }
     inst.motion(L.run === true, L.run === true ? null : (L.run === false ? (L.basis === "kind" ? "Áll: a típus most nem termel (a mért érték 0 MW vagy kisebb)" : "Áll: a mért termelés 0 MW") : (p.kind === "storage" ? "Áll: töltési és kisütési mérés nincs" : "Nincs élő mérés: a séma áll")));
     inst.speed(P3.speedFactor(L.frac));
+    var es = elecBox && SC.electric ? SC.electric(id, vw) : null;
+    if (elecBox) { elecBox.innerHTML = ""; elecBox.hidden = !es; }
+    if (es) {
+      var el = root.GFPlant.mount(elecBox, es, { plantName: p.name, compact: true }), relang = inst.refreshLanguage;
+      el.motion(L.run === true, L.run === true ? null : L.run === false ? "Áll: a mért termelés 0 MW" : p.kind === "storage" ? "Áll: töltési és kisütési mérés nincs" : "Nincs élő mérés: a séma áll");
+      el.speed(P3.speedFactor(L.frac));
+      inst.electric = el; inst.refreshLanguage = function () { relang(); el.refreshLanguage(); };
+    }
     return inst;
   };
 
@@ -428,7 +438,7 @@
       '<div class="pv-wrap"><div class="pv-mapcol"><div id="pvMap" aria-label="Erőművek térképe"></div><div class="pv-jump" role="group" aria-label="Térképnézet"><button type="button" data-j="all">Egész ország</button><button type="button" data-j="bp">Budapest és környéke</button><button type="button" data-j="eu">Európa</button><label class="pv-gridchk"><input type="checkbox" id="pvGrid"> Átviteli hálózat</label></div><div id="pvGridLg" hidden></div>' +
       '<p class="gm-key" id="pvKey"></p></div>' +
       '<div class="pv-side" id="pvSide" aria-live="polite"></div></div>' +
-      '<div class="pv-scenehead" id="pvSceneHead" hidden><h3>Működés közben</h3><p>A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat az alábbi gombokkal vagy a „Térkép és lista” fülön választhatsz.</p>' +
+      '<div class="pv-scenehead" id="pvSceneHead" hidden><h3>Működés közben</h3><p>A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat az alábbi gombokkal vagy a „Térkép és lista” fülön választhatsz. Alatta az erőmű villamos egyvonalas rajza következik.</p>' +
       '<div class="pv-scenetypes" id="pvSceneTypes" role="group" aria-label="Erőműtípus a rajzhoz"></div></div>' +
       '<div class="pv-scenebox" id="pvScene" hidden></div>' +
       '<div class="pv-cov" id="pvCov"></div>';
@@ -598,12 +608,12 @@
     }
 
     // ---- működési séma a kijelölt erőműhöz (a kirajzolás a modul szintjén: P3.renderScene)
-    var sceneBox = part("#pvScene"), FEATURED = "paks";
+    var sceneBox = part("#pvScene"), elecBox = document.getElementById("pvElec"), FEATURED = "paks";
     var ctx = { doc: doc, ST: ST, kindBy: kindBy, nowMs: nowMs };
     let sceneInstance;
     var sceneHead = part("#pvSceneHead");
-    function hideScene() { waiting = null; sceneInstance = null; sceneBox.hidden = true; sceneBox.innerHTML = ""; sceneHead.hidden = true; }
-    function showScene(p) { if (hiddenRun()) { waiting = p; markSceneKind(p.kind); return null; } waiting = null; sceneBox.hidden = false; sceneHead.hidden = false; sceneBox.innerHTML = ""; var inst = sceneInstance = P3.renderScene(sceneBox, p, ctx); if (!inst) hideScene(); else markSceneKind(p.kind); return inst; }
+    function hideScene() { waiting = null; sceneInstance = null; sceneBox.hidden = true; sceneBox.innerHTML = ""; if (elecBox) { elecBox.hidden = true; elecBox.innerHTML = ""; } sceneHead.hidden = true; }
+    function showScene(p) { if (hiddenRun()) { waiting = p; markSceneKind(p.kind); return null; } waiting = null; sceneBox.hidden = false; sceneHead.hidden = false; sceneBox.innerHTML = ""; var inst = sceneInstance = P3.renderScene(sceneBox, p, ctx, elecBox); if (!inst) hideScene(); else markSceneKind(p.kind); return inst; }
     // Típusgombok a „Működés közben” rajzhoz: térkép nélkül is váltható az erőműtípus. Típusonként a legnagyobb mért (különben névleges)
     // teljesítményű erőmű jelenik meg, amelyhez van séma.
     var sceneTypes = part("#pvSceneTypes"), sceneKind = null;
@@ -620,7 +630,7 @@
       sceneTypes.innerHTML = sceneKinds().map(function (k) {
         var sl = SCENE_BTN[k.k];
         return '<button type="button" class="ex-chip" data-sk="' + k.k + '" aria-pressed="' + String(k.k === sceneKind) + '">' + esc(sl ? tr(sl[0], sl[1]) : translate(k.l)) + "</button>";
-      }).join("");
+      }).join("") + (elecBox ? '<a class="pv-toelec" href="#pvElec">' + tr("Villamos rajz ↓", "Electrical diagram ↓") + "</a>" : "");
     }
     function markSceneKind(kind) {
       sceneKind = kind;

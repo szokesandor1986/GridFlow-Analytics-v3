@@ -1,13 +1,18 @@
-// Segéd: a tíz részletes jelenet minden szövegét (statikus és számított) összegyűjti a fordítási szótárhoz.
+// Segéd: a tíz részletes jelenet és a tizenkét villamos egyvonalas rajz minden szövegét (statikus és számított) összegyűjti a fordítási szótárhoz.
 // Használat: node tests/gfplant_keys.js [--out fájl]   (a test_gfplant_en.js is ezt használja)
 globalThis.window = globalThis;
 globalThis.GFI18n = { language: "hu" };
-require("../assets/gfplant-scenes.js"); require("../assets/gfplant-scenes2.js"); require("../assets/gfplant-scenes3.js");
+require("../assets/gfplant-scenes.js"); require("../assets/gfplant-scenes2.js"); require("../assets/gfplant-scenes3.js"); require("../assets/gfplant-ke.js"); require("../assets/gfplant-el.js");
 const I = require("../assets/gfplant-i18n.js");
 const IDS = ["ccgt", "nuclear", "hydro", "wind", "solar", "storage", "coal", "gt", "geo", "bio"];
+const SCN = globalThis.GFPlantScenes, EL = {};   // coal-el, gt-el…: villamos rajzok; ccgt-m, nuclear-m, kelenfold-m: a működési rajz, ha a villamos külön látszik
+for (const [id, v] of [["ccgt"], ["nuclear"], ["kelenfold"], ["coal"], ["gt"], ["geo"], ["solar"], ["wind"], ["storage"], ["hydro"], ["bio", "steam"], ["bio", "gas"]]) { const e = SCN.electric(id, v); EL[e.id] = e; }
+for (const id of ["ccgt", "nuclear", "kelenfold"]) EL[id + "-m"] = SCN.technical(SCN[id]);
+IDS.push(...Object.keys(EL));
+const specOf = (id) => EL[id] || SCN[id];
 function samples(c) { const a = [c.min, c.value, c.max, c.min + (c.max - c.min) * 0.25, c.min + (c.max - c.min) * 0.75]; return [...new Set(a.map((v) => Math.round(v / (c.step || 1)) * (c.step || 1)))]; }
 function exercise(id) {
-  const spec = globalThis.GFPlantScenes[id];
+  const spec = specOf(id);
   const L = I.localize(spec);               // rögzítő módban minden szöveg áthalad a tr()-en
   const variants = (spec.variants || [{ id: "" }]).map((v) => v.id);
   const ctl = spec.controls || [];
@@ -19,7 +24,7 @@ function exercise(id) {
   }
   for (const k in L.parts || {}) { const p = L.parts[k]; if (typeof p.live === "function") try { p.live(); } catch (e) { } }
 }
-module.exports = { IDS, exercise, I };
+module.exports = { IDS, EL, specOf, exercise, I };
 if (require.main === module) {
   I.record = true;
   for (const id of IDS) exercise(id);

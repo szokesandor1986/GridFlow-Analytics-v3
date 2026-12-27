@@ -147,7 +147,11 @@
       $("emRest").innerHTML = "<h3>" + t("Rövid adatlapok", "Short data sheets") + "</h3><p>" + t("Ezekhez nem készült külön animáció.", "These have no animation of their own.") + '</p><div class="em-briefs">' + T.BRIEFS.map((x) => { const v = T.ofTech(L, x); return '<article class="em-brief" id="adatlap-' + x.id + '" tabindex="-1"><h4>' + esc(two(x.t)) + '</h4><p class="cnt">' + N(v.length) + t(" erőmű, ", " plants, ") + power(T.sum(v)) + "</p>" + x.text.map((p) => "<p>" + esc(two(p)) + "</p>").join("") + '<dl class="tc-nums">' + x.nums.map(cell).join("") + '</dl><div class="ft"><button type="button" class="ex-chip" data-type="' + x.types[0] + '">' + t("A térképen ↑", "On the map ↑") + "</button><details><summary>" + t("Források", "Sources") + "</summary><ul>" + Array.from(new Set(x.nums.map((n) => n[4]).concat(x.src || []))).map(cite).join("") + "</ul></details></div></article>"; }).join("") + "</div>";
       if (drawn) pictures();
     }
-    function shelves() { $("emPolc").setAttribute("aria-label", t("Technológiák csoportjai", "Groups of technologies")); $("emPolc").innerHTML = T.SHELVES.map((s) => '<button type="button" class="ex-chip" data-polc="' + s.id + '" aria-pressed="' + (s.id === shelf) + '">' + esc(two(s.t)) + " <small>" + s.has.length + "</small></button>").join(""); }
+    function shelves() { $("emPolc").setAttribute("aria-label", t("Technológiák csoportjai", "Groups of technologies")); $("emPolc").innerHTML = T.SHELVES.map((s) => '<button type="button" class="ex-chip" data-polc="' + s.id + '" aria-pressed="' + (s.id === shelf) + '">' + esc(two(s.t)) + " <small>" + s.has.length + "</small></button>").join("") + '<button type="button" class="ex-chip" data-polc="lap" aria-pressed="' + (shelf === "lap") + '">' + t("Más tüzelőanyagok", "Other fuels") + " <small>" + T.BRIEFS.length + "</small></button>"; }
+    // a polcok közül egy látszik; az utolsó a rajz nélküli típusok rövid adatlapjaié (#emRest)
+    function showShelf(id) { shelf = id; shelves(); $("emCat").hidden = id === "lap"; $("emRest").hidden = id !== "lap"; $("emCat").querySelectorAll("[data-tech]").forEach((a) => { a.hidden = id === "lap" || T.shelfOf(a.getAttribute("data-tech")).id !== id; }); }
+    // hivatkozás egy rövid adatlapra (#adatlap-oil): előbb a polca nyílik ki
+    function toSheet() { const el = /^#adatlap-\w+$/.test(root.location.hash) && doc.getElementById(root.location.hash.slice(1)); if (!el) return; showShelf("lap"); el.scrollIntoView({ behavior: "instant", block: "start" }); el.focus({ preventScroll: true }); }
     function pictures() { drawn = true; T.TECHS.reduce((p, x) => p.then(() => drawing(x)).then((G) => { const pic = $("emCat").querySelector('[data-tech="' + x.id + '"] .pic'); if (pic && !pic.firstChild) pic.innerHTML = '<svg viewBox="' + (G.viewBox ? G.viewBox() : "0 0 610 365") + '" focusable="false">' + bare(G, false) + "</svg>"; return delay(30); }, () => {}), Promise.resolve()); }
 
     // ---- események
@@ -166,14 +170,16 @@
       if (e.target.closest(".em-back")) { select(null); frame(700); }
     });
     doc.addEventListener("keydown", (e) => { if (e.key === "Escape" && tour) stop(); });
-    $("emPolc").addEventListener("click", (e) => { const b = e.target.closest("[data-polc]"); if (!b) return; shelf = b.getAttribute("data-polc"); keep($("emPolc"), "data-polc", shelf, shelves); $("emCat").querySelectorAll("[data-tech]").forEach((a) => { a.hidden = T.shelfOf(a.getAttribute("data-tech")).id !== shelf; }); });
+    $("emPolc").addEventListener("click", (e) => { const b = e.target.closest("[data-polc]"); if (!b) return; const id = b.getAttribute("data-polc"); keep($("emPolc"), "data-polc", id, () => showShelf(id)); });
+    root.addEventListener("hashchange", toSheet);
+    side.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#adatlap-"]'); if (a && a.hash === root.location.hash) toSheet(); });
     $("emRest").addEventListener("click", (e) => { const b = e.target.closest("[data-type]"); if (!b) return; f.t = b.getAttribute("data-type"); f.g = T.groupOf(f.t)[0]; sel = null; map.select(null); apply(); $("eromuterkep").scrollIntoView({ behavior: still() ? "instant" : "smooth", block: "start" }); });
     const words = () => { const box = $("emZoom"); box.innerHTML = zoomBar(); map.label(t("Európa erőművei a térképen. A nyilakkal mozgatható, a + és a − billentyűvel nagyítható. Ugyanezek az erőművek a térkép melletti listában is szerepelnek.", "Power plants of Europe on the map. Move with the arrow keys, zoom with + and −. The same plants are listed next to the map.")); };
     words(); wireZoom($("emZoom"), map); chips(); form(); shelves();
     doc.addEventListener("gf-language", () => { words(); chips(); form(); under(); if (tour) board(); else panel(); shelves(); catalogue(); });
 
     plants().then((a) => {
-      L = a; map.set(L); form(); apply(); catalogue(); $("emHost").setAttribute("data-ready", "1");
+      L = a; map.set(L); form(); apply(); catalogue(); toSheet(); $("emHost").setAttribute("data-ready", "1");
       if (root.IntersectionObserver) { const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); pictures(); } }, { rootMargin: "300px" }); io.observe($("emCat")); } else pictures();
     }, () => { side.innerHTML = '<p class="nodata" role="alert">' + t("Az erőműlista most nem érhető el.", "The list of power plants is not available right now.") + "</p>"; $("emCat").innerHTML = ""; });
     api.map = map; api.tour = () => tour && { step: tour.i, ready: tour.ready, run: tour.run };
