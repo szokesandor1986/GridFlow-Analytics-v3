@@ -28,10 +28,10 @@
     return s+line([S(X0,ZB),S(X1,ZB),S(X1,0),S(X0,0),S(X0,ZB)],"#6f6651",1)+line([P(X1,0,ZB),P(X1,-D,ZB),P(X1,-D,0)],"#6f6651",1);
   }
   const pylon=(x,y)=>line([P(x-5,y,0),P(x,y,56)],"#5f737d",1.8)+line([P(x+5,y,0),P(x,y,56)],"#5f737d",1.8)+line([P(x-13,y,47),P(x+13,y,47)],"#5f737d",2.2)+[-13,0,13].map(o=>line([P(x+o,y,47),P(x+o,y,42)],"#d9e2e6",2.4)).join("");
-  // szélerőmű: a lapátok a képernyő síkjában forognak
-  function mill(x,y,h,r,ph,animated){
+  // szélerőmű: a lapátok a saját síkjukban forognak
+  function mill(x,y,h,r,ph){
     const c=P(x,y,h),b=[0,120,240].map(a=>'<path d="M0 0C'+(r*.07).toFixed(1)+" "+(-r*.16).toFixed(1)+" "+(r*.06).toFixed(1)+" "+(-r*.6).toFixed(1)+" 0 "+-r+"C"+(-r*.05).toFixed(1)+" "+(-r*.5).toFixed(1)+" "+(-r*.05).toFixed(1)+" "+(-r*.2).toFixed(1)+' 0 0Z" transform="rotate('+(a+ph)+')" fill="#eef3f4" stroke="#7a8d96" stroke-width=".6"/>').join("");
-    return cyl("z",0,h,x,y,3.4,2,U(G.w))+'<g transform="translate('+c[0].toFixed(1)+" "+c[1].toFixed(1)+')"><g'+(animated?' class="gfiso-rotor" style="transform-box:view-box;transform-origin:0 0"':"")+">"+b+'</g><circle r="3" fill="#b3c0c3" stroke="#5f737d" stroke-width=".7"/></g>';
+    return cyl("z",0,h,x,y,3.4,2,U(G.w))+M().rotor("y",c,"wind",'<circle r="'+r+'" fill="#000" fill-opacity="0" stroke="none" pointer-events="none"/>'+b+'<circle r="3" fill="#b3c0c3" stroke="#5f737d" stroke-width=".7"/>');
   }
   // cellaköteg: két véglap közt sok vékony cella
   function stack(x,y){
@@ -44,7 +44,7 @@
     const wall=["#dfe5e4","#8f9ea3","#b3c0c3"],HX=-196,HY=-96,HW=130,HD=58,HH=40;
     let s=defs+land();
     s+=g("5",Q.cavern({x:CAV.x,y:0,z0:CAV.z0,z1:CAV.z1,r:CAV.r,fill:.78,well:0}));
-    s+=g("1",mill(-214,-136,96,42,12,animated)+mill(-128,-140,104,44,50,animated));
+    s+=g("1",mill(-214,-136,96,42,12)+mill(-128,-140,104,44,50));
     s+=g("7",Q.transformer({x:172,y:-134,z:0,w:22,d:20,h:20,fins:{n:3,off:1.5,pitch:5.8,lift:3,len:5,t:2.6,h:13},conservator:{from:2,to:17,at:5,up:7,r:3.4},bushings:{x:14,y:[4,10,16],h:8,w:2.2,r:1.6,sw:.5}})+pylon(222,-124)+[-7,0,7].map(d=>path3([[186,-124+d*.7,28],[222+d*2,-124,42]],"#ba7540",1.3)).join(""));
     // csarnok: hátfal, padló, bal oldalfal; elöl nyitott, hogy a kötegek látsszanak
     s+=g("2",prism(HX,HY,0,HW,HD,4,["#cfd6d4","#8f9ea3","#a9b6b9"])+prism(HX,HY,4,HW,3,HH,wall)+prism(HX,HY,4,3,HD,HH,wall)+[0,1].map(r=>[0,1,2].map(i=>stack(HX+12+i*38,HY+9+r*25)).join("")).join(""));
