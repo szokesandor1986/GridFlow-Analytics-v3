@@ -262,6 +262,7 @@
 .tr-svg text.tl-s,.tr-svg text.tl-b{font-weight:600;font-size:calc(13px * var(--k,1))}.tr-svg text.tl-s{fill:#8cbcf5}.tr-svg text.tl-b{fill:#6fdccd}
 .tr-svg .t-sun{fill:#f2b83c}.tr-svg .t-earth{fill:#3d7f6a;stroke:#1b2226;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .t-moon{fill:#d7dde0;stroke:#5c6a74;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .t-bulge{fill:rgba(74,146,196,.6)}.tr-svg .t-rg{fill:#3f8fe8}.tr-svg .t-en{fill:#c98a12}
 .tr-svg.has-focus :is([data-p="gate"],[data-p="cycle"],[data-p="moon"]):not(.on){opacity:0}
+@media (max-width:820px){.tr-svg:is(.s1,.s9) .dt{display:none}}
 @media (prefers-reduced-motion:reduce){.tr-svg .tlv,.tr-svg .tgt{transition:none}}
 /* nyílt ciklusú gázturbina (gftour-ocgt.js, E21a): ipari és hajtóműből készült gép, indítási menet, egy év napjai */
 .tr-svg .aero-only,.tr-svg.v-aero .fr-only{display:none}.tr-svg.v-aero .aero-only{display:inline}
