@@ -10,8 +10,8 @@ from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors", "wte", "tidal", "geo", "bio", "h2", "syn", "pst", "agr", "laes"]
-ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "solar", "sub", "battery", "caes", "h2", "offshore", "hvdc", "csp", "syn", "pst", "agr", "laes"]
+WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors", "wte", "tidal", "geo", "bio", "h2", "syn", "pst", "agr", "laes", "fly"]
+ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "solar", "sub", "battery", "caes", "h2", "offshore", "hvdc", "csp", "syn", "pst", "agr", "laes", "fly"]
 ACC = "áéíóöőúüű"
 
 
@@ -44,6 +44,9 @@ def drained(page):
 
 def no_overflow(page, what):
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (what, "oldal-túlcsordulás")
+
+
+FLOW_CLS = {"hvdc": ".el", "fly": ".f-sp"}   # ahol nem levegő- vagy gőzáram mozog: a kábelnél az áram útja, a lendkeréknél a forgó tömeg, a többinél a saját közege
 
 
 def verify_generic(page, eng, tech, width, theme, motion, output, tag):
@@ -104,9 +107,9 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     pause = tr.locator('[data-k="pause"]')
     if motion:
         assert pause.get_attribute("aria-pressed") == "false"
-        assert tr.locator(".el" if tech == "hvdc" else ".air").first.evaluate("e => getComputedStyle(e).animationName") != "none", tech   # a kábelnél csak az áram útja mozog
+        assert tr.locator(FLOW_CLS.get(tech, ".air")).first.evaluate("e => getComputedStyle(e).animationName") != "none", tech
     else:
-        for sel in (".air", ".bsx", ".bs", ".pole", ".flame", ".glow"):
+        for sel in dict.fromkeys((".air", ".bsx", ".bs", ".pole", ".flame", ".glow", FLOW_CLS.get(tech, ".air"))):
             if tr.locator(sel).count():
                 assert tr.locator(sel).first.evaluate("e => getComputedStyle(e).animationName") == "none", (tech, sel)
     no_overflow(page, tech + " magyar")

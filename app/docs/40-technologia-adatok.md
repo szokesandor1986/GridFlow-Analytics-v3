@@ -532,6 +532,27 @@ A modul az `assets/gftour-agr.js` (végigvezetett rajz) és az `assets/gfiso-agr
 
 Az erőműlistában: `gb-torness`, `gb-heysham-b1` (Heysham 2), `gb-hartlepool-a1`, `gb-heysham-a1` (Heysham 1). A Sizewell B nyomottvizes, ezért az atomerőmű lapjára mutat. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Az ATOMICA a gőzre 498 °C-ot ír; a lap az üzemeltető adatát használja.
 
+## Lendkerekes tároló (E28k)
+
+A modul az `assets/gftour-fly.js` (végigvezetett rajz) és az `assets/gfiso-fly.js` (térhatású rajz). Csúszka: a fordulatszám a legnagyobb százalékában. Ellenőrzés: `tests/test_gffly_tour.js`.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| A korong | 5000 kg, kb. 2,6 m, legföljebb kb. 1800 fordulat percenként | [ABB, az S4 Energy KINEXT gépe](https://new.abb.com/news/detail/93092/regenerative-drives-and-motors-unlock-the-power-of-flywheel-energy-storage-to-stabilize-europes-grids) |
+| Teljesítmény | 1 MW | az S4 Energy szerint szükség esetén több mint 1 MW; hat gépre együtt viszont 3 MW-ot közölnek. A példa az egy gépre közölt értékkel számol |
+| Hatásfok, élettartam | 92 % fölött, 20 év vagy 1 000 000 ciklus | az S4 Energy közlése, nem független mérés |
+| Tárolt energia | 20,8 kWh | fél · J · ω²; J = fél · 5000 · 1,3² = 4225 kg·m² (feltevés: tömör, egyenletes korong), ω = 188,5 1/s |
+| Peremsebesség | 882 km/h | π · 2,6 · 1800 / 60 = 245 m/s |
+| Teljes teljesítmény ideje | 56 s | az energia háromnegyede 1 MW-on; feltevés: fél fordulatig ad teljes teljesítményt |
+| Gyors, könnyű gép | 1150 kg, 16 000 fordulat percenként, 25 kWh, 100 kW | [Beacon Power, amerikai energiaügyi minisztérium](https://www.energy.gov/oe/articles/fact-sheet-beacon-power-20-mw-flywheel-frequency-regulation-plant-august-2013); a tömegben a motor is benne van |
+| Nagy telep | 20 MW, kétszáz lendkerék, Hazle, Pennsylvania | ugyanott |
+| Veszteség magára hagyva | két óra alatt 20–50 %, egyszerű csapágyakkal | [Wikipedia](https://en.wikipedia.org/wiki/Flywheel_energy_storage); mágneses csapágyra nem találtunk óránkénti értéket |
+| Hat óra múlva | 51 %, illetve 13 % marad | 0,8³ és 0,5³ |
+| Az almelói és a heerhugowaardi telep | a lendkerekes telepet nagyobb akkumulátorra építették át | [S4 Energy, Almelo](https://www.s4-energy.com/projects/almelo/) és [Heerhugowaard](https://www.s4-energy.com/projects/heerhugowaard/) |
+| Háztartás fogyasztása | 8 kWh naponta | feltevés, nagyságrend |
+
+A hálózat igényének gyors és lassú része elvi rajz, nem mért görbe. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
+
 ## Folyékonylevegős tároló, LAES (E28j)
 
 A modul az `assets/gftour-laes.js` (végigvezetett rajz) és az `assets/gfiso-laes.js` (térhatású rajz). Csúszka: egy példanap órája. Ellenőrzés: `tests/test_gflaes_tour.js`.
