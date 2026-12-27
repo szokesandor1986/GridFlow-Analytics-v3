@@ -75,6 +75,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E38 Villamos rajz minden európai erőműhöz | kész, a gyűjtőágban | [143](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/143) |
 | E39 Európa oldal csak európai tartalommal, Európa egy nap mozgásban | kész, a gyűjtőágban | [144](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/144) |
 | E40 Nagyobb Európa-térkép, jól látható áramlás | kész, a gyűjtőágban | [145](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/145) |
+| E41 Az áramlás a legfrissebb teljes órán nyílik | kész, a gyűjtőágban | PRLINK41 |
 
 ## Visszaállás
 
@@ -970,3 +971,13 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Hossz:** az oldal 3,95 képernyő a CI betűivel (határ: 4). Az erőművekhez vezető hivatkozások a szakasz fejlécébe kerültek.
 - **Országoldal:** az energiaút pontjai közös stílust használnak a főoldaléval; megtartották a saját, jól látható színüket (`test_orszag_browser.py`, kontraszt mindkét témában).
 - **Teszt:** `test_gfeuropa.js` (kivágás hat ablakméreten, egyenleg, színek, vastagság), `test_fooldal_browser.py` (a térkép mérete, a nyilak hossza és vastagsága képpontban, az országszínek a mért egyenleggel, a dobozok nem takarják egymást, nagyítás és húzás).
+
+### E41 – Az áramlás a legfrissebb teljes órán nyílik (2026-12-27)
+
+**Ok:** az E40 élő ellenőrzése. Az országok a határadataikat órákkal a termelés után küldik; 11 órakor a 8 órás adatból a megszokott forgalomnak csak a fele volt meg. A térkép ezért félig üresen nyílt: 27 nyíl látszott a szokásos 54–74 helyett.
+
+- **Óra:** az Áramlás réteg a legfrissebb olyan órán nyílik, amelyre a megszokott forgalom legalább 80 %-a megérkezett (`GFEuropa.flowHour`, a határok átlagos teljesítményével súlyozva). Ha nincs ilyen, a legteljesebb órán. Ugyanazon az élő adaton 5 óra lett 8 helyett, 54 nyíllal.
+- **Jelzés:** a jelmagyarázat kiírja, hogy a határadatok késnek, és ez a legfrissebb jól használható óra. A csúszkával a frissebb órák is elérhetők; ott az áll, hogy még nem minden határ adata van meg. Semmit nem pótlunk becsléssel.
+- **Többi réteg:** az ár, a termelés és a CO₂ továbbra is a saját legfrissebb óráján áll. Ha a látogató órát választ, az rétegváltáskor megmarad.
+- **Kártya:** a „Ki ad el, és ki vesz villamos energiát?” ugyanazt az órát használja, mint a térkép.
+- **Teszt:** `test_gfeuropa.js` (hét eset), `test_fooldal_browser.py` (`late`: a határadatok fele hiányzik az utolsó három órából). Az eltolódás élő adattal 1440, 820, 390 és 320 képponton legfeljebb 0,005.
