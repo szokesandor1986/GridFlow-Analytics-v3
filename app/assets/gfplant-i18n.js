@@ -47,7 +47,7 @@
   }
   const text = (s) => (/<[a-z/]/i.test(s) && !/^<sub>|<sub>|<sup>/.test(s) ? markup(s) : tr(s));
 
-  const SKIP = new Set(["id", "color", "viewBox", "k", "cls", "layer", "links", "tour", "tourOrder"]);
+  const SKIP = new Set(["id", "color", "viewBox", "k", "cls", "layer", "links", "tour", "tourOrder", "variant", "view", "partIdsByView"]);
   function out(r, k) {
     if (typeof r === "string") return text(r);
     return deep(r, k);

@@ -41,6 +41,13 @@ for (const id of IDS) {
   }
 }
 
+// A rajzok ékezet nélküli rövid magyar feliratai (turbinaházak, por) sem maradhatnak
+for (const id of IDS) {
+  const L = I.localize(globalThis.GFPlantScenes[id]), vals = {}; (L.controls || []).forEach((c) => (vals[c.id] = c.value));
+  const left = (L.variants || [{ id: "" }]).flatMap((v) => (L.scene(vals, v.id).match(/>([^<>]+)</g) || []).filter((t) => /\b(NYH|KYH|AYH|por|gipsz|hideg|meleg)\b/.test(t)));
+  ok(left.length === 0, id + ": nincs magyar rövidítés az angol rajzon " + left.slice(0, 3).join(" "));
+}
+
 // Számformátum és helyőrző
 globalThis.GFI18n.language = "en";
 ok(I.tr("2,84 MW") === "2.84 MW", "tizedesvessző → pont");

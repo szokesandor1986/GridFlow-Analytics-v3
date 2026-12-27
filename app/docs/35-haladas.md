@@ -68,6 +68,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | [136](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/136) |
 | E32 A magyar rendszer mozgó rajza újra látható | kész, a gyűjtőágban | [137](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/137) |
 | E33 Az erőművek mozgó rajzai elsőre láthatóan | kész, a gyűjtőágban | [138](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/138) |
+| E34 A szén-, gázturbina-, geotermikus és biomassza-rajz angolul | kész, a gyűjtőágban | PRLINK34 |
 
 ## Visszaállás
 
@@ -885,3 +886,11 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Betöltés:** a rajzok szkriptjei nem kerültek a kezdőlap alapterhelésébe; a kezdőlap 1052 KB szkriptet tölt (a teljes kód 24 %-a), kevesebbet, mint az E32 után.
 - **Telefon:** a működő rajz 1100 képpont széles, oldalra görgethető, így a legkisebb felirata is 11 képpontos.
 - **Tesztek:** a `test_fooldal_browser.py` és a `test_spa.py` ellenőrzi, hogy ezek az ábrák kattintás nélkül látszanak és mozognak. A `browser_gridflow.py` egy lépése az oldal tetején lévő álló rajzot figyelte a működő helyett; ez javítva.
+
+### E34 – Négy erőművi rajz angolul (2026-12-27)
+
+**Ok:** az E33 ellenőrzésén derült ki, hogy az angol nézetben négy működő rajz (lignittüzelésű blokk, gázturbina, geotermikus, biomassza és biogáz) szövege magyar maradt. A hiány a régi oldalról jött: a szótár és a tesztje csak hat rajzot ismert.
+
+- **Szótár:** 488 új angol szöveg a `gfplant-en.js`-ben (feliratok, adatlapok, feltevések, képletek).
+- **Teszt:** a `test_gfplant_en.js` mind a tíz rajzot ellenőrzi, a rövidítéseket is.
+- **Javítás:** a geotermikus hőmérleg leírása zöld sávot írt, a rajzon a villamos rész borostyánsárga; a szöveg most a rajzot követi.

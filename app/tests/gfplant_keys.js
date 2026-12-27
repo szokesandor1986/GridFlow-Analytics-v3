@@ -1,10 +1,10 @@
-// Segéd: a hat részletes jelenet minden szövegét (statikus és számított) összegyűjti a fordítási szótárhoz.
+// Segéd: a tíz részletes jelenet minden szövegét (statikus és számított) összegyűjti a fordítási szótárhoz.
 // Használat: node tests/gfplant_keys.js [--out fájl]   (a test_gfplant_en.js is ezt használja)
 globalThis.window = globalThis;
 globalThis.GFI18n = { language: "hu" };
 require("../assets/gfplant-scenes.js"); require("../assets/gfplant-scenes2.js"); require("../assets/gfplant-scenes3.js");
 const I = require("../assets/gfplant-i18n.js");
-const IDS = ["ccgt", "nuclear", "hydro", "wind", "solar", "storage"];
+const IDS = ["ccgt", "nuclear", "hydro", "wind", "solar", "storage", "coal", "gt", "geo", "bio"];
 function samples(c) { const a = [c.min, c.value, c.max, c.min + (c.max - c.min) * 0.25, c.min + (c.max - c.min) * 0.75]; return [...new Set(a.map((v) => Math.round(v / (c.step || 1)) * (c.step || 1)))]; }
 function exercise(id) {
   const spec = globalThis.GFPlantScenes[id];
