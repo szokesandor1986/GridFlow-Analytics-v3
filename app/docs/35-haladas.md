@@ -882,4 +882,6 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Kezdőlap:** új „Erőművek működés közben” sáv. Tíz erőműtípus végigvezetett, mozgó rajza közül lehet választani (atom, gáz, szél, nap, víz, szén, biomassza, geotermikus, akkumulátor, szivattyús tározó). A rajz a technológia oldalé (`gftour.js`), egyszerre egy látszik, és csak a kiválasztott töltődik be, akkor is csak a sáv közelében.
 - **Erőművek oldal:** a „Működés közben” lett az első fül, a paksi rajz kattintás nélkül látszik és mozog. A „Térkép és lista” a második; egy erőmű kiválasztásakor (térkép, keresés, `?p=`) magától ez nyílik ki. Az oldal hossza a 6 képernyős határon belül van.
 - **Piac oldal:** új „Egy nap mozgásban: Magyarország” szakasz, benne a mozgó napi ábra és az olcsó órák, fül nélkül. A Magyarország oldalon mindkettő megmaradt a saját fülén; ott a 8 képernyős határ miatt nem fér ki nyitva.
-- **Tesztek:** a `test_fooldal_browser.py` és a `test_spa.py` ellenőrzi, hogy ezek az ábrák kattintás nélkül látszanak és mozognak.
+- **Betöltés:** a rajzok szkriptjei nem kerültek a kezdőlap alapterhelésébe; a kezdőlap 1052 KB szkriptet tölt (a teljes kód 24 %-a), kevesebbet, mint az E32 után.
+- **Telefon:** a működő rajz 1100 képpont széles, oldalra görgethető, így a legkisebb felirata is 11 képpontos.
+- **Tesztek:** a `test_fooldal_browser.py` és a `test_spa.py` ellenőrzi, hogy ezek az ábrák kattintás nélkül látszanak és mozognak. A `browser_gridflow.py` egy lépése az oldal tetején lévő álló rajzot figyelte a működő helyett; ez javítva.

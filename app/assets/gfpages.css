@@ -147,3 +147,5 @@ main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost,#e
   body[data-page="eromuvek.html"] #eromuvek{padding-top:28px;padding-bottom:0}body[data-page="eromuvek.html"] #eromuvek .sec-data,body[data-page="eromuvek.html"] #eromuvek .sec-data *{max-width:none}
   body[data-page="eromuvek.html"] #eromuvek .sec-data{margin-top:8px}body[data-page="eromuvek.html"] #pvRun p{max-width:none}
 }
+/* A működő erőmű rajza telefonon oldalra görgethető; a legkisebb felirata is legalább 11 képpont */
+@media(max-width:820px){.pl-svg{min-width:1100px}}

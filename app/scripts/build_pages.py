@@ -134,8 +134,8 @@ OPTIONAL = {
     "gferomuvek.js": {"GFPlants3"},                                          # a magyar részletek csak az Erőművek oldalon vannak
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
-    # a „nap technológiája” rajza: a kártya közelébe görgetve tölti be a gfeuropa.js
-    "gfeuropa.js": {"GFIsoPWR", "GFIsoCCGT", "GFIsoHydro", "GFIsoPHS", "GFIsoWind", "GFIsoSolar", "GFIsoBESS"},
+    # a „nap technológiája”, a magyar rendszer és a működő erőművek rajza: a sáv közelébe görgetve tölti be a gfeuropa.js
+    "gfeuropa.js": {"GFTour", "GFPano", "GFSystem", "GFIsoPWR", "GFIsoCCGT", "GFIsoHydro", "GFIsoPHS", "GFIsoWind", "GFIsoSolar", "GFIsoBESS"},
 }
 # Ami feltételes, de ezen az oldalon kell: doboz -> szkriptek
 WITH_HOST = {
