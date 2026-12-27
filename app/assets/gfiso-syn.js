@@ -30,19 +30,19 @@
     const T1=[-134,-118],T2=[92,-118],down=(x)=>[-15,0,15].map((o,i)=>path3([[x+20,-150+o,44],[x+20,-113+i*8,38]],"#ba7540",1.3)).join("");
     s+=g("5",trafo(...T1)+trafo(...T2)+down(T1[0])+down(T2[0]))+flow([[T1[0]+20,-150,44],[T1[0]+20,-105,38]],"energy",1.5)+flow([[T2[0]+20,-150,44],[T2[0]+20,-105,38]],"energy",1.5);
     // forgó gép csarnoka: hátfal és oldalfal, elöl nyitva
-    const HX=-214,HY=-82,HW=206,HD=66,HH=48,AY=-46,CZ=24,sh=(a,b)=>cyl("x",a,b,AY,CZ,2.6,2.6,U(G.w)),ped=(x)=>prism(x,AY-9,4,8,18,14,["#dcd9d0","#8f8d85","#b1aea5"])+cyl("x",x+1,x+7,AY,CZ,6,6,U(G.b));
-    s+=g("1",prism(HX,HY,0,HW,HD,4,["#cfd6d4","#8f9ea3","#a9b6b9"])+prism(HX,HY,4,HW,3,HH,wall)+prism(HX,HY,4,3,HD,HH,wall)+[0,1,2,3,4].map(i=>poly([P(HX+16+i*38,HY+3.2,24),P(HX+40+i*38,HY+3.2,24),P(HX+40+i*38,HY+3.2,42),P(HX+16+i*38,HY+3.2,42)],"#c4d6dc","#7a8d96",.7)).join(""));
-    const c1=[[T1[0]+15,-92,14],[T1[0]+15,-70,14],[-140,-70,14],[-140,AY-12,20]];
+    const HX=-214,HY=-82,HW=206,HD=66,HH=13,AY=-46,CZ=24,sh=(a,b)=>cyl("x",a,b,AY,CZ,2.6,2.6,U(G.w)),ped=(x)=>prism(x,AY-9,4,8,18,14,["#dcd9d0","#8f8d85","#b1aea5"])+cyl("x",x+1,x+7,AY,CZ,6,6,U(G.b));
+    s+=g("1",prism(HX,HY,0,HW,HD,4,["#cfd6d4","#8f9ea3","#a9b6b9"])+prism(HX,HY,4,HW,3,HH,wall)+prism(HX,HY,4,3,HD,HH,wall));
     s+=g("1",prism(-196,AY-17,4,96,34,5,Q.C.skid)+cyl("x",-200,-186,AY,CZ,8,8,U(G.r||G.m))+sh(-186,-180)+Q.generator({axis:"x",t0:-180,t1:-114,c1:AY,c2:CZ,r:18,bands:[-170,-159,-148,-137,-126],collars:[{len:4,r:11}],box:{t:26,u:-7,v:16,len:18,w:14,h:6}})+sh(-110,-94));
     s+=g("2",ped(-94)+sh(-88,-78)+prism(-80,AY-22,4,50,44,5,Q.C.skid)+
-      cyl("x",-78,-70,AY,CZ,25,25,U(G.b))+cyl("x",-70,-52,AY,CZ,22,22,U(G.g))+'<g'+(animated?' class="gfiso-rotor"':"")+">"+[0,60,120].map(a=>{const r=19,t=a*Math.PI/180;return line([P(-51.6,AY+r*Math.cos(t),CZ+r*Math.sin(t)),P(-51.6,AY-r*Math.cos(t),CZ-r*Math.sin(t))],"#dfe9ee",1.6);}).join("")+"</g>"+poly(ring("x",-51.4,AY,CZ,5),"#33454e","#263d4c",.6)+
+      cyl("x",-78,-70,AY,CZ,25,25,U(G.b))+cyl("x",-70,-52,AY,CZ,22,22,U(G.g))+M().rotor("x",P(-51.6,AY,CZ),"flywheel",'<circle r="21" fill="#000" fill-opacity="0" stroke="none" pointer-events="none"/>'+[0,60,120,180,240,300].map(d=>{const t=d*Math.PI/180,q=(r,o)=>[r*Math.cos(t+o),r*Math.sin(t+o)];return poly([q(7,-.3),q(18,-.12),q(18,.12),q(7,.3)],"#7aa0b2","#4d6873",.5);}).join(""))+poly(ring("x",-51.4,AY,CZ,5),"#33454e","#263d4c",.6)+
       [["x",-34]].map(q=>poly(ring("x",q[1],AY,CZ,25),"none","#7a8d96",1.2)).join("")+sh(-51,-28)+ped(-28));
     // STATCOM csarnoka
     const SX=36,SY=-82,SW=132,SD=66;
-    s+=g("3",prism(SX,SY,0,SW,SD,4,["#cfd6d4","#8f9ea3","#a9b6b9"])+prism(SX,SY,4,SW,3,58,wall)+prism(SX,SY,4,3,SD,58,wall));
-    const c2=[[T2[0]+15,-92,14],[T2[0]+15,-74,14],[T2[0]+15,-74,58],[SX+22,-52,58]];
+    s+=g("3",prism(SX,SY,0,SW,SD,4,["#cfd6d4","#8f9ea3","#a9b6b9"])+prism(SX,SY,4,SW,3,13,wall)+prism(SX,SY,4,3,SD,13,wall));
     for(let c=0;c<3;c++){const x=SX+12+c*39;let q=[[2,-1],[26,-1]].map(o=>line([P(x+o[0]-1,-46,4),P(x+o[0]-1,-46,56)],"#c18a56",1.8)).join("");for(let i=0;i<6;i++)q+=cell(x,-52,8+i*8,(i+c*2)%5<2);s+=g("3",q);}
     s+=g("3",[-0,1,2].map(c=>path3([[SX+24+c*39,-46,56],[SX+24+c*39,-46,61]],"#ba7540",1.6)).join("")+path3([[SX+24,-46,61],[SX+102,-46,61]],"#ba7540",1.8))+flow([[SX+24,-46,61],[SX+102,-46,61]],"energy",1.5);
+    const cabA=[[T1[0]+15,-92,22],[T1[0]+15,-80,40],[-134,AY-4,48]],cabB=[[T2[0]+15,-92,22],[T2[0]+15,-74,50],[SX+63,-46,61]];
+    s+=g("5",path3(cabA,"#ba7540",1.8)+path3(cabB,"#ba7540",1.8))+flow(cabA,"energy",1.5)+flow(cabB,"energy",1.5);
     // hűtők a szabadban
     const cool=(x)=>prism(x,-10-20,0,34,20,13,Q.C.box)+M().fan(P(x+9,-20,13.3),7)+M().fan(P(x+25,-20,13.3),7);
     s+=g("4",path3([[-6,-44,5],[4,-44,5],[4,-30,5]],"#5a91b2",3)+cool(-6)+path3([[172,-44,5],[190,-44,5],[190,-30,5]],"#5a91b2",3)+cool(178));
