@@ -21,6 +21,7 @@ const scenes = [
   ["OCGT", require("../assets/gfiso-ocgt.js"), 7, "Gázturbina egy tengelyen", "Gas turbine on a single shaft"],
   ["Coal", require("../assets/gfiso-coal.js"), 8, "Gőzturbina három részben", "Steam turbine in three parts"],
   ["Geo", require("../assets/gfiso-geo.js"), 8, "Termelőkút", "Production well"],
+  ["Bio", require("../assets/gfiso-bio.js"), 8, "Fatelep", "Wood yard"],
   ["Tidal", require("../assets/gfiso-tidal.js"), 8, "Tenger", "The sea"],
   ["Wte", require("../assets/gfiso-wte.js"), 8, "Garat és rostély", "Hopper and grate"],
   ["CHP", require("../assets/gfiso-chp.js"), 8, "Fűtési hőcserélő", "Heating condenser"],
