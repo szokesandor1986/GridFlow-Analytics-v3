@@ -65,7 +65,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28q Hálózatkövető és hálózatképző inverter | kész, a gyűjtőágban | [135](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/135) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
-| E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | PRLINK31 |
+| E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | [136](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/136) |
 
 ## Visszaállás
 
