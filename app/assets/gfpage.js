@@ -126,11 +126,13 @@
     t.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
   });
 
+  // egy kiválasztott erőmű adatlapja a „Térkép és lista” fülön van
+  function plantMap() { var b = document.getElementById("tHuMap"); if (b && b.getAttribute("aria-selected") !== "true") root.GFSpa.showTab(b); }
   // Egy erőmű megnyitása: ha az erőműnézet itt van, helyben, különben az Erőművek oldalon.
   P.openPlant = function (id) {
     var sec = document.getElementById("eromuvek");
     if (!sec) { P.go("eromuvek.html?p=" + encodeURIComponent(id) + "#eromuvek"); return; }
-    root.GFSpa.ensure("eromuvek"); root.GFPlants3.requestSelect(id);
+    root.GFSpa.ensure("eromuvek"); plantMap(); root.GFPlants3.requestSelect(id);
     sec.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -149,9 +151,10 @@
   run("nowHost", function (box) { root.GFNow.mount(box); });
   run("flexHost", function (box) { root.GFFlex.lazy(box); });
   run("regHost", function (box) { root.GFReg.lazy(box); });
-  run("pvHost", function (box) {
-    root.GFPlants3.mount(box);
-    var wanted = new URLSearchParams(location.search).get("p"); if (wanted) root.GFPlants3.requestSelect(wanted);
+  // az erőműnézet két fülön osztozik: a működő rajz (#pvRun) az első, a térkép és a lista a második; bármelyik látszik, a nézet indul
+  run($("#pvRun") ? "pvRun" : "pvHost", function () {
+    root.GFPlants3.mount(document.getElementById("pvHost"));
+    var wanted = new URLSearchParams(location.search).get("p"); if (wanted) { plantMap(); root.GFPlants3.requestSelect(wanted); }
   });
   run("wxHost", function (box) { root.GFWx3.mount(box); });
   run("chpHost", function (box) { root.GFChp ? root.GFChp.mount(box) : document.addEventListener("DOMContentLoaded", function () { root.GFChp.mount(box); }); });
@@ -200,6 +203,16 @@
     root.GFMarket3.mount(box).then(function (ok) { if (!ok) spare(); }, spare);
   });
 
+  // a magyar rendszer egy napja mozgásban és az olcsó órák: ugyanaz a két ábra, mint a Magyarország oldal fülein, itt fül nélkül
+  run("dayHost", function (box) {
+    root.GFPlants3.shared().then(function (S) {
+      box.innerHTML = '<section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section><section id="nowPriceClock" class="panel" data-i18n-ignore hidden></section>';
+      var m = root.GFSystem.model({ E: S.E, D: S.D, F: S.F, P: S.P, nowMs: S.nowMs });
+      root.GFScene.mount(box.firstChild, { E: S.E, D: S.D, F: S.F, nowMs: S.nowMs });
+      root.GFPulse.mount({ host: box, m: m, D: S.D, E: S.E, F: S.F, plants: S.P, price: root.GFNow.priceNow(S.D, S.nowMs), nowMs: S.nowMs });
+      if (box.firstChild.hidden && box.lastChild.hidden) box.innerHTML = '<p class="nodata" data-en="There are not enough hourly data right now.">Most nincs elég óránkénti adat.</p>';
+    });
+  });
   run("gfPriceCal", function (box) { root.GFPulse.mountCalendar(box); });
   run("gfOutlook", function (box) { root.GFOutlook.mount(box); });
 

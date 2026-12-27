@@ -794,7 +794,7 @@ def check(browser, url, width, theme):
                 rotor = detailed.locator('[data-ccgt-rotor="shaft"]').first
                 expect(rotor).to_have_css("animation-play-state", "running")
                 before = rotor.evaluate("e=>getComputedStyle(e).transform")
-                p.wait_for_function("(old)=>getComputedStyle(document.querySelector('[data-ccgt-rotor=shaft]')).transform!==old", arg=before)
+                p.wait_for_function("([e,old])=>getComputedStyle(e).transform!==old", arg=[rotor.element_handle(), before])   # ugyanazt a forgórészt nézzük, nem az oldal tetején lévő álló rajzét
                 toggle.click()
                 expect(toggle).to_have_attribute("aria-pressed", "false")
                 expect(rotor).to_have_css("animation-play-state", "paused")

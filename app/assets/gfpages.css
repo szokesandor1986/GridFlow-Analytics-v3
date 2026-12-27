@@ -142,3 +142,8 @@ main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost,#e
   body[data-page="magyarorszag.html"] #napigorbek{margin-bottom:0}
   .dash-top .dt-pano{margin-top:4px}.dash-top .pano-svg{margin-top:-8px}.dash-top .pano-leg{padding-top:4px}.dash-top .pano-note{max-width:none;margin-bottom:8px}
 }
+/* Erőművek oldal (E32): a működő rajz az első fülön; a térközök szűkebbek, tartalom nem maradt el */
+@media(min-width:1101px){
+  body[data-page="eromuvek.html"] #eromuvek{padding-top:28px;padding-bottom:0}body[data-page="eromuvek.html"] #eromuvek .sec-data,body[data-page="eromuvek.html"] #eromuvek .sec-data *{max-width:none}
+  body[data-page="eromuvek.html"] #eromuvek .sec-data{margin-top:8px}body[data-page="eromuvek.html"] #pvRun p{max-width:none}
+}

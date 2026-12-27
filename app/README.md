@@ -16,7 +16,7 @@ Tizenegy rövid főoldal van, mindegyik angolul is (`en/`). A döntések a [34-e
 | Európa › Európa egy napja | `egynap.html` | 24 óra két térképen, közös órával |
 | Országok | `orszagok.html` | összehasonlító táblázat, országlapok egy közös sablonból |
 | Országok › Magyarország | `magyarorszag.html` | most, hálózat, időjárás és aszály, földgáz |
-| Erőművek | `eromuvek.html` | európai erőműtérkép szűrővel, technológiai katalógus |
+| Erőművek | `eromuvek.html` | európai erőműtérkép szűrővel, technológiai katalógus, a magyar erőművek működés közben |
 | Erőművek › egy technológia | `technologia.html?t=…` | mozgó rajz, jellemző számok, végigvezetett animáció, térkép, termelés |
 | Piac és hálózat | `piac.html` | magyar piac, európai piac |
 | Piac és hálózat › Stabilitás | `stabilitas.html` | forgó tömeg, kiegyenlítő energia |

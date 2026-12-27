@@ -162,7 +162,7 @@
       if (s && tour) { const k = s.getAttribute("data-s"); if (k === "stop") { stop(); const h = side.querySelector("h3"); if (h) h.focus({ preventScroll: true }); return; } if (k === "run") { tour.run = !tour.run; if (tour.run) { if (tour.i === STEPS - 1) step(0); else if (tour.ready) step(tour.i + 1); else board(); } else { root.clearTimeout(tour.timer); board(); } return; } tour.run = false; return step(k === "prev" ? tour.i - 1 : k === "next" ? tour.i + 1 : +k); }
       if (p) { select(byId(p.getAttribute("data-id")), true); side.querySelector("h3").focus({ preventScroll: true }); return; }
       if (go) return start(byId(go.getAttribute("data-tour")));
-      if (hu && root.GFPlants3) return root.GFPlants3.requestSelect(hu.getAttribute("data-plant"));
+      if (hu && root.GFPage && root.GFPage.openPlant) return root.GFPage.openPlant(hu.getAttribute("data-plant"));   // az adatlap a „Térkép és lista” fülön nyílik
       if (e.target.closest(".em-back")) { select(null); frame(700); }
     });
     doc.addEventListener("keydown", (e) => { if (e.key === "Escape" && tour) stop(); });

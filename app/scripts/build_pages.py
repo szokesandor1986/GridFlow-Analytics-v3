@@ -66,7 +66,7 @@ PAGES = [
          title=("Piac és hálózat – árak és határáramlás | EuroPhase", "Market and grid – prices and cross-border flows | EuroPhase"),
          desc=("Másnapi villamosenergia-árak és fizikai határáramlás Európában: ártérkép, árkülönbségek, a magyar határok és több éves trendek.",
                "Day-ahead electricity prices and physical cross-border flows in Europe: price map, price differences, Hungary's borders and multi-year trends."),
-         image="piac", nav=[("piac", "Piac és határok", "Market and borders"), ("europa", "Európai piac", "European market")]),
+         image="piac", nav=[("piac", "Piac és határok", "Market and borders"), ("magyar-nap", "Egy nap mozgásban", "One day in motion"), ("europa", "Európai piac", "European market")]),
     dict(file="stabilitas.html", parent="piac.html", menu=("Stabilitás", "Stability"), h1=("Mennyire rugalmas a rendszer?", "How flexible is the system?"),
          title=("Stabilitás – forgó tömeg, frekvencia, kiegyenlítés | EuroPhase", "Stability – rotating mass, frequency, balancing | EuroPhase"),
          desc=("Mennyi energiát tárolnak a forgó gépek, hogyan változik a frekvencia egy kiesés után, és mennyibe kerül a kiegyenlítő energia. Becslések, közölt feltevésekkel.",

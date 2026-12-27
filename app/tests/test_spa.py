@@ -17,8 +17,8 @@ FAIL = []
 KNOWN_FAIL = []
 SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]   # a korábbi egyoldalas felület fejezetei
 # oldal -> szakaszai, sorrendben
-PAGES = {"index.html": ["europa-most", "magyar", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "halozat", "idojaras", "gaz"],
-         "eromuvek.html": ["eromuterkep", "katalogus", "eromuvek"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["europai-kerdesek", "elemzesek"],
+PAGES = {"index.html": ["europa-most", "magyar", "mukodes", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "halozat", "idojaras", "gaz"],
+         "eromuvek.html": ["eromuterkep", "katalogus", "eromuvek"], "piac.html": ["piac", "magyar-nap", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["europai-kerdesek", "elemzesek"],
          "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["lefedettseg", "adattar", "modszertan"]}
 NO_NAV = ("index.html", "orszagok.html")     # rövid oldalak, ugrósor nélkül
 
@@ -149,6 +149,10 @@ def main():
         check(pg.evaluate("document.querySelectorAll('#pvHost .pv-t').length") == 9, "Erőművek: kilenc erőműtípus (atom, gáz, szén, nap, szél, biomassza, víz, tároló, geotermikus)")
         check(pg.evaluate("document.querySelectorAll('#pvHost .gm-p').length") == nP, "Erőművek: ugyanannyi erőmű, mint a Most térképén (%d)" % nP)
         check(pg.evaluate("[...document.querySelectorAll('#eromuvek svg.gm-svg')].map(s => s.parentElement.id).join()") == "pvMap", "Erőművek: egyetlen erőműtérkép (#pvMap)")
+        pg.evaluate("document.querySelector('#pvScene .pl-svg').scrollIntoView({block:'center',behavior:'instant'})"); pg.wait_for_timeout(700)   # képernyőn kívül a rajz szünetel
+        check(pg.evaluate("document.querySelector('#tHuRun').getAttribute('aria-selected') === 'true' && document.querySelector('#pvScene .pl-svg').getBoundingClientRect().height > 200 && document.querySelector('#pvRun').getAnimations({subtree:true}).filter(a => a.playState === 'running').length >= 5"), "Erőművek: a működő erőmű rajza kattintás nélkül látszik és mozog")
+        pg.click("#tHuMap"); pg.wait_for_timeout(300)
+        check(pg.evaluate("document.querySelector('#pvMap svg').getBoundingClientRect().width") > 400, "Erőművek: a térkép a fülre váltva teljes méretű")
         pg.click("#pvHost .pv-li"); pg.wait_for_timeout(500)
         check(pg.evaluate("!!document.querySelector('#pvSide .pv-d h3') && document.querySelectorAll('#pvSide .pv-u').length") >= 1 or pg.evaluate("!!document.querySelector('#pvSide .pv-d h3')"), "Erőművek: kijelöléskor megjelenik az erőmű adatlapja")
         pg.click("#pvHost .pv-back"); pg.wait_for_timeout(300)
@@ -197,6 +201,10 @@ def main():
 
         # --- Piac: zónaárak térképen és rangsorban
         go(pg, base, "piac.html")
+        pg.evaluate("document.getElementById('magyar-nap').scrollIntoView({behavior:'instant'})"); pg.wait_for_selector("#dayHost #nowMotion canvas", timeout=10000); pg.wait_for_timeout(500)
+        shot = "document.querySelector('#nowMotion canvas').toDataURL()"; before = pg.evaluate(shot); pg.wait_for_timeout(800)
+        check(before != pg.evaluate(shot), "Piac: az Egy nap mozgásban ábra fül nélkül látszik és magától mozog")
+        check(pg.evaluate("!document.querySelector('#nowPriceClock').hidden && document.querySelector('#nowPriceClock').offsetHeight") > 200, "Piac: az olcsó órák ábrája fül nélkül látszik")
         pg.evaluate("document.getElementById('piac').scrollIntoView()"); pg.wait_for_timeout(1000)
         nrank = pg.evaluate("document.querySelectorAll('#prHost .mk-rank li').length")
         check(pg.evaluate("document.querySelectorAll('#prHost .gm-svg').length") == 1 and nrank >= 6, "Piac: zónaár-térkép és az országok ár szerinti rangsora (%d sor, legalább a hat demo-zóna)" % nrank)

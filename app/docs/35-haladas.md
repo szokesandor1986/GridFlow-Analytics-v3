@@ -67,6 +67,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
 | E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | [136](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/136) |
 | E32 A magyar rendszer mozgó rajza újra látható | kész, a gyűjtőágban | [137](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/137) |
+| E33 Az erőművek mozgó rajzai elsőre láthatóan | kész, a gyűjtőágban | PRLINK33 |
 
 ## Visszaállás
 
@@ -873,3 +874,12 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Magyarország oldal:** a panoráma visszakerült a fejlécbe, ahogy a régi kezdőlapon volt.
 - **Teszt:** a `test_fooldal_browser.py` és a `test_spa.py` ellenőrzi, hogy a rajz látszik és mozog. A `browser_gridflow.py`-ban a Rendszerkép kezdetének határa a rajzzal együtt érvényes régi érték (960 px) lett az E11-es 800 helyett. A `test_spa.py` korábbi elvárása (a panoráma ne legyen a fejlécben) a tulajdonos kérésére megfordult.
 - **Tanulság:** ami a régi oldalon elsőre látszott, azt fül mögé tenni csak külön jelzéssel szabad.
+
+### E33 – Az erőművek mozgó rajzai elsőre láthatóan (2026-12-27)
+
+**Ok:** a tulajdonos jelezte, hogy a villamos erőművek rajzai is kikerültek. Törölve nem voltak: az Erőművek oldalon a második, rejtett fülön, illetve a Technológia oldalon álltak. A régi kezdőlapon viszont kattintás nélkül látszottak.
+
+- **Kezdőlap:** új „Erőművek működés közben” sáv. Tíz erőműtípus végigvezetett, mozgó rajza közül lehet választani (atom, gáz, szél, nap, víz, szén, biomassza, geotermikus, akkumulátor, szivattyús tározó). A rajz a technológia oldalé (`gftour.js`), egyszerre egy látszik, és csak a kiválasztott töltődik be, akkor is csak a sáv közelében.
+- **Erőművek oldal:** a „Működés közben” lett az első fül, a paksi rajz kattintás nélkül látszik és mozog. A „Térkép és lista” a második; egy erőmű kiválasztásakor (térkép, keresés, `?p=`) magától ez nyílik ki. Az oldal hossza a 6 képernyős határon belül van.
+- **Piac oldal:** új „Egy nap mozgásban: Magyarország” szakasz, benne a mozgó napi ábra és az olcsó órák, fül nélkül. A Magyarország oldalon mindkettő megmaradt a saját fülén; ott a 8 képernyős határ miatt nem fér ki nyitva.
+- **Tesztek:** a `test_fooldal_browser.py` és a `test_spa.py` ellenőrzi, hogy ezek az ábrák kattintás nélkül látszanak és mozognak.
