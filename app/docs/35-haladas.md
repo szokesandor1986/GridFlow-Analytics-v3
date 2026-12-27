@@ -968,4 +968,5 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Kezdő réteg:** a térkép az Áramlás réteggel nyílik (eddig a Termeléssel). Az országok színe a határokon mért egyenleg: kék a kivitel, vörös a behozatal; ha bármelyik határról hiányzik az adat, az ország sávozott, nem semleges. A színpár színtévesztéssel is elkülönül.
 - **Telefon:** csak a 200 MW fölötti áramlások látszanak, mert a kisebb nyilak összeérnének; ezt a szöveg kiírja.
 - **Hossz:** az oldal 3,95 képernyő a CI betűivel (határ: 4). Az erőművekhez vezető hivatkozások a szakasz fejlécébe kerültek.
+- **Országoldal:** az energiaút pontjai közös stílust használnak a főoldaléval; megtartották a saját, jól látható színüket (`test_orszag_browser.py`, kontraszt mindkét témában).
 - **Teszt:** `test_gfeuropa.js` (kivágás hat ablakméreten, egyenleg, színek, vastagság), `test_fooldal_browser.py` (a térkép mérete, a nyilak hossza és vastagsága képpontban, az országszínek a mért egyenleggel, a dobozok nem takarják egymást, nagyítás és húzás).

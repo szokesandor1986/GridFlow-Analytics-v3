@@ -180,6 +180,10 @@ def controls(c):
     page = c.page("&lang=hu")
     c.ok("Ausztria" in page.inner_text("h1") and page.title().startswith("Ausztria"), "ország nélkül Ausztria nyílik meg")
     c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-dt')).animationPlayState") == "running", "a pontok mozognak, amíg az ábra látszik")
+    # a pont színe mindkét témában elválik az alaptól (a főoldal nyilaiban futó pontoké más)
+    contrast = "()=>{const L=c=>{const v=c.match(/[\\d.]+/g).slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]},a=L(getComputedStyle(document.querySelector('.eu-dt')).stroke),b=L(getComputedStyle(document.body).backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}"
+    seen = [page.evaluate(contrast)]; page.click(".themebtn:not(.motionbtn)"); page.wait_for_timeout(400); seen.append(page.evaluate(contrast)); page.click(".themebtn:not(.motionbtn)"); page.wait_for_timeout(400)
+    c.ok(min(seen) >= 4.5, "a mozgó pontok mindkét témában jól látszanak (kontraszt %.1f és %.1f)" % tuple(seen))
     page.evaluate("scrollTo(0,document.body.scrollHeight)"); page.wait_for_timeout(400)
     c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-dt')).animationPlayState") == "paused", "a képernyőn kívüli ábra áll")
     page.evaluate("scrollTo(0,0)")
