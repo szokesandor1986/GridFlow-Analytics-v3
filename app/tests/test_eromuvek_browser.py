@@ -257,6 +257,7 @@ def tech_page(browser, base):
     ok(p.locator("#tarozo").is_hidden(), "a lélegző tározó csak a szivattyús tározó oldalán látszik")
     ok(len(titles) == len(TECHS) == 23, "minden technológiának saját címe van")
     p.go_back(); p.wait_for_function("document.querySelector('#tcNav [aria-pressed=true]').dataset.tech === '%s'" % TECHS[-2]); ok("t=" + TECHS[-2] in p.url, "a Vissza gomb az előző technológiára visz")
+    p.locator('#tcNav [data-tech="hvdc"]').click(); p.wait_for_selector('#tcTop [data-id="nordlink"]')   # innen egy térképes, mozgó rajzú oldal kell, bármelyik is volt az utolsó előtti
     # mozgás: gombbal megállítható, és a képernyőn kívül magától áll
     ok("gfiso-playing" in p.locator("#tcPic").get_attribute("class"), "a felső rajz mozog"); p.locator("#tcRun").click(); ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class"), "és megállítható"); p.locator("#tcRun").click()
     p.locator("#elonyok").scroll_into_view_if_needed(); p.wait_for_function("!document.querySelector('#tcPic').className.includes('gfiso-playing')"); ok(True, "képernyőn kívül nem fut")
