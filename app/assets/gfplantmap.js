@@ -38,7 +38,7 @@
       q.s = clamp(q.s, home.s, home.s * MAX); const b = W < 560 ? HOME.narrow : HOME.wide, hw = W / 2 / q.s, hh = H / 2 / q.s, bw = Math.max(b[2], W / home.s) / 2, bh = Math.max(b[3], H / home.s) / 2;
       q.x = clamp(q.x, home.x - Math.max(0, bw - hw), home.x + Math.max(0, bw - hw)); q.y = clamp(q.y, home.y - Math.max(0, bh - hh), home.y + Math.max(0, bh - hh)); return q;
     }
-    const zoom = () => v.s / home.s, grow = () => Math.min(4.2, Math.sqrt(zoom())), least = () => (st.vis.length > 700 ? 1.25 : st.vis.length > 150 ? 2 : 2.8), rad = (p) => p.ends ? 5 : Math.max(least(), Math.sqrt(p.mw) / 11.5) * grow() * (W < 560 ? 0.86 : 1);   // kevés pontnál a legkisebb is jól látszik
+    const zoom = () => v.s / home.s, grow = () => Math.min(4.2, Math.sqrt(zoom())), least = () => (st.vis.length > 700 ? 1.25 : st.vis.length > 150 ? 2 : st.vis.length > 12 ? 2.8 : 6), rad = (p) => p.ends ? 5 : Math.max(least(), Math.sqrt(p.mw) / 11.5) * grow() * (W < 560 ? 0.86 : 1);   // kevés pontnál a legkisebb is jól látszik
     const X = (p) => (p.at[0] - v.x) * v.s + W / 2, Y = (p) => (p.at[1] - v.y) * v.s + H / 2;
     // összeköttetés (p.ends: a két végpont): vonal, a vastagsága a teljesítménnyel nő; p.off: az azonos végpontú vonalak egymás mellé kerülnek
     const thick = (p) => (1 + Math.sqrt(p.mw) / 17) * Math.min(2, grow()) * (W < 560 ? 0.8 : 1);

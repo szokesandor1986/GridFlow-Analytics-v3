@@ -10,8 +10,8 @@ from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
-WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors", "wte", "tidal"]
-ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "wte", "chp", "hydro", "hydrores", "tidal", "phs", "wind", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp"]
+WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors", "wte", "tidal", "geo"]
+ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "wte", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp"]
 ACC = "áéíóöőúüű"
 
 
@@ -78,7 +78,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
         assert tr.locator('[data-k="vv"]').inner_text() == "700 MW", tr.locator('[data-k="vv"]').inner_text()
     before = tr.locator('[data-k="calc"]').inner_text()
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mx)
-    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), {"caes": mx + ":00", "csp": mx + ":00", "hvdc": "1400"}.get(tech, mx)), tr.locator('[data-k="vv"]').inner_text()
+    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), {"caes": mx + ":00", "csp": mx + ":00", "hvdc": "1400", "geo": "3,0"}.get(tech, mx)), tr.locator('[data-k="vv"]').inner_text()
     assert tr.locator('[data-k="calc"]').inner_text() != before, (tech, "a csúszka nem változtat a számoláson")
     # a szivattyús tározó csúszkája többlettől hiányig tart, a kábelé egyik iránytól a másikig: ott a nulla az álló gép
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", {"phs": "0", "hvdc": "0", "csp": "4"}.get(tech, mn))   # a naphőerőmű hajnali négykor áll: addigra kiürül a tárolója
