@@ -16,7 +16,7 @@ ACC = "áéíóöőúüű"
 
 
 def hungarian(text):
-    return [w for w in text.split() if any(c in ACC for c in w.lower())]
+    return [w for w in text.replace("Pécs", "").split() if any(c in ACC for c in w.lower())]          # a helynév angolul is ékezetes
 
 
 def open_page(browser, base, width, theme, motion):

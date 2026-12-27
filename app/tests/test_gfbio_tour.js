@@ -17,7 +17,7 @@ for (const w of W) { const p = at(w), tag = w + " %";
   near(p.steam + p.stack, p.lhv, 1e-9, tag + ": a fa hője = a gőz hője + a kémény vesztesége"); ok(p.on === (w < T.bioLimit) && p.P === (p.on ? D.P : 0), tag + ": ég vagy áll"); if (!p.on) { ok(p.m === 0 && p.water === 0 && p.fuel === 0 && p.day === 0 && p.eta === 0, tag + ": álló gépnél nincs fogyasztás"); continue; }
   near(p.m / 3.6 * p.lhv * p.eta, D.P, 1e-6, tag + ": tüzelő · hatásfok = teljesítmény"); near(p.water / p.m, w / 100, 1e-9, tag + ": a víz a nedvesség szerint"); near(p.day * D.truck, p.m * 24, 1e-6, tag + ": kamionok"); ok(p.eta < 0.31 && p.eta > 0.2, tag + ": reális hatásfok"); }
 for (let i = 1; i < W.length; i++) { const a = at(W[i - 1]), b = at(W[i]); ok(b.lhv < a.lhv && b.Tf < a.Tf && b.co2 > a.co2 && b.need > a.need && (!b.on || b.eta < a.eta), W[i] + " %: nedvesebb fa, kisebb fűtőérték, hidegebb láng, több fa"); }
-within(T.bioLimit, 60, 75, "a tűz kialvásának határa az irodalmi 60–70 %-os sáv közelében"); ok(at(-5).w === 0 && at(200).w === 75 && at(null).w === 0, "a tartományon kívüli érték a szélére kerül");
+within(T.bioLimit, 65, 75, "a tűz kialvásának elvi határa a gyakorlatban égetett legnedvesebb tüzelő (65 %, Valmet) fölött van, de nem sokkal"); ok(at(-5).w === 0 && at(200).w === 75 && at(null).w === 0, "a tartományon kívüli érték a szélére kerül");
 within(at(0).co2, 90, 100, "száraz fa: kg szén-dioxid egy GJ hőre"); within(at(40).co2, 100, 112, "40 % nedves fa: az IPCC 112-es alapértéke alatt");
 
 console.log("[biogáz és Eurostat]");

@@ -496,7 +496,7 @@ A számítás az `assets/gftour-bio.js` `GFTour.bioPhysics` függvényében van,
 - 40 %-os nedvességnél egy kg fából 0,6 · 19 − 0,4 · 2,443 = 10,42 MJ lesz. A tűz: 60,5 / 3,6 · 10,42 = 175 MW, a hatásfok 49,9 / 175 = 28,5 %.
 - Füstgáz egy kg száraz fából: 5,96 kg levegő · 1,25 + 1 = 8,45 kg. A kéményen 135 °C-kal melegebben megy ki, mint a levegő, és vele megy a víz gőze is.
 - A gőznek jutó hőből mindig ugyanakkora rész (31 %) lesz villamos energia; ezt a pécsi számokból kaptuk, és minden nedvességnél ezzel számolunk.
-- A láng elvi hőmérséklete 40 %-nál 1560 °C, 72 % fölött 850 °C alatt van. Itt mondja a rajz, hogy a tűz kialszik. A valódi határ a kazántól függ, az irodalom 60–65 % körülinek írja.
+- A láng elvi hőmérséklete 40 %-nál 1560 °C, 72 % fölött 850 °C alatt van. Itt mondja a rajz, hogy a tűz kialszik. A valódi határ a kazántól függ; a gyártó [Valmet](https://www.valmet.com/energyproduction/bfb-boilers/) buborékoló fluidágyas kazánjaiban 15–65 % nedvességű tüzelő ég, ezért a mi határunk az elvi felső érték.
 - Szén-dioxid: 0,6 · 0,5 · 44 / 12 = 1,1 kg egy kg fából, 10,42 MJ-ra; ez 106 kg/GJ. Az IPCC alapértéke fára 112 kg/GJ.
 - Biogáz: 500 m³ · 6 kWh · 0,4 = 1200 kWh tehenenként évente.
 
