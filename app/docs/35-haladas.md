@@ -871,5 +871,5 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 
 - **Kezdőlap:** új „Magyarország most” sáv a térkép alatt, ugyanazzal a rajzzal. A számai a már betöltött `engineer.json`-ból jönnek, új adatkérés nincs; a két modul csak a sáv közelében töltődik be.
 - **Magyarország oldal:** a panoráma visszakerült a fejlécbe, ahogy a régi kezdőlapon volt.
-- **Teszt:** a `test_fooldal_browser.py` és a `test_spa.py` ellenőrzi, hogy a rajz látszik és mozog. A `test_spa.py` korábbi elvárása (a panoráma ne legyen a fejlécben) a tulajdonos kérésére megfordult.
+- **Teszt:** a `test_fooldal_browser.py` és a `test_spa.py` ellenőrzi, hogy a rajz látszik és mozog. A `browser_gridflow.py`-ban a Rendszerkép kezdetének határa a rajzzal együtt érvényes régi érték (960 px) lett az E11-es 800 helyett. A `test_spa.py` korábbi elvárása (a panoráma ne legyen a fejlécben) a tulajdonos kérésére megfordult.
 - **Tanulság:** ami a régi oldalon elsőre látszott, azt fül mögé tenni csak külön jelzéssel szabad.
