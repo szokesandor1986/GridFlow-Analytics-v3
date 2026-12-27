@@ -46,6 +46,9 @@ def no_overflow(page, what):
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (what, "oldal-túlcsordulás")
 
 
+FLOW_CLS = {"hvdc": ".el", "fly": ".spin"}   # ahol nem levegő- vagy gőzáram mozog: a kábelnél az áram útja, a lendkeréknél a forgó tömeg, a többinél a saját közege
+
+
 def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     """Minden jelenetre közös ellenőrzés (a szélerőműnek van külön, kivitelváltós vizsgálata)."""
     Tech(eng).select_option(tech)
@@ -104,9 +107,9 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     pause = tr.locator('[data-k="pause"]')
     if motion:
         assert pause.get_attribute("aria-pressed") == "false"
-        assert tr.locator(".el" if tech == "hvdc" else ".air").first.evaluate("e => getComputedStyle(e).animationName") != "none", tech   # a kábelnél csak az áram útja mozog
+        assert tr.locator(FLOW_CLS.get(tech, ".air")).first.evaluate("e => getComputedStyle(e).animationName") != "none", tech
     else:
-        for sel in (".air", ".bsx", ".bs", ".pole", ".flame", ".glow"):
+        for sel in dict.fromkeys((".air", ".bsx", ".bs", ".pole", ".flame", ".glow", FLOW_CLS.get(tech, ".air"))):
             if tr.locator(sel).count():
                 assert tr.locator(sel).first.evaluate("e => getComputedStyle(e).animationName") == "none", (tech, sel)
     no_overflow(page, tech + " magyar")
