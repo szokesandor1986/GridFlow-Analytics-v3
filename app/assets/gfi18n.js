@@ -3112,6 +3112,7 @@
     "Országok: almenü": "Countries: submenu",
     "Piac és hálózat: almenü": "Market and grid: submenu",
     "Térképréteg": "Map layer",
+    "A térkép nagyítása": "Map zoom",
     "Ugrás a kiesésekhez": "Go to outages",
     "A nap 24 órájának lejátszása": "Play the 24 hours of the day",
     "Az adatok betöltése…": "Loading data…",

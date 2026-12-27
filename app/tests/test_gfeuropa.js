@@ -133,6 +133,22 @@ check(pairs.length > 80 && pairs.filter((k) => !M.links[k]).join() === "TR-GE", 
 const bp = G.project(47.4979, 19.0402), li = G.project(38.72, -9.14);
 check(Math.hypot(bp[0] - M.labels.HU[0], bp[1] - M.labels.HU[1]) < 12, "vetület: Budapest " + bp);
 check(Math.hypot(li[0] - M.labels.PT[0], li[1] - M.labels.PT[1]) < 45, "vetület: Lisszabon " + li);
+// ---- a térkép kivágása: minden ablakméretnél elfér Európa, a jobb oldali számok mellett is; az arány a dobozé
+for (const [W, H, side] of [[1440, 766, 336], [1920, 816, 576], [2560, 1100, 896], [1280, 586, 256], [1010, 634, 256], [820, 700, 0]]) {
+  const v = G.view(W, H, side), s = W / v[2], px = (x) => (x - v[0]) * s, py = (y) => (y - v[1]) * s;
+  near(v[2] / v[3], W / H, "a kivágás aránya a dobozé"); check(px(203) >= 0 && px(748) <= W - side && py(118) >= -0.01 && py(682) <= H + 0.01, "Európa elfér: " + [W, H, side]);
+}
+check(G.view(1440, 766, 336)[2] < 1180, "nagyobb, mint a korábbi 1180 egységes kivágás");
+// ---- egyenleg a határokon és a színe; a nyíl vastagsága
+{
+  const m = { flows: [{ a: "AT", b: "HU", key: "AT-HU", mw: [700, 700] }, { a: "HU", b: "RS", key: "HU-RS", mw: [200, null] }, { a: "DK", b: "SE", key: "DK-SE", mw: [-900, 100] }, { a: "IT_NORD", b: "SI", key: "IT_NORD-SI", mw: [-400, 0] }] };
+  check(G.balance(m, "HU", 0) === 500 && G.balance(m, "AT", 0) === -700 && G.balance(m, "HU", 1) === null && G.balance(m, "PL", 0) === null, "egyenleg: behozatal pluszban; egyetlen hiányzó határnál nincs érték");
+  check(G.balance(m, "SE_3", 0) === -900 && G.balance(m, "DK_1", 0) === 900 && G.balance(m, "IT_SUD", 0) === 400, "az árzóna az ország egyenlegét kapja");
+  const rgb = (v, d) => G.balColor(v, d).match(/\d+/g).map(Number);
+  for (const d of [true, false]) { const e = rgb(-4000, d), i = rgb(4000, d); check(e[2] > e[0] + 40 && i[0] > i[2] + 40, "kivitel kék, behozatal vörös"); check(rgb(0, d).join() === rgb(1e-9, d).join() && rgb(9000, d).join() === i.join(), "nulla a semleges szín, 4 GW fölött nem telítődik tovább"); }
+  check(G.balColor(null, true) === null, "hiányzó egyenlegnek nincs színe");
+  check(G.thick(50) > 3 && G.thick(3000) > G.thick(1000) && G.thick(9000) === G.thick(5000), "a nyíl a teljesítménnyel vastagszik, felső határral");
+}
 // ---- a valódi és a demó fájl szerkezete
 for (const pre of ["demo-"]) {
   const rd = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", pre + f), "utf8"));

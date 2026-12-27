@@ -21,7 +21,7 @@ main.spa .cx+.spa-sec{padding-top:44px;border-top:0;margin-top:26px}
 .cx:not([data-ready]) .cx-path{min-height:400px}
 .cx-draw{position:relative;height:400px}
 .cx-draw svg{position:absolute;inset:0;display:block;width:100%;height:100%}
-.cx-path .eu-dt{stroke-width:4}
+.cx-path .eu-dt{stroke:var(--m-dot);stroke-width:4}
 .cx-path.on .eu-dt{animation-play-state:running}
 .cx-hub{fill:var(--page);stroke:var(--ink2);stroke-width:1.5}
 .cx-lab{font-size:14.5px;fill:var(--ink)}.cx-lab .b{font-weight:650;font-variant-numeric:tabular-nums}

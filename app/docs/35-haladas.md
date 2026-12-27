@@ -74,6 +74,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E37 Országok menü: legördülő országlista | kész, a gyűjtőágban | [142](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/142) |
 | E38 Villamos rajz minden európai erőműhöz | kész, a gyűjtőágban | [143](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/143) |
 | E39 Európa oldal csak európai tartalommal, Európa egy nap mozgásban | kész, a gyűjtőágban | [144](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/144) |
+| E40 Nagyobb Európa-térkép, jól látható áramlás | kész, a gyűjtőágban | [145](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/145) |
 
 ## Visszaállás
 
@@ -956,3 +957,16 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Közös kód:** a `gfscene.js` lejátszója és eszközei (`Scene`, `kit`) mindkét jelenetet szolgálják; a magyar jelenet nem változott.
 - **Betöltés:** a jelenet és a tárolók adata csak akkor töltődik be, amikor a sáv közel ér a képernyőhöz.
 - **Teszt:** új `test_gfeuday.js` (összegek kézzel számolt modellen, hiányzó óra, zónás ország, tárolók, napállás); `test_fooldal_browser.py` (a kiírt fogyasztás az adatfájl összege, feliratok négy képernyőméreten, csökkentett mozgás, képernyőn kívüli megállás, hiányzó adat).
+
+### E40 – Nagyobb Európa-térkép, jól látható áramlás (2026-12-27)
+
+**Ok:** tulajdonosi kérés: az Európa-térképen jobban látszódjon az áramlás, és legalább asztali gépen legyen nagyobb a térkép, mint az ENTSO-E honlapján.
+
+- **Méret:** 1001 képponttól a térkép az ablak teljes szélességét és a fejléc alatti magasságát kitölti; a cím, a kereső, a fő számok és a jelmagyarázat a térképen ül. 1440×900-on 1240×620 helyett 1440×766 képpont, Európa rajza 30 %-kal nagyobb. A kivágás az ablak arányához igazodik (`GFEuropa.view`).
+- **Nagyítás:** gombokkal, dupla kattintással, Ctrl + görgővel, hatszorosig; nagyítva egérrel húzható, billentyűzettel léptethető. A sima görgő az oldalt görgeti. Telefonon nincs nagyítás.
+- **Áramlás:** minden határon egy tömör, szegélyes nyíl a mért irányba, a szárában futó pontokkal; a vastagsága a teljesítménnyel nő, mellette a szám GW-ban. A nyilak mérete képpontban állandó, ezért nagyítva szétválnak. A többi rétegen (ár, termelés, CO₂) is ott vannak, vékonyabban.
+- **Kezdő réteg:** a térkép az Áramlás réteggel nyílik (eddig a Termeléssel). Az országok színe a határokon mért egyenleg: kék a kivitel, vörös a behozatal; ha bármelyik határról hiányzik az adat, az ország sávozott, nem semleges. A színpár színtévesztéssel is elkülönül.
+- **Telefon:** csak a 200 MW fölötti áramlások látszanak, mert a kisebb nyilak összeérnének; ezt a szöveg kiírja.
+- **Hossz:** az oldal 3,95 képernyő a CI betűivel (határ: 4). Az erőművekhez vezető hivatkozások a szakasz fejlécébe kerültek.
+- **Országoldal:** az energiaút pontjai közös stílust használnak a főoldaléval; megtartották a saját, jól látható színüket (`test_orszag_browser.py`, kontraszt mindkét témában).
+- **Teszt:** `test_gfeuropa.js` (kivágás hat ablakméreten, egyenleg, színek, vastagság), `test_fooldal_browser.py` (a térkép mérete, a nyilak hossza és vastagsága képpontban, az országszínek a mért egyenleggel, a dobozok nem takarják egymást, nagyítás és húzás).

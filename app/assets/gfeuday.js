@@ -88,7 +88,7 @@
     const c = root.GFScene.kit.clamp;
     if (w < 820) return { narrow: true, h: 500, g1: 214, g2: 410, k: c(w / 620, 0.56, 0.95), foot: 90,
       at: { wind: [0.14, 0], nuclear: [0.4, 0], hydro: [0.66, 0], sto: [0.88, 0], gas: [0.1, 1], coal: [0.28, 1], bio: [0.482, 1], city: [0.7, 1], solar: [0.905, 1] } };
-    const h = Math.round(c(w * 0.335, 372, 440));
+    const h = Math.round(c(w * 0.315, 364, 440));
     return { narrow: false, h, g1: h - 86, g2: h - 86, k: c(w / 1180, 0.68, 1.15), foot: 86,
       at: { wind: [0.085, 0], nuclear: [0.248, 0], gas: [0.358, 0], coal: [0.443, 0], hydro: [0.535, 0], sto: [0.62, 0], bio: [0.697, 0], city: [0.818, 0], solar: [0.938, 0] } };
   }

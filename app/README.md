@@ -12,7 +12,7 @@ Tizenegy rövid főoldal van, mindegyik angolul is (`en/`). A döntések a [34-e
 
 | Oldal | Fájl | Szakaszok |
 |---|---|---|
-| Európa | `index.html` | élő Európa-térkép rétegváltóval, keresés, fő számok |
+| Európa | `index.html` | az ablakot kitöltő élő Európa-térkép áramlásnyilakkal, rétegváltóval és nagyítással, keresés, fő számok; Európa egy nap mozgásban |
 | Európa › Európa egy napja | `egynap.html` | 24 óra két térképen, közös órával |
 | Országok | `orszagok.html` | összehasonlító táblázat, országlapok egy közös sablonból |
 | Országok › Magyarország | `magyarorszag.html` | most, hálózat, időjárás és aszály, földgáz |
@@ -432,6 +432,7 @@ Az alábbi kis modulok a főoldalak szakaszaiba kerülnek; mindegyik tiszta szá
 | `assets/gftour.js`, `assets/gftour-hydro.js`, `assets/gftour-ccgt.js`, `assets/gftour-nuclear.js`, `assets/gftour-solar.js`, `assets/gftour-substation.js`, `assets/gftour-battery.js`, `assets/gftour.css` | Műszaki nézet (harmadik nézet: „Vezetett animáció”) és Erőművek: szélerőmű | vezetett, lépéses, magyar/angol jelenet jelenet-nyilvántartással (szél, vízerőmű, gázturbinás erőmű, atomerőmű, naperőmű, alállomás, akkumulátoros tároló: mind a hét technológia kész); a szél-, víz- és gázturbina-számolás tiszta függvény (`GFTour.windPhysics`, `GFTour.hydroPhysics`, `GFTour.ccgtPhysics`, `GFTour.nuclearPhysics`, `GFTour.solarPhysics`, `GFTour.subPhysics`, `GFTour.batteryPhysics`) | `tests/test_gftour.js`, `tests/browser_gftour.py` |
 | `assets/gfcnec.js` | Hálózat: „Korlátozó hálózati elemek” | a JAO Core napi előre számított kapacitása (jao_core.json): a legszűkebb magyar és a magyar pozíciót érintő külföldi elemek RAM/Fmax szerint, lépcsős ábra (Fmax → RAM), PTDF(HU), a Core-zónák nettó pozíciója, a magyar nettó pozíció 48 órája, MaxBex; nem mért terhelés | `tests/test_gfcnec.js`, `tests/test_jao_core.py` |
 | `assets/gfoutage.js` | Most: „Kiesések és korlátozások”; Földgáz: gázrendszeri kiesések; térképjelek | az ENTSO-E (15.1, 10.1) és a HUPX REMIT közölt kiesései: összevonás, tervezett/nem tervezett bontás, forrásonkénti összeg (a két forrás nincs összeadva), idővonal, erőműhöz rendelés (pulzáló gyűrű a térképen); a hiányzó MW nem nulla | `tests/test_gfoutage.js` |
+| `assets/gfeuday.js` | Európa | „Európa egy nap mozgásban”: Európa keresztmetszete az utolsó 24 teljes óra közölt méréseivel; a lejátszója a `gfscene.js`-é | `tests/test_gfeuday.js` |
 | `assets/gfpano.js` | fejléc | élő panoráma: az elemek mozgása a pillanatkép órájának valós termeléséhez igazodik | `tests/test_gfpano.js` |
 | `assets/gfspa.js` (adatminőség-sor) | minden fejezet eleje | a fejezet adatainak minősége (MÉRT / SZÁMÍTOTT / BECSÜLT / ELŐREJELZETT / NINCS ADAT) | `tests/test_gfsecdata.js` |
 | `assets/gfmotion.js` | fejléc (Mozgás: be/ki) | az animációk kézi ki-/bekapcsolása (`localStorage gf-motion`), a rendszerbeállítást nem írja felül | `tests/test_gfmotion.js` |
