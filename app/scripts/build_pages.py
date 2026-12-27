@@ -55,7 +55,8 @@ PAGES = [
          desc=("Erőművek térképen: tényleges termelés egységenként és típusonként, beépített teljesítmény, és hogyan működik a gázturbina, az atomerőmű, a szél- és a naperőmű.",
                "Power plants on a map: actual generation by unit and type, installed capacity, and how gas turbines, nuclear, wind and solar plants work."),
          image="eromuvek", css=["gfeuropa.css", "gferomuvek.css"],
-         nav=[("eromuterkep", "Európa", "Europe"), ("katalogus", "Technológiák", "Technologies"), ("eromuvek", "Magyarország", "Hungary")]),
+         nav=[("eromuterkep", "Európa", "Europe"), ("katalogus", "Technológiák", "Technologies"), ("eromuvek", "Magyarország", "Hungary"),
+              ("pvRun", "Működési rajzok", "Operating diagrams"), ("pvElec", "Villamos rajzok", "Electrical diagrams")]),
     # egy technológia oldala közös sablonból (?t=nuclear); a menüben nincs külön pontja, az Erőművek alá tartozik
     dict(file="technologia.html", under="eromuvek.html", menu=("Technológiák", "Technologies"), h1=("Hogyan működnek az erőművek?", "How do power plants work?"),
          title=("Erőművi technológiák – hogyan működnek | EuroPhase", "Power plant technologies – how they work | EuroPhase"),

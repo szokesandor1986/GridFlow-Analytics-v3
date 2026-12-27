@@ -25,7 +25,7 @@
   function mark() {
     var cur = 0, best = -Infinity, limit = Math.max(160, header.getBoundingClientRect().bottom + 24);
     secs.forEach(function (s, i) {
-      if (!s) return;
+      if (!s || !s.getClientRects().length) return;        // rejtett fülön lévő vagy még üres cél nem lehet az aktív pont
       var top = s.getBoundingClientRect().top;
       if (top <= limit && top >= best) { best = top; cur = i; }
     });

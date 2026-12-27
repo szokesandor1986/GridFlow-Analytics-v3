@@ -70,6 +70,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E33 Az erőművek mozgó rajzai elsőre láthatóan | kész, a gyűjtőágban | [138](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/138) |
 | E34 A szén-, gázturbina-, geotermikus és biomassza-rajz angolul | kész, a gyűjtőágban | [139](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/139) |
 | E35 Villamos egyvonalas rajz minden erőműnél, gombnyomás nélkül | kész, a gyűjtőágban | [140](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/140) |
+| E36 Gomb a működési és a villamos rajzokhoz az oldal tetején | kész, a gyűjtőágban | PRLINK36 |
 
 ## Visszaállás
 
@@ -908,3 +909,12 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Angol:** 440 új szöveg, benne a Kelenföldi Erőmű eddig magyar rajza. Néhány félrefordított felirat javítva (nyomástartó, szabályozórudak, hidroakkumulátorok).
 - **Tesztek:** új `test_gfplant_el.js` (12 rajz: adatlapok, rétegek, kilógó és egymást takaró feliratok); a `test_spa.py` mind a tizenkét vizsgált erőműnél ellenőrzi, hogy a villamos rajz kattintás nélkül látszik és együtt mozog a működési rajzzal; a `test_eromuvek_browser.py` az új polcot is nézi.
 - **Betöltés:** az Erőművek oldal 33 olyan rajzfájlt is betöltött, amelyet nem használ (a Technológia oldal vezetett rajzai). Ezek kimaradnak: 3439 KB helyett 2454 KB szkript.
+
+### E36 – Gomb a működési és a villamos rajzokhoz az oldal tetején (2026-12-27)
+
+**Ok:** az E35 ellenőrzésén látszott, hogy az Erőművek oldalon a rajzok csak a harmadik képernyőnél kezdődnek, az oldal tetejéről pedig semmi sem jelezte őket.
+
+- **Erőművek oldal:** az ugrósor két új pontja a „Működési rajzok” és a „Villamos rajzok”. Másik fülről is a rajzhoz visznek; telefonon a sor két sorba tördel, így mind az öt pont látszik.
+- **Kezdőlap:** az „Erőművek működés közben” sáv alatt új hivatkozás visz a villamos rajzokhoz.
+- **Ugrósor:** rejtett fülön lévő cél már nem lehet az aktív pont (`gfpage.js`).
+- **Teszt:** a `test_eromuvek_browser.py` új része 1440 és 390 képponton ellenőrzi, hogy a rajz az oldal tetejéről, másik fülről és a kezdőlapról is egy kattintás.

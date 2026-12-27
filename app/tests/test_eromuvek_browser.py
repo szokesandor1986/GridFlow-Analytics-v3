@@ -210,6 +210,22 @@ def catalogue(browser, base):
     t.close("katalógus")
 
 
+def drawings(browser, base):
+    """A működési és a villamos rajz az oldal tetejéről egy kattintás, a kezdőlapról is, telefonon is."""
+    print("[rajzok elérése]")
+    top = "s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),h=document.querySelector('header.site').getBoundingClientRect().bottom;return e.getClientRects().length>0&&r.top>=h-60&&r.top<innerHeight/2}"
+    for width in (1440, 390):
+        t = Tab(browser, base, "/eromuvek.html?demo=1", width); p = t.page; p.wait_for_selector("#pvElec .pl-svg"); p.wait_for_load_state("networkidle"); tag = "%d képpont: " % width
+        chips = p.locator("#pgNav a"); ok(chips.count() == 5 and all(chips.nth(i).bounding_box()["x"] + chips.nth(i).bounding_box()["width"] <= width for i in range(5)), tag + "mind az öt ugrópont a képernyőn van")
+        ok(p.locator("#pgNav a[aria-current]").get_attribute("href") == "#eromuterkep", tag + "az oldal tetején az első pont az aktív")
+        p.click('#pgNav a[href="#pvElec"]'); p.wait_for_timeout(1500); ok(p.evaluate(top, "#pvElec") and p.locator("#pvElec .pl-svg").is_visible(), tag + "a Villamos rajzok gomb a rajzhoz visz")
+        ok(p.locator("#pgNav a[aria-current]").get_attribute("href") == "#pvElec", tag + "a Villamos rajzok pont lesz az aktív")
+        p.click("#tHuMap"); ok(not p.locator("#pvElec").is_visible(), tag + "másik fülön a rajz nem látszik"); p.evaluate("scrollTo(0,0)"); p.wait_for_timeout(200)
+        p.click('#pgNav a[href="#pvElec"]'); p.wait_for_timeout(1500); ok(p.evaluate(top, "#pvElec"), tag + "a gomb a másik fülről is a rajzhoz visz")
+        p.goto(base + "/index.html?demo=1", wait_until="networkidle"); link = p.locator('a[href*="eromuvek.html"][href$="#pvElec"]'); link.scroll_into_view_if_needed(); link.click(); p.wait_for_url("**/eromuvek.html*#pvElec"); p.wait_for_selector("#pvElec .pl-svg"); p.wait_for_timeout(2500)
+        ok(p.evaluate(top, "#pvElec"), tag + "a kezdőlap hivatkozása a villamos rajzhoz visz"); t.close("rajzok elérése, %d képpont" % width)
+
+
 def tech_page(browser, base):
     print("[technológiaoldal]")
     t = Tab(browser, base, "/technologia.html?demo&t=nuclear"); p = t.page; p.wait_for_selector("#technologia[data-ready]")
@@ -293,7 +309,7 @@ def tech_page(browser, base):
     p.goto(base + "/eromuvek.html?demo"); p.wait_for_selector('#emSide [role="alert"]', timeout=30000); ok(not errors, "az Erőművek oldal az európai lista nélkül is megáll %s" % errors[:1]); ctx.close()
 
 
-PARTS = dict(filters=filters, mapping=mapping, tour=tour, catalogue=catalogue, tech_page=tech_page)
+PARTS = dict(filters=filters, mapping=mapping, tour=tour, catalogue=catalogue, tech_page=tech_page, drawings=drawings)
 
 
 def main():

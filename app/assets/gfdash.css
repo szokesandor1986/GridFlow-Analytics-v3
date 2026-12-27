@@ -149,7 +149,7 @@ details.mod-fold>.mod{padding:0 16px 14px}
 .gf-eng-types{flex:1 1 100%;margin:0}
 .pv-scenetypes .ex-chip,.gf-eng-types .ex-chip{min-height:36px}
 .pv-toelec{display:inline-flex;align-items:center;min-height:36px;margin-left:10px;font-size:14px;font-weight:600;color:var(--link)}
-.pv-elec{margin-top:26px;scroll-margin-top:84px}@media(max-width:600px){.pv-toelec{min-height:44px;margin-left:4px}}
+.pv-elec{margin-top:26px}@media(max-width:600px){.pv-toelec{min-height:44px;margin-left:4px}}
 @media(max-width:600px){.pv-scenetypes .ex-chip,.gf-eng-types .ex-chip{min-height:44px;padding-inline:12px}}
 .eng-host{padding:clamp(12px,2vw,22px);margin:10px 0 26px;min-width:0}
 .pv-gridchk{display:inline-flex;align-items:center;gap:6px;font:500 13.5px/1 var(--sans);margin-left:10px;cursor:pointer}
