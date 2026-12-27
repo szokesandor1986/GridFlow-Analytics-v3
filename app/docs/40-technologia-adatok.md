@@ -23,6 +23,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | GT, GE | A turai bővítés környezetvédelmi iratai, Enel Green Power; EGEC | közölt magyar, olasz és európai adatok | lásd az E28c szakaszt |
 | IP, CY, OS, EM | 2018/2066 rendelet VI. melléklete (IPCC 2006), EAC, Oil Shale folyóirat, EEA-kézikönyv | irányszámok és közölt adatok | a rövid adatlapokon; lásd az E28e szakaszt |
 | TN, GC, ON, LX | World Nuclear Association (Torness 2), EDF Energy (Cambridge), ONR, World Nuclear News | közölt adatok | a gázhűtésű reaktor lapján; lásd az E28i szakaszt |
+| HV, CA, LR, MG | Highview Power, Energies (2023), Applied Energy (2015) | közölt adatok | a folyékonylevegős tároló lapján; lásd az E28j szakaszt |
 | SP, RH, PT | Siemens Energy (TenneT), Reinhausen (Würgau), ENTSO-E | közölt adatok | a fázistoló transzformátor lapján; lásd az E28h szakaszt |
 | MP, KH, GV | Siemens Energy (Moneypoint), Siemens (Kusenhorst), GE Vernova | közölt gyártói adatok | a szinkronkompenzátor és STATCOM lapján; lásd az E28g szakaszt |
 | H2, HS | CETO (JRC), INOVYN–Storengy HySecure | közölt adatok | a hidrogénlánc lapján; lásd az E28f szakaszt |
@@ -530,6 +531,28 @@ A modul az `assets/gftour-agr.js` (végigvezetett rajz) és az `assets/gfiso-agr
 | A grafit öregedése | leírás, szám nélkül | [ONR](https://www.onr.org.uk/our-work/what-we-regulate/operational-power-stations/current-issues/graphite-core-ageing) |
 
 Az erőműlistában: `gb-torness`, `gb-heysham-b1` (Heysham 2), `gb-hartlepool-a1`, `gb-heysham-a1` (Heysham 1). A Sizewell B nyomottvizes, ezért az atomerőmű lapjára mutat. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Az ATOMICA a gőzre 498 °C-ot ír; a lap az üzemeltető adatát használja.
+
+## Folyékonylevegős tároló, LAES (E28j)
+
+A modul az `assets/gftour-laes.js` (végigvezetett rajz) és az `assets/gfiso-laes.js` (térhatású rajz). Csúszka: egy példanap órája. Ellenőrzés: `tests/test_gflaes_tour.js`.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Az első nagy telep | 50 MW, 300 MWh, 6 óra | [Highview Power, Carrington](https://www.businesswire.com/news/home/20250923277288/en/Highview-Power-Announces-Two-Long-Duration-Energy-Storage-Projects-Eligible-for-Support-Under-UK-Governments-Cap-and-Floor-Scheme) |
+| Carrington állapota | épül, a tároló 2027-re várható | [CurrentCells, 2026. november](https://currentcells.com/article/highview-power-company-profile), a Highview Power közleményeire hivatkozva; üzembe helyezésről nem találtunk hírt |
+| Bemutató telep | 5 MW, 15 MWh, Pilsworth, 2018 | [Power Magazine](https://www.powermag.com/grid-scale-liquid-air-energy-storage-plant-is-launched/) |
+| Térfogat | 700 liter levegőből 1 liter folyadék (1 : 700) | [Highview Power, ismertető](https://www.highviewpower.com/wp-content/uploads/2020/04/HighviewPower-LiquidAirEnergyStorage-Brochure1.4.pdf) |
+| Hőmérséklet | −196 °C | Highview Power, ugyanott |
+| Oda-vissza hatásfok, nagy telep | 50–60 % | [Energies 2023, 16, 6216](https://doi.org/10.3390/en16176216); becslés, nagy telepen még nem mérték |
+| Oda-vissza hatásfok, kis kísérleti berendezés | 25 % | [Physics Today](https://physicstoday.aip.org/news/liquid-air-used-for-electricity-generation) |
+| A hő újrahasznosítása | közel megduplázza a hatásfokot | [Morgan és mások, Applied Energy 137](https://doi.org/10.1016/j.apenergy.2014.07.109) |
+| Összehasonlítás | szivattyús tározó 75 %, hidrogénlánc 35 % | a katalógus másik két lapjának értéke |
+| Felvett energia a példanapon | 545 MWh | 300 / 0,55 |
+| A töltés hossza | kb. 11 óra | 545 MWh / 50 MW; a töltőteljesítmény feltevés |
+| Egy kilogramm folyékony levegő | 0,112 kWh | feltevés: 70 bar, négy fokozat, 190 °C-os belépő levegő, 0,88 turbina-, 0,75 szivattyú- és 0,97 generátorhatásfok |
+| Tárolt mennyiség | kb. 2700 t, 3180 m³, 16 m széles és magas tartály | 300 MWh / 0,112 kWh/kg; sűrűség: 1,2 kg/m³ · 700 |
+
+Ellenőrzés: a számolt 94 kWh/m³ a folyékony levegőre közölt elvi felső határ (kb. 170 kWh/m³, Cambridge-i Egyetem) alatt marad, a töltés fajlagos energiaigénye pedig 0,20 kWh/kg. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
 
 ## Fázistoló transzformátor (E28h)
 
