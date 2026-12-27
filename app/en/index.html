@@ -82,14 +82,15 @@
         <form class="eu-find" id="euFind" role="search" data-gf-nocap><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L22 22"/></svg><input id="euQ" list="euList" autocomplete="off" placeholder="Search for a country" aria-label="Search for a country" data-orig="[[&quot;aria-label&quot;,&quot;Search for a country&quot;,&quot;Ország keresése&quot;],[&quot;placeholder&quot;,&quot;Search for a country&quot;,&quot;Ország keresése&quot;]]"><datalist id="euList"></datalist></form>
       </header>
       <div class="eu-map" id="euMap" data-i18n-ignore></div>
+      <div class="eu-zoom" id="euZoom" role="group" aria-label="Map zoom" data-gf-nocap data-orig="[[&quot;aria-label&quot;,&quot;Map zoom&quot;,&quot;A térkép nagyítása&quot;]]"><button type="button" data-zoom="in" aria-label="Zoom in" data-orig="[[&quot;aria-label&quot;,&quot;Zoom in&quot;,&quot;Nagyítás&quot;]]">+</button><button type="button" data-zoom="out" aria-label="Zoom out" disabled data-orig="[[&quot;aria-label&quot;,&quot;Zoom out&quot;,&quot;Kicsinyítés&quot;]]">−</button><button type="button" data-zoom="all" aria-label="All of Europe" disabled data-orig="[[&quot;aria-label&quot;,&quot;All of Europe&quot;,&quot;Egész Európa&quot;]]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+      <div class="eu-under" id="euUnder" data-i18n-ignore><p>&nbsp;</p></div>
       <dl class="eu-nums" id="euNums" data-i18n-ignore><div class="eu-num big"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div></dl>
     </div>
     <div class="eu-bar">
-      <div class="eu-seg" id="euSeg" role="group" aria-label="Map layer" data-orig="[[&quot;aria-label&quot;,&quot;Map layer&quot;,&quot;Térképréteg&quot;]]"><button type="button" data-layer="price" data-en="Price" data-hu="Ár">Price</button><button type="button" data-layer="flow" data-en="Flows" data-hu="Áramlás">Flows</button><button type="button" data-layer="gen" aria-pressed="true" data-en="Generation" data-hu="Termelés">Generation</button><button type="button" data-layer="co2">CO₂</button><button type="button" data-layer="plants" data-en="Plants" data-hu="Erőművek">Plants</button></div>
+      <div class="eu-seg" id="euSeg" role="group" aria-label="Map layer" data-orig="[[&quot;aria-label&quot;,&quot;Map layer&quot;,&quot;Térképréteg&quot;]]"><button type="button" data-layer="flow" aria-pressed="true" data-en="Flows" data-hu="Áramlás">Flows</button><button type="button" data-layer="price" data-en="Price" data-hu="Ár">Price</button><button type="button" data-layer="gen" data-en="Generation" data-hu="Termelés">Generation</button><button type="button" data-layer="co2">CO₂</button><button type="button" data-layer="plants" data-en="Plants" data-hu="Erőművek">Plants</button></div>
       <div class="eu-play" id="euPlay" data-i18n-ignore><button type="button" aria-label="Play the last 24 hours" data-orig="[[&quot;aria-label&quot;,&quot;Play the last 24 hours&quot;,&quot;Az elmúlt 24 óra lejátszása&quot;]]"></button><input type="range" min="0" max="23" step="1" value="23" aria-label="Hour" data-orig="[[&quot;aria-label&quot;,&quot;Hour&quot;,&quot;Óra&quot;]]"><output>&nbsp;</output></div>
       <a class="eu-day" href="egynap.html" data-en="A day in Europe →" data-gf-nocap data-hu="Európa egy napja →">A day in Europe →</a>
     </div>
-    <div class="eu-under" id="euUnder" data-i18n-ignore><p>&nbsp;</p></div>
     <details class="mod-fold eu-tab" id="euTab"><summary data-en="Every country in a table" data-hu="Minden ország táblázatban">Every country in a table</summary><div id="euTabBody" data-i18n-ignore></div></details>
   </section>
 
@@ -99,10 +100,9 @@
   </section>
 
   <section id="mukodes" class="spa-sec eu-sec" aria-labelledby="h-mukodes">
-    <header class="sec-head eu-hu"><h2 id="h-mukodes" data-en="Power plants in operation" data-hu="Erőművek működés közben">Power plants in operation</h2><a class="eu-goto" href="technologia.html" data-en="All technologies →" data-gf-nocap data-hu="Az összes technológia →">All technologies →</a></header>
+    <header class="sec-head eu-hu"><h2 id="h-mukodes" data-en="Power plants in operation" data-hu="Erőművek működés közben">Power plants in operation</h2><span class="eu-links" data-gf-nocap><a class="eu-goto" href="eromuvek.html" data-en="Plants on the map →" data-hu="Erőművek a térképen →">Plants on the map →</a> <a class="eu-goto" href="eromuvek.html#villamos" data-en="Electrical diagrams →" data-hu="Villamos rajzok →">Electrical diagrams →</a> <a class="eu-goto" href="technologia.html" data-en="All technologies →" data-hu="Az összes technológia →">All technologies →</a></span></header>
     <div class="eu-kinds" id="euKinds" role="group" aria-label="Plant type" data-i18n-ignore data-orig="[[&quot;aria-label&quot;,&quot;Plant type&quot;,&quot;Erőműtípus&quot;]]"></div>
     <div class="eu-plant" id="euPlant" data-i18n-ignore><p class="hint">&nbsp;</p></div>
-    <p class="eu-more"><a href="eromuvek.html" data-en="Every power plant on the map of Europe →" data-hu="Minden erőmű Európa térképén →">Every power plant on the map of Europe →</a> <a href="eromuvek.html#villamos" data-en="Electrical diagrams of power plants →" data-hu="Az erőművek villamos rajzai →">Electrical diagrams of power plants →</a></p>
   </section>
 
   <section id="kulonos" class="spa-sec eu-sec" aria-labelledby="h-kulonos">

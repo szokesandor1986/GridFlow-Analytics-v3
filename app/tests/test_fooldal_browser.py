@@ -29,7 +29,12 @@ BASE = "http://127.0.0.1:%d/index.html?demo" % server.server_address[1]
 # az elvárt értékek a nyers fájlokból
 MODEL = """async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.ok?r.json():null),G=GFEuropa,m=G.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g)));
   const i=m.now,T=G.totals(m,i),P=G.extremes(m,i);return {gen:T.gen,share:T.share,n:T.n,hi:P&&P.hi.v,lo:P&&P.lo.v,hu:G.share(m,'HU',i),price:Object.keys(GFEuMap.shapes).filter(z=>G.of(G.price,m,z,i)!=null).length,
-  fl:G.flows(m,i).filter(f=>f.mw>=50&&GFEuMap.links[f.key]).map(f=>f.from+'>'+f.to).sort(),hours:m.to-m.from,first:G.clock(m.ts[m.from]),last:G.clock(m.ts[m.to])}}"""
+  fl:G.flows(m,i).filter(f=>f.mw>=50&&GFEuMap.links[f.key]).map(f=>f.from+'>'+f.to).sort(),hours:m.to-m.from,first:G.clock(m.ts[m.from]),last:G.clock(m.ts[m.to]),
+  net:Object.fromEntries(['HU','DE_LU','FR','AT','CH','PL'].map(z=>{const l=m.flows.filter(p=>p.a===z||p.b===z);return [z,l.some(p=>p.mw[i]==null)?null:l.reduce((s,p)=>s+(p.b===z?1:-1)*p.mw[i],0)]}))}}"""
+# a nyilak képpontban: hossz és szárvastagság az alakzat csúcsaiból; a mért teljesítmény mellettük
+ARROWS = """()=>{const o=document.querySelector('.eu-over'),k=o.getBoundingClientRect().width/o.viewBox.baseVal.width;return [...document.querySelectorAll('#euFl [data-f]')].map(g=>{
+  const q=g.querySelector('.eu-ar').getAttribute('d').match(/-?[\\d.]+/g).map(Number),P=[];for(let i=0;i<q.length;i+=2)P.push([q[i]*k,q[i+1]*k]);const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),tail=[(P[0][0]+P[6][0])/2,(P[0][1]+P[6][1])/2];
+  return {f:g.getAttribute('data-f'),len:d(tail,P[3]),w:d(P[0],P[6]),head:d(P[2],P[4])}})}"""
 # feliratok: tényleges képpontméret és egymásra csúszás; a lap hossza és szélessége
 LAYOUT = """()=>{const b=document.querySelector('.eu-over'),k=b.getBoundingClientRect().width/b.viewBox.baseVal.width,l=[...document.querySelectorAll('.eu-lab')],r=l.map(e=>e.getBBox());let hit=[];
   for(let i=0;i<r.length;i++)for(let j=0;j<i;j++)if(r[i].x+1<r[j].x+r[j].width&&r[j].x+1<r[i].x+r[i].width&&r[i].y+r[i].height*.3<r[j].y+r[j].height*.75&&r[j].y+r[j].height*.3<r[i].y+r[i].height*.75)hit.push(l[i].textContent+'/'+l[j].textContent);
@@ -132,8 +137,20 @@ def layers(c):
     page = c.page()
     m, press = page.evaluate(MODEL), lambda l: page.click('#euSeg [data-layer="%s"]' % l)
     fill = lambda z: page.evaluate("z=>getComputedStyle(document.querySelector('[data-z='+z+']')).fill", z)
-    c.ok(page.get_attribute('#euSeg [data-layer="gen"]', "aria-pressed") == "true", "a térkép a termelés rétegével nyílik")
+    c.ok(page.get_attribute('#euSeg [data-layer="flow"]', "aria-pressed") == "true", "a térkép az áramlás rétegével nyílik (E40)")
+    big = page.evaluate("()=>{const r=document.querySelector('#euMap').getBoundingClientRect();return [r.width,document.documentElement.clientWidth,r.height/innerHeight,r.bottom]}")
+    c.ok(big[0] == big[1] and big[2] >= 0.8 and big[3] <= 900, "asztali gépen a térkép az ablak teljes szélességét és magasságának %d %%-át tölti ki" % (100 * big[2]))
+    over = page.evaluate("()=>{const q=['#euFind','#h-europa-most','#euNums','#euUnder','#euZoom','.eu-now .gf-cam'].map(s=>[s,document.querySelector(s).getBoundingClientRect()]),h=[];q.forEach((a,i)=>q.slice(0,i).forEach(b=>{if(a[1].left<b[1].right&&b[1].left<a[1].right&&a[1].top<b[1].bottom&&b[1].top<a[1].bottom)h.push(a[0]+'/'+b[0])}));return h}")
+    c.ok(not over, "a térképre tett dobozok nem takarják egymást %s" % over)
+    rgb = lambda z: [int(x) for x in re.findall(r"\d+", fill(z))[:3]]; page.wait_for_timeout(500)
+    known = {z: v for z, v in m["net"].items() if v is not None and abs(v) >= 300}
+    c.ok(len(known) >= 3 and all((rgb(z)[0] > rgb(z)[2]) == (v > 0) for z, v in known.items()), "az ország színe a mért egyenleg: kék a kivitel, vörös a behozatal %s" % {z: round(v) for z, v in known.items()})
+    a = page.evaluate(ARROWS); flow = dict(zip(m["fl"], m["fl"])); a.sort(key=lambda x: x["w"])
+    c.ok(len(a) == len(flow) and min(x["len"] for x in a) >= 30 and a[0]["w"] >= 3.2 and all(x["head"] >= x["w"] + 5 for x in a) and a[-1]["w"] > 1.4 * a[0]["w"],
+         "a nyilak jól láthatók: legalább %.0f px hosszúak, a szár %.1f–%.1f px, a hegy szélesebb nála" % (min(x["len"] for x in a), a[0]["w"], a[-1]["w"]))
+    press("gen"); page.wait_for_timeout(500)
     c.ok(number(page.locator('.eu-lab[data-c="HU"]').text_content()) == round(m["hu"]), "Magyarország felirata a nap- és szélarány")
+    small = page.evaluate(ARROWS); c.ok(len(small) >= 5 and small[0]["w"] < a[-1]["w"] and "nyilak" in page.inner_text("#euUnder"), "a többi rétegen is látszanak a nyilak, vékonyabban (%d)" % len(small))
     green = fill("HU")
     press("price"); page.wait_for_timeout(500)
     c.ok(fill("HU") != green and "€/MWh" in page.inner_text(".eu-key") and page.locator(".eu-z.none").count() == 50 - m["price"], "árréteg: más színskála, a hiányzó ár sávozott (%d zóna)" % (50 - m["price"]))
@@ -174,6 +191,9 @@ def controls(c):
     c.ok(out() == m["last"], "a lejátszás az utolsó órán magától megáll (%s)" % out())
     # keresés: ékezet nélkül, a név elejére is
     page.fill("#euQ", "magyar"); page.press("#euQ", "Enter")
+    if m["net"]["HU"] is not None:
+        c.ok(number(page.inner_text(".eu-tip .v")) == round(abs(m["net"]["HU"])) and ("import" if m["net"]["HU"] >= 0 else "export") in page.inner_text(".eu-tip .v"), "az áramlásrétegen az ország kártyája a mért nettó importot vagy exportot írja ki")
+    page.click('#euSeg [data-layer="gen"]'); page.fill("#euQ", "magyar"); page.press("#euQ", "Enter")
     tip = page.inner_text(".eu-tip.pin")
     c.ok("Magyarország" in tip and number(page.inner_text(".eu-tip .v")) == round(m["hu"]) and page.locator("#euHi path").count() == 1, "a keresett ország kijelölve, az adatai olvashatók")
     link = page.get_attribute(".eu-tip a", "href")
@@ -202,9 +222,34 @@ def controls(c):
     page.context.close()
 
 
+def zoom(c):
+    """Nagyítás gombbal, görgővel, dupla kattintással; húzás; vissza az egész térképre. A görgő önmagában az oldalt görgeti."""
+    page = c.page(); vb = lambda: [float(x) for x in page.get_attribute(".eu-base", "viewBox").split()]; whole = vb()
+    n = page.locator(".eu-lab.f").count(); page.click('#euZoom [data-zoom="in"]'); one = vb(); page.click('#euZoom [data-zoom="in"]'); two = vb()
+    c.ok(whole[2] > one[2] > two[2] and one[0] >= whole[0] and page.get_attribute(".eu-over", "viewBox") == page.get_attribute(".eu-base", "viewBox"), "a gomb nagyít, a két réteg együtt mozog")
+    c.ok(page.locator(".eu-lab.f").count() > 0 and abs(page.evaluate(ARROWS)[0]["w"] - thick(page)) < 0.2, "nagyítva a nyilak vastagsága képpontban nem változik (%d, majd %d felirat)" % (n, page.locator(".eu-lab.f").count()))
+    page.mouse.move(700, 400); page.mouse.down(); page.mouse.move(560, 340, steps=5); page.mouse.up(); drag = vb()
+    c.ok(drag[0] > two[0] and drag[1] > two[1] and drag[2] == two[2] and page.locator(".eu-tip.pin").count() == 0, "nagyítva húzható, és a húzás nem számít kattintásnak")
+    page.wait_for_timeout(300); y = page.evaluate("scrollY"); page.mouse.wheel(0, 200); page.wait_for_timeout(300)
+    c.ok(vb() == drag and page.evaluate("scrollY") > y, "a görgő az oldalt görgeti, nem a térképet"); page.evaluate("scrollTo(0,0)")
+    page.keyboard.down("Control"); page.mouse.move(700, 400); page.mouse.wheel(0, -100); page.keyboard.up("Control"); page.wait_for_timeout(200)
+    c.ok(vb()[2] < drag[2], "Ctrl + görgő nagyít")
+    page.focus('#euZoom [data-zoom="in"]'); at = vb(); page.keyboard.press("ArrowLeft"); c.ok(vb()[0] < at[0], "a gombokról a nyílbillentyűk is léptetik")
+    page.click('#euZoom [data-zoom="all"]'); c.ok(vb() == whole and page.locator('#euZoom [data-zoom="out"]').is_disabled(), "az Egész Európa gomb visszaáll")
+    page.mouse.dblclick(620, 480); c.ok(vb()[2] < whole[2], "dupla kattintásra is nagyít"); page.fill("#euQ", "Ausztria"); page.press("#euQ", "Enter"); c.ok(vb() == whole and "Ausztria" in page.inner_text(".eu-tip.pin"), "keresésre az egész térkép és a kijelölt ország látszik")
+    page.set_viewport_size({"width": 1100, "height": 800}); page.wait_for_timeout(300); c.ok(page.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0 and vb() != whole, "átméretezéskor a kivágás követi az ablakot, túlcsordulás nélkül")
+    page.set_viewport_size({"width": 390, "height": 844}); page.wait_for_timeout(300); c.ok(not page.locator("#euZoom").is_visible() and vb() == [206, 92, 556, 572], "telefonon a teljes térkép látszik, nagyítógombok nélkül")
+    page.context.close()
+
+
+def thick(page):
+    """Az első nyíl várt szárvastagsága a hozzá tartozó mért teljesítményből."""
+    return page.evaluate("async()=>{const f=document.querySelector('#euFl [data-f]').getAttribute('data-f').split('>'),g=x=>fetch(GF.at(x)).then(r=>r.json()),m=GFEuropa.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g)));return GFEuropa.thick(GFEuropa.flows(m,m.now).find(x=>x.from===f[0]&&x.to===f[1]).mw)}")
+
+
 def gaps(c):
     page = c.page(reduced_motion="reduce")
-    c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-dt')).display") == "none" and "mozgó pontok" not in page.inner_text("#euUnder"), "csökkentett mozgásnál nincs mozgó pont, és a szöveg sem ígér")
+    c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-dt')).display") == "none" and "mozgó" not in page.inner_text("#euUnder"), "csökkentett mozgásnál nincs mozgó pont, és a szöveg sem ígér")
     page.locator("#euScene").scroll_into_view_if_needed(); page.wait_for_selector("#euScene[data-ready] canvas", timeout=10000)
     c.ok(not moves(page) and not page.locator("#euScene .sc-play").is_visible(), "csökkentett mozgásnál a jelenet állókép, lejátszógomb nélkül")
     page.context.close()
@@ -248,7 +293,7 @@ def run(fn):
 
 
 with ThreadPoolExecutor(4) as pool:
-    results = [r for out in pool.map(run, (views, layers, controls, gaps)) for r in out]
+    results = [r for out in pool.map(run, (views, layers, controls, zoom, gaps)) for r in out]
 server.shutdown()
 for good, what in results:
     print(("  ok   " if good else "  HIBA ") + what)
