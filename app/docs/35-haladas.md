@@ -64,6 +64,18 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28p Úszó naperőmű és agrár-napelem | kész, a gyűjtőágban | PRLINK28P |
 | E28q Hálózatkövető és hálózatképző inverter | kész, a gyűjtőágban | PRLINK28Q |
 | E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | PRLINK31 |
+| E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | [131](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/131) |
+| E28l Hőtároló kőtorony | kész, a gyűjtőágban | [130](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/130) |
+| E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
+| E28j Folyékonylevegős tároló | kész, a gyűjtőágban | [128](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/128) |
+| E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | [127](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/127) |
+| E28h Fázistoló transzformátor | kész, a gyűjtőágban | [126](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/126) |
+| E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | [125](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/125) |
+| E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
+| E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
+| E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
+| E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
+| E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
 
@@ -856,3 +868,7 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - **Leírások:** `AGENTS.md`, a két `README.md`, a régi haladási fájlok és a 33-as leírás 6.7 pontja a mostani állapotot írja le. Az `AGENTS.md`-ben teendőlista van új technológia felvételéhez.
 - **Három új teszt:** `test_abrafelirat_browser.py` (minden oldal feliratai), `test_gfchart_browser.py` (közös diagramok), `test_haladas.py` (e napló rendje).
 - **Nyitva:** a `gfblock.js` és a `gfiso-ccgt-flow.js` fájlt már egyik oldal sem használja; törlésük a tulajdonosra vár.
+**Közös hiba és javítás (minden vezetett rajzra):** a lapátok forgás közben élükre fordulnak, vagyis a nagyításuk átmegy a nullán. Állandó vonalvastagsággal
+(`vector-effect: non-scaling-stroke`) a böngésző ilyenkor végtelen nagy területtel számol. Az SMR rajzán a hatodik lapát épp élén állva indult, ezért az első kattintás
+10–30 másodpercre megakadt. A forgó elemek vonala most a kamerához igazított, rendes vastagságot kap; ugyanaz a kattintás 0,0 másodperc. A `browser_gftour.py` minden
+rajznál ellenőrzi, hogy forgó elemen ne maradjon ilyen vonal.

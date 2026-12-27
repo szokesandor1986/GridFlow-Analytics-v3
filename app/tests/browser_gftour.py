@@ -49,6 +49,12 @@ def no_overflow(page, what):
 FLOW_CLS = {"hvdc": ".el", "fly": ".f-sp", "heat": ".q-ar", "flow": ".vf-run", "smr": ".sm-run", "ccs": ".cc-run", "dual": ".du-ray", "inv": ".iv-lk"}   # ahol nem levegő- vagy gőzáram mozog: a kábelnél az áram útja, a lendkeréknél a forgó tömeg, a többinél a saját közege
 
 
+def no_frozen_stroke(page, tech):
+    """Ami forgás közben élére fordul (a nagyítás átmegy a nullán), állandó vonalvastagsággal 10–30 másodpercre megakasztja a böngészőt."""
+    bad = page.evaluate("() => [...document.querySelectorAll('.tr-svg :is(.bs,.bsx), .tr-svg :is(.bs,.bsx) *')].filter(e => getComputedStyle(e).vectorEffect !== 'none').map(e => e.getAttribute('class'))")
+    assert not bad, (tech, "állandó vonalvastagság forgó elemen", sorted(set(map(str, bad))))
+
+
 def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     """Minden jelenetre közös ellenőrzés (a szélerőműnek van külön, kivitelváltós vizsgálata)."""
     Tech(eng).select_option(tech)
@@ -59,6 +65,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
     assert 6 <= n <= 10, (tech, n)
     refs = page.evaluate("""() => { const out = new Set(); document.querySelectorAll('.tr-svg .w, .tr-svg .bw, .tr-svg .ground').forEach(e => { const m = /url\\(["']?#([^"')]+)/.exec(getComputedStyle(e).fill); if (m) out.add(m[1]); }); return [...out].map(id => [id, !!document.getElementById(id)]); }""")
     assert refs and all(ok for _, ok in refs), (tech, "hiányzó színátmenet", refs)
+    no_frozen_stroke(page, tech)
     titles, boxes = [], set()
     for i in range(n):
         tr.locator(".tr-dot").nth(i).click()
@@ -178,6 +185,7 @@ def verify(browser, base, width, theme, motion, output):
     tr.wait_for()
     assert tr.locator(".tr-dot").count() == 8
     assert tr.locator("svg.tr-svg [data-p]").count() >= 10
+    no_frozen_stroke(page, "wind")
     # a CSS színátmeneteire (fill: url(#trG…)) mutató hivatkozások mind léteznek: a hiányzó hivatkozás átlátszó alakzatot adna
     refs = page.evaluate("""() => { const out = new Set(); document.querySelectorAll('.tr-svg .w, .tr-svg .bw, .tr-svg .ground, .tr-svg .disc').forEach(e => { const m = /url\\(["']?#([^"')]+)/.exec(getComputedStyle(e).fill); if (m) out.add(m[1]); }); return [...out].map(id => [id, !!document.getElementById(id)]); }""")
     assert refs and all(ok for _, ok in refs), ("hiányzó színátmenet", refs)
