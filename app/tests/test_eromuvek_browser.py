@@ -131,6 +131,7 @@ def mapping(browser, base):
     p.locator('#emZoom [data-z="in"]').click(); p.locator('#emZoom [data-z="in"]').click(); p.wait_for_timeout(500); ok(z() > 3, "a + gomb nagyít, gyors egymásutánban is (%.2f)" % z())
     p.locator("#emMap .pm").focus(); p.keyboard.press("0"); p.wait_for_function("GFEromuvek.map.zoom() < 1.01"); x0 = p.evaluate("GFEromuvek.map.view().x"); p.keyboard.press("+"); p.wait_for_timeout(400); p.keyboard.press("ArrowLeft"); p.wait_for_timeout(400); z2 = z(); x2 = p.evaluate("GFEromuvek.map.view().x"); p.keyboard.press("0"); p.wait_for_function("GFEromuvek.map.zoom() < 1.01"); ok(z2 > 1.3 and x2 < x0, "billentyűzettel nagyítható, mozgatható, a 0 visszaállít")
     # buborék és kattintás egy ismert erőművön
+    p.locator("#emQ").fill("Turai geo"); p.wait_for_timeout(200); one = p.evaluate("(()=>{const m=GFEromuvek.map;return [m.shown().length,m.point(m.shown()[0])[2]]})()"); ok(one[0] == 1 and one[1] >= 5, "ha csak pár erőmű látszik, a legkisebb pontja is jól látható: %s" % one)
     p.locator("#emQ").fill("Gravelines"); p.wait_for_timeout(200); q = p.evaluate("(()=>{const m=GFEromuvek.map;return m.point(m.shown()[0])})()"); b = box.bounding_box()
     p.mouse.move(b["x"] + q[0], b["y"] + q[1]); p.wait_for_selector(".eu-tip:visible"); ok("Gravelines" in p.locator(".eu-tip:visible").inner_text(), "az egérre a név és a teljesítmény jelenik meg")
     p.mouse.click(b["x"] + q[0], b["y"] + q[1]); ok("Gravelines" in p.locator(".em-side h3").inner_text(), "kattintásra a részletek nyílnak meg")
@@ -212,7 +213,7 @@ def tech_page(browser, base):
         ok(p.locator("#tcPro li").count() == 3 == p.locator("#tcCon li").count(), x + ": előnyök és korlátok")
         ok(p.locator("#hol").is_visible() == (x != "sub") and p.locator("#termeles").is_visible() == (x != "sub"), x + ": térkép és termelés csak erőműnél és tárolónál")
         if x != "sub":
-            p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); one = x in ("caes", "tidal"); ok(p.locator("#tcTop li").count() == (1 if one else 7 if x in ("reactors", "wte") else 10) and ("MW" if one or x == "wte" else "TWh" if x == "chp" else "GW") in p.locator("#tcCount").inner_text(), x + (": az egyetlen ilyen erőmű" if one else ": mind a hét ilyen erőmű" if x in ("reactors", "wte") else ": a tíz legnagyobb"))
+            p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); one, few = x in ("caes", "tidal"), {"reactors": 7, "wte": 7, "geo": 2}.get(x); ok(p.locator("#tcTop li").count() == (1 if one else few or 10) and ("MW" if one or x in ("wte", "geo") else "TWh" if x == "chp" else "GW") in p.locator("#tcCount").inner_text(), x + (": az egyetlen ilyen erőmű" if one else ": mind a %d ilyen erőmű" % few if few else ": a tíz legnagyobb"))
             if x == "offshore":   # az állapot szó szerint a listáé: ami még épül vagy indul, arra nem írjuk, hogy „nem üzemel”
                 rows = p.locator("#tcTop").inner_text(); ok("üzembe helyezés alatt" in rows and "nem üzemel" not in rows, "tengeri szél: az induló szélpark állapota pontos")
         ok(p.locator("#napkoveto").is_visible() == (x == "solar"), x + ": a napkövető rész csak a naperőműnél látszik")
@@ -240,7 +241,7 @@ def tech_page(browser, base):
             ok("286 TWh" in p.locator("#tcCount").inner_text().replace("\u00a0", " ") and p.locator("#tcTop li").first.inner_text().startswith("Németország") and "gázmotor" in p.locator("#tcSee").inner_text(), x + ": uniós összeg, Németország az első, bontás gépfajtánként")
             p.locator('#tcTop [data-id="chp-PL"]').click(); ok("Lengyelország" in p.locator("#tcSel").inner_text() and "TWh hő" in p.locator("#tcSel").inner_text().replace("\u00a0", " ") and "gőzelvételes" in p.locator("#tcSel").inner_text(), x + ": a kiválasztott ország adatai olvashatók")
             ok("nrg_chp_cpfe" in p.locator("#tcSrc").text_content() and "CC BY 4.0" in p.locator("#tcSrc").text_content(), x + ": az Eurostat a forráslistában")
-        if x in ("battery", "caes", "csp", "chp", "ocgt"):
+        if x in ("battery", "caes", "csp", "chp", "ocgt", "tidal", "geo"):
             ok("nincs adat" in p.locator("#tcNow").inner_text() and p.locator(".tc-bars").count() == 0, x + ": a hiányzó adat ki van írva, nem nulla")
         elif x == "phs":
             p.wait_for_selector("#tcNow .tz-two li"); ok(p.locator("#tcNow .tz-two li").count() == 12 and p.locator("#tcWhen .gq-measured").count() == 1 and "Nagy-Britannia" in p.locator("#tcNow").inner_text(), x + ": országonként a termelés és a szivattyúzás külön")
