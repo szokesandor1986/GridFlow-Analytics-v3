@@ -64,6 +64,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28p Úszó naperőmű és agrár-napelem | kész, a gyűjtőágban | PRLINK28P |
 | E28q Hálózatkövető és hálózatképző inverter | kész, a gyűjtőágban | PRLINK28Q |
 | E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | PRLINK31 |
+| E28q Hálózatkövető és hálózatképző inverter | kész, a gyűjtőágban | [135](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/135) |
+| E28p Úszó naperőmű és agrár-napelem | kész, a gyűjtőágban | [134](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/134) |
 | E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | [131](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/131) |
 | E28l Hőtároló kőtorony | kész, a gyűjtőágban | [130](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/130) |
 | E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
