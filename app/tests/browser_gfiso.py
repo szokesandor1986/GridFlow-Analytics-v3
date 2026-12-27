@@ -181,12 +181,12 @@ def verify_parameters(browser, base, width, theme, motion, output):
             eng.locator('[data-set="hard"]').click()
             assert name()==first
         elif tech in ("tidal","geo","bio","h2"):
-            # árapály-, geotermikus és biomassza-erőmű: egy változat, csúszka és üzemmód nélkül; a forgó rész és mind a nyolc elem látszik
+            # egyetlen változat, csúszka és üzemmód nélkül; a forgó rész és a rajz minden eleme látszik
             assert slider.count()==0
             assert eng.locator('[data-set]').count()==0 and eng.locator('[data-mode]').count()==0
             assert panel.locator("svg .gfiso-rotor").count()>0
-            names=[panel.locator(f'[data-iso-part="{i}"]').first.get_attribute("aria-label") for i in range(1,9)]
-            assert len(set(names))==8 and all(names), names
+            count=next(v[2] for v in VIEWS if v[0]==tech); names=[panel.locator(f'[data-iso-part="{i}"]').first.get_attribute("aria-label") for i in range(1,count+1)]
+            assert len(set(names))==count and all(names), names
         elif tech=="wte":
             # hulladékhasznosító mű: egy változat, csúszka és üzemmód nélkül; a tűz és mind a nyolc elem látszik
             assert slider.count()==0
