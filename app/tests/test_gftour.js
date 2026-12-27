@@ -7,7 +7,7 @@ const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, I
 ctx.GF = { esc: s => String(s), nf: x => String(x),
   numberFormatter: o => ({ format: v => new Intl.NumberFormat(ctx.GFI18n && ctx.GFI18n.language === "en" ? "en-GB" : "hu-HU", o).format(v) }) };
 vm.createContext(ctx);
-["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-offshore.js", "assets/gftour-hvdc.js", "assets/gftour-csp.js", "assets/gftour-coal.js", "assets/gftour-wte.js", "assets/gftour-tidal.js", "assets/gftour-geo.js", "assets/gftour-ocgt.js", "assets/gftour-chp.js", "assets/gftour-solartrack.js", "assets/gftour-hydro.js", "assets/gftour-hydrores.js", "assets/gftour-phs.js", "assets/gftour-caes.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-reactors.js", "assets/gftour-solar.js", "assets/gftour-substation.js", "assets/gftour-battery.js", "assets/gftour-inertia.js", "assets/gfinertia.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
+["assets/gfplants.js", "assets/gfmap-hu.js", "assets/gfmap.js", "assets/gfplants3.js", "assets/gftour.js", "assets/gftour-offshore.js", "assets/gftour-hvdc.js", "assets/gftour-csp.js", "assets/gftour-coal.js", "assets/gftour-wte.js", "assets/gftour-bio.js", "assets/gftour-tidal.js", "assets/gftour-geo.js", "assets/gftour-ocgt.js", "assets/gftour-chp.js", "assets/gftour-solartrack.js", "assets/gftour-hydro.js", "assets/gftour-hydrores.js", "assets/gftour-phs.js", "assets/gftour-caes.js", "assets/gftour-ccgt.js", "assets/gftour-nuclear.js", "assets/gftour-reactors.js", "assets/gftour-solar.js", "assets/gftour-substation.js", "assets/gftour-battery.js", "assets/gftour-inertia.js", "assets/gfinertia.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f }));
 const T = ctx.GFTour, P3 = ctx.GFPlants3;
 let n = 0, fail = 0;
 function ok(c, m) { n++; if (!c) { fail++; console.log("  HIBA " + m); } }
@@ -63,7 +63,7 @@ for (const id of Object.keys(SC)) {
     ok(S.every(st => !st.inset || (sc.insets || []).some(o => o.id === st.inset)), `${tag}: az inset-hivatkozások léteznek`);
     ok(S.every(st => !/NaN|undefined|Infinity/.test(st.title + st.text + st.calc)), `${tag}: nincs NaN / undefined a szövegben`);
     ok(new Set(S.map(st => st.title)).size === S.length, `${tag}: minden lépés címe egyedi`);
-    if (lang === "en") ok(![svg, sc.aria(), sc.src(), ...S.flatMap(st => [st.title, st.kick, text(st.text), text(st.calc)]), ...(sc.insets || []).map(o => text(o.html({ v })))].some(t => ACC.test(t)), `${tag}: angolul nincs magyar ékezetes betű`);
+    if (lang === "en") ok(![svg, sc.aria(), sc.src(), ...S.flatMap(st => [st.title, st.kick, text(st.text), text(st.calc)]), ...(sc.insets || []).map(o => text(o.html({ v })))].some(t => ACC.test(String(t).replace(/Pécs/g, ""))), `${tag}: angolul nincs magyar ékezetes betű`);
   }
   ctx.GFI18n = { language: "hu" };
   const h = SC[id].steps({ v: SC[id].param.def, variant: sc.variants ? sc.variants[0].id : "" }), e = (ctx.GFI18n = { language: "en" }, SC[id].steps({ v: SC[id].param.def, variant: sc.variants ? sc.variants[0].id : "" }));

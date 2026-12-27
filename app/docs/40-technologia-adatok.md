@@ -21,6 +21,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | UB | német szövetségi környezetvédelmi hivatal (UBA), szén-dioxid-tényezők, 2024. december | hivatali tényező, a hatásfokkal osztva számolt érték | lásd az E21 szakaszt |
 | TI | EDF, Tethys (Pacific Northwest National Laboratory) | a La Rance közölt adatai | lásd az E28b szakaszt |
 | GT, GE | A turai bővítés környezetvédelmi iratai, Enel Green Power; EGEC | közölt magyar, olasz és európai adatok | lásd az E28c szakaszt |
+| BP, BU | Veolia, Pannonpower, Sumitomo SHI FW; Eurostat `nrg_bal_peh` | közölt magyar, lengyel és uniós adatok | lásd az E28d szakaszt |
 | WE, WK, WL, WB | CEWEP, KU Leuven, 2010/75/EU irányelv, a budapesti mű éves jelentései | közölt európai és magyar adatok | lásd az E28a szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
 
@@ -48,6 +49,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Hulladékhasznosító mű | 101 millió tonna évente | WE: 499 európai mű 2023-ban |
 | | 22–28 % nettó villamos hatásfok | WK: a hulladéktüzelésű művek sávja; az amszterdami mű 30 % fölött van |
 | | 850 °C, 2 másodpercig | WL: a 2010/75/EU irányelv 50. cikke; 1 %-nál több halogén esetén 1100 °C |
+| Biomassza-erőmű és biogáz | 49,9–205 MW | BP: a pécsi faaprítékos blokk villamos teljesítménye és a lengyel Połaniec új blokkjának nettó teljesítménye |
+| | 28–37 % villamos hatásfok | számolt: Pécs 49,9 MW / 175 MW = 28,5 % (40 % nedvességgel, lásd lent); BP: Połaniec 36,5 % nettó |
+| | 4,6 % | BU: (81,1 + 51,2) / 2873,9 TWh, Európai Unió, 2025, bruttó termelés |
 | Kapcsolt termelés | 286 TWh | CH: hővel együtt termelt villamos energia az Európai Unióban, 286 077 GWh |
 | | 10,1 % | CH: 286 077 / 2 828 799 GWh teljes bruttó termelés |
 | | 2,3 MWh hő minden MWh villamos energiához | CH: 2 366 572 TJ hő = 657 381 GWh; 657 381 / 286 077 = 2,30 |
@@ -97,7 +101,7 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 - Magyar gázerőmű csak akkor „kombinált ciklusú”, ha a neve vagy a felsorolt gépei ezt igazolják. Ez ma Gönyű, Csepel és Kispest; a többi „egyéb gáztüzelésű”.
 - A nyílt ciklusú gázturbinát a típuskód nem jelöli, ezért ott név szerinti lista van (`GFTech` `ids`), erőművenként forrással; lásd az E21a szakaszt.
 - A reaktor típusát sem jelöli a lista: az EPR-, forralóvizes és CANDU-erőművek név szerint vannak felvéve, erőművenként a blokkok leírásával (`kinds`); lásd az E23 szakaszt. A többi atomerőmű a nyomottvizes lapra vezet.
-- Rajz nélküli típusok (olaj, biomassza és más): a térképen és a szűrőben megvannak, a katalógus kimondja, hogy rajzuk még nincs.
+- Rajz nélküli típusok (olaj és más): a térképen és a szűrőben megvannak, a katalógus kimondja, hogy rajzuk még nincs.
 
 ## Mennyit termel most
 
@@ -463,6 +467,44 @@ A számítás az `assets/gftour-geo.js` `GFTour.geoPhysics` függvényében van,
 **Hol van Európában?** A `plants-eu.json` egyetlen tétele (`it-valle-secolo-geothermal`) és a magyar lista turai erőműve. A 100 MW-os alsó határ miatt a térkép nem teljes; a lap ezt kiírja.
 
 **Mennyit termel most?** Külön nincs adat: a gyűjtés az ENTSO-E „Geothermal” típusát az „egyéb” csoportba teszi. Hiányzó adat, nem nulla.
+
+## Biomassza-erőmű és biogáz (E28d)
+
+A számítás az `assets/gftour-bio.js` `GFTour.bioPhysics` függvényében van, az ellenőrzése a `tests/test_gfbio_tour.js`-ben. A csúszka a faapríték nedvessége.
+
+**Honnan olvastuk.** Az Eurostat-számokat a hivatalos felületről töltöttük le. A többi forrást a munkagép hálózata nem engedte megnyitni, azokból a keresőben látható kivonatot használtuk (2026. december 27.).
+
+| Adat | Érték | Eredet |
+|---|---|---|
+| Pécs, faaprítékos blokk | 49,9 MW, fluidágyas kazán, évente kb. 330 GWh és 700 TJ hő | [Veolia](https://www.veolia.hu/en/pecs-power-plant) |
+| Pécs, évi fafelhasználás | kb. 400 000 t | [Pécsi STOP](https://pecsistop.hu/regio/kornyezetbaratabb-tuzelanyaggal-ftik-a-pecsi-ermvel/502441) |
+| Pécs, szalmatüzelésű blokk | 35 MW villamos, 72 MW hő, kb. 180 000 t/év, 2013 óta | Veolia; [Nyugat-magyarországi Egyetem](https://nyugegy.hu/4-1-231027-Pecsi%20Eromu.htm) |
+| Távhő | több mint 31 000 lakás és 450 közintézmény | [Világgazdaság, 2013](https://www.vg.hu/vilaggazdasag/2013/12/pecs-lett-az-elso-teljesen-zold-tavhovel-futott-varos) |
+| Połaniec | 205 MW nettó, 36,5 %; 80 % faapríték, 20 % mezőgazdasági maradék | [Sumitomo SHI FW](https://www.shi-fw.com/insights/projects/polaniec-power-station) |
+| A homokágy hőmérséklete | 800–950 °C | [ASME](https://www.asme.org/topics-resources/content/fluidized-bed-combustors-for-biomass-boilers) |
+| Fűtőérték a nedvességgel | H = H₀ · (1 − w) − 2,443 · w | [Åbo Akademi](https://blogs2.abo.fi/wp-content/uploads/sites/264/2025/04/Infosheet3_part1_Secure-Bio-Supply-eng.pdf) |
+| Szén-dioxid egy GJ hőre | lignit 101, kőszén 94,6, földgáz 56,1 kg | IPCC 2006, a [2018/2066 rendelet](https://legislation.gov.uk/eur/2018/2066/annex/VI/2020-12-31/data.xht) VI. mellékletében |
+| Biogáz | egy tehén évente 20 m³ trágyájából 500 m³ biogáz; 1 m³-ben 5,0–7,5 kWh | [FNR](https://biogas.fnr.de/daten-und-fakten/faustzahlen) |
+| Szarvas | 4,17 MW, évente 135 000 t alapanyag és 26 GWh | [az üzem oldala](https://biogazszarvas.hu/) |
+| Európai Unió, 2025 | szilárd biomassza 81,1 TWh, biogáz 51,2 TWh, összesen 2873,9 TWh | Eurostat `nrg_bal_peh`, 2026. december 17-i frissítés |
+| Magyarország, 2025 | szilárd biomassza 1,95 TWh, biogáz 0,33 TWh, összesen 39,8 TWh | ugyanott |
+
+**Feltevések.** A pécsi apríték átlagos nedvessége 40 %. Száraz fa: 19 MJ/kg, a tömegének fele szén. Légfelesleg 25 %, a füstgáz 150 °C-os a kéményben. Egy kamion 24 tonnát hoz. A gázmotor hatásfoka 40 %, egy köbméter biogáz 6 kWh.
+
+**Levezetés.**
+- Óraszám: 330 GWh / 49,9 MW = 6613 óra. Fa óránként: 400 000 t / 6613 = 60,5 t.
+- 40 %-os nedvességnél egy kg fából 0,6 · 19 − 0,4 · 2,443 = 10,42 MJ lesz. A tűz: 60,5 / 3,6 · 10,42 = 175 MW, a hatásfok 49,9 / 175 = 28,5 %.
+- Füstgáz egy kg száraz fából: 5,96 kg levegő · 1,25 + 1 = 8,45 kg. A kéményen 135 °C-kal melegebben megy ki, mint a levegő, és vele megy a víz gőze is.
+- A gőznek jutó hőből mindig ugyanakkora rész (31 %) lesz villamos energia; ezt a pécsi számokból kaptuk, és minden nedvességnél ezzel számolunk.
+- A láng elvi hőmérséklete 40 %-nál 1560 °C, 72 % fölött 850 °C alatt van. Itt mondja a rajz, hogy a tűz kialszik. A valódi határ a kazántól függ; a gyártó [Valmet](https://www.valmet.com/energyproduction/bfb-boilers/) buborékoló fluidágyas kazánjaiban 15–65 % nedvességű tüzelő ég, ezért a mi határunk az elvi felső érték.
+- Szén-dioxid: 0,6 · 0,5 · 44 / 12 = 1,1 kg egy kg fából, 10,42 MJ-ra; ez 106 kg/GJ. Az IPCC alapértéke fára 112 kg/GJ.
+- Biogáz: 500 m³ · 6 kWh · 0,4 = 1200 kWh tehenenként évente.
+
+**Amit egyszerűsítettünk.** Távhő kivételekor kevesebb villamos energia készül; a rajz ezt nem számolja, mert a pécsi éves adat már a kettőt együtt tartalmazza. A szén-dioxid-ábra csak a kéményt mutatja: az erdő visszanövését és a szállítást nem. A lap kimondja, hogy a mérleg évtizedek alatt, új erdővel jön ki.
+
+**Hol van Európában?** A `plants-eu.json` 37 tétele és a hazai lista biomassza-erőművei. A 100 MW-os alsó határ miatt a térkép nem teljes; a lap ezt kiírja.
+
+**Mennyit termel most?** Az országok a biomasszát, a biogázt és a hulladékot egy csoportban közlik; a lap ezt kiírja.
 
 ## Hulladékhasznosító mű (E28a)
 

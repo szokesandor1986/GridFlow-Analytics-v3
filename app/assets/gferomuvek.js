@@ -138,14 +138,15 @@
     }
 
     // ================================================================ katalógus
-    let drawn = false;
+    let drawn = false, shelf = T.SHELVES[0].id;
     function catalogue() {
       if (!L) return;
-      $("emCat").innerHTML = T.TECHS.map((x) => { const v = T.ofTech(L, x), big = v.find((p) => !p.s); return '<a class="em-card" href="' + carry("technologia.html?t=" + x.id) + '" data-tech="' + x.id + '"><span class="pic" aria-hidden="true"></span><b>' + esc(two(x.t)) + "</b><span>" + (v.length ? N(v.length) + t(" erőmű, ", " plants, ") + power(T.sum(v)) + "</span><span>" + t("A legnagyobb: ", "Largest: ") + esc(big.n) + ", " + N(big.mw) + "\u00a0MW" : (x.links ? t("Nem termel: két hálózatot köt össze.", "It does not generate: it joins two grids.") : x.nations ? t("Országonként, éves adatokkal.", "By country, with annual data.") : t("Nem termel: átalakít és eloszt.", "It does not generate: it transforms and distributes."))) + "</span></a>"; }).join("");
+      $("emCat").innerHTML = T.TECHS.map((x) => { const v = T.ofTech(L, x), big = v.find((p) => !p.s); return '<a class="em-card" href="' + carry("technologia.html?t=" + x.id) + '" data-tech="' + x.id + '"' + (T.shelfOf(x.id).id === shelf ? "" : " hidden") + '><span class="pic" aria-hidden="true"></span><b>' + esc(two(x.t)) + "</b><span>" + (v.length ? N(v.length) + t(" erőmű, ", " plants, ") + power(T.sum(v)) + "</span><span>" + t("A legnagyobb: ", "Largest: ") + esc(big.n) + ", " + N(big.mw) + "\u00a0MW" : (x.links ? t("Nem termel: két hálózatot köt össze.", "It does not generate: it joins two grids.") : x.nations ? t("Országonként, éves adatokkal.", "By country, with annual data.") : t("Nem termel: átalakít és eloszt.", "It does not generate: it transforms and distributes."))) + "</span></a>"; }).join("");
       const rest = Object.keys(L.eu.types).filter((x) => !T.ofType(x)).map((x) => ({ x, v: T.pick(L, { t: x }) })).filter((r) => r.v.length).sort((a, b) => T.sum(b.v) - T.sum(a.v));
       $("emRest").innerHTML = "<p>" + t("Ezekhez még nincs animált rajz, a térképen már megtalálhatók:", "These have no animated drawing yet, but they are already on the map:") + '</p><div class="em-chips">' + rest.map((r) => '<button type="button" class="ex-chip" data-type="' + r.x + '">' + esc(two([L.eu.types[r.x].hu, L.eu.types[r.x].en])) + " <small>" + N(r.v.length) + '<span class="gw">, ' + power(T.sum(r.v)) + "</span></small></button>").join("") + "</div>";
       if (drawn) pictures();
     }
+    function shelves() { $("emPolc").setAttribute("aria-label", t("Technológiák csoportjai", "Groups of technologies")); $("emPolc").innerHTML = T.SHELVES.map((s) => '<button type="button" class="ex-chip" data-polc="' + s.id + '" aria-pressed="' + (s.id === shelf) + '">' + esc(two(s.t)) + " <small>" + s.has.length + "</small></button>").join(""); }
     function pictures() { drawn = true; T.TECHS.reduce((p, x) => p.then(() => drawing(x)).then((G) => { const pic = $("emCat").querySelector('[data-tech="' + x.id + '"] .pic'); if (pic && !pic.firstChild) pic.innerHTML = '<svg viewBox="' + (G.viewBox ? G.viewBox() : "0 0 610 365") + '" focusable="false">' + bare(G, false) + "</svg>"; return delay(30); }, () => {}), Promise.resolve()); }
 
     // ---- események
@@ -164,10 +165,11 @@
       if (e.target.closest(".em-back")) { select(null); frame(700); }
     });
     doc.addEventListener("keydown", (e) => { if (e.key === "Escape" && tour) stop(); });
+    $("emPolc").addEventListener("click", (e) => { const b = e.target.closest("[data-polc]"); if (!b) return; shelf = b.getAttribute("data-polc"); keep($("emPolc"), "data-polc", shelf, shelves); $("emCat").querySelectorAll("[data-tech]").forEach((a) => { a.hidden = T.shelfOf(a.getAttribute("data-tech")).id !== shelf; }); });
     $("emRest").addEventListener("click", (e) => { const b = e.target.closest("[data-type]"); if (!b) return; f.t = b.getAttribute("data-type"); f.g = T.groupOf(f.t)[0]; sel = null; map.select(null); apply(); $("eromuterkep").scrollIntoView({ behavior: still() ? "instant" : "smooth", block: "start" }); });
     const words = () => { const box = $("emZoom"); box.innerHTML = zoomBar(); map.label(t("Európa erőművei a térképen. A nyilakkal mozgatható, a + és a − billentyűvel nagyítható. Ugyanezek az erőművek a térkép melletti listában is szerepelnek.", "Power plants of Europe on the map. Move with the arrow keys, zoom with + and −. The same plants are listed next to the map.")); };
-    words(); wireZoom($("emZoom"), map); chips(); form();
-    doc.addEventListener("gf-language", () => { words(); chips(); form(); under(); if (tour) board(); else panel(); catalogue(); });
+    words(); wireZoom($("emZoom"), map); chips(); form(); shelves();
+    doc.addEventListener("gf-language", () => { words(); chips(); form(); under(); if (tour) board(); else panel(); shelves(); catalogue(); });
 
     plants().then((a) => {
       L = a; map.set(L); form(); apply(); catalogue(); $("emHost").setAttribute("data-ready", "1");

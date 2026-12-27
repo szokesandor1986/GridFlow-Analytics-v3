@@ -48,6 +48,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E27 A6–A8 elemzés | kész, a gyűjtőágban; az A5 és az L6 a 2. döntésre vár | [#116](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/116) |
 | E28a Hulladékhasznosító mű | kész, a gyűjtőágban | [#117](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/117) |
 | E28b Árapály-erőmű | kész, a gyűjtőágban | PRLINK28B |
+| E28c Geotermikus erőmű | kész, a gyűjtőágban | PRLINK28C |
+| E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
 | E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
 | E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
@@ -704,3 +706,21 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - **Nyitott pont:** a turai hűtés pontos módját nem találtuk meg, ezért a rajzon csak „hűtő” áll.
 - A forrásokat csak keresési kivonatból tudtuk olvasni; ez a [40-es dokumentumban](40-technologia-adatok.md) is benne van.
 - Teszt: `tests/test_gfgeo_tour.js` (új, 262 ellenőrzés), a közös rajz-, animáció- és oldaltesztek bővítve.
+
+### E28d – Biomassza-erőmű és biogáz (2026-12-27)
+
+**Terv:**
+1. Források: a pécsi és a szarvasi üzem közölt adatai, a lengyel Połaniec, német biogáz-irányszámok, Eurostat 2025.
+2. A nedves fa fűtőértéke és hőmérlege tiszta függvénnyel, teszttel.
+3. Végigvezetett animáció, a csúszka a fa nedvessége; külön lépés a szén-dioxidról és a biogázról.
+4. Térhatású rajz fateleppel, homokágyas tűztérrel, távhővel és biogázüzemmel; technológiaoldal, katalógus.
+5. Képek 1440, 390, 320 px-en, dokumentáció, tesztlista.
+
+- **Kilenc lépés**, magyarul és angolul: fatelep, nedvesség, homokágy, turbina, távhő, szén-dioxid, biogáz, mire jó.
+- **A fő tanulság számmal:** a pécsi blokk teljes erővel óránként nagyjából 60 tonna fát éget, naponta kb. 60 kamionnyit. 55 %-os nedvességnél már 89 tonna kellene, és ennek több mint a fele víz.
+- **A szén-dioxidról nyíltan:** a kéményen egységnyi hőre a fa is annyit ad, mint a szén; a mérleg csak új erdővel, évtizedek alatt jön ki.
+- **Térkép:** 37 európai biomassza-erőmű és az összes hazai kapott rajzot; eddig a „még nincs animált rajz” listában voltak.
+- **Javítás menet közben:** a feliratok tesztje az árapály-erőmű sémarajzán túl kevés feliratot, a geotermikus rajzon nagy kijelzőn is elmozduló feliratokat talált; mindkettő a saját csomagjában javítva.
+- A legtöbb forrást csak keresési kivonatból tudtuk olvasni; ez a [40-es dokumentumban](40-technologia-adatok.md) is benne van.
+- Teszt: `tests/test_gfbio_tour.js` (új, 186 ellenőrzés), a közös rajz-, animáció- és oldaltesztek bővítve.
+- A sok új kártyától az Erőművek oldal hosszabb lett a hat képernyős határnál (6,1). A katalógus ezért négy polcra oszlik (nap, szél, víz; atom és hő; tárolás; hálózat), és egyszerre egy látszik: az oldal 5,2 képernyő. Teszt őrzi, hogy minden technológia pontosan egy polcon álljon.
