@@ -42,4 +42,5 @@ console.log("[térhatású rajz]");
 require("../assets/gfiso-core.js"); require("../assets/gfiso-motion.js"); require("../assets/gfiso-kit.js"); const G = require("../assets/gfiso-tidal.js");
 for (const anim of [false, true]) { const s = G.scene(anim); ok(!/NaN|undefined|null/.test(s) && [1, 2, 3, 4, 5, 6, 7, 8].every((i) => s.includes('data-iso-part="' + i + '"')), "mind a nyolc elem a rajzon, hibás szám nélkül"); ok(/data-iso-route/.test(s) === anim, "áramlás csak a mozgó nézetben"); }
 ok(G.parts.length === 8 && G.parts.every((p, i) => p[0] === String(i + 1) && p[1] !== p[2] && p[3].length > 40 && p[4].length > 40 && !/\d/.test(p[3] + p[4]) && !/\báram\b/i.test(p[3])), "nyolc elem, magyarul és angolul, kitalált szám nélkül");
+{ globalThis.GFI18n.language = "hu"; const c = (v) => T.scenes.tidal.steps({ v, i: 4 })[4].calc; ok(/gép áll/.test(c(0)) && /gép áll/.test(c(12.4)) && /MW/.test(c(4.5)) && !/áll:/.test(c(4.5)), "nulla teljesítménynél a szöveg kimondja, hogy a gép áll"); }
 console.log("Összesen: " + (n - bad) + " zöld, " + bad + " bukott"); process.exit(bad ? 1 : 0);
