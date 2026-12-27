@@ -128,10 +128,24 @@ main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost,#e
 .spa-now #nowMapBox>.network-modes{margin:0 0 12px}
 .map-side{min-width:0}
 .spa-now .dash-top+*{margin-top:12px}
-.spa-now #nowPDay .dt-pano{margin:12px 0 0;padding:10px 18px 14px;border-top:1px solid var(--panel-line);background:var(--panel)}
 #pNetOut>.hubjump{margin:0 0 14px}
 
 /* Egy hosszú modul fülekre osztva (gfspa.js, S.group): a rejtett panel a képernyőn kívül, de teljes szélességben marad, így az ábrák jó méretben készülnek el,
    a képernyőn kívüli animációk pedig állnak. A felolvasó és a billentyűzet nem látja. */
 .mod:has(>.mod-pane){position:relative}
 .mod>.mod-pane[hidden]{display:block;position:absolute;left:-200vw;top:0;width:100%;height:0;overflow:hidden;visibility:hidden}
+/* Magyarország oldal (E32): a fejléc mozgó rajzának helyét a forrás-sorok fölösleges tördelése és a nagy térközök adják; tartalom nem maradt el. */
+@media(min-width:1101px){
+  body[data-page="magyarorszag.html"] .spa-sec:has(>.pg-tabs){padding-top:24px;padding-bottom:0}body[data-page="magyarorszag.html"] .sec-data{margin-top:8px}
+  body[data-page="magyarorszag.html"] .sec-head{max-width:none}body[data-page="magyarorszag.html"] .sec-head .sec-sub{max-width:none;padding-right:60px}
+  body[data-page="magyarorszag.html"] .sec-data,body[data-page="magyarorszag.html"] .sec-data *{max-width:none}
+  body[data-page="magyarorszag.html"] #napigorbek{margin-bottom:0}
+  .dash-top .dt-pano{margin-top:4px}.dash-top .pano-svg{margin-top:-8px}.dash-top .pano-leg{padding-top:4px}.dash-top .pano-note{max-width:none;margin-bottom:8px}
+}
+/* Erőművek oldal (E32): a működő rajz az első fülön; a térközök szűkebbek, tartalom nem maradt el */
+@media(min-width:1101px){
+  body[data-page="eromuvek.html"] #eromuvek{padding-top:28px;padding-bottom:0}body[data-page="eromuvek.html"] #eromuvek .sec-data,body[data-page="eromuvek.html"] #eromuvek .sec-data *{max-width:none}
+  body[data-page="eromuvek.html"] #eromuvek .sec-data{margin-top:8px}body[data-page="eromuvek.html"] #pvRun p{max-width:none}
+}
+/* A működő erőmű rajza telefonon oldalra görgethető; a legkisebb felirata is legalább 11 képpont */
+@media(max-width:820px){.pl-svg{min-width:1100px}}

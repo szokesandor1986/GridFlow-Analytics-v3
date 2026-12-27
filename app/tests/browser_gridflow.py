@@ -276,17 +276,19 @@ def check(browser, url, width, theme):
     assert "15-min price" in loc("#nowNums > div:last-child dt small").inner_text()
     assert "Hourly average" in loc("#nowNums > div:last-child dt small").inner_text()
     if width == 1440:
-        # E11: a fejléc után a Figyelő doboz (jelzéskor is a helyén marad), közvetlenül utána a Rendszerkép jön, és az első képernyőn kezdődik; a térkép alatta, a fülek között az első.
+        # E11: a fejléc után a Figyelő doboz (jelzéskor is a helyén marad), közvetlenül utána a Rendszerkép jön; a térkép alatta, a fülek között az első.
         # A rendkívüli jelzés görgetés nélkül látszik (tulajdonosi döntés): ezt a lap tetején az egysoros jelzés adja.
         head, watch, rz = (loc(sel).bounding_box() for sel in ("header.dash-top", "#nowWatch", "#rzHost"))
         assert 0 <= watch["y"] - (head["y"] + head["height"]) < 60 and 0 <= rz["y"] - (watch["y"] + watch["height"]) < 60, (head, watch, rz)
-        assert rz["y"] < 800, rz
+        assert rz["y"] < 960, rz     # E32: a mozgó rajz visszakerült a fejlécbe, ezzel a régi oldal határa (10/K: 960 px) érvényes
         assert loc("#nowStrip").bounding_box()["y"] < 260 and loc("#nowStrip").get_attribute("data-state") == loc("#nowWatch").get_attribute("data-state")
         assert loc("#nowMap").bounding_box()["y"] > rz["y"] + rz["height"] - 1
-    # Az „Egy nap mozgásban” jelenet (#nowMotion), az animált panoráma és a forrásösszetétel a saját fülén van: rejtve nem látszik, megnyitva igen.
-    assert not loc("#nowMotion").is_visible() and not loc("#dtPano").is_visible()
+    # Az animált panoráma a fejlécben áll, ahogy a régi kezdőlapon (tulajdonosi kérés, E32).
+    assert loc("header.dash-top #dtPano svg").first.is_visible()
+    # Az „Egy nap mozgásban” jelenet (#nowMotion) és a forrásösszetétel a saját fülén van: rejtve nem látszik, megnyitva igen.
+    assert not loc("#nowMotion").is_visible()
     open_tab("nowTDay")
-    for part in ("#nowMotion canvas", "#nowPulse", "#dtPano svg"):
+    for part in ("#nowMotion canvas", "#nowPulse"):
         loc(part).first.wait_for(state="visible")
     settle()
     snapshot("#nowPDay", "day")
@@ -792,7 +794,7 @@ def check(browser, url, width, theme):
                 rotor = detailed.locator('[data-ccgt-rotor="shaft"]').first
                 expect(rotor).to_have_css("animation-play-state", "running")
                 before = rotor.evaluate("e=>getComputedStyle(e).transform")
-                p.wait_for_function("(old)=>getComputedStyle(document.querySelector('[data-ccgt-rotor=shaft]')).transform!==old", arg=before)
+                p.wait_for_function("([e,old])=>getComputedStyle(e).transform!==old", arg=[rotor.element_handle(), before])   # ugyanazt a forgórészt nézzük, nem az oldal tetején lévő álló rajzét
                 toggle.click()
                 expect(toggle).to_have_attribute("aria-pressed", "false")
                 expect(rotor).to_have_css("animation-play-state", "paused")

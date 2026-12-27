@@ -66,6 +66,9 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
 | E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | [136](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/136) |
+| E32 A magyar rendszer mozgó rajza újra látható | kész, a gyűjtőágban | [137](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/137) |
+| E33 Az erőművek mozgó rajzai elsőre láthatóan | kész, a gyűjtőágban | [138](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/138) |
+| E34 A szén-, gázturbina-, geotermikus és biomassza-rajz angolul | kész, a gyűjtőágban | [139](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/139) |
 
 ## Visszaállás
 
@@ -862,3 +865,32 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 rajznál ellenőrzi, hogy forgó elemen ne maradjon ilyen vonal.
 
 - Nyelvi teszt (`tests/lang_audit.py`): lassú gépen nem várta meg az egymásba ágyazott modulokat, ezért egyszer hibásan jelzett (az E28o ellenőrzésén). Most addig ismétli a betöltést, amíg új modul már nem jön.
+
+### E32 – A magyar rendszer mozgó rajza újra látható (2026-12-27)
+
+**Ok:** a tulajdonos jelezte, hogy a kezdőlapról eltűntek animációk, pedig a megállapodás szerint minden marad. Az élő panoráma (forgó szélkerekek, napelemek, gáz- és atomerőmű,
+távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle mögé került, a kezdőlapról pedig hiányzott.
+
+- **Kezdőlap:** új „Magyarország most” sáv a térkép alatt, ugyanazzal a rajzzal. A számai a már betöltött `engineer.json`-ból jönnek, új adatkérés nincs; a két modul csak a sáv közelében töltődik be.
+- **Magyarország oldal:** a panoráma visszakerült a fejlécbe, ahogy a régi kezdőlapon volt.
+- **Teszt:** a `test_fooldal_browser.py` és a `test_spa.py` ellenőrzi, hogy a rajz látszik és mozog. A `browser_gridflow.py`-ban a Rendszerkép kezdetének határa a rajzzal együtt érvényes régi érték (960 px) lett az E11-es 800 helyett. A `test_spa.py` korábbi elvárása (a panoráma ne legyen a fejlécben) a tulajdonos kérésére megfordult.
+- **Tanulság:** ami a régi oldalon elsőre látszott, azt fül mögé tenni csak külön jelzéssel szabad.
+
+### E33 – Az erőművek mozgó rajzai elsőre láthatóan (2026-12-27)
+
+**Ok:** a tulajdonos jelezte, hogy a villamos erőművek rajzai is kikerültek. Törölve nem voltak: az Erőművek oldalon a második, rejtett fülön, illetve a Technológia oldalon álltak. A régi kezdőlapon viszont kattintás nélkül látszottak.
+
+- **Kezdőlap:** új „Erőművek működés közben” sáv. Tíz erőműtípus végigvezetett, mozgó rajza közül lehet választani (atom, gáz, szél, nap, víz, szén, biomassza, geotermikus, akkumulátor, szivattyús tározó). A rajz a technológia oldalé (`gftour.js`), egyszerre egy látszik, és csak a kiválasztott töltődik be, akkor is csak a sáv közelében.
+- **Erőművek oldal:** a „Működés közben” lett az első fül, a paksi rajz kattintás nélkül látszik és mozog. A „Térkép és lista” a második; egy erőmű kiválasztásakor (térkép, keresés, `?p=`) magától ez nyílik ki. Az oldal hossza a 6 képernyős határon belül van.
+- **Piac oldal:** új „Egy nap mozgásban: Magyarország” szakasz, benne a mozgó napi ábra és az olcsó órák, fül nélkül. A Magyarország oldalon mindkettő megmaradt a saját fülén; ott a 8 képernyős határ miatt nem fér ki nyitva.
+- **Betöltés:** a rajzok szkriptjei nem kerültek a kezdőlap alapterhelésébe; a kezdőlap 1052 KB szkriptet tölt (a teljes kód 24 %-a), kevesebbet, mint az E32 után.
+- **Telefon:** a működő rajz 1100 képpont széles, oldalra görgethető, így a legkisebb felirata is 11 képpontos.
+- **Tesztek:** a `test_fooldal_browser.py` és a `test_spa.py` ellenőrzi, hogy ezek az ábrák kattintás nélkül látszanak és mozognak. A `browser_gridflow.py` egy lépése az oldal tetején lévő álló rajzot figyelte a működő helyett; ez javítva.
+
+### E34 – Négy erőművi rajz angolul (2026-12-27)
+
+**Ok:** az E33 ellenőrzésén derült ki, hogy az angol nézetben négy működő rajz (lignittüzelésű blokk, gázturbina, geotermikus, biomassza és biogáz) szövege magyar maradt. A hiány a régi oldalról jött: a szótár és a tesztje csak hat rajzot ismert.
+
+- **Szótár:** 488 új angol szöveg a `gfplant-en.js`-ben (feliratok, adatlapok, feltevések, képletek).
+- **Teszt:** a `test_gfplant_en.js` mind a tíz rajzot ellenőrzi, a rövidítéseket is.
+- **Javítás:** a geotermikus hőmérleg leírása zöld sávot írt, a rajzon a villamos rész borostyánsárga; a szöveg most a rajzot követi.

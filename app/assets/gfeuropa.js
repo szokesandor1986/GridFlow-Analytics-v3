@@ -617,6 +617,35 @@
         t("A másnapi ár átlaga az elmúlt 24 órában, €/MWh.", "Average day-ahead price over the past 24 hours, €/MWh."));
       tech();
     }
+    // a magyar rendszer mozgó rajza: a gépek a legutóbbi közölt óra termeléséhez igazodva járnak (gfpano.js); csak akkor töltődik, ha közel van a képernyőhöz
+    let panoNear = false;
+    function pano() {
+      const h = $("euPano"); if (!h || !panoNear || !st.ready) return;
+      if (!root.GFPano || !root.GFSystem) { if (!pano.asked) { pano.asked = true; Promise.all(["gfsystem.js", "gfpano.js"].map(script)).then(pano, () => {}); } return; }
+      const m = st.E ? root.GFSystem.model({ E: st.E, nowMs: Date.now() }) : null;
+      root.GFPano.mount(h, m, { when: m ? new Date(m.ts).toLocaleString(en() ? "en-GB" : "hu-HU", { timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "" });
+      if (root.GFQ && root.GFQ.pauseOffscreen) root.GFQ.pauseOffscreen(h);
+    }
+    // erőművek működés közben: a technológia oldal végigvezetett rajza, egyszerre egy; a szkriptje csak a kiválasztott típusnak töltődik be, és csak ha a sáv közel van
+    const KINDS = [["nuclear", "Atomerőmű", "Nuclear"], ["ccgt", "Gázerőmű", "Gas"], ["wind", "Szélerőmű", "Wind"], ["solar", "Naperőmű", "Solar"], ["hydro", "Vízerőmű", "Hydro"], ["coal", "Szénerőmű", "Coal"], ["bio", "Biomassza", "Biomass"], ["geo", "Geotermikus", "Geothermal"], ["battery", "Akkumulátor", "Battery"], ["phs", "Szivattyús tározó", "Pumped storage"]];
+    const run = { id: "nuclear", near: false, tour: null, states: {}, asked: {} };
+    function kinds() {
+      $("euKinds").innerHTML = KINDS.map((k) => '<button type="button" class="ex-chip" data-kind="' + k[0] + '" aria-pressed="' + (k[0] === run.id) + '">' + t(k[1], k[2]) + "</button>").join("");
+    }
+    function plant() {
+      const h = $("euPlant"), id = run.id; if (!run.near) return;
+      if (!(root.GFTour && root.GFTour.has && root.GFTour.has(id))) {
+        if (run.asked[id]) return; run.asked[id] = true;
+        const first = root.GFTour ? Promise.resolve() : script("gftour.js");
+        first.then(() => (root.GFTour.has(id) ? null : script("gftour-" + id + ".js"))).then(() => { if (run.id === id) plant(); }, () => { run.asked[id] = false; h.innerHTML = '<p class="nodata">' + t("A rajz most nem tölthető be.", "The drawing cannot be loaded right now.") + "</p>"; });
+        return;
+      }
+      if (run.tour) run.tour.destroy();
+      h.textContent = ""; const box2 = doc.createElement("div"); h.append(box2);
+      run.tour = root.GFTour.mount(box2, { scene: id, state: (run.states[id] = run.states[id] || {}) });
+      if (root.GFQ && root.GFQ.pauseOffscreen) root.GFQ.pauseOffscreen(box2);
+    }
+    $("euKinds").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || b.dataset.kind === run.id) return; run.id = b.dataset.kind; run.near = true; $("euKinds").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); plant(); });
     // a nap technológiája: a rajz szkriptjei csak akkor töltődnek, ha a kártya közel van a képernyőhöz
     const T0 = TECH[Math.floor(Date.now() / 864e5) % TECH.length]; let near = false;
     const script = (src) => new Promise((res, rej) => { const s = doc.createElement("script"); s.src = root.GF.at("assets/" + src); s.async = false; s.onload = res; s.onerror = rej; doc.head.append(s); });
@@ -628,22 +657,24 @@
     }
 
     // ---- indulás
-    frame(); options(); fill(); under(); ctl(); cards();
+    frame(); options(); fill(); under(); ctl(); cards(); kinds();
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
-      st.m = model(a[0], a[1], a[2]); st.i = st.m.now; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards();
+      st.m = model(a[0], a[1], a[2]); st.i = st.m.now; st.E = a[2]; st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); pano();
       if (st.layer === "plants") plantsDraw();
       box.setAttribute("data-ready", "1");
     });
     get("frequency.json").then((F) => { st.F = F && F.minute && F.minute.mean ? F : null; if (st.m) numbers(); });
-    doc.addEventListener("gf-language", () => { options(); hour(); odd(); cards(); if (st.pin && !st.sel) unpin(); });
+    doc.addEventListener("gf-language", () => { options(); hour(); odd(); cards(); pano(); kinds(); plant(); if (st.pin && !st.sel) unpin(); });
     doc.addEventListener("gf-theme", () => { fill(); labels(); under(); });
     let w = 0; const resize = () => { if (box.clientWidth === w) return; w = box.clientWidth; frame(); labels(); Object.keys(kept).forEach((k) => { kept[k].sig = ""; }); flowsDraw(); if (st.list) plantsDraw(); if (!st.sel) unpin(); };
     if (root.ResizeObserver) new ResizeObserver(resize).observe(box); else root.addEventListener("resize", resize);
     if (root.IntersectionObserver) {
       new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; box.classList.toggle("on", on); if (!on) stop(); }, { threshold: 0.05 }).observe(box);
       const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); near = true; tech(); } }, { rootMargin: "500px" }); io.observe($("euTech"));
-    } else { box.classList.add("on"); near = true; tech(); }
+      const ip = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ip.disconnect(); panoNear = true; pano(); } }, { rootMargin: "500px" }); ip.observe($("euPano"));
+      const ir = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ir.disconnect(); run.near = true; plant(); } }, { rootMargin: "500px" }); ir.observe($("euPlant"));
+    } else { box.classList.add("on"); near = true; tech(); panoNear = true; pano(); run.near = true; plant(); }
   }
   Object.assign(api, { mount, plants, FUEL });
   return api;

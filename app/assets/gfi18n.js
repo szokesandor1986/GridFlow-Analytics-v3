@@ -1122,7 +1122,7 @@
     "Működés közben": "In operation",
     "A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat a térképen vagy a listán választhatsz.":
       "The diagram shows the selected plant (Paks by default). Select another plant from the map or list. See the diagram for the data used to drive motion.",
-    "A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat a térképen, a listán vagy az alábbi gombokkal választhatsz.":
+    "A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat az alábbi gombokkal vagy a „Térkép és lista” fülön választhatsz.":
       "The diagram shows the selected plant (Paks by default). Select another plant from the map, the list or the buttons below. See the diagram for the data used to drive motion.",
     "Erőműtípus a rajzhoz": "Plant type for the diagram",
     "Erőműtípusok működése: animáció": "How each plant type works: animation",
