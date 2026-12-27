@@ -73,6 +73,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E36 Gomb a működési és a villamos rajzokhoz az oldal tetején | kész, a gyűjtőágban | [141](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/141) |
 | E37 Országok menü: legördülő országlista | kész, a gyűjtőágban | [142](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/142) |
 | E38 Villamos rajz minden európai erőműhöz | kész, a gyűjtőágban | [143](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/143) |
+| E39 Európa oldal csak európai tartalommal, Európa egy nap mozgásban | kész, a gyűjtőágban | PRLINK39 |
 
 ## Visszaállás
 
@@ -943,3 +944,15 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Angol:** 151 új szöveg; a kulcsellenőrzés a „pl.” rövidítést is magyarnak veszi.
 - **Hossz:** az oldal 5,9 képernyő a CI betűivel (határ: 6).
 - **Teszt:** `test_gfplant_el.js` (21 rajz, minden típus kap rajzot), `test_eromuvek_browser.py` új része (kiválasztás, típusgombok, hivatkozások, telefon, leállított erőmű).
+
+### E39 – Európa oldal csak európai tartalommal, Európa egy nap mozgásban (2026-12-27)
+
+**Ok:** tulajdonosi kérés: az Európa oldalon csak európai tartalom legyen, a magyar adatok a Magyarország menüben; és készüljön Európáról is olyan minőségű „Egy nap mozgásban” animáció, mint a magyar.
+
+- **Kikerült a kezdőlapról:** a „Magyarország most” sáv a magyar rendszer mozgó rajzával, a magyar kártya és a magyar erőművekhez vezető hivatkozás. Mindhárom megvan a Magyarország, illetve az Erőművek oldalon.
+- **Új jelenet (`assets/gfeuday.js`):** Európa keresztmetszete nyugatról keletre: tengeri szél, atomerőmű, gáz, szén, hegyvidék vízerőművel és szivattyús tározóval, biomassza, város, naperőmű, a háttérben a határokat átszelő távvezeték. A hajnal és az este a helyi napmagasság szerint keletről nyugatra vonul végig a képen. Lejátszható, megállítható, csúszkával és az óránkénti oszlopokra kattintva is léptethető; alatta táblázat.
+- **Adat:** az utolsó 24 teljes óra közölt mérései. Egy sor összegébe csak az az ország kerül, amelynek abban a sorban mind a 24 órája megvan, így az órák összehasonlíthatók; a kimaradt országokat a jelenet alatti szöveg megnevezi. Ha a legfrissebb órák hiányosak, legfeljebb 6 órát lép vissza. 2026-12-27-én reggel 25–28 ország adott teljes sort; Németország naptermelése a hamis nullák miatt kimaradt.
+- **Új kártya:** „Ki ad el, és ki vesz villamos energiát?”, a három legnagyobb nettó exportőrrel és importőrrel, a határokon mért egyenlegből.
+- **Közös kód:** a `gfscene.js` lejátszója és eszközei (`Scene`, `kit`) mindkét jelenetet szolgálják; a magyar jelenet nem változott.
+- **Betöltés:** a jelenet és a tárolók adata csak akkor töltődik be, amikor a sáv közel ér a képernyőhöz.
+- **Teszt:** új `test_gfeuday.js` (összegek kézzel számolt modellen, hiányzó óra, zónás ország, tárolók, napállás); `test_fooldal_browser.py` (a kiírt fogyasztás az adatfájl összege, feliratok négy képernyőméreten, csökkentett mozgás, képernyőn kívüli megállás, hiányzó adat).

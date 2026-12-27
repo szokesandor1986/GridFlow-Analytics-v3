@@ -17,14 +17,14 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:site_name" content="EuroPhase – European Energy Intelligence">
 <meta property="og:title" content="EuroPhase – az európai villamosenergia-rendszer most">
-<meta property="og:description" content="Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, részletesen Magyarországról.">
+<meta property="og:description" content="Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, országonként is.">
 <meta property="og:url" content="https://europhase.eu/">
 <meta property="og:image" content="https://europhase.eu/assets/og/europa.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="EuroPhase – az európai villamosenergia-rendszer most">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, részletesen Magyarországról.">
+<meta name="description" content="Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, országonként is.">
 <meta name="google-site-verification" content="_Yn3t9aDYVa3y_Ho_TrVFS2aei-Y2wkyaa6hlVLsRJE">
 <script>window.__GF_SPA = true;</script>
 <link rel="stylesheet" href="assets/gf.css">
@@ -45,6 +45,7 @@
 <link rel="stylesheet" href="assets/gfpulse.css">
 <link rel="stylesheet" href="assets/gfpages.css">
 <link rel="stylesheet" href="assets/gfeuropa.css">
+<link rel="stylesheet" href="assets/gfscene.css">
 <script src="assets/gf.js"></script>
 <script src="assets/gfquality.js"></script>
 <script src="assets/gfi18n.js" defer></script>
@@ -94,16 +95,16 @@
     <details class="mod-fold eu-tab" id="euTab"><summary data-en="Every country in a table">Minden ország táblázatban</summary><div id="euTabBody" data-i18n-ignore></div></details>
   </section>
 
-  <section id="magyar" class="spa-sec eu-sec" aria-labelledby="h-magyar">
-    <header class="sec-head eu-hu"><h2 id="h-magyar" data-en="Hungary now">Magyarország most</h2><a class="eu-goto" href="magyarorszag.html" data-en="Hungary in detail →" data-gf-nocap>Magyarország részletesen →</a></header>
-    <div class="eu-pano" id="euPano"></div>
+  <section id="nap" class="spa-sec eu-sec" aria-labelledby="h-nap">
+    <header class="sec-head eu-hu"><h2 id="h-nap" data-en="A day in motion across Europe">Európa egy nap mozgásban</h2><a class="eu-goto" href="egynap.html" data-en="The day on the map →" data-gf-nocap>A nap a térképen →</a></header>
+    <div class="eu-scene" id="euScene" data-i18n-ignore><p class="hint">&nbsp;</p></div>
   </section>
 
   <section id="mukodes" class="spa-sec eu-sec" aria-labelledby="h-mukodes">
     <header class="sec-head eu-hu"><h2 id="h-mukodes" data-en="Power plants in operation">Erőművek működés közben</h2><a class="eu-goto" href="technologia.html" data-en="All technologies →" data-gf-nocap>Az összes technológia →</a></header>
     <div class="eu-kinds" id="euKinds" role="group" aria-label="Erőműtípus" data-i18n-ignore></div>
     <div class="eu-plant" id="euPlant" data-i18n-ignore><p class="hint">&nbsp;</p></div>
-    <p class="eu-more"><a href="eromuvek.html#pvRun" data-en="Hungarian power plants in operation, with measured output →">Magyar erőművek működés közben, a mért termeléssel →</a> <a href="eromuvek.html#pvElec" data-en="Electrical diagrams of power plants →">Az erőművek villamos rajzai →</a></p>
+    <p class="eu-more"><a href="eromuvek.html" data-en="Every power plant on the map of Europe →">Minden erőmű Európa térképén →</a> <a href="eromuvek.html#villamos" data-en="Electrical diagrams of power plants →">Az erőművek villamos rajzai →</a></p>
   </section>
 
   <section id="kulonos" class="spa-sec eu-sec" aria-labelledby="h-kulonos">
@@ -113,7 +114,7 @@
 
   <section id="tovabb" class="spa-sec eu-sec" aria-label="Tovább" data-i18n-ignore>
     <div class="eu-go">
-      <a href="magyarorszag.html" id="euHu"></a>
+      <a href="orszagok.html" id="euBal"></a>
       <a href="eromuvek.html#katalogus" id="euTech"></a>
       <a href="elemzesek.html" id="euAn"></a>
     </div>
