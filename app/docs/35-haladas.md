@@ -59,7 +59,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28k Lendkerekes tároló | kész, a gyűjtőágban | PRLINK28K |
 | E28l Hőtároló kőtorony | kész, a gyűjtőágban | PRLINK28L |
 | E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | PRLINK28M |
-| E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | PRLINK28N |
+| E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | [132](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/132) |
 | E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | [131](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/131) |
 | E28l Hőtároló kőtorony | kész, a gyűjtőágban | [130](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/130) |
 | E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
