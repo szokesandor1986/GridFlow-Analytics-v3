@@ -19,6 +19,7 @@ a kiírt érték itt is szerepel, és hogy a példagép számai a végigvezetett
 | CA | The Essential CANDU, a UNENE egyetemi tankönyve | jellemző üzemi adat | lásd az E23 szakaszt |
 | NV | Energifakta Norge, az NVE adataival | Norvégia tározóinak közölt kapacitása | lásd az E22 szakaszt |
 | UB | német szövetségi környezetvédelmi hivatal (UBA), szén-dioxid-tényezők, 2024. december | hivatali tényező, a hatásfokkal osztva számolt érték | lásd az E21 szakaszt |
+| TI | EDF, Tethys (Pacific Northwest National Laboratory) | a La Rance közölt adatai | lásd az E28b szakaszt |
 | WE, WK, WL, WB | CEWEP, KU Leuven, 2010/75/EU irányelv, a budapesti mű éves jelentései | közölt európai és magyar adatok | lásd az E28a szakaszt |
 | HV | az egyenáramú összeköttetések üzemeltetői és gyártója | egy létező összeköttetés közölt adata | TenneT, Hitachi Energy, National Grid; lásd az E18 szakaszt |
 
@@ -55,6 +56,9 @@ Az indítási időnél azért az amerikai adat szerepel, mert egységenkénti, n
 | Tározós vízerőmű | 350 MW | HR: Svartisen Francis-gépe; Bieudron Pelton-gépe 423 MW |
 | | 94 % | EX: 350 MW / (1000 · 9,81 · 70 m³/s · 543 m) = 93,9 %; Bieudron 423 MW / (9,81 · 25 · 1869) = 92,3 % |
 | | 87 TWh tárolás | NV: Norvégia nagyjából 1100 tározója együtt; ugyanez a forrás szerint Európa ilyen tárolásának kb. a fele |
+| Árapály-erőmű | 240 MW | TI: La Rance, 24 bulbagép, egyenként 10 MW, 1966 óta |
+| | 500 GWh évente | TI: kerekített közlés; az egyes évek 491 (2009), 523 (2010), 502 (2018) és 506 GWh (2023). 500 000 / (240 · 8760) = 24 %, ezért „a teljesítmény negyede” |
+| | 8,2 m | TI: az átlagos árapály-különbség; a legnagyobb 13,5 m |
 | Szivattyús tározó | 353 MW | EX: ρ·g·Q·H·η = 1000 · 9,81 · 100 m³/s · 400 m · 0,9 = 353,2 MW termeléskor; ugyanez a víz szivattyúzva ρ·g·Q·H/η = 392,4 / 0,88 = 445,9 MW |
 | | 75 % oda-vissza (70–80 %) | DEA: „Pumped hydro storage” lap, nettó teljes hatásfok. A példagép 0,90 · 0,88 = 79,2 %-a a sáv felső részén van, mert a nyomócső vesztesége nincs benne; a lap ezt kiírja |
 | | ≤ 10 perc | EIA: 150 amerikai szivattyús gépből 116 (77 %) ennyi idő alatt teljes terhelésű, 31 egy órán belül, 3 lassabban |
@@ -386,6 +390,38 @@ A számítás az `assets/gftour-chp.js` `GFTour.chpPhysics` függvényében van,
 országok: [Eurostat, nrg_chp_cpfe](https://ec.europa.eu/eurostat/databrowser/view/nrg_chp_cpfe/default/table), [Eurostat, nrg_ind_peh](https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_peh/default/table);
 Kiel, 20 gázmotor és hőtároló: [GE](https://www.ge.com/news/press-releases/centerpiece-kiel-coastal-power-plant-complete), [INNIO](https://www.innio.com/en/news-media/press-releases/germany-launches-one-of-europe-s-most-modern-gas-fired-power-plants-replacing-coal-fired-power-station/), [Stadtwerke Kiel](https://www.stadtwerke-kiel.de/fileadmin/user_upload/Medien/Dokumente/Publikationen/stadtwerke-kiel-unternehmensbroschueren-kuestenkraftwerk-kiel.pdf);
 Avedøre 2 (49 % fűtés nélkül): [Power Technology](https://www.power-technology.com/projects/avedore/), [State of Green](https://stateofgreen.com/en/solutions/chp-multi-fuel-avedoere-2-in-copenhagen-design/).
+
+## Árapály-erőmű (E28b)
+
+A számítás az `assets/gftour-tidal.js` `GFTour.tideCycle` és `tideAt` függvényében van, az ellenőrzése a `tests/test_gftidal_tour.js`-ben. A csúszka a dagály óta eltelt idő; a rajz egy teljes árapályt jár végig.
+
+**Honnan olvastuk.** A legtöbb forrást a munkagép hálózata nem engedte megnyitni, ezért az adatok a keresőben látható kivonatokból valók (2026. december 26.).
+
+| Adat | Érték | Eredet |
+|---|---|---|
+| Gépek | 24 bulbagép, egyenként 10 MW | [EDF](https://edf.fr/la-rance), [Tethys](https://tethys.pnnl.gov/project-sites/la-rance-tidal-barrage) |
+| Névleges pont | 5,65 m esés, 275 m³/s | [IGHEM-tanulmány](https://ighem.org/Papers_IGHEM/380.pdf) |
+| Vízhozam 4 m-en | kb. 260 m³/s gépenként | ugyanott |
+| Legkisebb esés; indulás | 3 m; 4 m | IGHEM; az [EDF tájékoztatója](https://www.edf.fr/sites/groupe/files/2023-08/memoguide%20La%20Rance%20FRA_f_0.pdf) |
+| Beömlés nyitott gátnál | 9600 m³/s | EDF; hat kapu, egyenként 15 m széles és 10 m magas |
+| Medence | 22 km², 184 millió m³ | EDF, [40 éves üzemi összefoglaló](https://tethys.pnnl.gov/sites/default/files/publications/La_Rance_Tidal_Power_Plant_40_year_operation_feedback.pdf) |
+| Árapály | átlag 8,2 m, legnagyobb 13,5 m | EDF |
+| Két dagály között | 12,42 óra | a Hold miatti félnapos árapály periódusa |
+| A beömlés különbségfüggése | 9600 m³/s · √(H / 1,2 m), legfeljebb 9600 | feltevés: a közölt legnagyobb értéket 1,2 m-nél éri el |
+
+**Levezetés.**
+- Hatásfok: 10 MW / (1025 · 9,81 · 5,65 · 275) = 0,64. A névleges pont közölt adataiból jön ki; 5,65 m alatt a teljesítmény az eséssel és a vízhozammal csökken, fölötte 10 MW marad.
+- A medence felülete a vízszinttel egyenletesen nő: 5,3 + 1,24 · z km². Ez adja a közölt 22 km²-t és 184 millió m³-t.
+- A menet: dagálykor nyitott kapuk; a tetőzéskor zárás; 4 m különbségnél indulás; 3 m alatt leállás. A program percenként lép, és négy árapályt számol, hogy a menet önmagába térjen vissza.
+- Átlagos árapálynál (8,2 m) 3,5 óra termelés, 630 MWh. Egy évben 706 dagály van: ez 445 GWh, a közölt 500 GWh 89 %-a. A különbség iránya helyes, mert az erőmű szivattyúz is, amit a számítás nem tartalmaz.
+- 6 m-es árapálynál 309, 12 m-esnél 1249 MWh: négyszer annyi. A különbség és a beömlő víz mennyisége együtt nő.
+- A szivattyúzás haszna: 5 m / 0,5 m = tízszeres, veszteségek nélkül. Példa, a lap ezt kiírja.
+
+**Amit egyszerűsítettünk.** A tenger szintje a valóságban nem pontos szinuszgörbe, és az üzemeltető a gépeket az igényekhez igazítja. A Hold és a Nap helyzete és az árapály nagysága között a valóságban 1–2 nap késés van.
+
+**Hol van Európában?** A `plants-eu.json` egyetlen tétele: `fr-la-rance`.
+
+**Mennyit termel most?** Külön nincs adat: a gyűjtés az ENTSO-E „Marine” típusát az „egyéb” csoportba teszi, más forrásokkal együtt. Hiányzó adat, nem nulla.
 
 ## Hulladékhasznosító mű (E28a)
 
