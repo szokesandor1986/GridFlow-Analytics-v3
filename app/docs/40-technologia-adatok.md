@@ -532,6 +532,26 @@ A modul az `assets/gftour-agr.js` (végigvezetett rajz) és az `assets/gfiso-agr
 
 Az erőműlistában: `gb-torness`, `gb-heysham-b1` (Heysham 2), `gb-hartlepool-a1`, `gb-heysham-a1` (Heysham 1). A Sizewell B nyomottvizes, ezért az atomerőmű lapjára mutat. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.). Az ATOMICA a gőzre 498 °C-ot ír; a lap az üzemeltető adatát használja.
 
+## Folyadékáramos akkumulátor (E28m)
+
+A modul az `assets/gftour-flow.js` (végigvezetett rajz) és az `assets/gfiso-flow.js` (térhatású rajz). Csúszka: a töltöttség. Ellenőrzés: `tests/test_gfflow_tour.js`.
+
+| Adat | Érték | Eredet és levezetés |
+|---|---|---|
+| Pfinztal | 2 MW, 20 MWh, egy 2 MW-os szélturbinával közös egyenáramú körön; próbaüzem 2025 júniusától | [Fraunhofer ICT](https://www.ict.fraunhofer.de/en/press_releases/2025/large-scale-battery-introduced-into-the-power-grid-on-demand.html) |
+| Jimusaer, Kína | 200 MW, 1000 MWh, egy 1 GW-os naperőmű mellett; 2025. december 31-én jelentették be az indulását | [pv magazine](https://www.pv-magazine.com/2026/01/07/china-connects-worlds-largest-vanadium-flow-battery-project/) |
+| Laufenburg, Svájc | terv: 1200 MW, 2100 MWh; 27 m mély gödör; indulás 2028 vagy 2029, a források eltérnek | [Energy-Storage.News](https://www.energy-storage.news/invinity-confirms-epc-contract-award-for-2-1gwh-landmark-flow-battery-in-switzerland/), [Swissinfo](https://www.swissinfo.ch/eng/climate-solutions/switzerland-builds-worlds-most-powerful-redox-flow-battery/91181119) |
+| Energia egy literben | 25–35 Wh, lítiumionosnál 250 Wh vagy több | [Wevolver](https://www.wevolver.com/article/flow-battery-how-it-works-types-cost-and-lifespan); a Wikipedia 15–25 Wh-t ír, ezért a lap 25-tel számol |
+| Hatásfok oda-vissza | 65–80 %, lítiumionosnál 80–95 % | Wevolver, illetve az [OSTI egyik összevetése](https://www.osti.gov/servlets/purl/1876722) |
+| Egy cella | 1,25 V | [Wikipedia](https://en.wikipedia.org/wiki/Vanadium_redox_battery) |
+| Élettartam | több mint 12 000–14 000 töltés | ugyanott; napi egy töltéssel 12 000 / 365 = 33 év |
+| Folyadék | 800 m³ | 20 MWh / 25 Wh literenként; egy olimpiai medence 2500 m³ |
+| Átfolyás | legalább 22 liter másodpercenként | 800 m³ / 10 óra; a szivattyúk ennél többet forgatnak |
+| Cellák | 640 sorban | 800 V / 1,25 V; a 800 V feltevés |
+| Időtartam szerinti ár | 4–8 óráig a lítiumionos olcsóbb | [Energy-Storage.News](https://www.energy-storage.news/flow-batteries-hold-potential-for-ldes-but-industry-shows-mixed-fortunes-so-far/); a lap számot nem ír róla |
+
+A négy vanádiumállapot színe (lila, zöld, kék, sárga) általános kémiai ismeret; a köztes színek a rajzon egyszerű keverékek. A méretpanel három telepe kitalált példa. A közölt adatokat keresési kivonatból olvastuk (2026. december 27.).
+
 ## Hőtároló kőtorony (E28l)
 
 A modul az `assets/gftour-heat.js` (végigvezetett rajz) és az `assets/gfiso-heat.js` (térhatású rajz). Csúszka: a tároló töltöttsége. Ellenőrzés: `tests/test_gfheat_tour.js`.

@@ -58,6 +58,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28j Folyékonylevegős tároló | kész, a gyűjtőágban | PRLINK28J |
 | E28k Lendkerekes tároló | kész, a gyűjtőágban | PRLINK28K |
 | E28l Hőtároló kőtorony | kész, a gyűjtőágban | PRLINK28L |
+| E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | PRLINK28M |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
 | E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
 | E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
@@ -801,3 +802,11 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - Kilenc lépés: az egész, a töltés, miért kő, a méret, a fűtés, mikor tölt, kő, só vagy víz, mire nem jó, hol tart ma.
 - A lap kimondja, hogy ez hőt ad vissza, nem villamos energiát, és hogy köbméterenként nem tárol többet, mint a meleg víz.
 - A katalógusban 28 technológia van.
+
+### E28m – Folyadékáramos akkumulátor (2026-12-27)
+
+**Terv:** a koncepció „folyadékáramos akkumulátor: külön méretezhető teljesítmény és energia” sora. A csúszka a töltöttség; a két folyadék színe ezzel együtt változik. Előbb a számítás és a tesztje, aztán a rajzok.
+
+- Kilenc lépés: az egész, a folyadék színe, egy cella, a köteg, a szivattyúk, a méret, előny és hátrány, a legnagyobbak, mikor éri meg.
+- Külön panel mutatja, hogy a cellaköteg adja a teljesítményt, a tartály pedig az időt.
+- A katalógusban 29 technológia van.

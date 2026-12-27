@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright                              # n
 
 EU, HU = (json.load(open(os.path.join(ROOT, f), encoding="utf-8")) for f in ("plants-eu.json", "plants3.json"))
 EU["plants"] = [x for x in EU["plants"] if x["lat"] is not None]             # az ismeretlen helyűeket a térkép alatti megjegyzés számolja meg
-TECHS = ("nuclear", "reactors", "agr", "ccgt", "ocgt", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "offshore", "solar", "csp", "battery", "caes", "laes", "fly", "heat", "h2", "hvdc", "sub", "syn", "pst")
+TECHS = ("nuclear", "reactors", "agr", "ccgt", "ocgt", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "offshore", "solar", "csp", "battery", "flow", "caes", "laes", "fly", "heat", "h2", "hvdc", "sub", "syn", "pst")
 FAIL, COUNT = [], 0
 
 
@@ -215,11 +215,11 @@ def tech_page(browser, base):
         p.locator('#tcNav [data-tech="%s"]' % x).click(); p.wait_for_selector("#tcPic svg")
         ok("t=" + x in p.url and p.locator('#tcNav [aria-pressed="true"]').get_attribute("data-tech") == x and p.evaluate("document.activeElement.dataset.tech") == x, x + ": gombbal váltható, a cím követi, a fókusz marad")
         h1 = p.locator("h1").inner_text(); titles.add((h1, p.title())); ok(h1.endswith("?"), x + ": a cím kérdés: " + h1)
-        ok(p.locator("#tcNums .eu-num").count() == 3 and ("Két létező összeköttetés közölt adata" if x == "hvdc" else "Az Andasol 1 közölt adatai" if x == "csp" else "Az Európai Unió 2024-es, közölt adatai" if x == "chp" else "Két létező erőmű közölt adatai" if x == "coal" else "Közölt európai adatok" if x == "wte" else "A La Rance közölt adatai" if x == "tidal" else "Közölt magyar, olasz és európai adatok" if x == "geo" else "Közölt adatok; a hatásfok számolva" if x == "h2" else "Létező készülékek közölt adatai" if x in ("syn", "pst") else "Közölt adatok" if x in ("laes", "fly", "heat") else "A Torness 2 közölt adatai" if x == "agr" else "Közölt magyar, lengyel és uniós adatok" if x == "bio" else "Közölt adatok; a példagép a litéri" if x == "ocgt" else "Közölt adatok; a hatásfok ezekből számolva" if x in ("hydrores", "reactors") else "Jellemző értékek") in p.locator("#tcTyp").inner_text(), x + ": három jellemző szám, megjelölve")
+        ok(p.locator("#tcNums .eu-num").count() == 3 and ("Két létező összeköttetés közölt adata" if x == "hvdc" else "Az Andasol 1 közölt adatai" if x == "csp" else "Az Európai Unió 2024-es, közölt adatai" if x == "chp" else "Két létező erőmű közölt adatai" if x == "coal" else "Közölt európai adatok" if x == "wte" else "A La Rance közölt adatai" if x == "tidal" else "Közölt magyar, olasz és európai adatok" if x == "geo" else "Közölt adatok; a hatásfok számolva" if x == "h2" else "Létező készülékek közölt adatai" if x in ("syn", "pst") else "Közölt adatok" if x in ("laes", "fly", "heat", "flow") else "A Torness 2 közölt adatai" if x == "agr" else "Közölt magyar, lengyel és uniós adatok" if x == "bio" else "Közölt adatok; a példagép a litéri" if x == "ocgt" else "Közölt adatok; a hatásfok ezekből számolva" if x in ("hydrores", "reactors") else "Jellemző értékek") in p.locator("#tcTyp").inner_text(), x + ": három jellemző szám, megjelölve")
         ok(p.locator("#engHost .gf-eng-view button").count() == 3 and p.locator('#engHost [data-view="tour"]').get_attribute("aria-pressed") == "true", x + ": végigvezetett nézet az első")
         ok(p.locator("#tcPro li").count() == 3 == p.locator("#tcCon li").count(), x + ": előnyök és korlátok")
-        ok(p.locator("#hol").is_visible() == (x not in ("sub", "h2", "laes", "fly", "heat", "syn", "pst")) and p.locator("#termeles").is_visible() == (x not in ("sub", "syn", "pst")), x + ": térkép és termelés csak erőműnél és tárolónál")
-        if x not in ("sub", "h2", "laes", "fly", "heat", "syn", "pst"):
+        ok(p.locator("#hol").is_visible() == (x not in ("sub", "h2", "laes", "fly", "heat", "flow", "syn", "pst")) and p.locator("#termeles").is_visible() == (x not in ("sub", "syn", "pst")), x + ": térkép és termelés csak erőműnél és tárolónál")
+        if x not in ("sub", "h2", "laes", "fly", "heat", "flow", "syn", "pst"):
             p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); one, few = x in ("caes", "tidal"), {"reactors": 7, "wte": 7, "geo": 2, "agr": 4}.get(x); ok(p.locator("#tcTop li").count() == (1 if one else few or 10) and ("MW" if one or x in ("wte", "geo") else "TWh" if x == "chp" else "GW") in p.locator("#tcCount").inner_text(), x + (": az egyetlen ilyen erőmű" if one else ": mind a %d ilyen erőmű" % few if few else ": a tíz legnagyobb"))
             if x == "offshore":   # az állapot szó szerint a listáé: ami még épül vagy indul, arra nem írjuk, hogy „nem üzemel”
                 rows = p.locator("#tcTop").inner_text(); ok("üzembe helyezés alatt" in rows and "nem üzemel" not in rows, "tengeri szél: az induló szélpark állapota pontos")
@@ -248,7 +248,7 @@ def tech_page(browser, base):
             ok("286 TWh" in p.locator("#tcCount").inner_text().replace("\u00a0", " ") and p.locator("#tcTop li").first.inner_text().startswith("Németország") and "gázmotor" in p.locator("#tcSee").inner_text(), x + ": uniós összeg, Németország az első, bontás gépfajtánként")
             p.locator('#tcTop [data-id="chp-PL"]').click(); ok("Lengyelország" in p.locator("#tcSel").inner_text() and "TWh hő" in p.locator("#tcSel").inner_text().replace("\u00a0", " ") and "gőzelvételes" in p.locator("#tcSel").inner_text(), x + ": a kiválasztott ország adatai olvashatók")
             ok("nrg_chp_cpfe" in p.locator("#tcSrc").text_content() and "CC BY 4.0" in p.locator("#tcSrc").text_content(), x + ": az Eurostat a forráslistában")
-        if x in ("battery", "caes", "csp", "chp", "ocgt", "tidal", "geo", "h2", "laes", "fly", "heat"):
+        if x in ("battery", "caes", "csp", "chp", "ocgt", "tidal", "geo", "h2", "laes", "fly", "heat", "flow"):
             ok("nincs adat" in p.locator("#tcNow").inner_text() and p.locator(".tc-bars").count() == 0, x + ": a hiányzó adat ki van írva, nem nulla")
         elif x == "phs":
             p.wait_for_selector("#tcNow .tz-two li"); ok(p.locator("#tcNow .tz-two li").count() == 12 and p.locator("#tcWhen .gq-measured").count() == 1 and "Nagy-Britannia" in p.locator("#tcNow").inner_text(), x + ": országonként a termelés és a szivattyúzás külön")
@@ -256,10 +256,10 @@ def tech_page(browser, base):
             p.wait_for_selector("#tcNow .tc-hv li"); ok(p.locator("#h-termeles").inner_text() == "Mennyit visz most?" and p.locator("#tcNow .tc-hv li").count() >= 10 and p.locator("#tcWhen .gq-measured").count() == 1 and "ENTSO-E" in p.locator("#tcNow").inner_text(), x + ": határonkénti átvitel, mértként jelölve")
             ok("35 összeköttetés" in p.locator("#tcCount").inner_text() and p.evaluate("GFHvdc.items(GFEuropa.project).every(o => o.ends.length === 2)") and "nyomvonal" in p.locator("#tcSee").inner_text(), x + ": az összeköttetések vonalként, a jelölés magyarázatával")
             p.locator('#tcTop [data-id="nordlink"]').click(); ok("525 kV" in p.locator("#tcSel").inner_text() and p.locator('#tcTop [aria-pressed="true"]').get_attribute("data-id") == "nordlink", x + ": a kiválasztott összeköttetés adatai olvashatók")
-        elif x not in ("sub", "h2", "laes", "fly", "heat", "syn", "pst"):
+        elif x not in ("sub", "h2", "laes", "fly", "heat", "flow", "syn", "pst"):
             ok(p.locator(".tc-bars li").count() == 10 and p.locator("#tcWhen .gq-measured").count() == 1 and "ENTSO-E" in p.locator("#tcNow").inner_text(), x + ": országonkénti termelés, mértként jelölve")
     ok(p.locator("#tarozo").is_hidden(), "a lélegző tározó csak a szivattyús tározó oldalán látszik")
-    ok(len(titles) == len(TECHS) == 28, "minden technológiának saját címe van")
+    ok(len(titles) == len(TECHS) == 29, "minden technológiának saját címe van")
     p.go_back(); p.wait_for_function("document.querySelector('#tcNav [aria-pressed=true]').dataset.tech === '%s'" % TECHS[-2]); ok("t=" + TECHS[-2] in p.url, "a Vissza gomb az előző technológiára visz")
     p.locator('#tcNav [data-tech="hvdc"]').click(); p.wait_for_selector('#tcTop [data-id="nordlink"]')   # innen egy térképes, mozgó rajzú oldal kell, bármelyik is volt az utolsó előtti
     # mozgás: gombbal megállítható, és a képernyőn kívül magától áll
