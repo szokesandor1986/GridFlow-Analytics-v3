@@ -80,7 +80,7 @@ def verify_generic(page, eng, tech, width, theme, motion, output, tag):
         rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", str((float(mn) + float(mx)) / 2))
     before = tr.locator('[data-k="calc"]').inner_text()
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", mx)
-    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), {"caes": mx + ":00", "csp": mx + ":00", "hvdc": "1400", "geo": "3,0", "bio": "75", "pst": mx + "°"}.get(tech, mx)), tr.locator('[data-k="vv"]').inner_text()
+    assert tr.locator('[data-k="vv"]').inner_text().split()[0] in (mx, mx.replace(".", ","), {"caes": mx + ":00", "csp": mx + ":00", "laes": mx + ":00", "hvdc": "1400", "geo": "3,0", "bio": "75", "pst": mx + "°"}.get(tech, mx)), tr.locator('[data-k="vv"]').inner_text()
     assert tr.locator('[data-k="calc"]').inner_text() != before, (tech, "a csúszka nem változtat a számoláson")
     # a szivattyús tározó csúszkája többlettől hiányig tart, a kábelé egyik iránytól a másikig: ott a nulla az álló gép
     rng.evaluate("(e, v) => { e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); }", {"phs": "0", "hvdc": "0", "csp": "4", "bio": "75", "syn": "100"}.get(tech, mn))   # a naphőerőmű hajnali négykor áll: addigra kiürül a tárolója
