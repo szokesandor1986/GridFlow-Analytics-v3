@@ -35,13 +35,13 @@
   function pebbles(x, y, w, h, c) { for (var s = "", i = 0, j; i < Math.floor(w / 15); i++) for (j = 0; j < Math.floor(h / 13); j++) s += '<circle class="' + c + '" cx="' + (x + 9 + i * 15 + (j % 2) * 5) + '" cy="' + (y + 9 + j * 13) + '" r="5"/>'; return s; }
   function plant() {
     var s = part("cable", wire("M1010 318 V446 H206 V352", "cl")), z, i;
-    s += part("intake", '<path class="w" d="M20 ' + G + " V344 H76 V" + G + ' Z"/><path class="ln thin" d="M26 356 H70 M26 368 H70 M26 380 H70 M26 392 H70"/>' + flow("M-30 330 H48 V344", "stm", "ch") + flow("M76 " + (AY + 60) + " H100 V" + AY + " H116", "stm", "ch") + mu(48, 316, tr("levegő be", "air in"), "middle"));
+    s += part("intake", '<path class="w" d="M20 ' + G + " V344 H76 V" + G + ' Z"/><path class="ln thin" d="M26 356 H70 M26 368 H70 M26 380 H70 M26 392 H70"/>' + flow("M-30 330 H48 V344", "stm", "ch") + flow("M76 " + (AY + 60) + " H100 V" + AY + " H116", "stm", "ch") + mu(-34, 320, tr("levegő be", "air in"), "start"));
     s += part("comp", '<path class="w" d="M116 ' + (AY - 40) + " V" + (AY + 40) + " L176 " + (AY + 20) + " V" + (AY - 20) + ' Z"/>' + blades([128, 142, 156, 169], function (x) { return 36 - (x - 116) / 3; }, "rch") + '<path class="ln m" d="M116 ' + AY + ' H186"/>' + rect(186, AY - 26, 46, 52, "w", 4) + '<path class="ln" d="M194 ' + (AY - 12) + " H224 M194 " + AY + " H224 M194 " + (AY + 12) + ' H224"/>' + mu(150, 384, tr("kompresszor", "compressor"), "middle") + dt(210, 286, tr("motor", "motor"), "middle"));
     for (z = "M302 156", i = 0; i < 8; i++) z += " H" + (i % 2 ? 302 : 338) + " v18";
     s += part("cold", flow("M176 304 V268 H282 V140 H320 V152", "stm", "ch") + rect(284, 130, 72, 280, "w", 5) + '<path class="ln thin" d="' + z + '"/>' + rect(298, 340, 44, 56, "w", 4) + '<rect class="l-liq" x="300" y="368" width="40" height="26" rx="3"/>' + flow("M320 320 V366", "wat", "ch") + mu(320, 118, tr("cseppfolyósító", "liquefier"), "middle"));
     s += part("tank", flow("M342 384 H430", "wat", "ch") + '<path class="w o" d="M430 ' + G + " V226 Q510 176 590 226 V" + G + ' Z"/><path class="l-in" d="M442 412 V236 Q510 194 578 236 V412 Z"/><rect class="l-liq" data-k="lvl" x="444" y="240" width="132" height="170"/><path class="ln thin" d="M442 412 V236 Q510 194 578 236 V412 Z"/>' + mu(510, 438, tr("tartály", "tank"), "middle"));
     s += part("vap", flow("M590 396 H650 V384", "wat", "run") + '<circle class="w" cx="620" cy="396" r="13"/><path class="ln m" d="M612 404 L620 384 L628 404 Z"/>' + rect(632, 210, 46, 174, "w", 4) + '<path class="ln thin" d="M642 372 V224 M655 372 V224 M668 372 V224"/>' + flow("M655 372 V200 H740 V290", "stm", "run") + dt(690, 372, tr("elpárologtató", "evaporator"), "start") + dt(620, 432, tr("szivattyú", "pump"), "middle"));
-    s += part("hot", rect(440, 0, 140, 58, "w", 5) + pebbles(446, 4, 126, 50, "l-ph") + flow("M150 288 V28 H440", "hot", "ch") + flow("M580 28 H790 V276", "hot", "run") + mu(510, -12, tr("melegtároló", "heat store"), "middle"));
+    s += part("hot", rect(440, -20, 140, 58, "w", 5) + pebbles(446, -16, 126, 50, "l-ph") + flow("M150 288 V8 H440", "hot", "ch") + flow("M580 8 H790 V276", "hot", "run") + mu(510, -32, tr("melegtároló", "heat store"), "middle"));
     s += part("cst", rect(440, 100, 140, 58, "w", 5) + pebbles(446, 104, 126, 50, "l-pc") + flow("M644 224 V128 H580", "wat", "run") + flow("M440 128 H372 V230 H346", "wat", "ch") + mu(510, 88, tr("hidegtároló", "cold store"), "middle"));
     s += part("turb", '<path class="w" d="M740 ' + (AY - 20) + " V" + (AY + 20) + " L856 " + (AY + 50) + " V" + (AY - 50) + ' Z"/>' + blades([758, 780, 802, 824, 844], function (x) { return 18 + (x - 740) * 0.24; }, "rrun") + '<path class="ln m" d="M740 ' + AY + ' H880"/>' + flow("M850 372 V402 H900 V" + (G - 14) + " H1500", "stm", "run") + mu(800, 402, tr("turbina", "turbine"), "middle"));
     s += part("gen", rect(880, AY - 36, 72, 72, "w", 4) + '<g class="rot" data-k="rgen"><path class="pole" d="M890 ' + (AY - 18) + " H942 M890 " + AY + " H942 M890 " + (AY + 18) + ' H942"/></g>');
@@ -57,7 +57,7 @@
   // ---- a hideg és a meleg körforgása: két hőtároló a töltés és a kisütés között
   function loopPanel() {
     var x = 560, box = function (bx, by, w, h, c, t, s) { return rect(x + bx, by, w, h, c, 8) + k(x + bx + w / 2, by + h / 2 + (s ? -4 : 5), t, "middle") + (s ? mu(x + bx + w / 2, by + h / 2 + 18, s, "middle") : ""); }, ar = function (d, c) { return '<path class="l-ar ' + c + '" d="' + d + '"/>'; }, X = function (v) { return x + v; };
-    return pnl(x) + box(24, 756, 130, 90, "w", tr("töltés", "charging"), tr("sűrít, hűt", "compress, cool")) + box(386, 756, 130, 90, "w", tr("kisütés", "discharging"), tr("melegít, tágít", "warm, expand")) + box(200, 670, 140, 62, "l-bh", tr("meleg", "heat")) + box(200, 870, 140, 62, "l-bc", tr("hideg", "cold")) +
+    return pnl(x) + box(24, 756, 130, 90, "w", tr("töltés", "charging"), tr("sűrít, hűt", "cooling")) + box(386, 756, 130, 90, "w", tr("kisütés", "discharging"), tr("tágít", "expanding")) + box(200, 670, 140, 62, "l-bh", tr("meleg", "heat")) + box(200, 870, 140, 62, "l-bc", tr("hideg", "cold")) +
       ar("M" + X(90) + " 752 V701 H" + X(192), "h") + ar("M" + X(344) + " 701 H" + X(450) + " V748", "h") + ar("M" + X(450) + " 850 V901 H" + X(348), "c") + ar("M" + X(196) + " 901 H" + X(90) + " V854", "c") + ar("M" + X(158) + " 801 H" + X(378), "l") + mu(X(270), 790, tr("folyékony levegő", "liquid air"), "middle");
   }
   // ---- oda-vissza hatásfok más tárolókhoz képest
@@ -68,7 +68,7 @@
 
   function svg() { return '<path class="ground" d="M-900 ' + G + ' H2600 V1500 H-900 Z"/>' + plant() + part("vol", volPanel()) + part("loop", loopPanel()) + part("eff", effPanel()); }
   function pc(x) { return [x - 18, 628, 576, 357.1]; }
-  var CAM = { all: [-40, -110, 1170, 725.4], liq: [-30, 94, 580, 359.6], tank: [300, 140, 500, 310], stores: [120, -46, 740, 458.8], tur: [570, 140, 560, 347.2], vol: pc(-26), loop: pc(560), eff: pc(1146) };
+  var CAM = { all: [-40, -110, 1170, 725.4], liq: [-30, 94, 580, 359.6], tank: [300, 140, 500, 310], stores: [120, -70, 760, 471.2], tur: [570, 140, 560, 347.2], vol: pc(-26), loop: pc(560), eff: pc(1146) };
 
   // ---------------------------------------------------------------- lépések
   function clock(v) { var h = Math.floor(v), m = Math.round((v - h) * 60); return (h === 24 ? 24 : h) + ":" + (m < 10 ? "0" : "") + m; }
