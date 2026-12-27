@@ -52,36 +52,20 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
 | E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
 | E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
-| E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | PRLINK28G |
+| E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | [125](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/125) |
 | E28h Fázistoló transzformátor | kész, a gyűjtőágban | [126](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/126) |
 | E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | [127](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/127) |
-| E28j Folyékonylevegős tároló | kész, a gyűjtőágban | PRLINK28J |
-| E28k Lendkerekes tároló | kész, a gyűjtőágban | PRLINK28K |
-| E28l Hőtároló kőtorony | kész, a gyűjtőágban | PRLINK28L |
-| E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | PRLINK28M |
-| E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | PRLINK28N |
-| E28o CO₂-leválasztás és -tárolás (fejlesztés alatt) | kész, a gyűjtőágban | PRLINK28O |
-| E28p Úszó naperőmű és agrár-napelem | kész, a gyűjtőágban | PRLINK28P |
-| E28q Hálózatkövető és hálózatképző inverter | kész, a gyűjtőágban | PRLINK28Q |
-| E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | PRLINK31 |
-| E28q Hálózatkövető és hálózatképző inverter | kész, a gyűjtőágban | [135](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/135) |
-| E28p Úszó naperőmű és agrár-napelem | kész, a gyűjtőágban | [134](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/134) |
+| E28j Folyékonylevegős tároló | kész, a gyűjtőágban | [128](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/128) |
+| E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
+| E28l Hőtároló kőtorony | kész, a gyűjtőágban | [130](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/130) |
+| E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | [131](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/131) |
 | E28n Kis moduláris reaktor (tervezett) | kész, a gyűjtőágban | [132](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/132) |
 | E28o CO₂-leválasztás és -tárolás (fejlesztés alatt) | kész, a gyűjtőágban | [133](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/133) |
-| E28m Folyadékáramos akkumulátor | kész, a gyűjtőágban | [131](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/131) |
-| E28l Hőtároló kőtorony | kész, a gyűjtőágban | [130](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/130) |
-| E28k Lendkerekes tároló | kész, a gyűjtőágban | [129](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/129) |
-| E28j Folyékonylevegős tároló | kész, a gyűjtőágban | [128](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/128) |
-| E28i Gázhűtésű reaktor (AGR) | kész, a gyűjtőágban | [127](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/127) |
-| E28h Fázistoló transzformátor | kész, a gyűjtőágban | [126](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/126) |
-| E28g Szinkronkompenzátor és STATCOM | kész, a gyűjtőágban | [125](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/125) |
-| E28f Hidrogénlánc: elektrolizáló, sókaverna, gázturbina | kész, a gyűjtőágban | [124](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/124) |
-| E28e Rövid adatlapok: egyéb gáz, olaj, olajpala | kész, a gyűjtőágban | [123](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/123) |
-| E28d Biomassza-erőmű és biogáz | kész, a gyűjtőágban | [122](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/122) |
-| E28c Geotermikus erőmű | kész, a gyűjtőágban | [121](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/121) |
-| E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
+| E28p Úszó naperőmű és agrár-napelem | kész, a gyűjtőágban | [134](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/134) |
+| E28q Hálózatkövető és hálózatképző inverter | kész, a gyűjtőágban | [135](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/135) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
+| E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | PRLINK31 |
 
 ## Visszaállás
 
@@ -876,3 +860,5 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 (`vector-effect: non-scaling-stroke`) a böngésző ilyenkor végtelen nagy területtel számol. Az SMR rajzán a hatodik lapát épp élén állva indult, ezért az első kattintás
 10–30 másodpercre megakadt. A forgó elemek vonala most a kamerához igazított, rendes vastagságot kap; ugyanaz a kattintás 0,0 másodperc. A `browser_gftour.py` minden
 rajznál ellenőrzi, hogy forgó elemen ne maradjon ilyen vonal.
+
+- Nyelvi teszt (`tests/lang_audit.py`): lassú gépen nem várta meg az egymásba ágyazott modulokat, ezért egyszer hibásan jelzett (az E28o ellenőrzésén). Most addig ismétli a betöltést, amíg új modul már nem jön.
