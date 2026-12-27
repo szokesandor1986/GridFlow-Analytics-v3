@@ -68,7 +68,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | [136](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/136) |
 | E32 A magyar rendszer mozgó rajza újra látható | kész, a gyűjtőágban | [137](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/137) |
 | E33 Az erőművek mozgó rajzai elsőre láthatóan | kész, a gyűjtőágban | [138](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/138) |
-| E34 A szén-, gázturbina-, geotermikus és biomassza-rajz angolul | kész, a gyűjtőágban | PRLINK34 |
+| E34 A szén-, gázturbina-, geotermikus és biomassza-rajz angolul | kész, a gyűjtőágban | [139](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/139) |
 
 ## Visszaállás
 
