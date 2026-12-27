@@ -36,11 +36,11 @@
   function line(d, id) { return '<path class="p-l" data-k="l' + id + '" d="' + d + '"/><path class="air fl p-f" data-k="f' + id + '" d="' + d + '"/>'; }
   function land() {
     var i, q, s = '<g data-p="land"><path class="p-hill" d="M-900 ' + G + " C-300 210 -60 262 96 262 C260 150 420 112 535 112 C650 112 810 150 974 262 C1130 262 1400 210 2000 " + G + ' Z"/></g><path class="ground" d="M-900 ' + G + ' H4200 V1500 H-900 Z"/><g data-p="ends">';
-    s += mill(18, G, 104, 40, 10) + mill(62, G, 124, 46, 50) + mill(104, G, 96, 36, 85) + '<path class="w" d="M948 ' + G + " V216 H972 V" + G + " Z M976 " + G + " V178 H1004 V" + G + " Z M1008 " + G + " V232 H1040 V" + G + ' Z"/><path class="ln thin" d="M953 228 H967 M953 242 H967 M953 256 H967 M953 270 H967 M982 192 H998 M982 208 H998 M982 224 H998 M982 240 H998 M982 256 H998 M1014 246 H1034 M1014 262 H1034 M1014 278 H1034"/>' + mu(62, 326, tr("sok szélerőmű", "many wind turbines"), "middle") + mu(992, 326, tr("nagy fogyasztó", "large consumer"), "middle") + "</g>";
+    s += mill(18, G, 104, 40, 10) + mill(62, G, 124, 46, 50) + mill(104, G, 96, 36, 85) + '<path class="w" d="M948 ' + G + " V216 H972 V" + G + " Z M976 " + G + " V178 H1004 V" + G + " Z M1008 " + G + " V232 H1040 V" + G + ' Z"/><path class="ln thin" d="M953 228 H967 M953 242 H967 M953 256 H967 M953 270 H967 M982 192 H998 M982 208 H998 M982 224 H998 M982 240 H998 M982 256 H998 M1014 246 H1034 M1014 262 H1034 M1014 278 H1034"/>' + mu(62, 334, tr("sok szélerőmű", "many wind turbines"), "middle") + mu(992, 334, tr("nagy fogyasztó", "large consumer"), "middle") + k(992, 160, nf(D.P, 0) + " MW", "middle") + "</g>";
     s += '<g data-p="far">'; for (i = 1; i < 7; i++) { q = bez(i / 7); s += pylon(+q[0].toFixed(1), +q[1].toFixed(1), 26); }
-    s += line("M126 238 C230 24 840 24 944 238", 2) + mu(535, 104, tr("kerülő út, ", "detour, ") + D.L[1] + " km", "middle") + k(535, 62, "", "middle", "p2") + '</g><g data-p="near">';
+    s += line("M126 238 C230 24 840 24 944 238", 2) + mu(535, 104, tr("kerülő út, ", "detour, ") + D.L[1] + " km", "middle") + k(535, 62, "", "middle", "p2") + '</g><g data-p="direct">';
     [170, 440, 560, 780, 890].forEach(function (x) { s += pylon(x, Y, 50); });
-    return s + line("M126 " + Y + " H944", 1) + mu(668, 276, tr("közvetlen út, ", "direct path, ") + D.L[0] + " km", "middle") + k(668, 236, "", "middle", "p1") + "</g>" +
+    return s + line("M126 " + Y + " H944", 1) + mu(668, 292, tr("közvetlen út, ", "direct path, ") + D.L[0] + " km", "middle") + k(668, 234, "", "middle", "p1") + "</g>" +
       '<g data-p="pst"><path class="w" d="M252 ' + G + " V264 H288 V" + G + " Z M300 " + G + " V256 H344 V" + G + ' Z"/><path class="p-cu" d="M258 272 h7 v22 h-7 Z M267 272 h7 v22 h-7 Z M276 272 h7 v22 h-7 Z M307 266 h8 v28 h-8 Z M318 266 h8 v28 h-8 Z M329 266 h8 v28 h-8 Z"/><path class="ln m" d="M288 280 H300 M270 264 V' + Y + " M311 256 V" + Y + " M333 256 V" + Y + '"/>' + sym(298, 226, 13) + mu(298, 205, tr("fázistoló transzformátor", "phase shifter"), "middle") + "</g>";
   }
   // a fázistoló rajzjele: kör, rajta ferde nyíllal
@@ -100,7 +100,7 @@
 
   // ---------------------------------------------------------------- lépések
   function steps(st) {
-    var p = T.pstPhysics(st.v), n0 = T.pstPhysics(0), small = function (hu, en) { return "<small>" + tr(hu, en) + "</small>"; }, W = ["land", "ends", "far", "near", "pst"], M = function (v) { return "<b>" + nf(v, 0) + " MW</b>"; }, dg = nf(p.a, 0) + "°";
+    var p = T.pstPhysics(st.v), n0 = T.pstPhysics(0), small = function (hu, en) { return "<small>" + tr(hu, en) + "</small>"; }, W = ["land", "ends", "far", "direct", "pst"], M = function (v) { return "<b>" + nf(v, 0) + " MW</b>"; }, dg = nf(p.a, 0) + "°";
     var split = p.hot ? tr("A közvetlen út túlterhelt: " + M(p.P1) + " megy rajta a megengedett " + nf(D.lim, 0) + " helyett.", "The direct path is overloaded: it carries " + M(p.P1) + " instead of the permitted " + nf(D.lim, 0) + ".") : tr(dg + " elfordításnál a közvetlen út " + M(p.P1) + "-ot visz, a kerülő " + M(p.P2) + "-ot.", "At a shift of " + dg + " the direct path carries " + M(p.P1) + " and the detour " + M(p.P2) + ".");
     var asm = small("Számolt példa, veszteség nélkül: összesen " + nf(D.P, 0) + " MW, két vezeték (" + D.L[0] + " és " + D.L[1] + " km), vezetékenként " + nf(D.lim, 0) + " MW határral. Ezek feltevések.", "Calculated example without losses: " + nf(D.P, 0) + " MW in all, two lines (" + D.L[0] + " and " + D.L[1] + " km), a limit of " + nf(D.lim, 0) + " MW per line. These are assumptions.");
     var idle = tr("Most nincs elfordítás: a hullám ugyanúgy jön ki, ahogy bement.", "There is no shift now: the wave leaves just as it came in.");
