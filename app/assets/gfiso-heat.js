@@ -66,7 +66,7 @@
     return s;
   }
   function mount(host,options={}){
-    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-heat",title:["Hőtároló kőtorony, térbeli rajz","Rock-filled heat store, spatial drawing"],parts,scene:()=>scene(!!options.animated),viewBox,narrowMin:480,minWidth:640,defaultId:options.defaultId||"1",onSelect:options.onSelect,
+    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-heat",title:["Hőtároló (kőtorony), térbeli rajz","Heat store (rock tower), spatial drawing"],parts,scene:()=>scene(!!options.animated),viewBox,narrowMin:480,minWidth:640,defaultId:options.defaultId||"1",onSelect:options.onSelect,
       note:["Szemléltető rajz, nem méretarányos; a torony elölről nyitva látszik, a csövek a valóságban a föld alatt futnak. Nem konkrét telep és nem üzemi mérés.","Illustrative drawing, not to scale; the tower is shown open at the front, and in reality the pipes run underground. Not a specific site and not operational measurement."]});
   }
   root.GFIsoHeat={mount,scene,parts,viewBox};
