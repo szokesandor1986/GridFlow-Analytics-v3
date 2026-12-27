@@ -124,6 +124,26 @@ header.site nav.mainnav .has-sub .sub a:hover{color:var(--ink);background:var(--
   header.site nav.mainnav .has-sub .sub{display:flex;position:static;min-width:0;padding:0 0 0 14px;border:0;border-left:2px solid var(--turq);border-radius:0;margin-left:8px;background:none;box-shadow:none}
   header.site nav.mainnav .has-sub .sub a{color:var(--hdr-ink2);white-space:normal}
 }
+/* Országok menü: minden ország, a hiányzó adat jelzésével (gf.js, countryMenu) */
+header.site nav.mainnav .cm-on .sub{width:min(760px,calc(100vw - 40px));left:-120px}
+header.site nav.mainnav .cm-shut:hover:not(.open)>.sub{display:none}
+header.site nav.mainnav .cm-on .sub>li:first-child a,header.site nav.mainnav .cm-all{font-weight:600}
+header.site nav.mainnav .cm-on .cm-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px;margin:4px 0 0;padding:6px 0 0;border-top:1px solid var(--grid)}
+header.site nav.mainnav .cm-on .cm-list :is(a,div){display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;box-sizing:border-box;min-height:34px;padding:7px 10px!important;font-size:14px!important;line-height:1.35;white-space:normal;color:var(--ink)}  /* a menü szűkítési fokozatai (data-nav-fit) a listára nem vonatkoznak */
+header.site nav.mainnav .cm-list small{font-size:12px;font-weight:400;color:var(--ink2)}
+header.site nav.mainnav .cm-on .cm-list .none :is(a,div){color:var(--ink2)}
+header.site nav.mainnav .cm-list .none small{padding:1px 7px;border:1px solid var(--grid);border-radius:999px}
+header.site nav.mainnav .cm-note{margin:6px 12px 4px;font-size:12px;color:var(--ink2)}
+@media (max-width:1100px){
+  header.site nav.mainnav .cm-on{position:relative}
+  header.site nav.mainnav .cm-on>.sub-toggle{display:block;position:absolute;top:0;right:0;width:44px;height:44px}
+  header.site nav.mainnav .cm-on .sub{width:auto;left:auto}
+  header.site nav.mainnav .cm-on:not(.open) .cm{display:none}
+  header.site nav.mainnav .cm-on .cm-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header.site nav.mainnav .cm-on .cm-list :is(a,div){min-height:44px;align-content:center;color:var(--hdr-ink)}
+  header.site nav.mainnav .cm-on .cm-list .none :is(a,div),header.site nav.mainnav .cm-list small,header.site nav.mainnav .cm-note{color:var(--hdr-ink2)}
+}
+@media (max-width:360px){header.site nav.mainnav .cm-on .cm-list{grid-template-columns:minmax(0,1fr)}}
 nav.tabs a:hover{border-color:var(--ink2)}
 footer.site{margin-top:32px;background:var(--navy-deep);color:var(--hdr-ink2);font-size:13px;line-height:1.5}
 footer.site .gfin{max-width:1100px;margin:0 auto;padding:18px 16px 26px}

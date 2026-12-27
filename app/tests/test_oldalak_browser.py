@@ -105,6 +105,9 @@ def links(args):
     return out
 
 
+COUNTRY = "header nav.mainnav > ul > li > a[href^='orszagok.html']"
+
+
 def behaviour(base):
     out = []
     ok = lambda c, m: out.append((bool(c), m))
@@ -121,6 +124,17 @@ def behaviour(base):
         ok(sub.is_visible() and toggle.get_attribute("aria-expanded") == "true", "billentyűzettel nyílik")
         page.keyboard.press("Escape")
         ok(not sub.is_visible() and page.evaluate("document.activeElement.getAttribute('aria-controls')") == "gf-sub-orszagok", "Escape zárja, a fókusz a gombon marad")
+        # Országok: a menüpontra kattintva minden ország legördül, a hiányzó adat jelölve
+        page.mouse.move(700, 700); page.click(COUNTRY); page.wait_for_selector(".cm-list .none small"); page.mouse.move(1300, 850)
+        rows = page.evaluate("[...document.querySelectorAll('.cm-list li')].map(l => [l.querySelector('span').textContent, (l.querySelector('small') || {}).textContent || '', !!l.querySelector('a')])")
+        ok("/index.html" in page.url and sub.is_visible() and len(rows) == 39 and [r[0] for r in rows] == sorted((r[0] for r in rows), key=lambda x: x.translate(str.maketrans("áéíóöőúüűÁÉÍÓÖŐÚÜŰ", "aeiooouuuAEIOOOUUU"))), "a menüpontra kattintva mind a 39 további ország látszik, betűrendben (%d)" % len(rows))
+        ok([r[0] for r in rows if r[1] == "nincs adat"] == ["Belarusz", "Izland", "Málta", "Törökország"] and all(r[2] != (r[1] == "nincs adat") for r in rows) and ["Szerbia", "nincs ár", True] in rows, "a hiányzó adat ki van írva: %s" % [r for r in rows if r[1]])
+        box = sub.bounding_box(); ok(box["x"] >= 0 and box["x"] + box["width"] <= 1440 and box["y"] + box["height"] <= 900, "a lista a képernyőn belül van")
+        page.keyboard.press("Escape"); ok(not sub.is_visible(), "Escape ezt is zárja")
+        page.click(COUNTRY); page.click(".cm-list a:has-text('Franciaország')"); page.wait_for_load_state("load"); page.wait_for_selector("#orszaglapok[data-ready]")
+        ok("orszag=FR" in page.url and "demo" in page.url and page.locator("#h-orszaglapok").inner_text().startswith("Franciaország"), "az ország a saját oldalát nyitja (%s)" % page.url)
+        page.click(COUNTRY); page.click(".cm-list a:has-text('Spanyolország')"); page.mouse.move(1300, 850); page.wait_for_function("document.querySelector('#h-orszaglapok').textContent.startsWith('Spanyolország')")
+        ok(not sub.is_visible(), "országváltás után a lista bezárul")
         toggle.click(); page.click("#gf-sub-orszagok a"); page.wait_for_load_state("load")
         ok("/magyarorszag.html" in page.url and "demo" in page.url, "az almenü a Magyarország oldalra visz, a demó jelző megmarad (%s)" % page.url)
         ok(page.get_attribute("header nav.mainnav a[href^='magyarorszag.html']", "aria-current") == "page", "az aktuális oldal jelölve van")

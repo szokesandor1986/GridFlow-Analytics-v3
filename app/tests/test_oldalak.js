@@ -81,5 +81,19 @@ const el = (en, text) => { const a = { "data-en": en }; return { textContent: te
 const nodes = [el("Countries", "Országok"), el("Data", "Adatok")], scope = { querySelectorAll: () => nodes };
 GF.texts(scope, "en"); same(nodes.map(x => x.textContent), ["Countries", "Data"], "angolra");
 GF.texts(scope, "en"); GF.texts(scope, "hu"); same(nodes.map(x => x.textContent), ["Országok", "Adatok"], "vissza magyarra, ismételve is");
+
+// ---- Országok menü: a lista és az adatok állapota
+const EU = require(path.join(ROOT, "assets/gfeuropa.js"));
+same(GF.COUNTRIES.filter(c => c[3]).map(c => c[0]).sort(), EU.COUNTRIES.slice().sort(), "minden ország, amelynek oldala van, a menüben is benne van");
+ok(GF.COUNTRIES.every(c => !EU.NAMES[c[0]] || (EU.NAMES[c[0]][0] === c[1] && EU.NAMES[c[0]][1] === c[2])), "a menü ugyanazokat a neveket használja, mint a térkép");
+{
+  const T = ["2026-12-24T10:00:00Z", "2026-12-26T10:00:00Z", "2026-12-26T11:00:00Z", "2026-12-26T12:00:00Z"], now = Date.parse("2026-12-26T11:30:00Z");
+  const C = { hourly_ts: T, zones: { AT: { load: { actual: [1, 2, null, null] }, generation: { gas: [null, null, 0, null] } }, FR: { load: { actual: [5, null, null, null] }, generation: { gas: [1, null, null, null] } }, DK_1: { load: { actual: [1, 1, 1, null] } }, PL: { load: { actual: [null, null, null, 7] } } } };
+  const E = { ts: T, zones: { AT: [1, 1, 1, 1], DK_2: [null, -3, null, null] } }, st = GF.countryStates(C, E, now);
+  same(st.AT, { s: "ok", miss: [] }, "ár, fogyasztás és termelés: rendben; a mért nulla is adat");
+  same(st.FR, { s: "none", miss: ["price", "load", "gen"] }, "48 óránál régebbi érték nem számít adatnak");
+  same(st.DK, { s: "part", miss: ["gen"] }, "több zónájú ország: a zónák együtt, a hiányzó termelés jelölve");
+  ok(st.PL.s === "none", "a jövőbeli érték (előrejelzés) nem mért adat"); ok(st.TR.s === "none" && st.HU.s === "ok" && st.DE_LU.s === "none", "oldal nélküli és teljesen hiányzó ország: nincs adat");
+}
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);
