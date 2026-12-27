@@ -63,6 +63,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E28o CO₂-leválasztás és -tárolás (fejlesztés alatt) | kész, a gyűjtőágban | PRLINK28O |
 | E28p Úszó naperőmű és agrár-napelem | kész, a gyűjtőágban | PRLINK28P |
 | E28q Hálózatkövető és hálózatképző inverter | kész, a gyűjtőágban | PRLINK28Q |
+| E31 Karbantartás: telefonos feliratok, leírások, tesztek | kész, a gyűjtőágban | PRLINK31 |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
 
@@ -843,3 +844,15 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - A követő számolt határa (2-szeres hálózat) egybeesik a szabvány „nagyon gyenge” határával; ezt teszt őrzi.
 - Az uniós szabályról csak annyit ír a lap, hogy 2026 nyarán tervezet volt.
 - A katalógusban 33 technológia van; a koncepció E28-as listája ezzel elfogyott.
+
+### E31 – Karbantartás (2026-12-27)
+
+**Terv:** a koncepció szerint, ha a munkasor elfogyott, ez a négy dolog jön: az ábrák mobilos feliratai, az angol szövegek, a tesztlefedettség és az elavult leírások. Előbb mérés minden oldalon, aztán javítás, végül teszt, hogy ne romolhasson vissza.
+
+- **Feliratok:** 390 px-en öt ábra felirata volt 11 px alatt (a legkisebb 3,9 px). Az időjárás és a gáztárolók idősora most a tényleges szélességre készül; az ártérkép és az áramlástérkép betűi nagyobbak, és az országkódot nem takarja nyíl. A technológiai rajzok legkisebb betűje 10-ről 11 px-re nőtt.
+- **Frekvencia-ábra:** 900 px alatt külön, telefonra tervezett rajz mutatja ugyanazt a hét lépést. A görbe a már megrajzolt részt megtartja; eddig az utolsó lépésnél eltűnt. A széles rajzon három egymásra csúszó felirat a helyére került.
+- **Hiány nem nulla:** a közös diagramok felugró összegsora eddig 0-t írt arra az órára, amelyikre semmilyen adat nem volt. Most „nincs adat”; ha csak egy rész hiányzik, a felirat „Közölt összeg”. Üres időszakra az oszlop- és területdiagram is szöveget ad, nem üres tengelyt.
+- **Angol szövegek:** 5386 különböző szó helyesírás-ellenőrzése; Törökország neve mindenhol „Türkiye”, a felugró ablakok összegsora is lefordítva.
+- **Leírások:** `AGENTS.md`, a két `README.md`, a régi haladási fájlok és a 33-as leírás 6.7 pontja a mostani állapotot írja le. Az `AGENTS.md`-ben teendőlista van új technológia felvételéhez.
+- **Három új teszt:** `test_abrafelirat_browser.py` (minden oldal feliratai), `test_gfchart_browser.py` (közös diagramok), `test_haladas.py` (e napló rendje).
+- **Nyitva:** a `gfblock.js` és a `gfiso-ccgt-flow.js` fájlt már egyik oldal sem használja; törlésük a tulajdonosra vár.

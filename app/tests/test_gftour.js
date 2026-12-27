@@ -42,7 +42,7 @@ console.log("[jelenet-nyilvántartás]");
 const SC = T.scenes;
 ok(T.has("wind") && !T.has("nincs-ilyen") && SC.wind && SC.wind.id === "wind", "a szélerőmű-jelenet regisztrálva van, ismeretlen azonosító nincs");
 ok(typeof T.mount === "function" && T.mount({}, { scene: "nincs-ilyen" }) === null, "ismeretlen jelenetre a mount null-t ad, nem hibázik");
-const ACC = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/;
+const ACC = { test: (t) => /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/.test(String(t).replace(/Türkiye/g, "")) };          // az ország angol neve is ékezetes
 const text = h => String(h).replace(/<[^>]*>/g, " ");
 
 console.log("[minden jelenet: lépések, kamera, kiemelt elemek, kétnyelvűség]");

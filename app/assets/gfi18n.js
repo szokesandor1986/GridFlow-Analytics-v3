@@ -947,6 +947,8 @@
     Kihasználtság: "Capacity utilisation",
     "Termelési részarány": "Generation share",
     "nincs adat": "no data",
+    "Összesen": "Total",
+    "Közölt összeg": "Reported total",
     "Az érték kívül esik a 0–100%-os tartományon; ellenőrizendő adatlefedettség.":
       "Value outside the 0–100% range; data coverage requires verification.",
     "Mintavételi egység": "Sample unit",
@@ -2630,7 +2632,7 @@
     Bulgária: "Bulgaria", Csehország: "Czechia", Franciaország: "France", Görögország: "Greece", Hollandia: "Netherlands", Lengyelország: "Poland",
     Magyarország: "Hungary", Németország: "Germany", "Németország–Luxemburg": "Germany–Luxembourg", Spanyolország: "Spain", Svájc: "Switzerland",
     Olaszország: "Italy", Dánia: "Denmark", Norvégia: "Norway", Svédország: "Sweden", Portugália: "Portugal", Belgium: "Belgium", Írország: "Ireland",
-    Finnország: "Finland", Törökország: "Turkey", Észtország: "Estonia", Lettország: "Latvia", Litvánia: "Lithuania",
+    Finnország: "Finland", Törökország: "Türkiye", Észtország: "Estonia", Lettország: "Latvia", Litvánia: "Lithuania",
   };
   const huDate = (str) =>
     str.replace(

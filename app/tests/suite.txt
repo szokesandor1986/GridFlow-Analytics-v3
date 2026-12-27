@@ -151,6 +151,7 @@ browser   tests/test_eromuvek_browser.py     # Erőművek: szűrő, térkép, ka
 browser   tests/test_tarozo_browser.py     # Szivattyús tározó oldala: lélegző tározó (L4), ország, hiányzó adat, országoldal (E15)
 browser   tests/test_felirat_browser.py   # a technológiai rajzok feliratai mobilon: méret, átfedés, kilógás (E15a)
 browser   tests/test_abrafelirat_browser.py   # minden oldal ábrafeliratai telefonon legalább 11 px-esek; a frekvencia ábrájának telefonos rajza (E31)
+browser   tests/test_gfchart_browser.py   # a közös diagramkönyvtár: a hiány nem nulla, arányos rajz, összegsor, CSV (E31)
 browser   tests/test_euan_browser.py       # Négy kérdés Európáról: válasz, ábra, lista, táblázat, buborék, nyelv, hiányzó adat, telefon (E26)
 browser   tests/test_angol_browser.py      # angol címek (/en/): megnyitva és átváltva ugyanaz, címek, hivatkozások, előnézet (E29)
 browser   tests/test_egynap_browser.py      # Európa egy napja (L2): lejátszás, hiányzó órák, ország, nap, téma, telefon (E14)
