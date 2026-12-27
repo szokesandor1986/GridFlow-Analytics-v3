@@ -99,10 +99,16 @@ def audit_page(browser, args, name):
     show_panels = "() => document.querySelectorAll('.pg-tabs~[role=tabpanel], .mod-pane').forEach(p => { p.hidden = false; })"
     page.evaluate("() => document.querySelectorAll('.pg-tabs [role=tab]').forEach(b => b.click())")
     page.evaluate(show_panels)
-    # Newly mounted modules can themselves contain disclosures.
-    page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
+    # A megnyitott fül modulja is betölthet beágyazott modult és lenyitható részt: addig ismételjük, amíg új már nem jön (lassú gépen egy kör kevés).
+    mods = "() => Promise.all([...document.querySelectorAll('.mod[data-src]')].map(m => m.__mounted)).then(() => document.querySelectorAll('.mod[data-src]').length)"
+    seen, now = -1, page.evaluate(mods)
+    while now != seen:
+        page.evaluate(show_panels)
+        page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
+        for sec in SECTIONS:
+            page.evaluate("id => GFSpa.ensure(id)", sec)
+        seen, now = now, page.evaluate(mods)
     for sec in SECTIONS:
-        page.evaluate("id => GFSpa.ensure(id)", sec)
         page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
     page.evaluate(show_panels)      # a modulon belüli fülek (E12) paneljei a modul betöltésekor készülnek el
     page.wait_for_timeout(6500)  # includes the existing deferred card-navigation refresh
