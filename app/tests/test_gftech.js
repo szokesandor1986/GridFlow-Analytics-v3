@@ -71,7 +71,8 @@ console.log("[rövid adatlapok]");
   ok(B("gas", 0) === pc(E.gas, E.all, 1) && B("gas", 1) === (E.made / 1000).toFixed(0) && B("oil", 0) === pc(...CY, 0) && B("oil", 1) === pc(E.oil, E.all, 1) && B("oil_shale", 0) === pc(...EE[2025], 0) && T.BRIEFS[2].nums[0][3][0].includes(pc(...EE[2023], 0) + " %") && EE[2023][0] > EE[2024][0] && EE[2024][0] > EE[2025][0], "a százalékok az Eurostat-számokból jönnek ki, és az észt olajpala tényleg évről évre fogy");
   ok(Math.round(48 / 2.47 / 5) === 4 && Math.round(25.8 / 8.9) === 3 && [B("gas", 2), B("oil_shale", 1), B("oil_shale", 2)].join() === "260,8,9,107", "a huszadnyi és a harmadnyi energia az irányszámokból");
   ok(T.BRIEFS.every((x) => x.text.length === 2 && x.nums.length === 3 && [x.t, ...x.text, ...x.nums.flatMap((n) => [n[0], n[3]])].every((p) => p.length === 2 && p[0] && p[1] && p[0] !== p[1] && !/[áéíóöőúüű]/i.test(p[1]) && !/(^|[^a-záéíóöőúüű])(áram|áramot|árammal)(?![a-záéíóöőúüű])/i.test(p[0])) && x.nums.map((n) => n[4]).concat(x.src || []).every((k) => T.SRC[k] && /^https:/.test(T.SRC[k][2]))), "minden adatlap két bekezdés és három szám, két nyelven, forrással");
-  ok(Object.keys(EU.types).every((t) => (T.ofType(t) ? 1 : 0) + (T.briefOf(t) ? 1 : 0) === 1), "a lista minden erőműtípusának van rajza vagy rövid adatlapja: " + Object.keys(EU.types).filter((t) => !T.ofType(t) && !T.briefOf(t))); }
+  const used = Array.from(new Set(EU.plants.map((p) => p.t).concat(HU.plants.map(T.huType).filter(Boolean))));
+  ok(used.length > 18 && used.every((t) => (T.ofType(t) ? 1 : 0) + (T.briefOf(t) ? 1 : 0) === 1), "a lista minden erőműtípusának van rajza vagy rövid adatlapja: " + used.filter((t) => !T.ofType(t) && !T.briefOf(t))); }
 
 console.log("[az erőműlista és a szűrő]");
 const project = (lat, lon) => [lon, lat], all = T.join(EU, HU, project), ts = new Set(T.GROUPS.flatMap((g) => g[2]));
