@@ -72,7 +72,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E35 Villamos egyvonalas rajz minden erőműnél, gombnyomás nélkül | kész, a gyűjtőágban | [140](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/140) |
 | E36 Gomb a működési és a villamos rajzokhoz az oldal tetején | kész, a gyűjtőágban | [141](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/141) |
 | E37 Országok menü: legördülő országlista | kész, a gyűjtőágban | [142](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/142) |
-| E38 Villamos rajz minden európai erőműhöz | kész, a gyűjtőágban | PRLINK38 |
+| E38 Villamos rajz minden európai erőműhöz | kész, a gyűjtőágban | [143](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/143) |
 
 ## Visszaállás
 
