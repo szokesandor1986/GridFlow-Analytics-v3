@@ -70,7 +70,7 @@ main.spa .em .sec-head,main.spa .tc .sec-head{margin-bottom:12px;max-width:none}
 .em-briefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.em-brief{display:flex;flex-direction:column;min-width:0;padding:16px 18px;border:1px solid var(--grid);border-radius:14px;background:var(--panel,var(--surface));scroll-margin-top:80px}
 .em-brief h4{margin:0;font:600 19px/1.25 var(--serif-gf)}.em-brief .cnt{margin:2px 0 0;font-size:14px;color:var(--ink2)}.em-brief p{margin:10px 0 0;font-size:15.5px;line-height:1.55}.em-brief .tc-nums{min-height:0;margin-top:14px;padding-bottom:4px}.em-brief .tc-nums .eu-num dd:not(.n){font-size:21px}.em-brief .tc-nums .eu-num dd small{font-size:14px}
 .em-brief .ft{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 14px;margin-top:auto;padding-top:12px}.em-brief .ft .ex-chip{min-height:36px}.em-brief details{flex:1 1 140px;min-width:0;font-size:14px}.em-brief summary{min-height:36px;padding:8px 0;cursor:pointer;color:var(--ink2)}.em-brief ul{margin:0;padding-left:18px;color:var(--ink2);overflow-wrap:anywhere}
-@media (max-width:1100px){.em-briefs{grid-template-columns:minmax(0,1fr)}}@media (max-width:820px){.em-brief .ft .ex-chip,.em-brief summary{min-height:44px}}
+@media (max-width:1100px){.em-briefs{grid-template-columns:minmax(0,1fr)}}@media (max-width:820px){.em-brief .ft .ex-chip,.em-brief summary{min-height:44px}.em-brief li a{display:inline-block;min-height:44px;padding:11px 0}}
 
 /* technológiaoldal */
 main.spa #technologia{padding-top:16px;border-top:0}
