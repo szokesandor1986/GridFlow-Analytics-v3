@@ -21,6 +21,7 @@ VIEWS = [
     ("csp", "gfiso-csp", 8, "Parabolic trough", "Parabolavályús", "5"),
     ("ocgt", "gfiso-ocgt", 7, "Industrial gas turbine in open cycle", "Ipari gázturbina nyílt ciklusban", "2"),
     ("coal", "gfiso-coal", 8, "Hard coal power unit", "Kőszéntüzelésű erőműblokk", "3"),
+    ("tidal", "gfiso-tidal", 8, "Tidal power plant", "Árapály-erőmű", "5"),
     ("wte", "gfiso-wte", 8, "Waste-to-energy plant", "Hulladékhasznosító mű", "2"),
     ("chp", "gfiso-chp", 8, "Combined heat and power", "Kapcsolt erőmű", "3"),
     ("hvdc", "gfiso-hvdc", 7, "Modular (VSC)", "Modulos (VSC)", "2"),
@@ -95,7 +96,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
         page.locator("#themeBtn").click()
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
-    for tech in ["ccgt","ocgt","nuclear","reactors","coal","wte","chp","hydro","hydrores","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
+    for tech in ["ccgt","ocgt","nuclear","reactors","coal","wte","chp","hydro","hydrores","tidal","phs","wind","offshore","solar","csp","battery","caes","hvdc","sub"]:
         Tech(eng).select_option(tech)
         assert eng.locator("[data-eng-view], .engineering-modes [data-eng-view]").count()==0, "no static-vs-animated switch"
         panel=eng.locator(".ccgt-detailed, .gfiso-animated")
@@ -176,6 +177,13 @@ def verify_parameters(browser, base, width, theme, motion, output):
             assert name()!=first and "lignittüzelésű" in panel.locator("h4").inner_text().lower() and eng.locator('[data-set="lig"]').evaluate("e=>e===document.activeElement")
             eng.locator('[data-set="hard"]').click()
             assert name()==first
+        elif tech=="tidal":
+            # árapály-erőmű: egy változat, csúszka és üzemmód nélkül; a forgó járókerék és mind a nyolc elem látszik
+            assert slider.count()==0
+            assert eng.locator('[data-set]').count()==0 and eng.locator('[data-mode]').count()==0
+            assert panel.locator("svg .gfiso-rotor").count()>0
+            names=[panel.locator(f'[data-iso-part="{i}"]').first.get_attribute("aria-label") for i in range(1,9)]
+            assert len(set(names))==8 and all(names), names
         elif tech=="wte":
             # hulladékhasznosító mű: egy változat, csúszka és üzemmód nélkül; a tűz és mind a nyolc elem látszik
             assert slider.count()==0

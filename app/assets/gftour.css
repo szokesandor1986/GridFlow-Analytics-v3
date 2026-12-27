@@ -256,6 +256,14 @@
 .tr-svg .wb{stroke:#1b2226;stroke-width:.7;vector-effect:non-scaling-stroke}.tr-svg .w0{fill:#7f9a6a}.tr-svg .w1{fill:#b79d76}.tr-svg .w2{fill:#6f8fa8}.tr-svg .w3{fill:#a96b53}.tr-svg .sl{fill:#8d8a80;stroke:#1b2226;stroke-width:.7;vector-effect:non-scaling-stroke}.tr-svg .ir{fill:#a8623c;stroke:#1b2226;stroke-width:.7;vector-effect:non-scaling-stroke}.tr-svg .pip.ho{stroke:#7d3325}
 .tr-svg text.ib{fill:#fff;font-weight:600;font-size:calc(12.5px * var(--k,1))}.tr-svg .wm-s{fill:#6f6c63}.tr-svg .wm-r{fill:#c98a12}.tr-svg .wm-g{fill:#2f4a56}.tr-svg .wa-e{fill:#8a5f0c}.tr-svg .wa-q{fill:#a63c2b}.tr-svg .wc-b{fill:#1f7a67}.tr-svg .wc-f{fill:#5c6a74}
 .tr-svg.has-focus :is([data-p="mass"],[data-p="use"],[data-p="cotwo"]):not(.on){opacity:0}
+/* árapály-erőmű (gftour-tidal.js, E28b): mozgó vízszintek, kapu, egy árapály menete, Hold és Nap */
+.tr-svg .tlv{transition:transform .5s ease}.tr-svg .tgt{transition:transform .9s ease}.tr-svg .wtr.td{fill:rgba(74,146,196,.42);stroke:none}.tr-svg .wtr.dc{fill:rgba(120,190,226,.5);stroke:none}.tr-svg .ln.tsf{stroke:#8fd0f2;stroke-width:2}
+.tr-svg .tc-s,.tr-svg .tc-b{fill:none;stroke:#3f8fe8;stroke-width:2.6;vector-effect:non-scaling-stroke}.tr-svg .tc-b{stroke:#1fa596}.tr-svg .tc-g{fill:#e0a72e;fill-opacity:.38}.tr-svg .tc-p{fill:#c98a12;fill-opacity:.75;stroke:none}.tr-svg .tc-ds{fill:#3f8fe8;stroke:#fff;stroke-width:1.5}.tr-svg .tc-db{fill:#1fa596;stroke:#fff;stroke-width:1.5}
+.tr-svg text.tl-s,.tr-svg text.tl-b{font-weight:600;font-size:calc(13px * var(--k,1))}.tr-svg text.tl-s{fill:#8cbcf5}.tr-svg text.tl-b{fill:#6fdccd}
+.tr-svg .t-sun{fill:#f2b83c}.tr-svg .t-earth{fill:#3d7f6a;stroke:#1b2226;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .t-moon{fill:#d7dde0;stroke:#5c6a74;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .t-bulge{fill:rgba(74,146,196,.6)}.tr-svg .t-rg{fill:#3f8fe8}.tr-svg .t-en{fill:#c98a12}
+.tr-svg.has-focus :is([data-p="gate"],[data-p="cycle"],[data-p="moon"]):not(.on){opacity:0}
+@media (max-width:820px){.tr-svg:is(.s1,.s9) g.dt{display:none}}
+@media (prefers-reduced-motion:reduce){.tr-svg .tlv,.tr-svg .tgt{transition:none}}
 /* nyílt ciklusú gázturbina (gftour-ocgt.js, E21a): ipari és hajtóműből készült gép, indítási menet, egy év napjai */
 .tr-svg .aero-only,.tr-svg.v-aero .fr-only{display:none}.tr-svg.v-aero .aero-only{display:inline}
 .tr-svg .tk-o{fill:#8a6a3a;fill-opacity:.6}.tr-svg .c-spd{stroke:#3f8fe8}.tr-svg .c-pow{stroke:#c98a12}

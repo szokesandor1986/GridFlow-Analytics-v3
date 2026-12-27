@@ -47,6 +47,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E26 A1–A4 elemzés | kész, a gyűjtőágban; az A3 évek közti része a 2. döntésre vár | [#115](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/115) |
 | E27 A6–A8 elemzés | kész, a gyűjtőágban; az A5 és az L6 a 2. döntésre vár | [#116](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/116) |
 | E28a Hulladékhasznosító mű | kész, a gyűjtőágban | [#117](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/117) |
+| E28b Árapály-erőmű | kész, a gyűjtőágban | [120](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/120) |
 | E29 Külön angol oldalcímek | kész, a gyűjtőágban | [#118](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/118) |
 | E30 Teljes ellenőrzés | kész, a gyűjtőágban | [#119](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/119) |
 
@@ -669,3 +670,18 @@ A 4. hullám kisebb technológiái egyenként készülnek. Előre azok kerülnek
 - **Ami nincs vizsgálva:** valódi iPhone és valódi képernyőolvasó. A WebKit a Safari motorja, de nem maga a telefon.
 - **Gyorsabb tesztsor:** a leghosszabb GitHub-munka két részben, párhuzamosan fut (`scripts/run_tests.sh --browser pages` és `rest`).
 - Teszt: `tests/browser_safari.py` (új), `tests/test_angol_browser.py`, `tests/browser_map_interaction.py` és `tests/test_suite_manifest.py` bővítve.
+
+### E28b – Árapály-erőmű (2026-12-27)
+
+**Terv:**
+1. Források: a La Rance közölt adatai (24 gép, 240 MW, medence, árapály), az éves termelés.
+2. A dagály és apály egy teljes köre tiszta függvénnyel, előbb a teszttel: a tenger és a medence szintje, vízhozam, teljesítmény.
+3. Végigvezetett animáció, a csúszka a dagály óta eltelt idő; élő szintgörbe a rajz mellett.
+4. Térhatású rajz, technológiaoldal, katalógus.
+5. Képek 1440, 390, 320 px-en, dokumentáció, tesztlista.
+
+- **Kilenc lépés**, magyarul és angolul: feltöltés, várakozás, termelés, a vízbe épített gép, kétirányú üzem, a napi kör, a Hold szerepe, miért ritka.
+- **A fő tanulság számmal:** egy dagályra nagyjából 3,5 óra termelés jut, évente a teljesítmény negyede. Számolt érték, a közölt éves 500 GWh-val egyezik.
+- **Mennyit termel most?** Külön adat nincs, mert az árapály az „egyéb” csoportban van. A lap ezt kiírja: hiányzó adat, nem nulla.
+- **Ha a gép áll, a szöveg is kimondja**; a böngészős teszt ezt ellenőrzi.
+- Teszt: `tests/test_gftidal_tour.js` (új, 153 ellenőrzés), a közös rajz-, animáció- és oldaltesztek bővítve.
