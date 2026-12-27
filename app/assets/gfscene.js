@@ -1,4 +1,4 @@
-/* GridFlow – GFScene: „Egy nap mozgásban” – animált jelenet az utolsó 24 közölt óráról.
+/* EuroPhase – GFScene: „Egy nap mozgásban” – animált jelenet az utolsó 24 közölt óráról.
    A rajz szemléltet: a gépek forgása, a füst, a panelek fénye, az ablakok és a vezetéken futó pontok az adott óra közölt értékeihez igazodnak.
    A nap helye számított (Budapest), a felhő díszítés. Hiányzó adatnál az elem szürke és áll; hiányzó nem nulla.
    Mozgás: a GFMotion kapcsoló / prefers-reduced-motion esetén nincs lejátszás, csak álló kép; képernyőn kívül megáll; mindig megállítható.
@@ -113,7 +113,7 @@
     this.reduced = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
     this.t = this.reduced ? frames.length - 1 : 0; this.playing = false; this.userPaused = false; this.visible = false;
     this.anim = 0; this.angle = 0; this.puffs = []; this.shown = -1; this.level = null;
-    host.innerHTML = '<header class="sc-head"><h2></h2><p></p></header><div class="sc-stage"><canvas role="img"></canvas><div class="sc-hud" aria-hidden="true"><b class="sc-clock"></b><span class="sc-day"></span><span class="sc-load"></span><span class="sc-price"></span><span class="sc-imp"></span></div></div>' +
+    host.innerHTML = this.head() + '<div class="sc-stage"><canvas role="img"></canvas><div class="sc-hud" aria-hidden="true"><b class="sc-clock"></b><span class="sc-day"></span><span class="sc-load"></span><span class="sc-price"></span><span class="sc-imp"></span></div></div>' +
       '<div class="sc-ctl"><button type="button" class="sc-play"></button><input type="range" min="0" max="' + (frames.length - 1) + '" step="1"><output></output></div>' +
       '<p class="sc-note"></p><details class="sc-table"><summary></summary><div class="sc-scroll"><table><thead></thead><tbody></tbody></table></div></details>';
     this.canvas = host.querySelector("canvas"); this.ctx = this.canvas.getContext("2d");
@@ -135,6 +135,9 @@
     if (signal) signal.addEventListener("abort", function () { self.setPlaying(false); if (self.ro) self.ro.disconnect(); if (self.io) self.io.disconnect(); });
   }
 
+  // felülírható részek: az európai jelenet (gfeuday.js) ugyanezt a lejátszót használja, saját fejléccel, elrendezéssel, szöveggel és rajzzal
+  Scene.prototype.head = function () { return '<header class="sc-head"><h2></h2><p></p></header>'; };
+  Scene.prototype.layout = layout;
   Scene.prototype.texts = function () {
     var h = this.host, f = this.frames;
     h.querySelector("h2").textContent = tr("Egy nap mozgásban", "A day in motion");
@@ -162,7 +165,7 @@
   Scene.prototype.resize = function () {
     var w = Math.round(this.host.querySelector(".sc-stage").clientWidth);
     if (!w) return;
-    var L = layout(w), dpr = Math.min(2, root.devicePixelRatio || 1);
+    var L = this.layout(w), dpr = Math.min(2, root.devicePixelRatio || 1);
     this.w = w; this.L = L;
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(L.h * dpr);
     this.canvas.style.height = L.h + "px";
@@ -380,6 +383,9 @@
         (exporting ? name("export") : name("import")) + " " + mw(num(f.net) ? Math.abs(f.net) : null));
     }
   };
+
+  C.Scene = Scene;
+  C.kit = { sky: sky, rnd: rnd, line: line, along: along, clamp: clamp, clock: clock, day: day };
 
   C.mount = function (host, o) {
     if (!host) return null;

@@ -51,6 +51,7 @@ offline   tests/test_gfpulse.js
 offline   tests/test_gfoutlook.js
 offline   tests/test_gfdatagap.js
 offline   tests/test_gfscene.js
+offline   tests/test_gfeuday.js   # Európa egy nap mozgásban: az adatrész (E39)
 offline   tests/test_collector_errors.py
 offline   tests/test_inertia.py
 offline   tests/test_production_types.py

@@ -30,9 +30,9 @@ BASE = "https://europhase.eu/"
 PAGES = [
     dict(file="index.html", menu=("Európa", "Europe"), h1=("Mi történik most Európában?", "What is happening in Europe right now?"),
          title=("EuroPhase – az európai villamosenergia-rendszer most", "EuroPhase – the European electricity system now"),
-         desc=("Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, részletesen Magyarországról.",
-               "Independent, unofficial analyses from public data: electricity prices, cross-border flows, generation and power plants in Europe, with Hungary in detail."),
-         image="europa", own_h1=True, css=["gfeuropa.css"]),
+         desc=("Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, országonként is.",
+               "Independent, unofficial analyses from public data: electricity prices, cross-border flows, generation and power plants in Europe and by country."),
+         image="europa", own_h1=True, css=["gfeuropa.css", "gfscene.css"]),
     # 24 óra lejátszva; a menüben nincs külön pontja, a főoldalról nyílik
     dict(file="egynap.html", under="index.html", menu=("24 óra", "24 hours"), h1=("Európa egy napja", "A day in Europe"),
          title=("Európa egy napja – napkelte, naptermelés, ár | EuroPhase", "A day in Europe – sunrise, solar output, price | EuroPhase"),
@@ -138,8 +138,8 @@ OPTIONAL = {
     "gferomuvek.js": {"GFPlants3"},                                          # a magyar részletek csak az Erőművek oldalon vannak
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
-    # a „nap technológiája”, a magyar rendszer és a működő erőművek rajza: a sáv közelébe görgetve tölti be a gfeuropa.js
-    "gfeuropa.js": {"GFTour", "GFPano", "GFSystem", "GFIsoPWR", "GFIsoCCGT", "GFIsoHydro", "GFIsoPHS", "GFIsoWind", "GFIsoSolar", "GFIsoBESS"},
+    # a „nap technológiája”, az európai nap jelenete és a működő erőművek rajza: a sáv közelébe görgetve tölti be a gfeuropa.js
+    "gfeuropa.js": {"GFTour", "GFEuDay", "GFIsoPWR", "GFIsoCCGT", "GFIsoHydro", "GFIsoPHS", "GFIsoWind", "GFIsoSolar", "GFIsoBESS"},
 }
 # Ami feltételes, de ezen az oldalon kell: doboz -> szkriptek
 WITH_HOST = {

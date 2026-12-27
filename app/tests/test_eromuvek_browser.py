@@ -222,8 +222,8 @@ def drawings(browser, base):
         p.click('#pgNav a[href="#villamos"]'); p.wait_for_selector("#emElec .pl-svg"); p.wait_for_timeout(1500); ok(p.evaluate(top, "#villamos") and p.locator("#emElec .pl-svg").is_visible(), tag + "a Villamos rajzok gomb a típusválasztóhoz visz, és egy rajz rögtön látszik")
         ok(p.locator("#pgNav a[aria-current]").get_attribute("href") == "#villamos", tag + "a Villamos rajzok pont lesz az aktív")
         p.evaluate("scrollTo(0,0)"); p.click("#tHuMap"); ok(not p.locator("#pvElec").is_visible(), tag + "másik fülön a magyar rajz nem látszik"); p.evaluate("location.hash='#pvElec'"); p.wait_for_timeout(1500); ok(p.evaluate(top, "#pvElec"), tag + "a hivatkozás a másik fülről is a rajzhoz visz")
-        p.goto(base + "/index.html?demo=1", wait_until="networkidle"); link = p.locator('a[href*="eromuvek.html"][href$="#pvElec"]'); link.scroll_into_view_if_needed(); link.click(); p.wait_for_url("**/eromuvek.html*#pvElec"); p.wait_for_selector("#pvElec .pl-svg"); p.wait_for_timeout(2500)
-        ok(p.evaluate(top, "#pvElec"), tag + "a kezdőlap hivatkozása a villamos rajzhoz visz"); t.close("rajzok elérése, %d képpont" % width)
+        p.goto(base + "/index.html?demo=1", wait_until="networkidle"); link = p.locator('a[href*="eromuvek.html"][href$="#villamos"]'); link.scroll_into_view_if_needed(); link.click(); p.wait_for_url("**/eromuvek.html*#villamos"); p.wait_for_selector("#emElec .pl-svg"); p.wait_for_timeout(2500)
+        ok(p.evaluate(top, "#villamos"), tag + "a kezdőlap hivatkozása a villamos rajzhoz visz"); t.close("rajzok elérése, %d képpont" % width)
 
 
 def circuits(browser, base):

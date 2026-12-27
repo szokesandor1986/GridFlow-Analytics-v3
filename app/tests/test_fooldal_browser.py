@@ -36,6 +36,19 @@ LAYOUT = """()=>{const b=document.querySelector('.eu-over'),k=b.getBoundingClien
   const clip=[...document.querySelectorAll('#europa-most dd,#europa-most dt,.eu-seg button,.eu-go .t,.eu-odd b')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
   return {n:l.length,px:Math.min(...l.map(e=>parseFloat(e.style.fontSize)*k)),hit,clip,over:document.documentElement.scrollWidth-innerWidth,screens:document.documentElement.scrollHeight/innerHeight,zones:document.querySelectorAll('.eu-z[data-z]').length}}"""
 
+# az európai nap jelenete: a kiírt fogyasztás és az adatfájlból újraszámolt összeg; a feliratok (a jelenet saját téglalapjai) egymáson vagy a képen kívül
+SCENE = """()=>{const h=document.querySelector('#euScene'),s=h.scene,i=+h.querySelector('input').value,at=Date.parse(s.F.list[i].ts),m=s.m,k=m.ts.findIndex(t=>Date.parse(t)===at),b=s.boxes,hit=[];
+  const want=s.F.load.set.reduce((a,z)=>a+(m.l[z]?[z]:GFEuropa.SPLIT[z].filter(p=>m.l[p])).reduce((x,p)=>x+m.l[p][k],0),0);
+  b.forEach((x,i)=>b.slice(0,i).forEach(y=>{if(x[1]<y[3]&&y[1]<x[3]&&x[2]<y[4]&&y[2]<x[4])hit.push(x[0]+'/'+y[0])}));
+  return {hours:s.F.list.length,n:s.F.load.set.length,load:+h.querySelector('.sc-load').textContent.match(/(\\d+) GW/)[1],want:Math.round(want/1000),hit,out:b.filter(x=>x[1]<0||x[3]>s.w).map(x=>x[0])}}"""
+
+
+def moves(page):
+    """Két pillanatfelvétel fél másodperc különbséggel: mozog-e a jelenet."""
+    shot = "()=>{const c=document.querySelector('#euScene canvas');return c.toDataURL()}"
+    a = page.evaluate(shot); page.wait_for_timeout(500)
+    return a != page.evaluate(shot)
+
 
 # a nap technológiája naponta más: a teszt mindig a leghosszabb kérdést kapja, hogy a lap hossza egyik napon se lépje át a határt
 PICK, LONG = "Math.floor(Date.now() / 864e5) % TECH.length", "TECH.reduce((a, x, i) => two(x.t).length > two(TECH[a].t).length ? i : a, 0)"
@@ -91,11 +104,12 @@ def views(c):
         c.ok(len(nums) == 5 and number(nums[0]) == round(m["gen"] / 1000) and number(nums[1]) == round(m["share"]) and number(nums[2]) == round(m["hi"]) and number(nums[3]) == round(m["lo"]) and 49 < number(nums[4]) < 51,
              "%s: az öt fő szám az adatfájlból számolt érték (%s)" % (tag, [n.replace("\n", " ") for n in nums]))
         c.ok(page.locator("#euOdd li b").count() == 3 and all(len(t) > 20 for t in page.locator("#euOdd li p").all_inner_texts()), tag + ": három megállapítás, mindegyik indoklással")
-        page.locator("#euPano").scroll_into_view_if_needed()     # a magyar rendszer mozgó rajza (E32): látszik, mozog, és a számai az adatfájlból jönnek
-        page.wait_for_selector("#euPano .pano-svg", timeout=8000); page.wait_for_timeout(400)
-        run = page.evaluate("document.querySelector('#euPano').getAnimations({ subtree: true }).filter(a => a.playState === 'running').length")
-        c.ok(run >= 5 and page.locator("#euPano .pano-leg li").count() == 5 and not page.locator("#euPano .pk.off").count(), "%s: a magyar rendszer rajza látszik és mozog (%d mozgó elem)" % (tag, run))
-        c.ok(page.evaluate("() => { const a = document.querySelector('.eu-hu a').getBoundingClientRect(), b = document.querySelector('#magyar .gfcam, #magyar [class*=cam], #magyar button'); if (!b) return true; const r = b.getBoundingClientRect(); return a.right <= r.left || a.left >= r.right || a.bottom <= r.top || a.top >= r.bottom; }"), tag + ": a gomb nem takarja a hivatkozást")
+        page.locator("#euScene").scroll_into_view_if_needed()     # Európa egy nap mozgásban (E39): betölt, mozog, a számai az adatfájlból jönnek
+        page.wait_for_selector("#euScene[data-ready] canvas", timeout=10000); page.wait_for_timeout(500)
+        d = page.evaluate(SCENE)
+        c.ok(d["hours"] == 24 and d["load"] == d["want"] and d["load"] > 0, "%s: a jelenet 24 órát mutat, a kiírt fogyasztás az adatfájl összege (%s GW, %d ország)" % (tag, d["load"], d["n"]))
+        c.ok(not d["hit"] and not d["out"], "%s: a jelenet feliratai nem takarják egymást, és nem lógnak ki %s" % (tag, d["hit"] or d["out"]))
+        c.ok(moves(page), tag + ": a jelenet mozog")
         page.locator("#euPlant").scroll_into_view_if_needed()     # erőművek működés közben (E33): kattintás nélkül látszik és mozog, a gombok másik erőmű rajzát hozzák
         page.wait_for_selector("#euPlant .tr svg", timeout=8000); page.wait_for_timeout(500)
         moving = "document.querySelector('#euPlant').getAnimations({ subtree: true }).filter(a => a.playState === 'running').length"
@@ -103,7 +117,7 @@ def views(c):
         c.ok(n0 >= 3 and page.evaluate(moving) >= 3 and page.locator("#euKinds button").count() == 10 and page.locator('#euKinds [aria-pressed="true"]').count() == 1, "%s: az atomerőmű és a szélerőmű rajza is látszik és mozog" % tag)
         page.locator("#euTech").scroll_into_view_if_needed()
         page.wait_for_selector("#euTech svg polygon, #euTech svg path", state="attached", timeout=8000)
-        c.ok([a.split("?")[0] for a in page.eval_on_selector_all(".eu-go a", "a=>a.map(x=>x.getAttribute('href'))")] == ["magyarorszag.html", "eromuvek.html", "elemzesek.html"] or
+        c.ok([a.split("?")[0] for a in page.eval_on_selector_all(".eu-go a", "a=>a.map(x=>x.getAttribute('href'))")] == ["orszagok.html", "eromuvek.html", "elemzesek.html"] or
              "technologia.html?t=" in page.get_attribute("#euTech", "href"), tag + ": három továbbvezető kártya, a nap technológiájának rajzával")
         text = page.locator("main").inner_text()
         c.ok(not re.search(r"\b(NaN|undefined|null)\b", text), tag + ": nincs NaN, undefined vagy null a szövegben")
@@ -175,7 +189,7 @@ def controls(c):
     page.click("#euTab summary"); page.wait_for_selector("#euTabBody tbody tr")
     c.ok(page.locator("#euTabBody tbody tr").count() == 50, "a táblázatban mind az 50 árzóna szerepel")
     page.click("#gfLangBtn"); page.wait_for_timeout(300)
-    c.ok(page.inner_text("h1") == "Europe now" and "Generation" in page.inner_text("#euNums") and "Hungary" in page.inner_text("#euTabBody") and "Hungary" in page.inner_text("#euHu"), "nyelvváltáskor a számok, a táblázat és a kártyák is angolul állnak")
+    c.ok(page.inner_text("h1") == "Europe now" and "Generation" in page.inner_text("#euNums") and "Hungary" in page.inner_text("#euTabBody") and "Countries" in page.inner_text("#euBal"), "nyelvváltáskor a számok, a táblázat és a kártyák is angolul állnak")
     page.click("#gfLangBtn"); page.wait_for_timeout(300)
     c.ok("Termelés" in page.inner_text("#euNums"), "visszaváltva magyar")
     # megosztott kép: a feliratok és a sávozás is rajta van
@@ -191,8 +205,21 @@ def controls(c):
 def gaps(c):
     page = c.page(reduced_motion="reduce")
     c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-dt')).display") == "none" and "mozgó pontok" not in page.inner_text("#euUnder"), "csökkentett mozgásnál nincs mozgó pont, és a szöveg sem ígér")
+    page.locator("#euScene").scroll_into_view_if_needed(); page.wait_for_selector("#euScene[data-ready] canvas", timeout=10000)
+    c.ok(not moves(page) and not page.locator("#euScene .sc-play").is_visible(), "csökkentett mozgásnál a jelenet állókép, lejátszógomb nélkül")
+    page.context.close()
+    page = c.page()
+    page.locator("#euScene").scroll_into_view_if_needed(); page.wait_for_selector("#euScene[data-ready] canvas", timeout=10000); page.wait_for_timeout(400)
+    on = page.evaluate("document.querySelector('#euScene').scene.playing"); page.evaluate("scrollTo(0,0)"); page.wait_for_timeout(500)
+    c.ok(on and not page.evaluate("document.querySelector('#euScene').scene.playing"), "a jelenet csak akkor játszik, ha látszik")
+    page.locator("#euScene .ed-strip svg").scroll_into_view_if_needed(); b = page.locator("#euScene .ed-strip svg").bounding_box(); page.mouse.click(b["x"] + b["width"] * 6.5 / 24, b["y"] + 30); page.wait_for_timeout(200)
+    c.ok(page.input_value("#euScene input") == "6" and page.evaluate(SCENE)["load"] == page.evaluate(SCENE)["want"], "az óránkénti sávra kattintva a jelenet arra az órára ugrik")
+    text = page.locator("main").inner_text()
+    c.ok(not re.search(r"\b(Paks|MAVIR|HUPX|Magyarország most|magyar rendszer)\b", text), "az Európa oldalon nincs külön magyar tartalom")
     page.context.close()
     page = c.page("&lang=hu", block=("demo-countries.json",))
+    page.locator("#euScene").scroll_into_view_if_needed(); page.wait_for_function("/Most nincs elég/.test(document.querySelector('#euScene').textContent)", timeout=10000)
+    c.ok(not page.locator("#euScene canvas").count(), "termelési adat nélkül a jelenet helyén szöveges jelzés áll")
     nums = page.locator("#euNums .eu-num").all_inner_texts()
     c.ok("nincs adat" in nums[0] and "nincs adat" in nums[1] and not re.search(r"\b0\b", nums[0] + nums[1]), "termelési adat nélkül „nincs adat” áll, nem 0 (%s)" % nums[0].replace("\n", " "))
     page.context.close()
