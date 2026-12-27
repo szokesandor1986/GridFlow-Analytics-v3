@@ -93,7 +93,8 @@ def filters(browser, base):
     g.locator(".em-go").click(); tour_at(g, 0, 2000); ok("4 erőműben van ilyen reaktor" in g.locator("#emSide").inner_text(), "Forsmark: a kameraút a forralóvizes erőműveket számolja")
     for i in (1, 2, 3):
         g.locator('[data-s="next"]').click(); tour_at(g, i, 4000)
-    ok(g.locator(".em-side h3").inner_text() == "Forralóvizes reaktor" and g.locator('#emIso [data-iso-part="6"]').first.get_attribute("aria-label") == "Kondenzációs medence", "Forsmark: a kameraút végén a forralóvizes rajz látszik")
+    ok(g.locator(".em-side h3").inner_text() == "Forralóvizes reaktor" and g.evaluate("""() => { const pts = (e) => [].map.call(e.querySelectorAll('[points]'), (x) => x.getAttribute('points')).join('|'), draw = (set) => { const d = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); d.innerHTML = GFIsoReactors.scene(true, { set }); return pts(d); }, now = pts(document.querySelector('#emIso svg'));
+        return now.length > 500 && now === draw('bwr') && now !== draw('epr') && now !== draw('cdu'); }"""), "Forsmark: a kameraút végén a forralóvizes rajz látszik")
     g.goto(base + "/technologia.html?demo&t=reactors&v=cdu"); g.wait_for_selector("#engHost .tr-seg"); ok(g.locator('#engHost .tr-seg [aria-pressed="true"]').get_attribute("data-d") == "cdu", "a cím ?v= része a változatot is megadja")
     g.locator('#engHost [data-view="iso"]').click(); ok(g.locator('#engHost [data-set="cdu"]').get_attribute("aria-pressed") == "true" and "CANDU" in g.locator("#engHost h4").first.inner_text(), "a 3D rajz is ugyanazzal a változattal nyílik")
     g.locator('#tcNav [data-tech="hydro"]').click(); ok("v=" not in g.url, "másik technológiára váltva a változat kikerül a címből"); q.close("reaktortípusok")
