@@ -75,7 +75,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E38 Villamos rajz minden európai erőműhöz | kész, a gyűjtőágban | [143](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/143) |
 | E39 Európa oldal csak európai tartalommal, Európa egy nap mozgásban | kész, a gyűjtőágban | [144](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/144) |
 | E40 Nagyobb Európa-térkép, jól látható áramlás | kész, a gyűjtőágban | [145](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/145) |
-| E41 Az áramlás a legfrissebb teljes órán nyílik | kész, a gyűjtőágban | PRLINK41 |
+| E41 Az áramlás a legfrissebb teljes órán nyílik | kész, a gyűjtőágban | [146](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/146) |
 
 ## Visszaállás
 
