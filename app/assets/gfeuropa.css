@@ -29,8 +29,6 @@ main.spa .eu-now{padding-top:0;border-top:0}
 .eu-dt{fill:none;stroke-linecap:round;stroke:var(--m-fdot);stroke-width:2.6;animation:eu-run var(--dur,1s) linear infinite paused}
 .eu-map.on .eu-dt{animation-play-state:running}
 @keyframes eu-run{from{stroke-dashoffset:0}to{stroke-dashoffset:calc(-1*var(--gap,10px))}}
-.eu-pl{stroke:var(--m-line);stroke-width:.4;fill-opacity:.88}
-.eu-pl.n{fill:var(--f-nuclear)}.eu-pl.f{fill:var(--f-gas)}.eu-pl.r{fill:var(--f-wind)}
 .eu-tip{position:absolute;z-index:3;min-width:170px;max-width:260px;padding:10px 12px;box-sizing:border-box;border:1px solid var(--grid);border-radius:10px;background:var(--surface);color:var(--ink);font-size:13.5px;line-height:1.4;pointer-events:none;opacity:0;visibility:hidden;box-shadow:0 6px 24px rgba(0,0,0,.22)}
 .eu-tip.on{opacity:1;visibility:visible}.eu-tip.pin{pointer-events:auto}
 .eu-tip b{display:block;padding-right:20px;font-size:14.5px;font-weight:650}
@@ -93,13 +91,12 @@ main.spa .eu-sec{padding-top:30px;border-top:0}
 .eu-odd p{margin:0;font-size:15px;line-height:1.5;color:var(--ink2)}
 
 /* három továbbvezető kártya */
-.eu-go{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:20px}
+.eu-go{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .eu-go>a{display:flex;flex-direction:column;min-width:0;min-height:320px;padding:16px 20px;box-sizing:border-box;border:1px solid var(--grid);border-radius:14px;background:var(--panel,var(--surface));color:var(--ink);text-decoration:none}
 .eu-go>a:is(:hover,:focus-visible){border-color:var(--ink2)}
 .eu-go .k{font-size:14px;color:var(--ink2)}
 .eu-go .t{margin:2px 0 12px;font-family:var(--serif-gf);font-size:22px;font-weight:600;line-height:1.2;text-wrap:balance}
 .eu-go .pic{flex:1;display:flex;align-items:center;justify-content:center;min-height:180px}
-.eu-go .pic svg{width:100%;height:190px}.eu-go .pic g[pointer-events="none"]{display:none}
 .eu-go .f{margin:12px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
 .eu-split{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink2)}.eu-split b{color:var(--ink);font-weight:650;white-space:nowrap}
 .eu-mix{display:flex;gap:2px;height:26px;margin:4px 0 8px}.eu-mix i{display:block;min-width:3px;border-radius:4px}
@@ -108,7 +105,6 @@ main.spa .eu-sec{padding-top:30px;border-top:0}
 .eu-bars i{display:block;height:13px;min-width:2px;border-radius:0 4px 4px 0;background:var(--muted)}.eu-bars i.sell{background:var(--m-sell)}.eu-bars i.buy{background:var(--m-buy)}.eu-bars b{color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 
 @media (min-width:1001px){
-  .eu-plant .tr{grid-template-columns:440px minmax(0,1fr);min-height:568px}.eu-plant .tr-main{align-items:flex-start;padding-bottom:58px}.eu-plant .tr-dots{flex-direction:row;top:auto;right:60px;bottom:24px;transform:none}.eu-plant .tr-side{padding:18px 20px 14px}.eu-plant .tr-title{font-size:23px;margin-bottom:8px}
   /* a térkép az ablak teljes szélességét kitölti, a többi tartalom marad az 1240 képpontos hasábban */
   body[data-page="index.html"] main.spa{max-width:none;padding:0 0 44px}.eu-tab{margin-top:8px}main.spa .eu-sec{padding-top:25px}
   body[data-page="index.html"] main.spa>*,.eu-now>:not(.eu-fig){width:min(1240px,100% - 40px);margin-left:auto;margin-right:auto}
@@ -132,7 +128,7 @@ main.spa .eu-sec{padding-top:30px;border-top:0}
   .eu-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:6px}
   .eu-num,.eu-num:last-child{border-bottom:0;border-top:1px solid var(--grid);padding:10px 0}
   .eu-num.big{grid-column:1/-1}.eu-num.big dd.n{min-height:1.35em}
-  .eu-go{grid-template-columns:minmax(0,1fr)}.eu-go>a{min-height:0}.eu-go #euTech,.eu-go #euAn,.eu-go #euBal{min-height:330px}
+  .eu-go{grid-template-columns:minmax(0,1fr)}.eu-go>a{min-height:0}.eu-go #euAn,.eu-go #euBal{min-height:330px}
 }
 /* telefonon: cím → térkép → rétegváltó → fő számok → a többi */
 @media (max-width:760px){
@@ -145,7 +141,7 @@ main.spa .eu-sec{padding-top:30px;border-top:0}
   .eu-play{flex-basis:100%}
   .eu-num dd{font-size:26px}.eu-num.big dd:not(.n){font-size:36px}
   .eu-odd{grid-template-columns:minmax(0,1fr);min-height:420px}.eu-odd li{margin-bottom:14px;padding-top:10px}
-  .eu-go{gap:12px}.eu-go>a{padding:14px 18px}.eu-go .t{font-size:20px;line-height:1.22;margin-bottom:10px}.eu-go .f{margin-top:8px}.eu-go .pic{min-height:140px}.eu-go .pic svg{height:140px}.eu-go :is(#euTech,#euAn,#euBal){min-height:276px}
+  .eu-go{gap:12px}.eu-go>a{padding:14px 18px}.eu-go .t{font-size:20px;line-height:1.22;margin-bottom:10px}.eu-go .f{margin-top:8px}.eu-go .pic{min-height:140px}.eu-go :is(#euAn,#euBal){min-height:276px}
   .eu-tip.pin{left:8px!important;right:8px;top:auto!important;bottom:8px;max-width:none}.eu-tip.pin.up{top:8px!important;bottom:auto}
   .eu-tab :is(th,td){padding:7px 3px;font-size:13px}#euTabBody{padding:0 10px 12px}
 }
@@ -160,6 +156,3 @@ main.spa .eu-sec{padding-top:30px;border-top:0}
 .ed-strip svg{display:block;width:100%;height:74px}.ed-strip .cur{fill:#fff;fill-opacity:.16;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
 @media(max-width:760px){.eu-scene{min-height:900px}.eu-scene .sc-hud{font-size:12.5px}.eu-scene .sc-ctl button{min-height:44px}.ed-strip{padding:8px 10px 10px}}
 /* Erőművek működés közben: ugyanaz a végigvezetett rajz, mint a technológia oldalon (gftour.js) */
-.eu-kinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.eu-kinds .ex-chip{margin:0;min-height:40px}
-.eu-plant{min-height:560px}.eu-plant .hint{margin:0}.eu-links{display:flex;flex-wrap:wrap;gap:0 24px}
-@media(max-width:820px){.eu-plant{min-height:880px}}

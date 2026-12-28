@@ -138,8 +138,8 @@ OPTIONAL = {
     "gferomuvek.js": {"GFPlants3"},                                          # a magyar részletek csak az Erőművek oldalon vannak
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
-    # a „nap technológiája”, az európai nap jelenete és a működő erőművek rajza: a sáv közelébe görgetve tölti be a gfeuropa.js
-    "gfeuropa.js": {"GFTour", "GFEuDay", "GFIsoPWR", "GFIsoCCGT", "GFIsoHydro", "GFIsoPHS", "GFIsoWind", "GFIsoSolar", "GFIsoBESS"},
+    # az európai nap jelenete: a sáv közelébe görgetve tölti be a gfeuropa.js
+    "gfeuropa.js": {"GFEuDay"},
 }
 # Ami feltételes, de ezen az oldalon kell: doboz -> szkriptek
 WITH_HOST = {

@@ -41,6 +41,20 @@
     ccgt: ["Gázerőmű", "Gas plant"], ocgt: ["Gázturbina", "Gas turbine"], nuclear: ["Atomerőmű", "Nuclear"], reactors: ["Reaktortípusok", "Reactor types"], agr: ["Gázhűtésű reaktor", "Gas-cooled reactor"], coal: ["Szénerőmű", "Coal plant"], wte: ["Hulladékból energia", "Energy from waste"], bio: ["Biomassza", "Biomass"], chp: ["Kapcsolt termelés", "Heat and power"], hydro: ["Folyami vízerőmű", "River hydro"], hydrores: ["Tározós vízerőmű", "Reservoir hydro"], tidal: ["Árapály", "Tidal"], geo: ["Geotermikus", "Geothermal"], phs: ["Szivattyús tározó", "Pumped storage"], wind: ["Szélerőmű", "Wind"], offshore: ["Tengeri szél", "Offshore wind"],
     solar: ["Naperőmű", "Solar"], csp: ["Naphőerőmű", "Solar thermal"], hvdc: ["Egyenáramú kábel", "HVDC link"], sub: ["Alállomás", "Substation"], syn: ["Feszültségtartás", "Voltage support"], pst: ["Terelés", "Flow control"], battery: ["Tároló", "Storage"], caes: ["Sűrített levegő", "Compressed air"], laes: ["Folyékony levegő", "Liquid air"], fly: ["Lendkerék", "Flywheel"], heat: ["Hőtárolás", "Heat storage"], flow: ["Folyadékáramos akku", "Flow battery"], smr: ["Kis reaktor (terv)", "Small reactor (plan)"], ccs: ["CO₂-leválasztás", "Carbon capture"], dual: ["Úszó és agrár-napelem", "Floating and farm solar"], inv: ["Kétféle inverter", "Two kinds of inverter"], h2: ["Hidrogén", "Hydrogen"],
   };
+  // Technológia -> az európai erőműlista típusa (GFPlantScenes.EL_TYPES), amelynek a villamos rajza ide tartozik; utána, ha kell, mit nem mutat a rajz.
+  // Ami nem erőmű (alállomás, HVDC, fázistoló, inverter, szinkronkompenzátor), annak a sémarajza maga is villamos rajz; a lendkerékhez, a hőtárolóhoz, a hidrogénhez, a folyékony levegőhöz és a folyadékáramos akkumulátorhoz nincs külön rajz.
+  const CIRCUIT = {
+    nuclear: ["nuclear"], reactors: ["nuclear"], agr: ["nuclear"], ccgt: ["ccgt"], ocgt: ["gas"], coal: ["hard_coal"], wte: ["waste"], hydro: ["hydro_ror"], hydrores: ["hydro_res"], tidal: ["tidal"], geo: ["geo"],
+    phs: ["phs"], wind: ["wind_on"], offshore: ["wind_off"], solar: ["solar"], csp: ["csp"], battery: ["battery"], caes: ["caes"],
+    smr: ["nuclear", "A rajz egy nagy atomerőművi blokké; a kis reaktorok egy része másképp oldja meg a biztonsági betáplálást.", "It shows a large nuclear unit; some small reactor designs supply their safety systems differently."],
+    bio: ["bio", "A rajz a gőzturbinás biomassza-erőműé; a biogázüzemben gázmotorok hajtják a generátorokat.", "It shows a biomass plant with a steam turbine; in a biogas plant, gas engines drive the generators."],
+    chp: ["ccgt", "A rajz gázturbinás fűtőerőművet mutat; a gázmotoros erőműben motorok hajtják a generátorokat.", "It shows a gas-turbine plant that also supplies heat; in a gas-engine plant, engines drive the generators."],
+    ccs: ["ccgt", "A rajz a gázerőművi részé; a leválasztó és a kompresszor ezen felül nagy fogyasztó.", "It shows the gas plant; the capture unit and the compressor are large consumers on top of this."],
+    dual: ["solar", "Az úszó és a szántó fölötti napelem ugyanígy csatlakozik a hálózathoz, mint a földre telepített.", "Floating panels and panels above farmland are connected to the grid the same way as panels on the ground."],
+  };
+  /** Egy technológia villamos egyvonalas rajza; ha nincs, null. */
+  function circuit(id) { const S = window.GFPlantScenes; return CIRCUIT[id] && window.GFPlant && S && S.electricFor ? S.electricFor(CIRCUIT[id][0]) : null; }
+
   function mount(host) {
     if (!host || host.querySelector(".gf-engineering")) return;
     const section = document.createElement("section");
@@ -53,11 +67,12 @@
     const TOUR = { ccgt: "ccgt", ocgt: "ocgt", coal: "coal", wte: "wte", bio: "bio", chp: "chp", nuclear: "nuclear", reactors: "reactors", agr: "agr", hydro: "hydro", hydrores: "hydrores", tidal: "tidal", geo: "geo", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", csp: "csp", hvdc: "hvdc", sub: "substation", battery: "battery", caes: "caes", laes: "laes", fly: "fly", heat: "heat", flow: "flow", smr: "smr", ccs: "ccs", dual: "dual", inv: "inv", h2: "h2", syn: "syn", pst: "pst" };
     const hasScene = (id) => !!window.GFTour?.has?.(TOUR[id]);
     const tourStates = {};
-    let view = ["schematic", "tour", "iso"].includes(host.dataset.view) ? host.dataset.view : "schematic";
+    let view = outer && new URLSearchParams(location.search).get("nezet") === "villamos" ? "elec" : ["schematic", "tour", "iso", "elec"].includes(host.dataset.view) ? host.dataset.view : "schematic";
     const views = [
       ["schematic", "Sémarajz", "Schematic"],
       ["tour", "Végigvezetett sémarajz", "Guided schematic"],
       ["iso", "3D animáció", "3D animation"],
+      ["elec", "Villamos rajz", "Electrical diagram"],
     ];
     // Térhatású nézet: technológiánkénti állapot (kijelölt elem, animáció, kisütés/töltés), a CCGT alapja a folyamatábra.
     const defaults={ccgt:"2",ocgt:"2",coal:"3",wte:"2",bio:"3",chp:"3",nuclear:"1",reactors:"1",agr:"1",hydro:"3",hydrores:"3",tidal:"5",geo:"3",phs:"3",wind:"2",offshore:"4",solar:"1",csp:"4",hvdc:"4",sub:"5",battery:"1",caes:"1",laes:"2",fly:"1",heat:"1",flow:"1",smr:"1",ccs:"2",dual:"1",inv:"3",h2:"5",syn:"2",pst:"1"};
@@ -114,20 +129,16 @@
       sw.hidden = !hasScene(selected);
       sw.setAttribute("role", "group");
       sw.setAttribute("aria-label", tr("Ábra nézete", "Diagram view"));
-      const shown = hasScene(selected) ? view : "iso";
+      const shown = view === "elec" ? (circuit(selected) ? view : hasScene(selected) ? "schematic" : "iso") : hasScene(selected) ? view : "iso";   // ahol nincs villamos rajz, ott a sémarajz látszik
       for (const [id, hu, en] of views) {
-        if (id !== "iso" && !hasScene(selected)) continue;
+        if (id === "elec" ? !circuit(selected) : id !== "iso" && !hasScene(selected)) continue;
         const b = document.createElement("button");
         b.type = "button";
         b.className = "ex-chip";
         b.dataset.view = id;
         b.textContent = tr(hu, en);
         b.setAttribute("aria-pressed", String(id === shown));
-        b.onclick = () => {
-          view = id;
-          render();
-          section.querySelector('button[data-view="' + id + '"]').focus({ preventScroll: true });
-        };
+        b.onclick = () => { look(id); section.querySelector('button[data-view="' + id + '"]').focus({ preventScroll: true }); };
         sw.append(b);
       }
       bar.append(sw);
@@ -137,6 +148,14 @@
       if (shown === "schematic") {
         section.append(spatial);
         window.GFTour.mountOverview(spatial, {scene: TOUR[selected], state: tourStates[selected], label: tr(type[1], type[2])});
+        return;
+      }
+      if (shown === "elec") {
+        // Villamos egyvonalas rajz: ugyanaz, amelyik az Erőművek oldalon az ilyen típusú erőműveknél látszik (gfplant-el.js)
+        section.append(spatial);
+        const C = CIRCUIT[selected], spec = Object.assign({}, circuit(selected), { live: () => "<span>" + tr("<b>Típus szerinti, elvi rajz.</b> Az azonos típusú erőművek rajza egyforma, mert a tényleges villamos kapcsolásukat nem ismerjük. ", "<b>Conceptual drawing by type.</b> Plants of the same type share one drawing, because their actual electrical layout is not known to us. ") +
+          (C[1] ? tr(C[1], C[2]) + " " : "") + tr("A mozgás a villamos energia útját mutatja, nem mérés.", "The motion shows the path of electricity; it is not a measurement.") + "</span>" });
+        spec.live.localized = true; window.GFPlant.mount(spatial, spec, { plantName: tr(type[1], type[2]), compact: true });
         return;
       }
       if (shown === "tour") {
@@ -197,6 +216,13 @@
     }
     function pick(id) { if (known(id) && id !== selected) { selected = id; render(); } }
     host.gfPick = pick;
+    // nézetváltás; a technológiaoldal címében a villamos rajz megmarad (?nezet=villamos), így hivatkozni is lehet rá
+    function look(id) {
+      view = id;
+      if (outer) { const u = new URL(location.href); if (id === "elec") u.searchParams.set("nezet", "villamos"); else u.searchParams.delete("nezet"); history.replaceState(history.state, "", u); }
+      render();
+    }
+    host.gfView = look;
     function onLanguage() {
       if (!section.isConnected) { cleanup?.();return document.removeEventListener("gf-language", onLanguage); }
       render();
@@ -205,7 +231,7 @@
     document.addEventListener("gf-language", onLanguage);
     render();
   }
-  window.GFEngineering = { mount };
+  window.GFEngineering = { mount, circuit };
   // Az Erőművek fejezetben a data-gf-engineering jelölésű elembe magától beépül (adatbetöltéstől függetlenül, a rajzok elviek).
   function auto() { document.querySelectorAll("[data-gf-engineering]").forEach(mount); }
   if (typeof document !== "undefined" && typeof document.querySelectorAll === "function") {

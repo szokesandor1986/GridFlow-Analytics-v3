@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 from eng_helper import Tech
 
 # azok a technológiák, amelyekhez már van vezetett jelenet (bővül, ahogy készülnek)
+NO_ELECTRIC = {"hvdc", "sub", "syn", "pst", "inv", "laes", "fly", "heat", "flow", "h2"}
 WITH_TOUR = ["wind", "hydro", "phs", "ccgt", "nuclear", "solar", "sub", "battery", "caes", "offshore", "hvdc", "csp", "chp", "coal", "ocgt", "hydrores", "reactors", "wte", "tidal", "geo", "bio", "h2", "syn", "pst", "agr", "laes", "fly", "heat", "flow", "smr", "ccs", "dual", "inv"]
 ALL = ["ccgt", "ocgt", "nuclear", "reactors", "coal", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "solar", "sub", "battery", "caes", "h2", "offshore", "hvdc", "csp", "syn", "pst", "agr", "laes", "fly", "heat", "flow", "smr", "ccs", "dual", "inv"]
 ACC = "áéíóöőúüű"
@@ -169,8 +170,10 @@ def verify(browser, base, width, theme, motion, output):
     eng.locator('button[data-view="schematic"]').click()
     for tech in ALL:
         select.select_option(tech)
-        want = 3 if tech in WITH_TOUR else 1
-        assert eng.locator(".gf-eng-view button").count() == want, (tech, eng.locator(".gf-eng-view button").count())
+        # a negyedik nézet a villamos rajz (E42); a hálózati berendezéseknél és öt tárolónál nincs
+        want = (["schematic", "tour"] if tech in WITH_TOUR else []) + ["iso"] + ([] if tech in NO_ELECTRIC else ["elec"])
+        views = eng.locator(".gf-eng-view button").evaluate_all("a => a.map(b => b.dataset.view)")
+        assert views == want, (tech, views)
         overview = eng.locator(".tr-overview")
         assert overview.locator("svg.tr-svg [data-p]").count() > 0
         assert overview.locator(".tr-overview-parts li").count() >= 4
