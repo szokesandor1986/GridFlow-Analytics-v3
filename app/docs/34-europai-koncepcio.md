@@ -100,7 +100,7 @@ A főmenü hét elem, a két behúzott sor almenü. A régi horgonyok (`#europa`
 └───────────────────┴──────────────────────┴───────────────────────────┘
 ```
 
-**Tulajdonosi módosítás (2026-12-28, E39 és E42):** a főoldalon nincs magyar sáv és nincsenek erőművek; az Erőművek réteg és „A nap technológiája” az Erőművek fejezetbe került. A főoldalon az „Európa egy nap mozgásban” jelenet áll helyettük.
+**Tulajdonosi módosítás (2026-12-28, E39, E42 és E43):** a főoldalon nincs magyar sáv, működő erőmű és „A nap technológiája” kártya; ezek a rajzok az Erőművek fejezetben vannak. A térkép Erőművek rétege megmarad. A főoldalon az „Európa egy nap mozgásban” jelenet áll helyettük.
 
 **Mobilon:** cím → térkép teljes szélességben → rétegváltó → fő számok két oszlopban → a többi egymás alatt.
 
