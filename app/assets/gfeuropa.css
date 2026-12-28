@@ -29,6 +29,8 @@ main.spa .eu-now{padding-top:0;border-top:0}
 .eu-dt{fill:none;stroke-linecap:round;stroke:var(--m-fdot);stroke-width:2.6;animation:eu-run var(--dur,1s) linear infinite paused}
 .eu-map.on .eu-dt{animation-play-state:running}
 @keyframes eu-run{from{stroke-dashoffset:0}to{stroke-dashoffset:calc(-1*var(--gap,10px))}}
+.eu-pl{stroke:var(--m-line);stroke-width:.4;fill-opacity:.88}
+.eu-pl.n{fill:var(--f-nuclear)}.eu-pl.f{fill:var(--f-gas)}.eu-pl.r{fill:var(--f-wind)}
 .eu-tip{position:absolute;z-index:3;min-width:170px;max-width:260px;padding:10px 12px;box-sizing:border-box;border:1px solid var(--grid);border-radius:10px;background:var(--surface);color:var(--ink);font-size:13.5px;line-height:1.4;pointer-events:none;opacity:0;visibility:hidden;box-shadow:0 6px 24px rgba(0,0,0,.22)}
 .eu-tip.on{opacity:1;visibility:visible}.eu-tip.pin{pointer-events:auto}
 .eu-tip b{display:block;padding-right:20px;font-size:14.5px;font-weight:650}

@@ -1,6 +1,6 @@
 /* EuroPhase – a főoldal élő Európa-térképe (E09, L1): rétegváltó, 24 órás visszajátszás, keresés, fő számok, „Mi a különös ma?”.
    Adat: countries.json (termelés, fogyasztás), europe.json (ár, áramlás), engineer.json (Magyarország), frequency.json. Térkép: gfeumap.js.
-   Az erőműlista (plants-eu.json, plants3.json) innen is elérhető, de csak az országoldal kéri; a főoldalon nincsenek erőművek (E42).
+   Az erőművek (plants-eu.json, plants3.json) csak az Erőművek réteg megnyitásakor töltődnek; az országoldal is innen kéri őket.
    Szabályok: a hiányzó adat nem nulla (sraffozott terület, „nincs adat”); a „most” az az óra, amelyre a termelés nagy része már megérkezett;
    a pontok sűrűsége a teljesítménnyel arányos, a sebességük állandó, az irányuk az áramlásé.
    A számoló rész böngésző nélkül is fut (tests/test_gfeuropa.js). Magyar és angol. Global: GFEuropa. */
@@ -381,8 +381,10 @@
     price: { kind: "price", unit: "€/MWh", get: price, q: "measured", t: ["Másnapi ár", "Day-ahead price"], src: ["ENTSO-E, árzónánként.", "ENTSO-E, by bidding zone."] },
     flow: { unit: "GW", fill: balance, q: "measured", t: ["Fizikai áramlás a határokon, GW", "Physical flow across borders, GW"], src: ["ENTSO-E. A nyíl az áramlás iránya; vastagabb, ahol több a teljesítmény.", "ENTSO-E. Arrows show the direction of flow; thicker means more power."] },
     gen: { kind: "share", unit: "%", get: share, q: "measured", t: ["A nap- és szélerőművek aránya a termelésben", "Share of solar and wind in generation"], src: ["ENTSO-E, előzetes.", "ENTSO-E, preliminary."] },
-    co2: { kind: "co2", unit: "g/kWh", get: co2, q: "estimated", t: ["A termelés CO₂-intenzitása", "CO₂ intensity of generation"], src: ["Az ENTSO-E termeléséből és az IPCC életciklus-tényezőiből.", "From ENTSO-E generation and IPCC life-cycle factors."] }
+    co2: { kind: "co2", unit: "g/kWh", get: co2, q: "estimated", t: ["A termelés CO₂-intenzitása", "CO₂ intensity of generation"], src: ["Az ENTSO-E termeléséből és az IPCC életciklus-tényezőiből.", "From ENTSO-E generation and IPCC life-cycle factors."] },
+    plants: { unit: "MW", t: ["Erőművek 100 MW-tól", "Power plants of 100 MW or more"], src: ["Forrás: powerplantmatching (CC BY 4.0), Magyarország: OpenStreetMap, ENTSO-E. A kör területe a beépített teljesítménnyel arányos.", "Source: powerplantmatching (CC BY 4.0); Hungary: OpenStreetMap, ENTSO-E. The circle area is proportional to installed capacity."] }
   };
+  const PLANT_KEY = [["n", "atomerőmű", "nuclear"], ["f", "fosszilis és egyéb", "fossil and other"], ["r", "megújuló és tárolás", "renewable and storage"]];
   const CODE = { DE_LU: "DE" };
 
   function mount(doc) {
@@ -390,14 +392,14 @@
     const en = () => !!(root.GFI18n && root.GFI18n.language === "en"), t = (hu, e) => (en() ? e : hu), two = (a) => a[en() ? 1 : 0], N = (v, d) => nf(v, d, en()), nm = (z) => name(z, en());
     const dark = () => doc.documentElement.getAttribute("data-theme") !== "light", still = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const mq = root.matchMedia("(max-width:760px)"), narrow = () => mq.matches, wanted = new URLSearchParams(root.location.search).get("r");
-    const st = { layer: LAYERS[wanted] ? wanted : "flow", m: null, i: -1, zoom: 1, at: null, scale: null, F: undefined, sel: null, pin: false, timer: 0, failed: false, moved: false };       // moved: a látogató már választott órát
+    const st = { layer: LAYERS[wanted] ? wanted : "flow", m: null, i: -1, zoom: 1, at: null, scale: null, F: undefined, sel: null, pin: false, timer: 0, plants: null, failed: false, moved: false };       // moved: a látogató már választott órát
     const NS = "http://www.w3.org/2000/svg", GEN = ["nuclear", "hydro", "wind", "solar", "bio", "gas", "coal", "other"];
 
     // ---- rajz: az országok egyszer készülnek el, később csak a kitöltésük változik
     const p10 = (d, cls, z) => '<path class="eu-z' + cls + '"' + (z ? ' data-z="' + z + '"' : "") + ' d="' + d + '"/>';
     box.innerHTML = '<svg class="eu-base" role="img"><defs><pattern id="euHatch" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="52" height="52" fill="var(--m-land)"/><path d="M0 0V52" stroke="var(--m-none)" stroke-width="26"/></pattern>' +
       '<linearGradient id="euFade" gradientUnits="userSpaceOnUse" x1="740" x2="850" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="euMask" maskUnits="userSpaceOnUse" x="-50" y="0" width="1300" height="900"><rect x="-50" y="0" width="1300" height="900" fill="url(#euFade)"/></mask></defs>' +
-      '<g mask="url(#euMask)"><g transform="scale(.1)">' + Object.keys(M.ctx).map((z) => p10(M.ctx[z], "")).join("") + '</g></g><g transform="scale(.1)" id="euZ">' + Object.keys(M.shapes).map((z) => p10(M.shapes[z], "", z)).join("") + '</g></svg>' +
+      '<g mask="url(#euMask)"><g transform="scale(.1)">' + Object.keys(M.ctx).map((z) => p10(M.ctx[z], "")).join("") + '</g></g><g transform="scale(.1)" id="euZ">' + Object.keys(M.shapes).map((z) => p10(M.shapes[z], "", z)).join("") + '</g><g id="euP"></g></svg>' +
       '<svg class="eu-over" aria-hidden="true"><g class="eu-hi" id="euHi" transform="scale(.1)"></g><g id="euFl"></g><g id="euLb"></g></svg><div class="eu-tip" role="status"></div>';
     box.append($("euZoom"));
     const base = box.querySelector(".eu-base"), over = box.querySelector(".eu-over"), tip = box.querySelector(".eu-tip"), paths = {};
@@ -419,7 +421,7 @@
       st.at = st.zoom === 1 ? null : [vb[0] + w / 2, vb[1] + h / 2]; show(); box.classList.toggle("zoomed", st.zoom > 1);
       [].forEach.call($("euZoom").children, (b) => { const k = b.getAttribute("data-zoom"); b.disabled = k === "in" ? st.zoom >= 6 : st.zoom === 1; });
     }
-    const redraw = () => { labels(); Object.keys(kept).forEach((k) => { kept[k].sig = ""; }); flowsDraw(); };
+    const redraw = () => { labels(); Object.keys(kept).forEach((k) => { kept[k].sig = ""; }); flowsDraw(); if (st.list) plantsDraw(); };
     const zones = (z) => (SPLIT[z] ? SPLIT[z].filter((s) => paths[s]) : paths[z] ? [z] : []);
     const value = (z) => { const L = LAYERS[st.layer]; return L.get && st.m && st.i >= 0 ? of(L.get, st.m, z, st.i) : null; };
 
@@ -429,7 +431,7 @@
         const v = L.fill && ready ? L.fill(st.m, z, st.i) : value(z), c = L.fill ? balColor(v, dark()) : L.get ? color(L.kind, v, dark(), L.kind === "price" ? st.scale : null) : null;
         paths[z].style.fill = c || ""; paths[z].classList.toggle("none", !!((L.get || L.fill) && ready && c == null));
       });
-      const T = LAYERS[st.layer].t; base.setAttribute("aria-label", t("Európa térképe. ", "Map of Europe. ") + two(T) + (ready ? ", " + when(st.i) : "") + t(". Az értékek a térkép alatti táblázatban is olvashatók.", ". The values are also in the table below the map."));
+      const T = LAYERS[st.layer].t; base.setAttribute("aria-label", t("Európa térképe. ", "Map of Europe. ") + two(T) + (ready && st.layer !== "plants" ? ", " + when(st.i) : "") + t(". Az értékek a térkép alatti táblázatban is olvashatók.", ". The values are also in the table below the map."));
     }
     // feliratok: nagyság szerint, csak ahol elfér és nem takar másikat
     function labels() {
@@ -471,7 +473,7 @@
     const kept = {}, floor = () => (narrow() ? 200 : MIN_MW);                    // telefonon a kisebb áramlások nyilai összeérnének
     function flowsDraw() {
       const g = box.querySelector("#euFl"), strong = st.layer === "flow", k = unit(), min = strong ? floor() : narrow() ? 300 : 150, live = {};
-      if (st.m && st.i >= 0) flows(st.m, st.i).forEach((f) => {
+      if (st.m && st.i >= 0 && st.layer !== "plants") flows(st.m, st.i).forEach((f) => {
         const p = line(f); let gp = gap(f.mw); if (!p || f.mw < min || gp == null) return;
         const sig = [f.from, gp.toFixed(1), strong, Math.round(f.mw / 100)].join(); live[f.key] = 1; gp *= Math.min(1.1, k);
         if (kept[f.key] && kept[f.key].sig === sig) return;                     // ami nem változott, az folyamatosan fut tovább
@@ -487,17 +489,30 @@
     }
     function highlight(z) { box.querySelector("#euHi").innerHTML = z ? zones(z).map((s) => '<path d="' + M.shapes[s] + '"/>').join("") : ""; }
 
+    // ---- erőművek: csak a réteg megnyitásakor töltődnek
+    const plantsLoad = () => plants().then((a) => a.filter((p) => !p.s));       // ami tartósan nem termel, az a térképen nem szerepel
+    const rad10 = (mw) => Math.max(narrow() ? 1.1 : 0.9, Math.sqrt(mw) / (narrow() ? 15 : 13));
+    function plantsDraw() {
+      const g = box.querySelector("#euP");
+      if (st.layer !== "plants") { g.textContent = ""; st.list = null; return; }
+      plantsLoad().then((list) => {
+        if (st.layer !== "plants") return;
+        st.list = list; g.innerHTML = list.map((p) => '<circle class="eu-pl ' + p.k + '" cx="' + p.at[0].toFixed(1) + '" cy="' + p.at[1].toFixed(1) + '" r="' + rad10(p.mw).toFixed(2) + '"/>').join(""); under();
+      }, () => { st.list = null; $("euUnder").firstChild.innerHTML = '<span class="nodata">' + t("Az erőműlista most nem érhető el.", "The list of power plants is not available right now.") + "</span>"; });
+    }
+
     // ---- szövegek a térkép körül
     function when(i) { const d = new Date(st.m.ts[i]); return d.toLocaleDateString(en() ? "en-GB" : "hu-HU", { year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Budapest" }) + ", " + clock(st.m.ts[i]); }
     function day(i) { const f = (x) => new Date(x).toLocaleDateString("en-CA", { timeZone: "Europe/Budapest" }); return f(st.m.ts[i]) === f(st.m.ts[st.m.to]) ? "" : new Date(st.m.ts[i]).toLocaleDateString(en() ? "en-GB" : "hu-HU", { month: "short", day: "numeric", timeZone: "Europe/Budapest" }) + " "; }
     function under() {
-      const L = LAYERS[st.layer], grad = L.kind && [0, 0.25, 0.5, 0.75, 1].map((x) => css(mix(L.kind, x, dark()))).join(",");
+      const L = LAYERS[st.layer], timed = st.layer !== "plants", grad = L.kind && [0, 0.25, 0.5, 0.75, 1].map((x) => css(mix(L.kind, x, dark()))).join(",");
       const sc = L.kind === "price" ? st.scale || RAMP.price : L.kind ? { lo: 0, hi: RAMP[L.kind].hi, min: 0, max: Infinity } : null;
       const key = L.kind ? "<span>" + (sc.min < sc.lo ? "≤ " : "") + N(sc.lo) + '</span><i class="r" style="background:linear-gradient(90deg,' + grad + ')"></i><span>' + (sc.max > sc.hi ? "≥ " : "") + N(sc.hi) + " " + L.unit + '</span><span><i class="s h"></i>' + t("nincs adat", "no data") + "</span>"
-        : L.fill ? "<span>" + t("kivitel", "exporting") + '</span><i class="r" style="background:linear-gradient(90deg,' + [-1, -0.5, -0.15, 0, 0.15, 0.5, 1].map((x) => balColor(x * BAL.top, dark())).join(",") + ')"></i><span>' + t("behozatal", "importing") + '</span><span><i class="s h"></i>' + t("nincs teljes adat", "incomplete data") + "</span>" : "";
+        : L.fill ? "<span>" + t("kivitel", "exporting") + '</span><i class="r" style="background:linear-gradient(90deg,' + [-1, -0.5, -0.15, 0, 0.15, 0.5, 1].map((x) => balColor(x * BAL.top, dark())).join(",") + ')"></i><span>' + t("behozatal", "importing") + '</span><span><i class="s h"></i>' + t("nincs teljes adat", "incomplete data") + "</span>"
+        : st.layer === "plants" ? PLANT_KEY.map((x) => '<span><i class="s c" style="background:var(--f-' + { n: "nuclear", f: "gas", r: "wind" }[x[0]] + ')"></i>' + t(x[1], x[2]) + "</span>").join("") : "";
       const dots = L.fill && narrow() ? t(" Ezen a méreten csak a 200 MW fölötti áramlások látszanak.", " At this size only flows above 200 MW are shown.") : L.kind ? t(" A nyilak a határáramlást mutatják: vastagabban, ahol több.", " The arrows show cross-border flow: thicker where there is more.") : "";
       const late = !L.fill || !st.m || st.i < 0 || st.i < st.m.flowNow ? "" : st.i > st.m.flowNow ? t(" Erre az órára még nem érkezett meg minden határ adata.", " Not every border has reported for this hour yet.") : st.m.flowNow < st.m.now ? t(" A határadatok órákkal később érkeznek: ez a legfrissebb óra, amelyre a zömük megvan.", " Border data arrive hours late: this is the latest hour with most of them in.") : "";
-      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + (L.q ? '<span class="gq gq-' + L.q + '"><span class="sw" aria-hidden="true"></span>' + (L.q === "measured" ? t("MÉRT", "MEASURED") : t("BECSÜLT", "ESTIMATED")) + "</span> " : "") + esc(two(L.src)) + dots + late + "</p>" + (key ? '<div class="eu-key">' + key + "</div>" : "");
+      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + (L.q ? '<span class="gq gq-' + L.q + '"><span class="sw" aria-hidden="true"></span>' + (L.q === "measured" ? t("MÉRT", "MEASURED") : t("BECSÜLT", "ESTIMATED")) + "</span> " : "") + esc(two(L.src)) + (st.layer === "plants" && st.list ? " " + N(st.list.length) + t(" erőmű.", " plants.") : "") + dots + late + "</p>" + (key ? '<div class="eu-key">' + key + "</div>" : "");
     }
     function number(cls, k, v, u, note) { return '<div class="eu-num' + cls + '"><dt>' + k + "</dt><dd>" + v + (u ? " <small>" + u + "</small>" : "") + '</dd><dd class="n">' + note + "</dd></div>"; }
     function numbers() {
@@ -515,8 +530,9 @@
     }
 
     // ---- egy ország adatai: rámutatáskor és kijelöléskor
-    function detail(z) {
+    function detail(z, plant) {
       const m = st.m, i = st.i, own = (fn, d, u) => { const v = zones(z).length > 1 && fn === price ? null : of(fn, m, z, i); return v == null ? null : N(v, d) + " " + u; };
+      if (plant) return "<b>" + esc(plant.n) + '</b><span class="v">' + N(plant.mw) + " <small>MW</small></span>" + esc(two(plant.t)) + ", " + esc(nm(NAMES[plant.c] ? plant.c : plant.c === "DE" || plant.c === "LU" ? "DE_LU" : plant.c));
       if (!m || i < 0) return "<b>" + esc(nm(z)) + "</b>" + t("nincs adat", "no data");
       const ps = (SPLIT[z] || []).map((s) => price(m, s, i)).filter(num), rows = [], c = PARENT[z] || z, link = "orszagok.html?orszag=" + c, E2 = c === "IT" ? "IT_NORD" : c, P = partners(m, E2, i);
       const pr = ps.length ? (Math.min(...ps) === Math.max(...ps) ? N(ps[0]) : N(Math.min(...ps)) + "–" + N(Math.max(...ps))) + " €/MWh" : own(price, 0, "€/MWh"), g = of(gen, m, z, i);
@@ -534,17 +550,21 @@
     }
     function unpin() { st.sel = null; st.pin = false; tip.className = "eu-tip"; highlight(null); }
     const local = (e) => { const b = box.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    function plantAt(e) {                                                       // a kicsi pontokat ujjal is el lehet találni
+      const k = unit(), p = local(e), x = vb[0] + p[0] * k, y = vb[1] + p[1] * k, reach = (e.pointerType === "mouse" ? 5 : 16) * k; let best = null, bd = Infinity;
+      st.list.forEach((q) => { const d = Math.hypot(q.at[0] - x, q.at[1] - y) - rad10(q.mw); if (d < reach && d < bd) { bd = d; best = q; } }); return best;
+    }
     function hover(e) {
       if (st.pin) return;
-      const el = e.target.closest && e.target.closest("[data-z]"), z = el && el.getAttribute("data-z"), p = local(e);
-      if (z) { highlight(z); showTip(detail(z), p[0], p[1]); } else unpin();
+      const pl = st.list ? plantAt(e) : null, el = e.target.closest && e.target.closest("[data-z]"), z = el && el.getAttribute("data-z"), p = local(e);
+      if (pl) { highlight(null); showTip(detail(null, pl), p[0], p[1]); } else if (z && !st.list) { highlight(z); showTip(detail(z), p[0], p[1]); } else unpin();
     }
     base.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !(drag && drag.on)) hover(e); });
     base.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !st.pin) unpin(); });
     base.addEventListener("click", (e) => {
       if (Date.now() - dragged < 250) return;                                     // húzás vége, nem kattintás
-      const el = e.target.closest("[data-z]"), z = el && el.getAttribute("data-z"), p = local(e); stop();
-      if (z && z !== st.sel) { st.sel = z; highlight(z); showTip(detail(z), p[0], p[1], true); } else unpin();
+      const pl = st.list ? plantAt(e) : null, el = e.target.closest("[data-z]"), z = el && el.getAttribute("data-z"), p = local(e); stop();
+      if (pl) { unpin(); showTip(detail(null, pl), p[0], p[1], true); } else if (z && !st.list && z !== st.sel) { st.sel = z; highlight(z); showTip(detail(z), p[0], p[1], true); } else unpin();
     });
     tip.addEventListener("click", (e) => { if (e.target.closest("button")) unpin(); });
     doc.addEventListener("keydown", (e) => { if (e.key === "Escape" && st.pin) unpin(); });
@@ -568,7 +588,7 @@
       const q = plain($("euQ").value), old = $("euFind").querySelector(".no"); if (old) old.remove(); if (!q) return;
       const all = COUNTRIES.filter((z) => zones(z).length), z = all.find((c) => NAMES[c].some((n) => plain(n) === q)) || (loose && all.find((c) => NAMES[c].some((n) => plain(n).indexOf(q) === 0)));
       if (!z) { if (loose) { const s = doc.createElement("span"); s.className = "no"; s.setAttribute("role", "status"); s.textContent = t("Nincs ilyen ország a térképen.", "No such country on the map."); $("euFind").append(s); } return; }
-      stop(); if (st.zoom > 1) { zoomTo(1); redraw(); }
+      stop(); if (st.layer === "plants") layer("flow"); if (st.zoom > 1) { zoomTo(1); redraw(); }
       const l = zones(z).map((s) => M.labels[s]).sort((a, b) => b[2] - a[2])[0], k = unit(); st.sel = z; highlight(z); showTip(detail(z), (l[0] - vb[0]) / k, (l[1] - vb[1]) / k, true);
     }
     $("euFind").addEventListener("submit", (e) => { e.preventDefault(); find(true); });
@@ -577,7 +597,7 @@
     // ---- réteg, óra, lejátszás
     const play = $("euPlay"), btn = play.querySelector("button"), range = play.querySelector("input"), out = play.querySelector("output");
     function ctl() {
-      const on = !!(st.m && st.i >= 0 && st.m.to > st.m.from); play.classList.toggle("off", !on); btn.disabled = range.disabled = !on;
+      const on = !!(st.m && st.i >= 0 && st.layer !== "plants" && st.m.to > st.m.from); play.classList.toggle("off", !on); btn.disabled = range.disabled = !on;
       if (st.m && st.i >= 0) { range.max = st.m.to - st.m.from; range.value = st.i - st.m.from; out.textContent = day(st.i) + clock(st.m.ts[st.i]); range.setAttribute("aria-valuetext", when(st.i)); }
       btn.classList.toggle("run", !!st.timer); btn.setAttribute("aria-label", st.timer ? t("Lejátszás megállítása", "Pause playback") : t("Az elmúlt 24 óra lejátszása", "Play the past 24 hours")); range.setAttribute("aria-label", t("Óra", "Hour"));
       [].forEach.call($("euSeg").children, (b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-layer") === st.layer)));
@@ -585,7 +605,7 @@
     function hour() { head(); fill(); labels(); flowsDraw(); numbers(); under(); ctl(); table(); if (st.pin && st.sel) tip.innerHTML = detail(st.sel); }
     /** Amíg a látogató nem választ órát, minden réteg a saját legfrissebb használható óráján áll. */
     const start = () => (st.layer === "flow" ? st.m.flowNow : st.m.now);
-    function layer(l) { st.layer = l; unpin(); if (st.m && st.i >= 0 && !st.moved && start() !== st.i) { st.i = start(); head(); numbers(); table(); } fill(); labels(); flowsDraw(); under(); ctl(); }
+    function layer(l) { st.layer = l; unpin(); if (l === "plants") stop(); else if (st.m && st.i >= 0 && !st.moved && start() !== st.i) { st.i = start(); head(); numbers(); table(); } fill(); labels(); flowsDraw(); plantsDraw(); under(); ctl(); }
     function stop() { if (!st.timer) return; clearInterval(st.timer); st.timer = 0; ctl(); }
     $("euSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-layer]"); if (b) layer(b.getAttribute("data-layer")); });
     range.addEventListener("input", () => { stop(); st.moved = true; st.i = st.m.from + +range.value; hour(); });
@@ -643,6 +663,7 @@
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
       st.m = model(a[0], a[1], a[2]); st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); day24();
+      if (st.layer === "plants") plantsDraw();
       box.setAttribute("data-ready", "1");
     });
     get("frequency.json").then((F) => { st.F = F && F.minute && F.minute.mean ? F : null; if (st.m) numbers(); });

@@ -112,8 +112,8 @@ def views(c):
         c.ok(not d["hit"] and not d["out"], "%s: a jelenet feliratai nem takarják egymást, és nem lógnak ki %s" % (tag, d["hit"] or d["out"]))
         c.ok(moves(page), tag + ": a jelenet mozog")
         c.ok(page.eval_on_selector_all(".eu-go a", "a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["orszagok.html", "elemzesek.html"] and all(len(x) > 60 for x in page.locator(".eu-go a").all_inner_texts()), tag + ": két továbbvezető kártya, mindkettő tartalommal")
-        # erőművek csak az Erőművek fejezetben (E42): a főoldalon nincs működő erőmű, erőműréteg és a nap technológiája sem
-        c.ok(page.locator("main :is(.tr, .pl, .eu-pl, #euPlant, #euKinds, #euTech)").count() == 0 and page.eval_on_selector_all("#euSeg [data-layer]", "a=>a.map(x=>x.dataset.layer)") == ["flow", "price", "gen", "co2"] and page.locator('main a[href*="eromuvek"], main a[href*="technologia"]').count() == 0, tag + ": a főoldalon nincsenek erőművek")
+        # a főoldalon az erőművek csak a térkép rétegén látszanak (E43); működő erőmű és a nap technológiája nincs (E42)
+        c.ok(page.locator("main :is(.tr, .pl, #euPlant, #euKinds, #euTech)").count() == 0 and page.eval_on_selector_all("#euSeg [data-layer]", "a=>a.map(x=>x.dataset.layer)") == ["flow", "price", "gen", "co2", "plants"] and page.locator('main a[href*="eromuvek"], main a[href*="technologia"]').count() == 0, tag + ": a főoldalon az erőművek csak térképrétegként szerepelnek, működő erőmű nincs")
         text = page.locator("main").inner_text()
         c.ok(not re.search(r"\b(NaN|undefined|null)\b", text), tag + ": nincs NaN, undefined vagy null a szövegben")
         if lang == "en":
@@ -154,7 +154,13 @@ def layers(c):
     page.evaluate("scrollTo(0,document.body.scrollHeight)"); page.wait_for_timeout(400)
     c.ok(page.evaluate(run) == "paused", "a képernyőn kívüli térkép áll")
     page.evaluate("scrollTo(0,0)"); page.wait_for_timeout(200)
-    c.ok("plants-eu.json" not in c.asked and "plants3.json" not in c.asked and not page.evaluate("[...document.scripts].some(s=>/gftour|gfiso|gfplant/.test(s.src))"), "a főoldal sem erőműlistát, sem erőműrajzot nem tölt le")
+    c.ok("plants-eu.json" not in c.asked and "plants3.json" not in c.asked and not page.evaluate("[...document.scripts].some(s=>/gftour|gfiso|gfplant/.test(s.src))"), "az erőműlista addig nem töltődik, amíg nem kérik; erőműrajz sosem")
+    press("plants"); page.wait_for_selector("#euP circle", state="attached")
+    n = page.evaluate("()=>Promise.all(['plants-eu.json','plants3.json'].map(f=>fetch(f).then(r=>r.json()))).then(a=>a[0].plants.filter(p=>p.lat!=null&&!p.s).length+a[1].plants.filter(p=>p.mw>=100&&p.lat).length)")
+    c.ok(page.locator("#euP circle").count() == n and n > 1500 and page.locator("#euPlay button").is_disabled(), "erőműréteg: %d erőmű, a visszajátszás itt nem érhető el" % n)
+    b = page.locator("#euP circle").nth(0).bounding_box()                    # a legnagyobb; a lista nagyság szerint rendezett
+    page.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+    c.ok(page.locator(".eu-tip.pin").is_visible() and number(page.inner_text(".eu-tip .v")) > 2000, "kattintásra az erőmű neve és teljesítménye olvasható (%s)" % page.inner_text(".eu-tip").replace("\n", " "))
     dark = page.evaluate("getComputedStyle(document.querySelector('.eu-z')).fill")
     page.click(".themebtn:not(.motionbtn)"); page.wait_for_timeout(400)
     c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-z')).fill") != dark, "témaváltáskor a térkép is átszíneződik")
@@ -278,9 +284,14 @@ def gaps(c):
     page.click('#euSeg [data-layer="price"]'); page.click('#euSeg [data-layer="flow"]'); page.fill("#euQ", "Ausztria"); page.press("#euQ", "Enter")
     c.ok("Ausztria" in page.inner_text(".eu-tip.pin") and page.locator("#euPlay button").is_disabled(), "adat nélkül a kezelőszervek nem okoznak hibát")
     page.context.close()
-    page = c.page("&lang=hu&r=plants")
-    c.ok(page.locator('#euSeg [aria-pressed="true"]').get_attribute("data-layer") == "flow", "a megszűnt erőműréteg régi hivatkozása az áramlásréteggel nyílik")
+    page = c.page("&lang=hu&r=plants"); page.wait_for_selector("#euP circle", state="attached")
+    c.ok(page.locator('#euSeg [aria-pressed="true"]').get_attribute("data-layer") == "plants" and "Erőművek 100 MW-tól" in page.inner_text("#euUnder"), "közvetlen hivatkozással a térkép az erőművekkel nyílik")
     page.context.close()
+    page = c.page("&lang=hu", block=("plants-eu.json",))
+    page.click('#euSeg [data-layer="plants"]'); page.wait_for_timeout(600)
+    c.ok("Az erőműlista most nem érhető el." in page.inner_text("#euUnder"), "hiányzó erőműlistánál szöveges jelzés")
+    page.context.close()
+
 
 def run(fn):
     with sync_playwright() as p:

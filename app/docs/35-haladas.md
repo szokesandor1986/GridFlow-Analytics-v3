@@ -77,6 +77,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E40 Nagyobb Európa-térkép, jól látható áramlás | kész, a gyűjtőágban | [145](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/145) |
 | E41 Az áramlás a legfrissebb teljes órán nyílik | kész, a gyűjtőágban | [146](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/146) |
 | E42 Erőművek csak az Erőművek fejezetben, villamos rajz a nézetváltóban | kész, a gyűjtőágban | [147](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/147) |
+| E43 Az Erőművek réteg vissza a főoldali térképre | kész, a gyűjtőágban | [148](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/148) |
 
 ## Visszaállás
 
@@ -995,3 +996,12 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Telefon:** a villamos rajz a generátorral (vagy az inverterrel) a közepén nyílik, nem az üres bal szélén, és felirat jelzi, hogy oldalra húzható. Ez az Erőművek oldal villamos rajzaira is igaz. A nézetváltó gombjai 44 képpont magasak.
 - **Kisebb oldalak:** a főoldal hossza 3,9 képernyőről 3,1-re csökkent. Az Egy nap, az Országok és az Elemzések oldal eddig fölöslegesen töltött le 29 rajzszkriptet, ezek kikerültek.
 - **Teszt:** `test_eromuvek_browser.py` (`fourth_view`: mind a 33 technológia, kilógó felirat, nyelvváltás, közvetlen hivatkozás, telefon), `test_fooldal_browser.py` (a főoldalon nincs erőmű, és erőművi szkriptet sem tölt).
+
+### E43 – Az Erőművek réteg vissza a főoldali térképre (2026-12-28)
+
+**Ok:** tulajdonosi kérés. Az E42 a térkép Erőművek rétegét is kivette; a térképen az erőművek a főoldalon is látszódjanak.
+
+- **Visszakerült:** az ötödik gomb a térkép alatt, a 100 MW-os és nagyobb erőművek pontjai, a színek magyarázata, és kattintásra a név, a teljesítmény és a típus. Ugyanaz a kód és adat, mint az E42 előtt. A lista csak a réteg megnyitásakor töltődik le.
+- **Hivatkozás:** `index.html?r=plants` újra az erőművekkel nyílik.
+- **Nem jött vissza:** az „Erőművek működés közben” sáv és „A nap technológiája” kártya.
+- **Teszt:** `test_fooldal_browser.py` (minden erőműnek van pontja, kattintás, hiányzó lista, közvetlen hivatkozás).
