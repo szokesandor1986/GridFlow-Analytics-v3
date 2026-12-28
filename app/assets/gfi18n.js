@@ -1233,6 +1233,7 @@
     "Nap + szél": "Solar + wind",
     "Nagyítás és végigvezetés": "Zoom and guided tour",
     "Nagyítás kattintásra": "Zoom on click",
+    "↔ Húzd oldalra: a rajz szélesebb a kijelzőnél.": "↔ Swipe sideways: the diagram is wider than the screen.",
     "Maradék terhelés, előrejelzés": "Residual load, forecast",
     "Hideg ág": "Cold leg",
     "Hermetikus tér (visszatartó határ)": "Containment (confinement boundary)",

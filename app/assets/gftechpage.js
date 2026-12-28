@@ -53,10 +53,10 @@
     }
     const split = (tech, all) => chp.types.map((q) => [q, tech[q[0]]]).filter((q) => q[1] >= 0.005 * all).sort((a, b) => b[1] - a[1]).map((q) => esc(two([q[0][1], q[0][2]])) + " " + pct(100 * q[1] / all, 0)).join(", ");
     const nationText = (p) => "<b>" + esc(P.land(p.c)) + "</b>, " + chp.year + ": " + TWH(p.mw) + t(" villamos energia hővel együtt, az ország termelésének ", " of electricity generated together with heat, ") + pct(100 * p.mw / p.all, 1) + t("-a", " of the country's generation") + (p.nation.heat ? t("; hozzá ", "; with it ") + TWH(p.nation.heat) + t(" hő", " of heat") : "") + ". " + (p.nation.tech ? t("Gépfajta szerint: ", "By type of machine: ") + split(p.nation.tech, p.mw) + "." : t("A gépfajták szerinti bontás hiányos.", "The breakdown by type of machine is incomplete."));
-    /** Hivatkozás a technológia legnagyobb erőművének villamos rajzára (Erőművek oldal). */
+    /** Hivatkozás a technológia villamos rajzára: a lenti nézetváltó negyedik nézete (gfengineering.js). */
     function circuit() {
-      const p = L && T.ofTech(L, x).filter((q) => !q.s)[0];
-      $("tcEl").innerHTML = p && (x.types.length || x.ids) ? '<a href="' + root.GF.carry("eromuvek.html?e=" + encodeURIComponent(p.id) + "#emElec", root.location.search) + '">' + t("Villamos egyvonalas rajz →", "Electrical single-line diagram →") + "</a>" : "&nbsp;";
+      const has = !!root.GFEngineering.circuit(x.id); $("tcVil").hidden = !has;
+      $("tcEl").innerHTML = has ? '<a href="' + root.GF.carry("technologia.html?t=" + x.id + "&nezet=villamos#engHost", root.location.search) + '">' + t("Villamos egyvonalas rajz ↓", "Electrical single-line diagram ↓") + "</a>" : "&nbsp;";
     }
     function where() {
       circuit();
@@ -148,6 +148,7 @@
     }
     host.addEventListener("gf-tech", (e) => go(e.detail, true));
     root.addEventListener("popstate", () => go(wanted(), false));
+    $("tcEl").addEventListener("click", (e) => { if (!e.target.closest("a") || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); host.gfView("elec"); host.scrollIntoView({ behavior: P.still() ? "instant" : "smooth", block: "start" }); host.querySelector('[data-view="elec"]').focus({ preventScroll: true }); });
     $("tcRun").addEventListener("click", () => { run = !run; motion(); });
     ["tcTop", "tcSee"].forEach((id) => $(id).addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (!b) return; const p = (x.links ? hv : x.nations ? nat : L).find((q) => q.id === b.getAttribute("data-id")); chosen(p); if (p.ends) { const g = 60 + Math.hypot(p.ends[0][0] - p.ends[1][0], p.ends[0][1] - p.ends[1][1]); return map.fit([p.at[0] - g, p.at[1] - g * 0.78, 2 * g, 1.56 * g], 900); } map.fit([p.at[0] - 90, p.at[1] - 70, 180, 140], 900); }));
     doc.addEventListener("visibilitychange", motion);

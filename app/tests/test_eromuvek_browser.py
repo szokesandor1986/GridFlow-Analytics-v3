@@ -211,7 +211,7 @@ def catalogue(browser, base):
 
 
 def drawings(browser, base):
-    """A működési és a villamos rajz az oldal tetejéről egy kattintás, a kezdőlapról is, telefonon is."""
+    """A működési és a villamos rajz az oldal tetejéről egy kattintás, telefonon is."""
     print("[rajzok elérése]")
     top = "s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),h=document.querySelector('header.site').getBoundingClientRect().bottom;return e.getClientRects().length>0&&r.top>=h-60&&r.top<innerHeight/2}"
     for width in (1440, 390):
@@ -222,8 +222,7 @@ def drawings(browser, base):
         p.click('#pgNav a[href="#villamos"]'); p.wait_for_selector("#emElec .pl-svg"); p.wait_for_timeout(1500); ok(p.evaluate(top, "#villamos") and p.locator("#emElec .pl-svg").is_visible(), tag + "a Villamos rajzok gomb a típusválasztóhoz visz, és egy rajz rögtön látszik")
         ok(p.locator("#pgNav a[aria-current]").get_attribute("href") == "#villamos", tag + "a Villamos rajzok pont lesz az aktív")
         p.evaluate("scrollTo(0,0)"); p.click("#tHuMap"); ok(not p.locator("#pvElec").is_visible(), tag + "másik fülön a magyar rajz nem látszik"); p.evaluate("location.hash='#pvElec'"); p.wait_for_timeout(1500); ok(p.evaluate(top, "#pvElec"), tag + "a hivatkozás a másik fülről is a rajzhoz visz")
-        p.goto(base + "/index.html?demo=1", wait_until="networkidle"); link = p.locator('a[href*="eromuvek.html"][href$="#villamos"]'); link.scroll_into_view_if_needed(); link.click(); p.wait_for_url("**/eromuvek.html*#villamos"); p.wait_for_selector("#emElec .pl-svg"); p.wait_for_timeout(2500)
-        ok(p.evaluate(top, "#villamos"), tag + "a kezdőlap hivatkozása a villamos rajzhoz visz"); t.close("rajzok elérése, %d képpont" % width)
+        t.close("rajzok elérése, %d képpont" % width)
 
 
 def circuits(browser, base):
@@ -246,8 +245,40 @@ def circuits(browser, base):
     p.locator('#emSide a[href="#emElec"]').click(); p.wait_for_timeout(900); ok(p.evaluate("(()=>{const r=document.querySelector('#emElec').getBoundingClientRect();return r.top>=0&&r.top<innerHeight/2})()"), "az oldalsáv gombja a rajzhoz visz")
     off = p.evaluate("GFEromuvek.plants().then(L=>L.find(q=>q.s==='offline'&&GFPlantScenes.electricFor(q.t)).id)"); p.goto(base + "/eromuvek.html?demo&e=" + off); p.wait_for_selector("#emElec .pl-svg"); ok("tartósan nem termel" in p.locator("#emElec").inner_text() and p.locator("#emElec .pl-paused").count() > 0, "a tartósan álló erőmű rajza áll, és ezt ki is írja")
     p.goto(base + "/en/eromuvek.html?demo#villamos"); p.wait_for_selector("#emElec .pl-svg"); txt = p.locator("#villamos").inner_text() + p.locator("#emElec").inner_text(); ok("Electrical diagram for every type" in txt and "not known to us" in txt and not re.search(r"[őűŐŰ]|\bpl\.", txt), "angolul: közvetlen hivatkozásra is rajzzal nyílik, magyar szöveg nélkül")
-    p.goto(base + "/technologia.html?demo&t=phs"); p.wait_for_selector("#tcEl a"); p.click("#tcEl a"); p.wait_for_url("**/eromuvek.html*e=*#emElec"); p.wait_for_selector("#emElec .pl-svg"); ok("motor-generátor" in p.locator("#emElec").inner_text(), "a technológiaoldalról a típus villamos rajza egy kattintás")
     t.close("villamos rajzok")
+
+
+# Technológiák villamos rajz nélkül: hálózati berendezések (a sémarajzuk maga is villamos rajz) és tárolók, amelyekhez még nem készült
+NO_EL = {"hvdc", "sub", "syn", "pst", "inv", "laes", "fly", "heat", "flow", "h2"}
+
+
+def fourth_view(browser, base):
+    """A villamos rajz ugyanott választható, ahol a sémarajz, a végigvezetett sémarajz és a 3D animáció (E42)."""
+    print("[villamos rajz a nézetváltóban]")
+    lost = """()=>{const s=document.querySelector('#engHost .pl-svg'),v=s.viewBox.baseVal;return [...s.querySelectorAll('text')].filter(e=>{const b=e.getBBox();return b.width&&(b.x<v.x-2||b.x+b.width>v.x+v.width+2||b.y<v.y-2||b.y+b.height>v.y+v.height+2)}).map(e=>e.textContent)}"""
+    t = Tab(browser, base, "/technologia.html?demo&t=nuclear"); p = t.page; p.wait_for_selector("#technologia[data-ready]")
+    ok(p.locator("#engHost .gf-eng-view button").all_inner_texts() == ["Sémarajz", "Végigvezetett sémarajz", "3D animáció", "Villamos rajz"], "négy nézet, a villamos rajz a negyedik")
+    p.click('#engHost [data-view="elec"]'); ok(p.locator("#engHost .pl-svg").is_visible() and p.locator("#engHost .tr").count() == 0 and "nezet=villamos" in p.url and p.evaluate("document.activeElement.dataset.view") == "elec", "gombnyomásra a villamos rajz látszik, a cím követi, a fókusz marad")
+    drawings = set()
+    for x in TECHS:
+        p.locator('#tcNav [data-tech="%s"]' % x).click(); on = p.locator('#engHost .gf-eng-view [aria-pressed="true"]').get_attribute("data-view")
+        if x in NO_EL:
+            ok(on == "schematic" and p.locator('#engHost [data-view="elec"]').count() == 0 and p.locator("#engHost .pl-svg").count() == 0 and p.locator("#engHost svg").count() > 0 and not p.locator("#tcVil").is_visible() and p.locator("#tcEl a").count() == 0, x + ": nincs villamos rajz, a sémarajz látszik, és a szöveg sem ígér mást"); continue
+        text = p.locator("#engHost").inner_text(); drawings.add(p.locator("#engHost .pl-svg").inner_html())
+        ok(on == "elec" and p.locator("#engHost .pl-run").count() >= 3 and p.locator("#engHost .pl-part").count() >= 12 and "nem ismerjük" in text and "nem mérés" in text and p.evaluate(lost) == [] and p.locator("#tcVil").is_visible(), x + ": villamos rajz mozgással, elemekkel, korlátozó mondattal; felirat nem lóg ki")
+    ok(len(drawings) >= 17, "a rajzok a típus szerint különböznek (%d)" % len(drawings))
+    p.locator('#tcNav [data-tech="smr"]').click(); ok("nagy atomerőművi blokké" in p.locator("#engHost .pl-live").inner_text(), "ahol a rajz rokon típusé, ott ezt ki is írja")
+    p.click("#engHost .pl-part >> nth=2"); ok("Kattints egy elemre" not in p.locator("#engHost .pl-dos").inner_text(), "az elemek itt is kattinthatók")
+    p.click('#engHost [data-view="iso"]'); ok("nezet" not in p.url and p.locator("#engHost .pl-svg").count() == 0 and p.locator("#engHost svg").count() > 0, "másik nézetre váltva a villamos rajz eltűnik, a cím is követi")
+    p.goto(base + "/technologia.html?demo&t=phs"); p.wait_for_selector("#tcEl a"); p.click("#tcEl a"); p.wait_for_selector("#engHost .pl-svg"); p.wait_for_timeout(1200)
+    ok("motor-generátor" in p.locator("#engHost").inner_text() and p.evaluate("(()=>{const r=document.querySelector('#engHost').getBoundingClientRect(),h=document.querySelector('header.site').getBoundingClientRect().bottom;return r.top>=h-1&&r.top<innerHeight/2})()"), "az oldal tetejéről a villamos rajz egy kattintás")
+    p.evaluate("GFI18n.set('en')"); p.wait_for_timeout(500); text = p.locator("#engHead").inner_text(); ok(p.locator("#engHost .pl-svg").is_visible() and "Electrical diagram" in text and "not known to us" in text and not re.search(r"[őűŐŰ]|\bpl\.", text), "nyelvváltás után is a villamos rajz látszik, angolul")
+    t.close("villamos rajz a nézetváltóban")
+    t = Tab(browser, base, "/en/technologia.html?demo&t=coal&nezet=villamos", 390); p = t.page; p.wait_for_selector("#engHost .pl-svg"); over = p.evaluate("document.documentElement.scrollWidth-innerWidth"); ok(over <= 0 and p.locator('#engHost [data-view="elec"]').get_attribute("aria-pressed") == "true" and all(p.locator("#engHost .gf-eng-view button").nth(i).bounding_box()["height"] >= 40 for i in range(4)), "telefonon közvetlen hivatkozásból is a villamos rajz nyílik, túlcsordulás nélkül (%s)" % over)
+    mid = """()=>{const f=document.querySelector('#engHost .pl-fig').getBoundingClientRect(),e=document.querySelector('#engHost [data-part="gen"],#engHost [data-part="gen_gt_el"],#engHost [data-part="dfig"],#engHost [data-part="inverter"],#engHost [data-part="pcs"]').getBoundingClientRect();const m=e.left+e.width/2;return m>=f.left+40&&m<=f.right-40}"""
+    for x in ("coal", "nuclear", "ccgt", "wind", "solar", "battery", "offshore"):
+        p.locator('#tcNav [data-tech="%s"]' % x).click(); p.wait_for_timeout(150); ok(p.evaluate(mid) and p.locator("#engHost .pl-swipe").is_visible() and "Swipe" in p.locator("#engHost .pl-swipe").inner_text(), x + ": telefonon a generátor vagy az inverter látszik elsőre, és a szöveg szól, hogy a rajz oldalra húzható")
+    t.close("villamos rajz telefonon")
 
 
 def tech_page(browser, base):
@@ -259,7 +290,7 @@ def tech_page(browser, base):
         ok("t=" + x in p.url and p.locator('#tcNav [aria-pressed="true"]').get_attribute("data-tech") == x and p.evaluate("document.activeElement.dataset.tech") == x, x + ": gombbal váltható, a cím követi, a fókusz marad")
         h1 = p.locator("h1").inner_text(); titles.add((h1, p.title())); ok(h1.endswith("?"), x + ": a cím kérdés: " + h1)
         ok(p.locator("#tcNums .eu-num").count() == 3 and ("Két létező összeköttetés közölt adata" if x == "hvdc" else "Az Andasol 1 közölt adatai" if x == "csp" else "Az Európai Unió 2024-es, közölt adatai" if x == "chp" else "Két létező erőmű közölt adatai" if x == "coal" else "Közölt európai adatok" if x == "wte" else "A La Rance közölt adatai" if x == "tidal" else "Közölt magyar, olasz és európai adatok" if x == "geo" else "Közölt adatok; a hatásfok számolva" if x == "h2" else "Létező készülékek közölt adatai" if x in ("syn", "pst") else "Közölt adatok" if x in ("laes", "fly", "heat", "flow", "dual", "inv") else "Tervezett típus, közölt adatok" if x == "smr" else "Fejlesztés alatt, közölt és számolt adatok" if x == "ccs" else "A Torness 2 közölt adatai" if x == "agr" else "Közölt magyar, lengyel és uniós adatok" if x == "bio" else "Közölt adatok; a példagép a litéri" if x == "ocgt" else "Közölt adatok; a hatásfok ezekből számolva" if x in ("hydrores", "reactors") else "Jellemző értékek") in p.locator("#tcTyp").inner_text(), x + ": három jellemző szám, megjelölve")
-        ok(p.locator("#engHost .gf-eng-view button").count() == 3 and p.locator('#engHost [data-view="tour"]').get_attribute("aria-pressed") == "true", x + ": végigvezetett nézet az első")
+        ok(p.locator("#engHost .gf-eng-view button").count() == (3 if x in NO_EL else 4) and p.locator('#engHost [data-view="tour"]').get_attribute("aria-pressed") == "true", x + ": végigvezetett nézet az első")
         ok(p.locator("#tcPro li").count() == 3 == p.locator("#tcCon li").count(), x + ": előnyök és korlátok")
         ok(p.locator("#hol").is_visible() == (x not in ("sub", "h2", "laes", "fly", "heat", "flow", "smr", "ccs", "dual", "syn", "inv", "pst")) and p.locator("#termeles").is_visible() == (x not in ("sub", "syn", "pst")), x + ": térkép és termelés csak erőműnél és tárolónál")
         if x not in ("sub", "h2", "laes", "fly", "heat", "flow", "smr", "ccs", "dual", "syn", "inv", "pst"):
@@ -333,7 +364,7 @@ def tech_page(browser, base):
     p.goto(base + "/eromuvek.html?demo"); p.wait_for_selector('#emSide [role="alert"]', timeout=30000); ok(not errors, "az Erőművek oldal az európai lista nélkül is megáll %s" % errors[:1]); ctx.close()
 
 
-PARTS = dict(filters=filters, mapping=mapping, tour=tour, catalogue=catalogue, tech_page=tech_page, drawings=drawings, circuits=circuits)
+PARTS = dict(filters=filters, mapping=mapping, tour=tour, catalogue=catalogue, tech_page=tech_page, drawings=drawings, circuits=circuits, fourth_view=fourth_view)
 
 
 def main():

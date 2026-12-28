@@ -458,6 +458,7 @@
 "Nagynyomású előmelegítő": "High-pressure preheater",
 "Nagynyomású turbinatest": "High-pressure turbine casing",
 "Nagyítás kattintásra": "Zoom on click",
+"↔ Húzd oldalra: a rajz szélesebb a kijelzőnél.": "↔ Swipe sideways: the diagram is wider than the screen.",
 "Nagyítás és végigvezetés": "Zoom and guided tour",
 "Napelem-modulok": "Solar modules",
 "Napelemmező": "Solar array",

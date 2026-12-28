@@ -95,7 +95,7 @@ main.spa #technologia{padding-top:16px;border-top:0}
 .tc-typ{margin:4px 0 0;font-size:13px;color:var(--ink2)}.tc-el{margin:12px 0 0;font-size:15px}.tc-el a{color:var(--link)}
 .tc .sec-head h2{font-size:clamp(24px,2.4vw,32px)}
 main.spa .tc+.tc{padding-top:38px;border-top:0}
-.tc .eng-host{margin:0;padding:0}.tc .gf-engineering{margin:0;padding:0;border:0;border-radius:0}.tc .gf-eng-bar{display:flex;margin-bottom:12px}.tc .gf-eng-view{display:flex;flex-wrap:wrap;gap:6px}
+.tc .eng-host{margin:0;padding:0;scroll-margin-top:calc(var(--nav-h,64px) + 10px)}.tc .gf-engineering{margin:0;padding:0;border:0;border-radius:0}.tc .gf-eng-bar{display:flex;margin-bottom:12px}.tc .gf-eng-view{display:flex;flex-wrap:wrap;gap:6px}.tc .gf-eng-view .ex-chip{min-height:36px}@media(max-width:600px){.tc .gf-eng-view .ex-chip{min-height:44px;padding-inline:12px}}
 .tc-map .em-stage{height:520px}.tc-h{margin:0 0 6px;font-size:17px;font-weight:650}
 #tcCount b,.tc-when{color:var(--ink)}#tcCount b{font-weight:650}
 .tc-bars{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}

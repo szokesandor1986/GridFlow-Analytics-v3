@@ -76,6 +76,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E39 Európa oldal csak európai tartalommal, Európa egy nap mozgásban | kész, a gyűjtőágban | [144](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/144) |
 | E40 Nagyobb Európa-térkép, jól látható áramlás | kész, a gyűjtőágban | [145](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/145) |
 | E41 Az áramlás a legfrissebb teljes órán nyílik | kész, a gyűjtőágban | [146](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/146) |
+| E42 Erőművek csak az Erőművek fejezetben, villamos rajz a nézetváltóban | kész, a gyűjtőágban | PRLINK42 |
 
 ## Visszaállás
 
@@ -981,3 +982,16 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Többi réteg:** az ár, a termelés és a CO₂ továbbra is a saját legfrissebb óráján áll. Ha a látogató órát választ, az rétegváltáskor megmarad.
 - **Kártya:** a „Ki ad el, és ki vesz villamos energiát?” ugyanazt az órát használja, mint a térkép.
 - **Teszt:** `test_gfeuropa.js` (hét eset), `test_fooldal_browser.py` (`late`: a határadatok fele hiányzik az utolsó három órából). Az eltolódás élő adattal 1440, 820, 390 és 320 képponton legfeljebb 0,005.
+
+### E42 – Erőművek csak az Erőművek fejezetben, villamos rajz a nézetváltóban (2026-12-28)
+
+**Ok:** tulajdonosi kérés. A főoldalon ne legyenek működő erőművek, azok csak az Erőművek fejezetben legyenek; a villamos rajzot pedig ugyanott lehessen választani, ahol a sémarajzot, a végigvezetett sémarajzot és a 3D animációt.
+
+- **Kikerült a főoldalról:** az „Erőművek működés közben” sáv (E33), „A nap technológiája” kártya és a térkép Erőművek rétege. A rajzok mind megvannak az Erőművek fejezetben: a technológiaoldalon mind a 33 típus, az Erőművek oldalon a térkép szűrővel és a magyar erőművek. A régi `?r=plants` hivatkozás az Áramlás réteggel nyílik.
+- **Marad:** az „Európa egy nap mozgásban” jelenet, mert az Európa termelését mutatja, nem egy erőművet.
+- **Negyedik nézet:** a technológiaoldal nézetváltójában „Villamos rajz” (`gfengineering.js`). 23 technológiánál választható; a rajz ugyanaz, mint az Erőművek térképén az ilyen típusú erőműveknél (`GFPlantScenes.electricFor`). Alatta ott áll, hogy típus szerinti, elvi rajz. Ahol rokon típus rajza látszik (kis reaktor, CO₂-leválasztás, gázmotor, biogáz, úszó napelem), a különbség is ki van írva.
+- **Hol nincs:** a hálózati berendezéseknél (alállomás, egyenáramú összeköttetés, fázistoló, feszültségtartás, inverter), mert ott maga a sémarajz a villamos rajz, és öt olyan tárolónál, amelyhez még nem készült (folyékony levegő, lendkerék, hőtároló, folyadékáramos akkumulátor, hidrogén). Itt a gomb sem látszik.
+- **Hivatkozás:** `technologia.html?t=wind&nezet=villamos` közvetlenül a villamos rajzzal nyílik; az oldal tetején lévő „Villamos egyvonalas rajz” is ide visz, nem másik oldalra.
+- **Telefon:** a villamos rajz a generátorral (vagy az inverterrel) a közepén nyílik, nem az üres bal szélén, és felirat jelzi, hogy oldalra húzható. Ez az Erőművek oldal villamos rajzaira is igaz. A nézetváltó gombjai 44 képpont magasak.
+- **Kisebb oldalak:** a főoldal hossza 3,9 képernyőről 3,1-re csökkent. Az Egy nap, az Országok és az Elemzések oldal eddig fölöslegesen töltött le 29 rajzszkriptet, ezek kikerültek.
+- **Teszt:** `test_eromuvek_browser.py` (`fourth_view`: mind a 33 technológia, kilógó felirat, nyelvváltás, közvetlen hivatkozás, telefon), `test_fooldal_browser.py` (a főoldalon nincs erőmű, és erőművi szkriptet sem tölt).

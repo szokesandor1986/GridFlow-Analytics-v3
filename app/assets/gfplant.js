@@ -142,6 +142,7 @@
           return '<label class="pl-sl"><span class="pl-sl-t">' + esc(c.label) + '</span><span class="pl-sl-r"><input type="range" data-c="' + esc(c.id) + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + state.vals[c.id] + '"><output data-o="' + esc(c.id) + '">' + ctlText(c) + "</output></span></label>";
         }).join("") + "</div>";
       }
+      if (options.compact) h += '<p class="pl-swipe">↔ Húzd oldalra: a rajz szélesebb a kijelzőnél.</p>';
       h += '<div class="pl-body"><div class="pl-main"><div class="pl-fig"><svg class="pl-svg" viewBox="' + esc(spec.viewBox || "0 0 1000 620") + '" role="group" aria-label="' + esc(spec.alt || title()) + '" preserveAspectRatio="xMidYMid meet"></svg></div>';
       // a rajz alatt a mozgás alapja és a megjegyzés, mellette az adatlap és a számítás
       h += '<div class="ex-live pl-live"></div>' + (spec.note ? '<p class="ex-note">' + spec.note + "</p>" : "") + "</div>";
@@ -299,6 +300,12 @@
       r.addEventListener("keydown", function (e) { if (!state.tour || e.target.matches("input,textarea,select")) return; if (e.key === "ArrowRight") { tourGo(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { tourGo(-1); e.preventDefault(); } });
     }
 
+    // keskeny kijelzőn a villamos rajz szélesebb a doboznál: a generátorral (vagy az inverterrel) a közepén nyílik, nem az üres bal szélén
+    function centre() {
+      var f = options.compact && R().querySelector(".pl-fig"), e = f && f.scrollWidth > f.clientWidth && f.querySelector('[data-part="gen"],[data-part="gen_gt_el"],[data-part="dfig"],[data-part="inverter"],[data-part="pcs"]');
+      if (e) { var a = e.getBoundingClientRect(), b = f.getBoundingClientRect(); f.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
+    }
+
     function refreshLanguage() {
       if (!R()) return; // the caller may have already removed this scene
       var indexOpen = R().querySelector(".pl-idx")?.open;
@@ -307,13 +314,13 @@
       // keeping the existing state (variant, values, selection, layer, motion,
       // speed, zoom and tour). A running camera transition settles at its target.
       cancelAnimationFrame(state.raf);
-      build(); bind(); draw(); dossier(); live(); calcPanel(); motionBtn();
+      build(); bind(); draw(); dossier(); live(); calcPanel(); motionBtn(); centre();
       if (state.cam) flyTo(state.cam, true);
       tourUi();
       if (indexOpen) R().querySelector(".pl-idx").open = true;
     }
 
-    build(); bind(); draw(); dossier(); live(); calcPanel(); motionBtn();
+    build(); bind(); draw(); dossier(); live(); calcPanel(); motionBtn(); centre();
     return {
       zoomTo: function (id) { if (spec.parts && spec.parts[id]) flyTo(camFor(id)); }, zoomOut: function () { flyTo(baseVB()); }, tour: function (on) { tourSet(on); }, cam: function () { return state.cam || baseVB(); },
       select: select, selected: function () { return state.sel; }, layer: function (l) { if (l != null) { state.layer = l; applyLayer(); } return state.layer; },
