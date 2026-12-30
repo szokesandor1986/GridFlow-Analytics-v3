@@ -78,7 +78,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E41 Az áramlás a legfrissebb teljes órán nyílik | kész, a gyűjtőágban | [146](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/146) |
 | E42 Erőművek csak az Erőművek fejezetben, villamos rajz a nézetváltóban | kész, a gyűjtőágban | [147](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/147) |
 | E43 Az Erőművek réteg vissza a főoldali térképre | kész, a gyűjtőágban | [148](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/148) |
-| E44 Négy nézet minden európai erőműhöz; külön magyar menüpont | folyamatban | PRLINK44 |
+| E44 Négy nézet minden európai erőműhöz; külön magyar menüpont | folyamatban | [149](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/149) |
 | E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | folyamatban | PRLINK45 |
 
 ## Visszaállás
