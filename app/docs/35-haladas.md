@@ -83,7 +83,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | kész, a gyűjtőágban | [151](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/151) |
 | E48 Elemzések átgondolva: árak 2019 óta mozgó térképen, akkumulátor, kérdéskártyák; magyar elemzések külön | kész, a gyűjtőágban | [152](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/152) |
 | E49 Élő gyűjtő: európai időjárás-rács és a hiányzó gázos országok (`main`, tulajdonosi jóváhagyással) | tesztelés alatt, a `main`-be megy | [153](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/153) |
-| E50 Kezdőlap: időjárás mozgó térképen (szél, hőmérséklet, napsütés, eső és hó), három nap | tesztelés alatt | PRLINK50 |
+| E50 Kezdőlap: időjárás mozgó térképen (szél, hőmérséklet, napsütés, eső és hó), három nap | tesztelés alatt | [154](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/154) |
 
 ## Visszaállás
 
