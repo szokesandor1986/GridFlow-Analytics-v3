@@ -3115,6 +3115,8 @@
     "Ország keresése": "Search for a country",
     "Országok: almenü": "Countries: submenu",
     "Magyarország: almenü": "Hungary: submenu",
+    "A térkép napja": "The day on the map",
+    "Európai Unió": "European Union",
     "A több éves adatok betöltése…": "Loading the multi-year data…",
     "Térképréteg": "Map layer",
     "A térkép nagyítása": "Map zoom",

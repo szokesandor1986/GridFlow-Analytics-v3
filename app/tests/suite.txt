@@ -149,6 +149,7 @@ browser   tests/test_fooldal_browser.py   # élő Európa-térkép, rétegek, vi
 browser   tests/test_orszag_browser.py   # országoldal: energiaút, hiányos országok, országváltás (E10)
 browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrző lista (docs/38), fülek, régi hivatkozások, elrendezés (E11)
 browser   tests/test_piac_browser.py           # Piac és Stabilitás oldal: ellenőrző lista (docs/39), modulon belüli fülek, árnaptár, régi hivatkozások, elrendezés (E12)
+browser   tests/test_eugaz_browser.py   # európai földgázoldal: térkép, csúszka, lejátszás, telek, LNG, hiányzó adat, telefon (E45)
 browser   tests/test_eromuvek_browser.py     # Erőművek: szűrő, térkép, kameraút (L3), katalógus; technológiaoldal (E13)
 browser   tests/test_tarozo_browser.py     # Szivattyús tározó oldala: lélegző tározó (L4), ország, hiányzó adat, országoldal (E15)
 browser   tests/test_felirat_browser.py   # a technológiai rajzok feliratai mobilon: méret, átfedés, kilógás (E15a)
@@ -215,4 +216,5 @@ offline   tests/test_angol_cimek.py   # az angol lapok (/en/): szerkezet, fej, n
 offline   tests/test_haladas.py   # a haladási napló táblázata: egy csomag egy sor, valódi hivatkozás, a leírások léteznek (E31)
 offline   tests/test_gfeuan.js      # négy kérdés Európáról: tározók, naphullám, nettó import, esti rámpa; kiugró tárolási érték szűrése (E26)
 offline   tests/test_gfeuan2.js     # A6–A8: árak együttmozgása, CO₂-intenzitás, forgó tömeg (E27)
+offline   tests/test_gfeugaz.js   # európai földgáz: a megtelő térkép szintje, napi modell, telek, LNG havonta, gázerőművek, megállapítások (E45)
 offline   tests/test_gftarozo.js   # a lélegző tározó: idősor, készlet, hiány, megállapítások (E15, L4)

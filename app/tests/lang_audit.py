@@ -9,8 +9,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-# A többoldalas váz (E02) kilenc főoldala; a szakaszokat maga az oldal adja, így új szakasz sem maradhat ki a mérésből.
-PAGES = ["index", "orszagok", "magyarorszag", "eromuvek", "piac", "stabilitas", "elemzesek", "tudasbazis", "adatok", "technologia", "egynap"]
+# A többoldalas váz (E02) főoldalai; a szakaszokat maga az oldal adja, így új szakasz sem maradhat ki a mérésből.
+PAGES = ["index", "orszagok", "magyarorszag", "magyar-eromuvek", "magyar-piac", "magyar-foldgaz", "eromuvek", "piac", "gaz", "stabilitas", "elemzesek", "tudasbazis", "adatok", "technologia", "egynap"]
 # a tizenegy korábbi fejezet: egyik sem tűnhet el a felosztás során
 MUST_HAVE = {"most", "eromuvek", "piac", "europa", "halozat", "elemzesek", "adattar", "idojaras", "gaz", "modszertan", "forgotomeg"}
 JS = r"""
