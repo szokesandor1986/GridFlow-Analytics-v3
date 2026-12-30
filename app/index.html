@@ -102,18 +102,29 @@
   </section>
 
   <div class="eh-duo">
-    <section id="szel-nap" class="spa-sec eh" aria-labelledby="h-szel-nap">
-      <header class="sec-head eu-hu"><h2 id="h-szel-nap" data-en="Where is it windy, where is it sunny?">Hol fúj a szél, hol süt a nap?</h2></header>
-      <p class="eh-sub" data-en="Measured output over the past 24 hours. A fast rotor means close to the week’s peak.">Az elmúlt 24 óra mért termelése. A gyorsan forgó rotor közel jár a hét csúcsához.</p>
-      <div class="eh-map" data-i18n-ignore></div>
-      <ul class="eh-key"><li><i class="r"></i><span data-en="wind farms, GW">szélerőművek, GW</span></li><li><i class="s"></i><span data-en="solar plants">naperőművek</span></li><li><i class="n"></i><span data-en="night">éjszaka</span></li></ul>
-      <div class="eu-play" data-i18n-ignore><button type="button" aria-label="Lejátszás"></button><input type="range" min="0" max="1" step="1" value="1" aria-label="Óra"><output>&nbsp;</output></div>
-      <dl class="eh-nums" data-i18n-ignore><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div></dl>
-      <p class="eh-say" data-i18n-ignore>&nbsp;</p>
-      <p class="eh-foot"><span class="eh-src" data-i18n-ignore></span> <a href="egynap.html" data-en="A day in Europe →" data-gf-nocap>Európa egy napja →</a></p>
+    <section id="europa-idojaras" class="spa-sec eh em" aria-labelledby="h-europa-idojaras">
+      <header class="sec-head eu-hu"><h2 id="h-europa-idojaras" data-en="Where is it windy, where is it sunny?">Hol fúj a szél, hol süt a nap?</h2></header>
+      <div class="eu-seg" id="euMetSeg" role="group" aria-label="Időjárási réteg"><button type="button" data-layer="wind" aria-pressed="true" data-en="Wind">Szél</button><button type="button" data-layer="temp" aria-pressed="false" data-en="Temperature">Hőmérséklet</button><button type="button" data-layer="sun" aria-pressed="false" data-en="Sunshine">Napsütés</button><button type="button" data-layer="rain" aria-pressed="false" data-en="Rain">Eső, hó</button><button type="button" data-layer="gen" aria-pressed="false" data-en="Generation">Termelés</button></div>
+      <div class="em-view" id="euMet" data-i18n-ignore>
+        <div class="eh-map"></div>
+        <div class="em-key"></div>
+        <div class="eu-play"><button type="button" aria-label="Lejátszás"></button><span class="em-range"><input type="range" min="0" max="24" step="0.1" value="8" aria-label="Időpont"><i class="em-now">&nbsp;</i></span><output>&nbsp;</output></div>
+        <dl class="eh-nums"><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div></dl>
+        <p class="eh-say">&nbsp;</p>
+        <p class="eh-foot"><span class="em-note">&nbsp;</span><span class="eh-src">&nbsp;</span></p>
+      </div>
+      <div class="em-view" id="szel-nap" hidden>
+        <div class="eh-map" data-i18n-ignore></div>
+        <ul class="eh-key"><li><i class="r"></i><span data-en="wind farms, GW">szélerőművek, GW</span></li><li><i class="s"></i><span data-en="solar plants">naperőművek</span></li><li><i class="n"></i><span data-en="night">éjszaka</span></li></ul>
+        <div class="eu-play" data-i18n-ignore><button type="button" aria-label="Lejátszás"></button><input type="range" min="0" max="1" step="1" value="1" aria-label="Óra"><output>&nbsp;</output></div>
+        <dl class="eh-nums" data-i18n-ignore><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div></dl>
+        <p class="eh-say" data-i18n-ignore>&nbsp;</p>
+        <p class="eh-sub" data-en="Measured output over the past 24 hours. A fast rotor means close to the week’s peak.">Az elmúlt 24 óra mért termelése. A gyorsan forgó rotor közel jár a hét csúcsához.</p>
+        <p class="eh-foot"><span class="eh-src" data-i18n-ignore></span> <a href="egynap.html" data-en="A day in Europe →" data-gf-nocap>Európa egy napja →</a></p>
+      </div>
     </section>
     <section id="gaz-tarolok" class="spa-sec eh" aria-labelledby="h-gaz-tarolok">
-      <header class="sec-head eu-hu"><h2 id="h-gaz-tarolok" data-en="How much gas is in storage?">Mennyi gáz van a tárolókban?</h2></header>
+      <header class="sec-head eu-hu"><h2 id="h-gaz-tarolok" data-en="How much gas is in storage?">Mennyi gáz van tárolva?</h2></header>
       <p class="eh-sub" data-en="Each country fills up as far as its gas storage.">Az országok annyira telnek meg, amennyire a gáztárolóik.</p>
       <div class="eh-map" data-i18n-ignore></div>
       <ul class="eh-key"><li><i class="g"></i><span data-en="gas in storage, %">gáz a tárolókban, %</span></li><li><i class="a"></i><span data-en="a year earlier">egy éve ilyenkor</span></li><li><i class="l"></i><span data-en="LNG arriving by ship, GWh/day">hajón érkező LNG, GWh/nap</span></li></ul>

@@ -119,5 +119,7 @@
  "Lejátszás": "Play",
  "Hónap": "Month",
  "Napok": "Days",
- "Mit mutasson a térkép?": "What should the map show?"
+ "Mit mutasson a térkép?": "What should the map show?",
+ "Időjárási réteg": "Weather layer",
+ "Időpont": "Time"
 }

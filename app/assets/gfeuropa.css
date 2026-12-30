@@ -97,7 +97,7 @@ main.spa .eu-sec{padding-top:30px;border-top:0}
 :root[data-theme="dark"]{--eg-gas:#d2622c;--eg-gas2:#8a3f1c;--eg-lng:#4b9bec;--eg-ago:#ffe3d2;--eg-on:#06121f}
 :root{--wx-sun:#ffc21f;--wx-night:rgb(24,38,82,70);--wx-rotor:#123a5c;--wx-sea:#cfe2f0;--wx-land:#f1efe7;--wx-line:#ffffff}
 :root[data-theme="dark"]{--wx-sun:#f2b01e;--wx-night:rgb(5,10,28,66);--wx-rotor:#eaf4ff;--wx-sea:#17364d;--wx-land:#44525d;--wx-line:#0a141d}
-.eh-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;padding-top:20px}
+.eh-duo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 40px;padding-top:20px}
 main.spa .eh-duo>.spa-sec{min-width:0;margin:0;padding:0;border:0;display:flex;flex-direction:column}
 .eh .sec-head{margin:0;max-width:none}.eh .sec-head h2{font-size:clamp(23px,2.2vw,30px)}
 .eh-sub{margin:4px 0 12px;font-size:15px;line-height:1.45;color:var(--ink2)}
@@ -112,8 +112,17 @@ main.spa .eh-duo>.spa-sec{min-width:0;margin:0;padding:0;border:0;display:flex;f
 .eh-say{min-height:3em;margin:2px 0 0;font-size:15px;line-height:1.5;color:var(--ink)}
 .eh-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;margin:6px 0 0;font-size:13px;color:var(--ink2)}.eh-foot a{font-size:15px;font-weight:600;color:var(--link)}
 .eh.off :is(.eh-map,.eh-key,.eu-play){opacity:.45}
-@media (max-width:1000px){.eh-duo{grid-template-columns:minmax(0,1fr);gap:34px 0}}
-@media (max-width:640px){.eh-map{aspect-ratio:1/.86}.eh-nums .eu-num dd:not(.n){font-size:26px}.eh .eu-play output{min-width:112px;font-size:15px}}
+/* időjárás (gfeumet.js, E50): a rétegváltó, a színskála és a három nap csúszkája; a két térkép egyforma magas */
+.em .eu-seg{align-self:flex-start;margin:2px 0 12px}.em .eu-seg[hidden],.em-view[hidden]{display:none}.em-view{display:flex;flex-direction:column}
+.em .eh-map{aspect-ratio:1.5/.83}.eh-duo #gaz-tarolok .eh-map{aspect-ratio:1/.83}.em .eh-map canvas.t{pointer-events:none}.em .eh-sub{margin:0;font-size:13.5px}
+.em-key{position:relative;height:34px;margin:12px 74px 4px 0;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}.em-key i{display:block;height:9px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--grid)}
+.em-key span{position:absolute;top:13px;transform:translateX(-50%)}.em-key span:nth-of-type(1){transform:none}.em-key b{position:absolute;top:-4px;left:calc(100% + 12px);font-weight:500;white-space:nowrap}
+.em-range{position:relative;display:block;flex:1;min-width:0}.em .eu-play .em-range input{display:block;width:100%}.em-now{position:absolute;top:27px;left:calc(8px + (100% - 16px)*var(--q,.33));transform:translateX(-50%);font-style:normal;font-size:12px;line-height:1;color:var(--ink2);pointer-events:none}.em-now::before{content:"";position:absolute;left:50%;bottom:13px;width:2px;height:8px;margin-left:-1px;background:var(--ink)}
+#euMet .eu-play{padding-bottom:6px}#euMet .eu-play output{min-width:122px;line-height:1.2}#euMet .eu-play output b{display:block;font-weight:650}#euMet .eu-play output small{font-size:13px;font-weight:400;color:var(--ink2)}
+#euMet .eh-nums{grid-template-columns:repeat(3,minmax(0,1fr))}#euMet .eh-foot a{font-size:inherit;font-weight:500}
+@media (min-width:1001px){.eh-duo .sec-head h2{font-size:clamp(19px,1.62vw,23.5px)}.eh-duo #gaz-tarolok>.eh-sub{display:flex;align-items:center;min-height:44px;margin:2px 0 12px}.em .eh-say{min-height:1.5em}}
+@media (max-width:1000px){.eh-duo{grid-template-columns:minmax(0,1fr);gap:34px 0}.eh-duo #gaz-tarolok .eh-map{aspect-ratio:600/400}}
+@media (max-width:640px){.eh-map,.em .eh-map,.eh-duo #gaz-tarolok .eh-map{aspect-ratio:1/.86}#euMet .eh-map{aspect-ratio:1/.98}.em .eu-seg{width:100%}.em .eu-seg button{padding:0 3px;font-size:13.5px}.em-key{margin-right:64px}#euMet .eu-play output{min-width:92px}#euMet .eh-nums{gap:0 12px}#euMet .eh-nums .eu-num dt{font-size:13px}#euMet .eh-nums .eu-num dd:not(.n){font-size:23px}#euMet .eh-nums small{font-size:13px}.eh-nums .eu-num dd:not(.n){font-size:26px}.eh .eu-play output{min-width:112px;font-size:15px}}
 
 /* három továbbvezető kártya */
 .eu-go{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
@@ -181,3 +190,4 @@ main.spa .eh-duo>.spa-sec{min-width:0;margin:0;padding:0;border:0;display:flex;f
 .ed-strip svg{display:block;width:100%;height:74px}.ed-strip .cur{fill:#fff;fill-opacity:.16;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
 @media(max-width:760px){.eu-scene{min-height:900px}.eu-scene .sc-hud{font-size:12.5px}.eu-scene .sc-ctl button{min-height:44px}.ed-strip{padding:8px 10px 10px}}
 /* Erőművek működés közben: ugyanaz a végigvezetett rajz, mint a technológia oldalon (gftour.js) */
+@media (max-width:360px){.em .eu-seg{flex-wrap:wrap}.em .eu-seg button{padding:0 2px;font-size:12.5px}#euMet .eh-nums{gap:0 8px}#euMet .eh-nums .eu-num dt{font-size:12px}.em-key span:nth-of-type(2){display:none}}
