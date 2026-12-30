@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Az angol címek (/en/…, E29) kész lapjai, böngésző nélkül.
-  - mind a tizenegy főoldalnak van angol párja, ugyanazzal a szerkezettel (elemek, azonosítók, osztályok sorrendben);
+  - mind a tizenhárom főoldalnak van angol párja, ugyanazzal a szerkezettel (elemek, azonosítók, osztályok sorrendben);
   - a fej angol: nyelv, cím, leírás, saját canonical, és mindkét lap ugyanazt a hreflang-hármast adja;
   - nem maradt magyar szöveg (a tulajdonnevek kivételével), és minden lefordított szövegnek megvan a magyar eredetije a visszaváltáshoz;
   - főoldal az /en/ alatt marad, minden más hivatkozás létező fájlra mutat a gyökérben;
@@ -63,7 +63,7 @@ check(missing == {"Ismeretlen szöveg", "Másik"}, "a hiányzó fordítás kider
 
 print("[a kész lapok]")
 twins, titles, used = {p["file"] for p in bp.PAGES}, set(), set()
-check(len(twins) == 11 and {p.name for p in (ROOT / "en").iterdir()} == twins, "tizenegy angol lap, más nincs a mappában")
+check(len(twins) == 13 and {p.name for p in (ROOT / "en").iterdir()} == twins, "tizenhárom angol lap, más nincs a mappában")
 for p in bp.PAGES:
     name = p["file"]
     hu, en = (ROOT / name).read_text(encoding="utf-8"), (ROOT / "en" / name).read_text(encoding="utf-8")
@@ -103,7 +103,7 @@ for p in bp.PAGES:
             check(path.name in twins and "lang=" not in url, "%s: főoldal az /en/ alatt: %s" % (name, url))
         elif path.suffix == ".html":
             check("lang=en" in url and path.name not in twins, "%s: gyökérbeli lap angolul nyílik: %s" % (name, url))
-check(len(titles) == 11, "minden angol cím egyedi")
+check(len(titles) == 13, "minden angol cím egyedi")
 
 print("[szótár]")
 words = json.loads((ROOT / "scripts" / "pages" / "en.json").read_text(encoding="utf-8"))
