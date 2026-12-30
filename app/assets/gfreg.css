@@ -21,7 +21,11 @@
 .gf-reg-stat:nth-of-type(even) .gf-reg-stat-track i{background:var(--c4,#d99b37)}
 .gf-reg-cohort>small{color:var(--muted)}
 .gf-reg-empty{border:1px dashed var(--grid,#526071);border-radius:6px;color:var(--muted);padding:10px;font-size:.86rem;margin:8px 0}
-@media(max-width:720px){.gf-reg-cohorts,.gf-reg-product-grid{grid-template-columns:minmax(0,1fr)}.gf-reg-controls{gap:7px}.gf-reg-product,.gf-reg-cohort{padding:10px}}
+@media(max-width:720px){.gf-reg-cohorts,.gf-reg-product-grid{grid-template-columns:minmax(0,1fr)}.gf-reg-controls{gap:7px}.gf-reg-product,.gf-reg-cohort{padding:10px}
+  /* telefonon tömörebb: a csoport két értéke egymás mellett, kisebb sorközök (E48) */
+  .gf-reg h4{margin:14px 0 6px}.gf-reg p.hint{margin:6px 0;font-size:13.5px}.gf-reg-quality-row{gap:2px 8px;margin:6px 0}.gf-reg-coverage-track{height:8px}
+  .gf-reg-cohort{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:baseline}.gf-reg-cohort>h5{margin:0}.gf-reg-cohort>small{text-align:right}.gf-reg-cohort>p.hint{grid-column:1/-1;margin:2px 0}.gf-reg-cohort .gf-reg-stat{margin:4px 0}
+}
 
 .gf-reg-example{color:inherit;background:var(--surface,transparent);border:1px solid var(--grid,#526071);border-radius:6px;max-width:100%;padding:7px 10px;font:inherit;font-size:.84rem;text-align:left;cursor:pointer;margin:0 0 5px}
 .gf-reg-example:focus-visible{outline:2px solid var(--focus,#469bc7);outline-offset:2px}

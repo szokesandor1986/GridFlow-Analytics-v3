@@ -37,6 +37,7 @@
 .ea-tab>div{padding:0 16px 14px;overflow-x:auto}.ea-tab table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.ea-tab :is(th,td){padding:6px 12px 6px 0;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}.ea-tab th:first-child{text-align:left}.ea-tab thead th{color:var(--ink2);font-weight:600}
 /* a hosszú idősorok öt előnézete széles képernyőn három oszlopban: két sor három helyett */
 @media (min-width:1200px){#elemzesek .ap-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){#elemzesek .ap-prev{padding:18px 0}#elemzesek .ap-feat{padding:18px 0 20px;gap:18px}}
 @media (max-width:1100px){.ea-b details{grid-column:1/-1}.ea-b details+details{margin-top:8px}.ea-b{grid-template-columns:minmax(0,1fr);gap:4px}.ea-s{grid-template-columns:150px minmax(0,1fr);gap:4px 16px}.ea-t{max-width:72ch;margin-bottom:14px}}
 @media (max-width:700px){
   .ea-host{grid-template-columns:minmax(0,1fr);gap:14px}.ea{padding:0 14px}.ea-s{grid-template-columns:104px minmax(0,1fr);gap:4px 14px;padding:14px 0 6px}.ea-m canvas{aspect-ratio:1}.ea-m small{min-height:0;font-size:12px}.ea h3{font-size:17px;padding-right:26px}.ea-a,.ea-w{font-size:15.5px}
