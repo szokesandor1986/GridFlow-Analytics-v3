@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_menu_browser import serve                                          # noqa: E402  (Playwright nélkül itt lép ki)
 from playwright.sync_api import sync_playwright                              # noqa: E402
 
-PAGES = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "eromuvek.html", "egynap.html", "piac.html", "gaz.html", "magyar-foldgaz.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html")
+PAGES = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "eromuvek.html", "egynap.html", "piac.html", "gaz.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html")
 MIN = 10.9                                                                  # 11 px, kerekítési ráhagyással
 SMALL = """min => { const out = {}; let n = 0;
   for (const t of document.querySelectorAll('svg text')) {

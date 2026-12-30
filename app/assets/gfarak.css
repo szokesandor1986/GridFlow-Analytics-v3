@@ -1,0 +1,49 @@
+/* EuroPhase – az Elemzések oldal két nagy ábrája (gfarak.js): árak 2019 óta, akkumulátor. A közös keret (eg-*) a gfeugaz.css-ből jön. */
+.ar{--ar-l:#c2632b;--ar-z:#1f6fc0;--ak-in:#2f78c4;--ak-out:#c2632b;--ak-fill:#2f9e6e}
+:root[data-theme="dark"] .ar{--ar-l:#e58f56;--ar-z:#6db3ff;--ak-in:#4a90d9;--ak-out:#e07c3d;--ak-fill:#3fc19a}
+#ar-film[data-mode="hours"]{--ar-l:#1f7f5f}:root[data-theme="dark"] #ar-film[data-mode="hours"]{--ar-l:#62c9a2}
+.ar .ar-off{margin:0 0 12px;font-size:16px;color:var(--ink2)}.ar.off :is(.eg-fig,.ak-fig,.ar-h,.ar-p,.ar-matrix,.eg-more){display:none}
+.ar .eg-fig{grid-template-areas:"win nums" "map nums" "map race" "key race" "time race" "leg race";grid-template-rows:auto auto 1fr auto auto auto}
+.ar .eg-win{margin:0 0 12px;padding:0;border:0;align-self:start}.ar .eg-map{aspect-ratio:660/424}
+.ar-key .no{background:none!important;height:2px;border-radius:0;box-shadow:inset 0 2px 0 var(--ink2)}.ar-key{font-variant-numeric:tabular-nums}
+.ar .eg-ctl.eu-play output{min-width:176px;white-space:nowrap}.ar .eg-ctl output small{margin-left:8px;font-size:13px;font-weight:500;color:var(--ink2)}
+.ar .eg-line{min-height:144px}.eg-line .r{fill:var(--ar-l);fill-opacity:.2}.ar .eg-line .l{stroke:var(--ar-l)}.eg-line .z{fill:none;stroke:var(--ar-z);stroke-width:2.2;stroke-linejoin:round}.ar .eg-line .p circle{fill:var(--ink)}
+.ar-leg{grid-area:leg;display:flex;flex-wrap:wrap;gap:4px 18px;min-height:1.5em;margin:4px 0 0;font-size:13.5px;color:var(--ink2)}.ar-leg span{display:inline-flex;align-items:center;gap:7px}.ar-leg i{display:block;width:18px;height:3px;border-radius:2px;background:var(--ar-l)}.ar-leg .r{height:12px;opacity:.3}.ar-leg .z{background:var(--ar-z)}
+.ar .eg-nums{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;min-height:172px}
+.ar-race{grid-area:race;position:relative;align-self:start;height:396px;margin:0;padding:0;overflow:hidden;list-style:none;border-top:1px solid var(--grid)}
+.ar-race li{position:absolute;top:0;left:0;right:0;height:33px;transition:transform .45s ease,opacity .25s}.ar-race li.out{opacity:0;pointer-events:none;visibility:hidden}
+.ar-race button{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:0 10px;align-items:center;width:100%;height:33px;margin:0;padding:0 4px 0 0;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+.ar-race button:hover,.ar-race [aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 8%,transparent)}.ar-race [aria-pressed="true"] .c{font-weight:700}
+.ar-race .c{overflow:hidden;padding-left:4px;white-space:nowrap;text-overflow:ellipsis}.ar-race .b{display:block;height:16px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--ink) 6%,transparent)}.ar-race .b i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;transition:width .22s linear}.ar-race b{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.ar-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;min-height:108px;margin:26px 0 0;padding:0;list-style:none}.ar-facts li{padding-top:12px;border-top:2px solid var(--ink2)}.ar-facts b{display:block;font-size:18px;font-weight:650;line-height:1.3;color:var(--ink)}.ar-facts p{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--ink2)}
+.ar-h{margin:30px 0 0;font-size:21px;font-weight:650;line-height:1.3;color:var(--ink)}.ar-p{margin:4px 0 12px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.ar-matrix{position:relative;min-height:440px;cursor:pointer}.ar-matrix canvas{display:block;width:100%}.ar-matrix .mk{position:absolute;top:0;display:block;box-sizing:border-box;box-shadow:0 0 0 1.5px var(--ink);pointer-events:none}
+.eg-tab caption{padding:10px 0 4px;text-align:left;font-weight:650;color:var(--ink)}.eg-tab table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink)}.eg-tab :is(th,td){padding:5px 14px 5px 0;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}.eg-tab .no{color:var(--ink2)}
+/* akkumulátor */
+.ak-fig{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0 44px;align-items:start}.ak-fig>div{min-width:0}
+.ak-of{margin:0;font-size:21px;font-weight:650;line-height:1.3;color:var(--ink)}.ak-of small{margin-left:10px;font-size:15px;font-weight:400;color:var(--ink2)}
+.ak-top{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;margin:10px 0 6px}
+.ak-cell{display:grid;grid-template-columns:112px auto;gap:0 16px;align-items:center;position:relative}.ak-cell .can{position:relative;display:block;height:52px;padding:4px;box-sizing:border-box;overflow:hidden;border:2.5px solid var(--ink);border-radius:9px;transform:none}
+.ak-cell .cap{position:absolute;left:112px;top:50%;width:6px;height:20px;margin-top:-10px;border-radius:0 4px 4px 0;background:var(--ink)}
+.ak-cell .can i{display:block;width:100%;height:100%;border-radius:4px;background:var(--ak-fill);transform-origin:left}
+.ak-cell[data-s="in"] .can i{background:linear-gradient(90deg,var(--ak-fill) 0 70%,color-mix(in srgb,var(--ak-fill) 60%,#fff));animation:ak-go 1s linear infinite}.ak-cell[data-s="out"] .can i{background:var(--ak-out)}@keyframes ak-go{50%{opacity:.72}}
+.ak-cell p{margin:0;font-size:15px;line-height:1.35;color:var(--ink2)}.ak-cell p b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ak-sum{margin:0}.ak-sum b{font-size:44px;font-weight:650;line-height:1;letter-spacing:-.015em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.ak-sum small{font-size:24px;font-weight:500;color:var(--ink2)}
+.ak-chart.eg-line{min-height:300px}.ak-chart rect{transition:fill-opacity .2s}.ak-chart .idle{fill:var(--ink2);fill-opacity:.42}.ak-chart .in{fill:var(--ak-in)}.ak-chart .out{fill:var(--ak-out)}.ak-chart .wait{fill-opacity:.28}.ak-chart .idle.wait{fill-opacity:.18}.ak-chart .pl{stroke:var(--ink);stroke-width:1.5}
+.ak-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;margin:12px 0 10px}.ak-days button{display:block;min-height:50px;margin:0;padding:5px 4px;border:1px solid var(--grid);border-radius:10px;background:none;color:var(--ink2);font:inherit;font-size:13px;line-height:1.3;cursor:pointer}.ak-days b{display:block;font-size:14px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}.ak-days button:is(:hover,[aria-pressed="true"]){border-color:var(--ink)}.ak-days [aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#akNums{min-height:92px;margin:0;gap:0 24px}#akNums dd:not(.n) small{display:inline}#akNums dd:not(.n){font-size:26px}
+.ak-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:2px 0 6px;font-size:14px;color:var(--ink2)}.ak-key span{display:inline-flex;align-items:center;gap:7px}.ak-key i{width:14px;height:12px;border-radius:3px}.ak-key .lo{background:var(--ak-in)}.ak-key .hi{background:var(--ak-out)}
+.ak-rank{min-height:452px;margin:0;padding:0;list-style:none}.ak-rank :is(.hd,button){display:grid;grid-template-columns:190px minmax(0,1fr) 88px;gap:0 12px;align-items:center;width:100%;color:var(--ink);font-size:14.5px}
+.ak-rank button{height:36px;margin:0;padding:0 4px 0 0;border:0;border-radius:6px;background:none;font-family:inherit;text-align:left;cursor:pointer}.ak-rank button:hover,.ak-rank [aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 8%,transparent)}.ak-rank [aria-pressed="true"] .c{font-weight:700}
+.ak-rank .hd{height:22px;font-size:12.5px;color:var(--ink2)}.ak-rank .hd .s{display:flex;justify-content:space-between}.ak-rank .hd i{font-style:normal}.ak-rank .hd>:last-child{text-align:right;padding-right:4px}
+.ak-rank .c{overflow:hidden;padding-left:4px;white-space:nowrap;text-overflow:ellipsis}.ak-rank svg{display:block;width:100%;height:22px;border-radius:3px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.ak-rank .lo{fill:var(--ak-in)}.ak-rank .hi{fill:var(--ak-out)}
+.ak-rank .v{position:relative;display:flex;align-items:center;gap:6px}.ak-rank .v i{order:0;display:block;height:10px;min-width:2px;max-width:calc(100% - 40px);border-radius:0 3px 3px 0;background:var(--ak-fill)}.ak-rank .v b{order:1;margin-left:auto;font-weight:650;font-variant-numeric:tabular-nums}
+#akku .ar-p{margin:16px 0 0;font-size:16px;color:var(--ink)}#akku .eg-src{margin-top:6px}
+@media (max-width:1100px){.ar-race button{grid-template-columns:112px minmax(0,1fr) 38px}.ak-fig{gap:0 28px}.ak-rank :is(.hd,button){grid-template-columns:124px minmax(0,1fr) 84px}}
+@media (max-width:860px){
+  .ar .sec-head h1{padding-right:46px}
+  .ar .eg-fig{grid-template-areas:"win" "map" "time" "leg" "key" "nums" "race";grid-template-rows:none}.ar .eg-map{aspect-ratio:660/452}.ar .eg-ctl.eu-play output{font-size:18px}.ar-key{margin-top:12px}.ar .eg-nums{min-height:150px}
+  .ar-facts{grid-template-columns:minmax(0,1fr);gap:14px 0;min-height:0;margin-top:20px}.ak-fig{grid-template-columns:minmax(0,1fr);gap:26px 0}.ak-top{gap:10px 14px}.ak-chart.eg-line{min-height:250px}.ak-rank{min-height:0}
+}
+@media (max-width:520px){.ak-cell{grid-template-columns:78px auto;gap:0 14px}.ak-cell .cap{left:78px}.ak-cell .can{height:44px}.ak-sum b{font-size:34px}.ak-sum small{font-size:20px}.ak-cell p b{font-size:17px}.ak-days{grid-template-columns:repeat(4,minmax(0,1fr))}.ak-of small{display:block;margin:0}.ak-rank :is(.hd,button){grid-template-columns:112px minmax(0,1fr) 78px;gap:0 9px}.ak-rank button{height:40px}}
+@media (prefers-reduced-motion:reduce){.ar-race li,.ar-race .b i{transition:none}.ak-cell[data-s="in"] .can i{animation:none}}

@@ -78,9 +78,10 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E41 Az áramlás a legfrissebb teljes órán nyílik | kész, a gyűjtőágban | [146](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/146) |
 | E42 Erőművek csak az Erőművek fejezetben, villamos rajz a nézetváltóban | kész, a gyűjtőágban | [147](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/147) |
 | E43 Az Erőművek réteg vissza a főoldali térképre | kész, a gyűjtőágban | [148](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/148) |
-| E44 Négy nézet minden európai erőműhöz; külön magyar menüpont | folyamatban | [149](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/149) |
-| E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | folyamatban | [150](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/150) |
-| E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | folyamatban | [151](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/151) |
+| E44 Négy nézet minden európai erőműhöz; külön magyar menüpont | kész, a gyűjtőágban | [149](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/149) |
+| E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | kész, a gyűjtőágban | [150](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/150) |
+| E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | kész, a gyűjtőágban | [151](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/151) |
+| E48 Elemzések átgondolva: árak 2019 óta mozgó térképen, akkumulátor, kérdéskártyák; magyar elemzések külön | kész, a gyűjtőágban | [152](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/152) |
 
 ## Visszaállás
 
@@ -1048,3 +1049,14 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Betöltés:** a gázadat (1,4 MB) és a két program csak akkor töltődik, amikor a sáv közel ér a képernyőhöz. A sáv helye előre foglalt. A rajz csak a képernyőn mozog, csökkentett mozgásnál áll.
 - **Hiányzó adat:** ha a gázadat nem érkezik meg, a sáv ezt kimondja, a szél térképe ettől még él. Amelyik ország nem közöl, az nem kap jelet.
 - **Teszt:** `test_gfeuwx.js` (egységek, óra közötti érték, összeg, legerősebb ország, éjszaka), `test_fomozgo_browser.py` (a gáz számai a nyers fájlból, a szél összege a nyers adat ismert módosításával, a sárga terület nappal és éjjel a vászonról mérve, késleltetett betöltés, hiányzó adat, angol, telefon).
+
+### E48 – Elemzések átgondolva: árak mozgó térképen, akkumulátor, kérdéskártyák (2026-12-30)
+
+**Ok:** tulajdonosi kérés: az elemzések között az legyen elöl, ami a mai világban igazán informatív, és szemléletesebben; a magyar elemzések kerüljenek a Magyarország alá.
+
+- **Hogyan változott a villamos energia ára Európában?** (`gfarak.js`) Hónapról hónapra 2019 óta: zónánként egy oszlop a térképen, a magassága az átlagár. Váltható a negatív árú órák számára. A térkép alatti görbe egyben a csúszka, mellette a zónák sorrendje mozog. Három, az adatból számolt megállapítás, az egész időszak egy hónap–zóna képen, és éves táblázat.
+- **Mennyit keresne egy akkumulátor?** Számított példa: 1 MW, 4 MWh, 88 % körfolyamat-hatásfok, a közölt másnapi árakhoz igazított legjobb menetrend. A nap lejátszható: látszik, mikor tölt, mikor termel, és hogyan nő a bevétel. A 47 árzóna sorrendje mellett a napi árlefutás. A szöveg kimondja, hogy díj, adó és kopás nélküli, előre ismert árakkal számolt példa.
+- **Kérdések Európáról:** a hét korábbi kérdés kártyán, kis térképpel vagy órasávval; így mind egyszerre látszik. Kattintásra a teljes ábra, magyarázat és táblázat nyílik, változatlanul.
+- **Magyar elemzések (új, `magyar-elemzesek.html`):** minden korábbi magyar elemzés változatlanul, a Magyarország menüpont alatt. A régi hivatkozások (`#elemzesek`, `modul-elemzesek.html`) és a cikkek „Összes elemzés” hivatkozása ide visz.
+- **Hiányzó adat:** ahol egy hónapnak nincs átlagára, ott a negatív órák nullája sem adat; ezt a kép vonallal jelöli. Az idővonal csak a 2019 óta folyamatosan közlő zónákból készül, így új zóna belépése nem mozdítja el.
+- **Teszt:** `test_gfarak.js` (havi film, hiányzó hónap, megállapítások, sorrend; a menetrend nyers erővel ellenőrizve), `test_arak_browser.py` (a kiírt számok a nyers fájlból, a bevétel az ábra óráiból újraszámolva, lejátszás, hiányzó adat, csökkentett mozgás, angol, telefon), `test_euan_browser.py` (kártyák, kis képek, zárt indulás).

@@ -95,14 +95,14 @@ def run(browser, base, width, theme, lang, sec):
 
 def run_analysis(browser, base, width, lang, name, inline):
     """Az adatvezérelt elemzés saját gombja: külön megnyitott oldalon és a főoldalon belül; a kép és a szöveg az elemzésé."""
-    tag = f"{width}px {lang} {'az Elemzések oldalon belül' if inline else 'külön oldal'} {name}"
+    tag = f"{width}px {lang} {'a Magyar elemzések oldalon belül' if inline else 'külön oldal'} {name}"
     ctx = browser.new_context(viewport={"width": width, "height": 900 if width > 600 else 844}, reduced_motion="reduce", accept_downloads=True)
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     if inline:
-        page.goto(f"{base}/elemzesek.html?demo=1&lang={lang}#elemzesek", wait_until="networkidle")
-        link = page.locator(f'#elemzesek a[href*="adatelemzesek/{name}.html"]').first   # a lista hivatkozása; a „Kérdések Európáról” rész linkje külön oldalra visz
+        page.goto(f"{base}/magyar-elemzesek.html?demo=1&lang={lang}#elemzesek", wait_until="networkidle")
+        link = page.locator(f'#elemzesek a[href*="adatelemzesek/{name}.html"]').first
         link.wait_for(state="attached", timeout=30000)
         link.evaluate("a => a.click()")
         root = ".an-inline"

@@ -183,10 +183,10 @@ def addresses(base):
         p.goto(base + "/en/elemzesek.html?demo"); w.all(); link = p.locator('.ea a[href*="arak-europaban"]').first; link.evaluate("e => { for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.scrollIntoView({block: 'center'}); }"); link.click()
         p.wait_for_url("**/adatelemzesek/arak-europaban.html*"); p.wait_for_function("document.documentElement.lang === 'en'")
         ok("/en/" not in p.url and "lang=en" in p.url, "önálló elemzés: a gyökérből, angolul (%s)" % at(w))
-        p.locator('a[href*="elemzesek.html"]:visible').first.click(); p.wait_for_function("location.pathname === '/en/elemzesek.html'", timeout=8000); ok(p.locator("h1").inner_text() == H1["elemzesek.html"], "vissza az angol Elemzések lapra")
+        p.locator('a.an-back:visible').first.click(); p.wait_for_function("location.pathname === '/en/magyar-elemzesek.html'", timeout=8000); ok(p.locator("h1").inner_text() == H1["magyar-elemzesek.html"], "vissza az angol Magyar elemzések lapra")
         # az oldalon belüli olvasó ugyanazt az elemzést angolul nyitja
         w.all(); p.locator('#elemzesek .mod a[href*="adatelemzesek/"]:visible').first.click(); p.wait_for_selector("#anReader:not([hidden])"); p.wait_for_timeout(800); text = p.locator("#anReader").inner_text()
-        ok(p.url.startswith(base + "/en/elemzesek.html") and len(text) > 600 and not HUNGARIAN.search(re.sub("Szőke Sándor|Türkiye", "", text)) and not w.bad, "az oldalon belüli olvasó angol (%d betű) %s %s" % (len(text), w.bad[:3], [x for x in text.split("\n") if HUNGARIAN.search(x)][:4]))
+        ok(p.url.startswith(base + "/en/magyar-elemzesek.html") and len(text) > 600 and not HUNGARIAN.search(re.sub("Szőke Sándor|Türkiye", "", text)) and not w.bad, "az oldalon belüli olvasó angol (%d betű) %s %s" % (len(text), w.bad[:3], [x for x in text.split("\n") if HUNGARIAN.search(x)][:4]))
         # szkript által kitett, a gyökérhez viszonyított hivatkozás
         p.goto(base + "/en/tudasbazis.html?demo"); p.evaluate("() => { const a = document.createElement('a'); a.id = 'proba'; a.href = 'modszertan.html'; a.textContent = 'próba'; document.querySelector('main').prepend(a); }")
         p.locator("#proba").focus(); href = p.locator("#proba").get_attribute("href"); ok(href == base + "/modszertan.html?demo&lang=en", "a módszertan hivatkozása: %s" % href)
@@ -195,7 +195,7 @@ def addresses(base):
         w.ctx.close()
         # JavaScript nélkül
         w = Watch(b, base, "/en/piac.html", js=False); p = w.page
-        ok(p.locator("h1").inner_text() == H1["piac.html"] and p.locator("nav.nsnav a").count() == 13 and p.locator('a[hreflang="hu"]').get_attribute("href") == "../piac.html", "JavaScript nélkül: angol cím, menü, magyar hivatkozás")
+        ok(p.locator("h1").inner_text() == H1["piac.html"] and p.locator("nav.nsnav a").count() == 14 and p.locator('a[hreflang="hu"]').get_attribute("href") == "../piac.html", "JavaScript nélkül: angol cím, menü, magyar hivatkozás")
         p.locator('nav.nsnav a[href="orszagok.html"]').click(); p.wait_for_load_state("load"); ok(at(w) == "/en/orszagok.html" and not w.bad, "JavaScript nélkül is az angol lapok között marad %s" % w.bad[:3]); w.ctx.close()
         b.close()
     return out

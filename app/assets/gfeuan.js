@@ -266,9 +266,21 @@
       return "<table>" + (extra[k] ? extra[k].table[k](Q, { c, th, z }) : T[k]()) + "</table>";
     }
     let open = null;
+    // ---- kis kép a kérdés mellett: térkép (egy szín, az erőssége az érték) vagy az órák oszlopai; ugyanabból a sorból, mint a részletes ábra
+    const SEEN = { trade: ["v", t2('<span><i style="background:var(--imp)"></i>import</span> <span><i style="background:var(--exp)"></i>export</span>', '<span><i style="background:var(--imp)"></i>imports</span> <span><i style="background:var(--exp)"></i>exports</span>')], ramps: ["pct", t2("erősebb szín: nagyobb rámpa", "stronger colour: larger ramp"), "--f-solar"], prices: ["corr", t2("erősebb szín: szorosabb együttmozgás", "stronger colour: closer to Hungary"), "--p"], carbon: ["v", t2("erősebb szín: több szén-dioxid", "stronger colour: more CO₂"), "--f-coal"], mass: ["v", t2("erősebb szín: kevesebb forgó tömeg", "stronger colour: less rotating mass"), "--f-nuclear", 1], pumped: ["", t2("0–24 óra; kék: tölt, narancs: termel", "0–24 h; blue: pumping, orange: generating")], wave: ["", t2("0–24 óra; soronként egy ország, keletről nyugatra", "0–24 h; one country per row, east to west")] };
+    function t2(hu, e) { return [hu, e]; }
+    const mini = (k, A) => '<span class="ea-m"><canvas data-mini="' + k + '" aria-hidden="true"></canvas><small>' + (A ? SEEN[k][1][en() ? 1 : 0] : "") + "</small></span>";
+    const VB = [176, 190, 600, 450], P2 = {}, path = (z) => (P2[z] = P2[z] || new root.Path2D(root.GFEuMap.shapes[z]));
+    function minis(cv) {
+      const k = cv.getAttribute("data-mini"), Q = st.Q && st.Q[k], w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, root.devicePixelRatio || 1); if (!w || !h) return; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const c = cv.getContext("2d"), css = root.getComputedStyle(cv), v = (n) => css.getPropertyValue(n).trim(), R = Q && Q.rows || [];
+      if (k === "pumped") { const s = Array.from({ length: 24 }, (_, i) => R.reduce((a, r) => a + (num(r.net[i]) ? r.net[i] : 0), 0)), top = Math.max(1, ...s.map(Math.abs)), b = w / 24, mid = h / 2; c.scale(dpr, dpr); c.fillStyle = v("--grid"); c.fillRect(0, mid - 0.5, w, 1); if (R.length) s.forEach((x, i) => { const q = (mid - 6) * Math.abs(x) / top; c.fillStyle = v(x < 0 ? "--p" : "--g"); c.fillRect(i * b + 1, x < 0 ? mid : mid - q, b - 2, q); }); return; }
+      if (k === "wave") { const L = R.length > 9 ? Array.from({ length: 9 }, (_, i) => R[Math.round(i * (R.length - 1) / 8)]) : R, b = w / 24, q = h / Math.max(1, L.length); c.scale(dpr, dpr); c.fillStyle = v("--f-solar"); L.forEach((r, j) => r.avg.forEach((x, i) => { c.globalAlpha = num(x) ? 0.06 + 0.94 * Math.min(1, Math.max(0, x) / r.top) : 0; c.fillRect(i * b, j * q + 1.5, b + 0.4, q - 3); })); return; }
+      const f = Math.max(w / VB[2], h / VB[3]) * dpr, all = root.GFEuMap.shapes, S = SEEN[k], x = R.map((r) => r[S[0]]).filter(num), lo = Math.min(...x), hi = Math.max(...x), far = Math.max(Math.abs(lo), Math.abs(hi)) || 1; c.setTransform(f / 10, 0, 0, f / 10, cv.width / 2 - (VB[0] + VB[2] / 2) * f, cv.height / 2 - (VB[1] + VB[3] / 2) * f); c.lineJoin = "round"; c.lineWidth = 9 * dpr / f; c.strokeStyle = v("--m-line"); c.fillStyle = v("--m-land"); Object.keys(all).forEach((z) => c.fill(path(z)));
+      R.forEach((r) => { const y = r[S[0]]; if (!num(y)) return; const s = S[2] ? (hi > lo ? (y - lo) / (hi - lo) : 1) : Math.pow(Math.abs(y) / far, 0.7); c.globalAlpha = 0.14 + 0.86 * (S[3] ? 1 - s : s); c.fillStyle = v(S[2] || (y > 0 ? "--imp" : "--exp")); (all[r.z] ? [r.z] : (EU.SPLIT[r.z] || []).filter((z) => all[z])).forEach((z) => c.fill(path(z))); }); c.globalAlpha = 1; Object.keys(all).forEach((z) => c.stroke(path(z)));
+    }
     function article(q) {
       const k = q.k, Q = st.Q && st.Q[k], A = say(k, Q), none = st.failed || Q ? t("Ehhez most nincs elég adat.", "There are not enough data for this right now.") : t("Az adatok betöltése…", "Loading data…"), fold = (id, title, cls, inner) => '<details class="mod-fold ' + cls + '" data-d="' + id + '"' + (open[id] ? " open" : "") + "><summary>" + title + "</summary>" + inner + "</details>";
-      const top = '<article class="ea" id="' + q.id + '" data-k="' + k + '" data-s="' + (Q || st.failed ? 1 : 0) + '">' + (A ? '<details class="ea-q" data-d="q-' + k + '"' + (open["q-" + k] ? " open" : "") + '><summary class="ea-s">' : '<div class="ea-s">') + "<h3>" + esc(q.title[en() ? 1 : 0]) + '</h3><span class="' + (A ? 'ea-a">' + esc(A.a) : 'ea-w">' + none) + "</span>" + (A ? "" : "</div></article>");
+      const top = '<article class="ea" id="' + q.id + '" data-k="' + k + '" data-s="' + (Q || st.failed ? 1 : 0) + '">' + (A ? '<details class="ea-q" data-d="q-' + k + '"' + (open["q-" + k] ? " open" : "") + '><summary class="ea-s">' : '<div class="ea-s">') + mini(k, A) + "<h3>" + esc(q.title[en() ? 1 : 0]) + '</h3><span class="' + (A ? 'ea-a">' + esc(A.a) : 'ea-w">' + none) + "</span>" + (A ? "" : "</div></article>");
       return !A ? top : top + '</summary><div class="ea-b"><div class="ea-t">' + A.p.map((x) => "<p>" + esc(x) + "</p>").join("") +
         (LINK[k] ? '<p><a href="' + LINK[k][0] + '">' + t(LINK[k][1], LINK[k][2]) + "</a></p>" : "") + '</div><div class="ea-c">' + draw[k](Q) + '<div class="eu-tip" aria-hidden="true"></div></div>' +
         fold("h-" + k, t("Időszak, lefedettség, számítás", "Period, coverage, method"), "ea-how", "<dl>" + A.meta.map((x) => "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>").join("") + "<dt>" + t("Forrás", "Source") + "</dt><dd>" + t("ENTSO-E Transparency Platform, előzetes adatok; az eredmény saját számítás.", "ENTSO-E Transparency Platform, preliminary data; the result is our own calculation.") + "</dd></dl>") +
@@ -276,14 +288,14 @@
     }
     /** A címben megadott kérdés; ha nincs ilyen, null. */
     const asked = () => all.find((x) => "#" + x.id === root.location.hash) || null;
-    /** Mindet vagy csak egy kérdést rajzol újra. Zárva is látszik a kérdés és a válasz; elsőre a címben megadott vagy (nagy képernyőn) az első kérdés van nyitva, utána az marad nyitva, amit a látogató kinyitott. */
+    /** Mindet vagy csak egy kérdést rajzol újra. Zárva is látszik a kérdés és a válasz; elsőre csak a címben megadott kérdés van nyitva, utána az marad nyitva, amit a látogató kinyitott. */
     function render(only) {
-      if (!open) { open = {}; if (asked() || !small.matches) open["q-" + (asked() || all[0]).k] = 1; }
+      if (!open) { open = {}; if (asked()) open["q-" + asked().k] = 1; }
       host.querySelectorAll("details").forEach((d) => { open[d.getAttribute("data-d")] = d.open ? 1 : 0; });
       const on = doc.activeElement, held = on && on.tagName === "SUMMARY" && host.contains(on) && on.parentNode.getAttribute("data-d");
       const q = typeof only === "string" && all.find((x) => x.k === only), el = q && doc.getElementById(q.id);
       if (el) { const box = doc.createElement("div"); box.innerHTML = article(q); el.replaceWith(box.firstChild); } else host.innerHTML = all.map((x) => article(x)).join("");
-      host.setAttribute("data-ready", st.Q ? "1" : "0"); watch();
+      host.setAttribute("data-ready", st.Q ? "1" : "0"); host.querySelectorAll(".ea-m canvas").forEach(minis); watch();
       if (held && !host.contains(doc.activeElement)) { const d = host.querySelector('[data-d="' + held + '"]>summary'); if (d) d.focus({ preventScroll: true }); }
     }
     host.addEventListener("click", (e) => { const b = e.target.closest("[data-more]"); if (!b) return; const k = b.getAttribute("data-more"); st.all[k] = !st.all[k]; render(k); const n = host.querySelector('[data-more="' + k + '"]'); if (n) n.focus({ preventScroll: true }); });
@@ -311,8 +323,9 @@
     function begin(k) { const f = start[k]; if (!f) return null; delete start[k]; return f().catch(() => null).then((Q) => { st.Q[k] = Q || { rows: [] }; render(k); aim(); }); }
     let moved = false; ["wheel", "touchstart", "keydown", "pointerdown"].forEach((e) => root.addEventListener(e, () => { moved = true; }, { passive: true, once: true }));
     /** A kérdésre mutató cím: a dobozok csak betöltés után kapják meg a tartalmukat, ezért utána újra odagörget, amíg a látogató nem mozdul. */
-    function aim() { const x = root.location.hash && doc.getElementById(root.location.hash.slice(1)); if (!moved && x && host.contains(x) && x !== host) x.scrollIntoView(); }
+    function aim() { const x = root.location.hash && doc.getElementById(root.location.hash.slice(1)); if (!moved && x && host.contains(x) && x !== host) x.scrollIntoView({ behavior: "instant" }); }
     root.addEventListener("hashchange", () => { const q = asked(), d = q && doc.querySelector("#" + q.id + ">details"); if (d && !d.open) { d.open = true; doc.getElementById(q.id).scrollIntoView(); } });
+    doc.addEventListener("gf-theme", () => root.setTimeout(() => host.querySelectorAll(".ea-m canvas").forEach(minis), 0));
     const redraw = () => render(); doc.addEventListener("gf-language", redraw); if (small.addEventListener) small.addEventListener("change", redraw); render();
     const get = (f) => (given ? Promise.resolve(given[f]) : root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null));
     return Promise.all(["countries.json", "europe.json", "engineer.json", "storage.json", "data.json"].map(get)).then((a) => {
