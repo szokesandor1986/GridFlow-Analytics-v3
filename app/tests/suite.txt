@@ -32,6 +32,7 @@ offline   tests/test_jao.py
 offline   tests/test_jao_core.py
 offline   tests/test_weather.py
 offline   tests/test_wxgrid.py
+offline   tests/test_wxeu.py
 offline   tests/test_publish.py
 offline   tests/test_site.py
 offline   tests/test_spa_ids.py
