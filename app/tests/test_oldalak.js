@@ -73,7 +73,7 @@ fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => /^[^_].*\.html$/.te
   if (own) ok(m && m[1].indexOf('href="' + own + '.html" aria-current="true"') > 0 && (m[1].match(/aria-current/g) || []).length === 1, f + ": a szülő menüpont van kijelölve");
 });
 ok(/href="\.\.\/piac\.html"/.test(GF.menuHTML("elemzesek.html", "../")), "alkönyvtárból a menü a gyökérre mutat");
-["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html"].forEach(f => ok(/href="magyarorszag\.html" aria-current="true"/.test(GF.menuHTML(f, "")), f + ": az almenü oldala a szülőt is jelöli"));
+["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html", "magyar-elemzesek.html"].forEach(f => ok(/href="magyarorszag\.html" aria-current="true"/.test(GF.menuHTML(f, "")), f + ": az almenü oldala a szülőt is jelöli"));
 ok(!/href="orszagok\.html" aria-current/.test(GF.menuHTML("magyarorszag.html", "")), "a Magyarország saját főmenüpont, nem az Országok alatt van");
 
 console.log("[nyelv]");

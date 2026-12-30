@@ -323,7 +323,7 @@
     function begin(k) { const f = start[k]; if (!f) return null; delete start[k]; return f().catch(() => null).then((Q) => { st.Q[k] = Q || { rows: [] }; render(k); aim(); }); }
     let moved = false; ["wheel", "touchstart", "keydown", "pointerdown"].forEach((e) => root.addEventListener(e, () => { moved = true; }, { passive: true, once: true }));
     /** A kérdésre mutató cím: a dobozok csak betöltés után kapják meg a tartalmukat, ezért utána újra odagörget, amíg a látogató nem mozdul. */
-    function aim() { const x = root.location.hash && doc.getElementById(root.location.hash.slice(1)); if (!moved && x && host.contains(x) && x !== host) x.scrollIntoView(); }
+    function aim() { const x = root.location.hash && doc.getElementById(root.location.hash.slice(1)); if (!moved && x && host.contains(x) && x !== host) x.scrollIntoView({ behavior: "instant" }); }
     root.addEventListener("hashchange", () => { const q = asked(), d = q && doc.querySelector("#" + q.id + ">details"); if (d && !d.open) { d.open = true; doc.getElementById(q.id).scrollIntoView(); } });
     doc.addEventListener("gf-theme", () => root.setTimeout(() => host.querySelectorAll(".ea-m canvas").forEach(minis), 0));
     const redraw = () => render(); doc.addEventListener("gf-language", redraw); if (small.addEventListener) small.addEventListener("change", redraw); render();

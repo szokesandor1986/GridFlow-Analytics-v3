@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright                              # n
 
 # Asztali határ képernyőben (1440×900, zárt lenyílókkal). A koncepció a főoldalra 4, az ország- és technológiaoldalra 6, Magyarországra 8
 # képernyőt ad; a többi oldalra nincs száma, ezekre a legtágabb megadott határ (8) érvényes.
-LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "technologia.html": 6, "egynap.html": 4, "piac.html": 6, "stabilitas.html": 8, "magyar-eromuvek.html": 6, "magyar-piac.html": 8, "magyar-foldgaz.html": 6, "gaz.html": 5,
+LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "technologia.html": 6, "egynap.html": 4, "piac.html": 6, "stabilitas.html": 8, "magyar-eromuvek.html": 6, "magyar-piac.html": 8, "magyar-foldgaz.html": 6, "magyar-elemzesek.html": 6, "gaz.html": 5,
          "elemzesek.html": 8, "tudasbazis.html": 8, "adatok.html": 8}
 # oldal: (mostani asztali hossz felfelé kerekítve, melyik csomag dolgozza át) – 2026-12-25-i mérés
 PENDING = {}
@@ -27,7 +27,7 @@ OLD_LINKS = {
     "#most": "magyarorszag.html#most", "#rendszerallapot": "magyarorszag.html#most", "#nowMapBox": "magyarorszag.html#nowMapBox",
     "#halozat": "magyarorszag.html#halozat", "#outHost": "magyarorszag.html#outHost", "#aszaly": "magyarorszag.html#aszaly", "#gaz": "magyar-foldgaz.html#gaz", "magyarorszag.html#gaz": "magyar-foldgaz.html#gaz",
     "#eromuvek": "magyar-eromuvek.html#eromuvek", "eromuvek.html#eromuvek": "magyar-eromuvek.html#eromuvek", "piac.html#magyar-nap": "magyar-piac.html#magyar-nap", "#tabPiacHu": "magyar-piac.html#magyar-piac", "#engHead": "technologia.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
-    "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "elemzesek.html#elemzesek", "#magyarazo": "tudasbazis.html#magyarazo",
+    "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "magyar-elemzesek.html#elemzesek", "elemzesek.html#elemzesek": "magyar-elemzesek.html#elemzesek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek", "#magyarazo": "tudasbazis.html#magyarazo",
     "#historikus": "adatok.html#adattar", "#modszertan": "adatok.html#modszertan",
     "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-piac.html#hatarok", "stresszradar.html": "stabilitas.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
 }

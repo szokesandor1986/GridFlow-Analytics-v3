@@ -34,7 +34,9 @@ def main():
             tag = "%d %s" % (width, theme); print("[%s]" % tag)
             t = Tab(browser, base, "/elemzesek.html?demo", width=width, theme=theme); p = t.page; asked = []; p.on("request", lambda r: asked.append(r.url)); ready(p)
             ok(not any("demo-hist/" in u for u in asked) and p.locator('.ea[data-k="mass"]').get_attribute("data-s") == "0", tag + ": a sok kis fájlból álló kérdés nem töltődik előre")
-            shut = p.eval_on_selector_all(".ea-q", "a => a.map(d => d.open)"); ok(shut == [width > 700] + [False] * (len(shut) - 1) and len(shut) >= 4, "%s: nagy képernyőn az első kérdés van nyitva, telefonon mind zárva indul: %s" % (tag, shut))
+            shut = p.eval_on_selector_all(".ea-q", "a => a.map(d => d.open)"); ok(not any(shut) and len(shut) >= 4, "%s: a kérdések kártyái zárva indulnak, így mind a hét egyszerre látszik: %s" % (tag, shut))
+            cards = p.evaluate("""() => [...document.querySelectorAll('.ea')].map(e => { const c = e.querySelector('.ea-m canvas'), x = c.getContext('2d'), d = c.width ? x.getImageData(0, 0, c.width, c.height).data : [], q = new Set(); for (let i = 0; i < d.length; i += 4 * 37) if (d[i + 3] > 40) q.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); const b = e.getBoundingClientRect(); return [e.dataset.k, q.size, e.querySelector('.ea-m small').textContent.trim().length, Math.round(b.left), Math.round(b.top)]; })""")
+            ok(len(cards) == 7 and all(n >= 3 and cap > 10 for k, n, cap, *_ in cards if k != "mass"), "%s: minden kártyán van kis kép és jelmagyarázat %s" % (tag, [c[:3] for c in cards])); ok(len({c[3] for c in cards}) == (2 if width > 700 else 1), tag + ": a kártyák asztalin két, telefonon egy oszlopban")
             closed = p.locator('.ea[data-k="ramps"]'); ok(closed.locator(".ea-a").is_visible() and not closed.locator(".ea-c").is_visible() and closed.bounding_box()["height"] < 260, tag + ": zárva is látszik a kérdés és a válasz")
             for k in KEYS:
                 a = show(p, k)
@@ -53,7 +55,7 @@ def main():
                 ok(all(w in how for w in ("Időszak", "Lefedettség", "Számítás", "ENTSO-E")), "%s %s: időszak, lefedettség, számítás, forrás" % (tag, k))
             small = [float(x) for x in p.evaluate("[...document.querySelectorAll('#eaHost *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.offsetParent).map(e => parseFloat(getComputedStyle(e).fontSize))")]
             ok(min(small) >= 12, "%s: a legkisebb betű %s px" % (tag, min(small)))
-            ok(p.locator("#pgNav a").count() == 2 and p.locator("#elemzesek").count() == 1, tag + ": az oldal két része az ugrósorban")
+            ok(p.locator("#pgNav a").count() == 3 and p.locator("#elemzesek").count() == 0, tag + ": az oldal három európai része az ugrósorban, magyar elemzés nincs köztük")
             t.close(tag)
 
         print("[óra értéke, táblázat, nyelv]")
@@ -95,8 +97,8 @@ def main():
         print("[betöltés közben]")
         for w, h in ((390, 844), (1440, 900)):         # az indító szkript nélkül: ez látszik az első pillanatban
             p = browser.new_page(viewport={"width": w, "height": h}); p.route("**/assets/gfpage.js", lambda r: r.abort()); p.goto(base + "/elemzesek.html?demo")
-            y = p.evaluate("document.getElementById('elemzesek').getBoundingClientRect().top")
-            ok(p.locator("#eaHost > p.hint").count() == 1 and y >= h, "%d px: a kérdésekre várva a következő szakasz a képernyő alatt van, így betöltéskor nem ugrik el (%d / %d)" % (w, y, h)); p.close()
+            y = p.evaluate("document.querySelector('#eaHost + a').getBoundingClientRect().top - document.getElementById('eaHost').getBoundingClientRect().top")
+            ok(p.locator("#eaHost > p.hint").count() == 1 and y >= h, "%d px: a kérdésekre várva egy teljes képernyőnyi hely marad, így betöltéskor nem ugrik el, ami alatta van (%d / %d)" % (w, y, h)); p.close()
 
         print("[hiányzó adat]")
         t = Tab(browser, base, "/stilus.html"); p = t.page

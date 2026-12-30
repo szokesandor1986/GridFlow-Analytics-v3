@@ -99,10 +99,10 @@
   // ================================================================ 1. ábra: Árak 2019 óta
   const lang = (doc) => { const en = () => !!(root.GFI18n && root.GFI18n.language === "en"); return { en, t: (hu, e) => (en() ? e : hu), N: (v, d) => EU.nf(v, d, en()) }; }, calm = () => !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const seen = (el, yes, no) => { if (!root.IntersectionObserver) { yes(); return; } new root.IntersectionObserver((es) => (es[es.length - 1].isIntersecting ? yes : no)(), { threshold: 0.35 }).observe(el); };
-  const fitted = (el, f) => { let w = 0; const g = () => { if (el.clientWidth && el.clientWidth !== w) { w = el.clientWidth; f(); } }; if (root.ResizeObserver) new root.ResizeObserver(g).observe(el); else root.addEventListener("resize", g); };
+  const fitted = (el, f) => { let w = 0; const g = () => { if (el.clientWidth && el.clientWidth !== w) { w = el.clientWidth; f(); } }; if (root.ResizeObserver) new root.ResizeObserver(() => root.requestAnimationFrame(g)).observe(el); else root.addEventListener("resize", g); };
   function mountFilm(doc, H) {
     const $ = (id) => doc.getElementById(id), esc = root.GF.esc, { en, t, N } = lang(doc), m = film(H), still = calm(), box = $("arMap"), range = $("arRange"), btn = $("arPlay"); if (!m) return null;
-    const st = { p: m.last, mode: "price", z: null, run: 0 }, SHOW = 12; let done = still, shown = -1, rows = {}, head = null, line_ = m.zones.slice();
+    const st = { p: m.last, mode: "price", z: null, run: 0 }, SHOW = 12; range.max = m.last; let done = still, shown = -1, rows = {}, head = null, line_ = m.zones.slice();
     const set = () => (st.mode === "price" ? m.avg : m.neg), mid = () => m[st.mode === "price" ? "price" : "hours"], now = () => Math.round(st.p), nm = (z) => esc(EU.name(z, en())), unit = () => (st.mode === "price" ? "€/MWh" : t("óra", "h")), no = () => '<span class="no">' + t("nincs adat", "no data") + "</span>";
     const map = chart(box, { m, en, pick });
     // ---- számok
@@ -126,7 +126,7 @@
       let s = ""; for (let v = 0; v <= cap + 1e-6; v += step) s += '<line class="g" x1="' + L0 + '" x2="' + (W - R0) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="y" x="' + (L0 - 6) + '" y="' + (y(v) + 4) + '">' + N(v) + "</text>"; let far = -99;
       m.keys.forEach((k, i) => { if (k.slice(5) !== "01") return; const X = x(i); s += '<line class="t" x1="' + X.toFixed(1) + '" x2="' + X.toFixed(1) + '" y1="' + top + '" y2="' + bot + '"/>'; if (X - far > 38 && X < W - 26) { s += '<text x="' + (X + 4).toFixed(1) + '" y="' + (Hh - 6) + '">' + k.slice(0, 4) + "</text>"; far = X; } });
       host.innerHTML = '<svg viewBox="0 0 ' + W + " " + Hh + '" width="' + W + '" height="' + Hh + '" role="img" aria-label="' + (st.mode === "price" ? t("A villamos energia havi átlagára, €/MWh", "Monthly average electricity price, €/MWh") : t("Negatív árú órák havonta", "Negative-price hours per month")) + '">' + s + '<path class="r" d="' + area + '"/><path class="l" d="' + path(B.mid) + '"/>' + (S ? '<path class="z" d="' + path(S) + '"/>' : "") + '<g class="p"><line y1="' + (top - 4) + '" y2="' + bot + '"/><circle r="5"/></g></svg>';
-      range.min = 0; range.max = n; range.style.left = (L0 - 11) + "px"; range.style.width = (W - L0 - R0 + 22) + "px"; head = () => { const g = host.querySelector(".p"), v = blend(S || B.mid, st.p); g.setAttribute("transform", "translate(" + x(st.p).toFixed(1) + ",0)"); g.lastChild.style.display = v == null ? "none" : ""; if (v != null) g.lastChild.setAttribute("cy", y(v).toFixed(1)); }; head();
+      range.style.left = (L0 - 11) + "px"; range.style.width = (W - L0 - R0 + 22) + "px"; head = () => { const g = host.querySelector(".p"), v = blend(S || B.mid, st.p); g.setAttribute("transform", "translate(" + x(st.p).toFixed(1) + ",0)"); g.lastChild.style.display = v == null ? "none" : ""; if (v != null) g.lastChild.setAttribute("cy", y(v).toFixed(1)); }; head();
     }
     // ---- az egész időszak egy képen
     let G = null; function matrix(back) {

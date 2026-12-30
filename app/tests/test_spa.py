@@ -18,9 +18,9 @@ KNOWN_FAIL = []
 SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]   # a korábbi egyoldalas felület fejezetei
 # oldal -> szakaszai, sorrendben
 PAGES = {"index.html": ["europa-most", "nap", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "halozat", "idojaras"], "magyar-foldgaz.html": ["gaz"], "gaz.html": ["gaz-terkep", "gaz-telek", "gaz-lng", "gaz-aram"],
-         "magyar-eromuvek.html": ["eromuvek"], "magyar-piac.html": ["magyar-piac", "magyar-nap", "magyar-evek"], "eromuvek.html": ["eromuterkep", "katalogus"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["europai-kerdesek", "elemzesek"],
+         "magyar-eromuvek.html": ["eromuvek"], "magyar-piac.html": ["magyar-piac", "magyar-nap", "magyar-evek"], "eromuvek.html": ["eromuterkep", "katalogus"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["ar-film", "akku", "europai-kerdesek"], "magyar-elemzesek.html": ["elemzesek"],
          "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["lefedettseg", "adattar", "modszertan"]}
-NO_NAV = ("index.html", "orszagok.html", "magyar-foldgaz.html")     # rövid oldalak, ugrósor nélkül
+NO_NAV = ("index.html", "orszagok.html", "magyar-foldgaz.html", "magyar-elemzesek.html")     # rövid oldalak, ugrósor nélkül
 NAV = {"magyar-eromuvek.html": ["eromuvek", "pvRun", "pvElec"], "eromuvek.html": ["eromuterkep", "villamos", "katalogus"]}
 
 # Ismert, indokolt eltérések (kulcs: az ellenőrzés szövegének eleje). Új elemet csak tulajdonosi döntéssel vagy mérés alapján veszünk fel.

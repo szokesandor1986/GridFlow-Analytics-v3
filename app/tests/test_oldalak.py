@@ -29,7 +29,8 @@ LEGACY = {
     "magyar-piac.html": ["tabPiacHu", "piacHu", "gfPriceCal", "gfOutlook", "hatarok", "magyar-nap"],
     "magyar-foldgaz.html": ["gaz", "gzHost", "gzOutHost"],
     "stabilitas.html": ["forgotomeg"],
-    "elemzesek.html": ["elemzesek", "anReader", "flexHost", "regHost"],
+    "elemzesek.html": ["ar-film", "akku", "europai-kerdesek", "eaHost"],
+    "magyar-elemzesek.html": ["elemzesek", "anReader", "flexHost", "regHost"],
     "tudasbazis.html": ["magyarazo"],
     "adatok.html": ["adattar", "historikus", "archive-browser", "gfHistoryCompare", "modszertan"],
 }
@@ -40,7 +41,7 @@ MODULES = {
     "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-piac.html#hatarok", "europa.html": "piac.html#europa",
     "nemzetkozi.html": "orszagok.html#orszagtabla", "forgotomeg.html": "stabilitas.html#forgotomeg", "stresszradar.html": "stabilitas.html#kiegyenlites",
     "magyarazo.html": "tudasbazis.html#magyarazo", "historikus.html": "adatok.html#adattar", "modszertan.html": "adatok.html#modszertan",
-    "rolunk.html": "adatok.html#rolunk", "modul-eromuvek.html": "magyar-eromuvek.html#eromuvek", "modul-elemzesek.html": "elemzesek.html#elemzesek",
+    "rolunk.html": "adatok.html#rolunk", "modul-eromuvek.html": "magyar-eromuvek.html#eromuvek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek",
 }
 
 
@@ -72,11 +73,11 @@ with contextlib.redirect_stdout(io.StringIO()):
 import publish                                                               # noqa: E402
 check(publish.ns_nav("../") == bp.noscript_nav("../"), "a publish.py menüje azonos az építőével")
 main = [p["file"] for p in bp.PAGES if not p.get("under")]
-check(main == ["index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html", "eromuvek.html", "piac.html", "gaz.html", "elemzesek.html", "tudasbazis.html", "adatok.html"],
+check(main == ["index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "eromuvek.html", "piac.html", "gaz.html", "elemzesek.html", "tudasbazis.html", "adatok.html"],
       "a főoldalak a menü sorrendjében, a magyar témák a Magyarország alatt %s" % main)
 hungarian = [p["file"] for p in bp.PAGES if p.get("parent") == "magyarorszag.html"]
-check(hungarian == ["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html"], "a Magyarország almenüje %s" % hungarian)
-for name in ("piac.html", "eromuvek.html", "gaz.html"):                                  # az európai oldalakon nincs magyar szakasz és magyar modul
+check(hungarian == ["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html", "magyar-elemzesek.html"], "a Magyarország almenüje %s" % hungarian)
+for name in ("piac.html", "eromuvek.html", "gaz.html", "elemzesek.html"):                                  # az európai oldalakon nincs magyar szakasz és magyar modul
     body = read(name).split('<main', 1)[1].split("</main>")[0]
     check(not re.search(r'data-src="(hatarok|stresszradar|forgotomeg|foldgaz|modul-eromuvek)\.html"|id="(gfPriceCal|gfOutlook|dayHost|pvHost|pvRun|gzHost|gzOutHost)"', body), name + ": csak európai tartalom")
 check('id="piacEu" data-scope="eu"' in read("piac.html") and 'id="prHost" data-scope="eu"' in read("piac.html"), "a Piac oldal az európai kivitelt kéri")

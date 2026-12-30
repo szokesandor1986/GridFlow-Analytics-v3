@@ -45,4 +45,4 @@
   .ea-rows .hu{margin:0 -8px;padding:6px 8px!important}
   .ea-how dl{grid-template-columns:minmax(0,1fr);gap:0}.ea-how dd{margin-bottom:10px}
 }
-@media (max-width:360px){.ea-s{grid-template-columns:84px minmax(0,1fr);gap:4px 12px}.ea{padding:0 12px}.ea h3{font-size:16px}.ea-m small{font-size:11.5px}}
+@media (max-width:360px){.ea-s{grid-template-columns:84px minmax(0,1fr);gap:4px 12px}.ea{padding:0 12px}.ea h3{font-size:16px}.ea-m small{font-size:12px}}
