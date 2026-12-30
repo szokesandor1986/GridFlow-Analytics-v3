@@ -100,7 +100,7 @@
     function size() {
       const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return false; if (w === W && h === H) return true;
       W = w; H = h; dpr = Math.min(2, root.devicePixelRatio || 1); [cv, base].forEach((x) => { x.width = Math.round(w * dpr); x.height = Math.round(h * dpr); });
-      const f = w < 480 ? VB.narrow : VB.wide; k = Math.max(w / f[2], h / f[3]); v = [f[0] + f[2] / 2 - w / 2 / k, f[1] + f[3] / 2 - h / 2 / k]; sig = ""; return true;
+      const f = w < 700 ? VB.narrow : VB.wide; k = Math.max(w / f[2], h / f[3]); v = [f[0] + f[2] / 2 - w / 2 / k, f[1] + f[3] / 2 - h / 2 / k]; sig = ""; return true;
     }
     function hatch(x) { const p = doc.createElement("canvas"), g = p.getContext("2d"), q = 7 * dpr; p.width = p.height = q; g.fillStyle = C.land; g.fillRect(0, 0, q, q); g.strokeStyle = C.none; g.lineWidth = 1.6 * dpr; g.beginPath(); [-1, 0, 1].forEach((e) => { g.moveTo(e * q, q); g.lineTo(e * q + q, 0); }); g.stroke(); const r = x.createPattern(p, "repeat"), a = x.getTransform(); r.setTransform(new root.DOMMatrix([a.a, a.b, a.c, a.d, a.e, a.f]).inverse()); return r; }
     function ground(i) {
@@ -274,5 +274,25 @@
     let w = 0; const fit = () => { const q = $("gaz-terkep").clientWidth; if (q === w || !st.m) return; w = q; line(); map.paint(); winters(); lng(); }; if (root.ResizeObserver) new ResizeObserver(fit).observe($("gaz-terkep")); else root.addEventListener("resize", fit);
     doc.addEventListener("visibilitychange", () => { if (doc.hidden) stop(); });
   }
-  return { profile, level, yearAgo, gasYear, gyName, model, seasons, months, burn, facts, name, zones, SEA, chart, mount };
+
+  // ================================================================ a kezdőlap sávja: ugyanaz a térkép, az elmúlt egy év lejátszható
+  /** host: a szakasz doboza; o: { G } – a gas.json. Vissza: { stop } vagy null, ha nincs mit mutatni. */
+  function card(host, o) {
+    const m = model(o.G); if (!m) return null; const doc = host.ownerDocument, q = (s) => host.querySelector(s), en = () => !!(root.GFI18n && root.GFI18n.language === "en"), t = (hu, e) => (en() ? e : hu), N = (v, d) => EU.nf(v, d, en());
+    const still = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches), box = q(".eh-map"), btn = q(".eu-play button"), range = q(".eu-play input"), out = q(".eu-play output"), from = Math.max(0, m.ago(m.n)); let i = m.n, z = "EU", run = 0, map = null;
+    const date = (s) => new Date(s).toLocaleDateString(en() ? "en-GB" : "hu-HU", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }), pc = en() ? () => "%" : () => " %", no = () => '<span class="no">' + t("nincs adat", "no data") + "</span>";
+    function show() {
+      const f = m.full(z, i), a = m.ago(i), w = a >= 0 ? m.full(z, a) : null, l = m.lng("EU", i), g = m.twh(z, i);
+      q(".eh-nums").innerHTML = '<div class="eu-num" data-k="full"><dt>' + (z === "EU" ? t("Az EU tárolóiban", "In EU storage") : root.GF.esc(name(z, en())) + t(" tárolóiban", ": in storage")) + "</dt><dd>" + (f == null ? no() : N(f, 1) + " <small>%</small>") + '</dd><dd class="n">' + (w == null ? "" : t("egy éve " + N(w, 1) + " %", "a year ago " + N(w, 1) + "%")) + (g == null ? "" : (w == null ? "" : "; ") + N(g, g < 100 ? 1 : 0) + "\u00a0TWh") + '</dd></div><div class="eu-num" data-k="lng"><dt>' + t("Hajón érkező gáz, EU", "Gas arriving by ship, EU") + "</dt><dd>" + (l == null ? no() : N(l) + " <small>" + t("GWh/nap", "GWh/day") + "</small>") + '</dd><dd class="n">' + t("LNG, a hálózatba adva", "LNG, sent into the grid") + "</dd></div>";
+      out.textContent = date(m.dates[i]); range.value = i - from; range.setAttribute("aria-valuetext", out.textContent); map.draw(i, z);
+    }
+    function words() { const F = facts(m, m.n, en()); q(".eh-say").textContent = F.length ? F.slice(0, 2).map((x) => x.title + (/[.!?]$/.test(x.title) ? "" : ".")).join(" ") : ""; btn.setAttribute("aria-label", run ? t("Megállítás", "Pause") : t("Az elmúlt egy év lejátszása", "Play the past year")); range.setAttribute("aria-label", t("Nap", "Day")); q(".eh-src").textContent = t("GIE, naponta. Vonalkázva: nem gyűjtött adat.", "GIE, daily. Hatched: data not collected."); }
+    const stop = () => { if (run) root.cancelAnimationFrame(run); run = 0; btn.classList.remove("run"); words(); };
+    function start() { const a = i >= m.n ? from : i, rate = (m.n - from) / 14; let t0 = 0; map.hide(); btn.classList.add("run"); const tick = (ts) => { if (!run) return; t0 = t0 || ts; const k = Math.min(m.n, a + Math.floor((ts - t0) / 1000 * rate)); run = root.requestAnimationFrame(tick); if (k !== i) { i = k; show(); } if (i >= m.n) stop(); }; run = root.requestAnimationFrame(tick); i = a; show(); words(); }
+    map = chart(box, { m, en, still, pick(x) { z = x; show(); }, away: stop }); range.min = 0; range.max = m.n - from; range.value = range.max;
+    btn.addEventListener("click", () => { if (run) stop(); else start(); }); range.addEventListener("input", () => { if (run) stop(); i = from + +range.value; show(); });
+    doc.addEventListener("gf-language", () => { words(); show(); }); let w = 0; const fit = () => { if (box.clientWidth !== w) { w = box.clientWidth; map.paint(); } }; if (root.ResizeObserver) new ResizeObserver(fit).observe(box); else root.addEventListener("resize", fit);
+    words(); show(); return { stop, map };
+  }
+  return { profile, level, yearAgo, gasYear, gyName, model, seasons, months, burn, facts, name, zones, SEA, chart, mount, card };
 });

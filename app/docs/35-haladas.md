@@ -80,6 +80,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E43 Az Erőművek réteg vissza a főoldali térképre | kész, a gyűjtőágban | [148](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/148) |
 | E44 Négy nézet minden európai erőműhöz; külön magyar menüpont | folyamatban | [149](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/149) |
 | E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | folyamatban | PRLINK45 |
+| E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | folyamatban | PRLINK47 |
 
 ## Visszaállás
 
@@ -1035,3 +1036,14 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Régi hivatkozások:** a `#gaz` és a `foldgaz.html` a magyar földgázoldalra visz.
 - **Még hiányzik (jóváhagyást kér):** a gyűjtő ma 13 ország tárolóit kéri le; Spanyolország, Belgium, Portugália, Dánia, Lettország, Svédország és mások vonalkázottak. Az élő terminállista üres, ezért az LNG-kör az országhoz tartozik, nem egy-egy terminálhoz.
 - **Teszt:** `test_gfeugaz.js` (a terület szerinti szint rácspontokkal is ellenőrizve, napi modell, telek, havi LNG, megállapítások), `test_eugaz_browser.py` (a számok a nyers fájlból újraszámolva, a kitöltött terület a vászonról visszamérve, csúszka, lejátszás, hiányzó adat, angol, telefon).
+
+### E47 – Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen (2026-12-30)
+
+**Ok:** tulajdonosi kérés: a földgáz európai lényege és az időjárás kerüljön a főoldalra, jól áttekinthetően, animációval.
+
+- **Hol fúj a szél, hol süt a nap?** (`gfeuwx.js`) Az elmúlt 24 óra a szél- és naperőművek közölt termeléséből. A rotor mérete a teljesítmény, a forgása a hét csúcsához mért arány; az ország sárgája a naperőműveké ugyanígy. Az éjszaka árnyéka a nap számított állásából vonul végig. Az első odagörgetéskor a nap egyszer magától lefut.
+- **Ez nem időjárás-előrejelzés.** Európai időjárási adatot ma nem gyűjtünk, ezért a térkép szélirányt, hőmérsékletet és felhőt nem mutat; a szöveg kimondja, hogy mért termelés. Európai időjárási rácshoz új gyűjtő kell (jóváhagyást kér).
+- **Mennyi gáz van a tárolókban?** A földgázoldal megtelő térképe kicsiben, az elmúlt egy évre lejátszhatóan, két számmal és két megállapítással; onnan hivatkozás a teljes oldalra.
+- **Betöltés:** a gázadat (1,4 MB) és a két program csak akkor töltődik, amikor a sáv közel ér a képernyőhöz. A sáv helye előre foglalt. A rajz csak a képernyőn mozog, csökkentett mozgásnál áll.
+- **Hiányzó adat:** ha a gázadat nem érkezik meg, a sáv ezt kimondja, a szél térképe ettől még él. Amelyik ország nem közöl, az nem kap jelet.
+- **Teszt:** `test_gfeuwx.js` (egységek, óra közötti érték, összeg, legerősebb ország, éjszaka), `test_fomozgo_browser.py` (a gáz számai a nyers fájlból, a szél összege a nyers adat ismert módosításával, a sárga terület nappal és éjjel a vászonról mérve, késleltetett betöltés, hiányzó adat, angol, telefon).

@@ -1,6 +1,4 @@
 /* EuroPhase – európai földgáz (E46): megtelő térkép, idősor-csúszka, országsor, telek egymáson, LNG havonta. A lejátszó és a buborék a gfeuropa.css-ből jön. */
-:root{--eg-gas:#e07a3f;--eg-gas2:#f3b48c;--eg-lng:#1f6fc0;--eg-ago:#4a2410;--eg-on:#ffffff}
-:root[data-theme="dark"]{--eg-gas:#d2622c;--eg-gas2:#8a3f1c;--eg-lng:#4b9bec;--eg-ago:#ffe3d2;--eg-on:#06121f}
 main.spa .eg:first-of-type{padding-top:10px;border-top:0}
 .eg h1{margin:0;font-family:var(--serif-gf);font-weight:600;font-size:clamp(30px,3.6vw,46px);line-height:1.08;letter-spacing:-.015em;color:var(--ink)}
 main.spa .eg .sec-head{margin:0 0 14px;max-width:none}main.spa .eg .sec-sub{max-width:96ch;margin:6px 0 0}
