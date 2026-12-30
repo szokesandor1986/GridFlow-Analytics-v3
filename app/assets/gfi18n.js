@@ -144,6 +144,7 @@
     "Most, €/MWh": "Now, €/MWh",
     "Rendszerfrekvencia": "System frequency",
     "Hónap": "Month",
+    "Mit mutasson a térkép?": "What should the map show?",
     "Oroszország": "Russia",
     "Örményország": "Armenia",
     "Azerbajdzsán": "Azerbaijan",

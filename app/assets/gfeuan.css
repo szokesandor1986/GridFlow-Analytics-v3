@@ -1,9 +1,11 @@
 /* EuroPhase – kérdések Európáról (E26, E27): soronként egy kérdés és a válasza; kinyitva balra a magyarázat, jobbra soronként egy ország. A buborék és a lenyíló rész a gfeuropa.css-ből és a gfpages.css-ből jön. */
-.ea{--p:var(--f-hydro);--g:var(--f-gas);border-top:1px solid var(--grid)}
-.ea-s{position:relative;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 48px;align-items:baseline;padding:16px 0;list-style:none}.ea-q>.ea-s{cursor:pointer}.ea-s::-webkit-details-marker{display:none}
-.ea-q>.ea-s::after{position:absolute;top:12px;right:10px;font-size:26px;font-weight:400;line-height:1.2;color:var(--ink2);content:"+"}.ea-q[open]>.ea-s::after{content:"−"}.ea-q>.ea-s:hover :is(h3,.ea-a){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.ea h3{margin:0;font-size:19px;font-weight:650;line-height:1.35;color:var(--ink);text-wrap:balance}
-.ea-a,.ea-w{padding-right:48px;font-size:17px;line-height:1.45;color:var(--ink)}.ea-w{color:var(--ink2)}
+.ea-host{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:18px}
+.ea{--p:var(--f-hydro);--g:var(--f-gas);min-width:0;padding:0 18px;border:1px solid var(--grid);border-radius:14px}.ea:has(>details[open]){grid-column:1/-1}.ea:hover{border-color:var(--ink2)}
+.ea-m{grid-row:1/3;display:block}.ea-m canvas{display:block;width:100%;aspect-ratio:200/140;border-radius:8px;background:var(--m-sea)}.ea-m canvas:is([data-mini="pumped"],[data-mini="wave"]){background:none}.ea:last-child:nth-child(odd){grid-column:1/-1}#europai-kerdesek .sec-head{max-width:none}.ea-m small i{display:inline-block;width:11px;height:11px;margin:0 5px 0 0;border-radius:3px;vertical-align:-1px}.ea-m small span{display:inline-block;margin-right:8px;white-space:nowrap}.ea-m small{display:block;min-height:2.6em;margin-top:6px;font-size:12.5px;line-height:1.3;color:var(--ink2)}
+.ea-s{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto 1fr;gap:6px 20px;align-items:start;padding:16px 0 10px;list-style:none}.ea-q>.ea-s{cursor:pointer}.ea-s::-webkit-details-marker{display:none}
+.ea-q>.ea-s::after{position:absolute;top:10px;right:0;font-size:26px;font-weight:400;line-height:1.2;color:var(--ink2);content:"+"}.ea-q[open]>.ea-s::after{content:"−"}.ea-q>.ea-s:hover :is(h3,.ea-a){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.ea h3{margin:0;padding-right:34px;font-size:18.5px;font-weight:650;line-height:1.35;color:var(--ink);text-wrap:balance}
+.ea-a,.ea-w{font-size:16px;line-height:1.45;color:var(--ink)}.ea-w{color:var(--ink2)}
 .ea-b{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 48px;padding:10px 0 26px}
 .ea-t p{margin:0 0 10px;font-size:16px;line-height:1.55;color:var(--ink2)}
 .ea-t a{color:var(--link)}
@@ -35,11 +37,12 @@
 .ea-tab>div{padding:0 16px 14px;overflow-x:auto}.ea-tab table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.ea-tab :is(th,td){padding:6px 12px 6px 0;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}.ea-tab th:first-child{text-align:left}.ea-tab thead th{color:var(--ink2);font-weight:600}
 /* a hosszú idősorok öt előnézete széles képernyőn három oszlopban: két sor három helyett */
 @media (min-width:1200px){#elemzesek .ap-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:1100px){.ea-b details{grid-column:1/-1}.ea-b details+details{margin-top:8px}.ea-b,.ea-s{grid-template-columns:minmax(0,1fr);gap:4px}.ea h3{padding-right:48px}.ea-t{max-width:72ch;margin-bottom:14px}}
+@media (max-width:1100px){.ea-b details{grid-column:1/-1}.ea-b details+details{margin-top:8px}.ea-b{grid-template-columns:minmax(0,1fr);gap:4px}.ea-s{grid-template-columns:150px minmax(0,1fr);gap:4px 16px}.ea-t{max-width:72ch;margin-bottom:14px}}
 @media (max-width:700px){
-  .ea-s{padding:14px 34px 14px 0}.ea-q>.ea-s::after{right:2px}.ea h3{padding-right:0}.ea-a,.ea-w{padding-right:0;font-size:16px}
+  .ea-host{grid-template-columns:minmax(0,1fr);gap:14px}.ea{padding:0 14px}.ea-s{grid-template-columns:104px minmax(0,1fr);gap:4px 14px;padding:14px 0 6px}.ea-m canvas{aspect-ratio:1}.ea-m small{min-height:0;font-size:12px}.ea h3{font-size:17px;padding-right:26px}.ea-a,.ea-w{font-size:15.5px}
   .ea-rows li,.ea-rows.two li{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:6px 0}.ea-rows .nm{grid-column:1;grid-row:1}.ea-rows .vl{grid-column:2;grid-row:1}.ea-rows .vl b,.ea-rows .vl small{display:inline}.ea-rows .vl small{margin-left:6px;font-size:13px}
   .ea-rows .pl{grid-column:1/-1}.ea-rows .hd{padding-bottom:2px}.ea-rows .hd :is(.nm,.vl){display:none}.ea-rows .hd .pl+.pl{margin-top:4px}
   .ea-rows .hu{margin:0 -8px;padding:6px 8px!important}
   .ea-how dl{grid-template-columns:minmax(0,1fr);gap:0}.ea-how dd{margin-bottom:10px}
 }
+@media (max-width:360px){.ea-s{grid-template-columns:84px minmax(0,1fr);gap:4px 12px}.ea{padding:0 12px}.ea h3{font-size:16px}.ea-m small{font-size:11.5px}}
