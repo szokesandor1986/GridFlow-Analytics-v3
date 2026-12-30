@@ -82,7 +82,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | kész, a gyűjtőágban | [150](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/150) |
 | E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | kész, a gyűjtőágban | [151](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/151) |
 | E48 Elemzések átgondolva: árak 2019 óta mozgó térképen, akkumulátor, kérdéskártyák; magyar elemzések külön | kész, a gyűjtőágban | [152](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/152) |
-| E51 Navigációs audit: teljes funkcionális leltár és új menüterv | a terv kész, tulajdonosi jóváhagyásra vár | PRLINK51 |
+| E51 Navigációs audit: teljes funkcionális leltár és új menüterv | a terv kész, tulajdonosi jóváhagyásra vár | [155](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/155) |
 
 ## Visszaállás
 
