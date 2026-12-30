@@ -78,11 +78,10 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E41 Az áramlás a legfrissebb teljes órán nyílik | kész, a gyűjtőágban | [146](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/146) |
 | E42 Erőművek csak az Erőművek fejezetben, villamos rajz a nézetváltóban | kész, a gyűjtőágban | [147](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/147) |
 | E43 Az Erőművek réteg vissza a főoldali térképre | kész, a gyűjtőágban | [148](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/148) |
-| E44 Négy nézet minden európai erőműhöz; külön magyar menüpont | folyamatban | [149](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/149) |
-| E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | folyamatban | [150](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/150) |
-| E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | folyamatban | PRLINK47 |
-| E48 Elemzések átgondolva: árak 2019 óta mozgó térképen, akkumulátor, kérdéskártyák; magyar elemzések külön | folyamatban | [152](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/152) |
-| E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | folyamatban | [151](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/151) |
+| E44 Négy nézet minden európai erőműhöz; külön magyar menüpont | kész, a gyűjtőágban | [149](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/149) |
+| E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | kész, a gyűjtőágban | [150](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/150) |
+| E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | kész, a gyűjtőágban | [151](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/151) |
+| E48 Elemzések átgondolva: árak 2019 óta mozgó térképen, akkumulátor, kérdéskártyák; magyar elemzések külön | kész, a gyűjtőágban | [152](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/152) |
 
 ## Visszaállás
 
