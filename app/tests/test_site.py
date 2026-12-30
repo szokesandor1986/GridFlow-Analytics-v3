@@ -22,9 +22,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAIL = []
 SECTIONS = {"spa", "kezdolap", "elemzesek", "adatok", "rolunk"}
 # A főoldalak (E02, E44; a scripts/build_pages.py építi) – ugyanez a JavaScript nélküli tartalék menü
-MAIN = ["index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "eromuvek.html", "piac.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]
-MENU = ["index.html", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]   # a főmenüpontok
-SUBMENU = {"orszagok.html": ["orszagok.html#orszagtabla"], "magyarorszag.html": ["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html"]}
+MAIN = ["index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html", "eromuvek.html", "piac.html", "gaz.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]
+MENU = ["index.html", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "gaz.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]   # a főmenüpontok
+SUBMENU = {"orszagok.html": ["orszagok.html#orszagtabla"], "magyarorszag.html": ["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html"]}
 DATA = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]   # a különálló modulok sora
 SUB = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]       # az aktuális rendszerkép nézetei
 OWN = ["technologia.html", "egynap.html"]                                    # menüpont nélküli oldalak: az Erőművek, illetve az Európa alá tartoznak

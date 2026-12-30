@@ -1,0 +1,36 @@
+  <section id="gaz-terkep" class="spa-sec eg" aria-labelledby="h-gaz-terkep">
+    <header class="sec-head"><h1 id="h-gaz-terkep" data-en="How much gas does Europe have in storage?">Mennyi gáz van Európa tárolóiban?</h1><p class="sec-sub" data-en="Each country is filled to the level of its storage. The dashed line is the level a year earlier.">Az országok annyira telnek meg, amennyire a gáztárolóik. A szaggatott vonal az egy évvel korábbi szint.</p></header>
+    <div class="eg-fig">
+      <div class="eg-map" id="egMap" data-i18n-ignore></div>
+      <ul class="eg-key"><li><i class="g"></i><span data-en="gas in storage">gáz a tárolókban</span></li><li><i class="a"></i><span data-en="a year earlier">egy éve ilyenkor</span></li><li><i class="l"></i><span data-en="LNG arriving by ship, GWh/day (country total, symbolic position)">hajón érkező LNG, GWh/nap (országos összeg, jelképes helyen)</span></li><li><i class="h"></i><span data-en="not collected by us">nem gyűjtött adat</span></li></ul>
+      <div class="eg-time" data-i18n-ignore>
+        <div class="eg-ctl eu-play"><button type="button" id="egPlay" aria-label="Lejátszás"></button><output id="egWhen">&nbsp;</output></div>
+        <div class="eg-line"><div id="egLine"></div><input type="range" id="egRange" min="0" max="1" step="1" value="1" aria-label="A térkép napja"></div>
+      </div>
+      <div class="eg-win" id="egWin" role="group" aria-label="Időszak"><button type="button" data-w="all" aria-pressed="true" data-en="Since 2021">2021 óta</button><button type="button" data-w="year" aria-pressed="false" data-en="One year">Egy év</button><button type="button" data-w="winter" aria-pressed="false" data-en="This winter">Ez a tél</button></div>
+      <dl class="eg-nums" id="egNums" data-i18n-ignore><div class="eg-num big"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eg-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eg-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eg-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div></dl>
+      <ol class="eg-rank" id="egRank" data-i18n-ignore></ol>
+    </div>
+    <ul class="eu-odd eg-facts" id="egFacts" data-i18n-ignore><li><p class="hint">Az adatok betöltése…</p></li></ul>
+  </section>
+
+  <section id="gaz-telek" class="spa-sec eg" aria-labelledby="h-gaz-telek">
+    <header class="sec-head"><h2 id="h-gaz-telek" data-en="How is this winter compared with earlier ones?">Milyen ez a tél a korábbiakhoz képest?</h2><p class="sec-sub"><span id="egYearsOf" data-i18n-ignore>Európai Unió</span><span data-en=": storage fullness from 1 October to 30 September, per cent. Choose a country on the map or in the list.">: a tárolók töltöttsége október 1-jétől szeptember 30-ig, százalék. Országot a térképen vagy a listában választhatsz.</span></p></header>
+    <div class="eg-chart" id="egYears" data-i18n-ignore></div>
+    <p class="hint" id="egYearsSay" data-i18n-ignore></p>
+  </section>
+
+  <section id="gaz-lng" class="spa-sec eg" aria-labelledby="h-gaz-lng">
+    <header class="sec-head"><h2 id="h-gaz-lng" data-en="How much gas arrives by ship?">Mennyi gáz érkezik hajón?</h2><p class="sec-sub" data-en="Regasified LNG fed into the grid, daily average by month.">Az LNG-terminálokról a hálózatba adott gáz, napi átlag hónaponként.</p></header>
+    <p class="eg-lkey" id="egLngKey" data-i18n-ignore></p>
+    <div class="eg-chart" id="egLng" data-i18n-ignore></div>
+    <details class="mod-fold"><summary data-en="Months in a table">Hónapok táblázatban</summary><div class="eg-tab" id="egLngTab" data-i18n-ignore></div></details>
+  </section>
+
+  <section id="gaz-aram" class="spa-sec eg" aria-labelledby="h-gaz-aram">
+    <header class="sec-head"><h2 id="h-gaz-aram" data-en="Where does electricity come from gas?">Hol készül gázból a villamos energia?</h2><p class="sec-sub" data-en="Share of natural gas in generation, average of the past 24 hours.">A földgáz részaránya a termelésben, az elmúlt 24 óra átlaga.</p></header>
+    <ol class="eg-rank eg-burn" id="egBurn" data-i18n-ignore><li><p class="hint">Az adatok betöltése…</p></li></ol>
+    <p class="hint" id="egBurnSay" data-i18n-ignore></p>
+    <a class="eg-hu" href="magyar-foldgaz.html"><b data-en="Natural gas in Hungary →">Földgáz Magyarországon →</b><span data-en="Storage sites, border points, pipelines, outages and the monthly balance.">Tárolók, határpontok, vezetékek, kiesések és a havi mérleg.</span><span id="egHuNow" data-i18n-ignore></span></a>
+    <p class="eg-src" data-en="Storage and LNG: Gas Infrastructure Europe (AGSI+ and ALSI), daily, by gas day. Generation: ENTSO-E Transparency Platform. Hatched countries: we do not collect their storage data; this does not mean they have no storage.">Tárolók és LNG: Gas Infrastructure Europe (AGSI+ és ALSI), naponta, gáznap szerint. Termelés: ENTSO-E Transparency Platform. A vonalkázott országok tárolóadatát nem gyűjtjük; ez nem jelenti, hogy nincs tárolójuk.</p>
+  </section>

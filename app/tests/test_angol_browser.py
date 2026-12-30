@@ -133,7 +133,9 @@ def compare(task):
     return out
 
 
-CITIES = {"Kecskemét", "Székesfehérvár", "Nyíregyháza", "Pécs", "Győr", "Kaposvár"}
+CITIES = {"Kecskemét", "Székesfehérvár", "Nyíregyháza", "Pécs", "Győr", "Kaposvár",
+          # a gáztérkép települései és létesítményei (a mellettük álló köznév angol: „Báta compressor station”)
+          "Csanádpalota", "Mosonmagyaróvár", "Drávaszerdahely", "Balassagyarmat", "Beregdaróc", "Báta", "Városföld", "Hajdúszoboszló", "Seszták Imre", "Magyar Földgáztároló Zrt.", "Schönkirchen", "Veľké Kapušany", "Jablonov nad Turňou"}
 
 
 def data_names():
@@ -169,7 +171,7 @@ def addresses(base):
         # régi hivatkozás és ellentmondó kérés
         for path, saved, want, h1 in (("/index.html?demo&lang=en", None, "/en/index.html?demo", "Europe now"), ("/?demo&lang=en", None, "/en/?demo", "Europe now"), ("/en/?demo", "hu", "/en/?demo", "Europe now"),
                                       ("/en/index.html?demo&lang=hu", None, "/index.html?demo", "Európa most"), ("/index.html?demo", "en", "/en/index.html?demo", "Europe now"),
-                                      ("/en/index.html?demo#gaz", None, "/en/magyarorszag.html?demo#gaz", "Hungarian electricity system status")):
+                                      ("/en/index.html?demo#gaz", None, "/en/magyar-foldgaz.html?demo#gaz", "Where does it come from, and how much is stored?")):
             w = Watch(b, base, path, saved=saved); w.page.wait_for_function("t => document.querySelector('h1').innerText === t", arg=h1); w.page.wait_for_timeout(400)
             ok(at(w) == want and not w.bad, "%s%s → %s %s" % (path, " (megjegyezve: %s)" % saved if saved else "", at(w), w.bad[:3])); w.ctx.close()
         # a kért magyar újratöltés után is magyar marad, akkor is, ha az angol volt megjegyezve
@@ -193,7 +195,7 @@ def addresses(base):
         w.ctx.close()
         # JavaScript nélkül
         w = Watch(b, base, "/en/piac.html", js=False); p = w.page
-        ok(p.locator("h1").inner_text() == H1["piac.html"] and p.locator("nav.nsnav a").count() == 11 and p.locator('a[hreflang="hu"]').get_attribute("href") == "../piac.html", "JavaScript nélkül: angol cím, menü, magyar hivatkozás")
+        ok(p.locator("h1").inner_text() == H1["piac.html"] and p.locator("nav.nsnav a").count() == 13 and p.locator('a[hreflang="hu"]').get_attribute("href") == "../piac.html", "JavaScript nélkül: angol cím, menü, magyar hivatkozás")
         p.locator('nav.nsnav a[href="orszagok.html"]').click(); p.wait_for_load_state("load"); ok(at(w) == "/en/orszagok.html" and not w.bad, "JavaScript nélkül is az angol lapok között marad %s" % w.bad[:3]); w.ctx.close()
         b.close()
     return out

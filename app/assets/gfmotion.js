@@ -57,7 +57,7 @@
   M.osReduces = function (mm) { try { return !!(mm && mm("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } };
   // A gomb felirata és állapota. os: a rendszer kéri-e a csökkentett mozgást; off: kézi kikapcsolás.
   M.buttonState = function (os, off) {
-    if (os) return { text: "Mozgás: ki (rendszer)", pressed: true, disabled: true, title: "A rendszerbeállításod csökkentett mozgást kér, ezért az animációk ki vannak kapcsolva." };
+    if (os) return { text: "Mozgás: ki", pressed: true, disabled: true, title: "A rendszerbeállításod csökkentett mozgást kér, ezért az animációk ki vannak kapcsolva." };
     return off ? { text: "Mozgás: ki", pressed: true, disabled: false, title: "Az animációk ki vannak kapcsolva. Kattintásra újra bekapcsolódnak." }
                : { text: "Mozgás: be", pressed: false, disabled: false, title: "Kattintásra minden animáció leáll (az oldal újratölt)." };
   };

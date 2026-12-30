@@ -1,0 +1,63 @@
+/* EuroPhase – európai földgáz (E46): megtelő térkép, idősor-csúszka, országsor, telek egymáson, LNG havonta. A lejátszó és a buborék a gfeuropa.css-ből jön. */
+:root{--eg-gas:#e07a3f;--eg-gas2:#f3b48c;--eg-lng:#1f6fc0;--eg-ago:#4a2410;--eg-on:#ffffff}
+:root[data-theme="dark"]{--eg-gas:#d2622c;--eg-gas2:#8a3f1c;--eg-lng:#4b9bec;--eg-ago:#ffe3d2;--eg-on:#06121f}
+main.spa .eg:first-of-type{padding-top:10px;border-top:0}
+.eg h1{margin:0;font-family:var(--serif-gf);font-weight:600;font-size:clamp(30px,3.6vw,46px);line-height:1.08;letter-spacing:-.015em;color:var(--ink)}
+main.spa .eg .sec-head{margin:0 0 14px;max-width:none}main.spa .eg .sec-sub{max-width:96ch;margin:6px 0 0}
+.eg-fig{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"map nums" "map rank" "key rank" "time win";gap:0 28px;align-items:start}
+.eg-map{grid-area:map;position:relative;aspect-ratio:552/372;overflow:hidden;border-radius:14px;box-shadow:inset 0 0 0 1px var(--grid)}
+.eg-map canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.eg-key{grid-area:key;display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink2)}
+.eg-key li{display:flex;align-items:center;gap:7px}.eg-key i{flex:none;display:block;width:16px;height:12px;border-radius:3px}
+.eg-key .g{background:var(--eg-gas)}.eg-key .a{height:0;border-top:2px dashed var(--ink);border-radius:0}.eg-key .l{width:13px;height:13px;border-radius:50%;background:var(--eg-lng)}
+.eg-key .h{background:repeating-linear-gradient(135deg,var(--m-land) 0 3px,var(--m-none) 3px 6px)}
+.eg-time{grid-area:time;display:flex;align-items:center;gap:18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--grid)}
+.eg-ctl.eu-play{flex:0 0 auto}.eg-ctl.eu-play output{min-width:122px;text-align:left}
+.eg-line{position:relative;flex:1 1 auto;min-width:0}
+.eg-line svg,.eg-chart svg{display:block;width:100%;height:auto}
+.eg-line text,.eg-chart text{font-size:12px;fill:var(--ink2);font-variant-numeric:tabular-nums}.eg .y{text-anchor:end}
+.eg-line .g,.eg-chart .g{stroke:var(--grid);stroke-width:1}.eg-line .t,.eg-chart .t{stroke:var(--grid);stroke-width:1}
+.eg-line .a{fill:var(--eg-gas);fill-opacity:.28}.eg-line .l{fill:none;stroke:var(--eg-gas);stroke-width:2;stroke-linejoin:round}
+.eg-line .p line{stroke:var(--ink);stroke-width:1.5}.eg-line .p circle{fill:var(--eg-gas);stroke:var(--surface);stroke-width:2}
+/* a csúszka láthatatlanul az idősor fölött ül: egérrel, ujjal és billentyűzettel is ez léptet */
+.eg-line input{position:absolute;top:0;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+.eg-line input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:110px}.eg-line input::-moz-range-thumb{width:22px;height:110px;border:0}
+.eg-line:has(input:focus-visible){outline:2px solid var(--focus,var(--link));outline-offset:3px;border-radius:6px}
+.eg-win{grid-area:win;display:flex;gap:8px;align-self:center;margin-top:14px;padding-top:12px}
+.eg-win button{min-height:42px;margin:0;padding:0 15px;border:1px solid var(--grid);border-radius:999px;background:none;color:var(--ink2);font:inherit;font-size:15px;cursor:pointer}
+.eg-win button:hover{color:var(--ink)}.eg-win button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:650}
+.eg-nums{grid-area:nums;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin:0 0 12px}
+.eg-num{min-width:0;padding:8px 0;border-top:1px solid var(--grid)}.eg-num.big{grid-column:1/-1;border-top:0;padding-top:0}
+.eg-num dt{font-size:13px;line-height:1.35;color:var(--ink2)}.eg-num.big dt{font-size:15px}
+.eg-num dd{margin:1px 0 0;font-size:21px;font-weight:650;line-height:1.15;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums}.eg-num.big dd:not(.n){font-size:46px}
+.eg-num dd small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--ink2)}.eg-num:not(.big) dd small{display:block;margin-top:2px}.eg-num.big dd small{font-size:22px}.eg-num dd.n{margin-top:3px;font-size:12.5px;font-weight:400;line-height:1.35;letter-spacing:0;color:var(--ink2)}.eg-num.big dd.n{font-size:14px}
+.eg-num .no{font-size:16px;font-weight:500;color:var(--ink2)}
+.eg-rank{grid-area:rank;margin:0;padding:6px 0 0;border-top:1px solid var(--grid);list-style:none}
+.eg-rank :is(button,a){display:grid;grid-template-columns:104px minmax(0,1fr) 46px;gap:10px;align-items:center;width:100%;min-height:24px;margin:0;padding:2px 6px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;text-decoration:none;cursor:pointer}
+.eg-rank :is(button,a):hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.eg-rank button[aria-pressed="true"]{background:color-mix(in srgb,var(--ink) 12%,transparent);font-weight:650}
+.eg-rank .c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eg-rank b{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.eg-rank .b{position:relative;display:block;height:12px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.eg-rank .b i{display:block;height:100%;border-radius:3px;background:var(--eg-gas)}.eg-rank .b u{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--ink)}
+.eg-facts{margin-top:26px;min-height:0}.eg-facts span{font-size:15px;line-height:1.5;color:var(--ink2)}
+.eg-chart{position:relative;min-height:300px;touch-action:pan-y}
+.eg-chart .s{fill:none;stroke-linejoin:round;stroke-width:1.6;stroke:var(--ink2);stroke-opacity:.45}.eg-chart .s.was{stroke:var(--ink);stroke-opacity:.9;stroke-width:2}.eg-chart .s.now{stroke:var(--eg-gas);stroke-opacity:1;stroke-width:4}
+.eg-chart .m{fill:var(--ink2)}.eg-chart .m.was{fill:var(--ink)}.eg-chart .m.now{fill:var(--eg-gas);stroke:var(--surface);stroke-width:2}
+.eg-chart .w{font-size:13px;fill:var(--ink2);paint-order:stroke;stroke:var(--page);stroke-width:4px;stroke-linejoin:round}.eg-chart .w.was{fill:var(--ink);font-weight:600}.eg-chart .w.now{font-size:15px;font-weight:700;fill:var(--ink)}
+.eg-chart .h{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+.eg .c1{fill:var(--c1);background:var(--c1)}.eg .c2{fill:var(--c4);background:var(--c4)}.eg .c3{fill:var(--c3);background:var(--c3)}.eg .c4{fill:var(--c5);background:var(--c5)}.eg .c5{fill:var(--c7);background:var(--c7)}.eg .c6{fill:var(--muted);background:var(--muted)}
+.eg-chart .hit{fill:transparent}.eg-chart g.on .hit{fill:var(--ink);fill-opacity:.1}.eg-chart g.part rect:not(.hit){fill-opacity:.55}
+.eg-lkey{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 8px;font-size:14px;color:var(--ink2)}.eg-lkey span{display:inline-flex;align-items:center;gap:7px}.eg-lkey i{width:12px;height:12px;border-radius:3px}
+.eg-tab{padding:0 16px 14px;overflow-x:auto}.eg-tab th:first-child,.eg-tab td:first-child{text-align:left;white-space:nowrap}
+.eg-burn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:4px 36px;border-top:0}.eg-burn a{grid-template-columns:150px minmax(0,1fr) 46px 84px;min-height:32px;font-size:15px}
+.eg-burn small{font-size:13px;color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
+.eg-hu{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;margin:18px 0 0;padding:14px 18px;border:1px solid var(--grid);border-radius:12px;color:var(--ink2);font-size:15px;text-decoration:none}.eg-hu b{font-size:17px;color:var(--link)}.eg-hu:hover{border-color:var(--ink2)}
+.eg-src{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
+@media (max-width:1100px){.eg-fig{grid-template-columns:minmax(0,1fr) 290px;gap:0 20px}.eg-num.big dd:not(.n){font-size:38px}.eg-win button{padding:0 11px;font-size:14px}}
+@media (max-width:860px){
+  .eg-fig{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "time" "win" "key" "nums" "rank"}
+  .eg-map{aspect-ratio:494/376;margin:0 -14px;border-radius:0;box-shadow:none}
+  .eg-time{flex-direction:column;align-items:stretch;gap:8px;margin-top:8px;padding-top:8px;border-top:0}.eg-ctl.eu-play output{font-size:18px}
+  .eg-win{margin-top:4px;padding-top:4px}.eg-win button{flex:1}.eg-nums{margin-top:16px;gap:0 12px}
+  .eg-rank :is(button,a){grid-template-columns:112px minmax(0,1fr) 46px;min-height:36px;font-size:15px}
+  .eg-burn{grid-template-columns:minmax(0,1fr)}.eg-burn a{grid-template-columns:128px minmax(0,1fr) 44px}.eg-burn small{display:none}
+}

@@ -1,6 +1,6 @@
 {
  "A forgótömeg-becslés betöltése…": "Loading grid inertia estimates…",
- "A földgáz a szabályozható villamosenergia-termelés és a fűtés fontos energiahordozója: tározók, határpontok és a hazai vezetékrendszer.": "Gas storage, cross-border gas flows and the Hungarian pipeline network.",
+ "Tárolók, határpontok, a hazai vezetékrendszer és a havi gázmérleg.": "Gas storage, cross-border gas flows, the Hungarian pipeline network and the monthly gas balance.",
  "A gázadatok betöltése…": "Loading gas data…",
  "A gázrendszeri kiesések betöltése…": "Loading gas system outages…",
  "A határáramlások betöltése…": "Loading cross-border flows…",
@@ -111,6 +111,10 @@
  "Nagyítás": "Zoom in",
  "A több éves adatok betöltése…": "Loading the multi-year data…",
  "Magyar piaci nézetek": "Hungarian market views",
+ "A térkép napja": "The day on the map",
  "Magyarország: almenü": "Hungary: submenu",
- "Több éves nézetek": "Multi-year views"
+ "Több éves nézetek": "Multi-year views",
+ "Európai Unió": "European Union",
+ "Időszak": "Period",
+ "Lejátszás": "Play"
 }

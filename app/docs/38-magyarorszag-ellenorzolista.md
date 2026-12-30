@@ -61,7 +61,9 @@ megnyitja a megadott fület, és megnézi, hogy az elem látszik-e, és nem üre
 | Időjárás, termelés és fogyasztás együtt | lenyíló | `tWxAll` | – | `#pWxAll .mod svg` |
 | Aszály és talajnedvesség | lenyíló | `tWxDry` | – | `#aszaly .mod` |
 
-## Földgáz
+## Földgáz (magyar-foldgaz.html)
+
+Az E45 csomagban saját oldalt kapott a Magyarország menüpont alatt; az európai rész a `gaz.html`.
 
 | Funkció | Régen | Fül | Lenyíló | Elem |
 | --- | --- | --- | --- | --- |

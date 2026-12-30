@@ -48,10 +48,10 @@ PAGES = [
          list=dict(href="orszagok.html#orszagtabla", t="Országok egymás mellett", en="Countries side by side")),
     dict(file="magyarorszag.html", menu=("Magyarország", "Hungary"), h1=("Mi történik itthon, részletesen?", "What is happening in Hungary, in detail?"),
          title=("Magyarország – a villamosenergia-rendszer most | EuroPhase", "Hungary – the electricity system now | EuroPhase"),
-         desc=("A magyar villamosenergia-rendszer most: termelés, fogyasztás, határáramlás, frekvencia, hálózat, kiesések, időjárás és földgáz.",
-               "The Hungarian electricity system now: generation, demand, cross-border flows, frequency, grid, outages, weather and natural gas."),
+         desc=("A magyar villamosenergia-rendszer most: termelés, fogyasztás, határáramlás, frekvencia, hálózat, kiesések és időjárás.",
+               "The Hungarian electricity system now: generation, demand, cross-border flows, frequency, grid, outages and weather."),
          image="magyarorszag", own_h1=True, strip=True,
-         nav=[("most", "Most", "Now"), ("halozat", "Hálózat", "Grid"), ("idojaras", "Időjárás", "Weather"), ("gaz", "Földgáz", "Natural gas")]),
+         nav=[("most", "Most", "Now"), ("halozat", "Hálózat", "Grid"), ("idojaras", "Időjárás", "Weather")]),
     dict(file="magyar-eromuvek.html", parent="magyarorszag.html", menu=("Magyar erőművek", "Hungarian power plants"), h1=("Mi termel itthon most?", "What is generating in Hungary now?"),
          title=("Magyar erőművek – mi termel most, egységenként | EuroPhase", "Hungarian power plants – what is generating now, unit by unit | EuroPhase"),
          desc=("Magyarország minden erőműve térképen és listában: a mostani termelés egységenként és típusonként, beépített teljesítmény, működési és villamos rajz.",
@@ -67,6 +67,11 @@ PAGES = [
          desc=("Mennyi energiát tárolnak a forgó gépek, hogyan változik a frekvencia egy kiesés után, és mennyibe kerül a kiegyenlítő energia. Becslések, közölt feltevésekkel.",
                "How much energy rotating machines store, how the frequency changes after an outage, and what balancing energy costs. Estimates with stated assumptions."),
          image="stabilitas", nav=[("forgotomeg", "Forgó tömeg", "Rotating mass"), ("kiegyenlites", "Kiegyenlítő energia", "Balancing energy")]),
+    dict(file="magyar-foldgaz.html", parent="magyarorszag.html", menu=("Magyar földgáz", "Hungarian natural gas"), h1=("Honnan jön, és mennyi van tárolva?", "Where does it come from, and how much is stored?"),
+         title=("Magyar földgáz – tárolók, határpontok, vezetékek | EuroPhase", "Hungarian natural gas – storage, border points, pipelines | EuroPhase"),
+         desc=("A magyar földgázrendszer: a tárolók töltöttsége, a határpontok napi forgalma, a vezetékhálózat, a kiesések és a havi gázmérleg.",
+               "The Hungarian gas system: storage fullness, daily flows at the border points, the pipeline network, outages and the monthly gas balance."),
+         image="magyar-foldgaz"),
     dict(file="eromuvek.html", menu=("Erőművek", "Power plants"), h1=("Mi termel, hol és hogyan?", "What generates, where and how?"),
          title=("Erőművek – mi termel, hol és hogyan | EuroPhase", "Power plants – what generates, where and how | EuroPhase"),
          desc=("Európa erőművei térképen, erőművenként sémarajzzal, végigvezetett animációval, 3D nézettel és villamos rajzzal, és hogyan működnek a technológiák.",
@@ -84,6 +89,12 @@ PAGES = [
          desc=("Másnapi villamosenergia-árak és fizikai határáramlás Európában: lejátszható ártérkép, áramlási térkép, a zónák összevetése és több éves trendek.",
                "Day-ahead electricity prices and physical cross-border flows in Europe: an animated price map, a flow map, zone comparisons and multi-year trends."),
          image="piac", nav=[("piac", "Árak", "Prices"), ("europa", "Áramlások és zónák", "Flows and zones")]),
+    dict(file="gaz.html", menu=("Földgáz", "Natural gas"), h1=("Mennyi gáz van Európa tárolóiban?", "How much gas does Europe have in storage?"),
+         title=("Földgáz Európában – tárolók, LNG, erőművek | EuroPhase", "Natural gas in Europe – storage, LNG, power plants | EuroPhase"),
+         desc=("Európa gáztárolói napról napra, lejátszható térképen 2021 óta: töltöttség országonként, a telek összevetése, a hajón érkező LNG és a gázerőművek részaránya.",
+               "Europe's gas storage day by day on an animated map since 2021: fullness by country, winters compared, LNG arriving by ship and the share of gas-fired power."),
+         image="foldgaz", own_h1=True, css=["gfeuropa.css", "gfeugaz.css"],
+         nav=[("gaz-terkep", "Tárolók", "Storage"), ("gaz-telek", "Telek", "Winters"), ("gaz-lng", "LNG", "LNG"), ("gaz-aram", "Erőművek", "Power plants")]),
     dict(file="elemzesek.html", menu=("Elemzések", "Analyses"), h1=("Mit mutatnak a hosszú idősorok?", "What do the long time series show?"),
          title=("Elemzések – konkrét kérdések, valódi adatokból | EuroPhase", "Analyses – specific questions, real data | EuroPhase"),
          desc=("Adatvezérelt elemzések: napenergia és árak, importfüggőség, termelési mix, rugalmasság. Az ábrák az adatfrissítéssel együtt újraszámolódnak.",
@@ -117,14 +128,14 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfplant-el gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gftarozo gfeuan gfeuan2 gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeugaz gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gftarozo gfeuan gfeuan2 gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
-    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }

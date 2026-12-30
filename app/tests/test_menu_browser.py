@@ -102,7 +102,7 @@ def main():
             page.goto(base + "/index.html?demo&lang=" + lang, wait_until="load")
             page.wait_for_function("document.documentElement.lang === '%s' && !!document.querySelector('header.site nav.mainnav a')" % lang)
             first = page.evaluate(STATE)
-            check(first["total"] == 8 and first["subs"] == 4, "%s: a főmenünek nyolc pontja és négy alpontja van (%d, %d)" % (lang, first["total"], first["subs"]))
+            check(first["total"] == 9 and first["subs"] == 5, "%s: a főmenünek kilenc pontja és öt alpontja van (%d, %d)" % (lang, first["total"], first["subs"]))
             sweep(page, lang)
             check(not errors, "%s: nincs oldalhiba (%s)" % (lang, errors[:3]))
             page.close()

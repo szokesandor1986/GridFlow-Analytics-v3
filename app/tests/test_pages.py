@@ -44,8 +44,8 @@ SECTION_OF = {"fooldal": "kezdolap", "modul-elemzesek": "elemzesek", "rolunk": "
 for _n in ("rendszerkep", "stilus", "hatarok", "muszaki", "europa", "idojaras", "aszaly", "forgotomeg", "stresszradar", "foldgaz", "historikus", "modul-eromuvek", "magyarazo", "nemzetkozi", "modszertan"):
     SECTION_OF[_n] = "adatok"
 MAIN = [("index.html", "Európa"), ("orszagok.html", "Országok"), ("magyarorszag.html", "Magyarország"), ("magyar-eromuvek.html", "Magyar erőművek"),
-        ("magyar-piac.html", "Magyar piac és határok"), ("stabilitas.html", "Magyar stabilitás"), ("eromuvek.html", "Erőművek"), ("piac.html", "Piac és hálózat"),
-        ("elemzesek.html", "Elemzések"), ("tudasbazis.html", "Tudásbázis"), ("adatok.html", "Adatok")]
+        ("magyar-piac.html", "Magyar piac és határok"), ("stabilitas.html", "Magyar stabilitás"), ("magyar-foldgaz.html", "Magyar földgáz"), ("eromuvek.html", "Erőművek"),
+        ("piac.html", "Piac és hálózat"), ("gaz.html", "Földgáz"), ("elemzesek.html", "Elemzések"), ("tudasbazis.html", "Tudásbázis"), ("adatok.html", "Adatok")]
 MENU = [h for h, _ in MAIN]                                                  # a főmenü pontjai és a Magyarország alpontjai, sorrendben
 NAV = [x for h in MENU for x in ([h, "orszagok.html#orszagtabla"] if h == "orszagok.html" else [h])]   # a lenyíló országlista alján az „összes ország” hivatkozás
 NSMENU = [t for _, t in MAIN]                                                # a JavaScript nélküli menü ugyanez
@@ -53,7 +53,7 @@ PARENT = {h: "magyarorszag.html" for h, t in MAIN if t.startswith("Magyar ")}   
 # modul -> az a főoldal, amelyen a tartalma él (a menüben ez a jelölt)
 HOME = {"fooldal": "magyarorszag.html", "modul-elemzesek": "elemzesek.html", "rendszerkep": "magyarorszag.html", "historikus": "adatok.html", "nemzetkozi": "orszagok.html",
         "modszertan": "adatok.html", "rolunk": "adatok.html", "hatarok": "magyar-piac.html", "muszaki": "magyarorszag.html", "europa": "piac.html", "idojaras": "magyarorszag.html",
-        "aszaly": "magyarorszag.html", "forgotomeg": "stabilitas.html", "stresszradar": "stabilitas.html", "foldgaz": "magyarorszag.html", "modul-eromuvek": "magyar-eromuvek.html", "magyarazo": "tudasbazis.html"}
+        "aszaly": "magyarorszag.html", "forgotomeg": "stabilitas.html", "stresszradar": "stabilitas.html", "foldgaz": "magyar-foldgaz.html", "modul-eromuvek": "magyar-eromuvek.html", "magyarazo": "tudasbazis.html"}
 DATAMENU = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]
 SUBMENU = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]      # az aktuális rendszerkép nézetei
 VIEW = [("asztali", {"width": 1280, "height": 900}), ("mobil", {"width": 390, "height": 800})]

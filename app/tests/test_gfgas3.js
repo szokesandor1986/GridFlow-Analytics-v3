@@ -89,5 +89,12 @@ ok(G.balanceGap(off) === 910 && G.balanceGap(Object.assign({}, off, {cons: 915})
   "eltérés csak a küszöb felett és csak teljes tételsorral");
 const htmlOff = G.balanceHtml(Object.assign({}, bal, {months: bal.months.concat([off])}), 600);
 ok(htmlOff.includes("†") && htmlOff.includes("a kártya a közölt értéket mutatja") && htmlOff.includes("2000. márc.: a tételekből"), "az eltérő hónapot a kártya megnevezi");
+// létesítmények: angol név, és a magyar kivétel csak a magyarországi tárolókra oszlik
+{
+  global.GFGasPipes = null; require(path.join(__dirname, "../assets/gfgrid-gas.js")); const sites = global.GFGasPipes.sites, en = sites.map(x => G.siteName(x.n));
+  ok(sites.length > 10 && !en.some(x => /állomás|tárol|tároz|stanica|speicher/i.test(x.replace("Magyar Földgáztároló Zrt.", ""))), "angolul a köznév is angol: " + en.join("; "));
+  ok(G.siteName("Nemesbikk kompresszorállomás") === "Nemesbikk compressor station" && G.siteName("Seszták Imre kompresszorállomás Beregdaróc") === "Seszták Imre compressor station, Beregdaróc" && G.siteName(null) === "", "a tulajdonnév marad");
+  const hu = sites.filter(G.hungarianStore).map(x => x.n), stor = sites.filter(x => x.k === "stor"); ok(hu.length === 4 && stor.length === 6 && !hu.some(x => /Erdgas/.test(x)), "négy magyar tároló, a két osztrák nem számít bele: " + hu.join("; "));
+}
 console.log(fail ? `${fail} HIBA / ${n}` : `${n} ellenőrzés rendben.`);
 process.exit(fail ? 1 : 0);

@@ -839,8 +839,8 @@ QUALITY_TXT = {"végleges": ("final", "Végleges"), "előzetes": ("prelim", "El�
 # A főoldalak a JavaScript nélküli menühöz. Forrása a scripts/build_pages.py PAGES listája (a gyűjtő futásakor a scripts/ nincs kéznél);
 # az egyezést a tests/test_oldalak.py ellenőrzi.
 MENU = [("index.html", "Európa"), ("orszagok.html", "Országok"), ("magyarorszag.html", "Magyarország"), ("magyar-eromuvek.html", "Magyar erőművek"),
-        ("magyar-piac.html", "Magyar piac és határok"), ("stabilitas.html", "Magyar stabilitás"), ("eromuvek.html", "Erőművek"),
-        ("piac.html", "Piac és hálózat"), ("elemzesek.html", "Elemzések"), ("tudasbazis.html", "Tudásbázis"), ("adatok.html", "Adatok")]
+        ("magyar-piac.html", "Magyar piac és határok"), ("stabilitas.html", "Magyar stabilitás"), ("magyar-foldgaz.html", "Magyar földgáz"), ("eromuvek.html", "Erőművek"),
+        ("piac.html", "Piac és hálózat"), ("gaz.html", "Földgáz"), ("elemzesek.html", "Elemzések"), ("tudasbazis.html", "Tudásbázis"), ("adatok.html", "Adatok")]
 
 
 def ns_nav(root):

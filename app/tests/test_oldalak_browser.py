@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright                              # n
 
 # Asztali határ képernyőben (1440×900, zárt lenyílókkal). A koncepció a főoldalra 4, az ország- és technológiaoldalra 6, Magyarországra 8
 # képernyőt ad; a többi oldalra nincs száma, ezekre a legtágabb megadott határ (8) érvényes.
-LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "technologia.html": 6, "egynap.html": 4, "piac.html": 6, "stabilitas.html": 8, "magyar-eromuvek.html": 6, "magyar-piac.html": 8,
+LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "technologia.html": 6, "egynap.html": 4, "piac.html": 6, "stabilitas.html": 8, "magyar-eromuvek.html": 6, "magyar-piac.html": 8, "magyar-foldgaz.html": 6, "gaz.html": 5,
          "elemzesek.html": 8, "tudasbazis.html": 8, "adatok.html": 8}
 # oldal: (mostani asztali hossz felfelé kerekítve, melyik csomag dolgozza át) – 2026-12-25-i mérés
 PENDING = {}
@@ -25,11 +25,11 @@ PENDING = {}
 # régi hivatkozás -> (oldal, szakasz); az index.html után álló horgonyok, illetve a közvetlenül megnyitott modulfájlok
 OLD_LINKS = {
     "#most": "magyarorszag.html#most", "#rendszerallapot": "magyarorszag.html#most", "#nowMapBox": "magyarorszag.html#nowMapBox",
-    "#halozat": "magyarorszag.html#halozat", "#outHost": "magyarorszag.html#outHost", "#aszaly": "magyarorszag.html#aszaly", "#gaz": "magyarorszag.html#gaz",
+    "#halozat": "magyarorszag.html#halozat", "#outHost": "magyarorszag.html#outHost", "#aszaly": "magyarorszag.html#aszaly", "#gaz": "magyar-foldgaz.html#gaz", "magyarorszag.html#gaz": "magyar-foldgaz.html#gaz",
     "#eromuvek": "magyar-eromuvek.html#eromuvek", "eromuvek.html#eromuvek": "magyar-eromuvek.html#eromuvek", "piac.html#magyar-nap": "magyar-piac.html#magyar-nap", "#tabPiacHu": "magyar-piac.html#magyar-piac", "#engHead": "technologia.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
     "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "elemzesek.html#elemzesek", "#magyarazo": "tudasbazis.html#magyarazo",
     "#historikus": "adatok.html#adattar", "#modszertan": "adatok.html#modszertan",
-    "foldgaz.html": "magyarorszag.html#gaz", "hatarok.html": "magyar-piac.html#hatarok", "stresszradar.html": "stabilitas.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
+    "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-piac.html#hatarok", "stresszradar.html": "stabilitas.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
 }
 SIZES = ((1440, 900), (390, 844), (320, 700))
 
@@ -141,7 +141,7 @@ def behaviour(base):
         ok("/magyarorszag.html" in page.url and "demo" in page.url, "Magyarország az országlistából is a saját oldalát nyitja, a demó jelző megmarad (%s)" % page.url)
         # Magyarország: saját főmenüpont, alatta minden magyar oldal (E44)
         page.mouse.move(700, 700); page.click("[aria-controls=gf-sub-magyarorszag]"); hu = page.locator("#gf-sub-magyarorszag a")
-        ok(hu.all_inner_texts() == ["Magyar erőművek", "Magyar piac és határok", "Magyar stabilitás"] and all(hu.nth(i).is_visible() for i in range(3)), "a Magyarország almenüje: %s" % hu.all_inner_texts())
+        ok(hu.all_inner_texts() == ["Magyar erőművek", "Magyar piac és határok", "Magyar stabilitás", "Magyar földgáz"] and all(hu.nth(i).is_visible() for i in range(4)), "a Magyarország almenüje: %s" % hu.all_inner_texts())
         hu.nth(1).click(); page.wait_for_load_state("load"); ok("/magyar-piac.html" in page.url and page.get_attribute("header nav.mainnav > ul > li > a[href^='magyarorszag.html']", "aria-current") == "true", "az almenü a magyar piac oldalára visz, a szülő jelölve van")
         page.goto(base + "/magyarorszag.html?demo", wait_until="load")
         ok(page.get_attribute("header nav.mainnav > ul > li > a[href^='magyarorszag.html']", "aria-current") == "page", "az aktuális oldal jelölve van")
@@ -183,16 +183,16 @@ def behaviour(base):
         # lapon belüli hivatkozás másik oldalon lévő szakaszra
         page.goto(base + "/piac.html?demo", wait_until="load")
         page.evaluate("() => { const a = document.createElement('a'); a.href = '#gaz'; a.textContent = 'próba'; document.querySelector('main').prepend(a); a.click(); }")
-        page.wait_for_url("**/magyarorszag.html*#gaz", timeout=8000)
+        page.wait_for_url("**/magyar-foldgaz.html*#gaz", timeout=8000)
         ok(True, "a másik oldalon lévő szakaszra mutató horgony átvisz")
         for w in (390, 320):
             page = b.new_context(viewport={"width": w, "height": 700}).new_page()
             page.goto(base + "/index.html?demo", wait_until="load"); page.click("header.site .menu-toggle")
             seen = page.evaluate("[...document.querySelectorAll('header nav.mainnav a')].filter(a => a.getBoundingClientRect().height >= 40).length")
-            ok(seen == 12, "%d px: a nyitott menü mind a tizenegy oldalt és az országlistát mutatja, legalább 40 px magas pontokkal (%d)" % (w, seen))
+            ok(seen == 14, "%d px: a nyitott menü mind a tizenhárom oldalt és az országlistát mutatja, legalább 40 px magas pontokkal (%d)" % (w, seen))
         page = b.new_context(viewport={"width": 1440, "height": 900}, java_script_enabled=False).new_page()
         page.goto(base + "/piac.html", wait_until="load")
-        ok(page.locator("nav.nsnav a").count() == 11 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
+        ok(page.locator("nav.nsnav a").count() == 13 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
         b.close()
     return out
 
