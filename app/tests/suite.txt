@@ -32,6 +32,7 @@ offline   tests/test_jao.py
 offline   tests/test_jao_core.py
 offline   tests/test_weather.py
 offline   tests/test_wxgrid.py
+offline   tests/test_wxeu.py
 offline   tests/test_publish.py
 offline   tests/test_site.py
 offline   tests/test_spa_ids.py
@@ -219,6 +220,7 @@ offline   tests/test_haladas.py   # a haladási napló táblázata: egy csomag e
 offline   tests/test_gfeuan.js      # négy kérdés Európáról: tározók, naphullám, nettó import, esti rámpa; kiugró tárolási érték szűrése (E26)
 offline   tests/test_gfeuan2.js     # A6–A8: árak együttmozgása, CO₂-intenzitás, forgó tömeg (E27)
 offline   tests/test_gfeugaz.js   # európai földgáz: a megtelő térkép szintje, napi modell, telek, LNG havonta, gázerőművek, megállapítások (E45)
+offline   tests/test_gfeumet.js  # időjárás-térkép: simított rács, szélirány, országátlag, csúcs, hiány, színskála (E50)
 offline   tests/test_gfeuwx.js   # szél és nap Európában: egységek, óra közötti érték, összeg, legerősebb ország, éjszaka (E47)
 offline   tests/test_gfarak.js   # árak Európában: havi film, hiányzó hónap, megállapítások, sorrend, az akkumulátor legjobb menetrendje nyers erővel ellenőrizve (E48)
 offline   tests/test_gftarozo.js   # a lélegző tározó: idősor, készlet, hiány, megállapítások (E15, L4)

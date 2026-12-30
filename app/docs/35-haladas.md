@@ -82,6 +82,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | kész, a gyűjtőágban | [150](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/150) |
 | E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | kész, a gyűjtőágban | [151](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/151) |
 | E48 Elemzések átgondolva: árak 2019 óta mozgó térképen, akkumulátor, kérdéskártyák; magyar elemzések külön | kész, a gyűjtőágban | [152](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/152) |
+| E49 Élő gyűjtő: európai időjárás-rács és a hiányzó gázos országok (`main`, tulajdonosi jóváhagyással) | tesztelés alatt, a `main`-be megy | [153](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/153) |
+| E50 Kezdőlap: időjárás mozgó térképen (szél, hőmérséklet, napsütés, eső és hó), három nap | tesztelés alatt | [154](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/154) |
 
 ## Visszaállás
 
@@ -1060,3 +1062,23 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Magyar elemzések (új, `magyar-elemzesek.html`):** minden korábbi magyar elemzés változatlanul, a Magyarország menüpont alatt. A régi hivatkozások (`#elemzesek`, `modul-elemzesek.html`) és a cikkek „Összes elemzés” hivatkozása ide visz.
 - **Hiányzó adat:** ahol egy hónapnak nincs átlagára, ott a negatív órák nullája sem adat; ezt a kép vonallal jelöli. Az idővonal csak a 2019 óta folyamatosan közlő zónákból készül, így új zóna belépése nem mozdítja el.
 - **Teszt:** `test_gfarak.js` (havi film, hiányzó hónap, megállapítások, sorrend; a menetrend nyers erővel ellenőrizve), `test_arak_browser.py` (a kiírt számok a nyers fájlból, a bevétel az ábra óráiból újraszámolva, lejátszás, hiányzó adat, csökkentett mozgás, angol, telefon), `test_euan_browser.py` (kártyák, kis képek, zárt indulás).
+
+### E49 – Élő gyűjtő: európai időjárás és a hiányzó gázos országok (2026-12-30)
+
+**Ok:** tulajdonosi kérés, hogy a kezdőlapon legyen időjárás és egész Európára kiterjedő gázadat. A gyűjtő bővítését a tulajdonos külön jóváhagyta („Gyűjtés mehet”).
+
+- **Időjárás (`wxeu.py`, `wxeu.json`):** Európa 25 × 29 pontos rácson (725 pont, 1,5° × 2,5°), háromóránként, 24 óra vissza és 48 óra előre: hőmérséklet, szél 10 méteren, csapadék, napsugárzás, felhőzet. Forrás: Open-Meteo (CC BY 4.0, nem kereskedelmi használat). Csak akkor frissül, ha a meglévő fájl 330 percnél régebbi, így naponta 4–5 letöltés; a napi keret (10 000 hívás) a legrosszabb számítással sem telik be. Hiba esetén a régi fájl marad, és a workflow többi része ettől még lefut.
+- **Gáz (`gas.py`):** Spanyolország, Belgium, Portugália, Dánia, Lettország, Svédország és az Egyesült Királyság. Az új ország egyszer tölti le a teljes sorát, a meglévők tárolt adata nem változik. Amelyik országról a GIE nem ad számot, az nem kerül a fájlba, tehát nem jelenik meg nullaként.
+- **Teszt:** `test_wxeu.py` (új), `test_gas.py` három új esettel.
+
+### E50 – Kezdőlap: időjárás mozgó térképen (2026-12-30)
+
+**Ok:** tulajdonosi kérés: az időjárás is legyen a főoldalon, jól áttekinthetően, szép animációval.
+
+- **Térkép (`gfeumet.js`):** négy réteg egy sor gombbal. *Szél:* mozgó csíkok a szél irányában, a szín a sebesség. *Hőmérséklet:* kék és narancs, 0 °C-nál semleges. *Napsütés:* a talajra érkező sugárzás. *Eső, hó:* vonal az eső, pötty a hó, szürke fátyol a felhő. A számok az országok területének átlagai. Koppintásra az ott érvényes mind az öt érték.
+- **Három nap:** a csúszka 24 órát megy vissza és 48-at előre; a felirat kimondja, hogy elmúlt óra, most vagy előrejelzés. A mondat a következő két nap csúcsát mondja meg.
+- **A szél- és naptermelés megmaradt:** az E47 forgó rotoros térképe a „Termelés” gomb alatt van, változatlanul; a szél és a napsütés mellett a mért termelés száma közvetlenül is látszik. A jövőre nincs mért termelés, ott vonal áll.
+- **Jelölés:** a szöveg kimondja, hogy időjárási modell és nem műszeres mérés, forrással és a készítés idejével.
+- **Hiányzó vagy lejárt időjárási fájl:** a kártya a közölt termelést mutatja, a rétegváltó eltűnik.
+- **Döntés:** az első terv teljes szélességű szakasz volt; azzal a kezdőlap túllépte volna a 4 képernyőt. Ezért a térkép a gáztárolók mellett maradt, de szélesebb oszlopban (kb. 720 képpont a korábbi 600 helyett); a gázkártya címe rövidebb lett.
+- **Teszt:** `test_gfeumet.js` (kézzel számolható mezők: idő, szélirány, hiányzó pont, országátlag, csúcs, elavult fájl, színskála), `test_fomozgo_browser.py` (egyenletes időjárás kiírt számai, rétegek, jövő, hiányzó és elavult fájl, mozgás és csökkentett mozgás, telefonon elférő feliratok). Mintaadat: `tests/make_demo_wxeu.py`.

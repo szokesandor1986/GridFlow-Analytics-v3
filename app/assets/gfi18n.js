@@ -3119,6 +3119,8 @@
     "Európai Unió": "European Union",
     "A több éves adatok betöltése…": "Loading the multi-year data…",
     "Térképréteg": "Map layer",
+    "Időjárási réteg": "Weather layer",
+    "Időpont": "Time",
     "A térkép nagyítása": "Map zoom",
     "Ugrás a kiesésekhez": "Go to outages",
     "A nap 24 órájának lejátszása": "Play the 24 hours of the day",

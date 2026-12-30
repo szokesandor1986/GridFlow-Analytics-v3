@@ -655,12 +655,21 @@
         else h.innerHTML = '<p class="nodata">' + t("Most nincs elég teljes órányi adat az animációhoz.", "There are not enough complete hours of data for the animation right now.") + "</p>";
       }, () => { scene = null; h.innerHTML = '<p class="nodata">' + t("Az animáció most nem tölthető be.", "The animation cannot be loaded right now.") + "</p>"; });
     }
-    // Szél és nap, földgáz (gfeuwx.js, gfeugaz.js): két mozgó térkép egymás mellett; a gázadat és a két fájl csak akkor töltődik, ha a sáv közel van a képernyőhöz
-    let duoNear = false; const duo = {}, lost = (h) => { h.querySelector(".eh-nums").innerHTML = '<p class="nodata">' + t("Ez az adat most nem érhető el; a következő gyűjtés újra megpróbálja.", "This data is not available right now; the next collection run will try again.") + "</p>"; h.classList.add("off"); h.setAttribute("data-ready", "0"); };
+    // Időjárás és szél-, naptermelés (gfeumet.js, gfeuwx.js), földgáz (gfeugaz.js): két mozgó térkép egymás mellett; az adatok és a fájlok csak akkor töltődnek, ha a sáv közel van a képernyőhöz
+    let duoNear = false; const duo = {}, lost = (h) => { h.querySelector(".eh-nums").innerHTML = '<p class="nodata">' + t("Ez az adat most nem érhető el; a következő gyűjtés újra megpróbálja.", "This data is not available right now; the next collection run will try again.") + "</p>"; h.classList.add("off"); h.setAttribute("data-ready", "0"); }, up = (h, x) => { if (x) h.setAttribute("data-ready", "1"); else lost(h); };
+    /** A közölt szél- és naptermelés egy időpontban: a múltban az az óra, a jelen közelében a legutóbbi teljes óra; a jövőre nincs mérés. */
+    const power = (ms, now) => { const m = st.m; if (!m || !root.GFEuWx || m.to < 0) return null; const i = now ? m.to : Math.round((ms - Date.parse(m.ts[0])) / 36e5); if (i < 0 || i > m.to) return null; const T = root.GFEuWx.total(m, i); return T.n ? { ...T, ms: Date.parse(m.ts[i]) } : null; };
+    function weatherLayer(k) {
+      const gen = k === "gen"; duo.k = k; $("euMetSeg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layer === k)));
+      if (duo.map) { if (gen) duo.map.stop(); else duo.map.layer(k); } $("euMet").hidden = gen; $("szel-nap").hidden = !gen;
+      if (gen && st.ready && !duo.wx) duo.wx = duo.lib.then(() => up($("szel-nap"), root.GFEuWx.mount($("szel-nap"), { m: st.m })), () => lost($("szel-nap")));
+    }
     function maps() {
-      if (!duoNear) return; const a = $("szel-nap"), b = $("gaz-tarolok"), up = (h, x) => { if (x) h.setAttribute("data-ready", "1"); else lost(h); };
-      if (st.ready && !duo.wx) duo.wx = script("gfeuwx.js").then(() => up(a, root.GFEuWx.mount(a, { m: st.m })), () => lost(a));
-      if (!duo.gas) duo.gas = Promise.all([get("gas.json"), script("gfeugaz.js")]).then((x) => up(b, root.GFEuGaz.card(b, { G: x[0] })), () => lost(b));
+      if (!duoNear || !st.ready || duo.lib) return; const b = $("gaz-tarolok"), h = $("euMet"), seg = $("euMetSeg"); duo.lib = script("gfeuwx.js");
+      seg.addEventListener("click", (e) => { const x = e.target.closest("button[data-layer]"); if (x && x.dataset.layer !== duo.k) weatherLayer(x.dataset.layer); });
+      // ha nincs friss időjárási fájl, a kártya a közölt szél- és naptermelést mutatja, rétegváltó nélkül
+      Promise.all([get("wxeu.json"), script("gfeumet.js"), duo.lib]).then((x) => root.GFEuMet.mount(h, { X: x[0], power })).catch(() => null).then((x) => { duo.map = x; if (x) { up(h, x); weatherLayer(duo.k || "wind"); } else { h.setAttribute("data-ready", "0"); seg.hidden = true; weatherLayer("gen"); } });
+      Promise.all([get("gas.json"), script("gfeugaz.js")]).then((x) => up(b, root.GFEuGaz.card(b, { G: x[0] })), () => lost(b));
     }
     const script = (src) => new Promise((res, rej) => { const s = doc.createElement("script"); s.src = root.GF.at("assets/" + src); s.async = false; s.onload = res; s.onerror = rej; doc.head.append(s); });
 
@@ -681,7 +690,7 @@
     if (root.IntersectionObserver) {
       new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; box.classList.toggle("on", on); if (!on) stop(); }, { threshold: 0.05 }).observe(box);
       const ip = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ip.disconnect(); sceneNear = true; day24(); } }, { rootMargin: "500px" }); ip.observe($("euScene"));
-      const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); iq.observe($("szel-nap"));
+      const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); iq.observe($("europa-idojaras"));
     } else { box.classList.add("on"); sceneNear = duoNear = true; day24(); maps(); }
   }
   Object.assign(api, { mount, plants, FUEL, view });

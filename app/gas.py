@@ -44,7 +44,8 @@ COUNTRY_NAMES = {
     "LV": "Lettország", "IE": "Írország", "DK": "Dánia", "NO": "Norvégia",
 }
 # sorrend = fontossági sorrend (a legfontosabbak először)
-AGSI_COUNTRIES = ["HU", "AT", "SK", "RO", "HR", "UA", "DE", "IT", "CZ", "PL", "BG", "NL", "FR"]
+AGSI_COUNTRIES = ["HU", "AT", "SK", "RO", "HR", "UA", "DE", "IT", "CZ", "PL", "BG", "NL", "FR",
+                  "ES", "BE", "PT", "DK", "LV", "SE", "GB"]      # a második sor 2026-12-30 óta; amelyikhez az AGSI+ nem ad adatot, az kimarad
 FULL_FIELDS = ("full", "gis", "wgv", "inj", "wdr", "injCap", "wdrCap", "trend")   # HU és EU
 LITE_FIELDS = ("full", "gis", "wgv")                                               # a többi ország
 AGSI_KEYS = {"full": "full", "gis": "gasInStorage", "wgv": "workingGasVolume", "inj": "injection",
@@ -186,11 +187,17 @@ def collect_agsi(http, key, existing=None, from_date=DEFAULT_FROM, today=None, b
     for code in ["EU"] + AGSI_COUNTRIES:
         fields = FULL_FIELDS if code in ("HU", "EU") else LITE_FIELDS
         params = {"type": "eu"} if code == "EU" else {"country": code}
-        params.update({"from": start, "to": today.isoformat()})
+        # új ország a már meglévő fájlban: egyszer a teljes idősora jön le; ha ez megszakad, most kimarad, és a következő futás újra kéri
+        fresh = bool(inc_from) and code not in old
+        params.update({"from": from_date if fresh else start, "to": today.isoformat()})
+        before = len(errors)
         rows = agsi_fetch(http, key, throttle, params, deadline, errors, code)
-        if not rows:
+        if not rows or (fresh and len(errors) > before):
             continue
-        per[code] = parse_rows(rows, fields)
+        parsed = parse_rows(rows, fields)
+        if code not in old and code not in ("HU", "EU") and all(v.get("full") is None and v.get("gis") is None for v in parsed.values()):
+            continue                 # van ilyen ország az AGSI+-ban, de számot nem közöl: üres sor nem kerül a fájlba
+        per[code] = parsed
         if code == "HU":
             newest = max(rows, key=lambda r: str(r.get("gasDayStart")))
             facilities = flatten_children(newest)

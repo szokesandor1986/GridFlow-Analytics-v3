@@ -16,4 +16,5 @@ cp -r hist dist/hist 2>/dev/null || true
 # a nagy óránkénti forgó tömeg partíciókból csak a HU, a CE és a NORD kerül ki (a többi zónának a napi és a durvább összesítő elég)
 if [ -d dist/hist ]; then python scripts/prune_hist.py dist/hist; fi
 cp -r wx dist/wx 2>/dev/null || true               # időjárási múlt-adattár (az Időjárás oldal összefüggés-ábráihoz)
+cp wxeu.json dist/ 2>/dev/null || true           # Európa ritkább rácson (ugyanaz a workflow; csak ha a régi 330 percnél öregebb)
 cp wxgrid.json dist/ 2>/dev/null || true         # rácsos időjárás (az wxgrid.yml gyűjti, a data ágról jön)
