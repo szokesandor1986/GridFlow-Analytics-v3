@@ -44,14 +44,14 @@ SECTION_OF = {"fooldal": "kezdolap", "modul-elemzesek": "elemzesek", "rolunk": "
 for _n in ("rendszerkep", "stilus", "hatarok", "muszaki", "europa", "idojaras", "aszaly", "forgotomeg", "stresszradar", "foldgaz", "historikus", "modul-eromuvek", "magyarazo", "nemzetkozi", "modszertan"):
     SECTION_OF[_n] = "adatok"
 MAIN = [("index.html", "Európa"), ("orszagok.html", "Országok"), ("magyarorszag.html", "Magyarország"), ("magyar-eromuvek.html", "Magyar erőművek"),
-        ("magyar-piac.html", "Magyar piac és határok"), ("stabilitas.html", "Magyar stabilitás"), ("magyar-foldgaz.html", "Magyar földgáz"), ("eromuvek.html", "Erőművek"),
+        ("magyar-piac.html", "Magyar piac és határok"), ("stabilitas.html", "Magyar stabilitás"), ("magyar-foldgaz.html", "Magyar földgáz"), ("magyar-elemzesek.html", "Magyar elemzések"), ("eromuvek.html", "Erőművek"),
         ("piac.html", "Piac és hálózat"), ("gaz.html", "Földgáz"), ("elemzesek.html", "Elemzések"), ("tudasbazis.html", "Tudásbázis"), ("adatok.html", "Adatok")]
 MENU = [h for h, _ in MAIN]                                                  # a főmenü pontjai és a Magyarország alpontjai, sorrendben
 NAV = [x for h in MENU for x in ([h, "orszagok.html#orszagtabla"] if h == "orszagok.html" else [h])]   # a lenyíló országlista alján az „összes ország” hivatkozás
 NSMENU = [t for _, t in MAIN]                                                # a JavaScript nélküli menü ugyanez
 PARENT = {h: "magyarorszag.html" for h, t in MAIN if t.startswith("Magyar ")}          # az almenü: a magyar oldalak
 # modul -> az a főoldal, amelyen a tartalma él (a menüben ez a jelölt)
-HOME = {"fooldal": "magyarorszag.html", "modul-elemzesek": "elemzesek.html", "rendszerkep": "magyarorszag.html", "historikus": "adatok.html", "nemzetkozi": "orszagok.html",
+HOME = {"fooldal": "magyarorszag.html", "modul-elemzesek": "magyar-elemzesek.html", "rendszerkep": "magyarorszag.html", "historikus": "adatok.html", "nemzetkozi": "orszagok.html",
         "modszertan": "adatok.html", "rolunk": "adatok.html", "hatarok": "magyar-piac.html", "muszaki": "magyarorszag.html", "europa": "piac.html", "idojaras": "magyarorszag.html",
         "aszaly": "magyarorszag.html", "forgotomeg": "stabilitas.html", "stresszradar": "stabilitas.html", "foldgaz": "magyar-foldgaz.html", "modul-eromuvek": "magyar-eromuvek.html", "magyarazo": "tudasbazis.html"}
 DATAMENU = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]
@@ -1554,8 +1554,8 @@ def test_noscript(browser, base):
             tbl = pg.evaluate("document.querySelectorAll('figure.fig table').length")
             check(tbl >= 1, "JavaScript nélkül / %s: az ábrák adata táblázatban olvasható (%d)" % (name, tbl))
             check(pg.evaluate("document.querySelectorAll('article.pub h2').length") == 10, "JavaScript nélkül / %s: a tíz szakasz olvasható" % name)
-        if name == "elemzesek.html":
-            check(pg.evaluate("document.querySelectorAll('noscript ul a').length") >= 10, "JavaScript nélkül / Elemzések: a tíz téma elérhető")
+        if name == "magyar-elemzesek.html":
+            check(pg.evaluate("document.querySelectorAll('noscript ul a').length") >= 10, "JavaScript nélkül / Magyar elemzések: a tíz téma elérhető")
         if name in MENU and name != "magyarorszag.html":
             check(pg.locator("h1").count() == 1 and pg.locator("h1").is_visible(), "JavaScript nélkül / %s: az oldal kérdése olvasható" % name)
         if name in ("modszertan.html", "rolunk.html"):
