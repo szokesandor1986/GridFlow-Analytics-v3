@@ -142,7 +142,7 @@
     // ---- állapot
     function ctl() { const i = now(), w = word(m.keys[i], en()); range.value = i; range.setAttribute("aria-valuetext", w); $("arWhen").innerHTML = esc(w) + (m.partial[i] ? "<small>" + t("még tart", "to date") + "</small>" : ""); btn.classList.toggle("run", !!st.run); btn.setAttribute("aria-label", st.run ? t("Megállítás", "Pause") : t("Lejátszás", "Play")); [].forEach.call($("arMode").children, (b) => b.setAttribute("aria-pressed", String(b.dataset.m === st.mode))); }
     function go(p) { st.p = p; map.draw(p, key(), st.z); if (head) head(); if (now() !== shown) { shown = now(); numbers(); race(); ctl(); mark(); } }
-    function all() { shown = -1; go(st.p); line(); matrix(); keys(); }
+    function all() { doc.getElementById("ar-film").dataset.mode = st.mode; shown = -1; go(st.p); line(); matrix(); keys(); }
     function pick(z) { st.z = st.z === z ? null : z; all(); }
     function stop() { if (!st.run) return; root.cancelAnimationFrame(st.run); st.run = 0; shown = -1; go(now()); }
     function start() { const a = st.p >= m.last ? 0 : now(), rate = 3.6; let t0 = 0; map.hide(); const tick = (ts) => { if (!st.run) return; t0 = t0 || ts; let p = Math.min(m.last, a + (ts - t0) / 1000 * rate); if (still) p = Math.floor(p); st.run = root.requestAnimationFrame(tick); if (p !== st.p) go(p); if (p >= m.last) stop(); }; st.run = root.requestAnimationFrame(tick); go(a); ctl(); }
