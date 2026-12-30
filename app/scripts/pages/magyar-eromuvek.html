@@ -1,0 +1,11 @@
+  <section id="eromuvek" class="spa-sec" aria-labelledby="h-eromuvek">
+    <header class="sec-head"><h2 id="h-eromuvek" data-en="Every power plant in Hungary">Magyarország minden erőműve</h2><p class="sec-sub">Minden erőműtípus egy térképen: ki termel most, mennyit, és mit tudunk az egységeiről.</p></header>
+    <div class="pg-tabs" role="tablist" aria-label="Magyarország erőművei"><button role="tab" id="tHuRun" aria-controls="pHuRun" aria-selected="true" data-en="In operation">Működés közben</button><button role="tab" id="tHuMap" aria-controls="pHuMap" aria-selected="false" data-en="Map and list">Térkép és lista</button><button role="tab" id="tHuGen" aria-controls="plant-production" aria-selected="false" data-en="Generation data">Termelési adatok</button><button role="tab" id="tHuChp" aria-controls="pHuChp" aria-selected="false" data-en="Combined heat and power">Hő és villamos energia együtt</button></div>
+    <div role="tabpanel" id="pHuMap" aria-labelledby="tHuMap" hidden><div id="pvHost"><p class="hint">Az erőművek betöltése…</p></div></div>
+    <div role="tabpanel" id="pHuRun" aria-labelledby="tHuRun"><div id="pvRun"></div><div id="pvElec" class="pv-elec" hidden></div></div>
+    <div role="tabpanel" id="plant-production" aria-labelledby="tHuGen" hidden>
+      <div class="mod" data-notitle data-only="#cTech,#cTime,#cInst" data-src="modul-eromuvek.html"></div>
+      <div class="mod" data-notitle data-only="#cUnits" data-src="muszaki.html"></div></div>
+    <div role="tabpanel" id="pHuChp" aria-labelledby="tHuChp" hidden><div id="chpHost"></div></div>
+    <p class="pg-more"><a href="magyarorszag.html#outHost" data-en="Published outages on the Hungary page →">Közölt kiesések a Magyarország oldalon →</a> <a href="eromuvek.html" data-en="Power plants of Europe, and how they work →">Európa erőművei és a működésük →</a></p>
+  </section>

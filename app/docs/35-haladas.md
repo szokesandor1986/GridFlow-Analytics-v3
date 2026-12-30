@@ -78,6 +78,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E41 Az áramlás a legfrissebb teljes órán nyílik | kész, a gyűjtőágban | [146](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/146) |
 | E42 Erőművek csak az Erőművek fejezetben, villamos rajz a nézetváltóban | kész, a gyűjtőágban | [147](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/147) |
 | E43 Az Erőművek réteg vissza a főoldali térképre | kész, a gyűjtőágban | [148](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/148) |
+| E44 Négy nézet minden európai erőműhöz; külön magyar menüpont | folyamatban | [149](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/149) |
 
 ## Visszaállás
 
@@ -1005,3 +1006,17 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Hivatkozás:** `index.html?r=plants` újra az erőművekkel nyílik.
 - **Nem jött vissza:** az „Erőművek működés közben” sáv és „A nap technológiája” kártya.
 - **Teszt:** `test_fooldal_browser.py` (minden erőműnek van pontja, kattintás, hiányzó lista, közvetlen hivatkozás).
+
+### E44 – Négy nézet minden európai erőműhöz, külön magyar menüpont (2026-12-30)
+
+**Ok:** tulajdonosi kérés. Az európai erőműveknél is legyen meg mind a négy menüpont (Sémarajz, Végigvezetett sémarajz, 3D animáció, Villamos rajz), erőművenként; és ne keveredjen a Piac és hálózat menüben a magyar és az európai téma.
+
+- **Négy nézet:** az Európa erőművei térkép alatt a kiválasztott erőmű neve, adatai és a négy gomb. Mind az 1925 erőműnél megvan mind a négy; a választott nézet másik erőműre váltva megmarad. Választás nélkül a szűrés legnagyobb működő erőműve a példa. A rajzok fájljai csak odagörgetéskor és csak a szükséges típushoz töltődnek le.
+- **Hivatkozás:** `eromuvek.html?e=<azonosító>&nezet=semarajz|vezetett|3d|villamos` bármelyik erőmű bármelyik nézetére; a régi `#villamos` a villamos rajzzal nyílik.
+- **Ami nem egyedi:** a rajz típus szerinti, ez minden nézetnél ott áll. A nem VVER-440 típusú nyomottvizes erőműveknél a szöveg kimondja, hogy a rajz VVER-440 blokkot mutat. A gázüzemű (gázturbina), az olajos és az olajpalás erőmű rokon típus rajzát kapja, a különbség kiírva (`GFTech.drawingOf`).
+- **Új menürend:** Európa, Országok, **Magyarország** (Magyar erőművek, Magyar piac és határok, Magyar stabilitás), Erőművek, Piac és hálózat, Elemzések, Tudásbázis, Adatok.
+- **Piac és hálózat:** csak Európa. Az ártérképen és az áramlási térképen nincs magyar viszonyítás (`data-scope="eu"`).
+- **Magyar piac és határok (új, `magyar-piac.html`):** a határáramlások, az ártérkép a magyar ártól való eltéréssel, az árnaptár, az előretekintés, a magyar nap mozgásban és a több éves magyar ábrák. Tartalom nem maradt ki, a `39-piac-stabilitas-ellenorzolista.md` tételesen felsorolja.
+- **Magyar erőművek (új, `magyar-eromuvek.html`):** az Erőművek oldal magyar fejezete változatlanul. Az Erőművek oldal ezzel 6,8 képernyőről 3,8-ra rövidült, és 59 szkript helyett 22-t tölt.
+- **Régi hivatkozások:** az elköltözött szakaszok horgonyai (`#hatarok`, `#gfPriceCal`, `#eromuvek` stb.) és a régi modulcímek az új helyre visznek.
+- **Teszt:** `test_eromuvek_browser.py` (mind a 20 típus mind a négy nézetben, minden erőműhöz van négy rajz, közvetlen hivatkozás, telefon, angol, le nem tölthető rajz), `test_piac_browser.py` (külön európai és magyar rész), `test_oldalak.py` (az európai oldalakon nincs magyar szakasz).

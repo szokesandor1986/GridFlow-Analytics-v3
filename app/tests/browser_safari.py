@@ -13,7 +13,7 @@ import build_pages as bp                                                     # n
 
 FAIL, COUNT = [], [0]
 # az az elem, amelyik oldalanként a legkésőbb kerül ki: ha ez megvan, a lap végig felépült
-LAST = {"index.html": "#euScene canvas", "egynap.html": "main svg", "orszagok.html": "#orszaglapok[data-ready] svg", "magyarorszag.html": "#nowMap svg", "eromuvek.html": "main canvas",
+LAST = {"index.html": "#euScene canvas", "egynap.html": "main svg", "orszagok.html": "#orszaglapok[data-ready] svg", "magyarorszag.html": "#nowMap svg", "magyar-eromuvek.html": "#pvScene svg", "magyar-piac.html": "#nowMotion canvas", "eromuvek.html": "main canvas",
         "technologia.html": ".tr svg", "piac.html": "#pmMap svg", "stabilitas.html": "#forgotomeg #tourHost .tr", "elemzesek.html": "#eaHost svg", "tudasbazis.html": "main svg", "adatok.html": "#adattar svg"}
 
 # ahol a lap a betöltés után saját főcímet ír ki

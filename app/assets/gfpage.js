@@ -128,10 +128,10 @@
 
   // egy kiválasztott erőmű adatlapja a „Térkép és lista” fülön van
   function plantMap() { var b = document.getElementById("tHuMap"); if (b && b.getAttribute("aria-selected") !== "true") root.GFSpa.showTab(b); }
-  // Egy erőmű megnyitása: ha az erőműnézet itt van, helyben, különben az Erőművek oldalon.
+  // Egy erőmű megnyitása: ha a magyar erőműnézet itt van, helyben, különben a Magyar erőművek oldalon.
   P.openPlant = function (id) {
     var sec = document.getElementById("eromuvek");
-    if (!sec) { P.go("eromuvek.html?p=" + encodeURIComponent(id) + "#eromuvek"); return; }
+    if (!sec) { P.go("magyar-eromuvek.html?p=" + encodeURIComponent(id) + "#eromuvek"); return; }
     root.GFSpa.ensure("eromuvek"); plantMap(); root.GFPlants3.requestSelect(id);
     sec.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -198,10 +198,12 @@
       if (!J) $("#net").classList.add("net-nocn");
     });
   });
-  run("prHost", function (box) {
+  // az ártérkép: a Piac oldalon az európai kivitel (data-scope="eu"), a Magyar piac oldalon a magyar viszonyítással
+  function prices(box) {
     var spare = function () { if (root.GFNow) root.GFNow.mountPrices(box); else if (!box.querySelector("svg")) box.innerHTML = '<p class="nodata" role="alert">Az európai árak most nem érhetők el.</p>'; };
     root.GFMarket3.mount(box).then(function (ok) { if (!ok) spare(); }, spare);
-  });
+  }
+  run("prHost", prices); run("prHuHost", prices);
 
   // a magyar rendszer egy napja mozgásban és az olcsó órák: ugyanaz a két ábra, mint a Magyarország oldal fülein, itt fül nélkül
   run("dayHost", function (box) {

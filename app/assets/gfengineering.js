@@ -55,19 +55,22 @@
   /** Egy technológia villamos egyvonalas rajza; ha nincs, null. */
   function circuit(id) { const S = window.GFPlantScenes; return CIRCUIT[id] && window.GFPlant && S && S.electricFor ? S.electricFor(CIRCUIT[id][0]) : null; }
 
-  function mount(host) {
+  /** A nézetváltós rajz. A második paraméter nélkül a technológiák egymás után választhatók. Egy erőműhöz (Erőművek oldal):
+      one = { tech, set, name, note(nézet), view, onView(nézet), load(nézet) -> Promise, electric(doboz) }; ilyenkor nincs típusváltó, és a rajzok szkriptjei a megnyitott nézethez töltődnek. */
+  function mount(host, one) {
     if (!host || host.querySelector(".gf-engineering")) return;
+    if (!one || !one.tech) one = null;
     const section = document.createElement("section");
     section.className = "gf-engineering";
     host.append(section);
     // A technológiaoldalon (technologia.html) a típust a cím ?t= része adja, a típusgombok az oldal tetején vannak, és a váltásról az oldal is értesül.
     const known = (id) => types.some((t) => t[0] === id), outer = host.dataset.types ? document.querySelector(host.dataset.types) : null;
     const asked = outer && new URLSearchParams(location.search).get("t");
-    let selected = known(asked) ? asked : known(host.dataset.tech) ? host.dataset.tech : "ccgt", cleanup = null;
+    let selected = one ? one.tech : known(asked) ? asked : known(host.dataset.tech) ? host.dataset.tech : "ccgt", cleanup = null, gone = false, ready = {};
     const TOUR = { ccgt: "ccgt", ocgt: "ocgt", coal: "coal", wte: "wte", bio: "bio", chp: "chp", nuclear: "nuclear", reactors: "reactors", agr: "agr", hydro: "hydro", hydrores: "hydrores", tidal: "tidal", geo: "geo", phs: "phs", wind: "wind", offshore: "offshore", solar: "solar", csp: "csp", hvdc: "hvdc", sub: "substation", battery: "battery", caes: "caes", laes: "laes", fly: "fly", heat: "heat", flow: "flow", smr: "smr", ccs: "ccs", dual: "dual", inv: "inv", h2: "h2", syn: "syn", pst: "pst" };
     const hasScene = (id) => !!window.GFTour?.has?.(TOUR[id]);
     const tourStates = {};
-    let view = outer && new URLSearchParams(location.search).get("nezet") === "villamos" ? "elec" : ["schematic", "tour", "iso", "elec"].includes(host.dataset.view) ? host.dataset.view : "schematic";
+    let view = one ? one.view : outer && new URLSearchParams(location.search).get("nezet") === "villamos" ? "elec" : ["schematic", "tour", "iso", "elec"].includes(host.dataset.view) ? host.dataset.view : "schematic";
     const views = [
       ["schematic", "Sémarajz", "Schematic"],
       ["tour", "Végigvezetett sémarajz", "Guided schematic"],
@@ -94,7 +97,9 @@
     // a cím ?v= része a változatot is megadhatja (pl. ?t=reactors&v=bwr): a rajz és a végigvezetett animáció is azzal nyílik
     const version = outer && new URLSearchParams(location.search).get("v");
     if (version && CHOICE[selected]?.set[2].some((s) => s[0] === version)) { states[selected].set = version; tourStates[selected] = { variant: version }; }
+    if (one && one.set) { states[selected].set = one.set; tourStates[selected] = { variant: one.set }; }
     function render() {
+      if (gone) return;
       cleanup?.();cleanup=null;
       section.replaceChildren();
       const bar = document.createElement("div");
@@ -123,15 +128,15 @@
       if (outer) { // telefonon a gombsor oldalra görgethető: a kiválasztott gomb mindig középen látszik
         outer.replaceChildren(tg); const on = tg.querySelector('[aria-pressed="true"]');
         if (on && outer.scrollWidth > outer.clientWidth) { const a = on.getBoundingClientRect(), o = outer.getBoundingClientRect(); outer.scrollLeft += a.left + a.width / 2 - o.left - o.width / 2; }
-      } else bar.append(tg);
+      } else if (!one) bar.append(tg);
       const sw = document.createElement("span");
       sw.className = "gf-eng-view";
-      sw.hidden = !hasScene(selected);
+      sw.hidden = !one && !hasScene(selected);
       sw.setAttribute("role", "group");
       sw.setAttribute("aria-label", tr("Ábra nézete", "Diagram view"));
-      const shown = view === "elec" ? (circuit(selected) ? view : hasScene(selected) ? "schematic" : "iso") : hasScene(selected) ? view : "iso";   // ahol nincs villamos rajz, ott a sémarajz látszik
+      const shown = one ? view : view === "elec" ? (circuit(selected) ? view : hasScene(selected) ? "schematic" : "iso") : hasScene(selected) ? view : "iso";   // ahol nincs villamos rajz, ott a sémarajz látszik
       for (const [id, hu, en] of views) {
-        if (id === "elec" ? !circuit(selected) : id !== "iso" && !hasScene(selected)) continue;
+        if (one) { /* egy erőműnél mind a négy nézet megvan */ } else if (id === "elec" ? !circuit(selected) : id !== "iso" && !hasScene(selected)) continue;
         const b = document.createElement("button");
         b.type = "button";
         b.className = "ex-chip";
@@ -143,7 +148,15 @@
       }
       bar.append(sw);
       section.append(bar);
-      const type = types.find((t) => t[0] === selected);
+      const type = one ? [selected, one.name[0], one.name[1], types.find((t) => t[0] === selected)[3]] : types.find((t) => t[0] === selected);
+      if (one) {
+        const say = one.note(shown), p = document.createElement("p"); if (say) { p.className = "hint gf-eng-note"; p.textContent = say; section.append(p); }
+        if (!ready[shown]) {
+          const w = document.createElement("p"); w.className = "hint gf-eng-wait"; w.setAttribute("role", "status"); w.textContent = tr("A rajz betöltése…", "Loading the drawing…"); section.append(w);
+          one.load(shown).then(() => { ready[shown] = true; if (view === shown) refresh(); }, () => { if (!gone && view === shown) { w.className = "nodata"; w.textContent = tr("A rajz most nem tölthető be.", "The drawing cannot be loaded right now."); } });
+          return;
+        }
+      }
       const spatial = document.createElement("div");
       if (shown === "schematic") {
         section.append(spatial);
@@ -153,6 +166,7 @@
       if (shown === "elec") {
         // Villamos egyvonalas rajz: ugyanaz, amelyik az Erőművek oldalon az ilyen típusú erőműveknél látszik (gfplant-el.js)
         section.append(spatial);
+        if (one) return one.electric(spatial);
         const C = CIRCUIT[selected], spec = Object.assign({}, circuit(selected), { live: () => "<span>" + tr("<b>Típus szerinti, elvi rajz.</b> Az azonos típusú erőművek rajza egyforma, mert a tényleges villamos kapcsolásukat nem ismerjük. ", "<b>Conceptual drawing by type.</b> Plants of the same type share one drawing, because their actual electrical layout is not known to us. ") +
           (C[1] ? tr(C[1], C[2]) + " " : "") + tr("A mozgás a villamos energia útját mutatja, nem mérés.", "The motion shows the path of electricity; it is not a measurement.") + "</span>" });
         spec.live.localized = true; window.GFPlant.mount(spatial, spec, { plantName: tr(type[1], type[2]), compact: true });
@@ -169,7 +183,7 @@
       const state=states[selected];
       const h = document.createElement("h3");
       h.textContent = tr(type[1], type[2]);
-      if (selected !== "ccgt") section.append(h);
+      if (selected !== "ccgt" && !one) section.append(h);   // egy erőműnél a név már a rajz fölött áll
       section.append(spatial);
       const options={defaultId:state.part,onSelect:id=>{state.part=id;},animate:state.animate,onAnimationChange:on=>{state.animate=on;}};
       if (selected === "ccgt") {
@@ -219,21 +233,25 @@
     // nézetváltás; a technológiaoldal címében a villamos rajz megmarad (?nezet=villamos), így hivatkozni is lehet rá
     function look(id) {
       view = id;
+      if (one) one.onView(id);
       if (outer) { const u = new URL(location.href); if (id === "elec") u.searchParams.set("nezet", "villamos"); else u.searchParams.delete("nezet"); history.replaceState(history.state, "", u); }
       render();
     }
     host.gfView = look;
+    // újrarajzolás úgy, hogy a nézetgombon álló fókusz megmaradjon
+    function refresh() { const at = section.contains(document.activeElement) && document.activeElement.dataset.view; render(); if (at) section.querySelector('button[data-view="' + at + '"]')?.focus({ preventScroll: true }); }
     function onLanguage() {
-      if (!section.isConnected) { cleanup?.();return document.removeEventListener("gf-language", onLanguage); }
+      if (gone || !section.isConnected) { cleanup?.();return document.removeEventListener("gf-language", onLanguage); }
       render();
 
     }
     document.addEventListener("gf-language", onLanguage);
     render();
+    return { look, destroy() { gone = true; cleanup?.(); cleanup = null; document.removeEventListener("gf-language", onLanguage); section.remove(); } };
   }
   window.GFEngineering = { mount, circuit };
   // Az Erőművek fejezetben a data-gf-engineering jelölésű elembe magától beépül (adatbetöltéstől függetlenül, a rajzok elviek).
-  function auto() { document.querySelectorAll("[data-gf-engineering]").forEach(mount); }
+  function auto() { document.querySelectorAll("[data-gf-engineering]").forEach((h) => mount(h)); }
   if (typeof document !== "undefined" && typeof document.querySelectorAll === "function") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auto); else auto();
   }

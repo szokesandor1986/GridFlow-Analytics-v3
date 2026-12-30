@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("piac.html"+location.search+"#hatarok");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("magyar-piac.html"+location.search+"#hatarok");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Határkeresztező villamosenergia-áramlás – Magyarország</title>
@@ -77,7 +77,7 @@ td.nm small{color:var(--muted);font-weight:500;margin-left:4px}
 </style>
 </head>
 <body data-section="adatok" data-page="hatarok.html">
-<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Európa</a><a href="orszagok.html">Országok</a><a href="magyarorszag.html">Magyarország</a><a href="eromuvek.html">Erőművek</a><a href="piac.html">Piac és hálózat</a><a href="stabilitas.html">Stabilitás</a><a href="elemzesek.html">Elemzések</a><a href="tudasbazis.html">Tudásbázis</a><a href="adatok.html">Adatok</a></nav></noscript>
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Európa</a><a href="orszagok.html">Országok</a><a href="magyarorszag.html">Magyarország</a><a href="magyar-eromuvek.html">Magyar erőművek</a><a href="magyar-piac.html">Magyar piac és határok</a><a href="stabilitas.html">Magyar stabilitás</a><a href="eromuvek.html">Erőművek</a><a href="piac.html">Piac és hálózat</a><a href="elemzesek.html">Elemzések</a><a href="tudasbazis.html">Tudásbázis</a><a href="adatok.html">Adatok</a></nav></noscript>
 <main>
   <div id="banners"></div>
   <header>
@@ -486,7 +486,7 @@ function huFlowMap(host, G, rows, o){
   if (cw >= 600 && host.parentNode){ const o0 = host.parentNode.querySelector(".mhint"); if (o0) o0.remove(); }
   if (cw < 600 && host.parentNode && !host.parentNode.querySelector(".mhint")){ const h = document.createElement("p"); h.className = "note mhint"; h.textContent = "↔ A térkép szélesebb a kijelzőnél: húzd oldalra a teljes képhez."; host.parentNode.insertBefore(h, host.nextSibling); }
   const bp = G.cities.Budapest; el("circle", {cx:bp[0], cy:bp[1], r:3 * k, fill:ink}, svg);
-  const bt = el("text", {x:bp[0] + 6 * k, y:bp[1] + 4 * k, "font-size":fs * .9, fill:ink2, stroke:surf, "stroke-width":3 * k, "paint-order":"stroke", "pointer-events":"none"}, svg); bt.textContent = "Budapest";
+  const bt = el("text", {x:bp[0] + 6 * k, y:bp[1] + 4 * k, "font-size":fs, fill:ink2, stroke:surf, "stroke-width":3 * k, "paint-order":"stroke", "pointer-events":"none"}, svg); bt.textContent = "Budapest";
 }
 
 // ---------- Magyarország sematikus vázlata nyilakkal (tartalék, ha a hu-geo.json nem érhető el)

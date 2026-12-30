@@ -23,7 +23,7 @@
 .wx-seg button{font:500 14px/1 var(--sans);color:var(--ink2);background:none;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
 .wx-seg button:hover{color:var(--ink)}
 .wx-seg button[aria-pressed="true"]{background:var(--ink);color:var(--page);font-weight:600}
-.wx-chk{display:inline-flex;align-items:center;gap:7px;font:400 14px/1.2 var(--sans);color:var(--ink2);cursor:pointer}
+.wx-chk[hidden]{display:none!important}.wx-chk{display:inline-flex;align-items:center;gap:7px;font:400 14px/1.2 var(--sans);color:var(--ink2);cursor:pointer}
 .wx-chk input{accent-color:var(--link)}
 .wx-mapbox{position:relative}
 .wx-legend{position:absolute;left:10px;bottom:10px;z-index:4;background:color-mix(in srgb,var(--surface) 90%,transparent);border:1px solid var(--panel-line);border-radius:8px;padding:7px 10px 6px;font:400 12px/1.2 var(--sans);color:var(--ink2);min-width:150px;pointer-events:none}

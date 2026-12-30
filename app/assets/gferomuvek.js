@@ -17,6 +17,7 @@
   // a rajzok szkriptjei csak akkor töltődnek, amikor kellenek
   const wait = {};
   function script(f) {
+    if (f === "gftour.js" && root.GFTour) return Promise.resolve();
     return (wait[f] = wait[f] || new Promise((res, rej) => {
       const s = document.createElement("script"); s.src = root.GF.at("assets/" + f); s.async = false; s.onload = res; s.onerror = () => { delete wait[f]; rej(new Error(f)); }; document.head.append(s);
     }));
@@ -63,7 +64,7 @@
         '<label><span class="vh">' + t("Legkisebb teljesítmény", "Minimum capacity") + '</span><select id="emM">' + [[0, t("Bármekkora", "Any size")], [300, "≥ 300 MW"], [1000, "≥ 1 GW"], [2000, "≥ 2 GW"]].map((x) => '<option value="' + x[0] + '">' + x[1] + "</option>").join("") + "</select></label>";
       $("emQ").value = f.q; $("emC").value = f.c; $("emM").value = f.min;
     }
-    function apply(fly) { const v = vis(); chips(); map.show(v); if (sel && v.indexOf(sel) < 0) { sel = null; map.select(null); electric(); } panel(); under(); if (fly) frame(700); }
+    function apply(fly) { const v = vis(); chips(); map.show(v); if (sel && v.indexOf(sel) < 0) { sel = null; map.select(null); } drawings(); panel(); under(); if (fly) frame(700); }
     function frame(ms) { map.highlight(f.c ? zones(f.c) : []); return f.c ? map.fit(country(f.c, map.ratio()), ms) : map.home(ms); }
 
     // ---- oldalsáv: lista, egy erőmű adatai, vagy a kameraút állomása
@@ -73,7 +74,7 @@
       if (sel) return void (side.innerHTML = detail(sel));
       const all = [f.g && !f.t ? two(T.GROUPS.find((g) => g[0] === f.g)[1]) : "", f.c ? land(f.c) : ""].filter(Boolean).join(", ");
       side.innerHTML = '<p class="em-n"><b>' + N(v.length) + "</b> " + t("erőmű", v.length === 1 ? "plant" : "plants") + ", <b>" + power(T.sum(v)) + "</b>" + (all ? '<span class="vh"> – ' + esc(all) + "</span>" : "") + "</p>" +
-        (v.length ? '<p class="hint em-el">' + t("Válassz egy erőművet: a <b>villamos rajza</b> a térkép alatt jelenik meg.", "Choose a plant: its <b>electrical diagram</b> appears below the map.") + "</p>" : "") +
+        (v.length ? '<p class="hint em-el">' + t("Válassz egy erőművet: a <b>rajzai</b> a térkép alatt jelennek meg.", "Choose a plant: its <b>drawings</b> appear below the map.") + "</p>" : "") +
         (v.length ? '<ol class="em-list">' + v.slice(0, 9).map((p) => row(p, two(p.type) + ", " + land(p.c))).join("") + "</ol>" + (v.length > 9 ? '<p class="hint">' + t("A kilenc legnagyobb. A többi a térképen és a szűrővel érhető el.", "The nine largest. The rest are on the map and through the filter.") + "</p>" : "") : '<p class="hint">' + t("Nincs ilyen erőmű a listában. Próbálj kevesebb szűrőt.", "No such plant in the list. Try fewer filters.") + "</p>") + tourButton(target());
     }
     // a kameraút célja: a kijelölt erőmű, különben a szűrés legnagyobb rajzolt technológiájú tagja; szűrés nélkül Paks
@@ -85,32 +86,53 @@
       const rows = [[t("Beépített teljesítmény", "Installed capacity"), N(p.mw, p.mw < 10 ? 1 : 0) + " MW"], [t("Első üzembe helyezés", "First commissioned"), p.y || t("nem ismert", "not known")], p.units ? [t("Egységek száma", "Number of units"), N(p.units)] : null, kind ? [t("Reaktorok", "Reactors"), two(kind[2])] : null, p.w ? [t("Közös erőmű", "Shared with"), land(p.w)] : null, p.s ? [t("Állapot", "Status"), two(STATE[p.s])] : null, r && same.length > 1 ? [t("Nagyság szerint az országban, típusán belül", "By size within its type in the country"), t(r + ". (" + same.length + " közül)", "no. " + r + " of " + same.length)] : null].filter(Boolean);
       return '<button type="button" class="em-back">' + t("‹ Vissza a listához", "‹ Back to the list") + '</button><h3 tabindex="-1">' + esc(nameOf(p)) + '</h3><p class="em-ty"><i class="em-d ' + p.k + (p.s ? " o" : "") + '" aria-hidden="true"></i>' + esc(two(p.type) + ", " + land(p.c)) + "</p><dl>" + rows.map((x) => "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>").join("") + "</dl>" + tourButton(target()) +
         (tech ? '<p class="em-ln"><a href="' + carry(techLink(p)) + '">' + t("Hogyan működik? ", "How does it work? ") + esc(kind ? cap(two(kind[1])) : two(tech.t)) + " →</a></p>" : brief ? '<p class="em-ln"><a href="#adatlap-' + brief.id + '">' + t("Rövid adatlap: ", "Short data sheet: ") + esc(two(brief.t)) + " ↓</a></p>" : "") +
-        (circuit(p) ? '<p class="em-ln"><a class="em-toel" href="#emElec">' + t("Villamos rajz ↓", "Electrical diagram ↓") + "</a></p>" : "") +
-        (p.c === "HU" ? '<p class="em-ln"><a href="#eromuvek" data-plant="' + esc(p.id) + '">' + t("Mennyit termel most? ↓", "How much is it generating now? ↓") + "</a></p>" : "");
+        (T.drawingOf(p) ? '<p class="em-ln"><a class="em-toel" href="#emElec">' + t("Rajzok: sémarajz, 3D, villamos ↓", "Drawings: schematic, 3D, electrical ↓") + "</a></p>" : "") +
+        (p.c === "HU" ? '<p class="em-ln"><a href="' + carry("magyar-eromuvek.html?p=" + encodeURIComponent(p.id) + "#eromuvek") + '">' + t("Mennyit termel most? →", "How much is it generating now? →") + "</a></p>" : "");
     }
-    // ---- a kijelölt erőmű villamos egyvonalas rajza a térkép alatt: ismert kapcsolás híján a típus szerinti (gfplant-el.js)
-    let elec = null;
+    // ---- a kijelölt erőmű rajzai a térkép alatt, négy nézetben (gfengineering.js); kijelölés nélkül a szűrés legnagyobb működő erőműve a példa
+    const VIEW = { semarajz: "schematic", vezetett: "tour", "3d": "iso", villamos: "elec" }, viewName = (v) => Object.keys(VIEW).find((k) => VIEW[k] === v);
+    let shown = null, view = VIEW[q0.get("nezet")] || "schematic", near = false;
     const circuit = (p) => (p && root.GFPlantScenes && root.GFPlantScenes.electricFor ? root.GFPlantScenes.electricFor(p.t, p.n, p.id) : null);
-    // típusválasztó a villamos rajzokhoz: a típus legnagyobb működő erőműve nyílik ki (ha nincs ilyen, a legnagyobb)
+    const example = () => { const v = vis(); return v.find((p) => !p.s && T.drawingOf(p)) || v.find((p) => T.drawingOf(p)) || null; };
+    // típusválasztó a rajzokhoz: a típus legnagyobb működő erőműve nyílik ki (ha nincs ilyen, a legnagyobb)
     const biggest = (ty) => { const v = L.filter((p) => p.t === ty).sort((a, b) => b.mw - a.mw); return v.find((p) => !p.s) || v[0] || null; };
     const SHORT = { nuclear: ["Atom", "Nuclear"], lignite: ["Lignit", "Lignite"], hard_coal: ["Kőszén", "Hard coal"], oil_shale: ["Olajpala", "Oil shale"], ccgt: ["Kombinált ciklus", "Combined cycle"], gas: ["Gázturbina", "Gas turbine"], oil: ["Olaj", "Oil"], hydro_ror: ["Folyami víz", "Run-of-river"], hydro_res: ["Tározós víz", "Reservoir hydro"], phs: ["Szivattyús tározó", "Pumped storage"],
       tidal: ["Árapály", "Tidal"], wind_on: ["Szél", "Onshore wind"], wind_off: ["Tengeri szél", "Offshore wind"], solar: ["Napelem", "Solar PV"], csp: ["Naphő", "Solar thermal"], bio: ["Biomassza", "Biomass"], waste: ["Hulladék", "Waste"], geo: ["Geotermikus", "Geothermal"], battery: ["Akkumulátor", "Battery"], caes: ["Sűrített levegő", "Compressed air"] };
     function circuits() {
-      const box = $("emElT"), KEYS = Object.keys((root.GFPlantScenes || {}).EL_TYPES || {}); box.setAttribute("aria-label", t("Erőműtípus a villamos rajzhoz", "Power plant type for the electrical diagram"));
-      box.innerHTML = L ? KEYS.map((k) => [k, biggest(k)]).filter((x) => x[1]).map((x) => '<button type="button" class="ex-chip" data-el="' + x[0] + '" aria-pressed="' + (!!sel && sel.t === x[0]) + '">' + esc(two(SHORT[x[0]] || x[1].type)) + "</button>").join("") : "";
+      const box = $("emElT"), KEYS = Object.keys((root.GFPlantScenes || {}).EL_TYPES || {}); box.setAttribute("aria-label", t("Erőműtípus a rajzhoz", "Power plant type for the drawings"));
+      box.innerHTML = L ? KEYS.map((k) => [k, biggest(k)]).filter((x) => x[1]).map((x) => '<button type="button" class="ex-chip" data-el="' + x[0] + '" aria-pressed="' + (!!shown && shown.p.t === x[0]) + '">' + esc(two(SHORT[x[0]] || x[1].type)) + "</button>").join("") : "";
     }
-    function openCircuit(ty) { const p = biggest(ty); if (!p) return; f.t = null; f.g = null; f.c = ""; f.min = 0; f.q = ""; form(); apply(); select(p, true); }
-    // az oldal „Villamos rajzok” gombja és a kívülről jövő hivatkozás: ha még nincs kijelölt erőmű, egy nagy atomerőmű rajza nyílik ki
-    function toCircuit() { if (root.location.hash !== "#villamos" || !L) return; if (!sel) openCircuit("nuclear"); $("villamos").scrollIntoView({ behavior: "instant", block: "start" }); }
-    function electric() {
-      circuits();
-      const box = $("emElec"), key = sel ? sel.id : ""; if (elec && elec.key === key) return;
-      const base = circuit(sel); elec = { key }; box.innerHTML = ""; box.hidden = !base; if (!base) return;
-      const p = sel, off = p.s === "offline", spec = Object.assign({}, base, { live: () => "<span>" + (p.id === "kelenfold" ? t("<b>Elvi rajz.</b> A Kelenföldi Erőmű felépítését követi, de nem a pontos kapcsolási rajza. ", "<b>Conceptual drawing.</b> It follows the structure of the Kelenföld plant, but is not its exact circuit diagram. ") : t("<b>Típus szerinti, elvi rajz.</b> Az erőmű tényleges villamos kapcsolását nem ismerjük, ezért az azonos típusú erőművek rajza egyforma. ", "<b>Conceptual drawing by type.</b> The actual electrical layout of the plant is not known to us, so plants of the same type share one drawing. ")) +
+    function openCircuit(ty) { const p = biggest(ty); if (!p) return; near = true; f.t = null; f.g = null; f.c = ""; f.min = 0; f.q = ""; form(); apply(); select(p, true); }
+    // az oldal „Villamos rajzok” gombja és a kívülről jövő hivatkozás (#villamos) a villamos nézetet nyitja
+    function toCircuit() { if (root.location.hash !== "#villamos" || !L) return; near = true; look("elec"); $("villamos").scrollIntoView({ behavior: "instant", block: "start" }); }
+    function look(v) { if (shown && shown.inst) { if (view !== v) shown.inst.look(v); } else { view = v; drawings(); } }
+    // a cím a kijelölt erőművet és a nézetet is őrzi, így minden erőmű rajzára lehet hivatkozni
+    function address() { const u = new URL(root.location.href), set = (k, v) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)); set("e", sel && sel.id); set("nezet", view === "schematic" ? "" : viewName(view)); if (u.href !== root.location.href) root.history.replaceState(root.history.state, "", u); }
+    const OFF = () => t("Az erőmű tartósan nem termel, ezért a villamos rajza áll.", "The plant has not been generating for a long time, so its electrical diagram stands still.");
+    function electric(box, p) {
+      const off = p.s === "offline", spec = Object.assign({}, circuit(p), { live: () => "<span>" + (p.id === "kelenfold" ? t("<b>Elvi rajz.</b> A Kelenföldi Erőmű felépítését követi, de nem a pontos kapcsolási rajza. ", "<b>Conceptual drawing.</b> It follows the structure of the Kelenföld plant, but is not its exact circuit diagram. ") : t("<b>Típus szerinti, elvi rajz.</b> Az erőmű tényleges villamos kapcsolását nem ismerjük, ezért az azonos típusú erőművek rajza egyforma. ", "<b>Conceptual drawing by type.</b> The actual electrical layout of the plant is not known to us, so plants of the same type share one drawing. ")) +
         (off ? t("Az erőmű tartósan nem termel, ezért a rajz áll.", "The plant has not been generating for a long time, so the drawing stands still.") : t("A mozgás a villamos energia útját mutatja, nem mérés.", "The motion shows the path of electricity; it is not a measurement.")) + "</span>" });
-      spec.live.localized = true; elec.inst = root.GFPlant.mount(box, spec, { plantName: nameOf(p), compact: true }); if (off) elec.inst.motion(false, "Áll: az erőmű tartósan nem termel");
+      spec.live.localized = true; const inst = root.GFPlant.mount(box, spec, { plantName: nameOf(p), compact: true }); if (off) inst.motion(false, "Áll: az erőmű tartósan nem termel");
     }
-    function select(p, fly) { if (tour) stop(); sel = p || null; map.select(sel); panel(); electric(); if (p && fly) map.fit([p.at[0] - 90, p.at[1] - 70, 180, 140], 900); }
+    const facts = (p) => [two(p.type), land(p.c), N(p.mw, p.mw < 10 ? 1 : 0) + "\u00a0MW", p.units ? t(N(p.units) + " egység", N(p.units) + (p.units === 1 ? " unit" : " units")) : "", p.y ? t("az első üzembe helyezés éve ", "first commissioned in ") + p.y : "", p.s ? two(STATE[p.s]) : ""].filter(Boolean).join(" · ");
+    function head() {
+      const p = shown.p; $("emPlH").innerHTML = "<h3>" + (sel ? "" : '<span class="ex">' + t("Példa: ", "Example: ") + "</span>") + esc(nameOf(p)) + "</h3><p>" + esc(facts(p)) + "</p>";
+    }
+    function drawings() {
+      if (!L) return;
+      const p = sel || example(), box = $("emElec"), was = shown && shown.p; address();
+      if (!p || !near) { if (shown) { shown.inst.destroy(); shown = null; } box.hidden = !p; if (!p) $("emPlH").innerHTML = ""; circuits(); return; }
+      box.hidden = false; if (was === p) { head(); circuits(); return; }
+      if (shown) shown.inst.destroy();
+      const D = T.drawingOf(p); shown = { p }; head(); circuits();
+      script("gfengineering.js").then(() => {
+        if (!shown || shown.p !== p || shown.inst) return;
+        shown.inst = root.GFEngineering.mount($("emDraw"), { tech: D.tech.id, set: D.set, name: [p.n, p.n.replace(/^Névtelen \S+/, "Unnamed plant")], view, electric: (b) => electric(b, p), onView: (v) => { view = v; address(); },
+          note: (v) => (v === "elec" ? "" : [D.note ? two(D.note) : t("Típus szerinti, elvi rajz: az erőmű saját tervrajzát nem ismerjük, ezért az ilyen típusú erőművek felépítését mutatja.", "Conceptual drawing by type: the plant's own plans are not known to us, so it shows how plants of this type are built."), p.s === "offline" ? OFF() : ""].filter(Boolean).join(" ")),
+          load: (v) => (v === "elec" ? Promise.resolve() : v === "iso" ? drawing(D.tech) : script("gftour.js").then(() => (root.GFTour.has(D.tech.id) ? null : script("gftour-" + D.tech.id + ".js")))) });
+      }, () => { if (shown && shown.p === p) { shown = null; $("emDraw").innerHTML = '<p class="nodata">' + t("A rajz most nem tölthető be.", "The drawing cannot be loaded right now.") + "</p>"; } });
+    }
+    function select(p, fly) { if (tour) stop(); sel = p || null; map.select(sel); panel(); drawings(); if (p && fly) map.fit([p.at[0] - 90, p.at[1] - 70, 180, 140], 900); }
     function under() {
       const src = L ? L.eu.retrieved : "", lost = L ? L.eu.plants.filter((p) => p.lat == null).length : 0;
       $("emUnder").innerHTML = "<p>" + t("Névleges, tájékoztató adat, nem mérés. A pont területe a teljesítménnyel arányos. Forrás: powerplantmatching (CC BY 4.0), " + src + ", 100 MW-tól; Magyarországról a kisebb erőművek is, © OpenStreetMap-közreműködők.", "Nameplate data for orientation, not measurements. The area of a dot is proportional to capacity. Source: powerplantmatching (CC BY 4.0), " + src + ", from 100 MW; for Hungary smaller plants too, © OpenStreetMap contributors.") + (lost ? t(" " + lost + " további erőmű helyét nem ismerjük, ezek nincsenek a térképen.", " The location of " + lost + " more plants is not known, so they are not on the map.") : "") + "</p>";
@@ -127,7 +149,7 @@
       return [kind ? cap(two(kind[1])) : two(tech.t), (part ? t("Kiemelve: ", "Highlighted: ") + (en() ? part[2] : part[1]) + ". " : "") + t("Szemléltető példagép, nem a kiválasztott erőmű rajza.", "An illustrative example machine, not a drawing of the chosen plant.")];
     }
     function start(p) {
-      sel = p; electric(); map.show(T.kin(L, p)); map.select(p); $("emForm").hidden = true; tour = { p, i: -1, run: !still(), id: Symbol("tour") }; $("emStage").classList.add("tour"); drawing(T.ofPlant(p)).catch(() => {}); step(0);
+      sel = p; drawings(); map.show(T.kin(L, p)); map.select(p); $("emForm").hidden = true; tour = { p, i: -1, run: !still(), id: Symbol("tour") }; $("emStage").classList.add("tour"); drawing(T.ofPlant(p)).catch(() => {}); step(0);
       const at = $("emStage").getBoundingClientRect(); if (at.top < 60 || at.bottom > root.innerHeight) $("emStage").scrollIntoView({ behavior: still() ? "instant" : "smooth", block: "start" });
       const h = side.querySelector("h3"); if (h) h.focus({ preventScroll: true });
     }
@@ -186,11 +208,10 @@
     $("emForm").addEventListener("change", (e) => { if (e.target.id === "emC") { f.c = e.target.value; apply(true); } if (e.target.id === "emM") { f.min = +e.target.value; apply(); } });
     $("emForm").addEventListener("submit", (e) => { e.preventDefault(); const v = vis(); if (f.q && v.length) { select(v[0], true); const h = side.querySelector("h3"); if (h) h.focus({ preventScroll: true }); } });
     side.addEventListener("click", (e) => {
-      const s = e.target.closest("[data-s]"), p = e.target.closest("[data-id]"), go = e.target.closest("[data-tour]"), hu = e.target.closest("[data-plant]");
+      const s = e.target.closest("[data-s]"), p = e.target.closest("[data-id]"), go = e.target.closest("[data-tour]");
       if (s && tour) { const k = s.getAttribute("data-s"); if (k === "stop") { stop(); const h = side.querySelector("h3"); if (h) h.focus({ preventScroll: true }); return; } if (k === "run") { tour.run = !tour.run; if (tour.run) { if (tour.i === STEPS - 1) step(0); else if (tour.ready) step(tour.i + 1); else board(); } else { root.clearTimeout(tour.timer); board(); } return; } tour.run = false; return step(k === "prev" ? tour.i - 1 : k === "next" ? tour.i + 1 : +k); }
       if (p) { select(byId(p.getAttribute("data-id")), true); side.querySelector("h3").focus({ preventScroll: true }); return; }
       if (go) return start(byId(go.getAttribute("data-tour")));
-      if (hu && root.GFPage && root.GFPage.openPlant) return root.GFPage.openPlant(hu.getAttribute("data-plant"));   // az adatlap a „Térkép és lista” fülön nyílik
       if (e.target.closest(".em-back")) { select(null); frame(700); }
     });
     doc.addEventListener("keydown", (e) => { if (e.key === "Escape" && tour) stop(); });
@@ -198,14 +219,14 @@
     root.addEventListener("hashchange", toSheet); root.addEventListener("hashchange", toCircuit);
     $("emElT").addEventListener("click", (e) => { const b = e.target.closest("[data-el]"); if (b) keep($("emElT"), "data-el", b.getAttribute("data-el"), () => openCircuit(b.getAttribute("data-el"))); });
     side.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#adatlap-"]'); if (a && a.hash === root.location.hash) toSheet(); });
-    $("emRest").addEventListener("click", (e) => { const b = e.target.closest("[data-type]"); if (!b) return; f.t = b.getAttribute("data-type"); f.g = T.groupOf(f.t)[0]; sel = null; map.select(null); electric(); apply(); $("eromuterkep").scrollIntoView({ behavior: still() ? "instant" : "smooth", block: "start" }); });
+    $("emRest").addEventListener("click", (e) => { const b = e.target.closest("[data-type]"); if (!b) return; f.t = b.getAttribute("data-type"); f.g = T.groupOf(f.t)[0]; sel = null; map.select(null); apply(); $("eromuterkep").scrollIntoView({ behavior: still() ? "instant" : "smooth", block: "start" }); });
     const words = () => { const box = $("emZoom"); box.innerHTML = zoomBar(); map.label(t("Európa erőművei a térképen. A nyilakkal mozgatható, a + és a − billentyűvel nagyítható. Ugyanezek az erőművek a térkép melletti listában is szerepelnek.", "Power plants of Europe on the map. Move with the arrow keys, zoom with + and −. The same plants are listed next to the map.")); };
     words(); wireZoom($("emZoom"), map); chips(); form(); shelves();
-    doc.addEventListener("gf-language", () => { words(); chips(); form(); under(); if (tour) board(); else panel(); shelves(); catalogue(); if (elec) elec.key = null; electric(); });
+    doc.addEventListener("gf-language", () => { words(); chips(); form(); under(); if (tour) board(); else panel(); shelves(); catalogue(); if (shown) head(); circuits(); });
 
     plants().then((a) => {
-      L = a; map.set(L); form(); apply(); catalogue(); toSheet(); const e0 = byId(q0.get("e")); if (e0) select(e0, true); else circuits(); toCircuit(); $("emHost").setAttribute("data-ready", "1");
-      if (root.IntersectionObserver) { const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); pictures(); } }, { rootMargin: "300px" }); io.observe($("emCat")); } else pictures();
+      L = a; map.set(L); form(); apply(); catalogue(); toSheet(); const e0 = byId(q0.get("e")); if (e0) select(e0, true); else drawings(); toCircuit(); $("emHost").setAttribute("data-ready", "1");
+      if (root.IntersectionObserver) { const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); pictures(); } }, { rootMargin: "300px" }); io.observe($("emCat")); const id = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { id.disconnect(); near = true; drawings(); } }, { rootMargin: "200px" }); id.observe($("emElec")); } else { pictures(); near = true; drawings(); }
     }, () => { side.innerHTML = '<p class="nodata" role="alert">' + t("Az erőműlista most nem érhető el.", "The list of power plants is not available right now.") + "</p>"; $("emCat").innerHTML = ""; });
     api.map = map; api.tour = () => tour && { step: tour.i, ready: tour.ready, run: tour.run };
   }

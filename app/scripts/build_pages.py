@@ -43,20 +43,36 @@ PAGES = [
          title=("Országok – honnan jön a villamos energia | EuroPhase", "Countries – where electricity comes from | EuroPhase"),
          desc=("Európai országok villamosenergia-rendszere egyenként és egymás mellett: termelés, fogyasztás, import, ár, CO₂-intenzitás és a legnagyobb erőművek.",
                "European electricity systems one by one and side by side: generation, demand, imports, price, CO₂ intensity and the largest power plants."),
-         image="orszagok", own_h1=True, css=["gfeuropa.css", "gforszag.css"]),
-    dict(file="magyarorszag.html", parent="orszagok.html", menu=("Magyarország", "Hungary"), h1=("Mi történik itthon, részletesen?", "What is happening in Hungary, in detail?"),
+         image="orszagok", own_h1=True, css=["gfeuropa.css", "gforszag.css"],
+         # a legördülő országlista első sora; a lista többi részét a gf.js (countryMenu) írja be az adatok állapotával
+         list=dict(href="orszagok.html#orszagtabla", t="Országok egymás mellett", en="Countries side by side")),
+    dict(file="magyarorszag.html", menu=("Magyarország", "Hungary"), h1=("Mi történik itthon, részletesen?", "What is happening in Hungary, in detail?"),
          title=("Magyarország – a villamosenergia-rendszer most | EuroPhase", "Hungary – the electricity system now | EuroPhase"),
          desc=("A magyar villamosenergia-rendszer most: termelés, fogyasztás, határáramlás, frekvencia, hálózat, kiesések, időjárás és földgáz.",
                "The Hungarian electricity system now: generation, demand, cross-border flows, frequency, grid, outages, weather and natural gas."),
          image="magyarorszag", own_h1=True, strip=True,
          nav=[("most", "Most", "Now"), ("halozat", "Hálózat", "Grid"), ("idojaras", "Időjárás", "Weather"), ("gaz", "Földgáz", "Natural gas")]),
+    dict(file="magyar-eromuvek.html", parent="magyarorszag.html", menu=("Magyar erőművek", "Hungarian power plants"), h1=("Mi termel itthon most?", "What is generating in Hungary now?"),
+         title=("Magyar erőművek – mi termel most, egységenként | EuroPhase", "Hungarian power plants – what is generating now, unit by unit | EuroPhase"),
+         desc=("Magyarország minden erőműve térképen és listában: a mostani termelés egységenként és típusonként, beépített teljesítmény, működési és villamos rajz.",
+               "Every power plant in Hungary on a map and in a list: current generation by unit and type, installed capacity, operating and electrical diagrams."),
+         image="eromuvek", nav=[("eromuvek", "Erőművek", "Power plants"), ("pvRun", "Működés", "Operation"), ("pvElec", "Villamos rajz", "Electrical diagram")]),
+    dict(file="magyar-piac.html", parent="magyarorszag.html", menu=("Magyar piac és határok", "Hungarian market and borders"), h1=("Mennyibe kerül itthon, és honnan jön?", "What does it cost in Hungary, and where does it come from?"),
+         title=("Magyar piac és határok – ár, import, tartalékok | EuroPhase", "Hungarian market and borders – price, imports, reserves | EuroPhase"),
+         desc=("A magyar villamosenergia-ár és a szomszédos árak, a határáramlások országonként, a lekötött tartalékok, és a termelés, a fogyasztás és az import 2019 óta.",
+               "The Hungarian electricity price and the prices next door, flows at every border, contracted reserves, and generation, demand and imports since 2019."),
+         image="piac", nav=[("magyar-piac", "Piac és határok", "Market and borders"), ("magyar-nap", "Egy nap mozgásban", "One day in motion"), ("magyar-evek", "Évek óta", "Over the years")]),
+    dict(file="stabilitas.html", parent="magyarorszag.html", menu=("Magyar stabilitás", "Hungarian grid stability"), h1=("Mennyire rugalmas a magyar rendszer?", "How flexible is the Hungarian system?"),
+         title=("Stabilitás – forgó tömeg, frekvencia, kiegyenlítés | EuroPhase", "Stability – rotating mass, frequency, balancing | EuroPhase"),
+         desc=("Mennyi energiát tárolnak a forgó gépek, hogyan változik a frekvencia egy kiesés után, és mennyibe kerül a kiegyenlítő energia. Becslések, közölt feltevésekkel.",
+               "How much energy rotating machines store, how the frequency changes after an outage, and what balancing energy costs. Estimates with stated assumptions."),
+         image="stabilitas", nav=[("forgotomeg", "Forgó tömeg", "Rotating mass"), ("kiegyenlites", "Kiegyenlítő energia", "Balancing energy")]),
     dict(file="eromuvek.html", menu=("Erőművek", "Power plants"), h1=("Mi termel, hol és hogyan?", "What generates, where and how?"),
          title=("Erőművek – mi termel, hol és hogyan | EuroPhase", "Power plants – what generates, where and how | EuroPhase"),
-         desc=("Erőművek térképen: tényleges termelés egységenként és típusonként, beépített teljesítmény, és hogyan működik a gázturbina, az atomerőmű, a szél- és a naperőmű.",
-               "Power plants on a map: actual generation by unit and type, installed capacity, and how gas turbines, nuclear, wind and solar plants work."),
+         desc=("Európa erőművei térképen, erőművenként sémarajzzal, végigvezetett animációval, 3D nézettel és villamos rajzzal, és hogyan működnek a technológiák.",
+               "Power plants of Europe on a map, each with a schematic, a guided animation, a 3D view and an electrical diagram, and how the technologies work."),
          image="eromuvek", css=["gfeuropa.css", "gferomuvek.css"],
-         nav=[("eromuterkep", "Európa", "Europe"), ("katalogus", "Technológiák", "Technologies"), ("eromuvek", "Magyarország", "Hungary"),
-              ("pvRun", "Működési rajzok", "Operating diagrams"), ("villamos", "Villamos rajzok", "Electrical diagrams")]),
+         nav=[("eromuterkep", "Térkép", "Map"), ("villamos", "Rajzok", "Drawings"), ("katalogus", "Technológiák", "Technologies")]),
     # egy technológia oldala közös sablonból (?t=nuclear); a menüben nincs külön pontja, az Erőművek alá tartozik
     dict(file="technologia.html", under="eromuvek.html", menu=("Technológiák", "Technologies"), h1=("Hogyan működnek az erőművek?", "How do power plants work?"),
          title=("Erőművi technológiák – hogyan működnek | EuroPhase", "Power plant technologies – how they work | EuroPhase"),
@@ -65,14 +81,9 @@ PAGES = [
          image="technologia", own_h1=True, css=["gfeuropa.css", "gferomuvek.css"]),
     dict(file="piac.html", menu=("Piac és hálózat", "Market and grid"), h1=("Mennyibe kerül, és merre áramlik?", "What does it cost, and where does it flow?"),
          title=("Piac és hálózat – árak és határáramlás | EuroPhase", "Market and grid – prices and cross-border flows | EuroPhase"),
-         desc=("Másnapi villamosenergia-árak és fizikai határáramlás Európában: ártérkép, árkülönbségek, a magyar határok és több éves trendek.",
-               "Day-ahead electricity prices and physical cross-border flows in Europe: price map, price differences, Hungary's borders and multi-year trends."),
-         image="piac", nav=[("piac", "Piac és határok", "Market and borders"), ("magyar-nap", "Egy nap mozgásban", "One day in motion"), ("europa", "Európai piac", "European market")]),
-    dict(file="stabilitas.html", parent="piac.html", menu=("Stabilitás", "Stability"), h1=("Mennyire rugalmas a rendszer?", "How flexible is the system?"),
-         title=("Stabilitás – forgó tömeg, frekvencia, kiegyenlítés | EuroPhase", "Stability – rotating mass, frequency, balancing | EuroPhase"),
-         desc=("Mennyi energiát tárolnak a forgó gépek, hogyan változik a frekvencia egy kiesés után, és mennyibe kerül a kiegyenlítő energia. Becslések, közölt feltevésekkel.",
-               "How much energy rotating machines store, how the frequency changes after an outage, and what balancing energy costs. Estimates with stated assumptions."),
-         image="stabilitas", nav=[("forgotomeg", "Forgó tömeg", "Rotating mass"), ("kiegyenlites", "Kiegyenlítő energia", "Balancing energy")]),
+         desc=("Másnapi villamosenergia-árak és fizikai határáramlás Európában: lejátszható ártérkép, áramlási térkép, a zónák összevetése és több éves trendek.",
+               "Day-ahead electricity prices and physical cross-border flows in Europe: an animated price map, a flow map, zone comparisons and multi-year trends."),
+         image="piac", nav=[("piac", "Árak", "Prices"), ("europa", "Áramlások és zónák", "Flows and zones")]),
     dict(file="elemzesek.html", menu=("Elemzések", "Analyses"), h1=("Mit mutatnak a hosszú idősorok?", "What do the long time series show?"),
          title=("Elemzések – konkrét kérdések, valódi adatokból | EuroPhase", "Analyses – specific questions, real data | EuroPhase"),
          desc=("Adatvezérelt elemzések: napenergia és árak, importfüggőség, termelési mix, rugalmasság. Az ábrák az adatfrissítéssel együtt újraszámolódnak.",
@@ -94,7 +105,7 @@ PAGES = [
 # az építő az oldalak tartalmából veszi.
 ALIAS = {
     "rendszerallapot": "most", "figyelo": "most", "reszletes": "halozat", "terkepek": "piac", "historikus": "adattar",
-    "tabPiacEu": "europa", "tabPiacHu": "piac",
+    "tabPiacEu": "europa", "tabPiacHu": "magyar-piac",
 }
 # Azonosítók, amelyeket csak a futó kód (gfnow.js) tesz ki, de hivatkozás mutathat rájuk
 RUNTIME = {"magyarorszag.html": ["nowMapBox", "nowSystemTitle", "nowDailyTitle", "nowWatch", "nowPulse", "nowNums", "nowDetail", "nowRelations", "rzHost"]}
@@ -112,7 +123,7 @@ ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", 
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
-    'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
+    'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
     'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
@@ -127,7 +138,7 @@ EXTENDS = {
     "gfeuan.js": ["gfeuan2.js"],
 }
 # Ahol a kiegészítőkből semmi sem kell: jelölő -> a szkriptek, amelyek itt a kiegészítőik nélkül töltődnek.
-# Az Erőművek oldal a gftour.js-ből csak a szélerőmű rajzát mutatja, az magában a gftour.js-ben van; a többi vezetett rajz a Technológia oldalé.
+# A Magyar erőművek oldal a gftour.js-ből csak a szélerőmű rajzát mutatja, az magában a gftour.js-ben van; a többi vezetett rajz a Technológia oldalé.
 WITHOUT_EXTENDS = {'id="pvHost"': {"gftour.js"}}
 # Feltételes hivatkozások: a kód a másik modul nélkül is teljes (`root.X &&` őrrel), ezért önmagában nem húzza be.
 # Kulcs: a hivatkozó fájl; érték: a globális nevek. A None a közös indító: mindenre hivatkozik, de csak a meglévő dobozokhoz nyúl (HOSTS).
@@ -135,7 +146,8 @@ OPTIONAL = {
     "gfpage.js": None,
     "gfplants3.js": {"GFTour", "GFPlant", "GFPlantScenes"},                 # csak az erőműnézet (pvHost) rajzolja, a közös adatbetöltés nem
     "gfgas3.js": {"GFNow"},                                                  # közös segédfüggvény, ha már betöltődött
-    "gferomuvek.js": {"GFPlants3"},                                          # a magyar részletek csak az Erőművek oldalon vannak
+    "gftech.js": None,                                                       # csak megnevezi a térbeli rajzokat; a gferomuvek.js kérésre tölti be őket
+    "gferomuvek.js": {"GFPlants3", "GFEngineering", "GFTour"},               # a négy nézet rajzai csak a kiválasztott erőműhöz töltődnek
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
     # az európai nap jelenete: a sáv közelébe görgetve tölti be a gfeuropa.js
@@ -234,7 +246,7 @@ def menu_data():
     for p in PAGES:
         if p.get("parent") or p.get("under"):
             continue
-        m = dict(href=p["file"], t=p["menu"][0], en=p["menu"][1], sub=[dict(href=c["file"], t=c["menu"][0], en=c["menu"][1]) for c in PAGES if c.get("parent") == p["file"]])
+        m = dict(href=p["file"], t=p["menu"][0], en=p["menu"][1], sub=[dict(p["list"])] if p.get("list") else [dict(href=c["file"], t=c["menu"][0], en=c["menu"][1]) for c in PAGES if c.get("parent") == p["file"]])
         own = [c["file"] for c in PAGES if c.get("under") == p["file"]]          # menüpont nélküli oldalak: ott is ez a pont van kijelölve
         out.append(dict(m, own=own) if own else m)
     return out

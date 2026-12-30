@@ -4,28 +4,22 @@ Az E12 csomagban a Piac és hálózat oldal 19, a Stabilitás oldal 14 képerny�
 Ez a lista tételesen megmutatja, melyik régi funkció hol van most. A listát a `tests/test_piac_browser.py` soronként végigjárja:
 megnyitja a megadott fület, és megnézi, hogy az elem látszik-e, és nem üres-e. Ha egy funkció elköltözik, itt kell átírni.
 
+Az E44 óta a Piac és hálózat oldal csak Európáról szól (`piac.html`); a magyar határok, az árnaptár, az előretekintés és a több éves magyar
+ábrák a Magyar piac és határok oldalon vannak (`magyar-piac.html`), a magyar ártól való eltéréssel együtt.
+
 - **Fül**: a fülgomb azonosítója; „–” esetén a tartalom fül nélkül, azonnal látszik.
 - **Lenyíló**: ha a tartalom egy lenyitható részben van, annak a kijelölője.
 
-## Piac és határok
+## Európai árak
 
 | Funkció | Régen | Fül | Lenyíló | Elem |
 | --- | --- | --- | --- | --- |
-| Zónaárak térképe | nyitva | `tPrMap` | – | `#pmMap svg` |
-| Ár, eltérés a magyar ártól, fizikai áramlás választó | nyitva | `tPrMap` | – | `#prHost [data-t="delta"]` |
-| A térkép órájának állítása, lejátszás | nyitva | `tPrMap` | – | `#pmRange` |
-| A választott zóna árgörbéje | nyitva | `tPrMap` | – | `#pmChart svg` |
-| A választott zóna adatai | nyitva | `tPrMap` | – | `#pmSel` |
-| Országok ár szerinti rangsora | nyitva | `tPrMap` | – | `#pmRank` |
-| Árnaptár | hiányzott (az oldalak szétbontása óta nem töltötte ki semmi) | `tPrCal` | – | `#gfPriceCal .gfcal-grid` |
-| Magyar határáramlások térképe, óránként állítható | zárt lenyíló | `tPrFlow` | – | `#hatarok #mapWrap svg` |
-| Határonkénti áramlás | zárt lenyíló | `tPrFlow` | – | `#hatarok #bordersWrap` |
-| Nettó import, 48 óra | zárt lenyíló | `tPrFlow` | – | `#hatarok #netChart svg` |
-| Lekötött kiegyenlítő tartalékok | nyitva | `tPrOut` | – | `#gfOutlook .ol-tiles` |
-| Tartalékok mennyisége és ára | nyitva | `tPrOut` | – | `#olResMw svg` |
-| Fogyasztás-előrejelzés | nyitva | `tPrOut` | – | `#olLoad svg` |
-| Másnapi termelési előrejelzés | nyitva | `tPrOut` | – | `#olGen svg` |
-| A rendszer egyensúlya | nyitva | `tPrOut` | – | `#olBal svg` |
+| Zónaárak térképe | nyitva | – | – | `#pmMap svg` |
+| Ár és fizikai áramlás választó | nyitva | – | – | `#prHost [data-t="flow"]` |
+| A térkép órájának állítása, lejátszás | nyitva | – | – | `#pmRange` |
+| A választott zóna árgörbéje | nyitva | – | – | `#pmChart svg` |
+| A választott zóna adatai | nyitva | – | – | `#pmSel` |
+| Országok ár szerinti rangsora | nyitva | – | – | `#pmRank` |
 
 ## Európa
 
@@ -40,21 +34,48 @@ megnyitja a megadott fület, és megnézi, hogy az elem látszik-e, és nem üre
 | A választott zóna adatai | nyitva | `tEuMap` | – | `#europa #mapPanel` |
 | Zónák havi átlagára, választható zónákkal | nyitva | `tEuCmp` | – | `#europa #zAvg svg` |
 | Negatív árú órák havonta | nyitva | `tEuCmp` | – | `#europa #zNeg svg` |
-| Azonos árú órák a magyar zónával | nyitva | `tEuCmp` | – | `#europa #zSame svg` |
-| Déli és esti ár („kacsagörbe”) | nyitva | `tEuCmp` | – | `#europa #duckPrice svg` |
-| Maradék terhelés déli minimuma | nyitva | `tEuCmp` | – | `#europa #resMin svg` |
-| Esti rámpa | nyitva | `tEuCmp` | – | `#europa #ramp svg` |
 | Időszakválasztó az összevetéshez | nyitva | `tEuCmp` | – | `#europa #pEuCmp #cWin` |
-| Magyar termelés típusonként, havonta | nyitva | `tEuGen` | – | `#europa #mixChart svg` |
-| A nap részaránya | nyitva | `tEuGen` | – | `#europa #solShare svg` |
-| Napelemes csúcs és beépített teljesítmény | nyitva | `tEuGen` | – | `#europa #solPeak svg` |
-| Évi terhelési tartamgörbe | nyitva | `tEuGen` | – | `#europa #ldc svg` |
-| Havi fogyasztási csúcs és minimum | nyitva | `tEuGen` | – | `#europa #loadPm svg` |
-| Időszakválasztó a termeléshez | nyitva | `tEuGen` | – | `#europa #pEuGen #cWin` |
-| Az elmúlt 12 lezárt hónap | nyitva | `tEuYear` | – | `#europa #cKey` |
-| Import és export határonként | nyitva | `tEuYear` | – | `#europa #impChart svg` |
-| Nettó import a fogyasztás százalékában | nyitva | `tEuYear` | – | `#europa #impPct svg` |
-| Éves összefoglaló | nyitva | `tEuYear` | – | `#europa #cYear table` |
+
+## Magyar piac és határok
+
+| Funkció | Régen | Fül | Lenyíló | Elem |
+| --- | --- | --- | --- | --- |
+| Magyar határáramlások térképe, óránként állítható | zárt lenyíló | `tPrFlow` | – | `#hatarok #mapWrap svg` |
+| Határonkénti áramlás | zárt lenyíló | `tPrFlow` | – | `#hatarok #bordersWrap` |
+| Nettó import, 48 óra | zárt lenyíló | `tPrFlow` | – | `#hatarok #netChart svg` |
+| Zónaárak térképe | nyitva | `tPrMap` | – | `#pmMap svg` |
+| Ár, eltérés a magyar ártól, fizikai áramlás választó | nyitva | `tPrMap` | – | `#prHuHost [data-t="delta"]` |
+| A térkép órájának állítása, lejátszás | nyitva | `tPrMap` | – | `#pmRange` |
+| A választott zóna árgörbéje | nyitva | `tPrMap` | – | `#pmChart svg` |
+| A választott zóna adatai | nyitva | `tPrMap` | – | `#pmSel` |
+| Országok ár szerinti rangsora | nyitva | `tPrMap` | – | `#pmRank` |
+| Árnaptár | hiányzott (az oldalak szétbontása óta nem töltötte ki semmi) | `tPrCal` | – | `#gfPriceCal .gfcal-grid` |
+| Lekötött kiegyenlítő tartalékok | nyitva | `tPrOut` | – | `#gfOutlook .ol-tiles` |
+| Tartalékok mennyisége és ára | nyitva | `tPrOut` | – | `#olResMw svg` |
+| Fogyasztás-előrejelzés | nyitva | `tPrOut` | – | `#olLoad svg` |
+| Másnapi termelési előrejelzés | nyitva | `tPrOut` | – | `#olGen svg` |
+| A rendszer egyensúlya | nyitva | `tPrOut` | – | `#olBal svg` |
+
+## Magyarország az évek alatt
+
+| Funkció | Régen | Fül | Lenyíló | Elem |
+| --- | --- | --- | --- | --- |
+| A magyar havi átlagár a választott zónák mellett | nyitva | `tHuCmp` | – | `#magyar-evek #zAvg svg` |
+| Azonos árú órák a magyar zónával | nyitva | `tHuCmp` | – | `#magyar-evek #zSame svg` |
+| Déli és esti ár („kacsagörbe”) | nyitva | `tHuDuck` | – | `#magyar-evek #duckPrice svg` |
+| Maradék terhelés déli minimuma | nyitva | `tHuDuck` | – | `#magyar-evek #resMin svg` |
+| Esti rámpa | nyitva | `tHuDuck` | – | `#magyar-evek #ramp svg` |
+| Magyar termelés típusonként, havonta | nyitva | `tEuGen` | – | `#magyar-evek #mixChart svg` |
+| A nap részaránya | nyitva | `tEuGen` | – | `#magyar-evek #solShare svg` |
+| Napelemes csúcs és beépített teljesítmény | nyitva | `tEuGen` | – | `#magyar-evek #solPeak svg` |
+| Évi terhelési tartamgörbe | nyitva | `tHuLoad` | – | `#magyar-evek #ldc svg` |
+| Havi fogyasztási csúcs és minimum | nyitva | `tHuLoad` | – | `#magyar-evek #loadPm svg` |
+| Időszakválasztó a termeléshez | nyitva | `tEuGen` | – | `#magyar-evek #pEuGen #cWin` |
+| Az elmúlt 12 lezárt hónap | nyitva | `tEuGen` | – | `#magyar-evek #cKey` |
+| Import és export határonként | nyitva | `tEuYear` | – | `#magyar-evek #impChart svg` |
+| Nettó import a fogyasztás százalékában | nyitva | `tEuYear` | – | `#magyar-evek #impPct svg` |
+| Éves összefoglaló | nyitva | `tEuYear` | – | `#magyar-evek #cYear table` |
+| Napi mozgás és olcsó órák | nyitva | – | – | `#magyar-nap #nowPriceClock` |
 
 ## Forgó tömeg
 

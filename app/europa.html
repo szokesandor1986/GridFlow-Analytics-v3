@@ -56,7 +56,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
 </style>
 </head>
 <body data-section="adatok" data-page="europa.html">
-<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Európa</a><a href="orszagok.html">Országok</a><a href="magyarorszag.html">Magyarország</a><a href="eromuvek.html">Erőművek</a><a href="piac.html">Piac és hálózat</a><a href="stabilitas.html">Stabilitás</a><a href="elemzesek.html">Elemzések</a><a href="tudasbazis.html">Tudásbázis</a><a href="adatok.html">Adatok</a></nav></noscript>
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Európa</a><a href="orszagok.html">Országok</a><a href="magyarorszag.html">Magyarország</a><a href="magyar-eromuvek.html">Magyar erőművek</a><a href="magyar-piac.html">Magyar piac és határok</a><a href="stabilitas.html">Magyar stabilitás</a><a href="eromuvek.html">Erőművek</a><a href="piac.html">Piac és hálózat</a><a href="elemzesek.html">Elemzések</a><a href="tudasbazis.html">Tudásbázis</a><a href="adatok.html">Adatok</a></nav></noscript>
 <main>
   <div id="banners"></div>
   <header>
@@ -106,16 +106,18 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
   </section>
   <section class="card" id="cZone" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), havi összesítés">
     <h2>Az európai árak összevetése</h2>
-    <p class="hint">Válaszd ki az összehasonlítandó zónákat (legfeljebb hatot). A magyar ár akkor követi szorosan egy másik zóna árát, ha a köztük lévő határkapacitás nem szűk keresztmetszet.</p>
+    <p class="hint">Válaszd ki az összehasonlítandó zónákat (legfeljebb hatot). <span class="huonly">A magyar ár akkor követi szorosan egy másik zóna árát, ha a köztük lévő határkapacitás nem szűk keresztmetszet.</span></p>
     <div class="chips" id="zoneChips"></div>
     <h3>Havi átlagár, €/MWh</h3>
     <div class="legend" id="zoneLegend"></div>
     <div class="chart" id="zAvg"></div>
     <h3>Negatív árú órák havonta (óránkénti átlagár alapján)</h3>
     <div class="chart" id="zNeg"></div>
+    <div class="huonly">
     <h3>Azonos árú órák a magyar zónával, a hónap óráinak %-ában</h3>
     <div class="chart" id="zSame"></div>
     <p class="note">Az azonos árú órák aránya a piaci összekapcsolás egyik jele: minél magasabb, annál ritkábban volt a két zóna között olyan szűk keresztmetszet, ami szétválasztotta az árat. A magyar zónára nem számolható saját magával, ezért a HU ebben az ábrában nem szerepel.</p>
+    </div>
   </section>
   <section class="card" id="cDuck" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), fogyasztás és nap/szél termelés; maradék terhelés: saját számítás">
     <h2>A „kacsagörbe": déli és esti ár, esti rámpa</h2>
@@ -195,7 +197,10 @@ let H = null, EU = null, NOW = new Date(), R = null;
 let mixMode = "gwh";
 let VIEW = {a:0, b:null};               // a havi grafikonok időablaka (indexek az R-ben; b=null: a végéig)
 function setView(a, b){ VIEW = {a:Math.max(0, a), b:b}; winSection(); renderCharts(); }
-let zoneSel = ["HU", "DE_LU", "AT", "RO"], zoneSlot = {};
+// A Piac és hálózat oldalon a modul doboza data-scope="eu": ott nincs magyar viszonyítás, a kiemelt zóna Németország–Luxemburg, amíg az olvasó mást nem választ.
+const EUR = $("cEu")?.closest(".mod")?.dataset.scope === "eu", HOME = EUR ? "DE_LU" : "HU";
+if (EUR) document.querySelectorAll(".huonly").forEach(x => { x.hidden = true; });
+let zoneSel = EUR ? ["DE_LU", "FR", "ES", "PL"] : ["HU", "DE_LU", "AT", "RO"], zoneSlot = {};
 
 const getJson = (url, opt) => GF.getJson(url, opt);   // assets/gf.js: feltételes kérés (ETag), betöltésjelző
 async function load(){
@@ -518,7 +523,7 @@ function mapModel(){
   }
   return M;
 }
-const MAP_METRICS = [
+const ALL_METRICS = [
   {k:"price", n:"Ár", u:"€/MWh", kind:"price", f:(v) => nf0.format(v), d:"Day-ahead ár a kiválasztott időablakban."},
   {k:"diff", n:"Különbség a magyar árhoz", u:"€/MWh", kind:"div", hue:"--c2", f:(v) => signed(v, nf0), d:"Narancs: a zóna drágább a magyarnál, kék: olcsóbb."},
   {k:"avg12", n:"Átlagár, 12 hónap", u:"€/MWh", kind:"price", f:(v) => nf0.format(v), d:"Az utolsó 12 lezárt hónap havi átlagainak átlaga."},
@@ -529,6 +534,7 @@ const MAP_METRICS = [
   {k:"load", n:"Fogyasztás", u:"MW", kind:"seq", hue:"--c1", f:(v) => nf0.format(v), d:"A zóna tényleges fogyasztása a kiválasztott időablakban (átlagteljesítmény)."},
   {k:"net", n:"Nettó import / export", u:"MW", kind:"div", hue:"--c2", f:(v) => signed(v, nf0), d:"Narancs: a zóna nettó importőr, kék: nettó exportőr (a kiválasztott időablakban)."}
 ];
+const MAP_METRICS = ALL_METRICS.filter(m => !(EUR && m.k === "diff"));
 
 // ---------- nagyítható / húzható térkép (viewBox alapú). A nézet térképenként megmarad az újrarajzoláskor.
 const MVIEW = {};
@@ -618,7 +624,7 @@ function geoZoneMap(host, M, cur, vals, color, info, nm){
     zl.forEach(z => {
       const v = vals[z], pinned = z === mapPin;
       const g = el("g", {tabindex:0, role:"img", "aria-label":nm(z) + ": " + (has(v) ? cur.f(v) + " " + cur.u : "nincs adat")}, C); g.style.cursor = "pointer"; g.style.outline = "none";
-      const gc = geoCols(), at = {d:zPath(z, "s"), fill:has(v) ? rgbStr(color(v)) : (GEOONLY.includes(z) ? gc.land : "url(#hatchND)"), stroke:pinned || z === "HU" ? ink : gc.line, "stroke-width":(pinned || z === "HU" ? 2.2 : .8) * k, "stroke-linejoin":"round"};
+      const gc = geoCols(), at = {d:zPath(z, "s"), fill:has(v) ? rgbStr(color(v)) : (GEOONLY.includes(z) ? gc.land : "url(#hatchND)"), stroke:pinned || z === HOME ? ink : gc.line, "stroke-width":(pinned || z === HOME ? 2.2 : .8) * k, "stroke-linejoin":"round"};
       el("path", at, g);
       const mv = (ev) => S.showTip(ev, info(z));
       g.addEventListener("pointermove", mv); g.addEventListener("pointerenter", mv); g.addEventListener("pointerleave", S.hideTip);
@@ -648,7 +654,7 @@ function zSeries(z){
 }
 function mapPanel(M, nm){
   const host = $("mapPanel"); if (!host) return;
-  const z = mapPin || "HU", V = (k) => M.v[k] && M.v[k][z], tiles = [];
+  const z = mapPin || HOME, V = (k) => M.v[k] && M.v[k][z], tiles = [];
   const add = (lbl, v, unit, f) => { if (has(v)) tiles.push('<div class="pt"><div class="pl">' + lbl + '</div><div class="pv num">' + (f || nf0.format)(v) + ' <small>' + unit + '</small></div></div>'); };
   add("Termelés", V("gen"), "MW"); add("Fogyasztás", V("load"), "MW"); add("Nettó import (+) / export (−)", V("net"), "MW", (v) => signed(v, nf0));
   add("Nagykereskedelmi ár", V("price"), "€/MWh"); add("CO₂-intenzitás", V("co2"), "g/kWh"); add("Megújuló részarány", V("res"), "%");
@@ -799,7 +805,7 @@ function mapSection(keep){
   const tr = (hu, en) => window.GFI18n?.language === "en" ? en : hu;
   const winTxt = (M.win && !["avg12", "neg12"].includes(mapMetric)) ? tr(" Időablak: ", " Time window: ") + T(M.win.label) + "." : "";
   $("mapNote").textContent = T(cur.d) + (mapMetric === "avg12" || mapMetric === "neg12" ? " (" + T(M.span || "") + ")" : "") + winTxt +
-    tr(" A zónák időbeli adata eltérhet, mert a közlők késve töltik fel; az utolsó órák később módosulhatnak. A kiemelt keret a magyar zóna (vagy a kiválasztott ország). Norvégia, Svédország, Dánia és Olaszország ajánlati zónánként látszik (a zónahatárok közelítők, megyék/régiók alapján rajzoltuk). A csíkozott területekhez ehhez a mutatóhoz nincs érték a legutóbbi gyűjtésben. Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatható.", " Reporting times may differ across zones because of transmission system operators’ reporting delays; the latest hours may be revised later. The highlighted outline indicates Hungary (or the selected country). Norway, Sweden, Denmark and Italy are shown by bidding zone (approximate boundaries drawn using counties or regions). Hatched areas have no value for this indicator in the latest collection. Zoom with the +/− buttons, Ctrl + scroll wheel, double-click or two-finger pinch; drag to pan.");
+    tr(" A zónák időbeli adata eltérhet, mert a közlők késve töltik fel; az utolsó órák később módosulhatnak. A kiemelt keret " + (EUR ? "az alább részletezett zóna" : "a magyar zóna (vagy a kiválasztott ország)") + ". Norvégia, Svédország, Dánia és Olaszország ajánlati zónánként látszik (a zónahatárok közelítők, megyék/régiók alapján rajzoltuk). A csíkozott területekhez ehhez a mutatóhoz nincs érték a legutóbbi gyűjtésben. Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatható.", " Reporting times may differ across zones because of transmission system operators’ reporting delays; the latest hours may be revised later. The highlighted outline indicates " + (EUR ? "the zone detailed below" : "Hungary (or the selected country)") + ". Norway, Sweden, Denmark and Italy are shown by bidding zone (approximate boundaries drawn using counties or regions). Hatched areas have no value for this indicator in the latest collection. Zoom with the +/− buttons, Ctrl + scroll wheel, double-click or two-finger pinch; drag to pan.");
   mapPanel(M, nm);
   const miss = !GEO ? [] : zoneList("s").filter(z => !has(vals[z])).map(z => nm(z));
   const mm = $("mapMiss"), ml = ((EU && EU.missing) || []).slice(0, 120), er = ((EU && EU.errors) || []).slice(0, 40);
@@ -849,7 +855,7 @@ function fmapSection(){
   const sl = $("fmSlider"); sl.max = n - 1; sl.value = fmIdx;
   sl.oninput = () => { fmIdx = +sl.value; fmapSection(); };
   const t = ts[fmIdx]; $("fmLabel").textContent = fDate.format(t) + " " + fTime.format(t) + "–" + fTime.format(new Date(t.getTime() + 3600e3));
-  const focus = fmFocus || "HU";
+  const focus = fmFocus || (EUR ? null : "HU");
   const net = {}; FL.forEach(f => { const v = f.mw[fmIdx]; if (!has(v)) return; net[f.a] = (net[f.a] || 0) + v; net[f.b] = (net[f.b] || 0) - v; });   // + = nettó export
   const arr = Object.values(net).map(Math.abs).sort((a, b) => a - b), mx = Math.max(500, arr[Math.floor(arr.length * .9)] || 500);
   const neutral = rgbOf(css("--neutral")), imp = rgbOf(css("--c2")), exp = rgbOf(css("--c1"));
@@ -867,14 +873,14 @@ function fmapSection(){
       const gc = geoCols(), at = {d:zPath(z, "c"), fill:c ? rgbStr(c) : (GEOONLY.includes(z) ? gc.land : "url(#hatchND)"), stroke:z === focus ? ink : gc.line, "stroke-width":(z === focus ? 2.4 : .8) * k, "stroke-linejoin":"round"};
       el("path", at, g);
       g.addEventListener("pointermove", ev => S.showTip(ev, zinfo(z))); g.addEventListener("pointerleave", S.hideTip);
-      g.addEventListener("click", () => { if (S.st.dragged) return; fmFocus = (fmFocus === z || z === "HU") ? null : z; fmapSection(); });
+      g.addEventListener("click", () => { if (S.st.dragged) return; fmFocus = (fmFocus === z || (!EUR && z === "HU")) ? null : z; fmapSection(); });
     });
     // nyilak: a fókuszországba befelé (import, narancs) és onnan kifelé (export, kék) megkülönböztetve, a többi szürke
     const lbls = [], movers = [];
     drawn.slice().sort((x, y) => Math.abs(x.v) - Math.abs(y.v)).forEach(({f, v}, idx) => {
       const A = GEO.labels[f.a], B = GEO.labels[f.b], fromZ = v >= 0 ? f.a : f.b, toZ = v >= 0 ? f.b : f.a, from = v >= 0 ? A : B, to = v >= 0 ? B : A, a = Math.abs(v);
       const kind = toZ === focus ? "imp" : fromZ === focus ? "exp" : "oth", colr = kind === "imp" ? css("--c2") : kind === "exp" ? css("--c1") : ink;
-      const w = (0.9 + Math.min(a, 4000) / 4000 * 2.4) * k * (kind === "oth" ? 1 : 1.25), dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, op = kind === "oth" ? .55 : .95;
+      const w = (0.9 + Math.min(a, 4000) / 4000 * 2.4) * k * (kind === "oth" ? 1 : 1.25), dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, op = kind === "oth" ? (focus ? .55 : .9) : .95;
       const g = el("g", {}, C); g.style.cursor = "pointer";
       const ah = (kind === "oth" ? 5.5 : 7) * k, tx = from[0] + dx * .84, ty = from[1] + dy * .84;
       // a vonal halványabb „pálya”, rajta végigfutó nyílhegyek mutatják, merre és milyen gyorsan megy a villamos energia (nagyobb MW → vastagabb és gyorsabb)
@@ -935,14 +941,14 @@ function fmapSection(){
     });
   });
   const C = (z) => window.GFI18n?.country ? window.GFI18n.country(nm(z)) : nm(z);   // angol nézetben az országnév is angol
-  $("fmLegend").innerHTML = '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c2") + '" stroke-width="3" stroke-linecap="round"/></svg>' + esc(tr('import: ' + C(focus) + ' felé', 'import: towards ' + C(focus))) + '</span>' +
-    '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c1") + '" stroke-width="3" stroke-linecap="round"/></svg>' + esc(tr('export: ' + C(focus) + ' felől', 'export: from ' + C(focus))) + '</span>' +
-    '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--ink") + '" stroke-width="2" opacity=".45" stroke-linecap="round"/></svg>' + (fmVals ? tr('egyéb áramlás (a szám: MW)', 'other flow (number: MW)') : tr('egyéb áramlás (értékek elrejtve)', 'other flow (values hidden)')) + '</span>' +
+  $("fmLegend").innerHTML = (focus ? '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c2") + '" stroke-width="3" stroke-linecap="round"/></svg>' + esc(tr('import: ' + C(focus) + ' felé', 'import: towards ' + C(focus))) + '</span>' +
+    '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--c1") + '" stroke-width="3" stroke-linecap="round"/></svg>' + esc(tr('export: ' + C(focus) + ' felől', 'export: from ' + C(focus))) + '</span>' : "") +
+    '<span><svg width="30" height="12"><line x1="2" y1="6" x2="28" y2="6" stroke="' + css("--ink") + '" stroke-width="2" opacity=".45" stroke-linecap="round"/></svg>' + (fmVals ? (focus ? tr('egyéb áramlás (a szám: MW)', 'other flow (number: MW)') : tr('fizikai áramlás (a szám: MW)', 'physical flow (number: MW)')) : focus ? tr('egyéb áramlás (értékek elrejtve)', 'other flow (values hidden)') : tr('fizikai áramlás (értékek elrejtve)', 'physical flow (values hidden)')) + '</span>' +
     '<span><svg width="150" height="12"><defs><linearGradient id="fmg"><stop offset="0" stop-color="' + rgbStr(exp) + '"/><stop offset=".5" stop-color="' + rgbStr(neutral) + '"/><stop offset="1" stop-color="' + rgbStr(imp) + '"/></linearGradient></defs><rect width="150" height="12" rx="3" fill="url(#fmg)"/></svg>' + tr('zóna: nettó export ← 0 → nettó import (±', 'zone: net export ← 0 → net import (±') + nf0.format(mx) + ' MW)</span>';
   const top = drawn.slice().sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, 5).map(({f, v}) => C(v >= 0 ? f.a : f.b) + " → " + C(v >= 0 ? f.b : f.a) + ": " + nf0.format(Math.abs(v)) + " MW").join("; ");
   $("fmNote").textContent = tr(
-    "Fókusz: " + nm(focus) + (fmFocus ? " (kattints rá újra, vagy Magyarországra a visszaálláshoz)" : " (kattints egy másik országra a váltáshoz)") + ". Legnagyobb áramlások ebben az órában: " + (top || "–") + ". A fizikai áramlás nem azonos a kereskedelmi menetrenddel (hurokáramlások miatt eltérhet). A zónák nettó pozíciója csak a térképen szereplő határokat tartalmazza (az Egyesült Királyság, Izland és az egyenáramú tengeri kábelek többsége nélkül). A nyilak a zónák középpontjai között egyenes vonalak, nem a vezetékek tényleges nyomvonalai. Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatható.",
-    "Focus: " + C(focus) + (fmFocus ? " (click it again, or Hungary, to reset)" : " (click another country to switch)") + ". Largest flows in this hour: " + (top || "–") + ". Physical flow differs from the commercial schedule (loop flows). The zones’ net position covers only the borders shown on the map (without the United Kingdom, Iceland and most DC submarine cables). The arrows are straight lines between zone centres, not the actual line routes. Zoom with the +/− buttons, Ctrl + scroll wheel, double-click or two-finger pinch; drag to pan.");
+    (focus ? "Fókusz: " + nm(focus) + (fmFocus ? (EUR ? " (kattints rá újra a visszaálláshoz)" : " (kattints rá újra, vagy Magyarországra a visszaálláshoz)") : " (kattints egy másik országra a váltáshoz)") : "Kattints egy országra: a térkép kiemeli az importját és az exportját") + ". Legnagyobb áramlások ebben az órában: " + (top || "–") + ". A fizikai áramlás nem azonos a kereskedelmi menetrenddel (hurokáramlások miatt eltérhet). A zónák nettó pozíciója csak a térképen szereplő határokat tartalmazza (az Egyesült Királyság, Izland és az egyenáramú tengeri kábelek többsége nélkül). A nyilak a zónák középpontjai között egyenes vonalak, nem a vezetékek tényleges nyomvonalai. Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatható.",
+    (focus ? "Focus: " + C(focus) + (fmFocus ? (EUR ? " (click it again to reset)" : " (click it again, or Hungary, to reset)") : " (click another country to switch)") : "Click a country: the map highlights its imports and exports") + ". Largest flows in this hour: " + (top || "–") + ". Physical flow differs from the commercial schedule (loop flows). The zones’ net position covers only the borders shown on the map (without the United Kingdom, Iceland and most DC submarine cables). The arrows are straight lines between zone centres, not the actual line routes. Zoom with the +/− buttons, Ctrl + scroll wheel, double-click or two-finger pinch; drag to pan.");
 }
 
 // ---------------------------------------------------------------- renderelés
@@ -1004,7 +1010,7 @@ function euSection(){
   function avg(a){ const v = a.filter(has); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : 0; }
   const nm = (c) => names[c] || c;
   const cur = {}; codes.forEach(c => cur[c] = Z[c][nowIdx]);
-  const hu = cur.HU;
+  const hu = EUR ? null : cur.HU, tr = (a, b) => window.GFI18n?.language === "en" ? b : a;
   const live = codes.filter(c => cur[c] != null);
   let tiles = "";
   if (hu != null){
@@ -1019,6 +1025,14 @@ function euSection(){
     tiles += tile("Legolcsóbb zóna most", nf1.format(cur[lo]) + ' <small>€/MWh</small>', esc(nm(lo)));
     tiles += tile("Legdrágább zóna most", nf1.format(cur[hi]) + ' <small>€/MWh</small>', esc(nm(hi)));
     tiles += tile("Ármélység a zónák közt", nf1.format(cur[hi] - cur[lo]) + ' <small>€/MWh</small>', "legdrágább − legolcsóbb");
+    if (EUR){
+      const s = live.map(c => cur[c]).sort((a, b) => a - b), mid = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2, neg = live.filter(c => cur[c] < 0);
+      const same = new Map(); live.forEach(c => { const k = cur[c].toFixed(2); same.set(k, (same.get(k) || []).concat(c)); });
+      const block = [...same.values()].reduce((a, b) => b.length > a.length ? b : a);
+      tiles += tile(tr("Középső ár most", "Median price now"), nf1.format(mid) + ' <small>€/MWh</small>', tr("a zónák fele ennél olcsóbb, a fele drágább", "half of the zones are cheaper, half are more expensive"));
+      tiles += tile(tr("Negatív árú zóna most", "Zones with a negative price now"), neg.length + ' <small>/ ' + live.length + '</small>', neg.length ? neg.slice(0, 4).map(c => "<span>" + esc(nm(c)) + "</span>").join(", ") + (neg.length > 4 ? "…" : "") : tr("nincs ilyen zóna most", "no such zone now"));
+      if (block.length > 1) tiles += tile(tr("Legnagyobb közös árú terület", "Largest area with one price"), block.length + ' <small>' + tr("zóna", "zones") + '</small>', block.slice(0, 5).map(c => "<span>" + esc(nm(c)) + "</span>").join(", ") + (block.length > 5 ? "…" : ""));
+    }
   }
   host.innerHTML = '<h2>Day-ahead árak Európában</h2>' +
     '<p class="hint">Zónánként az óránkénti day-ahead ár az elmúlt két napra, a mai napra és a holnapra (ha már közölték). Az azonos színű sorok azonos árat jelentenek. Árkülönbség általában ott jelenik meg, ahol a zónák közti hálózati kapacitás kimerült. A sorok az átlagár szerint vannak rendezve.</p>' +
@@ -1038,11 +1052,11 @@ function euSection(){
   const todayKey = localDayKey(NOW);
   const dayAvg = (c, key) => { const v = Z[c].filter((x, i) => x != null && localDayKey(T[i]) === key); return v.length === 24 || v.length > 0 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const tomorrowKey = (() => { const d = new Date(NOW.getTime() + 24 * 3600e3); return localDayKey(d); })();
-  let html = '<table><thead><tr><th>Zóna</th><th class="r">Most, €/MWh</th><th class="r">Különbség a HU-hoz</th><th class="r hide-sm">Mai átlag</th><th class="r hide-sm">Holnapi átlag</th></tr></thead><tbody>';
+  let html = '<table><thead><tr><th>Zóna</th><th class="r">Most, €/MWh</th>' + (EUR ? '' : '<th class="r">Különbség a HU-hoz</th>') + '<th class="r hide-sm">Mai átlag</th><th class="r hide-sm">Holnapi átlag</th></tr></thead><tbody>';
   codes.slice().sort((a, b) => (cur[a] == null) - (cur[b] == null) || cur[a] - cur[b]).forEach(c => {
     const t = dayAvg(c, todayKey), tm = dayAvg(c, tomorrowKey);
-    html += '<tr><td class="nm">' + esc(nm(c)) + '</td><td class="r num">' + (cur[c] == null ? "–" : nf1.format(cur[c])) + '</td><td class="r num">' +
-      (cur[c] == null || hu == null || c === "HU" ? "–" : signed(cur[c] - hu, nf1)) + '</td><td class="r num hide-sm">' + (t == null ? "–" : nf1.format(t)) + '</td><td class="r num hide-sm">' + (tm == null ? "–" : nf1.format(tm)) + '</td></tr>';
+    html += '<tr><td class="nm">' + esc(nm(c)) + '</td><td class="r num">' + (cur[c] == null ? "–" : nf1.format(cur[c])) + '</td>' + (EUR ? '' : '<td class="r num">' +
+      (cur[c] == null || hu == null || c === "HU" ? "–" : signed(cur[c] - hu, nf1)) + '</td>') + '<td class="r num hide-sm">' + (t == null ? "–" : nf1.format(t)) + '</td><td class="r num hide-sm">' + (tm == null ? "–" : nf1.format(tm)) + '</td></tr>';
   });
   $("euTable").innerHTML = html + "</tbody></table>";
 }
@@ -1064,7 +1078,7 @@ function heat(host, T, codes, Z, nm, nowIdx, smax){
   };
   codes.forEach((c, r) => {
     const y = m.t + r * rowH;
-    const lab = el("text", {x:x0 - 8, y:y + rowH / 2 + 4, "text-anchor":"end", "font-size":12, fill:c === "HU" ? ink : ink2, "font-weight":c === "HU" ? 700 : 400}, svg);
+    const lab = el("text", {x:x0 - 8, y:y + rowH / 2 + 4, "text-anchor":"end", "font-size":12, fill:!EUR && c === "HU" ? ink : ink2, "font-weight":!EUR && c === "HU" ? 700 : 400}, svg);
     lab.textContent = narrow ? c.replace("_LU", "").replace("IT_NORD", "ITn") : nm(c);
     Z[c].forEach((v, i) => {
       const f = color(v);
@@ -1100,7 +1114,7 @@ function heat(host, T, codes, Z, nm, nowIdx, smax){
     const px = (ev.clientX - r.left) / sx, py = (ev.clientY - r.top) / sx;
     const i = Math.floor((px - x0) / cw), rr = Math.floor((py - m.t) / rowH);
     if (i < 0 || i >= n || rr < 0 || rr >= codes.length){ tip.style.display = "none"; return; }
-    const c = codes[rr], v = Z[c][i], huv = Z.HU ? Z.HU[i] : null, t = T[i];
+    const c = codes[rr], v = Z[c][i], huv = !EUR && Z.HU ? Z.HU[i] : null, t = T[i];
     let h = '<div class="t">' + esc(nm(c)) + '</div><div class="sub" style="margin:0 0 3px">' + fDate.format(t) + ' ' + fTime.format(t) + '–' + fTime.format(new Date(t.getTime() + 3600e3)) + '</div>';
     h += v == null ? '<div class="sub">nincs közölt ár</div>' : row(color(v), "Ár", nf1.format(v) + " €/MWh");
     if (v != null && huv != null && c !== "HU") h += row(null, "Különbség a HU-hoz", signed(v - huv, nf1) + " €/MWh");

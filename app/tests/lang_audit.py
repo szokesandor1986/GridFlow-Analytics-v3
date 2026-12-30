@@ -9,8 +9,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
-# A többoldalas váz (E02) kilenc főoldala; a szakaszokat maga az oldal adja, így új szakasz sem maradhat ki a mérésből.
-PAGES = ["index", "orszagok", "magyarorszag", "eromuvek", "piac", "stabilitas", "elemzesek", "tudasbazis", "adatok", "technologia", "egynap"]
+# A többoldalas váz (E02) főoldalai; a szakaszokat maga az oldal adja, így új szakasz sem maradhat ki a mérésből.
+PAGES = ["index", "orszagok", "magyarorszag", "magyar-eromuvek", "magyar-piac", "eromuvek", "piac", "stabilitas", "elemzesek", "tudasbazis", "adatok", "technologia", "egynap"]
 # a tizenegy korábbi fejezet: egyik sem tűnhet el a felosztás során
 MUST_HAVE = {"most", "eromuvek", "piac", "europa", "halozat", "elemzesek", "adattar", "idojaras", "gaz", "modszertan", "forgotomeg"}
 JS = r"""
@@ -234,11 +234,11 @@ def audit(browser, args):
         assert not part["hungarian_leftovers"], (name, "A.7 Hungarian sentence left in the English view", part["hungarian_leftovers"])
         assert not part["token_leaks"], (name, "A.8 a module changed a global colour token", part["token_leaks"])
         nav_rows = part["nav_rows"]
-        assert not (args.width >= 1280 and (not nav_rows or nav_rows["links"] != 7 or nav_rows["rows"] != 1)), (name, "E.1 the main menu wraps to several rows", args.width, nav_rows)
-        assert all(v["links"] == 7 and v["rows"] == 1 and not v["overflow"] for v in part["nav_narrow"].values()), (name, "E.3 the main menu wraps between 1101 and 1279 px", part["nav_narrow"])
+        assert not (args.width >= 1280 and (not nav_rows or nav_rows["links"] != 8 or nav_rows["rows"] != 1)), (name, "E.1 the main menu wraps to several rows", args.width, nav_rows)
+        assert all(v["links"] == 8 and v["rows"] == 1 and not v["overflow"] for v in part["nav_narrow"].values()), (name, "E.3 the main menu wraps between 1101 and 1279 px", part["nav_narrow"])
         assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in part["coverage"].values()), (name, part["coverage"])
     assert not missing_module_labels, ("A.6 module label missing", missing_module_labels)
-    installed = next(part["installed_type_labels"] for part in parts if part["page"] == "eromuvek")
+    installed = next(part["installed_type_labels"] for part in parts if part["page"] == "magyar-eromuvek")
     assert installed == expected_types[args.lang], (args.lang, installed)
 
 if __name__=="__main__":

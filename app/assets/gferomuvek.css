@@ -4,7 +4,11 @@
 main.spa .em .sec-head,main.spa .tc .sec-head{margin-bottom:12px;max-width:none}
 
 /* villamos rajzok típusonként, a térkép alatt */
-#eromuterkep .eu-under p{max-width:none}.em-el{margin-top:18px}.em-el h3{margin:0;font-size:19px}#emElec{margin-top:16px}
+#eromuterkep .eu-under p{max-width:none}.em-el{margin-top:18px}.em-el h3{margin:0;font-size:19px}#emElec{margin-top:16px;scroll-margin-top:calc(var(--nav-h,64px) + 10px)}.em-el .sec-sub{margin:2px 0 8px;font-size:15px}
+/* a kiválasztott erőmű rajzai négy nézetben (E44); a hely előre foglalt, hogy a rajz érkezésekor ne ugorjon a lap */
+.em-plh{min-height:52px;margin-bottom:10px}.em-plh h3{margin:0;font-size:24px;line-height:1.2}.em-plh .ex{font-weight:400;color:var(--ink2)}.em-plh p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--ink2)}
+#emDraw{min-height:560px}.em-draw .gf-engineering{margin:0;padding:0;border:0;border-radius:0}.em-draw .gf-eng-bar{margin-bottom:10px}.em-draw .gf-eng-view{display:flex;flex-wrap:wrap;gap:6px}.em-draw .gf-eng-view .ex-chip{min-height:36px}.gf-eng-note{max-width:78ch;margin:0 0 10px}
+@media(max-width:600px){.em-draw .gf-eng-view .ex-chip{min-height:44px;padding-inline:12px}.em-plh h3{font-size:21px}#emDraw{min-height:480px}}
 .em-toel{display:block;padding:10px 14px;border:1px solid var(--ink2);border-radius:8px;text-align:center;font-weight:600;text-decoration:none}.em-side .em-toel{color:var(--ink)}
 @media(max-width:600px){#emElT{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:44px}#emElT .ex-chip{min-height:44px}}
 

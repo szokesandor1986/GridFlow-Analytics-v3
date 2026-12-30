@@ -420,6 +420,15 @@
   /** Egy technológia erőművei a listából: név szerint (ids), különben minden típuskódjával (pl. kőszén és lignit együtt); a sorrend a listáé. */
   const ofTech = (list, x) => list.filter((p) => (x.ids ? x.ids.indexOf(p.id) >= 0 : x.types.indexOf(p.t) >= 0));
   /** Egy erőmű technológiája: előbb a név szerint felvett erőművek (ids), azután a típuskód. */
+  /** Egy erőmű rajza: technológia, a rajz változata, és ha a típusnak nincs saját rajza, akkor a legközelebbi, azzal, hogy miben más. */
+  const STAND = {
+    gas: ["ocgt", ["Erről a gázos erőműről a lista nem közli a géptípust. A rajz gázturbinát mutat; a régebbi erőművek egy része kazánban égeti a gázt, és gőzturbinát hajt.", "The list does not give the type of machine for this gas-fired plant. The drawing shows a gas turbine; some older plants burn the gas in a boiler and drive a steam turbine."]],
+    oil: ["coal", ["Az olajtüzelésű gőzerőmű is kazánból, gőzturbinából és hűtésből áll, ezért a rajz széntüzelésű erőművet mutat. Olajnál nincs szénmalom és szállítószalag; egy részük dízelmotorral vagy gázturbinával működik.", "An oil-fired steam plant also consists of a boiler, a steam turbine and cooling, so the drawing shows a coal-fired plant. With oil there is no coal mill or conveyor; some of these plants use diesel engines or gas turbines."]],
+    oil_shale: ["coal", ["Az olajpalát is kazánban égetik, és a gőz hajtja a turbinát, ezért a rajz széntüzelésű erőművet mutat. Az olajpalából sokkal több hamu marad.", "Oil shale is also burned in a boiler, and steam drives the turbine, so the drawing shows a coal-fired plant. Oil shale leaves much more ash."]],
+  }, SETS = { lignite: "lig", hard_coal: "hard" };
+  // a nyomottvizes blokk rajza VVER-440 típusú: a többi nyomottvizes erőműnél ezt ki kell mondani
+  const VVER = ["Típus szerinti, elvi rajz: egy VVER-440 típusú nyomottvizes blokkot mutat. Ez az erőmű is nyomottvizes, de a berendezései más elrendezésűek és más méretűek, a saját tervrajzát pedig nem ismerjük.", "Conceptual drawing by type: it shows a pressurised water unit of the VVER-440 type. This plant also has pressurised water reactors, but its equipment differs in layout and size, and its own plans are not known to us."];
+  const drawingOf = (p) => { const x = ofPlant(p), k = kindOf(p), s = STAND[p.t]; return x ? { tech: x, set: k ? k[0] : SETS[p.t] || null, note: x.id === "nuclear" && !/paks|mochovce|bohunice|dukovany|loviisa/i.test(p.n || "") ? VVER : null } : s ? { tech: byId(s[0]), set: null, note: s[1] } : null; };
   const ofPlant = (p) => TECHS.find((x) => x.ids && x.ids.indexOf(p.id) >= 0) || ofType(p.t);
   /** Az erőmű változata, ha a technológia erőművenként megadja: [kód, a változat neve két nyelven, a blokkok leírása két nyelven]; különben null. */
   const kindOf = (p) => { const x = ofPlant(p), k = x && x.kinds && x.kinds[p.id]; return k ? [k[0], x.kind[k[0]], [k[1], k[2]]] : null; };
@@ -439,5 +448,5 @@
     const all = (k) => rows.reduce((s, o) => s + (o[k] || 0), 0);
     return { rows: rows.sort((a, b) => Math.max(b.gen || 0, b.pump || 0) - Math.max(a.gen || 0, a.pump || 0)), none, zero, gen: all("gen"), pump: all("pump"), any: Object.keys(S).length > 0 };
   }
-  return { SRC, TECHS, SHELVES, shelfOf, BRIEFS, GROUPS, CLASSES, byId, ofType, briefOf, groupOf, huType, join, pick, ofTech, ofPlant, kindOf, kin, plain, sum, now, storage };
+  return { SRC, TECHS, SHELVES, shelfOf, BRIEFS, GROUPS, CLASSES, byId, ofType, briefOf, groupOf, huType, join, pick, ofTech, ofPlant, kindOf, drawingOf, kin, plain, sum, now, storage };
 });

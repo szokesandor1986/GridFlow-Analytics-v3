@@ -1,0 +1,22 @@
+  <section id="magyar-piac" class="spa-sec" aria-labelledby="h-magyar-piac">
+    <header class="sec-head"><h2 id="h-magyar-piac" data-en="Hungarian market and borders">Magyar piac és határok</h2><p class="sec-sub" data-en="What electricity costs in Hungary, how that compares with the neighbours, and how much crosses the borders.">Mennyibe kerül a villamos energia Magyarországon, miben tér el a szomszédokétól, és mennyi lép át a határokon.</p></header>
+    <div class="pg-tabs" role="tablist" aria-label="Magyar piaci nézetek"><button type="button" role="tab" id="tPrFlow" aria-controls="hatarok" aria-selected="true" data-en="Border flows">Határáramlások</button><button type="button" role="tab" id="tPrMap" aria-controls="piacHu" aria-selected="false" data-en="Price and neighbours">Ár és szomszédok</button><button type="button" role="tab" id="tPrCal" aria-controls="pPrCal" aria-selected="false" data-en="Price calendar">Árnaptár</button><button type="button" role="tab" id="tPrOut" aria-controls="pPrOut" aria-selected="false" data-en="Outlook and reserves">Előretekintés és tartalékok</button></div>
+    <div role="tabpanel" id="hatarok"><div class="mod" data-notitle data-hide="#heroCard,#cHuPrice,#schCard" data-src="hatarok.html"><p class="hint">A határáramlások betöltése…</p></div></div>
+    <div role="tabpanel" id="piacHu" hidden>
+      <header class="sub-head"><h3 data-en="The Hungarian price and the prices around it">A magyar ár és a környező árak</h3></header>
+      <div id="prHuHost"><p class="hint">Az árak betöltése…</p></div>
+    </div>
+    <div role="tabpanel" id="pPrCal" hidden><section id="gfPriceCal" data-i18n-ignore></section></div>
+    <div role="tabpanel" id="pPrOut" hidden><section id="gfOutlook" data-i18n-ignore></section></div>
+  </section>
+
+  <section id="magyar-nap" class="spa-sec" aria-labelledby="h-magyar-nap">
+    <header class="sec-head"><h2 id="h-magyar-nap" data-en="One day in motion: Hungary">Egy nap mozgásban: Magyarország</h2><p class="sec-sub" data-en="How generation, cross-border flows and the price change hour by hour, and which hours are cheap.">Hogyan változik óráról órára a termelés, a határforgalom és az ár, és melyik óra olcsó.</p></header>
+    <div id="dayHost"><p class="hint" data-en="Loading data…">Az adatok betöltése…</p></div>
+  </section>
+
+  <section id="magyar-evek" class="spa-sec" aria-labelledby="h-magyar-evek">
+    <header class="sec-head"><h2 id="h-magyar-evek" data-en="Generation, demand and imports over the years">Termelés, fogyasztás és import az évek alatt</h2><p class="sec-sub" data-en="Monthly totals since 2019: what replaced what, how solar grew, and how dependent the country is on imports.">Havi összesítések 2019 óta: mi mit váltott fel, hogyan nőtt a naptermelés, és mennyire függ az ország az importtól.</p></header>
+    <div class="pg-tabs" role="tablist" aria-label="Több éves nézetek" data-for="modEvek"><button type="button" role="tab" id="tEuGen" aria-controls="pEuGen" aria-selected="true" data-cards="#cKey,#cWin,#cMix,#cSolar" data-en="Generation">Termelés</button><button type="button" role="tab" id="tHuLoad" aria-controls="pHuLoad" aria-selected="false" data-cards="#cWin,#cLoad" data-en="Demand">Fogyasztás</button><button type="button" role="tab" id="tHuDuck" aria-controls="pHuDuck" aria-selected="false" data-cards="#cWin,#cDuck" data-en="Midday and evening">Dél és este</button><button type="button" role="tab" id="tHuCmp" aria-controls="pHuCmp" aria-selected="false" data-cards="#cWin,#cZone" data-en="Compared with other zones">Más zónákhoz képest</button><button type="button" role="tab" id="tEuYear" aria-controls="pEuYear" aria-selected="false" data-cards="#cWin,#cImp,#cYear" data-en="Imports, exports, years">Import, export, évek</button></div>
+    <div class="mod" id="modEvek" data-notitle data-only="#cKey,#cWin,#cMix,#cSolar,#cLoad,#cZone,#cDuck,#cImp,#cYear" data-src="europa.html"><p class="hint">A több éves adatok betöltése…</p></div>
+  </section>

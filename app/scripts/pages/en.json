@@ -30,7 +30,6 @@
  "Az időjárás-térkép betöltése…": "Loading the weather map…",
  "Az országok összehasonlítása betöltődik…": "Loading the country comparison…",
  "Az árak betöltése…": "Loading prices…",
- "Day-ahead ár Európában és a magyar határokon": "Day-ahead prices in Europe and across Hungarian borders",
  "ENTSO-E és HUPX: tervezett és nem tervezett kapacitáskiesések, várható visszatérés.": "ENTSO-E and HUPX: planned and unplanned capacity outages and expected return.",
  "Elemzések": "Analytics",
  "Erőmű-kiesések": "Generation outages",
@@ -63,7 +62,6 @@
  "Közölt kiesések": "Reported outages",
  "Magyarország erőművei": "Power plants in Hungary",
  "Melyik térkép": "Which map",
- "Mennyibe kerül a villamos energia Magyarországon és a szomszédos zónákban, és mennyi lép át a határokon.": "Electricity prices in Hungary and neighbouring bidding zones, and physical flows across the borders.",
  "Minden erőműtípus egy térképen: ki termel most, mennyit, és mit tudunk az egységeiről.": "Power plants on one map, with reported generation and unit data.",
  "Mozgás: be": "Motion: on",
  "Módszertan": "Methodology",
@@ -72,8 +70,6 @@
  "Ország keresése": "Search for a country",
  "Országok: almenü": "Countries: submenu",
  "Piac és határok": "Market and borders",
- "Piac és hálózat: almenü": "Market and grid: submenu",
- "Piaci nézetek": "Market views",
  "Rólunk": "About us",
  "Tárolók, besajtolási és kitermelési kapacitások: mi nem elérhető a HUPX REMIT-közlései szerint.": "Reported restrictions on gas storage and on injection and withdrawal capacity in HUPX REMIT notices.",
  "Téma: sötét": "Theme: dark",
@@ -85,7 +81,6 @@
  "szűk (a RAM az Fmax kevesebb mint fele)": "tight (RAM is less than half of Fmax)",
  "tervezett határ-kiesés": "planned border outage",
  "tágabb": "wider",
- "Árak, határáramlások és termelési szerkezet az európai villamosenergia-piacon.": "Prices, cross-border flows and the generation mix across the European electricity market.",
  "Éves árprofilok": "Annual price profiles",
  "A nap 24 órájának lejátszása": "Play the 24 hours of the day",
  "Az adatok betöltése…": "Loading data…",
@@ -113,5 +108,9 @@
  "Szezonális trendek": "Seasonal trends",
  "A térkép nagyítása": "Map zoom",
  "Kicsinyítés": "Zoom out",
- "Nagyítás": "Zoom in"
+ "Nagyítás": "Zoom in",
+ "A több éves adatok betöltése…": "Loading the multi-year data…",
+ "Magyar piaci nézetek": "Hungarian market views",
+ "Magyarország: almenü": "Hungary: submenu",
+ "Több éves nézetek": "Multi-year views"
 }
