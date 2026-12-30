@@ -3111,7 +3111,7 @@
     "Melyik térkép": "Which map",
     "Ország keresése": "Search for a country",
     "Országok: almenü": "Countries: submenu",
-    "Piac és hálózat: almenü": "Market and grid: submenu",
+    "Magyarország: almenü": "Hungary: submenu",
     "Térképréteg": "Map layer",
     "A térkép nagyítása": "Map zoom",
     "Ugrás a kiesésekhez": "Go to outages",

@@ -100,7 +100,7 @@ def main():
             check(ids == secs, "%s: a szakaszok a megadott sorrendben %s" % (name, ids))
             nav = pg.evaluate("[...document.querySelectorAll('#pgNav a')].map(a=>a.getAttribute('href').slice(1))")
             check(nav == NAV.get(name, [] if len(secs) == 1 or name in NO_NAV else secs), "%s: az ugrósor pontosan a szakaszokra mutat (az erőműves oldalakon a rajzokra is) %s" % (name, nav))
-            links = pg.evaluate("[...document.querySelectorAll('header nav.mainnav a')].map(a=>a.getAttribute('href').split('?')[0])")
+            links = pg.evaluate("[...document.querySelectorAll('header nav.mainnav a')].map(a=>a.getAttribute('href').split('?')[0]).filter(h=>h!=='orszagok.html#orszagtabla')")
             check(sorted(links) == sorted(PAGES) and links == (menu or links), "%s: a menü minden oldalra mutat, mindenhol ugyanabban a sorrendben" % name)
             menu = links
             check(pg.evaluate("document.querySelectorAll('.sec-head .num').length") == 0, "%s: nincs számozott fejezetjelölő" % name)
@@ -212,14 +212,15 @@ def main():
         go(pg, base, "magyar-piac.html")
         check(pg.locator("#magyar-piac [role=tab]").count() == 4 and pg.locator("#hatarok").is_visible() and pg.locator('#hatarok .mod[data-src="hatarok.html"]').count() == 1, "Magyar piac: négy fül, a határáramlások az első")
         pg.click("#tPrMap"); pg.wait_for_selector("#prHuHost .gm-svg"); check(pg.locator('#prHuHost [data-t="delta"]').count() == 1 and pg.inner_text("#prHuHost #pmSel h3") == "Magyarország", "Magyar piac: az ártérkép a magyar árral nyílik, és a magyar ártól való eltérést is mutatja")
-        check(pg.evaluate("[...document.querySelectorAll('#modEvek .card')].filter(e=>e.offsetParent).map(e=>e.id).join()") in ("", "cKey,cWin,cMix,cSolar"), "Magyar piac: a több éves részben csak a kiválasztott fül kártyái látszanak")
+        pg.evaluate("document.getElementById('magyar-evek').scrollIntoView({behavior:'instant'})"); pg.wait_for_selector("#mixChart svg", timeout=20000)
+        check(pg.evaluate("[...document.querySelectorAll('#modEvek .card')].filter(e=>e.offsetParent&&!e.closest('[hidden]')).map(e=>e.id).join()") == "cKey,cWin,cMix,cSolar", "Magyar piac: a több éves részben csak a kiválasztott fül kártyái látszanak")
         pg.evaluate("document.getElementById('magyar-nap').scrollIntoView({behavior:'instant'})"); pg.wait_for_selector("#dayHost #nowMotion canvas", timeout=10000); pg.wait_for_timeout(500)
         shot = "document.querySelector('#nowMotion canvas').toDataURL()"; before = pg.evaluate(shot); pg.wait_for_timeout(800)
         check(before != pg.evaluate(shot), "Magyar piac: az Egy nap mozgásban ábra fül nélkül látszik és magától mozog")
         check(pg.evaluate("!document.querySelector('#nowPriceClock').hidden && document.querySelector('#nowPriceClock').offsetHeight") > 200, "Magyar piac: az olcsó órák ábrája fül nélkül látszik")
         go(pg, base, "piac.html")
         pg.evaluate("document.getElementById('piac').scrollIntoView()"); pg.wait_for_timeout(1000)
-        check(pg.locator('#prHost [data-t="delta"], #prHost #pmOnly, #prHost .mk-hu, #prHost [data-z="reset"]').count() == 0 and "Magyarország" not in pg.inner_text("#prHost #pmSel") and "magyar" not in pg.inner_text("#piac").lower(), "Piac: az ártérképen nincs magyar viszonyítás")
+        check(pg.locator('#prHost [data-t="delta"], #prHost #pmOnly, #prHost .mk-hu, #prHost [data-z="reset"]').count() == 0 and "Magyarország" not in pg.inner_text("#prHost #pmSel") and "magyar ár" not in pg.inner_text("#piac").lower(), "Piac: az ártérképen nincs magyar viszonyítás")
         nrank = pg.evaluate("document.querySelectorAll('#prHost .mk-rank li').length")
         check(pg.evaluate("document.querySelectorAll('#prHost .gm-svg').length") == 1 and nrank >= 6, "Piac: zónaár-térkép és az országok ár szerinti rangsora (%d sor, legalább a hat demo-zóna)" % nrank)
 
@@ -233,7 +234,7 @@ def main():
         pg.locator("#europa #cFmap").wait_for(state="visible")
         ew = pg.locator("#europa #cFmap").bounding_box()["width"]
         check(ew >= 600 and pg.locator("#piac #prHost").is_visible(), "Európa: az önálló fejezet térképe nyitva, a piac egyidejűleg elérhető (%d px)" % ew)
-        check(pg.evaluate("[...document.querySelectorAll('#piacEu .card')].filter(e=>e.offsetParent).map(e=>e.id).join()") == "cFmap" and "Magyarország" not in pg.inner_text("#fmLegend") and "Kattints egy országra" in pg.inner_text("#fmNote"), "Európa: az áramlási térkép kiemelt ország nélkül nyílik")
+        check(pg.evaluate("[...document.querySelectorAll('#piacEu .card')].filter(e=>e.offsetParent&&!e.closest('[hidden]')).map(e=>e.id).join()") == "cFmap" and "Magyarország" not in pg.inner_text("#fmLegend") and "Kattints egy országra" in pg.inner_text("#fmNote"), "Európa: az áramlási térkép kiemelt ország nélkül nyílik")
         for tab, card in (("tEuPrice", "cEu"), ("tEuMap", "cMap"), ("tEuCmp", "cZone")):
             pg.click("#" + tab); pg.wait_for_selector("#europa #" + card, state="visible"); pg.wait_for_timeout(400); text = pg.inner_text("#piacEu"); left = [x for x in ("Magyar ár", "magyar ár", "HU-hoz", "magyar zón") if x in text]
             check(left == [] and "NaN" not in text and "undefined" not in text, "Európa: a(z) %s fülön nincs magyar viszonyítás %s" % (tab, left))

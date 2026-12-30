@@ -24,7 +24,7 @@ SECTIONS = {"spa", "kezdolap", "elemzesek", "adatok", "rolunk"}
 # A főoldalak (E02, E44; a scripts/build_pages.py építi) – ugyanez a JavaScript nélküli tartalék menü
 MAIN = ["index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "eromuvek.html", "piac.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]
 MENU = ["index.html", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]   # a főmenüpontok
-SUBMENU = {"magyarorszag.html": ["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html"]}
+SUBMENU = {"orszagok.html": ["orszagok.html#orszagtabla"], "magyarorszag.html": ["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html"]}
 DATA = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]   # a különálló modulok sora
 SUB = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]       # az aktuális rendszerkép nézetei
 OWN = ["technologia.html", "egynap.html"]                                    # menüpont nélküli oldalak: az Erőművek, illetve az Európa alá tartoznak
@@ -211,11 +211,11 @@ def main():
     check([m for m in DATA + SUB + ["modul-elemzesek.html", "rolunk.html"] if m not in loaded and m != "muszaki.html"] == [], "minden modul elérhető valamelyik főoldalról (a Műszaki nézetet az erőműmodul tölti be)")
     check('data-src="muszaki.html"' in open(os.path.join(ROOT, "modul-eromuvek.html"), encoding="utf-8").read(), "a Műszaki nézetet az erőműmodul tölti be")
 
-    print("[Menü: hét főmenüpont, két almenü; a különálló modulok sora]")
+    print("[Menü: nyolc főmenüpont, két almenü; a különálló modulok sora]")
     js = open(os.path.join(ROOT, "assets", "gf.js"), encoding="utf-8").read()
     menu = json.loads(re.search(r"var MENU = (\[.*?\]);\n", js).group(1))
     check([m["href"] for m in menu] == MENU, "a gf.js főmenüje a hét várt pontot tartalmazza %s" % [m["href"] for m in menu])
-    check({m["href"]: [x["href"] for x in m["sub"]] for m in menu if m["sub"]} == SUBMENU, "Magyarország az Országok, a Stabilitás a Piac és hálózat alatt van")
+    check({m["href"]: [x["href"] for x in m["sub"]] for m in menu if m["sub"]} == SUBMENU, "az Országok alatt az országlista, a Magyarország alatt minden magyar oldal van")
     check(all(x["t"] and x["en"] for m in menu for x in [m] + m["sub"]), "minden menüpontnak van magyar és angol neve")
     hrefs = [h for h, _ in re.findall(r'href: "([a-z-]+\.html)", t: "([^"]+)"', js)]
     check(hrefs[:11] == DATA, "a modulsor tizenegy modult tartalmaz %s" % hrefs[:11])

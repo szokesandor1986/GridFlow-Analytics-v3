@@ -102,6 +102,8 @@ A főmenü hét elem, a két behúzott sor almenü. A régi horgonyok (`#europa`
 
 **Tulajdonosi módosítás (2026-12-28, E39, E42 és E43):** a főoldalon nincs magyar sáv, működő erőmű és „A nap technológiája” kártya; ezek a rajzok az Erőművek fejezetben vannak. A térkép Erőművek rétege megmarad. A főoldalon az „Európa egy nap mozgásban” jelenet áll helyettük.
 
+**Tulajdonosi módosítás (2026-12-30, E44-től):** a Magyarország saját főmenüpont, alatta minden magyar téma: erőművek, piac és határok, stabilitás, földgáz. A Piac és hálózat menüpont csak Európáról szól. A földgáz külön főmenüpontot kap európai tartalommal, a főoldalra pedig az európai földgáz és időjárás lényege kerül. Az Erőművek oldalon minden európai erőműnél négy nézet választható: sémarajz, végigvezetett sémarajz, 3D animáció, villamos rajz. Ahol a 3. fejezet menürendje ettől eltér, ez az érvényes.
+
 **Mobilon:** cím → térkép teljes szélességben → rétegváltó → fő számok két oszlopban → a többi egymás alatt.
 
 ---

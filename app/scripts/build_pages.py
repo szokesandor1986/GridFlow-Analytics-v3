@@ -43,7 +43,9 @@ PAGES = [
          title=("Országok – honnan jön a villamos energia | EuroPhase", "Countries – where electricity comes from | EuroPhase"),
          desc=("Európai országok villamosenergia-rendszere egyenként és egymás mellett: termelés, fogyasztás, import, ár, CO₂-intenzitás és a legnagyobb erőművek.",
                "European electricity systems one by one and side by side: generation, demand, imports, price, CO₂ intensity and the largest power plants."),
-         image="orszagok", own_h1=True, css=["gfeuropa.css", "gforszag.css"]),
+         image="orszagok", own_h1=True, css=["gfeuropa.css", "gforszag.css"],
+         # a legördülő országlista első sora; a lista többi részét a gf.js (countryMenu) írja be az adatok állapotával
+         list=dict(href="orszagok.html#orszagtabla", t="Országok egymás mellett", en="Countries side by side")),
     dict(file="magyarorszag.html", menu=("Magyarország", "Hungary"), h1=("Mi történik itthon, részletesen?", "What is happening in Hungary, in detail?"),
          title=("Magyarország – a villamosenergia-rendszer most | EuroPhase", "Hungary – the electricity system now | EuroPhase"),
          desc=("A magyar villamosenergia-rendszer most: termelés, fogyasztás, határáramlás, frekvencia, hálózat, kiesések, időjárás és földgáz.",
@@ -244,7 +246,7 @@ def menu_data():
     for p in PAGES:
         if p.get("parent") or p.get("under"):
             continue
-        m = dict(href=p["file"], t=p["menu"][0], en=p["menu"][1], sub=[dict(href=c["file"], t=c["menu"][0], en=c["menu"][1]) for c in PAGES if c.get("parent") == p["file"]])
+        m = dict(href=p["file"], t=p["menu"][0], en=p["menu"][1], sub=[dict(p["list"])] if p.get("list") else [dict(href=c["file"], t=c["menu"][0], en=c["menu"][1]) for c in PAGES if c.get("parent") == p["file"]])
         own = [c["file"] for c in PAGES if c.get("under") == p["file"]]          # menüpont nélküli oldalak: ott is ez a pont van kijelölve
         out.append(dict(m, own=own) if own else m)
     return out
