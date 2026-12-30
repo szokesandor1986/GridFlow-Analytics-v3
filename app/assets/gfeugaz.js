@@ -291,7 +291,7 @@
     function start() { const a = i >= m.n ? from : i, rate = (m.n - from) / 14; let t0 = 0; map.hide(); btn.classList.add("run"); const tick = (ts) => { if (!run) return; t0 = t0 || ts; const k = Math.min(m.n, a + Math.floor((ts - t0) / 1000 * rate)); run = root.requestAnimationFrame(tick); if (k !== i) { i = k; show(); } if (i >= m.n) stop(); }; run = root.requestAnimationFrame(tick); i = a; show(); words(); }
     map = chart(box, { m, en, still, pick(x) { z = x; show(); }, away: stop }); range.min = 0; range.max = m.n - from; range.value = range.max;
     btn.addEventListener("click", () => { if (run) stop(); else start(); }); range.addEventListener("input", () => { if (run) stop(); i = from + +range.value; show(); });
-    doc.addEventListener("gf-language", () => { words(); show(); }); let w = 0; const fit = () => { if (box.clientWidth !== w) { w = box.clientWidth; map.paint(); } }; if (root.ResizeObserver) new ResizeObserver(fit).observe(box); else root.addEventListener("resize", fit);
+    doc.addEventListener("gf-language", () => { words(); show(); }); let w = 0; const fit = () => { if (box.clientWidth !== w) { w = box.clientWidth; map.paint(); } }; if (root.ResizeObserver) new ResizeObserver(() => root.requestAnimationFrame(fit)).observe(box); else root.addEventListener("resize", fit);
     words(); show(); return { stop, map };
   }
   return { profile, level, yearAgo, gasYear, gyName, model, seasons, months, burn, facts, name, zones, SEA, chart, mount, card };

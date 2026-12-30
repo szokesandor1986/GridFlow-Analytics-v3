@@ -118,7 +118,7 @@
     function start() { map.hide(); run = 1; if (p >= m.to - 0.01) p = m.from; if (still) { const tick = () => { if (!run) return; if (p >= m.to) return stop(); go(p + 1); root.setTimeout(tick, 450); }; tick(); } label(); }
     map = chart(box, { m, en, still, step(dt) { if (!run) return; p = Math.min(m.to, p + dt * 2.2); label(); map.draw(p); if (p >= m.to) stop(); }, seen() { if (!done && !still) { done = true; start(); } }, away() { if (run) { run = 0; go(m.to); } } });
     range.min = 0; range.max = m.to - m.from; btn.addEventListener("click", () => { done = true; if (run) stop(); else start(); }); range.addEventListener("input", () => { done = true; run = 0; go(m.from + +range.value); });
-    doc.addEventListener("gf-language", () => { words(); label(); map.paint(); }); let w = 0; const fit = () => { if (box.clientWidth !== w) { w = box.clientWidth; map.paint(); } }; if (root.ResizeObserver) new ResizeObserver(fit).observe(box); else root.addEventListener("resize", fit);
+    doc.addEventListener("gf-language", () => { words(); label(); map.paint(); }); let w = 0; const fit = () => { if (box.clientWidth !== w) { w = box.clientWidth; map.paint(); } }; if (root.ResizeObserver) new ResizeObserver(() => root.requestAnimationFrame(fit)).observe(box); else root.addEventListener("resize", fit);
     words(); go(p); return { stop, map };
   }
   return { units, between, total, best, dark, chart, mount, MIN };
