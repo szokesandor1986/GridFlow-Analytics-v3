@@ -156,3 +156,7 @@ html{scroll-padding-top:calc(var(--nav-h,72px) + 8px)}
 @media (min-width:1201px) and (max-width:1500px){:lang(en) #modInertia #cWin{min-height:122px}}
 @media (max-width:1200px){#modInertia #cWin{min-height:138px}#modInertia #cNow{min-height:365px}}
 @media (max-width:900px){#modInertia #cNow{min-height:343px}}
+/* Magyar piac: a határáramlások fejléce és bevezetője a tartalma előtt is a végleges helyét foglalja, így a térkép nem csúszik el betöltéskor */
+#hatarok header:has(#meta:empty){min-height:69px}#hatarok #intro:empty{min-height:333px}
+@media (max-width:1200px){#hatarok #intro:empty{min-height:351px}}
+@media (max-width:640px){#hatarok header:has(#meta:empty){min-height:194px}#hatarok #intro:empty{min-height:81px}}

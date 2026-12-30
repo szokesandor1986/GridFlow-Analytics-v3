@@ -12,6 +12,8 @@ from playwright.sync_api import sync_playwright                              # n
 EU, HU = (json.load(open(os.path.join(ROOT, f), encoding="utf-8")) for f in ("plants-eu.json", "plants3.json"))
 EU["plants"] = [x for x in EU["plants"] if x["lat"] is not None]             # az ismeretlen helyűeket a térkép alatti megjegyzés számolja meg
 TECHS = ("nuclear", "reactors", "agr", "smr", "ccgt", "ocgt", "coal", "ccs", "wte", "bio", "chp", "hydro", "hydrores", "tidal", "geo", "phs", "wind", "offshore", "solar", "dual", "csp", "battery", "flow", "caes", "laes", "fly", "heat", "h2", "hvdc", "sub", "syn", "inv", "pst")
+# ezekhez nincs villamos rajz: hálózati berendezések, és öt tárolófajta, amelyből nincs európai erőmű a listában
+NO_EL = {"hvdc", "sub", "syn", "pst", "inv", "laes", "fly", "heat", "flow", "h2"}
 FAIL, COUNT = [], 0
 
 
@@ -84,9 +86,12 @@ def filters(browser, base):
     ok("Nincs ilyen erőmű" in p.locator("#emSide").inner_text() and p.locator(".em-go").count() == 0, "üres találat: magyarázat, kameraút nélkül")
     p.locator("#emQ").fill("Paks"); p.locator('.em-list [data-id="paks"]').click()
     links = p.eval_on_selector_all(".em-side a", "a=>a.map(x=>x.getAttribute('href'))")
-    ok(any(x.startswith("technologia.html?t=nuclear") for x in links) and "#eromuvek" in links, "Paks: hivatkozás a technológiára és a magyar adatokra %s" % links)
-    p.locator("#emSide [data-plant]").click(); p.wait_for_function("document.querySelector('#pvSide').innerText.includes('Paksi Atomerőmű')", timeout=15000)
-    ok(True, "a magyar részben Paks nyílik meg")
+    ok(any(x.startswith("technologia.html?t=nuclear") for x in links) and any(x.startswith("magyar-eromuvek.html?p=paks") and x.endswith("#eromuvek") for x in links), "Paks: hivatkozás a technológiára és a magyar adatokra %s" % links)
+    h = Tab(browser, base, "/" + next(x for x in links if x.startswith("magyar-eromuvek.html")), reduced=True); h.page.wait_for_function("document.querySelector('#pvSide').innerText.includes('Paksi Atomerőmű')", timeout=20000)
+    ok(h.page.locator("#pvSide").is_visible() and not h.errors, "a Magyar erőművek oldalon Paks nyílik meg %s" % h.errors[:2])
+    # a működő séma ott külön fülön van, és a gomb oda visz
+    h.page.locator(".pv-toscene").first.click(); h.page.wait_for_selector("#pvRun .pl", timeout=15000)
+    ok(h.page.locator("#tHuRun").get_attribute("aria-selected") == "true" and h.page.locator("#pvScene .pl").is_visible(), "a Működési séma gomb a Működés közben fülre visz"); h.close("magyar erőmű")
     # több reaktortípus egy technológiában: az erőmű a saját típusának rajzához és animációjához visz
     q = Tab(browser, base, "/eromuvek.html?demo", reduced=True); g = q.page; ready(g); g.locator("#emQ").fill("Forsmark"); g.locator('.em-list [data-id="se-forsmark"]').click()
     ln = g.locator(".em-ln a").first; ok("három forralóvizes blokk" in g.locator(".em-side dl").inner_text() and "Forralóvizes reaktor" in ln.inner_text() and "t=reactors&v=bwr" in ln.get_attribute("href"), "Forsmark: a reaktortípus olvasható, a hivatkozás a forralóvizes változatra visz")
@@ -98,9 +103,6 @@ def filters(browser, base):
     g.goto(base + "/technologia.html?demo&t=reactors&v=cdu"); g.wait_for_selector("#engHost .tr-seg"); ok(g.locator('#engHost .tr-seg [aria-pressed="true"]').get_attribute("data-d") == "cdu", "a cím ?v= része a változatot is megadja")
     g.locator('#engHost [data-view="iso"]').click(); ok(g.locator('#engHost [data-set="cdu"]').get_attribute("aria-pressed") == "true" and "CANDU" in g.locator("#engHost h4").first.inner_text(), "a 3D rajz is ugyanazzal a változattal nyílik")
     g.locator('#tcNav [data-tech="hydro"]').click(); ok("v=" not in g.url, "másik technológiára váltva a változat kikerül a címből"); q.close("reaktortípusok")
-    # a működő séma külön fülön van, és a gomb oda visz
-    p.locator(".pv-toscene").first.click(); p.wait_for_selector("#pvRun .pl", timeout=15000)
-    ok(p.locator("#tHuRun").get_attribute("aria-selected") == "true" and p.locator("#pvScene .pl").is_visible(), "a Működési séma gomb a Működés közben fülre visz")
     state = [x for x in EU["plants"] if x.get("s") == "offline"]
     p.locator("#emQ").scroll_into_view_if_needed() if p.locator("#emQ").is_visible() else p.locator("#emSide .em-back").click()
     p.locator("#emQ").fill(state[0]["n"]); p.locator('.em-list [data-id="%s"]' % state[0]["id"]).click()

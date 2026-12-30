@@ -223,12 +223,13 @@ def preview(_):
         base = "http://127.0.0.1:%d" % server.server_address[1]
         with sync_playwright() as pw:
             b = pw.chromium.launch()
-            for name, start in (("piac.html", "/uj/"), ("piac.html", "/uj/en/"), ("eromuvek.html", "/uj/")):
+            for name, start in (("piac.html", "/uj/"), ("piac.html", "/uj/en/"), ("magyar-eromuvek.html", "/uj/"), ("eromuvek.html", "/uj/")):
                 w = Watch(b, base, start + name); p = w.page; p.wait_for_selector("#gfLangBtn"); w.switch(); w.all()
                 to = "/uj/en/" if start == "/uj/" else "/uj/"
                 ok(p.url == base + to + name, "előnézet: %s → %s" % (start + name, p.url[len(base):]))
                 data = [u for u in w.asked if re.search(r"/(data|engineer|europe|countries|history)\.json", u)]
-                ok(data and not [u for u in data if "/uj/" in u], "előnézet %s: az adat a főoldalról jön %s" % (start + name, [u for u in data if "/uj/" in u][:3]))
+                # az Erőművek oldal listája a lappal együtt jön; élő adatot csak a kiválasztott erőműhöz kér
+                ok((data or name == "eromuvek.html") and not [u for u in data if "/uj/" in u], "előnézet %s: az adat a főoldalról jön %s" % (start + name, [u for u in data if "/uj/" in u][:3]))
                 # ami a mintában nincs meg, az a főoldalon hiányzik; az előnézetben semmi nem hiányozhat
                 lost = [x for x in w.bad if "/uj/" in x or not x.startswith("404 ")]
                 ok(not lost, "előnézet %s: nincs hiányzó fájl és hiba %s" % (start + name, lost[:4])); w.ctx.close()
