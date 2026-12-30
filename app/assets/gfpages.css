@@ -28,6 +28,7 @@ body[data-page="eromuvek.html"] .pg-nav{flex-wrap:wrap}}
 
 /* A hét menüpont asztalin kényelmesen elfér (a korábbi tizenegyhez szűkített méretek helyett); szélesebb rendszerbetűnél a gf.js itt is szűkít. */
 @media (min-width:1101px){html[lang] header.site.spa-head nav.mainnav>ul>li>a{padding:8px 9px;font-size:14px}html[lang] header.site.spa-head nav.mainnav>ul{gap:2px 4px}html[lang] header.site.spa-head .gfbar{gap:10px 16px}}
+@media (min-width:1400px){header.site.spa-head .gfbar{max-width:1376px}}  /* E45: a Földgáz menüponttal együtt is egy sorban, rendes betűmérettel */
 
 /* Címrend: az oldal kérdése (h1) a legnagyobb, a szakaszcím eggyel kisebb (a régi, egyoldalas felületen a szakaszcím volt az oldalcím). */
 .pg-head~.spa-sec .sec-head h2{font-size:clamp(24px,2.6vw,34px)}
