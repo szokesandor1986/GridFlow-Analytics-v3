@@ -1341,7 +1341,7 @@ A sorrendből bármelyik csomag kihagyható, az E52 és az E53 kivételével.
 
 | Kockázat | Miért valós | Védekezés |
 |---|---|---|
-| Elveszik egy funkció | 270 tétel mozog vagy kap új címet | géppel olvasott leltár: minden azonosítónak léteznie és látszania kell, „előtte” és „utána” is |
+| Elveszik egy funkció | a 270 tételből 111 új címre kerül | géppel olvasott leltár: minden azonosítónak léteznie és látszania kell, „előtte” és „utána” is |
 | Eltörnek a régi címek | 292 horgony, 19 modullap és kívülről mutató hivatkozások | a mostani átirányító tábla bővül, minden régi cím külön teszt |
 | Azonosítók ütközése | több modulban azonos nevű ábra van (`cMix`, `cHeat`, `cZone`, `cNow`) | oldalanként egyedi azonosító, automatikus vizsgálat |
 | Lassabb oldalak | egy modul ma 80–130 kérést is indíthat | új oldal csak a saját moduljait tölti; egyik oldal sem lehet nehezebb a mostani megfelelőjénél |
