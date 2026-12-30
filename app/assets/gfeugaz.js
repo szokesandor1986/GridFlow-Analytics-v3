@@ -271,7 +271,7 @@
     });
     Promise.all([get("countries.json"), get("engineer.json")]).then((a) => { try { st.e = a[0] ? EU.model(a[0], null, a[1]) : null; } catch (x) { st.e = null; } plants(); });
     doc.addEventListener("gf-language", () => { all(); plants(); });
-    let w = 0; const fit = () => { const q = $("gaz-terkep").clientWidth; if (q === w || !st.m) return; w = q; line(); map.paint(); winters(); lng(); }; if (root.ResizeObserver) new ResizeObserver(fit).observe($("gaz-terkep")); else root.addEventListener("resize", fit);
+    let w = 0; const fit = () => { const q = $("gaz-terkep").clientWidth; if (q === w || !st.m) return; w = q; line(); map.paint(); winters(); lng(); }; if (root.ResizeObserver) new ResizeObserver(() => root.requestAnimationFrame(fit)).observe($("gaz-terkep")); else root.addEventListener("resize", fit);
     doc.addEventListener("visibilitychange", () => { if (doc.hidden) stop(); });
   }
 

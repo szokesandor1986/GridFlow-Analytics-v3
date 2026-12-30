@@ -595,7 +595,7 @@
 })();
 /* 10/E.1: a főmenü pontjai asztali szélességen egy sorban marad, a rendszerbetűtípustól függetlenül. A lap system-ui betűt
    használ, aminek a szélessége gépenként más (a mérésben Inter-rel elfért, a szélesebb DejaVu Sans-szal két sorba tört). A kód a mért
-   sorok száma alapján három fokozatban szűkít a CSS-ben (data-nav-fit="1" | "2" | "3"; a 3. a téma és a mozgás gombot ikonra váltja);
+   sorok száma alapján három fokozatban szűkít a CSS-ben (data-nav-fit="1" | "2" | "3"; a 2. a téma és a mozgás gombot ikonra váltja, a 3. a betűt is kisebbre veszi);
    ha így sem fér el, a menü önálló sorba kerül.
    A mobil menünél (≤1100 px) nincs mit mérni, ott a jelölés törlődik. */
 (function () {
