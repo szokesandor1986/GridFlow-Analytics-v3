@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("Sitemap: https://europhase.eu/sitemap.xml" in robots and "Disallow" not in robots, "robots.txt a sitemap helyével")
 
     english = [u for u in urls if u.startswith(seo.BASE + "en/")]
-    check(len(english) == 13 and seo.BASE + "en/" in urls and not any(u.endswith("index.html") for u in urls), "mind a tizenhárom angol cím a sitemapban, az angol főoldal fájlnév nélkül")
+    check(len(english) == 15 and seo.BASE + "en/" in urls and not any(u.endswith("index.html") for u in urls), "mind a tizenöt angol cím a sitemapban, az angol főoldal fájlnév nélkül")
     check(all(seo.BASE + u[len(seo.BASE) + 3:] in urls for u in english), "minden angol címnek ott van a magyar párja")
     check('href="/en/"' in (dist / "404.html").read_text(encoding="utf-8"), "a hibaoldalról az angol főoldal is elérhető")
 

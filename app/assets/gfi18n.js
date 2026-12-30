@@ -972,7 +972,6 @@
     "Gáz- és olajtüzelésű erőmű": "Gas or oil-fired plant",
     "Biomassza, biogáz és hulladék": "Biomass, biogas and waste",
     "Akkumulátoros tároló": "Battery storage",
-    "Mozgás: ki (rendszer)": "Motion: off (system)",
     "Mozgás: ki": "Motion: off",
     "Mozgás: be": "Motion: on",
     "Az animációk ki vannak kapcsolva. Kattintásra újra bekapcsolódnak.": "Animations are turned off. Click to turn them back on.",
