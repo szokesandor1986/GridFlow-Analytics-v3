@@ -56,7 +56,7 @@ def check_language_scroll(browser, url, width):
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
-    p.goto(url + "magyarorszag.html?demo&zone=HU&cat=generation&lang=hu#gaz")          # a leghosszabb oldal: négy szakasz, tizennégy modul
+    p.goto(url + "magyarorszag.html?demo&zone=HU&cat=generation&lang=hu#halozat")      # a leghosszabb oldal: három szakasz, tizenhárom modul
     p.wait_for_selector(".network-inspector")
     p.evaluate("""() => {
       for (const section of document.querySelectorAll('main > section[id]')) GFSpa.ensure(section.id);
@@ -131,7 +131,7 @@ def check_language_scroll(browser, url, width):
     }""")
     # Cancel the initial hash hold, just as a reader does before scrolling.
     p.keyboard.press("Shift")
-    for section, lang in (("gaz", "en"), ("idojaras", "hu")):
+    for section, lang in (("halozat", "en"), ("idojaras", "hu")):
         # Establish a stable, actually visible starting anchor. Repositioning
         # is only allowed BEFORE clicking; the production helper alone must
         # correct the subsequent injected shift. Require 600 ms of stable
@@ -193,7 +193,7 @@ def check_language_scroll(browser, url, width):
         assert abs(after["spacer"] - (280 if lang == "en" else 0)) <= 1, (width, section, lang, after)
         assert abs(after["offset"] - offset) <= 12, (width, section, lang, before, after, trace)
         expect(p.locator('#pgNav a[aria-current="location"]')).to_have_attribute("href", "#" + section)
-        assert urlsplit(p.url).fragment == "gaz", p.url
+        assert urlsplit(p.url).fragment == "halozat", p.url
     p.close()
     print(width, "language reading-position OK", flush=True)
 
@@ -268,7 +268,6 @@ def check(browser, url, width, theme):
     settle()
     assert "reported groups" in loc("#nowMixNote").text_content()
     assert "-6.91" in loc("#nowNums > div:last-child dd").text_content()
-    assert "Gas storage, cross-border gas flows" in loc("#gaz .sec-sub").first.text_content()
     assert "System balance" in loc("#nowWhen").inner_text()
     assert "DEMO" in loc("#nowWhen").inner_text()
     assert "Frequency" in loc("#dtFreq .dt-fl").inner_text()
@@ -443,73 +442,6 @@ def check(browser, url, width, theme):
     assert "Precipitation (mm/h)" in loc("#wxLegend").inner_text()
     settle()
     snapshot("#wxHost", "weather")
-    loc("#gzRange").wait_for()
-    storage = loc('#gzHost [data-t="storage"]')
-    flows = loc('#gzHost [data-t="flows"]')
-    lng = loc('#gzHost [data-t="lng"]')
-    pipes = loc('#gzHost [data-t="pipes"]')
-    assert "Countries ranked by storage fullness" in loc("#gzRank").inner_text()
-    expect(loc('#gzMap .gm-eun[data-c="GB"]')).to_have_text("United Kingdom")
-    loc('#gzRank [data-c="DE"]').click()
-    assert loc("#gzSel h3").inner_text() == "Germany"
-    loc("#gzRange").press("ArrowLeft")
-    gas_day = loc("#gzRange").input_value()
-    set_lang("hu")
-    assert loc("#gzSel h3").inner_text() == "Németország"
-    assert loc('#gzMap .gm-eun[data-c="GB"]').text_content() == "Egyesült Királyság"
-    assert storage.get_attribute("aria-pressed") == "true"
-    assert loc("#gzRange").input_value() == gas_day
-    set_lang("en")
-    assert loc("#gzRange").get_attribute("aria-label") == "Gas day"
-    assert loc('#gzMap .gm-cn[data-c="SK"]').text_content() == "Slovakia"
-    if width < 500:
-        flows.tap()
-    else:
-        flows.click()
-    assert "border points reported data" in loc("#gzSel").inner_text()
-    assert "GWh/day" in loc("#gzSel").inner_text()
-    assert "imports + exports" in loc("#gzChart svg").get_attribute("aria-label")
-    lng.click()
-    assert "terminals reported data" in loc("#gzSel").inner_text()
-    assert loc("#gzMap .gz-lng").count() > 0
-    pipes.click()
-    assert "Actual pipeline flows are unavailable." in loc("#gzSel").inner_text()
-    assert loc("#gzMap .gz-pp").count() > 0
-    assert "Compressor station" in loc("#gzLegend").inner_text()
-    legend = loc("#gzLegend").bounding_box()
-    gas_map = loc("#gzMap").bounding_box()
-    if width <= 560:
-        assert legend["y"] >= gas_map["y"] + gas_map["height"]
-    else:
-        assert legend["y"] < gas_map["y"] + gas_map["height"]
-    assert "synthetic demo data" in loc("#gzSrc").inner_text()
-    settle()
-    snapshot("#gzHost", "gas-pipes")
-    gas_link = loc("#gzRelation")
-    gas_link.get_by_role("button", name="Load analysis").click()
-    gas_link.locator("#gzLink-generation svg").first.wait_for()
-    assert "90/90 complete common gas days" in gas_link.inner_text()
-    assert gas_link.locator(".gaslink-grid .chart").count() == 4
-    assert gas_link.locator(".gaslink-table tbody tr").count() == 6
-    expect(gas_link.locator("#gzLinkScatter svg circle")).to_have_count(90)
-    gas_link.locator("#gzLinkPair").select_option("generationWithdrawal")
-    expect(gas_link.locator("#gzLinkScatter svg")).to_contain_text("Gas-fired electricity")
-    expect(gas_link.locator("#gzLinkScatter circle title").first).to_contain_text("2026-")
-    with p.expect_download() as downloaded:
-        gas_link.get_by_role("button", name="Download common gas days (CSV)").click()
-    assert downloaded.value.suggested_filename.endswith("-DEMO.csv")
-    settle()
-    snapshot("#gzRelation", "gas-weather-generation")
-    set_lang("hu")
-    assert "90/90 teljes közös gáznap" in gas_link.inner_text()
-    assert "Hőmérséklet / Nettó tárolói kivétel" in gas_link.inner_text()
-    expect(gas_link.locator("#gzLinkPair")).to_have_value("generationWithdrawal")
-    set_lang("en")
-    gas_link.locator("#gzLinkDays").select_option("30")
-    gas_link.get_by_role("button", name="Load analysis").click()
-    gas_link.locator("#gzLink-generation svg").first.wait_for()
-    assert "30/30 complete common gas days" in gas_link.inner_text()
-    settle()
     network = loc("#halozat")
     assert "How the grid balances generation and demand" in network.locator(":scope > header.sec-head .sec-sub").inner_text()
     assert "Generation and demand (ENTSO-E)" in network.locator(".sec-data").inner_text()
@@ -533,32 +465,6 @@ def check(browser, url, width, theme):
     assert "Minute mean" in technical.locator("#fq_minLegend").inner_text()
     settle()
     snapshot("#halozat #fq_cMin", "frequency")
-    gas = loc('#gaz .mod[data-src="foldgaz.html"]').locator
-    open_tab("tGzAll")
-    gas("#gz_areaChips button").first.wait_for()
-    gas('#gz_cWin [data-k="30"]').click()
-    assert gas("#gz_cWin").evaluate("e => getComputedStyle(e).position") == ("static" if width <= 640 else "sticky")
-    gas("#gz_areaChips").get_by_role("button", name="Germany", exact=True).click()
-    gas("#gz_flowMap > svg[role=img]").wait_for()
-    gas("#gz_mapSlider").press("ArrowLeft")
-    gas_date = gas("#gz_mapSlider").input_value()
-    assert gas("#gz_cSeason h2").inner_text() == "Storage fullness by gas year"
-    assert "Source: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
-    assert gas("#gz_flowTable th").first.inner_text() == "Border point"
-    assert "Demo data" in gas("#meta").inner_text()
-    set_lang("hu")
-    assert gas("#gz_cSeason h2").inner_text() == "Töltöttség gázévenként"
-    assert "Forrás: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
-    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Németország"
-    assert gas('#gz_cWin [data-k="30"]').get_attribute("aria-pressed") == "true"
-    assert gas("#gz_mapSlider").input_value() == gas_date
-    set_lang("en")
-    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Germany"
-    assert gas("#gz_lngCountries th").first.inner_text() == "Country"
-    assert gas("#gz_cRemit h2").inner_text() == "Gas infrastructure outages reported by HUPX"
-    loc("#gaz .fold-nav[data-auto]").get_by_role("button", name="Storage fullness by gas year").wait_for()
-    settle()
-    snapshot('#gaz .mod[data-src="foldgaz.html"] #gz_cSeason', "gas-year")
     weather = loc('#idojaras .mod[data-src="idojaras.html"]').locator
     open_tab("tWxAll")
     weather("#winChips button").first.wait_for()
@@ -707,6 +613,103 @@ def check(browser, url, width, theme):
     open_tab("tInNow")
     snapshot('#forgotomeg .mod[data-src="forgotomeg.html"] #cE', "inertia")
     # --- Piac: az ártérkép (a főoldal új térképét a test_fooldal_browser.py nézi)
+    visit("magyar-foldgaz")                                          # a magyar gázoldal (E45); az európai: gaz.html (tests/test_eugaz_browser.py)
+    assert "Gas storage, cross-border gas flows" in loc("#gaz .sec-sub").first.text_content()
+    loc("#gzRange").wait_for()
+    storage = loc('#gzHost [data-t="storage"]')
+    flows = loc('#gzHost [data-t="flows"]')
+    lng = loc('#gzHost [data-t="lng"]')
+    pipes = loc('#gzHost [data-t="pipes"]')
+    assert pipes.get_attribute("aria-pressed") == "true"               # az oldal a hazai gázrendszerrel nyílik
+    storage.click()
+    assert "Countries ranked by storage fullness" in loc("#gzRank").inner_text()
+    expect(loc('#gzMap .gm-eun[data-c="GB"]')).to_have_text("United Kingdom")
+    loc('#gzRank [data-c="DE"]').click()
+    assert loc("#gzSel h3").inner_text() == "Germany"
+    loc("#gzRange").press("ArrowLeft")
+    gas_day = loc("#gzRange").input_value()
+    set_lang("hu")
+    assert loc("#gzSel h3").inner_text() == "Németország"
+    assert loc('#gzMap .gm-eun[data-c="GB"]').text_content() == "Egyesült Királyság"
+    assert storage.get_attribute("aria-pressed") == "true"
+    assert loc("#gzRange").input_value() == gas_day
+    set_lang("en")
+    assert loc("#gzRange").get_attribute("aria-label") == "Gas day"
+    assert loc('#gzMap .gm-cn[data-c="SK"]').text_content() == "Slovakia"
+    if width < 500:
+        flows.tap()
+    else:
+        flows.click()
+    assert "border points reported data" in loc("#gzSel").inner_text()
+    assert "GWh/day" in loc("#gzSel").inner_text()
+    assert "imports + exports" in loc("#gzChart svg").get_attribute("aria-label")
+    lng.click()
+    assert "terminals reported data" in loc("#gzSel").inner_text()
+    assert loc("#gzMap .gz-lng").count() > 0
+    pipes.click()
+    assert "Actual pipeline flows are unavailable." in loc("#gzSel").inner_text()
+    assert loc("#gzMap .gz-pp").count() > 0
+    assert "Compressor station" in loc("#gzLegend").inner_text()
+    legend = loc("#gzLegend").bounding_box()
+    gas_map = loc("#gzMap").bounding_box()
+    if width <= 560:
+        assert legend["y"] >= gas_map["y"] + gas_map["height"]
+    else:
+        assert legend["y"] < gas_map["y"] + gas_map["height"]
+    assert "synthetic demo data" in loc("#gzSrc").inner_text()
+    settle()
+    snapshot("#gzHost", "gas-pipes")
+    gas_link = loc("#gzRelation")
+    gas_link.get_by_role("button", name="Load analysis").click()
+    gas_link.locator("#gzLink-generation svg").first.wait_for()
+    assert "90/90 complete common gas days" in gas_link.inner_text()
+    assert gas_link.locator(".gaslink-grid .chart").count() == 4
+    assert gas_link.locator(".gaslink-table tbody tr").count() == 6
+    expect(gas_link.locator("#gzLinkScatter svg circle")).to_have_count(90)
+    gas_link.locator("#gzLinkPair").select_option("generationWithdrawal")
+    expect(gas_link.locator("#gzLinkScatter svg")).to_contain_text("Gas-fired electricity")
+    expect(gas_link.locator("#gzLinkScatter circle title").first).to_contain_text("2026-")
+    with p.expect_download() as downloaded:
+        gas_link.get_by_role("button", name="Download common gas days (CSV)").click()
+    assert downloaded.value.suggested_filename.endswith("-DEMO.csv")
+    settle()
+    snapshot("#gzRelation", "gas-weather-generation")
+    set_lang("hu")
+    assert "90/90 teljes közös gáznap" in gas_link.inner_text()
+    assert "Hőmérséklet / Nettó tárolói kivétel" in gas_link.inner_text()
+    expect(gas_link.locator("#gzLinkPair")).to_have_value("generationWithdrawal")
+    set_lang("en")
+    gas_link.locator("#gzLinkDays").select_option("30")
+    gas_link.get_by_role("button", name="Load analysis").click()
+    gas_link.locator("#gzLink-generation svg").first.wait_for()
+    assert "30/30 complete common gas days" in gas_link.inner_text()
+    settle()
+    gas = loc('#gaz .mod[data-src="foldgaz.html"]').locator
+    open_tab("tGzAll")
+    gas("#gz_areaChips button").first.wait_for()
+    gas('#gz_cWin [data-k="30"]').click()
+    assert gas("#gz_cWin").evaluate("e => getComputedStyle(e).position") == ("static" if width <= 640 else "sticky")
+    gas("#gz_areaChips").get_by_role("button", name="Germany", exact=True).click()
+    gas("#gz_flowMap > svg[role=img]").wait_for()
+    gas("#gz_mapSlider").press("ArrowLeft")
+    gas_date = gas("#gz_mapSlider").input_value()
+    assert gas("#gz_cSeason h2").inner_text() == "Storage fullness by gas year"
+    assert "Source: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
+    assert gas("#gz_flowTable th").first.inner_text() == "Border point"
+    assert "Demo data" in gas("#meta").inner_text()
+    set_lang("hu")
+    assert gas("#gz_cSeason h2").inner_text() == "Töltöttség gázévenként"
+    assert "Forrás: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
+    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Németország"
+    assert gas('#gz_cWin [data-k="30"]').get_attribute("aria-pressed") == "true"
+    assert gas("#gz_mapSlider").input_value() == gas_date
+    set_lang("en")
+    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Germany"
+    assert gas("#gz_lngCountries th").first.inner_text() == "Country"
+    assert gas("#gz_cRemit h2").inner_text() == "Gas infrastructure outages reported by HUPX"
+    loc("#gaz .fold-nav[data-auto]").get_by_role("button", name="Storage fullness by gas year").wait_for()
+    settle()
+    snapshot('#gaz .mod[data-src="foldgaz.html"] #gz_cSeason', "gas-year")
     visit("magyar-piac")                                             # a magyar ártól való eltérés a magyar oldalon van (E44)
     loc("#tPrMap").click()
     loc("#pmRange").wait_for()

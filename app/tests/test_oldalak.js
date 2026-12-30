@@ -23,15 +23,15 @@ function boot({ page = "", search = "", hash = "", saved = null, folder = "", sc
 
 console.log("[horgony helye]");
 const { GF } = boot({ page: "index.html" });
-same(GF.place("gaz"), { page: "magyarorszag.html", id: "gaz" }, "gaz");
+same(GF.place("gaz"), { page: "magyar-foldgaz.html", id: "gaz" }, "gaz");
 same(GF.place("terkepek"), { page: "piac.html", id: "piac" }, "régi álnév");
 ok(GF.place("nincs-ilyen") === null && GF.place("") === null, "ismeretlen horgony: null");
 ok(GF.place("constructor") === null && GF.place("__proto__") === null && GF.place("toString") === null, "az objektum beépített nevei nem számítanak horgonynak");
 
 console.log("[átirányítás betöltéskor]");
-same(boot({ page: "index.html", hash: "#gaz" }).went, ["magyarorszag.html#gaz"], "régi mélyhivatkozás");
+same(boot({ page: "index.html", hash: "#gaz" }).went, ["magyar-foldgaz.html#gaz"], "régi mélyhivatkozás");
 same(boot({ page: "index.html", search: "?demo&zone=HU&cat=generation&lang=en", hash: "#historikus" }).went, ["adatok.html?demo&zone=HU&cat=generation&lang=en#adattar"], "a szűrők megmaradnak, az álnév feloldódik");
-same(boot({ page: "magyarorszag.html", hash: "#gaz" }).went, [], "a saját szakaszra nem irányít át");
+same(boot({ page: "magyar-foldgaz.html", hash: "#gaz" }).went, [], "a saját szakaszra nem irányít át");
 same(boot({ page: "index.html", hash: "#europa-most" }).went, [], "a főoldal saját szakasza");
 same(boot({ page: "index.html", hash: "#ismeretlen" }).went, [], "ismeretlen horgony: marad");
 same(boot({ page: "", hash: "#gaz" }).went, [], "modul- és elemzésoldal nem irányít át (nincs data-gf-page)");
@@ -73,7 +73,7 @@ fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => /^[^_].*\.html$/.te
   if (own) ok(m && m[1].indexOf('href="' + own + '.html" aria-current="true"') > 0 && (m[1].match(/aria-current/g) || []).length === 1, f + ": a szülő menüpont van kijelölve");
 });
 ok(/href="\.\.\/piac\.html"/.test(GF.menuHTML("elemzesek.html", "../")), "alkönyvtárból a menü a gyökérre mutat");
-["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html"].forEach(f => ok(/href="magyarorszag\.html" aria-current="true"/.test(GF.menuHTML(f, "")), f + ": az almenü oldala a szülőt is jelöli"));
+["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html"].forEach(f => ok(/href="magyarorszag\.html" aria-current="true"/.test(GF.menuHTML(f, "")), f + ": az almenü oldala a szülőt is jelöli"));
 ok(!/href="orszagok\.html" aria-current/.test(GF.menuHTML("magyarorszag.html", "")), "a Magyarország saját főmenüpont, nem az Országok alatt van");
 
 console.log("[nyelv]");

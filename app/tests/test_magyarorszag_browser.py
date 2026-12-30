@@ -14,9 +14,9 @@ LIMIT = 8                                       # képernyő, 1440×900-on (34-e
 def tabs(c):
     page = c.page()
     state = page.evaluate(PANELS)
-    c.ok(len(state) == 4, f"négy fejezetben vannak fülek ({len(state)})")
+    c.ok(len(state) == 3, f"három fejezetben vannak fülek ({len(state)})")
     c.ok(all(s["one"] and s["stop"] and s["named"] for s in state), f"mindenhol egy nyitott fül van, a panelek nevet kapnak ({state})")
-    for part in ("rendszerkep.html", "muszaki.html", "idojaras.html", "aszaly.html", "foldgaz.html"):
+    for part in ("rendszerkep.html", "muszaki.html", "idojaras.html", "aszaly.html"):
         c.ok(not any("/" + part in u for u in page.loaded), f"a rejtett fül tartalma nem töltődik előre: {part}")
     day = page.locator("#tNetDay")
     day.scroll_into_view_if_needed()
@@ -58,6 +58,6 @@ def constraint(c):
     c.ok(page.locator("#netMap svg").first.is_visible(), "a kiesések térképe a fül megnyitása után rendes méretű")
 
 
-CASES = [functions(DOC, ("Most",)), functions(DOC, ("Hálózat",)), functions(DOC, ("Időjárás", "Földgáz")), tabs, links, constraint,
+CASES = [functions(DOC, ("Most",)), functions(DOC, ("Hálózat",)), functions(DOC, ("Időjárás",)), tabs, links, constraint,
          layout(1440, 900, "dark", LIMIT), layout(820, 1180, "light", LIMIT), layout(390, 844, "dark", LIMIT), layout(320, 700, "light", LIMIT)]
 run([(PAGE, READY, fn) for fn in CASES])

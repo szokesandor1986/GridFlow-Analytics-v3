@@ -522,7 +522,7 @@
     "Mennyibe kerül a villamos energia Magyarországon és a szomszédos zónákban, és mennyi lép át a határokon.": "Electricity prices in Hungary and neighbouring bidding zones, and physical flows across the borders.",
     "Hogyan tartja egyensúlyban a rendszer a termelést és a fogyasztást, és mi történik, ha ez megbillen.": "How the grid balances generation and demand and responds to imbalances.",
     "Az időjárás befolyásolja a szél- és napenergia-termelést, valamint a villamosenergia-fogyasztást. Válassz réteget, húzd az időcsúszkát, kattints egy helyre a térképen.": "Explore weather conditions relevant to wind power, solar power and electricity demand. Choose a layer, move the time slider and select a map location.",
-    "A földgáz a szabályozható villamosenergia-termelés és a fűtés fontos energiahordozója: tározók, határpontok és a hazai vezetékrendszer.": "Gas storage, cross-border gas flows and the Hungarian pipeline network.",
+    "Tárolók, határpontok, a hazai vezetékrendszer és a havi gázmérleg.": "Gas storage, cross-border gas flows, the Hungarian pipeline network and the monthly gas balance.",
     "Tárolók, besajtolási és kitermelési kapacitások: mi nem elérhető a HUPX REMIT-közlései szerint.": "Reported restrictions on gas storage and on injection and withdrawal capacity in HUPX REMIT notices.",
     "Nemzetközi összehasonlítás": "International comparison",
     "országok táblázata és rangsora": "Country tables and rankings",

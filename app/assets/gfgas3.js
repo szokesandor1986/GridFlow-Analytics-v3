@@ -151,10 +151,10 @@
 
   // ------------------------------------------------------------------ nézet
   var TABS = [
-    ["storage", "Tárolók töltöttsége", "Storage fullness"],
+    ["pipes", "Hazai gázrendszer", "Hungarian gas network"],
     ["flows", "Magyar határpontok", "Hungarian border points"],
-    ["lng", "LNG-terminálok", "LNG terminals"],
-    ["pipes", "Hazai gázrendszer", "Hungarian gas network"]
+    ["storage", "Tárolók töltöttsége", "Storage fullness"],
+    ["lng", "LNG-terminálok", "LNG terminals"]
   ];
   var HELP = {
     storage: ["A töltöttség az eltárolt munkagáz aránya a munkagáz-kapacitáshoz képest. Az időcsúszkával és a lejátszással követhető az évszakos változás.", "Fullness is the gas in storage as a share of working gas capacity. Use the timeline to follow seasonal changes."],
@@ -174,8 +174,8 @@
         tr("A gázadat nem érhető el", "Gas data is unavailable") + '</h3><p>' +
         (window.GF && GF.demoAllowed === false ?
           tr("A forrásadat most nem érkezett meg; a következő gyűjtés újra megpróbálja.", "The source data did not arrive; the next collection run will try again.") :
-          tr('A <a href="?demo=1#gaz">demó nézet</a> szintetikus adatokkal működik.',
-            'The <a href="?demo=1#gaz">demo view</a> uses synthetic data.')) + '</p></div>' :
+          tr('A <a href="magyar-foldgaz.html?demo=1#gaz">demó nézet</a> szintetikus adatokkal működik.',
+            'The <a href="magyar-foldgaz.html?demo=1#gaz">demo view</a> uses synthetic data.')) + '</p></div>' :
         '<p class="hint">' + tr("A gázadatok betöltése…", "Loading gas data…") + '</p>';
     }
     message();
@@ -194,7 +194,7 @@
     function country(code, fallback) {
       return (tr(false, true) && /^[A-Z]{2}$/.test(code) ? englishRegions.of(code) : null) || fallback || names[code] || code;
     }
-    var st = { tab: "storage", i: dates.length - 1, sel: "HU", playing: false }, huRings = M.parsePath(D.hu);
+    var st = { tab: "pipes", i: dates.length - 1, sel: "HU", playing: false }, huRings = M.parsePath(D.hu);
     var flows = d.flows?.days?.length && d.flows?.points?.length ? d.flows : null;
     var lng = d.lng?.fac_dates?.length && d.lng?.fac?.length ? d.lng : null;
     var theme = function () { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; };
@@ -589,7 +589,7 @@
       setSrc(); legend(); update();
     }
     document.addEventListener("gf-language", onLanguage);
-    setTab("storage");
+    setTab(tabs[0][0]);                                                    // a magyar oldal a hazai rendszerrel nyílik; Európa a gaz.html-en van
     onLanguage();
     euReady.then(function () { localiseCountryLabels(); paintCountries(); });
     if (root.GFGasLink) root.GFGasLink.mount($("#gzRelation"), d, demo);
