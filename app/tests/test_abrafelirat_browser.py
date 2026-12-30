@@ -46,15 +46,19 @@ def one(args):
         bad += ["%s %s" % kv for kv in r["small"].items()]
         if not r["n"]:
             bad.append("egyetlen ábrafelirat sincs: a mérés nem ért véget")
-        if name == "magyarorszag.html":
-            for sel in ("#wxChart", "#gzChart"):
+        own = {"magyarorszag.html": "#wxChart", "magyar-foldgaz.html": "#gzChart"}.get(name)
+        if own:
+            if own == "#gzChart":                                           # a magyar gázoldal a hazai vezetékrendszerrel nyílik, az évek ábrája a Tárolók nézeté
+                page.click('#gzHost [data-t="storage"]')
+                page.wait_for_selector("#gzChart svg.wxc")
+            for sel in (own,):
                 x = page.evaluate(ROW, sel)
                 if x["n"] < 2 or x["out"] or x["hit"]:
                     bad.append("%s: a nap- vagy évfeliratok hibásak: %s" % (sel, x))
             page.set_viewport_size({"width": 700, "height": 390})           # elforgatva a rajz újra a tényleges szélességre készül
             page.wait_for_timeout(500)
-            w = page.evaluate("[...document.querySelectorAll('#wxChart svg, #gzChart svg')].map(s => [s.viewBox.baseVal.width, Math.min(640, s.clientWidth)])")
-            if any(abs(a - c) > 1 for a, c in w):
+            w = page.evaluate("s => [...document.querySelectorAll(s + ' svg')].map(s => [s.viewBox.baseVal.width, Math.min(640, s.clientWidth)])", own)
+            if not w or any(abs(a - c) > 1 for a, c in w):
                 bad.append("elforgatás után nem igazodott: %s" % w)
         b.close()
     return name, r["n"], bad

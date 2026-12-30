@@ -79,6 +79,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E42 Erőművek csak az Erőművek fejezetben, villamos rajz a nézetváltóban | kész, a gyűjtőágban | [147](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/147) |
 | E43 Az Erőművek réteg vissza a főoldali térképre | kész, a gyűjtőágban | [148](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/148) |
 | E44 Négy nézet minden európai erőműhöz; külön magyar menüpont | folyamatban | PRLINK44 |
+| E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | folyamatban | PRLINK45 |
 
 ## Visszaállás
 
@@ -1020,3 +1021,17 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Magyar erőművek (új, `magyar-eromuvek.html`):** az Erőművek oldal magyar fejezete változatlanul. Az Erőművek oldal ezzel 6,8 képernyőről 3,8-ra rövidült, és 59 szkript helyett 22-t tölt.
 - **Régi hivatkozások:** az elköltözött szakaszok horgonyai (`#hatarok`, `#gfPriceCal`, `#eromuvek` stb.) és a régi modulcímek az új helyre visznek.
 - **Teszt:** `test_eromuvek_browser.py` (mind a 20 típus mind a négy nézetben, minden erőműhöz van négy rajz, közvetlen hivatkozás, telefon, angol, le nem tölthető rajz), `test_piac_browser.py` (külön európai és magyar rész), `test_oldalak.py` (az európai oldalakon nincs magyar szakasz).
+
+### E45 – Európai földgázoldal megtelő térképpel, külön magyar földgázoldal (2026-12-30)
+
+**Ok:** tulajdonosi kérés. A gázadatok nagy része egész Európáról szól, de a Magyarország oldalon volt; a kettő keveredett, és a menüből nem lehetett érteni.
+
+- **Menü:** a **Földgáz** új főmenüpont, csak európai tartalommal (`gaz.html`). A **Magyar földgáz** (`magyar-foldgaz.html`) a Magyarország menüpont alatt van. A tervezett E46 (európai gázoldal) ebben a csomagban készült el, mert a menürend csak vele együtt értelmes.
+- **Megtelő térkép:** minden ország területe annyira telik meg, amennyire a gáztárolói; a kitöltött **terület** aránya egyezik a közölt töltöttséggel, nem a magasság. A szaggatott vonal az egy évvel korábbi szint, a kék kör az LNG-terminálok napi betáplálása. A gáz felszíne lassan hullámzik (csak a képernyőn, csökkentett mozgásnál áll).
+- **Idősor:** a térkép alatti görbe egyben a csúszka; lejátszással öt év pereg le. Választható időszak: 2021 óta, egy év, ez a tél. Országra kattintva a számok, az idősor és a telek ábrája is arra az országra vált.
+- **További részek:** a telek egymás fölött (gázévenként), havi LNG-beszállítás országonként, táblázattal, és a gáz részaránya a villamosenergia-termelésben.
+- **Mi számított, mi közölt:** a töltöttség, a készlet és az LNG a GIE közölt adata. Ahol egy ország nem közöl ki- és betárolást, a napi egyenleg a készlet változásából számolt, ez a szám alatt ott áll. Hiányzó nap és ország vonalkázott, nem nulla.
+- **Magyar földgáz:** a Magyarország oldal gázfejezete változatlanul, de a hazai vezetékrendszerrel nyílik. A Magyarország oldal ezzel 6,2 képernyő hosszú (1440 képpontos nézetben).
+- **Régi hivatkozások:** a `#gaz` és a `foldgaz.html` a magyar földgázoldalra visz.
+- **Még hiányzik (jóváhagyást kér):** a gyűjtő ma 13 ország tárolóit kéri le; Spanyolország, Belgium, Portugália, Dánia, Lettország, Svédország és mások vonalkázottak. Az élő terminállista üres, ezért az LNG-kör az országhoz tartozik, nem egy-egy terminálhoz.
+- **Teszt:** `test_gfeugaz.js` (a terület szerinti szint rácspontokkal is ellenőrizve, napi modell, telek, havi LNG, megállapítások), `test_eugaz_browser.py` (a számok a nyers fájlból újraszámolva, a kitöltött terület a vászonról visszamérve, csúszka, lejátszás, hiányzó adat, angol, telefon).

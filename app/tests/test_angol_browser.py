@@ -133,7 +133,9 @@ def compare(task):
     return out
 
 
-CITIES = {"Kecskemét", "Székesfehérvár", "Nyíregyháza", "Pécs", "Győr", "Kaposvár"}
+CITIES = {"Kecskemét", "Székesfehérvár", "Nyíregyháza", "Pécs", "Győr", "Kaposvár",
+          # a gáztérkép települései és létesítményei (a mellettük álló köznév angol: „Báta compressor station”)
+          "Csanádpalota", "Mosonmagyaróvár", "Drávaszerdahely", "Balassagyarmat", "Beregdaróc", "Báta", "Városföld", "Hajdúszoboszló", "Seszták Imre", "Magyar Földgáztároló Zrt.", "Schönkirchen", "Veľké Kapušany", "Jablonov nad Turňou"}
 
 
 def data_names():
