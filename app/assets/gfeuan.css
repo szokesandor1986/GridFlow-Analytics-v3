@@ -46,4 +46,4 @@
   .ea-rows .hu{margin:0 -8px;padding:6px 8px!important}
   .ea-how dl{grid-template-columns:minmax(0,1fr);gap:0}.ea-how dd{margin-bottom:10px}
 }
-@media (max-width:360px){.ea-s{grid-template-columns:84px minmax(0,1fr);gap:4px 12px}.ea{padding:0 12px}.ea h3{font-size:16px}.ea-m small{font-size:12px}}
+@media (max-width:360px){.ea-s{grid-template-columns:96px minmax(0,1fr);gap:6px 12px}.ea{padding:0 12px}.ea h3{font-size:16px}.ea-m{grid-row:1}.ea-m canvas{aspect-ratio:96/70}.ea-m small{margin-top:4px;font-size:12px}.ea-s>:is(.ea-a,.ea-w){grid-column:1/-1}}
