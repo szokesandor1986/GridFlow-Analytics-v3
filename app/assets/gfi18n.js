@@ -3115,6 +3115,7 @@
     "Ország keresése": "Search for a country",
     "Országok: almenü": "Countries: submenu",
     "Magyarország: almenü": "Hungary: submenu",
+    "A több éves adatok betöltése…": "Loading the multi-year data…",
     "Térképréteg": "Map layer",
     "A térkép nagyítása": "Map zoom",
     "Ugrás a kiesésekhez": "Go to outages",
