@@ -1030,8 +1030,8 @@ function euSection(){
       const same = new Map(); live.forEach(c => { const k = cur[c].toFixed(2); same.set(k, (same.get(k) || []).concat(c)); });
       const block = [...same.values()].reduce((a, b) => b.length > a.length ? b : a);
       tiles += tile(tr("Középső ár most", "Median price now"), nf1.format(mid) + ' <small>€/MWh</small>', tr("a zónák fele ennél olcsóbb, a fele drágább", "half of the zones are cheaper, half are more expensive"));
-      tiles += tile(tr("Negatív árú zóna most", "Zones with a negative price now"), neg.length + ' <small>/ ' + live.length + '</small>', neg.length ? neg.slice(0, 4).map(c => esc(nm(c))).join(", ") + (neg.length > 4 ? "…" : "") : tr("nincs ilyen zóna most", "no such zone now"));
-      if (block.length > 1) tiles += tile(tr("Legnagyobb közös árú terület", "Largest area with one price"), block.length + ' <small>' + tr("zóna", "zones") + '</small>', block.slice(0, 5).map(c => esc(nm(c))).join(", ") + (block.length > 5 ? "…" : ""));
+      tiles += tile(tr("Negatív árú zóna most", "Zones with a negative price now"), neg.length + ' <small>/ ' + live.length + '</small>', neg.length ? neg.slice(0, 4).map(c => "<span>" + esc(nm(c)) + "</span>").join(", ") + (neg.length > 4 ? "…" : "") : tr("nincs ilyen zóna most", "no such zone now"));
+      if (block.length > 1) tiles += tile(tr("Legnagyobb közös árú terület", "Largest area with one price"), block.length + ' <small>' + tr("zóna", "zones") + '</small>', block.slice(0, 5).map(c => "<span>" + esc(nm(c)) + "</span>").join(", ") + (block.length > 5 ? "…" : ""));
     }
   }
   host.innerHTML = '<h2>Day-ahead árak Európában</h2>' +
