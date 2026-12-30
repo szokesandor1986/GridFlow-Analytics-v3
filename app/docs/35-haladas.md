@@ -82,6 +82,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | kész, a gyűjtőágban | [150](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/150) |
 | E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | kész, a gyűjtőágban | [151](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/151) |
 | E48 Elemzések átgondolva: árak 2019 óta mozgó térképen, akkumulátor, kérdéskártyák; magyar elemzések külön | kész, a gyűjtőágban | [152](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/152) |
+| E51 Navigációs audit: teljes funkcionális leltár és új menüterv | a terv kész, tulajdonosi jóváhagyásra vár | PRLINK51 |
 
 ## Visszaállás
 
@@ -1060,3 +1061,15 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Magyar elemzések (új, `magyar-elemzesek.html`):** minden korábbi magyar elemzés változatlanul, a Magyarország menüpont alatt. A régi hivatkozások (`#elemzesek`, `modul-elemzesek.html`) és a cikkek „Összes elemzés” hivatkozása ide visz.
 - **Hiányzó adat:** ahol egy hónapnak nincs átlagára, ott a negatív órák nullája sem adat; ezt a kép vonallal jelöli. Az idővonal csak a 2019 óta folyamatosan közlő zónákból készül, így új zóna belépése nem mozdítja el.
 - **Teszt:** `test_gfarak.js` (havi film, hiányzó hónap, megállapítások, sorrend; a menetrend nyers erővel ellenőrizve), `test_arak_browser.py` (a kiírt számok a nyers fájlból, a bevétel az ábra óráiból újraszámolva, lejátszás, hiányzó adat, csökkentett mozgás, angol, telefon), `test_euan_browser.py` (kártyák, kis képek, zárt indulás).
+
+### E51 – Navigációs audit: teljes funkcionális leltár és új menüterv (2026-12-30)
+
+**Ok:** tulajdonosi kérés: a tartalom sokat nőtt, de sok értékes funkció nehezen található meg. Első lépésben csak leltár és terv készült, az alkalmazás nem változott.
+
+- **Dokumentum:** `docs/EUROPHASE_NAVIGACIOS_AUDIT.md` (a repó gyökerében lévő `docs/` mappa), három látványtervvel. Táblázatkezelőben is olvasható leltár: `docs/navigacios-audit/leltar.csv`.
+- **Leltár:** 270 funkció, egyedi azonosítóval: mostani út és cím, kattintásszám, jelentőség, közönség, új hely, kapcsolódó funkciók.
+- **Fő megállapítás:** asztali gépen a legtöbb funkció ma is két kattintás, a gond a mély görgetés és a félrevezető cím. Európai és szinkronterületi adat (frekvencia, forgó tömeg, LNG-terminálok) magyar cím alatt van, hét kész tartalom pedig sehonnan nem érhető el.
+- **Javaslat:** hét téma szerinti főmenü, a Rendszerstabilitás önálló menüpont; témán belül külön magyar és európai oldal; a „Magyarország most” a magyar elosztólap. Kilenc új cím, mind meglévő tartalommal.
+- **Talált hibák, még javítatlanul:** a gázoldal 14 országlinkje mind Ausztriát nyitja, 19 fülnek nincs közvetlen címe, néhány régi mély hivatkozás elveszti a célját. Az E52 csomag javítja őket.
+- **Ellenőrzés:** a leltár minden mostani horgonya létezik a futó oldalon, és minden kirajzolt ábra, térkép és táblázat szerepel a leltárban.
+- **Döntésre vár:** öt kérdés a dokumentum végén. Jóváhagyásig az átszervezés (E52–E62) nem indul.
