@@ -357,7 +357,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, balColor, thick, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay };
+  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, balColor, thick, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
@@ -655,6 +655,13 @@
         else h.innerHTML = '<p class="nodata">' + t("Most nincs elég teljes órányi adat az animációhoz.", "There are not enough complete hours of data for the animation right now.") + "</p>";
       }, () => { scene = null; h.innerHTML = '<p class="nodata">' + t("Az animáció most nem tölthető be.", "The animation cannot be loaded right now.") + "</p>"; });
     }
+    // Szél és nap, földgáz (gfeuwx.js, gfeugaz.js): két mozgó térkép egymás mellett; a gázadat és a két fájl csak akkor töltődik, ha a sáv közel van a képernyőhöz
+    let duoNear = false; const duo = {}, lost = (h) => { h.querySelector(".eh-nums").innerHTML = '<p class="nodata">' + t("Ez az adat most nem érhető el; a következő gyűjtés újra megpróbálja.", "This data is not available right now; the next collection run will try again.") + "</p>"; h.classList.add("off"); h.setAttribute("data-ready", "0"); };
+    function maps() {
+      if (!duoNear) return; const a = $("szel-nap"), b = $("gaz-tarolok"), up = (h, x) => { if (x) h.setAttribute("data-ready", "1"); else lost(h); };
+      if (st.ready && !duo.wx) duo.wx = script("gfeuwx.js").then(() => up(a, root.GFEuWx.mount(a, { m: st.m })), () => lost(a));
+      if (!duo.gas) duo.gas = Promise.all([get("gas.json"), script("gfeugaz.js")]).then((x) => up(b, root.GFEuGaz.card(b, { G: x[0] })), () => lost(b));
+    }
     const script = (src) => new Promise((res, rej) => { const s = doc.createElement("script"); s.src = root.GF.at("assets/" + src); s.async = false; s.onload = res; s.onerror = rej; doc.head.append(s); });
 
     // ---- indulás
@@ -662,7 +669,7 @@
     words(); frame(); options(); fill(); under(); ctl(); cards();
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
-      st.m = model(a[0], a[1], a[2]); st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); day24();
+      st.m = model(a[0], a[1], a[2]); st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); day24(); maps();
       if (st.layer === "plants") plantsDraw();
       box.setAttribute("data-ready", "1");
     });
@@ -674,7 +681,8 @@
     if (root.IntersectionObserver) {
       new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; box.classList.toggle("on", on); if (!on) stop(); }, { threshold: 0.05 }).observe(box);
       const ip = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ip.disconnect(); sceneNear = true; day24(); } }, { rootMargin: "500px" }); ip.observe($("euScene"));
-    } else { box.classList.add("on"); sceneNear = true; day24(); }
+      const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); iq.observe($("szel-nap"));
+    } else { box.classList.add("on"); sceneNear = duoNear = true; day24(); maps(); }
   }
   Object.assign(api, { mount, plants, FUEL, view });
   return api;

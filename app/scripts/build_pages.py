@@ -162,7 +162,7 @@ OPTIONAL = {
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
     # az európai nap jelenete: a sáv közelébe görgetve tölti be a gfeuropa.js
-    "gfeuropa.js": {"GFEuDay"},
+    "gfeuropa.js": {"GFEuDay", "GFEuWx", "GFEuGaz"},
 }
 # Ami feltételes, de ezen az oldalon kell: doboz -> szkriptek
 WITH_HOST = {
