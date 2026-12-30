@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright                              # n
 
 # Asztali határ képernyőben (1440×900, zárt lenyílókkal). A koncepció a főoldalra 4, az ország- és technológiaoldalra 6, Magyarországra 8
 # képernyőt ad; a többi oldalra nincs száma, ezekre a legtágabb megadott határ (8) érvényes.
-LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "technologia.html": 6, "egynap.html": 4, "piac.html": 8, "stabilitas.html": 8,
+LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "technologia.html": 6, "egynap.html": 4, "piac.html": 6, "stabilitas.html": 8, "magyar-eromuvek.html": 6, "magyar-piac.html": 8,
          "elemzesek.html": 8, "tudasbazis.html": 8, "adatok.html": 8}
 # oldal: (mostani asztali hossz felfelé kerekítve, melyik csomag dolgozza át) – 2026-12-25-i mérés
 PENDING = {}
@@ -26,10 +26,10 @@ PENDING = {}
 OLD_LINKS = {
     "#most": "magyarorszag.html#most", "#rendszerallapot": "magyarorszag.html#most", "#nowMapBox": "magyarorszag.html#nowMapBox",
     "#halozat": "magyarorszag.html#halozat", "#outHost": "magyarorszag.html#outHost", "#aszaly": "magyarorszag.html#aszaly", "#gaz": "magyarorszag.html#gaz",
-    "#eromuvek": "eromuvek.html#eromuvek", "#engHead": "technologia.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
+    "#eromuvek": "magyar-eromuvek.html#eromuvek", "eromuvek.html#eromuvek": "magyar-eromuvek.html#eromuvek", "piac.html#magyar-nap": "magyar-piac.html#magyar-nap", "#tabPiacHu": "magyar-piac.html#magyar-piac", "#engHead": "technologia.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
     "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "elemzesek.html#elemzesek", "#magyarazo": "tudasbazis.html#magyarazo",
     "#historikus": "adatok.html#adattar", "#modszertan": "adatok.html#modszertan",
-    "foldgaz.html": "magyarorszag.html#gaz", "hatarok.html": "piac.html#hatarok", "stresszradar.html": "stabilitas.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
+    "foldgaz.html": "magyarorszag.html#gaz", "hatarok.html": "magyar-piac.html#hatarok", "stresszradar.html": "stabilitas.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
 }
 SIZES = ((1440, 900), (390, 844), (320, 700))
 

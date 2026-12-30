@@ -211,45 +211,91 @@ def catalogue(browser, base):
 
 
 def drawings(browser, base):
-    """A működési és a villamos rajz az oldal tetejéről egy kattintás, telefonon is."""
+    """A működési és a villamos rajz az oldal tetejéről egy kattintás, telefonon is: a magyar és az európai oldalon."""
     print("[rajzok elérése]")
     top = "s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),h=document.querySelector('header.site').getBoundingClientRect().bottom;return e.getClientRects().length>0&&r.top>=h-60&&r.top<innerHeight/2}"
     for width in (1440, 390):
-        t = Tab(browser, base, "/eromuvek.html?demo=1", width); p = t.page; p.wait_for_selector("#pvElec .pl-svg"); p.wait_for_load_state("networkidle"); tag = "%d képpont: " % width
-        chips = p.locator("#pgNav a"); ok(chips.count() == 5 and all(chips.nth(i).bounding_box()["x"] + chips.nth(i).bounding_box()["width"] <= width for i in range(5)), tag + "mind az öt ugrópont a képernyőn van")
+        t = Tab(browser, base, "/magyar-eromuvek.html?demo=1", width); p = t.page; p.wait_for_selector("#pvElec .pl-svg"); p.wait_for_load_state("networkidle"); tag = "%d képpont: " % width
+        chips = p.locator("#pgNav a"); ok(chips.count() == 3 and all(chips.nth(i).bounding_box()["x"] + chips.nth(i).bounding_box()["width"] <= width for i in range(3)), tag + "a magyar oldal mindhárom ugrópontja a képernyőn van")
+        ok(p.locator("#pvScene .pl-svg").count() == 1 and p.evaluate(TERM), tag + "a működő erőmű rajza és a mostani termelés gombnyomás nélkül látszik")
+        p.click('#pgNav a[href="#pvElec"]'); p.wait_for_timeout(1500); ok(p.evaluate(top, "#pvElec"), tag + "a Villamos rajzok gomb a magyar villamos rajzhoz visz")
+        p.evaluate("scrollTo(0,0)"); p.click("#tHuMap"); ok(not p.locator("#pvElec").is_visible(), tag + "másik fülön a magyar rajz nem látszik"); p.evaluate("location.hash=''"); p.evaluate("location.hash='#pvElec'"); p.wait_for_timeout(1500); ok(p.evaluate(top, "#pvElec"), tag + "a hivatkozás a másik fülről is a rajzhoz visz")
+        t.close("magyar rajzok elérése, %d képpont" % width)
+        t = Tab(browser, base, "/eromuvek.html?demo=1", width); p = t.page; ready(p); p.wait_for_load_state("networkidle")
+        chips = p.locator("#pgNav a"); ok(chips.count() == 3 and all(chips.nth(i).bounding_box()["x"] + chips.nth(i).bounding_box()["width"] <= width for i in range(3)), tag + "az európai oldal mindhárom ugrópontja a képernyőn van")
         ok(p.locator("#pgNav a[aria-current]").get_attribute("href") == "#eromuterkep", tag + "az oldal tetején az első pont az aktív")
-        ok(not p.locator("#emElec").is_visible(), tag + "kijelölt erőmű nélkül a térkép alatt nincs rajz, csak a típusválasztó")
-        p.click('#pgNav a[href="#villamos"]'); p.wait_for_selector("#emElec .pl-svg"); p.wait_for_timeout(1500); ok(p.evaluate(top, "#villamos") and p.locator("#emElec .pl-svg").is_visible(), tag + "a Villamos rajzok gomb a típusválasztóhoz visz, és egy rajz rögtön látszik")
-        ok(p.locator("#pgNav a[aria-current]").get_attribute("href") == "#villamos", tag + "a Villamos rajzok pont lesz az aktív")
-        p.evaluate("scrollTo(0,0)"); p.click("#tHuMap"); ok(not p.locator("#pvElec").is_visible(), tag + "másik fülön a magyar rajz nem látszik"); p.evaluate("location.hash='#pvElec'"); p.wait_for_timeout(1500); ok(p.evaluate(top, "#pvElec"), tag + "a hivatkozás a másik fülről is a rajzhoz visz")
-        t.close("rajzok elérése, %d képpont" % width)
+        p.click('#pgNav a[href="#villamos"]'); p.wait_for_selector("#emDraw svg"); p.wait_for_timeout(1500); ok(p.evaluate(top, "#villamos") and p.locator("#emDraw svg").first.is_visible() and "Példa:" in p.inner_text("#emPlH"), tag + "a Rajzok gomb a típusválasztóhoz visz, és egy példa rajza rögtön látszik")
+        ok(p.locator("#pgNav a[aria-current]").get_attribute("href") == "#villamos", tag + "a Rajzok pont lesz az aktív")
+        t.close("európai rajzok elérése, %d képpont" % width)
+
+
+TERM = "/Az erőművek most/.test(document.querySelector('main').parentElement.innerText)&&/\\d+ MW/.test(document.body.innerText)"
+VIEWS = (("schematic", "Sémarajz", None), ("tour", "Végigvezetett sémarajz", "vezetett"), ("iso", "3D animáció", "3d"), ("elec", "Villamos rajz", "villamos"))
+LOST = """()=>{const s=document.querySelector('#emDraw .pl-svg'),v=s.viewBox.baseVal;return [...s.querySelectorAll('text')].filter(e=>{const b=e.getBBox();return b.width&&(b.x<v.x-2||b.x+b.width>v.x+v.width+2||b.y<v.y-2||b.y+b.height>v.y+v.height+2)}).map(e=>e.textContent)}"""
+WHOLE = {"schematic": "#emDraw svg", "tour": "#emDraw .tr svg", "iso": "#emDraw .gfiso svg, #emDraw svg.gfiso, #emDraw [class*=gfiso] svg", "elec": "#emDraw .pl-svg"}
+
+
+def view_to(p, v):
+    p.click('#emDraw [data-view="%s"]' % v)
+    p.wait_for_selector(WHOLE[v], timeout=20000)
 
 
 def circuits(browser, base):
-    """Villamos egyvonalas rajz minden európai erőműhöz: a térkép alatti típusválasztóval és bármelyik erőmű kijelölésével."""
-    print("[villamos rajz minden erőműhöz]")
-    t = Tab(browser, base, "/eromuvek.html?demo"); p = t.page; p.wait_for_selector("#emHost[data-ready]"); p.wait_for_selector("#emElT button")
+    """Minden európai erőműhöz négy nézet (E44): sémarajz, végigvezetett sémarajz, 3D animáció, villamos rajz, ahogy a tulajdonos kérte."""
+    print("[négy nézet minden erőműhöz]")
+    t = Tab(browser, base, "/eromuvek.html?demo"); p = t.page; ready(p); p.wait_for_selector("#emElT button"); p.locator("#villamos").scroll_into_view_if_needed(); p.wait_for_selector("#emDraw .gf-eng-view button")
     kinds = p.eval_on_selector_all("#emElT button", "a=>a.map(x=>x.dataset.el)")
-    have = p.evaluate("GFEromuvek.plants().then(L=>[...new Set(L.eu.plants.map(q=>q.t))])"); ok(set(kinds) == set(have) - {"other"} and len(kinds) == 20, "minden típusnak van gombja (%d)" % len(kinds))
-    ok(p.evaluate("GFEromuvek.plants().then(L=>L.filter(q=>q.t!=='other'&&!GFPlantScenes.electricFor(q.t,q.n,q.id)).length)") == 0, "nincs olyan erőmű a listában, amelynek ne volna villamos rajza")
-    seen = set()
+    have = p.evaluate("GFEromuvek.plants().then(L=>[...new Set(L.map(q=>q.t))])"); ok(set(kinds) == set(have) - {"other"} and len(kinds) == 20, "minden típusnak van gombja (%d)" % len(kinds))
+    bad = p.evaluate("""GFEromuvek.plants().then(L=>L.filter(q=>{if(q.t==='other')return false;const d=GFTech.drawingOf(q);return !d||!d.tech||!d.tech.iso||!GFPlantScenes.electricFor(q.t,q.n,q.id)}).map(q=>q.id))""")
+    count = p.evaluate("GFEromuvek.plants().then(L=>L.filter(q=>q.t!=='other').length)"); ok(bad == [] and count > 1900, "mind a %d erőműhöz megvan a négy rajz %s" % (count, bad[:3]))
+    stand = p.evaluate("GFEromuvek.plants().then(L=>[...new Set(L.filter(q=>(GFTech.drawingOf(q)||{}).note).map(q=>q.t))].sort())"); ok(stand == ["gas", "nuclear", "oil", "oil_shale"], "csak a rokon rajzzal szereplő típusoknál van külön megjegyzés %s" % stand)
+    seen, shapes = set(), {v: set() for v, _, _ in VIEWS}
     for k in kinds:
-        p.click('#emElT [data-el="%s"]' % k); p.wait_for_function("k=>GFEromuvek.plants().then(()=>document.querySelector('#emElT [aria-pressed=true]')?.dataset.el===k)", arg=k)
-        got = p.evaluate("""k=>{const s=document.querySelector('#emElec .pl-svg'),v=s.viewBox.baseVal,bad=[...s.querySelectorAll('text')].filter(e=>{const b=e.getBBox();return b.width&&(b.x<v.x-2||b.x+b.width>v.x+v.width+2||b.y<v.y-2||b.y+b.height>v.y+v.height+2)}).map(e=>e.textContent);
-          return {t:document.querySelector('#emElec .pl-h, #emElec h3, #emElec h4, #emElec b').textContent,side:document.querySelector('#emSide h3').textContent,run:s.querySelectorAll('.pl-run').length,parts:s.querySelectorAll('.pl-part').length,note:document.querySelector('#emElec .pl-live').textContent,bad,alt:(s.getAttribute('aria-label')||s.querySelector('title')?.textContent||'').length}}""", k)
-        seen.add(got["side"]); ok(got["side"] in p.locator("#emElec").inner_text() and got["run"] >= 3 and got["parts"] >= 12 and "nem ismerjük" in got["note"] and got["bad"] == [], "%s: %s – rajz, mozgás, elemek, korlátozó mondat; felirat nem lóg ki %s" % (k, got["side"], got["bad"] or ""))
-    ok(len(seen) == 20, "típusonként más erőmű nyílik ki")
-    ok(p.evaluate("document.activeElement.dataset.el") == kinds[-1], "a fókusz a típusgombon marad")
-    p.locator("#emQ").count() and p.locator("#emSide .em-back").click(); ok(not p.locator("#emElec").is_visible() and p.locator('#emElT [aria-pressed="true"]').count() == 0, "a kijelölés törlésével a rajz is eltűnik")
-    p.locator("#emQ").fill("Dukovany"); p.locator(".em-list [data-id]").first.click(); ok("Dukovany" in p.locator("#emElec").inner_text() and p.locator("#emElec .pl-svg").get_attribute("viewBox") == p.evaluate("GFPlantScenes.electricFor('nuclear','Dukovany').viewBox"), "a listából választott erőmű rajza is megjelenik (VVER-440)")
+        p.click('#emElT [data-el="%s"]' % k); p.wait_for_selector('#emElT [data-el="%s"][aria-pressed="true"]' % k); name = p.locator("#emSide h3").inner_text(); seen.add(name)
+        ok(p.locator("#emDraw .gf-eng-view button").all_inner_texts() == [v[1] for v in VIEWS] and name in p.inner_text("#emPlH"), "%s: %s – mind a négy menüpont ott van" % (k, name))
+        for v, _, word in VIEWS:
+            view_to(p, v); url = p.url; text = p.inner_text("#emDraw"); shapes[v].add(p.locator(WHOLE[v]).first.inner_html())
+            good = ("nezet=" + word in url if word else "nezet" not in url) and "e=" in url and p.locator('#emDraw [data-view="%s"]' % v).get_attribute("aria-pressed") == "true" and p.locator(WHOLE[v]).first.bounding_box()["height"] > 180
+            if v == "elec":
+                good = good and p.locator("#emDraw .pl-run").count() >= 3 and p.locator("#emDraw .pl-part").count() >= 12 and "nem ismerjük" in text and p.evaluate(LOST) == []
+            elif k in ("gas", "oil", "oil_shale"):
+                good = good and p.locator("#emDraw .gf-eng-note").inner_text() == p.evaluate("k=>GFTech.drawingOf({t:k,id:'',n:''}).note[0]", k)
+            else:
+                good = good and "nem ismerjük" in p.locator("#emDraw .gf-eng-note").inner_text()
+            ok(good, "%s: a(z) %s nézet rajzzal, a címben is, korlátozó mondattal" % (k, v))
+    ok(len(seen) == 20 and len(shapes["elec"]) >= 14 and len(shapes["schematic"]) >= 14 and len(shapes["iso"]) >= 14, "típusonként más erőmű, a rajzok a típus szerint különböznek %s" % [len(x) for x in shapes.values()])
+    p.locator("#emSide .em-back").click(); ok("Példa:" in p.inner_text("#emPlH") and p.locator('#emDraw [data-view="elec"]').get_attribute("aria-pressed") == "true", "a kijelölés törlésekor egy példa marad, a választott nézettel")
+    p.locator("#emQ").fill("Dukovany"); p.locator(".em-list [data-id]").first.click(); p.wait_for_selector("#emDraw .pl-svg"); ok("Dukovany" in p.inner_text("#emPlH") and p.locator("#emDraw .pl-svg").get_attribute("viewBox") == p.evaluate("GFPlantScenes.electricFor('nuclear','Dukovany').viewBox"), "a listából választott erőmű rajza is megjelenik, a villamos nézet marad (VVER-440)")
+    view_to(p, "iso"); ok("VVER-440" not in p.locator("#emDraw .gf-eng-note").inner_text(), "a VVER-440 típusú erőműnél nincs eltérésre utaló megjegyzés")
+    p.locator("#emSide .em-back").click(); p.locator("#emQ").fill("Gravelines"); p.locator(".em-list [data-id]").first.click(); p.wait_for_function("document.querySelector('#emPlH').innerText.includes('Gravelines')"); ok("VVER-440" in p.locator("#emDraw .gf-eng-note").inner_text() and "más elrendezésű" in p.locator("#emDraw .gf-eng-note").inner_text(), "a más típusú nyomottvizes erőműnél a rajz kimondja, hogy VVER-440 blokkot mutat")
     p.locator('#emSide a[href="#emElec"]').click(); p.wait_for_timeout(900); ok(p.evaluate("(()=>{const r=document.querySelector('#emElec').getBoundingClientRect();return r.top>=0&&r.top<innerHeight/2})()"), "az oldalsáv gombja a rajzhoz visz")
-    off = p.evaluate("GFEromuvek.plants().then(L=>L.find(q=>q.s==='offline'&&GFPlantScenes.electricFor(q.t)).id)"); p.goto(base + "/eromuvek.html?demo&e=" + off); p.wait_for_selector("#emElec .pl-svg"); ok("tartósan nem termel" in p.locator("#emElec").inner_text() and p.locator("#emElec .pl-paused").count() > 0, "a tartósan álló erőmű rajza áll, és ezt ki is írja")
-    p.goto(base + "/en/eromuvek.html?demo#villamos"); p.wait_for_selector("#emElec .pl-svg"); txt = p.locator("#villamos").inner_text() + p.locator("#emElec").inner_text(); ok("Electrical diagram for every type" in txt and "not known to us" in txt and not re.search(r"[őűŐŰ]|\bpl\.", txt), "angolul: közvetlen hivatkozásra is rajzzal nyílik, magyar szöveg nélkül")
-    t.close("villamos rajzok")
+    p.click('#emDraw [data-view="elec"]'); p.click("#emDraw .pl-part >> nth=2"); ok("Kattints egy elemre" not in p.locator("#emDraw .pl-dos").inner_text(), "a villamos rajz elemei kattinthatók")
+    t.close("négy nézet minden típusnál")
 
 
-# Technológiák villamos rajz nélkül: hálózati berendezések (a sémarajzuk maga is villamos rajz) és tárolók, amelyekhez még nem készült
-NO_EL = {"hvdc", "sub", "syn", "pst", "inv", "laes", "fly", "heat", "flow", "h2"}
+def down(p):
+    """A rajz a képernyő közelébe érve töltődik be: a látogató odagörget."""
+    p.wait_for_selector("#emHost[data-ready]", timeout=30000); p.wait_for_selector("#emElT button", state="attached")
+    p.locator("#villamos").scroll_into_view_if_needed()
+
+
+def links_to_views(browser, base):
+    """Közvetlen hivatkozás bármelyik erőmű bármelyik nézetére, magyarul és angolul, telefonon is; álló erőmű; hiányzó fájl."""
+    print("[hivatkozás a nézetekre]")
+    t = Tab(browser, base, "/eromuvek.html?demo"); p = t.page; ready(p); pick = p.evaluate("""GFEromuvek.plants().then(L=>[L.find(q=>q.s==='offline'&&q.t==='nuclear')||L.find(q=>q.s==='offline'),L.find(q=>q.t==='wind_off'&&!q.s),L.find(q=>q.t==='phs'&&!q.s)].map(q=>[q.id,q.n]))""")
+    p.goto(base + "/eromuvek.html?demo&nezet=villamos&e=" + pick[0][0]); down(p); p.wait_for_selector("#emDraw .pl-svg"); ok("tartósan nem termel" in p.inner_text("#emElec") and p.locator("#emDraw .pl-paused").count() > 0, "a tartósan álló erőmű villamos rajza áll, és ezt ki is írja")
+    view_to(p, "schematic"); ok("tartósan nem termel" in p.locator("#emDraw .gf-eng-note").inner_text(), "a többi nézet is jelzi, hogy az erőmű áll"); t.close("álló erőmű")
+    for width, theme in ((390, "light"), (320, "dark")):
+        t = Tab(browser, base, "/en/eromuvek.html?demo&nezet=3d&e=" + pick[1][0], width, theme=theme); p = t.page; down(p); p.wait_for_selector(WHOLE["iso"], timeout=30000); tag = "%d képpont: " % width
+        ok(pick[1][1] in p.inner_text("#emPlH") and p.locator('#emDraw [data-view="iso"]').get_attribute("aria-pressed") == "true", tag + "az angol hivatkozás a 3D nézetet nyitja")
+        for v, _, _ in VIEWS:
+            view_to(p, v); p.wait_for_timeout(300); box = [p.locator("#emDraw .gf-eng-view button").nth(i).bounding_box() for i in range(4)]; text = p.inner_text("#emElec") + p.inner_text("#villamos")
+            ok(all(b["height"] >= 40 and b["x"] >= 0 and b["x"] + b["width"] <= width for b in box) and p.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0 and not re.search(r"[őűŐŰ]|\bpl\.", text.replace(pick[1][1], "")), tag + v + ": a négy gomb elfér és jól megnyomható, nincs túlcsordulás, a szöveg angol")
+        ok("Drawings of every power plant" in p.inner_text("#villamos"), tag + "a fejezet címe angol"); t.close("nézetek telefonon, %d" % width)
+    t = Tab(browser, base, "/en/eromuvek.html?demo#villamos"); p = t.page; p.wait_for_selector("#emDraw .pl-svg"); text = p.inner_text("#villamos") + p.inner_text("#emElec"); ok("Example:" in text and "not known to us" in text and not re.search(r"[őűŐŰ]|\bpl\.", text), "a régi #villamos hivatkozás a villamos nézettel nyílik")
+    p.goto(base + "/eromuvek.html?demo&nezet=vezetett&e=" + pick[2][0]); down(p); p.wait_for_selector(WHOLE["tour"], timeout=20000); p.evaluate("GFI18n.set('en')"); p.wait_for_timeout(700); ok(p.locator(WHOLE["tour"]).count() >= 1 and p.locator('#emDraw [data-view="tour"]').inner_text() == "Guided schematic", "nyelvváltás után is a végigvezetett sémarajz látszik, angolul"); t.close("közvetlen hivatkozás")
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900}); p = ctx.new_page(); errors = []; p.on("pageerror", lambda e: errors.append(str(e)[:160])); p.route(re.compile(r"assets/gfiso-phs\.js"), lambda r: r.abort())
+    p.goto(base + "/eromuvek.html?demo&nezet=3d&e=" + pick[2][0]); down(p); p.wait_for_selector("#emDraw .nodata", timeout=20000); view_to(p, "schematic"); ok(not errors, "ha egy rajz fájlja nem tölthető le, a lap ezt kiírja, a többi nézet működik %s" % errors[:1]); ctx.close()
 
 
 def fourth_view(browser, base):
@@ -364,7 +410,7 @@ def tech_page(browser, base):
     p.goto(base + "/eromuvek.html?demo"); p.wait_for_selector('#emSide [role="alert"]', timeout=30000); ok(not errors, "az Erőművek oldal az európai lista nélkül is megáll %s" % errors[:1]); ctx.close()
 
 
-PARTS = dict(filters=filters, mapping=mapping, tour=tour, catalogue=catalogue, tech_page=tech_page, drawings=drawings, circuits=circuits, fourth_view=fourth_view)
+PARTS = dict(filters=filters, mapping=mapping, tour=tour, catalogue=catalogue, tech_page=tech_page, drawings=drawings, circuits=circuits, links_to_views=links_to_views, fourth_view=fourth_view)
 
 
 def main():

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 fails = []
 # melyik fejezet melyik főoldalon van (E02), és az adott oldalon hány fejezetnek van fényképezőgombja
-PAGE = {"piac": ("piac.html", 3), "europa": ("piac.html", 3), "forgotomeg": ("stabilitas.html", 2), "gaz": ("magyarorszag.html", 3)}
+PAGE = {"piac": ("piac.html", 2), "europa": ("piac.html", 2), "forgotomeg": ("stabilitas.html", 2), "gaz": ("magyarorszag.html", 3)}
 
 
 def check(ok, msg):

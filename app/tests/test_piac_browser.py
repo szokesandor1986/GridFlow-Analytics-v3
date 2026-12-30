@@ -1,4 +1,4 @@
-"""Piac és Stabilitás oldal (E12) valódi böngészőben, demó adattal: a docs/39 ellenőrző lista minden sora, a modulon belüli fülek, árnaptár,
+"""Piac, Magyar piac és Magyar stabilitás oldal (E12, E44) valódi böngészőben, demó adattal: a docs/39 ellenőrző lista minden sora, a modulon belüli fülek, árnaptár,
 régi hivatkozások, elrendezés.  Futtatás:  python -I tests/test_piac_browser.py   (kb. egy perc, négy szálon)"""
 import json
 import re
@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fules_oldal import PANELS, ROOT, functions, layout, run  # noqa: E402
 
 DOC = "39-piac-stabilitas-ellenorzolista.md"
-PIAC, STAB = ("piac.html", ("#pmMap svg",)), ("stabilitas.html", ("#forgotomeg #tourHost .tr",))
+PIAC, HU, STAB = ("piac.html", ("#pmMap svg",)), ("magyar-piac.html", ("#hatarok #mapWrap svg",)), ("stabilitas.html", ("#forgotomeg #tourHost .tr",))
 LIMIT = 8                                       # képernyő, 1440×900-on (34-europai-koncepcio.md)
 
 
@@ -23,12 +23,12 @@ def load_modules(page):
 
 
 def market_tabs(c):
+    """Piac és hálózat: csak Európa (E44). Egy fülsor, minden fül adattal, magyar viszonyítás nélkül."""
     page = c.page()
-    for part in ("hatarok.html", "demo-outlook.json"):
-        c.ok(not any("/" + part in u for u in page.loaded), f"a rejtett fül adata nem töltődik előre: {part}")
     load_modules(page)
+    c.ok(not any(part in u for u in page.loaded for part in ("/hatarok.html", "/demo-outlook.json")), "az európai oldal nem tölti le a magyar határ- és tartalékadatot")
     state = page.evaluate(PANELS)
-    c.ok(len(state) == 2 and all(s["one"] and s["stop"] and s["named"] for s in state), f"Piac: két fülsor, mindkettőben egy nyitott fül, a panelek nevet kapnak ({state})")
+    c.ok(len(state) == 1 and all(s["one"] and s["stop"] and s["named"] for s in state), f"Piac: egy fülsor, egy nyitott fül, a panelek nevet kapnak ({state})")
     # az ábrák a rejtett panelen is teljes szélességben készülnek el, ezért a megnyitás azonnali
     page.wait_for_selector("#zAvg svg", state="attached")
     size = page.evaluate("()=>[document.querySelector('#zAvg svg').viewBox.baseVal.width,document.querySelector('#zAvg').clientWidth,document.querySelector('#piacEu').clientWidth]")
@@ -38,18 +38,37 @@ def market_tabs(c):
     page.locator("#tEuFlow").focus()
     page.keyboard.press("Tab")
     c.ok(page.evaluate("!document.activeElement.closest('.mod-pane[hidden]')"), "a Tab billentyű nem lép rejtett panelbe")
-    # a közös időszakválasztó átköltözik a nyitott fülre, és megtartja a választást
     page.locator("#tEuCmp").click()
-    page.locator("#pEuCmp #cWin").get_by_role("button", name="2 év").click()
-    page.locator("#tEuGen").click()
-    c.ok(page.locator("#europa #cWin").count() == 1 and page.locator('#pEuGen #cWin [aria-pressed="true"]').inner_text() == "2 év", "az időszakválasztó a nyitott fülön van, a választás megmarad")
-    c.ok(page.evaluate("document.querySelector('#pEuGen').firstElementChild.id") == "cWin", "az időszakválasztó a fül tetején áll")
-    page.locator("#tEuYear").click()
-    c.ok(page.locator("#pEuYear #cWin").is_visible() and page.locator("#cImp").is_visible() and not page.locator("#cMix").is_visible(), "a következő fülre is átjön")
+    c.ok(not page.locator("#zSame").is_visible() and page.locator("#zNeg").is_visible(), "a magyar zónával való összevetés nem itt van, a negatív árak igen")
     page.evaluate("GFI18n.set('en')")
     page.wait_for_timeout(400)
     left = page.evaluate("[...document.querySelectorAll('.pg-tabs [role=tab]')].map(b=>b.textContent).filter(t=>/[áéíóöőúüű]/i.test(t))")
     c.ok(not left and page.locator("#tEuCmp").inner_text() == "Price comparison", f"a fülek angolul is olvashatók ({left})")
+
+
+def hungarian_tabs(c):
+    """Magyar piac és határok: minden, ami a Piac oldalon magyar volt; a rejtett fül adata nem töltődik előre."""
+    page = c.page()
+    c.ok(not any("/demo-outlook.json" in u for u in page.loaded), "a rejtett fül adata nem töltődik előre")
+    load_modules(page)
+    state = page.evaluate(PANELS)
+    c.ok(len(state) == 2 and all(s["one"] and s["stop"] and s["named"] for s in state), f"Magyar piac: két fülsor, mindkettőben egy nyitott fül, a panelek nevet kapnak ({state})")
+    # a közös időszakválasztó átköltözik a nyitott fülre, és megtartja a választást
+    page.locator("#tHuCmp").click()
+    page.locator("#pHuCmp #cWin").get_by_role("button", name="2 év").click()
+    c.ok(page.locator('#pHuCmp #zoneChips [aria-pressed="true"], #pHuCmp .chip[aria-pressed="true"]').count() >= 2 and page.locator("#zSame").is_visible(), "az összevetés a magyar zónához képest készül")
+    page.locator("#tEuGen").click()
+    c.ok(page.locator("#magyar-evek #cWin").count() == 1 and page.locator('#pEuGen #cWin [aria-pressed="true"]').inner_text() == "2 év", "az időszakválasztó a nyitott fülön van, a választás megmarad")
+    c.ok(page.evaluate("[...document.querySelector('#pEuGen').children].map(e=>e.id).indexOf('cWin')") in (0, 1), "az időszakválasztó a fül tetején áll")
+    page.locator("#tEuYear").click()
+    c.ok(page.locator("#pEuYear #cWin").is_visible() and page.locator("#cImp").is_visible() and not page.locator("#cMix").is_visible(), "a következő fülre is átjön")
+    page.locator("#tPrMap").click()
+    page.wait_for_selector("#prHuHost #pmSel h3")
+    c.ok(page.locator("#prHuHost #pmSel h3").inner_text() == "Magyarország" and page.locator('#prHuHost [data-t="delta"]').is_visible(), "az ártérkép a magyar árral nyílik, a magyar ártól való eltérés választható")
+    page.evaluate("GFI18n.set('en')")
+    page.wait_for_timeout(400)
+    left = page.evaluate("[...document.querySelectorAll('.pg-tabs [role=tab]')].map(b=>b.textContent).filter(t=>/[áéíóöőúüű]/i.test(t))")
+    c.ok(not left, f"a fülek angolul is olvashatók ({left})")
 
 
 def calendar(c):
@@ -133,8 +152,8 @@ def links(cases):
     return fn
 
 
-OLD_PIAC = (("piac.html#gfPriceCal", "#gfPriceCal", "tPrCal"), ("piac.html#gfOutlook", "#gfOutlook", "tPrOut"), ("hatarok.html", "#hatarok", "tPrFlow"), ("piac.html#prHost", "#prHost", "tPrMap"))
-OLD_REST = (("index.html#terkepek", "#piac", None), ("europa.html", "#europa", "tEuFlow"), ("forgotomeg.html", "#forgotomeg", "tInTour"), ("stresszradar.html", "#kiegyenlites", "tStNow"))
-run([PIAC + (functions(DOC, ("Piac és határok",)),), PIAC + (functions(DOC, ("Európa",)),), STAB + (functions(DOC, ("Forgó tömeg",)),), STAB + (functions(DOC, ("Kiegyenlítő energia",)),),
-     PIAC + (market_tabs,), PIAC + (calendar,), PIAC + (missing,), STAB + (stability_tabs,), ("piac.html", (), links(OLD_PIAC)), ("piac.html", (), links(OLD_REST))]
-    + [(name, ready, layout(w, h, theme, LIMIT)) for name, ready in (PIAC, STAB) for w, h, theme in ((1440, 900, "dark"), (820, 1180, "light"), (390, 844, "dark"), (320, 700, "light"))])
+OLD_HU = (("piac.html#gfPriceCal", "#gfPriceCal", "tPrCal"), ("piac.html#gfOutlook", "#gfOutlook", "tPrOut"), ("hatarok.html", "#hatarok", "tPrFlow"), ("piac.html#magyar-nap", "#magyar-nap", None))
+OLD_REST = (("index.html#terkepek", "#piac", None), ("piac.html#prHost", "#prHost", None), ("europa.html", "#europa", "tEuFlow"), ("forgotomeg.html", "#forgotomeg", "tInTour"), ("stresszradar.html", "#kiegyenlites", "tStNow"))
+run([PIAC + (functions(DOC, ("Európai árak", "Európa")),), HU + (functions(DOC, ("Magyar piac és határok",)),), HU + (functions(DOC, ("Magyarország az évek alatt",)),), STAB + (functions(DOC, ("Forgó tömeg",)),), STAB + (functions(DOC, ("Kiegyenlítő energia",)),),
+     PIAC + (market_tabs,), HU + (hungarian_tabs,), HU + (calendar,), HU + (missing,), STAB + (stability_tabs,), ("piac.html", (), links(OLD_HU)), ("piac.html", (), links(OLD_REST))]
+    + [(name, ready, layout(w, h, theme, LIMIT)) for name, ready in (PIAC, HU, STAB) for w, h, theme in ((1440, 900, "dark"), (820, 1180, "light"), (390, 844, "dark"), (320, 700, "light"))])

@@ -18,9 +18,10 @@ KNOWN_FAIL = []
 SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]   # a korábbi egyoldalas felület fejezetei
 # oldal -> szakaszai, sorrendben
 PAGES = {"index.html": ["europa-most", "nap", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "halozat", "idojaras", "gaz"],
-         "eromuvek.html": ["eromuterkep", "katalogus", "eromuvek"], "piac.html": ["piac", "magyar-nap", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["europai-kerdesek", "elemzesek"],
+         "magyar-eromuvek.html": ["eromuvek"], "magyar-piac.html": ["magyar-piac", "magyar-nap", "magyar-evek"], "eromuvek.html": ["eromuterkep", "katalogus"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["europai-kerdesek", "elemzesek"],
          "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["lefedettseg", "adattar", "modszertan"]}
 NO_NAV = ("index.html", "orszagok.html")     # rövid oldalak, ugrósor nélkül
+NAV = {"magyar-eromuvek.html": ["eromuvek", "pvRun", "pvElec"], "eromuvek.html": ["eromuterkep", "villamos", "katalogus"]}
 
 # Ismert, indokolt eltérések (kulcs: az ellenőrzés szövegének eleje). Új elemet csak tulajdonosi döntéssel vagy mérés alapján veszünk fel.
 # Jelenleg üres: a 10/J (2026-12-19, tulajdonosi döntés: rövidebb oldal, fő vizualizációk látszanak) a hat nyitott lenyílót összecsukta.
@@ -98,9 +99,9 @@ def main():
             ids = pg.evaluate("[...document.querySelectorAll('main > section[id]')].map(s=>s.id)")
             check(ids == secs, "%s: a szakaszok a megadott sorrendben %s" % (name, ids))
             nav = pg.evaluate("[...document.querySelectorAll('#pgNav a')].map(a=>a.getAttribute('href').slice(1))")
-            check(nav == ([] if len(secs) == 1 or name in NO_NAV else secs + (["pvRun", "villamos"] if name == "eromuvek.html" else [])), "%s: az ugrósor pontosan a szakaszokra mutat (az Erőműveknél a két rajzra is) %s" % (name, nav))
+            check(nav == NAV.get(name, [] if len(secs) == 1 or name in NO_NAV else secs), "%s: az ugrósor pontosan a szakaszokra mutat (az erőműves oldalakon a rajzokra is) %s" % (name, nav))
             links = pg.evaluate("[...document.querySelectorAll('header nav.mainnav a')].map(a=>a.getAttribute('href').split('?')[0])")
-            check(sorted(links) == sorted(PAGES) and links == (menu or links), "%s: a menü a kilenc oldalra mutat, mindenhol ugyanabban a sorrendben" % name)
+            check(sorted(links) == sorted(PAGES) and links == (menu or links), "%s: a menü minden oldalra mutat, mindenhol ugyanabban a sorrendben" % name)
             menu = links
             check(pg.evaluate("document.querySelectorAll('.sec-head .num').length") == 0, "%s: nincs számozott fejezetjelölő" % name)
             # alapállapot: a részletek összecsukva (az oldalak hosszát a tests/test_oldalak_browser.py ellenőrzi)
@@ -144,7 +145,7 @@ def main():
         check(set(animNow) <= {"gm-dash", "gmOutPulse"}, "a Most térképén csak a határáramlás-nyilak és a kiesésjelölők (gmOutPulse, gfv3.css) mozognak (%s)" % animNow)
 
         # --- Erőművek: egyetlen térkép, típusok, lista; kijelölés; egyféle animáció
-        go(pg, base, "eromuvek.html")
+        go(pg, base, "magyar-eromuvek.html")
         pg.evaluate("document.getElementById('eromuvek').scrollIntoView()"); pg.wait_for_timeout(1200)
         check(pg.evaluate("document.querySelectorAll('#pvHost .pv-t').length") == 9, "Erőművek: kilenc erőműtípus (atom, gáz, szén, nap, szél, biomassza, víz, tároló, geotermikus)")
         check(pg.evaluate("document.querySelectorAll('#pvHost .gm-p').length") == nP, "Erőművek: ugyanannyi erőmű, mint a Most térképén (%d)" % nP)
@@ -208,12 +209,17 @@ def main():
         check(pg.evaluate("document.querySelectorAll('#eromuvek .tc-row, #eromuvek .plpanel').length") == 0, "a régi, második erőművi nézet nem látszik")
 
         # --- Piac: zónaárak térképen és rangsorban
-        go(pg, base, "piac.html")
+        go(pg, base, "magyar-piac.html")
+        check(pg.locator("#magyar-piac [role=tab]").count() == 4 and pg.locator("#hatarok").is_visible() and pg.locator('#hatarok .mod[data-src="hatarok.html"]').count() == 1, "Magyar piac: négy fül, a határáramlások az első")
+        pg.click("#tPrMap"); pg.wait_for_selector("#prHuHost .gm-svg"); check(pg.locator('#prHuHost [data-t="delta"]').count() == 1 and pg.inner_text("#prHuHost #pmSel h3") == "Magyarország", "Magyar piac: az ártérkép a magyar árral nyílik, és a magyar ártól való eltérést is mutatja")
+        check(pg.evaluate("[...document.querySelectorAll('#modEvek .card')].filter(e=>e.offsetParent).map(e=>e.id).join()") in ("", "cKey,cWin,cMix,cSolar"), "Magyar piac: a több éves részben csak a kiválasztott fül kártyái látszanak")
         pg.evaluate("document.getElementById('magyar-nap').scrollIntoView({behavior:'instant'})"); pg.wait_for_selector("#dayHost #nowMotion canvas", timeout=10000); pg.wait_for_timeout(500)
         shot = "document.querySelector('#nowMotion canvas').toDataURL()"; before = pg.evaluate(shot); pg.wait_for_timeout(800)
-        check(before != pg.evaluate(shot), "Piac: az Egy nap mozgásban ábra fül nélkül látszik és magától mozog")
-        check(pg.evaluate("!document.querySelector('#nowPriceClock').hidden && document.querySelector('#nowPriceClock').offsetHeight") > 200, "Piac: az olcsó órák ábrája fül nélkül látszik")
+        check(before != pg.evaluate(shot), "Magyar piac: az Egy nap mozgásban ábra fül nélkül látszik és magától mozog")
+        check(pg.evaluate("!document.querySelector('#nowPriceClock').hidden && document.querySelector('#nowPriceClock').offsetHeight") > 200, "Magyar piac: az olcsó órák ábrája fül nélkül látszik")
+        go(pg, base, "piac.html")
         pg.evaluate("document.getElementById('piac').scrollIntoView()"); pg.wait_for_timeout(1000)
+        check(pg.locator('#prHost [data-t="delta"], #prHost #pmOnly, #prHost .mk-hu, #prHost [data-z="reset"]').count() == 0 and "Magyarország" not in pg.inner_text("#prHost #pmSel") and "magyar" not in pg.inner_text("#piac").lower(), "Piac: az ártérképen nincs magyar viszonyítás")
         nrank = pg.evaluate("document.querySelectorAll('#prHost .mk-rank li').length")
         check(pg.evaluate("document.querySelectorAll('#prHost .gm-svg').length") == 1 and nrank >= 6, "Piac: zónaár-térkép és az országok ár szerinti rangsora (%d sor, legalább a hat demo-zóna)" % nrank)
 
@@ -222,12 +228,16 @@ def main():
         check(mw >= 1000, "Piac: az árkép teljes szélességű (%d px)" % mw)
         check(pg.evaluate("document.querySelectorAll('#piac .gh, #piac [data-hero=piac]').length") == 0, "Piac: nincs „Ár és áramlás a határokon” hero-blokk")
         check("13:00" in pg.evaluate("document.querySelector('#pmWhen').textContent") and "nov. 23" in pg.evaluate("document.querySelector('#pmWhen').textContent").lower(), "Piac: alapból a jelenlegi óra áll beállítva (a demó „most” = nov. 23. 13:20 → 13:00-s óra)")
-        check(pg.locator("#piac [role=tab]").count() == 4 and pg.locator('#piac [role=tabpanel] .mod[data-src="hatarok.html"]').count() == 1, "Piac: a részletes határáramlás megmaradt, saját fülön (az országok összehasonlítása az Országok oldalon van)")
         pg.locator('#pgNav a[href="#europa"]').click()
         pg.wait_for_url("**#europa")
         pg.locator("#europa #cFmap").wait_for(state="visible")
         ew = pg.locator("#europa #cFmap").bounding_box()["width"]
         check(ew >= 600 and pg.locator("#piac #prHost").is_visible(), "Európa: az önálló fejezet térképe nyitva, a piac egyidejűleg elérhető (%d px)" % ew)
+        check(pg.evaluate("[...document.querySelectorAll('#piacEu .card')].filter(e=>e.offsetParent).map(e=>e.id).join()") == "cFmap" and "Magyarország" not in pg.inner_text("#fmLegend") and "Kattints egy országra" in pg.inner_text("#fmNote"), "Európa: az áramlási térkép kiemelt ország nélkül nyílik")
+        for tab, card in (("tEuPrice", "cEu"), ("tEuMap", "cMap"), ("tEuCmp", "cZone")):
+            pg.click("#" + tab); pg.wait_for_selector("#europa #" + card, state="visible"); pg.wait_for_timeout(400); text = pg.inner_text("#piacEu"); left = [x for x in ("Magyar ár", "magyar ár", "HU-hoz", "magyar zón") if x in text]
+            check(left == [] and "NaN" not in text and "undefined" not in text, "Európa: a(z) %s fülön nincs magyar viszonyítás %s" % (tab, left))
+        pg.click("#tEuFlow"); pg.locator("#europa #cFmap").wait_for(state="visible")
         nfl = pg.evaluate("document.querySelectorAll('#europa #fmChart .fmchev').length")
         check(nfl >= 10, "Európa: az áramlási térkép nyilain végigfutó nyílhegyek mutatják az irányt (%d nyílhegy)" % nfl)
         nl0 = pg.evaluate("document.querySelectorAll('#europa #fmChart text.fmlab').length")
@@ -276,7 +286,7 @@ def main():
             elif name == "tudasbazis.html":
                 check(pg.evaluate("document.querySelectorAll('#magyarazo #x_balance').length") == 1, "Tudásbázis: a rendszeregyensúly és a frekvencia magyarázata betöltődik")
                 check(pg.evaluate("[...document.querySelectorAll('#magyarazo [id^=x_]')].filter(e => e.offsetParent !== null).map(e => e.id).join()") == "x_balance", "Tudásbázis: csak az egyensúly-ábra látszik (az erőműtípusok magyarázata az Erőművek oldalon van)")
-            elif name == "eromuvek.html":
+            elif name == "magyar-eromuvek.html":
                 check(pg.evaluate("document.querySelectorAll('#eromuvek #cTech').length") == 1, "Erőművek: a technológiai diagramok a lenyitható részben vannak")
             elif name == "orszagok.html":
                 check(pg.evaluate("document.querySelectorAll('#orszagtabla #cTable tbody tr').length") >= 6, "Országok: az összehasonlító táblázat betöltődik")

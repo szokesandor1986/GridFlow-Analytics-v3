@@ -707,9 +707,10 @@ def check(browser, url, width, theme):
     open_tab("tInNow")
     snapshot('#forgotomeg .mod[data-src="forgotomeg.html"] #cE', "inertia")
     # --- Piac: az ártérkép (a főoldal új térképét a test_fooldal_browser.py nézi)
-    visit("piac")
+    visit("magyar-piac")                                             # a magyar ártól való eltérés a magyar oldalon van (E44)
+    loc("#tPrMap").click()
     loc("#pmRange").wait_for()
-    loc('#prHost [data-t="delta"]').click()
+    loc('#prHuHost [data-t="delta"]').click()
     interval = loc("#pmRange").input_value()
     assert "Hourly price" in loc("#pmSel .sub").inner_text()
     expect(loc("#pmSrc")).to_contain_text("hourly prices")          # friss oldalbetöltés után a forrássor a képernyő alatt, késleltetve készül el
@@ -717,7 +718,7 @@ def check(browser, url, width, theme):
     assert loc("#pmPlay").get_attribute("aria-label") == "Play"
     set_lang("hu")
     assert "piaci kapacitáskorlátokat" in loc("#pmHelp").inner_text()
-    assert loc('#prHost [data-t="delta"]').get_attribute("aria-pressed") == "true"
+    assert loc('#prHuHost [data-t="delta"]').get_attribute("aria-pressed") == "true"
     assert loc("#pmRange").input_value() == interval
     set_lang("en")
     assert "Countries ranked by price" in loc("#pmRank").inner_text()
@@ -880,7 +881,7 @@ def check(browser, url, width, theme):
         settle()
 
     # --- Erőművek: a magyar rész négy fülön (térkép és lista, működés közben, termelési adatok, hő és villamos energia)
-    visit("eromuvek")
+    visit("magyar-eromuvek")
     def hu_tab(name):
         loc("#" + name).click()
         expect(loc("#" + name)).to_have_attribute("aria-selected", "true")
@@ -992,8 +993,8 @@ def check(browser, url, width, theme):
 
     # 10/F.1 + E02: a fejezetek a főoldalakon, a „Működés közben” rajz erőműtípus-gombokkal is váltható (térképre kattintás nélkül),
     # és a műszaki rajzok (séma, 3D térhatású, vezetett animáció) a technológiaoldalon (fent), lenyíló nélkül. A teljes szakasz- és menürendet a test_oldalak.py méri.
-    assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)") == ["eromuterkep", "katalogus", "eromuvek"]
-    assert loc('nav.mainnav a[aria-current="page"]').evaluate_all("els => els.map(a => a.getAttribute('href').split('?')[0])") == ["eromuvek.html"]
+    assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)") == ["eromuvek"]
+    assert loc('nav.mainnav a[aria-current="page"]').evaluate_all("els => els.map(a => a.getAttribute('href').split('?')[0])") == ["magyar-eromuvek.html"]
     kinds = loc("#pvSceneTypes [data-sk]").evaluate_all("els => els.map(b => b.dataset.sk)")
     assert {"nuclear", "gas", "coal", "solar", "wind", "hydro", "storage"} <= set(kinds), kinds
     seen_scenes = set()

@@ -2,7 +2,7 @@
 
 Mit ellenőriz minden gyökérszintű oldalra és a demo elemzésekre:
   - nyelv, cím, leírás, viewport, a body data-section/data-page egyezik a fájlnévvel,
-  - a kilenc főoldal és a JavaScript nélküli tartalék menü (noscript) létezik, és minden pontja létező oldalra mutat,
+  - a főoldalak és a JavaScript nélküli tartalék menü (noscript) létezik, és minden pontja létező oldalra mutat,
   - a hivatkozott szkriptek, stíluslapok, demo-adatfájlok léteznek, a közös szkript sorrendje helyes,
   - minden belső hivatkozás létező fájlra és létező horgonyra (#id) mutat; az elemzések linkjei a generált témákra,
   - a HTML címkéi kiegyensúlyozottak, nincs külső (http/https) szkript vagy stíluslap,
@@ -21,10 +21,10 @@ from html.parser import HTMLParser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAIL = []
 SECTIONS = {"spa", "kezdolap", "elemzesek", "adatok", "rolunk"}
-# A kilenc főoldal (E02; a scripts/build_pages.py építi) – ugyanez a JavaScript nélküli tartalék menü
-MAIN = ["index.html", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]
-MENU = ["index.html", "orszagok.html", "eromuvek.html", "piac.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]   # a hét főmenüpont
-SUBMENU = {"orszagok.html": ["magyarorszag.html"], "piac.html": ["stabilitas.html"]}
+# A főoldalak (E02, E44; a scripts/build_pages.py építi) – ugyanez a JavaScript nélküli tartalék menü
+MAIN = ["index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "eromuvek.html", "piac.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]
+MENU = ["index.html", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "elemzesek.html", "tudasbazis.html", "adatok.html"]   # a főmenüpontok
+SUBMENU = {"magyarorszag.html": ["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html"]}
 DATA = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]   # a különálló modulok sora
 SUB = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]       # az aktuális rendszerkép nézetei
 OWN = ["technologia.html", "egynap.html"]                                    # menüpont nélküli oldalak: az Erőművek, illetve az Európa alá tartoznak

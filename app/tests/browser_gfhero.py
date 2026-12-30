@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 # melyik főoldalon melyik fejlécábra van (E02)
 TABS = {"idojaras": "#tWxNow", "gaz": "#tGzWay"}
-PAGES = {"eromuvek.html": ["eromuvek"], "elemzesek.html": ["elemzesek"], "magyarorszag.html": ["idojaras", "gaz"], "adatok.html": ["modszertan"]}
+PAGES = {"magyar-eromuvek.html": ["eromuvek"], "elemzesek.html": ["elemzesek"], "magyarorszag.html": ["idojaras", "gaz"], "adatok.html": ["modszertan"]}
 TITLE_HU = {"eromuvek": "Az erőművek most", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", 
             "idojaras": "Időjárás és termelés egy órán", "gaz": "A földgáz útja: honnan jön, és ki használja el", "modszertan": "Honnan tudjuk, mennyire biztos egy szám"}
 ACC = "áéíóöőúüű"
