@@ -142,4 +142,51 @@ out10 = run(FakeHttp(TODAY, alsi_key="mas"))
 assert out10["agsi"] and out10["flows"] and out10["lng"] is None and any("ALSI" in e and "403" in e for e in out10["errors"]), out10["errors"]
 print("12 OK  ALSI 403 -> figyelmeztetés, a futás megy tovább")
 
+# 13. új ország egy már meglévő fájlban: egyszer a teljes idősor jön le, a többinél csak az utolsó napok; utána az is inkrementális
+young = json.loads(json.dumps(out))
+for c in ("ES", "GB"):
+    del young["agsi"]["series"][c]
+h4 = FakeHttp(TODAY)
+out11 = run(h4, existing=young)
+first = {c: [p for u, p in h4.calls if "agsi" in u and p.get("country") == c] for c in ("ES", "AT", "GB")}
+assert len(first["ES"]) == 4 and all(p["from"] == FROM for p in first["ES"]) and len(first["GB"]) == 4, first["ES"]
+assert len(first["AT"]) == 1 and first["AT"][0]["from"] >= "2026-11-01"
+assert out11["agsi"]["series"] == out["agsi"]["series"] and out11["agsi"]["dates"] == out["agsi"]["dates"]
+h5 = FakeHttp(TODAY)
+run(h5, existing=out11)
+assert sum(1 for u, p in h5.calls if "agsi" in u and p.get("country") == "ES") == 1
+print("13 OK  új ország: egyszeri teljes letöltés, utána csak a friss napok")
+
+
+# 14. ha az új ország letöltése félbeszakad, nem kerül be csonkán, a meglévők sértetlenek; a következő futás pótolja
+class Broken(FakeHttp):
+    def _agsi(self, p, headers):
+        if p.get("country") == "ES" and p.get("page") == 3:
+            raise RuntimeError("HTTP 500")
+        return super()._agsi(p, headers)
+
+
+gas.time.sleep, real_sleep = (lambda s: None), gas.time.sleep
+out12 = run(Broken(TODAY), existing=young)
+gas.time.sleep = real_sleep
+assert "ES" not in out12["agsi"]["series"] and "GB" in out12["agsi"]["series"] and any("ES" in e for e in out12["errors"])
+assert out12["agsi"]["series"]["HU"] == out["agsi"]["series"]["HU"]
+assert run(FakeHttp(TODAY), existing=out12)["agsi"]["series"]["ES"] == out["agsi"]["series"]["ES"]
+print("14 OK  félbeszakadt első letöltés: kimarad, majd pótlódik")
+
+
+# 15. amelyik országhoz nincs szám, az nem kerül a fájlba (nem nulla, nem üres sor)
+class Empty(FakeHttp):
+    def _agsi(self, p, headers):
+        r = super()._agsi(p, headers)
+        if p.get("country") == "SE":
+            for x in r["data"]:
+                x.update({"full": "-", "gasInStorage": "-", "workingGasVolume": "-"})
+        return r
+
+
+out13 = run(Empty(TODAY))
+assert "SE" not in out13["agsi"]["series"] and "SE" not in out13["agsi"]["names"] and "DK" in out13["agsi"]["series"]
+print("15 OK  adat nélküli ország kimarad")
+
 print("MINDEN TESZT ÁTMENT")
