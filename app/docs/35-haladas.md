@@ -79,9 +79,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E42 Erőművek csak az Erőművek fejezetben, villamos rajz a nézetváltóban | kész, a gyűjtőágban | [147](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/147) |
 | E43 Az Erőművek réteg vissza a főoldali térképre | kész, a gyűjtőágban | [148](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/148) |
 | E44 Négy nézet minden európai erőműhöz; külön magyar menüpont | folyamatban | [149](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/149) |
-| E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | folyamatban | PRLINK45 |
-| E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | folyamatban | PRLINK47 |
 | E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | folyamatban | [150](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/150) |
+| E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | folyamatban | PRLINK47 |
 
 ## Visszaállás
 
@@ -1035,6 +1034,7 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Mi számított, mi közölt:** a töltöttség, a készlet és az LNG a GIE közölt adata. Ahol egy ország nem közöl ki- és betárolást, a napi egyenleg a készlet változásából számolt, ez a szám alatt ott áll. Hiányzó nap és ország vonalkázott, nem nulla.
 - **Magyar földgáz:** a Magyarország oldal gázfejezete változatlanul, de a hazai vezetékrendszerrel nyílik. A Magyarország oldal ezzel 6,2 képernyő hosszú (1440 képpontos nézetben).
 - **Régi hivatkozások:** a `#gaz` és a `foldgaz.html` a magyar földgázoldalra visz.
+- **Fejléc:** a kilenc menüpont szélesebb rendszerbetűvel, angolul is egy sorban fér el; a fejléc széles képernyőn szélesebb, szűk helyen előbb a téma és a mozgás gombja vált ikonra, és csak utána kisebb a betű.
 - **Még hiányzik (jóváhagyást kér):** a gyűjtő ma 13 ország tárolóit kéri le; Spanyolország, Belgium, Portugália, Dánia, Lettország, Svédország és mások vonalkázottak. Az élő terminállista üres, ezért az LNG-kör az országhoz tartozik, nem egy-egy terminálhoz.
 - **Teszt:** `test_gfeugaz.js` (a terület szerinti szint rácspontokkal is ellenőrizve, napi modell, telek, havi LNG, megállapítások), `test_eugaz_browser.py` (a számok a nyers fájlból újraszámolva, a kitöltött terület a vászonról visszamérve, csúszka, lejátszás, hiányzó adat, angol, telefon).
 
