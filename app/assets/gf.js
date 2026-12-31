@@ -688,7 +688,8 @@
 })();
 /* A fejléc két alakja (E55): teljes sor a hét témával, vagy kompakt fejléc menügombbal (html.gf-compact). A lap a rendszer betűjét használja,
    aminek a szélessége gépenként és nyelvenként más, ezért a kód méri, elfér-e egy sorban: előbb a téma és a mozgás gombja vált ikonra
-   (data-nav-fit="1"), aztán a név alatti sor marad el ("2"), és ha a hét téma így sem fér el olvasható betűvel, a fejléc kompakt lesz. 1100 képpontig mindig az. */
+   (data-nav-fit="1"), aztán a név alatti sor marad el ("2"), aztán a sor a képernyő széléig nyúlik ("3"), és ha a hét téma így sem fér el olvasható
+   betűvel, a fejléc kompakt lesz. 1100 képpontig mindig az. */
 (function () {
   "use strict";
   if (typeof document.querySelector !== "function" || typeof window.addEventListener !== "function" || typeof requestAnimationFrame !== "function") return; // nem böngésző (egységteszt): nincs fejléc
@@ -702,7 +703,10 @@
     raf = 0;
     var h = document.querySelector("header.site"), was = root.classList.contains("gf-compact"), small = window.innerWidth <= 1100; if (!h || !h.querySelector(".mm")) return;
     h.removeAttribute("data-nav-fit"); root.classList.toggle("gf-compact", small);
-    if (!small && over(h)) { h.setAttribute("data-nav-fit", "1"); if (over(h)) { h.setAttribute("data-nav-fit", "2"); if (over(h)) { h.removeAttribute("data-nav-fit"); root.classList.add("gf-compact"); } } }
+    if (!small && over(h)) {
+      var k = 1; do h.setAttribute("data-nav-fit", k); while (over(h) && ++k < 4);
+      if (k > 3) { h.removeAttribute("data-nav-fit"); root.classList.add("gf-compact"); }
+    }
     if (was !== root.classList.contains("gf-compact")) document.dispatchEvent(new Event("gf-compact"));
   }
   function schedule() { if (!raf) raf = requestAnimationFrame(fit); }

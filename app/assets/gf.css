@@ -126,7 +126,7 @@ html:not(.gf-compact) header.site nav.mainnav .mi{padding:8px 12px;font-size:15p
 html:not(.gf-compact) header.site nav.mainnav .mi:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
 html:not(.gf-compact) header.site nav.mainnav :is(.mm-top,.mm-tools){display:none}
 /* ahol szoros (gf.js, data-nav-fit): a téma és a mozgás gomb ikon; a szöveg a DOM-ban marad, a content második sora az ikont kihagyja a felolvasott névből */
-header.site[data-nav-fit="2"] .bs{display:none}
+header.site:is([data-nav-fit="2"],[data-nav-fit="3"]) .bs{display:none}html:not(.gf-compact) header.site[data-nav-fit="3"] .gfbar{max-width:none}
 header.site[data-nav-fit] :is(#themeBtn,#motionBtn){font-size:0;min-width:32px}
 header.site[data-nav-fit] :is(#themeBtn,#motionBtn)::before{font-size:13px;line-height:normal}
 header.site[data-nav-fit] #themeBtn::before{content:"◐";content:"◐" / ""}
@@ -153,7 +153,7 @@ html.gf-menu-open{overflow:hidden}
 html.gf-compact header.site .mm-tools .themebtn{min-height:44px;padding:0 16px;color:var(--ink);border-color:var(--grid);font-size:14.5px}
 /* keskeny telefonon a fejléc egy sor: márka, nyelv, menü */
 @media (max-width:600px){header.site .gfbar{flex-wrap:nowrap}header.site .gfbar>.gftools>:not(#gfLangBtn){display:none}}
-@media (max-width:360px){header.site .brand .bs{display:none}}
+@media (max-width:389px){header.site .brand .bs{display:none}}
 .ft-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:14px}.ft-nav a{text-decoration:none}.ft-nav a:hover{text-decoration:underline}
 nav.tabs a:hover{border-color:var(--ink2)}
 footer.site{margin-top:32px;background:var(--navy-deep);color:var(--hdr-ink2);font-size:13px;line-height:1.5}
