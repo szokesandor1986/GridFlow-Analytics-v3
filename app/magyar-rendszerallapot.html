@@ -51,7 +51,7 @@
 <script>try { var t = localStorage.getItem("gf-theme"); document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }</script>
 </head>
 <body data-section="spa" data-page="magyar-rendszerallapot.html" data-static>
-<a class="skip" href="#energiamerleg" data-en="Skip to content">Ugrás a tartalomra</a>
+<a class="skip" href="#reszletes" data-en="Skip to content">Ugrás a tartalomra</a>
 <header class="site spa-head">
   <div class="gfbar">
     <a class="brand" href="index.html" aria-label="EuroPhase European Energy Intelligence – kezdőlap">
@@ -79,14 +79,14 @@
   <header class="pg-head">
     <h1 data-en="Detailed system state">Részletes rendszerállapot</h1>
   </header>
-  <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon"><a href="#energiamerleg" data-en="Energy balance">Energiamérleg</a><a href="#reszletes" data-en="In numbers">Számokban</a><a href="#nowDailyTitle" data-en="The course of the day">A nap menete</a><a href="#tipusonkent" data-en="Generation by type">Termelés típusonként</a></nav>
-
-  <section id="energiamerleg" class="spa-sec" aria-label="Energiamérleg: honnan jön és hová megy">
-    <div class="mod" data-notitle data-only="#skCard" data-src="rendszerkep.html"><p class="hint">Az energiamérleg betöltése…</p></div>
-  </section>
+  <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon"><a href="#reszletes" data-en="In numbers">Számokban</a><a href="#nowDailyTitle" data-en="The course of the day">A nap menete</a><a href="#energiamerleg" data-en="Energy balance">Energiamérleg</a><a href="#tipusonkent" data-en="Generation by type">Termelés típusonként</a></nav>
 
   <section id="reszletes" class="spa-sec spa-now" aria-label="A magyar villamosenergia-rendszer részletes állapota">
     <div id="nowDetailHost"><p class="hint">A részletes rendszerállapot betöltése…</p></div>
+  </section>
+
+  <section id="energiamerleg" class="spa-sec" aria-label="Energiamérleg: honnan jön és hová megy">
+    <div class="mod" data-notitle data-only="#skCard" data-src="rendszerkep.html"><p class="hint">Az energiamérleg betöltése…</p></div>
   </section>
 
   <section id="tipusonkent" class="spa-sec" aria-labelledby="h-tipusonkent">

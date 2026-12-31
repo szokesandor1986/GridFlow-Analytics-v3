@@ -1185,7 +1185,7 @@ technológiai oldalán egy.
 
 - **Nettó terhelés és rámpák** (`rampak.html`): ide került a 24 órás ábra, az esti rámpa összetevői a nap választójával, és az órapárok elemzése. Eddig három oldalon voltak.
 - **Kiegyenlítő energia** (`kiegyenlites.html`): ide kerültek a lekötött tartalékok, a rendszer negyedórás egyensúlya és a szabályozási ajánlatok. A Magyar piac oldalon a fogyasztás és a másnapi termelés előrejelzése maradt.
-- **Részletes rendszerállapot:** a magyar energiamérleggel nyílik (eddig a Magyarország oldalon állt). A technológiánkénti termelés és kihasználtság a Magyar erőművek oldalon van, innen hivatkozás visz oda.
+- **Részletes rendszerállapot:** itt van a magyar energiamérleg (eddig a Magyarország oldalon állt), a részletes állapot számai és napi görbéi után. A technológiánkénti termelés és kihasználtság a Magyar erőművek oldalon van, innen hivatkozás visz oda.
 - **Árak:** a zónák havi átlagára és negatív árú órái csak az Európai árak oldalon vannak; a magyar évek között az maradt, ami Magyarországról szól: milyen gyakran azonos a magyar ár a többi zónáéval. A magyar ártérkép Magyarországra és a
   szomszédaira nyílik.
 - **Földgáz:** az országok tárolói és az LNG-terminálok (térkép, táblázatok, idősorok) az európai oldalon vannak, magyar viszonyítás nélkül. A magyar oldalon a hazai hálózat, a határpontok és a magyar tárolók maradtak. A gázkiesések részletes

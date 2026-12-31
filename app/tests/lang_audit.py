@@ -5,6 +5,7 @@ All visible text/attributes are also retained for reviewing unaccented phrases.
 """
 import argparse
 import json
+import os
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -179,7 +180,12 @@ def audit_page(browser, args, name):
 
 
 def audit(browser, args):
-    parts = [audit_page(browser, args, name) for name in PAGES]
+    parts = []
+    for name in PAGES:
+        try:
+            parts.append(audit_page(browser, args, name))
+        except Exception as e:
+            raise RuntimeError("%s (%s, %d px): %s" % (name, args.lang, args.width, e)) from e
     SECTIONS = [s for part in parts for s in part["sections"]]
     records = [r for part in parts for r in part["records"]]
     expected_types = {
@@ -245,6 +251,10 @@ if __name__=="__main__":
     p.add_argument("--screenshots",type=Path)
     with sync_playwright() as pw:
         browser=pw.chromium.launch()
-        audit(browser,p.parse_args())
+        try:
+            audit(browser,p.parse_args())
+        except Exception as e:                                              # a bukás oka a futás összegzésében is olvasható, a napló nélkül
+            if os.environ.get("GITHUB_ACTIONS"): print("::error::lang_audit: " + str(e)[:1500].replace("%", "%25").replace("\n", "%0A"), flush=True)
+            raise
         browser.close()
 

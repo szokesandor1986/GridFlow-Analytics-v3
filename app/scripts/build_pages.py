@@ -59,7 +59,7 @@ PAGES = [
          desc=("A magyar villamosenergia-rendszer részletesen: mérleg, termelés és kihasználtság technológiánként, a nap menete, a napenergia értéke, összefüggések és CO₂-intenzitás.",
                "The Hungarian electricity system in detail: balance, generation and utilisation by technology, the course of the day, the value of solar, relationships and CO₂ intensity."),
          image="magyar-rendszerallapot",
-         nav=[("energiamerleg", "Energiamérleg", "Energy balance"), ("reszletes", "Számokban", "In numbers"), ("nowDailyTitle", "A nap menete", "The course of the day"), ("tipusonkent", "Termelés típusonként", "Generation by type")]),
+         nav=[("reszletes", "Számokban", "In numbers"), ("nowDailyTitle", "A nap menete", "The course of the day"), ("energiamerleg", "Energiamérleg", "Energy balance"), ("tipusonkent", "Termelés típusonként", "Generation by type")]),
     dict(file="magyar-eromuvek.html", h1=("Mi termel itthon most?", "What is generating in Hungary now?"),
          title=("Magyar erőművek – mi termel most, egységenként | EuroPhase", "Hungarian power plants – what is generating now, unit by unit | EuroPhase"),
          desc=("Magyarország minden erőműve térképen és listában: a mostani termelés egységenként és típusonként, beépített teljesítmény, működési és villamos rajz.",
