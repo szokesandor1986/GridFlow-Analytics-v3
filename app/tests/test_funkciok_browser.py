@@ -38,6 +38,12 @@ STATE = """id => {
   if (wait || r.width < 2 || r.height < 2 || (!drawn && txt.length < 3)) return null;
   return {top: Math.round(r.top), left: Math.round(r.left), page: location.pathname.split('/').pop()};
 }"""
+# A cél teteje szabadon van-e: nem takarja a fejléc, az ugrósor vagy a modul tapadó szűrősávja (E54).
+CLEAR = """id => {
+  const e = document.getElementById(id), r = e.getBoundingClientRect(), bars = [...document.querySelectorAll('header.site,#pgNav,main .mod :is(#cWin,#st_cWin,#gz_cWin,.ctl)')]
+    .filter(b => /sticky|fixed/.test(getComputedStyle(b).position) && b.getClientRects().length && !b.contains(e) && !e.contains(b)).map(b => b.getBoundingClientRect());
+  return Math.round(Math.max(0, ...bars.filter(b => b.top <= r.top + 1 && b.left < r.right && b.right > r.left).map(b => b.bottom - r.top)));
+}"""
 IN_VIEW = """id => { const s = (%s)(id); return s && s.top >= -120 && s.top <= innerHeight * .75 ? s : null; }""" % STATE
 
 
@@ -95,6 +101,12 @@ def visit(args):
                 if not got:                                                  # közben még nőtt fölötte a lap: a jump() a helyén tartja, várjuk ki
                     got = page.wait_for_function(seen, arg=target, timeout=6000).json_value()
                 out.append((True, address, label, got["top"]))
+                if "modul=1" not in path:
+                    under = page.evaluate(CLEAR, target)
+                    if under > 4:                                            # a sima görgetés vagy a fölötte növő lap még mozgathatja
+                        page.wait_for_timeout(1500)
+                        under = page.evaluate(CLEAR, target)
+                    out.append((under <= 4, address, "a cél tetejét nem takarja tapadó sáv", under))
             except Late:
                 state = page.evaluate("id => { const e = document.getElementById(id); return e ? [Math.round(e.getBoundingClientRect().top), e.getClientRects().length, (e.innerText || '').slice(0, 60)] : 'nincs ilyen elem'; }", target)
                 out.append((False, address, label, state))

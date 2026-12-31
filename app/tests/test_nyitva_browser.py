@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright                              # n
 import build_pages as bp                                                     # noqa: E402
 
 OPEN = json.load(open(os.path.join(HERE, "nyitva.json"), encoding="utf-8"))
-COUNT = 126                                                                  # ennél kevesebb cím nem lehet a listában
+COUNT = 127                                                                  # ennél kevesebb cím nem lehet a listában
 # Zárva maradhat: az ábrák adattáblája, módszertani és forrásleírás, jelmagyarázat, adatlap és kalkulátor (a régi oldalon is zárt volt), meg az Elemzések kérdéskártyái.
 FOLDS = re.compile(r"[Tt]áblázat|Adattábla|szövegesen|elemei \(lista\)|[Mm]ódszer|Hogyan számoljuk|számítás|Források|jelmagyarázat|Fogalmak|küszöbök|Kalkulátor|Adatlefedettség|Gyűjtési napló|Hány állomás|"
                    r"Mit hasonlítunk össze|mennyire biztos egy szám|Rólunk")

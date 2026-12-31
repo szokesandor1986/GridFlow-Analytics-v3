@@ -51,12 +51,17 @@ Ha a repó egy régebbi leírása ezeknek ellentmond, ez a fejezet az érvényes
 |---|---|
 | Főoldal hossza (1440×900, zárt lenyílókkal) | legfeljebb 4 képernyő |
 | Ország- és technológiaoldal | legfeljebb 6 képernyő |
-| Magyarország oldal | legfeljebb 8 képernyő |
+| Magyarország oldal | ~~legfeljebb 8 képernyő~~ – lásd a módosítást a táblázat alatt |
 | Mobil (390×844) | legfeljebb az asztali képernyőszám kétszerese |
 | Elrendezés-ugrás (CLS) | 0,1 alatt (most 0,68) |
 | Legnagyobb tartalmi elem (LCP), a mostani lassított mobilos mérésben | 4 s alatt (most kb. 9 s) |
 | Legkisebb felirat az ábrákon 390 px-en | 11 px |
 | Vízszintes túlcsordulás 320 px-en | nincs |
+
+**Módosítás (tulajdonosi döntés, 2026-12-31):** ami a régi oldalon nyitva látszott, az az új oldalon is kattintás nélkül látszik. A tartalom nem kerülhet fül vagy zárt
+lenyíló mögé azért, hogy az oldal rövidebb legyen. Ahol egy oldal ettől túl hosszú lenne, a téma saját oldalt kap a menüben. Néhány oldal így is hosszabb lehet a fenti
+határnál; a főoldal 4, az ország- és technológiaoldal 6 képernyős határa marad. A többi oldal mért hossza a `tests/test_oldalak_browser.py` `LIMIT` listájában áll, hogy
+észrevétlenül ne nőjön tovább.
 
 A hosszt és a túlcsordulást automatikus teszt ellenőrizze. Ha egy új elem túllépi a határt, valami más megy lenyílóba vagy külön oldalra. A határt nem emeljük.
 

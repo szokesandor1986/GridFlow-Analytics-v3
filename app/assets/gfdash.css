@@ -274,7 +274,7 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 }
 
 /* The root scroll-padding already accounts for the sticky header. */
-main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch),.spa .mod section.card,.spa .fold-nav+.mod section.card{scroll-margin-top:0}
+main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch){scroll-margin-top:0}
 
 .map-replay{padding:14px 16px;margin:12px 0;border:1px solid var(--panel-line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .map-replay header,.map-replay .timeline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

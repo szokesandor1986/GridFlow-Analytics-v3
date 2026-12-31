@@ -118,7 +118,7 @@ main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost,#e
 
 /* Magyarország oldal (E11): a térkép mellett oldalsáv, a fejezetek közt kisebb hely, a fejléc két sorban */
 @media (min-width:1101px){
-  .spa-now .dash-top{grid-template-columns:minmax(0,1fr) 330px auto}
+  .spa-now .dash-top{grid-template-columns:minmax(0,1fr) 330px auto;padding:12px 22px 12px}
   .spa-now .dash-top h1{font-size:32px}
   .spa-now #nowMapBox{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto auto auto auto auto 1fr;gap:0 16px;align-items:start}
   .spa-now #nowMapBox>*{grid-column:1}

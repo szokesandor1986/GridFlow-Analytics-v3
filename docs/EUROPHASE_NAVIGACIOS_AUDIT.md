@@ -1,8 +1,8 @@
 # EuroPhase: navigációs audit és új menüterv
 
-*Készült: 2026-12-30 · Vizsgált állapot: `epites/europa` ág, `fe390f9` · Állapot: **jóváhagyásra vár***
+*Készült: 2026-12-30 · Vizsgált állapot: `epites/europa` ág, `fe390f9` · Állapot: **a tulajdonos 2026-12-31-én jóváhagyta**; módosítás ugyanaznap a 8.4. fejezetben*
 
-Ez a dokumentum csak terv. Az alkalmazásban semmi nem változott, az éles főoldal érintetlen.
+Ez a dokumentum a terv. A megvalósítás állása az `app/docs/35-haladas.md` naplóban van; az éles főoldal érintetlen.
 
 ## Röviden
 
@@ -1307,6 +1307,9 @@ A nyitó Európa-térkép **változatlan marad**: rétegek, lejátszó, országk
 | **Fülek címmel** | minden fül saját címet kap, a böngésző Vissza gombja is működik | megosztható, kereshető |
 
 ### 8.4. Oldalon belüli rend
+
+> **Módosítás (tulajdonosi döntés, 2026-12-31).** Fül egyáltalán nem marad: ami a régi oldalon nyitva látszott, az új oldalon is kattintás nélkül látszik. Az oldalhosszra
+> vonatkozó sorok közül csak a kezdőlapé (4), az országé és a technológiáé (6) érvényes. Ez a 9. fejezet E54, E55 és E56 csomagját egy csomagba vonta (E54 Kinyitás).
 
 - Az első képernyőn a legfontosabb ábra van, nem bevezető szöveg.
 - Kiemelt (★★★) funkció nem lehet három képernyőnél mélyebben. Ha mégis, saját szakaszt vagy oldalt kap.

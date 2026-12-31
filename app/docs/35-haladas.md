@@ -85,6 +85,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E51 Navigációs audit: teljes funkcionális leltár és új menüterv | kész, a terv jóváhagyva (hét téma) | [155](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/155) |
 | E52 Alapozás: talált hibák javítása, minden fülnek és ábrának saját címe, funkciólista-próba | kész, a gyűjtőágban | [156](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/156) |
 | E53 Új menükeret: hét téma, menüpanel, telefonos menü, témasáv, Európa–Magyarország váltó | kész, a gyűjtőágban | [157](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/157) |
+| E54 Kinyitás: nincs fül, hét új oldal | kész, a gyűjtőágban | @@E54@@ |
 
 ## Visszaállás
 
@@ -1102,3 +1103,21 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Rajzok nézetei:** az `eromuvek.html?nezet=3d#villamos` cím a kért nézetet nyitja. Korábban ezek a címek mindig a villamos rajzhoz vittek; a kattintásos próba találta meg.
 - **Átmeneti:** a pontok egy része még a régi helyére visz (a Frekvencia és a Nettó terhelés a Magyarország oldalra). Ezt az E54–E57 csomagok rendezik, a tulajdonos megtekintése után.
 - **Teszt:** `test_menupontok_browser.py` (117 hivatkozás magyarul asztali, angolul telefonos méretben, a menüt megnyitva), `test_menu_browser.py` (320–1920 képpont, egér, billentyűzet, érintés); a szerkezeti tesztek az új menühöz igazítva.
+
+### E54 – Kinyitás: ami nyitva volt, nyitva van (2026-12-31)
+
+**Ok:** a tulajdonos sok adatot nem talált meg, amely korábban könnyen megvolt. Az összevetés megmutatta: a régi oldal nyitva látszó címeinek több mint a fele fül vagy zárt lenyíló mögé került, mert a
+hosszkorlát így volt tartható. A tulajdonos döntése („Kinyitás és v2 olvasás”): ami nyitva látszott, látsszon most is kattintás nélkül; a túl hosszú téma külön oldalt kapjon, ne fület.
+
+- **Nincs több fül.** Mind a 39 fül megszűnt, a tartalmuk egymás alatt, saját címmel áll. A fülek és az elköltözött részek régi címe az új helyre visz (`ALIAS` a `build_pages.py`-ban).
+- **Hét új oldal**, mind meglévő tartalomból: Magyar hálózat és határok, Időjárás, Aszály, Magyar évek, Frekvencia, Kiegyenlítő energia, Nettó terhelés és rámpák. Mind benne van a menüben, a
+  témasávban és a Magyarország oldal kártyái között. Az ugrósor minden hosszú oldalon a képernyőn marad.
+- **Visszatért hét elrejtett tartalom** (a felmérés RJ-01…RJ-07 tétele): a határok egyvonalas sémája, a zónaárak idősora 24 órától 60 napig, és az öt rövid magyarázat (atom, gázturbina, víz, szél, nap).
+- **Zárt lenyílóból nyitottá vált:** az országok termelési mixe és havi hőtérképe, a magyar gáztárolók korábbi évekhez mért töltöttsége.
+- **Tapadó szűrősávok:** az ország- és időablak-választó átlátszó volt, és az ugrás célja alá került. Most tömör, és az ugrás a sáv alatt áll meg. A frekvenciaoldalról az országválasztó lekerült, mert
+  a frekvencia az egész szinkronterületen közös.
+- **Oldalhossz:** a tartalmi oldalak hosszabbak a korábbi határnál (a leghosszabb 15 képernyő), a főoldal, az ország és a technológia nem. A módosítás a koncepció 2. fejezetében áll.
+- **Összevetés a v2-vel:** a tulajdonos 2026-12-31-én egyszeri, csak olvasásra szóló engedélyt adott. A v2-ben semmi nem változott, hivatkozás és függés nem keletkezett. Minden oldala és gyakorlatilag
+  minden ábrája megvan a v3-ban; ami hiányzott, az a fenti hét elrejtett és a kinyitott tartalom volt.
+- **Teszt:** `test_nyitva_browser.py` (a régi oldal nyitva látszó címei kattintás nélkül látszanak, fül nincs, új zárt lenyíló nincs), `test_funkciok_browser.py` (minden ábra és minden régi cím a
+  helyére visz, és a célt semmi nem takarja); a fülekre épülő tesztek átírva, ellenőrzés nem maradt el.

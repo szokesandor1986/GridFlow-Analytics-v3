@@ -83,6 +83,17 @@
     });
   }
 
+  // A modul tapadó szűrősávjának (ország, időablak) magassága: az ábrára ugró hivatkozás a sáv alatt áll meg, nem mögötte (gfspa.css).
+  function bar(box) {
+    var c = box.querySelector("#cWin,#st_cWin,#gz_cWin,.ctl");
+    if (!c) return;
+    var old = 0, set = function () {
+      var h = getComputedStyle(c).position === "sticky" ? Math.ceil(c.getBoundingClientRect().height) : 0; if (h === old) return;
+      old = h; box.style.setProperty("--ctl-h", h + "px"); document.dispatchEvent(new Event("gf-bar"));
+    };
+    set(); if (root.ResizeObserver) new ResizeObserver(set).observe(c);
+  }
+
   // Betölti az url modult a box konténerbe. Ismételt hívás nem tölti be újra.
   S.mount = function (box, url) {
     if (box.__mounted) return box.__mounted;
@@ -121,6 +132,7 @@
       box.textContent = ""; var m = document.createElement("p"); m.className = "nodata"; m.setAttribute("role", "alert");
       m.textContent = "Ez a rész most nem érhető el."; box.appendChild(m); box.removeAttribute("aria-busy");
     });
+    box.__mounted.then(function () { bar(box); }, function () {});
     return box.__mounted;
   };
 

@@ -357,7 +357,6 @@ button.ou-nm:hover{color:var(--link);text-decoration-color:var(--link)}
 /* telefonon egy sor, oldalra húzható: a rácsban a tíz hosszú felirat egy egész képernyőt foglalt (E02) */
 @media(max-width:640px){.fold-nav[data-full-labels]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.fold-nav[data-full-labels] button{flex:none;max-width:78vw}}
 .fold-nav button:hover,.fold-nav button:focus-visible{border-color:var(--turq);outline:none}
-.mod section.card,.fold-nav+.mod section.card{scroll-margin-top:84px}
 
 /* ---- Korlátozó elemek térképe */
 .cn-rw{display:grid;gap:14px;min-width:0;align-content:start}

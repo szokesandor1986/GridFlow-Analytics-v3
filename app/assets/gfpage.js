@@ -29,7 +29,7 @@
       var s = document.getElementById(a.getAttribute("href").slice(1));        // egyes célokat a kód tesz ki, ezért mindig a mostani lapon keressük
       if (!s || !s.getClientRects().length) return;                            // még üres cél nem lehet az aktív pont
       var top = s.getBoundingClientRect().top;
-      if (top <= limit && top >= best) { best = top; cur = i; }
+      if (top <= limit + (parseFloat(getComputedStyle(s).scrollMarginTop) || 0) && top >= best) { best = top; cur = i; }
     });
     if (cur === marked) return;
     marked = cur;
@@ -65,10 +65,11 @@
     if (holdStop) holdStop();
     if (!root.ResizeObserver || !el) return;
     var kinds = ["wheel", "touchstart", "keydown", "mousedown"];
-    var stop = function () { if (holdRO) holdRO.disconnect(); holdRO = null; holdStop = null; clearTimeout(holdT); kinds.forEach(function (t) { root.removeEventListener(t, stop); }); };
+    var again = function () { el.scrollIntoView({ behavior: "instant", block: "start" }); mark(); };      // a test magasságára vagy a modul szűrősávjára (gf-bar)
+    var stop = function () { document.removeEventListener("gf-bar", again); if (holdRO) holdRO.disconnect(); holdRO = null; holdStop = null; clearTimeout(holdT); kinds.forEach(function (t) { root.removeEventListener(t, stop); }); };
     holdStop = stop;
-    holdRO = new ResizeObserver(function () { el.scrollIntoView({ behavior: "instant", block: "start" }); mark(); });
-    holdRO.observe(document.body);
+    holdRO = new ResizeObserver(again);
+    holdRO.observe(document.body); document.addEventListener("gf-bar", again);
     kinds.forEach(function (t) { root.addEventListener(t, stop, { passive: true, once: true }); });
     holdT = setTimeout(stop, 5000);
   }
