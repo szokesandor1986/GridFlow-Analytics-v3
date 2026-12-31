@@ -38,7 +38,8 @@ class Tab:
         self.page.on("console", lambda m: self.errors.append(m.text[:200]) if m.type == "error" else None)
         self.page.route("**/*", lambda r: r.continue_() if r.request.url.startswith((base, "data:", "blob:")) else (self.outside.append(r.request.url), r.abort()))
         self.page.add_init_script("localStorage.setItem('gf-theme','%s');%s" % (theme, init))
-        self.page.goto(base + path)
+        if path:
+            self.page.goto(base + path)
 
     def close(self, tag):
         ok(not self.errors, tag + ": nincs JS-hiba " + str(self.errors[:2])); ok(not self.outside, tag + ": nincs külső kérés " + str(self.outside[:2]))

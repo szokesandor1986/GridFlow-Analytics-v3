@@ -13,6 +13,7 @@ from playwright.sync_api import sync_playwright                              # n
 
 PAGES = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "eromuvek.html", "egynap.html", "piac.html", "gaz.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "egyensuly.html", "adatok.html",
          "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "frekvencia.html", "kiegyenlites.html", "rampak.html")
+PLAIN = {"tudasbazis.html": ".em-card .pic svg"}                          # a katalógus kis rajzain szándékosan nincs felirat
 MIN = 10.9                                                                  # 11 px, kerekítési ráhagyással
 SMALL = """min => { const out = {}; let n = 0;
   for (const t of document.querySelectorAll('svg text')) {
@@ -45,7 +46,10 @@ def one(args):
             last = now
         r = page.evaluate(SMALL, MIN)
         bad += ["%s %s" % kv for kv in r["small"].items()]
-        if not r["n"]:
+        if name in PLAIN:                                                   # nincs mit mérni, de a rajzoknak meg kell érkezniük
+            if page.locator(PLAIN[name]).count() < 30 or r["n"]:
+                bad.append("a kártyák rajzai nem töltődtek be, vagy felirat került rájuk")
+        elif not r["n"]:
             bad.append("egyetlen ábrafelirat sincs: a mérés nem ért véget")
         own = {"magyar-idojaras.html": "#wxChart", "magyar-foldgaz.html": "#gzChart"}.get(name)
         if own:

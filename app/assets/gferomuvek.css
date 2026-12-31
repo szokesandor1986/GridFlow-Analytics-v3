@@ -116,7 +116,7 @@ main.spa .tc+.tc{padding-top:38px;border-top:0}
 @media (max-width:760px){
   .em-stage{height:400px}.em-form,.em-form .eu-find{grid-template-columns:repeat(2,minmax(0,1fr));grid-column:1/-1}
   #emG{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.em-chips .ex-chip{min-height:44px}.em-chips.sub{min-height:44px}.em-chips.sub .eu-key{margin-left:0;font-size:13px}
-  .em-cat{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.em-card{padding:10px 11px}.em-card .pic{height:84px;margin-bottom:4px}.em-card b{font-size:16px}.em-card span{font-size:13px}.em-card .n{min-height:5.6em}
+  .em-cat{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.em-card{padding:10px 11px}.em-card .pic{height:84px;margin-bottom:4px}.em-card b{font-size:16px}.em-card span{font-size:13px}.em-card .n{min-height:5.6em}[data-polc=hal] .n{min-height:4.2em}.em-brief details:not([open]){flex-basis:90px}.em-brief details[open]{flex-basis:100%}
   .em-list button,.pm-btns button{min-height:44px}.pm-btns button{width:44px}
   .tc-pic{height:260px}.tc-map .em-stage{height:380px}.tc-pros{grid-template-columns:minmax(0,1fr)}
   .tc-nums{gap:0 12px}.tc-nums .eu-num dd:not(.n){font-size:19px;white-space:nowrap}.tc-nums .eu-num dd small{font-size:14px}

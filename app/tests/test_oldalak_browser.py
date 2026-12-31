@@ -30,7 +30,7 @@ OLD_LINKS = {
     "#most": "magyarorszag.html#most", "#rendszerallapot": "magyarorszag.html#most", "#nowMapBox": "magyarorszag.html#nowMapBox",
     "#halozat": "magyar-halozat.html#halozat", "#outHost": "magyar-kiesesek.html#outHost", "magyarorszag.html#pNetAll": "magyar-rendszerallapot.html#reszletes", "#aszaly": "magyar-aszaly.html#aszaly", "magyarorszag.html#idojaras": "magyar-idojaras.html#idojaras", "#gaz": "magyar-foldgaz.html#gaz", "magyarorszag.html#gaz": "magyar-foldgaz.html#gaz",
     "#eromuvek": "magyar-eromuvek.html#eromuvek", "eromuvek.html#eromuvek": "magyar-eromuvek.html#eromuvek", "piac.html#magyar-nap": "magyarorszag.html#nowMotion", "#tabPiacHu": "magyar-piac.html#magyar-piac", "#engHead": "technologia.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
-    "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "magyar-elemzesek.html#elemzesek", "elemzesek.html#elemzesek": "magyar-elemzesek.html#elemzesek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek", "#magyarazo": "egyensuly.html#magyarazo", "tudasbazis.html#x_wind": "egyensuly.html#x_wind", "tudasbazis.html#technologiak": "tudasbazis.html#katalogus", "eromuvek.html#katalogus": "tudasbazis.html#katalogus",
+    "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "magyar-elemzesek.html#elemzesek", "elemzesek.html#elemzesek": "magyar-elemzesek.html#elemzesek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek", "#magyarazo": "egyensuly.html#magyarazo", "tudasbazis.html#x_wind": "egyensuly.html#x_wind", "eromuvek.html#katalogus": "tudasbazis.html#katalogus",
     "#historikus": "adattar.html#adattar", "adatok.html#adattar": "adattar.html#adattar", "historikus.html": "adattar.html#adattar", "#modszertan": "adatok.html#modszertan",
     "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-halozat.html#hatarok", "stresszradar.html": "kiegyenlites.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
 }
@@ -169,7 +169,7 @@ def behaviour(base):
             ok(before == 0 and every == 40, "%d px: az országlista a „Minden ország” gombbal nyílik (%d, %d)" % (w, before, every))
         page = b.new_context(viewport={"width": 1440, "height": 900}, java_script_enabled=False).new_page()
         page.goto(base + "/piac.html", wait_until="load")
-        ok(page.locator("nav.nsnav a").count() == 25 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
+        ok(page.locator("nav.nsnav a").count() == 26 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
         b.close()
     return out
 
