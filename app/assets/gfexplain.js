@@ -64,7 +64,8 @@
       h += '<div class="ex-body"><div class="ex-text"><p class="ex-count" aria-hidden="true"></p><h4 class="ex-st"></h4><p class="ex-sx"></p>';
       h += '<div class="ex-ctl"><button type="button" class="ex-btn ex-prev" aria-label="Előző lépés">‹</button><button type="button" class="ex-btn ex-play" aria-pressed="false"></button><button type="button" class="ex-btn ex-next" aria-label="Következő lépés">›</button></div>';
       h += '<div class="ex-dots" role="group" aria-label="Lépések">' + steps.map(function (s, i) { return '<button type="button" class="ex-dot" data-i="' + (i + 1) + '" aria-label="' + (i + 1) + ". lépés: " + esc(s.t) + '"></button>'; }).join("") + "</div></div>";
-      h += '<div class="ex-fig">' + fig() + "</div></div>";
+      if (!spec.phone) h += '<p class="ex-swipe">↔ Húzd oldalra: a rajz szélesebb a kijelzőnél. Lépéskor magától a kiemelt részhez ugrik.</p>';
+      h += '<div class="ex-fig' + (spec.phone ? "" : " ex-wide") + '">' + fig() + "</div></div>";
       h += '<div class="ex-live"></div>';
       if (spec.note) h += '<p class="ex-note">' + spec.note + "</p>";
       h += "</section>";
@@ -86,10 +87,25 @@
         el.classList.toggle("ex-on", on); el.classList.toggle("ex-dim", !on);
       });
       r.setAttribute("data-step", step);
+      centre(r);
       var pb = r.querySelector(".ex-play"); pb.textContent = playing ? "❚❚ Szünet" : "▶ Lejátszás"; pb.setAttribute("aria-pressed", String(!playing));
       r.classList.toggle("ex-paused", !playing);
       // a szöveg magától csak akkor mondatható fel, ha nem fut az automata léptetés
       r.querySelector(".ex-text").setAttribute("aria-live", playing ? "off" : "polite");
+    }
+
+    // telefonon a széles rajz nagyobb a kijelzőnél: a lépés kiemelt része kerüljön középre (csak a rajz mozdul, az oldal nem)
+    function centre(r) {
+      var f = r.querySelector(".ex-wide"); if (!f || f.scrollWidth <= f.clientWidth + 2) return;
+      var box = f.getBoundingClientRect(), a = Infinity, b = -Infinity;
+      f.querySelectorAll(".ex-on").forEach(function (el) {
+        if (X.parse(el.getAttribute("data-s")).all) return;
+        var q = el.getBoundingClientRect(); if (q.width < 1 && q.height < 1) return;
+        a = Math.min(a, q.left - box.left + f.scrollLeft); b = Math.max(b, q.right - box.left + f.scrollLeft);
+      });
+      if (!isFinite(a)) return;
+      var to = b - a > f.clientWidth ? a - 12 : (a + b - f.clientWidth) / 2;
+      if (f.scrollTo) f.scrollTo({ left: Math.max(0, to), behavior: reduced() ? "auto" : "smooth" }); else f.scrollLeft = to;
     }
 
     function stop() { if (timer) { clearInterval(timer); timer = null; } }

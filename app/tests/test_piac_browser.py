@@ -1,4 +1,4 @@
-"""Piac, Magyar piac és Magyar stabilitás oldal (E12, E44) valódi böngészőben, demó adattal: a docs/39 ellenőrző lista minden sora, a modulon belüli fülek, árnaptár,
+"""Árak, határok, évek és stabilitás oldalai (E12, E44, E54) valódi böngészőben, demó adattal: a docs/39 ellenőrző lista minden sora a maga oldalán, a közös vezérlők, árnaptár,
 régi hivatkozások, elrendezés.  Futtatás:  python -I tests/test_piac_browser.py   (kb. egy perc, négy szálon)"""
 import json
 import re
@@ -8,67 +8,46 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fules_oldal import PANELS, ROOT, functions, layout, run  # noqa: E402
+from ellenorzo_lista import ROOT, layout, run, walk  # noqa: E402
 
 DOC = "39-piac-stabilitas-ellenorzolista.md"
-PIAC, HU, STAB = ("piac.html", ("#pmMap svg",)), ("magyar-piac.html", ("#hatarok #mapWrap svg",)), ("stabilitas.html", ("#forgotomeg #tourHost .tr",))
-LIMIT = 8                                       # képernyő, 1440×900-on (34-europai-koncepcio.md)
+PIAC, HU, STAB = ("piac.html", ("#pmMap svg",)), ("magyar-piac.html", ("#prHuHost svg",)), ("stabilitas.html", ("#forgotomeg #tourHost .tr",))
+EVEK, STRESS = ("magyar-evek.html", ("#magyar-evek svg",)), ("kiegyenlites.html", ("#kiegyenlites svg",))
 
 
-def load_modules(page):
-    """A modulok a képernyő közelébe érve töltődnek; a paneljeik ekkor jönnek létre."""
-    for mod in page.evaluate("[...document.querySelectorAll('.pg-tabs[data-for]')].map(e=>e.dataset.for)"):
-        page.locator("#" + mod).scroll_into_view_if_needed()
-        page.wait_for_selector(f"#{mod}>.mod-pane svg", state="attached", timeout=20000)
-
-
-def market_tabs(c):
-    """Piac és hálózat: csak Európa (E44). Egy fülsor, minden fül adattal, magyar viszonyítás nélkül."""
+def market(c):
+    """Európai árak: csak Európa (E44), minden ábra nyitva, magyar viszonyítás nélkül."""
     page = c.page()
-    load_modules(page)
+    page.locator("#europa").scroll_into_view_if_needed()
+    page.wait_for_selector("#zAvg svg", state="attached", timeout=20000)
     c.ok(not any(part in u for u in page.loaded for part in ("/hatarok.html", "/demo-outlook.json")), "az európai oldal nem tölti le a magyar határ- és tartalékadatot")
-    state = page.evaluate(PANELS)
-    c.ok(len(state) == 1 and all(s["one"] and s["stop"] and s["named"] for s in state), f"Piac: egy fülsor, egy nyitott fül, a panelek nevet kapnak ({state})")
-    # az ábrák a rejtett panelen is teljes szélességben készülnek el, ezért a megnyitás azonnali
-    page.wait_for_selector("#zAvg svg", state="attached")
-    size = page.evaluate("()=>[document.querySelector('#zAvg svg').viewBox.baseVal.width,document.querySelector('#zAvg').clientWidth,document.querySelector('#piacEu').clientWidth]")
-    c.ok(abs(size[0] - size[1]) < 2 and size[1] > 900, f"a rejtett fül ábrája teljes szélességben készül ({size})")
-    hidden = page.evaluate("()=>{const p=document.querySelector('#pEuCmp'),r=p.getBoundingClientRect();return [r.right<=0,getComputedStyle(p).visibility,document.documentElement.scrollWidth<=innerWidth]}")
-    c.ok(hidden == [True, "hidden", True], f"a rejtett panel nem látszik, a felolvasó sem látja, és nem tolja szét az oldalt ({hidden})")
-    page.locator("#tEuFlow").focus()
-    page.keyboard.press("Tab")
-    c.ok(page.evaluate("!document.activeElement.closest('.mod-pane[hidden]')"), "a Tab billentyű nem lép rejtett panelbe")
-    page.locator("#tEuCmp").click()
+    size = page.evaluate("()=>[document.querySelector('#zAvg svg').viewBox.baseVal.width,document.querySelector('#zAvg').clientWidth]")
+    c.ok(abs(size[0] - size[1]) < 2 and size[1] > 900, f"az árösszevetés ábrája teljes szélességben készül ({size})")
     c.ok(not page.locator("#zSame").is_visible() and page.locator("#zNeg").is_visible(), "a magyar zónával való összevetés nem itt van, a negatív árak igen")
-    page.evaluate("GFI18n.set('en')")
-    page.wait_for_timeout(400)
-    left = page.evaluate("[...document.querySelectorAll('.pg-tabs [role=tab]')].map(b=>b.textContent).filter(t=>/[áéíóöőúüű]/i.test(t))")
-    c.ok(not left and page.locator("#tEuCmp").inner_text() == "Price comparison", f"a fülek angolul is olvashatók ({left})")
+    tops = page.evaluate("['cFmap','cEu','cMap','cZone'].map(i=>Math.round(document.getElementById(i).getBoundingClientRect().top+scrollY))")
+    c.ok(tops == sorted(tops), f"a kártyák az oldal rendjében állnak: áramlás, árak, térkép, összevetés ({tops})")
 
 
-def hungarian_tabs(c):
-    """Magyar piac és határok: minden, ami a Piac oldalon magyar volt; a rejtett fül adata nem töltődik előre."""
+def hungarian(c):
+    """Magyar árak: az ártérkép a magyar árhoz mér, alatta a zónaárak idősora."""
     page = c.page()
-    c.ok(not any("/demo-outlook.json" in u for u in page.loaded), "a rejtett fül adata nem töltődik előre")
-    load_modules(page)
-    state = page.evaluate(PANELS)
-    c.ok(len(state) == 2 and all(s["one"] and s["stop"] and s["named"] for s in state), f"Magyar piac: két fülsor, mindkettőben egy nyitott fül, a panelek nevet kapnak ({state})")
-    # a közös időszakválasztó átköltözik a nyitott fülre, és megtartja a választást
-    page.locator("#tHuCmp").click()
-    page.locator("#pHuCmp #cWin").get_by_role("button", name="2 év").click()
-    c.ok(page.locator('#pHuCmp #zoneChips [aria-pressed="true"], #pHuCmp .chip[aria-pressed="true"]').count() >= 2 and page.locator("#zSame").is_visible(), "az összevetés a magyar zónához képest készül")
-    page.locator("#tEuGen").click()
-    c.ok(page.locator("#magyar-evek #cWin").count() == 1 and page.locator('#pEuGen #cWin [aria-pressed="true"]').inner_text() == "2 év", "az időszakválasztó a nyitott fülön van, a választás megmarad")
-    c.ok(page.evaluate("[...document.querySelector('#pEuGen').children].map(e=>e.id).indexOf('cWin')") in (0, 1), "az időszakválasztó a fül tetején áll")
-    page.locator("#tEuYear").click()
-    c.ok(page.locator("#pEuYear #cWin").is_visible() and page.locator("#cImp").is_visible() and not page.locator("#cMix").is_visible(), "a következő fülre is átjön")
-    page.locator("#tPrMap").click()
     page.wait_for_selector("#prHuHost #pmSel h3")
     c.ok(page.locator("#prHuHost #pmSel h3").inner_text() == "Magyarország" and page.locator('#prHuHost [data-t="delta"]').is_visible(), "az ártérkép a magyar árral nyílik, a magyar ártól való eltérés választható")
-    page.evaluate("GFI18n.set('en')")
+    page.locator("#cHuPrice").scroll_into_view_if_needed()
+    page.wait_for_selector("#cHuPrice svg path", state="attached", timeout=20000)
+    before = page.locator("#cHuPrice svg").first.inner_html()
+    page.locator("#cHuPrice").get_by_role("button", name="7 nap").click()
     page.wait_for_timeout(400)
-    left = page.evaluate("[...document.querySelectorAll('.pg-tabs [role=tab]')].map(b=>b.textContent).filter(t=>/[áéíóöőúüű]/i.test(t))")
-    c.ok(not left, f"a fülek angolul is olvashatók ({left})")
+    c.ok(page.locator("#cHuPrice svg").first.inner_html() != before, "a zónaárak idősora hosszabb időszakra is átáll")
+
+
+def years(c):
+    """Magyar évek: egy közös időszakválasztó van, és minden ábrára hat."""
+    page = c.page()
+    page.locator("#magyar-evek #cWin").get_by_role("button", name="2 év").click()
+    page.wait_for_timeout(500)
+    c.ok(page.locator("#magyar-evek #cWin").count() == 1 and page.locator('#magyar-evek #cWin [aria-pressed="true"]').inner_text() == "2 év", "egy időszakválasztó van, a választás látszik rajta")
+    c.ok(all(page.locator(i).is_visible() for i in ("#zSame", "#cImp", "#cMix", "#cYear")), "az összevetés, a határok, a termelés és az éves összefoglaló egyszerre látszik")
 
 
 def calendar(c):
@@ -83,7 +62,7 @@ def calendar(c):
     full = {d: h for d, h in hours.items() if len(h) == round((midnight(d + timedelta(1)) - midnight(d)) / 3600)}   # óraátállításkor 23 vagy 25 óra
     c.ok(len(full) >= 7, f"a demó adatban van egy hétnyi teljes nap ({len(full)})")
     page = c.page()
-    page.locator("#tPrCal").click()
+    page.locator("#gfPriceCal").scroll_into_view_if_needed()
     page.wait_for_selector("#gfPriceCal .gfcal-grid li:not(.gfcal-pad)")
     cells = page.evaluate("[...document.querySelectorAll('#gfPriceCal .gfcal-grid li:not(.gfcal-pad)')].map(e=>[e.title,e.className])")
     shown = [t for t, _ in cells if "€/MWh" in t]
@@ -100,12 +79,13 @@ def calendar(c):
 
 
 def missing(c):
-    """Hiányzó adatnál a fül megmondja, hogy nincs adat; nem marad üres, és nem mutat nullát."""
+    """Hiányzó adatnál a doboz megmondja, hogy nincs adat; nem marad üres, és nem mutat nullát."""
     page = c.page()
     page.route("**/demo-outlook.json*", lambda r: r.abort())
-    page.locator("#tPrOut").click()
+    page.reload(wait_until="load")
+    page.locator("#gfOutlook").scroll_into_view_if_needed()
     page.wait_for_selector("#gfOutlook .nodata", timeout=15000)
-    c.ok("nem érhető el" in page.locator("#gfOutlook").inner_text(), "előretekintés adat nélkül: a fül kimondja, hogy nincs adat")
+    c.ok("nem érhető el" in page.locator("#gfOutlook").inner_text(), "előretekintés adat nélkül: a doboz kimondja, hogy nincs adat")
 
 
 def settle(page, sel, low, high):
@@ -119,41 +99,42 @@ def settle(page, sel, low, high):
         page.wait_for_timeout(100)
 
 
-def stability_tabs(c):
+def stability(c):
     page = c.page()
-    load_modules(page)
-    state = page.evaluate(PANELS)
-    c.ok(len(state) == 2 and all(s["one"] and s["stop"] and s["named"] for s in state), f"Stabilitás: két fülsor, mindkettőben egy nyitott fül ({state})")
-    page.locator("#tInRes").click()
+    page.locator("#cSupport").scroll_into_view_if_needed()
     page.locator("#cSupport [data-tour-step]").nth(1).click()
     settle(page, "#cTour", -60, 400)
     top = page.evaluate("document.querySelector('#cTour').getBoundingClientRect().top")
-    c.ok(page.locator("#pInTour").is_visible() and page.locator("#tourHost .tr-kick").inner_text().startswith("5 / 8") and -60 <= top <= 400, f"a technológia-kártya gombja megnyitja a vezetett bemutató fülét ({top:.0f})")
+    c.ok(page.locator("#tourHost .tr-kick").inner_text().startswith("5 / 8") and -60 <= top <= 400, f"a technológia-kártya gombja a vezetett bemutató megfelelő lépéséhez visz ({top:.0f})")
     before = page.locator("#forgotomeg #cNow").inner_text()
     page.locator("#dpChips button").first.click()
     page.wait_for_timeout(300)
-    page.locator("#tInNow").click()
-    c.ok(page.locator("#forgotomeg #cNow").is_visible() and page.locator("#forgotomeg #cNow").inner_text() != before, "a közös beállítás a fülek fölött marad, és hat a számokra")
-    c.ok(page.locator("#kiegyenlites details.mod-fold").count() == 0 and page.locator("#kiegyenlites #st_cNow").is_visible(), "a Stresszradar nyitva van, nem egy zárt lenyílóban")
+    c.ok(page.locator("#forgotomeg #cNow").is_visible() and page.locator("#forgotomeg #cNow").inner_text() != before, "a közös beállítás az ábrák fölött van, és hat a számokra")
+
+
+def stress(c):
+    page = c.page()
     page.locator("#kiegyenlites #st_cNow button, #kiegyenlites #st_cNow [role=button]").nth(2).click()
-    c.ok(page.locator("#kiegyenlites #cDet").is_visible(), "a választott mutató idősora ugyanazon a fülön látszik")
+    c.ok(page.locator("#kiegyenlites #cDet").is_visible() and page.locator("#kiegyenlites details.mod-fold").count() == 0, "a Stresszradar nyitva van, a választott mutató idősora alatta látszik")
 
 
 def links(cases):
-    """A régi hivatkozások a rejtett fülbe is odatalálnak."""
+    """A régi hivatkozások, a volt fülek címei is, a tartalom mai helyére visznek."""
     def fn(c):
-        for start, target, tab in cases:
+        for start, where, target in cases:
             page = c.page(name=start.split("#")[0], suffix="#" + start.split("#")[1] if "#" in start else "")
-            page.wait_for_selector(target, state="attached", timeout=20000)
-            page.wait_for_timeout(1800)
-            got = page.evaluate("([t,b])=>[location.pathname.split('/').pop(),Math.round(document.querySelector(t).getBoundingClientRect().top),!b||document.getElementById(b).getAttribute('aria-selected')==='true']", [target, tab])
-            c.ok(-60 <= got[1] <= 500 and got[2], f"{start}: a hivatkozás a helyére visz ({got})")
+            try:
+                page.wait_for_function("([p,t])=>{const e=document.querySelector(t),y=e&&e.getClientRects().length?e.getBoundingClientRect().top:-999;return location.pathname.endsWith('/'+p)&&y>=-60&&y<=500}", arg=[where, target], timeout=12000)
+                c.ok("demo" in page.url, f"{start}: a hivatkozás a helyére visz ({where}{target})")
+            except Exception:                   # noqa: BLE001 – a hiányzó cél bukás, a többi hivatkozást attól még megnézzük
+                c.ok(False, f"{start}: a hivatkozás a helyére visz ({where}{target}; itt áll: {page.url})")
             page.context.close()
     return fn
 
 
-OLD_HU = (("piac.html#gfPriceCal", "#gfPriceCal", "tPrCal"), ("piac.html#gfOutlook", "#gfOutlook", "tPrOut"), ("hatarok.html", "#hatarok", "tPrFlow"), ("piac.html#magyar-nap", "#magyar-nap", None))
-OLD_REST = (("index.html#terkepek", "#piac", None), ("piac.html#prHost", "#prHost", None), ("europa.html", "#europa", "tEuFlow"), ("forgotomeg.html", "#forgotomeg", "tInTour"), ("stresszradar.html", "#kiegyenlites", "tStNow"))
-run([PIAC + (functions(DOC, ("Európai árak", "Európa")),), HU + (functions(DOC, ("Magyar piac és határok",)),), HU + (functions(DOC, ("Magyarország az évek alatt",)),), STAB + (functions(DOC, ("Forgó tömeg",)),), STAB + (functions(DOC, ("Kiegyenlítő energia",)),),
-     PIAC + (market_tabs,), HU + (hungarian_tabs,), HU + (calendar,), HU + (missing,), STAB + (stability_tabs,), ("piac.html", (), links(OLD_HU)), ("piac.html", (), links(OLD_REST))]
-    + [(name, ready, layout(w, h, theme, LIMIT)) for name, ready in (PIAC, HU, STAB) for w, h, theme in ((1440, 900, "dark"), (820, 1180, "light"), (390, 844, "dark"), (320, 700, "light"))])
+OLD = (("piac.html#gfPriceCal", "magyar-piac.html", "#gfPriceCal"), ("piac.html#gfOutlook", "magyar-piac.html", "#gfOutlook"), ("hatarok.html", "magyar-halozat.html", "#hatarok"), ("piac.html#magyar-nap", "magyarorszag.html", "#nowMotion"),
+       ("magyar-piac.html#pEuGen", "magyar-evek.html", "#cMix"), ("magyar-piac.html#pHuDuck", "magyar-evek.html", "#cDuck"), ("magyar-piac.html#hatarok", "magyar-halozat.html", "#hatarok"), ("index.html#terkepek", "piac.html", "#piac"),
+       ("piac.html#pEuCmp", "piac.html", "#cZone"), ("europa.html", "piac.html", "#europa"), ("forgotomeg.html", "stabilitas.html", "#forgotomeg"), ("stabilitas.html#pInZone", "stabilitas.html", "#cZones"),
+       ("stresszradar.html", "kiegyenlites.html", "#kiegyenlites"), ("stabilitas.html#pStHr", "kiegyenlites.html", "#cHr"))
+run(walk(DOC) + [PIAC + (market,), HU + (hungarian,), HU + (calendar,), HU + (missing,), EVEK + (years,), STAB + (stability,), STRESS + (stress,), ("piac.html", (), links(OLD[::2])), ("piac.html", (), links(OLD[1::2]))]
+    + [(name, ready, layout(w, h, theme)) for name, ready in (PIAC, HU, STAB, EVEK, STRESS) for w, h, theme in ((1440, 900, "dark"), (820, 1180, "light"), (390, 844, "dark"), (320, 700, "light"))])

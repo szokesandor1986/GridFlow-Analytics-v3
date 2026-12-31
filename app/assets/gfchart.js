@@ -225,7 +225,8 @@
       var x = bars ? m.l + plotW * (t.i + 0.5) / count : m.l + (count > 1 ? plotW * t.i / (count - 1) : plotW / 2);
       if (x - last < (o.minTickPx || 38)) return; last = x;
       el("line", { x1: x, x2: x, y1: H - m.b, y2: H - m.b + 4, style: "stroke:var(--muted)" }, g);
-      var tx = el("text", { x: x, y: H - m.b + 18, "text-anchor": "middle", style: "fill:var(--ink2);font-size:12px" }, g); tx.textContent = t.label;
+      var cut = x + String(t.label).length * 3.4 > W;      // a jobb szélső felirat ne vágódjon le
+      var tx = el("text", { x: cut ? W : x, y: H - m.b + 18, "text-anchor": cut ? "end" : "middle", style: "fill:var(--ink2);font-size:12px" }, g); tx.textContent = t.label;
     });
     el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, style: "stroke:var(--muted)" }, g);
   }

@@ -44,20 +44,17 @@ PAGES = ["fooldal", "modul-elemzesek", "rendszerkep", "historikus", "nemzetkozi"
 SECTION_OF = {"fooldal": "kezdolap", "modul-elemzesek": "elemzesek", "rolunk": "rolunk"}
 for _n in ("rendszerkep", "stilus", "hatarok", "muszaki", "europa", "idojaras", "aszaly", "forgotomeg", "stresszradar", "foldgaz", "historikus", "modul-eromuvek", "magyarazo", "nemzetkozi", "modszertan"):
     SECTION_OF[_n] = "adatok"
-MAIN = [("index.html", "Európa most"), ("magyarorszag.html", "Magyarország most"), ("orszagok.html", "Országok"), ("egynap.html", "Európa egy napja"),
-        ("eromuvek.html", "Európai erőművek"), ("magyar-eromuvek.html", "Magyar erőművek"), ("piac.html", "Európai árak"), ("magyar-piac.html", "Magyar árak"),
-        ("stabilitas.html", "Forgási energia és RoCoF"), ("gaz.html", "Európai gáztárolók"), ("magyar-foldgaz.html", "Magyar földgázrendszer"), ("elemzesek.html", "Európai elemzések"),
-        ("magyar-elemzesek.html", "Magyar elemzések"), ("tudasbazis.html", "Egyensúly és frekvencia"), ("adatok.html", "Lefedettség")]
-MENU = [h for h, _ in MAIN]                                                  # a főoldalak, a témák sorrendjében
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import fomenu                                                                # noqa: E402
-NAV = re.findall(r'href="([^"]*)"', fomenu.template())                       # a főmenü összes hivatkozása (téma, panel, alsó sor)
-NSMENU = [t for _, t in MAIN]                                                # a JavaScript nélküli menü
+NAVC = re.findall(r'<a class="(\w+)[^>]*? href="([^"]*)"', fomenu.template())   # (osztály, cím)
+NAV = re.findall(r'href="([^"]*)"', fomenu.template())                       # a főmenü összes hivatkozása (téma, panel, Adattár)
+MENU = [h for h, _ in fomenu.noscript_pages()]                               # a főoldalak, a témák sorrendjében
+NSMENU = [t[0] for _, t in fomenu.noscript_pages()]                          # a JavaScript nélküli menü
 TOPICS = [t["t"][0] for t in fomenu.TOPICS]
 # modul -> az a főoldal, amelyen a tartalma él (a menüben ez a jelölt)
-HOME = {"fooldal": "magyarorszag.html", "modul-elemzesek": "magyar-elemzesek.html", "rendszerkep": "magyarorszag.html", "historikus": "adatok.html", "nemzetkozi": "orszagok.html",
-        "modszertan": "adatok.html", "rolunk": "adatok.html", "hatarok": "magyar-piac.html", "muszaki": "magyarorszag.html", "europa": "piac.html", "idojaras": "magyarorszag.html",
-        "aszaly": "magyarorszag.html", "forgotomeg": "stabilitas.html", "stresszradar": "stabilitas.html", "foldgaz": "magyar-foldgaz.html", "modul-eromuvek": "magyar-eromuvek.html", "magyarazo": "tudasbazis.html"}
+HOME = {"fooldal": "magyarorszag.html", "modul-elemzesek": "magyar-elemzesek.html", "rendszerkep": "magyarorszag.html", "historikus": "adattar.html", "nemzetkozi": "orszagok.html",
+        "modszertan": "adatok.html", "rolunk": "adatok.html", "hatarok": "magyar-halozat.html", "muszaki": "magyar-rendszerallapot.html", "europa": "piac.html", "idojaras": "magyar-idojaras.html",
+        "aszaly": "magyar-aszaly.html", "forgotomeg": "stabilitas.html", "stresszradar": "kiegyenlites.html", "foldgaz": "magyar-foldgaz.html", "modul-eromuvek": "magyar-eromuvek.html", "magyarazo": "tudasbazis.html"}
 DATAMENU = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]
 SUBMENU = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]      # az aktuális rendszerkép nézetei
 VIEW = [("asztali", {"width": 1280, "height": 900}), ("mobil", {"width": 390, "height": 800})]
@@ -179,7 +176,8 @@ def test_all_pages(browser, base):
                     menu = pg.evaluate("[...document.querySelectorAll('header.site nav.mainnav a')].map(a=>a.getAttribute('href'))")
                     cur = pg.evaluate("[...document.querySelectorAll('header.site nav.mainnav a[aria-current]')].map(a=>a.getAttribute('href'))")
                     check(menu == NAV and all(os.path.exists(os.path.join(ROOT, re.split("[?#]", h)[0])) for h in menu), "%s: a főmenü minden oldalra mutat, mind létezik" % name)
-                    want_cur = [h for h in fomenu.where(HOME[name]) if h]
+                    first, own = fomenu.where(HOME[name])[:2]                 # a téma neve, és a pont mindenütt, ahol a menüben áll (panel, Adattár, a telefonos menü teteje)
+                    want_cur = [h for c, h in NAVC if h and h == (first if c == "mt" else own)]
                     check(cur == want_cur, "%s: a főmenüben az a téma és az a főoldal jelölt, amelyen a modul tartalma él (%s)" % (name, cur))
                     crumb = pg.evaluate("[...document.querySelectorAll('nav.crumb > a')].map(a=>a.getAttribute('href'))")
                     crumbcur = pg.evaluate("(document.querySelector('nav.crumb b[aria-current=page]')||{textContent:''}).textContent")
@@ -204,7 +202,7 @@ def test_all_pages(browser, base):
                     check(tg is not None and tg.is_visible(), "%s: mobilon van menügomb" % name)
                     pg.click("header.site .menu-toggle")
                     pg.wait_for_timeout(200)
-                    vis = pg.evaluate("[...document.querySelectorAll('header.site a.mt, header.site .mm-foot a')].every(a=>a.getBoundingClientRect().height>=44)") and pg.locator("header.site a.mt[aria-expanded=true]").count() == (0 if HOME[name] == "adatok.html" else 1)
+                    vis = pg.evaluate("[...document.querySelectorAll('header.site .mm-top a, header.site a.mt, header.site .mx, header.site .ma')].every(a=>a.getBoundingClientRect().height>=44)") and pg.locator("header.site .mx[aria-expanded=true]").count() == 0
                     check(vis and pg.get_attribute("header.site .menu-toggle", "aria-expanded") == "true", "%s: a mobil menü kinyílik, a pontok látszanak" % name)
                 pg.close()
 
@@ -521,7 +519,7 @@ def test_theme(browser, base):
 
 def test_keyboard(browser, base):
     errs = []
-    pg = open_page(browser, base, "fooldal", {"width": 1200, "height": 900}, "light", errs, wait=3000)
+    pg = open_page(browser, base, "fooldal", {"width": 1440, "height": 900}, "light", errs, wait=3000)       # a teljes menüsor szélessége
     pg.keyboard.press("Tab")
     first = pg.evaluate("document.activeElement.className + '|' + document.activeElement.textContent")
     check(first.startswith("skip|"), "Billentyűzet: az első Tab az ugrólinkre kerül (%s)" % first)
@@ -533,23 +531,23 @@ def test_keyboard(browser, base):
     pg.goto(pg.url.split("#")[0])
     pg.wait_for_timeout(2500)
     seen = []
-    for _ in range(len(TOPICS) + 3):                                         # ugrólink, embléma és egy ráadás
+    for _ in range(2 * len(TOPICS) + 3):                                     # minden téma után a nyila is; ugrólink, embléma és egy ráadás
         pg.keyboard.press("Tab")
         seen.append(pg.evaluate("document.activeElement.textContent.trim().slice(0,28)"))
     check(set(TOPICS) <= set(seen), "Billentyűzet: mind a hét téma Tab-bal bejárható %s" % seen)
-    ow = pg.evaluate("(()=>{const a=document.querySelector('header.site nav.mainnav a'); a.focus(); return getComputedStyle(a).outlineStyle + ' ' + getComputedStyle(a).outlineWidth})()")
+    ow = pg.evaluate("(()=>{const a=document.querySelector('header.site nav.mainnav .mt'); a.focus(); return getComputedStyle(a).outlineStyle + ' ' + getComputedStyle(a).outlineWidth})()")
     check("solid" in ow and not ow.endswith(" 0px"), "Billentyűzet: látható fókuszkeret (%s)" % ow)
     check(not errs, "Billentyűzet: nincs JS-hiba %s" % errs[:2])
     pg.close()
 
 
 def test_table_views(browser, base):
-    for name in ("magyarorszag", "historikus", "nemzetkozi", "hatarok", "muszaki", "europa", "foldgaz", "idojaras"):
+    for name in ("magyarorszag", "magyar-rendszerallapot", "historikus", "nemzetkozi", "hatarok", "muszaki", "europa", "foldgaz", "idojaras"):
         errs = []
         pg = open_page(browser, base, name, {"width": 1200, "height": 900}, "light", errs, wait=4500)
         n = pg.evaluate("document.querySelectorAll('details.tview').length")
         lab = pg.evaluate("[...document.querySelectorAll('[data-gf-title]')].filter(e=>!(e.getAttribute('aria-label')||'').includes('legkisebb')).length")
-        check(n >= 2, "%s: az ábrák alatt táblázatnézet van (%d)" % (name, n))
+        check(n >= (1 if name == "magyarorszag" else 2), "%s: az ábrák alatt táblázatnézet van (%d)" % (name, n))      # a Magyarország most több ábrája a részletes rendszerállapot oldalára került (E55)
         check(lab == 0, "%s: minden ábra összefoglalót kapott (hiányos: %d)" % (name, lab))
         pg.evaluate("document.querySelector('details.tview').open = true")
         pg.wait_for_timeout(300)
@@ -818,7 +816,7 @@ def test_magyarazo(browser, base):
     pg.wait_for_timeout(3000)
     figs = pg.evaluate(FIGQ)
     seen = pg.evaluate("[...document.querySelectorAll('#magyarazo [id^=x_]')].filter(e => e.offsetParent !== null).map(e => e.id)")
-    check(figs == [1] * 6 and seen == ["x_balance"] and not errs, "Tudásbázis: mind a hat ábra betöltődik, közülük az egyensúlyé látszik %s %s %s" % (figs, seen, errs[:2]))
+    check(figs == [1] * 6 and seen == ["x_balance", "x_nuclear", "x_gas", "x_hydro", "x_wind", "x_solar"] and not errs, "Tudásbázis: mind a hat ábra betöltődik, és kattintás nélkül látszik %s %s %s" % (figs, seen, errs[:2]))
     pg.close()
 
 
@@ -2062,8 +2060,8 @@ def test_aszaly(browser, base):
     pg.wait_for_selector("#aszaly section.card.ovf #mapHost .am-st", timeout=15000)
     pg.wait_for_timeout(1500)
     check(pg.evaluate("document.querySelectorAll('#aszaly section.card.ovf').length") == 5, "Aszály / főoldal: mind az öt kártya betöltődik az #aszaly horgonyra")
-    check(pg.evaluate("document.getElementById('aszaly').closest('section#idojaras') !== null"), "Aszály / főoldal: a modul az Időjárás szakaszban van (nincs új főmenüpont)")
-    check(pg.evaluate("document.querySelectorAll('header.site nav.mainnav a').length") == len(NAV) and "/magyarorszag.html" in pg.url, "Aszály / főoldal: a Magyarország oldalon nyílik, a menü változatlan")
+    check(pg.evaluate("document.querySelector('main > section#aszaly') !== null && !!document.querySelector('header.site a[aria-current=true][href^=\"index.html\"], header.site a.mt[aria-current]')"), "Aszály / főoldal: a modul a saját oldalán, a Rendszerkép témában van")
+    check(pg.evaluate("document.querySelectorAll('header.site nav.mainnav a').length") == len(NAV) and "/magyar-aszaly.html" in pg.url, "Aszály / főoldal: a saját oldalán nyílik, a menü változatlan")
     check(not errs, "Aszály / főoldal: nincs JS- vagy konzolhiba %s" % errs[:2])
     # a modul CSS-e nem ront el más modulokat: minden szabálya az .ovf osztályra van leszűkítve (az egyoldalas felületen a stílusok közösek)
     check(pg.evaluate("""(() => { const st = [...document.querySelectorAll('style[data-spa-mod]')].find(s => s.textContent.includes('.ovf .ctl'));
@@ -2072,35 +2070,36 @@ def test_aszaly(browser, base):
 
 
 def test_adatok(browser, base):
-    """Adatok oldal: adattár és módszertan egy helyen, ugrósor egérrel és billentyűzettel, a modulokról a morzsasor ide vezet vissza."""
+    """Adatok és Adattár oldal: külön cím, közös második sor egérrel és billentyűzettel; a modulokról a morzsasor ide vezet vissza."""
     for label, vp in VIEW:
         errs = []
         pg = browser.new_page(viewport=vp)
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
         pg.on("console", lambda m: errs.append(m.text[:160]) if m.type == "error" else None)
-        pg.goto("%s/adatok.html?demo=1" % base)
+        pg.goto("%s/adattar.html?demo=1" % base)
         pg.wait_for_selector("#adattar select", timeout=15000)
         settle(pg)
-        tag = "adatok / %s" % label
+        tag = "adattár / %s" % label
         check(not errs, "%s: nincs JS-hiba %s" % (tag, errs[:2]))
         check(overflow(pg) <= 0, "%s: nincs vízszintes túlcsordulás" % tag)
         check(pg.query_selector("#adattar .loading, #adattar .mod > p.hint:only-child") is None, "%s: nincs ottragadt betöltésjelző" % tag)
         check(pg.locator("#archive-browser, #gfHistoryCompare").count() == 2, "%s: az adattár böngészője és a havi árösszevetés megvan" % tag)
-        pg.click("#pgNav a[href='#modszertan']"); settle(pg)
+        pg.click("#tpNav a[href*='adatok.html#modszertan']"); pg.wait_for_url("**/adatok.html*#modszertan"); pg.wait_for_selector("#modszertan .mod h3", timeout=15000); settle(pg)
+        check(not errs and overflow(pg) <= 0, "adatok / %s: nincs JS-hiba és vízszintes túlcsordulás %s" % (label, errs[:2]))
         top = pg.evaluate("document.getElementById('modszertan').getBoundingClientRect().top")
         end = pg.evaluate("innerHeight + scrollY >= document.documentElement.scrollHeight - 2")
-        check(pg.url.endswith("#modszertan") and (0 <= top < 220 or end), "%s: az ugrósor a Módszertanhoz visz (top=%d px)" % (tag, top))
+        check(pg.url.endswith("#modszertan") and (0 <= top < 220 or end), "%s: a második sor a Módszertanhoz visz (top=%d px)" % (tag, top))
         pg.close()
-    # billentyűzet: az ugrósor pontja Tab-bal elérhető, a fókusz látszik, Enterre ugrik
+    # billentyűzet: a második sor pontja Tab-bal elérhető, a fókusz látszik, Enterre ugrik
     pg = browser.new_page(viewport={"width": 1280, "height": 900})
     pg.goto("%s/adatok.html?demo=1#modszertan" % base); settle(pg)
-    pg.focus("#pgNav a[href='#adattar']"); pg.keyboard.press("Shift+Tab"); pg.keyboard.press("Tab")
+    pg.focus("#tpNav a[href*='adattar.html']"); pg.keyboard.press("Shift+Tab"); pg.keyboard.press("Tab")
     ring = pg.evaluate("getComputedStyle(document.activeElement).outlineStyle")
     check(ring == "solid", "billentyűzet: a fókuszált pont kerete látszik (%s)" % ring)
     pg.keyboard.press("Enter")
-    pg.wait_for_url("**#adattar", timeout=10000); settle(pg, quiet=1500)
-    top = pg.evaluate("document.getElementById('adattar').getBoundingClientRect().top")
-    check(0 <= top < 200, "billentyűzet: Enterre az Adattár nyílik (top=%d px)" % top)
+    pg.wait_for_url("**/adattar.html*", timeout=10000); pg.wait_for_selector("#archive-browser select", timeout=15000); settle(pg, quiet=1500)
+    top = pg.evaluate("document.querySelector('#archive-browser select').getBoundingClientRect().bottom")
+    check(0 <= top < 900, "billentyűzet: Enterre az Adattár nyílik, a böngészője görgetés nélkül látszik (alja=%d px)" % top)
     # a különálló modul morzsasora ide vezet vissza, a modulváltó a főoldal megfelelő szakaszára
     pg.goto("%s/historikus.html?demo=1&modul=1" % base); pg.wait_for_timeout(600)
     pg.click("nav.crumb > a"); pg.wait_for_url("**/adatok.html*", timeout=10000)

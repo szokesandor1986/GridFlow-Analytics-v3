@@ -89,9 +89,9 @@ def filters(browser, base):
     ok(any(x.startswith("technologia.html?t=nuclear") for x in links) and any(x.startswith("magyar-eromuvek.html?p=paks") and x.endswith("#eromuvek") for x in links), "Paks: hivatkozás a technológiára és a magyar adatokra %s" % links)
     h = Tab(browser, base, "/" + next(x for x in links if x.startswith("magyar-eromuvek.html")), reduced=True); h.page.wait_for_function("document.querySelector('#pvSide').innerText.includes('Paksi Atomerőmű')", timeout=20000)
     ok(h.page.locator("#pvSide").is_visible() and not h.errors, "a Magyar erőművek oldalon Paks nyílik meg %s" % h.errors[:2])
-    # a működő séma ott külön fülön van, és a gomb oda visz
+    # a működő séma ott a térkép fölött van, és a gomb oda visz
     h.page.locator(".pv-toscene").first.click(); h.page.wait_for_selector("#pvRun .pl", timeout=15000)
-    ok(h.page.locator("#tHuRun").get_attribute("aria-selected") == "true" and h.page.locator("#pvScene .pl").is_visible(), "a Működési séma gomb a Működés közben fülre visz"); h.close("magyar erőmű")
+    h.page.wait_for_function("()=>{const r=document.querySelector('#pvRun').getBoundingClientRect();return r.top>-60&&r.top<innerHeight/2}", timeout=8000); ok(h.page.locator("#pvScene .pl").is_visible(), "a Működési séma gomb a működő rajzhoz visz"); h.close("magyar erőmű")
     # több reaktortípus egy technológiában: az erőmű a saját típusának rajzához és animációjához visz
     q = Tab(browser, base, "/eromuvek.html?demo", reduced=True); g = q.page; ready(g); g.locator("#emQ").fill("Forsmark"); g.locator('.em-list [data-id="se-forsmark"]').click()
     ln = g.locator(".em-ln a").first; ok("három forralóvizes blokk" in g.locator(".em-side dl").inner_text() and "Forralóvizes reaktor" in ln.inner_text() and "t=reactors&v=bwr" in ln.get_attribute("href"), "Forsmark: a reaktortípus olvasható, a hivatkozás a forralóvizes változatra visz")
@@ -218,10 +218,10 @@ def drawings(browser, base):
     top = "s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),h=document.querySelector('header.site').getBoundingClientRect().bottom;return e.getClientRects().length>0&&r.top>=h-60&&r.top<innerHeight/2}"
     for width in (1440, 390):
         t = Tab(browser, base, "/magyar-eromuvek.html?demo=1", width); p = t.page; p.wait_for_selector("#pvElec .pl-svg"); p.wait_for_load_state("networkidle"); tag = "%d képpont: " % width
-        chips = p.locator("#pgNav a"); ok(chips.count() == 3 and all(chips.nth(i).bounding_box()["x"] + chips.nth(i).bounding_box()["width"] <= width for i in range(3)), tag + "a magyar oldal mindhárom ugrópontja a képernyőn van")
+        chips = p.locator("#pgNav a"); ok(chips.count() == 6 and all(chips.nth(i).bounding_box()["x"] + chips.nth(i).bounding_box()["width"] <= width for i in range(3)), tag + "a magyar oldal ugrósora hat pontos, az első három a képernyőn van")
         ok(p.locator("#pvScene .pl-svg").count() == 1 and p.evaluate(TERM), tag + "a működő erőmű rajza és a mostani termelés gombnyomás nélkül látszik")
         p.click('#pgNav a[href="#pvElec"]'); p.wait_for_timeout(1500); ok(p.evaluate(top, "#pvElec"), tag + "a Villamos rajzok gomb a magyar villamos rajzhoz visz")
-        p.evaluate("scrollTo(0,0)"); p.click("#tHuMap"); ok(not p.locator("#pvElec").is_visible(), tag + "másik fülön a magyar rajz nem látszik"); p.evaluate("location.hash=''"); p.evaluate("location.hash='#pvElec'"); p.wait_for_timeout(1500); ok(p.evaluate(top, "#pvElec"), tag + "a hivatkozás a másik fülről is a rajzhoz visz")
+        p.evaluate("scrollTo(0,0)"); p.evaluate("location.hash=''"); p.evaluate("location.hash='#pvElec'"); p.wait_for_timeout(1500); ok(p.evaluate(top, "#pvElec"), tag + "a hivatkozás az oldal tetejéről is a rajzhoz visz")
         t.close("magyar rajzok elérése, %d képpont" % width)
         t = Tab(browser, base, "/eromuvek.html?demo=1", width); p = t.page; ready(p); p.wait_for_load_state("networkidle")
         chips = p.locator("#pgNav a"); ok(chips.count() == 3 and all(chips.nth(i).bounding_box()["x"] + chips.nth(i).bounding_box()["width"] <= width for i in range(3)), tag + "az európai oldal mindhárom ugrópontja a képernyőn van")
@@ -387,7 +387,7 @@ def tech_page(browser, base):
     # mozgás: gombbal megállítható, és a képernyőn kívül magától áll
     ok("gfiso-playing" in p.locator("#tcPic").get_attribute("class"), "a felső rajz mozog"); p.locator("#tcRun").click(); ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class"), "és megállítható"); p.locator("#tcRun").click()
     p.locator("#elonyok").scroll_into_view_if_needed(); p.wait_for_function("!document.querySelector('#tcPic').className.includes('gfiso-playing')"); ok(True, "képernyőn kívül nem fut")
-    ok(p.locator('nav.mainnav a[aria-current]').evaluate_all("a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["tudasbazis.html", "eromuvek.html#katalogus"], "a menüben a Tudásbázis és az erőművi technológiák a kijelölt")
+    ok(p.locator('nav.mainnav a[aria-current], #tpNav .ta[aria-current]').evaluate_all("a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["tudasbazis.html", "eromuvek.html#polc-hal", "eromuvek.html#polc-hal"], "a menüben és a második sorban a Tudásbázis és a hálózati berendezések a kijelölt (HVDC)")
     p.locator("#tcTop button").first.click(); ok(p.locator('#tcTop [aria-pressed="true"]').count() == 1 and "MW" in p.locator("#tcSel").inner_text(), "névre kattintva a térkép odaközelít")
     p.locator("#tcTyp a").click(); p.wait_for_function("document.querySelector('#forrasok').open"); ok(p.locator("#tcSrc li").count() >= 4, "a Források hivatkozás kinyitja a forráslistát")
     t.close("technológiaoldal")

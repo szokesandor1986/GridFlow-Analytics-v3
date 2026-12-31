@@ -141,13 +141,17 @@
         (x.now ? "<li><b>" + t("Termelés most:", "Generation now:") + "</b> ENTSO-E Transparency Platform" + t(", az utolsó óra, amelyről a legtöbb ország közölt.", ", the last hour most countries reported.") + "</li>" : "") + "<li>" + t("A rajz és az animáció elvi, nem méretarányos; nem egy konkrét erőmű és nem kapcsolási utasítás.", "The drawing and the animation are conceptual and not to scale; not a specific plant and not a switching instruction.") + "</li>";
     }
     function all() { head(); picture(); tracker(); reservoir(); where(); output(); text(); }
+    function spot(id) {      // a menüben a technológia polca a kijelölt: erőművek, tárolás vagy hálózati berendezések
+      const shelf = (T.shelfOf(id) || {}).id; doc.body.setAttribute("data-spot", "eromuvek.html#" + ({ tar: "polc-tar", hal: "polc-hal" }[shelf] || "katalogus")); doc.dispatchEvent(new Event("gf-jump"));
+    }
     function go(id, push) {
       const n = T.byId(id); if (!n || n === x) return; x = n;
+      spot(id);
       if (push) { const u = new URL(root.location.href); u.searchParams.set("t", id); u.searchParams.delete("v"); u.hash = ""; root.history.pushState(null, "", u); }
       host.gfPick(id); all();
     }
     host.addEventListener("gf-tech", (e) => go(e.detail, true));
-    root.addEventListener("popstate", () => go(wanted(), false));
+    root.addEventListener("popstate", () => go(wanted(), false)); spot(x.id);
     $("tcEl").addEventListener("click", (e) => { if (!e.target.closest("a") || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); host.gfView("elec"); host.scrollIntoView({ behavior: P.still() ? "instant" : "smooth", block: "start" }); host.querySelector('[data-view="elec"]').focus({ preventScroll: true }); });
     $("tcRun").addEventListener("click", () => { run = !run; motion(); });
     ["tcTop", "tcSee"].forEach((id) => $(id).addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (!b) return; const p = (x.links ? hv : x.nations ? nat : L).find((q) => q.id === b.getAttribute("data-id")); chosen(p); if (p.ends) { const g = 60 + Math.hypot(p.ends[0][0] - p.ends[1][0], p.ends[0][1] - p.ends[1][1]); return map.fit([p.at[0] - g, p.at[1] - g * 0.78, 2 * g, 1.56 * g], 900); } map.fit([p.at[0] - 90, p.at[1] - 70, 180, 140], 900); }));

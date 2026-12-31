@@ -113,14 +113,14 @@ def views(c):
         c.ok(moves(page), tag + ": a jelenet mozog")
         c.ok(page.eval_on_selector_all(".eu-go a", "a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["orszagok.html", "elemzesek.html"] and all(len(x) > 60 for x in page.locator(".eu-go a").all_inner_texts()), tag + ": két továbbvezető kártya, mindkettő tartalommal")
         # a főoldalon az erőművek csak a térkép rétegén látszanak (E43); működő erőmű és a nap technológiája nincs (E42)
-        c.ok(page.locator("main :is(.tr, .pl, #euPlant, #euKinds, #euTech)").count() == 0 and page.eval_on_selector_all("#euSeg [data-layer]", "a=>a.map(x=>x.dataset.layer)") == ["flow", "price", "gen", "co2", "plants"] and page.locator('main a[href*="eromuvek"], main a[href*="technologia"]').count() == 0, tag + ": a főoldalon az erőművek csak térképrétegként szerepelnek, működő erőmű nincs")
+        c.ok(page.locator("main :is(.tr, .pl, #euPlant, #euKinds, #euTech)").count() == 0 and page.eval_on_selector_all("#euSeg [data-layer]", "a=>a.map(x=>x.dataset.layer)") == ["flow", "price", "gen", "co2", "plants"] and page.locator('main > :not(#kerdesek):not(.tp) a:is([href*="eromuvek"], [href*="technologia"])').count() == 0 and page.locator("#kerdesek :is(svg.tr-svg, canvas.tr)").count() == 0, tag + ": a főoldalon az erőművek csak térképrétegként szerepelnek, működő erőmű nincs")
         text = page.locator("main").inner_text()
         c.ok(not re.search(r"\b(NaN|undefined|null)\b", text), tag + ": nincs NaN, undefined vagy null a szövegben")
         if lang == "en":
             hu = [w for w in re.findall(r"\S*[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]\S*", text + " " + page.get_attribute("#euQ", "placeholder") + " " + page.get_attribute(".eu-base", "aria-label"))]
             c.ok(not hu and page.locator("h1").inner_text() == "Europe now", "%s: az angol nézetben nem marad magyar szöveg %s" % (tag, hu[:6]))
         page.context.close()
-    c.ok(screens[1440, "hu"] <= 4 and screens[390, "hu"] <= 2 * screens[1440, "hu"], "a lap hossza %.1f képernyő asztalin (határ: 4) és %.1f telefonon (határ: az asztali kétszerese)" % (screens[1440, "hu"], screens[390, "hu"]))
+    c.ok(screens[1440, "hu"] <= 4.5 and screens[390, "hu"] <= 2 * screens[1440, "hu"], "a lap hossza %.1f képernyő asztalin (határ: 4,5; a három előnézet a tulajdonos kérése, E55) és %.1f telefonon (határ: az asztali kétszerese)" % (screens[1440, "hu"], screens[390, "hu"]))
 
 
 def layers(c):
@@ -270,7 +270,7 @@ def gaps(c):
     page.locator("#euScene .ed-strip svg").scroll_into_view_if_needed(); b = page.locator("#euScene .ed-strip svg").bounding_box(); page.mouse.click(b["x"] + b["width"] * 6.5 / 24, b["y"] + 30); page.wait_for_timeout(200)
     c.ok(page.input_value("#euScene input") == "6" and page.evaluate(SCENE)["load"] == page.evaluate(SCENE)["want"], "az óránkénti sávra kattintva a jelenet arra az órára ugrik")
     strip = page.locator("main .tp").inner_text(); text = page.locator("main").inner_text().replace(strip, "", 1)      # a témasáv menü: a magyar oldalra csak hivatkozik
-    c.ok("Magyarország most" in strip and not re.search(r"\b(Paks|MAVIR|HUPX|Magyarország most|magyar rendszer)\b", text), "az Európa oldalon nincs külön magyar tartalom")
+    c.ok("Magyarország" in strip and not re.search(r"\b(Paks|MAVIR|HUPX|Magyarország most|magyar rendszer)\b", text), "az Európa oldalon nincs külön magyar tartalom")
     page.context.close()
     page = c.page("&lang=hu", block=("demo-countries.json",))
     page.locator("#euScene").scroll_into_view_if_needed(); page.wait_for_function("/Most nincs elég/.test(document.querySelector('#euScene').textContent)", timeout=10000)

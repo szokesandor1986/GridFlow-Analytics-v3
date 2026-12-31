@@ -1,8 +1,8 @@
 # EuroPhase: navigációs audit és új menüterv
 
-*Készült: 2026-12-30 · Vizsgált állapot: `epites/europa` ág, `fe390f9` · Állapot: **jóváhagyásra vár***
+*Készült: 2026-12-30 · Vizsgált állapot: `epites/europa` ág, `fe390f9` · Állapot: **a tulajdonos 2026-12-31-én jóváhagyta**; módosítás ugyanaznap a 8.4. fejezetben*
 
-Ez a dokumentum csak terv. Az alkalmazásban semmi nem változott, az éles főoldal érintetlen.
+Ez a dokumentum a terv. A megvalósítás állása az `app/docs/35-haladas.md` naplóban van; az éles főoldal érintetlen.
 
 ## Röviden
 
@@ -1308,10 +1308,47 @@ A nyitó Európa-térkép **változatlan marad**: rétegek, lejátszó, országk
 
 ### 8.4. Oldalon belüli rend
 
+> **Módosítás (tulajdonosi döntés, 2026-12-31).** Fül egyáltalán nem marad: ami a régi oldalon nyitva látszott, az új oldalon is kattintás nélkül látszik. Az oldalhosszra
+> vonatkozó sorok közül csak a kezdőlapé (4), az országé és a technológiáé (6) érvényes. Ez a 9. fejezet E54, E55 és E56 csomagját egy csomagba vonta (E54 Kinyitás).
+
 - Az első képernyőn a legfontosabb ábra van, nem bevezető szöveg.
 - Kiemelt (★★★) funkció nem lehet három képernyőnél mélyebben. Ha mégis, saját szakaszt vagy oldalt kap.
 - Fül csak egyenrangú nézetek között marad (például Működés közben, Térkép és lista). Egymásra épülő tartalom görgethető szakasz lesz.
 - A koncepció hosszkorlátai érvényben maradnak: ország és technológia legfeljebb 6, Magyarország legfeljebb 8, kezdőlap legfeljebb 4 képernyő.
+
+### 8.5. Az E53 visszajelzése utáni menü (E55)
+
+A tulajdonos az E53 kipróbálása után új leírást adott; ahol a 8.1–8.4. ettől eltér, ez az érvényes.
+
+- **Két állandó sor.** Az első a témáké és az Adattáré, a második az aktuális téma területválasztójáé és feladataié. Az oldalon belüli ugrósor a tartalommal együtt görög.
+- **A téma neve hivatkozás, a nyíl külön gomb.** A név azonnal a téma oldalára visz, új lapon is megnyitható. A nyíl rövid panelt nyit, 4–6 céllal. A rámutatás nem nyit semmit, ezért nem takarja el a térképet.
+- **Egyetlen területválasztó** van, a második sorban. Az országlista és az adathiány jelzése az Országok oldalra került. A nyelvváltás nem vált országot.
+- **Saját oldalt kapott** az Adattár (`adattar.html`), a Magyar részletes rendszerállapot (`magyar-rendszerallapot.html`) és az Erőművi kiesések (`magyar-kiesesek.html`). A határkeresztező vezetékek kiesései a magyar hálózat oldalán maradtak, a két oldal egymásra hivatkozik.
+- **Kis hely:** ha a sor nem fér ki kényelmesen, a fejléc előbb tömör menüre vált (a gép betűkészletétől és a nyelvtől függően 1200–1360 képpont alatt), a betű nem kisebb. 1366 képponttól minden kipróbált
+  betűkészlettel a teljes sor látszik.
+
+Előtte: az élő `/uj/` az E53 állapotában. Utána: ez a változat, mintaadattal. A kiindulás mindkétszer a betöltött kezdőlap, csukott menüvel; a menü megnyitása, a nyíl és egy nézet kiválasztása külön kattintás.
+
+| Útvonal | Asztali előtte | Asztali utána | Határ | Telefon előtte | Telefon utána | Határ | A menü jelölése előtte |
+|---|---|---|---|---|---|---|---|
+| Európa most → Magyarország most | 1 | 1 | 1 | 1 | 1 | 1 | jó |
+| → Adattár böngésző | 2 | 1 | 1 | 3 | 2 | 2 | hibás: „Lefedettség” |
+| → Magyar részletes rendszerállapot | 3 | 2 | 2 | 3 | 3 | 3 | hibás: „Magyarország most” |
+| → Magyar erőművi kiesések | 2 | 2 | 2 | 3 | 3 | 3 | hibás: a Rendszerkép témát jelölte |
+| → Frekvencia | 2 | 2 | 2 | 3 | 3 | 3 | hibás: a Rendszerkép témát jelölte |
+| → Kiesési szimuláció | 2 | 2 | 2 | 3 | 3 | 3 | részben |
+| → Magyar hálózati térkép | 3 (fül mögött) | 2 | 2 | 4 (fül mögött) | 3 | 3 | jó |
+| → Mikor olcsó? | 2 | 2 | 2 | 3 | 3 | 3 | hibás: „Magyar árak” |
+| → Működési rajzok, 3D nézet | 2 | 3 | 3 | 3 | 4 | 4 | hibás: „Európai erőművek” |
+
+- **Görgetés:** a látogatónak egyik útvonalon sem kell görgetnie, a kért ábra vagy vezérlő érkezéskor látszik és használható. Előtte az oldal magától ugrott a célhoz (telefonon akár 11 600 képpontot); most
+  a legtöbb cél saját oldal tetején van.
+- **Egy útvonal hosszabb lett:** a 3D nézet eddig külön menüpont volt, most a Működési rajzok nézetváltójában van, ezért egy kattintással több, a megadott határon belül. A közvetlen cím (`eromuvek.html?nezet=3d#villamos`) megmaradt.
+- **A menü hivatkozásai:** 78 helyett témánként 4–6. Ami a panelekből kimaradt, az a téma oldalán látható: hivatkozásként, kártyán vagy nyitott szakaszként; a tételes ellenőrzést a `tests/funkciok.json` végzi.
+- **Teszt:** `test_menupontok_browser.py` (a kilenc útvonal hat összeállításban, minden menü- és lábléc-hivatkozás két nyelven, 17 régi mély hivatkozás; a téma, a helyi jelölés és a tartalom együtt), `test_menu_browser.py`
+  (320–1920 képpont, egér, billentyűzet, érintés, JavaScript nélkül).
+
+Tartalomáthelyezést igénylő, külön jóváhagyandó lépések: a technológiai katalógus a Tudásbázisba (E57), a tárolás saját oldala, a magyar energiamérleg egyetlen helye. A keresés (E58) kiegészítés lesz, nem a menü pótlása.
 
 ## 9. Fejlesztések sorrendje
 

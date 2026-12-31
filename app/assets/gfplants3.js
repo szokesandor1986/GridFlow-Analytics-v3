@@ -438,15 +438,13 @@
       '<div class="pv-wrap"><div class="pv-mapcol"><div id="pvMap" aria-label="Erőművek térképe"></div><div class="pv-jump" role="group" aria-label="Térképnézet"><button type="button" data-j="all">Egész ország</button><button type="button" data-j="bp">Budapest és környéke</button><button type="button" data-j="eu">Európa</button><label class="pv-gridchk"><input type="checkbox" id="pvGrid"> Átviteli hálózat</label></div><div id="pvGridLg" hidden></div>' +
       '<p class="gm-key" id="pvKey"></p></div>' +
       '<div class="pv-side" id="pvSide" aria-live="polite"></div></div>' +
-      '<div class="pv-scenehead" id="pvSceneHead" hidden><h3>Működés közben</h3><p>A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat az alábbi gombokkal vagy a „Térkép és lista” fülön választhatsz. Alatta az erőmű villamos egyvonalas rajza következik.</p>' +
+      '<div class="pv-scenehead" id="pvSceneHead" hidden><h3>Működés közben</h3><p>A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat az alábbi gombokkal vagy lejjebb, a térképen és a listában választhatsz. Alatta az erőmű villamos egyvonalas rajza következik.</p>' +
       '<div class="pv-scenetypes" id="pvSceneTypes" role="group" aria-label="Erőműtípus a rajzhoz"></div></div>' +
       '<div class="pv-scenebox" id="pvScene" hidden></div>' +
       '<div class="pv-cov" id="pvCov"></div>';
-    // az Erőművek oldalon a működő séma külön fülön van (#pvRun); rejtett fülön csak megjegyezzük, mit kell rajzolni
-    var run = document.getElementById("pvRun"), part = function (id) { return host.querySelector(id) || (run && run.querySelector(id)); }, waiting = null;
+    // a működő rajz a térkép fölött, a saját helyén áll (#pvRun)
+    var run = document.getElementById("pvRun"), part = function (id) { return host.querySelector(id) || (run && run.querySelector(id)); };
     if (run) { run.textContent = ""; run.append(part("#pvSceneHead"), part("#pvScene")); }
-    var hiddenRun = function () { return !!(run && run.closest("[role=tabpanel][hidden]")); };
-    if (run && run.closest("[role=tabpanel]")) run.closest("[role=tabpanel]").addEventListener("gf-tab-show", function () { if (waiting) showScene(waiting); });
 
     // ---- típusösszesítő (egyben szűrő)
     var T = host.querySelector("#pvTypes");
@@ -612,8 +610,8 @@
     var ctx = { doc: doc, ST: ST, kindBy: kindBy, nowMs: nowMs };
     let sceneInstance;
     var sceneHead = part("#pvSceneHead");
-    function hideScene() { waiting = null; sceneInstance = null; sceneBox.hidden = true; sceneBox.innerHTML = ""; if (elecBox) { elecBox.hidden = true; elecBox.innerHTML = ""; } sceneHead.hidden = true; }
-    function showScene(p) { if (hiddenRun()) { waiting = p; markSceneKind(p.kind); return null; } waiting = null; sceneBox.hidden = false; sceneHead.hidden = false; sceneBox.innerHTML = ""; var inst = sceneInstance = P3.renderScene(sceneBox, p, ctx, elecBox); if (!inst) hideScene(); else markSceneKind(p.kind); return inst; }
+    function hideScene() { sceneInstance = null; sceneBox.hidden = true; sceneBox.innerHTML = ""; if (elecBox) { elecBox.hidden = true; elecBox.innerHTML = ""; } sceneHead.hidden = true; }
+    function showScene(p) { sceneBox.hidden = false; sceneHead.hidden = false; sceneBox.innerHTML = ""; var inst = sceneInstance = P3.renderScene(sceneBox, p, ctx, elecBox); if (!inst) hideScene(); else markSceneKind(p.kind); return inst; }
     // Típusgombok a „Működés közben” rajzhoz: térkép nélkül is váltható az erőműtípus. Típusonként a legnagyobb mért (különben névleges)
     // teljesítményű erőmű jelenik meg, amelyhez van séma.
     var sceneTypes = part("#pvSceneTypes"), sceneKind = null;
@@ -649,12 +647,15 @@
     });
     // Alapnézet: kijelölés nélkül is mindig látszik egy működő séma (a paksi atomerőmű), hogy az animáció ne rejtőzzön el.
     function showFeatured() { var p = byId[selected] || byId[FEATURED] || plants.filter(function (q) { return P3.sceneFor(q, root.GFPlantScenes); })[0]; if (p) showScene(p); else hideScene(); }
-    side.addEventListener("click", function (e) { if (!e.target.closest(".pv-toscene")) return; if (run && root.GFSpa) root.GFSpa.reveal(sceneBox); (run ? sceneHead : sceneBox).scrollIntoView({ block: "start", behavior: "smooth" }); });
+    side.addEventListener("click", function (e) { if (!e.target.closest(".pv-toscene")) return; (run ? sceneHead : sceneBox).scrollIntoView({ block: "start", behavior: "smooth" }); });
 
     function select(id, zoom, keepView) {
       if (!byId[id]) return;
       if (!active[byId[id].kind]) { active[byId[id].kind] = true; T.querySelector('[data-k="' + byId[id].kind + '"]').setAttribute("aria-pressed", "true"); map.setVisible(function (i) { return active[byId[i].kind]; }); }
+      // a rajz a térkép fölött van, és erőművenként más magas: a térkép a képernyőn ugyanott marad
+      var top0 = host.getBoundingClientRect().top;
       selected = id; detail(byId[id]); showScene(byId[id]); map.select(id, !!zoom);
+      var moved = host.getBoundingClientRect().top - top0; if (run && !keepView && top0 < window.innerHeight && Math.abs(moved) > 1) window.scrollBy({ top: moved, left: 0, behavior: "instant" });
       var sd = host.querySelector(".pv-side"); if (!keepView && sd && sd.getBoundingClientRect().top < 0) sd.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 

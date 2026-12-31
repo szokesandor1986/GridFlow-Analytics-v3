@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 # A többoldalas váz (E02) főoldalai; a szakaszokat maga az oldal adja, így új szakasz sem maradhat ki a mérésből.
-PAGES = ["index", "orszagok", "magyarorszag", "magyar-eromuvek", "magyar-piac", "magyar-foldgaz", "magyar-elemzesek", "eromuvek", "piac", "gaz", "stabilitas", "elemzesek", "tudasbazis", "adatok", "technologia", "egynap"]
+PAGES = ["index", "orszagok", "magyarorszag", "magyar-eromuvek", "magyar-piac", "magyar-foldgaz", "magyar-elemzesek", "eromuvek", "piac", "gaz", "stabilitas", "elemzesek", "tudasbazis", "adatok", "technologia", "egynap", "magyar-halozat", "magyar-idojaras", "magyar-aszaly", "magyar-evek", "frekvencia", "kiegyenlites", "rampak", "magyar-rendszerallapot", "magyar-kiesesek", "adattar"]
 # a tizenegy korábbi fejezet: egyik sem tűnhet el a felosztás során
 MUST_HAVE = {"most", "eromuvek", "piac", "europa", "halozat", "elemzesek", "adattar", "idojaras", "gaz", "modszertan", "forgotomeg"}
 JS = r"""
@@ -95,22 +95,16 @@ def audit_page(browser, args, name):
     for sec in SECTIONS:
         page.evaluate("id => GFSpa.ensure(id)", sec)
     page.evaluate("() => Promise.all(document.querySelectorAll('.mod[data-src]') ? [...document.querySelectorAll('.mod[data-src]')].map(m=>m.__mounted) : [])")
-    # A fülek tartalma is a vizsgálat része (E11): mindegyiket megnyitjuk, aztán egyszerre mutatjuk az összes panelt.
-    show_panels = "() => document.querySelectorAll('.pg-tabs~[role=tabpanel], .mod-pane').forEach(p => { p.hidden = false; })"
-    page.evaluate("() => document.querySelectorAll('.pg-tabs [role=tab]').forEach(b => b.click())")
-    page.evaluate(show_panels)
-    # A megnyitott fül modulja is betölthet beágyazott modult és lenyitható részt: addig ismételjük, amíg új már nem jön (lassú gépen egy kör kevés).
+    # A betöltött modul is betölthet beágyazott modult és lenyitható részt: addig ismételjük, amíg új már nem jön (lassú gépen egy kör kevés).
     mods = "() => Promise.all([...document.querySelectorAll('.mod[data-src]')].map(m => m.__mounted)).then(() => document.querySelectorAll('.mod[data-src]').length)"
     seen, now = -1, page.evaluate(mods)
     while now != seen:
-        page.evaluate(show_panels)
         page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
         for sec in SECTIONS:
             page.evaluate("id => GFSpa.ensure(id)", sec)
         seen, now = now, page.evaluate(mods)
     for sec in SECTIONS:
         page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
-    page.evaluate(show_panels)      # a modulon belüli fülek (E12) paneljei a modul betöltésekor készülnek el
     page.wait_for_timeout(6500)  # includes the existing deferred card-navigation refresh
     for sec, ready in (("europa", "#europa #mapChart"), ("forgotomeg", "#forgotomeg #chE svg")):
         if sec in SECTIONS: page.wait_for_selector(ready, state="attached")
@@ -148,7 +142,7 @@ def audit_page(browser, args, name):
       if(!ul || !ul.getClientRects().length) return null;
       const a=[...ul.querySelectorAll(':scope > li > a')].filter(x=>x.getClientRects().length);
       return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size}; }""")
-    # E.3: a kisebb laptopok sávja (1101–1279 px) is egy sor; asztali futásban átméretezve mérjük, majd visszaállítjuk.
+    # E.3: a kisebb laptopok sávja (1101–1279 px) is egy sor: a teljes menü, vagy ha a betűtípussal nem fér ki, a tömör fejléc a Menü gombbal (E55); asztali futásban átméretezve mérjük, majd visszaállítjuk.
     nav_narrow = {}
     if args.width >= 1280:
         for w in (1101, 1180):
@@ -156,7 +150,7 @@ def audit_page(browser, args, name):
             nav_narrow[w] = page.evaluate("""() => { const h=document.querySelector('header.site');
               const a=[...h.querySelectorAll('nav.mainnav > ul > li > a')].filter(x=>x.getClientRects().length);
               return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size,
-                      fit:h.getAttribute('data-nav-fit'), overflow:document.documentElement.scrollWidth > innerWidth+1}; }""")
+                      fit:h.getAttribute('data-nav-fit'), compact:document.documentElement.classList.contains('gf-compact') && h.querySelector('.menu-toggle').getClientRects().length > 0 && h.offsetHeight < 80, overflow:document.documentElement.scrollWidth > innerWidth+1}; }""")
         page.set_viewport_size({"width":args.width,"height":900}); page.wait_for_timeout(500)
     if args.screenshots:
         page.evaluate("""() => { document.querySelectorAll('.nav-more details').forEach(d=>d.open=false);
@@ -235,7 +229,7 @@ def audit(browser, args):
         assert not part["token_leaks"], (name, "A.8 a module changed a global colour token", part["token_leaks"])
         nav_rows = part["nav_rows"]
         assert not (args.width >= 1280 and (not nav_rows or nav_rows["links"] != 7 or nav_rows["rows"] != 1)), (name, "E.1 the main menu wraps to several rows", args.width, nav_rows)
-        assert all(v["links"] == 7 and v["rows"] == 1 and not v["overflow"] for v in part["nav_narrow"].values()), (name, "E.3 the main menu wraps between 1101 and 1279 px", part["nav_narrow"])
+        assert all((v["links"] == 7 and v["rows"] == 1 or v["links"] == 0 and v["compact"]) and not v["overflow"] for v in part["nav_narrow"].values()), (name, "E.3 the main menu wraps between 1101 and 1279 px", part["nav_narrow"])
         assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in part["coverage"].values()), (name, part["coverage"])
     assert not missing_module_labels, ("A.6 module label missing", missing_module_labels)
     installed = next(part["installed_type_labels"] for part in parts if part["page"] == "magyar-eromuvek")

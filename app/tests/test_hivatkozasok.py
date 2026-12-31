@@ -77,12 +77,11 @@ def main():
     check(count > 200, f"a kereső megtalálja a hivatkozásokat ({count})")
     for k, js in READERS.items():
         check(re.search(r'(?:get|has)\("%s"\)|\[\?&\]%s=' % (k, k), read("assets/" + js)), f"assets/{js}: olvassa a(z) {k} paramétert")
-    # a menü, az ugrósorok és a fülek címei
+    # a menü és az ugrósorok címei
     for p in bp.PAGES:
         for i, _, _ in p.get("nav", ()):
             check(anchor_ok(p["file"], i), f"{p['file']}#{i}: az ugrósor pontja létezik")
-        for panel in re.findall(r'role="tab"[^>]*\saria-controls="([\w-]+)"', parts[p["file"]]):
-            check(anchor_ok(p["file"], panel), f"{p['file']}#{panel}: a fül címről nyitható")
+        check('role="tab"' not in parts[p["file"]], f"{p['file']}: nincs fül, minden szakasz nyitva van (E54)")
     # a felmérés címei böngésző nélkül is ellenőrizhetők
     for x in json.loads(read("tests/funkciok.json")):
         m = re.fullmatch(r"([\w-]+\.html)(?:\?[^#]*)?#([\w-]+)", x["cim"] or "")

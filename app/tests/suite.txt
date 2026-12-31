@@ -144,12 +144,13 @@ browser   tests/test_spa.py        # egyoldalas szerkezet; három ISMERT tervez�
 browser   tests/test_historikus.py
 browser   tests/test_perf_browser.py
 browser   tests/test_oldalak_browser.py   # régi linkek, oldalhossz, túlcsordulás, menü (E02)
-browser   tests/test_funkciok_browser.py   # a navigációs felmérés 270 tétele, minden fül és ábra saját címről nyílik; régi modulcímek (E52)
+browser   tests/test_funkciok_browser.py   # a navigációs felmérés 270 tétele és minden ábra saját címről nyílik, az elköltözött és a régi címek is odavisznek (E52, E54)
+browser   tests/test_nyitva_browser.py    # ami a régi oldalon nyitva látszott, itt is kattintás nélkül látszik; nincs fül, nincs új zárt lenyíló (E54)
 browser   tests/test_kit_browser.py
 browser   tests/test_fooldal_browser.py   # élő Európa-térkép, rétegek, visszajátszás, keresés, hiányzó adat (E09)
 browser   tests/test_orszag_browser.py   # országoldal: energiaút, hiányos országok, országváltás (E10)
-browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrző lista (docs/38), fülek, régi hivatkozások, elrendezés (E11)
-browser   tests/test_piac_browser.py           # Piac és Stabilitás oldal: ellenőrző lista (docs/39), modulon belüli fülek, árnaptár, régi hivatkozások, elrendezés (E12)
+browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrző lista (docs/38), régi hivatkozások, elrendezés (E11)
+browser   tests/test_piac_browser.py           # Piac és Stabilitás oldal: ellenőrző lista (docs/39), árnaptár, régi hivatkozások, elrendezés (E12)
 browser   tests/test_eugaz_browser.py   # európai földgázoldal: térkép, csúszka, lejátszás, telek, LNG, hiányzó adat, telefon (E45)
 browser   tests/test_fomozgo_browser.py   # a kezdőlap két mozgó térképe: szél és nap, gáztárolók; csúszka, lejátszás, késleltetett betöltés, hiányzó adat, telefon (E47)
 browser   tests/test_arak_browser.py   # Elemzések: az árak filmje 2019 óta és az akkumulátor számított bevétele; idővonal, sorrend, hónap–zóna kép, menetrend újraszámolva, hiányzó adat, telefon (E48)
@@ -162,8 +163,8 @@ browser   tests/test_euan_browser.py       # Hét kérdés Európáról: kárty�
 browser   tests/test_angol_browser.py      # angol címek (/en/): megnyitva és átváltva ugyanaz, címek, hivatkozások, előnézet (E29)
 browser   tests/test_egynap_browser.py      # Európa egy napja (L2): lejátszás, hiányzó órák, ország, nap, téma, telefon (E14)
 browser   tests/test_coverage_browser.py   # lefedettségi táblázat: feliratok, nyitás, szűrő, nyelv (E07)
-browser   tests/test_menu_browser.py   # 320–1920 px között mindig van menü vagy menügomb; panelek, billentyűzet, érintés (E00, E53)
-browser   tests/test_menupontok_browser.py   # a menü, a témasáv és a területváltó minden pontja a helyére visz, két nyelven (E53)
+browser   tests/test_menu_browser.py   # 320–1920 px között mindig van menü vagy menügomb; két állandó sor, nyílgomb, panelek, billentyűzet, érintés, JavaScript nélkül (E00, E55)
+browser   tests/test_menupontok_browser.py   # a menü, a második sor és a lábléc minden pontja a helyére visz, két nyelven; a kilenc kért útvonal kattintásszáma és láthatósága hat összeállításban (E55)
 browser   tests/test_flex_browser.py
 browser   tests/test_reg_browser.py
 browser   tests/test_pages.py      # mind a különálló oldalak; ISMERT tervezési eltérések a fájl KNOWN listájában (10/I.4)

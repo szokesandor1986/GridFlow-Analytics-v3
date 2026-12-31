@@ -6,7 +6,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MAIN = ["index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "gaz.html", "eromuvek.html", "piac.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html", "technologia.html", "egynap.html"]
+MAIN = ["index.html", "magyarorszag.html", "orszagok.html", "egynap.html", "magyar-idojaras.html", "magyar-aszaly.html", "eromuvek.html", "magyar-eromuvek.html", "piac.html", "magyar-piac.html", "magyar-halozat.html", "stabilitas.html", "frekvencia.html", "kiegyenlites.html", "rampak.html", "gaz.html", "magyar-foldgaz.html", "elemzesek.html", "magyar-elemzesek.html", "magyar-evek.html", "tudasbazis.html", "adatok.html", "technologia.html"]
 
 
 def markup(name):

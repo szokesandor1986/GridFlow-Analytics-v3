@@ -115,7 +115,7 @@ def views(c):
         if lang == "en":
             page.click("#cxTab summary"); page.wait_for_selector("#cxTabBody tbody tr")
             names = {r for t in page.locator("#cxTop tbody th").all_inner_texts() for r in t.split()}
-            hu = [w for w in re.findall(r"\S*[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]\S*", page.locator("#orszaglapok").inner_text() + " " + page.get_attribute("#cxQ", "placeholder") + " " + page.get_attribute("#cxPath svg", "aria-label") + " " + page.title()) if w not in names]
+            hu = [w for w in re.findall(r"\S*[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]\S*", page.locator("#orszaglapok").inner_text() + " " + page.get_attribute("#cxQ", "placeholder") + " " + page.get_attribute("#cxPath svg", "aria-label") + " " + page.title()) if w not in names and w != "Türkiye"]      # az ország hivatalos angol neve
             c.ok(not hu and "electricity" in page.inner_text("h1") and page.locator("#cxTabBody tbody tr").count() == 24, "%s: az angol nézetben nem marad magyar szöveg, a táblázat 24 óra %s" % (tag, hu[:6]))
         page.context.close()
     c.ok(desk <= 6 and phone <= 2 * desk, "a lap hossza %.1f képernyő asztalin (határ: 6) és %.1f telefonon (határ: az asztali kétszerese)" % (desk, phone))

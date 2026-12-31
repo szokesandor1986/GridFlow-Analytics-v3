@@ -1,4 +1,4 @@
-"""Közös segéd a füles oldalak böngészős tesztjeihez (E11, E12): az ellenőrző lista (docs/38, docs/39) bejárása, fülek, elrendezés.
+"""Közös segéd az ellenőrző listákhoz (docs/38, docs/39): minden sor bejárása a megadott oldalon, elrendezés.
 Önmagában nem teszt; a test_magyarorszag_browser.py és a test_piac_browser.py használja."""
 import http.server
 import os
@@ -34,7 +34,7 @@ HOST = "http://127.0.0.1:%d/" % server.server_address[1]
 
 
 def checklist(doc):
-    """A dokumentum táblázatai: (fejezet, funkció, fül, lenyílók, elem)."""
+    """A dokumentum táblázatai: (fejezet, funkció, oldal, lenyílók, elem)."""
     rows, chapter = [], ""
     for line in (ROOT / "docs" / doc).read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
@@ -42,7 +42,7 @@ def checklist(doc):
         cells = [c.strip() for c in line.strip("|").split("|")]
         if line.startswith("|") and cells[0] not in ("Funkció", "---"):
             code = [re.findall(r"`([^`]+)`", c) for c in cells]
-            rows.append((chapter, cells[0], code[2][0] if code[2] else None, code[3], code[4][0]))
+            rows.append((chapter, cells[0], code[2][0], code[3], code[4][0]))
     return rows
 
 
@@ -50,10 +50,6 @@ def checklist(doc):
 FILLED = """s=>{const e=document.querySelector(s);if(!e)return 'nincs ilyen elem';const r=e.getBoundingClientRect();if(!e.getClientRects().length||r.width<20||r.height<10)return 'nem látszik';
   if(e.querySelector(':scope>[role=alert]'))return 'hibaüzenet';if(e.matches('svg'))return e.querySelectorAll('path,rect,circle,line,polyline').length>2?'':'üres rajz';
   return e.innerText.trim().length>3||e.matches('input,select')||e.querySelector('svg path,svg rect')?'':'üres'}"""
-PANELS = """()=>[...document.querySelectorAll('.pg-tabs')].map(l=>{const t=[...l.querySelectorAll('[role=tab]')],open=t.filter(b=>b.getAttribute('aria-selected')==='true');
-  const vis=t.filter(b=>{const p=document.getElementById(b.getAttribute('aria-controls'));return p&&!p.hidden});
-  return {one:open.length===1&&vis.length===1&&vis[0]===open[0],stop:t.filter(b=>b.tabIndex===0).length===1,named:t.every(b=>{const p=document.getElementById(b.getAttribute('aria-controls'));return p&&p.getAttribute('role')==='tabpanel'&&p.getAttribute('aria-labelledby')===b.id})}})"""
-
 
 class Case:
     """Egy eset: saját böngésző, gyűjtött eredmények. A ready elemeire a megnyitás megvárja a betöltést."""
@@ -71,8 +67,15 @@ class Case:
         page.on("request", lambda r: page.loaded.append(r.url))
         page.add_init_script("try{localStorage.setItem('gf-theme','%s')}catch(e){}" % theme)
         page.goto(HOST + (name or self.name) + "?demo" + suffix, wait_until="load")
+        moved = False
         for selector in self.ready if name in (None, self.name) else ():
+            section = page.locator("main > section[id]:has(.mod[data-src])").last
+            if not suffix and not page.locator(selector).count() and section.count():       # a lejjebb lévő modul akkor tölt, amikor az olvasó közel ér hozzá
+                section.scroll_into_view_if_needed(timeout=20000)
+                moved = True
             page.wait_for_selector(selector, state="attached", timeout=20000)
+        if moved:
+            page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
         return page
 
 
@@ -91,30 +94,33 @@ def filled(page, selector, timeout=15000):
     return why
 
 
-def functions(doc, chapters):
-    """Az ellenőrző lista adott fejezeteinek minden sora: megnyitja a fület és a lenyílót, és megnézi, hogy az elem látszik és nem üres."""
+def functions(doc, chapters, name):
+    """Az ellenőrző lista adott fejezeteinek egy oldalra eső sorai: kattintás nélkül (vagy a régen is zárt lenyílót megnyitva) látszik és nem üres."""
     def run(c):
         page = c.page()
-        for chapter, name, tab, folds, selector in checklist(doc):
-            if chapter not in chapters:
+        for chapter, what, where, folds, selector in checklist(doc):
+            if chapter not in chapters or where != name:
                 continue
-            if tab and page.locator("#" + tab).get_attribute("aria-selected") != "true":
-                page.locator("#" + tab).click()
-            if tab:                                 # a lusta modul akkor tölt, ha a fül tartalma a képernyőre ér
-                page.locator("#" + tab).scroll_into_view_if_needed()
-                panel = "#" + page.locator("#" + tab).get_attribute("aria-controls")
-                page.wait_for_selector(panel, timeout=20000)
-                page.locator(panel).scroll_into_view_if_needed()
             for fold in folds:
+                page.wait_for_selector(fold, state="attached", timeout=20000)
                 if page.locator(fold).first.get_attribute("open") is None:
                     page.locator(fold + ">summary").first.click()
             why = filled(page, selector)
-            c.ok(not why, f"{chapter} – {name}: megvan és nem üres" + (f" ({selector}: {why})" if why else ""))
+            c.ok(not why, f"{chapter} – {what}: megvan és nem üres" + (f" ({name} {selector}: {why})" if why else ""))
     run.__name__ = "functions " + "/".join(chapters)
     return run
 
 
-def layout(width, height, theme, limit):
+def walk(doc):
+    """A lista minden oldala, a rá eső fejezetekkel: [(oldal, függvény)]."""
+    pages = {}
+    for chapter, _, where, _, _ in checklist(doc):
+        pages.setdefault(where, {})[chapter] = 1
+    return [(name, (), functions(doc, tuple(ch), name)) for name, ch in pages.items()]
+
+
+def layout(width, height, theme):
+    """Görgetés közben nincs vízszintes túlcsordulás, az ugrósor a fejléc alatt marad, és minden pontja egy látszó szakaszra visz. (A hosszt a test_oldalak_browser.py méri.)"""
     def run(c):
         page = c.page(width=width, height=height, theme=theme)
         page.wait_for_timeout(600)
@@ -122,16 +128,18 @@ def layout(width, height, theme, limit):
             page.evaluate("y=>window.scrollTo(0,y)", y)
             page.wait_for_timeout(120)
         page.wait_for_timeout(800)
-        tag = f"{width} px, {theme}"
-        if (width, height) in ((1440, 900), (390, 844)):        # a két méret, amelyre a koncepció határt ad
-            screens, most = page.evaluate("document.documentElement.scrollHeight/innerHeight"), limit if width > 700 else limit * 2
-            c.ok(screens <= most, f"{tag}: az oldal legfeljebb {most} képernyő ({screens:.1f})")
-        for tab in page.evaluate("[...document.querySelectorAll('.pg-tabs [role=tab]')].map(b=>b.id)"):
-            page.locator("#" + tab).click()
-            page.wait_for_timeout(700)
-            bad = page.evaluate("""t=>{const b=document.getElementById(t),r=b.getBoundingClientRect(),R=document.documentElement;
-              return [R.scrollWidth-innerWidth,r.left<0||r.right>innerWidth+1,r.height]}""", tab)
-            c.ok(bad[0] <= 0 and not bad[1] and bad[2] >= 40, f"{tag}: a(z) {tab} fül kifér, és nem tolja szét az oldalt ({bad})")
+        tag = f"{c.name} {width} px, {theme}"
+        wide = page.evaluate("document.documentElement.scrollWidth-innerWidth")
+        c.ok(wide <= 0, f"{tag}: nincs vízszintes túlcsordulás ({wide})")
+        c.ok(page.locator("main [role=tab]").count() == 0, f"{tag}: nincs fül, minden szakasz egymás alatt van")
+        page.evaluate("scrollTo(0,document.documentElement.scrollHeight/2)")
+        page.wait_for_timeout(200)
+        # E55: két állandó sor van, a témáké és a feladatoké; az oldalon belüli ugrósor a tartalommal együtt görög
+        nav = page.evaluate("""()=>{const n=document.getElementById('pgNav'),t=document.getElementById('tpNav').getBoundingClientRect(),h=document.querySelector('header.site').getBoundingClientRect(),a=n?[...n.querySelectorAll('a')]:[];
+          return {top:Math.round(h.top),gap:Math.round(t.top-h.bottom),rows:Math.round(t.bottom),stuck:!!n&&n.getBoundingClientRect().bottom>0,low:a.filter(a=>a.getBoundingClientRect().height<(innerWidth<601?40:32)).length,
+            lost:a.map(a=>a.hash.slice(1)).filter(i=>{const e=document.getElementById(i);return !e||!e.getClientRects().length})}}""")
+        c.ok(nav["top"] == 0 and -2 <= nav["gap"] <= 2 and nav["rows"] <= 120 and not nav["stuck"], f"{tag}: görgetéskor pontosan két sor marad fent, a témáké és a feladatoké ({nav})")
+        c.ok(not nav["low"] and not nav["lost"], f"{tag}: az ugrósor minden pontja megvan és elég magas ({nav})")
     return run
 
 

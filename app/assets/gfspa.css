@@ -29,7 +29,7 @@ main.spa{max-width:1280px;margin:0 auto;padding:0 20px 80px}
 .sec-head h2{font-family:var(--serif-gf);font-weight:600;font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.015em;margin:0 0 8px;color:var(--ink)}
 .sec-head .sec-sub{font-family:var(--serif-gf);font-size:19px;color:var(--ink2);max-width:46em;margin:0}
 .mod{margin:0 0 28px;min-width:0}
-.mod [hidden]:not(.mod-pane){display:none!important}
+.mod [hidden]{display:none!important}
 .mod[data-notitle] .mod-title{display:none}
 .sub-head{margin:44px 0 18px;padding-top:28px;border-top:1px solid var(--grid)}
 .sub-head h3{font-weight:600;font-size:clamp(24px,3.2vw,34px);line-height:1.1;letter-spacing:-.012em;margin:0 0 6px;color:var(--ink)}
@@ -111,10 +111,12 @@ footer.site a{color:var(--link)}
 .hero-freq{display:none}
 
 /* rögzített szűrősávok (ország, időablak): a menü alatt tapadnak, nem mögötte */
-html{scroll-padding-top:calc(var(--nav-h,72px) + 8px)}
-.spa-sec{scroll-margin-top:calc(var(--nav-h,64px))}
-.spa #cWin,.spa #st_cWin,.spa #gz_cWin,.spa .ctl{top:calc(var(--nav-h,64px) + 6px)!important}
-.spa .plpanel{top:calc(var(--nav-h,64px) + 10px)!important}
+html{scroll-padding-top:calc(var(--bar-h,72px) + 8px)}
+.spa-sec{scroll-margin-top:calc(var(--bar-h,64px))}
+.spa :is(#cWin,#st_cWin,#gz_cWin,.ctl){top:var(--bar-h,64px)!important;background:var(--page)!important}
+/* az ugrás célja a tapadó szűrősáv alatt áll meg; a sáv magasságát (--ctl-h) a gfspa.js méri modulonként */
+.spa .mod [id]{scroll-margin-top:var(--ctl-h,0px)}
+.spa .plpanel{top:calc(var(--bar-h,64px) + 10px)!important}
 
 /* modulonkénti láblécek és oldalverziók elrejtése: a forrásokat és a módszert a Módszertan szekció, a verziót az oldal alja adja egyszer */
 .spa .mod footer,.spa .mod #ver,.spa .mod p.note[id=ver]{display:none}
@@ -144,6 +146,20 @@ html{scroll-padding-top:calc(var(--nav-h,72px) + 8px)}
 @media (min-width:1201px) and (max-width:1500px){:lang(en) #modInertia #cWin{min-height:122px}}
 @media (max-width:1200px){#modInertia #cWin{min-height:138px}#modInertia #cNow{min-height:365px}}
 @media (max-width:900px){#modInertia #cNow{min-height:343px}}
+/* a saját oldalra került modulok (E54) első kártyái: a megérkező adat ne tolja lejjebb, ami alattuk van; az értékek a kész kártyák legkisebb magasságai */
+#frekvencia .mod,#rampak #cRes,#modStress #st_cNow{min-height:100vh}
+/* az ugrósor és a választók gombjai később kerülnek ki: a sor helye addig üres, a félkész választó rejtett */
+.sec-head+#modStress{padding-top:48px}#modStress .grp:has(>.chips:empty){visibility:hidden}
+#modStress header{min-height:19px}#modStress #st_cWin{min-height:82px}#rampak #ctl{min-height:110px}#frekvencia #fq_cNow{min-height:426px}#modEvek #cKey{min-height:336px}#modEvek #cMix{min-height:546px}
+@media (max-width:1300px){#modStress #st_cWin{min-height:150px}#rampak #ctl{min-height:145px}}
+@media (max-width:900px){#modStress #st_cWin{min-height:189px}#rampak #ctl{min-height:180px}}
+@media (max-width:640px){#rampak #ctl{min-height:222px}#frekvencia #fq_cNow{min-height:540px}#modEvek #cKey{min-height:447px}}
+@media (max-width:460px){#modStress #st_cWin{min-height:229px}#rampak #ctl{min-height:295px}#frekvencia #fq_cNow{min-height:630px}#modEvek #cKey{min-height:557px}}
+/* a részletes rendszerállapot és a kiesések saját oldala (E55): ugyanígy előre foglalt hely */
+#nowDetailHost,#kiesesek #outHost{min-height:100vh}:is(#nowDetailHost,#outHost)>p.hint:only-child{margin:0;padding:14px 2px}
+#nowDetailHost .now-detail{min-height:352px}#nowDetailHost .now-system-panel{min-height:752px}
+@media (max-width:900px){#nowDetailHost .now-detail{min-height:451px}}
+@media (max-width:460px){#nowDetailHost .now-detail{min-height:844px}}
 /* Magyar piac: a határáramlások fejléce és bevezetője a tartalma előtt is a végleges helyét foglalja, így a térkép nem csúszik el betöltéskor */
 #hatarok header:has(#meta:empty){min-height:69px}#hatarok #intro:empty{min-height:333px}
 @media (max-width:1200px){#hatarok #intro:empty{min-height:351px}}

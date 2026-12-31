@@ -521,7 +521,6 @@
         return;
       }
       var s = A.series[st.sel], v = s ? G.valueAt(s.full, ai) : null, nm = country(st.sel);
-      var same = s ? G.sameDay(dates, s.full, iso(), 4) : [];
       var hu = st.sel === "HU" && s?.inj ? '<dl class="gz-ie"><div><dt>' + tr("Betáplálás", "Injection") + '</dt><dd>' +
         f(G.valueAt(s.inj, ai, 0), 0) + ' <small>' + flowUnit() + '</small></dd></div><div><dt>' +
         tr("Kivétel", "Withdrawal") + '</dt><dd>' + f(G.valueAt(s.wdr || [], ai, 0), 0) + ' <small>' +
@@ -531,15 +530,24 @@
         (num(v) ? Math.min(100, v) : 0).toFixed(1) + '%"></i></div><p class="gz-sm">' +
         tr("Tárolt gáz: ", "Gas in storage: ") + f(G.valueAt(s?.gis || [], ai), 1) +
         tr(" TWh. Munkagáz-kapacitás: ", " TWh. Working gas capacity: ") + f(G.valueAt(s?.wgv || [], ai), 1) + " TWh.</p>" + hu +
-        '<h4>' + tr("Ugyanezen a napon korábban", "Same date in previous years") +
-        '</h4><ul class="gz-years">' + same.map(function (y) {
+        earlierYears(s);
+    }
+    function earlierYears(s) {
+      return '<h4>' + tr("Ugyanezen a napon korábban", "Same date in previous years") + '</h4><ul class="gz-years">' +
+        (s ? G.sameDay(dates, s.full, iso(), 4) : []).map(function (y) {
           return "<li><span>" + y.year + '</span><i style="width:' + (num(y.v) ? y.v : 0).toFixed(1) + '%"></i><b>' +
             (num(y.v) ? f(y.v, 0) + " %" : missing()) + "</b></li>";
         }).join("") + "</ul>";
     }
     function rankPanel() {
-      var el = $("#gzRank"); if (st.tab !== "storage") { el.hidden = true; return; } el.hidden = false;
-      var ai = G.idxOf(dates, iso()), rows = G.rank(A, ai);
+      var el = $("#gzRank"), ai = G.idxOf(dates, iso());
+      if (st.tab !== "storage") {                                            // a többi rétegnél a magyar tárolók szintje áll itt, a korábbi évekkel: rétegváltás nélkül is látszik
+        var hu = A.series.HU, now = hu ? G.valueAt(hu.full, ai) : null; el.hidden = !hu; if (!hu) return;
+        el.innerHTML = "<h3>" + tr("Magyar tárolók töltöttsége", "Hungarian storage fullness") + '</h3><p class="sub">' + esc(dateLabel(iso())) + '</p><p class="gz-big"><b>' + (num(now) ? f(now, 1) : missing()) +
+          "</b>" + (num(now) ? " <small>%</small>" : "") + '</p><div class="gz-bar"><i style="width:' + (num(now) ? Math.min(100, now) : 0).toFixed(1) + '%"></i></div>' + earlierYears(hu); return;
+      }
+      el.hidden = false;
+      var rows = G.rank(A, ai);
       el.innerHTML = "<h3>" + tr("Országok töltöttségi sorrendje", "Countries ranked by storage fullness") + "</h3><ul class=\"gz-rk\">" + rows.map(function (r) { return '<li><button type="button" data-c="' + r.c + '"' + (r.c === st.sel ? ' aria-current="true"' : "") + "><span>" + esc(country(r.c)) + '</span><i style="width:' + (num(r.v) ? r.v : 0).toFixed(1) + '%"></i><b>' + (num(r.v) ? f(r.v, 0) + " %" : "–") + "</b></button></li>"; }).join("") + "</ul>";
     }
     $("#gzRank").addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) { st.sel = b.getAttribute("data-c"); update(); } });

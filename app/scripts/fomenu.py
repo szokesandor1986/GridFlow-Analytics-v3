@@ -1,10 +1,11 @@
-"""A főmenü egyetlen forrása (E53): a hét téma, a menüpontok, a témasáv, a morzsaút és a területjelzés.
+"""A főmenü egyetlen forrása (E53, E55): a hét téma, a panelek, a második sor (területváltó és feladatok), és az, hogy melyik cél melyik témában van.
 
-A scripts/build_pages.py használja: ebből készül minden oldal fejléce, a témasávja, a JavaScript nélküli menü, és az assets/gf.js MENU szövege,
-amelyet az önállóan nyitott modulok és elemzések fejléce kap. A terv: docs/EUROPHASE_NAVIGACIOS_AUDIT.md 5. és 8. fejezete.
+A scripts/build_pages.py használja: ebből készül minden oldal fejléce, a második sora, a JavaScript nélküli menü, és az assets/gf.js MENU, ROWS és
+SPOTS szövege, amelyből az önállóan nyitott modulok fejléce és az oldalon belüli célok (stabilitas.html#cTour) kijelölése készül.
+A terv: docs/EUROPHASE_NAVIGACIOS_AUDIT.md 5. és 8. fejezete, a javítás leírása: 8.5.
 
-Egy pontnak egy elsődleges helye van (a téma oszlopai); máshol csak a „Kapcsolódó” oszlopban szerepelhet. A pontok egy része ma még egy másik
-oldal szakaszára mutat: amelyik saját oldalt kap (E54–E60), annak itt csak a címe változik.
+Ha egy cél új címet kap, itt az ITEMS egy sorát kell átírni. Egy pontnak egy elsődleges témája van: ahol a panelben vagy a sorban először szerepel.
+Más témában „~” áll előtte: ugyanarra a célra mutat, és odaérkezve az elsődleges témája a kijelölt.
 """
 import html
 import re
@@ -13,117 +14,102 @@ EU, HU = ("Európa", "Europe"), ("Magyarország", "Hungary")
 ZONE, STATE, SYNC = ("ajánlattételi zóna", "bidding zone"), ("ország", "country"), ("szinkronterület", "synchronous area")
 
 
-def item(href, hu, en, area=None, small=True, short=None, ask=None):
-    """area: mire érvényes az adat (az oldal tetején is ott áll); small: a menüben is ki kell-e írni; short: rövid név a témasávba; ask: a kérdés, amire válaszol."""
-    return dict(href=href, t=(hu, en), area=area, small=small and bool(area), short=short, ask=ask)
+def item(href, hu, en, area=None, small=True, short=None, far=None, ask=None):
+    """area: mire érvényes az adat (az oldal címe alatt is ott áll); small: a panelben is ki kell-e írni; short: rövid név a második sorba;
+    far: a neve az európai sorban, ha magyar oldalra visz; ask: a kérdés, amire válaszol."""
+    return dict(href=href, t=(hu, en), area=area, small=small and bool(area), short=short, far=far, ask=ask)
 
 
 ITEMS = {
     # Rendszerkép
     "R1": item("index.html", "Európa most", "Europe now", EU, small=False),
     "R2": item("magyarorszag.html", "Magyarország most", "Hungary now", HU, small=False),
-    "R3": item("orszagok.html", "Országok", "Countries", ("ország, ajánlattételi zóna", "country, bidding zone")),
-    "R4": item("egynap.html", "Európa egy napja", "A day in Europe", EU, small=False),
-    "R5": item("magyarorszag.html#idojaras", "Időjárás és aszály", "Weather and drought", HU, ask=("Mit okoz ma az időjárás a termelésben?", "What does today's weather do to generation?")),
-    "EU-15": item("index.html#kulonos", "Mi a különös ma?", "What stands out today?", EU),
-    "HU-02": item("magyarorszag.html#nowWatch", "Figyelő: rendkívüli jelenségek", "Watch: unusual events", HU),
+    "R7": item("magyar-rendszerallapot.html", "Részletes rendszerállapot", "Detailed system state", HU, ask=("Mennyi a termelés, a fogyasztás és az import, technológiánként és óránként?", "How much is generated, used and imported, by technology and by hour?")),
+    "R3": item("orszagok.html", "Országok és összehasonlítás", "Countries and comparison", ("ország, ajánlattételi zóna", "country, bidding zone")),
+    "R4": item("egynap.html", "Egy nap lejátszása", "Play back a day", EU),
+    "R5": item("magyar-idojaras.html", "Időjárás és aszály", "Weather and drought", HU, short=("Időjárás", "Weather"), far=("Magyar időjárás", "Weather in Hungary"), ask=("Mit okoz ma az időjárás a termelésben?", "What does today's weather do to generation?")),
+    "R6": item("magyar-aszaly.html", "Aszály és talajnedvesség", "Drought and soil moisture", HU, short=("Aszály", "Drought"), ask=("Mennyire száraz a talaj, és mit jelent ez a rendszernek?", "How dry is the soil, and what does it mean for the system?")),
     "HU-00": item("magyarorszag.html#magyar-oldalak", "Magyarország minden oldala", "All pages about Hungary"),
     # Erőművek
-    "E1": item("eromuvek.html", "Európai erőművek", "European power plants", ("telephely, 100 MW-tól", "by site, from 100 MW")),
-    "E1a": item("eromuvek.html?nezet=semarajz#villamos", "Sémarajz", "Schematic"),
-    "E1b": item("eromuvek.html?nezet=vezetett#villamos", "Végigvezetett sémarajz", "Guided schematic"),
-    "E1c": item("eromuvek.html?nezet=3d#villamos", "3D nézet", "3D view"),
-    "E1d": item("eromuvek.html?nezet=villamos#villamos", "Villamos rajz", "Electrical diagram"),
+    "E1": item("eromuvek.html", "Európai erőműtérkép", "Map of European plants", ("telephely, 100 MW-tól", "by site, from 100 MW")),
     "E2": item("magyar-eromuvek.html", "Magyar erőművek", "Hungarian power plants", HU, small=False, ask=("Mi termel itthon most, egységenként?", "What is generating in Hungary now, unit by unit?")),
     "E3": item("magyar-eromuvek.html#plant-production", "Termelés és kihasználtság", "Generation and utilisation", HU,
                ask=("Mennyit termelnek az erőművek a beépített teljesítményhez képest?", "How much do the plants generate compared with their capacity?")),
-    "E4": item("magyarorszag.html#outHost", "Erőművi kiesések", "Power plant outages", HU, ask=("Mekkora kapacitás hiányzik, és mikor tér vissza?", "How much capacity is out, and when is it back?")),
+    "E4": item("magyar-kiesesek.html", "Erőművi kiesések", "Power plant outages", HU, far=("Magyar erőművi kiesések", "Plant outages in Hungary"),
+               ask=("Melyik erőmű esett ki, és mikor tér vissza?", "Which plant is out, and when is it back?")),
+    "E5": item("eromuvek.html?nezet=semarajz#villamos", "Működési rajzok és 3D", "Operating drawings and 3D", ("minden erőműtípus", "every plant type")),
     # Piac és hálózat
     "P1": item("piac.html", "Európai árak", "European prices", ZONE),
-    "P2": item("piac.html#europa", "Európai áramlások és zónák", "European flows and zones", ("országhatár, zóna", "country border, zone")),
+    "P2": item("piac.html#europa", "Határáramlások", "Cross-border flows", ("Európa, országhatár", "Europe, by country border")),
     "P3": item("magyar-piac.html", "Magyar árak", "Hungarian prices", ("magyar ajánlattételi zóna", "Hungarian bidding zone"), ask=("Mennyibe kerül itthon a villamos energia, és miért?", "What does electricity cost in Hungary, and why?")),
-    "P4": item("magyar-piac.html#hatarok", "Magyar hálózat és határok", "Hungarian grid and borders", ("magyar határok", "Hungarian borders"),
-               ask=("Merre folyik a villamos energia a magyar határokon?", "Which way does electricity flow across the Hungarian borders?")),
     "MP-11": item("magyar-piac.html#nowPriceClock", "Mikor olcsó?", "When is it cheap?", ("magyar ajánlattételi zóna", "Hungarian bidding zone")),
-    # Rendszerstabilitás
-    "S1": item("stabilitas.html", "Forgási energia és RoCoF", "Rotational energy and RoCoF", SYNC),
-    "S2": item("magyarorszag.html#fq_cMin", "Frekvencia", "Frequency", ("kontinentális szinkronterület", "Continental synchronous area")),
-    "S3": item("stabilitas.html#kiegyenlites", "Kiegyenlítő és szabályozási energia", "Balancing and regulating energy", ("magyar szabályozási zóna", "Hungarian control area"), short=("Kiegyenlítő energia", "Balancing energy"),
+    "P4": item("magyar-halozat.html", "Magyar hálózati térkép", "Hungarian grid map", HU, small=False, short=("Hálózati térkép", "Grid map"), far=("Magyar hálózati térkép", "Hungarian grid map"),
+               ask=("Merre folyik a villamos energia a határokon, és mi korlátozza a hálózatot?", "Which way does electricity flow across the borders, and what limits the grid?")),
+    "P6": item("magyar-halozat.html#korlatozo", "Hálózati korlátozások", "Grid constraints", ("magyar határok, JAO Core", "Hungarian borders, JAO Core")),
+    "P7": item("magyar-halozat.html#hatarok", "Határáramlások", "Cross-border flows", ("magyar határok", "Hungarian borders")),
+    # Stabilitás
+    "S1": item("stabilitas.html", "Forgó tömeg és RoCoF", "Rotating mass and RoCoF", ("kontinentális szinkronterület", "Continental synchronous area")),
+    "S2": item("frekvencia.html", "Frekvencia", "Frequency", ("kontinentális szinkronterület", "Continental synchronous area")),
+    "S3": item("kiegyenlites.html", "Kiegyenlítő energia", "Balancing energy", ("magyar szabályozási zóna", "Hungarian control area"),
                ask=("Mennyibe kerül az egyensúly?", "What does it cost to keep the balance?")),
-    "S4": item("magyarorszag.html#cRes", "Nettó terhelés és rámpák", "Net load and ramps", HU, ask=("Mekkora ugrást kell követni esténként?", "How steep is the evening ramp?")),
-    "S5": item("elemzesek.html#kerdes-tarozo", "Energiatárolás", "Energy storage", ("ország, szivattyús tározók", "country, pumped storage")),
-    "ST-01": item("stabilitas.html#cTour", "Egy kiesés lépésről lépésre", "An outage step by step", SYNC),
-    "ST-08": item("stabilitas.html#cSupport", "Frekvenciatámogatás", "Frequency support", SYNC),
-    "EL-04": item("elemzesek.html#akku", "Mennyit keresne egy akkumulátor?", "How much would a battery earn?", ZONE),
-    "HU-16": item("magyarorszag.html#nowBattery", "Csúcscsökkentés akkumulátorral", "Peak shaving with a battery", HU),
+    "S4": item("rampak.html", "Nettó terhelés és rámpák", "Net load and ramps", HU, ask=("Mekkora ugrást kell követni esténként?", "How steep is the evening ramp?")),
+    "S5": item("elemzesek.html#kerdes-tarozo", "Tárolás", "Storage", ("ország, szivattyús tározók", "country, pumped storage")),
+    "ST-01": item("stabilitas.html#cTour", "Kiesés szimulációja", "Outage simulation", ("lépésről lépésre", "step by step")),
     # Földgáz
-    "G1": item("gaz.html", "Európai gáztárolók", "European gas storage", ("ország, Európai Unió", "country, European Union")),
-    "G2": item("gaz.html#gaz-telek", "Telek egymás mellett", "Winters side by side", ("ország, Európai Unió", "country, European Union")),
+    "G1": item("gaz.html", "Európai tárolók", "European gas storage", ("ország, Európai Unió", "country, European Union")),
+    "G2": item("gaz.html#gaz-telek", "Téli összehasonlítás", "Winters compared", ("ország, Európai Unió", "country, European Union")),
     "G3": item("gaz.html#gaz-lng", "LNG", "LNG", STATE),
-    "G4": item("gaz.html#gaz-aram", "Gáz és villamos energia", "Gas and electricity", STATE),
-    "G5": item("magyar-foldgaz.html", "Magyar földgázrendszer", "Hungarian gas system", HU, small=False, ask=("Honnan jön, hol tároljuk, ki használja?", "Where does it come from, where is it stored, who uses it?")),
-    "G6": item("magyar-foldgaz.html#gzRelation", "Időjárás, gáz és villamos energia", "Weather, gas and electricity", HU, ask=("Mit tesz egy hideg nap a gázzal és az erőművekkel?", "What does a cold day do to gas and power plants?")),
+    "G7": item("gaz.html#gaz-aram", "Gázerőművek", "Gas-fired power", STATE),
+    "G5": item("magyar-foldgaz.html", "Magyar gázrendszer", "Hungarian gas system", HU, small=False, ask=("Honnan jön, hol tároljuk, ki használja?", "Where does it come from, where is it stored, who uses it?")),
+    "G6": item("magyar-foldgaz.html#gzRelation", "Gáztárolók és időjárás", "Gas storage and weather", HU, ask=("Mit tesz egy hideg nap a gázzal és az erőművekkel?", "What does a cold day do to gas and power plants?")),
+    "G8": item("magyar-foldgaz.html#pGzOut", "Gázrendszeri kiesések", "Gas system outages", HU),
     # Elemzések
     "L1": item("elemzesek.html", "Európai elemzések", "European analyses", ("ajánlattételi zóna, ország", "bidding zone, country")),
-    "EL-05": item("elemzesek.html#kerdes-tarozo", "Mikor töltenek a szivattyús tározók?", "When do pumped-storage plants fill?"),
-    "EL-06": item("elemzesek.html#kerdes-naphullam", "Hogyan vonul végig a napenergia Európán?", "How does solar power cross Europe?"),
-    "EL-07": item("elemzesek.html#kerdes-import", "Kinek mekkora az importfüggősége?", "How dependent is each country on imports?"),
-    "EL-08": item("elemzesek.html#kerdes-rampa", "Hol a legnagyobb az esti rámpa?", "Where is the evening ramp largest?"),
-    "EL-09": item("elemzesek.html#kerdes-arak", "Mennyire mozognak együtt az árak?", "How closely do prices move together?"),
-    "EL-10": item("elemzesek.html#kerdes-co2", "Mekkora a termelés CO₂-intenzitása?", "How carbon-intensive is generation?"),
-    "EL-11": item("elemzesek.html#kerdes-forgotomeg", "Hol fogy el a legtöbbször a forgó tömeg?", "Where does rotating mass run low?"),
     "L2": item("magyar-elemzesek.html", "Magyar elemzések", "Hungarian analyses", HU, small=False, ask=("Mit mutatnak a magyar adatok?", "What do the Hungarian data show?")),
-    "L3": item("magyar-piac.html#magyar-evek", "Magyar idősorok 2019 óta", "Hungarian time series since 2019", HU, small=False, short=("Magyar idősorok", "Hungarian time series"),
+    "L6": item("elemzesek.html#ar-film", "Árak időben", "Prices over time", ("ajánlattételi zóna, 2019 óta", "bidding zone, since 2019")),
+    "EL-07": item("elemzesek.html#kerdes-import", "Importfüggőség", "Import dependence", STATE),
+    "EL-06": item("elemzesek.html#kerdes-naphullam", "Napenergia Európában", "Solar power across Europe", STATE),
+    "EL-04": item("elemzesek.html#akku", "Akkumulátor bevétele", "Battery revenue", ZONE),
+    "L3": item("magyar-evek.html", "Magyar idősorok 2019 óta", "Hungarian time series since 2019", HU, small=False, short=("Idősorok 2019 óta", "Time series since 2019"),
                ask=("Hogyan alakult át a magyar rendszer?", "How has the Hungarian system changed?")),
-    "L4": item("orszagok.html#orszagtabla", "Országok összehasonlítása", "Comparing countries", ZONE),
-    "L5": item("adatok.html#adattar", "Historikus adattár", "Historical data archive", ("ország, zóna, szinkronterület", "country, zone, synchronous area")),
     # Tudásbázis
+    "T4": item("tudasbazis.html", "Egyensúly és frekvencia", "Balance and frequency"),
     "T1": item("eromuvek.html#katalogus", "Erőművi technológiák", "Power plant technologies"),
     "T2": item("eromuvek.html#polc-tar", "Tárolási technológiák", "Storage technologies"),
     "T3": item("eromuvek.html#polc-hal", "Hálózati berendezések", "Grid equipment"),
-    "T4": item("tudasbazis.html", "Egyensúly és frekvencia", "Balance and frequency", SYNC),
     "T6": item("magyar-eromuvek.html#chpHost", "Kapcsolt termelés kalkulátora", "Combined heat and power calculator"),
-    "TE-05": item("technologia.html?t=ccgt", "Kombinált ciklusú gázerőmű", "Combined-cycle gas plant"),
-    "TE-31": item("technologia.html?t=syn", "Szinkronkompenzátor és STATCOM", "Synchronous condenser and STATCOM"),
-    "TE-32": item("technologia.html?t=inv", "Hálózatképző inverter", "Grid-forming inverter"),
-    # Másodlagos: a menü alja és a lábléc
+    # Adatok: a fejlécben külön link az Adattár, a többi az Adatok oldal sora és a lábléc
+    "A0": item("adattar.html", "Adattár", "Data archive"),
+    "A3": item("adatok.html", "Lefedettség", "Coverage"),
     "A1": item("adatok.html#forrasok", "Adatforrások", "Data sources"),
     "A2": item("adatok.html#modszertan", "Módszertan", "Methodology"),
-    "A3": item("adatok.html", "Lefedettség", "Coverage"),
     "A4": item("adatok.html#hivatkozas", "Felhasználási feltételek", "Terms of use"),
     "A5": item("adatok.html#rolunk", "Az EuroPhase-ról", "About EuroPhase"),
 }
 
-RELATED = ("Kapcsolódó", "Related")
-# A hét téma: név, első oldal (a menüpont ide visz; a panel kiemelt sora), oszlopok, témasáv, kapcsolódó pontok. Az országválasztó a jelölt oszlop aljára kerül (gf.js, countryMenu).
+# A hét téma: név, első oldal (a témanév ide visz), a panel céljai fontossági sorrendben, és a második sor: eu/hu = az európai és a magyar oldal
+# feladatai (a területváltó mellett), row = egyetlen sor ott, ahol nincs valódi európai–magyar pár. A területváltó két célja a pair.
 TOPICS = [
-    dict(id="rendszerkep", t=("Rendszerkép", "System overview"), first="R1", strip="R1 R2 R3 R4 R5",
-         cols=[(EU, "R1 R4 EU-15"), (HU, "R2 R5 HU-02")], related="L4", wide=(("Országonként", "By country"), "R3")),
-    dict(id="eromuvek", t=("Erőművek", "Power plants"), first="E1", strip="E1 E2 E3 E4",
-         cols=[(EU, "E1"), (("Rajzok minden erőműhöz", "Drawings of every plant"), "E1a E1b E1c E1d"), (HU, "E2 E3 E4")], related="T1 T2"),
-    dict(id="piac", t=("Piac és hálózat", "Market and grid"), first="P1", strip="P1 P2 P3 P4", cols=[(EU, "P1 P2"), (HU, "P3 P4 MP-11")], related="S5 L4"),
-    dict(id="stabilitas", t=("Rendszerstabilitás", "System stability"), first="S1", strip="S1 S2 S3 S4 S5",
-         cols=[(("Most", "Now"), "S1 S2 S3"), (("Rugalmasság", "Flexibility"), "S4 S5"), (("Szimulációk", "Simulations"), "ST-01 ST-08 EL-04 HU-16")], related="TE-31 TE-32 T4 A2"),
-    dict(id="foldgaz", t=("Földgáz", "Natural gas"), first="G1", strip="G1 G5 G6", cols=[(EU, "G1 G2 G3 G4"), (HU, "G5 G6")], related="TE-05"),
-    dict(id="elemzesek", t=("Elemzések", "Analyses"), first="L1", strip="L1 L2 L3 L4 L5",
-         cols=[(EU, "L1 L4 L5"), (("Kérdések Európáról", "Questions about Europe"), "EL-05 EL-06 EL-07 EL-08 EL-09 EL-10 EL-11"), (HU, "L2 L3")], related="A3"),
-    dict(id="tudasbazis", t=("Tudásbázis", "Knowledge base"), first="T4", strip="T4 T1 T2 T3 T6",
-         cols=[(("Alapok", "Basics"), "T4 T6"), (("Berendezések belülről", "Inside the equipment"), "T1 T2 T3")], related="E1 A2"),
+    dict(id="rendszerkep", t=("Rendszerkép", "Overview"), first="R1", panel="R1 R2 R7 R3 R4 R5", pair=("R1", "R2"), eu="R3 R4 R5", hu="R7 ~P4 R5 R6"),
+    dict(id="eromuvek", t=("Erőművek", "Power plants"), first="E1", panel="E1 E2 E3 E4 E5", pair=("E1", "E2"), eu="E5 E4", hu="E3 E4 E5"),
+    dict(id="piac", t=("Piac és hálózat", "Market and grid"), first="P1", panel="P1 P3 MP-11 P2 P4 P6", pair=("P1", "P3"), eu="P2 P4", hu="MP-11 P7 P4 P6"),
+    dict(id="stabilitas", t=("Stabilitás", "Stability"), first="S1", panel="S1 S2 S3 S4 S5 ST-01", row="S1 S2 S3 S4 S5 ST-01"),
+    dict(id="foldgaz", t=("Földgáz", "Natural gas"), first="G1", panel="G1 G5 G2 G3 G6 G7", pair=("G1", "G5"), eu="G2 G3 G7", hu="G6 G8"),
+    dict(id="elemzesek", t=("Elemzések", "Analyses"), first="L1", panel="L1 L2 L6 EL-07 EL-06 EL-04", pair=("L1", "L2"), eu="L6 EL-07 EL-06 EL-04", hu="L3"),
+    dict(id="tudasbazis", t=("Tudásbázis", "Knowledge"), first="T4", panel="T4 T1 T2 T3 T6", row="T4 T1 T2 T3 T6"),
 ]
-FOOT = "HU-00 A1 A2 A3 A4 A5".split()
-OTHER = dict(id="adatok", t=("Adatok és módszertan", "Data and methodology"), first="A3", strip="", cols=[], related="")      # nem téma: a másodlagos oldal
-# oldal -> (téma, a rá mutató menüpont); a technológiai lapoknak nincs saját pontjuk, a katalógusé van kijelölve
+OTHER = dict(id="adatok", t=("Adatok és módszertan", "Data and methodology"), first="A3", panel="", row="A0 A3 A1 A2 A4 A5")      # nem lenyíló téma: a fejlécben az Adattár külön link
+ARCHIVE = "A0"
+FOOT = "HU-00 A0 A1 A2 A3 A4 A5".split()
+# oldal -> a rá mutató pont; a téma és a terület ebből következik. A technológiai lapoknak nincs saját pontjuk: a katalógusé van kijelölve.
 PAGES = {
-    "index.html": ("rendszerkep", "R1"), "magyarorszag.html": ("rendszerkep", "R2"), "orszagok.html": ("rendszerkep", "R3"), "egynap.html": ("rendszerkep", "R4"),
-    "eromuvek.html": ("eromuvek", "E1"), "magyar-eromuvek.html": ("eromuvek", "E2"), "piac.html": ("piac", "P1"), "magyar-piac.html": ("piac", "P3"),
-    "stabilitas.html": ("stabilitas", "S1"), "gaz.html": ("foldgaz", "G1"), "magyar-foldgaz.html": ("foldgaz", "G5"),
-    "elemzesek.html": ("elemzesek", "L1"), "magyar-elemzesek.html": ("elemzesek", "L2"), "tudasbazis.html": ("tudasbazis", "T4"), "technologia.html": ("tudasbazis", "T1"),
-    "adatok.html": ("adatok", "A3"),
+    "index.html": "R1", "magyarorszag.html": "R2", "magyar-rendszerallapot.html": "R7", "orszagok.html": "R3", "egynap.html": "R4", "magyar-idojaras.html": "R5", "magyar-aszaly.html": "R6",
+    "eromuvek.html": "E1", "magyar-eromuvek.html": "E2", "magyar-kiesesek.html": "E4", "piac.html": "P1", "magyar-piac.html": "P3", "magyar-halozat.html": "P4",
+    "stabilitas.html": "S1", "frekvencia.html": "S2", "kiegyenlites.html": "S3", "rampak.html": "S4", "gaz.html": "G1", "magyar-foldgaz.html": "G5",
+    "elemzesek.html": "L1", "magyar-elemzesek.html": "L2", "magyar-evek.html": "L3", "tudasbazis.html": "T4", "technologia.html": "T1", "adattar.html": "A0", "adatok.html": "A3",
 }
-# Európa / Magyarország váltó: csak ott, ahol a két oldal ugyanarra a kérdésre válaszol
-PAIRS = [("R1", "R2"), ("E1", "E2"), ("P1", "P3"), ("G1", "G5"), ("L1", "L2")]
 # A „Magyarország minden oldala” kártyái, a témák sorrendjében
-HUNGARY = "R5 E2 E3 E4 P3 P4 S3 S4 G5 G6 L2 L3".split()
+HUNGARY = "R7 R5 R6 E2 E3 E4 P3 P4 S3 S4 G5 G6 L2 L3".split()
 
 
 def esc(text):
@@ -139,78 +125,123 @@ def topic(tid):
     return next((t for t in TOPICS if t["id"] == tid), OTHER)
 
 
+def _homes():
+    """pont -> (téma, oldal): az elsődleges helye. oldal: 0 = európai (vagy az egyetlen) sor, 1 = magyar sor."""
+    out = {}
+    for t in [*TOPICS, OTHER]:
+        rows = [t["row"]] if "row" in t else [t["pair"][0] + " " + t["eu"], t["pair"][1] + " " + t["hu"]]
+        for c in dict.fromkeys(" ".join([t["panel"], *rows]).split()):
+            if c[0] == "~":
+                continue
+            assert c not in out, c + ": két elsődleges témája van"
+            sides = [i for i, r in enumerate(rows) if c in r.split()] or [int("magyar" in ITEMS[c]["href"])]
+            # ami mindkét sorban ott van, annak a saját területe dönt: a magyar oldalé magyar
+            out[c] = (t["id"], sides[0] if len(sides) == 1 else int("magyar" in ITEMS[c]["href"]))
+    return out
+
+
+HOME = _homes()
+
+
 def page_name(page):
     """Egy oldal neve két nyelven: a rá mutató menüpont neve."""
-    return ITEMS[PAGES[page][1]]["t"]
+    return ITEMS[PAGES[page]]["t"]
 
 
-def _link(code, cls, head=None):
+def href(code):
+    return ITEMS[code]["href"]
+
+
+def _link(code, cls):
     m = ITEMS[code]
-    if not m["small"] or m["area"] == head:                 # az oszlop címe már megmondta, melyik területről van szó
+    if not m["small"]:
         return both("a", m["t"], f' class="{cls}" href="{m["href"]}"')
-    return f'<a class="{cls}" href="{m["href"]}">{both("span", m["t"])}{both("small", m["area"])}</a>'
-
-
-def _column(head, codes, cls="mi", extra="", first=None):
-    rows = "".join("<li>" + _link(c, cls + (" first" if c == first else ""), head) + "</li>" for c in codes.split())
-    return f'<div class="mc{extra}">{both("p", head, " class=" + chr(34) + "mh" + chr(34))}<ul>{rows}</ul>'
+    return f'<a class="{cls}" href="{m["href"]}">{both("span", m["t"])} {both("small", m["area"])}</a>'
 
 
 def template():
-    """A menü jelölés nélkül: ezt írja az építő a gf.js-be, és ebből lesz az oldalak menüje. mt: téma, mi: elsődleges menüpont, mr: kapcsolódó, mf: a menü alja."""
+    """A menü jelölés nélkül: ezt írja az építő a gf.js-be, és ebből lesz az oldalak menüje. mq: a két nyitónézet (csak a kompakt menüben), mt: téma
+    (rendes link), mx: a panelt nyitó gomb, mi: a panel egy célja, ma: az Adattár."""
+    a, b = TOPICS[0]["pair"]
     out = []
     for t in TOPICS:
-        cols = [_column(h, c, first=t["first"]) + "</div>" for h, c in t["cols"]]
-        if t.get("wide"):
-            cols.append(_column(*t["wide"], extra=" wide") + '<div class="cm" id="gfCountries" data-i18n-ignore data-gf-nocap></div></div>')
-        cols.append(_column(RELATED, t["related"], "mr", " rel") + "</div>")
         name = "gf-sub-" + t["id"]
-        out.append("<li>" + both("a", t["t"], f' class="mt" href="{ITEMS[t["first"]]["href"]}" aria-expanded="false" aria-controls="{name}"')
-                   + f'<div class="sub" id="{name}"><div class="mg">{"".join(cols)}</div></div></li>')
-    return f'<ul>{"".join(out)}</ul><div class="mm-foot"><p>{"".join(_link(c, "mf") for c in FOOT)}</p></div>'
+        rows = "".join("<li>" + _link(c, "mi") + "</li>" for c in t["panel"].split())
+        out.append("<li>" + both("a", t["t"], f' class="mt" href="{href(t["first"])}"') + f'<button type="button" class="mx" aria-expanded="false" aria-controls="{name}">'
+                   + both("span", (t["t"][0] + ": almenü", t["t"][1] + ": submenu"), ' class="sr"') + f'</button><div class="sub" id="{name}"><ul>{rows}</ul></div></li>')
+    return f'<p class="mm-top">{_link(a, "mq")}{_link(b, "mq")}</p><ul class="mm">{"".join(out)}</ul>{_link(ARCHIVE, "ma")}<div class="mm-tools"></div>'
 
 
 def where(page):
-    """[a téma első oldala, az oldalra mutató menüpont]: ez a két hivatkozás van kijelölve a menüben."""
-    tid, code = PAGES[page]
-    return [ITEMS[topic(tid)["first"]]["href"] if tid != OTHER["id"] else "", ITEMS[code]["href"]]
+    """[a téma első oldala, az oldalra mutató pont címe, téma, oldal]: ez van kijelölve a menüben és a második sorban."""
+    code = PAGES[page]
+    tid, side = HOME[code]
+    return [href(topic(tid)["first"]) if tid != OTHER["id"] else "", href(code), tid, side]
+
+
+def spots():
+    """Az oldalon belüli célok: [cím, téma, oldal]. A böngésző ebből tudja, hogy egy horgony melyik témához tartozik (gf.js, GF.spot)."""
+    return [[href(c), *HOME[c]] for c in ITEMS if c in HOME and re.search("[?#]", href(c))]
+
+
+def mark(markup, top, own, page):
+    """A kijelölés: a téma, a pont, és a területváltó aktuális oldala. Ugyanezt teszi a GF.marked (gf.js); az egyezést a tests/test_oldalak.js ellenőrzi."""
+    def one(m):
+        kind, link = m.group(1), m.group(2)
+        if kind == "mt":
+            return m.group(0) + (' aria-current="true"' if link == top else "")
+        if kind == "ar on":
+            return m.group(0) + (' aria-current="page"' if link == own else ' aria-current="true"')
+        return m.group(0) + (f' aria-current="{"page" if own == page else "true"}"' if link == own else "")
+    return re.sub(r'<a class="(m[qtia]|ar on|ta)" href="([^"]*)"', one, markup)
 
 
 def menu_html(page):
-    """A menü az oldalon, a kijelöléssel. Ugyanezt teszi a GF.menuHTML (gf.js); az egyezést a tests/test_oldalak.js ellenőrzi."""
-    top, own = where(page)
+    """A menü az oldalon, a kijelöléssel."""
+    top, own = where(page)[:2]
+    return mark(template(), top, own, page)
 
-    def mark(m):
-        if m.group(1) == "mt":
-            return m.group(0) + (' aria-current="true"' if m.group(2) == top else "")
-        return m.group(0) + (f' aria-current="{"page" if own == page else "true"}"' if m.group(2) == own else "")
-    return re.sub(r'<a class="(mt|mi|mi first|mf)" href="([^"]*)"', mark, template())
+
+def row(tid, side=0):
+    """A második sor belseje jelölés nélkül: területváltó (csak valódi párnál) és a mostani terület feladatai."""
+    t = topic(tid)
+    codes = t["row"] if "row" in t else t[("eu", "hu")[side]]
+    out = ""
+    if "pair" in t:
+        out = '<span class="tp-area" role="group" aria-label="Terület">' + "".join(
+            both("a", name, f' class="ar{" on" if i == side else ""}" href="{href(c)}"') for i, (c, name) in enumerate(zip(t["pair"], (EU, HU)))) + "</span>"
+    for c in codes.split():
+        m = ITEMS[c.lstrip("~")]
+        name = side == 0 and "pair" in t and "magyar" in m["href"] and m["far"] or m["short"] or m["t"]
+        out += both("a", name, f' class="ta" href="{m["href"]}"')
+    return out
+
+
+def rows():
+    """{téma: [európai (vagy egyetlen) sor, magyar sor]}"""
+    return {t["id"]: [row(t["id"], i) for i in range(2 if "pair" in t else 1)] for t in [*TOPICS, OTHER]}
 
 
 def strip(page):
-    """Témasáv a cím fölött: a téma neve és oldalai (a kijelölttel együtt ez a morzsaút is), jobbra a terület vagy az Európa / Magyarország váltó."""
-    tid, code = PAGES[page]
+    """A második sor az oldalon, a kijelöléssel. Fölötte a téma neve csak a kompakt fejlécnél látszik (ott a menü csukva van)."""
+    top, own, tid, side = where(page)
     t = topic(tid)
-    own = ITEMS[t["first"]]["href"] == page
-    root = both("span", t["t"]) if own else both("a", t["t"], f' href="{ITEMS[t["first"]]["href"]}"')
-    tabs = "".join(both("a", ITEMS[c]["short"] or ITEMS[c]["t"], f' href="{ITEMS[c]["href"]}"' + (f' aria-current="{"page" if ITEMS[c]["href"] == page else "true"}"' if c == code else "")) for c in t["strip"].split())
-    nav = f'<nav class="tp-nav" aria-label="A téma oldalai">{tabs}</nav>' if tabs else ""
-    pair = next((p for p in PAIRS if code in p), None)
-    area = ITEMS[code]["area"]
-    if pair:
-        sides = [both("b", name) if c == code else both("a", name, f' href="{ITEMS[c]["href"]}"') for c, name in zip(pair, (EU, HU))]
-        right = f'<div class="tp-area sw" role="group" aria-label="Terület">{"".join(sides)}</div>'
-    else:
-        right = f'<p class="tp-area">{both("span", ("Terület:", "Area:"))} {both("b", area)}</p>' if area else ""
-    return f'  <div class="tp" data-topic="{tid}">\n    <p class="tp-root">{root}</p>{nav}{right}\n  </div>\n'
+    return (f'  <p class="tp-root" id="tpRoot">{both("span", t["t"])}</p>\n'
+            f'  <nav class="tp" id="tpNav" data-topic="{tid}" data-side="{side}" aria-label="A téma feladatai">{mark(row(tid, side), top, own, page)}</nav>\n')
+
+
+def area(page):
+    """Mire érvényes az oldal: a címe alatt áll, ha nem a területváltó mondja meg."""
+    a = ITEMS[PAGES[page]]["area"]
+    return "" if not a or a in (EU, HU) else f'<p class="pg-area">{both("span", ("Terület:", "Area:"))} {both("b", a)}</p>'
 
 
 def hungary_cards():
-    """A magyar oldalak és szakaszok egy helyen: a menü „Magyarország minden oldala” hivatkozása ide visz."""
+    """A magyar oldalak és szakaszok egy helyen: a lábléc „Magyarország minden oldala” hivatkozása ide visz."""
     return '<div class="pg-cards hu-all">\n      ' + "\n      ".join(
-        f'<a class="pg-card" href="{ITEMS[c]["href"]}">' + both("b", ITEMS[c]["t"]) + both("span", ITEMS[c]["ask"]) + "</a>" for c in HUNGARY) + "\n    </div>"
+        f'<a class="pg-card" href="{href(c)}">' + both("b", ITEMS[c]["t"]) + both("span", ITEMS[c]["ask"]) + "</a>" for c in HUNGARY) + "\n    </div>"
 
 
 def noscript_pages():
     """A JavaScript nélküli menü: minden oldal, amelynek saját menüpontja van."""
-    return [(page, page_name(page)) for page, (_, code) in PAGES.items() if ITEMS[code]["href"] == page]
+    return [(page, page_name(page)) for page, code in PAGES.items() if href(code) == page]

@@ -20,27 +20,32 @@ FAIL, COUNT = [], 0
 
 # A 2026-12-25-i egyoldalas felület (main, 7d7a4a6 előtti index.html) horgonyai: menüpontok, álnevek, a szövegben hivatkozott dobozok.
 LEGACY = {
-    "magyarorszag.html": ["most", "rendszerallapot", "figyelo", "halozat", "reszletes", "integrated-map", "net", "netMap", "cnHost", "outHost",
-                          "idojaras", "aszaly", "napigorbek", "wxHost", "nowHost", "nowMapBox", "nowWatch",
-                          "nowSystemTitle", "nowDailyTitle", "rzHost"],
+    "magyarorszag.html": ["most", "rendszerallapot", "figyelo", "integrated-map", "napigorbek", "nowHost", "nowMapBox", "nowWatch",
+                          "rzHost", "magyar-nap"],
+    "magyar-rendszerallapot.html": ["reszletes", "nowSystemTitle", "nowDailyTitle"],
+    "magyar-kiesesek.html": ["outHost"],
+    "magyar-halozat.html": ["halozat", "net", "netMap", "cnHost", "hatarok"],
+    "magyar-idojaras.html": ["idojaras", "wxHost"],
+    "magyar-aszaly.html": ["aszaly"],
     "magyar-eromuvek.html": ["eromuvek", "pvHost", "plant-production", "chpHost"],
     "technologia.html": ["engHead", "engHost"],
     "piac.html": ["piac", "terkepek", "prHost", "europa", "tabPiacEu", "piacEu"],
-    "magyar-piac.html": ["tabPiacHu", "piacHu", "gfPriceCal", "gfOutlook", "hatarok", "magyar-nap"],
+    "magyar-piac.html": ["tabPiacHu", "piacHu", "gfPriceCal", "gfOutlook"],
     "magyar-foldgaz.html": ["gaz", "gzHost", "gzOutHost"],
     "stabilitas.html": ["forgotomeg"],
     "elemzesek.html": ["ar-film", "akku", "europai-kerdesek", "eaHost"],
     "magyar-elemzesek.html": ["elemzesek", "anReader", "flexHost", "regHost"],
     "tudasbazis.html": ["magyarazo"],
-    "adatok.html": ["adattar", "historikus", "archive-browser", "gfHistoryCompare", "modszertan"],
+    "adattar.html": ["adattar", "historikus", "archive-browser", "gfHistoryCompare"],
+    "adatok.html": ["modszertan"],
 }
 # Modulfájl -> hová visz, ha közvetlenül nyitják meg (a régi hivatkozások és a keresők miatt)
 MODULES = {
-    "fooldal.html": "magyarorszag.html#most", "figyelo.html": "magyarorszag.html#most", "muszaki.html": "magyarorszag.html#most",
-    "rendszerkep.html": "magyarorszag.html#halozat", "idojaras.html": "magyarorszag.html#idojaras", "aszaly.html": "magyarorszag.html#aszaly",
-    "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-piac.html#hatarok", "europa.html": "piac.html#europa",
-    "nemzetkozi.html": "orszagok.html#orszagtabla", "forgotomeg.html": "stabilitas.html#forgotomeg", "stresszradar.html": "stabilitas.html#kiegyenlites",
-    "magyarazo.html": "tudasbazis.html#magyarazo", "historikus.html": "adatok.html#adattar", "modszertan.html": "adatok.html#modszertan",
+    "fooldal.html": "magyarorszag.html#most", "figyelo.html": "magyarorszag.html#most", "muszaki.html": "magyar-rendszerallapot.html#tipusonkent",
+    "rendszerkep.html": "magyarorszag.html#napi", "idojaras.html": "magyar-idojaras.html#idojaras", "aszaly.html": "magyar-aszaly.html#aszaly",
+    "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-halozat.html#hatarok", "europa.html": "piac.html#europa",
+    "nemzetkozi.html": "orszagok.html#orszagtabla", "forgotomeg.html": "stabilitas.html#forgotomeg", "stresszradar.html": "kiegyenlites.html#kiegyenlites",
+    "magyarazo.html": "tudasbazis.html#magyarazo", "historikus.html": "adattar.html#adattar", "modszertan.html": "adatok.html#modszertan",
     "rolunk.html": "adatok.html#rolunk", "modul-eromuvek.html": "magyar-eromuvek.html#eromuvek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek",
 }
 
@@ -73,22 +78,30 @@ with contextlib.redirect_stdout(io.StringIO()):
 import publish                                                               # noqa: E402
 check(publish.ns_nav("../") == bp.noscript_nav("../"), "a publish.py menüje azonos az építőével")
 M = bp.fomenu
-check([t["t"][0] for t in M.TOPICS] == ["Rendszerkép", "Erőművek", "Piac és hálózat", "Rendszerstabilitás", "Földgáz", "Elemzések", "Tudásbázis"], "a hét téma, a jóváhagyott sorrendben (docs/EUROPHASE_NAVIGACIOS_AUDIT.md 5.2)")
+check([t["t"][0] for t in M.TOPICS] == ["Rendszerkép", "Erőművek", "Piac és hálózat", "Stabilitás", "Földgáz", "Elemzések", "Tudásbázis"], "a hét téma, a jóváhagyott sorrendben (docs/EUROPHASE_NAVIGACIOS_AUDIT.md 5.2)")
 check(set(M.PAGES) == {p["file"] for p in bp.PAGES}, "minden oldalnak van témája és menüpontja")
-primary = [c for t in M.TOPICS for _, codes in t["cols"] + ([t["wide"]] if t.get("wide") else []) for c in codes.split()]
-check(len(primary) == len(set(primary)), "egy menüpontnak egy elsődleges helye van %s" % [c for c in primary if primary.count(c) > 1])
-related = {c for t in M.TOPICS for c in t["related"].split()}
-check(set(M.ITEMS) == set(primary) | related | set(M.FOOT), "minden felvett pont szerepel a menüben %s" % sorted(set(M.ITEMS) - set(primary) - related - set(M.FOOT)))
+codes = lambda t: [c for k in ("panel", "row", "eu", "hu") for c in t.get(k, "").split()] + list(t.get("pair", ()))
+primary = {c for t in [*M.TOPICS, M.OTHER] for c in codes(t) if c[0] != "~"}
+related = {c[1:] for t in M.TOPICS for c in codes(t) if c[0] == "~"}
+check(set(M.HOME) == primary and related <= primary, "minden pontnak egy elsődleges helye van; a kapcsolódó pontoké egy másik témában %s" % sorted(related - primary))
+check(set(M.ITEMS) == primary | set(M.FOOT), "minden felvett pont szerepel a menüben %s" % sorted(set(M.ITEMS) - primary - set(M.FOOT)))
 for t in M.TOPICS:
-    own = {c for _, codes in t["cols"] + ([t["wide"]] if t.get("wide") else []) for c in codes.split()}
-    check(t["first"] in own and set(t["strip"].split()) <= own and t["strip"].split()[0] == t["first"], t["t"][0] + ": a témasáv a téma saját pontjaiból áll, az első oldal az első")
-    check({c for page, (tid, c) in M.PAGES.items() if tid == t["id"]} <= set(t["strip"].split()), t["t"][0] + ": a téma minden oldala benne van a témasávban")
+    panel, name = t["panel"].split(), t["t"][0]
+    check(4 <= len(panel) <= 6 and panel[0] == t["first"], "%s: a panel rövid, négy–hat cél, az első a téma nyitóoldala (%d)" % (name, len(panel)))
+    check(not any(re.search(r"Egyéb|További|Other|More", " ".join(M.ITEMS[c]["t"])) for c in panel), name + ": nincs gyűjtőnevű pont")
+    rows = [t["row"].split()] if "row" in t else [[t["pair"][i], *t[side].split()] for i, side in enumerate(("eu", "hu"))]
+    check({c for page, c in M.PAGES.items() if M.HOME[c][0] == t["id"]} <= {c for r in rows for c in r}, name + ": a téma minden oldala elérhető a második sorból")
+    check(set(panel) <= {c.lstrip("~") for r in rows for c in r}, "%s: a panel minden célja a második sorban is ott van %s" % (name, sorted(set(panel) - {c.lstrip("~") for r in rows for c in r})))
+    if "pair" in t:
+        eu, hu = (M.ITEMS[c]["href"] for c in t["pair"])
+        check("magyar" not in eu and "magyar" in hu, "%s: a területváltó valódi európai–magyar pár (%s ↔ %s)" % (name, eu, hu))
+menu = M.template()
+check(not re.search("mm-foot|gfCountries", menu) and all(menu.count('href="%s"' % M.ITEMS[c]["href"]) == int(c == M.ARCHIVE) for c in M.FOOT if c[0] == "A"), "a panelekben nincs ismétlődő alsó sor: az Adattár egyszer, a többi közös hivatkozás az Adatok oldalon és a láblécben van")
+check(all('href="%s"' % M.ITEMS[c]["href"] in read("piac.html").split("<footer", 1)[1] for c in M.FOOT), "a lábléc minden közös hivatkozást tartalmaz")
 for code, x in M.ITEMS.items():
     check(all(x["t"]) and (x["area"] is None or all(x["area"])), code + ": magyar és angol név")
     check(not re.search(r"áram(?!l|k)|GridFlow", " ".join(x["t"])), code + ": helyes szóhasználat")
-for a, b in M.PAIRS:
-    check(M.ITEMS[a]["href"] in M.PAGES and M.ITEMS[b]["href"] in M.PAGES and M.PAGES[M.ITEMS[a]["href"]][0] == M.PAGES[M.ITEMS[b]["href"]][0], "Európa / Magyarország váltó: %s ↔ %s ugyanabban a témában" % (a, b))
-hungarian = {"magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html"}
+hungarian = {"magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "magyar-rendszerallapot.html", "magyar-kiesesek.html"}
 check(hungarian - {"magyarorszag.html"} <= {M.ITEMS[c]["href"].split("#")[0] for c in M.HUNGARY} and all(M.ITEMS[c]["ask"] for c in M.HUNGARY), "a Magyarország minden oldala lista teljes")
 for name in ("piac.html", "eromuvek.html", "gaz.html", "elemzesek.html"):                                  # az európai oldalakon nincs magyar szakasz és magyar modul
     body = read(name).split('<main', 1)[1].split("</main>")[0]
@@ -96,6 +109,7 @@ for name in ("piac.html", "eromuvek.html", "gaz.html", "elemzesek.html"):       
 check('id="piacEu" data-scope="eu"' in read("piac.html") and 'id="prHost" data-scope="eu"' in read("piac.html"), "a Piac oldal az európai kivitelt kéri")
 
 print("[cím, leírás, kérdés, megosztókép]")
+DEEP = bp.deep(bp.bodies())
 for field in ("menu", "h1", "title", "desc"):
     for i, lang in enumerate(("magyar", "angol")):
         values = [p[field][i] for p in bp.PAGES]
@@ -116,7 +130,8 @@ for p in bp.PAGES:
     check(h1 == (0 if p["file"] == "magyarorszag.html" else 1), p["file"] + ": egy h1 (a Magyarország oldalét a gfnow.js adja)")
     ids = ids_of(p["file"])
     check(len(ids) == len(set(ids)), "%s: nincs ismétlődő azonosító %s" % (p["file"], sorted({i for i in ids if ids.count(i) > 1})))
-    check([i for i, _, _ in p.get("nav", ()) if i not in ids] == [], p["file"] + ": az ugrósor minden pontja létezik")
+    lost = [i for i, _, _ in p.get("nav", ()) if i not in DEEP.get(p["file"], {}) and i not in ids and i not in bp.RUNTIME.get(p["file"], {})]
+    check(not lost, p["file"] + ": az ugrósor minden pontja létezik (az oldalon, egy látható modulkártyán vagy a futó kódból) %s" % lost)
     english = re.findall(r'data-en="([^"]*)"', text)
     check(len(english) >= 13 and all(e.strip() for e in english), p["file"] + ": a váz szövegeinek van angol párja")
 
@@ -130,7 +145,8 @@ for page, anchors in LEGACY.items():
         to = alias.get(a, a)
         check(routes.get(to) == page, "#%s a(z) %s oldalra visz (%s)" % (a, page, routes.get(to)))
         check(to in have or (to in runtime and re.search(r'id="%s"' % to, gfnow)), "#%s -> %s#%s létező elem" % (a, page, to))
-check(all(t in routes for t in alias.values()), "minden álnév célja ismert")
+loose = [t for t in alias.values() if not (t in routes or ("#" in t and t.split("#")[1] in set(ids_of(t.split("#")[0])) | set(DEEP.get(t.split("#")[0], {}))) or any(t in d for d in DEEP.values()) or t in runtime)]
+check(not loose, "minden álnév célja ismert %s" % loose)
 section_of = dict(re.findall(r'"([\w-]+\.html)": "([\w-]+)"', re.search(r"var SECTION_OF = \{(.*?)\};", read("assets/gfspa.js"), re.S).group(1)))
 for name, target in MODULES.items():
     page, anchor = target.split("#")

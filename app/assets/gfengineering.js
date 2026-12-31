@@ -143,7 +143,7 @@
         b.dataset.view = id;
         b.textContent = tr(hu, en);
         b.setAttribute("aria-pressed", String(id === shown));
-        b.onclick = () => { look(id); section.querySelector('button[data-view="' + id + '"]').focus({ preventScroll: true }); };
+        b.onclick = () => { look(id); const now = section.querySelector('button[data-view="' + id + '"]'); now.focus({ preventScroll: true }); if (one) reveal(now); };
         sw.append(b);
       }
       bar.append(sw);
@@ -236,6 +236,12 @@
       if (one) one.onView(id);
       if (outer) { const u = new URL(location.href); if (id === "elec") u.searchParams.set("nezet", "villamos"); else u.searchParams.delete("nezet"); history.replaceState(history.state, "", u); }
       render();
+    }
+    // egy erőmű rajzánál: ha a nézetgombok a képernyő közepén vagy lejjebb vannak, a menü alá gördülnek, hogy a választott rajz azonnal látsszon
+    function reveal(b) {
+      const y = b.getBoundingClientRect().top; if (y < innerHeight * .3) return;
+      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h")) || 64;
+      window.scrollBy({ top: y - bar - 12, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
     host.gfView = look;
     // újrarajzolás úgy, hogy a nézetgombon álló fókusz megmaradjon

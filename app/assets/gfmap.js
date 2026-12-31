@@ -367,6 +367,7 @@
       var s = pxScale() / Z.k, t = "scale(" + s.toFixed(4) + ")";
       var pf = Math.max(0.6, Math.min(1, (host.clientWidth || 800) / 800)), tp = "scale(" + (s * pf).toFixed(4) + ")";   // keskeny képernyőn kisebb jelek
       Object.keys(plantEls).forEach(function (id) { plantEls[id].inner.setAttribute("transform", tp); });
+      fixedEls = fixedEls.filter(function (g) { return g.isConnected !== false; });      // az újrarajzoláskor kidobott elemek ne gyűljenek
       fixedEls.forEach(function (g) { g.setAttribute("transform", t); });
       cityEls.forEach(function (o) {      // a városjel és a felirat képpontmérete állandó
         var k = pxScale() / Z.k, fs = 11.5 * Math.max(0.85, pf);

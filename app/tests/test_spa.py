@@ -17,11 +17,13 @@ FAIL = []
 KNOWN_FAIL = []
 SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]   # a korábbi egyoldalas felület fejezetei
 # oldal -> szakaszai, sorrendben
-PAGES = {"index.html": ["europa-most", "nap", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "halozat", "idojaras", "magyar-oldalak"], "magyar-foldgaz.html": ["gaz"], "gaz.html": ["gaz-terkep", "gaz-telek", "gaz-lng", "gaz-aram"],
-         "magyar-eromuvek.html": ["eromuvek"], "magyar-piac.html": ["magyar-piac", "magyar-nap", "magyar-evek"], "eromuvek.html": ["eromuterkep", "katalogus"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["ar-film", "akku", "europai-kerdesek"], "magyar-elemzesek.html": ["elemzesek"],
-         "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["lefedettseg", "adattar", "modszertan"]}
-NO_NAV = ("index.html", "orszagok.html", "magyar-foldgaz.html", "magyar-elemzesek.html")     # rövid oldalak, ugrósor nélkül
-NAV = {"magyar-eromuvek.html": ["eromuvek", "pvRun", "pvElec"], "eromuvek.html": ["eromuterkep", "villamos", "katalogus"]}
+PAGES = {"index.html": ["europa-most", "kerdesek", "nap", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "napi", "magyar-oldalak"], "magyar-rendszerallapot.html": ["reszletes", "tipusonkent"], "magyar-kiesesek.html": ["kiesesek"],
+         "magyar-halozat.html": ["halozat", "hatar-kiesesek", "hatarok", "fizikai"], "magyar-idojaras.html": ["idojaras", "idojaras-termeles"],
+         "magyar-aszaly.html": ["aszaly"], "magyar-evek.html": ["magyar-evek"], "frekvencia.html": ["frekvencia"], "kiegyenlites.html": ["kiegyenlites", "rendszeregyensuly"], "rampak.html": ["rampak"], "magyar-foldgaz.html": ["gaz"], "gaz.html": ["gaz-terkep", "gaz-telek", "gaz-lng", "gaz-aram"],
+         "magyar-eromuvek.html": ["eromuvek"], "magyar-piac.html": ["magyar-piac", "olcso-orak", "elore"], "eromuvek.html": ["eromuterkep", "katalogus"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "nem-szinkron"], "elemzesek.html": ["ar-film", "akku", "europai-kerdesek"], "magyar-elemzesek.html": ["elemzesek"],
+         "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["lefedettseg", "modszertan"], "adattar.html": ["adattar"]}
+# rövid oldalak, vagy ahol a második sor feladatai ugyanazok a szakaszok: nincs külön ugrósor (E55)
+NO_NAV = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-elemzesek.html", "rampak.html", "magyar-kiesesek.html", "piac.html", "gaz.html", "elemzesek.html", "adatok.html", "adattar.html")
 
 # Ismert, indokolt eltérések (kulcs: az ellenőrzés szövegének eleje). Új elemet csak tulajdonosi döntéssel vagy mérés alapján veszünk fel.
 # Jelenleg üres: a 10/J (2026-12-19, tulajdonosi döntés: rövidebb oldal, fő vizualizációk látszanak) a hat nyitott lenyílót összecsukta.
@@ -76,14 +78,9 @@ def go(pg, base, name):
 
 def scroll_all(pg):
     pg.evaluate("document.querySelectorAll('details.mod-fold').forEach(d=>d.open=true)")
-    # a fülek tartalma is a vizsgálat része: mindegyiket megnyitjuk, aztán egyszerre mutatjuk az összes panelt
-    pg.evaluate("document.querySelectorAll('.pg-tabs [role=tab]').forEach(b=>b.click())")
-    show = "document.querySelectorAll('.pg-tabs~[role=tabpanel],.mod-pane').forEach(p=>{p.hidden=false})"
-    pg.evaluate(show)
     H = pg.evaluate("document.body.scrollHeight"); y = 0
     while y < H:
         pg.evaluate("window.scrollTo({top:%d,behavior:'instant'})" % y); pg.wait_for_timeout(150); y += 900
-        pg.evaluate(show)       # a modulon belüli fülek (E12) paneljei a modul betöltésekor készülnek el
         H = pg.evaluate("document.body.scrollHeight")
     pg.wait_for_timeout(3000)
 
@@ -99,16 +96,21 @@ def main():
             ids = pg.evaluate("[...document.querySelectorAll('main > section[id]')].map(s=>s.id)")
             check(ids == secs, "%s: a szakaszok a megadott sorrendben %s" % (name, ids))
             nav = pg.evaluate("[...document.querySelectorAll('#pgNav a')].map(a=>a.getAttribute('href').slice(1))")
-            check(nav == NAV.get(name, [] if len(secs) == 1 or name in NO_NAV else secs), "%s: az ugrósor pontosan a szakaszokra mutat (az erőműves oldalakon a rajzokra is) %s" % (name, nav))
+            check((nav == []) == (name in NO_NAV) and len(nav) == len(set(nav)), "%s: minden hosszú oldalnak van ugrósora %s" % (name, nav))
             links = pg.evaluate("[...document.querySelectorAll('header nav.mainnav a')].map(a=>a.getAttribute('href'))")
-            check(set(PAGES) <= {h.split("#")[0].split("?")[0] for h in links} and links == (menu or links), "%s: a menü minden oldalra mutat, mindenhol ugyanabban a sorrendben" % name)
+            check(len(links) > 30 and links == (menu or links), "%s: a menü mindenhol ugyanaz, ugyanabban a sorrendben" % name)
             menu = links
+            foot = {h.split("#")[0].split("?")[0] for h in pg.evaluate("[...document.querySelectorAll('footer a')].map(a=>a.getAttribute('href')||'')")}
+            if name == "magyarorszag.html":
+                cards = {h.split("#")[0].split("?")[0] for h in pg.evaluate("[...document.querySelectorAll('#magyar-oldalak a')].map(a=>a.getAttribute('href'))")}
             check(pg.evaluate("document.querySelectorAll('.sec-head .num').length") == 0, "%s: nincs számozott fejezetjelölő" % name)
             # alapállapot: a részletek összecsukva (az oldalak hosszát a tests/test_oldalak_browser.py ellenőrzi)
             check(pg.evaluate("document.querySelectorAll('details.mod-fold[open]').length") == 0, "%s: minden részletes modul alapból összecsukva" % name)
-            folds += pg.evaluate("document.querySelectorAll('details.mod-fold:not([open]),[role=tabpanel][hidden]').length")
+            folds += pg.evaluate("document.querySelectorAll('main [role=tab],main [role=tabpanel]').length")
+        reach = {h.split("#")[0].split("?")[0] for h in menu}
+        check(set(PAGES) <= reach | foot | cards and set(PAGES) - reach <= {"adatok.html", "magyar-aszaly.html", "magyar-evek.html"}, "minden oldal elérhető: a menüből, a láblécből (Adatok) vagy a magyar oldalak kártyáiról (Aszály, Évek) %s" % sorted(set(PAGES) - reach))
         check(sorted(x for v in PAGES.values() for x in v if x in SECS) == sorted(SECS), "a korábbi tizenegy fejezet mindegyike pontosan egy oldalon van")
-        check(folds >= 8, "a részletes modulok alapból összecsukva vagy rejtett fülön (%d)" % folds)
+        check(folds == 0, "egyik oldalon sincs fül: ami nyitva látszott, nyitva van (E54; a tételes listát a test_nyitva_browser.py nézi)")
         go(pg, base, "magyarorszag.html")
 
         # --- Most: kulcsszámok, egy térkép, határáramlások, erőművek, figyelő sor
@@ -117,9 +119,9 @@ def main():
         check(pg.evaluate("document.querySelectorAll('header #nowNums > .nk-day').length") == 7 and pg.evaluate("document.querySelectorAll('header #nowNums > .nk-price').length") == 1, "Most: hét napi összesítő kártya és az aktuális ár a fejlécpanelben (10/K)")
         pg.locator("header #dtPano svg").first.wait_for(state="visible")
         check(pg.evaluate("document.querySelector('#dtPano').getAnimations({ subtree: true }).filter(a => a.playState === 'running').length") > 0, "Most: az animált panoráma a fejlécben van, és mozog (a tulajdonos kérése, E32)")
-        pg.locator("#nowTDay").click()
-        check(pg.locator("#nowMotion").is_visible(), "Most: az „Egy nap mozgásban” fülön a jelenet látszik")
-        pg.locator("#nowTMap").click()
+        pg.locator("#nowMotion canvas").wait_for(); pg.locator("#nowMotion").scroll_into_view_if_needed(); pg.wait_for_timeout(500)
+        shot = "document.querySelector('#nowMotion canvas').toDataURL()"; before = pg.evaluate(shot); pg.wait_for_timeout(800)
+        check(before != pg.evaluate(shot), "Most: az „Egy nap mozgásban” jelenete kattintás nélkül látszik és magától mozog")
         check(pg.evaluate("document.querySelectorAll('#nowMap svg.gm-svg').length") == 1, "Most: egyetlen térkép")
         check(pg.evaluate("document.querySelectorAll('#nowMap .gm-flow').length") >= 5, "Most: a határáramlások nyilai rajzolva (%d)" % pg.evaluate("document.querySelectorAll('#nowMap .gm-flow').length"))
         nP = pg.evaluate("document.querySelectorAll('#nowMap .gm-p').length")
@@ -134,15 +136,15 @@ def main():
             return !resources.some(url => unused.test(url)) && !window.GFBlock;
         }"""), "az elhagyott rajzmotor és stílusa nem töltődik be")
 
-        pg.locator("#tNetOut").click()
+        animNow = pg.evaluate("(()=>{const s=new Set();document.querySelectorAll('#nowMap *').forEach(e=>{const a=getComputedStyle(e).animationName;if(a&&a!=='none')s.add(a)});return [...s]})()")
+        check(set(animNow) <= {"gm-dash", "gmOutPulse"}, "a Most térképén csak a határáramlás-nyilak és a kiesésjelölők (gmOutPulse, gfv3.css) mozognak (%s)" % animNow)
+        go(pg, base, "magyar-halozat.html"); pg.locator("#net").scroll_into_view_if_needed()
         pg.locator("#netMap svg.gm-svg").first.wait_for(timeout=15000)
         check(pg.evaluate("[...document.querySelectorAll('#halozat svg.gm-svg')].filter(s => s.parentElement.id === 'netMap').length") == 1, "Hálózat: a kiesések és JAO-elemek megőrzött közös térképe")
         pg.locator("#netCtl [data-ly='cnec']").click()
         check(pg.locator("#netCtl [data-ly='cnec']").get_attribute("aria-pressed") == "false" and pg.locator("#netMap .gm-l-cnec").evaluate("el => el.style.display") == "none", "a JAO-réteg kikapcsolható")
         pg.locator("#netCtl [data-ly='cnec']").click()
         check(pg.locator("#netCtl [data-ly='cnec']").get_attribute("aria-pressed") == "true", "a JAO-réteg újra bekapcsolható")
-        animNow = pg.evaluate("(()=>{const s=new Set();document.querySelectorAll('#nowMap *').forEach(e=>{const a=getComputedStyle(e).animationName;if(a&&a!=='none')s.add(a)});return [...s]})()")
-        check(set(animNow) <= {"gm-dash", "gmOutPulse"}, "a Most térképén csak a határáramlás-nyilak és a kiesésjelölők (gmOutPulse, gfv3.css) mozognak (%s)" % animNow)
 
         # --- Erőművek: egyetlen térkép, típusok, lista; kijelölés; egyféle animáció
         go(pg, base, "magyar-eromuvek.html")
@@ -151,9 +153,8 @@ def main():
         check(pg.evaluate("document.querySelectorAll('#pvHost .gm-p').length") == nP, "Erőművek: ugyanannyi erőmű, mint a Most térképén (%d)" % nP)
         check(pg.evaluate("[...document.querySelectorAll('#eromuvek svg.gm-svg')].map(s => s.parentElement.id).join()") == "pvMap", "Erőművek: egyetlen erőműtérkép (#pvMap)")
         pg.evaluate("document.querySelector('#pvScene .pl-svg').scrollIntoView({block:'center',behavior:'instant'})"); pg.wait_for_timeout(700)   # képernyőn kívül a rajz szünetel
-        check(pg.evaluate("document.querySelector('#tHuRun').getAttribute('aria-selected') === 'true' && document.querySelector('#pvScene .pl-svg').getBoundingClientRect().height > 200 && document.querySelector('#pvRun').getAnimations({subtree:true}).filter(a => a.playState === 'running').length >= 5"), "Erőművek: a működő erőmű rajza kattintás nélkül látszik és mozog")
-        pg.click("#tHuMap"); pg.wait_for_timeout(300)
-        check(pg.evaluate("document.querySelector('#pvMap svg').getBoundingClientRect().width") > 400, "Erőművek: a térkép a fülre váltva teljes méretű")
+        check(pg.evaluate("document.querySelector('#pvScene .pl-svg').getBoundingClientRect().height > 200 && document.querySelector('#pvRun').getAnimations({subtree:true}).filter(a => a.playState === 'running').length >= 5"), "Erőművek: a működő erőmű rajza kattintás nélkül látszik és mozog")
+        check(pg.evaluate("document.querySelector('#pvMap svg').getBoundingClientRect().width") > 400, "Erőművek: a térkép a rajzok alatt, kattintás nélkül látszik")
         pg.click("#pvHost .pv-li"); pg.wait_for_timeout(500)
         check(pg.evaluate("!!document.querySelector('#pvSide .pv-d h3') && document.querySelectorAll('#pvSide .pv-u').length") >= 1 or pg.evaluate("!!document.querySelector('#pvSide .pv-d h3')"), "Erőművek: kijelöléskor megjelenik az erőmű adatlapja")
         pg.click("#pvHost .pv-back"); pg.wait_for_timeout(300)
@@ -164,7 +165,6 @@ def main():
         import re as _re
         SCENE_ANIMS = {"exflow", "exspin", "expulse", "exbob", "gmOutPulse"}   # a gmOutPulse a térképen a kiesésjelölő; a vonalas gm-dash nem megengedett
         ALL_SCENES = ("paks", "kelenfold", "tiszalok", "matra", "liter", "ujpest", "tura_geo", "solar_r13557456", "level_szel", "alteo_tarolo", "szarvas_biogaz", "ajka")
-        pg.click("#tHuRun"); pg.wait_for_timeout(300)                  # a működő séma külön fülön van
         for pid in ALL_SCENES:
             pg.evaluate("GFPlants3.requestSelect('%s')" % pid); pg.wait_for_timeout(1100)
             n_svg = pg.evaluate("document.querySelectorAll('#pvScene:not([hidden]) .pl-svg').length")
@@ -204,20 +204,18 @@ def main():
         check(pg.evaluate("(()=>{const r=document.querySelector('#pvElec').getBoundingClientRect();return r.top>=-4&&r.top<innerHeight/2})()"), "a Villamos rajz hivatkozás a rajzhoz visz")
         anim = pg.evaluate("(()=>{const s=new Set();document.querySelectorAll('#pvHost *, #pvRun *, #pvElec *').forEach(e=>{const a=getComputedStyle(e).animationName;if(a&&a!=='none')s.add(a)});return [...s]})()")
         check(set(anim) <= SCENE_ANIMS and "gm-dash" not in anim, "az erőműnézetben egyféle (séma-) animáció van, nincs külön vonalas animáció (%s)" % anim)
-        pg.click("#tHuMap"); pg.click("#pvHost .pv-back"); pg.click("#tHuRun"); pg.wait_for_timeout(300)
+        pg.click("#pvHost .pv-back"); pg.wait_for_timeout(300)
         check(pg.evaluate("!document.querySelector('#pvScene').hidden && document.querySelectorAll('#pvScene .pl-svg').length === 1 && /Paks/i.test(document.querySelector('#pvScene').textContent)"), "a lista nézetben is látszik egy működő séma (alapból a paksi)")
-        check(pg.evaluate("document.querySelectorAll('#eromuvek .tc-row, #eromuvek .plpanel').length") == 0, "a régi, második erőművi nézet nem látszik")
+        check(pg.evaluate("[...document.querySelectorAll('#eromuvek .plpanel, #eromuvek #cMap')].filter(e=>e.getClientRects().length).length") == 0, "a régi, második erőművi nézet nem látszik")
 
         # --- Piac: zónaárak térképen és rangsorban
         go(pg, base, "magyar-piac.html")
-        check(pg.locator("#magyar-piac [role=tab]").count() == 4 and pg.locator("#hatarok").is_visible() and pg.locator('#hatarok .mod[data-src="hatarok.html"]').count() == 1, "Magyar piac: négy fül, a határáramlások az első")
-        pg.click("#tPrMap"); pg.wait_for_selector("#prHuHost .gm-svg"); check(pg.locator('#prHuHost [data-t="delta"]').count() == 1 and pg.inner_text("#prHuHost #pmSel h3") == "Magyarország", "Magyar piac: az ártérkép a magyar árral nyílik, és a magyar ártól való eltérést is mutatja")
-        pg.evaluate("document.getElementById('magyar-evek').scrollIntoView({behavior:'instant'})"); pg.wait_for_selector("#mixChart svg", timeout=20000)
-        check(pg.evaluate("[...document.querySelectorAll('#modEvek .card')].filter(e=>e.offsetParent&&!e.closest('[hidden]')).map(e=>e.id).join()") == "cKey,cWin,cMix,cSolar", "Magyar piac: a több éves részben csak a kiválasztott fül kártyái látszanak")
-        pg.evaluate("document.getElementById('magyar-nap').scrollIntoView({behavior:'instant'})"); pg.wait_for_selector("#dayHost #nowMotion canvas", timeout=10000); pg.wait_for_timeout(500)
-        shot = "document.querySelector('#nowMotion canvas').toDataURL()"; before = pg.evaluate(shot); pg.wait_for_timeout(800)
-        check(before != pg.evaluate(shot), "Magyar piac: az Egy nap mozgásban ábra fül nélkül látszik és magától mozog")
-        check(pg.evaluate("!document.querySelector('#nowPriceClock').hidden && document.querySelector('#nowPriceClock').offsetHeight") > 200, "Magyar piac: az olcsó órák ábrája fül nélkül látszik")
+        pg.wait_for_selector("#prHuHost .gm-svg"); check(pg.locator('#prHuHost [data-t="delta"]').count() == 1 and pg.inner_text("#prHuHost #pmSel h3") == "Magyarország", "Magyar piac: az ártérkép a magyar árral nyílik, és a magyar ártól való eltérést is mutatja")
+        pg.evaluate("document.getElementById('olcso-orak').scrollIntoView({behavior:'instant'})"); pg.wait_for_selector("#nowPriceClock:not([hidden])", timeout=10000); pg.wait_for_timeout(500)
+        check(pg.evaluate("document.querySelector('#nowPriceClock').offsetHeight") > 200, "Magyar piac: az olcsó órák ábrája kattintás nélkül látszik")
+        go(pg, base, "magyar-halozat.html"); check(pg.locator("#hatarok").is_visible() and pg.locator('#hatarok .mod[data-src="hatarok.html"]').count() == 1, "Magyar hálózat: a határáramlások látszanak")
+        go(pg, base, "magyar-evek.html"); pg.wait_for_selector("#mixChart svg", timeout=20000)
+        check(pg.evaluate("[...document.querySelectorAll('#modEvek .card')].filter(e=>e.offsetParent&&!e.closest('[hidden]')).map(e=>e.id).join()") == "cKey,cWin,cMix,cSolar,cLoad,cDuck,cZone,cImp,cYear", "Magyar évek: mind a kilenc kártya egyszerre látszik, a megadott sorrendben")
         go(pg, base, "piac.html")
         pg.evaluate("document.getElementById('piac').scrollIntoView()"); pg.wait_for_timeout(1000)
         check(pg.locator('#prHost [data-t="delta"], #prHost #pmOnly, #prHost .mk-hu, #prHost [data-z="reset"]').count() == 0 and "Magyarország" not in pg.inner_text("#prHost #pmSel") and "magyar ár" not in pg.inner_text("#piac").lower(), "Piac: az ártérképen nincs magyar viszonyítás")
@@ -229,16 +227,15 @@ def main():
         check(mw >= 1000, "Piac: az árkép teljes szélességű (%d px)" % mw)
         check(pg.evaluate("document.querySelectorAll('#piac .gh, #piac [data-hero=piac]').length") == 0, "Piac: nincs „Ár és áramlás a határokon” hero-blokk")
         check("13:00" in pg.evaluate("document.querySelector('#pmWhen').textContent") and "nov. 23" in pg.evaluate("document.querySelector('#pmWhen').textContent").lower(), "Piac: alapból a jelenlegi óra áll beállítva (a demó „most” = nov. 23. 13:20 → 13:00-s óra)")
-        pg.locator('#pgNav a[href="#europa"]').click()
+        pg.locator('#tpNav a[href*="#europa"]').click()
         pg.wait_for_url("**#europa")
         pg.locator("#europa #cFmap").wait_for(state="visible")
         ew = pg.locator("#europa #cFmap").bounding_box()["width"]
         check(ew >= 600 and pg.locator("#piac #prHost").is_visible(), "Európa: az önálló fejezet térképe nyitva, a piac egyidejűleg elérhető (%d px)" % ew)
-        check(pg.evaluate("[...document.querySelectorAll('#piacEu .card')].filter(e=>e.offsetParent&&!e.closest('[hidden]')).map(e=>e.id).join()") == "cFmap" and "Magyarország" not in pg.inner_text("#fmLegend") and "Kattints egy országra" in pg.inner_text("#fmNote"), "Európa: az áramlási térkép kiemelt ország nélkül nyílik")
-        for tab, card in (("tEuPrice", "cEu"), ("tEuMap", "cMap"), ("tEuCmp", "cZone")):
-            pg.click("#" + tab); pg.wait_for_selector("#europa #" + card, state="visible"); pg.wait_for_timeout(400); text = pg.inner_text("#piacEu"); left = [x for x in ("Magyar ár", "magyar ár", "HU-hoz", "magyar zón") if x in text]
-            check(left == [] and "NaN" not in text and "undefined" not in text, "Európa: a(z) %s fülön nincs magyar viszonyítás %s" % (tab, left))
-        pg.click("#tEuFlow"); pg.locator("#europa #cFmap").wait_for(state="visible")
+        check(pg.evaluate("[...document.querySelectorAll('#piacEu .card')].filter(e=>e.offsetParent&&!e.closest('[hidden]')).map(e=>e.id).join()") == "cFmap,cEu,cMap,cWin,cZone" and "Magyarország" not in pg.inner_text("#fmLegend") and "Kattints egy országra" in pg.inner_text("#fmNote"), "Európa: az áramlási térkép kiemelt ország nélkül nyílik")
+        text = pg.inner_text("#piacEu"); left = [x for x in ("Magyar ár", "magyar ár", "HU-hoz", "magyar zón") if x in text]
+        check(left == [] and "NaN" not in text and "undefined" not in text, "Európa: az árakban, a térképen és az összevetésben nincs magyar viszonyítás %s" % left)
+        pg.locator("#europa #cFmap").wait_for(state="visible")
         nfl = pg.evaluate("document.querySelectorAll('#europa #fmChart .fmchev').length")
         check(nfl >= 10, "Európa: az áramlási térkép nyilain végigfutó nyílhegyek mutatják az irányt (%d nyílhegy)" % nfl)
         nl0 = pg.evaluate("document.querySelectorAll('#europa #fmChart text.fmlab').length")
@@ -260,15 +257,14 @@ def main():
         check(pg.evaluate("document.querySelectorAll('#europa #fmChart text.fmlab').length") == 0 and pg.locator("#europa #fm-vals").get_attribute("aria-pressed") == "false", "Európa: az Értékek kapcsolóval a címkék elrejthetők")
         pg.locator("#europa #fm-vals").click()
         check(pg.evaluate("document.querySelectorAll('#europa #fmChart text.fmlab').length") == nl0, "Európa: az értékcímkék visszakapcsolhatók")
-        pg.wait_for_selector('#pgNav a[href="#europa"][aria-current="location"]')
-        check(pg.locator('#pgNav a[href="#europa"]').get_attribute("aria-current") == "location", "Európa: saját aktív pont az ugrósorban")
+        pg.wait_for_selector('#tpNav a[href*="#europa"][aria-current="true"]')
+        check(pg.locator('#tpNav .ta[aria-current]').inner_text() == "Határáramlások", "Európa: saját aktív pont a második sorban")
         go(pg, base, "stabilitas.html")
-        pg.locator('#pgNav a[href="#forgotomeg"]').click()
-        pg.wait_for_url("**#forgotomeg")
-        pg.locator("#forgotomeg #tInNow").click()
         pg.locator("#forgotomeg #chE svg").first.wait_for()
-        pg.wait_for_selector('#pgNav a[href="#forgotomeg"][aria-current="location"]')
-        check(pg.locator('#pgNav a[href="#forgotomeg"]').get_attribute("aria-current") == "location", "Forgó tömeg: saját aktív pont az ugrósorban és betöltött idősor")
+        pg.locator('#pgNav a[href="#cE"]').click()
+        pg.wait_for_url("**#cE")
+        pg.wait_for_selector('#pgNav a[href="#cE"][aria-current="location"]')
+        check(pg.locator('#pgNav a[href="#cE"]').get_attribute("aria-current") == "location", "Forgó tömeg: az idősornak saját aktív pontja van az ugrósorban")
 
         # --- a részletes modulok nyitáskor betöltődnek; minden oldal minden lenyílóval együtt is hibátlan
         import re
@@ -277,22 +273,24 @@ def main():
             go(pg, base, name); scroll_all(pg)
             svgs += pg.evaluate("document.querySelectorAll('svg').length")
             check(pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, "%s: nincs vízszintes túlcsordulás nyitott lenyílókkal (asztali)" % name)
+            order = pg.evaluate("[...document.querySelectorAll('#pgNav a')].map(a=>{const e=document.getElementById(a.hash.slice(1));return e&&e.getClientRects().length?Math.round(e.getBoundingClientRect().top+scrollY):null})")
+            check(None not in order and order == sorted(order), "%s: az ugrósor minden pontja látszik, és az oldal sorrendjében áll %s" % (name, order))
             # a szövegekben az energia nem „áram”
             txt = pg.evaluate("document.querySelector('main').innerText")
             bad_words = re.findall(r"villamos áram|áramtermelés|áramfogyasztás|áramrendszer|áramot termel", txt, re.I)
             check(not bad_words, "%s: a látható szövegben nincs „áram” az energia helyén %s" % (name, bad_words[:3]))
             check("NaN" not in txt and "undefined" not in txt, "%s: nincs NaN vagy undefined a látható szövegben" % name)
             if name == "magyarorszag.html":
-                check(pg.evaluate("document.querySelectorAll('#most svg.rk-svg, #halozat svg.rk-svg').length") >= 1, "a rendszerkép-ábra a Hálózat fejezetben látszik")
+                check(pg.evaluate("document.querySelectorAll('#most svg.rk-svg, #napi svg.rk-svg').length") >= 1, "a rendszerkép-ábra a Magyarország oldalon látszik")
             elif name == "tudasbazis.html":
                 check(pg.evaluate("document.querySelectorAll('#magyarazo #x_balance').length") == 1, "Tudásbázis: a rendszeregyensúly és a frekvencia magyarázata betöltődik")
-                check(pg.evaluate("[...document.querySelectorAll('#magyarazo [id^=x_]')].filter(e => e.offsetParent !== null).map(e => e.id).join()") == "x_balance", "Tudásbázis: csak az egyensúly-ábra látszik (az erőműtípusok magyarázata az Erőművek oldalon van)")
+                check(pg.evaluate("[...document.querySelectorAll('#magyarazo [id^=x_]')].filter(e => e.offsetParent !== null).map(e => e.id).join()") == "x_balance,x_nuclear,x_gas,x_hydro,x_wind,x_solar", "Tudásbázis: az egyensúly után az öt erőműtípus rövid magyarázata is látszik")
             elif name == "magyar-eromuvek.html":
-                check(pg.evaluate("document.querySelectorAll('#eromuvek #cTech').length") == 1, "Erőművek: a technológiai diagramok a lenyitható részben vannak")
+                check(pg.evaluate("document.querySelectorAll('#eromuvek #cTech').length") == 1, "Erőművek: a technológiai diagramok az oldalon vannak")
             elif name == "orszagok.html":
                 check(pg.evaluate("document.querySelectorAll('#orszagtabla #cTable tbody tr').length") >= 6, "Országok: az összehasonlító táblázat betöltődik")
-            elif name == "stabilitas.html":
-                check(pg.evaluate("document.querySelectorAll('#kiegyenlites .mod svg').length") >= 1, "Stabilitás: a Stresszradar betöltődik")
+            elif name == "kiegyenlites.html":
+                check(pg.evaluate("document.querySelectorAll('#kiegyenlites .mod svg').length") >= 1, "Kiegyenlítő energia: a Stresszradar betöltődik")
         check(svgs > 100, "az ábrák kirajzolódtak (%d svg)" % svgs)
         go(pg, base, "magyarorszag.html")
         # azonos energiahordozó = azonos szín (a térkép és a diagramok ugyanazt a tokent használják)
@@ -301,22 +299,28 @@ def main():
         k = pg.evaluate("(()=>{const m=window.GFMap.KIND_VAR;return Object.keys(m).filter(x=>x!=='storage').every(x=>m[x]==='--s-'+x)})()")
         check(k, "a térkép típusszínei ugyanazok a --s-* tokenek, mint a diagramoké")
         # --- ugrósor és régi horgonyok
-        go(pg, base, "adatok.html"); pg.click("#pgNav a[href='#modszertan']"); pg.click("#pgNav a[href='#adattar']"); pg.wait_for_timeout(2200)
-        check(pg.evaluate("location.hash") == "#adattar" and pg.evaluate("document.getElementById('adattar').getBoundingClientRect().top") < 260, "az ugrósor az Adattárhoz görget")
+        go(pg, base, "adatok.html"); pg.click("#tpNav a[href*='#rolunk']"); pg.click("#tpNav a[href*='#modszertan']"); pg.wait_for_timeout(2200)
+        check(pg.evaluate("location.hash") == "#modszertan" and pg.evaluate("document.getElementById('modszertan').getBoundingClientRect().top") < 260, "a második sor a Módszertanhoz görget")
         pg.close()
         pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.goto(base + "/magyarorszag.html?demo=1"); pg.wait_for_timeout(2200)
-        for sec in ("halozat", "idojaras", "most"):
+        jump = pg.locator(".pg-top .pg-nav a")
+        check(jump.first.get_attribute("href").startswith("magyar-rendszerallapot.html") and pg.evaluate("document.querySelector('.pg-top').getBoundingClientRect().bottom") < 260, "a magyar összefoglaló tetején látható hivatkozás visz a részletes rendszerállapothoz")
+        for sec in jump.evaluate_all("l => l.map(a => a.getAttribute('href')).filter(h => h[0] === '#').map(h => h.slice(1))"):
+            pg.evaluate("window.scrollTo({top:0,behavior:'instant'})"); pg.click(".pg-top a[href='#%s']" % sec); settle(pg)
+            check(pg.evaluate("s => { const r = document.getElementById(s).getBoundingClientRect(); return r.top > -4 && r.top < 260 && r.height > 100; }", sec), "az oldal tetején lévő ugrás a helyére visz: #%s" % sec)
+        go(pg, base, "magyar-rendszerallapot.html"); settle(pg)
+        for sec in ("tipusonkent", "nowDailyTitle", "reszletes"):
             pg.evaluate("window.scrollTo({top:0,behavior:'instant'})"); pg.click("#pgNav a[href='#%s']" % sec); settle(pg)
             cur = pg.evaluate("(document.querySelector('#pgNav a[aria-current]')||{getAttribute:()=>null}).getAttribute('href')")
             check(cur == "#" + sec, "az ugrósor a látott szakaszt jelöli: #%s (jelölt: %s)" % (sec, cur))
         pg.close()
-        for old, page_, new in (("rendszerallapot", "magyarorszag.html", "most"), ("terkepek", "piac.html", "piac"), ("magyarazo", "tudasbazis.html", "magyarazo"), ("historikus", "adatok.html", "adattar")):
+        for old, page_, new in (("rendszerallapot", "magyarorszag.html", "most"), ("terkepek", "piac.html", "piac"), ("magyarazo", "tudasbazis.html", "magyarazo"), ("historikus", "adattar.html", "adattar")):
             pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.goto(base + "/index.html?demo=1#" + old); pg.wait_for_timeout(1500); settle(pg)
             check("/" + page_ in pg.url, "a régi #%s horgony a(z) %s oldalra visz (%s)" % (old, page_, pg.url.split("/")[-1]))
             check(-400 < pg.evaluate("document.getElementById('%s').getBoundingClientRect().top" % new) < 260, "a régi #%s horgony a #%s szakaszra ugrik" % (old, new))
             pg.close()
         pg = b.new_page(); pg.goto(base + "/historikus.html?demo=1"); pg.wait_for_timeout(1500)
-        check("adatok.html" in pg.url and "#adattar" in pg.url, "a régi modul-oldal a tartalmát adó főoldalra irányít (%s)" % pg.url.split("/")[-1])
+        check("adattar.html" in pg.url and "#adattar" in pg.url, "a régi modul-oldal a tartalmát adó főoldalra irányít (%s)" % pg.url.split("/")[-1])
         pg.close()
         # --- mobil: összecsukható menü, nincs túlcsordulás, a térkép nem lóg ki
         pg = page(b, base, 390, errs, bad)

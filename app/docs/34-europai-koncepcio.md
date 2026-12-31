@@ -51,12 +51,17 @@ Ha a repó egy régebbi leírása ezeknek ellentmond, ez a fejezet az érvényes
 |---|---|
 | Főoldal hossza (1440×900, zárt lenyílókkal) | legfeljebb 4 képernyő |
 | Ország- és technológiaoldal | legfeljebb 6 képernyő |
-| Magyarország oldal | legfeljebb 8 képernyő |
+| Magyarország oldal | ~~legfeljebb 8 képernyő~~ – lásd a módosítást a táblázat alatt |
 | Mobil (390×844) | legfeljebb az asztali képernyőszám kétszerese |
 | Elrendezés-ugrás (CLS) | 0,1 alatt (most 0,68) |
 | Legnagyobb tartalmi elem (LCP), a mostani lassított mobilos mérésben | 4 s alatt (most kb. 9 s) |
 | Legkisebb felirat az ábrákon 390 px-en | 11 px |
 | Vízszintes túlcsordulás 320 px-en | nincs |
+
+**Módosítás (tulajdonosi döntés, 2026-12-31):** ami a régi oldalon nyitva látszott, az az új oldalon is kattintás nélkül látszik. A tartalom nem kerülhet fül vagy zárt
+lenyíló mögé azért, hogy az oldal rövidebb legyen. Ahol egy oldal ettől túl hosszú lenne, a téma saját oldalt kap a menüben. Néhány oldal így is hosszabb lehet a fenti
+határnál; a főoldal 4, az ország- és technológiaoldal 6 képernyős határa marad. A többi oldal mért hossza a `tests/test_oldalak_browser.py` `LIMIT` listájában áll, hogy
+észrevétlenül ne nőjön tovább.
 
 A hosszt és a túlcsordulást automatikus teszt ellenőrizze. Ha egy új elem túllépi a határt, valami más megy lenyílóba vagy külön oldalra. A határt nem emeljük.
 
@@ -105,6 +110,8 @@ A főmenü hét elem, a két behúzott sor almenü. A régi horgonyok (`#europa`
 **Tulajdonosi módosítás (2026-12-30, E44-től):** a Magyarország saját főmenüpont, alatta minden magyar téma: erőművek, piac és határok, stabilitás, földgáz. A Piac és hálózat menüpont csak Európáról szól. A földgáz külön főmenüpontot kap európai tartalommal, a főoldalra pedig az európai földgáz és időjárás lényege kerül. Az Erőművek oldalon minden európai erőműnél négy nézet választható: sémarajz, végigvezetett sémarajz, 3D animáció, villamos rajz. Ahol a 3. fejezet menürendje ettől eltér, ez az érvényes.
 
 **Tulajdonosi módosítás (2026-12-31, E53-tól):** a főmenü hét téma: Rendszerkép, Erőművek, Piac és hálózat, Rendszerstabilitás, Földgáz, Elemzések, Tudásbázis. A Magyarország nem külön főmenüpont: minden témában megvan a magyar rész, és a „Magyarország minden oldala” lista egy helyen is összefogja őket. Az adatforrások, a módszertan és a lefedettség a menü alsó sorában és a láblécben van. A részletes terv: `docs/EUROPHASE_NAVIGACIOS_AUDIT.md`.
+
+**Tulajdonosi módosítás (2026-12-31, E55):** a menüben a téma neve hivatkozás, külön nyíl nyitja a rövid panelt; a rámutatás nem nyit semmit. Legfeljebb két állandó sor lehet: a témáké és az aktuális feladatoké. Egyetlen területválasztó van. Az Adattár közvetlenül a fejlécből nyílik. Az országlista és az adathiány jelzése az Országok oldalon van. A főoldalon a térkép alatt három saját előnézet áll (Adattár, Frekvencia, Kiesési szimuláció), ezért a hosszkorlátja 4 helyett 4,5 képernyő.
 
 **Mobilon:** cím → térkép teljes szélességben → rétegváltó → fő számok két oszlopban → a többi egymás alatt.
 
