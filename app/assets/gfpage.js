@@ -189,6 +189,9 @@
   run("emMap", function () { root.GFEromuvek.mount(document); });
   run("polc-ter", function () { root.GFKatalogus.mount(document); });
   run("eaHost", function (box) { root.GFEuAn.mount(box); });
+  run("tlPumped", function (box) { root.GFEuAn.mount(box); });
+  run("tlBattery", function (box) { root.GFTarolas.mountBattery(box); });
+  run("tzHost", function (box) { root.GFTarolas.mountReservoir(box); });
   run("tcPic", function () { root.GFTechPage.mount(document); });
   run("gzHost", function (box) { root.GFGas3.mount(box); });
   // közös hálózati térkép: a kiesések és a korlátozó elemek ugyanazon a térképen

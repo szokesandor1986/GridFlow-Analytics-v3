@@ -366,6 +366,7 @@ def tech_page(browser, base):
             p.wait_for_function("document.querySelectorAll('#tcTop li').length > 0"); one, few = x in ("caes", "tidal"), {"reactors": 7, "wte": 7, "geo": 2, "agr": 4}.get(x); ok(p.locator("#tcTop li").count() == (1 if one else few or 10) and ("MW" if one or x in ("wte", "geo") else "TWh" if x == "chp" else "GW") in p.locator("#tcCount").inner_text(), x + (": az egyetlen ilyen erőmű" if one else ": mind a %d ilyen erőmű" % few if few else ": a tíz legnagyobb"))
             if x == "offshore":   # az állapot szó szerint a listáé: ami még épül vagy indul, arra nem írjuk, hogy „nem üzemel”
                 rows = p.locator("#tcTop").inner_text(); ok("üzembe helyezés alatt" in rows and "nem üzemel" not in rows, "tengeri szél: az induló szélpark állapota pontos")
+        ok(p.locator("#tcStore").is_visible() == (x in ("phs", "battery", "flow", "caes", "laes", "fly", "heat", "h2")), x + ": az Energiatárolás oldalra csak a tárolók oldala mutat")
         ok(p.locator("#napkoveto").is_visible() == (x == "solar"), x + ": a napkövető rész csak a naperőműnél látszik")
         if x == "solar":   # napkövető, kétoldalas napelem: második vezetett animáció ugyanazon az oldalon, évszakváltóval
             tk = p.locator("#tkHost"); ok(tk.locator(".tr-dot").count() == 7 and tk.locator(".tr-seg button").all_inner_texts() == ["Június", "December"], "napkövető: hét lépés, két évszak")
@@ -394,14 +395,13 @@ def tech_page(browser, base):
         if x in ("battery", "caes", "csp", "chp", "ocgt", "tidal", "geo", "h2", "laes", "fly", "heat", "flow", "smr", "ccs", "dual"):
             ok("nincs adat" in p.locator("#tcNow").inner_text() and p.locator(".tc-bars").count() == 0, x + ": a hiányzó adat ki van írva, nem nulla")
         elif x == "phs":
-            p.wait_for_selector("#tcNow .tz-two li"); ok(p.locator("#tcNow .tz-two li").count() == 12 and p.locator("#tcWhen .gq-measured").count() == 1 and "Nagy-Britannia" in p.locator("#tcNow").inner_text(), x + ": országonként a termelés és a szivattyúzás külön")
+            p.wait_for_selector("#tcNow .tz-two li"); links = p.eval_on_selector_all("#tcStore a", "a => a.map(x => new URL(x.href).pathname.split('/').pop() + new URL(x.href).hash)"); ok(links == ["tarolas.html#tarozo", "tarolas.html#kerdes-tarozo"], x + ": az élő adatokhoz az Energiatárolás oldal vezet %s" % links); ok(p.locator("#tcNow .tz-two li").count() == 12 and p.locator("#tcWhen .gq-measured").count() == 1 and "Nagy-Britannia" in p.locator("#tcNow").inner_text(), x + ": országonként a termelés és a szivattyúzás külön")
         elif x == "hvdc":   # vonalas térkép és a mért átvitel; a hiányzó határ nem nulla
             p.wait_for_selector("#tcNow .tc-hv li"); ok(p.locator("#h-termeles").inner_text() == "Mennyit visz most?" and p.locator("#tcNow .tc-hv li").count() >= 10 and p.locator("#tcWhen .gq-measured").count() == 1 and "ENTSO-E" in p.locator("#tcNow").inner_text(), x + ": határonkénti átvitel, mértként jelölve")
             ok("35 összeköttetés" in p.locator("#tcCount").inner_text() and p.evaluate("GFHvdc.items(GFEuropa.project).every(o => o.ends.length === 2)") and "nyomvonal" in p.locator("#tcSee").inner_text(), x + ": az összeköttetések vonalként, a jelölés magyarázatával")
             p.locator('#tcTop [data-id="nordlink"]').click(); ok("525 kV" in p.locator("#tcSel").inner_text() and p.locator('#tcTop [aria-pressed="true"]').get_attribute("data-id") == "nordlink", x + ": a kiválasztott összeköttetés adatai olvashatók")
         elif x not in ("sub", "h2", "laes", "fly", "heat", "flow", "smr", "ccs", "dual", "syn", "inv", "pst"):
             ok(p.locator(".tc-bars li").count() == 10 and p.locator("#tcWhen .gq-measured").count() == 1 and "ENTSO-E" in p.locator("#tcNow").inner_text(), x + ": országonkénti termelés, mértként jelölve")
-    ok(p.locator("#tarozo").is_hidden(), "a lélegző tározó csak a szivattyús tározó oldalán látszik")
     ok(len(titles) == len(TECHS) == 33, "minden technológiának saját címe van")
     p.go_back(); p.wait_for_function("document.querySelector('#tcNav [aria-pressed=true]').dataset.tech === '%s'" % TECHS[-2]); ok("t=" + TECHS[-2] in p.url, "a Vissza gomb az előző technológiára visz")
     p.locator('#tcNav [data-tech="hvdc"]').click(); p.wait_for_selector('#tcTop [data-id="nordlink"]')   # innen egy térképes, mozgó rajzú oldal kell, bármelyik is volt az utolsó előtti

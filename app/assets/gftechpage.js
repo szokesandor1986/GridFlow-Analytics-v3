@@ -8,7 +8,10 @@
     const T = root.GFTech, EU = root.GFEuropa, P = root.GFEromuvek, $ = (id) => doc.getElementById(id), esc = root.GF.esc, demo = new URLSearchParams(root.location.search).has("demo");
     const en = () => !!(root.GFI18n && root.GFI18n.language === "en"), t = (hu, e) => (en() ? e : hu), two = (a) => (Array.isArray(a) ? a[en() ? 1 : 0] : a), N = (v, d) => EU.nf(v, d, en());
     const carry = (h) => root.GF.carry(h, root.location.search), wanted = () => { const x = new URLSearchParams(root.location.search).get("t"); return T.byId(x) ? x : "nuclear"; };
-    let x = T.byId(wanted()), L = null, failed = false, m = null, late = null, map = null, run = true, seen = false, sto = null, breath = null, shown = false, hv = null, chp = null, nat = null, trk = null, landed = false; const trkState = {};
+    // a lélegző tározó az Energiatárolás oldalra költözött (E63): a kiválasztott országgal elmentett régi cím odavisz
+    const old = new URLSearchParams(root.location.search).get("tarozo");
+    if (old) { root.location.replace(carry("tarolas.html?tarozo=" + encodeURIComponent(old) + "#tarozo")); return; }
+    let x = T.byId(wanted()), L = null, failed = false, m = null, late = null, map = null, run = true, seen = false, sto = null, hv = null, chp = null, nat = null, trk = null, landed = false; const trkState = {};
     const host = $("engHost");
 
     // ---- cím, három szám, mozgó rajz
@@ -75,7 +78,6 @@
     }
     function chosen(p) { map.select(p); $("tcSel").innerHTML = p && p.nation ? nationText(p) : p && p.ends ? "<b>" + esc(p.n) + "</b>, " + esc(route(p)) + ": " + N(p.mw) + " MW, " + (p.kv >= 1000 ? "" : N(p.kv) + " kV, ") + (p.km ? N(p.km) + " km, " : "") + esc(two(KIND[p.type])) + t(", az első üzembe helyezés éve ", ", first commissioned in ") + p.y + "." : p ? "<b>" + esc(P.nameOf(p)) + "</b>, " + esc(P.land(p.c)) + ": " + N(p.mw) + " MW" + (p.y ? t(", az első üzembe helyezés éve ", ", first commissioned in ") + p.y : "") + (x.kinds ? "; " + esc(two(T.kindOf(p)[2])) : "") + (p.s ? "; <b>" + two(P.STATE[p.s]) + "</b>" : "") : (x.links ? t("Kattints egy vonalra vagy egy névre.", "Click a line or a name.") : t("Kattints egy pontra vagy egy névre.", "Click a dot or a name.")); [].forEach.call($("tcTop").querySelectorAll("[data-id]"), (b) => b.setAttribute("aria-pressed", String(!!p && b.getAttribute("data-id") === p.id))); }
 
-    // ---- szivattyús tározó: külön adatfájl (storage.json), csak ennél a technológiánál töltődik be
     // odagördül, és ott is marad, amíg a fölötte lévő részek betöltődnek: a néző első mozdulatáig, legfeljebb 4 másodpercig
     function land(sec) {
       const to = () => sec.scrollIntoView({ block: "start", behavior: "instant" }), ev = ["wheel", "touchstart", "keydown", "pointerdown"]; to(); if (!root.ResizeObserver) return;
@@ -87,14 +89,14 @@
       const sec = $("napkoveto"); sec.hidden = !x.track; if (!x.track) { if (trk) { trk.destroy(); trk = null; $("tkHost").replaceChildren(); } return; }
       if (trk) return; trk = root.GFTour.mount($("tkHost"), { scene: "solartrack", state: trkState }); if (!landed && root.location.hash === "#napkoveto") land(sec); landed = true;
     }
-    function reservoir() {
-      const sec = $("tarozo"), z = new URLSearchParams(root.location.search).get("tarozo"); sec.hidden = !x.storage; if (breath) { breath.destroy(); breath = null; }
-      const box = $("tzHost"); if (!x.storage) { box.replaceChildren(); return; } if (!box.firstChild) box.innerHTML = '<p class="hint">' + t("Az adatok betöltése…", "Loading data…") + "</p>";
-      if (!m) return;
-      if (!sto) { sto = get("storage.json").then((S) => { EU.addStorage(m, S); if (x.storage) { reservoir(); output(); } }); return; }
-      if (!m.sto) return;
-      breath = root.GFTarozo.mount($("tzHost"), m, { zone: z, onPick: (c) => { const u = new URL(root.location.href); u.searchParams.set("tarozo", c); root.history.replaceState(null, "", u); } });
-      if (!shown && (z || root.location.hash === "#tarozo")) land(sec); shown = true;
+    /** Szivattyús tározó: a két irány külön fájlban van (storage.json), csak ennél a technológiánál töltődik be. */
+    function stock() { if (x.storage && m && !sto) sto = get("storage.json").then((S) => { EU.addStorage(m, S); if (x.storage) output(); }); }
+    /** Tárolók: a számítások és az élő adatok az Energiatárolás oldalon vannak, itt csak az oda vezető út. */
+    function live() {
+      const p = $("tcStore"), on = T.shelfOf(x.id).id === "tar"; p.hidden = !on; if (!on) return;
+      p.innerHTML = ({ phs: [["#tarozo", "A lélegző tározó: mikor telik és mikor ürül, az árral együtt", "The breathing reservoir: when it fills and empties, together with the price"], ["#kerdes-tarozo", "Mikor töltenek és mikor termelnek Európában?", "When do they pump and when do they generate in Europe?"]],
+        battery: [["#akku", "Mennyit keresne egy akkumulátor?", "How much would a battery earn?"], ["#nowBattery", "Mennyit vágna le a magyar csúcsterhelésből?", "How much would it cut from Hungary's peak?"]] }[x.id] || [["", "Energiatárolás: számítások és élő adatok", "Energy storage: calculations and live data"]])
+        .map((a) => '<a href="' + carry("tarolas.html" + a[0]) + '">' + esc(t(a[1], a[2])) + " →</a>").join(" ");
     }
     function both(when, box) {
       if (!m || !m.sto) { when.textContent = ""; box.innerHTML = '<p class="hint">' + (failed ? t("A termelési adatok most nem érhetők el.", "Generation data are not available right now.") : t("Az adatok betöltése…", "Loading data…")) + "</p>"; return; }
@@ -140,7 +142,7 @@
         (x.track ? "<li><b>" + t("Napkövető és kétoldalas napelem:", "Tracking and bifacial panels:") + "</b> " + root.GFTour.scenes.solartrack.src() + " " + t("Éves többlet: NREL, mérések és számítások.", "Annual gain: NREL, measurements and models.") + ' <a href="https://www.osti.gov/biblio/1514849" rel="noopener">OSTI 1514849</a></li>' : "") +
         (x.now ? "<li><b>" + t("Termelés most:", "Generation now:") + "</b> ENTSO-E Transparency Platform" + t(", az utolsó óra, amelyről a legtöbb ország közölt.", ", the last hour most countries reported.") + "</li>" : "") + "<li>" + t("A rajz és az animáció elvi, nem méretarányos; nem egy konkrét erőmű és nem kapcsolási utasítás.", "The drawing and the animation are conceptual and not to scale; not a specific plant and not a switching instruction.") + "</li>";
     }
-    function all() { head(); picture(); tracker(); reservoir(); where(); output(); text(); }
+    function all() { head(); picture(); tracker(); stock(); live(); where(); output(); text(); }
     function spot(id) {      // a menüben a technológia polca a kijelölt: erőművek, tárolás vagy hálózati berendezések
       const shelf = (T.shelfOf(id) || {}).id; doc.body.setAttribute("data-spot", "tudasbazis.html" + ({ tar: "#polc-tar", hal: "#polc-hal" }[shelf] || "")); doc.dispatchEvent(new Event("gf-jump"));
     }
@@ -157,12 +159,12 @@
     ["tcTop", "tcSee"].forEach((id) => $(id).addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (!b) return; const p = (x.links ? hv : x.nations ? nat : L).find((q) => q.id === b.getAttribute("data-id")); chosen(p); if (p.ends) { const g = 60 + Math.hypot(p.ends[0][0] - p.ends[1][0], p.ends[0][1] - p.ends[1][1]); return map.fit([p.at[0] - g, p.at[1] - g * 0.78, 2 * g, 1.56 * g], 900); } map.fit([p.at[0] - 90, p.at[1] - 70, 180, 140], 900); }));
     doc.addEventListener("visibilitychange", motion);
     if (root.IntersectionObserver) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; motion(); }).observe($("tcPic")); else seen = true;
-    doc.addEventListener("gf-language", () => { head(); motion(); picture(); where(); output(); text(); if (breath) breath.redraw(); });
+    doc.addEventListener("gf-language", () => { head(); motion(); picture(); live(); where(); output(); text(); });
     if (host.gfPick) host.gfPick(x.id); else host.setAttribute("data-tech", x.id);
     all();
     P.plants().then((a) => { L = a; where(); }, () => { $("tcCount").textContent = t("Az erőműlista most nem érhető el.", "The list of power plants is not available right now."); });
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
-    Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => { m = EU.model(a[0], a[1], a[2]); failed = m.now < 0; reservoir(); output(); $("technologia").setAttribute("data-ready", "1"); });
+    Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => { m = EU.model(a[0], a[1], a[2]); failed = m.now < 0; stock(); output(); $("technologia").setAttribute("data-ready", "1"); });
   }
   root.GFTechPage = { mount };
 })(window);

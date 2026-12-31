@@ -11,8 +11,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_pages as bp                                                     # noqa: E402
 
 # Mit olvas ki az oldal a címéből. Új paraméterhez ide is új sor kell; a teszt megnézi, hogy a kód tényleg olvassa-e.
-PARAMS = {"orszagok.html": {"orszag"}, "technologia.html": {"t", "tarozo", "nezet"}, "magyar-eromuvek.html": {"p"}, "eromuvek.html": {"e", "nezet", "t"}}
-READERS = {"orszag": "gforszag.js", "t": "gftechpage.js", "tarozo": "gftechpage.js", "nezet": "gfengineering.js", "p": "gfpage.js", "e": "gferomuvek.js"}
+PARAMS = {"orszagok.html": {"orszag"}, "technologia.html": {"t", "nezet"}, "tarolas.html": {"tarozo"}, "magyar-eromuvek.html": {"p"}, "eromuvek.html": {"e", "nezet", "t"}}
+READERS = {"orszag": "gforszag.js", "t": "gftechpage.js", "tarozo": "gftarolas.js", "nezet": "gfengineering.js", "p": "gfpage.js", "e": "gferomuvek.js"}
 COMMON = {"demo", "lang", "modul"}
 LINK = re.compile(r"(?<![\w/.-])((?:\.\./)?(?:(?:en|adatelemzesek|demo-elemzesek)/)?([\w-]+\.html))(\?[^\"'#`<>\s)}]*)?(?:#([\w-]*))?")
 FAIL = []

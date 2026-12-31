@@ -53,7 +53,8 @@ ITEMS = {
     "S3": item("kiegyenlites.html", "Kiegyenlítő energia", "Balancing energy", ("magyar szabályozási zóna", "Hungarian control area"),
                ask=("Mennyibe kerül az egyensúly?", "What does it cost to keep the balance?")),
     "S4": item("rampak.html", "Nettó terhelés és rámpák", "Net load and ramps", HU, ask=("Mekkora ugrást kell követni esténként?", "How steep is the evening ramp?")),
-    "S5": item("elemzesek.html#kerdes-tarozo", "Tárolás", "Storage", ("ország, szivattyús tározók", "country, pumped storage")),
+    "S5": item("tarolas.html", "Energiatárolás", "Energy storage", ("zóna, ország, Magyarország", "zone, country, Hungary")),
+    "HU-16": item("tarolas.html#nowBattery", "Csúcscsökkentés akkumulátorral", "Peak shaving with a battery", HU, ask=("Mennyit vágna le egy akkumulátor a magyar csúcsterhelésből?", "How much would a battery cut from Hungary's peak?")),
     "ST-01": item("stabilitas.html#cTour", "Kiesés szimulációja", "Outage simulation", ("lépésről lépésre", "step by step")),
     # Földgáz
     "G1": item("gaz.html", "Európai tárolók", "European gas storage", ("ország, Európai Unió", "country, European Union")),
@@ -69,7 +70,6 @@ ITEMS = {
     "L6": item("elemzesek.html#ar-film", "Árak időben", "Prices over time", ("ajánlattételi zóna, 2019 óta", "bidding zone, since 2019")),
     "EL-07": item("elemzesek.html#kerdes-import", "Importfüggőség", "Import dependence", STATE),
     "EL-06": item("elemzesek.html#kerdes-naphullam", "Napenergia Európában", "Solar power across Europe", STATE),
-    "EL-04": item("elemzesek.html#akku", "Akkumulátor bevétele", "Battery revenue", ZONE),
     "L3": item("magyar-evek.html", "Magyar idősorok 2019 óta", "Hungarian time series since 2019", HU, small=False, short=("Idősorok 2019 óta", "Time series since 2019"),
                ask=("Hogyan alakult át a magyar rendszer?", "How has the Hungarian system changed?")),
     # Tudásbázis
@@ -95,7 +95,7 @@ TOPICS = [
     dict(id="piac", t=("Piac és hálózat", "Market and grid"), first="P1", panel="P1 P3 MP-11 P2 P4 P6", pair=("P1", "P3"), eu="P2 P4", hu="MP-11 P7 P4 P6"),
     dict(id="stabilitas", t=("Stabilitás", "Stability"), first="S1", panel="S1 S2 S3 S4 S5 ST-01", row="S1 S2 S3 S4 S5 ST-01"),
     dict(id="foldgaz", t=("Földgáz", "Natural gas"), first="G1", panel="G1 G5 G2 G3 G6 G7", pair=("G1", "G5"), eu="G2 G3 G7", hu="G6 G8"),
-    dict(id="elemzesek", t=("Elemzések", "Analyses"), first="L1", panel="L1 L2 L6 EL-07 EL-06 EL-04", pair=("L1", "L2"), eu="L6 EL-07 EL-06 EL-04", hu="L3"),
+    dict(id="elemzesek", t=("Elemzések", "Analyses"), first="L1", panel="L1 L2 L6 EL-07 EL-06", pair=("L1", "L2"), eu="L6 EL-07 EL-06 ~S5", hu="L3"),
     dict(id="tudasbazis", t=("Tudásbázis", "Knowledge"), first="T1", panel="T1 T2 T3 T4 T6", row="T1 T2 T3 T4 T6"),
 ]
 OTHER = dict(id="adatok", t=("Adatok és módszertan", "Data and methodology"), first="A3", panel="", row="A0 A3 A1 A2 A4 A5")      # nem lenyíló téma: a fejlécben az Adattár külön link
@@ -105,11 +105,11 @@ FOOT = "HU-00 A0 A1 A2 A3 A4 A5".split()
 PAGES = {
     "index.html": "R1", "magyarorszag.html": "R2", "magyar-rendszerallapot.html": "R7", "orszagok.html": "R3", "egynap.html": "R4", "magyar-idojaras.html": "R5", "magyar-aszaly.html": "R6",
     "eromuvek.html": "E1", "magyar-eromuvek.html": "E2", "magyar-kiesesek.html": "E4", "piac.html": "P1", "magyar-piac.html": "P3", "magyar-halozat.html": "P4",
-    "stabilitas.html": "S1", "frekvencia.html": "S2", "kiegyenlites.html": "S3", "rampak.html": "S4", "gaz.html": "G1", "magyar-foldgaz.html": "G5",
+    "stabilitas.html": "S1", "frekvencia.html": "S2", "kiegyenlites.html": "S3", "rampak.html": "S4", "tarolas.html": "S5", "gaz.html": "G1", "magyar-foldgaz.html": "G5",
     "elemzesek.html": "L1", "magyar-elemzesek.html": "L2", "magyar-evek.html": "L3", "tudasbazis.html": "T1", "technologia.html": "T1", "egyensuly.html": "T4", "adattar.html": "A0", "adatok.html": "A3",
 }
 # A „Magyarország minden oldala” kártyái, a témák sorrendjében
-HUNGARY = "R7 R5 R6 E2 E3 E4 P3 P4 S3 S4 G5 G6 L2 L3".split()
+HUNGARY = "R7 R5 R6 E2 E3 E4 P3 P4 S3 S4 HU-16 G5 G6 L2 L3".split()
 
 
 def esc(text):

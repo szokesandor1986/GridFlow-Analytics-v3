@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""A lélegző tározó (E15, L4) valódi böngészőben, demó adattal: a szivattyús tározó oldala és az országoldal hozzá tartozó sora.
+"""A lélegző tározó (E15, L4) valódi böngészőben, demó adattal: az Energiatárolás oldal szakasza, a szivattyús tározó technológiai oldala és az országoldal hozzá tartozó sora.
 Az elvárt számokat a felülettől függetlenül, a nyers fájlokból számolja.
 Futtatás:  python -I tests/test_tarozo_browser.py   (kb. fél perc, négy szálon)"""
+from datetime import datetime
 import http.server
 import json
 import re
@@ -10,6 +11,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 try:
     from playwright.sync_api import sync_playwright
@@ -59,7 +61,7 @@ class Case:
     def ok(self, cond, what):
         self.out.append((bool(cond), what))
 
-    def page(self, path="technologia.html?demo&t=phs", width=1440, height=900, theme="dark", files=None, wait="#tzHost[data-ready]", **ctx):
+    def page(self, path="tarolas.html?demo", width=1440, height=900, theme="dark", files=None, wait="#tzHost[data-ready]", **ctx):
         page = self.browser.new_context(viewport={"width": width, "height": height}, **ctx).new_page()
         page.on("pageerror", lambda e: self.errors.append(str(e)[:200]))
         page.add_init_script("try{localStorage.setItem('gf-theme','%s')}catch(e){}" % theme)
@@ -149,6 +151,7 @@ def gaps(c):
     c.ok("vett fel" not in page.locator(".tz-odd").inner_text(), "hiányos időszakra nincs energiamérleg")
     page.select_option(".tz-ctl select", "PL")
     c.ok(page.locator(".tz-pic text.v").nth(1).text_content() == "nincs közölve" and "csak termelés" in page.locator(".tz-ctl option:checked").inner_text(), "ha egy ország csak az egyik irányt közli, a másik „nincs közölve”")
+    page = c.page("technologia.html?demo&t=phs", files={"demo-storage.json": one}, wait="#tcNow .tz-two li")
     c.ok("–" == page.locator("#tcNow .tz-two li", has_text="Lengyelország").locator("b.p").inner_text(), "a nem közölt irány az országlistában sem nulla")
     # óránként csak az egyik irány: nem vonalkázott, a másik irány „nincs közölve”, készlet nincs; az országoldal is ezt mondja
     alt = json.loads(json.dumps(S))
@@ -156,20 +159,60 @@ def gaps(c):
     for i in range(n):
         back = "gen" if (a["gen"][i] or 0) < (a["pump"][i] or 0) else "pump"
         a[back][i] = None
-    page = c.page("technologia.html?demo&t=phs&tarozo=AT", files={"demo-storage.json": alt})
+    page = c.page("tarolas.html?demo&tarozo=AT", files={"demo-storage.json": alt})
     two = page.locator(".tz-pic text.v").all_text_contents()
     c.ok(page.locator(".tz-plot .no").count() == 0 and two.count("nincs közölve") == 1 and "óránként csak az egyik irányt" in page.locator(".tz-lvl").inner_text(), "óránként egy irányt közlő ország: nem hiányként jelenik meg, a készlet nem számítható %s" % two)
-    page = c.page("orszagok.html?demo&orszag=AT", files={"demo-storage.json": alt}, wait="#cxCover a[href*='t=phs']")
+    page = c.page("orszagok.html?demo&orszag=AT", files={"demo-storage.json": alt}, wait="#cxCover a[href*='tarozo=']")
     c.ok("óránként egy irányt közöl" in page.locator("#cxCover").inner_text() and page.locator("#cxCover li.part", has_text="Szivattyús").count() == 1, "országoldal: kiírja, hogy óránként egy irányt közöl")
     # a fájl hiánya: az oldal többi része működik
     none = c.page(files={"demo-storage.json": None}, wait="#tzHost .tc-none")
-    c.ok("nem érhető el" in none.locator("#tzHost").inner_text() and "nem érhető el" in none.locator("#tcNow").inner_text(), "hiányzó fájl: kiírja, nem találgat")
+    c.ok("nem érhető el" in none.locator("#tzHost").inner_text() and none.locator("#akku[data-ready='1'] #akChart rect").count() > 20 and none.locator("#nowStoragePower svg").count() > 0, "hiányzó fájl: kiírja, nem találgat; az akkumulátor két ábrája ettől működik")
+    none = c.page("technologia.html?demo&t=phs", files={"demo-storage.json": None}, wait="#tcNow .tc-none")
+    c.ok("nem érhető el" in none.locator("#tcNow").inner_text(), "a technológiai oldal is kiírja a hiányt")
     c.ok(none.locator("#tcTop li").count() == 10 and none.locator("#engHost .tr-svg").count() == 1, "a térkép és az animáció attól még működik")
+
+
+def peak(c):
+    """A csúcscsökkentés: a kiírt számok a nyers engineer.json-ból, külön úton; hiányos napra nincs eredmény."""
+    N = json.loads((ROOT / "demo-engineer.json").read_text(encoding="utf-8"))
+    day = lambda t: (datetime.fromisoformat(t.replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/Budapest"))).date().isoformat()
+    net = {}
+    for i, t in enumerate(N["hourly_ts"]):
+        load, sun, wind = N["load"]["actual"][i], N["generation"]["solar"][i], N["generation"]["wind"][i]
+        net.setdefault(day(t), []).append(None if None in (load, sun, wind) else load - sun - wind)
+    full = [d for d, v in net.items() if len(v) in (23, 24, 25) and None not in v]
+    page = c.page(wait="#nowStorageSOC svg")
+    pick = lambda k: page.locator('#nowBattery [data-storage="%s"]' % k)
+    dd = lambda: [[number(x) for x in re.split("→|/", v)] for v in page.locator("#nowBattery .storage-metrics dd").all_inner_texts()]
+    c.ok(pick("day").input_value() == full[-1] and pick("day").locator("option").count() == len(net), "a legutóbbi teljes nappal nyílik (%s), minden nap választható" % full[-1])
+    cut = {}
+    for power, hours in ((100, 1), (500, 2), (1000, 4)):
+        pick("power").select_option(str(power))
+        pick("hours").select_option(str(hours))
+        (before, after), (less,), (charge, give), (loss,) = dd()
+        cut[power] = less
+        c.ok(abs(before - max(net[full[-1]])) <= 1 and abs(before - after - less) <= 1 and 0 < less <= power, "%d MW, %d óra: a csúcs a nyers adatból %d MW, a mérséklés %d MW" % (power, hours, before, less))
+        c.ok(abs(charge - give - loss) <= 2 and abs(give - 0.9 * charge) <= 2, "%d MW, %d óra: a veszteség a 90%%-os hatásfokból adódik (%d / %d / %d MWh)" % (power, hours, charge, give, loss))
+    c.ok(cut[100] < cut[500] < cut[1000], "nagyobb tároló többet vág le: %s" % cut)
+    c.ok(page.evaluate("document.activeElement.dataset.storage") == "hours", "választás után a fókusz a helyén marad")
+    part = next(d for d in net if d not in full)
+    pick("day").select_option(part)
+    c.ok(page.locator("#nowBattery svg, #nowBattery dl").count() == 0 and "teljes nap" in page.locator("#nowBattery .storage-none").inner_text(), "hiányos napra (%s) nincs eredmény, csak magyarázat" % part)
+    page.locator("#tlBattery > button").click()
+    c.ok(pick("day").input_value() == full[-1] and page.locator("#nowStoragePower svg").count() == 1, "a gomb a legutóbbi teljes napra visz")
+    page.evaluate("GFI18n.set('en')")
+    page.wait_for_function("document.querySelector('#nowBattery .storage-metrics dt').textContent==='Net load peak'")
+    c.ok(pick("power").input_value() == "1000" and not re.search("[őűŐŰ]", page.locator("#nowBattery").inner_text()), "nyelvváltás után angol, a választott méret megmarad")
+    # egyetlen teljes nap sincs: nincs kitalált nap
+    bad = json.loads(json.dumps(N))
+    bad["load"]["actual"] = [None if i % 5 == 0 else v for i, v in enumerate(bad["load"]["actual"])]
+    page = c.page(files={"demo-engineer.json": bad}, wait="#nowBattery .storage-none")
+    c.ok(page.locator("#tlBattery > button").is_disabled() and page.locator("#nowBattery svg").count() == 0, "ha nincs teljes nap, a gomb is ezt mondja")
 
 
 def screens(c):
     for width, theme, lang in ((1440, "light", "en"), (390, "dark", "hu"), (320, "light", "en")):
-        page = c.page("technologia.html?demo&t=phs&tarozo=FR&lang=%s" % lang, width=width, theme=theme)
+        page = c.page("tarolas.html?demo&tarozo=FR&lang=%s#tarozo" % lang, width=width, theme=theme)
         tag = "%d %s %s: " % (width, theme, lang)
         c.ok(page.evaluate("document.documentElement.scrollWidth<=innerWidth"), tag + "nincs vízszintes túlcsúszás")
         page.wait_for_function("(()=>{const y=document.querySelector('#tarozo').getBoundingClientRect().top;return y>=0&&y<200})()", timeout=6000)      # simán gördül oda
@@ -179,20 +222,20 @@ def screens(c):
         over = page.evaluate("(()=>{const s=document.querySelector('.tz-plot svg').getBoundingClientRect();return [...document.querySelectorAll('.tz-plot text')].filter(e=>e.textContent&&(e.getBoundingClientRect().right>s.right+1||e.getBoundingClientRect().left<s.left-1)).map(e=>e.textContent)})()")
         c.ok(not over, tag + "egy felirat sem lóg ki %s" % over)
         if lang == "en":
-            left = re.findall(r"\S*[őűáéíóöúü]\S*", page.locator("#tarozo").inner_text() + page.locator("#termeles").inner_text(), re.I)
+            left = re.findall(r"\S*[őűáéíóöúü]\S*", page.locator("#main").inner_text(), re.I)
             c.ok(not left, tag + "nincs magyar maradék %s" % left[:4])
             page.evaluate("GFI18n.set('hu')")
             page.wait_for_function("document.querySelector('#tarozo h2').textContent==='A lélegző tározó'")
             c.ok("Franciaország" in page.locator(".tz-ctl option:checked").inner_text() and "termel" in page.locator(".tz-pic svg").text_content(), tag + "nyelvváltás után minden magyar, az ország megmarad")
     # országoldal: a szivattyús tározó sora a nyers adatból, és ide vezet
-    page = c.page("orszagok.html?demo&orszag=AT", wait="#cxCover a[href*='t=phs']")
-    row = page.locator("#cxCover li", has=page.locator("a[href*='t=phs']")).inner_text()
+    page = c.page("orszagok.html?demo&orszag=AT", wait="#cxCover a[href*='tarozo=']")
+    row = page.locator("#cxCover li", has=page.locator("a[href*='tarozo=']")).inner_text()
     c.ok([number(x) for x in re.findall(r"[\d\u00a0\u202f]+(?=\u00a0MW)", row)] == [round(newest("AT", "gen")), round(newest("AT", "pump"))], "országoldal: mindkét irány az utolsó óráról (%s)" % row.replace("\n", " "))
-    page.locator("#cxCover a[href*='t=phs']").click()
+    page.locator("#cxCover a[href*='tarozo=']").click()
     page.wait_for_selector("#tzHost[data-ready]")
     c.ok("demo" in page.url and page.locator(".tz-ctl select").input_value() == "AT", "a hivatkozás az ország tározójához visz")
     for width, lang in ((390, "hu"), (320, "hu"), (320, "en")):
-        page = c.page("orszagok.html?demo&orszag=AT&lang=" + lang, width, wait="#cxCover a[href*='t=phs']")
+        page = c.page("orszagok.html?demo&orszag=AT&lang=" + lang, width, wait="#cxCover a[href*='tarozo=']")
         out = page.evaluate("""[...document.querySelectorAll('#cxCover li')].filter((li) => { const R = li.getBoundingClientRect(), A = li.children[0].getBoundingClientRect(), B = li.children[1] && li.children[1].getBoundingClientRect();
           return R.right > innerWidth + 1 || B && (B.right > R.right + 1 || B.left < A.right - 1); }).map((li) => li.innerText)""")
         c.ok(not out, "országoldal %d %s: a lefedettségi sorok elférnek %s" % (width, lang, out))
@@ -203,7 +246,7 @@ def screens(c):
 
 
 def main():
-    jobs, bad = [("számok", values), ("mozgás", playing), ("hiányzó adat", gaps), ("méretek, nyelv, országoldal", screens)], 0
+    jobs, bad = [("számok", values), ("mozgás", playing), ("hiányzó adat", gaps), ("csúcscsökkentés", peak), ("méretek, nyelv, országoldal", screens)], 0
 
     def run(job):
         with sync_playwright() as p:

@@ -1,4 +1,4 @@
-"""Elemzések (E48): az árak filmje 2019 óta és az akkumulátor számított bevétele. Valódi böngészőben, demó adattal: a kiírt számok a nyers fájlból újraszámolva,
+"""Az árak filmje 2019 óta (Elemzések, E48) és az akkumulátor számított bevétele (Energiatárolás, E63). Valódi böngészőben, demó adattal: a kiírt számok a nyers fájlból újraszámolva,
 idővonal, lejátszás, mód, sorrend, hónap–zóna kép, akkumulátor-menetrend, hiányzó adat, csökkentett mozgás, nyelv, telefon.
 Futtatás:  python -I tests/test_arak_browser.py   (kb. fél perc, négy szálon)"""
 import http.server
@@ -41,6 +41,9 @@ FIRST = [z for z in H[KEYS[0]]["z"] if isnum(avg(KEYS[0], z))]
 RACE = "() => [...document.querySelectorAll('#arRace li')].map(l => [l.dataset.z, +/translateY\\(([\\d.]+)/.exec(l.style.transform)[1] / 100, l.classList.contains('out'), l.querySelector('button > b').textContent]).filter(x => !x[2]).sort((a, b) => a[1] - b[1])"
 
 
+STORE, HUN = "tarolas.html?demo", re.compile(r"[őűŐŰ]|\b(óra|havi|tölt|zóna|árak)\b")
+
+
 class Page:
     def __init__(self, browser, width=1440, theme="dark", reduced=True, routes=(), path="elemzesek.html?demo", ready=True):
         phone = width < 700
@@ -53,7 +56,8 @@ class Page:
         self.p.goto(BASE + path)
         if ready:
             for s in ("#ar-film", "#akku"):
-                self.p.wait_for_selector(s + '[data-ready="1"]', timeout=20000)
+                if self.p.locator(s).count():          # a film az Elemzések, az akkumulátor az Energiatárolás oldalon van
+                    self.p.wait_for_selector(s + '[data-ready="1"]', timeout=20000)
 
     def text(self, s):
         return flat(self.p.inner_text(s))
@@ -97,7 +101,7 @@ def film(browser, ok):
 
 
 def battery(browser, ok):
-    t = Page(browser); p = t.p; p.locator("#akku").scroll_into_view_if_needed(); tag = "akkumulátor"
+    t = Page(browser, path=STORE); p = t.p; p.locator("#akku").scroll_into_view_if_needed(); tag = "akkumulátor"
     raw = p.evaluate("""() => { const b = [...document.querySelectorAll('#akChart rect')].map(r => [r.getAttribute('class').split(' ')[0], r.querySelector('title').textContent]); return b; }"""); price = [float(flat(x[1]).split(": ")[1].split(" €")[0].replace(" ", "").replace(",", ".")) for x in raw]; act = [{"in": -1, "out": 1}.get(x[0], 0) for x in raw]
     ok(len(raw) in (23, 24, 25) and sum(act) == 0 and 1 <= act.count(1) <= 24, "%s: %d óra, annyit termel, amennyit tölt (%d)" % (tag, len(raw), act.count(1)))
     lvl = [0]
@@ -121,34 +125,44 @@ def battery(browser, ok):
 def motion(browser, ok):
     t = Page(browser, reduced=False); p = t.p; tag = "lejátszás"
     p.wait_for_function("document.querySelector('#arPlay').classList.contains('run')", timeout=8000); a = float(p.get_attribute("#arMap", "data-at")); p.wait_for_timeout(900); b = float(p.get_attribute("#arMap", "data-at")); ok(b > a and p.get_attribute("#arPlay", "aria-label") == "Megállítás", "%s: látótérben magától elindul (%.2f → %.2f)" % (tag, a, b))
-    p.click("#arPlay"); c = p.get_attribute("#arMap", "data-at"); p.wait_for_timeout(400); ok(p.get_attribute("#arMap", "data-at") == c and c.endswith(".00") and not p.evaluate("document.querySelector('#arPlay').classList.contains('run')"), tag + ": megállítva egész hónapon marad")
-    p.locator("#akChart").scroll_into_view_if_needed(); p.wait_for_function("document.querySelector('#akPlay').classList.contains('run')", timeout=8000); x = p.locator("#akChart .pl").get_attribute("x1"); p.wait_for_timeout(700); ok(p.locator("#akChart .pl").get_attribute("x1") != x, tag + ": az akkumulátor napja is elindul")
+    p.click("#arPlay"); c = p.get_attribute("#arMap", "data-at"); p.wait_for_timeout(400); ok(p.get_attribute("#arMap", "data-at") == c and c.endswith(".00") and not p.evaluate("document.querySelector('#arPlay').classList.contains('run')"), tag + ": megállítva egész hónapon marad"); close(t, ok, tag)
+    t = Page(browser, reduced=False, path=STORE); p = t.p; p.locator("#akChart").scroll_into_view_if_needed(); p.wait_for_function("document.querySelector('#akPlay').classList.contains('run')", timeout=8000); x = p.locator("#akChart .pl").get_attribute("x1"); p.wait_for_timeout(700); ok(p.locator("#akChart .pl").get_attribute("x1") != x, tag + ": az akkumulátor napja is elindul")
     p.click("#akPlay"); x = p.locator("#akChart .pl").get_attribute("x1"); p.wait_for_timeout(400); ok(p.locator("#akChart .pl").get_attribute("x1") == x, tag + ": az akkumulátor megállítható"); close(t, ok, tag)
-    t = Page(browser); p = t.p; p.wait_for_timeout(700); ok(not p.evaluate("document.querySelector('#arPlay').classList.contains('run') || document.querySelector('#akPlay').classList.contains('run')") and int(p.input_value("#arRange")) == len(KEYS) - 1, "csökkentett mozgásnál semmi nem indul el magától")
+    t = Page(browser); p = t.p; p.wait_for_timeout(700); ok(not p.evaluate("document.querySelector('#arPlay').classList.contains('run')") and int(p.input_value("#arRange")) == len(KEYS) - 1, "csökkentett mozgásnál a film nem indul el magától")
     p.click("#arPlay"); p.wait_for_timeout(900); at = p.get_attribute("#arMap", "data-at"); ok(at.endswith(".00") and float(at) >= 1, "csökkentett mozgásnál gombra hónapról hónapra lép (%s)" % at); close(t, ok, "csökkentett mozgás")
+    t = Page(browser, path=STORE); p = t.p; p.locator("#akChart").scroll_into_view_if_needed(); p.wait_for_timeout(700); ok(not p.evaluate("document.querySelector('#akPlay').classList.contains('run')") and t.text("#akWhen") == "24:00", "csökkentett mozgásnál az akkumulátor napja sem indul el"); close(t, ok, "csökkentett mozgás, akkumulátor")
+
+
+def readable(t, ok, tag):
+    small = min(t.p.evaluate("[...document.querySelectorAll('#ar-film *, #akku *')].filter(e => e.offsetParent && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())).map(e => parseFloat(getComputedStyle(e).fontSize))")); ok(small >= 12, "%s: a legkisebb betű %s px" % (tag, small))
+    low = t.p.evaluate("[...document.querySelectorAll('#ar-film button, #akku button')].filter(e => e.offsetParent && !e.closest('#arRace') && !e.matches('.gf-cam')).map(e => [e.id || e.className || e.textContent.slice(0, 12), Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] < 40)"); ok(not low, "%s: a gombok érintéshez elég nagyok %s" % (tag, low[:3]))
 
 
 def phone(browser, ok, width, theme):
     t = Page(browser, width, theme); p = t.p; tag = "%d %s" % (width, theme)
-    small = min(p.evaluate("[...document.querySelectorAll('#ar-film *, #akku *')].filter(e => e.offsetParent && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())).map(e => parseFloat(getComputedStyle(e).fontSize))")); ok(small >= 12, "%s: a legkisebb betű %s px" % (tag, small))
-    low = p.evaluate("[...document.querySelectorAll('#ar-film button, #akku button')].filter(e => e.offsetParent && !e.closest('#arRace') && !e.matches('.gf-cam')).map(e => [e.id || e.className || e.textContent.slice(0, 12), Math.round(e.getBoundingClientRect().height)]).filter(x => x[1] < 40)"); ok(not low, "%s: a gombok érintéshez elég nagyok %s" % (tag, low[:3]))
+    readable(t, ok, tag)
     box = p.locator("#arMap").bounding_box(); ok(box["width"] >= width - 40 and box["height"] >= 180, "%s: a térkép kitölti a szélességet" % tag)
-    p.tap('#arMode [data-m="hours"]'); ok("óra" in t.text("#arNums"), tag + ": koppintásra mód vált"); ok(p.locator("#eaHost .ea").count() == 7 and p.locator('a.eg-hu[href^="magyar-elemzesek.html"]').count() == 1, tag + ": a kérdések és a magyar oldalra vezető kártya is megvan"); close(t, ok, tag)
+    p.tap('#arMode [data-m="hours"]'); ok("óra" in t.text("#arNums"), tag + ": koppintásra mód vált"); ok(p.locator("#eaHost .ea").count() == 6 and p.locator('a.eg-hu[href^="magyar-elemzesek.html"]').count() == 1 and p.locator('a.eg-hu[href^="tarolas.html"]').count() == 1, tag + ": a kérdések, az Energiatárolás és a magyar oldalra vezető kártya is megvan"); close(t, ok, tag)
+    t = Page(browser, width, theme, path=STORE); readable(t, ok, tag + " akkumulátor"); close(t, ok, tag + " akkumulátor")
 
 
 def missing(browser, ok):
     gone = lambda names: ("**/demo-*.json", lambda r: r.fulfill(status=404, body="") if re.search(r"demo-(%s)\.json" % names, r.request.url) else r.fallback())
-    t = Page(browser, routes=[gone("history")], ready=False); p = t.p; p.wait_for_selector('#ar-film[data-ready="0"]', timeout=20000); p.wait_for_selector('#akku[data-ready="1"]', timeout=20000)
-    ok("nem érhető el" in t.text("#ar-film .ar-off") and not p.locator("#arMap").is_visible() and p.locator("#akChart rect").count() > 20, "archívum nélkül érthető üzenet, az akkumulátor ettől működik"); close(t, ok, "hiányzó archívum")
-    t = Page(browser, routes=[gone("countries|europe|engineer")], ready=False); p = t.p; p.wait_for_selector('#akku[data-ready="0"]', timeout=20000); p.wait_for_selector('#ar-film[data-ready="1"]', timeout=20000); ok("nem érhető el" in t.text("#akku .ar-off") and not p.locator("#akChart").is_visible(), "másnapi árak nélkül érthető üzenet"); close(t, ok, "hiányzó árak")
+    t = Page(browser, routes=[gone("history")], ready=False); p = t.p; p.wait_for_selector('#ar-film[data-ready="0"]', timeout=20000)
+    ok("nem érhető el" in t.text("#ar-film .ar-off") and not p.locator("#arMap").is_visible(), "archívum nélkül érthető üzenet"); close(t, ok, "hiányzó archívum")
+    t = Page(browser, routes=[gone("history")], path=STORE); ok(t.p.locator("#akChart rect").count() > 20, "az akkumulátor az archívum nélkül is működik"); close(t, ok, "akkumulátor archívum nélkül")
+    t = Page(browser, routes=[gone("countries|europe|engineer")]); ok(t.p.locator("#arRace li").count() > 12, "a film a másnapi árak nélkül is működik"); close(t, ok, "film másnapi árak nélkül")
+    t = Page(browser, routes=[gone("countries|europe|engineer")], ready=False, path=STORE); p = t.p; p.wait_for_selector('#akku[data-ready="0"]', timeout=20000); p.wait_for_selector('#tlBattery[data-ready="0"]', timeout=20000); p.wait_for_selector('#tzHost[data-ready="0"]', timeout=20000); ok("nem érhető el" in t.text("#akku .ar-off") and not p.locator("#akChart").is_visible(), "másnapi árak nélkül érthető üzenet"); close(t, ok, "hiányzó árak")
     # egy zóna egy hónapja hiányzik: nincs nulla és nincs kitalált érték
     cut = json.loads((ROOT / "demo-history.json").read_text(encoding="utf-8")); k = KEYS[-6]; z = max(FIRST, key=lambda q: avg(k, q) or 0); cut["months"][k]["z"][z] = {"neg": 0}; body = json.dumps(cut)
     t = Page(browser, routes=[("**/demo-history.json", lambda r: r.fulfill(status=200, content_type="application/json", body=body))]); p = t.p; t.slide("#arRange", len(KEYS) - 1); p.evaluate("z => document.querySelector('#arRace li[data-z=\"' + z + '\"] button').click()", z); t.slide("#arRange", KEYS.index(k)); ok("nincs adat" in t.text('#arNums [data-k="mid"] dd >> nth=0') and p.locator('#arRace li[data-z="%s"] button > b' % z).text_content() == "–", "hiányzó hónap: „nincs adat”, nem nulla"); close(t, ok, "hiányzó hónap")
 
 
 def english(browser, ok):
-    t = Page(browser, path="en/elemzesek.html?demo"); p = t.p; txt = p.evaluate("['#ar-film', '#akku'].map(s => document.querySelector(s).textContent).join(' ')"); ok(not re.search(r"[őűŐŰ]|\b(óra|havi|tölt|zóna|árak)\b", txt) and "Europe, median price" in t.text("#arNums") and "Average of" in t.text("#akNums"), "angolul nincs magyar szöveg")
-    p.click('#arRace li:not(.out) button'); i = p.input_value("#arRange"); p.click("#gfLangBtn"); p.wait_for_function("document.documentElement.lang === 'hu'"); ok("nap átlaga" in t.text("#akNums") and p.input_value("#arRange") == i and p.locator("#arLine path.z").count() == 1, "nyelvváltás után a kiválasztás megmarad"); close(t, ok, "angol")
+    t = Page(browser, path="en/elemzesek.html?demo"); p = t.p; txt = p.evaluate("document.querySelector('#ar-film').textContent"); ok(not HUN.search(txt) and "Europe, median price" in t.text("#arNums"), "film: angolul nincs magyar szöveg")
+    p.click('#arRace li:not(.out) button'); i = p.input_value("#arRange"); p.click("#gfLangBtn"); p.wait_for_function("document.documentElement.lang === 'hu'"); ok(p.input_value("#arRange") == i and p.locator("#arLine path.z").count() == 1, "nyelvváltás után a kiválasztás megmarad"); close(t, ok, "angol")
+    t = Page(browser, path="en/" + STORE); p = t.p; ok(not HUN.search(p.evaluate("document.querySelector('#akku').textContent")) and "Average of" in t.text("#akNums"), "akkumulátor: angolul nincs magyar szöveg"); p.click("#akRank button >> nth=2"); z = p.get_attribute('#akRank button[aria-pressed="true"]', "data-z")
+    p.click("#gfLangBtn"); p.wait_for_function("document.documentElement.lang === 'hu'"); ok("nap átlaga" in t.text("#akNums") and p.get_attribute('#akRank button[aria-pressed="true"]', "data-z") == z, "nyelvváltás után a választott zóna megmarad"); close(t, ok, "angol akkumulátor")
 
 
 def main():

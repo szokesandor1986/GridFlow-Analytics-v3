@@ -15,7 +15,7 @@ FAIL, COUNT = [], [0]
 # az az elem, amelyik oldalanként a legkésőbb kerül ki: ha ez megvan, a lap végig felépült
 LAST = {"index.html": "#euScene canvas", "egynap.html": "main svg", "orszagok.html": "#orszaglapok[data-ready] svg", "magyarorszag.html": "#nowMap svg", "magyar-eromuvek.html": "#pvScene svg", "magyar-piac.html": "#cHuPrice svg", "magyar-halozat.html": "#hatarok svg", "magyar-idojaras.html": "#wxMap svg", "magyar-aszaly.html": "#aszaly svg", "magyar-evek.html": "#cMix svg",
         "frekvencia.html": "#fq_cMin svg", "kiegyenlites.html": "#kiegyenlites svg", "rampak.html": "#cRes svg", "magyar-foldgaz.html": "#gzMap svg", "gaz.html": "#egMap canvas", "eromuvek.html": "main canvas",
-        "technologia.html": ".tr svg", "piac.html": "#pmMap svg", "stabilitas.html": "#forgotomeg #tourHost .tr", "elemzesek.html": "#akCell", "magyar-elemzesek.html": "#elemzesek svg", "tudasbazis.html": ".em-card .pic svg", "egyensuly.html": "main svg", "adatok.html": "#lefedettseg table", "adattar.html": "#adattar svg",
+        "technologia.html": ".tr svg", "piac.html": "#pmMap svg", "stabilitas.html": "#forgotomeg #tourHost .tr", "elemzesek.html": "#arMap canvas", "tarolas.html": "#tzHost[data-ready] .tz-plot svg", "magyar-elemzesek.html": "#elemzesek svg", "tudasbazis.html": ".em-card .pic svg", "egyensuly.html": "main svg", "adatok.html": "#lefedettseg table", "adattar.html": "#adattar svg",
         "magyar-rendszerallapot.html": "#cGen svg", "magyar-kiesesek.html": "#outHost .ou-sum"}
 
 # ahol a lap a betöltés után saját főcímet ír ki

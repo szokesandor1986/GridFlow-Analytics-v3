@@ -124,6 +124,12 @@ PAGES = [
          desc=("Fogyasztás és előrejelzése, a nap- és szélerőművek termelése, és ami utánuk marad: a nettó terhelés és az esti rámpa óráról órára, tíz ajánlattételi zónára.",
                "Demand and its forecast, solar and wind generation, and what remains after them: net load and the evening ramp hour by hour, for ten bidding zones."),
          image="rampak"),
+    dict(file="tarolas.html", h1=("Mennyit segít és mennyit keres egy tároló?", "How much does storage help, and how much does it earn?"),
+         title=("Energiatárolás – akkumulátor és szivattyús tározó | EuroPhase", "Energy storage – batteries and pumped storage | EuroPhase"),
+         desc=("Mennyit keresne egy akkumulátor a villamos energia árán, mennyit vágna le a magyar csúcsterhelésből, és mikor töltenek és termelnek Európa szivattyús tározói.",
+               "How much a battery would earn on electricity prices, how much it would cut from Hungary's peak, and when Europe's pumped storage plants charge and generate."),
+         image="tarolas", css=["gfeuropa.css", "gfeugaz.css", "gfeuan.css", "gfarak.css", "gftarolas.css"],
+         nav=[("akku", "Akkumulátor bevétele", "Battery revenue"), ("nowBattery", "Csúcscsökkentés", "Peak shaving"), ("kerdes-tarozo", "Szivattyús tározók", "Pumped storage"), ("tarozo", "Lélegző tározó", "Breathing reservoir")]),
     dict(file="magyar-foldgaz.html", h1=("Honnan jön, és mennyi van tárolva?", "Where does it come from, and how much is stored?"),
          title=("Magyar földgáz – tárolók, határpontok, vezetékek | EuroPhase", "Hungarian natural gas – storage, border points, pipelines | EuroPhase"),
          desc=("A magyar földgázrendszer: a tárolók töltöttsége, a határpontok napi forgalma, a vezetékhálózat, a kiesések és a havi gázmérleg.",
@@ -158,8 +164,8 @@ PAGES = [
          image="foldgaz", own_h1=True, css=["gfeuropa.css", "gfeugaz.css"]),
     dict(file="elemzesek.html", h1=("Hogyan változott a villamos energia ára Európában?", "How has the price of electricity changed in Europe?"),
          title=("Elemzések – villamosenergia-árak Európában 2019 óta | EuroPhase", "Analyses – electricity prices in Europe since 2019 | EuroPhase"),
-         desc=("Európa villamosenergia-árai hónapról hónapra mozgó térképen 2019 óta, a negatív árú órák, egy akkumulátor napi bevétele, importfüggőség és CO₂-intenzitás.",
-               "Europe's electricity prices month by month on an animated map since 2019, negative-price hours, a battery's daily earnings, import dependence and CO₂ intensity."),
+         desc=("Európa villamosenergia-árai hónapról hónapra mozgó térképen 2019 óta, a negatív árú órák, importfüggőség, esti rámpa és CO₂-intenzitás.",
+               "Europe's electricity prices month by month on an animated map since 2019, negative-price hours, import dependence, the evening ramp and CO₂ intensity."),
          image="elemzesek", own_h1=True, css=["gfeuropa.css", "gfeugaz.css", "gfeuan.css", "gfarak.css"]),
     dict(file="tudasbazis.html", h1=("Hogyan működik?", "How does it work?"),
          title=("Tudásbázis – hogyan működnek az erőművek és a tárolók | EuroPhase", "Knowledge base – how power plants and storage work | EuroPhase"),
@@ -204,7 +210,7 @@ ALIAS = {
 # Azonosítók, amelyeket csak a futó kód tesz ki, de hivatkozás mutathat rájuk: azonosító -> az a doboz vagy modul, amelyet meg kell nyitni, hogy elkészüljön
 RUNTIME = {
     "magyarorszag.html": dict({i: "nowHost" for i in ("dtPano", "nowMapBox", "nowWatch", "nowPulse", "nowNums", "rzHost", "nowMotion")}),
-    "magyar-rendszerallapot.html": dict({i: "nowDetailHost" for i in ("nowSystemTitle", "nowDailyTitle", "nowDetail", "nowMix", "nowDaySelect", "nowSolarValue", "nowRampComponents", "nowRelations", "nowBattery", "nowCorrelation")}),
+    "magyar-rendszerallapot.html": dict({i: "nowDetailHost" for i in ("nowSystemTitle", "nowDailyTitle", "nowDetail", "nowMix", "nowDaySelect", "nowSolarValue", "nowRampComponents", "nowRelations", "nowCorrelation")}),
     "magyar-idojaras.html": dict(wxPick="wxHost", **{"gh-idojaras": "idojaras"}),
     "magyar-aszaly.html": dict(hChart="aszaly"),
     "magyar-eromuvek.html": {"gh-eromuvek": "eromuvek"},
@@ -213,7 +219,7 @@ RUNTIME = {
     "magyar-foldgaz.html": {"gzRelation": "gzHost", "gh-gaz": "gaz"},
     "piac.html": {"pmSel": "prHost", "euTable": "europa.html"},
     "tudasbazis.html": {"adatlap-gas": "emRest", "adatlap-oil": "emRest", "adatlap-oil_shale": "emRest"},
-    "elemzesek.html": {"kerdes-" + q: "eaHost" for q in ("tarozo", "naphullam", "import", "rampa", "arak", "co2", "forgotomeg")},
+    "elemzesek.html": {"kerdes-" + q: "eaHost" for q in ("naphullam", "import", "rampa", "arak", "co2", "forgotomeg")},
 }
 # A modulok (data-src) közös, csak a saját szkriptjüknek szóló dobozai: minden modulban ugyanaz a nevük, ezért cím nem lehet belőlük.
 MODULE_OWN = {"banners", "meta", "foot", "ver", "body", "status"}
@@ -225,14 +231,14 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfplant-el gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeugaz gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeugaz gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="nowDetailHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="txHost"': "gfoutage.js", 'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
-    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="arMap"': "gfarak.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="arMap"': "gfarak.js", 'id="akChart"': "gfarak.js", 'id="tlBattery"': "gftarolas.js", 'id="tlPumped"': "gfeuan.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }
@@ -247,7 +253,8 @@ EXTENDS = {
 }
 # Ahol a kiegészítőkből semmi sem kell: jelölő -> a szkriptek, amelyek itt a kiegészítőik nélkül töltődnek.
 # A Magyar erőművek oldal a gftour.js-ből csak a szélerőmű rajzát mutatja, az magában a gftour.js-ben van; a többi vezetett rajz a Technológia oldalé.
-WITHOUT_EXTENDS = {'id="pvHost"': {"gftour.js"}}
+# Az Energiatárolás oldal a gfeuan.js egyetlen kérdését mutatja; a gfeuan2.js további három kérdése az Elemzéseké.
+WITHOUT_EXTENDS = {'id="pvHost"': {"gftour.js"}, 'id="tlPumped"': {"gfeuan.js"}}
 # Feltételes hivatkozások: a kód a másik modul nélkül is teljes (`root.X &&` őrrel), ezért önmagában nem húzza be.
 # Kulcs: a hivatkozó fájl; érték: a globális nevek. A None a közös indító: mindenre hivatkozik, de csak a meglévő dobozokhoz nyúl (HOSTS).
 OPTIONAL = {

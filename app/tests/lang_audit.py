@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 
 # A többoldalas váz (E02) főoldalai; a szakaszokat maga az oldal adja, így új szakasz sem maradhat ki a mérésből.
-PAGES = ["index", "orszagok", "magyarorszag", "magyar-eromuvek", "magyar-piac", "magyar-foldgaz", "magyar-elemzesek", "eromuvek", "piac", "gaz", "stabilitas", "elemzesek", "tudasbazis", "egyensuly", "adatok", "technologia", "egynap", "magyar-halozat", "magyar-idojaras", "magyar-aszaly", "magyar-evek", "frekvencia", "kiegyenlites", "rampak", "magyar-rendszerallapot", "magyar-kiesesek", "adattar"]
+PAGES = ["index", "orszagok", "magyarorszag", "magyar-eromuvek", "magyar-piac", "magyar-foldgaz", "magyar-elemzesek", "eromuvek", "piac", "gaz", "stabilitas", "elemzesek", "tudasbazis", "egyensuly", "adatok", "technologia", "egynap", "magyar-halozat", "magyar-idojaras", "magyar-aszaly", "magyar-evek", "frekvencia", "kiegyenlites", "rampak", "tarolas", "magyar-rendszerallapot", "magyar-kiesesek", "adattar"]
 # a tizenegy korábbi fejezet: egyik sem tűnhet el a felosztás során
 MUST_HAVE = {"most", "eromuvek", "piac", "europa", "halozat", "elemzesek", "adattar", "idojaras", "gaz", "modszertan", "forgotomeg"}
 JS = r"""

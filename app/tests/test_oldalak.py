@@ -33,7 +33,7 @@ LEGACY = {
     "magyar-piac.html": ["tabPiacHu", "piacHu", "gfPriceCal", "gfOutlook"],
     "magyar-foldgaz.html": ["gaz", "gzHost", "gzOutHost"],
     "stabilitas.html": ["forgotomeg"],
-    "elemzesek.html": ["ar-film", "akku", "europai-kerdesek", "eaHost"],
+    "elemzesek.html": ["ar-film", "europai-kerdesek", "eaHost"], "tarolas.html": ["akku", "nowBattery", "kerdes-tarozo", "tarozo"],
     "magyar-elemzesek.html": ["elemzesek", "anReader", "flexHost", "regHost"],
     "tudasbazis.html": ["katalogus", "polc-tar", "polc-hal"], "egyensuly.html": ["magyarazo"],
     "adattar.html": ["adattar", "historikus", "archive-browser", "gfHistoryCompare"],

@@ -120,79 +120,6 @@
   };
 
   // ------------------------------------------------------------------ nézet
-  // Controls stay in the daily section; chart calculations are in GFDay.
-  function renderBattery(host, day, opts, selectComplete, demo) {
-    host.querySelectorAll(".chart").forEach(chart => chart._gfc?.ro?.disconnect());
-    host.replaceChildren();
-    function add(parent, tag, content, cls) {
-      const el = document.createElement(tag);
-      if (content != null) el.textContent = content;
-      if (cls) el.className = cls;
-      parent.append(el); return el;
-    }
-    add(host, "h3", tr("Akkumulátoros tárolás · csúcscsökkentés", "Battery storage · peak shaving"));
-    add(host, "p", tr("Számítás a kiválasztott nap közölt nettó terheléséből. Szemléltető forgatókönyv.",
-      "Calculated from the selected day's reported net load. Illustrative scenario.") + (demo ? " · DEMO" : ""), "now-detail-note");
-    const c = root.GFDay.batteryScenario(day, opts.power, opts.power * opts.hours);
-    if (!c) {
-      add(host, "p", tr("A szimulációhoz teljes nap szükséges, előrejelzett vagy hiányzó órák nélkül.",
-        "A complete day is required, without forecast or missing hours."));
-      const b = add(host, "button", tr("Legutóbbi teljes nap kiválasztása", "Select latest complete day"));
-      b.type = "button";
-      b.addEventListener("click", () => { if (!selectComplete()) {
-        b.disabled = true; b.textContent = tr("Nincs teljes nap", "No complete day available");
-      } });
-      return;
-    }
-    const controls = add(host, "div", null, "storage-controls");
-    function control(name, values, key, unit) {
-      const label = add(controls, "label", name);
-      const select = add(label, "select");
-      select.dataset.storage = key;
-      values.forEach(v => {
-        const opt = add(select, "option", v + " " + unit); opt.value = v;
-      });
-      select.value = opts[key];
-      select.addEventListener("change", () => {
-        opts[key] = Number(select.value);
-        renderBattery(host, day, opts, selectComplete, demo);
-        host.querySelector('[data-storage="' + key + '"]').focus({preventScroll:true});
-      });
-    }
-    control(tr("Teljesítmény ", "Power "), [100, 200, 500, 1000], "power", "MW");
-    control(tr("Tárolási idő ", "Duration "), [1, 2, 4, 8], "hours", "h");
-    add(controls, "span", f0(opts.power*opts.hours) + " MWh · " + tr("90% ciklushatásfok","90% round-trip efficiency"));
-    const metrics = add(host, "dl", null, "storage-metrics");
-    const metric = (label, value) => {
-      const cell = add(metrics, "div");
-      add(cell, "dt", label); add(cell, "dd", value);
-    };
-    metric(tr("Nettó terhelési csúcs", "Net load peak"), f0(c.peakBefore) + " → " + f0(c.peakAfter) + " MW");
-    metric(tr("Csúcs mérséklése", "Peak reduction"), f0(Math.max(0,c.peakBefore-c.peakAfter)) + " MW");
-    metric(tr("Töltés / kisütés", "Charge / discharge"), f0(c.charged) + " / " + f0(c.discharged) + " MWh");
-    metric(tr("Energiaveszteség", "Energy losses"), f0(Math.max(0,c.losses)) + " MWh");
-    const labels = day.ts.map(t => hm.format(new Date(t)));
-    const longLabel = i => dhm.format(new Date(day.ts[i])) + " / " + day.ts[i];
-    const charts = add(host,"div",null,"storage-charts");
-    const powerPane = add(charts,"div");
-    add(powerPane,"h4",tr("Órás nettó terhelés","Hourly net load"));
-    const chart = add(powerPane,"div"); chart.id = "nowStoragePower";
-    const series = [
-      {id:"baseline",label:tr("Nettó terhelés","Net load"),values:day.nl.values,color:"#84909d"},
-      {id:"adjusted",label:tr("Tárolóval","With battery"),values:c.residual,color:"#168779"}];
-    const exportLabel = day.day + tr(" · SZIMULÁCIÓ"," · SIMULATION") + (demo?" · DEMO":"");
-    root.GFChart.line(chart,{exportLabel,labels,longLabel,series,unit:"MW",title:tr("Órás nettó terhelés","Hourly net load"),height:215});
-    const socPane = add(charts,"div");
-    add(socPane,"h4",tr("Töltöttség az óra végén","End-of-hour state of charge"));
-    const soc = add(socPane,"div"); soc.id = "nowStorageSOC";
-    root.GFChart.line(soc,{exportLabel,labels,longLabel,series:[
-      {id:"soc",label:tr("Óra végi tárolt energia","End-of-hour stored energy"),values:c.stored,color:"#8170B0"},
-      {id:"capacity",label:tr("Energiakapacitás","Energy capacity"),values:day.ts.map(()=>opts.power*opts.hours),color:"#84909d",dash:"5 4"}
-    ],unit:"MWh",title:tr("Töltöttség","State of charge"),height:215,zero:true});
-    add(host,"p",tr("A modell 50%-os kezdő és záró töltöttséggel dolgozik; a legkisebb megvalósítható órás csúcsot a teljes nap ismeretében keresi. A teljesítmény- és energialimiteket, valamint a 90%-os ciklushatásfokot figyelembe veszi. Hálózati korlátok, tartalékok és piaci költségek nélkül.",
-      "Starts and ends at 50% state of charge; finds the lowest feasible hourly peak using full-day hindsight. Includes power and energy limits and 90% round-trip efficiency. Excludes grid limits, reserves and market costs.") + (demo?" · DEMO":""),"now-detail-note");
-  }
-
   function renderRampComponents(host, day, demo) {
     const tr = (hu, en) => root.GFI18n?.language === "en" ? en : hu;
     const info = root.GFDay.rampComponents(day);
@@ -341,7 +268,7 @@
     const detail =
       '<section class="panel now-detail" aria-labelledby="nowDetailTitle"><h2 id="nowDetailTitle">Rendszermérleg</h2><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></section>' +
       '<section class="panel now-system-panel" aria-labelledby="nowSystemTitle"><h2 id="nowSystemTitle">A rendszer összetevői</h2><h3>Termelés és beépített teljesítmény technológiánként</h3><p class="now-detail-note" id="nowMixNote"></p><div class="now-mix" id="nowMix"></div></section>' +
-      '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><dl class="now-nums dash-kpis" id="nowNums"></dl><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div class="ramp-components" id="nowRampComponents" data-i18n-ignore hidden><p class="ramp-basis now-detail-note"></p><div class="ramp-controls"><label><span></span><input type="range"></label><button type="button" class="chip"></button></div><p class="ramp-window now-detail-note"></p><div class="ramp-bars"></div><p class="ramp-context now-detail-note"></p><dl></dl></div><div id="nowRelations"></div><div id="nowBattery"></div><div id="nowCorrelation"></div></section>';
+      '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><dl class="now-nums dash-kpis" id="nowNums"></dl><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div class="ramp-components" id="nowRampComponents" data-i18n-ignore hidden><p class="ramp-basis now-detail-note"></p><div class="ramp-controls"><label><span></span><input type="range"></label><button type="button" class="chip"></button></div><p class="ramp-window now-detail-note"></p><div class="ramp-bars"></div><p class="ramp-context now-detail-note"></p><dl></dl></div><div id="nowRelations"></div><div id="nowCorrelation"></div><p class="pg-more"><a href="tarolas.html#nowBattery" data-en="How much would a battery cut from the peak? →">Mennyit vágna le egy akkumulátor a csúcsból? →</a></p></section>';
     const own = host.id === "nowDetailHost";
     host.innerHTML = '<div class="now dash">' + (own ? detail : summary) + "</div>";
     if (mapAnchor && !own) host.querySelector("#nowMapBox").before(mapAnchor);
@@ -480,16 +407,6 @@
       days.forEach(function(day) { var opt = document.createElement("option"); opt.value = day.day; opt.textContent = day.day; sel.appendChild(opt); });
       sel.value = root.GFDay.localDate(m ? m.ts : new Date(nowMs).toISOString());
       if (!sel.value) sel.selectedIndex = days.length-1;
-      const storageOpts = {power:500,hours:2};
-      function selectComplete() {
-        for (const item of days.slice().reverse()) {
-          const candidate = root.GFDay.build(E,D,item.day);
-          if (root.GFDay.batteryScenario(candidate, storageOpts.power, storageOpts.power*storageOpts.hours)) {
-            sel.value = item.day; drawDay(); return true;
-          }
-        }
-        return false;
-      }
       function drawDay() {
         var tr=function(a,b){return root.GFI18n && root.GFI18n.language==='en'?b:a;};
         var day = root.GFDay.build(E,D,sel.value);
@@ -505,7 +422,6 @@
         const capture = root.GFDay.solarCapture(day);
         const expected = capture.expected;
         renderCapture(q("#nowSolarValue"), capture);
-        renderBattery(q("#nowBattery"), day, storageOpts, selectComplete, S.demo);
         var actualCount=day.load.actual.filter(num).length;
         note.textContent = sel.value+" • "+day.n+"/"+expected+tr(" órás időpont, "," hourly slots, ")+actualCount+tr(" közölt fogyasztási érték"," reported load values")+(day.n<expected||actualCount<expected?tr(" • Részleges nap"," • Partial day"):"")+tr(" • Órás adatok • budapesti idő • hiányzó érték: megszakított görbe • ár: órás átlag"," • Hourly data • Budapest time • missing values: gaps • price: hourly average") + (S.demo ? " • DEMO" : "");
         // 10/K: a napi összesítő kártyák a fejlécben (korábban a zárt „További elemzések” lenyílóban voltak). Csak egyedi, érvényes órás értékek összege; hiányzó ≠ nulla: a hiányzó óra nem kerül az összegbe, a kártya „nincs adat”-ot ír.
