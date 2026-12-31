@@ -70,9 +70,9 @@ def visit(args):
                 page.locator(box + " a").nth(index).click(timeout=5000)
                 page.wait_for_url(lambda u: u.split("#")[0].split("?")[0].endswith(("/en/" if phone else "/") + path) and u.partition("#")[2] == anchor, timeout=15000)
                 if anchor:
-                    page.wait_for_function(IN_VIEW, arg=[anchor, None], timeout=20000)
+                    page.wait_for_function(IN_VIEW, arg=anchor, timeout=20000)
                     page.wait_for_timeout(300)
-                    page.wait_for_function(IN_VIEW, arg=[anchor, None], timeout=8000)
+                    page.wait_for_function(IN_VIEW, arg=anchor, timeout=8000)
                 else:
                     page.wait_for_function("scrollY < 5 && document.querySelector('main h1') && document.querySelector('main h1').getClientRects().length", timeout=15000)
                 for k, v in re.findall(r"([\w-]+)=([\w-]+)", query):

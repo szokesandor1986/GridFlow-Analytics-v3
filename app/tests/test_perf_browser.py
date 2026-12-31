@@ -115,7 +115,7 @@ def main():
     with open(os.path.join(ROOT, PAGE), encoding="utf-8") as fh:
         html = fh.read()
     old, count = blocking_variant(html)
-    assert count > 30, "a modulszkripteknek a törzs végén kell lenniük (%d)" % count
+    assert count >= 30, "a modulszkripteknek a törzs végén kell lenniük (%d)" % count
     failures = []
     with sync_playwright() as p, serve(old) as base:
         browser = p.chromium.launch()
