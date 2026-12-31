@@ -67,8 +67,15 @@ class Case:
         page.on("request", lambda r: page.loaded.append(r.url))
         page.add_init_script("try{localStorage.setItem('gf-theme','%s')}catch(e){}" % theme)
         page.goto(HOST + (name or self.name) + "?demo" + suffix, wait_until="load")
+        moved = False
         for selector in self.ready if name in (None, self.name) else ():
+            section = page.locator("main > section[id]:has(.mod[data-src])").last
+            if not suffix and not page.locator(selector).count() and section.count():       # a lejjebb lévő modul akkor tölt, amikor az olvasó közel ér hozzá
+                section.scroll_into_view_if_needed(timeout=20000)
+                moved = True
             page.wait_for_selector(selector, state="attached", timeout=20000)
+        if moved:
+            page.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
         return page
 
 
