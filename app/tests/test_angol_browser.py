@@ -120,10 +120,9 @@ def compare(task):
         plants = [x for f in ("plants-eu.json", "plants3.json", "plants.json") for x in json.loads((ROOT / f).read_text(encoding="utf-8"))["plants"]]
         own = sorted({x["name"] for x in plants if x.get("name")} | set(NAMES) | CITIES, key=len, reverse=True)
         own += re.findall(r"@(\S.*?) substation · ", "\n".join(full))
+        own = sorted(set(own) | data_names(), key=len, reverse=True)      # az adatfájlok nevei (vezeték, alállomás, cég, jelentett egység) az E54 óta nyitva látszanak
         left = [t for t in seen["en"][0] if HUNGARIAN.search(functools.reduce(lambda s, n: s.replace(n, ""), own, t))]
         ok(not left, "%s: a neveken kívül nincs magyar szöveg az angol lapon %s" % (name, left[:6]))
-        # a fülek és lenyíló részek táblázataiban az adatfájlok nevei is ott vannak (vezeték, alállomás, cég, jelentett egység)
-        own = sorted(set(own) | data_names(), key=len, reverse=True)
         left = [t for t in full if HUNGARIAN.search(functools.reduce(lambda s, n: s.replace(n, ""), own, t))]
         ok(not left, "%s: a fülek és lenyíló részek mögött sincs magyar szöveg %s" % (name, left[:6]))
         browser.close()
@@ -136,7 +135,7 @@ CITIES = {"Kecskemét", "Székesfehérvár", "Nyíregyháza", "Pécs", "Győr", 
 
 
 def data_names():
-    """A mintaadat nagybetűvel kezdődő, rövid nevei; mondat és felirat nem számít névnek (a névben nincs kettőspont, és nem ponttal zárul, csak rövidítéssel)."""
+    """A mintaadat és a magyar erőmű-nyilvántartás (egységek, üzemeltetők) nagybetűvel kezdődő, rövid nevei; mondat és felirat nem számít névnek (a névben nincs kettőspont, és nem ponttal zárul, csak rövidítéssel)."""
     out = {"Mátra", "Kelenföld", "Oroszlány", "Aszálymonitoring", "José María de Oriol", "Sajószöged", "Litér"}
     def walk(v):
         if isinstance(v, dict):
@@ -145,7 +144,7 @@ def data_names():
             for x in v: walk(x)
         elif isinstance(v, str) and 2 < len(v) <= 60 and v[0].isupper() and HUNGARIAN.search(v) and ":" not in v and not re.search(r"[a-záéíóöőúüű]{4}\.$", v):
             out.add(v)
-    for f in [*ROOT.glob("demo-*.json"), *ROOT.glob("demo-hist/**/*.json"), *ROOT.glob("assets/*grid*.json"), *ROOT.glob("grid*.json")]:
+    for f in [*ROOT.glob("demo-*.json"), *ROOT.glob("demo-hist/**/*.json"), *ROOT.glob("assets/*grid*.json"), *ROOT.glob("grid*.json"), ROOT / "plants3.json"]:
         walk(json.loads(f.read_text(encoding="utf-8")))
     return out
 
