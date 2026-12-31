@@ -377,6 +377,7 @@
       }
     });
     draw();
+    if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("gf-language", draw);      // a számformátum is a nyelvé
     if (S.map && S.map.host && S.map.host.addEventListener) S.map.host.addEventListener("click", function (e) {
       var ms2 = e.target.closest && e.target.closest(".cn-ms"); if (!ms2) return;
       var kk = ms2.getAttribute("data-key"), hit = -1; list.some(function (r, ix) { var a = C.nodeKey(r.substationFrom), b = C.nodeKey(r.substationTo); if ((a < b ? a + "|" + b : b + "|" + a) === kk) { hit = ix; return true; } return false; });

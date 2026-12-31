@@ -83,7 +83,7 @@
       var blades = "";
       [0, 120, 240].forEach(function (a) { blades += '<g transform="rotate(' + a + ' 150 178)"><path class="ex-tech-blade" d="M147 178 Q145 145 137 76 Q145 67 156 76 L153 178 Z"/></g>'; });
       s += G("1-2 7", '<g class="ex-spin ex-tech-rotor" style="transform-box:view-box;transform-origin:150px 178px;animation-duration:7s">' + blades + "</g>" + circ(150, 178, 15, "ex-tech-machine") + circ(150, 178, 5, "ex-tech-core") + T(150, 267, "rotor / pitch", "ex-tech-tag"));
-      s += G("*", rect(158, 133, 345, 90, "ex-tech-housing", 8) + line([[158, 223], [503, 223]], "ex-tech-rule") + T(175, 141, "GONDOLOA · HOSSZMETSZET", "ex-tech-tag", "start"));
+      s += G("*", rect(158, 133, 345, 90, "ex-tech-housing", 8) + line([[158, 223], [503, 223]], "ex-tech-rule") + T(175, 141, "GONDOLA · HOSSZMETSZET", "ex-tech-tag", "start"));
       if (geared) {
         s += G("2-3", line([[163, 178], [242, 178]], "ex-tech-shaft") + line([[163, 170], [242, 170]], "ex-tech-shaft") + rect(237, 154, 77, 48, "ex-tech-metal", 3) + '<path class="ex-tech-gear" d="M246 160 l18 18 -18 18 M273 160 l18 18 -18 18 M300 160 l10 10 -10 10"/>' + T(276, 216, "bolygóműves hajtómű", "ex-tech-detail"));
         s += G("3-4", line([[314, 178], [368, 178]], "ex-tech-shaft") + '<rect class="ex-tech-stator" x="362" y="150" width="100" height="56" rx="18"/><ellipse class="ex-tech-machine" cx="412" cy="178" rx="31" ry="19"/><path class="ex-tech-coil" d="M381 159 v38 M392 155 v46 M432 155 v46 M443 159 v38"/>' + T(412, 216, "nagysebességű generátor", "ex-tech-detail"));
