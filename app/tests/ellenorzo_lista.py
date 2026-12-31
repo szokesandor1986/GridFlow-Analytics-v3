@@ -91,6 +91,8 @@ def filled(page, selector, timeout=15000):
         page.wait_for_timeout(250)
         if page.locator(selector).count():
             page.locator(selector).first.scroll_into_view_if_needed(timeout=20000) if page.locator(selector).first.is_visible() else None
+        else:                                                                # még nem töltött modulban van: lefelé görgetünk, mint az olvasó; a lap aljáról elölről
+            page.evaluate("()=>{const R=document.documentElement;window.scrollTo({top:scrollY+innerHeight>=R.scrollHeight-4?0:scrollY+innerHeight*.8,behavior:'instant'})}")
     return why
 
 
