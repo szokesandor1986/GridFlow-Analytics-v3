@@ -122,6 +122,8 @@
 
   // Országok jellemző pontja (szélesség, hosszúság): az áramlás-nyilak végpontjai és a feliratok helye. Nem pontos földrajzi középpont,
   // hanem a szárazföldi, a hálózat szempontjából jellemző hely (pl. Norvégia: a dél, ahol a kábelek indulnak).
+  // Magyarország és a szomszédai: a Magyar árak oldalának térképe és rangsora
+  P.NEAR = ["HU", "AT", "SK", "UA", "RO", "RS", "HR", "SI"];
   P.ANCHOR = {
     HU: [47.2, 19.4], AT: [47.5, 14.3], SK: [48.7, 19.5], RO: [45.9, 24.9], HR: [45.3, 16.3], SI: [46.1, 14.8], RS: [44.0, 20.8], CZ: [49.8, 15.5], DE: [51.0, 10.3], PL: [52.0, 19.4],
     BG: [42.7, 25.2], IT: [44.0, 11.5], FR: [46.8, 2.5], CH: [46.8, 8.2], NL: [52.2, 5.5], BE: [50.6, 4.6], ES: [40.2, -3.7], GR: [39.4, 22.0], PT: [39.5, -8.0], DK: [55.9, 9.5],
@@ -186,6 +188,12 @@
     var euReady = map.setEurope(), anchor = {}, flowG = null, labG = null;
     Object.keys(P.ANCHOR).forEach(function (c) { anchor[c] = map.project(P.ANCHOR[c][0], P.ANCHOR[c][1]); });
     var priced = P.countries(E);
+    // A Magyar árak oldalán Magyarország és a szomszédai a téma; az egész Európa a Piac oldalon van (E61), itt az EU gomb mutatja.
+    function around() {
+      var box = map.svg.viewBox.baseVal, pts = P.NEAR.filter(function (c) { return anchor[c]; }).map(function (c) { return anchor[c]; }), xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
+      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+      map.goTo(Math.min(box.width / (x1 - x0), box.height / (y1 - y0)) * 0.72, (x0 + x1) / 2, (y0 + y1) / 2, true);
+    }
 
     // ---- térkép: országok színezése az aktuális órára és nézetre
     function paint() {
@@ -359,11 +367,11 @@
         '</ul><p class="hint">' + tr("Megjelenített nettó behozatal: ","Displayed net imports: ") + f(imp, 0) + " MW · " + tr("megjelenített nettó kivitel: ","displayed net exports: ") + f(exp, 0) + " MW</p>";
     }
     function rankPanel() {
-      var rows = P.rank(E, st.i), el = $("#pmRank"), hi = rows.length ? rows[0].v : 1, lo = rows.length ? Math.min(0, rows[rows.length - 1].v) : 0;
-      el.innerHTML = "<h3>" + tr('Országok az ár szerint','Countries ranked by price') + "</h3><ul class=\"mk-rk\">" + rows.map(function (r) {
+      var rows = P.rank(E, st.i).filter(function (r) { return eu || P.NEAR.indexOf(r.c) >= 0; }), el = $("#pmRank"), hi = rows.length ? rows[0].v : 1, lo = rows.length ? Math.min(0, rows[rows.length - 1].v) : 0;
+      el.innerHTML = "<h3>" + (eu ? tr('Országok az ár szerint','Countries ranked by price') : tr('Magyarország és a szomszédok az ár szerint','Hungary and its neighbours, ranked by price')) + "</h3><ul class=\"mk-rk\">" + rows.map(function (r) {
         var w = Math.max(2, (r.v - lo) / Math.max(1, hi - lo) * 100);
         return '<li><button type="button" data-c="' + r.c + '"' + (r.c === st.sel ? ' aria-current="true"' : "") + "><span>" + esc(cname(r.c)) + '</span><i style="width:' + w.toFixed(1) + '%"></i><b>' + f(r.v, 0) + "</b></button></li>";
-      }).join("") + "</ul>";
+      }).join("") + "</ul>" + (eu ? "" : '<p class="mk-all"><a href="piac.html#prHost">' + tr("Európa minden árzónája →", "All price zones of Europe →") + "</a></p>");
     }
     $("#pmRank").addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) { st.sel = b.getAttribute("data-c"); update(); } });
     function clearHl() { map.layers.europe.querySelectorAll("path.mk-hl").forEach(function (p) { p.classList.remove("mk-hl"); }); }
@@ -418,7 +426,7 @@
       });
       resize.observe(chartHost);
     }
-    euReady.then(function () { map.europe(); paint(); drawLabels(); });
+    euReady.then(function () { if (eu) map.europe(); else around(); paint(); drawLabels(); });
   }
 
   root.GFMarket3 = P;

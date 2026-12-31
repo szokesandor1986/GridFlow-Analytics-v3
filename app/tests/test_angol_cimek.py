@@ -105,6 +105,16 @@ for p in bp.PAGES:
             check("lang=en" in url and path.name not in twins, "%s: gyökérbeli lap angolul nyílik: %s" % (name, url))
 check(len(titles) == 28, "minden angol cím egyedi")
 
+print("[forrássorok]")
+sources = 0                                                                   # a modulok kártyái alatt álló forrássor angolul is megvan (gf.css: attr(data-src-en))
+for f in sorted(ROOT.glob("*.html")):
+    for tag in re.findall(r"<[a-z]+\b[^>]*\sdata-src=\"[^>]*>", f.read_text(encoding="utf-8")):
+        if re.search(r'class="(?:[^"]*\s)?card[\s"]', tag):
+            sources += 1
+            own = re.search(r'data-src-en="([^"]+)"', tag)
+            check(own and not HUNGARIAN.search(re.sub(r"Győr|Pécs", "", NAMES.sub("", own[1]))), "%s: a forrássornak nincs angol párja: %s" % (f.name, tag[:160]))
+check(sources >= 80, "kevés forrássor: %d" % sources)
+
 print("[szótár]")
 words = json.loads((ROOT / "scripts" / "pages" / "en.json").read_text(encoding="utf-8"))
 js = """const vm=require("vm"),fs=require("fs");const w={};vm.runInNewContext(fs.readFileSync(process.argv[1],"utf8"),{window:w,document:{readyState:"complete",documentElement:{},body:null,getElementById(){return null},addEventListener(){},dispatchEvent(){}},location:{href:"https://x.test/?lang=en"},URL,history:{},localStorage:{getItem(){return null}},MutationObserver:class{observe(){}},CustomEvent:class{},console});

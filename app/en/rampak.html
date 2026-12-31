@@ -50,7 +50,7 @@
 <script>try { var t = localStorage.getItem("gf-theme"); document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }</script>
 </head>
 <body data-section="spa" data-page="rampak.html" data-static>
-<a class="skip" href="#main" data-en="Skip to content" data-hu="Ugrás a tartalomra">Skip to content</a>
+<a class="skip" href="#rampak" data-en="Skip to content" data-hu="Ugrás a tartalomra">Skip to content</a>
 <header class="site spa-head">
   <div class="gfbar">
     <a class="brand" href="index.html" aria-label="EuroPhase European Energy Intelligence – home" data-orig="[[&quot;aria-label&quot;,&quot;EuroPhase European Energy Intelligence – home&quot;,&quot;EuroPhase European Energy Intelligence – kezdőlap&quot;]]">
@@ -78,11 +78,26 @@
   <header class="pg-head">
     <h1 data-en="How steep is the evening ramp?" data-hu="Mekkora ugrást kell követni esténként?">How steep is the evening ramp?</h1>
   </header>
+  <nav class="pg-nav" id="pgNav" aria-label="On this page" data-orig="[[&quot;aria-label&quot;,&quot;On this page&quot;,&quot;Ezen az oldalon&quot;]]"><a href="#rampak" data-en="24 hours" data-hu="24 óra">24 hours</a><a href="#fedezet" data-en="What covers it?" data-hu="Mi fedezi?">What covers it?</a><a href="#nettoterheles" data-en="More days, countries" data-hu="Több nap, országok">More days, countries</a><a href="#oraparok" data-en="Hour pairs" data-hu="Órapárok">Hour pairs</a></nav>
 
   <section id="rampak" class="spa-sec" aria-labelledby="h-rampak">
-    <header class="sec-head"><h2 id="h-rampak" data-en="Demand, solar, wind, and what remains" data-hu="Fogyasztás, nap, szél, és ami marad">Demand, solar, wind, and what remains</h2><p class="sec-sub" data-en="Net load is demand minus solar and wind generation: this is what the other plants and imports have to cover. When the sun sets, it rises steeply within a few hours. Choose a country and a time window." data-hu="A nettó terhelés a fogyasztás a nap- és szélerőművek termelése nélkül: ezt kell a többi erőműnek és az importnak fedeznie. Napnyugtakor néhány óra alatt meredeken nő. Válassz országot és időablakot.">Net load is demand minus solar and wind generation: this is what the other plants and imports have to cover. When the sun sets, it rises steeply within a few hours. Choose a country and a time window.</p></header>
+    <header class="sec-head"><h2 id="h-rampak" data-en="Demand, solar, wind, and what remains" data-hu="Fogyasztás, nap, szél, és ami marad">Demand, solar, wind, and what remains</h2><p class="sec-sub" data-en="Net load is demand minus solar and wind generation: this is what the other plants and imports have to cover. When the sun sets, it rises steeply within a few hours." data-hu="A nettó terhelés a fogyasztás a nap- és szélerőművek termelése nélkül: ezt kell a többi erőműnek és az importnak fedeznie. Napnyugtakor néhány óra alatt meredeken nő.">Net load is demand minus solar and wind generation: this is what the other plants and imports have to cover. When the sun sets, it rises steeply within a few hours.</p></header>
+    <div class="gh-wait" aria-hidden="true"></div>
+  </section>
+
+  <section id="fedezet" class="spa-sec" aria-labelledby="h-fedezet">
+    <header class="sec-head"><h2 id="h-fedezet" data-en="What covers the evening ramp?" data-hu="Mi fedezi az esti rámpát?">What covers the evening ramp?</h2><p class="sec-sub" data-en="Hungary, hour by hour on one day: how much demand rose, how much solar and wind fell, and how gas-fired plants and imports responded." data-hu="Magyarország egy napja óráról órára: mennyivel nőtt a fogyasztás, mennyivel esett vissza a nap és a szél, és mit válaszoltak erre a gázerőművek és az import.">Hungary, hour by hour on one day: how much demand rose, how much solar and wind fell, and how gas-fired plants and imports responded.</p></header>
+    <div id="rpHost" data-i18n-ignore><p class="hint" data-orig="[[&quot;&quot;,&quot;Loading data…&quot;,&quot;Az adatok betöltése…&quot;]]">Loading data…</p></div>
+  </section>
+
+  <section id="nettoterheles" class="spa-sec" aria-labelledby="h-nettoterheles">
+    <header class="sec-head"><h2 id="h-nettoterheles" data-en="Several days, other countries" data-hu="Több nap, más országok">Several days, other countries</h2><p class="sec-sub" data-en="Net load, ramps and demand against its forecast. Choose a country and a time window." data-hu="Nettó terhelés, rámpák, és a fogyasztás az előrejelzése mellett. Válassz országot és időablakot.">Net load, ramps and demand against its forecast. Choose a country and a time window.</p></header>
     <div class="mod" data-notitle data-only="#ctl,#cRes,#cLoad" data-sorted data-src="muszaki.html"><p class="hint" data-orig="[[&quot;&quot;,&quot;Loading net load…&quot;,&quot;A nettó terhelés betöltése…&quot;]]">Loading net load…</p></div>
-    <p class="pg-more"><a href="magyar-rendszerallapot.html#nowRampComponents" data-en="What covers today's ramp in Hungary →" data-hu="Mi fedezi a mai rámpát Magyarországon →">What covers today's ramp in Hungary →</a> <a href="elemzesek.html#kerdes-rampa" data-en="Where is the evening ramp largest in Europe? →" data-hu="Hol a legnagyobb az esti rámpa Európában? →">Where is the evening ramp largest in Europe? →</a> <a href="magyar-evek.html#cDuck" data-en="Midday and evening since 2019 →" data-hu="Dél és este 2019 óta →">Midday and evening since 2019 →</a> <a href="tarolas.html#nowBattery" data-en="How much would a battery cut from the peak? →" data-hu="Mennyit vágna le egy akkumulátor a csúcsból? →">How much would a battery cut from the peak? →</a></p>
+  </section>
+
+  <section id="oraparok" class="spa-sec" aria-label="What changes when net load changes?" data-orig="[[&quot;aria-label&quot;,&quot;What changes when net load changes?&quot;,&quot;Mi történik, amikor változik a nettó terhelés?&quot;]]">
+    <div id="flexHost" data-i18n-ignore></div>
+    <p class="pg-more"><a href="elemzesek.html#kerdes-rampa" data-en="Where is the evening ramp largest in Europe? →" data-hu="Hol a legnagyobb az esti rámpa Európában? →">Where is the evening ramp largest in Europe? →</a> <a href="magyar-evek.html#cDuck" data-en="Midday and evening since 2019 →" data-hu="Dél és este 2019 óta →">Midday and evening since 2019 →</a> <a href="kiegyenlites.html#regHost" data-en="How did balancing bids respond? →" data-hu="Mit mutatnak közben a szabályozási ajánlatok? →">How did balancing bids respond? →</a> <a href="tarolas.html#nowBattery" data-en="How much would a battery cut from the peak? →" data-hu="Mennyit vágna le egy akkumulátor a csúcsból? →">How much would a battery cut from the peak? →</a></p>
   </section>
 </main>
 <script>GF.early();</script>
@@ -99,6 +114,18 @@
 
 <script src="../assets/gfi18n.js" data-first></script>
 <script src="../assets/gfmotion.js"></script>
+<script src="../assets/gfchart.js"></script>
+<script src="../assets/gfhist.js"></script>
+<script src="../assets/gfday.js"></script>
+<script src="../assets/gfflex.js"></script>
+<script src="../assets/gfplants.js"></script>
+<script src="../assets/gfsystem.js"></script>
+<script src="../assets/gfmap-hu.js"></script>
+<script src="../assets/gfmap.js"></script>
+<script src="../assets/gfplants3.js"></script>
+<script src="../assets/gfoutage.js"></script>
+<script src="../assets/gfhero.js"></script>
+<script src="../assets/gframpa.js"></script>
 <script src="../assets/gfspa.js"></script>
 <script src="../assets/gfreading.js"></script>
 <script src="../assets/gfpage.js"></script>

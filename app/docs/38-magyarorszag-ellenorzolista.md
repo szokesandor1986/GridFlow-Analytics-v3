@@ -30,18 +30,20 @@ megnyitja a megadott oldalt, és megnézi, hogy az elem látszik-e, és nem üre
 | Erőművek képekben, az aktuális értékekkel | fejléc | `magyarorszag.html` | – | `#dtPano svg` |
 | Olcsó és drága órák | a térkép alatt | `magyar-piac.html` | – | `#nowPriceClock` |
 | Részletes rendszerállapot, számított mutatók | További elemzések | `magyar-rendszerallapot.html` | – | `#nowDetail` |
-| Termelés és beépített teljesítmény | További elemzések | `magyar-rendszerallapot.html` | – | `#nowMix` |
+| Termelés és beépített teljesítmény technológiánként | További elemzések | `magyar-eromuvek.html` | – | `#h-tech` |
 | Nap választása az elemzésekhez | További elemzések | `magyar-rendszerallapot.html` | – | `#nowDaySelect` |
 | Napon belüli teljesítmény | További elemzések | `magyar-rendszerallapot.html` | – | `#nowDayPower svg` |
 | Napon belüli ár | További elemzések | `magyar-rendszerallapot.html` | – | `#nowDayPrice svg` |
-| Energetikai összefüggések | További elemzések | `magyar-rendszerallapot.html` | – | `#nowRelations` |
+| Napenergia és ár összefüggése | További elemzések | `magyar-rendszerallapot.html` | – | `#nowCorrelation` |
+| Az esti rámpa összetevői, napválasztóval | További elemzések | `rampak.html` | – | `#nowRampComponents` |
+| Nettó terhelés és termelési válasz | További elemzések | `rampak.html` | – | `#nowRelations` |
 
 ## Hálózat
 
 | Funkció | Régen | Oldal | Lenyíló | Elem |
 | --- | --- | --- | --- | --- |
 | Napi terhelés, termelés és ár | saját rész | `magyarorszag.html` | – | `#napigorbek svg` |
-| Energiamérleg | a fejezet elején | `magyarorszag.html` | – | `#skCard svg` |
+| Energiamérleg | a fejezet elején | `magyar-rendszerallapot.html` | – | `#skCard svg` |
 | Kiesések és korlátozások térképe | saját rész | `magyar-halozat.html` | – | `#netMap svg` |
 | A térkép rétegei | a térkép fölött | `magyar-halozat.html` | – | `#netCtl` |
 | Korlátozó hálózati elemek listája | a térkép mellett | `magyar-halozat.html` | – | `#cnHost` |

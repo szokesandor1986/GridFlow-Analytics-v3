@@ -51,11 +51,9 @@ def one(args):
                 bad.append("a kártyák rajzai nem töltődtek be, vagy felirat került rájuk")
         elif not r["n"]:
             bad.append("egyetlen ábrafelirat sincs: a mérés nem ért véget")
-        own = {"magyar-idojaras.html": "#wxChart", "magyar-foldgaz.html": "#gzChart"}.get(name)
+        own = {"magyar-idojaras.html": "#wxChart", "magyar-foldgaz.html": "#gzChart", "gaz.html": "#gzChart"}.get(name)
         if own:
-            if own == "#gzChart":                                           # a magyar gázoldal a hazai vezetékrendszerrel nyílik, az évek ábrája a Tárolók nézeté
-                page.click('#gzHost [data-t="storage"]')
-                page.wait_for_selector("#gzChart svg.wxc")
+            page.wait_for_selector(own + " svg.wxc", timeout=15000)
             for sel in (own,):
                 x = page.evaluate(ROW, sel)
                 if x["n"] < 2 or x["out"] or x["hit"]:

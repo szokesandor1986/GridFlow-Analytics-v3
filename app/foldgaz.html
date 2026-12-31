@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"magyar-foldgaz.html":"gz_areaChips gz_cBal gz_cFlow gz_cHu gz_cInj gz_cLng gz_cNb gz_cProxy gz_cRemit gz_cSeason gz_cWin gz_flowChart gz_flowLegend gz_flowMap gz_flowTable gz_flowTiles gz_head gz_injChart gz_injLegend gz_lngChart1 gz_lngChart2 gz_lngChips gz_lngCountries gz_lngFac gz_lngFilter gz_lngH1 gz_lngH2 gz_lngLegend1 gz_lngLegend2 gz_lngTiles gz_mapLegend gz_proxyChart gz_proxyLegend gz_remitBody gz_seasonChart gz_seasonLegend"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("magyar-foldgaz.html"+location.search+"#gaz");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"gaz.html":"gz_cLng gz_cNb gz_lngChart1 gz_lngChart2 gz_lngChips gz_lngCountries gz_lngFac gz_lngFilter gz_lngH1 gz_lngH2 gz_lngLegend1 gz_lngLegend2 gz_lngTiles","magyar-foldgaz.html":"gz_cBal gz_cFlow gz_cHu gz_cInj gz_cProxy gz_cSeason gz_cWin gz_flowChart gz_flowLegend gz_flowMap gz_flowTable gz_flowTiles gz_head gz_injChart gz_injLegend gz_mapLegend gz_proxyChart gz_proxyLegend gz_seasonChart gz_seasonLegend"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("magyar-foldgaz.html"+location.search+"#gaz");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Földgáz – tározók, határpontok és LNG-terminálok</title>
@@ -24,6 +24,7 @@
 .tile{border-left:3px solid var(--grid);padding:2px 0 2px 10px}
 .tile .k{color:var(--ink2);font-size:12.5px}
 .tile .n{font-size:24px;font-weight:650;line-height:1.2;white-space:nowrap}
+@media (max-width:460px){.tile .n{white-space:normal}}
 .tile .n small{font-size:13px;color:var(--ink2);font-weight:600}
 .tile .s{color:var(--muted);font-size:12px}
 .legend svg{display:block}
@@ -130,12 +131,6 @@ td small{color:var(--muted);display:block;font-size:11.5px;font-weight:400}
     <p class="note" id="gz_lngNote"></p>
   </section>
   <footer id="foot"></footer>
-  <section class="card" id="gz_cRemit" data-src="HUPX Inside Information Platform (REMIT bennfentes információk), iip.hupx.hu" data-src-en="HUPX Inside Information Platform (REMIT disclosures), iip.hupx.hu" style="display:none">
-    <h2>Gáz-infrastruktúra kiesések a HUPX közlései szerint</h2>
-    <p class="hint">A piaci szereplők REMIT szerint közzétett közleményei a földgáztárolók és a betáplálás kiesésről vagy korlátozásáról. A mennyiséget és a mértékegységet úgy mutatjuk, ahogy a közlő megadta (átváltás nélkül); a „tervezett” és „nem tervezett” jelzés is az övé.</p>
-    <div id="gz_remitBody"></div>
-    <p class="note">Ez közölt tény, nem hatásbecslés: a közlésből nem következik ellátási zavar vagy árhatás. Az időszak a közlés szerinti; a közlők utólag módosíthatnak. A „nincs közölve” azt jelenti, hogy a közlés nem tartalmazza az adatot, nem azt, hogy nulla.</p>
-  </section>
 
   <p class="note" style="text-align:center;margin:6px 0 24px" id="ver"><span>Oldalverzió:</span> v3 · <span>helyi fejlesztői változat</span></p>
 </main>
@@ -222,6 +217,8 @@ const gyLabel = (y) => y + "/" + String(y + 1).slice(2);
 const dayLabel = (s) => fDayY.format(ud(s));
 
 
+  // data-scope="eu" (gaz.html): a táblázat Európáé, nincs magyar viszonyítás
+  const EUR = $("gz_cNb")?.closest(".mod")?.dataset.scope === "eu";
   let G = null, A = null, F = null, L = null, area = "HU", lngArea = "EU", lngNear = false;
   let gasN = null, gasBack = 0;       // az időablak hossza napokban (null: grafikononkénti alap) és a vége a legutóbbi naptól visszafelé
   const PRE = [[30, "30 nap", "30 days"], [90, "90 nap", "90 days"], [180, "180 nap", "180 days"],
@@ -538,17 +535,19 @@ function nbSection(){
   const host = $("gz_cNb");
   if (!A){ host.style.display = "none"; return; }
   host.style.display = "";
-  const codes = Object.keys(AREAS).filter(c => A.series[c] && lastIdx(A.series[c].full) >= 0);
+  const codes = Object.keys(EUR ? A.series : AREAS).filter(c => A.series[c] && lastIdx(A.series[c].full) >= 0);
+  const first = (c) => c === "EU" ? -1 : c === "HU" && !EUR ? -2 : 0;
   const rows = codes.map(c => {
     const s = A.series[c], i = lastIdx(s.full), d = A.dates[i], f = s.full[i], y = sameDayPast(c, d), a = priorAvg(c, d);
     return {c, d, f, gis:s.gis[i], wgv:s.wgv[i], dy:has(y) ? f - y : null, da:a ? f - a.v : null};
-  }).sort((a, b) => (a.c === "HU" ? -2 : a.c === "EU" ? -1 : 0) - (b.c === "HU" ? -2 : b.c === "EU" ? -1 : 0) || b.f - a.f);
+  }).sort((a, b) => first(a.c) - first(b.c) || b.f - a.f);
   const bar = (f) => '<div style="display:flex;align-items:center;gap:8px;min-width:120px"><div style="flex:1;height:8px;background:var(--neutral);border-radius:4px;overflow:hidden"><div style="width:' + Math.max(0, Math.min(100, f)) + '%;height:100%;background:var(--c1);border-radius:4px"></div></div><b class="num" style="min-width:42px;text-align:right">' + nf1.format(f) + '</b></div>';
-  let html = '<h2>' + tr("Szomszédok és az EU", "Neighbours and the EU") + '</h2><p class="hint">' + tr("A tározók töltöttsége a legutóbbi közölt napon. A két különbség-oszlop azt mutatja, hány százalékponttal tér el az érték az egy évvel korábbi, illetve a korábbi gázévek átlagos ugyanazon napjától.", "Fullness on the latest reported day. The last two columns compare with the same date a year ago and the mean of the same date in previous gas years.") + '</p><div class="tbl"><table><thead><tr><th>' + tr("Terület", "Area") + '</th><th>' + tr("Töltöttség, %", "Fullness, %") + '</th><th class="r hide-sm">' + tr("Tárolt, TWh", "Stored, TWh") + '</th><th class="r hide-sm">' + tr("Kapacitás, TWh", "Capacity, TWh") + '</th><th class="r">' + tr("Egy éve, pp", "Year-on-year, pp") + '</th><th class="r">' + tr("Korábbi évek átlaga, pp", "Prior years’ mean, pp") + '</th></tr></thead><tbody>';
+  let html = '<h2>' + (EUR ? tr("A tárolók országonként, számokban", "Storage by country, in numbers") : tr("Szomszédok és az EU", "Neighbours and the EU")) + '</h2><p class="hint">' + tr("A tározók töltöttsége a legutóbbi közölt napon. A két különbség-oszlop azt mutatja, hány százalékponttal tér el az érték az egy évvel korábbi, illetve a korábbi gázévek átlagos ugyanazon napjától.", "Fullness on the latest reported day. The last two columns compare with the same date a year ago and the mean of the same date in previous gas years.") + '</p><div class="tbl"><table><thead><tr><th>' + tr("Terület", "Area") + '</th><th>' + tr("Töltöttség, %", "Fullness, %") + '</th><th class="r hide-sm">' + tr("Tárolt, TWh", "Stored, TWh") + '</th><th class="r hide-sm">' + tr("Kapacitás, TWh", "Capacity, TWh") + '</th><th class="r">' + tr("Egy éve, pp", "Year-on-year, pp") + '</th><th class="r">' + tr("Korábbi évek átlaga, pp", "Prior years’ mean, pp") + '</th></tr></thead><tbody>';
   rows.forEach(r => {
     html += '<tr><td class="nm">' + esc(country(r.c, AREAS[r.c])) + '</td><td>' + bar(r.f) + '</td><td class="r num hide-sm">' + (has(r.gis) ? nf1.format(r.gis) : "–") + '</td><td class="r num hide-sm">' + (has(r.wgv) ? nf1.format(r.wgv) : "–") + '</td><td class="r num">' + (has(r.dy) ? signed(r.dy, nf1) : "–") + '</td><td class="r num">' + (has(r.da) ? signed(r.da, nf1) : "–") + '</td></tr>';
   });
-  host.innerHTML = html + '</tbody></table></div><p class="note">' + tr("pp = százalékpont. Ukrajna tározói a magyar–ukrán határponton át közvetlenül kapcsolódnak a magyar rendszerhez, ezért szerepelnek a listán.", "pp = percentage points. The comparison includes Ukraine because its gas network is connected to Hungary at the border.") + '</p>';
+  host.innerHTML = html + '</tbody></table></div><p class="note">' + (EUR ? tr("pp = százalékpont. Ukrajna nem EU-tag; a hálózata a magyar, a lengyel, a szlovák és a román határon kapcsolódik az EU-éhoz.", "pp = percentage points. Ukraine is not an EU member; its network connects to the EU at the Hungarian, Polish, Slovak and Romanian borders.") :
+    tr("pp = százalékpont. Ukrajna tározói a magyar–ukrán határponton át közvetlenül kapcsolódnak a magyar rendszerhez, ezért szerepelnek a listán.", "pp = percentage points. The comparison includes Ukraine because its gas network is connected to Hungary at the border.")) + '</p>';
 }
 
 // ---------------------------------------------------------------- határpontok
@@ -798,7 +797,7 @@ function proxySection(){
 
     // terminálok
     const fh = $("gz_lngFilter"); fh.innerHTML = "";
-    [[tr("Mind", "All"), false], [tr("Magyarország környéke (", "Near Hungary (") + LNG_NEAR.map(lngName).join(", ") + ")", true]].forEach(([l, v]) => {
+    [[tr("Mind", "All"), false], [EUR ? LNG_NEAR.map(lngName).join(", ") : tr("Magyarország környéke (", "Near Hungary (") + LNG_NEAR.map(lngName).join(", ") + ")", true]].forEach(([l, v]) => {
       const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", String(lngNear === v)); b.textContent = l;
       b.addEventListener("click", () => { lngNear = v; lngSection(); }); fh.appendChild(b);
     });
@@ -849,56 +848,6 @@ function proxySection(){
 })();
 
 
-// ================================================================ Gáz-infrastruktúra kiesések (hupx.json "gas": HUPX IIP, REMIT)
-const REMIT = (() => {
-  const STALE_H = 6;                                   // ennél régebbi hupx.json állapotát nem tekintjük frissnek (mint a figyelőben)
-  const TYPE = {"Injection unavailability":"Betáplálási kiesés", "Storage unavailability":"Tárolói kiesés"};
-  const unitLabel = (u) => ({"MCM/D":tr("MCM/d (millió m³/nap)", "MCM/d (million m³/day)"), "GWH":"GWh"})[String(u).toUpperCase()] || u;
-  let X = null;
-  const state = (o, ref) => { const a = Date.parse(o.start), b = o.open_end || !o.end ? Infinity : Date.parse(o.end), t = ref.getTime();
-    return t < a ? "később kezdődik" : t >= b ? "véget ért" : "folyamatban"; };
-  const qty = (v, u) => v == null ? tr("nincs közölve", "not reported") : nf0.format(v);
-  function render(){
-    const card = $("gz_cRemit"), body = $("gz_remitBody");
-    card.style.display = "";
-    if (!X || !Array.isArray(X.gas)){
-      body.innerHTML = '<div class="nodata">' + (X ? tr("A HUPX gázközlései a legutóbbi gyűjtéskor nem érhetők el.", "HUPX gas notices were unavailable during the last collection.") : tr("A HUPX közlései most nem érhetők el (hiányzik a kulcs, vagy a platform nem válaszolt a legutóbbi gyűjtéskor).", "HUPX notices are currently unavailable.")) + '</div>';
-      return;
-    }
-    const ref = X.demo ? new Date(X.generated_utc) : NOW, gen = Date.parse(X.generated_utc);
-    const stale = !X.demo && isFinite(gen) && NOW.getTime() - gen > STALE_H * 3600e3;
-    const head = (X.demo ? '<p class="note">' + tr("Demo adat: kitalált közlések, nem valós közlemények.", "Demo data contains synthetic notices.") + '</p>' : "") +
-      (stale ? '<div class="nodata">' + tr("Elavult HUPX-adat. Utolsó frissítés: ", "Stale HUPX data. Last update: ") +
-        esc(fFull.format(new Date(gen))) + '.</div>' : "");
-    if (!X.gas.length){ body.innerHTML = head + '<div class="nodata">' + tr("A HUPX nem közölt gáz-infrastruktúra kiesést erre az időszakra (az elmúlt 7 nap és a következő 45 nap).", "HUPX reported no gas infrastructure outages in this interval (previous 7 days and next 45 days).") + '</div>'; return; }
-    const rows = X.gas.map(o => Object.assign({}, o, {st: state(o, ref)})).sort((a, b) => ({"folyamatban":0, "később kezdődik":1, "véget ért":2})[a.st] - ({"folyamatban":0, "később kezdődik":1, "véget ért":2})[b.st] || String(a.start).localeCompare(String(b.start)));
-    const statusLabel = (k) => ({"folyamatban":tr("folyamatban", "ongoing"),
-      "később kezdődik":tr("később kezdődik", "upcoming"), "véget ért":tr("véget ért", "ended")})[k];
-    const n = (k) => rows.filter(r => r.st === k).length, unpl = rows.filter(r => r.planned === false).length, notype = rows.filter(r => r.planned !== true && r.planned !== false).length;
-    const summary = ["folyamatban","később kezdődik","véget ért"].map(k => n(k) + " " + statusLabel(k)).join(" · ");
-    const sum = '<p class="note" style="margin:0 0 10px">' + rows.length + tr(" közlés: ", " notices: ") + summary +
-      tr(". Nem tervezett: ", ". Unplanned: ") + unpl + (notype ? tr(". Jelleg nélkül: ", ". Planning status unknown: ") + notype : "") +
-      tr(". Legutóbbi közzététel: ", ". Latest publication: ") + esc(fFull.format(new Date(rows.map(r => r.published).filter(Boolean).sort().pop() || gen))) + ".</p>";
-    const MAXR = 15;
-    const tableRows = rows.slice(0, MAXR).map(o => {
-      const u = o.unit ? unitLabel(o.unit) : "";
-      const q = (o.unavailable == null && o.available == null && o.installed == null) ? tr("nincs közölve", "not reported") :
-        tr("kieső ", "unavailable ") + qty(o.unavailable) + "<br>" + tr("elérhető ", "available ") + qty(o.available) + "<br>" + tr("névleges ", "installed ") + qty(o.installed) + (u ? " " + esc(u) : "");
-      return '<tr><td class="nm">' + esc(o.name) + (o.participant ? '<br><span style="color:var(--ink2);font-size:12.5px">' + esc(o.participant) + '</span>' : "") + '</td><td>' + esc(tr(TYPE[o.event_type] || o.event_type, o.event_type) || tr("nincs közölve", "not reported")) +
-        (o.direction ? '<br><span style="color:var(--ink2);font-size:12.5px">' + tr("irány: ", "direction: ") + esc(o.direction) + '</span>' : "") + '</td><td>' +
-        (o.planned === true ? tr("tervezett", "planned") : o.planned === false ? tr("nem tervezett", "unplanned") : tr("nincs közölve", "not reported")) + '</td><td class="num">' + q + '</td><td>' + esc(fDate.format(new Date(o.start))) + " – " +
-        (o.open_end || !o.end ? tr("nyitott", "open-ended") : esc(fDate.format(new Date(o.end)))) + '<br><span style="color:var(--ink2);font-size:12.5px">' + statusLabel(o.st) + '</span></td><td class="hide-sm">' + esc(tr(o.reason_hu || o.reason, o.reason || o.reason_hu) || "") + '</td></tr>';
-    }).join("");
-    body.innerHTML = head + sum + '<div class="tbl"><table><thead><tr><th>' + tr("Létesítmény", "Facility") + '</th><th>' + tr("Típus", "Type") + '</th><th>' + tr("Jelleg", "Planning status") + '</th><th>' + tr("Mennyiség (a közlés szerint)", "Quantity (as reported)") + '</th><th>' + tr("Időszak", "Period") + '</th><th class="hide-sm">' + tr("Ok", "Reason") + '</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>' +
-      (rows.length > MAXR ? '<p class="note">' + (rows.length - MAXR) + tr(" további közlés nincs megjelenítve.", " more notices are outside this table.") + '</p>' : "");
-  }
-  async function load(){
-    try { X = await getJson(demoMode ? "demo-hupx.json" : "hupx.json"); } catch (e) { X = null; }
-    render();
-  }
-  return {load, render};
-})();
-
 function banners(){
   const G = GAS.data();
   if (!G){ $("banners").innerHTML = ""; return; }
@@ -924,8 +873,8 @@ function meta(){
 function foot(){
   const G = GAS.data(), errs = (G && G.errors) || [];
   $("foot").innerHTML = '<p>' +
-    tr("Források: GIE AGSI+ (tárolók), ENTSOG Transparency Platform (fizikai határáramlás), GIE ALSI (LNG) és HUPX IIP (REMIT kiesések). A közlők utólag módosíthatnak.",
-      "Sources: GIE AGSI+ (storage), ENTSOG Transparency Platform (physical border flows), GIE ALSI (LNG), and HUPX IIP (REMIT outages). Publishers may revise the data.") +
+    tr("Források: GIE AGSI+ (tárolók), ENTSOG Transparency Platform (fizikai határáramlás) és GIE ALSI (LNG). A közlők utólag módosíthatnak.",
+      "Sources: GIE AGSI+ (storage), ENTSOG Transparency Platform (physical border flows), and GIE ALSI (LNG). Publishers may revise the data.") +
     '</p>' + (errs.length ? '<details><summary>' + tr("Adatminőség: ", "Data quality: ") + errs.length +
       tr(" hiba vagy figyelmeztetés", " errors or warnings") + '</summary><p>' + esc(errs.slice(0, 20).join(", ")) + '</p></details>' : "");
 }
@@ -934,10 +883,9 @@ function foot(){
   document.addEventListener("gf-theme", GAS.render);
   document.addEventListener("gf-language", () => {
     GAS.render(); banners(); meta(); foot();
-    if (GAS.data()) REMIT.render();
   });
   window.GFGas3?.mountBalance(document.getElementById("gz_cBal"));
-  await GAS.load(); banners(); meta(); foot(); if (GAS.data()) REMIT.load();
+  await GAS.load(); banners(); meta(); foot();
 })();
 </script>
 <script>

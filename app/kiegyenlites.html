@@ -48,6 +48,7 @@
 <script src="assets/gfi18n.js" defer></script>
 <script src="assets/gfcreator.js" defer></script>
 <script src="assets/gfshare.js" defer></script>
+<script src="assets/gfoutlook.js" defer></script>
 <script>try { var t = localStorage.getItem("gf-theme"); document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }</script>
 </head>
 <body data-section="spa" data-page="kiegyenlites.html" data-static>
@@ -79,17 +80,25 @@
   <header class="pg-head">
     <h1 data-en="What does it cost to keep the balance?">Mennyibe kerül az egyensúly?</h1><p class="pg-area"><span data-en="Area:">Terület:</span> <b data-en="Hungarian control area">magyar szabályozási zóna</b></p>
   </header>
-  <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon"><a href="#kiegyenlites" data-en="Stress radar">Stresszradar</a><a href="#rendszeregyensuly" data-en="Regulation and imbalance price">Szabályozás és eltérési ár</a></nav>
+  <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon"><a href="#kiegyenlites" data-en="Stress radar">Stresszradar</a><a href="#tartalekok" data-en="Contracted reserves">Lekötött tartalékok</a><a href="#rendszeregyensuly" data-en="Regulation and imbalance price">Szabályozás és eltérési ár</a><a href="#ajanlatok" data-en="Bids">Ajánlatok</a></nav>
 
   <section id="kiegyenlites" class="spa-sec" aria-labelledby="h-kiegyenlites">
     <header class="sec-head"><h2 id="h-kiegyenlites" data-en="Stress radar: how unusual is the situation now?">Stresszradar: mennyire szokatlan a mostani helyzet?</h2><p class="sec-sub" data-en="How much balancing energy the system operator used, what it cost, and how that compares with earlier days.">Mennyi kiegyenlítő energiát használt a rendszerirányító, mennyibe került, és hol áll ez a korábbi napokhoz képest.</p></header>
     <div class="mod" id="modStress" data-notitle data-nav data-src="stresszradar.html"><p class="hint">A kiegyenlítő energia adatainak betöltése…</p></div>
   </section>
 
+  <section id="tartalekok" class="spa-sec" aria-label="Lekötött tartalékok és a rendszer egyensúlya">
+    <section id="gfReserves" data-part="reserve" data-i18n-ignore></section>
+  </section>
+
   <section id="rendszeregyensuly" class="spa-sec" aria-labelledby="h-rendszeregyensuly">
     <header class="sec-head"><h2 id="h-rendszeregyensuly" data-en="Regulating energy and imbalance price">Szabályozási energia és eltérési ár</h2><p class="sec-sub" data-en="Monthly financial balance, imbalance price and volume, activated regulating capacity.">Havi pénzügyi mérleg, eltérési ár és mennyiség, aktivált szabályozási teljesítmény.</p></header>
     <div class="mod" data-notitle data-only="#ctl,#cBal" data-src="muszaki.html"><p class="hint">A rendszeregyensúly betöltése…</p></div>
-    <p class="pg-more"><a href="magyar-piac.html#gfOutlook" data-en="Contracted reserves and outlook →">Lekötött tartalékok és előretekintés →</a> <a href="frekvencia.html" data-en="Frequency →">Frekvencia →</a></p>
+  </section>
+
+  <section id="ajanlatok" class="spa-sec" aria-label="Szabályozási ajánlatok a nettó terhelés változása mellett">
+    <div id="regHost" data-i18n-ignore></div>
+    <p class="pg-more"><a href="rampak.html" data-en="Net load and the evening ramp →">Nettó terhelés és esti rámpa →</a> <a href="magyar-piac.html#gfOutlook" data-en="Demand and generation forecasts →">Fogyasztási és termelési előrejelzés →</a> <a href="frekvencia.html" data-en="Frequency →">Frekvencia →</a></p>
   </section>
 </main>
 <script>GF.early();</script>
@@ -107,6 +116,7 @@
 <script src="assets/gfmotion.js"></script>
 <script src="assets/gfchart.js"></script>
 <script src="assets/gfhist.js"></script>
+<script src="assets/gfreg.js"></script>
 <script src="assets/gfstress.js"></script>
 <script src="assets/gfspa.js"></script>
 <script src="assets/gfreading.js"></script>

@@ -34,6 +34,7 @@
     forgotomeg: ["ENTSO-E történeti adattár; a forgó tömeg becslés, a feltevések a fejezetben", "ENTSO-E historical data; rotational energy is an estimate, assumptions in the chapter"],
     idojaras: ["Open-Meteo (CC BY 4.0), Országos Vízügyi Főigazgatóság (OVF) Aszálymonitoring", "Open-Meteo (CC BY 4.0), National Water Directorate (OVF) drought monitoring"],
     gaz: ["GIE AGSI+ és ALSI, ENTSOG", "GIE AGSI+ and ALSI, ENTSOG"],
+    rampak: ["ENTSO-E Transparency Platform", "ENTSO-E Transparency Platform"],
     elemzesek: ["ENTSO-E, Energy-Charts, GIE, HUPX – az egyes elemzések szerint", "ENTSO-E, Energy-Charts, GIE, HUPX – per analysis"],
     adattar: ["ENTSO-E Transparency Platform, Energy-Charts, Open-Meteo, GIE", "ENTSO-E Transparency Platform, Energy-Charts, Open-Meteo, GIE"],
     modszertan: ["Az adatforrások és a módszertan a fejezetben", "Data sources and methodology in the chapter"]

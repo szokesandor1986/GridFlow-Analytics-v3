@@ -5,6 +5,7 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 import threading
+import traceback
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
@@ -357,23 +358,31 @@ def check(browser, url, width, theme):
         settle()
     # --- Magyar részletes rendszerállapot: a napi elemzések saját oldalon (E55)
     visit("magyar-rendszerallapot")
-    loc("#nowMixNote").wait_for(state="attached")
-    assert "reported groups" in loc("#nowMixNote").text_content() and "not availability" in loc("#nowMixNote").text_content()
+    loc("#nowGenerationSummary strong").first.wait_for(state="attached")
+    assert loc('#reszletes a[href*="magyar-eromuvek.html"][href*="#h-tech"]').count() == 1      # a technológiánkénti termelés egy helyen van (E61)
     assert loc("#nowGenerationSummary strong").count() == 8 and "Daily generation mix" in loc("#nowGenerationSummary").inner_text()
     assert loc("#nowNums > .nk-day").count() == 7 and "valid hours" in loc("#nowNums").inner_text()
     set_lang("hu")
     settle()
-    assert "közölt csoport" in loc("#nowMixNote").text_content()
     assert "közös óra" in loc("#nowSolarValue").inner_text() and "érvényes óra" in loc("#nowNums").inner_text()
     assert "Napi termelési szerkezet" in loc("#nowGenerationSummary").inner_text()
     set_lang("en")
     settle()
-    assert "reported groups" in loc("#nowMixNote").text_content()
     selected_day = loc("#nowDaySelect").input_value()
     loc("#nowDaySelect").select_option("2026-11-22")
     assert loc("#nowSolarValue .capture-row").count() == 2
     assert "24/24 paired hours" in loc("#nowSolarValue").inner_text()
     snapshot("#nowSolarValue", "solar-price")
+    loc("#nowDaySelect").select_option(selected_day)
+    settle()
+    if width == 1440:
+        for chart in ("nowDayPower", "nowDayPrice"):
+            check_svg(chart)
+    # --- Nettó terhelés és rámpák: mi fedezi az esti emelkedést, napválasztóval (E61)
+    visit("rampak")
+    loc("#rpHost[data-ready]").wait_for()
+    first_day = loc("#rpDay").input_value()
+    loc("#rpDay").select_option("2026-11-22")
     ramp = loc("#nowRampComponents")
     slider = ramp.get_by_role("slider", name="Hourly replay")
     expect(slider).to_be_visible()
@@ -387,11 +396,14 @@ def check(browser, url, width, theme):
     for label in ("Load", "− Solar", "− Wind", "Net"):
         expect(ramp.locator(".ramp-bars svg text").get_by_text(label, exact=True)).to_be_visible()
     snapshot("#nowRampComponents", "ramp")
-    loc("#nowDaySelect").select_option(selected_day)
+    assert "Net load rose by" in loc("#nowRamp").inner_text()
+    set_lang("hu")
+    assert "nőtt a nettó terhelés" in loc("#nowRamp").inner_text() and loc("#rpDay").input_value() == "2026-11-22"
+    set_lang("en")
+    loc("#rpDay").select_option(first_day)
     settle()
     if width == 1440:
-        for chart in ("nowDayPower", "nowDayPrice", "nowRelations"):
-            check_svg(chart)
+        check_svg("nowRelations")
     # --- Energiatárolás: a csúcscsökkentés szemléltető számítása (E63)
     visit("tarolas")
     loc("#nowBattery [data-storage=power]").wait_for()
@@ -605,26 +617,10 @@ def check(browser, url, width, theme):
     visit("magyar-foldgaz")                                          # a magyar gázoldal (E45); az európai: gaz.html (tests/test_eugaz_browser.py)
     assert "Gas storage, cross-border gas flows" in loc("#gaz .sec-sub").first.text_content()
     loc("#gzRange").wait_for()
-    storage = loc('#gzHost [data-t="storage"]')
     flows = loc('#gzHost [data-t="flows"]')
-    lng = loc('#gzHost [data-t="lng"]')
     pipes = loc('#gzHost [data-t="pipes"]')
+    assert loc("#gzHost [data-t]").count() == 2                        # az országok tárolói és az LNG-terminálok a gaz.html-en vannak (E61)
     assert pipes.get_attribute("aria-pressed") == "true"               # az oldal a hazai gázrendszerrel nyílik
-    storage.click()
-    assert "Countries ranked by storage fullness" in loc("#gzRank").inner_text()
-    expect(loc('#gzMap .gm-eun[data-c="GB"]')).to_have_text("United Kingdom")
-    loc('#gzRank [data-c="DE"]').click()
-    assert loc("#gzSel h3").inner_text() == "Germany"
-    loc("#gzRange").press("ArrowLeft")
-    gas_day = loc("#gzRange").input_value()
-    set_lang("hu")
-    assert loc("#gzSel h3").inner_text() == "Németország"
-    assert loc('#gzMap .gm-eun[data-c="GB"]').text_content() == "Egyesült Királyság"
-    assert storage.get_attribute("aria-pressed") == "true"
-    assert loc("#gzRange").input_value() == gas_day
-    set_lang("en")
-    assert loc("#gzRange").get_attribute("aria-label") == "Gas day"
-    assert loc('#gzMap .gm-cn[data-c="SK"]').text_content() == "Slovakia"
     if width < 500:
         flows.tap()
     else:
@@ -632,9 +628,16 @@ def check(browser, url, width, theme):
     assert "border points reported data" in loc("#gzSel").inner_text()
     assert "GWh/day" in loc("#gzSel").inner_text()
     assert "imports + exports" in loc("#gzChart svg").get_attribute("aria-label")
-    lng.click()
-    assert "terminals reported data" in loc("#gzSel").inner_text()
-    assert loc("#gzMap .gz-lng").count() > 0
+    assert "Hungarian storage fullness" in loc("#gzRank").inner_text()
+    loc("#gzRange").press("ArrowLeft")
+    gas_day = loc("#gzRange").input_value()
+    set_lang("hu")
+    assert "Magyar tárolók töltöttsége" in loc("#gzRank").inner_text()
+    assert flows.get_attribute("aria-pressed") == "true"
+    assert loc("#gzRange").input_value() == gas_day
+    set_lang("en")
+    assert loc("#gzRange").get_attribute("aria-label") == "Gas day"
+    assert loc('#gzMap .gm-cn[data-c="SK"]').text_content() == "Slovakia"
     pipes.click()
     assert "Actual pipeline flows are unavailable." in loc("#gzSel").inner_text()
     assert loc("#gzMap .gz-pp").count() > 0
@@ -675,10 +678,11 @@ def check(browser, url, width, theme):
     settle()
     gas = loc('#gaz .mod[data-src="foldgaz.html"]').locator
     loc("#pGzAll").scroll_into_view_if_needed()
-    gas("#gz_areaChips button").first.wait_for()
+    gas("#gz_cSeason svg").first.wait_for()
+    for moved in ("#gz_areaChips", "#gz_cNb", "#gz_cLng"):              # egy helyen: gaz.html (E61)
+        expect(gas(moved)).to_be_hidden()
     gas('#gz_cWin [data-k="30"]').click()
     assert gas("#gz_cWin").evaluate("e => getComputedStyle(e).position") == ("static" if width <= 640 else "sticky")
-    gas("#gz_areaChips").get_by_role("button", name="Germany", exact=True).click()
     gas("#gz_flowMap > svg[role=img]").wait_for()
     gas("#gz_mapSlider").press("ArrowLeft")
     gas_date = gas("#gz_mapSlider").input_value()
@@ -689,16 +693,36 @@ def check(browser, url, width, theme):
     set_lang("hu")
     assert gas("#gz_cSeason h2").inner_text() == "Töltöttség gázévenként"
     assert "Forrás: GIE AGSI+" in gas("#gz_cSeason").evaluate("e => getComputedStyle(e, '::after').content")
-    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Németország"
     assert gas('#gz_cWin [data-k="30"]').get_attribute("aria-pressed") == "true"
     assert gas("#gz_mapSlider").input_value() == gas_date
     set_lang("en")
-    assert gas('#gz_areaChips [aria-pressed="true"]').inner_text() == "Germany"
-    assert gas("#gz_lngCountries th").first.inner_text() == "Country"
-    assert gas("#gz_cRemit h2").inner_text() == "Gas infrastructure outages reported by HUPX"
+    assert loc("#gz_cRemit h4").inner_text() == "Gas infrastructure outages reported by HUPX"
+    assert loc("#gz_cRemit tbody tr").count() == 5 and "synthetic notices" in loc("#gz_cRemit").inner_text()
     loc("#gaz .fold-nav[data-auto]").get_by_role("button", name="Storage fullness by gas year").wait_for()
     settle()
     snapshot('#gaz .mod[data-src="foldgaz.html"] #gz_cSeason', "gas-year")
+    # --- Földgáz Európában: LNG-terminálok térképe, országok és terminálok számokban (E61)
+    visit("gaz")
+    loc("#lngHost").scroll_into_view_if_needed()
+    loc("#gzMap .gz-lng").first.wait_for(state="attached")
+    assert "terminals reported data" in loc("#gzSel").inner_text()
+    expect(loc('#gzMap .gm-eun[data-c="GB"]')).to_have_text("United Kingdom")
+    loc("#gzRange").press("ArrowLeft")
+    gas_day = loc("#gzRange").input_value()
+    loc("#gaz-szamok").scroll_into_view_if_needed()
+    loc("#gz_lngChips button").first.wait_for()
+    loc("#gz_lngChips").get_by_role("button", name="Germany", exact=True).click()
+    assert loc("#gz_cNb h2").inner_text() == "Storage by country, in numbers"
+    assert loc("#gz_lngCountries th").first.inner_text() == "Country"
+    set_lang("hu")
+    assert loc('#gzMap .gm-eun[data-c="GB"]').text_content() == "Egyesült Királyság"
+    assert loc("#gzRange").input_value() == gas_day
+    assert loc('#gz_lngChips [aria-pressed="true"]').inner_text() == "Németország"
+    assert loc("#gz_cNb h2").inner_text() == "A tárolók országonként, számokban"
+    set_lang("en")
+    assert loc('#gz_lngChips [aria-pressed="true"]').inner_text() == "Germany"
+    settle()
+    snapshot("#lngHost", "lng-map")
     visit("magyar-piac")                                             # a magyar ártól való eltérés a magyar oldalon van (E44)
     loc("#pmRange").wait_for()
     loc('#prHuHost [data-t="delta"]').click()
@@ -712,7 +736,7 @@ def check(browser, url, width, theme):
     assert loc('#prHuHost [data-t="delta"]').get_attribute("aria-pressed") == "true"
     assert loc("#pmRange").input_value() == interval
     set_lang("en")
-    assert "Countries ranked by price" in loc("#pmRank").inner_text()
+    assert "Hungary and its neighbours, ranked by price" in loc("#pmRank").inner_text()
     settle()
     # --- Adatok: havi összevetés
     visit("adattar")
@@ -1011,10 +1035,16 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(
             executable_path=os.getenv("GRIDFLOW_BROWSER_PATH") or None,
             channel=os.getenv("GRIDFLOW_CHROME") or None, headless=True)
-        for width in [int(w) for w in sys.argv[1:]] or (1440, 390, 320):          # pl.: python tests/browser_gridflow.py 390
-            check_blocked_language_storage(browser, f"http://127.0.0.1:{server.server_port}/", width)
-            check_language_scroll(browser, f"http://127.0.0.1:{server.server_port}/", width)
-            for theme in ("dark", "light"):
-                check(browser, f"http://127.0.0.1:{server.server_port}/", width, theme)
+        try:
+            for width in [int(w) for w in sys.argv[1:]] or (1440, 390, 320):          # pl.: python tests/browser_gridflow.py 390
+                check_blocked_language_storage(browser, f"http://127.0.0.1:{server.server_port}/", width)
+                check_language_scroll(browser, f"http://127.0.0.1:{server.server_port}/", width)
+                for theme in ("dark", "light"):
+                    check(browser, f"http://127.0.0.1:{server.server_port}/", width, theme)
+        except Exception as e:                                              # a bukás helye és oka a futás összegzésében is olvasható, a napló nélkül
+            if os.environ.get("GITHUB_ACTIONS"):
+                where = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == os.path.abspath(__file__) or f.filename == __file__]
+                print("::error::browser_gridflow: %s" % ("; ".join("%d. sor: %s" % (f.lineno, f.line) for f in where[-2:]) + " | " + str(e)[:900]).replace("%", "%25").replace("\n", "%0A"), flush=True)
+            raise
         browser.close()
         server.shutdown()

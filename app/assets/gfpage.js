@@ -190,10 +190,15 @@
   run("polc-ter", function () { root.GFKatalogus.mount(document); });
   run("eaHost", function (box) { root.GFEuAn.mount(box); });
   run("tlPumped", function (box) { root.GFEuAn.mount(box); });
+  run("rpHost", function (box) { root.GFRampa.mount(box); });
   run("tlBattery", function (box) { root.GFTarolas.mountBattery(box); });
   run("tzHost", function (box) { root.GFTarolas.mountReservoir(box); });
   run("tcPic", function () { root.GFTechPage.mount(document); });
   run("gzHost", function (box) { root.GFGas3.mount(box); });
+  run("lngHost", function (box) {                                             // a térkép nagy: a közelébe görgetve épül meg
+    if (!root.IntersectionObserver) { root.GFGas3.mount(box); return; }
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); root.GFGas3.mount(box); } }, { rootMargin: "900px 0px" }); io.observe(box);
+  });
   // közös hálózati térkép: a kiesések és a korlátozó elemek ugyanazon a térképen
   var netReady = new Promise(function (res) {
     var box = $("#netMap"); if (!box) { res(null); return; }
@@ -221,7 +226,7 @@
     outages(box, function (S, map) { root.GFOutage.mount(box, { part: "tx", E: S.E, X: S.X, P: S.P, nowMs: S.nowMs, map: map, mapNote: $("#netNote"), onSelectPlant: P.openPlant }); });
   });
   run("gzOutHost", function (box) {
-    outages(box, function (S) { root.GFOutage.mountGas(box, { E: S.E, X: S.X, nowMs: S.nowMs }); });
+    outages(box, function (S) { root.GFOutage.mountGas(box, { E: S.E, X: S.X, nowMs: S.nowMs }); root.GFOutage.mountRemit($("#gz_cRemit"), S.X, { nowMs: S.nowMs }); });
   });
   run("cnHost", function (box) {
     Promise.all([root.GF.getJson(demo ? "demo-jao-core.json" : "jao_core.json").catch(function () { return null; }), netReady]).then(function (a) {
@@ -247,7 +252,7 @@
     });
   });
   run("gfPriceCal", function (box) { root.GFPulse.mountCalendar(box); });
-  late("GFOutlook", "gfOutlook", function (O, box) { O.mount(box); });
+  late("GFOutlook", "gfOutlook", function (O, box) { O.mount(box); }); late("GFOutlook", "gfReserves", function (O, box) { O.mount(box); });
 
   root.GFPage = P;
 })(window);

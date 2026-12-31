@@ -89,6 +89,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E55 Navigációs javítás az E53 visszajelzése után: két sor, rövid panelek, három új oldal | kész, a gyűjtőágban | [160](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/160) |
 | E57 Tudásbázis: a technológiai katalógus új helye, az egyensúly saját oldala | kész, a gyűjtőágban | [161](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/161) |
 | E63 Energiatárolás: egy oldal a tárolásról | kész, a gyűjtőágban | [162](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/162) |
+| E61 Ismétlődések rendezése: egy ábra, egy fő hely | kész, a gyűjtőágban | [163](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/163) |
 
 ## Visszaállás
 
@@ -1176,3 +1177,22 @@ technológiai oldalán egy.
   menütesztben.
 - **A GitHubon futó böngészős tesztsor három részben fut** kettő helyett: a második rész az oldalak számával elérte a 40 perces időkorlátot. Teszt nem maradt ki, ezt a `test_suite_manifest.py` ellenőrzi.
 - **Kereső (E58):** a tulajdonos egyelőre nem kért keresőt, ezért ez a csomag nem készül.
+
+### E61 – Ismétlődések rendezése: egy ábra, egy fő hely (2026-12-31)
+
+**Ok:** a menüterv következő lépése, a tulajdonos külön jóváhagyásával („Ismétlődések mehet”). Ami két oldalon is teljes méretben szerepelt, annak most egy fő helye van, a másik helyen hivatkozás áll. A két ismert eset
+(„Egy nap mozgásban”, „Olcsó órák”) már korábban rendeződött; ez a csomag a többit rendezte.
+
+- **Nettó terhelés és rámpák** (`rampak.html`): ide került a 24 órás ábra, az esti rámpa összetevői a nap választójával, és az órapárok elemzése. Eddig három oldalon voltak.
+- **Kiegyenlítő energia** (`kiegyenlites.html`): ide kerültek a lekötött tartalékok, a rendszer negyedórás egyensúlya és a szabályozási ajánlatok. A Magyar piac oldalon a fogyasztás és a másnapi termelés előrejelzése maradt.
+- **Részletes rendszerállapot:** itt van a magyar energiamérleg (eddig a Magyarország oldalon állt), a részletes állapot számai és napi görbéi után. A technológiánkénti termelés és kihasználtság a Magyar erőművek oldalon van, innen hivatkozás visz oda.
+- **Árak:** a zónák havi átlagára és negatív árú órái csak az Európai árak oldalon vannak; a magyar évek között az maradt, ami Magyarországról szól: milyen gyakran azonos a magyar ár a többi zónáéval. A magyar ártérkép Magyarországra és a
+  szomszédaira nyílik.
+- **Földgáz:** az országok tárolói és az LNG-terminálok (térkép, táblázatok, idősorok) az európai oldalon vannak, magyar viszonyítás nélkül. A magyar oldalon a hazai hálózat, a határpontok és a magyar tárolók maradtak. A gázkiesések részletes
+  táblázata közvetlenül a kiesések kártyái alá került.
+- **Régi címek:** az elköltözött ábrák régi hivatkozásai az új helyre visznek, a funkciólista tesztje mindet végigpróbálja.
+- **Semmi nem lett törölve:** minden ábra, táblázat és választó megvan, a megfeleltetés a navigációs terv 8.8. fejezetében.
+- **Teszt:** a megváltozott helyek próbái átkerültek az új oldalakra; új próba nézi, hogy a gáz európai oldalán nincs magyar viszonyítás, a magyar ártérkép rangsora csak a szomszédokat mutatja, és az előrejelzés és a tartalék adathiánya külön-külön
+  szólal meg.
+
+Közben javítva: 47 kártya forrássora angolul is megvan (`data-src-en`, a `test_angol_cimek.py` ezután mindet nézi), az órás ábrák „ma/tegnap/holnap” felirata angolul is lefordul, és 460 px alatt a számok mértékegysége új sorba törik ahelyett, hogy a szomszéd számra csúszna. Az energiamérleg és a rendszerkép nyelvváltáskor újrarajzol, így a számok formája is vált.

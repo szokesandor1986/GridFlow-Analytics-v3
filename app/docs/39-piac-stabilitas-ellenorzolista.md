@@ -47,17 +47,16 @@ Ha egy funkció elköltözik, itt kell átírni. A Piac és hálózat téma eur�
 | A választott zóna adatai | nyitva | `magyar-piac.html` | – | `#pmSel` |
 | Országok ár szerinti rangsora | nyitva | `magyar-piac.html` | – | `#pmRank` |
 | Árnaptár | hiányzott (az oldalak szétbontása óta nem töltötte ki semmi) | `magyar-piac.html` | – | `#gfPriceCal .gfcal-grid` |
-| Lekötött kiegyenlítő tartalékok | nyitva | `magyar-piac.html` | – | `#gfOutlook .ol-tiles` |
-| Tartalékok mennyisége és ára | nyitva | `magyar-piac.html` | – | `#olResMw svg` |
+| Lekötött kiegyenlítő tartalékok | nyitva | `kiegyenlites.html` | – | `#gfReserves .ol-tiles` |
+| Tartalékok mennyisége és ára | nyitva | `kiegyenlites.html` | – | `#olResMw svg` |
 | Fogyasztás-előrejelzés | nyitva | `magyar-piac.html` | – | `#olLoad svg` |
 | Másnapi termelési előrejelzés | nyitva | `magyar-piac.html` | – | `#olGen svg` |
-| A rendszer egyensúlya | nyitva | `magyar-piac.html` | – | `#olBal svg` |
+| A rendszer egyensúlya | nyitva | `kiegyenlites.html` | – | `#olBal svg` |
 
 ## Magyarország az évek alatt
 
 | Funkció | Régen | Oldal | Lenyíló | Elem |
 | --- | --- | --- | --- | --- |
-| A magyar havi átlagár a választott zónák mellett | nyitva | `magyar-evek.html` | – | `#magyar-evek #zAvg svg` |
 | Azonos árú órák a magyar zónával | nyitva | `magyar-evek.html` | – | `#magyar-evek #zSame svg` |
 | Déli és esti ár („kacsagörbe”) | nyitva | `magyar-evek.html` | – | `#magyar-evek #duckPrice svg` |
 | Maradék terhelés déli minimuma | nyitva | `magyar-evek.html` | – | `#magyar-evek #resMin svg` |

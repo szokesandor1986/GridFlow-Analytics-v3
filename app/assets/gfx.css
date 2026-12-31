@@ -18,6 +18,7 @@
 /* ================================================================ Időjárás-fejezet */
 .wx{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:14px;align-items:start}
 .wx-main{padding:14px 16px 16px}
+.wx-bar[hidden]{display:none!important}
 .wx-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 12px}
 .wx-seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--panel-line);border-radius:999px;padding:3px;gap:2px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .wx-seg button{font:500 14px/1 var(--sans);color:var(--ink2);background:none;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
@@ -158,6 +159,8 @@
 .gz-lg2>span{display:inline-flex;align-items:center;gap:4px}
 @media (max-width:560px){
   .wx-legend.gz-pipe-legend{position:static;margin-top:8px;min-width:0}
+  #lngHost .wx-legend{position:static;margin-top:8px;min-width:0}
+  #lngHost .gm-eun{visibility:hidden}
 }
 .gz-lg2 i{display:inline-block;width:18px;height:0;border-top:3px solid var(--muted);margin-right:2px}.gz-lg2 i.hu{border-top-color:var(--brass)}.gz-lg2 i.tso{border-top-color:var(--link)}
 .gz-lg2 s{display:inline-block;width:9px;height:9px;border:2px solid var(--brass);background:var(--surface);margin-right:3px;text-decoration:none}.gz-lg2 s.c{transform:rotate(45deg)}.gz-lg2 s.t{border-radius:50%;border-color:var(--link)}
@@ -276,6 +279,8 @@ button.ou-nm:hover{color:var(--link);text-decoration-color:var(--link)}
 .ou-tx li{padding:9px 12px;border:1px solid var(--grid);border-left:4px solid var(--muted);border-radius:4px;font:400 13px/1.5 var(--sans);color:var(--ink2)}
 .ou-tx li.ou-p{border-left-color:var(--c1)}.ou-tx li.ou-u{border-left-color:var(--c2)}
 .ou-tx b{color:var(--ink)}.ou-now-t{font-weight:600;color:color-mix(in srgb,var(--c2) 70%,var(--ink))}
+.ou-remit{margin-top:30px}.ou-remit h4{margin:0 0 6px;font-size:17px;font-weight:650}.ou-remit .hint{max-width:96ch;margin:0 0 10px}.ou-remit table{min-width:640px;font-size:14px}.ou-remit :is(th,td){text-align:left;vertical-align:top;padding:8px 14px 8px 0}.ou-s{font-size:12.5px;color:var(--ink2)}
+@media (max-width:640px){.ou-remit table{min-width:560px}.ou-remit .ou-why{display:none}}
 .ou-gas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .ou-gf{padding:12px 14px;border:1px solid var(--grid);border-radius:6px;background:var(--surface)}
 .ou-gf h4{margin:0 0 8px;font:600 16px/1.2 var(--sans);color:var(--ink)}

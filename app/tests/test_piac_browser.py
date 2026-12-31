@@ -33,6 +33,10 @@ def hungarian(c):
     page = c.page()
     page.wait_for_selector("#prHuHost #pmSel h3")
     c.ok(page.locator("#prHuHost #pmSel h3").inner_text() == "Magyarország" and page.locator('#prHuHost [data-t="delta"]').is_visible(), "az ártérkép a magyar árral nyílik, a magyar ártól való eltérés választható")
+    page.wait_for_selector("#prHuHost .mk-rank li")
+    near = page.eval_on_selector_all("#prHuHost .mk-rank li", "e=>e.map(x=>x.textContent)")
+    c.ok(3 <= len(near) <= 8 and any("Magyarország" in x for x in near) and not any("Németország" in x or "Franciaország" in x for x in near), f"a rangsor Magyarországé és a szomszédoké ({len(near)} sor)")
+    c.ok(page.locator("#prHuHost .mk-all a").get_attribute("href").startswith("piac.html"), "az összes árzóna az európai oldalon, hivatkozással")
     page.locator("#cHuPrice").scroll_into_view_if_needed()
     page.wait_for_selector("#cHuPrice svg path", state="attached", timeout=20000)
     before = page.locator("#cHuPrice svg").first.inner_html()
@@ -47,7 +51,7 @@ def years(c):
     page.locator("#magyar-evek #cWin").get_by_role("button", name="2 év").click()
     page.wait_for_timeout(500)
     c.ok(page.locator("#magyar-evek #cWin").count() == 1 and page.locator('#magyar-evek #cWin [aria-pressed="true"]').inner_text() == "2 év", "egy időszakválasztó van, a választás látszik rajta")
-    c.ok(all(page.locator(i).is_visible() for i in ("#zSame", "#cImp", "#cMix", "#cYear")), "az összevetés, a határok, a termelés és az éves összefoglaló egyszerre látszik")
+    c.ok(all(page.locator(i).is_visible() for i in ("#zSame", "#cImp", "#cMix", "#cYear")) and not page.locator("#zAvg").is_visible(), "az azonos árú órák, a határok, a termelés és az éves összefoglaló egyszerre látszik")
 
 
 def calendar(c):
@@ -83,9 +87,10 @@ def missing(c):
     page = c.page()
     page.route("**/demo-outlook.json*", lambda r: r.abort())
     page.reload(wait_until="load")
-    page.locator("#gfOutlook").scroll_into_view_if_needed()
-    page.wait_for_selector("#gfOutlook .nodata", timeout=15000)
-    c.ok("nem érhető el" in page.locator("#gfOutlook").inner_text(), "előretekintés adat nélkül: a doboz kimondja, hogy nincs adat")
+    host = "#gfReserves" if c.name.startswith("kiegyenlites") else "#gfOutlook"
+    page.locator(host).scroll_into_view_if_needed()
+    page.wait_for_selector(host + " .nodata", timeout=15000)
+    c.ok("nem érhető el" in page.locator(host).inner_text(), f"adat nélkül a doboz kimondja, hogy nincs adat ({host})")
 
 
 def settle(page, sel, low, high):
@@ -136,5 +141,5 @@ OLD = (("piac.html#gfPriceCal", "magyar-piac.html", "#gfPriceCal"), ("piac.html#
        ("magyar-piac.html#pEuGen", "magyar-evek.html", "#cMix"), ("magyar-piac.html#pHuDuck", "magyar-evek.html", "#cDuck"), ("magyar-piac.html#hatarok", "magyar-halozat.html", "#hatarok"), ("index.html#terkepek", "piac.html", "#piac"),
        ("piac.html#pEuCmp", "piac.html", "#cZone"), ("europa.html", "piac.html", "#europa"), ("forgotomeg.html", "stabilitas.html", "#forgotomeg"), ("stabilitas.html#pInZone", "stabilitas.html", "#cZones"),
        ("stresszradar.html", "kiegyenlites.html", "#kiegyenlites"), ("stabilitas.html#pStHr", "kiegyenlites.html", "#cHr"))
-run(walk(DOC) + [PIAC + (market,), HU + (hungarian,), HU + (calendar,), HU + (missing,), EVEK + (years,), STAB + (stability,), STRESS + (stress,), ("piac.html", (), links(OLD[::2])), ("piac.html", (), links(OLD[1::2]))]
+run(walk(DOC) + [PIAC + (market,), HU + (hungarian,), HU + (calendar,), HU + (missing,), STRESS + (missing,), EVEK + (years,), STAB + (stability,), STRESS + (stress,), ("piac.html", (), links(OLD[::2])), ("piac.html", (), links(OLD[1::2]))]
     + [(name, ready, layout(w, h, theme)) for name, ready in (PIAC, HU, STAB, EVEK, STRESS) for w, h, theme in ((1440, 900, "dark"), (820, 1180, "light"), (390, 844, "dark"), (320, 700, "light"))])

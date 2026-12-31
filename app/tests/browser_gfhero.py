@@ -12,8 +12,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 # melyik főoldalon melyik fejlécábra van (E02)
-PAGES = {"magyar-eromuvek.html": ["eromuvek"], "magyar-elemzesek.html": ["elemzesek"], "magyar-idojaras.html": ["idojaras"], "magyar-foldgaz.html": ["gaz"], "adatok.html": ["modszertan"], "adattar.html": []}
-TITLE_HU = {"eromuvek": "Az erőművek most", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", 
+PAGES = {"magyar-eromuvek.html": ["eromuvek"], "rampak.html": ["rampak"], "magyar-idojaras.html": ["idojaras"], "magyar-foldgaz.html": ["gaz"], "adatok.html": ["modszertan"], "adattar.html": []}
+TITLE_HU = {"eromuvek": "Az erőművek most", "rampak": "A maradék terhelés: az elmúlt 24 óra", 
             "idojaras": "Időjárás és termelés egy órán", "gaz": "A földgáz útja: honnan jön, és ki használja el", "modszertan": "Honnan tudjuk, mennyire biztos egy szám"}
 ACC = "áéíóöőúüű"
 NOISE = ("404", "accounts.google.com", "ERR_BLOCKED", "Failed to load resource")
@@ -128,7 +128,7 @@ def verify_page(browser, base, width, theme, motion, output, file, IDS):
     assert not page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (tag, "oldal-túlcsordulás")
 
     # negatív ár: a kacsagörbén jelölve (a demóban van negatív árú óra)
-    if "elemzesek" in IDS: assert page.locator("#gh-elemzesek .gh-negp").count() >= 1, "negatív árú órák jelölve"
+    if "rampak" in IDS: assert page.locator("#gh-rampak .gh-negp").count() >= 1, "negatív árú órák jelölve"
     # a közölt 0 érték nem hiány: a gázbesajtolás 0 GWh/nap "zero" állapotú cső, nem "gap"
     if "gaz" in IDS: assert page.locator('#gh-gaz .gh-pipe[data-s="zero"]').count() >= 1, "közölt 0: zero állapot"
     # transzformátor-jelkép az alállomásnál

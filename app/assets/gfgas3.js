@@ -208,20 +208,24 @@
     var lng = d.lng?.fac_dates?.length && d.lng?.fac?.length ? d.lng : null;
     var theme = function () { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; };
     var pipes = root.GFGasPipes && root.GFGasPipes.lines && root.GFGasPipes.lines.length ? root.GFGasPipes : null;
-    var tabs = TABS.filter(function (t) { return t[0] === "storage" || (t[0] === "flows" && flows) || (t[0] === "lng" && lng) || (t[0] === "pipes" && pipes); });
+    // data-tabs: a doboz rétegei. A magyar oldalé a hazai hálózat és a határpontok; az LNG-terminálok térképe a gaz.html-en van (E61).
+    var want = (host.getAttribute("data-tabs") || "pipes flows storage lng").split(" "), home = want.indexOf("pipes") >= 0;
+    var tabs = TABS.filter(function (t) { return want.indexOf(t[0]) >= 0; }).filter(function (t) { return t[0] === "storage" || (t[0] === "flows" && flows) || (t[0] === "lng" && lng) || (t[0] === "pipes" && pipes); });
+    if (!tabs.length) { host.innerHTML = '<p class="nodata">' + tr("Ez az adat most nem érhető el.", "This data is not available right now.") + "</p>"; return; }
     host.innerHTML =
       '<div class="wx gz">' +
-      '<div class="panel wx-main"><div class="wx-bar"><div class="wx-seg" role="group" aria-label="Térképréteg">' + tabs.map(function (t, i) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (i === 0) + '">' + tr(t[1], t[2]) + '</button>'; }).join("") + '</div></div>' +
+      '<div class="panel wx-main"><div class="wx-bar"' + (tabs.length < 2 ? " hidden" : "") + '><div class="wx-seg" role="group" aria-label="Térképréteg">' + tabs.map(function (t, i) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (i === 0) + '">' + tr(t[1], t[2]) + '</button>'; }).join("") + '</div></div>' +
       '<div class="wx-mapbox"><div id="gzMap"></div><div class="wx-legend" id="gzLegend"></div>' + (demo ? '<span class="wx-demo">demo adat</span>' : "") + '</div>' +
       '<div class="wx-time"><button type="button" class="wx-play" id="gzPlay" aria-label="Lejátszás">▶</button><div class="wx-chart" id="gzChart"></div><div class="wx-when"><b id="gzWhen"></b><small id="gzKind"></small></div></div>' +
       '<input type="range" class="wx-range" id="gzRange" min="0" max="' + (dates.length - 1) + '" step="1" value="' + st.i + '" aria-label="Nap">' +
       '<p class="wx-help" id="gzHelp"></p></div>' +
       '<aside class="wx-side"><section class="panel gz-sel" id="gzSel" aria-live="polite"></section><section class="panel gz-rank" id="gzRank"></section></aside></div>' +
       '<p class="wx-src" id="gzSrc"></p>' +
-      '<section class="panel gaslink" id="gzRelation"></section>';
+      (home ? '<section class="panel gaslink" id="gzRelation"></section>' : "");
     var $ = function (s) { return host.querySelector(s); };
     var map = M.create($("#gzMap"), { cities: false, counties: false, rivers: false, world: true, label: "Európa földgázrendszere: tárolók, határpontok és LNG-terminálok" });
     map.setGrid(false);
+    if (!home) { var huBtn = host.querySelector('#gzMap [data-z="reset"]'); if (huBtn) huBtn.remove(); }
     var euReady = map.setEurope();
 
     // ---- idő: a fül saját napjai szerint
@@ -542,7 +546,7 @@
     function rankPanel() {
       var el = $("#gzRank"), ai = G.idxOf(dates, iso());
       if (st.tab !== "storage") {                                            // a többi rétegnél a magyar tárolók szintje áll itt, a korábbi évekkel: rétegváltás nélkül is látszik
-        var hu = A.series.HU, now = hu ? G.valueAt(hu.full, ai) : null; el.hidden = !hu; if (!hu) return;
+        var hu = home ? A.series.HU : null, now = hu ? G.valueAt(hu.full, ai) : null; el.hidden = !hu; if (!hu) return;
         el.innerHTML = "<h3>" + tr("Magyar tárolók töltöttsége", "Hungarian storage fullness") + '</h3><p class="sub">' + esc(dateLabel(iso())) + '</p><p class="gz-big"><b>' + (num(now) ? f(now, 1) : missing()) +
           "</b>" + (num(now) ? " <small>%</small>" : "") + '</p><div class="gz-bar"><i style="width:' + (num(now) ? Math.min(100, now) : 0).toFixed(1) + '%"></i></div>' + earlierYears(hu); return;
       }
@@ -575,7 +579,7 @@
         tr("Vezetékadatok: © OpenStreetMap-közreműködők, ODbL 1.0. A lefedettség hiányos lehet.",
            "Pipeline data: © OpenStreetMap contributors, ODbL 1.0. Coverage may be incomplete.") :
         demo ? tr("Forrás: szintetikus demóadat.", "Source: synthetic demo data.") :
-          tr("Forrás: GIE AGSI+ (tárolók) és ALSI (LNG), " + entsog + " (határponti áramlás).",
+          !home ? tr("Forrás: GIE ALSI (LNG-terminálok), naponta.", "Source: GIE ALSI (LNG terminals), daily.") : tr("Forrás: GIE AGSI+ (tárolók) és ALSI (LNG), " + entsog + " (határponti áramlás).",
              "Sources: GIE AGSI+ (storage) and ALSI (LNG), " + entsog + " (border flows).");
       if (demo && st.tab === "pipes" && flows) {
         source += tr(" Áramlási értékek: szintetikus demóadat.", " Flow volumes: synthetic demo data.");
@@ -609,7 +613,7 @@
     setTab(tabs[0][0]);                                                    // a magyar oldal a hazai rendszerrel nyílik; Európa a gaz.html-en van
     onLanguage();
     euReady.then(function () { localiseCountryLabels(); paintCountries(); });
-    if (root.GFGasLink) root.GFGasLink.mount($("#gzRelation"), d, demo);
+    if (home && root.GFGasLink) root.GFGasLink.mount($("#gzRelation"), d, demo);
   }
 
   // ------------------------------------------------------------------ Havi földgázmérleg (Eurostat, gazmerleg.json)

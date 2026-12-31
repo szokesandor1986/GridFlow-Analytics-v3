@@ -808,7 +808,7 @@
   }
 
   // ------------------------------------------------------------ szakaszok, beillesztés, újrarajzolás
-  var SPECS = { eromuvek: specPlants, elemzesek: specAnalysis, idojaras: specWeather, gaz: specGas, modszertan: specMethod };
+  var SPECS = { eromuvek: specPlants, rampak: specAnalysis, idojaras: specWeather, gaz: specGas, modszertan: specMethod };
   H.SPECS = SPECS; H.context = function (S, X) { return context(S, X); };
   H.IDS = Object.keys(SPECS);
 

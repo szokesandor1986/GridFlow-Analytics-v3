@@ -1,8 +1,8 @@
-#gfOutlook{margin-top:18px}
-#gfOutlook h4{margin:22px 0 8px}
-#gfOutlook h4 small{font-weight:400;color:var(--muted)}
-#gfOutlook .ol-chart{min-width:0}
-#gfOutlook .tview{margin:6px 0 4px}
+:is(#gfOutlook,#gfReserves){margin-top:18px}
+:is(#gfOutlook,#gfReserves) h4{margin:22px 0 8px}
+:is(#gfOutlook,#gfReserves) h4 small{font-weight:400;color:var(--muted)}
+:is(#gfOutlook,#gfReserves) .ol-chart{min-width:0}
+:is(#gfOutlook,#gfReserves) .tview{margin:6px 0 4px}
 .ol-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
 @media (max-width:900px){.ol-pair{grid-template-columns:minmax(0,1fr)}}
 .ol-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
@@ -22,5 +22,5 @@
 .ol-note{margin:6px 0 0}
 .ol-margin{margin:12px 0 0}
 .ol-warn{font-size:13px;margin:8px 0;padding:7px 10px;border-left:4px solid var(--borange);background:var(--warn-bg);color:var(--warn-ink);border-radius:0 6px 6px 0}
-#gfOutlook button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:is(#gfOutlook,#gfReserves) button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media (forced-colors:active){.ol-tiles button[aria-pressed="true"],.ol-ctl button[aria-pressed="true"]{outline:2px solid CanvasText}}

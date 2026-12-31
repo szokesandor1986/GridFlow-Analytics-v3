@@ -17,13 +17,13 @@ FAIL = []
 KNOWN_FAIL = []
 SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]   # a korábbi egyoldalas felület fejezetei
 # oldal -> szakaszai, sorrendben
-PAGES = {"index.html": ["europa-most", "kerdesek", "nap", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "napi", "magyar-oldalak"], "magyar-rendszerallapot.html": ["reszletes", "tipusonkent"], "magyar-kiesesek.html": ["kiesesek"],
+PAGES = {"index.html": ["europa-most", "kerdesek", "nap", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "napi", "magyar-oldalak"], "magyar-rendszerallapot.html": ["reszletes", "energiamerleg", "tipusonkent"], "magyar-kiesesek.html": ["kiesesek"],
          "magyar-halozat.html": ["halozat", "hatar-kiesesek", "hatarok", "fizikai"], "magyar-idojaras.html": ["idojaras", "idojaras-termeles"],
-         "magyar-aszaly.html": ["aszaly"], "magyar-evek.html": ["magyar-evek"], "frekvencia.html": ["frekvencia"], "kiegyenlites.html": ["kiegyenlites", "rendszeregyensuly"], "rampak.html": ["rampak"], "magyar-foldgaz.html": ["gaz"], "gaz.html": ["gaz-terkep", "gaz-telek", "gaz-lng", "gaz-aram"],
+         "magyar-aszaly.html": ["aszaly"], "magyar-evek.html": ["magyar-evek"], "frekvencia.html": ["frekvencia"], "kiegyenlites.html": ["kiegyenlites", "tartalekok", "rendszeregyensuly", "ajanlatok"], "rampak.html": ["rampak", "fedezet", "nettoterheles", "oraparok"], "magyar-foldgaz.html": ["gaz"], "gaz.html": ["gaz-terkep", "gaz-telek", "gaz-lng", "gaz-szamok", "gaz-aram"],
          "magyar-eromuvek.html": ["eromuvek"], "magyar-piac.html": ["magyar-piac", "olcso-orak", "elore"], "eromuvek.html": ["eromuterkep", "hogyan"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "nem-szinkron"], "elemzesek.html": ["ar-film", "europai-kerdesek"], "tarolas.html": ["akku", "nowBattery", "kerdes-tarozo", "tarozo", "tarolok-belulrol"], "magyar-elemzesek.html": ["elemzesek"],
          "tudasbazis.html": ["katalogus", "polc-tar", "polc-hal", "magyarazatok"], "egyensuly.html": ["magyarazo"], "adatok.html": ["lefedettseg", "modszertan"], "adattar.html": ["adattar"]}
 # rövid oldalak, vagy ahol a második sor feladatai ugyanazok a szakaszok: nincs külön ugrósor (E55)
-NO_NAV = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-elemzesek.html", "rampak.html", "magyar-kiesesek.html", "piac.html", "gaz.html", "elemzesek.html", "adatok.html", "adattar.html")
+NO_NAV = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-elemzesek.html", "magyar-kiesesek.html", "piac.html", "gaz.html", "elemzesek.html", "adatok.html", "adattar.html")
 
 # Ismert, indokolt eltérések (kulcs: az ellenőrzés szövegének eleje). Új elemet csak tulajdonosi döntéssel vagy mérés alapján veszünk fel.
 # Jelenleg üres: a 10/J (2026-12-19, tulajdonosi döntés: rövidebb oldal, fő vizualizációk látszanak) a hat nyitott lenyílót összecsukta.
@@ -215,7 +215,7 @@ def main():
         check(pg.evaluate("document.querySelector('#nowPriceClock').offsetHeight") > 200, "Magyar piac: az olcsó órák ábrája kattintás nélkül látszik")
         go(pg, base, "magyar-halozat.html"); check(pg.locator("#hatarok").is_visible() and pg.locator('#hatarok .mod[data-src="hatarok.html"]').count() == 1, "Magyar hálózat: a határáramlások látszanak")
         go(pg, base, "magyar-evek.html"); pg.wait_for_selector("#mixChart svg", timeout=20000)
-        check(pg.evaluate("[...document.querySelectorAll('#modEvek .card')].filter(e=>e.offsetParent&&!e.closest('[hidden]')).map(e=>e.id).join()") == "cKey,cWin,cMix,cSolar,cLoad,cDuck,cZone,cImp,cYear", "Magyar évek: mind a kilenc kártya egyszerre látszik, a megadott sorrendben")
+        check(pg.evaluate("[...document.querySelectorAll('#modEvek .card')].filter(e=>e.offsetParent&&!e.closest('[hidden]')).map(e=>e.id).join()") == "cKey,cWin,cMix,cSolar,cLoad,cDuck,cSame,cImp,cYear", "Magyar évek: mind a kilenc kártya egyszerre látszik, a megadott sorrendben")
         go(pg, base, "piac.html")
         pg.evaluate("document.getElementById('piac').scrollIntoView()"); pg.wait_for_timeout(1000)
         check(pg.locator('#prHost [data-t="delta"], #prHost #pmOnly, #prHost .mk-hu, #prHost [data-z="reset"]').count() == 0 and "Magyarország" not in pg.inner_text("#prHost #pmSel") and "magyar ár" not in pg.inner_text("#piac").lower(), "Piac: az ártérképen nincs magyar viszonyítás")
@@ -280,8 +280,10 @@ def main():
             bad_words = re.findall(r"villamos áram|áramtermelés|áramfogyasztás|áramrendszer|áramot termel", txt, re.I)
             check(not bad_words, "%s: a látható szövegben nincs „áram” az energia helyén %s" % (name, bad_words[:3]))
             check("NaN" not in txt and "undefined" not in txt, "%s: nincs NaN vagy undefined a látható szövegben" % name)
+            if name == "magyar-rendszerallapot.html":                             # E61: az energiamérleg fő helye; a Magyarország oldalról hivatkozás visz ide
+                check(pg.evaluate("[...document.querySelectorAll('#energiamerleg #skCard svg')].some(e => e.checkVisibility() && e.getBoundingClientRect().height > 200)"), "az energiamérleg ábrája a Részletes rendszerállapot oldalon látszik")
             if name == "magyarorszag.html":
-                check(pg.evaluate("document.querySelectorAll('#most svg.rk-svg, #napi svg.rk-svg').length") >= 1, "a rendszerkép-ábra a Magyarország oldalon látszik")
+                check(pg.evaluate("[...document.querySelectorAll('#napi .pg-more a')].some(a => a.getAttribute('href').startsWith('magyar-rendszerallapot.html') && a.hash === '#skCard')"), "a Magyarország oldalról hivatkozás visz az energiamérleghez")
             elif name == "egyensuly.html":
                 check(pg.evaluate("document.querySelectorAll('#magyarazo #x_balance').length") == 1, "Egyensúly: a rendszeregyensúly és a frekvencia magyarázata betöltődik")
                 check(pg.evaluate("[...document.querySelectorAll('#magyarazo [id^=x_]')].filter(e => e.offsetParent !== null).map(e => e.id).join()") == "x_balance,x_nuclear,x_gas,x_hydro,x_wind,x_solar", "Egyensúly: utána az öt erőműtípus rövid magyarázata is látszik")

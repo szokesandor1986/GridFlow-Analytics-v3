@@ -5,6 +5,9 @@ All visible text/attributes are also retained for reviewing unaccented phrases.
 """
 import argparse
 import json
+import os
+import time
+import traceback
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -94,15 +97,18 @@ def audit_page(browser, args, name):
     page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
     for sec in SECTIONS:
         page.evaluate("id => GFSpa.ensure(id)", sec)
-    page.evaluate("() => Promise.all(document.querySelectorAll('.mod[data-src]') ? [...document.querySelectorAll('.mod[data-src]')].map(m=>m.__mounted) : [])")
+    # A modulok saját jelzését (aria-busy) figyeljük, nem a betöltési ígéretet várjuk ki: a Chromium 151 mérőcsatornája szemétgyűjtéskor
+    # eldobhatja a függő ígéretet („Resulting promise was garbage collected”), miközben a modul rendben betöltődik.
+    def loaded():
+        page.wait_for_function("() => [...document.querySelectorAll('.mod[data-src]')].every(m => !m.__mounted || !m.hasAttribute('aria-busy'))", timeout=30000)
+        return page.locator(".mod[data-src]").count()
     # A betöltött modul is betölthet beágyazott modult és lenyitható részt: addig ismételjük, amíg új már nem jön (lassú gépen egy kör kevés).
-    mods = "() => Promise.all([...document.querySelectorAll('.mod[data-src]')].map(m => m.__mounted)).then(() => document.querySelectorAll('.mod[data-src]').length)"
-    seen, now = -1, page.evaluate(mods)
+    seen, now = -1, loaded()
     while now != seen:
         page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
         for sec in SECTIONS:
             page.evaluate("id => GFSpa.ensure(id)", sec)
-        seen, now = now, page.evaluate(mods)
+        seen, now = now, loaded()
     for sec in SECTIONS:
         page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
     page.wait_for_timeout(6500)  # includes the existing deferred card-navigation refresh
@@ -179,7 +185,14 @@ def audit_page(browser, args, name):
 
 
 def audit(browser, args):
-    parts = [audit_page(browser, args, name) for name in PAGES]
+    parts = []
+    for name in PAGES:
+        start = time.monotonic()
+        try:
+            parts.append(audit_page(browser, args, name))
+        except Exception as e:
+            line = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.name == "audit_page"][-1:]
+            raise RuntimeError("%s (%s, %d px, %s. sor, %.1f s): %s" % (name, args.lang, args.width, line, time.monotonic() - start, e)) from e
     SECTIONS = [s for part in parts for s in part["sections"]]
     records = [r for part in parts for r in part["records"]]
     expected_types = {
@@ -245,6 +258,10 @@ if __name__=="__main__":
     p.add_argument("--screenshots",type=Path)
     with sync_playwright() as pw:
         browser=pw.chromium.launch()
-        audit(browser,p.parse_args())
+        try:
+            audit(browser,p.parse_args())
+        except Exception as e:                                              # a bukás oka a futás összegzésében is olvasható, a napló nélkül
+            if os.environ.get("GITHUB_ACTIONS"): print("::error::lang_audit: " + str(e)[:1500].replace("%", "%25").replace("\n", "%0A"), flush=True)
+            raise
         browser.close()
 
