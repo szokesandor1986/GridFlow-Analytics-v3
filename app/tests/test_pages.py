@@ -395,7 +395,7 @@ def test_stresszradar(browser, base):
     card = pg.evaluate("document.querySelector('.ind[data-id=imb_short_max]').innerText.replace(/\\s+/g, ' ')")
     check(card.startswith("Hiány-oldali eltérési ár, napi csúcs %d" % round(x)), "Stresszradar: a kártya értéke egyezik az adattárral (%s, várt %.1f)" % (card[:60], x))
     check(("Percentilis a jelölt eloszlási szél felé: %d " % round(pexp)) in card, "Stresszradar: a percentilis a korábbi napokból számolt (%s, várt %.1f)" % (card, pexp))
-    check("index" not in pg.evaluate("document.getElementById('cNow').innerText.toLowerCase().replace('nincs összetett index','')"), "Stresszradar: nincs összetett index a mutatók között")
+    check("index" not in pg.evaluate("document.getElementById('st_cNow').innerText.toLowerCase().replace('nincs összetett index','')"), "Stresszradar: nincs összetett index a mutatók között")
     pg.click(".ind[data-id=afrr_up_off]")
     pg.wait_for_timeout(600)
     check("aFRR felfelé ajánlott" in pg.evaluate("document.getElementById('detTitle').textContent"), "Stresszradar: a kártya kiválasztása átváltja a részletet")
@@ -421,9 +421,9 @@ def test_stresszradar_nincs_adat(browser, base):
     pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
     pg.goto(base + "/stresszradar.html?modul=1")
     pg.wait_for_timeout(2500)
-    check("jelenleg nem érhető el" in pg.evaluate("document.getElementById('cNow').innerText"), "Stresszradar: adat nélkül érthető üzenet")
+    check("jelenleg nem érhető el" in pg.evaluate("document.getElementById('st_cNow').innerText"), "Stresszradar: adat nélkül érthető üzenet")
     check(pg.evaluate("document.querySelectorAll('#chDet svg').length") == 0, "Stresszradar: adat nélkül nincs kitalált ábra")
-    check(pg.evaluate("document.getElementById('cHow').style.display") != "none", "Stresszradar: a módszertani rész adat nélkül is olvasható")
+    check(pg.evaluate("document.getElementById('st_cHow').style.display") != "none", "Stresszradar: a módszertani rész adat nélkül is olvasható")
     check(not errs, "Stresszradar: adat nélkül sincs JS-hiba %s" % errs[:2])
     pg.close()
 
@@ -1512,7 +1512,7 @@ def test_nemzetkozi(browser, base):
 
 
 def test_static_pages(browser, base):
-    for name, anchors in (("modszertan", ["alapelvek", "forrasok", "minoseg", "idokezeles", "kepletek", "publikaciok", "nemzetkozi", "eromuvek", "idojaras-energia", "forgo-tomeg", "rendkivuli", "korlatok", "frissites"]),
+    for name, anchors in (("modszertan", ["alapelvek", "forrasok", "minoseg", "idokezeles", "kepletek", "publikaciok", "nemzetkozi", "eromuvek-adatok", "idojaras-energia", "forgo-tomeg", "rendkivuli", "korlatok", "frissites"]),
                           ("rolunk", ["celok", "kinalat", "fuggetlenseg", "adatvedelem", "kapcsolat", "hivatkozas"])):
         for label, vp in VIEW:
             errs = []

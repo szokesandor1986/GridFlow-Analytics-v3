@@ -82,7 +82,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E45 Európai földgázoldal megtelő térképpel; a magyar gáz a Magyarország alatt | kész, a gyűjtőágban | [150](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/150) |
 | E47 Kezdőlap: szél és nap, valamint gáztárolók két mozgó térképen | kész, a gyűjtőágban | [151](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/151) |
 | E48 Elemzések átgondolva: árak 2019 óta mozgó térképen, akkumulátor, kérdéskártyák; magyar elemzések külön | kész, a gyűjtőágban | [152](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/152) |
-| E51 Navigációs audit: teljes funkcionális leltár és új menüterv | a terv kész, tulajdonosi jóváhagyásra vár | [155](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/155) |
+| E51 Navigációs audit: teljes funkcionális leltár és új menüterv | kész, a terv jóváhagyva (hét téma) | [155](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/155) |
+| E52 Alapozás: talált hibák javítása, minden fülnek és ábrának saját címe, funkciólista-próba | kész, a gyűjtőágban | PRLINK |
 
 ## Visszaállás
 
@@ -1073,3 +1074,16 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Talált hibák, még javítatlanul:** a gázoldal 14 országlinkje mind Ausztriát nyitja, 19 fülnek nincs közvetlen címe, néhány régi mély hivatkozás elveszti a célját. Az E52 csomag javítja őket.
 - **Ellenőrzés:** a leltár minden mostani horgonya létezik a futó oldalon, és minden kirajzolt ábra, térkép és táblázat szerepel a leltárban.
 - **Döntésre vár:** öt kérdés a dokumentum végén. Jóváhagyásig az átszervezés (E52–E62) nem indul.
+
+### E52 – Alapozás az új menühöz: saját címek, javított hivatkozások, funkciólista-próba (2026-12-31)
+
+**Ok:** a tulajdonos jóváhagyta a hét témájú menütervet („Mehet”). A tartalom átrendezése előtt minden funkciónak megnyitható cím kell, és olyan próba, amely azonnal jelez, ha valami elveszne.
+
+- **Saját cím:** mind a 39 fül és a beágyazott modulok minden ábrája közvetlenül megnyitható, például `stabilitas.html#pInZone` vagy `magyarorszag.html#cBal`. A hivatkozás kinyitja a fület és a lenyílót, betölti a modult, és az ábrához görget. A címtáblát az építő gyűjti ki az oldalak forrásából (`DEEP` a `gf.js` elején), kézzel nem kell vezetni.
+- **Megosztható fül:** egy fülre kattintva a böngésző címe a fülé lesz. Új böngészési lépés nem keletkezik, a Vissza gomb ugyanúgy működik.
+- **Régi mély hivatkozások:** a 18 régi modulcím (`muszaki.html#cBal`, `foldgaz.html#gz_cLng`) már nem az oldal tetejére, hanem ugyanahhoz az ábrához visz.
+- **Javított hibák:** a gázerőművek listájának 14 országhivatkozása a saját országát nyitja; a minőségi címkék a Módszertan megfelelő pontjához visznek; a „Vizuális nyelv” hivatkozás a saját lapjára. Az Előretekintés és a magyar erőműtérkép füle címről megnyitva üres maradt, ez is megjavult.
+- **Egyedi azonosítók:** a Stabilitás, a Magyarország és a Magyar piac oldalon hat azonosító kétszer szerepelt. Az építő mostantól hibát jelez, ha ilyen keletkezik, vagy ha egy fül nem létező részt sorol be.
+- **Funkciólista:** `app/tests/funkciok.json`, a felmérés 270 tétele a mai címével. Ha egy tartalom elköltözik, itt a címe változik; tételt törölni nem lehet.
+- **Kiinduló mérés:** `docs/navigacios-audit/elotte.csv` (kérések száma, letöltött adat, oldalhossz asztali gépen és telefonon), az átszervezés végén ehhez hasonlítjuk az eredményt.
+- **Teszt:** `test_funkciok_browser.py` (313 cím megnyitva: az elem látszik, a helyén van, nem üres), `test_hivatkozasok.py` (520 belső hivatkozás: létező oldal, rész, paraméter, ország, technológia).

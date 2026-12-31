@@ -19,7 +19,7 @@
     "rendszerkep.html": "halozat", "magyarazo.html": "magyarazo", "forgotomeg.html": "forgotomeg", "stresszradar.html": "kiegyenlites",
     "idojaras.html": "idojaras", "aszaly.html": "aszaly", "foldgaz.html": "gaz",
     "modul-elemzesek.html": "elemzesek", "historikus.html": "adattar",
-    "modszertan.html": "modszertan", "rolunk.html": "rolunk", "stilus.html": "modszertan"
+    "modszertan.html": "modszertan", "rolunk.html": "rolunk"            // a stilus.html önálló lap, nem egy szakasz
   };
   S.SECTION_OF = SECTION_OF;
 
@@ -30,7 +30,10 @@
     if (!href || /^(https?:|mailto:|tel:|#|data:)/i.test(href)) return null;
     var f = href.split("#")[0].split("?")[0].replace(/^(\.\.?\/)+/, "");
     if (/^(adatelemzesek|elemzesek|demo-elemzesek)\//.test(f)) return null;   // az egyedi elemzések nyílnak az elemzés-szakaszban
-    if (SECTION_OF[f]) return S.href(SECTION_OF[f]);
+    if (SECTION_OF[f]) {
+      var h = href.split("#")[1], at = h && root.GF && root.GF.place ? root.GF.place(h) : null;   // a modulon belüli cél (modszertan.html#minoseg) is megmarad
+      return S.href(at ? h : SECTION_OF[f]);
+    }
     // főoldal az elemzések "../" gyökerével: a főoldalak mind egy szinten vannak
     return /^\.\.\//.test(href) && /^[\w-]+\.html$/.test(f) ? href.replace(/^(\.\.\/)+/, "") : null;
   };
@@ -200,15 +203,20 @@
       if (on) { panel.dispatchEvent(new Event("gf-tab-show")); if (!pane) root.dispatchEvent(new Event("resize")); }   // a modul panelje rejtve is jó széles volt
     });
   };
+  // A választott fül a címbe kerül: megosztható, és a Vissza gombbal visszatérve is ez a fül nyílik. Új böngészési lépés nem keletkezik.
+  S.address = function (btn) {
+    var id = btn.getAttribute("aria-controls"); if (!id || !root.history || !root.history.replaceState) return;
+    try { root.history.replaceState(root.history.state, "", location.pathname + location.search + "#" + id); } catch (e) { /* helyi fájlból nyitva nem írható */ }
+  };
   S.tabs = function (scope) {
     Array.prototype.forEach.call((scope || document).querySelectorAll(".pg-tabs[role=tablist]"), function (list) {
       if (list.__tabs) return; list.__tabs = true;
       tabsOf(list).forEach(function (b) { b.tabIndex = b.getAttribute("aria-selected") === "true" ? 0 : -1; var p = document.getElementById(b.getAttribute("aria-controls")); if (p && b.id) p.setAttribute("aria-labelledby", b.id); });
-      list.addEventListener("click", function (e) { var b = e.target.closest("[role=tab]"); if (b) S.showTab(b); });
+      list.addEventListener("click", function (e) { var b = e.target.closest("[role=tab]"); if (b) { S.showTab(b); S.address(b); } });
       list.addEventListener("keydown", function (e) {
         var all = tabsOf(list), i = all.indexOf(e.target), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
         if (i < 0 || to == null) return;
-        e.preventDefault(); to = (to + all.length) % all.length; S.showTab(all[to]); all[to].focus();
+        e.preventDefault(); to = (to + all.length) % all.length; S.showTab(all[to]); S.address(all[to]); all[to].focus();
       });
     });
   };
@@ -244,6 +252,8 @@
       var sec = document.getElementById(sectionId); if (!sec) return;
       Array.prototype.forEach.call(sec.querySelectorAll(".mod[data-src]"), function (m) { var f = m.closest("details.mod-fold"); if ((!f || f.open) && !m.closest("[role=tabpanel][hidden]")) go(m); });
     };
+    // egy modul azonnali betöltése (hivatkozás a modul egy ábrájára); a rejtett fülét és lenyílóját előbb ki kell nyitni
+    S.start = go;
     return { go: go, mods: mods };
   };
 

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("adatok.html"+location.search+"#modszertan");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"adatok.html":"alapelvek aszaly-talaj eromuvek-adatok forgo-tomeg forrasok frissites h-alap h-at h-erm h-forras h-fr h-ft h-ido h-ie h-kep h-kor h-min h-mm h-nk h-pub h-rk h-sem h-sr idojaras-energia idokezeles kepletek korlatok magyarazo-ismerteto minoseg nemzetkozi publikaciok rendkivuli semak stresszradar"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("adatok.html"+location.search+"#modszertan");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Módszertan – adatforrások, képletek, minőségi címkék és korlátok | EuroPhase</title>
@@ -40,7 +40,7 @@ nav.hubjump{margin:14px 0 18px}
     <h1>Módszertan</h1>
     <p class="sub">Honnan származnak az adatok, mit jelentenek az adatminőségi címkék, hogyan készülnek az összesítések és a számított mutatók, és hol vannak a korlátok. Az oldal célja, hogy minden számot vissza lehessen vezetni a forrására és a képletére.</p>
     <nav class="hubjump" aria-label="Ugrás a fejezetekhez">
-      <a href="#alapelvek">Alapelvek</a><a href="#forrasok">Adatforrások</a><a href="#minoseg">Adatminőség</a><a href="#idokezeles">Időkezelés és összesítés</a><a href="#kepletek">Képletek</a><a href="#publikaciok">Publikációk</a><a href="#nemzetkozi">Nemzetközi összehasonlítás</a><a href="#eromuvek">Erőművi térkép</a><a href="#idojaras-energia">Időjárás–energia</a><a href="#aszaly-talaj">Aszály és talaj</a><a href="#forgo-tomeg">Rendszer-tehetetlenség</a><a href="#stresszradar">Kiegyenlítő energia</a><a href="#magyarazo-ismerteto">Hogyan működik?</a><a href="#semak">Műszaki sémák</a><a href="#korlatok">Korlátok</a><a href="#frissites">Frissítés</a>
+      <a href="#alapelvek">Alapelvek</a><a href="#forrasok">Adatforrások</a><a href="#minoseg">Adatminőség</a><a href="#idokezeles">Időkezelés és összesítés</a><a href="#kepletek">Képletek</a><a href="#publikaciok">Publikációk</a><a href="#nemzetkozi">Nemzetközi összehasonlítás</a><a href="#eromuvek-adatok">Erőművi térkép</a><a href="#idojaras-energia">Időjárás–energia</a><a href="#aszaly-talaj">Aszály és talaj</a><a href="#forgo-tomeg">Rendszer-tehetetlenség</a><a href="#stresszradar">Kiegyenlítő energia</a><a href="#magyarazo-ismerteto">Hogyan működik?</a><a href="#semak">Műszaki sémák</a><a href="#korlatok">Korlátok</a><a href="#frissites">Frissítés</a>
     </nav>
   </header>
 
@@ -185,7 +185,7 @@ nav.hubjump{margin:14px 0 18px}
     </ul>
   </section>
 
-  <section class="card sec" id="eromuvek" aria-labelledby="h-erm">
+  <section class="card sec" id="eromuvek-adatok" aria-labelledby="h-erm">
     <h2 id="h-erm">Erőművi térkép és egységadatok</h2>
     <ul>
       <li><b>Mit mutat a térkép.</b> Egy jel egy erőmű. A hely, a típus és a névleges teljesítmény az OpenStreetMap közösségi adataiból származik (114 erőmű: 1 atom-, 1 szén-, 18 gáz-, 16 víz-, 13 szél-, 50 nap-, 8 biomassza-, 6 tároló- és 1 geotermikus erőmű). Ami nincs benne, az nincs a térképen, és nem pótoljuk kitalált jellel; a napelemparkoknak például csak töredéke van felvéve. A lefedettségi táblázat típusonként megmutatja, mennyi látszik az ENTSO-E országos beépített teljesítményéből.</li>

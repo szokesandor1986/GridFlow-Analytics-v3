@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("stabilitas.html"+location.search+"#kiegyenlites");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"stabilitas.html":"cDet cHr cTbl chDet chHr dayChips detTitle h-how st_cHow st_cNow st_cWin st_winChips tbl"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("stabilitas.html"+location.search+"#kiegyenlites");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kiegyenlítő energia – a magyar villamosenergia-rendszer kiegyenlítő energiája</title>
@@ -34,10 +34,10 @@
 .pbar i.f{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c1)}
 .pbar i.m{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
 .grp-h{margin:16px 0 8px;font-size:14px;font-weight:650;color:var(--ink2)}
-#cWin{padding:10px 14px;margin-top:12px}
-@media (max-width:759px){#cWin.balancing-controls{position:static}}
-#cWin .row{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-end}
-#cWin .lab{display:block;font-size:12px;color:var(--ink2);margin:0 0 3px}
+#st_cWin{padding:10px 14px;margin-top:12px}
+@media (max-width:759px){#st_cWin.balancing-controls{position:static}}
+#st_cWin .row{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-end}
+#st_cWin .lab{display:block;font-size:12px;color:var(--ink2);margin:0 0 3px}
 .tbl{overflow-x:auto;max-width:100%}
 table.mini{display:table;grid-template-columns:none;gap:0;border-collapse:collapse;font-size:13.5px;margin-top:6px}
 table.mini th,table.mini td{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid var(--grid)}
@@ -56,14 +56,14 @@ ul.lim li{margin:3px 0}
     <div class="status" id="meta"></div>
   </header>
 
-  <section class="card balancing-controls" id="cWin" aria-label="Időablak">
+  <section class="card balancing-controls" id="st_cWin" aria-label="Időablak">
     <div class="row">
-      <div class="grp"><span class="lab" id="lWin">Idősor időablaka</span><div class="chips" id="winChips" role="group" aria-labelledby="lWin"></div></div>
+      <div class="grp"><span class="lab" id="lWin">Idősor időablaka</span><div class="chips" id="st_winChips" role="group" aria-labelledby="lWin"></div></div>
       <div class="grp"><span class="lab" id="lDay">Vizsgált nap</span><div class="chips" id="dayChips" role="group" aria-labelledby="lDay"></div></div>
     </div>
   </section>
 
-  <section class="card" id="cNow" aria-live="polite" data-src="ENTSO-E Transparency Platform – 17.1.F, 17.1.G, 17.1.H, 12.3.E; saját percentilis-számítás" data-src-en="ENTSO-E Transparency Platform – 17.1.F, 17.1.G, 17.1.H, 12.3.E; calculated percentiles"></section>
+  <section class="card" id="st_cNow" aria-live="polite" data-src="ENTSO-E Transparency Platform – 17.1.F, 17.1.G, 17.1.H, 12.3.E; saját percentilis-számítás" data-src-en="ENTSO-E Transparency Platform – 17.1.F, 17.1.G, 17.1.H, 12.3.E; calculated percentiles"></section>
 
   <section class="card" id="cDet" data-src="ENTSO-E Transparency Platform – 17.1.F, 17.1.G, 17.1.H, 12.3.E; saját percentilis-számítás" data-src-en="ENTSO-E Transparency Platform – 17.1.F, 17.1.G, 17.1.H, 12.3.E; calculated percentiles">
     <h2 id="detTitle">A kiválasztott mutató alakulása</h2>
@@ -83,7 +83,7 @@ ul.lim li{margin:3px 0}
     <div class="tbl" id="tbl"></div>
   </section>
 
-  <section class="card plain" id="cHow" aria-labelledby="h-how">
+  <section class="card plain" id="st_cHow" aria-labelledby="h-how">
     <h2 id="h-how">Hogyan számoljuk, és mit nem tud</h2>
     <ul class="lim">
       <li><b>Percentilis.</b> A vizsgált nap értékét a saját, <b>korábbi</b> napjaihoz mérjük (2024 óta, a vizsgált nap nem szerepel a saját történetében). Ha az érték egyezik korábbiakkal, azok fele számít. Legalább 30 korábbi nap kell hozzá; kevesebbnél „nincs adat” áll.</li>
@@ -112,7 +112,7 @@ ul.lim li{margin:3px 0}
   const Z = "HU", FROM = "2024-01-01";
   const WINS = [["90", "90 nap", 90], ["365", "1 év", 365], ["all", "2024 óta", 99999]];
   const S = { win: "365", ind: "imb_short_max", day: null };
-  const prefix = $("cWin").closest(".mod") ? "bal-" : "";
+  const prefix = $("st_cWin").closest(".mod") ? "bal-" : "";
   ["win", "ind", "day"].forEach((k) => {
     const value = qs.get(prefix + k) ?? qs.get(k);
     if (value != null) S[k] = value;
@@ -187,7 +187,7 @@ ul.lim li{margin:3px 0}
 
   // ------------------------------------------------------------ megjelenítés
   function renderNow() {
-    const host = $("cNow"), ds = [...new Set(Object.values(EV).map((e) => e.idx).filter((x) => x != null))];
+    const host = $("st_cNow"), ds = [...new Set(Object.values(EV).map((e) => e.idx).filter((x) => x != null))];
     const chips = GFQ.chipHTML("measured", SRC, tr("közölt érték, napi összesítés (helyi nap)", "reported value, daily aggregation (local day)")) + GFQ.chipHTML("calculated", tr("saját percentilis-számítás", "calculated percentile"), tr("a 2024 óta mért napokhoz képest", "relative to reported days since 2024"));
     const days = ds.map((x) => KEYS[x]).sort();
     const title = days.length ? tr("Stresszradar – ", "Stress radar – ") + (days.length === 1 ? days[0] : days[0] + " … " + days[days.length - 1]) : tr("Stresszradar", "Stress radar");
@@ -256,8 +256,8 @@ ul.lim li{margin:3px 0}
   }
 
   function controls() {
-    ["winChips", "dayChips"].forEach((id) => { $(id).innerHTML = ""; });
-    WINS.forEach((w) => chip($("winChips"), t(w[1]), S.win === w[0], () => { S.win = w[0]; writeUrl(); controls(); renderDet(); }));
+    ["st_winChips", "dayChips"].forEach((id) => { $(id).innerHTML = ""; });
+    WINS.forEach((w) => chip($("st_winChips"), t(w[1]), S.win === w[0], () => { S.win = w[0]; writeUrl(); controls(); renderDet(); }));
     chip($("dayChips"), tr("Legutóbbi ismert nap", "Latest available day"), !S.day, () => { S.day = null; writeUrl(); refresh(); });
     const last = KEYS.slice(-8).reverse();
     last.forEach((k) => chip($("dayChips"), dayLabel(k), S.day === k, () => { S.day = k; writeUrl(); refresh(); }));
@@ -267,8 +267,8 @@ ul.lim li{margin:3px 0}
   let unavailable = null, manifest = null;
   function showState() {
     if (unavailable) {
-      msg("cNow", tr(...unavailable));
-      ["cWin", "cDet", "cHr", "cTbl"].forEach((id) => { const card = $(id); if (card) card.hidden = true; });
+      msg("st_cNow", tr(...unavailable));
+      ["st_cWin", "cDet", "cHr", "cTbl"].forEach((id) => { const card = $(id); if (card) card.hidden = true; });
       return;
     }
     const demo = !!manifest?.demo;

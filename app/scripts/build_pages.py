@@ -17,6 +17,7 @@ import json
 import pathlib
 import re
 import sys
+from html.parser import HTMLParser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import angol_oldal  # noqa: E402
@@ -124,8 +125,20 @@ ALIAS = {
     "rendszerallapot": "most", "figyelo": "most", "reszletes": "halozat", "terkepek": "piac", "historikus": "adattar",
     "tabPiacEu": "europa", "tabPiacHu": "magyar-piac",
 }
-# Azonosítók, amelyeket csak a futó kód (gfnow.js) tesz ki, de hivatkozás mutathat rájuk
-RUNTIME = {"magyarorszag.html": ["nowMapBox", "nowSystemTitle", "nowDailyTitle", "nowWatch", "nowPulse", "nowNums", "nowDetail", "nowRelations", "rzHost"]}
+# Azonosítók, amelyeket csak a futó kód tesz ki, de hivatkozás mutathat rájuk: azonosító -> az a doboz vagy modul, amelyet meg kell nyitni, hogy elkészüljön
+RUNTIME = {
+    "magyarorszag.html": dict({i: "nowHost" for i in ("dtPano", "nowMapBox", "nowSystemTitle", "nowDailyTitle", "nowWatch", "nowPulse", "nowNums", "nowDetail", "nowMix", "nowDaySelect",
+                                                      "nowSolarValue", "nowRampComponents", "nowRelations", "nowBattery", "nowCorrelation", "rzHost", "nowMotion", "nowPriceClock")}, wxPick="wxHost", hChart="aszaly"),
+    "magyar-eromuvek.html": {"gh-eromuvek": "eromuvek"},
+    "magyar-elemzesek.html": {"gh-elemzesek": "elemzesek"},
+    "magyar-piac.html": {"nowMotion": "dayHost", "nowPriceClock": "dayHost", "olLoad": "gfOutlook", "olGen": "gfOutlook", "olBal": "gfOutlook"},
+    "magyar-foldgaz.html": {"gzRelation": "gzHost"},
+    "piac.html": {"pmSel": "prHost", "euTable": "europa.html"},
+    "eromuvek.html": {"adatlap-gas": "katalogus", "adatlap-oil": "katalogus", "adatlap-oil_shale": "katalogus"},
+    "elemzesek.html": {"kerdes-" + q: "eaHost" for q in ("tarozo", "naphullam", "import", "rampa", "arak", "co2", "forgotomeg")},
+}
+# A modulok (data-src) közös, csak a saját szkriptjüknek szóló dobozai: minden modulban ugyanaz a nevük, ezért cím nem lehet belőlük.
+MODULE_OWN = {"banners", "meta", "foot", "ver", "body", "status"}
 
 # Betöltési sorrend (a függőségek sorrendje); amit egy oldal nem használ, az kimarad.
 HEAD_SCRIPTS = ["gfi18n.js", "gfchp.js", "gfcreator.js", "gfshare.js", "gfhistory-compare.js", "gfoutlook.js"]      # defer
@@ -319,8 +332,105 @@ def routes(parts):
         for i in re.findall(r'<[^>]*?\sid="([\w-]+)"', body):
             seen.setdefault(i, []).append(name)
     out = {i: pages[0] for i, pages in seen.items() if len(pages) == 1 and not i.startswith("h-")}
-    out.update({i: page for page, ids in RUNTIME.items() for i in ids})
+    late = [i for ids in RUNTIME.values() for i in ids]
+    out.update({i: page for page, ids in RUNTIME.items() for i in ids if late.count(i) == 1})
     return dict(sorted(out.items()))
+
+
+class Tree(HTMLParser):
+    """Egy modul <main> eleme alatti fa: (címke, azonosító, gyerekek). A szkriptek és a megjegyzések kimaradnak."""
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+    def __init__(self, text):
+        super().__init__()
+        self.top, self.stack = [], []
+        self.feed(re.search(r"<main\b.*</main>", text, re.S).group(0))
+
+    def handle_starttag(self, tag, attrs):
+        node = (tag, dict(attrs).get("id"), [])
+        if self.stack:
+            self.stack[-1][2].append(node)
+        elif tag == "main":
+            self.top = node[2]
+        if tag not in self.VOID:
+            self.stack.append(node)
+
+    def handle_startendtag(self, tag, attrs):
+        if self.stack:
+            self.stack[-1][2].append((tag, dict(attrs).get("id"), []))
+
+    def handle_endtag(self, tag):
+        while any(n[0] == tag for n in self.stack):
+            if self.stack.pop()[0] == tag:
+                break
+
+
+def all_ids(nodes, hide=()):
+    out = []
+    for tag, i, kids in nodes:
+        if i and i in hide:
+            continue
+        if i and tag in ("section", "article", "details", "div", "h2", "h3", "h4") and i not in MODULE_OWN:
+            out.append(i)
+        out += all_ids(kids, hide)
+    return out
+
+
+def boxes(body):
+    """Az oldal beágyazott moduljai sorrendben: (fájl, saját azonosító, a látszó részek azonosítói). A data-only és a data-hide jelentése: gfspa.js, partition()."""
+    out = []
+    for tag in re.findall(r'<div class="mod"[^>]*\sdata-src="[^"]+"[^>]*>', body):
+        at = dict(re.findall(r'\s([\w-]+)="([^"]*)"', tag))
+        pick = lambda k: {s.strip().lstrip("#") for s in at.get(k, "").split(",") if s.strip()}
+        top, only = Tree((ROOT / at["data-src"]).read_text(encoding="utf-8")).top, pick("data-only")
+        if only:
+            top = [n for n in top if only & set(all_ids([n]))]
+        out.append((at["data-src"], at.get("id"), all_ids(top, pick("data-hide"))))
+    return out
+
+
+def deep(parts):
+    """oldal -> {azonosító: hol van}: ami csak egy modul betöltése vagy egy doboz megnyitása után kerül az oldalra.
+    A hely a modul fájlja (x.html) vagy a megnyitandó doboz azonosítója. Így minden ábrának és minden fülnek van saját címe."""
+    out, known = {}, routes(parts)
+    for name, body in parts.items():
+        own, at = set(re.findall(r'\sid="([\w-]+)"', body)), {}
+        for src, box, ids in boxes(body):
+            tabs = re.search(r'data-for="%s">(.*?)</div>' % box, body, re.S) if box else None
+            lost = {c for v in re.findall(r'data-cards="([^"]*)"', tabs.group(1)) for c in re.findall(r"#([\w-]+)", v)} - set(ids) if tabs else set()
+            if lost:
+                raise SystemExit(f"{name}: a fülek olyan részt soroltak be, amely nincs a modulban: {', '.join(sorted(lost))}")
+            for i in ids + (re.findall(r'aria-controls="([\w-]+)"', tabs.group(1)) if tabs else []):      # a füleket a betöltés hozza létre
+                if i not in own and at.setdefault(i, src) != src:
+                    raise SystemExit(f"{name}: a(z) #{i} azonosító két modulban is szerepel, így nincs egyértelmű címe")
+        at.update(RUNTIME.get(name, {}))
+        taken = [i for i in at if known.get(i, name) != name and i != "forrasok"]      # a technológiai lap #forrasok része csak a saját lapjáról érhető el
+        if taken:
+            raise SystemExit(f"{name}: ezek az azonosítók egy másik oldal szakaszát jelentik: {', '.join(taken)}")
+        if at:
+            out[name] = dict(sorted(at.items()))
+    return out
+
+
+def module_redirect(module, page, anchor, parts):
+    """A modulfájl önállóan megnyitva az oldalára visz; a mély hivatkozás (muszaki.html#cBal) ugyanahhoz az ábrához, a többi a szakasz elejére."""
+    where = {}
+    for name in [page] + [p["file"] for p in PAGES if p["file"] != page]:
+        for src, _, ids in boxes(parts[name]):
+            if src == module:
+                for i in ids:
+                    where.setdefault(i, name)
+    by_page = {}
+    for i, name in where.items():
+        by_page.setdefault(name, []).append(i)
+    table = json.dumps({n: " ".join(sorted(v)) for n, v in sorted(by_page.items())}, separators=(",", ":"))
+    return ('<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){'
+            f'var h=location.hash.slice(1),t={table},p=h&&Object.keys(t).filter(function(k){{return(" "+t[k]+" ").indexOf(" "+h+" ")>=0}})[0];'
+            'if(p)location.replace(p+location.search+"#"+h);else '
+            f'location.replace("{page}"+location.search+"#{anchor}");}}</script>')
+
+
+REDIRECT = re.compile(r'<script data-spa-skip>.*?location\.replace\("([\w-]+\.html)"\+location\.search\+"#([\w-]+)"\);\}</script>')
 
 
 def gf_block(parts):
@@ -329,6 +439,7 @@ def gf_block(parts):
             f"  var MENU = {dump(menu_data())};\n"
             f"  var COUNTRIES = {dump(countries())};\n"
             f"  var ROUTES = {dump(routes(parts))};\n"
+            f"  var DEEP = {dump(deep(parts))};\n"
             f"  var ALIAS = {dump(ALIAS)};\n"
             "  // [/oldalak]\n")
 
@@ -425,6 +536,8 @@ def outputs():
                 continue
             text = path.read_text(encoding="utf-8")
             new = nav.sub(noscript_nav("../" if folder else ""), text)
+            if not folder:                                   # a cél (oldal, szakasz) a modulfájl saját sorából jön, a táblázat az oldalak tartalmából
+                new = REDIRECT.sub(lambda m: module_redirect(path.name, m.group(1), m.group(2), parts), new)
             if new != text:
                 out[path] = new
     return out

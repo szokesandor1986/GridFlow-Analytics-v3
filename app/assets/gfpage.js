@@ -88,7 +88,7 @@
   // Egyes célokat (pl. #nowMapBox) csak az adat megérkezése után tesz ki a kód: amint megvan, odaugrunk, hacsak az olvasó közben el nem görgetett.
   var lateStop = null;
   function whenBuilt(raw) {
-    var at = root.GF.place(raw); if (!at || at.page !== root.GF.page || !root.MutationObserver) return;
+    var at = root.GF.place(raw) || { page: root.GF.page, id: raw }; if (!raw || at.page !== root.GF.page || !root.MutationObserver) return;
     var kinds = ["wheel", "touchstart", "keydown", "mousedown"], timer = 0;
     var mo = new MutationObserver(function () { if (document.getElementById(at.id)) { lateStop(); jump(); } });
     lateStop = function () { mo.disconnect(); clearTimeout(timer); lateStop = null; kinds.forEach(function (t) { root.removeEventListener(t, off); }); };
@@ -97,12 +97,23 @@
     mo.observe($("#main"), { childList: true, subtree: true });
     timer = setTimeout(off, 30000);
   }
+  // A cél egy még be nem töltött modulban vagy egy zárt fülön készül el: megnyitjuk a helyét, odagörgetünk, és ha elkészült, a whenBuilt pontosít.
+  function openHolder(raw) {
+    var at = root.GF.place(raw), h = at && at.page === root.GF.page ? root.GF.holder(at.id) : null; if (h == null) return;
+    var mod = /\.html$/.test(h), box = mod ? $('.mod[data-src="' + h + '"]') : document.getElementById(h); if (!box) return;
+    root.GFSpa.reveal(box);
+    if (mod) root.GFSpa.start(box); else openFoldIn(box);
+    box.scrollIntoView({ behavior: "instant", block: "start" }); mark();
+  }
   function jump() {
     if (lateStop) lateStop();
-    var id = here(rawHash());
-    if (!id) { if (!root.GF.route()) whenBuilt(rawHash()); return; }
+    var raw = rawHash(), id = here(raw);
+    if (!id) { if (!root.GF.route()) { openHolder(raw); if (here(raw)) jump(); else whenBuilt(raw); } return; }
     var el = document.getElementById(id);
     openFoldIn(el); root.GFSpa.ensure(id);
+    // egy fül címe a fülsort is mutatja, hogy a többi nézet is látszódjon
+    var tab = el.matches("[role=tabpanel]") && document.querySelector('[role=tab][aria-controls="' + id + '"]'), bar = tab && tab.closest("[role=tablist]");
+    if (bar && bar.getClientRects().length) el = bar;
     el.scrollIntoView({ behavior: "instant", block: "start" });
     mark(); hold(el);
   }
@@ -115,7 +126,7 @@
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       e.preventDefault(); P.go(at.page + "#" + at.id); return;
     }
-    if (!id) return;
+    if (!id) { if (raw && at && raw === rawHash()) jump(); return; }      // ugyanaz a cím még egyszer: nincs hashchange
     openFoldIn(document.getElementById(id)); root.GFSpa.ensure(id);
     if (id !== raw) { e.preventDefault(); document.getElementById(id).scrollIntoView({ behavior: "smooth" }); }
   });
@@ -151,13 +162,19 @@
   run("nowHost", function (box) { root.GFNow.mount(box); });
   run("flexHost", function (box) { root.GFFlex.lazy(box); });
   run("regHost", function (box) { root.GFReg.lazy(box); });
-  // az erőműnézet két fülön osztozik: a működő rajz (#pvRun) az első, a térkép és a lista a második; bármelyik látszik, a nézet indul
-  run($("#pvRun") ? "pvRun" : "pvHost", function () {
+  // A késleltetett (defer) szkriptek ez után futnak: a címről nyitott fülnek meg kell várnia őket, különben „nem érhető el” maradna.
+  function late(name, id, fn) {
+    run(id, function (box) { if (root[name]) fn(root[name], box); else document.addEventListener("DOMContentLoaded", function () { fn(root[name], box); }, { once: true }); });
+  }
+  // az erőműnézet két fülön osztozik: a működő rajz (#pvRun) az első, a térkép és a lista a második; amelyik előbb látszik, az indítja a nézetet
+  var plantsOn = false;
+  ["pvRun", "pvHost"].forEach(function (id) { run(id, function () {
+    if (plantsOn) return; plantsOn = true;
     root.GFPlants3.mount(document.getElementById("pvHost"));
     var wanted = new URLSearchParams(location.search).get("p"); if (wanted) { plantMap(); root.GFPlants3.requestSelect(wanted); }
-  });
+  }); });
   run("wxHost", function (box) { root.GFWx3.mount(box); });
-  run("chpHost", function (box) { root.GFChp ? root.GFChp.mount(box) : document.addEventListener("DOMContentLoaded", function () { root.GFChp.mount(box); }); });
+  late("GFChp", "chpHost", function (C, box) { C.mount(box); });
   run("covHost", function (box) { root.GFCoverage.mount(box); });
   run("euMap", function () { root.GFEuropa.mount(document); });
   run("egMap", function () { root.GFEuGaz.mount(document); });
@@ -217,7 +234,7 @@
     });
   });
   run("gfPriceCal", function (box) { root.GFPulse.mountCalendar(box); });
-  run("gfOutlook", function (box) { root.GFOutlook.mount(box); });
+  late("GFOutlook", "gfOutlook", function (O, box) { O.mount(box); });
 
   root.GFPage = P;
 })(window);

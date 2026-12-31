@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("magyarorszag.html"+location.search+"#most");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"magyar-eromuvek.html":"cUnits unitHeat","magyarorszag.html":"afrrChart afrrPrice balLeg balPrLeg cBal cFlow cGen cLoad cRes cSnsp co2Chart co2Leg co2Rank ctl finBox finChart finLeg finTiles flowChart flowChips flowDiff flowLeg flowTable fq_cDaily fq_cEvents fq_cHist fq_cMin fq_cNow fq_histChart fq_histLegend fq_minChart fq_minLegend fq_mmChart fq_mmLegend fq_outChart fq_stdChart fq_tailTable fq_win genChart genLeg genTable impChart impLeg loadChart loadErr loadLeg loadTiles mfrrChart mfrrPrice mz_winChips mz_windChart ntcBox resChart resLeg resTiles snspChart snspLeg solChart swLeg volChart zoneChips zoomRow"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("magyarorszag.html"+location.search+"#most");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rendszerállapot – a magyar villamosenergia-rendszer ENTSO-E adatai</title>
@@ -69,7 +69,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
 
   <section class="card ctl" id="ctl" aria-label="Ország és időablak">
     <div class="ctlrow"><span class="ctlk">Ország</span><div class="chips" id="zoneChips" role="group" aria-label="Ország"></div></div>
-    <div class="ctlrow"><span class="ctlk">Időablak</span><div class="chips" id="winChips" role="group" aria-label="Időablak"></div></div>
+    <div class="ctlrow"><span class="ctlk">Időablak</span><div class="chips" id="mz_winChips" role="group" aria-label="Időablak"></div></div>
     <div class="ctlrow" id="zoomRow" style="display:none"><span class="ctlk">Nagyítás</span><div class="chips"><span id="zoomTxt" style="align-self:center;font-size:13.5px"></span><button class="chip" type="button" id="zoomReset">Vissza az időablakra</button></div></div>
     <p class="note" id="ctlNote"></p>
   </section>
@@ -112,7 +112,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <h3>Nap- és szélerőművek: day-ahead előrejelzés és tény</h3>
     <div class="legend" id="swLeg"></div>
     <div class="chart" id="solChart" role="img" aria-label="Napelemes termelés: tény és előrejelzés"></div>
-    <div class="chart" id="windChart" role="img" aria-label="Széltermelés: tény és előrejelzés" style="margin-top:8px"></div>
+    <div class="chart" id="mz_windChart" role="img" aria-label="Széltermelés: tény és előrejelzés" style="margin-top:8px"></div>
   </section>
 
   <section class="card" id="fq_cNow" data-src="Energy-Charts (Fraunhofer ISE), CC BY 4.0, energy-charts.info" data-src-en="Energy-Charts (Fraunhofer ISE), CC BY 4.0, energy-charts.info"></section>
@@ -364,7 +364,7 @@ function refresh(){
   model(); render();
 }
 function controls(){
-  const zl = zoneList(), zb = $("zoneChips"), wb = $("winChips");
+  const zl = zoneList(), zb = $("zoneChips"), wb = $("mz_winChips");
   zb.innerHTML = ""; wb.innerHTML = "";
   const mk = (box, label, on, fn) => {
     const b = document.createElement("button"); b.className = "chip"; b.type = "button";
@@ -868,7 +868,7 @@ function resSection(){
   $("resTiles").innerHTML = t.join("");
   chart($("solChart"), {series:[{label:"Nap, tény", color:css("--ink"), values:M.sol, w:2.6, short:"tény"}, {label:"Nap, előrejelzés", color:css("--c1"), values:(M.SW.solar||[]), w:2.2, dash:"6 4", short:"előrejelzés"}], future:true, height:230, empty:"A napelemes termelés vagy előrejelzése nem érhető el.",
     extra: i => M.sol[i] != null && (M.SW.solar||[])[i] != null ? '<div class="sub">Hiba: ' + signed(M.sol[i] - M.SW.solar[i]) + ' MW</div>' : ""});
-  chart($("windChart"), {series:[{label:"Szél, tény", color:css("--ink"), values:M.wnd, w:2.6, short:"tény"}, {label:"Szél, előrejelzés", color:css("--c1"), values:(M.SW.wind||[]), w:2.2, dash:"6 4", short:"előrejelzés"}], future:true, height:200, empty:"A széltermelés vagy előrejelzése nem érhető el."});
+  chart($("mz_windChart"), {series:[{label:"Szél, tény", color:css("--ink"), values:M.wnd, w:2.6, short:"tény"}, {label:"Szél, előrejelzés", color:css("--c1"), values:(M.SW.wind||[]), w:2.2, dash:"6 4", short:"előrejelzés"}], future:true, height:200, empty:"A széltermelés vagy előrejelzése nem érhető el."});
 }
 
 // ---- határkeresztező áramlás
