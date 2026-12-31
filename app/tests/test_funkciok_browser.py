@@ -1,5 +1,5 @@
 """Egyetlen értékes funkció sem veszhet el (E52): a navigációs felmérés (docs/EUROPHASE_NAVIGACIOS_AUDIT.md) minden tétele saját címről megnyílik.
-  - funkciok.json: azonosító, név, cím. Ha egy tartalom elköltözik, itt a címe változik, a régi cím a „regi” mezőbe kerül, és az is tovább él;
+  - funkciok.json: azonosító, név, cím. Ha egy tartalom elköltözik, itt a címe változik, a régi cím a „regi” mezőbe kerül (több költözésnél lista), és az is tovább él;
     a tételt törölni nem lehet (a darabszám rögzített),
   - a modulok minden ábrája közvetlen címről elérhető: a címet az építő gyűjti ki az oldalak forrásából,
   - megnyitás után az elem kattintás nélkül látszik, a képernyő tetejénél van, és nem üres; egyik oldalon sincs fül (E54, tulajdonosi döntés),
@@ -23,9 +23,9 @@ LIST = json.load(open(os.path.join(HERE, "funkciok.json"), encoding="utf-8"))
 MODULE_LINKS = {"muszaki.html#cBal": "kiegyenlites.html", "muszaki.html#cUnits": "magyar-eromuvek.html", "foldgaz.html#gz_cLng": "magyar-foldgaz.html", "forgotomeg.html#cHeat": "stabilitas.html",
                 "stresszradar.html#cTbl": "kiegyenlites.html", "europa.html#cFmap": "piac.html", "europa.html#cYear": "magyar-evek.html", "idojaras.html#cPlaces": "magyar-idojaras.html",
                 "nemzetkozi.html#cHeat": "orszagok.html", "modszertan.html#minoseg": "adatok.html", "modszertan.html#forrasok": "adatok.html", "rolunk.html#kapcsolat": "adatok.html",
-                "historikus.html#cMore": "adatok.html", "hatarok.html#bordersWrap": "magyar-halozat.html"}
+                "historikus.html#cMore": "adattar.html", "hatarok.html#bordersWrap": "magyar-halozat.html"}
 # A megszűnt fülek címe -> a tartalmuk mai helye (E11–E53 óta megosztott hivatkozások)
-OLD_TABS = {"magyarorszag.html": {"nowPDay": "magyarorszag.html#nowMotion", "nowPPrice": "magyar-piac.html#nowPriceClock", "pNetSk": "magyarorszag.html#skCard", "pNetOut": "magyar-halozat.html#net", "pWxAll": "magyar-idojaras.html#idojaras-termeles"},
+OLD_TABS = {"magyarorszag.html": {"nowPDay": "magyarorszag.html#nowMotion", "nowPPrice": "magyar-piac.html#nowPriceClock", "pNetSk": "magyarorszag.html#skCard", "pNetOut": "magyar-halozat.html#net", "pNetAll": "magyar-rendszerallapot.html#reszletes", "pWxAll": "magyar-idojaras.html#idojaras-termeles"},
             "magyar-piac.html": {"pPrCal": "magyar-piac.html#gfPriceCal", "pPrOut": "magyar-piac.html#gfOutlook", "pHuLoad": "magyar-evek.html#cLoad", "pHuCmp": "magyar-evek.html#cZone", "pEuYear": "magyar-evek.html#cYear"},
             "piac.html": {"pEuFlow": "piac.html#cFmap", "pEuPrice": "piac.html#cEu", "pEuMap": "piac.html#cMap", "pEuCmp": "piac.html#cZone"},
             "stabilitas.html": {"pInRes": "stabilitas.html#cCompare", "pInLong": "stabilitas.html#cLong", "pInZone": "stabilitas.html#cZones", "pInHow": "stabilitas.html#cHow", "pStNow": "kiegyenlites.html#kiegyenlites", "pStTbl": "kiegyenlites.html#cTbl"}}
@@ -40,7 +40,7 @@ STATE = """id => {
 }"""
 # A cél teteje szabadon van-e: nem takarja a fejléc, az ugrósor vagy a modul tapadó szűrősávja (E54).
 CLEAR = """id => {
-  const e = document.getElementById(id), r = e.getBoundingClientRect(), bars = [...document.querySelectorAll('header.site,#pgNav,main .mod :is(#cWin,#st_cWin,#gz_cWin,.ctl)')]
+  const e = document.getElementById(id), r = e.getBoundingClientRect(), bars = [...document.querySelectorAll('header.site,#tpNav,main .mod :is(#cWin,#st_cWin,#gz_cWin,.ctl)')]
     .filter(b => /sticky|fixed/.test(getComputedStyle(b).position) && b.getClientRects().length && !b.contains(e) && !e.contains(b)).map(b => b.getBoundingClientRect());
   return Math.round(Math.max(0, ...bars.filter(b => b.top <= r.top + 1 && b.left < r.right && b.right > r.left).map(b => b.bottom - r.top)));
 }"""
@@ -179,7 +179,7 @@ def main():
     with serve() as base, concurrent.futures.ProcessPoolExecutor(4) as pool:
         runs = [pool.submit(visit, (base, name, todo)) for name, todo in sorted(parts, key=lambda x: -len(x[1]))]
         if not only:
-            old = sorted({(x["regi"], x["cim"]) for x in LIST if x.get("regi")} | {(page + "#" + a, to) for page, tabs in OLD_TABS.items() for a, to in tabs.items()})
+            old = sorted({(a, x["cim"]) for x in LIST for a in ([x["regi"]] if isinstance(x.get("regi"), str) else x.get("regi", []))} | {(page + "#" + a, to) for page, tabs in OLD_TABS.items() for a, to in tabs.items()})
             runs += [pool.submit(old_modules, base)] + [pool.submit(moved, (base, old[i::4])) for i in range(4)]
         for r in runs:
             for ok, address, label, got in r.result():

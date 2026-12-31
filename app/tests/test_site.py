@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAIL = []
 SECTIONS = {"spa", "kezdolap", "elemzesek", "adatok", "rolunk"}
 # A főoldalak (E02, E44; a scripts/build_pages.py építi) – ugyanez a JavaScript nélküli tartalék menü
-MAIN = ["index.html", "magyarorszag.html", "orszagok.html", "egynap.html", "eromuvek.html", "magyar-eromuvek.html", "piac.html", "magyar-piac.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "stabilitas.html", "frekvencia.html", "kiegyenlites.html", "rampak.html", "gaz.html", "magyar-foldgaz.html", "elemzesek.html", "magyar-elemzesek.html", "tudasbazis.html", "adatok.html"]
+MAIN = ["index.html", "magyarorszag.html", "magyar-rendszerallapot.html", "orszagok.html", "egynap.html", "magyar-idojaras.html", "magyar-aszaly.html", "eromuvek.html", "magyar-eromuvek.html", "magyar-kiesesek.html", "piac.html", "magyar-piac.html", "magyar-halozat.html", "stabilitas.html", "frekvencia.html", "kiegyenlites.html", "rampak.html", "gaz.html", "magyar-foldgaz.html", "elemzesek.html", "magyar-elemzesek.html", "magyar-evek.html", "tudasbazis.html", "adattar.html", "adatok.html"]
 TOPICS = ["index.html", "eromuvek.html", "piac.html", "stabilitas.html", "gaz.html", "elemzesek.html", "tudasbazis.html"]      # a hét téma első oldala
 DATA = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]   # a különálló modulok sora
 SUB = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]       # az aktuális rendszerkép nézetei
@@ -160,7 +160,7 @@ def main():
         check(not P.errors and not P.stack, "%s: a címkék kiegyensúlyozottak %s" % (name, (P.errors + P.stack)[:3]))
         ns = [l for l in P.ns_links]
         rootp = "" if root_page else "../"
-        check(ns[:len(MAIN)] == [rootp + m for m in MAIN], "%s: a JavaScript nélküli tartalék menü mind a kilenc főoldalt tartalmazza" % name)
+        check(ns[:len(MAIN)] == [rootp + m for m in MAIN], "%s: a JavaScript nélküli tartalék menü minden főoldalt tartalmaz" % name)
         gf = [s for s in P.scripts if s.endswith("gf.js")]
         check(len(gf) == 1 and P.scripts[0] == gf[0], "%s: a gf.js az első szkript" % name)
         gq = [x for x in P.scripts if x.endswith("gfquality.js")]
@@ -207,8 +207,10 @@ def main():
     print("[Adatok oldal]")
     A = parse(os.path.join(ROOT, "adatok.html"))
     araw = open(os.path.join(ROOT, "adatok.html"), encoding="utf-8").read()
-    check({"adattar", "modszertan", "rolunk"} <= A.ids, "az Adatok oldalon van adattár, módszertan és bemutatkozás")
-    check([m for m in ("historikus.html", "modszertan.html", "rolunk.html") if 'data-src="%s"' % m not in araw] == [], "az adattár, a módszertan és a Rólunk modulja be van töltve")
+    B = parse(os.path.join(ROOT, "adattar.html"))
+    check({"modszertan", "rolunk", "lefedettseg"} <= A.ids and "adattar" in B.ids, "az Adatok oldalon van lefedettség, módszertan és bemutatkozás, az Adattár külön oldal")
+    check([m for m in ("modszertan.html", "rolunk.html") if 'data-src="%s"' % m not in araw] == [], "a módszertan és a Rólunk modulja be van töltve")
+    check('data-src="historikus.html"' in open(os.path.join(ROOT, "adattar.html"), encoding="utf-8").read(), "az Adattár oldal a historikus modult tölti be")
     # egyetlen korábbi modul sem veszett el: mindegyiket betölti valamelyik főoldal (a figyelő és a főoldal tartalmát az áttekintés adja)
     loaded = set()
     for m in MAIN:
@@ -220,9 +222,11 @@ def main():
     js = open(os.path.join(ROOT, "assets", "gf.js"), encoding="utf-8").read()
     menu = json.loads(re.search(r"var MENU = (\".*?\");\n", js).group(1))
     check(re.findall(r'<a class="mt" href="([^"]*)"', menu) == TOPICS, "a gf.js menüje a hét témát tartalmazza %s" % re.findall(r'<a class="mt" href="([^"]*)"', menu))
-    links = re.findall(r'<a class="(?:mi|mi first|mf)" href="([^"]*)"', menu)
-    check(set(MAIN) <= set(links), "minden oldalnak van menüpontja %s" % sorted(set(MAIN) - set(links)))
-    check(menu.count(" data-en=") >= menu.count("<a ") and 'data-en=""' not in menu, "minden menüpontnak van angol neve")
+    rows = json.loads(re.search(r"var ROWS = (.*?);\n", js).group(1))
+    links = re.findall(r'<a class="(?:mi|ma)" href="([^"]*)"', menu) + re.findall(r'href="([^"]*)"', "".join("".join(r) for r in rows.values()))
+    check(set(MAIN) <= set(links), "minden oldalnak van menüpontja a panelekben vagy a második sorban %s" % sorted(set(MAIN) - set(links)))
+    check(re.findall(r'<a class="ma" href="([^"]*)"', menu) == ["adattar.html"], "az Adattár közvetlenül a fejlécből nyílik")
+    check(all(" data-en=" in x for x in re.findall(r"<a .*?</a>", menu)) and 'data-en=""' not in menu, "minden menüpontnak van angol neve")
     hrefs = [h for h, _ in re.findall(r'href: "([a-z-]+\.html)", t: "([^"]+)"', js)]
     check(hrefs[:11] == DATA, "a modulsor tizenegy modult tartalmaz %s" % hrefs[:11])
     check(hrefs[11:] == SUB, "az aktuális rendszerkép nézetei négy oldal %s" % hrefs[11:])

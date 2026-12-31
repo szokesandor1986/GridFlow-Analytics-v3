@@ -5,9 +5,9 @@ Használat (app/ könyvtárból):  python scripts/build_pages.py          megír
                                python scripts/build_pages.py --check  csak ellenőriz (a teszt is ezt hívja)
 
 Forrás:    PAGES és MODULES itt lent, a váz a scripts/pages/_vaz.html, az oldalak tartalma a scripts/pages/<oldal>.html.
-Kimenet:   a gyökérben lévő 23 oldal; ugyanezek angolul az en/ mappában (E29, scripts/angol_oldal.py); az assets/gf.js jelölt blokkja (menü, régi horgonyok); minden oldal
+Kimenet:   a gyökérben lévő 26 oldal; ugyanezek angolul az en/ mappában (E29, scripts/angol_oldal.py); az assets/gf.js jelölt blokkja (menü, régi horgonyok); minden oldal
            JavaScript nélküli menüje. A kimenet a tárban van: a közzététel nem futtat építést.
-Kézzel a gyökérben lévő 23 oldalt és az en/ mappát NE szerkeszd: a következő építés felülírja.
+Kézzel a gyökérben lévő 26 oldalt és az en/ mappát NE szerkeszd: a következő építés felülírja.
 
 A szkriptlista számolt: minden oldal csak azt tölti be, amire a rajta lévő dobozoknak és moduloknak szükségük van.
 """
@@ -467,6 +467,7 @@ def gf_block(parts):
             f"  var WHERE = {dump({p['file']: fomenu.where(p['file']) for p in PAGES})};\n"
             f"  var ROWS = {dump(fomenu.rows())};\n"
             f"  var SPOTS = {dump(fomenu.spots())};\n"
+            f"  var FOOT = {dump(foot_links())};\n"
             f"  var COUNTRIES = {dump(countries())};\n"
             f"  var ROUTES = {dump(routes(parts))};\n"
             f"  var DEEP = {dump(deep(parts))};\n"
@@ -488,7 +489,7 @@ def page_head(p):
 
 
 def foot_links():
-    """A lábléc másodlagos hivatkozásai: ugyanazok, mint a menü alján."""
+    """A lábléc közös hivatkozásai; a különálló elemzések láblécébe ugyanezt a gf.js írja."""
     return "".join(both("a", fomenu.ITEMS[c]["t"], f' href="{fomenu.ITEMS[c]["href"]}"') for c in fomenu.FOOT)
 
 

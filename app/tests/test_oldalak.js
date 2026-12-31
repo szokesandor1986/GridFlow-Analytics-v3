@@ -30,7 +30,7 @@ ok(GF.place("constructor") === null && GF.place("__proto__") === null && GF.plac
 
 console.log("[átirányítás betöltéskor]");
 same(boot({ page: "index.html", hash: "#gaz" }).went, ["magyar-foldgaz.html#gaz"], "régi mélyhivatkozás");
-same(boot({ page: "index.html", search: "?demo&zone=HU&cat=generation&lang=en", hash: "#historikus" }).went, ["adatok.html?demo&zone=HU&cat=generation&lang=en#adattar"], "a szűrők megmaradnak, az álnév feloldódik");
+same(boot({ page: "index.html", search: "?demo&zone=HU&cat=generation&lang=en", hash: "#historikus" }).went, ["adattar.html?demo&zone=HU&cat=generation&lang=en#adattar"], "a szűrők megmaradnak, az álnév feloldódik");
 same(boot({ page: "magyar-foldgaz.html", hash: "#gaz" }).went, [], "a saját szakaszra nem irányít át");
 same(boot({ page: "index.html", hash: "#europa-most" }).went, [], "a főoldal saját szakasza");
 same(boot({ page: "index.html", hash: "#ismeretlen" }).went, [], "ismeretlen horgony: marad");
@@ -68,14 +68,20 @@ console.log("[menü]");
 // oldal -> a témája (a téma első oldala)
 const TOPIC = { "index.html": "index.html", "magyarorszag.html": "index.html", "orszagok.html": "index.html", "egynap.html": "index.html", "eromuvek.html": "eromuvek.html", "magyar-eromuvek.html": "eromuvek.html", "piac.html": "piac.html", "magyar-piac.html": "piac.html",
   "stabilitas.html": "stabilitas.html", "gaz.html": "gaz.html", "magyar-foldgaz.html": "gaz.html", "elemzesek.html": "elemzesek.html", "magyar-elemzesek.html": "elemzesek.html", "tudasbazis.html": "tudasbazis.html",
-  "magyar-idojaras.html": "index.html", "magyar-aszaly.html": "index.html", "magyar-halozat.html": "piac.html", "frekvencia.html": "stabilitas.html", "kiegyenlites.html": "stabilitas.html", "rampak.html": "stabilitas.html", "magyar-evek.html": "elemzesek.html" };
+  "magyar-idojaras.html": "index.html", "magyar-aszaly.html": "index.html", "magyar-halozat.html": "piac.html", "frekvencia.html": "stabilitas.html", "kiegyenlites.html": "stabilitas.html", "rampak.html": "stabilitas.html", "magyar-evek.html": "elemzesek.html", "magyar-rendszerallapot.html": "index.html", "magyar-kiesesek.html": "eromuvek.html" };
 fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => /^[^_].*\.html$/.test(f)).forEach(f => {
   const m = /<nav class="mainnav" id="gf-menu"[^>]*>(.*?)<\/nav>/.exec(fs.readFileSync(path.join(ROOT, f), "utf8"));
   ok(m && m[1] === GF.menuHTML(f, ""), f + ": a kész oldal menüje azonos a gf.js menüjével");
   const on = m ? [...m[1].matchAll(/<a class="(\w+)[^"]*" href="([^"]*)"[^>]*? aria-current="(\w+)"/g)].map(x => x.slice(1)) : [];
-  // a téma és a menüpont van kijelölve; az Adatok nem téma, a technológiai lapoknak nincs saját pontjuk (a katalógus van kijelölve)
-  const want = f === "adatok.html" ? [["mf", f, "page"]] : f === "technologia.html" ? [["mt", "tudasbazis.html", "true"], ["mi", "eromuvek.html#katalogus", "true"]] : [["mt", TOPIC[f], "true"], ["mi", f, "page"]];
+  // a téma és a menüpont van kijelölve; az Adatok nem téma, a technológiai lapoknak nincs saját pontjuk (a katalógus van kijelölve). Az aszály és az
+  // éves elemzés a második sorban van, a panelben nem; a két nyitónézet a telefonos menü tetején is.
+  const start = ["index.html", "magyarorszag.html"].includes(f) ? [["mq", f, "page"]] : [], row = ["magyar-aszaly.html", "magyar-evek.html"].includes(f);
+  const want = f === "adatok.html" ? [] : f === "adattar.html" ? [["ma", f, "page"]] : f === "technologia.html" ? [["mt", "tudasbazis.html", "true"], ["mi", "eromuvek.html#katalogus", "true"]] : [...start, ["mt", TOPIC[f], "true"], ...(row ? [] : [["mi", f, "page"]])];
   same(on, want, f + ": a téma és az oldal menüpontja van kijelölve");
+  // a második sor: a kész oldalé azonos a gf.js soraival, és az oldal a saját sorában is ki van jelölve
+  const r = /<nav class="tp" id="tpNav"[^>]*>(.*?)<\/nav>/.exec(fs.readFileSync(path.join(ROOT, f), "utf8")), at = GF.spot(f, "");
+  ok(r && r[1] === GF.rowHTML(at, f), f + ": a második sor azonos a gf.js sorával");
+  ok(r && new RegExp('href="' + f.replace(".", "\\.") + '"[^>]*aria-current="page"').test(r[1]) || f === "technologia.html", f + ": az oldal a második sorban is ki van jelölve");
 });
 ok(/href="\.\.\/piac\.html"/.test(GF.menuHTML("elemzesek.html", "../")) && !/href="(?!\.\.\/)/.test(GF.menuHTML("elemzesek.html", "../")), "alkönyvtárból a menü a gyökérre mutat");
 ok(!/aria-current/.test(GF.menuHTML("", "")), "ismeretlen oldalon nincs kijelölt menüpont");
@@ -87,10 +93,16 @@ const nodes = [el("Countries", "Országok"), el("Data", "Adatok")], scope = { qu
 GF.texts(scope, "en"); same(nodes.map(x => x.textContent), ["Countries", "Data"], "angolra");
 GF.texts(scope, "en"); GF.texts(scope, "hu"); same(nodes.map(x => x.textContent), ["Országok", "Adatok"], "vissza magyarra, ismételve is");
 
-// ---- országlista a menüben: a lista és az adatok állapota
+// ---- a cél az oldalból, a horgonyból és a jelentéses paraméterből áll össze (E55)
+[["magyar-eromuvek.html", "chpHost", "tudasbazis", "magyar-eromuvek.html#chpHost"], ["magyar-eromuvek.html", "", "eromuvek", "magyar-eromuvek.html"], ["magyar-eromuvek.html", "plant-production", "eromuvek", "magyar-eromuvek.html#plant-production"],
+  ["eromuvek.html", "villamos", "eromuvek", "eromuvek.html?nezet=semarajz#villamos"], ["eromuvek.html", "polc-tar", "tudasbazis", "eromuvek.html#polc-tar"], ["adattar.html", "archive-browser", "adatok", "adattar.html"],
+  ["piac.html", "ismeretlen", "piac", "piac.html"]].forEach(x => { const s = GF.spot(x[0], x[1]); same([s.topic, s.own], x.slice(2), x[0] + "#" + x[1] + ": a téma és a cél"); });
+ok(GF.spot("nincs.html", "") === null, "ismeretlen oldalnak nincs helye a menüben");
+
+// ---- az országok listája az Országok oldalon: a lista és az adatok állapota
 const EU = require(path.join(ROOT, "assets/gfeuropa.js"));
-same(GF.COUNTRIES.filter(c => c[3]).map(c => c[0]).sort(), EU.COUNTRIES.slice().sort(), "minden ország, amelynek oldala van, a menüben is benne van");
-ok(GF.COUNTRIES.every(c => !EU.NAMES[c[0]] || (EU.NAMES[c[0]][0] === c[1] && EU.NAMES[c[0]][1] === c[2])), "a menü ugyanazokat a neveket használja, mint a térkép");
+same(GF.COUNTRIES.filter(c => c[3]).map(c => c[0]).sort(), EU.COUNTRIES.slice().sort(), "minden ország, amelynek oldala van, a listában is benne van");
+ok(GF.COUNTRIES.every(c => !EU.NAMES[c[0]] || (EU.NAMES[c[0]][0] === c[1] && EU.NAMES[c[0]][1] === c[2])), "a lista ugyanazokat a neveket használja, mint a térkép");
 {
   const T = ["2026-12-24T10:00:00Z", "2026-12-26T10:00:00Z", "2026-12-26T11:00:00Z", "2026-12-26T12:00:00Z"], now = Date.parse("2026-12-26T11:30:00Z");
   const C = { hourly_ts: T, zones: { AT: { load: { actual: [1, 2, null, null] }, generation: { gas: [null, null, 0, null] } }, FR: { load: { actual: [5, null, null, null] }, generation: { gas: [1, null, null, null] } }, DK_1: { load: { actual: [1, 1, 1, null] } }, PL: { load: { actual: [null, null, null, 7] } } } };

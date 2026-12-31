@@ -25,7 +25,7 @@ hr{{position:absolute;left:64px;top:516px;width:120px;height:4px;border:0;backgr
 
 def name(item):
     """A kérdés fölötti sor: a téma első oldalán a téma neve, máshol az oldalé."""
-    t = fomenu.topic(fomenu.PAGES[item["file"]][0])
+    t = fomenu.topic(fomenu.HOME[fomenu.PAGES[item["file"]]][0])
     own = item["file"] != "index.html" and fomenu.ITEMS[t["first"]]["href"] == item["file"]
     return (t["t"] if own else item["menu"])[0]
 

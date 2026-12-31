@@ -50,6 +50,7 @@ html.gf-compact .tp-root{display:block}
 
 /* Címrend: az oldal kérdése (h1) a legnagyobb, a szakaszcím eggyel kisebb (a régi, egyoldalas felületen a szakaszcím volt az oldalcím). */
 .pg-head~.spa-sec .sec-head h2{font-size:clamp(24px,2.6vw,34px)}
+@media (max-width:600px){.pg-head~.spa-sec .sec-head{margin-bottom:14px}}
 
 
 /* Helyfoglalás betöltés alatt: amíg egy doboz csak a „betöltődik” sort mutatja, egy képernyőnyi helyet tart, így ami alatta van, nem ugrik fel-le. */

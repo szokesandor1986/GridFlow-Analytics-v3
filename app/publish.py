@@ -838,14 +838,14 @@ QUALITY_TXT = {"végleges": ("final", "Végleges"), "előzetes": ("prelim", "El�
 
 # A főoldalak a JavaScript nélküli menühöz. Forrása a scripts/fomenu.py (a gyűjtő futásakor a scripts/ nincs kéznél);
 # az egyezést a tests/test_oldalak.py ellenőrzi.
-MENU = [("index.html", "Európa most"), ("magyarorszag.html", "Magyarország most"), ("orszagok.html", "Országok"),
-        ("egynap.html", "Európa egy napja"), ("eromuvek.html", "Európai erőművek"), ("magyar-eromuvek.html", "Magyar erőművek"),
-        ("piac.html", "Európai árak"), ("magyar-piac.html", "Magyar árak"), ("magyar-halozat.html", "Magyar hálózat és határok"),
-        ("magyar-idojaras.html", "Időjárás"), ("magyar-aszaly.html", "Aszály és talajnedvesség"), ("magyar-evek.html", "Magyar idősorok 2019 óta"),
-        ("stabilitas.html", "Forgási energia és RoCoF"), ("frekvencia.html", "Frekvencia"), ("kiegyenlites.html", "Kiegyenlítő és szabályozási energia"),
-        ("rampak.html", "Nettó terhelés és rámpák"), ("gaz.html", "Európai gáztárolók"), ("magyar-foldgaz.html", "Magyar földgázrendszer"),
-        ("elemzesek.html", "Európai elemzések"), ("magyar-elemzesek.html", "Magyar elemzések"), ("tudasbazis.html", "Egyensúly és frekvencia"),
-        ("adatok.html", "Lefedettség")]
+MENU = [("index.html", "Európa most"), ("magyarorszag.html", "Magyarország most"), ("magyar-rendszerallapot.html", "Részletes rendszerállapot"),
+        ("orszagok.html", "Országok és összehasonlítás"), ("egynap.html", "Egy nap lejátszása"), ("magyar-idojaras.html", "Időjárás és aszály"),
+        ("magyar-aszaly.html", "Aszály és talajnedvesség"), ("eromuvek.html", "Európai erőműtérkép"), ("magyar-eromuvek.html", "Magyar erőművek"),
+        ("magyar-kiesesek.html", "Erőművi kiesések"), ("piac.html", "Európai árak"), ("magyar-piac.html", "Magyar árak"), ("magyar-halozat.html",
+        "Magyar hálózati térkép"), ("stabilitas.html", "Forgó tömeg és RoCoF"), ("frekvencia.html", "Frekvencia"), ("kiegyenlites.html",
+        "Kiegyenlítő energia"), ("rampak.html", "Nettó terhelés és rámpák"), ("gaz.html", "Európai tárolók"), ("magyar-foldgaz.html",
+        "Magyar gázrendszer"), ("elemzesek.html", "Európai elemzések"), ("magyar-elemzesek.html", "Magyar elemzések"), ("magyar-evek.html",
+        "Magyar idősorok 2019 óta"), ("tudasbazis.html", "Egyensúly és frekvencia"), ("adattar.html", "Adattár"), ("adatok.html", "Lefedettség")]
 
 
 def ns_nav(root):

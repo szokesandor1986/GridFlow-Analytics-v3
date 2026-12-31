@@ -110,6 +110,7 @@ header.site nav.mainnav .mi[aria-current]{border-radius:2px 8px 8px 2px;box-shad
 .menu-toggle{display:none;margin-left:auto;padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:transparent;color:var(--hdr-ink);font:inherit;font-size:14px;cursor:pointer}
 .menu-toggle[aria-expanded=false]>span+span,.menu-toggle[aria-expanded=true]>span:first-child{display:none}
 /* teljes sor */
+html:not(.gf-compact) header.site .gfbar{flex-wrap:nowrap}
 html:not(.gf-compact) header.site nav.mainnav{display:flex;align-items:center;flex:1 1 auto;min-width:0}
 html:not(.gf-compact) header.site nav.mainnav .mm{display:flex;flex-wrap:wrap;gap:2px 4px}
 html:not(.gf-compact) header.site nav.mainnav .mm>li{position:relative;display:flex;align-items:center}
@@ -124,6 +125,13 @@ html:not(.gf-compact) header.site nav.mainnav .r>.sub{left:auto;right:0}
 html:not(.gf-compact) header.site nav.mainnav .mi{padding:8px 12px;font-size:15px}
 html:not(.gf-compact) header.site nav.mainnav .mi:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
 html:not(.gf-compact) header.site nav.mainnav :is(.mm-top,.mm-tools){display:none}
+/* ahol szoros (gf.js, data-nav-fit): a téma és a mozgás gomb ikon; a szöveg a DOM-ban marad, a content második sora az ikont kihagyja a felolvasott névből */
+header.site[data-nav-fit="2"] .bs{display:none}
+header.site[data-nav-fit] :is(#themeBtn,#motionBtn){font-size:0;min-width:32px}
+header.site[data-nav-fit] :is(#themeBtn,#motionBtn)::before{font-size:13px;line-height:normal}
+header.site[data-nav-fit] #themeBtn::before{content:"◐";content:"◐" / ""}
+header.site[data-nav-fit] #motionBtn::before{content:"⏸";content:"⏸" / ""}
+header.site[data-nav-fit] #motionBtn[aria-pressed="true"]::before{content:"▶";content:"▶" / ""}
 /* kompakt fejléc: a menü a fejléc alatti teljes képernyő, a témák csukva; a név visz, a nyíl kibont */
 html.gf-compact .menu-toggle{display:inline-block;margin-left:0;order:3}
 html.gf-compact header.site nav.mainnav{display:none;position:absolute;inset-inline:0;top:100%;box-sizing:border-box;height:calc(100vh - 100%);height:calc(100dvh - 100%);padding:0 16px;overflow-y:auto;overscroll-behavior:contain;background:var(--page);color:var(--ink)}
