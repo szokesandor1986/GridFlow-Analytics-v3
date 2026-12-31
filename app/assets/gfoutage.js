@@ -352,7 +352,7 @@
   O.mountMap = function (host, S, X) {
     var G = root.GFMap, D = root.GFMapData, box = host.querySelector("#ouMap"), note = host.querySelector("#ouMapNote");
     if ((!box && !S.map) || !G || !D || !G.create) { var w = host.querySelector(".ou-mapw"); if (w) w.hidden = true; return; }
-    var map = S.map || G.create(box, { label: "A közölt erőmű- és határvezeték-kiesések a magyar hálózati térképen", cities: false, counties: false, rivers: false, neighbours: true });
+    var map = S.map || G.create(box, { label: "A közölt erőműkiesések a magyar hálózati térképen", cities: false, counties: false, rivers: false, neighbours: true });
     if (!map) { host.querySelector(".ou-mapw").hidden = true; return; }
     if (S.map) note = S.mapNote || { textContent: "" };
     var byId = {}; X.plants.forEach(function (p) { byId[p.id] = p; });

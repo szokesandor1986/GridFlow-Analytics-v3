@@ -1,6 +1,6 @@
 /* EuroPhase – országoldal (E10). A keresőmező, a kártya, a pontok és a fő számok stílusa a gfeuropa.css-ben van. Csak az orszagok.html tölti be. */
-main.spa .cx{padding-top:26px;border-top:0}
-main.spa .cx+.spa-sec{padding-top:44px;border-top:0;margin-top:26px}
+main.spa .cx{padding-top:18px;border-top:0}
+main.spa .cx+.spa-sec{padding-top:30px;border-top:0;margin-top:20px}main.spa .cx+.spa-sec .sec-head{margin-bottom:18px}
 .cx .sec-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;gap:0 32px;margin:0;padding-bottom:18px;border-bottom:1px solid var(--grid);max-width:none}
 .cx .sec-head>:not(.cx-pick,.gf-cam){grid-column:1}
 .cx h1{margin:0;padding-right:0;font-family:var(--serif-gf);font-weight:600;font-size:clamp(27px,3.3vw,42px);line-height:1.1;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
@@ -94,7 +94,7 @@ main.spa .cx+.spa-sec{padding-top:44px;border-top:0;margin-top:26px}
 .cm-note{margin:4px 4px 0;font-size:12.5px;color:var(--ink2)}
 .cm-all{display:none;min-height:44px;padding:0 16px;border:1px solid var(--grid);border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 @media (max-width:820px){
-  .cm-all{display:block}
+  .cm{margin-inline:0}.cm-all{display:block}
   .cm:not(.all) :is(.cm-list,.cm-note){display:none}
   .cm-list{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
   .cm-list>li>:is(a,div){min-height:44px;align-content:center;font-size:15px}

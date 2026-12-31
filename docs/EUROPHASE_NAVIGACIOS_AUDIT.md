@@ -1324,7 +1324,8 @@ A tulajdonos az E53 kipróbálása után új leírást adott; ahol a 8.1–8.4. 
 - **A téma neve hivatkozás, a nyíl külön gomb.** A név azonnal a téma oldalára visz, új lapon is megnyitható. A nyíl rövid panelt nyit, 4–6 céllal. A rámutatás nem nyit semmit, ezért nem takarja el a térképet.
 - **Egyetlen területválasztó** van, a második sorban. Az országlista és az adathiány jelzése az Országok oldalra került. A nyelvváltás nem vált országot.
 - **Saját oldalt kapott** az Adattár (`adattar.html`), a Magyar részletes rendszerállapot (`magyar-rendszerallapot.html`) és az Erőművi kiesések (`magyar-kiesesek.html`). A határkeresztező vezetékek kiesései a magyar hálózat oldalán maradtak, a két oldal egymásra hivatkozik.
-- **Kis hely:** ha a sor nem fér ki kényelmesen, a fejléc előbb tömör menüre vált (magyarul 1200, angolul 1280 képpont alatt), a betű nem kisebb.
+- **Kis hely:** ha a sor nem fér ki kényelmesen, a fejléc előbb tömör menüre vált (a gép betűkészletétől és a nyelvtől függően 1200–1360 képpont alatt), a betű nem kisebb. 1366 képponttól minden kipróbált
+  betűkészlettel a teljes sor látszik.
 
 Előtte: az élő `/uj/` az E53 állapotában. Utána: ez a változat, mintaadattal. A kiindulás mindkétszer a betöltött kezdőlap, csukott menüvel; a menü megnyitása, a nyíl és egy nézet kiválasztása külön kattintás.
 

@@ -187,7 +187,7 @@
     eromuvek: [["measured", "ENTSO-E blokkszintű termelés, a 100 MW feletti egységekről"], ["estimated", "a többi erőmű mozgása a típus átlagos kihasználtságából jön, nem saját mérés"]],
     piac: [["measured", "ENTSO-E: day-ahead zónaár és fizikai határáramlás"], ["calculated", "nettó import, rangsorok és havi trendek az ENTSO-E adatokból"]],
     europa: [["measured", "ENTSO-E: day-ahead zónaár és fizikai határáramlás"], ["calculated", "nettó import, rangsorok és havi trendek az ENTSO-E adatokból"]],
-    halozat: [["measured", "termelés és fogyasztás (ENTSO-E), frekvencia (Energy-Charts, Fraunhofer ISE)"], ["calculated", "az egyensúly a mért adatokból"]],
+    halozat: [["measured", "közölt kiesések (ENTSO-E, HUPX)"], ["calculated", "másnapi piaci korlátok (JAO Core)"]],
     kiegyenlites: [["measured", "kiegyenlítő energia és eltérési ár (ENTSO-E)"], ["calculated", "a Stresszradar helyezése a korábbi napok között, a mért adatokból"]],
     orszagtabla: [["measured", "ENTSO-E: ár, termelés, fogyasztás és fizikai határáramlás"], ["estimated", "a CO₂-intenzitás életciklus-tényezőkkel becsült"]],
     forgotomeg: [["estimated", "a forgó tömeg becslés, a feltevések közölve"]],

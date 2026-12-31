@@ -86,7 +86,7 @@
     if (!el) return;
     root.GFSpa.reveal(el);
     var f = el.closest("details.mod-fold");
-    if (!f && !el.matches("main > section[id]")) f = el.querySelector("details.mod-fold");
+    if (!f) f = el.querySelector(el.matches("main > section[id]") ? "details.mod-fold[data-cel]" : "details.mod-fold");      // data-cel: a szakasz lényege ez a rész, a címére érkezve nyitva áll
     if (f && !f.open) f.open = true;
   }
   function rawHash() { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return location.hash.slice(1); } }

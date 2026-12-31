@@ -46,6 +46,7 @@ for _n in ("rendszerkep", "stilus", "hatarok", "muszaki", "europa", "idojaras", 
     SECTION_OF[_n] = "adatok"
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import fomenu                                                                # noqa: E402
+NAVC = re.findall(r'<a class="(\w+)[^>]*? href="([^"]*)"', fomenu.template())   # (osztály, cím)
 NAV = re.findall(r'href="([^"]*)"', fomenu.template())                       # a főmenü összes hivatkozása (téma, panel, Adattár)
 MENU = [h for h, _ in fomenu.noscript_pages()]                               # a főoldalak, a témák sorrendjében
 NSMENU = [t[0] for _, t in fomenu.noscript_pages()]                          # a JavaScript nélküli menü
@@ -175,7 +176,8 @@ def test_all_pages(browser, base):
                     menu = pg.evaluate("[...document.querySelectorAll('header.site nav.mainnav a')].map(a=>a.getAttribute('href'))")
                     cur = pg.evaluate("[...document.querySelectorAll('header.site nav.mainnav a[aria-current]')].map(a=>a.getAttribute('href'))")
                     check(menu == NAV and all(os.path.exists(os.path.join(ROOT, re.split("[?#]", h)[0])) for h in menu), "%s: a főmenü minden oldalra mutat, mind létezik" % name)
-                    want_cur = [h for h in fomenu.where(HOME[name]) if h]
+                    first, own = fomenu.where(HOME[name])[:2]                 # a téma neve, és a pont mindenütt, ahol a menüben áll (panel, Adattár, a telefonos menü teteje)
+                    want_cur = [h for c, h in NAVC if h and h == (first if c == "mt" else own)]
                     check(cur == want_cur, "%s: a főmenüben az a téma és az a főoldal jelölt, amelyen a modul tartalma él (%s)" % (name, cur))
                     crumb = pg.evaluate("[...document.querySelectorAll('nav.crumb > a')].map(a=>a.getAttribute('href'))")
                     crumbcur = pg.evaluate("(document.querySelector('nav.crumb b[aria-current=page]')||{textContent:''}).textContent")
@@ -517,7 +519,7 @@ def test_theme(browser, base):
 
 def test_keyboard(browser, base):
     errs = []
-    pg = open_page(browser, base, "fooldal", {"width": 1200, "height": 900}, "light", errs, wait=3000)
+    pg = open_page(browser, base, "fooldal", {"width": 1440, "height": 900}, "light", errs, wait=3000)       # a teljes menüsor szélessége
     pg.keyboard.press("Tab")
     first = pg.evaluate("document.activeElement.className + '|' + document.activeElement.textContent")
     check(first.startswith("skip|"), "Billentyűzet: az első Tab az ugrólinkre kerül (%s)" % first)
@@ -533,19 +535,19 @@ def test_keyboard(browser, base):
         pg.keyboard.press("Tab")
         seen.append(pg.evaluate("document.activeElement.textContent.trim().slice(0,28)"))
     check(set(TOPICS) <= set(seen), "Billentyűzet: mind a hét téma Tab-bal bejárható %s" % seen)
-    ow = pg.evaluate("(()=>{const a=document.querySelector('header.site nav.mainnav a'); a.focus(); return getComputedStyle(a).outlineStyle + ' ' + getComputedStyle(a).outlineWidth})()")
+    ow = pg.evaluate("(()=>{const a=document.querySelector('header.site nav.mainnav .mt'); a.focus(); return getComputedStyle(a).outlineStyle + ' ' + getComputedStyle(a).outlineWidth})()")
     check("solid" in ow and not ow.endswith(" 0px"), "Billentyűzet: látható fókuszkeret (%s)" % ow)
     check(not errs, "Billentyűzet: nincs JS-hiba %s" % errs[:2])
     pg.close()
 
 
 def test_table_views(browser, base):
-    for name in ("magyarorszag", "historikus", "nemzetkozi", "hatarok", "muszaki", "europa", "foldgaz", "idojaras"):
+    for name in ("magyarorszag", "magyar-rendszerallapot", "historikus", "nemzetkozi", "hatarok", "muszaki", "europa", "foldgaz", "idojaras"):
         errs = []
         pg = open_page(browser, base, name, {"width": 1200, "height": 900}, "light", errs, wait=4500)
         n = pg.evaluate("document.querySelectorAll('details.tview').length")
         lab = pg.evaluate("[...document.querySelectorAll('[data-gf-title]')].filter(e=>!(e.getAttribute('aria-label')||'').includes('legkisebb')).length")
-        check(n >= 2, "%s: az ábrák alatt táblázatnézet van (%d)" % (name, n))
+        check(n >= (1 if name == "magyarorszag" else 2), "%s: az ábrák alatt táblázatnézet van (%d)" % (name, n))      # a Magyarország most több ábrája a részletes rendszerállapot oldalára került (E55)
         check(lab == 0, "%s: minden ábra összefoglalót kapott (hiányos: %d)" % (name, lab))
         pg.evaluate("document.querySelector('details.tview').open = true")
         pg.wait_for_timeout(300)
