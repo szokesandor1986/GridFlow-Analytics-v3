@@ -155,6 +155,11 @@ html{scroll-padding-top:calc(var(--bar-h,72px) + 8px)}
 @media (max-width:900px){#modStress #st_cWin{min-height:189px}#rampak #ctl{min-height:180px}}
 @media (max-width:640px){#rampak #ctl{min-height:222px}#frekvencia #fq_cNow{min-height:540px}#modEvek #cKey{min-height:447px}}
 @media (max-width:460px){#modStress #st_cWin{min-height:229px}#rampak #ctl{min-height:295px}#frekvencia #fq_cNow{min-height:630px}#modEvek #cKey{min-height:557px}}
+/* a részletes rendszerállapot és a kiesések saját oldala (E55): ugyanígy előre foglalt hely */
+#nowDetailHost,#kiesesek #outHost{min-height:100vh}:is(#nowDetailHost,#outHost)>p.hint:only-child{margin:0;padding:14px 2px}
+#nowDetailHost .now-detail{min-height:352px}#nowDetailHost .now-system-panel{min-height:752px}
+@media (max-width:900px){#nowDetailHost .now-detail{min-height:451px}}
+@media (max-width:460px){#nowDetailHost .now-detail{min-height:844px}}
 /* Magyar piac: a határáramlások fejléce és bevezetője a tartalma előtt is a végleges helyét foglalja, így a térkép nem csúszik el betöltéskor */
 #hatarok header:has(#meta:empty){min-height:69px}#hatarok #intro:empty{min-height:333px}
 @media (max-width:1200px){#hatarok #intro:empty{min-height:351px}}
