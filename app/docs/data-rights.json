@@ -1,0 +1,728 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-31",
+  "free_list_version": "2023-10-18",
+  "sources": {
+    "entsoe_tp": {
+      "name": "ENTSO-E Transparency Platform",
+      "terms": "https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions",
+      "list": "https://transparencyplatform.zendesk.com/hc/en-us/article_attachments/40921869379729",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "fingrid_open_data": {
+      "name": "Fingrid Open Data",
+      "terms": "https://data.fingrid.fi/en/about",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "dataset_base": "https://data.fingrid.fi/en/datasets/"
+    },
+    "jao": {
+      "name": "JAO",
+      "terms": "https://www.jao.eu/terms-conditions"
+    },
+    "hupx": {
+      "name": "HUPX",
+      "terms": "https://hupx.hu/terms-and-conditions-use-hupx-ltds-website"
+    }
+  },
+  "zones": {
+    "HU": {
+      "hu": "Magyarország",
+      "en": "Hungary",
+      "country": "HU"
+    },
+    "AT": {
+      "hu": "Ausztria",
+      "en": "Austria",
+      "country": "AT"
+    },
+    "SK": {
+      "hu": "Szlovákia",
+      "en": "Slovakia",
+      "country": "SK"
+    },
+    "RO": {
+      "hu": "Románia",
+      "en": "Romania",
+      "country": "RO"
+    },
+    "HR": {
+      "hu": "Horvátország",
+      "en": "Croatia",
+      "country": "HR"
+    },
+    "SI": {
+      "hu": "Szlovénia",
+      "en": "Slovenia",
+      "country": "SI"
+    },
+    "RS": {
+      "hu": "Szerbia",
+      "en": "Serbia",
+      "country": "RS"
+    },
+    "CZ": {
+      "hu": "Csehország",
+      "en": "Czechia",
+      "country": "CZ"
+    },
+    "DE_LU": {
+      "hu": "Németország–Luxemburg",
+      "en": "Germany–Luxembourg",
+      "country": "DE_LU"
+    },
+    "PL": {
+      "hu": "Lengyelország",
+      "en": "Poland",
+      "country": "PL"
+    },
+    "BG": {
+      "hu": "Bulgária",
+      "en": "Bulgaria",
+      "country": "BG"
+    },
+    "IT_NORD": {
+      "hu": "Észak-Olaszország",
+      "en": "Italy North",
+      "country": "IT"
+    },
+    "FR": {
+      "hu": "Franciaország",
+      "en": "France",
+      "country": "FR"
+    },
+    "CH": {
+      "hu": "Svájc",
+      "en": "Switzerland",
+      "country": "CH"
+    },
+    "NL": {
+      "hu": "Hollandia",
+      "en": "Netherlands",
+      "country": "NL"
+    },
+    "BE": {
+      "hu": "Belgium",
+      "en": "Belgium",
+      "country": "BE"
+    },
+    "ES": {
+      "hu": "Spanyolország",
+      "en": "Spain",
+      "country": "ES"
+    },
+    "GR": {
+      "hu": "Görögország",
+      "en": "Greece",
+      "country": "GR"
+    },
+    "PT": {
+      "hu": "Portugália",
+      "en": "Portugal",
+      "country": "PT"
+    },
+    "DK": {
+      "hu": "Dánia",
+      "en": "Denmark",
+      "country": "DK"
+    },
+    "NO": {
+      "hu": "Norvégia",
+      "en": "Norway",
+      "country": "NO"
+    },
+    "SE": {
+      "hu": "Svédország",
+      "en": "Sweden",
+      "country": "SE"
+    },
+    "FI": {
+      "hu": "Finnország",
+      "en": "Finland",
+      "country": "FI"
+    },
+    "EE": {
+      "hu": "Észtország",
+      "en": "Estonia",
+      "country": "EE"
+    },
+    "LV": {
+      "hu": "Lettország",
+      "en": "Latvia",
+      "country": "LV"
+    },
+    "LT": {
+      "hu": "Litvánia",
+      "en": "Lithuania",
+      "country": "LT"
+    },
+    "IE": {
+      "hu": "Írország",
+      "en": "Ireland",
+      "country": "IE"
+    },
+    "BA": {
+      "hu": "Bosznia-Hercegovina",
+      "en": "Bosnia and Herzegovina",
+      "country": "BA"
+    },
+    "ME": {
+      "hu": "Montenegró",
+      "en": "Montenegro",
+      "country": "ME"
+    },
+    "MK": {
+      "hu": "Észak-Macedónia",
+      "en": "North Macedonia",
+      "country": "MK"
+    },
+    "AL": {
+      "hu": "Albánia",
+      "en": "Albania",
+      "country": "AL"
+    },
+    "XK": {
+      "hu": "Koszovó",
+      "en": "Kosovo",
+      "country": "XK"
+    },
+    "MD": {
+      "hu": "Moldova",
+      "en": "Moldova",
+      "country": "MD"
+    },
+    "UA": {
+      "hu": "Ukrajna",
+      "en": "Ukraine",
+      "country": "UA"
+    },
+    "TR": {
+      "hu": "Törökország",
+      "en": "Türkiye",
+      "country": "TR"
+    },
+    "MT": {
+      "hu": "Málta",
+      "en": "Malta",
+      "country": "MT"
+    },
+    "CY": {
+      "hu": "Ciprus",
+      "en": "Cyprus",
+      "country": "CY"
+    },
+    "GE": {
+      "hu": "Grúzia",
+      "en": "Georgia",
+      "country": "GE"
+    },
+    "GB": {
+      "hu": "Egyesült Királyság",
+      "en": "United Kingdom",
+      "country": "GB"
+    },
+    "BY": {
+      "hu": "Belarusz",
+      "en": "Belarus",
+      "country": "BY"
+    },
+    "IS": {
+      "hu": "Izland",
+      "en": "Iceland",
+      "country": "IS"
+    },
+    "NO_1": {
+      "hu": "Norvégia NO1 (délkelet)",
+      "en": "NO 1",
+      "country": "NO"
+    },
+    "NO_2": {
+      "hu": "Norvégia NO2 (délnyugat)",
+      "en": "NO 2",
+      "country": "NO"
+    },
+    "NO_3": {
+      "hu": "Norvégia NO3 (közép)",
+      "en": "NO 3",
+      "country": "NO"
+    },
+    "NO_4": {
+      "hu": "Norvégia NO4 (észak)",
+      "en": "NO 4",
+      "country": "NO"
+    },
+    "NO_5": {
+      "hu": "Norvégia NO5 (nyugat)",
+      "en": "NO 5",
+      "country": "NO"
+    },
+    "SE_1": {
+      "hu": "Svédország SE1 (észak)",
+      "en": "SE 1",
+      "country": "SE"
+    },
+    "SE_2": {
+      "hu": "Svédország SE2",
+      "en": "SE 2",
+      "country": "SE"
+    },
+    "SE_3": {
+      "hu": "Svédország SE3",
+      "en": "SE 3",
+      "country": "SE"
+    },
+    "SE_4": {
+      "hu": "Svédország SE4 (dél)",
+      "en": "SE 4",
+      "country": "SE"
+    },
+    "DK_1": {
+      "hu": "Dánia DK1 (nyugat)",
+      "en": "DK 1",
+      "country": "DK"
+    },
+    "DK_2": {
+      "hu": "Dánia DK2 (kelet)",
+      "en": "DK 2",
+      "country": "DK"
+    },
+    "IT_CNOR": {
+      "hu": "Olaszország – közép-észak",
+      "en": "Italy Centre-North",
+      "country": "IT"
+    },
+    "IT_CSUD": {
+      "hu": "Olaszország – közép-dél",
+      "en": "Italy Centre-South",
+      "country": "IT"
+    },
+    "IT_SUD": {
+      "hu": "Olaszország – dél",
+      "en": "Italy South",
+      "country": "IT"
+    },
+    "IT_CALA": {
+      "hu": "Olaszország – Calabria",
+      "en": "Italy Calabria",
+      "country": "IT"
+    },
+    "IT_SICI": {
+      "hu": "Olaszország – Szicília",
+      "en": "Italy Sicily",
+      "country": "IT"
+    },
+    "IT_SARD": {
+      "hu": "Olaszország – Szardínia",
+      "en": "Italy Sardinia",
+      "country": "IT"
+    },
+    "NORD": {
+      "hu": "Északi szinkronterület",
+      "en": "Nordic synchronous area",
+      "country": "NORD"
+    },
+    "IT": {
+      "hu": "Olaszország",
+      "en": "Italy",
+      "country": "IT"
+    },
+    "IE_SEM": {
+      "hu": "Ír közös piac (SEM)",
+      "en": "Single Electricity Market (SEM)",
+      "country": "IE_SEM"
+    }
+  },
+  "categories": {
+    "LOAD": {
+      "hu": "Tényleges összes terhelés",
+      "en": "Actual total load",
+      "article": "TR 6.1.a",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "GEN": {
+      "hu": "Tényleges termelés típusonként",
+      "en": "Actual generation by type",
+      "article": "TR 16.1.b–c",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "GEN_TOTAL": {
+      "hu": "Összes termelés",
+      "en": "Total generation",
+      "article": "TR 16.1.b–c",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "PRICE": {
+      "hu": "Másnapi villamosenergia-ár",
+      "en": "Day-ahead electricity price",
+      "article": "TR 12.1.d",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "WIND": {
+      "hu": "Nap- és szélelőrejelzés",
+      "en": "Wind and solar forecast",
+      "article": "TR 14.1.d",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "LOAD_DA": {
+      "hu": "Másnapi terhelés-előrejelzés",
+      "en": "Day-ahead load forecast",
+      "article": "TR 6.1.b",
+      "list_items": [
+        1
+      ],
+      "scope": "zone",
+      "classification": "listed"
+    },
+    "LOAD_LONG": {
+      "hu": "Heti/havi/éves terhelés-előrejelzés",
+      "en": "Week/month/year-ahead load forecast",
+      "article": "TR 6.1.c–e",
+      "list_items": [
+        2,
+        3,
+        4
+      ],
+      "scope": "zone",
+      "classification": "listed"
+    },
+    "GEN_UNIT": {
+      "hu": "Blokkszintű termelés",
+      "en": "Generation by unit",
+      "article": "TR 16.1.a",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "CAP_TYPE": {
+      "hu": "Beépített kapacitás típusonként",
+      "en": "Installed capacity by type",
+      "article": "TR 14.1.a",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "CAP_UNIT": {
+      "hu": "Beépített kapacitás egységenként",
+      "en": "Installed capacity by unit",
+      "article": "TR 14.1.b",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "OUT_GEN": {
+      "hu": "Erőművi kiesések",
+      "en": "Generation outages",
+      "article": "TR 15.1",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "GEN_DA": {
+      "hu": "Másnapi termelési előrejelzés",
+      "en": "Day-ahead generation forecast",
+      "article": "TR 14.1.c",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "MARGIN": {
+      "hu": "Éves tartaléktöbblet-előrejelzés",
+      "en": "Year-ahead forecast margin",
+      "article": "TR 8.1",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "IMB_PRICE": {
+      "hu": "Eltérési ár",
+      "en": "Imbalance price",
+      "article": "TR 17.1.g / 17.2.f",
+      "list_items": [
+        27
+      ],
+      "scope": "zone",
+      "classification": "listed"
+    },
+    "IMB_VOL": {
+      "hu": "Eltérési mennyiség",
+      "en": "Imbalance volume",
+      "article": "TR 17.1.h / 17.2.g",
+      "list_items": [
+        28
+      ],
+      "scope": "zone",
+      "classification": "listed"
+    },
+    "BAL_BIDS": {
+      "hu": "Aggregált kiegyenlítő energiaajánlatok",
+      "en": "Aggregated balancing energy bids",
+      "article": "TR 17.1.d/e/j; EB 12.3.e",
+      "list_items": [
+        26
+      ],
+      "scope": "zone",
+      "classification": "listed"
+    },
+    "BAL_OLD": {
+      "hu": "Régi tartalék lekérdezések (fallback)",
+      "en": "Legacy balancing fallback queries",
+      "article": "TR 17.1.e; A83/A96/A97",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "review"
+    },
+    "BAL_PRICE": {
+      "hu": "Aktivált kiegyenlítő energia ára",
+      "en": "Activated balancing energy price",
+      "article": "TR 17.1.f / 17.2.e",
+      "list_items": [
+        25
+      ],
+      "scope": "zone",
+      "classification": "listed"
+    },
+    "FIN": {
+      "hu": "Havi kiegyenlítési pénzügyi mérleg",
+      "en": "Monthly balancing financial balance",
+      "article": "TR 17.1.i",
+      "list_items": [
+        31
+      ],
+      "scope": "zone",
+      "classification": "listed"
+    },
+    "RESERVE": {
+      "hu": "Lekötött tartalék és kapacitásár",
+      "en": "Contracted reserves and capacity prices",
+      "article": "TR 17.1.b/c; EB 12.3.f",
+      "list_items": [
+        22,
+        23,
+        24
+      ],
+      "scope": "zone",
+      "classification": "listed"
+    },
+    "BAL_STATE": {
+      "hu": "Aktuális egyensúlyi állapot",
+      "en": "Current balancing state",
+      "article": "EB 12.3.a",
+      "list_items": [
+        29
+      ],
+      "scope": "zone",
+      "classification": "listed"
+    },
+    "PUMP": {
+      "hu": "Szivattyús tározó termelése és fogyasztása",
+      "en": "Pumped storage generation and consumption",
+      "article": "TR 16.1.b–c",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "pending"
+    },
+    "FLOW": {
+      "hu": "Mért fizikai határáramlás",
+      "en": "Measured physical cross-border flow",
+      "article": "TR 12.1.g",
+      "list_items": [
+        18
+      ],
+      "scope": "border",
+      "classification": "listed"
+    },
+    "SCHED": {
+      "hu": "Menetrend szerinti kereskedelmi csere",
+      "en": "Scheduled commercial exchanges",
+      "article": "TR 12.1.f",
+      "list_items": [],
+      "scope": "border",
+      "classification": "review"
+    },
+    "NTC": {
+      "hu": "Előrejelzett átviteli kapacitás",
+      "en": "Forecast cross-zonal capacity",
+      "article": "TR 11.1.a",
+      "list_items": [
+        8,
+        10
+      ],
+      "scope": "border",
+      "classification": "listed"
+    },
+    "OUT_TX": {
+      "hu": "Hálózati / határkeresztező kiesések",
+      "en": "Transmission outages",
+      "article": "TR 10.1.a–b",
+      "list_items": [
+        6,
+        7
+      ],
+      "scope": "border",
+      "classification": "listed"
+    },
+    "INERTIA_REF": {
+      "hu": "Északi tehetetlenségi referencia",
+      "en": "Nordic kinetic-energy reference",
+      "article": "Fingrid 260",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "review"
+    },
+    "JAO_CORE": {
+      "hu": "Core flow-based kapacitás, CNEC",
+      "en": "Core flow-based capacity, CNEC",
+      "article": "JAO Publication Tool",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "review"
+    },
+    "HUPX_REMIT": {
+      "hu": "REMIT erőművi kiesési közlemény",
+      "en": "REMIT generation outage notices",
+      "article": "HUPX IIP",
+      "list_items": [],
+      "scope": "zone",
+      "classification": "review"
+    }
+  },
+  "provider_candidates": {
+    "HU": "MAVIR",
+    "AT": "APG / VUEN",
+    "SK": "SEPS",
+    "RO": "Transelectrica",
+    "HR": "HOPS",
+    "SI": "ELES",
+    "RS": "EMS",
+    "CZ": "ČEPS",
+    "DE_LU": "50Hertz / Amprion / TenneT Germany / TransnetBW / Creos",
+    "PL": "PSE",
+    "BG": "ESO",
+    "IT": "Terna",
+    "FR": "RTE",
+    "CH": "Swissgrid",
+    "NL": "TenneT Netherlands",
+    "BE": "Elia",
+    "ES": "Red Eléctrica",
+    "GR": "IPTO / ADMIE",
+    "PT": "REN",
+    "DK": "Energinet",
+    "NO": "Statnett",
+    "SE": "Svenska kraftnät",
+    "FI": "Fingrid",
+    "EE": "Elering",
+    "LV": "AST",
+    "LT": "Litgrid",
+    "IE": "EirGrid / SONI",
+    "IE_SEM": "EirGrid / SONI",
+    "BA": "NOS BiH",
+    "ME": "CGES",
+    "MK": "MEPSO",
+    "AL": "OST",
+    "XK": "KOSTT",
+    "MD": "Moldelectrica",
+    "UA": "Ukrenergo",
+    "CY": "Cyprus TSO",
+    "IS": "Landsnet"
+  },
+  "contact_progress": {
+    "FI": "owner_reply",
+    "BG": "acknowledged",
+    "AT": "acknowledged",
+    "DK": "acknowledged",
+    "LT": "acknowledged",
+    "IS": "acknowledged",
+    "DE_LU": "partial_acknowledgement",
+    "HU": "acknowledged"
+  },
+  "exceptions": {
+    "country_all": [
+      "MD",
+      "TR"
+    ],
+    "country_items": {
+      "UA": [
+        24,
+        26,
+        29,
+        30,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "provider_all": [
+      "IFA",
+      "NEMO_LINK"
+    ],
+    "provider_items": {
+      "BRITNED": [
+        24,
+        26,
+        29,
+        30,
+        32,
+        33,
+        34,
+        35
+      ]
+    }
+  },
+  "market_inquiries": {
+    "nord_pool": {
+      "status": "acknowledged",
+      "scope": "all relevant bidding zones"
+    },
+    "epex_spot": {
+      "status": "requested",
+      "scope": "all relevant bidding zones"
+    },
+    "hupx": {
+      "status": "requested",
+      "scope": "HU"
+    }
+  },
+  "fingrid_datasets": {
+    "124": {
+      "zone": "FI",
+      "category": "LOAD"
+    },
+    "74": {
+      "zone": "FI",
+      "category": "GEN_TOTAL"
+    },
+    "193": {
+      "zone": "FI",
+      "category": "LOAD"
+    },
+    "192": {
+      "zone": "FI",
+      "category": "GEN_TOTAL"
+    },
+    "188": {
+      "zone": "FI",
+      "category": "GEN",
+      "series": "nuclear"
+    },
+    "191": {
+      "zone": "FI",
+      "category": "GEN",
+      "series": "hydro"
+    },
+    "260": {
+      "zone": "NORD",
+      "category": "INERTIA_REF"
+    }
+  },
+  "grants": []
+}

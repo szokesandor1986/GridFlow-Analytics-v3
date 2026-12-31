@@ -1,0 +1,13 @@
+const assert = require("node:assert/strict");
+const rights = require("../assets/gfdata-rights.js");
+const data = require("../assets/gfdata-rights.json");
+const hu = rights.html(data,"FI",false), en = rights.html(data,"FI",true);
+assert(hu.includes("Fingrid Open Data"));
+assert(hu.includes("Külön engedély tisztázandó"));
+assert(en.includes("Separate permission to clarify"));
+assert(en.includes("Nord Pool / EPEX SPOT"));
+assert(en.includes("https://data.fingrid.fi/en/datasets/124"));
+assert(!rights.html(data,"HU",true).includes("datasets/124"));
+assert(rights.html(data,"MD",true).includes("Excluded from the free list"));
+assert(rights.html(data,"NORD",true).includes("datasets/260"));
+console.log("Data reuse UI: HU/EN, direct source, and exception checks passed");
