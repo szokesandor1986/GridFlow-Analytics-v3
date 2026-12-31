@@ -57,7 +57,6 @@ OLD = {"index.html#outHost": ("magyar-kiesesek.html", "outHost", "eromuvek", "ma
        "elemzesek.html#akku": ("tarolas.html", "akku", "stabilitas", "tarolas.html"),
        "elemzesek.html#kerdes-tarozo": ("tarolas.html", "kerdes-tarozo", "stabilitas", "tarolas.html"),
        "technologia.html?t=phs#tarozo": ("tarolas.html", "tarozo", "stabilitas", "tarolas.html"),
-       "technologia.html?t=phs&tarozo=AT": ("tarolas.html", "tarozo", "stabilitas", "tarolas.html"),
        "magyarorszag.html#nowBattery": ("tarolas.html", "nowBattery", "stabilitas", "tarolas.html"),
        "magyar-rendszerallapot.html#nowBattery": ("tarolas.html", "nowBattery", "stabilitas", "tarolas.html")}
 # mi van kijelölve: [téma, menüpont a panelben, feladat a második sorban, a második sor témája]; ugyanaz a cím két pontban is szerepelhet

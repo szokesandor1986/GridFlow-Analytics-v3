@@ -105,6 +105,8 @@ def values(c):
     c.ok(abs(k - len(rows) / 2) <= 1, "az ábrára kattintva az óra átáll (%d)" % k)
     page.select_option(".tz-ctl select", "AT")
     c.ok("tarozo=AT" in page.url and number(page.locator(".tz-pic text.v").first.text_content()) == round(newest("AT", "gen")), "országváltás: új adat, a cím követi")
+    page = c.page("technologia.html?demo&t=phs&tarozo=AT")
+    c.ok("/tarolas.html" in page.url and page.url.endswith("#tarozo") and "demo" in page.url and page.input_value(".tz-ctl select") == "AT", "az országgal elmentett régi cím az új helyen, ugyanazzal az országgal nyílik")
 
 
 def playing(c):

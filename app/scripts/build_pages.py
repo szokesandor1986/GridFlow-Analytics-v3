@@ -124,7 +124,7 @@ PAGES = [
          desc=("Fogyasztás és előrejelzése, a nap- és szélerőművek termelése, és ami utánuk marad: a nettó terhelés és az esti rámpa óráról órára, tíz ajánlattételi zónára.",
                "Demand and its forecast, solar and wind generation, and what remains after them: net load and the evening ramp hour by hour, for ten bidding zones."),
          image="rampak"),
-    dict(file="tarolas.html", h1=("Mennyit segít és mennyit keres egy tároló?", "How much does storage help, and how much does it earn?"),
+    dict(file="tarolas.html", h1=("Mennyit segít és mennyit keres egy tároló?", "How much does storage help and earn?"),
          title=("Energiatárolás – akkumulátor és szivattyús tározó | EuroPhase", "Energy storage – batteries and pumped storage | EuroPhase"),
          desc=("Mennyit keresne egy akkumulátor a villamos energia árán, mennyit vágna le a magyar csúcsterhelésből, és mikor töltenek és termelnek Európa szivattyús tározói.",
                "How much a battery would earn on electricity prices, how much it would cut from Hungary's peak, and when Europe's pumped storage plants charge and generate."),

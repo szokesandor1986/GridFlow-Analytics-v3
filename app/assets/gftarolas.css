@@ -1,6 +1,8 @@
 /* EuroPhase – az Energiatárolás oldal (E63): a csúcscsökkentés számítása, a szivattyús tározók kérdése kártya nélkül, és a lélegző tározó (gftarozo.js).
    Az akkumulátor bevételének ábrája a gfarak.css-ben, a kérdés sorai a gfeuan.css-ben, a lejátszó a gfeuropa.css-ben van. */
 main.spa .tl .sec-head{max-width:none}.tl .sec-sub{max-width:96ch}
+/* telefonon az első ábra már megnyitáskor látszik */
+@media (max-width:520px){body[data-page="tarolas.html"] .sec-head .sec-sub{font-size:16px;line-height:1.4}body[data-page="tarolas.html"] .sec-head .pg-area{font-size:13px}}
 .spa-sec .sec-head .pg-area{margin:8px 0 0}
 main.spa .pg-nav+.eg:first-of-type{padding-top:22px}
 /* helyfoglalás betöltés alatt: a tartalom magasságához közel, hogy az alatta lévő rész ne ugorjon */
