@@ -17,7 +17,7 @@ FAIL = []
 KNOWN_FAIL = []
 SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]   # a korábbi egyoldalas felület fejezetei
 # oldal -> szakaszai, sorrendben
-PAGES = {"index.html": ["europa-most", "nap", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "halozat", "idojaras"], "magyar-foldgaz.html": ["gaz"], "gaz.html": ["gaz-terkep", "gaz-telek", "gaz-lng", "gaz-aram"],
+PAGES = {"index.html": ["europa-most", "nap", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "halozat", "idojaras", "magyar-oldalak"], "magyar-foldgaz.html": ["gaz"], "gaz.html": ["gaz-terkep", "gaz-telek", "gaz-lng", "gaz-aram"],
          "magyar-eromuvek.html": ["eromuvek"], "magyar-piac.html": ["magyar-piac", "magyar-nap", "magyar-evek"], "eromuvek.html": ["eromuterkep", "katalogus"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "kiegyenlites"], "elemzesek.html": ["ar-film", "akku", "europai-kerdesek"], "magyar-elemzesek.html": ["elemzesek"],
          "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["lefedettseg", "adattar", "modszertan"]}
 NO_NAV = ("index.html", "orszagok.html", "magyar-foldgaz.html", "magyar-elemzesek.html")     # rövid oldalak, ugrósor nélkül
@@ -100,8 +100,8 @@ def main():
             check(ids == secs, "%s: a szakaszok a megadott sorrendben %s" % (name, ids))
             nav = pg.evaluate("[...document.querySelectorAll('#pgNav a')].map(a=>a.getAttribute('href').slice(1))")
             check(nav == NAV.get(name, [] if len(secs) == 1 or name in NO_NAV else secs), "%s: az ugrósor pontosan a szakaszokra mutat (az erőműves oldalakon a rajzokra is) %s" % (name, nav))
-            links = pg.evaluate("[...document.querySelectorAll('header nav.mainnav a')].map(a=>a.getAttribute('href').split('?')[0]).filter(h=>h!=='orszagok.html#orszagtabla')")
-            check(sorted(links) == sorted(PAGES) and links == (menu or links), "%s: a menü minden oldalra mutat, mindenhol ugyanabban a sorrendben" % name)
+            links = pg.evaluate("[...document.querySelectorAll('header nav.mainnav a')].map(a=>a.getAttribute('href'))")
+            check(set(PAGES) <= {h.split("#")[0].split("?")[0] for h in links} and links == (menu or links), "%s: a menü minden oldalra mutat, mindenhol ugyanabban a sorrendben" % name)
             menu = links
             check(pg.evaluate("document.querySelectorAll('.sec-head .num').length") == 0, "%s: nincs számozott fejezetjelölő" % name)
             # alapállapot: a részletek összecsukva (az oldalak hosszát a tests/test_oldalak_browser.py ellenőrzi)

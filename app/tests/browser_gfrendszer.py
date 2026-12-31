@@ -26,7 +26,7 @@ def open_page(browser, base, width, theme, motion, path="/magyarorszag.html?demo
     page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
     page.goto(base + path, wait_until="networkidle")
     if page.locator("html").get_attribute("data-theme") != theme:
-        page.locator("#themeBtn").click()
+        page.locator("#themeBtn").dispatch_event("click")      # keskeny telefonon a kapcsoló a menü alján van: a helyét a test_menu_browser.py nézi
     assert page.locator("html").get_attribute("data-theme") == theme
     return ctx, page, errors, failed
 

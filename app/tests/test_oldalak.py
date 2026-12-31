@@ -72,17 +72,28 @@ with contextlib.redirect_stdout(io.StringIO()):
     check(bp.main(["--check"]) == 0, "a --check mód rendben")
 import publish                                                               # noqa: E402
 check(publish.ns_nav("../") == bp.noscript_nav("../"), "a publish.py menüje azonos az építőével")
-main = [p["file"] for p in bp.PAGES if not p.get("under")]
-check(main == ["index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "eromuvek.html", "piac.html", "gaz.html", "elemzesek.html", "tudasbazis.html", "adatok.html"],
-      "a főoldalak a menü sorrendjében, a magyar témák a Magyarország alatt %s" % main)
-hungarian = [p["file"] for p in bp.PAGES if p.get("parent") == "magyarorszag.html"]
-check(hungarian == ["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html", "magyar-elemzesek.html"], "a Magyarország almenüje %s" % hungarian)
+M = bp.fomenu
+check([t["t"][0] for t in M.TOPICS] == ["Rendszerkép", "Erőművek", "Piac és hálózat", "Rendszerstabilitás", "Földgáz", "Elemzések", "Tudásbázis"], "a hét téma, a jóváhagyott sorrendben (docs/EUROPHASE_NAVIGACIOS_AUDIT.md 5.2)")
+check(set(M.PAGES) == {p["file"] for p in bp.PAGES}, "minden oldalnak van témája és menüpontja")
+primary = [c for t in M.TOPICS for _, codes in t["cols"] + ([t["wide"]] if t.get("wide") else []) for c in codes.split()]
+check(len(primary) == len(set(primary)), "egy menüpontnak egy elsődleges helye van %s" % [c for c in primary if primary.count(c) > 1])
+related = {c for t in M.TOPICS for c in t["related"].split()}
+check(set(M.ITEMS) == set(primary) | related | set(M.FOOT), "minden felvett pont szerepel a menüben %s" % sorted(set(M.ITEMS) - set(primary) - related - set(M.FOOT)))
+for t in M.TOPICS:
+    own = {c for _, codes in t["cols"] + ([t["wide"]] if t.get("wide") else []) for c in codes.split()}
+    check(t["first"] in own and set(t["strip"].split()) <= own and t["strip"].split()[0] == t["first"], t["t"][0] + ": a témasáv a téma saját pontjaiból áll, az első oldal az első")
+    check({c for page, (tid, c) in M.PAGES.items() if tid == t["id"]} <= set(t["strip"].split()), t["t"][0] + ": a téma minden oldala benne van a témasávban")
+for code, x in M.ITEMS.items():
+    check(all(x["t"]) and (x["area"] is None or all(x["area"])), code + ": magyar és angol név")
+    check(not re.search(r"áram(?!l|k)|GridFlow", " ".join(x["t"])), code + ": helyes szóhasználat")
+for a, b in M.PAIRS:
+    check(M.ITEMS[a]["href"] in M.PAGES and M.ITEMS[b]["href"] in M.PAGES and M.PAGES[M.ITEMS[a]["href"]][0] == M.PAGES[M.ITEMS[b]["href"]][0], "Európa / Magyarország váltó: %s ↔ %s ugyanabban a témában" % (a, b))
+hungarian = {"magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html"}
+check(hungarian - {"magyarorszag.html"} <= {M.ITEMS[c]["href"].split("#")[0] for c in M.HUNGARY} and all(M.ITEMS[c]["ask"] for c in M.HUNGARY), "a Magyarország minden oldala lista teljes")
 for name in ("piac.html", "eromuvek.html", "gaz.html", "elemzesek.html"):                                  # az európai oldalakon nincs magyar szakasz és magyar modul
     body = read(name).split('<main', 1)[1].split("</main>")[0]
     check(not re.search(r'data-src="(hatarok|stresszradar|forgotomeg|foldgaz|modul-eromuvek)\.html"|id="(gfPriceCal|gfOutlook|dayHost|pvHost|pvRun|gzHost|gzOutHost)"', body), name + ": csak európai tartalom")
 check('id="piacEu" data-scope="eu"' in read("piac.html") and 'id="prHost" data-scope="eu"' in read("piac.html"), "a Piac oldal az európai kivitelt kéri")
-under = {p["file"]: p["under"] for p in bp.PAGES if p.get("under")}
-check(under == {"technologia.html": "eromuvek.html", "egynap.html": "index.html"}, "menüpont nélküli oldal: a technológiaoldal az Erőművek, az Európa egy napja az Európa alatt %s" % under)
 
 print("[cím, leírás, kérdés, megosztókép]")
 for field in ("menu", "h1", "title", "desc"):
@@ -127,7 +138,7 @@ for name, target in MODULES.items():
     check(bool(m) and m.groups() == (page, anchor), "%s -> %s (%s)" % (name, target, m and m.groups()))
     check(anchor in ids_of(page), "%s: a cél létezik" % target)
     check(section_of.get(name) == anchor and routes.get(anchor) == page, "%s: a modulok közti hivatkozás ugyanoda visz" % name)
-others = {f.name for f in ROOT.glob("*.html")} - set(main) - set(under) - set(MODULES) - {"stilus.html"}
+others = {f.name for f in ROOT.glob("*.html")} - {p["file"] for p in bp.PAGES} - set(MODULES) - {"stilus.html"}
 check(all(re.fullmatch(r"google[0-9a-f]+\.html", o) for o in others), "nincs más, átirányítás nélküli oldal %s" % sorted(others))
 
 print("[nem definiált gyökérváltozó]")

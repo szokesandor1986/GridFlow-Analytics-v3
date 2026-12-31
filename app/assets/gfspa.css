@@ -13,23 +13,10 @@ header.site.spa-head{position:sticky;top:0;z-index:50;background:rgba(13,13,13,.
 .spa-head .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--hdr-ink,#f0efec)}
 .spa-head .bn{font-weight:700;font-size:15px;display:block;line-height:1.1}
 .spa-head .bs{font-size:12px;color:var(--hdr-ink2,#a9a89f);display:block}
-.spa-head .mainnav{flex:1;min-width:0}
-.spa-head .mainnav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
-.spa-head .mainnav a{display:block;padding:8px 9px;border-radius:6px;color:var(--hdr-ink2,#a9a89f);text-decoration:none;font-size:13.5px;white-space:nowrap;border-bottom:2px solid transparent;border-radius:0}
-.spa-head .mainnav a:hover{color:var(--hdr-ink,#f0efec)}
-.spa-head .mainnav a[aria-current]{color:var(--turq);border-bottom-color:var(--turq);background:none}
 .spa-head .themebtn{background:none;border:1px solid var(--grid);color:var(--hdr-ink2,#a9a89f);border-radius:6px;padding:5px 10px;font-size:12.5px;cursor:pointer}
-.spa-head .menu-toggle{display:none;background:none;border:1px solid var(--grid);color:var(--hdr-ink,#f0efec);border-radius:6px;padding:6px 12px;font-size:13px;margin-left:auto}
-/* A töréspont a gf.css és a gfdash.css menüjével közös (1100 px): ha eltér, köztük se menü, se menügomb nem látszik (E00). */
-@media (max-width:1100px){
-  .spa-head .gfbar{flex-wrap:wrap}
-  .spa-head .menu-toggle{display:block}
-  .spa-head .gftools{order:2}
-  .spa-head .mainnav{display:none;flex-basis:100%;order:5}
-  .spa-head .mainnav.open{display:block}
-  .spa-head .mainnav ul{flex-direction:column;overflow:visible}
-  .spa-head .mainnav a{padding:11px 4px;border-bottom:1px solid var(--grid);font-size:15px}
-}
+.spa-head .menu-toggle{background:none;border:1px solid var(--grid);color:var(--hdr-ink,#f0efec);border-radius:6px;padding:6px 12px;font-size:13px}
+/* a legkeskenyebb telefonon a „Bezárás” felirat szélesebb betűkészlettel is elfér */
+@media (max-width:360px){.spa-head .menu-toggle{padding:6px 7px}}
 .nsmsg{max-width:1100px;margin:16px auto;padding:0 20px}
 
 /* ---- oldalváz */
@@ -85,9 +72,10 @@ details.mod-fold>.mod{padding-bottom:12px}
 
 footer.site{border-top:1px solid var(--grid);background:transparent;margin-top:24px;color:var(--ink2)}
 /* Lábléc: a témától függő tokenek (a gf.css sötét lábléc-színei világos témában olvashatatlanok voltak), a tartalom a szakaszok szélességéhez igazítva. */
-footer.site .gfin{max-width:1280px;margin:0 auto;padding:28px 20px 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,auto);grid-template-areas:"brand cr" "src src" "build build";gap:14px 40px;align-items:start}
+footer.site .gfin{max-width:1280px;margin:0 auto;padding:28px 20px 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,auto);grid-template-areas:"brand cr" "nav cr" "src src" "build build";gap:10px 40px;align-items:start}
 footer.site .gf-foot-brand{grid-area:brand;margin:0;max-width:62ch;font-size:15px;line-height:1.55;color:var(--ink2)}
 footer.site .gf-foot-cr{grid-area:cr;justify-self:end}
+footer.site .ft-nav{grid-area:nav;margin:0}
 footer.site .gf-foot-src{grid-area:src;margin:6px 0 0;padding-top:14px;border-top:1px solid var(--grid);max-width:110ch;font-size:13px;line-height:1.6;color:var(--muted)}
 footer.site .gf-foot-build{grid-area:build;margin:0;font-size:12px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
 footer.site b,footer.site i{color:var(--ink)}
@@ -109,9 +97,9 @@ footer.site a{color:var(--link)}
 .gfcr-act{margin:0}
 .gfcr-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--link);border-radius:999px;color:var(--link);text-decoration:none;font-weight:600;font-size:14.5px}
 .gfcr-btn:hover,.gfcr-btn:focus-visible{background:var(--link);color:var(--page)}
-@media (max-width:820px){footer.site .gfin{grid-template-columns:1fr;grid-template-areas:"cr" "brand" "src" "build";padding:22px 14px 30px}footer.site .gf-foot-cr{justify-self:start}.gfcr-card{gap:14px}.gfcr-card .gfcr-n{font-size:22px}}
+@media (max-width:820px){footer.site .gfin{grid-template-columns:1fr;grid-template-areas:"cr" "brand" "nav" "src" "build";padding:20px 14px 20px;gap:9px}footer.site{margin-top:16px}footer.site .ft-nav{gap:3px 18px}footer.site .gf-foot-src{margin-top:0;font-size:12.5px;line-height:1.5}.gfcr-nav{font-size:13px}footer.site .gf-foot-cr{justify-self:start}.gfcr-card{gap:14px}.gfcr-card .gfcr-n{font-size:22px}}
 @media (max-width:420px){.gfcr-card{flex-direction:column}}
-@media (max-width:820px){main.spa{padding:0 14px 56px}.spa-sec{padding-top:44px}.sec-head h2{font-size:34px}.sec-head .sec-sub{font-size:17px}}
+@media (max-width:820px){main.spa{padding:0 14px 16px}.spa-sec{padding-top:44px}.sec-head h2{font-size:34px}.sec-head .sec-sub{font-size:17px}}
 
 /* Elemzések: a modul saját címe a szekciófej miatt felesleges */
 #elemzesek .mod-title{display:none}

@@ -24,7 +24,7 @@ def open_page(browser, base, width, theme, motion):
     page.goto(base + "/stabilitas.html?demo&lang=hu#forgotomeg", wait_until="networkidle")
     page.wait_for_selector("#forgotomeg #tourHost .tr", timeout=30000)
     if page.locator("html").get_attribute("data-theme") != theme:
-        page.locator("#themeBtn").click()
+        page.locator("#themeBtn").dispatch_event("click")      # keskeny telefonon a kapcsoló a menü alján van: a helyét a test_menu_browser.py nézi
         drained(page)
     assert page.locator("html").get_attribute("data-theme") == theme
     return ctx, page, errors

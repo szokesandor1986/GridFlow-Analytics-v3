@@ -104,6 +104,8 @@ A főmenü hét elem, a két behúzott sor almenü. A régi horgonyok (`#europa`
 
 **Tulajdonosi módosítás (2026-12-30, E44-től):** a Magyarország saját főmenüpont, alatta minden magyar téma: erőművek, piac és határok, stabilitás, földgáz. A Piac és hálózat menüpont csak Európáról szól. A földgáz külön főmenüpontot kap európai tartalommal, a főoldalra pedig az európai földgáz és időjárás lényege kerül. Az Erőművek oldalon minden európai erőműnél négy nézet választható: sémarajz, végigvezetett sémarajz, 3D animáció, villamos rajz. Ahol a 3. fejezet menürendje ettől eltér, ez az érvényes.
 
+**Tulajdonosi módosítás (2026-12-31, E53-tól):** a főmenü hét téma: Rendszerkép, Erőművek, Piac és hálózat, Rendszerstabilitás, Földgáz, Elemzések, Tudásbázis. A Magyarország nem külön főmenüpont: minden témában megvan a magyar rész, és a „Magyarország minden oldala” lista egy helyen is összefogja őket. Az adatforrások, a módszertan és a lefedettség a menü alsó sorában és a láblécben van. A részletes terv: `docs/EUROPHASE_NAVIGACIOS_AUDIT.md`.
+
 **Mobilon:** cím → térkép teljes szélességben → rétegváltó → fő számok két oszlopban → a többi egymás alatt.
 
 ---

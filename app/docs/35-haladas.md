@@ -84,6 +84,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E48 Elemzések átgondolva: árak 2019 óta mozgó térképen, akkumulátor, kérdéskártyák; magyar elemzések külön | kész, a gyűjtőágban | [152](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/152) |
 | E51 Navigációs audit: teljes funkcionális leltár és új menüterv | kész, a terv jóváhagyva (hét téma) | [155](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/155) |
 | E52 Alapozás: talált hibák javítása, minden fülnek és ábrának saját címe, funkciólista-próba | kész, a gyűjtőágban | [156](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/156) |
+| E53 Új menükeret: hét téma, menüpanel, telefonos menü, témasáv, Európa–Magyarország váltó | kész, a gyűjtőágban | [157](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/157) |
 
 ## Visszaállás
 
@@ -1087,3 +1088,17 @@ távvezeték) az E11-ben a Magyarország oldal „Egy nap mozgásban” füle m�
 - **Funkciólista:** `app/tests/funkciok.json`, a felmérés 270 tétele a mai címével. Ha egy tartalom elköltözik, itt a címe változik; tételt törölni nem lehet.
 - **Kiinduló mérés:** `docs/navigacios-audit/elotte.csv` (kérések száma, letöltött adat, oldalhossz asztali gépen és telefonon), az átszervezés végén ehhez hasonlítjuk az eredményt.
 - **Teszt:** `test_funkciok_browser.py` (313 cím megnyitva: az elem látszik, a helyén van, nem üres), `test_hivatkozasok.py` (520 belső hivatkozás: létező oldal, rész, paraméter, ország, technológia).
+
+### E53 – Új menükeret: hét téma, menüpanel, telefonos menü, témasáv (2026-12-31)
+
+**Ok:** a jóváhagyott menüterv második lépése. A tartalom még a mostani helyén van, a menü már az új rend szerint mutat rá.
+
+- **Hét téma:** Rendszerkép, Erőművek, Piac és hálózat, Rendszerstabilitás, Földgáz, Elemzések, Tudásbázis. A menü egyetlen forrása a `scripts/fomenu.py`; ebből készül az oldalak menüje, a `gf.js` sablonja, a témasáv, a lábléc és a JavaScript nélküli menü. Csak valódi, működő cím került bele; a tervezett, de még nem létező funkciók nem látszanak.
+- **Asztali menü:** ráállásra vagy kattintásra panel nyílik, oszlopokban Európa, Magyarország és a témához tartozó többi pont, külön a kapcsolódók. A kisbetűs sor a területet írja ki (ország, ajánlattételi zóna, szinkronterület). Billentyűzettel is végigjárható.
+- **Telefonos menü:** egy szint, a mostani téma nyitva. 600 képpont alatt a mozgás és a téma kapcsolója a menü alján van, a fejlécben a nyelv maradt.
+- **Országok:** a Rendszerkép paneljén mind a 40 ország, az adathiány jelzésével, keresővel. Telefonon kereséssel vagy a „Teljes lista” gombbal nyílik.
+- **Hol vagyok:** minden oldal tetején témasáv a téma oldalaival; öt témában Európa–Magyarország váltó, máshol a terület neve.
+- **Magyarország minden oldala:** a Magyarország oldal alján 12 kártya, egy-egy kérdéssel; a menü alsó sorából is elérhető.
+- **Rajzok nézetei:** az `eromuvek.html?nezet=3d#villamos` cím a kért nézetet nyitja. Korábban ezek a címek mindig a villamos rajzhoz vittek; a kattintásos próba találta meg.
+- **Átmeneti:** a pontok egy része még a régi helyére visz (a Frekvencia és a Nettó terhelés a Magyarország oldalra). Ezt az E54–E57 csomagok rendezik, a tulajdonos megtekintése után.
+- **Teszt:** `test_menupontok_browser.py` (117 hivatkozás magyarul asztali, angolul telefonos méretben, a menüt megnyitva), `test_menu_browser.py` (320–1920 képpont, egér, billentyűzet, érintés); a szerkezeti tesztek az új menühöz igazítva.

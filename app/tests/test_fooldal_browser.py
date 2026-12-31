@@ -269,8 +269,8 @@ def gaps(c):
     c.ok(on and not page.evaluate("document.querySelector('#euScene').scene.playing"), "a jelenet csak akkor játszik, ha látszik")
     page.locator("#euScene .ed-strip svg").scroll_into_view_if_needed(); b = page.locator("#euScene .ed-strip svg").bounding_box(); page.mouse.click(b["x"] + b["width"] * 6.5 / 24, b["y"] + 30); page.wait_for_timeout(200)
     c.ok(page.input_value("#euScene input") == "6" and page.evaluate(SCENE)["load"] == page.evaluate(SCENE)["want"], "az óránkénti sávra kattintva a jelenet arra az órára ugrik")
-    text = page.locator("main").inner_text()
-    c.ok(not re.search(r"\b(Paks|MAVIR|HUPX|Magyarország most|magyar rendszer)\b", text), "az Európa oldalon nincs külön magyar tartalom")
+    strip = page.locator("main .tp").inner_text(); text = page.locator("main").inner_text().replace(strip, "", 1)      # a témasáv menü: a magyar oldalra csak hivatkozik
+    c.ok("Magyarország most" in strip and not re.search(r"\b(Paks|MAVIR|HUPX|Magyarország most|magyar rendszer)\b", text), "az Európa oldalon nincs külön magyar tartalom")
     page.context.close()
     page = c.page("&lang=hu", block=("demo-countries.json",))
     page.locator("#euScene").scroll_into_view_if_needed(); page.wait_for_function("/Most nincs elég/.test(document.querySelector('#euScene').textContent)", timeout=10000)

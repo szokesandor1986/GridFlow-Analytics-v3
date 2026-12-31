@@ -8,23 +8,21 @@ Ez a repó (javasolt név: `GridFlow-Analytics-v2`) a korábbi két oldalcsalád
 
 ## Az oldal szerkezete (E02, többoldalas váz)
 
-Tizenegy rövid főoldal van, mindegyik angolul is (`en/`). A döntések a [34-es dokumentumban](docs/34-europai-koncepcio.md), a haladás a [35-ösben](docs/35-haladas.md).
+Tizenhat rövid oldal van hét témában, mindegyik angolul is (`en/`). A döntések a [34-es dokumentumban](docs/34-europai-koncepcio.md) és a
+[navigációs tervben](../docs/EUROPHASE_NAVIGACIOS_AUDIT.md), a haladás a [35-ösben](docs/35-haladas.md).
 
-| Oldal | Fájl | Szakaszok |
-|---|---|---|
-| Európa | `index.html` | az ablakot kitöltő élő Európa-térkép áramlásnyilakkal, rétegváltóval és nagyítással, keresés, fő számok; Európa egy nap mozgásban |
-| Európa › Európa egy napja | `egynap.html` | 24 óra két térképen, közös órával |
-| Országok | `orszagok.html` | összehasonlító táblázat, országlapok egy közös sablonból |
-| Országok › Magyarország | `magyarorszag.html` | most, hálózat, időjárás és aszály, földgáz |
-| Erőművek | `eromuvek.html` | európai erőműtérkép szűrővel, technológiai katalógus, a magyar erőművek működés közben |
-| Erőművek › egy technológia | `technologia.html?t=…` | mozgó rajz, jellemző számok, végigvezetett animáció, térkép, termelés |
-| Piac és hálózat | `piac.html` | magyar piac, európai piac |
-| Piac és hálózat › Stabilitás | `stabilitas.html` | forgó tömeg, kiegyenlítő energia |
-| Elemzések | `elemzesek.html` | kérdések Európáról, magyar elemzések, rugalmasság |
-| Tudásbázis | `tudasbazis.html` | technológiák, magyarázatok |
-| Adatok | `adatok.html` | lefedettség, adattár, módszertan, rólunk |
+| Téma | Oldalak |
+|---|---|
+| Rendszerkép | `index.html` (élő Európa-térkép), `magyarorszag.html` (Magyarország most), `orszagok.html` (egy ország), `egynap.html` (24 óra két térképen) |
+| Erőművek | `eromuvek.html` (európai térkép, rajzok, technológiai katalógus), `magyar-eromuvek.html` (működés közben, kihasználtság) |
+| Piac és hálózat | `piac.html` (európai árak, áramlások), `magyar-piac.html` (magyar árak, hálózat, határok, évek) |
+| Rendszerstabilitás | `stabilitas.html` (forgási energia, kiegyenlítő energia) |
+| Földgáz | `gaz.html` (európai tárolók, LNG), `magyar-foldgaz.html` (magyar rendszer) |
+| Elemzések | `elemzesek.html` (kérdések Európáról), `magyar-elemzesek.html` |
+| Tudásbázis | `tudasbazis.html` (egyensúly és frekvencia), `technologia.html?t=…` (egy berendezés belülről) |
+| Másodlagos | `adatok.html` (lefedettség, adattár, módszertan, bemutatkozás) |
 
-- **Az oldalakat nem kézzel írjuk.** A sablon és a tartalom az `app/scripts/pages/` mappában van, a menü, a címek és az átirányítások listája a
+- **Az oldalakat nem kézzel írjuk.** A sablon és a tartalom az `app/scripts/pages/` mappában van, a menü a `scripts/fomenu.py`-ban, a címek és az átirányítások listája a
   `scripts/build_pages.py`-ban. Módosítás után: `python scripts/build_pages.py`. A `--check` kapcsoló jelzi, ha a kész oldal elavult (a teszt is ezt nézi).
   Ugyanez készíti az angol lapokat az `en/` mappába; új álló szöveg fordítása a szótárba (`assets/gfi18n.js`) vagy a
   `scripts/pages/en.json`-ba kerül, hiányzó fordításnál az építés megáll. Az `en/` lapjait kézzel nem szerkesztjük.

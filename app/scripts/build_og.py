@@ -11,6 +11,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_pages as bp                                                     # noqa: E402
+import fomenu                                                                # noqa: E402
 
 OUT = bp.ROOT / "assets" / "og"
 PAGE = """<!doctype html><meta charset="utf-8"><style>
@@ -22,6 +23,13 @@ hr{{position:absolute;left:64px;top:516px;width:120px;height:4px;border:0;backgr
 </style><div class="band"></div><main><p class="menu">{menu}</p><h1>{h1}</h1></main><hr><footer>Független, nem hivatalos, nem kereskedelmi elemzések · europhase.eu</footer>"""
 
 
+def name(item):
+    """A kérdés fölötti sor: a téma első oldalán a téma neve, máshol az oldalé."""
+    t = fomenu.topic(fomenu.PAGES[item["file"]][0])
+    own = item["file"] != "index.html" and fomenu.ITEMS[t["first"]]["href"] == item["file"]
+    return (t["t"] if own else item["menu"])[0]
+
+
 def main():
     from playwright.sync_api import sync_playwright
     band = base64.b64encode((bp.ROOT / "assets" / "og-europhase.png").read_bytes()).decode()
@@ -30,7 +38,7 @@ def main():
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1200, "height": 630})
         for item in [p for p in bp.PAGES if len(sys.argv) < 2 or p["image"] in sys.argv[1:]]:
-            page.set_content(PAGE.format(band=band, menu=html.escape(item["menu"][0]), h1=html.escape(item["h1"][0])))
+            page.set_content(PAGE.format(band=band, menu=html.escape(name(item)), h1=html.escape(item["h1"][0])))
             page.wait_for_timeout(150)
             page.screenshot(path=str(OUT / (item["image"] + ".jpg")), type="jpeg", quality=86)
             print(item["image"] + ".jpg")

@@ -70,16 +70,13 @@
 .spa-head .bn{font:600 18px/1.1 var(--serif-gf);letter-spacing:.01em}
 .spa-head .bs{font:400 12px/1.2 var(--sans);letter-spacing:0;white-space:nowrap}
 .spa-head .logo{color:var(--brass)}
-header.site.spa-head nav.mainnav a{font:500 14px/1 var(--sans);letter-spacing:0;padding:9px 10px;border:0;border-radius:6px}
-header.site.spa-head nav.mainnav a:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.spa-head .mainnav a[aria-current]{background:none;color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--brass);border-radius:0}
 .spa-head .hdr-live b{font:600 14px/1 var(--sans);font-variant-numeric:tabular-nums}
 .spa-head .themebtn{font:500 12.5px/1 var(--sans);border-radius:6px}
 /* panel */
 .panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;box-shadow:none}
 /* Most: fejlécpanel, horgonysor, térképpanel, mutatócsempék */
-.now.dash{display:block;padding:18px 0 0}
-.dash-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) auto;gap:10px 28px;align-items:center;padding:18px 22px}
+.now.dash{display:block;padding:10px 0 0}
+.dash-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) auto;gap:10px 28px;align-items:center;padding:15px 22px 14px}
 .dash-top h1{font:600 clamp(26px,3.2vw,38px)/1.12 var(--serif-gf);letter-spacing:0;margin:0 0 8px;color:var(--ink)}
 .dash-top h1 .q{color:var(--brass)}
 .dash-top .now-lead{font:400 15px/1.5 var(--sans);color:var(--ink2);margin:0;max-width:46ch}
@@ -199,22 +196,16 @@ details.mod-fold>.mod{padding:0 16px 14px}
 
 /* Stage 02: navigation hierarchy; preserve map, chart and scene styles. */
 header.site.spa-head .gfbar{gap:10px 20px}
-header.site.spa-head nav.mainnav{display:flex;flex-direction:column;gap:3px;min-width:0}
-header.site.spa-head nav.mainnav ul{flex-wrap:wrap;overflow:visible;gap:2px 4px}
-header.site.spa-head nav.mainnav a{line-height:1.35;padding:7px 9px}
-/* 10/E.1: asztali szélességen (a mobil menü 1100 px-ig tart) a kilenc fejezet egy sorban elférjen. A mérés szerint a 1280 px-es
-   fejlécsávban a felirat ~50 (HU) illetve ~45 px-szel (EN) hosszabb volt a rendelkezésre álló helynél, ezért a „Módszertan” új sorba tört. */
+/* 10/E.1: asztali szélességen (a mobil menü 1100 px-ig tart) a hét téma egy sorban fér el. */
 @media (min-width:1101px){
-  header.site.spa-head .gfbar{gap:10px 8px}
-  header.site.spa-head nav.mainnav ul{gap:2px 2px}
-  header.site.spa-head nav.mainnav a{padding:7px 6px}
+  header.site.spa-head .gfbar{gap:10px 16px}
   header.site.spa-head .gftools .themebtn{padding-inline:7px}
   header.site.spa-head .bs{font-size:12px}
   /* Szélesebb rendszerbetűnél a gf.js három fokozatban szűkít (data-nav-fit); a html[lang] az angol külön szabály fölé emeli a súlyt. */
-  html[lang] header.site.spa-head[data-nav-fit="1"] nav.mainnav a{padding:7px 3px}
+  html[lang] header.site.spa-head:is([data-nav-fit="1"],[data-nav-fit="2"],[data-nav-fit="3"]) nav.mainnav a.mt{padding:8px 5px}
+  html[lang] header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) nav.mainnav a.mt::after{display:none}
   html[lang] header.site.spa-head[data-nav-fit="1"] .gfbar{gap:10px 6px}
-  html[lang] header.site.spa-head[data-nav-fit="2"] nav.mainnav a{padding:7px 3px}
-  html[lang] header.site.spa-head[data-nav-fit="3"] nav.mainnav a{padding:7px 2px;font-size:12px}
+  html[lang] header.site.spa-head[data-nav-fit="3"] nav.mainnav a.mt{padding:8px 3px;font-size:13px}
   html[lang] header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) .gfbar{gap:10px 4px}
   /* 2. fokozattól (pl. angol felirat, széles betű, 1101–1220 px): a téma és a mozgás gomb ikon. A szöveg a DOM-ban marad
      (akadálymentes név), a title mutatja egérrel; a content második sora az ikont kihagyja a felolvasott névből. */
@@ -224,29 +215,9 @@ header.site.spa-head nav.mainnav a{line-height:1.35;padding:7px 9px}
   header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) #motionBtn::before{content:"⏸";content:"⏸" / ""}
   header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) #motionBtn[aria-pressed="true"]::before{content:"▶";content:"▶" / ""}
 }
-header.site.spa-head nav.mainnav .nav-more{position:relative}
-header.site.spa-head nav.mainnav .nav-more summary{list-style:none;cursor:pointer;padding:7px 9px;border-radius:8px;font-size:14.5px;line-height:1.35;color:var(--hdr-ink2)}
-header.site.spa-head nav.mainnav .nav-more summary::-webkit-details-marker{display:none}
-header.site.spa-head nav.mainnav .nav-more summary::after{content:"";display:inline-block;margin-inline-start:7px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
-header.site.spa-head nav.mainnav .nav-more details[open] summary::after{transform:translateY(1px) rotate(-135deg)}
-header.site.spa-head nav.mainnav .nav-more summary:hover{color:var(--hdr-ink);background:rgba(255,255,255,.1)}
-header.site.spa-head nav.mainnav .nav-more:has(a[aria-current]) summary{color:var(--hdr-ink);font-weight:650;box-shadow:inset 0 -2px 0 var(--brass)}
-header.site.spa-head nav.mainnav .nav-context{position:absolute;z-index:30;top:100%;inset-inline-start:0;min-width:160px;margin-top:6px;padding:6px;flex-direction:column;flex-wrap:nowrap;background:var(--surface);border:1px solid var(--grid);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-header.site.spa-head nav.mainnav .nav-context a{font-size:14px;color:var(--ink)}
-header.site.spa-head nav.mainnav .nav-context a:hover{color:var(--ink);background:var(--grid)}
-header.site.spa-head nav.mainnav a[aria-current]{color:var(--hdr-ink);box-shadow:inset 0 -2px 0 var(--brass)}
 header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .spa .sec-head h2{line-height:1.16;letter-spacing:-.02em}
 .spa .sec-head .sec-sub{line-height:1.6}
-@media(max-width:980px){
-  header.site.spa-head nav.mainnav{display:none;flex-basis:100%}
-  header.site.spa-head nav.mainnav.open{display:flex;max-height:60vh;overflow-y:auto}
-  header.site.spa-head nav.mainnav ul{flex-direction:column}
-  header.site.spa-head nav.mainnav a{padding:10px 8px;min-height:40px}
-  header.site.spa-head nav.mainnav .nav-more summary{padding:10px 8px;min-height:40px;display:flex;align-items:center}
-  header.site.spa-head nav.mainnav .nav-context{position:static;margin:0;padding:0 0 0 12px;border:0;box-shadow:none;background:none}
-  header.site.spa-head nav.mainnav .nav-context a{color:var(--hdr-ink2)}
-}
 
 
 /* Stage 04A: overview hierarchy, existing map and panorama retained. */
@@ -308,19 +279,6 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
  .spa-now .now-ctl-h{font-size:12px;line-height:1.3}
 }
 
-/* UI refinement: align the navigation breakpoint with the shared header and keep chapter jumps compact. */
-@media (max-width:1100px){
-  header.site.spa-head nav.mainnav{display:none;flex-basis:100%}
-  header.site.spa-head nav.mainnav.open{display:flex;max-height:60vh;overflow-y:auto}
-  header.site.spa-head nav.mainnav ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-  header.site.spa-head nav.mainnav li{min-width:0}
-  header.site.spa-head nav.mainnav a{display:flex;align-items:center;min-height:44px;padding:8px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
-  header.site.spa-head nav.mainnav .nav-more{grid-column:1/-1}
-  header.site.spa-head nav.mainnav .nav-context a{font-size:13px}
-}
-@media (min-width:601px) and (max-width:1100px){
-  header.site.spa-head nav.mainnav ul{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
 /* The root scroll-padding already accounts for the sticky header. */
 main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch),.spa .mod section.card,.spa .fold-nav+.mod section.card{scroll-margin-top:0}
 
@@ -425,7 +383,7 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 @media(max-width:340px){.spa-now .dash-top .dash-kpis{grid-template-columns:minmax(0,1fr)}}
 .now-extra{margin-top:12px}.now-extra>summary{cursor:pointer;padding:12px 16px}
 .spa-now .now-when small{display:block;margin-top:3px}.spa-now .now-when .lag{color:var(--borange);font-weight:600}
-@media(min-width:1101px){header.site.spa-head .gftools{white-space:nowrap}html[lang="en"] header.site.spa-head nav.mainnav a{padding:7px 4px;font-size:12.5px}html[lang="en"] header.site.spa-head .gfbar{gap:10px 8px}}
+@media(min-width:1101px){header.site.spa-head .gftools{white-space:nowrap}}
 /* 10/J.3: a három időadat kompakt, egymás alatti sorokban az Áttekintés fejlécében */
 .dt-time .tm-h{font-weight:700}.dt-time .tm-src{display:inline;margin-left:6px}
 .dt-time .time-meta.tm-compact{display:flex;flex-direction:column;gap:1px;margin-top:4px}
@@ -434,7 +392,7 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .dt-time .time-meta.tm-compact dd.lag{color:var(--borange);font-weight:600}
 @media (max-width:760px){.dt-time .time-meta.tm-compact>div{justify-content:flex-start}}
 /* 10/J.4: a rendkívüli állapotjelzés (Figyelő) az Áttekintés tetején; aktív jelzésnél erős keret, a szöveg és a ◇ jel is hordozza (nem csak szín) */
-.now .watch{margin:12px 0}
+.now .watch{margin:10px 0;padding-top:12px;padding-bottom:12px}
 /* Rendkívüli állapotjelzés: egysoros jelzés a lap tetején (#nowStrip), a részletes Figyelő doboz pedig mindig a fejléc alatt marad.
    A sor helye kezdettől megvan, ezért jelzéskor sem ugrik el semmi, a jelzés mégis görgetés nélkül látszik (tulajdonosi döntés, 2026-12-19; D5).
    Széles képernyőn az ugrósor jobb oldalán áll, így nem kér külön sort. */
@@ -448,7 +406,7 @@ html[data-theme] .watch-strip[data-state=alert]{border-left:4px solid var(--bora
 html[data-theme] .watch-strip[data-state=nodata]{border-left:4px dotted var(--muted)}
 .watch-strip .w-mark{width:9px;height:9px;border-radius:50%;background:var(--bgreen);margin-right:9px}
 .watch-strip .w-mark.w-a{background:none;border:2px solid var(--borange);border-radius:2px;transform:rotate(45deg) scale(.9)}
-@media(min-width:1101px){html[data-theme] .watch-strip{float:right;height:38px;max-width:62%;margin:11px 0 0}}
+@media(min-width:1101px){html[data-theme] .watch-strip{float:right;height:36px;max-width:62%;margin:8px 0 0}}
 /* A fejléc már betöltés közben lefoglalja a helyét (data-wait, amíg az adat meg nem jön), így alatta semmi nem ugrik el.
    A magasságok a kitöltött állapot mért értékei (E00: 601–1440 px, magyarul és angolul); a telefonos értékek a 600 px-es szabályban. */
 .dash-top[data-wait] #nowNums{align-content:start}
@@ -490,7 +448,7 @@ html[data-theme] .watch-strip[data-state=nodata]{border-left:4px dotted var(--mu
 @media (min-width:1101px){
   header.site.spa-head[data-nav-fit="4"] .gfbar{flex-wrap:wrap;justify-content:space-between}
   header.site.spa-head[data-nav-fit="4"] nav.mainnav{flex:1 0 100%;order:5}
-  header.site.spa-head[data-nav-fit="4"] nav.mainnav ul{justify-content:space-between}
+  header.site.spa-head[data-nav-fit="4"] nav.mainnav>ul{justify-content:space-between}
 }
 
 [role=tabpanel][hidden]{display:none}
