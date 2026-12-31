@@ -234,8 +234,8 @@ def audit(browser, args):
         assert not part["hungarian_leftovers"], (name, "A.7 Hungarian sentence left in the English view", part["hungarian_leftovers"])
         assert not part["token_leaks"], (name, "A.8 a module changed a global colour token", part["token_leaks"])
         nav_rows = part["nav_rows"]
-        assert not (args.width >= 1280 and (not nav_rows or nav_rows["links"] != 9 or nav_rows["rows"] != 1)), (name, "E.1 the main menu wraps to several rows", args.width, nav_rows)
-        assert all(v["links"] == 9 and v["rows"] == 1 and not v["overflow"] for v in part["nav_narrow"].values()), (name, "E.3 the main menu wraps between 1101 and 1279 px", part["nav_narrow"])
+        assert not (args.width >= 1280 and (not nav_rows or nav_rows["links"] != 7 or nav_rows["rows"] != 1)), (name, "E.1 the main menu wraps to several rows", args.width, nav_rows)
+        assert all(v["links"] == 7 and v["rows"] == 1 and not v["overflow"] for v in part["nav_narrow"].values()), (name, "E.3 the main menu wraps between 1101 and 1279 px", part["nav_narrow"])
         assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in part["coverage"].values()), (name, part["coverage"])
     assert not missing_module_labels, ("A.6 module label missing", missing_module_labels)
     installed = next(part["installed_type_labels"] for part in parts if part["page"] == "magyar-eromuvek")

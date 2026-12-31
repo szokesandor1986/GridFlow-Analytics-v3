@@ -75,8 +75,8 @@
 /* panel */
 .panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;box-shadow:none}
 /* Most: fejlécpanel, horgonysor, térképpanel, mutatócsempék */
-.now.dash{display:block;padding:18px 0 0}
-.dash-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) auto;gap:10px 28px;align-items:center;padding:18px 22px}
+.now.dash{display:block;padding:10px 0 0}
+.dash-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) auto;gap:10px 28px;align-items:center;padding:15px 22px 14px}
 .dash-top h1{font:600 clamp(26px,3.2vw,38px)/1.12 var(--serif-gf);letter-spacing:0;margin:0 0 8px;color:var(--ink)}
 .dash-top h1 .q{color:var(--brass)}
 .dash-top .now-lead{font:400 15px/1.5 var(--sans);color:var(--ink2);margin:0;max-width:46ch}
@@ -392,7 +392,7 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .dt-time .time-meta.tm-compact dd.lag{color:var(--borange);font-weight:600}
 @media (max-width:760px){.dt-time .time-meta.tm-compact>div{justify-content:flex-start}}
 /* 10/J.4: a rendkívüli állapotjelzés (Figyelő) az Áttekintés tetején; aktív jelzésnél erős keret, a szöveg és a ◇ jel is hordozza (nem csak szín) */
-.now .watch{margin:12px 0}
+.now .watch{margin:10px 0;padding-top:12px;padding-bottom:12px}
 /* Rendkívüli állapotjelzés: egysoros jelzés a lap tetején (#nowStrip), a részletes Figyelő doboz pedig mindig a fejléc alatt marad.
    A sor helye kezdettől megvan, ezért jelzéskor sem ugrik el semmi, a jelzés mégis görgetés nélkül látszik (tulajdonosi döntés, 2026-12-19; D5).
    Széles képernyőn az ugrósor jobb oldalán áll, így nem kér külön sort. */
@@ -406,7 +406,7 @@ html[data-theme] .watch-strip[data-state=alert]{border-left:4px solid var(--bora
 html[data-theme] .watch-strip[data-state=nodata]{border-left:4px dotted var(--muted)}
 .watch-strip .w-mark{width:9px;height:9px;border-radius:50%;background:var(--bgreen);margin-right:9px}
 .watch-strip .w-mark.w-a{background:none;border:2px solid var(--borange);border-radius:2px;transform:rotate(45deg) scale(.9)}
-@media(min-width:1101px){html[data-theme] .watch-strip{float:right;height:38px;max-width:62%;margin:11px 0 0}}
+@media(min-width:1101px){html[data-theme] .watch-strip{float:right;height:36px;max-width:62%;margin:8px 0 0}}
 /* A fejléc már betöltés közben lefoglalja a helyét (data-wait, amíg az adat meg nem jön), így alatta semmi nem ugrik el.
    A magasságok a kitöltött állapot mért értékei (E00: 601–1440 px, magyarul és angolul); a telefonos értékek a 600 px-es szabályban. */
 .dash-top[data-wait] #nowNums{align-content:start}

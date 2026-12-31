@@ -15,6 +15,8 @@ header.site.spa-head{position:sticky;top:0;z-index:50;background:rgba(13,13,13,.
 .spa-head .bs{font-size:12px;color:var(--hdr-ink2,#a9a89f);display:block}
 .spa-head .themebtn{background:none;border:1px solid var(--grid);color:var(--hdr-ink2,#a9a89f);border-radius:6px;padding:5px 10px;font-size:12.5px;cursor:pointer}
 .spa-head .menu-toggle{background:none;border:1px solid var(--grid);color:var(--hdr-ink,#f0efec);border-radius:6px;padding:6px 12px;font-size:13px}
+/* a legkeskenyebb telefonon a „Bezárás” felirat szélesebb betűkészlettel is elfér */
+@media (max-width:360px){.spa-head .menu-toggle{padding:6px 7px}}
 .nsmsg{max-width:1100px;margin:16px auto;padding:0 20px}
 
 /* ---- oldalváz */
