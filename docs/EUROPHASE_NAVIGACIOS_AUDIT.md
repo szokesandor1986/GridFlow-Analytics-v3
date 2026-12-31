@@ -1350,6 +1350,20 @@ Előtte: az élő `/uj/` az E53 állapotában. Utána: ez a változat, mintaadat
 
 Tartalomáthelyezést igénylő, külön jóváhagyandó lépések: a technológiai katalógus a Tudásbázisba (E57), a tárolás saját oldala, a magyar energiamérleg egyetlen helye. A keresés (E58) kiegészítés lesz, nem a menü pótlása.
 
+### 8.6. A Tudásbázis megvalósult rendje (E57)
+
+A 8. fejezet táblázatának T1–T6 sora így valósult meg; ahol a fenti címektől eltér, ez az érvényes.
+
+| Kód | Menüpont | Cím | Mi van ott |
+|---|---|---|---|
+| T1 | Erőművi technológiák | `tudasbazis.html` | a katalógus erőművi csoportjai és a három rövid adatlap, mind nyitva |
+| T2 | Tárolási technológiák | `tudasbazis.html#polc-tar` | nyolc tároló |
+| T3 | Hálózati berendezések | `tudasbazis.html#polc-hal` | öt berendezés |
+| T4, T5 | Egyensúly és frekvencia | `egyensuly.html` | a hétlépéses magyarázat és az öt rövid erőművi rajz |
+| T6 | Kapcsolt termelés kalkulátora | `magyar-eromuvek.html#chpHost` | egyelőre a helyén maradt, a menüpont ide visz; a tervezett új helyére (`technologia.html?t=chp#chpHost`) nem költözött át |
+
+Az egyes technológiák címe változatlan (`technologia.html?t=…`). Az `eromuvek.html` és a `tudasbazis.html` régi horgonyai az új helyre visznek.
+
 ## 9. Fejlesztések sorrendje
 
 Minden csomag külön ágon készül, teljes teszttel, és a gyűjtőágba kerül. A `/uj/` előnézet csomagonként frissül, az éles főoldal nem változik. Méret: **S** kicsi, **M** közepes, **L** nagy.

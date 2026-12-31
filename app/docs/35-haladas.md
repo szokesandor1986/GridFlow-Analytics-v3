@@ -87,6 +87,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E53 Új menükeret: hét téma, menüpanel, telefonos menü, témasáv, Európa–Magyarország váltó | kész, a gyűjtőágban | [157](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/157) |
 | E54 Kinyitás: nincs fül, hét új oldal | kész, a gyűjtőágban | [159](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/159) |
 | E55 Navigációs javítás az E53 visszajelzése után: két sor, rövid panelek, három új oldal | kész, a gyűjtőágban | [160](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/160) |
+| E57 Tudásbázis: a technológiai katalógus új helye, az egyensúly saját oldala | kész, a gyűjtőágban | [161](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/161) |
 
 ## Visszaállás
 
@@ -1142,3 +1143,17 @@ hosszkorlát így volt tartható. A tulajdonos döntése („Kinyitás és v2 ol
   a Módszertan menüpont csukott részhez vitt, a hálózati térkép adatminőség-sora nem a térkép forrásait nevezte meg.
 - **Nem készült el itt:** a technológiai katalógus áthelyezése (E57), a kereső (E58), a tárolás saját oldala. Egyik régi kódrész sem lett törölve.
 - **Teszt:** `test_menu_browser.py` és `test_menupontok_browser.py` újraírva a megadott szélességekkel (360–1920 képpont); minden más, a menüre épülő teszt az új rendhez igazítva, ellenőrzés nem maradt el.
+
+### E57 – Tudásbázis: egy hely a technológiák leírásának (2026-12-31)
+
+**Ok:** a menüterv következő lépése, a tulajdonos külön jóváhagyásával („Katalógus mehet”). Az Erőművek oldalon együtt állt az, hogy *hol vannak* az erőművek, és az, hogy *hogyan működnek*; a Tudásbázis nyitóoldala
+közben csak egyetlen magyarázatot mutatott.
+
+- **A katalógus a Tudásbázis nyitóoldala.** A 33 kártya és a három rövid adatlap négy csoportban, egymás alatt, gombnyomás nélkül látszik. Eddig öt választógomb volt fölötte, és egyszerre egy csoport látszott.
+- **Az egyensúly saját oldalt kapott** (`egyensuly.html`): a hétlépéses magyarázat és az öt rövid erőművi rajz változatlanul ide került, „Egyensúly és frekvencia” menüponttal.
+- **Az Erőművek oldalon** a térkép, a lista és minden erőmű négy rajza maradt; a katalógus helyén három hivatkozás áll a Tudásbázis három részére.
+- **Régi címek:** `eromuvek.html#katalogus`, `#polc-…`, `#adatlap-…`, valamint `tudasbazis.html#magyarazo`, `#x_…` és `#technologiak` az új helyre visz.
+- **3D rajz telefonon:** az `eromuvek.html?nezet=3d#villamos` cím eddig a típusválasztónál állt meg, a rajz a képernyő alá esett. Most a nézetgombokhoz érkezik, alatta látszik a rajz.
+- **Gyorsabb nyitás:** a kártyák szövegét az építő írja az oldalba, ezért betöltés közben semmi nem ugrik el; a rajzok görgetéskor töltődnek. Ha az erőműlista nem érhető el, a kártya ezt írja, nem nullát.
+- **Maradt a helyén:** a kapcsolt termelés kalkulátora egyelőre a Magyar erőművek oldalán van, a Tudásbázisból menüpont és kártya visz oda. Semmi nem lett törölve.
+- **Teszt:** a katalógus próbája az új helyre írva (minden kártya nyitva, minden rajz betöltődik, telefonon semmi nem lóg ki, adat nélkül is használható), a régi címek a menütesztben, a 3D cím telefonon külön próbával.

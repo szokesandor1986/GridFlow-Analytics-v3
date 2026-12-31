@@ -70,7 +70,7 @@
       const see = (x.see || []).map((g) => [g[0], g[1].map((id) => L.find((p) => p.id === id)).filter(Boolean)]).filter((g) => g[1].length); $("tcSee").hidden = !see.length;
       if (x.types.length > 1) {
         const kinds = x.types.map((k) => [k, v.filter((p) => p.t === k)]).filter((g) => g[1].length); $("tcSee").hidden = false;
-        $("tcSee").innerHTML = "<span>" + kinds.map((g) => "<b>" + esc(two(g[1][0].type)) + "</b>: " + N(g[1].length) + t(" erőmű, ", " plants, ") + P.power(T.sum(g[1]))).join("; ") + ".</span>";
+        $("tcSee").innerHTML = "<span>" + kinds.map((g) => "<b>" + esc(two(g[1][0].type)) + "</b>: " + N(g[1].length) + t(" erőmű, ", g[1].length === 1 ? " plant, " : " plants, ") + P.power(T.sum(g[1]))).join("; ") + ".</span>";
       } else $("tcSee").innerHTML = see.map((g) => "<span>" + esc(two(g[0])) + ": " + g[1].map((p) => '<button type="button" data-id="' + p.id + '">' + esc(P.nameOf(p)) + "</button> (" + esc(P.land(p.c)) + ")").join(", ") + ".</span>").join(" ");
     }
     function chosen(p) { map.select(p); $("tcSel").innerHTML = p && p.nation ? nationText(p) : p && p.ends ? "<b>" + esc(p.n) + "</b>, " + esc(route(p)) + ": " + N(p.mw) + " MW, " + (p.kv >= 1000 ? "" : N(p.kv) + " kV, ") + (p.km ? N(p.km) + " km, " : "") + esc(two(KIND[p.type])) + t(", az első üzembe helyezés éve ", ", first commissioned in ") + p.y + "." : p ? "<b>" + esc(P.nameOf(p)) + "</b>, " + esc(P.land(p.c)) + ": " + N(p.mw) + " MW" + (p.y ? t(", az első üzembe helyezés éve ", ", first commissioned in ") + p.y : "") + (x.kinds ? "; " + esc(two(T.kindOf(p)[2])) : "") + (p.s ? "; <b>" + two(P.STATE[p.s]) + "</b>" : "") : (x.links ? t("Kattints egy vonalra vagy egy névre.", "Click a line or a name.") : t("Kattints egy pontra vagy egy névre.", "Click a dot or a name.")); [].forEach.call($("tcTop").querySelectorAll("[data-id]"), (b) => b.setAttribute("aria-pressed", String(!!p && b.getAttribute("data-id") === p.id))); }
@@ -142,7 +142,7 @@
     }
     function all() { head(); picture(); tracker(); reservoir(); where(); output(); text(); }
     function spot(id) {      // a menüben a technológia polca a kijelölt: erőművek, tárolás vagy hálózati berendezések
-      const shelf = (T.shelfOf(id) || {}).id; doc.body.setAttribute("data-spot", "eromuvek.html#" + ({ tar: "polc-tar", hal: "polc-hal" }[shelf] || "katalogus")); doc.dispatchEvent(new Event("gf-jump"));
+      const shelf = (T.shelfOf(id) || {}).id; doc.body.setAttribute("data-spot", "tudasbazis.html" + ({ tar: "#polc-tar", hal: "#polc-hal" }[shelf] || "")); doc.dispatchEvent(new Event("gf-jump"));
     }
     function go(id, push) {
       const n = T.byId(id); if (!n || n === x) return; x = n;

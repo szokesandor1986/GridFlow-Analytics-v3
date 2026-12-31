@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_pages as bp                                                     # noqa: E402
 
 # Mit olvas ki az oldal a címéből. Új paraméterhez ide is új sor kell; a teszt megnézi, hogy a kód tényleg olvassa-e.
-PARAMS = {"orszagok.html": {"orszag"}, "technologia.html": {"t", "tarozo", "nezet"}, "magyar-eromuvek.html": {"p"}, "eromuvek.html": {"e", "nezet"}}
+PARAMS = {"orszagok.html": {"orszag"}, "technologia.html": {"t", "tarozo", "nezet"}, "magyar-eromuvek.html": {"p"}, "eromuvek.html": {"e", "nezet", "t"}}
 READERS = {"orszag": "gforszag.js", "t": "gftechpage.js", "tarozo": "gftechpage.js", "nezet": "gfengineering.js", "p": "gfpage.js", "e": "gferomuvek.js"}
 COMMON = {"demo", "lang", "modul"}
 LINK = re.compile(r"(?<![\w/.-])((?:\.\./)?(?:(?:en|adatelemzesek|demo-elemzesek)/)?([\w-]+\.html))(\?[^\"'#`<>\s)}]*)?(?:#([\w-]*))?")
@@ -40,6 +40,8 @@ def main():
         if page in parts:
             body_ids = set(re.findall(r'\sid="([\w-]+)"', parts[page]))
             to = bp.ALIAS.get(a, a)
+            if a.endswith("-"):                                              # a kód fűzi hozzá a végét („#adatlap-” + azonosító): legyen ilyen kezdetű cél
+                return any(i.startswith(a) for i in {*body_ids, *deep.get(page, {}), *(k for k, v in routes.items() if v == page)})
             return a in body_ids or a in deep.get(page, {}) or routes.get(to) in main_pages
         return re.search(r'\sid="%s"' % re.escape(a), read(page)) is not None
 
@@ -77,6 +79,7 @@ def main():
     check(count > 200, f"a kereső megtalálja a hivatkozásokat ({count})")
     for k, js in READERS.items():
         check(re.search(r'(?:get|has)\("%s"\)|\[\?&\]%s=' % (k, k), read("assets/" + js)), f"assets/{js}: olvassa a(z) {k} paramétert")
+    check('q0.get("t")' in read("assets/gferomuvek.js"), "assets/gferomuvek.js: olvassa a t paramétert (a térkép típusszűrője)")
     # a menü és az ugrósorok címei
     for p in bp.PAGES:
         for i, _, _ in p.get("nav", ()):

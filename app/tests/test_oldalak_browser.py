@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright                              # n
 # az oldal ettől hosszabb. A főoldal fél képernyővel hosszabb lett: a térkép alatti három előnézet a tulajdonos kérése (E55). Itt a szám a mért hossz felfelé kerekítve: arra való, hogy az oldal ne nőjön tovább észrevétlenül; ha új téma kerül rá, az saját oldalt kap.
 LIMIT = {"index.html": 4.5, "orszagok.html": 6, "technologia.html": 6, "egynap.html": 4, "eromuvek.html": 6, "gaz.html": 5, "magyar-elemzesek.html": 6, "elemzesek.html": 8, "adatok.html": 3,
          "magyarorszag.html": 8, "magyar-halozat.html": 10, "magyar-idojaras.html": 11, "magyar-aszaly.html": 11, "magyar-evek.html": 10, "magyar-piac.html": 8, "magyar-eromuvek.html": 10, "magyar-foldgaz.html": 16,
-         "stabilitas.html": 15, "frekvencia.html": 6, "kiegyenlites.html": 9, "rampak.html": 4, "piac.html": 10, "tudasbazis.html": 10,
+         "stabilitas.html": 15, "frekvencia.html": 6, "kiegyenlites.html": 9, "rampak.html": 4, "piac.html": 10, "tudasbazis.html": 6, "egyensuly.html": 10,
          "magyar-rendszerallapot.html": 9, "magyar-kiesesek.html": 3, "adattar.html": 3}
 # oldal: (mostani asztali hossz felfelé kerekítve, melyik csomag dolgozza át) – 2026-12-25-i mérés
 PENDING = {}
@@ -30,7 +30,7 @@ OLD_LINKS = {
     "#most": "magyarorszag.html#most", "#rendszerallapot": "magyarorszag.html#most", "#nowMapBox": "magyarorszag.html#nowMapBox",
     "#halozat": "magyar-halozat.html#halozat", "#outHost": "magyar-kiesesek.html#outHost", "magyarorszag.html#pNetAll": "magyar-rendszerallapot.html#reszletes", "#aszaly": "magyar-aszaly.html#aszaly", "magyarorszag.html#idojaras": "magyar-idojaras.html#idojaras", "#gaz": "magyar-foldgaz.html#gaz", "magyarorszag.html#gaz": "magyar-foldgaz.html#gaz",
     "#eromuvek": "magyar-eromuvek.html#eromuvek", "eromuvek.html#eromuvek": "magyar-eromuvek.html#eromuvek", "piac.html#magyar-nap": "magyarorszag.html#nowMotion", "#tabPiacHu": "magyar-piac.html#magyar-piac", "#engHead": "technologia.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
-    "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "magyar-elemzesek.html#elemzesek", "elemzesek.html#elemzesek": "magyar-elemzesek.html#elemzesek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek", "#magyarazo": "tudasbazis.html#magyarazo",
+    "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "magyar-elemzesek.html#elemzesek", "elemzesek.html#elemzesek": "magyar-elemzesek.html#elemzesek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek", "#magyarazo": "egyensuly.html#magyarazo", "tudasbazis.html#x_wind": "egyensuly.html#x_wind", "eromuvek.html#katalogus": "tudasbazis.html#katalogus",
     "#historikus": "adattar.html#adattar", "adatok.html#adattar": "adattar.html#adattar", "historikus.html": "adattar.html#adattar", "#modszertan": "adatok.html#modszertan",
     "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-halozat.html#hatarok", "stresszradar.html": "kiegyenlites.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
 }
@@ -169,7 +169,7 @@ def behaviour(base):
             ok(before == 0 and every == 40, "%d px: az országlista a „Minden ország” gombbal nyílik (%d, %d)" % (w, before, every))
         page = b.new_context(viewport={"width": 1440, "height": 900}, java_script_enabled=False).new_page()
         page.goto(base + "/piac.html", wait_until="load")
-        ok(page.locator("nav.nsnav a").count() == 25 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
+        ok(page.locator("nav.nsnav a").count() == 26 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
         b.close()
     return out
 

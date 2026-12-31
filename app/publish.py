@@ -845,7 +845,8 @@ MENU = [("index.html", "Európa most"), ("magyarorszag.html", "Magyarország mos
         "Magyar hálózati térkép"), ("stabilitas.html", "Forgó tömeg és RoCoF"), ("frekvencia.html", "Frekvencia"), ("kiegyenlites.html",
         "Kiegyenlítő energia"), ("rampak.html", "Nettó terhelés és rámpák"), ("gaz.html", "Európai tárolók"), ("magyar-foldgaz.html",
         "Magyar gázrendszer"), ("elemzesek.html", "Európai elemzések"), ("magyar-elemzesek.html", "Magyar elemzések"), ("magyar-evek.html",
-        "Magyar idősorok 2019 óta"), ("tudasbazis.html", "Egyensúly és frekvencia"), ("adattar.html", "Adattár"), ("adatok.html", "Lefedettség")]
+        "Magyar idősorok 2019 óta"), ("tudasbazis.html", "Erőművi technológiák"),
+        ("egyensuly.html", "Egyensúly és frekvencia"), ("adattar.html", "Adattár"), ("adatok.html", "Lefedettség")]
 
 
 def ns_nav(root):

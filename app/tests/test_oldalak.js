@@ -67,7 +67,7 @@ same([uj.at("data.json?1"), uj.at("hist/manifest.json"), uj.at("assets/a.js"), u
 console.log("[menü]");
 // oldal -> a témája (a téma első oldala)
 const TOPIC = { "index.html": "index.html", "magyarorszag.html": "index.html", "orszagok.html": "index.html", "egynap.html": "index.html", "eromuvek.html": "eromuvek.html", "magyar-eromuvek.html": "eromuvek.html", "piac.html": "piac.html", "magyar-piac.html": "piac.html",
-  "stabilitas.html": "stabilitas.html", "gaz.html": "gaz.html", "magyar-foldgaz.html": "gaz.html", "elemzesek.html": "elemzesek.html", "magyar-elemzesek.html": "elemzesek.html", "tudasbazis.html": "tudasbazis.html",
+  "stabilitas.html": "stabilitas.html", "gaz.html": "gaz.html", "magyar-foldgaz.html": "gaz.html", "elemzesek.html": "elemzesek.html", "magyar-elemzesek.html": "elemzesek.html", "tudasbazis.html": "tudasbazis.html", "egyensuly.html": "tudasbazis.html",
   "magyar-idojaras.html": "index.html", "magyar-aszaly.html": "index.html", "magyar-halozat.html": "piac.html", "frekvencia.html": "stabilitas.html", "kiegyenlites.html": "stabilitas.html", "rampak.html": "stabilitas.html", "magyar-evek.html": "elemzesek.html", "magyar-rendszerallapot.html": "index.html", "magyar-kiesesek.html": "eromuvek.html" };
 fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => /^[^_].*\.html$/.test(f)).forEach(f => {
   const m = /<nav class="mainnav" id="gf-menu"[^>]*>(.*?)<\/nav>/.exec(fs.readFileSync(path.join(ROOT, f), "utf8"));
@@ -76,7 +76,7 @@ fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => /^[^_].*\.html$/.te
   // a téma és a menüpont van kijelölve; az Adatok nem téma, a technológiai lapoknak nincs saját pontjuk (a katalógus van kijelölve). Az aszály és az
   // éves elemzés a második sorban van, a panelben nem; a két nyitónézet a telefonos menü tetején is.
   const start = ["index.html", "magyarorszag.html"].includes(f) ? [["mq", f, "page"]] : [], row = ["magyar-aszaly.html", "magyar-evek.html"].includes(f);
-  const want = f === "adatok.html" ? [] : f === "adattar.html" ? [["ma", f, "page"]] : f === "technologia.html" ? [["mt", "tudasbazis.html", "true"], ["mi", "eromuvek.html#katalogus", "true"]] : [...start, ["mt", TOPIC[f], "true"], ...(row ? [] : [["mi", f, "page"]])];
+  const want = f === "adatok.html" ? [] : f === "adattar.html" ? [["ma", f, "page"]] : f === "technologia.html" ? [["mt", "tudasbazis.html", "true"], ["mi", "tudasbazis.html", "true"]] : [...start, ["mt", TOPIC[f], "true"], ...(row ? [] : [["mi", f, "page"]])];
   same(on, want, f + ": a téma és az oldal menüpontja van kijelölve");
   // a második sor: a kész oldalé azonos a gf.js soraival, és az oldal a saját sorában is ki van jelölve
   const r = /<nav class="tp" id="tpNav"[^>]*>(.*?)<\/nav>/.exec(fs.readFileSync(path.join(ROOT, f), "utf8")), at = GF.spot(f, "");
@@ -95,7 +95,7 @@ GF.texts(scope, "en"); GF.texts(scope, "hu"); same(nodes.map(x => x.textContent)
 
 // ---- a cél az oldalból, a horgonyból és a jelentéses paraméterből áll össze (E55)
 [["magyar-eromuvek.html", "chpHost", "tudasbazis", "magyar-eromuvek.html#chpHost"], ["magyar-eromuvek.html", "", "eromuvek", "magyar-eromuvek.html"], ["magyar-eromuvek.html", "plant-production", "eromuvek", "magyar-eromuvek.html#plant-production"],
-  ["eromuvek.html", "villamos", "eromuvek", "eromuvek.html?nezet=semarajz#villamos"], ["eromuvek.html", "polc-tar", "tudasbazis", "eromuvek.html#polc-tar"], ["adattar.html", "archive-browser", "adatok", "adattar.html"],
+  ["eromuvek.html", "villamos", "eromuvek", "eromuvek.html?nezet=semarajz#villamos"], ["tudasbazis.html", "polc-tar", "tudasbazis", "tudasbazis.html#polc-tar"], ["tudasbazis.html", "polc-ter", "tudasbazis", "tudasbazis.html"], ["adattar.html", "archive-browser", "adatok", "adattar.html"],
   ["piac.html", "ismeretlen", "piac", "piac.html"]].forEach(x => { const s = GF.spot(x[0], x[1]); same([s.topic, s.own], x.slice(2), x[0] + "#" + x[1] + ": a téma és a cél"); });
 ok(GF.spot("nincs.html", "") === null, "ismeretlen oldalnak nincs helye a menüben");
 

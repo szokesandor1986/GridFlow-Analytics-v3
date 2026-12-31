@@ -17,7 +17,7 @@ BASE = "https://europhase.eu/"
 MAX_AGE_H = {"data.json": 3, "engineer.json": 3, "europe.json": 6, "countries.json": 8, "history.json": 48,
              "hist/manifest.json": 48, "weather.json": 6, "gas.json": 48, "frequency.json": 6}
 # A főoldalak; a nettó import számát a Magyarország oldal írja ki
-PAGES = ("index.html", "magyarorszag.html", "orszagok.html", "egynap.html", "magyar-idojaras.html", "magyar-aszaly.html", "eromuvek.html", "magyar-eromuvek.html", "piac.html", "magyar-piac.html", "magyar-halozat.html", "stabilitas.html", "frekvencia.html", "kiegyenlites.html", "rampak.html", "gaz.html", "magyar-foldgaz.html", "elemzesek.html", "magyar-elemzesek.html", "magyar-evek.html", "tudasbazis.html", "adatok.html", "technologia.html")
+PAGES = ("index.html", "magyarorszag.html", "orszagok.html", "egynap.html", "magyar-idojaras.html", "magyar-aszaly.html", "eromuvek.html", "magyar-eromuvek.html", "piac.html", "magyar-piac.html", "magyar-halozat.html", "stabilitas.html", "frekvencia.html", "kiegyenlites.html", "rampak.html", "gaz.html", "magyar-foldgaz.html", "elemzesek.html", "magyar-elemzesek.html", "magyar-evek.html", "tudasbazis.html", "egyensuly.html", "adatok.html", "technologia.html")
 DEMO_PATHS = ("demo-data.json", "demo-history.json", "demo-frequency.json", "demo-hist/manifest.json")
 
 

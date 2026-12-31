@@ -74,6 +74,8 @@
     kinds.forEach(function (t) { root.addEventListener(t, stop, { passive: true, once: true }); });
     holdT = setTimeout(stop, 5000);
   }
+  // a cél pontosítása betöltés közben (gferomuvek.js: a kért rajz); ha az olvasó már elgörgetett, nem nyúlunk hozzá
+  P.aim = function (el) { if (holdStop) hold(el); };
   document.addEventListener("gf-language-before", function () {
     // Capture before translated content changes height. The reader may already
     // be elsewhere than location.hash, so don't re-run jump() on language change.
@@ -185,6 +187,7 @@
   run("nnPlay", function () { root.GFEgyNap.mount(document); });
   run("cxPath", function () { root.GFCountry.mount(document); });
   run("emMap", function () { root.GFEromuvek.mount(document); });
+  run("polc-ter", function () { root.GFKatalogus.mount(document); });
   run("eaHost", function (box) { root.GFEuAn.mount(box); });
   run("tcPic", function () { root.GFTechPage.mount(document); });
   run("gzHost", function (box) { root.GFGas3.mount(box); });

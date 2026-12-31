@@ -35,7 +35,7 @@ LEGACY = {
     "stabilitas.html": ["forgotomeg"],
     "elemzesek.html": ["ar-film", "akku", "europai-kerdesek", "eaHost"],
     "magyar-elemzesek.html": ["elemzesek", "anReader", "flexHost", "regHost"],
-    "tudasbazis.html": ["magyarazo"],
+    "tudasbazis.html": ["katalogus", "polc-tar", "polc-hal"], "egyensuly.html": ["magyarazo"],
     "adattar.html": ["adattar", "historikus", "archive-browser", "gfHistoryCompare"],
     "adatok.html": ["modszertan"],
 }
@@ -45,7 +45,7 @@ MODULES = {
     "rendszerkep.html": "magyarorszag.html#napi", "idojaras.html": "magyar-idojaras.html#idojaras", "aszaly.html": "magyar-aszaly.html#aszaly",
     "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-halozat.html#hatarok", "europa.html": "piac.html#europa",
     "nemzetkozi.html": "orszagok.html#orszagtabla", "forgotomeg.html": "stabilitas.html#forgotomeg", "stresszradar.html": "kiegyenlites.html#kiegyenlites",
-    "magyarazo.html": "tudasbazis.html#magyarazo", "historikus.html": "adattar.html#adattar", "modszertan.html": "adatok.html#modszertan",
+    "magyarazo.html": "egyensuly.html#magyarazo", "historikus.html": "adattar.html#adattar", "modszertan.html": "adatok.html#modszertan",
     "rolunk.html": "adatok.html#rolunk", "modul-eromuvek.html": "magyar-eromuvek.html#eromuvek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek",
 }
 

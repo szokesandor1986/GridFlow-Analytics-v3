@@ -19,7 +19,7 @@ Huszonhat oldal van hét témában és az Adatok alatt, mindegyik angolul is (`e
 | Rendszerstabilitás | `stabilitas.html` (forgási energia), `frekvencia.html`, `kiegyenlites.html` (kiegyenlítő energia), `rampak.html` (nettó terhelés) |
 | Földgáz | `gaz.html` (európai tárolók, LNG), `magyar-foldgaz.html` (magyar rendszer) |
 | Elemzések | `elemzesek.html` (kérdések Európáról), `magyar-elemzesek.html`, `magyar-evek.html` (több év idősorai) |
-| Tudásbázis | `tudasbazis.html` (egyensúly és frekvencia, öt erőműtípus röviden), `technologia.html?t=…` (egy berendezés belülről) |
+| Tudásbázis | `tudasbazis.html` (erőművi és tárolási technológiák, hálózati berendezések), `egyensuly.html` (egyensúly és frekvencia, öt erőműtípus röviden), `technologia.html?t=…` (egy berendezés belülről) |
 | Adatok | `adattar.html` (Adattár: több év adatai, letöltés), `adatok.html` (lefedettség, adatforrások, módszertan, bemutatkozás) |
 
 - **Menü:** a téma neve hivatkozás, a mellette lévő nyíl rövid panelt nyit; a rámutatás semmit. Legfeljebb két állandó sor van: a témáké és az aktuális feladatoké. A részletek:

@@ -44,7 +44,15 @@ OLD = {"index.html#outHost": ("magyar-kiesesek.html", "outHost", "eromuvek", "ma
        "magyar-eromuvek.html#chpHost": ("magyar-eromuvek.html", "chpHost", "tudasbazis", "magyar-eromuvek.html#chpHost"),
        "piac.html#hatarok": ("magyar-halozat.html", "hatarok", "piac", "magyar-halozat.html#hatarok"),
        "index.html#aszaly": ("magyar-aszaly.html", "aszaly", "rendszerkep", "magyar-aszaly.html"),
-       "technologia.html?t=phs": ("technologia.html", "tcNav", "tudasbazis", "eromuvek.html#polc-tar")}
+       "technologia.html?t=phs": ("technologia.html", "tcNav", "tudasbazis", "tudasbazis.html#polc-tar"),
+       "eromuvek.html#katalogus": ("tudasbazis.html", "katalogus", "tudasbazis", "tudasbazis.html"),
+       "eromuvek.html#polc-ho": ("tudasbazis.html", "polc-ho", "tudasbazis", "tudasbazis.html"),
+       "eromuvek.html#polc-tar": ("tudasbazis.html", "polc-tar", "tudasbazis", "tudasbazis.html#polc-tar"),
+       "eromuvek.html#polc-hal": ("tudasbazis.html", "polc-hal", "tudasbazis", "tudasbazis.html#polc-hal"),
+       "eromuvek.html#adatlap-oil": ("tudasbazis.html", "adatlap-oil", "tudasbazis", "tudasbazis.html"),
+       "tudasbazis.html#technologiak": ("tudasbazis.html", "katalogus", "tudasbazis", "tudasbazis.html"),
+       "tudasbazis.html#x_balance": ("egyensuly.html", "x_balance", "tudasbazis", "egyensuly.html"),
+       "tudasbazis.html#magyarazo": ("egyensuly.html", "magyarazo", "tudasbazis", "egyensuly.html")}
 # mi van kijelölve: [téma, menüpont a panelben, feladat a második sorban, a második sor témája]; ugyanaz a cím két pontban is szerepelhet
 MARKS = """() => { const clean = a => { const u = new URL(a.href); u.searchParams.delete('demo'); u.searchParams.delete('lang'); return u.pathname.split('/').pop() + u.search + u.hash; };
   const on = q => [...document.querySelectorAll(q)].map(clean);
