@@ -1,5 +1,5 @@
 /* EuroPhase – az Energiatárolás oldal (E63): a magyar csúcs csökkentése akkumulátorral, és a lélegző tározó.
-   1. „Csúcscsökkentés”: egy kitalált méretű akkumulátor menetrendje egy magyar napra, a közölt nettó terhelésből (GFDay.batteryScenario; data.json, engineer.json).
+   1. „Csúcscsökkentés”: egy kitalált méretű akkumulátor menetrendje egy magyar napra, a közölt nettó terhelésből (GFDay.batteryScenario; engineer.json).
       Szemléltető számítás, nem mérés. Csak teljes napra fut: előrejelzett vagy hiányzó órát nem pótol, a hiány soha nem nulla.
    2. A lélegző tározó (gftarozo.js) adatainak betöltése; a kért országot a cím is viszi (?tarozo=AT).
    Az oldal másik két ábrája: „Mennyit keresne egy akkumulátor?” (gfarak.js) és a szivattyús tározók kérdése (gfeuan.js). Global: GFTarolas. */
@@ -11,22 +11,23 @@
   const isDemo = () => new URLSearchParams(root.location.search).has("demo"), get = (f) => root.GF.getJson((isDemo() ? "demo-" : "") + f).catch(() => null);
   const GONE = ["Ez az adat most nem érhető el; a következő gyűjtés újra megpróbálja.", "This data is not available right now; the next collection run will try again."];
 
+  const scenario = (E, day, o) => { const M = root.GFDay.build(E, {}, day); return [M, root.GFDay.batteryScenario(M, o.power, o.power * o.hours)]; };      // az ár és az import (data.json) ehhez nem kell
   /** A legutóbbi nap, amelyre a számítás lefut: minden óra közölt, előrejelzés és hiány nélkül. Ha nincs ilyen, null. */
-  L.latest = function (E, D, days, opts) {
-    for (const x of days.slice().reverse()) if (root.GFDay.batteryScenario(root.GFDay.build(E, D, x.day), opts.power, opts.power * opts.hours)) return x.day;
+  L.latest = function (E, days, opts) {
+    for (const x of days.slice().reverse()) if (scenario(E, x.day, opts)[1]) return x.day;
     return null;
   };
 
   // ================================================================ csúcscsökkentés
-  L.battery = function (host, E, D, demo) {
+  L.battery = function (host, E, demo) {
     const days = root.GFDay.days(E.hourly_ts), opts = { power: 500, hours: 2 }, tag = demo ? " · DEMO" : "";
-    let day = L.latest(E, D, days, opts) || days[days.length - 1].day;
+    let day = L.latest(E, days, opts) || days[days.length - 1].day;
     const name = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(loc(), { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" });
     function add(parent, tagName, content, cls) {
       const el = host.ownerDocument.createElement(tagName); if (content != null) el.textContent = content; if (cls) el.className = cls; parent.append(el); return el;
     }
     function draw(focus) {
-      const M = root.GFDay.build(E, D, day), c = root.GFDay.batteryScenario(M, opts.power, opts.power * opts.hours);
+      const [M, c] = scenario(E, day, opts);
       host.querySelectorAll(".chart").forEach((x) => x._gfc?.ro?.disconnect()); host.replaceChildren();
       const controls = add(host, "div", null, "storage-controls");
       const control = (label, values, key, value, pick) => {
@@ -39,7 +40,7 @@
       add(controls, "span", f0(opts.power * opts.hours) + " MWh · " + t("90% ciklushatásfok", "90% round-trip efficiency"));
       if (focus) host.querySelector('[data-storage="' + focus + '"]').focus({ preventScroll: true });
       if (!c) {
-        const best = L.latest(E, D, days, opts);
+        const best = L.latest(E, days, opts);
         add(host, "p", t("Erre a napra nem számolható: ehhez teljes nap kell, előrejelzett vagy hiányzó órák nélkül.", "This day cannot be calculated: a complete day is required, without forecast or missing hours."), "storage-none");
         const b = add(host, "button", best ? t("Legutóbbi teljes nap kiválasztása", "Select latest complete day") : t("Nincs teljes nap", "No complete day available")); b.type = "button"; b.disabled = !best;
         b.addEventListener("click", () => { day = best; draw("day"); }); return;
@@ -67,9 +68,9 @@
     const say = () => { host.innerHTML = '<p class="tc-none">' + t(GONE[0], GONE[1]) + "</p>"; }; say(); host.ownerDocument.addEventListener("gf-language", say); host.setAttribute("data-ready", "0");
   }
   L.mountBattery = function (host) {
-    return Promise.all([get("data.json"), get("engineer.json")]).then((a) => {
-      const E = a[1]; if (!E || !E.hourly_ts || !E.hourly_ts.length) return gone(host);
-      L.battery(host, E, a[0], isDemo() || !!(a[0] && a[0].demo || E.demo)); host.setAttribute("data-ready", "1");
+    return get("engineer.json").then((E) => {
+      if (!E || !E.hourly_ts || !E.hourly_ts.length) return gone(host);
+      L.battery(host, E, isDemo() || !!E.demo); host.setAttribute("data-ready", "1");
     });
   };
 

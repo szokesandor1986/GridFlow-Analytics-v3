@@ -43,7 +43,7 @@ def pumped(browser, base):
         want = p.evaluate("fetch('demo-storage.json').then(r => r.json()).then(S => GF.getJson('demo-countries.json').then(C => GF.getJson('demo-europe.json').then(E => { const m = GFEuropa.addStorage(GFEuropa.model(C, E, null), S); return Math.round(GFEuAn.pumped(m).rows.find(r => r.z === 'AT').net[19]); })))")
         ok("Ausztria" in text and "19–20" in text and "termelés" in text and int(re.sub(r"\D", "", tip.locator(".v").inner_text().split("MW")[0])) == abs(want), "%s: az óra értéke a számolt érték, %s MW: %s" % (tag, want, text.replace("\n", " ")))
         p.mouse.move(2, 2); a.locator('details[data-d="t-pumped"] summary').click(); a.locator(".ea-tab table").wait_for()
-        ok(not any("demo-history" in u or "demo-hist/" in u for u in asked), tag + ": a többi kérdés adata itt nem töltődik le")
+        ok(not any("demo-history" in u or "demo-hist/" in u or "demo-data" in u for u in asked), tag + ": a többi kérdés adata itt nem töltődik le")
         p.evaluate("GFI18n.set('en')"); p.wait_for_function("/pumped most|generated most|between/.test(document.querySelector('#tlPumped .ea-a').textContent)"); ok(not re.search(r"[őűŐŰ]", p.locator("#tlPumped").text_content()) and a.locator('details[data-d="t-pumped"][open] table').count() == 1, tag + ": angolul is teljes, a nyitott táblázat nyitva marad"); t.close(tag)
 
 
