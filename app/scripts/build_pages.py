@@ -238,7 +238,7 @@ ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", 
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="nowDetailHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
-    'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
+    'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="lngHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="txHost"': "gfoutage.js", 'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js", 'id="gfReserves"': "gfoutlook.js", 'id="rpHost"': "gframpa.js",
     'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="arMap"': "gfarak.js", 'id="akChart"': "gfarak.js", 'id="tlBattery"': "gftarolas.js", 'id="tlPumped"': "gfeuan.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
@@ -262,7 +262,7 @@ WITHOUT_EXTENDS = {'id="pvHost"': {"gftour.js"}, 'id="tlPumped"': {"gfeuan.js"}}
 OPTIONAL = {
     "gfpage.js": None,
     "gfplants3.js": {"GFTour", "GFPlant", "GFPlantScenes"},                 # csak az erőműnézet (pvHost) rajzolja, a közös adatbetöltés nem
-    "gfgas3.js": {"GFNow"},                                                  # közös segédfüggvény, ha már betöltődött
+    "gfgas3.js": {"GFNow", "GFGasPipes", "GFGasLink"},                       # közös segédfüggvény, ha már betöltődött; a hazai vezetékek és az időjárás-kapcsolat csak a magyar oldalon (WITH_HOST)
     "gftech.js": None,                                                       # csak megnevezi a térbeli rajzokat; a gferomuvek.js kérésre tölti be őket
     "gferomuvek.js": {"GFPlants3", "GFEngineering", "GFTour"},               # a négy nézet rajzai csak a kiválasztott erőműhöz töltődnek
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
@@ -275,6 +275,7 @@ WITH_HOST = {
     'id="pvHost"': ["gftour.js", "gfplant.js", "gfplant-scenes.js", "gfplant-i18n.js", "gfplant-en.js"],
     'id="anReader"': ["gfpub.js"],
     'id="outHost"': ["gfplants3.js", "gfmap.js"], 'id="txHost"': ["gfplants3.js"], 'id="gzOutHost"': ["gfplants3.js"], 'id="dayHost"': ["gfplants3.js", "gfsystem.js", "gfpulse.js"],      # a közös adatcsomag (GFPlants3.shared)
+    'id="gzHost"': ["gfgrid-gas.js", "gfgaslink.js"],
     "data-hero-slot": ["gfplants3.js"],                                      # a fejlécábra adatai
     'id="gfPriceCal"': ["gfnow.js"],                                         # az ártérkép tartaléka a Piac oldalon (GFNow.mountPrices)
 }
