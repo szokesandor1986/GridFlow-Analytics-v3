@@ -115,7 +115,7 @@ html{scroll-padding-top:calc(var(--bar-h,72px) + 8px)}
 .spa-sec{scroll-margin-top:calc(var(--bar-h,64px))}
 .spa :is(#cWin,#st_cWin,#gz_cWin,.ctl){top:var(--bar-h,64px)!important;background:var(--page)!important}
 /* az ugrás célja a tapadó szűrősáv alatt áll meg; a sáv magasságát (--ctl-h) a gfspa.js méri modulonként */
-.spa .mod :is(section.card,h3[id],.chart[id],figure[id]){scroll-margin-top:var(--ctl-h,0px)}
+.spa .mod [id]{scroll-margin-top:var(--ctl-h,0px)}
 .spa .plpanel{top:calc(var(--bar-h,64px) + 10px)!important}
 
 /* modulonkénti láblécek és oldalverziók elrejtése: a forrásokat és a módszert a Módszertan szekció, a verziót az oldal alja adja egyszer */

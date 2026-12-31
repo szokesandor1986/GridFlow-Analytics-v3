@@ -1117,7 +1117,7 @@ hosszkorlát így volt tartható. A tulajdonos döntése („Kinyitás és v2 ol
 - **Tapadó szűrősávok:** az ország- és időablak-választó átlátszó volt, és az ugrás célja alá került. Most tömör, és az ugrás a sáv alatt áll meg. A frekvenciaoldalról az országválasztó lekerült, mert
   a frekvencia az egész szinkronterületen közös.
 - **Oldalhossz:** a tartalmi oldalak hosszabbak a korábbi határnál (a leghosszabb 15 képernyő), a főoldal, az ország és a technológia nem. A módosítás a koncepció 2. fejezetében áll.
-- **Összevetés a v2-vel:** a tulajdonos 2026-12-31-én egyszeri, csak olvasásra szóló engedélyt adott. A v2-ben semmi nem változott, hivatkozás és függés nem keletkezett. Minden oldala és gyakorlatilag
-  minden ábrája megvan a v3-ban; ami hiányzott, az a fenti hét elrejtett és a kinyitott tartalom volt.
+- **Az összevetés alapja:** az élő europhase.eu, vagyis a v3 mostani oldala; a nyitva látszó címek listája onnan készült (a tulajdonos pontosítása, 2026-12-31). A v2-be egyszer, csak olvasásra
+  betekintettünk; semmi nem változott benne, hivatkozás és függés nem keletkezett, és a továbbiakban ismét úgy kezeljük, mintha nem létezne.
 - **Teszt:** `test_nyitva_browser.py` (a régi oldal nyitva látszó címei kattintás nélkül látszanak, fül nincs, új zárt lenyíló nincs), `test_funkciok_browser.py` (minden ábra és minden régi cím a
   helyére visz, és a célt semmi nem takarja); a fülekre épülő tesztek átírva, ellenőrzés nem maradt el.
