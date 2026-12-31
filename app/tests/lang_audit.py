@@ -6,6 +6,8 @@ All visible text/attributes are also retained for reviewing unaccented phrases.
 import argparse
 import json
 import os
+import time
+import traceback
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -182,10 +184,12 @@ def audit_page(browser, args, name):
 def audit(browser, args):
     parts = []
     for name in PAGES:
+        start = time.monotonic()
         try:
             parts.append(audit_page(browser, args, name))
         except Exception as e:
-            raise RuntimeError("%s (%s, %d px): %s" % (name, args.lang, args.width, e)) from e
+            line = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.name == "audit_page"][-1:]
+            raise RuntimeError("%s (%s, %d px, %s. sor, %.1f s): %s" % (name, args.lang, args.width, line, time.monotonic() - start, e)) from e
     SECTIONS = [s for part in parts for s in part["sections"]]
     records = [r for part in parts for r in part["records"]]
     expected_types = {

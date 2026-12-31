@@ -5,6 +5,7 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 import threading
+import traceback
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
@@ -1034,10 +1035,16 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(
             executable_path=os.getenv("GRIDFLOW_BROWSER_PATH") or None,
             channel=os.getenv("GRIDFLOW_CHROME") or None, headless=True)
-        for width in [int(w) for w in sys.argv[1:]] or (1440, 390, 320):          # pl.: python tests/browser_gridflow.py 390
-            check_blocked_language_storage(browser, f"http://127.0.0.1:{server.server_port}/", width)
-            check_language_scroll(browser, f"http://127.0.0.1:{server.server_port}/", width)
-            for theme in ("dark", "light"):
-                check(browser, f"http://127.0.0.1:{server.server_port}/", width, theme)
+        try:
+            for width in [int(w) for w in sys.argv[1:]] or (1440, 390, 320):          # pl.: python tests/browser_gridflow.py 390
+                check_blocked_language_storage(browser, f"http://127.0.0.1:{server.server_port}/", width)
+                check_language_scroll(browser, f"http://127.0.0.1:{server.server_port}/", width)
+                for theme in ("dark", "light"):
+                    check(browser, f"http://127.0.0.1:{server.server_port}/", width, theme)
+        except Exception as e:                                              # a bukás helye és oka a futás összegzésében is olvasható, a napló nélkül
+            if os.environ.get("GITHUB_ACTIONS"):
+                where = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == os.path.abspath(__file__) or f.filename == __file__]
+                print("::error::browser_gridflow: %s" % ("; ".join("%d. sor: %s" % (f.lineno, f.line) for f in where[-2:]) + " | " + str(e)[:900]).replace("%", "%25").replace("\n", "%0A"), flush=True)
+            raise
         browser.close()
         server.shutdown()
