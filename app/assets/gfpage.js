@@ -17,14 +17,14 @@
     tb.textContent = tb.title = TXT[n]; document.dispatchEvent(new Event("gf-theme"));
   });
 
-  // ---------------------------------------------------------------- menü, lapon belüli ugrósor
+  // ---------------------------------------------------------------- menü, az oldal tartalomjegyzéke
   var header = $("header.site");
   root.GF.wireMenu(header);
-  var nav = $("#pgNav"), links = nav ? Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]')) : [];
+  var row = $("#tpNav"), nav = $("#pgNav"), links = nav ? Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]')) : [];
   var marked = -1;
   function mark() {
     if (!links.length) return;
-    var cur = 0, best = -Infinity, limit = Math.max(160, nav.getBoundingClientRect().bottom + 24);
+    var cur = 0, best = -Infinity, limit = Math.max(160, barH() + 24);
     links.forEach(function (a, i) {
       var s = document.getElementById(a.getAttribute("href").slice(1));        // egyes célokat a kód tesz ki, ezért mindig a mostani lapon keressük
       if (!s || !s.getClientRects().length) return;                            // még üres cél nem lehet az aktív pont
@@ -47,11 +47,12 @@
     if (root.ResizeObserver) new ResizeObserver(later).observe(document.body);
   }
 
-  // a menü tényleges magassága (--nav-h); a rögzített szűrősávok (időablak, ország) és a horgonyok a menü és az ugrósor alatt állnak meg (--bar-h)
+  // a menü tényleges magassága (--nav-h); a rögzített szűrősávok (időablak, ország) és a horgonyok a két menüsor alatt állnak meg (--bar-h)
+  function headH() { return Math.ceil(header.getBoundingClientRect().height); }
+  function barH() { return headH() + (row && getComputedStyle(row).position === "sticky" ? Math.ceil(row.getBoundingClientRect().height) : 0); }
   function navH() {
-    var h = Math.ceil(header.getBoundingClientRect().height);
-    html.style.setProperty("--nav-h", h + "px");
-    html.style.setProperty("--bar-h", h + (nav ? Math.ceil(nav.getBoundingClientRect().height) : 0) + "px");
+    html.style.setProperty("--nav-h", headH() + "px");
+    html.style.setProperty("--bar-h", barH() + "px");
   }
   navH(); root.addEventListener("resize", navH); root.addEventListener("load", navH);
   if (root.ResizeObserver) new ResizeObserver(navH).observe(header);
@@ -123,7 +124,7 @@
     var el = document.getElementById(id);
     openFoldIn(el); root.GFSpa.ensure(id);
     el.scrollIntoView({ behavior: "instant", block: "start" });
-    mark(); hold(el);
+    mark(); hold(el); document.dispatchEvent(new Event("gf-jump"));
   }
   root.addEventListener("hashchange", jump); jump();
   P.go = function (href) { location.href = root.GF.carry(href, location.search); };
@@ -164,6 +165,8 @@
   var demo = new URLSearchParams(location.search).has("demo");
   run("elemzesek", function (box) { root.GFSpa.reader(box, $("#anReader")); });
   run("nowHost", function (box) { root.GFNow.mount(box); });
+  run("nowDetailHost", function (box) { root.GFNow.mount(box); });
+  run("gfCountries", root.GF.countryList);
   run("flexHost", function (box) { root.GFFlex.lazy(box); });
   run("regHost", function (box) { root.GFReg.lazy(box); });
   // A késleltetett (defer) szkriptek ez után futnak: meg kell várni őket, különben „nem érhető el” maradna.
@@ -205,7 +208,11 @@
       .catch(function () { box.innerHTML = '<p class="nodata" role="alert">A kiesések most nem érhetők el.</p>'; });
   }
   run("outHost", function (box) {
-    outages(box, function (S, map) { root.GFOutage.mount(box, { E: S.E, X: S.X, P: S.P, nowMs: S.nowMs, map: map, mapNote: $("#netNote"), onSelectPlant: P.openPlant }); });
+    outages(box, function (S) { root.GFOutage.mount(box, { part: "gen", E: S.E, X: S.X, P: S.P, nowMs: S.nowMs, onSelectPlant: P.openPlant }); });
+  });
+  // a határkeresztező vezetékek kiesései a hálózat oldalán; a térképen a kiesett erőművek is ott vannak
+  run("txHost", function (box) {
+    outages(box, function (S, map) { root.GFOutage.mount(box, { part: "tx", E: S.E, X: S.X, P: S.P, nowMs: S.nowMs, map: map, mapNote: $("#netNote"), onSelectPlant: P.openPlant }); });
   });
   run("gzOutHost", function (box) {
     outages(box, function (S) { root.GFOutage.mountGas(box, { E: S.E, X: S.X, nowMs: S.nowMs }); });

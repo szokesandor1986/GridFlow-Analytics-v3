@@ -1,29 +1,23 @@
 /* EuroPhase – a többoldalas váz elemei (E02): témasáv, oldalcím, lapon belüli ugrósor, oldalkártyák. A menü a gf.css-ben van. */
-/* Témasáv (E53): a téma neve, az oldalai, jobbra a terület. A kijelölt oldallal együtt ez a morzsaút is. Telefonon az oldalak sora külön, húzható sor. */
-.tp{display:flex;align-items:stretch;gap:0 6px;min-height:44px;margin:4px 0 0;border-bottom:1px solid var(--grid);font-size:14px;line-height:1.3}
-.tp-root{display:flex;align-items:center;flex:none;margin:0;color:var(--ink2);white-space:nowrap}
-.tp-root a{color:inherit;text-decoration:none}
-.tp-root a:hover{color:var(--ink);text-decoration:underline}
-.tp:has(.tp-nav) .tp-root::after{content:"›";content:"›" / "";margin:0 2px 0 8px;color:var(--ink2)}
-.tp-nav{display:flex;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
-.tp-nav::-webkit-scrollbar{display:none}
-.tp-nav a{flex:none;display:flex;align-items:center;padding:0 11px;color:var(--ink2);text-decoration:none;white-space:nowrap}
-.tp-nav a:hover{color:var(--ink)}
-.tp-nav a[aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--brass)}
-.tp-nav a:focus-visible{outline-offset:-3px}
-.tp-area{display:flex;align-items:center;gap:5px;flex:none;margin:0 0 0 auto;padding-left:12px;font-size:13px;color:var(--ink2);white-space:nowrap}
-.tp-area b{font-weight:600;color:var(--ink)}
-.tp-area.sw{align-self:center;gap:0;padding:2px;border:1px solid var(--grid);border-radius:999px}
-.tp-area.sw>*{display:flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;color:var(--ink2);text-decoration:none}
-.tp-area.sw>b{background:color-mix(in srgb,var(--ink) 13%,transparent);color:var(--ink)}
-.tp-area.sw>a:hover{color:var(--ink)}
-@media (max-width:1100px){
-  .tp{flex-wrap:wrap;align-items:center;margin-top:0}
-  .tp-root{min-height:40px}
-  .tp:has(.tp-nav) .tp-root::after{display:none}
-  .tp-nav{order:3;flex:1 0 100%;min-height:44px;margin:0 -14px;padding:0 3px;box-sizing:content-box;width:100%}
-  .tp-area.sw>*{min-height:34px}
-}
+/* A második, egyben utolsó állandó menüsor (E55): a területváltó és a mostani téma feladatai. Görgetéskor a fejléc alatt marad (--nav-h), telefonon
+   oldalra húzható. A téma neve csak a kompakt fejlécnél áll fölötte: ott a főmenü csukva van. */
+.tp-root{display:none;margin:8px 0 0;font-size:13px;line-height:1.3;color:var(--ink2)}
+html.gf-compact .tp-root{display:block}
+.tp{position:sticky;top:var(--nav-h,56px);z-index:30;display:flex;align-items:stretch;gap:0 4px;min-height:44px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--grid);background:var(--page);font-size:14px;line-height:1.3}
+.tp::-webkit-scrollbar{display:none}
+.tp a{flex:none;display:flex;align-items:center;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.tp a:hover{color:var(--ink)}
+.tp a:focus-visible{outline-offset:-3px}
+.tp .ta{padding:0 11px}
+.tp .ta[aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--brass)}
+.tp-area{flex:none;display:flex;align-self:center;margin-right:8px;padding:2px;border:1px solid var(--grid);border-radius:999px}
+.tp-area .ar{min-height:30px;padding:0 13px;border-radius:999px}
+.tp-area .on{background:color-mix(in srgb,var(--ink) 15%,transparent);color:var(--ink);font-weight:600}
+@media (max-width:820px){.tp{margin:0 -14px;padding:0 14px}.tp-area .ar{min-height:36px}}
+/* fekvő telefon: a két sor együtt ne vegye el a képernyő harmadát */
+@media (max-height:480px){.tp{position:static}}
+.pg-area{margin:8px 0 0;font-size:14px;color:var(--ink2)}
+.pg-area b{font-weight:600;color:var(--ink)}
 #demoBanner>.banner{margin-bottom:8px}
 .pg-head{padding:22px 0 0}
 .pg-head h1{margin:0;font-family:var(--serif-gf);font-weight:600;font-size:clamp(28px,4vw,46px);line-height:1.08;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
@@ -31,7 +25,8 @@
 .pg-nav+.spa-sec{padding-top:22px;border-top:0}.pg-nav+.spa-now{padding-top:0}
 
 /* ugrósor: görgetéskor a menü alatt marad, így hosszú oldalon is látszik, hol tartasz; telefonon egy sorban, oldalra húzható */
-.pg-nav{position:sticky;top:var(--nav-h,64px);z-index:30;display:flex;gap:6px;margin:0;padding:8px 0;overflow-x:auto;scrollbar-width:none;background:var(--page)}
+.pg-nav{display:flex;gap:6px;margin:0;padding:8px 0;overflow-x:auto;scrollbar-width:none}
+@media (min-width:1101px){.pg-top{display:flex;align-items:center;justify-content:space-between;gap:0 16px}.pg-top .pg-nav{min-width:0}}
 .pg-nav::-webkit-scrollbar{display:none}
 .pg-head+.pg-nav{margin-top:8px}
 .pg-nav a{flex:none;display:flex;align-items:center;min-height:36px;padding:0 14px;box-sizing:border-box;border:1px solid var(--grid);border-radius:999px;color:var(--ink2);background:var(--surface);font-size:14px;text-decoration:none}
@@ -152,3 +147,10 @@ main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost,#e
 /* A működő erőmű rajza telefonon oldalra görgethető; a legkisebb felirata is legalább 11 képpont */
 .pl-swipe{display:none;margin:10px 0 6px;font-size:14px;color:var(--ink2)}
 @media(max-width:820px){.pl-svg{min-width:1100px}.pl-swipe{display:block}}
+/* Erőművi kiesések (E55): asztalin a térkép mellett áll a kiesett teljesítmény, így az első képernyőn együtt látszanak */
+@media (min-width:1101px){
+  #outHost{display:grid;grid-template-columns:minmax(0,820px) minmax(0,1fr);gap:0 24px}
+  #outHost>*{grid-column:1/-1;min-width:0}
+  #outHost:has(>.ou-mapw:not([hidden]))>.ou-top{grid-column:2;grid-row:1;align-content:start;margin-top:14px}
+  #outHost:has(>.ou-mapw:not([hidden]))>.ou-mapw{grid-column:1;grid-row:1}
+}

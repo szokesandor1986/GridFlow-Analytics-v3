@@ -194,25 +194,19 @@ details.mod-fold>.mod{padding:0 16px 14px}
 
 /* Stage 02: navigation hierarchy; preserve map, chart and scene styles. */
 header.site.spa-head .gfbar{gap:10px 20px}
-/* 10/E.1: asztali szélességen (a mobil menü 1100 px-ig tart) a hét téma egy sorban fér el. */
-@media (min-width:1101px){
-  header.site.spa-head .gfbar{gap:10px 16px}
-  header.site.spa-head .gftools .themebtn{padding-inline:7px}
-  header.site.spa-head .bs{font-size:12px}
-  /* Szélesebb rendszerbetűnél a gf.js három fokozatban szűkít (data-nav-fit); a html[lang] az angol külön szabály fölé emeli a súlyt. */
-  html[lang] header.site.spa-head:is([data-nav-fit="1"],[data-nav-fit="2"],[data-nav-fit="3"]) nav.mainnav a.mt{padding:8px 5px}
-  html[lang] header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) nav.mainnav a.mt::after{display:none}
-  html[lang] header.site.spa-head[data-nav-fit="1"] .gfbar{gap:10px 6px}
-  html[lang] header.site.spa-head[data-nav-fit="3"] nav.mainnav a.mt{padding:8px 3px;font-size:13px}
-  html[lang] header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) .gfbar{gap:10px 4px}
-  /* 2. fokozattól (pl. angol felirat, széles betű, 1101–1220 px): a téma és a mozgás gomb ikon. A szöveg a DOM-ban marad
-     (akadálymentes név), a title mutatja egérrel; a content második sora az ikont kihagyja a felolvasott névből. */
-  header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) :is(#themeBtn,#motionBtn){font-size:0;min-width:32px}
-  header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) :is(#themeBtn,#motionBtn)::before{font-size:13px;line-height:normal}
-  header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) #themeBtn::before{content:"◐";content:"◐" / ""}
-  header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) #motionBtn::before{content:"⏸";content:"⏸" / ""}
-  header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) #motionBtn[aria-pressed="true"]::before{content:"▶";content:"▶" / ""}
-}
+/* A teljes menüsor (gf.css); ahol szoros, a téma és a mozgás gomb ikon (gf.js, data-nav-fit). A szöveg a DOM-ban marad (akadálymentes név), a title
+   mutatja egérrel; a content második sora az ikont kihagyja a felolvasott névből. */
+html:not(.gf-compact) header.site.spa-head .gfbar{gap:10px 14px}
+html:not(.gf-compact) header.site.spa-head .gftools{white-space:nowrap}
+html:not(.gf-compact) header.site.spa-head .gftools .themebtn{padding-inline:7px}
+header.site.spa-head .bs{font-size:12px}
+header.site.spa-head[data-nav-fit] .gfbar{gap:10px 8px}
+header.site.spa-head[data-nav-fit="2"] .bs{display:none}
+header.site.spa-head[data-nav-fit] :is(#themeBtn,#motionBtn){font-size:0;min-width:32px}
+header.site.spa-head[data-nav-fit] :is(#themeBtn,#motionBtn)::before{font-size:13px;line-height:normal}
+header.site.spa-head[data-nav-fit] #themeBtn::before{content:"◐";content:"◐" / ""}
+header.site.spa-head[data-nav-fit] #motionBtn::before{content:"⏸";content:"⏸" / ""}
+header.site.spa-head[data-nav-fit] #motionBtn[aria-pressed="true"]::before{content:"▶";content:"▶" / ""}
 header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .spa .sec-head h2{line-height:1.16;letter-spacing:-.02em}
 .spa .sec-head .sec-sub{line-height:1.6}
@@ -374,7 +368,6 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 @media(max-width:340px){.spa-now .dash-top .dash-kpis{grid-template-columns:minmax(0,1fr)}}
 
 .spa-now .now-when small{display:block;margin-top:3px}.spa-now .now-when .lag{color:var(--borange);font-weight:600}
-@media(min-width:1101px){header.site.spa-head .gftools{white-space:nowrap}}
 /* 10/J.3: a három időadat kompakt, egymás alatti sorokban az Áttekintés fejlécében */
 .dt-time .tm-h{font-weight:700}.dt-time .tm-src{display:inline;margin-left:6px}
 .dt-time .time-meta.tm-compact{display:flex;flex-direction:column;gap:1px;margin-top:4px}
@@ -397,7 +390,7 @@ html[data-theme] .watch-strip[data-state=alert]{border-left:4px solid var(--bora
 html[data-theme] .watch-strip[data-state=nodata]{border-left:4px dotted var(--muted)}
 .watch-strip .w-mark{width:9px;height:9px;border-radius:50%;background:var(--bgreen);margin-right:9px}
 .watch-strip .w-mark.w-a{background:none;border:2px solid var(--borange);border-radius:2px;transform:rotate(45deg) scale(.9)}
-@media(min-width:1101px){html[data-theme] .watch-strip{float:right;height:36px;max-width:62%;margin:8px 0 0}}
+@media(min-width:1101px){html[data-theme] .watch-strip{flex:none;height:36px;max-width:50%;margin:8px 0 0}}
 /* A fejléc már betöltés közben lefoglalja a helyét (data-wait, amíg az adat meg nem jön), így alatta semmi nem ugrik el.
    A magasságok a kitöltött állapot mért értékei (E00: 601–1440 px, magyarul és angolul); a telefonos értékek a 600 px-es szabályban. */
 .dash-top[data-wait] #nowNums{align-content:start}
@@ -435,11 +428,6 @@ html[data-theme] .watch-strip[data-state=nodata]{border-left:4px dotted var(--mu
 .now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
 .now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}
 
-@media (min-width:1101px){
-  header.site.spa-head[data-nav-fit="4"] .gfbar{flex-wrap:wrap;justify-content:space-between}
-  header.site.spa-head[data-nav-fit="4"] nav.mainnav{flex:1 0 100%;order:5}
-  header.site.spa-head[data-nav-fit="4"] nav.mainnav>ul{justify-content:space-between}
-}
 
 .ramp-components{margin:12px 0 24px;min-width:0}
 .ramp-components dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:8px 0}

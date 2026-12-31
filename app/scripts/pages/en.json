@@ -117,5 +117,12 @@
  "Az áramlások betöltése…": "Loading the flows…",
  "A nettó terhelés betöltése…": "Loading net load…",
  "Előretekintés és tartalékok": "Outlook and reserves",
- "Hő és villamos energia együtt": "Combined heat and power"
+ "Hő és villamos energia együtt": "Combined heat and power",
+ "A határkeresztező kiesések betöltése…": "Loading cross-border outages…",
+ "A magyar villamosenergia-rendszer részletes állapota": "Detailed state of the Hungarian electricity system",
+ "A részletes rendszerállapot betöltése…": "Loading the detailed system state…",
+ "A téma feladatai": "Tasks in this topic",
+ "Erőművi kiesések": "Power plant outages",
+ "Minden ország": "All countries",
+ "Térkép és korlátozások": "Map and constraints"
 }

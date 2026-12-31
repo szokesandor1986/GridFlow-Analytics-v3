@@ -645,6 +645,17 @@
       $("euAn").innerHTML = card(t("Elemzés", "Analysis"), t("Mennyibe kerül a villamos energia Európában?", "What does electricity cost in Europe?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i style="width:' + Math.max(0, 100 * x.v / top).toFixed(1) + '%"></i><b>' + N(x.v) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("nincs adat", "no data") + "</span></div>",
         t("A másnapi ár átlaga az elmúlt 24 órában, €/MWh.", "Average day-ahead price over the past 24 hours, €/MWh."));
     }
+    // A harmadik kérdés előnézete (E55): soronként egy ország, keletről nyugatra; ugyanaz a számítás, mint az elemzésben (gfeuan.js)
+    let askNear = false, wave = null;
+    function ask() {
+      const h = $("euWave"); if (!h || !askNear || !st.ready) return;
+      const draw = (A) => {
+        const Q = A && A.wave(st.m), a = Q && A.answer("wave", Q, en()), R = a ? Q.rows : [], n = Math.min(8, R.length), L = Array.from({ length: n }, (_, i) => R[Math.round(i * (R.length - 1) / Math.max(1, n - 1))]);
+        h.innerHTML = n ? L.map((r) => "<i>" + esc(nm(r.z)) + '</i><svg viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true">' + r.avg.map((v, x) => (num(v) ? '<rect x="' + (x + 0.04) + '" width=".92" height="10" opacity="' + (0.08 + 0.92 * Math.min(1, Math.max(0, v) / r.top)).toFixed(2) + '"/>' : "")).join("") + "</svg>").join("") + "<i></i><small><span>0</span><span>6</span><span>12</span><span>18</span><span>24 " + t("óra", "h") + "</span></small>" : '<span class="nodata">' + t("nincs adat", "no data") + "</span>";
+        $("euWaveNote").textContent = a ? a.a + t(" Mért termelés, ", " Measured generation, ") + a.meta[0][1].replace(/\.$/, "") + "." : t("Az európai naptermelés keletről nyugatra, óránként.", "Solar generation across Europe from east to west, hour by hour."); h.setAttribute("data-ready", n ? "1" : "0");
+      };
+      wave = wave || (root.GFEuAn ? Promise.resolve() : script("gfeuan.js")); wave.then(() => draw(root.GFEuAn), () => draw(null));
+    }
     // Európa egy nap mozgásban (gfeuday.js): a jelenet és a tárolók adata csak akkor töltődik, ha a sáv közel van a képernyőhöz
     let sceneNear = false, scene = null;
     function day24() {
@@ -669,20 +680,21 @@
     words(); frame(); options(); fill(); under(); ctl(); cards();
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
-      st.m = model(a[0], a[1], a[2]); st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); day24(); maps();
+      st.m = model(a[0], a[1], a[2]); st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); ask(); day24(); maps();
       if (st.layer === "plants") plantsDraw();
       box.setAttribute("data-ready", "1");
     });
     get("frequency.json").then((F) => { st.F = F && F.minute && F.minute.mean ? F : null; if (st.m) numbers(); });
-    doc.addEventListener("gf-language", () => { words(); options(); hour(); odd(); cards(); if (st.pin && !st.sel) unpin(); });
+    doc.addEventListener("gf-language", () => { words(); options(); hour(); odd(); cards(); ask(); if (st.pin && !st.sel) unpin(); });
     doc.addEventListener("gf-theme", () => { fill(); labels(); under(); });
     let size = ""; const resize = () => { const now = box.clientWidth + "x" + box.clientHeight; if (now === size) return; size = now; frame(); redraw(); if (!st.sel) unpin(); };
     if (root.ResizeObserver) new ResizeObserver(resize).observe(box); else root.addEventListener("resize", resize);
     if (root.IntersectionObserver) {
       new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; box.classList.toggle("on", on); if (!on) stop(); }, { threshold: 0.05 }).observe(box);
+      const ia = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ia.disconnect(); askNear = true; ask(); } }, { rootMargin: "300px" }); ia.observe($("euWave"));
       const ip = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ip.disconnect(); sceneNear = true; day24(); } }, { rootMargin: "500px" }); ip.observe($("euScene"));
       const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); iq.observe($("szel-nap"));
-    } else { box.classList.add("on"); sceneNear = duoNear = true; day24(); maps(); }
+    } else { box.classList.add("on"); askNear = sceneNear = duoNear = true; ask(); day24(); maps(); }
   }
   Object.assign(api, { mount, plants, FUEL, view });
   return api;

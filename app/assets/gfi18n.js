@@ -3090,6 +3090,13 @@
     "nem az OVF eredeti adatai": "not OVF's original data",
     // E29: a lapok álló feliratai (scripts/pages/en.json); egyezésüket a tests/test_angol_cimek.js nézi
     "A határáramlások betöltése…": "Loading cross-border flows…",
+    "A határkeresztező kiesések betöltése…": "Loading cross-border outages…",
+    "A magyar villamosenergia-rendszer részletes állapota": "Detailed state of the Hungarian electricity system",
+    "A részletes rendszerállapot betöltése…": "Loading the detailed system state…",
+    "A téma feladatai": "Tasks in this topic",
+    "Erőművi kiesések": "Power plant outages",
+    "Minden ország": "All countries",
+    "Térkép és korlátozások": "Map and constraints",
     "A blokkszintű termelés betöltése…": "Loading generation by unit…",
     "A frekvencia betöltése…": "Loading the frequency…",
     "A nem szinkron részarány betöltése…": "Loading the non-synchronous share…",

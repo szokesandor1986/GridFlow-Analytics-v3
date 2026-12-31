@@ -51,9 +51,15 @@ PAGES = [
          title=("Magyarország – a villamosenergia-rendszer most | EuroPhase", "Hungary – the electricity system now | EuroPhase"),
          desc=("A magyar villamosenergia-rendszer most: termelés, fogyasztás, határáramlás és ár térképen, görbéken és óráról órára.",
                "The Hungarian electricity system now: generation, demand, cross-border flows and price on a map, in curves and hour by hour."),
-         image="magyarorszag", own_h1=True, strip=True,
-         nav=[("most", "Most", "Now"), ("nowMapBox", "Térkép", "Map"), ("nowMotion", "Egy nap mozgásban", "One day in motion"), ("nowSystemTitle", "Összetevők", "Components"),
-              ("napi", "Napi görbék", "Daily curves"), ("reszletes", "Típusonként", "By type"), ("magyar-oldalak", "Minden magyar oldal", "All Hungarian pages")]),
+         image="magyarorszag", own_h1=True,
+         go=[("magyar-rendszerallapot.html", "Részletes rendszerállapot →", "Detailed system state →"), ("#nowMapBox", "Térkép ↓", "Map ↓"),
+             ("#nowMotion", "Egy nap mozgásban ↓", "One day in motion ↓"), ("#napi", "A nap görbéken ↓", "The day in curves ↓")]),
+    dict(file="magyar-rendszerallapot.html", h1=("Részletes rendszerállapot", "Detailed system state"),
+         title=("Részletes magyar rendszerállapot | EuroPhase", "Detailed state of the Hungarian system | EuroPhase"),
+         desc=("A magyar villamosenergia-rendszer részletesen: mérleg, termelés és kihasználtság technológiánként, a nap menete, a napenergia értéke, összefüggések és CO₂-intenzitás.",
+               "The Hungarian electricity system in detail: balance, generation and utilisation by technology, the course of the day, the value of solar, relationships and CO₂ intensity."),
+         image="magyar-rendszerallapot",
+         nav=[("reszletes", "Mérleg", "Balance"), ("nowSystemTitle", "Összetevők", "Components"), ("nowDailyTitle", "A nap menete", "The course of the day"), ("tipusonkent", "Termelés típusonként", "Generation by type")]),
     dict(file="magyar-eromuvek.html", h1=("Mi termel itthon most?", "What is generating in Hungary now?"),
          title=("Magyar erőművek – mi termel most, egységenként | EuroPhase", "Hungarian power plants – what is generating now, unit by unit | EuroPhase"),
          desc=("Magyarország minden erőműve térképen és listában: a mostani termelés egységenként és típusonként, beépített teljesítmény, működési és villamos rajz.",
@@ -65,11 +71,16 @@ PAGES = [
          desc=("A magyar villamosenergia-ár és a szomszédos árak térképen és idősoron, az olcsó és drága órák, árnaptár, előretekintés és a lekötött tartalékok.",
                "The Hungarian electricity price and the prices next door on a map and over time, cheap and expensive hours, a price calendar, outlook and contracted reserves."),
          image="magyar-piac", nav=[("magyar-piac", "Ár és szomszédok", "Price and neighbours"), ("cHuPrice", "Zónaárak", "Zone prices"), ("olcso-orak", "Olcsó órák", "Cheap hours"), ("elore", "Előretekintés", "Outlook")]),
-    dict(file="magyar-halozat.html", h1=("Merre folyik, és mi korlátozza?", "Where does it flow, and what limits it?"),
-         title=("Magyar hálózat és határok – áramlás, kiesések | EuroPhase", "Hungarian grid and borders – flows and outages | EuroPhase"),
-         desc=("Határáramlások óráról órára, fizikai és menetrendezett csere, a piacot korlátozó hálózati elemek térképen, és a közölt erőművi és hálózati kiesések.",
-               "Cross-border flows hour by hour, physical and scheduled exchange, the grid elements that limit the market on a map, and reported plant and grid outages."),
-         image="magyar-halozat", nav=[("hatarok", "Határáramlások", "Border flows"), ("fizikai", "Fizikai és menetrendezett", "Physical and scheduled"), ("halozat", "Korlátozó elemek", "Limiting elements"), ("kiesesek", "Közölt kiesések", "Reported outages")]),
+    dict(file="magyar-kiesesek.html", h1=("Melyik erőmű esett ki, és mikor tér vissza?", "Which plant is out, and when is it back?"),
+         title=("Erőművi kiesések Magyarországon | EuroPhase", "Power plant outages in Hungary | EuroPhase"),
+         desc=("A magyar erőművek közölt kiesései: mennyi teljesítmény hiányzik most, tervezett-e, mi az oka, és mikor tér vissza. Az ENTSO-E és a HUPX közlései alapján.",
+               "Reported outages of Hungarian power plants: how much capacity is missing now, whether it was planned, why, and when it returns. Based on ENTSO-E and HUPX notices."),
+         image="magyar-kiesesek"),
+    dict(file="magyar-halozat.html", h1=("Magyar hálózati térkép", "Hungarian grid map"),
+         title=("Magyar hálózati térkép, határáramlás, korlátozások | EuroPhase", "Hungarian grid map, border flows and constraints | EuroPhase"),
+         desc=("Határáramlások óráról órára, fizikai és menetrendezett csere, a piacot korlátozó hálózati elemek térképen, és a határkeresztező vezetékek közölt kiesései.",
+               "Cross-border flows hour by hour, physical and scheduled exchange, the grid elements that limit the market on a map, and reported outages of cross-border lines."),
+         image="magyar-halozat", nav=[("halozat", "Térkép és korlátozások", "Map and constraints"), ("hatar-kiesesek", "Határvezetékek kiesései", "Interconnector outages"), ("hatarok", "Határáramlások", "Border flows"), ("fizikai", "Fizikai és menetrendezett", "Physical and scheduled")]),
     dict(file="magyar-idojaras.html", h1=("Mit okoz az időjárás a termelésben?", "What does the weather do to generation?"),
          title=("Időjárás – hatása a termelésre és a fogyasztásra | EuroPhase", "Weather – its effect on generation and demand | EuroPhase"),
          desc=("Időjárás-térkép Magyarországról, a napsugárzás, a szél és a hőmérséklet a mért termelés és fogyasztás mellett, települések összevetése.",
@@ -139,19 +150,17 @@ PAGES = [
          title=("Piac és hálózat – árak és határáramlás | EuroPhase", "Market and grid – prices and cross-border flows | EuroPhase"),
          desc=("Másnapi villamosenergia-árak és fizikai határáramlás Európában: lejátszható ártérkép, áramlási térkép, a zónák összevetése és több éves trendek.",
                "Day-ahead electricity prices and physical cross-border flows in Europe: an animated price map, a flow map, zone comparisons and multi-year trends."),
-         image="piac", nav=[("piac", "Árak", "Prices"), ("europa", "Áramlások és zónák", "Flows and zones")]),
+         image="piac"),
     dict(file="gaz.html", h1=("Mennyi gáz van Európa tárolóiban?", "How much gas does Europe have in storage?"),
          title=("Földgáz Európában – tárolók, LNG, erőművek | EuroPhase", "Natural gas in Europe – storage, LNG, power plants | EuroPhase"),
          desc=("Európa gáztárolói napról napra, lejátszható térképen 2021 óta: töltöttség országonként, a telek összevetése, a hajón érkező LNG és a gázerőművek részaránya.",
                "Europe's gas storage day by day on an animated map since 2021: fullness by country, winters compared, LNG arriving by ship and the share of gas-fired power."),
-         image="foldgaz", own_h1=True, css=["gfeuropa.css", "gfeugaz.css"],
-         nav=[("gaz-terkep", "Tárolók", "Storage"), ("gaz-telek", "Telek", "Winters"), ("gaz-lng", "LNG", "LNG"), ("gaz-aram", "Erőművek", "Power plants")]),
+         image="foldgaz", own_h1=True, css=["gfeuropa.css", "gfeugaz.css"]),
     dict(file="elemzesek.html", h1=("Hogyan változott a villamos energia ára Európában?", "How has the price of electricity changed in Europe?"),
          title=("Elemzések – villamosenergia-árak Európában 2019 óta | EuroPhase", "Analyses – electricity prices in Europe since 2019 | EuroPhase"),
          desc=("Európa villamosenergia-árai hónapról hónapra mozgó térképen 2019 óta, a negatív árú órák, egy akkumulátor napi bevétele, importfüggőség és CO₂-intenzitás.",
                "Europe's electricity prices month by month on an animated map since 2019, negative-price hours, a battery's daily earnings, import dependence and CO₂ intensity."),
-         image="elemzesek", own_h1=True, css=["gfeuropa.css", "gfeugaz.css", "gfeuan.css", "gfarak.css"],
-         nav=[("ar-film", "Árak 2019 óta", "Prices since 2019"), ("akku", "Akkumulátor", "Battery"), ("europai-kerdesek", "Kérdések Európáról", "Questions about Europe")]),
+         image="elemzesek", own_h1=True, css=["gfeuropa.css", "gfeugaz.css", "gfeuan.css", "gfarak.css"]),
     dict(file="tudasbazis.html", h1=("Hogyan működik?", "How does it work?"),
          title=("Tudásbázis – hogyan működik a villamosenergia-rendszer | EuroPhase", "Knowledge base – how the electricity system works | EuroPhase"),
          desc=("Lépésenkénti magyarázatok a villamosenergia-rendszerről: egyensúly és frekvencia, erőművi technológiák, forgó tömeg.",
@@ -159,10 +168,15 @@ PAGES = [
          image="tudasbazis", nav=[("x_balance", "Egyensúly és frekvencia", "Balance and frequency"), ("x_nuclear", "Atomerőmű", "Nuclear plant"), ("x_gas", "Gázturbina", "Gas turbine"),
               ("x_hydro", "Vízerőmű", "Hydro plant"), ("x_wind", "Szélerőmű", "Wind turbine"), ("x_solar", "Napelem", "Solar panel"), ("technologiak", "Technológiák", "Technologies")]),
     dict(file="adatok.html", h1=("Honnan van, és mennyire pontos?", "Where does it come from, and how accurate is it?"),
-         title=("Adatok – adattár, források, módszertan | EuroPhase", "Data – archive, sources, methodology | EuroPhase"),
-         desc=("Historikus adatok böngészése és letöltése, az adatforrások listája, a számítások leírása és az adatok korlátai.",
-               "Browse and download historical data, the list of data sources, how the figures are calculated, and the limits of the data."),
-         image="adatok", nav=[("lefedettseg", "Lefedettség", "Coverage"), ("adattar", "Adattár", "Data archive"), ("modszertan", "Módszertan", "Methodology")]),
+         title=("Adatok – lefedettség, források, módszertan | EuroPhase", "Data – coverage, sources, methodology | EuroPhase"),
+         desc=("Melyik országról milyen adat van meg, és milyen friss; az adatforrások listája, a számítások leírása és az adatok korlátai.",
+               "What data is available for each country and how fresh it is; the list of data sources, how the figures are calculated, and the limits of the data."),
+         image="adatok"),
+    dict(file="adattar.html", h1=("Historikus adattár", "Historical data archive"),
+         title=("Adattár – historikus adatok böngészése és letöltése | EuroPhase", "Data archive – browse and download historical data | EuroPhase"),
+         desc=("Európai villamosenergia-adatok évekre visszamenőleg: időszak, felbontás, összehasonlítás és letöltés egy helyen.",
+               "European electricity data going back years: period, resolution, comparison and download in one place."),
+         image="adattar"),
 ]
 
 for _p in PAGES:
@@ -182,8 +196,8 @@ ALIAS = {
 }
 # Azonosítók, amelyeket csak a futó kód tesz ki, de hivatkozás mutathat rájuk: azonosító -> az a doboz vagy modul, amelyet meg kell nyitni, hogy elkészüljön
 RUNTIME = {
-    "magyarorszag.html": dict({i: "nowHost" for i in ("dtPano", "nowMapBox", "nowSystemTitle", "nowDailyTitle", "nowWatch", "nowPulse", "nowNums", "nowDetail", "nowMix", "nowDaySelect",
-                                                      "nowSolarValue", "nowRampComponents", "nowRelations", "nowBattery", "nowCorrelation", "rzHost", "nowMotion")}),
+    "magyarorszag.html": dict({i: "nowHost" for i in ("dtPano", "nowMapBox", "nowWatch", "nowPulse", "nowNums", "rzHost", "nowMotion")}),
+    "magyar-rendszerallapot.html": dict({i: "nowDetailHost" for i in ("nowSystemTitle", "nowDailyTitle", "nowDetail", "nowMix", "nowDaySelect", "nowSolarValue", "nowRampComponents", "nowRelations", "nowBattery", "nowCorrelation")}),
     "magyar-idojaras.html": dict(wxPick="wxHost", **{"gh-idojaras": "idojaras"}),
     "magyar-aszaly.html": dict(hChart="aszaly"),
     "magyar-eromuvek.html": {"gh-eromuvek": "eromuvek"},
@@ -208,9 +222,9 @@ gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
-    'id="nowHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
+    'id="nowHost"': "gfnow.js", 'id="nowDetailHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
-    'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
+    'id="txHost"': "gfoutage.js", 'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
     'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="arMap"': "gfarak.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
@@ -244,7 +258,7 @@ OPTIONAL = {
 WITH_HOST = {
     'id="pvHost"': ["gftour.js", "gfplant.js", "gfplant-scenes.js", "gfplant-i18n.js", "gfplant-en.js"],
     'id="anReader"': ["gfpub.js"],
-    'id="outHost"': ["gfplants3.js"], 'id="gzOutHost"': ["gfplants3.js"], 'id="dayHost"': ["gfplants3.js", "gfsystem.js", "gfpulse.js"],      # a közös adatcsomag (GFPlants3.shared)
+    'id="outHost"': ["gfplants3.js", "gfmap.js"], 'id="txHost"': ["gfplants3.js"], 'id="gzOutHost"': ["gfplants3.js"], 'id="dayHost"': ["gfplants3.js", "gfsystem.js", "gfpulse.js"],      # a közös adatcsomag (GFPlants3.shared)
     "data-hero-slot": ["gfplants3.js"],                                      # a fejlécábra adatai
     'id="gfPriceCal"': ["gfnow.js"],                                         # az ártérkép tartaléka a Piac oldalon (GFNow.mountPrices)
 }
@@ -451,6 +465,8 @@ def gf_block(parts):
     return ("  // [oldalak] – ezt a blokkot a scripts/build_pages.py írja, kézzel ne szerkeszd\n"
             f"  var MENU = {dump(fomenu.template())};\n"
             f"  var WHERE = {dump({p['file']: fomenu.where(p['file']) for p in PAGES})};\n"
+            f"  var ROWS = {dump(fomenu.rows())};\n"
+            f"  var SPOTS = {dump(fomenu.spots())};\n"
             f"  var COUNTRIES = {dump(countries())};\n"
             f"  var ROUTES = {dump(routes(parts))};\n"
             f"  var DEEP = {dump(deep(parts))};\n"
@@ -460,14 +476,15 @@ def gf_block(parts):
 
 # ------------------------------------------------------------------------------------------------ oldal
 def page_head(p):
-    top = fomenu.strip(p["file"])              # témasáv: hol vagyok, mi van még ebben a témában, mire érvényes
+    top = fomenu.strip(p["file"])              # a második menüsor: területváltó és a téma feladatai
     nav = "".join(f'<a href="#{i}" data-en="{esc(en)}">{esc(hu)}</a>' for i, hu, en in p.get("nav", ()))
-    nav = f'  <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon">{nav}</nav>\n' if nav else ""      # görgetéskor a menü alatt marad
+    nav = f'  <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon">{nav}</nav>\n' if nav else ""      # tartalomjegyzék az oldal elején
     if p.get("own_h1"):                        # az oldal főcímét az első szakasza adja
-        # a rendkívüli jelzés egysoros sávja az ugrósor előtt van (széles képernyőn mellette); a szövegét a gfnow.js írja bele
-        strip = '  <a class="watch-strip" id="nowStrip" href="#most" data-state="pending">…</a>\n' if p.get("strip") else ""
+        # a magyar oldal teteje: közvetlen ugrások a rendszer mérlegétől, mellettük a rendkívüli jelzés egysoros sávja (szövegét a gfnow.js írja bele)
+        go = "".join(f'<a href="{href}" data-en="{esc(en)}">{esc(hu)}</a>' for href, hu, en in p.get("go", ()))
+        strip = f'  <div class="pg-top"><nav class="pg-nav" aria-label="Ezen az oldalon">{go}</nav><a class="watch-strip" id="nowStrip" href="#most" data-state="pending">…</a></div>\n' if go else ""
         return top + strip + nav
-    return top + f'  <header class="pg-head">\n    {both("h1", p["h1"])}\n  </header>\n{nav}'
+    return top + f'  <header class="pg-head">\n    {both("h1", p["h1"])}{fomenu.area(p["file"])}\n  </header>\n{nav}'
 
 
 def foot_links():

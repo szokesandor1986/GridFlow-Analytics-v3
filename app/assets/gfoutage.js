@@ -333,10 +333,10 @@
     return s;
   }
 
-  function txList(tx, now) {
+  function txList(tx, now, bare) {
     var act = tx.filter(function (e) { return e.state !== "ended"; }).sort(function (a, b) { return a.startMs - b.startMs; });
     if (!act.length) return "";
-    var h = '<h4 class="ou-h4">Határkeresztező vezetékek: bejelentett korlátozások</h4><ul class="ou-tx">';
+    var h = (bare ? "" : '<h4 class="ou-h4">Határkeresztező vezetékek: bejelentett korlátozások</h4>') + '<ul class="ou-tx">';
     act.forEach(function (e) {
       h += '<li class="' + cls(e.planned) + '"><b>' + esc(e.from + " → " + e.to) + '</b> <span class="ou-kd">' + esc(kindWord(e.planned)) + "</span> " +
         (e.state === "active" ? '<span class="ou-now-t">most érvényes</span> ' : "<span>közelgő</span> ") + esc(O.range(e.startMs, e.endMs, true)) +
@@ -398,15 +398,22 @@
     paint();
   };
 
-  // host: a kirajzolás helye. S: {E, X, nowMs, onSelectPlant(id), plants?}
+  // host: a kirajzolás helye. S: {E, X, nowMs, onSelectPlant(id), plants?, part?}; part: "gen" csak az erőművi, "tx" csak a határkeresztező
+  // vezetékek kiesései (a két oldal, E55); a közös hálózati térképen (S.map) mindkettő látszik.
   O.mount = function (host, S) {
     var now = S.nowMs != null ? S.nowMs : Date.now(), C = O.collect(S.E, S.X, now), h = "";
     var plantsDoc = (S.P && S.P.plants) || [], mName = root.GFPlants && root.GFPlants.matchName, bp = plantsDoc.length && mName ? O.byPlant(C.gen, plantsDoc, mName) : {}, mk = {};
     Object.keys(bp).forEach(function (id) { var m = O.markerFor(bp[id], now); if (m) mk[id] = m; });
-    var tg = O.txGroups(C.tx), hasMap = !!(Object.keys(mk).length || Object.keys(tg).length);
+    var tg = S.part === "gen" ? {} : O.txGroups(C.tx), hasMap = !!(Object.keys(mk).length || Object.keys(tg).length);
     var all = O.sort(O.dedupe(C.gen)), act = all.filter(function (e) { return e.state === "active"; }), sm = O.summary(C.gen);
     var upc = all.filter(function (e) { return e.state === "upcoming"; });
     if (!C.hasE && !C.hasX) { host.innerHTML = '<p class="hint">A kiesési adatok most nem érhetők el (engineer.json, hupx.json). A hiányzó adat nem azt jelenti, hogy nincs kiesés.</p>'; return; }
+    if (S.part === "tx") {
+      host.innerHTML = (txList(C.tx, now, true) || '<p class="hint">Az ENTSO-E most nem közöl érvényes vagy közelgő korlátozást a magyar határokon. Ez nem bizonyítja, hogy nincs.</p>') +
+        '<p class="ou-note">Az ENTSO-E a határra közli a korlátozást, nem egy-egy vezetékre. A kapacitás közölt érték, nem mérés. Forrás: ENTSO-E átláthatósági platform (10.1.A/B).</p>';
+      if (S.map && hasMap) { try { O.mountMap(host, S, { plants: plantsDoc, mk: mk, tg: tg, bp: bp, now: now }); } catch (err) { if (root.console) console.error("[gf] kiesési térkép:", err); } }
+      return C;
+    }
     var srcs = Object.keys(sm);
     var hl = O.headline(sm);
     h += '<div class="ou-top">' + (srcs.length ? sumTile(hl) : '<div class="ou-sum"><span class="ou-big">0<small> MW</small></span><span class="ou-sub">Egyik forrás sem közöl most érvényes kiesést' + (C.hasX ? "" : " (a HUPX-fájl nem érhető el)") + ".</span></div>") + "</div>";
@@ -419,9 +426,9 @@
     var tl = act.concat(upc);
     if (tl.length) h += '<h4 class="ou-h4">Mikor áll vissza? Idővonal két nappal ezelőttől három hétig</h4><div class="ou-tlw">' + timeline(tl, now) + "</div>" +
       '<ul class="ou-key" aria-label="Jelmagyarázat"><li><i class="ou-kb ou-u"></i>nem tervezett</li><li><i class="ou-kb ou-p"></i>tervezett</li><li><i class="ou-kb ou-n"></i>a tervezettség nincs megadva</li></ul>';
-    h += txList(C.tx, now);
+    if (S.part !== "gen") h += txList(C.tx, now);
     h += '<p class="ou-note">A kiesés bejelentés, nem mérés: azt mutatja, mennyit közölt az üzemeltető vagy a piaci szereplő elérhetetlennek. A két forrás részben ugyanazt a kiesést közli, ezért az összegeket külön adjuk, nem adjuk össze. ' +
-      "Ha egy forrás nem közöl kiesést, az nem bizonyíték arra, hogy nincs. Források: ENTSO-E átláthatósági platform (15.1.A/B, 10.1.A/B), HUPX Inside Information Platform (REMIT), a HUPX írásbeli engedélyével, forrásmegjelöléssel.</p>";
+      "Ha egy forrás nem közöl kiesést, az nem bizonyíték arra, hogy nincs. Források: ENTSO-E átláthatósági platform (" + (S.part === "gen" ? "15.1.A/B" : "15.1.A/B, 10.1.A/B") + "), HUPX Inside Information Platform (REMIT), a HUPX írásbeli engedélyével, forrásmegjelöléssel.</p>";
     host.innerHTML = h;
     if (hasMap && typeof host.querySelector === "function") { try { O.mountMap(host, S, { plants: plantsDoc, mk: mk, tg: tg, bp: bp, now: now }); } catch (err) { var mb = host.querySelector(".ou-mapw"); if (mb) mb.hidden = true; if (root.console) console.error("[gf] kiesési térkép:", err); } }
     host.addEventListener("click", function (e) { var b = e.target.closest("[data-plant]"); if (b && S.onSelectPlant) S.onSelectPlant(b.getAttribute("data-plant")); });

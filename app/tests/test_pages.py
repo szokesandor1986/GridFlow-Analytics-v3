@@ -822,7 +822,7 @@ def test_magyarazo(browser, base):
     pg.wait_for_timeout(3000)
     figs = pg.evaluate(FIGQ)
     seen = pg.evaluate("[...document.querySelectorAll('#magyarazo [id^=x_]')].filter(e => e.offsetParent !== null).map(e => e.id)")
-    check(figs == [1] * 6 and seen == ["x_balance"] and not errs, "Tudásbázis: mind a hat ábra betöltődik, közülük az egyensúlyé látszik %s %s %s" % (figs, seen, errs[:2]))
+    check(figs == [1] * 6 and seen == ["x_balance", "x_nuclear", "x_gas", "x_hydro", "x_wind", "x_solar"] and not errs, "Tudásbázis: mind a hat ábra betöltődik, és kattintás nélkül látszik %s %s %s" % (figs, seen, errs[:2]))
     pg.close()
 
 
