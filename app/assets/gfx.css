@@ -255,7 +255,7 @@ button.ou-nm:hover{color:var(--link);text-decoration-color:var(--link)}
 .ou-rs{margin:4px 0 0;font:400 12.5px/1.45 var(--sans);color:var(--muted)}
 .ou-so{font:500 11.5px var(--sans);color:var(--muted);border:1px solid var(--grid);border-radius:3px;padding:1px 5px;white-space:nowrap}
 .ou-tlw{overflow-x:auto;padding:4px 0 2px}
-.ou-tl{display:block;width:100%;min-width:760px;height:auto}
+.ou-tl{display:block;width:100%;min-width:760px;height:auto}.ou-tl.ou-ph{min-width:0}
 .ou-gl{stroke:var(--grid);stroke-width:1;opacity:.55}.ou-gl.ou-wk{opacity:1}
 .ou-ax{fill:var(--muted);font:400 11px var(--sans)}
 .ou-lb{fill:var(--ink2);font:400 12px var(--sans)}
@@ -339,7 +339,7 @@ button.ou-nm:hover{color:var(--link);text-decoration-color:var(--link)}
 .cn-note{margin:14px 0 0;font:400 12.5px/1.55 var(--sans);color:var(--muted);max-width:90ch}
 @media (max-width:860px){.cn-grid{grid-template-columns:minmax(0,1fr)}.cn-dw{position:static}}
 @media (max-width:560px){.cn-row{grid-template-columns:minmax(0,1fr) 84px}.cn-row .cn-bar{grid-column:1/-1;grid-row:2}.cn-big{font-size:32px}}
-@media (max-width:560px){.cn-nl,.cn-nv,.cn-xl{font-size:16px}.cn-vl{font-size:16px}.cn-ax{font-size:15px}.cn-bx{table-layout:fixed;font-size:12.5px}.cn-bx th{white-space:normal;font-size:11.5px;padding:0 4px 6px}.cn-bx tbody th{width:27%;white-space:normal}.cn-bx td{min-width:0;padding:7px 4px}.cn-bx td b{font-size:12.5px}}
+@media (max-width:560px){.cn-xl{font-size:16px}.cn-vl{font-size:16px}.cn-bx{table-layout:fixed;font-size:12.5px}.cn-bx th{white-space:normal;font-size:11.5px;padding:0 4px 6px}.cn-bx tbody th{width:27%;white-space:normal}.cn-bx td{min-width:0;padding:7px 4px}.cn-bx td b{font-size:12.5px}}
 .ou-al{margin:5px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
 .ou-mg{display:inline-block;margin-left:2px;padding:1px 8px;border-radius:999px;font-size:12px;color:var(--ink2);border:1px solid var(--grid);white-space:nowrap}
 .ou-more{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
@@ -367,7 +367,7 @@ button.ou-nm:hover{color:var(--link);text-decoration-color:var(--link)}
 .cn-ms.is-sel{stroke-width:6;opacity:1;filter:drop-shadow(0 0 3px rgba(255,255,255,.55))}
 .cn-mc{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-dasharray:6 5;stroke-linecap:round;opacity:.85;pointer-events:none}
 .cn-mn{fill:var(--surface);stroke:var(--ink);stroke-width:1.4}
-.cn-ml{font:600 10.5px var(--sans,system-ui);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.cn-ml{font:600 11.5px var(--sans,system-ui);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
 .cn-map .gm-grid-hu path,.cn-map .gm-grid-eu path{opacity:.32}
 .cn-map .gm-sub-c{opacity:.5}
 .cn-ms{stroke-width:4.2;filter:drop-shadow(0 0 2px rgba(0,0,0,.9))}

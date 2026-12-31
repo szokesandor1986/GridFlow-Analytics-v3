@@ -304,10 +304,10 @@
 
   // Idővonal: az aktív és a közelgő kiesések sávjai, „most” vonallal. W: a viewBox szélessége.
   function timeline(list, now, opt) {
-    opt = opt || {}; var W = 960, LAB = 232, PR = 14, PT = 26, RH = 24, rows = list.slice(0, opt.max || 16), more = list.length - rows.length;
+    opt = opt || {}; var ph = opt.width > 0, W = ph ? opt.width : 960, LAB = ph ? 6 : 232, PR = ph ? 6 : 14, PT = 26, RH = ph ? 42 : 24, BY = ph ? 20 : 5, rows = list.slice(0, opt.max || 16), more = list.length - rows.length;
     var t0 = now - 2 * 864e5, t1 = now + 21 * 864e5, H = PT + rows.length * RH + 10;
     var X = function (t) { return LAB + (W - LAB - PR) * (Math.min(t1, Math.max(t0, t)) - t0) / (t1 - t0); };
-    var s = '<svg class="ou-tl" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="A közölt erőmű-kiesések idővonala: két nappal ezelőttől három hétig"><defs>' +
+    var s = '<svg class="ou-tl' + (ph ? " ou-ph" : "") + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="A közölt erőmű-kiesések idővonala: két nappal ezelőttől három hétig"><defs>' +
       '<pattern id="ouHp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--surface)"/><rect width="3" height="6" fill="var(--c1)"/></pattern></defs>';
     for (var d = Math.ceil(t0 / 864e5) * 864e5; d <= t1; d += 864e5) {
       var wk = new Date(d).getUTCDay() === 1, x = X(d);
@@ -320,10 +320,10 @@
       s += '<g class="ou-row" tabindex="0" data-i="' + i + '" role="group" aria-label="' + esc(tip) + '"><title>' + esc(tip) + "</title>";
       s += '<rect class="ou-hit" x="0" y="' + y + '" width="' + W + '" height="' + RH + '"/>';
       var nm = e.label.length > 30 ? e.label.slice(0, 29) + "…" : e.label;
-      s += '<text class="ou-lb" x="' + (LAB - 8) + '" y="' + (y + 16) + '" text-anchor="end">' + esc(nm) + "</text>";
-      s += '<rect class="ou-bx ' + cls(e.planned) + '" x="' + x1.toFixed(1) + '" y="' + (y + 5) + '" width="' + (x2 - x1).toFixed(1) + '" height="14" rx="2" fill="' + c + '" stroke="' + (e.planned === true ? "var(--c1)" : "none") + '"/>';
+      s += '<text class="ou-lb" x="' + (ph ? LAB : LAB - 8) + '" y="' + (y + (ph ? 14 : 16)) + '" text-anchor="' + (ph ? "start" : "end") + '">' + esc(nm) + "</text>";
+      s += '<rect class="ou-bx ' + cls(e.planned) + '" x="' + x1.toFixed(1) + '" y="' + (y + BY) + '" width="' + (x2 - x1).toFixed(1) + '" height="14" rx="2" fill="' + c + '" stroke="' + (e.planned === true ? "var(--c1)" : "none") + '"/>';
       var lab = num(e.unavailMw) ? mw(e.unavailMw) + " MW" : "";
-      if (lab) { var inside = x2 - x1 > 64; s += '<text class="ou-bl' + (inside && e.planned !== true ? " ou-in" : "") + '" x="' + (inside ? x1 + 6 : Math.min(W - 60, x2 + 5)).toFixed(1) + '" y="' + (y + 16) + '">' + esc(lab) + "</text>"; }
+      if (lab) { var inside = x2 - x1 > 64; s += '<text class="ou-bl' + (inside && e.planned !== true ? " ou-in" : "") + '" x="' + (inside ? x1 + 6 : Math.min(W - 60, x2 + 5)).toFixed(1) + '" y="' + (y + BY + 11) + '">' + esc(lab) + "</text>"; }
       s += "</g>";
     });
     var xn = X(now);
@@ -417,7 +417,7 @@
       h += '<h4 class="ou-h4">Most nem elérhető kapacitás</h4><ul class="ou-list">' + act.map(function (e) { return activeItem(e, maxNom, now); }).join("") + "</ul>";
     }
     var tl = act.concat(upc);
-    if (tl.length) h += '<h4 class="ou-h4">Mikor áll vissza? Idővonal két nappal ezelőttől három hétig</h4><div class="ou-tlw">' + timeline(tl, now) + "</div>" +
+    if (tl.length) h += '<h4 class="ou-h4">Mikor áll vissza? Idővonal két nappal ezelőttől három hétig</h4><div class="ou-tlw">' + timeline(tl, now, host.clientWidth && host.clientWidth < 560 ? { width: Math.round(host.clientWidth) } : null) + "</div>" +
       '<ul class="ou-key" aria-label="Jelmagyarázat"><li><i class="ou-kb ou-u"></i>nem tervezett</li><li><i class="ou-kb ou-p"></i>tervezett</li><li><i class="ou-kb ou-n"></i>a tervezettség nincs megadva</li></ul>';
     h += txList(C.tx, now);
     h += '<p class="ou-note">A kiesés bejelentés, nem mérés: azt mutatja, mennyit közölt az üzemeltető vagy a piaci szereplő elérhetetlennek. A két forrás részben ugyanazt a kiesést közli, ezért az összegeket külön adjuk, nem adjuk össze. ' +

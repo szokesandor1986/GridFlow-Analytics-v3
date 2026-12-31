@@ -639,7 +639,7 @@ function geoZoneMap(host, M, cur, vals, color, info, nm){
       if (sw < txt.length * 7.4 + 8 || sh < 18) return;
       const code = sw >= 46 && sh >= 32;
       const t1 = el("text", {x:L[0], y:L[1] - (code ? fs * .15 : -fs * .35), "text-anchor":"middle", "font-size":fs, "font-weight":700, fill:tc, "pointer-events":"none"}, C); t1.textContent = txt;
-      if (code){ const t2 = el("text", {x:L[0], y:L[1] + fs * 1.05, "text-anchor":"middle", "font-size":fs * .78, "font-weight":600, fill:tc, opacity:.85, "pointer-events":"none"}, C); t2.textContent = codeOf(z); }
+      if (code){ const t2 = el("text", {x:L[0], y:L[1] + fs * 1.05, "text-anchor":"middle", "font-size":Math.max(fs * .78, 11 * k), "font-weight":600, fill:tc, opacity:.85, "pointer-events":"none"}, C); t2.textContent = codeOf(z); }
     });
   });
 }
@@ -676,7 +676,7 @@ function mapPanel(M, nm){
     for (let i = i0; i <= i1; i++){ xs.push(S.ts[i]); L.push(S.load[i]); G.push(S.gen[i]); }
     const all = L.concat(G).filter(has);
     if (all.length > 10){
-      const W = 560, Hh = 120, p = {l:46, r:8, t:8, b:20}, lo = Math.min(...all), hi = Math.max(...all), y0 = Math.max(0, lo - (hi - lo) * .15), y1 = hi + (hi - lo) * .1 || 1;
+      const W = Math.min(560, Math.max(280, host.clientWidth || 560)), Hh = 120, p = {l:46, r:8, t:8, b:20}, lo = Math.min(...all), hi = Math.max(...all), y0 = Math.max(0, lo - (hi - lo) * .15), y1 = hi + (hi - lo) * .1 || 1;
       const X = (i) => p.l + i / Math.max(1, xs.length - 1) * (W - p.l - p.r), Y = (v) => p.t + (1 - (v - y0) / (y1 - y0)) * (Hh - p.t - p.b);
       const pa = (a) => { let d = "", on = false; a.forEach((v, i) => { if (!has(v)){ on = false; return; } d += (on ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); on = true; }); return d; };
       let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" width="100%" role="img" aria-label="Fogyasztás és termelés, utolsó 48 óra" style="max-width:' + W + 'px;display:block">';

@@ -1231,6 +1231,7 @@
     "Nagyítás és végigvezetés": "Zoom and guided tour",
     "Nagyítás kattintásra": "Zoom on click",
     "↔ Húzd oldalra: a rajz szélesebb a kijelzőnél.": "↔ Swipe sideways: the diagram is wider than the screen.",
+    "↔ Húzd oldalra: a rajz szélesebb a kijelzőnél. Lépéskor magától a kiemelt részhez ugrik.": "↔ Swipe sideways: the diagram is wider than the screen. Each step moves it to the highlighted part.",
     "Maradék terhelés, előrejelzés": "Residual load, forecast",
     "Hideg ág": "Cold leg",
     "Hermetikus tér (visszatartó határ)": "Containment (confinement boundary)",

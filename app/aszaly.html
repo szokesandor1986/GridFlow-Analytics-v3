@@ -315,7 +315,7 @@ async function drawMap(){
   ["Budapest", "Debrecen", "Szeged", "Győr", "Pécs", "Miskolc"].forEach(c => {
     const p = G0.cities && G0.cities[c]; if (!p) return;
     el("circle", {class:"pm-city", cx:p[0], cy:p[1], r:(2 * k).toFixed(3)}, lab);
-    const t = el("text", {class:"pm-cname", x:(p[0] + 4 * k).toFixed(2), y:(p[1] + 3.5 * k).toFixed(2), "font-size":(10.5 * k).toFixed(3)}, lab); t.textContent = c;
+    const t = el("text", {class:"pm-cname", x:(p[0] + 4 * k).toFixed(2), y:(p[1] + 3.5 * k).toFixed(2), "font-size":(11.5 * k).toFixed(3)}, lab); t.textContent = c;
   });
   const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
   const layer = SEL.layer, rg = layer === "freshness" ? null : O.range(M, layer), r0 = 5.2 * k;
