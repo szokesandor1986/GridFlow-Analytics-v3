@@ -1,7 +1,7 @@
 # 38 – Magyarország: ellenőrző lista
 
 Az E54 csomag (2026-12-31) megszüntette a füleket: ami a régi oldalon nyitva látszott, az itt is kattintás nélkül látszik. Ami egy oldalra
-sok volna, saját oldalt kapott (hálózat, időjárás, aszály, évek). A listát a `tests/test_magyarorszag_browser.py` soronként végigjárja:
+sok volna, saját oldalt kapott (hálózat, időjárás, aszály, évek; az E55-ben a részletes rendszerállapot és az erőművi kiesések is). A listát a `tests/test_magyarorszag_browser.py` soronként végigjárja:
 megnyitja a megadott oldalt, és megnézi, hogy az elem látszik-e, és nem üres-e. Ha egy funkció elköltözik, itt kell átírni.
 
 - **Oldal**: ahol a funkció ma van.
@@ -29,12 +29,12 @@ megnyitja a megadott oldalt, és megnézi, hogy az elem látszik-e, és nem üre
 | Egy nap mozgásban | a fejléc alatt | `magyarorszag.html` | – | `#nowMotion .sc-stage` |
 | Erőművek képekben, az aktuális értékekkel | fejléc | `magyarorszag.html` | – | `#dtPano svg` |
 | Olcsó és drága órák | a térkép alatt | `magyar-piac.html` | – | `#nowPriceClock` |
-| Részletes rendszerállapot, számított mutatók | További elemzések | `magyarorszag.html` | – | `#nowDetail` |
-| Termelés és beépített teljesítmény | További elemzések | `magyarorszag.html` | – | `#nowMix` |
-| Nap választása az elemzésekhez | További elemzések | `magyarorszag.html` | – | `#nowDaySelect` |
-| Napon belüli teljesítmény | További elemzések | `magyarorszag.html` | – | `#nowDayPower svg` |
-| Napon belüli ár | További elemzések | `magyarorszag.html` | – | `#nowDayPrice svg` |
-| Energetikai összefüggések | További elemzések | `magyarorszag.html` | – | `#nowRelations` |
+| Részletes rendszerállapot, számított mutatók | További elemzések | `magyar-rendszerallapot.html` | – | `#nowDetail` |
+| Termelés és beépített teljesítmény | További elemzések | `magyar-rendszerallapot.html` | – | `#nowMix` |
+| Nap választása az elemzésekhez | További elemzések | `magyar-rendszerallapot.html` | – | `#nowDaySelect` |
+| Napon belüli teljesítmény | További elemzések | `magyar-rendszerallapot.html` | – | `#nowDayPower svg` |
+| Napon belüli ár | További elemzések | `magyar-rendszerallapot.html` | – | `#nowDayPrice svg` |
+| Energetikai összefüggések | További elemzések | `magyar-rendszerallapot.html` | – | `#nowRelations` |
 
 ## Hálózat
 
@@ -46,9 +46,9 @@ megnyitja a megadott oldalt, és megnézi, hogy az elem látszik-e, és nem üre
 | A térkép rétegei | a térkép fölött | `magyar-halozat.html` | – | `#netCtl` |
 | Korlátozó hálózati elemek listája | a térkép mellett | `magyar-halozat.html` | – | `#cnHost` |
 | Egy korlátozó elem részletei | a térkép alatt | `magyar-halozat.html` | – | `#netDetail` |
-| Közölt kiesések (ENTSO-E, HUPX) | saját rész | `magyar-halozat.html` | – | `#outHost` |
-| Részletes rendszerállapot | lenyíló | `magyarorszag.html` | – | `#genChart svg` |
-| Forgó tömeg és frekvencia (hivatkozás) | ugrósor | `magyarorszag.html` | – | `.pg-more a[href^="stabilitas.html"]` |
+| Közölt kiesések (ENTSO-E, HUPX) | saját rész | `magyar-kiesesek.html` | – | `#outHost` |
+| Részletes rendszerállapot | lenyíló | `magyar-rendszerallapot.html` | – | `#genChart svg` |
+| Forgó tömeg és frekvencia (hivatkozás) | ugrósor | `magyarorszag.html` | – | `#magyar-oldalak a[href^="stabilitas.html"]` |
 
 ## Időjárás
 

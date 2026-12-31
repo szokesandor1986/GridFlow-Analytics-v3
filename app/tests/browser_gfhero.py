@@ -12,7 +12,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 # melyik főoldalon melyik fejlécábra van (E02)
-PAGES = {"magyar-eromuvek.html": ["eromuvek"], "magyar-elemzesek.html": ["elemzesek"], "magyar-idojaras.html": ["idojaras"], "magyar-foldgaz.html": ["gaz"], "adatok.html": ["modszertan"]}
+PAGES = {"magyar-eromuvek.html": ["eromuvek"], "magyar-elemzesek.html": ["elemzesek"], "magyar-idojaras.html": ["idojaras"], "magyar-foldgaz.html": ["gaz"], "adatok.html": ["modszertan"], "adattar.html": ["adattar"]}
 TITLE_HU = {"eromuvek": "Az erőművek most", "elemzesek": "A maradék terhelés: az elmúlt 24 óra", 
             "idojaras": "Időjárás és termelés egy órán", "gaz": "A földgáz útja: honnan jön, és ki használja el", "modszertan": "Honnan tudjuk, mennyire biztos egy szám"}
 ACC = "áéíóöőúüű"

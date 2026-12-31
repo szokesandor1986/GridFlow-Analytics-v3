@@ -387,7 +387,7 @@ def tech_page(browser, base):
     # mozgás: gombbal megállítható, és a képernyőn kívül magától áll
     ok("gfiso-playing" in p.locator("#tcPic").get_attribute("class"), "a felső rajz mozog"); p.locator("#tcRun").click(); ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class"), "és megállítható"); p.locator("#tcRun").click()
     p.locator("#elonyok").scroll_into_view_if_needed(); p.wait_for_function("!document.querySelector('#tcPic').className.includes('gfiso-playing')"); ok(True, "képernyőn kívül nem fut")
-    ok(p.locator('nav.mainnav a[aria-current]').evaluate_all("a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["tudasbazis.html", "eromuvek.html#katalogus"], "a menüben a Tudásbázis és az erőművi technológiák a kijelölt")
+    ok(p.locator('nav.mainnav a[aria-current], #tpNav .ta[aria-current]').evaluate_all("a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["tudasbazis.html", "eromuvek.html#polc-hal", "eromuvek.html#polc-hal"], "a menüben és a második sorban a Tudásbázis és a hálózati berendezések a kijelölt (HVDC)")
     p.locator("#tcTop button").first.click(); ok(p.locator('#tcTop [aria-pressed="true"]').count() == 1 and "MW" in p.locator("#tcSel").inner_text(), "névre kattintva a térkép odaközelít")
     p.locator("#tcTyp a").click(); p.wait_for_function("document.querySelector('#forrasok').open"); ok(p.locator("#tcSrc li").count() >= 4, "a Források hivatkozás kinyitja a forráslistát")
     t.close("technológiaoldal")

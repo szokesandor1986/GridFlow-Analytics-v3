@@ -42,7 +42,7 @@ with serve() as base, sync_playwright() as p:
         m = page.evaluate(FIT)
         check(not m["bad"] and m["over"] <= 0 and m["right"] and m["small"] >= 12 and not errors, "%d px, %s: minden felirat a helyén, legalább 12 px (%s)" % (w, lang, m if m["bad"] or errors else "%.0f px" % m["small"]))
         if (w, lang) == (1440, "hu"):
-            check(page.locator(".cov tr.r").count() == 42 and page.locator("#pgNav a").first.get_attribute("href") == "#lefedettseg", "42 ország; az ugrósor első pontja")
+            check(page.locator(".cov tr.r").count() == 42 and page.locator("#tpNav .ta[aria-current]").inner_text() == "Lefedettség", "42 ország; a második sorban a Lefedettség az aktív")
             page.focus('.cov [data-c="PL"]')
             page.keyboard.press("Enter")
             check(page.locator("#cov-PL dt").count() == 9 and page.evaluate("document.activeElement.dataset.c") == "PL", "billentyűzettel nyílik, a fókusz a helyén marad")

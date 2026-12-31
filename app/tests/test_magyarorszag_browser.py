@@ -7,14 +7,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ellenorzo_lista import layout, run, walk  # noqa: E402
 
 PAGE, DOC = "magyarorszag.html", "38-magyarorszag-ellenorzolista.md"
-PAGES = {PAGE: ("#rzHost svg", "#nowMapBox .network-inspector"), "magyar-halozat.html": ("#hatarok #mapWrap svg",), "magyar-idojaras.html": ("#wxMap svg",), "magyar-aszaly.html": ("#aszaly svg",)}
+PAGES = {PAGE: ("#rzHost svg", "#nowMapBox .network-inspector"), "magyar-rendszerallapot.html": ("#nowDetail", "#genChart svg"), "magyar-kiesesek.html": ("#outHost li",), "magyar-halozat.html": ("#hatarok #mapWrap svg",), "magyar-idojaras.html": ("#wxMap svg",), "magyar-aszaly.html": ("#aszaly svg",)}
 
 
 def links(c):
     """A régi hivatkozások, a volt fülek címei is, a tartalom mai helyére visznek; ha az már másik oldalon van, oda."""
-    for start, where, target in (("#net", "magyar-halozat.html", "#net"), ("#outHost", "magyar-halozat.html", "#outHost"), ("#pNetOut", "magyar-halozat.html", "#net"), ("#halozat", "magyar-halozat.html", "#halozat"),
+    for start, where, target in (("#net", "magyar-halozat.html", "#net"), ("#outHost", "magyar-kiesesek.html", "#outHost"), ("#pNetOut", "magyar-halozat.html", "#net"), ("#halozat", "magyar-halozat.html", "#halozat"),
                                  ("#aszaly", "magyar-aszaly.html", "#aszaly"), ("#pWxAll", "magyar-idojaras.html", "#idojaras-termeles"), ("#integrated-map", PAGE, "#nowMapBox"),
-                                 ("#pNetDay", PAGE, "#napigorbek"), ("#pNetAll", PAGE, "#reszletes")):
+                                 ("#pNetDay", PAGE, "#napigorbek"), ("#pNetAll", "magyar-rendszerallapot.html", "#reszletes")):
         page = c.page(start)
         try:
             page.wait_for_function("([p,t])=>{const e=document.querySelector(t),y=e&&e.getClientRects().length?e.getBoundingClientRect().top:-999;return location.pathname.endsWith('/'+p)&&y>=-60&&y<=500}", arg=[where, target], timeout=12000)

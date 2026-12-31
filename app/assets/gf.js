@@ -290,6 +290,7 @@
       base = GF.spot(GF.page, "");
       var s = spot(), el = here(s.own.split("#")[1]), top = bar(); if (s.topic !== base.topic || s.side !== base.side) return s;
       if (el && el.getBoundingClientRect().top < innerHeight * .75 && el.getBoundingClientRect().bottom > top + 8) return s;
+      if (window.pageYOffset < 8) return base;      // a lap tetején maga az oldal a kijelölt, nem az első szakasza
       var on = tasks.filter(function (x) { if (x.kind !== "ta" || x.href.split(/[?#]/)[0] !== GF.page) return false; var e = here(x.href.split("#")[1]), r = e && e.getBoundingClientRect(); return r && r.top < top + 48 && r.bottom > top + 48; })[0];
       return on ? GF.spot(GF.page, on.href.split("#")[1]) : base;
     }

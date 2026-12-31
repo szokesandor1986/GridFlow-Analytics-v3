@@ -41,7 +41,7 @@ LEGACY = {
 }
 # Modulfájl -> hová visz, ha közvetlenül nyitják meg (a régi hivatkozások és a keresők miatt)
 MODULES = {
-    "fooldal.html": "magyarorszag.html#most", "figyelo.html": "magyarorszag.html#most", "muszaki.html": "magyarorszag.html#most",
+    "fooldal.html": "magyarorszag.html#most", "figyelo.html": "magyarorszag.html#most", "muszaki.html": "magyar-rendszerallapot.html#tipusonkent",
     "rendszerkep.html": "magyarorszag.html#napi", "idojaras.html": "magyar-idojaras.html#idojaras", "aszaly.html": "magyar-aszaly.html#aszaly",
     "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-halozat.html#hatarok", "europa.html": "piac.html#europa",
     "nemzetkozi.html": "orszagok.html#orszagtabla", "forgotomeg.html": "stabilitas.html#forgotomeg", "stresszradar.html": "kiegyenlites.html#kiegyenlites",

@@ -319,7 +319,7 @@ def check_embedded_locale(base, browser):
     check(root.locator("#cat").input_value() == "price_da", "nyelvváltáskor az adattári kategória megmarad")
     page.evaluate("GFI18n.set('en')")
     page.wait_for_function("document.querySelector('#adattar #mainSub')?.textContent.includes('Monthly resolution')")
-    check("/en/adatok.html" in page.url and "cat=price_da" in page.url, "a beágyazott adattár megőrzi az URL nyelvét és a nézetét (%s)" % page.url)
+    check("/en/adattar.html" in page.url and "cat=price_da" in page.url, "a beágyazott adattár megőrzi az URL nyelvét és a nézetét (%s)" % page.url)
     root.locator("#cat").select_option("load")
     root.locator("#stat").select_option("energy")
     page.wait_for_function("document.querySelector('#adattar #srcline')?.textContent.includes('Energy for reported hours')")

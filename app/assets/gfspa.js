@@ -13,7 +13,7 @@
   // modulfájl -> szakasz azonosító (a modulok közti hivatkozások átírásához; a modulfájlok átirányítása is ide visz,
   // az egyezést a tests/test_oldalak.py ellenőrzi). Azt, hogy a szakasz melyik oldalon van, a GF.place mondja meg.
   var SECTION_OF = {
-    "figyelo.html": "most", "fooldal.html": "most", "muszaki.html": "most",
+    "figyelo.html": "most", "fooldal.html": "most", "muszaki.html": "tipusonkent",
     "modul-eromuvek.html": "eromuvek",
     "europa.html": "europa", "nemzetkozi.html": "orszagtabla", "hatarok.html": "hatarok",
     "rendszerkep.html": "napi", "magyarazo.html": "magyarazo", "forgotomeg.html": "forgotomeg", "stresszradar.html": "kiegyenlites",

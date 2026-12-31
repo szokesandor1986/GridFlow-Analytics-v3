@@ -15,7 +15,8 @@ FAIL, COUNT = [], [0]
 # az az elem, amelyik oldalanként a legkésőbb kerül ki: ha ez megvan, a lap végig felépült
 LAST = {"index.html": "#euScene canvas", "egynap.html": "main svg", "orszagok.html": "#orszaglapok[data-ready] svg", "magyarorszag.html": "#nowMap svg", "magyar-eromuvek.html": "#pvScene svg", "magyar-piac.html": "#cHuPrice svg", "magyar-halozat.html": "#hatarok svg", "magyar-idojaras.html": "#wxMap svg", "magyar-aszaly.html": "#aszaly svg", "magyar-evek.html": "#cMix svg",
         "frekvencia.html": "#fq_cMin svg", "kiegyenlites.html": "#kiegyenlites svg", "rampak.html": "#cRes svg", "magyar-foldgaz.html": "#gzMap svg", "gaz.html": "#egMap canvas", "eromuvek.html": "main canvas",
-        "technologia.html": ".tr svg", "piac.html": "#pmMap svg", "stabilitas.html": "#forgotomeg #tourHost .tr", "elemzesek.html": "#akCell", "magyar-elemzesek.html": "#elemzesek svg", "tudasbazis.html": "main svg", "adatok.html": "#adattar svg"}
+        "technologia.html": ".tr svg", "piac.html": "#pmMap svg", "stabilitas.html": "#forgotomeg #tourHost .tr", "elemzesek.html": "#akCell", "magyar-elemzesek.html": "#elemzesek svg", "tudasbazis.html": "main svg", "adatok.html": "#lefedettseg table", "adattar.html": "#adattar svg",
+        "magyar-rendszerallapot.html": "#cGen svg", "magyar-kiesesek.html": "#outHost .ou-sum"}
 
 # ahol a lap a betöltés után saját főcímet ír ki
 SHOWN = {"index.html": ("Európa most", "Europe now"), "magyarorszag.html": ("A magyar villamosenergia-rendszer állapota", "Hungarian electricity system status"),
@@ -81,7 +82,7 @@ def main():
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True); page = ctx.new_page(); page.set_default_timeout(30000)
         page.goto(base + "/technologia.html?t=wind&demo"); page.wait_for_selector(".tr svg")
         menu = page.locator("header button", has_text="Menü").first; menu.click(); page.wait_for_timeout(300)
-        top = page.locator('header a.mt[href^="piac.html"]'); ok(top.is_visible(), "a mobil menü kinyílik"); top.click(); page.wait_for_timeout(200)
+        top = page.locator('header a.mt[href^="piac.html"]'); ok(top.is_visible(), "a mobil menü kinyílik"); page.locator('header .mx[aria-controls="gf-sub-piac"]').click(); page.wait_for_timeout(200)
         ok(page.locator("#gf-sub-piac a.mi").first.is_visible() and page.locator("#gf-sub-piac a.mi").first.bounding_box()["height"] >= 40, "a téma helyben kinyílik"); page.locator("header .menu-toggle").click()
         before = page.evaluate("document.documentElement.getAttribute('data-theme')"); page.evaluate("document.getElementById('themeBtn').click()"); page.wait_for_timeout(200)
         ok(page.evaluate("document.documentElement.getAttribute('data-theme')") != before or page.evaluate("localStorage.getItem('gf-theme')"), "a témaváltó működik")

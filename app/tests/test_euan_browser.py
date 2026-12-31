@@ -55,7 +55,7 @@ def main():
                 ok(all(w in how for w in ("Időszak", "Lefedettség", "Számítás", "ENTSO-E")), "%s %s: időszak, lefedettség, számítás, forrás" % (tag, k))
             small = [float(x) for x in p.evaluate("[...document.querySelectorAll('#eaHost *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.offsetParent).map(e => parseFloat(getComputedStyle(e).fontSize))")]
             ok(min(small) >= 12, "%s: a legkisebb betű %s px" % (tag, min(small)))
-            ok(p.locator("#pgNav a").count() == 3 and p.locator("#elemzesek").count() == 0, tag + ": az oldal három európai része az ugrósorban, magyar elemzés nincs köztük")
+            ok(p.locator("#tpNav .ta").count() == 4 and p.locator("#tpNav .ar.on").count() == 1 and p.locator("#elemzesek").count() == 0, tag + ": a második sorban az európai elemzések és a területválasztó, magyar elemzés nincs köztük")
             t.close(tag)
 
         print("[óra értéke, táblázat, nyelv]")

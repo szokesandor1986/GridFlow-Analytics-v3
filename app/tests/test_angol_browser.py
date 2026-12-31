@@ -176,7 +176,7 @@ def addresses(base):
         ok(at(w) == "/piac.html?demo" and w.page.evaluate("document.documentElement.lang") == "hu", "a kért magyar újratöltve is magyar (%s)" % at(w)); w.ctx.close()
         # hivatkozások: főoldal, önálló elemzés, módszertan, vissza
         w = Watch(b, base, "/en/elemzesek.html?demo"); p = w.page
-        p.locator('header a.mt[href^="piac.html"]').click(); p.locator('#gf-sub-piac a.mi[href^="piac.html"]').first.click(); p.wait_for_url("**/piac.html*"); p.wait_for_load_state("load"); ok(at(w) == "/en/piac.html?demo", "menüpont: az angol címen marad (%s)" % at(w))
+        p.locator('header a.mt[href^="piac.html"]').click(); p.wait_for_url("**/piac.html*"); p.wait_for_load_state("load"); ok(at(w) == "/en/piac.html?demo", "menüpont: az angol címen marad (%s)" % at(w))
         p.goto(base + "/en/elemzesek.html?demo"); w.all(); link = p.locator('.ea a[href*="arak-europaban"]').first; link.evaluate("e => { for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.scrollIntoView({block: 'center'}); }"); link.click()
         p.wait_for_url("**/adatelemzesek/arak-europaban.html*"); p.wait_for_function("document.documentElement.lang === 'en'")
         ok("/en/" not in p.url and "lang=en" in p.url, "önálló elemzés: a gyökérből, angolul (%s)" % at(w))
