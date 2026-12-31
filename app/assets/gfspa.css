@@ -158,6 +158,11 @@ html{scroll-padding-top:calc(var(--bar-h,72px) + 8px)}
 /* a részletes rendszerállapot és a kiesések saját oldala (E55): ugyanígy előre foglalt hely */
 #nowDetailHost,#kiesesek #outHost{min-height:100vh}:is(#nowDetailHost,#outHost)>p.hint:only-child{margin:0;padding:14px 2px}
 #nowDetailHost .now-detail{min-height:352px}
+/* az oldal tetején álló energiamérleg és az elemzések listája a végleges magasságával várja az adatot (E61) */
+main.spa #energiamerleg .mod:has(>p.hint:only-child){min-height:550px}#energiamerleg #sk:empty{min-height:416px}#elemzesek #feat:empty{min-height:100vh}
+@media (max-width:900px){main.spa #energiamerleg .mod:has(>p.hint:only-child){min-height:460px}#energiamerleg #sk:empty{min-height:310px}}
+@media (max-width:700px){main.spa #energiamerleg .mod:has(>p.hint:only-child){min-height:620px}#energiamerleg #sk:empty{min-height:470px}}
+@media (max-width:520px){main.spa #energiamerleg .mod:has(>p.hint:only-child){min-height:846px}#energiamerleg #sk:empty{min-height:640px}}
 @media (max-width:900px){#nowDetailHost .now-detail{min-height:451px}}
 @media (max-width:460px){#nowDetailHost .now-detail{min-height:844px}}
 /* Magyar piac: a határáramlások fejléce és bevezetője a tartalma előtt is a végleges helyét foglalja, így a térkép nem csúszik el betöltéskor */

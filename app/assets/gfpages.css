@@ -110,7 +110,7 @@ main.spa :is(.mod,#prHost,#prHuHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#
 .pg-more{margin:16px 0 0;font-size:15px}.pg-more a{color:var(--link)}
 .now-none{padding:18px 0}section:not([hidden])+.now-none{display:none}
 /* Alfejezet egy szakaszon belül (E54): ami korábban külön fülön volt, itt nyitva áll, saját címmel */
-.spa-sub>.sub-head{margin-top:30px}.net-main>.sub-head{margin-top:0;padding-top:0;border-top:0}.spa-sec>.mod+.mod{border-top:1px solid var(--grid);padding-top:22px}
+.spa-sub>.sub-head{margin-top:30px}.spa-sec>#gfReserves:first-child>.sub-head{margin-top:0;padding-top:0;border-top:0}.net-main>.sub-head{margin-top:0;padding-top:0;border-top:0}.spa-sec>.mod+.mod{border-top:1px solid var(--grid);padding-top:22px}
 
 /* Magyarország oldal (E11): a térkép mellett oldalsáv, a fejezetek közt kisebb hely, a fejléc két sorban */
 @media (min-width:1101px){

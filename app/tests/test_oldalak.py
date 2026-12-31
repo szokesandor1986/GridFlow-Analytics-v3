@@ -22,7 +22,7 @@ FAIL, COUNT = [], 0
 LEGACY = {
     "magyarorszag.html": ["most", "rendszerallapot", "figyelo", "integrated-map", "napigorbek", "nowHost", "nowMapBox", "nowWatch",
                           "rzHost", "magyar-nap"],
-    "magyar-rendszerallapot.html": ["reszletes", "nowSystemTitle", "nowDailyTitle"],
+    "magyar-rendszerallapot.html": ["reszletes", "nowDailyTitle"],
     "magyar-kiesesek.html": ["outHost"],
     "magyar-halozat.html": ["halozat", "net", "netMap", "cnHost", "hatarok"],
     "magyar-idojaras.html": ["idojaras", "wxHost"],
@@ -34,7 +34,7 @@ LEGACY = {
     "magyar-foldgaz.html": ["gaz", "gzHost", "gzOutHost"],
     "stabilitas.html": ["forgotomeg"],
     "elemzesek.html": ["ar-film", "europai-kerdesek", "eaHost"], "tarolas.html": ["akku", "nowBattery", "kerdes-tarozo", "tarozo"],
-    "magyar-elemzesek.html": ["elemzesek", "anReader", "flexHost", "regHost"],
+    "magyar-elemzesek.html": ["elemzesek", "anReader"], "rampak.html": ["flexHost"], "kiegyenlites.html": ["regHost"],
     "tudasbazis.html": ["katalogus", "polc-tar", "polc-hal"], "egyensuly.html": ["magyarazo"],
     "adattar.html": ["adattar", "historikus", "archive-browser", "gfHistoryCompare"],
     "adatok.html": ["modszertan"],
@@ -107,6 +107,7 @@ hungarian = {"magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "m
 check(hungarian - {"magyarorszag.html"} <= {M.ITEMS[c]["href"].split("#")[0] for c in M.HUNGARY} and all(M.ITEMS[c]["ask"] for c in M.HUNGARY), "a Magyarország minden oldala lista teljes")
 for name in ("piac.html", "eromuvek.html", "gaz.html", "elemzesek.html"):                                  # az európai oldalakon nincs magyar szakasz és magyar modul
     body = read(name).split('<main', 1)[1].split("</main>")[0]
+    body = re.sub(r'<div class="mod" data-notitle data-only="#gz_cNb,#gz_cLng" data-scope="eu" data-src="foldgaz\.html">', "", body)       # az országos tároló- és LNG-táblázatok európai kivitele (E61)
     check(not re.search(r'data-src="(hatarok|stresszradar|forgotomeg|foldgaz|modul-eromuvek)\.html"|id="(gfPriceCal|gfOutlook|dayHost|pvHost|pvRun|gzHost|gzOutHost)"', body), name + ": csak európai tartalom")
 check('id="piacEu" data-scope="eu"' in read("piac.html") and 'id="prHost" data-scope="eu"' in read("piac.html"), "a Piac oldal az európai kivitelt kéri")
 
@@ -147,6 +148,8 @@ for page, anchors in LEGACY.items():
         to = alias.get(a, a)
         check(routes.get(to) == page, "#%s a(z) %s oldalra visz (%s)" % (a, page, routes.get(to)))
         check(to in have or (to in runtime and re.search(r'id="%s"' % to, gfnow)), "#%s -> %s#%s létező elem" % (a, page, to))
+for a in ("nowSystemTitle", "nowMix"):                                                                  # E61: a technológiánkénti termelés egy helyen, a Magyar erőművek oldalon
+    check(alias.get(a) == "magyar-eromuvek.html#h-tech" and "h-tech" in DEEP["magyar-eromuvek.html"], "#%s a technológiák szakaszára visz" % a)
 loose = [t for t in alias.values() if not (t in routes or ("#" in t and t.split("#")[1] in set(ids_of(t.split("#")[0])) | set(DEEP.get(t.split("#")[0], {}))) or any(t in d for d in DEEP.values()) or t in runtime)]
 check(not loose, "minden álnév célja ismert %s" % loose)
 section_of = dict(re.findall(r'"([\w-]+\.html)": "([\w-]+)"', re.search(r"var SECTION_OF = \{(.*?)\};", read("assets/gfspa.js"), re.S).group(1)))

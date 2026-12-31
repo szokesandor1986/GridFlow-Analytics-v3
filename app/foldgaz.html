@@ -796,7 +796,7 @@ function proxySection(){
 
     // terminálok
     const fh = $("gz_lngFilter"); fh.innerHTML = "";
-    [[tr("Mind", "All"), false], [tr("Magyarország környéke (", "Near Hungary (") + LNG_NEAR.map(lngName).join(", ") + ")", true]].forEach(([l, v]) => {
+    [[tr("Mind", "All"), false], [EUR ? LNG_NEAR.map(lngName).join(", ") : tr("Magyarország környéke (", "Near Hungary (") + LNG_NEAR.map(lngName).join(", ") + ")", true]].forEach(([l, v]) => {
       const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", String(lngNear === v)); b.textContent = l;
       b.addEventListener("click", () => { lngNear = v; lngSection(); }); fh.appendChild(b);
     });

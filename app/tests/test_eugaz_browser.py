@@ -119,15 +119,21 @@ def lower(browser, ok):
     ok(p.locator("#egLngKey span").count() == 6, "öt ország és a többi a jelmagyarázatban"); p.click("#gaz-lng summary"); p.wait_for_selector("#egLngTab table"); ok(p.locator("#egLngTab tbody tr").count() == len(months), "a táblázat minden hónapot tartalmaz")
     p.wait_for_selector("#egBurn a"); v = p.eval_on_selector_all("#egBurn a", "a=>a.map(x=>[x.getAttribute('href'),parseInt(x.querySelector('b').textContent)])"); ok(len(v) == 14 and all(x[0].startswith("orszagok.html?orszag=") for x in v) and any(x[0] == "orszagok.html?orszag=HU" for x in v), "gázerőművek: 14 ország, köztük Magyarország %s" % v[:3])
     ok(p.get_attribute(".eg-hu", "href").startswith("magyar-foldgaz.html") and hu(S["HU"]["full"][N], 1) in p.inner_text("#egHuNow"), "a magyar oldalra mutató kártya a mostani magyar töltöttséggel")
-    ok(p.locator("main [data-src]").count() == 0 and p.locator("#gzHost").count() == 0, "magyar modul nincs az európai oldalon")
+    # országok és terminálok számokban (E61): a részletes táblázatok itt vannak, magyar viszonyítás nélkül
+    ok(p.locator("main .mod[data-src]").count() == 1 and p.locator("#gzHost").count() == 0, "a magyar gázrendszer moduljai nincsenek az európai oldalon"); p.locator("#gaz-szamok").scroll_into_view_if_needed(); p.wait_for_selector("#gz_cNb tbody tr", timeout=20000)
+    shown = p.evaluate("[...document.querySelectorAll('#gaz-szamok .card')].filter(e=>e.getClientRects().length).map(e=>e.id).join()"); ok(shown == "gz_cNb,gz_cLng", "csak a tárolók és az LNG kártyája látszik (%s)" % shown)
+    rows = p.eval_on_selector_all("#gz_cNb tbody tr", "r=>r.map(x=>x.cells[0].textContent.trim())"); ok(rows[0] == "EU összesen" and len(rows) == len([z for z in S if any(v is not None for v in S[z]["full"])]), "minden közölt ország egyszer, az EU-összeg elöl (%d: %s)" % (len(rows), rows[:3]))
+    text = p.inner_text("#gaz-szamok"); ok(not [x for x in ("Magyarország környéke", "a magyar rendszerhez", "Szomszédok") if x in text] and not re.search(r"NaN|undefined|null", text), "nincs magyar viszonyítás a táblázatokban")
+    p.locator("#lngHost").scroll_into_view_if_needed(); p.wait_for_selector("#lngHost .gz-lng", timeout=20000); ok(p.locator("#lngHost .gz-lng").count() == len([f for f in L["fac"] if f.get("lat") is not None]) and p.locator('#lngHost [data-z="reset"], #lngHost #gzRelation').count() == 0, "minden terminál a térképen, magyar nézet nélkül")
+    ok("Magyar tárolók" not in p.inner_text("#lngHost"), "a terminálok térképénél nincs magyar tárolóadat")
     close(t, ok, "alsó részek")
 
 
 def language(browser, ok):
     """Angolul nem marad magyar szöveg; a kijelölés nyelvváltás után is megmarad."""
     t = Page(browser, reduced=True); p = t.ready(); p.click('#egRank [data-z="IT"]'); p.evaluate("GFI18n.set('en')"); p.wait_for_function("document.querySelector('#egYearsOf').textContent === 'Italy'"); p.click("#gaz-lng summary"); p.wait_for_timeout(300)
-    left = [x for x in p.inner_text("main").split("\n") if re.search(r"[áéíóöőúüű]", x, re.I)]; ok(not left, "angol: nincs magyar szöveg %s" % left[:4]); ok("Italy: storage fullness" in p.inner_text("#egNums") and p.locator('#egRank [data-z="IT"]').get_attribute("aria-pressed") == "true", "a kijelölt ország megmarad")
-    lab = p.eval_on_selector_all("main [aria-label]", "e=>e.map(x=>x.getAttribute('aria-label')).filter(x=>/[áéíóöőúüű]/i.test(x))"); ok(not lab, "angol: a címkék is %s" % lab[:3]); close(t, ok, "angol")
+    foreign = lambda x: re.search(r"[áéíóöőúüű]", re.sub("Türkiye|Brunsbüttel", "", x), re.I); left = [x for x in p.inner_text("main").split("\n") if foreign(x)]; ok(not left, "angol: nincs magyar szöveg %s" % left[:4]); ok("Italy: storage fullness" in p.inner_text("#egNums") and p.locator('#egRank [data-z="IT"]').get_attribute("aria-pressed") == "true", "a kijelölt ország megmarad")
+    lab = p.eval_on_selector_all("main [aria-label]", "e=>e.map(x=>x.getAttribute('aria-label'))"); lab = [x for x in lab if foreign(x)]; ok(not lab, "angol: a címkék is %s" % lab[:3]); close(t, ok, "angol")
 
 
 def missing(browser, ok):

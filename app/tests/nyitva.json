@@ -5,18 +5,15 @@
   "Rendszerkép",
   "Órás rendszermérleg",
   "Hálózati elem műszaki adatlapja",
-  "Energiamérleg: honnan jön és hová megy",
   "Napi terhelés, termelés és ár",
   "Napi megfigyelés"
  ],
  "magyar-piac.html": [
   "Mikor olcsó a villamos energia?",
   "Árnaptár",
-  "Előretekintés és tartalékok",
-  "Lekötött kiegyenlítő tartalékok",
+  "Előretekintés: fogyasztás és termelés",
   "Fogyasztás-előrejelzés",
-  "Másnapi termelési előrejelzés",
-  "A rendszer egyensúlya"
+  "Másnapi termelési előrejelzés"
  ],
  "magyar-halozat.html": [
   "Korlátozó hálózati elemek",
@@ -29,14 +26,18 @@
   "Paksi Atomerőmű – részletes séma (VVER-440 típusú, nyomottvizes blokk elve)",
   "Mennyit mutat a térkép az országos kapacitásból?",
   "Kapcsolt hő- és villamosenergia-termelés",
-  "Beépített teljesítmény két független forrásból"
+  "Beépített teljesítmény két független forrásból",
+  "Kapacitás és tényleges termelés technológiánként"
  ],
  "piac.html": [
   "Országok az ár szerint",
   "Day-ahead árak Európában",
   "Árak zónánként és óránként, €/MWh",
   "Térkép: az európai zónák egy pillantásra",
-  "Európai áramlási térkép"
+  "Európai áramlási térkép",
+  "Az európai árak összevetése",
+  "Havi átlagár, €/MWh",
+  "Negatív árú órák havonta (óránkénti átlagár alapján)"
  ],
  "magyar-evek.html": [
   "Az elmúlt 12 lezárt hónap",
@@ -44,9 +45,6 @@
   "A napenergia térnyerése",
   "A nap részaránya a termelésből, %",
   "A havi legnagyobb napelemes teljesítmény és az évi beépített teljesítmény, MW",
-  "Az európai árak összevetése",
-  "Havi átlagár, €/MWh",
-  "Negatív árú órák havonta (óránkénti átlagár alapján)",
   "Azonos árú órák a magyar zónával, a hónap óráinak %-ában",
   "A „kacsagörbe\": déli és esti ár, esti rámpa",
   "Magyar day-ahead ár: déli (10–16) és esti (18–22) átlag, €/MWh",
@@ -103,11 +101,7 @@
   "Mekkora a nap és a szél szerepe a rendszerben, és kiegészítik-e egymást?",
   "Mennyivel drágább vagy olcsóbb a villamos energia nálunk, mint a környező zónákban?",
   "Honnan jön a magyar villamos energia, és mikor lesz a napból negatív ár?",
-  "Hogyan készülnek az elemzések?",
-  "Mi történik, amikor változik a nettó terhelés?",
-  "Mit mutat a szabályozási adat a nettó terhelés változása mellett?",
-  "Milyen adatok állnak ténylegesen rendelkezésre?",
-  "Azonos órák összevetése – nettóterhelés-változás és közölt ajánlatok"
+  "Hogyan készülnek az elemzések?"
  ],
  "adatok.html": [
   "Módszertan"
@@ -152,8 +146,8 @@
   "Hogyan működik egy vízerőmű?"
  ],
  "magyar-rendszerallapot.html": [
-  "Földgáz",
-  "Termelés típusonként – Magyarország"
+  "Termelés típusonként – Magyarország",
+  "Energiamérleg: honnan jön és hová megy"
  ],
  "magyar-kiesesek.html": [
   "Melyik erőmű esett ki, és mikor tér vissza?",
@@ -166,5 +160,15 @@
   "Beállítások",
   "További nézetek",
   "Éves havi árprofil összehasonlítása"
+ ],
+ "rampak.html": [
+  "Mi történik, amikor változik a nettó terhelés?"
+ ],
+ "kiegyenlites.html": [
+  "Mit mutat a szabályozási adat a nettó terhelés változása mellett?",
+  "Milyen adatok állnak ténylegesen rendelkezésre?",
+  "Azonos órák összevetése – nettóterhelés-változás és közölt ajánlatok",
+  "Lekötött kiegyenlítő tartalékok",
+  "A rendszer egyensúlya"
  ]
 }

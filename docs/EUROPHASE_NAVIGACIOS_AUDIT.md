@@ -1379,6 +1379,32 @@ A 8. fejezet S5 pontja és a 4. fejezet „Tárolás” sora így valósult meg:
 - **Terület részenként kiírva:** az oldalon ajánlattételi zóna, ország és Magyarország is előfordul, ezért minden rész címe alatt ott áll, mire vonatkozik, és hogy számított vagy mért adat.
 - **Marad a helyén:** a szivattyús tározó technológiai oldalán az országonkénti pillanatnyi termelés és szivattyúzás; a tárolási technológiák rajzai a Tudásbázisban.
 
+### 8.8. Az ismétlődések rendezése (E61)
+
+A 4. fejezet táblázata így valósult meg. Ami eddig két helyen szerepelt teljes méretben, annak egy fő helye van, a másik helyen hivatkozás áll. A régi címek az új helyre visznek.
+
+| Kód | Rész | Cím | Korábbi cím |
+|---|---|---|---|
+| HU-14 | Mi fedezi az esti rámpát? (órás visszajátszás) | `rampak.html#nowRampComponents` | `magyar-rendszerallapot.html#nowRampComponents` |
+| HU-15 | Nettó terhelés és termelés a nap folyamán | `rampak.html#nowRelations` | `magyar-rendszerallapot.html#nowRelations` |
+| EM-01 | A maradék terhelés az elmúlt 24 órában | `rampak.html#gh-rampak` | `magyar-elemzesek.html#gh-elemzesek` |
+| EM-02 | Mi történik, amikor változik a nettó terhelés? | `rampak.html#flexHost` | `magyar-elemzesek.html#flexHost` |
+| MP-06, MP-09 | Lekötött tartalékok; a rendszer egyensúlya negyedóránként | `kiegyenlites.html#gfReserves`, `#olBal` | `magyar-piac.html#gfOutlook`, `#olBal` |
+| EM-03 | Szabályozási ajánlatok | `kiegyenlites.html#regHost` | `magyar-elemzesek.html#regHost` |
+| HU-10, HU-11 | Termelés és beépített teljesítmény technológiánként | `magyar-eromuvek.html#h-tech` | `magyar-rendszerallapot.html#nowSystemTitle`, `#nowMix` |
+| HH-03 | Energiamérleg (Sankey) | `magyar-rendszerallapot.html#skCard` | `magyarorszag.html#skCard` |
+| MP-17 | Zónák havi átlagára és negatív árú órái | `piac.html#cZone` | `magyar-evek.html#cZone` |
+| MP-17 | Azonos árú órák a magyar zónával | `magyar-evek.html#cSame` | `magyar-evek.html#cZone` |
+| MG-03, MG-12 | Tárolók országonként, térképen és számokban | `gaz.html#gaz-terkep`, `#gz_cNb` | `magyar-foldgaz.html#gzHost`, `#gz_cNb` |
+| MG-04, MG-15 | LNG-terminálok, térképen és számokban | `gaz.html#lngHost`, `#gz_cLng` | `magyar-foldgaz.html#gzHost`, `#gz_cLng` |
+| MG-16 | Gáz-infrastruktúra kiesések táblázata | `magyar-foldgaz.html#gz_cRemit`, a kiesések kártyái alatt | ugyanott, a részletes adatok végén |
+
+- **A magyar ártérkép (MP-04)** Magyarországra és a szomszédaira nyílik, a rangsora is őket mutatja; Európa összes árzónája a `piac.html` oldalon van.
+- **A töltöttség gázévenként (MG-10)** a magyar oldalon Magyarországé; más ország és az EU a `gaz.html#gaz-telek` ábráján választható.
+- **Ami látszólag kettős, de marad:** a rövid nézetek (Magyarország most, kezdőlap), mert a teljes változatra visznek; a Magyarország oldal háromnapos görbéi; a talajnedvesség és az időjárás ábrái; a rövid magyarázatok az Egyensúly oldalon, amelyek
+  a részletes technológiai lapokra mutatnak.
+- **A 4. fejezet tervétől eltér:** a HU-12 (napon belüli teljesítmény és ár) és a HH-01 a helyén maradt, mert a teljes rendszerről szól, nem csak a rámpáról.
+
 ## 9. Fejlesztések sorrendje
 
 Minden csomag külön ágon készül, teljes teszttel, és a gyűjtőágba kerül. A `/uj/` előnézet csomagonként frissül, az éles főoldal nem változik. Méret: **S** kicsi, **M** közepes, **L** nagy.

@@ -18,10 +18,11 @@ from playwright.sync_api import sync_playwright                              # n
 # Asztali határ képernyőben (1440×900, zárt lenyílókkal). A koncepció a főoldalra 4, az ország- és technológiaoldalra 6 képernyőt ad.
 # A többi oldalon a tulajdonos 2026-12-31-i döntése érvényes (docs/34, 2. fejezet): ami a régi oldalon nyitva látszott, nyitva marad, akkor is, ha
 # az oldal ettől hosszabb. A főoldal fél képernyővel hosszabb lett: a térkép alatti három előnézet a tulajdonos kérése (E55). Itt a szám a mért hossz felfelé kerekítve: arra való, hogy az oldal ne nőjön tovább észrevétlenül; ha új téma kerül rá, az saját oldalt kap.
-LIMIT = {"index.html": 4.5, "orszagok.html": 6, "technologia.html": 6, "egynap.html": 4, "eromuvek.html": 6, "gaz.html": 5, "magyar-elemzesek.html": 6, "elemzesek.html": 8, "adatok.html": 3,
-         "magyarorszag.html": 8, "magyar-halozat.html": 10, "magyar-idojaras.html": 11, "magyar-aszaly.html": 11, "magyar-evek.html": 10, "magyar-piac.html": 8, "magyar-eromuvek.html": 10, "magyar-foldgaz.html": 16,
-         "stabilitas.html": 15, "frekvencia.html": 6, "kiegyenlites.html": 9, "rampak.html": 4, "tarolas.html": 6, "piac.html": 10, "tudasbazis.html": 6, "egyensuly.html": 10,
-         "magyar-rendszerallapot.html": 9, "magyar-kiesesek.html": 3, "adattar.html": 3}
+# E61: ami két helyen szerepelt, egy helyre került, ezért három oldal hosszabb lett (földgáz Európában, kiegyenlítő energia, nettó terhelés), öt magyar oldal pedig rövidebb: mindkét irányban a mért hossz a határ.
+LIMIT = {"index.html": 4.5, "orszagok.html": 6, "technologia.html": 6, "egynap.html": 4, "eromuvek.html": 6, "gaz.html": 10, "magyar-elemzesek.html": 4, "elemzesek.html": 8, "adatok.html": 3,
+         "magyarorszag.html": 8, "magyar-halozat.html": 10, "magyar-idojaras.html": 11, "magyar-aszaly.html": 11, "magyar-evek.html": 9, "magyar-piac.html": 7, "magyar-eromuvek.html": 10, "magyar-foldgaz.html": 11,
+         "stabilitas.html": 15, "frekvencia.html": 6, "kiegyenlites.html": 12, "rampak.html": 7, "tarolas.html": 6, "piac.html": 10, "tudasbazis.html": 6, "egyensuly.html": 10,
+         "magyar-rendszerallapot.html": 8, "magyar-kiesesek.html": 3, "adattar.html": 3}
 # oldal: (mostani asztali hossz felfelé kerekítve, melyik csomag dolgozza át) – 2026-12-25-i mérés
 PENDING = {}
 

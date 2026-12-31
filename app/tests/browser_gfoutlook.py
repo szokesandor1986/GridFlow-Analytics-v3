@@ -1,4 +1,4 @@
-"""Előretekintés és tartalékok valódi böngészőben (demó adat és szándékosan hiányos adat):
+"""Előretekintés (magyar-piac.html, #gfOutlook) és tartalékok (kiegyenlites.html, #gfReserves; E61) valódi böngészőben (demó adat és szándékosan hiányos adat):
 termékválasztó, tükrözött fel/le oszlopok, ár- és sávdiagram, "most" jelölő, egérfelirat, billentyű, HU/EN váltás,
 hiányzó és megőrzött modul jelzése, szimmetrikus termék, sötét/világos téma, 320/390/1440 px, nincs oldalszintű túlcsordulás és oldalhiba.
 Használat: python3 tests/browser_gfoutlook.py http://127.0.0.1:8765 [--screenshots DIR]"""
@@ -13,19 +13,23 @@ def load_demo(base):
     return json.load(urlopen(base.rstrip("/") + "/demo-outlook.json"))
 
 
-def open_page(browser, base, width, theme, route_json=None, motion=False):
+PARTS = {"outlook": ("magyar-piac.html", "#gfOutlook", "[data-h]"), "reserve": ("kiegyenlites.html", "#gfReserves", ".ol-tiles")}      # oldal, doboz, mire várunk
+
+
+def open_page(browser, base, width, theme, part, route_json=None, motion=False):
+    path, box, ready = PARTS[part]
     ctx = browser.new_context(viewport={"width": width, "height": 900 if width > 600 else 844}, reduced_motion="no-preference" if motion else "reduce")
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     if route_json is not None:
         page.route("**/demo-outlook.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(route_json)))
-    page.goto(base.rstrip("/") + "/magyar-piac.html?demo&lang=hu#magyar-piac", wait_until="networkidle")
-    page.wait_for_selector("#gfOutlook:not([hidden]) .ol-tiles", state="attached")
+    page.goto(base.rstrip("/") + "/" + path + "?demo&lang=hu" + box, wait_until="networkidle")
+    page.wait_for_selector(box + ":not([hidden]) " + ready, state="attached")
     if page.locator("html").get_attribute("data-theme") != theme:
         page.locator("#themeBtn").dispatch_event("click")      # keskeny telefonon a kapcsoló a menü alján van: a helyét a test_menu_browser.py nézi
     assert page.locator("html").get_attribute("data-theme") == theme
-    page.locator("#gfOutlook").scroll_into_view_if_needed()
+    page.locator(box).scroll_into_view_if_needed()
     page.wait_for_timeout(400)
     return ctx, page, errors
 
@@ -71,14 +75,77 @@ def hover(page, chart_sel):
     return tip
 
 
-def verify_demo(browser, base, width, theme, shots):
-    ctx, page, errors = open_page(browser, base, width, theme)
-    tag = f"{width}-{theme}"
-    host = page.locator("#gfOutlook")
+def language(page, host, tag, hu, en, tables):
+    """HU -> EN -> HU: a címek, a táblák felirata és száma mindkét nyelven."""
+    page.evaluate("GFI18n.set('en')")
+    page.wait_for_timeout(300)
+    text = host.inner_text()
+    assert all(x in text for x in en), (tag, "angol", [x for x in en if x not in text])
+    assert "DEMO" in text and "synthetic" in text, tag
+    summaries = host.locator("details.tview > summary")
+    assert summaries.count() == tables, (tag, summaries.all_inner_texts())
+    assert all(t.startswith("Data table (") for t in summaries.all_inner_texts()), (tag, summaries.all_inner_texts())
+    summaries.first.click()
+    assert host.locator("details.tview[open] thead th").first.inner_text() == "Time / row", tag
+    yield
+    page.evaluate("GFI18n.set('hu')")
+    page.wait_for_timeout(300)
+    text = host.inner_text()
+    assert all(x in text for x in hu), (tag, "magyar", [x for x in hu if x not in text])
+    assert summaries.count() == tables and all(t.startswith("Adatok táblázatban (") for t in summaries.all_inner_texts()), (tag, summaries.all_inner_texts())
+    if not summaries.first.locator("..").evaluate("(el) => el.open"):
+        summaries.first.click()
+    assert host.locator("details.tview[open] thead th").first.inner_text() == "Időpont / sor", tag
 
-    # öt ábra, mind SVG; a demó adat hiánytalan
-    for sel in ("#olResMw", "#olResPrice", "#olLoad", "#olGen", "#olBal"):
+
+def finish(ctx, page, host, errors, tag, shots):
+    no_overflow(page, tag)
+    assert not errors, (tag, errors)
+    if shots:
+        host.screenshot(path=str(Path(shots) / f"outlook-{tag}.png"), animations="disabled")
+    ctx.close()
+    print("OK demó", tag)
+
+
+def verify_outlook(browser, base, width, theme, shots):
+    """Magyar piac: a fogyasztás és a másnapi termelés előrejelzése; a tartalékok a Kiegyenlítő energia oldalon vannak."""
+    ctx, page, errors = open_page(browser, base, width, theme, "outlook")
+    tag = f"elore-{width}-{theme}"
+    host = page.locator("#gfOutlook")
+    for sel in ("#olLoad", "#olGen"):
         assert page.locator(sel + " svg").count() == 1, (tag, sel)
+    assert page.locator("#olResMw, #olResPrice, #olBal").count() == 0, (tag, "a tartalékok ábrái egy helyen vannak: kiegyenlites.html")
+    assert page.locator('main a[href*="kiegyenlites.html"][href*="#gfReserves"]').count() >= 1, (tag, "hivatkozás a tartalékokra")
+    assert host.locator(".ol-warn").count() == 0, (tag, "demó adatnál nincs megőrzött modul")
+    # "most" jelölő felirattal
+    assert page.locator("#olGen svg text", has_text="most").count() == 1, tag
+
+    # fogyasztás: heti -> havi -> éves; a sáv (kitöltött út) és két vonal; éves nézetben hónapnevek
+    for h, pts in (("month", 5), ("year", 52), ("week", 7)):
+        host.locator(f'[data-h="{h}"]').click()
+        assert host.locator(f'[data-h="{h}"]').get_attribute("aria-pressed") == "true", (tag, h)
+        assert page.locator("#olLoad svg path[data-series]").count() == 2, (tag, h)
+        assert page.locator("#olLoad svg path[style*='fill-opacity']").count() == 1, (tag, h, "sáv")
+        assert page.locator("#olLoad + .tview summary").inner_text().find(f"{pts} pont") >= 0, (tag, h, page.locator("#olLoad + .tview summary").inner_text())
+    tip = hover(page, "#olLoad")
+    assert tip.is_visible() and "MW" in tip.inner_text(), tag
+
+    # angol nyelv és vissza
+    both = language(page, host, tag, ["Előretekintés: fogyasztás és termelés"], ["Outlook: demand and generation"], 2)
+    next(both)
+    assert page.locator("#olGen svg text", has_text="now").count() == 1, (tag, "most -> now")
+    next(both, None)
+    finish(ctx, page, host, errors, tag, shots)
+
+
+def verify_reserve(browser, base, width, theme, shots):
+    """Kiegyenlítő energia: lekötött tartalékok termékenként, és a rendszer egyensúlya negyedóránként."""
+    ctx, page, errors = open_page(browser, base, width, theme, "reserve")
+    tag = f"tartalek-{width}-{theme}"
+    host = page.locator("#gfReserves")
+    for sel in ("#olResMw", "#olResPrice", "#olBal"):
+        assert page.locator(sel + " svg").count() == 1, (tag, sel)
+    assert host.locator("#olLoad, #olGen").count() == 0, (tag, "az előrejelzés a Magyar piac oldalon van")
     assert host.locator(".ol-warn").count() == 0, (tag, "demó adatnál nincs megőrzött modul")
 
     # termékválasztó: három csempe, az első kiválasztva; fel/le két színnel és szöveggel
@@ -93,7 +160,7 @@ def verify_demo(browser, base, width, theme, shots):
     dn_y = float(page.locator("#olResMw svg rect[style*='var(--c1)']").first.get_attribute("y"))
     assert dn_y > up_y, (tag, "a le oszlop a fel alatt van")
     # "most" jelölő felirattal
-    assert page.locator("#olResMw svg text", has_text="most").count() == 1 and page.locator("#olGen svg text", has_text="most").count() == 1, tag
+    assert page.locator("#olResMw svg text", has_text="most").count() == 1, tag
 
     # egérfelirat: a le érték pozitív számként látszik (abszolút érték), mindkét irány soraival
     tip = hover(page, "#olResMw")
@@ -111,49 +178,20 @@ def verify_demo(browser, base, width, theme, shots):
     assert page.evaluate("document.activeElement && document.activeElement.getAttribute('data-p')") == "reserve_afrr", tag
     assert page.locator("#olResMw svg").count() == 1 and page.locator("#olResPrice svg").count() == 1, tag
 
-    # fogyasztás: heti -> havi -> éves; a sáv (kitöltött út) és két vonal; éves nézetben hónapnevek
-    for h, pts in (("month", 5), ("year", 52), ("week", 7)):
-        host.locator(f'[data-h="{h}"]').click()
-        assert host.locator(f'[data-h="{h}"]').get_attribute("aria-pressed") == "true", (tag, h)
-        assert page.locator("#olLoad svg path[data-series]").count() == 2, (tag, h)
-        assert page.locator("#olLoad svg path[style*='fill-opacity']").count() == 1, (tag, h, "sáv")
-        assert page.locator("#olLoad + .tview summary").inner_text().find(f"{pts} pont") >= 0, (tag, h, page.locator("#olLoad + .tview summary").inner_text())
-    tip = hover(page, "#olLoad")
-    assert tip.is_visible() and "MW" in tip.inner_text(), tag
-
     # egyensúly: fel/le oszlopok, hiányos negyedóra pontszáma az egérfeliratban
     assert page.locator("#olBal svg rect[style*='var(--c2)']").count() > 0 and page.locator("#olBal svg rect[style*='var(--c1)']").count() > 0, tag
     tip = hover(page, "#olBal")
     assert "/" in tip.inner_text() and "közölt pontok" in tip.inner_text(), (tag, tip.inner_text())
 
     # angol nyelv és vissza
-    page.evaluate("GFI18n.set('en')")
-    page.wait_for_timeout(300)
-    assert "Outlook and reserves" in host.inner_text() and "Contracted balancing reserves" in host.inner_text(), tag
-    assert page.locator("#olGen svg text", has_text="now").count() == 1, (tag, "most -> now")
+    both = language(page, host, tag, ["Lekötött tartalékok és a rendszer egyensúlya"], ["Contracted reserves and balancing state", "Contracted balancing reserves"], 3)
+    next(both)
+    assert page.locator("#olResMw svg text", has_text="now").count() == 1, (tag, "most -> now")
     assert "up" in tiles.nth(0).inner_text() and "frekvenciatartási" not in host.inner_text(), tag
-    assert "DEMO" in host.inner_text() and "synthetic" in host.inner_text(), tag
-    summaries = host.locator("details.tview > summary")
-    assert summaries.count() == 5, (tag, summaries.all_inner_texts())
-    assert all(t.startswith("Data table (") for t in summaries.all_inner_texts()), (tag, summaries.all_inner_texts())
-    summaries.first.click()
-    assert host.locator("details.tview[open] thead th").first.inner_text() == "Time / row", tag
     tip = hover(page, "#olBal")
     assert "published points" in tip.inner_text(), (tag, tip.inner_text())
-    page.evaluate("GFI18n.set('hu')")
-    page.wait_for_timeout(300)
-    assert "Előretekintés és tartalékok" in host.inner_text(), tag
-    assert summaries.count() == 5 and all(t.startswith("Adatok táblázatban (") for t in summaries.all_inner_texts()), (tag, summaries.all_inner_texts())
-    if not summaries.first.locator("..").evaluate("(el) => el.open"):
-        summaries.first.click()
-    assert host.locator("details.tview[open] thead th").first.inner_text() == "Időpont / sor", tag
-
-    no_overflow(page, tag)
-    assert not errors, (tag, errors)
-    if shots:
-        host.screenshot(path=str(Path(shots) / f"outlook-{tag}.png"), animations="disabled")
-    ctx.close()
-    print("OK demó", tag)
+    next(both, None)
+    finish(ctx, page, host, errors, tag, shots)
 
 
 def verify_partial(browser, base, width, theme, shots):
@@ -167,9 +205,9 @@ def verify_partial(browser, base, width, theme, shots):
     d.pop("load_year")
     d["reserve_fcr"]["rows"][3]["mw"] = None          # közöletlen óra
     j["held"] = {"reserve_afrr": "2026-11-22T17:30Z"}
-    ctx, page, errors = open_page(browser, base, width, theme, route_json=j)
+    ctx, page, errors = open_page(browser, base, width, theme, "reserve", route_json=j)
     tag = f"részleges-{width}-{theme}"
-    host = page.locator("#gfOutlook")
+    host = page.locator("#gfReserves")
     assert "Korábbi lekérésből megőrzött adat" in host.locator(".ol-warn").inner_text() and "aFRR" in host.locator(".ol-warn").inner_text(), tag
     assert "Most nem érkezett" in host.inner_text() and "mFRR" in host.inner_text() and "egyensúlyi állapot" in host.inner_text(), tag
     tiles = host.locator(".ol-tiles button")
@@ -181,12 +219,19 @@ def verify_partial(browser, base, width, theme, shots):
     # a közöletlen óra az ábrán hézag (nincs oszlop), nem nulla: az oszlopszám eggyel kevesebb az órák számánál
     n_rect = page.locator("#olResMw svg rect[style*='var(--ink2)']").count()
     assert n_rect == 23, (tag, n_rect)
-    host.locator('[data-h="year"]').click()
-    assert page.locator("#olLoad").count() == 0 and "Fogyasztás-előrejelzés: nincs adat" in host.inner_text(), tag
     no_overflow(page, tag)
     assert not errors, (tag, errors)
     if shots:
         host.screenshot(path=str(Path(shots) / f"outlook-{tag}.png"), animations="disabled")
+    ctx.close()
+    # ugyanez a fájl a Magyar piac oldalon: az éves fogyasztás hiányzik, a hiányzó tartalék ott nem szerepel az üzenetben
+    ctx, page, errors = open_page(browser, base, width, theme, "outlook", route_json=j)
+    host = page.locator("#gfOutlook")
+    host.locator('[data-h="year"]').click()
+    assert page.locator("#olLoad").count() == 0 and "Fogyasztás-előrejelzés: nincs adat" in host.inner_text(), tag
+    assert "mFRR" not in host.inner_text() and "aFRR" not in host.inner_text(), (tag, "a tartalékok hiánya a másik oldal dolga")
+    no_overflow(page, tag)
+    assert not errors, (tag, errors)
     ctx.close()
     print("OK", tag)
 
@@ -202,7 +247,8 @@ def main():
         browser = pw.chromium.launch(headless=True)
         for width in (1440, 390, 320):
             for theme in ("dark", "light"):
-                verify_demo(browser, a.base, width, theme, a.screenshots)
+                verify_outlook(browser, a.base, width, theme, a.screenshots)
+                verify_reserve(browser, a.base, width, theme, a.screenshots)
         verify_partial(browser, a.base, 1440, "dark", a.screenshots)
         verify_partial(browser, a.base, 320, "light", a.screenshots)
         browser.close()

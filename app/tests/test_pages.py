@@ -833,7 +833,7 @@ def test_aszaly_spa_valasztok(browser, base):
 
 
 def test_foldgaz_remit(browser, base):
-    """Földgáz: a HUPX gáz-infrastruktúra kiesések kártyája (hupx.json "gas"): közölt mennyiség és mértékegység átváltás nélkül,
+    """Magyar földgáz: a HUPX gáz-infrastruktúra kiesések táblázata a kiesések kártyái alatt (hupx.json "gas"; E61): közölt mennyiség és mértékegység átváltás nélkül,
     a hiány nem nulla, az üres lista és a hiányzó fájl külön szöveg."""
     bad = r"\b(NaN|undefined|null|Infinity)\b"
     X = _demo_json("demo-hupx.json")
@@ -846,8 +846,12 @@ def test_foldgaz_remit(browser, base):
             pg.route("**/demo-hupx.json*", lambda r: r.fulfill(status=404, body="nincs"))
         else:
             pg.route("**/demo-hupx.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(body)))
-        pg.goto("%s/foldgaz.html?demo=1&modul=1" % base)
-        pg.wait_for_timeout(3500)
+        pg.goto("%s/magyar-foldgaz.html?demo=1#pGzOut" % base)
+        try:
+            pg.wait_for_selector("#gz_cRemit h4", timeout=20000)
+        except Exception:                                                    # noqa: BLE001 – a hiányzó táblázat lentebb bukás
+            pass
+        pg.wait_for_timeout(1500)
         d = pg.evaluate("(() => { const c = document.getElementById('gz_cRemit'); return {vis: c && c.style.display !== 'none', txt: c ? c.innerText : '', rows: c ? c.querySelectorAll('tbody tr').length : 0, ov: document.documentElement.scrollWidth - document.documentElement.clientWidth}; })()")
         check(not errs, "Gáz-kiesések / %s: nincs JS-hiba %s" % (label, errs[:2]))
         check(not re.search(bad, d["txt"]), "Gáz-kiesések / %s: nincs NaN/undefined/null a szövegben" % label)
