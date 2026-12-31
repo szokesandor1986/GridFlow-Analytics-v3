@@ -142,7 +142,7 @@ def audit_page(browser, args, name):
       if(!ul || !ul.getClientRects().length) return null;
       const a=[...ul.querySelectorAll(':scope > li > a')].filter(x=>x.getClientRects().length);
       return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size}; }""")
-    # E.3: a kisebb laptopok sávja (1101–1279 px) is egy sor; asztali futásban átméretezve mérjük, majd visszaállítjuk.
+    # E.3: a kisebb laptopok sávja (1101–1279 px) is egy sor: a teljes menü, vagy ha a betűtípussal nem fér ki, a tömör fejléc a Menü gombbal (E55); asztali futásban átméretezve mérjük, majd visszaállítjuk.
     nav_narrow = {}
     if args.width >= 1280:
         for w in (1101, 1180):
@@ -150,7 +150,7 @@ def audit_page(browser, args, name):
             nav_narrow[w] = page.evaluate("""() => { const h=document.querySelector('header.site');
               const a=[...h.querySelectorAll('nav.mainnav > ul > li > a')].filter(x=>x.getClientRects().length);
               return {links:a.length, rows:new Set(a.map(x=>Math.round(x.getBoundingClientRect().top))).size,
-                      fit:h.getAttribute('data-nav-fit'), overflow:document.documentElement.scrollWidth > innerWidth+1}; }""")
+                      fit:h.getAttribute('data-nav-fit'), compact:document.documentElement.classList.contains('gf-compact') && h.querySelector('.menu-toggle').getClientRects().length > 0 && h.offsetHeight < 80, overflow:document.documentElement.scrollWidth > innerWidth+1}; }""")
         page.set_viewport_size({"width":args.width,"height":900}); page.wait_for_timeout(500)
     if args.screenshots:
         page.evaluate("""() => { document.querySelectorAll('.nav-more details').forEach(d=>d.open=false);
@@ -229,7 +229,7 @@ def audit(browser, args):
         assert not part["token_leaks"], (name, "A.8 a module changed a global colour token", part["token_leaks"])
         nav_rows = part["nav_rows"]
         assert not (args.width >= 1280 and (not nav_rows or nav_rows["links"] != 7 or nav_rows["rows"] != 1)), (name, "E.1 the main menu wraps to several rows", args.width, nav_rows)
-        assert all(v["links"] == 7 and v["rows"] == 1 and not v["overflow"] for v in part["nav_narrow"].values()), (name, "E.3 the main menu wraps between 1101 and 1279 px", part["nav_narrow"])
+        assert all((v["links"] == 7 and v["rows"] == 1 or v["links"] == 0 and v["compact"]) and not v["overflow"] for v in part["nav_narrow"].values()), (name, "E.3 the main menu wraps between 1101 and 1279 px", part["nav_narrow"])
         assert all(v["exists"] and all(m["mounted"] and not m["busy"] for m in v["modules"]) for v in part["coverage"].values()), (name, part["coverage"])
     assert not missing_module_labels, ("A.6 module label missing", missing_module_labels)
     installed = next(part["installed_type_labels"] for part in parts if part["page"] == "magyar-eromuvek")
