@@ -811,7 +811,7 @@ def test_magyarazo(browser, base):
     pg = browser.new_page(viewport={"width": 1280, "height": 900}); pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
     pg.goto("%s/index.html?demo=1#magyarazo" % base); pg.wait_for_url("**/egyensuly.html*#magyarazo", timeout=10000); pg.wait_for_selector("#x_balance .ex", timeout=15000); settle(pg)
     nav = pg.evaluate("({top: document.getElementById('magyarazo').getBoundingClientRect().top, current: [...document.querySelectorAll('nav.mainnav a[aria-current=page]')].map(a => a.getAttribute('href').split('?')[0])})")
-    check(0 <= nav["top"] < 200 and nav["current"] == ["tudasbazis.html"], "a régi #magyarazo horgony az Egyensúly és frekvencia oldalra visz %s" % nav)
+    check(0 <= nav["top"] < 200 and nav["current"] == ["egyensuly.html"], "a régi #magyarazo horgony az Egyensúly és frekvencia oldalra visz %s" % nav)
     FIGQ = "['wind','solar','gas','nuclear','balance','hydro'].map(k => document.querySelectorAll('#x_' + k + ' .ex').length)"
     pg.wait_for_timeout(3000)
     figs = pg.evaluate(FIGQ)
