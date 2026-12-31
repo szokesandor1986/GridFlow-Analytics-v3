@@ -102,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [pages, rest]     # két fél, együtt a teljes "browser" csoport (scripts/run_tests.sh)
+        part: [pages, long, rest]     # három rész, együtt a teljes "browser" csoport (scripts/run_tests.sh)
     steps:
       - uses: actions/checkout@v4
         with:

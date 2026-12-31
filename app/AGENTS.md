@@ -64,7 +64,7 @@ Map modes system/grid/plants/CNEC/EU; keep voltage toggles, physical border flow
 - Additional analysis: weather/solar/wind/load, gas storage and flows, generation by unit, outages, market constraints, frequency/inertia, historical replay. Preserve existing features and avoid unsupported causal or operational claims.
 ## Tests and release gates
 - `tests/suite.txt` is the only test list; `test_suite_manifest.py` fails if a test file is missing from it. Groups: `offline` (no browser), `browser` (run by `run_tests.sh --browser`) and `ci-yaml` (named in the workflow).
-- Locally: `bash scripts/run_tests.sh` first, then `bash scripts/run_tests.sh --browser`. The browser part takes long; it can be split with `pages` and `rest`. Browser tests start their own demo server or take its address.
+- Locally: `bash scripts/run_tests.sh` first, then `bash scripts/run_tests.sh --browser`. The browser part takes long; it can be split with `pages`, `long` and `rest`. Browser tests start their own demo server or take its address.
 - CI: `.github/workflows/v3-review-tests.yml` runs on every pull request and never deploys. It covers 1440, 390 and 320 px, dark and light, both languages, Chromium and WebKit, page errors, horizontal overflow, label size and overlap, leftover Hungarian in the English view, and the size limits of the concept.
 - Do not weaken an assertion to get a green result. If only a click timeout fails, rerun the failed job once; if it fails again, find the cause.
 - Screenshots have to be looked at, not only produced. If something could not be checked, say so in the log.

@@ -1174,4 +1174,5 @@ technológiai oldalán egy.
 - **Kevesebb letöltés:** az Elemzések oldalnak nem kell a tárolási adatfájl, az új oldal pedig nem tölti le a többi kérdés adatait.
 - **Teszt:** a csúcscsökkentés számai a nyers adatból újraszámolva (három méretre), hiányos nap és teljes nap nélküli adat külön esetként; a tározók, az akkumulátor és a lélegző tározó próbái az új oldalon futnak; hat régi cím a
   menütesztben.
+- **A GitHubon futó böngészős tesztsor három részben fut** kettő helyett: a második rész az oldalak számával elérte a 40 perces időkorlátot. Teszt nem maradt ki, ezt a `test_suite_manifest.py` ellenőrzi.
 - **Kereső (E58):** a tulajdonos egyelőre nem kért keresőt, ezért ez a csomag nem készül.
