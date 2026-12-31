@@ -20,8 +20,8 @@ SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras
 PAGES = {"index.html": ["europa-most", "kerdesek", "nap", "kulonos", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "napi", "magyar-oldalak"], "magyar-rendszerallapot.html": ["reszletes", "tipusonkent"], "magyar-kiesesek.html": ["kiesesek"],
          "magyar-halozat.html": ["halozat", "hatar-kiesesek", "hatarok", "fizikai"], "magyar-idojaras.html": ["idojaras", "idojaras-termeles"],
          "magyar-aszaly.html": ["aszaly"], "magyar-evek.html": ["magyar-evek"], "frekvencia.html": ["frekvencia"], "kiegyenlites.html": ["kiegyenlites", "rendszeregyensuly"], "rampak.html": ["rampak"], "magyar-foldgaz.html": ["gaz"], "gaz.html": ["gaz-terkep", "gaz-telek", "gaz-lng", "gaz-aram"],
-         "magyar-eromuvek.html": ["eromuvek"], "magyar-piac.html": ["magyar-piac", "olcso-orak", "elore"], "eromuvek.html": ["eromuterkep", "katalogus"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "nem-szinkron"], "elemzesek.html": ["ar-film", "akku", "europai-kerdesek"], "magyar-elemzesek.html": ["elemzesek"],
-         "tudasbazis.html": ["magyarazo", "technologiak"], "adatok.html": ["lefedettseg", "modszertan"], "adattar.html": ["adattar"]}
+         "magyar-eromuvek.html": ["eromuvek"], "magyar-piac.html": ["magyar-piac", "olcso-orak", "elore"], "eromuvek.html": ["eromuterkep", "hogyan"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "nem-szinkron"], "elemzesek.html": ["ar-film", "akku", "europai-kerdesek"], "magyar-elemzesek.html": ["elemzesek"],
+         "tudasbazis.html": ["katalogus", "polc-tar", "polc-hal", "magyarazatok"], "egyensuly.html": ["magyarazo"], "adatok.html": ["lefedettseg", "modszertan"], "adattar.html": ["adattar"]}
 # rövid oldalak, vagy ahol a második sor feladatai ugyanazok a szakaszok: nincs külön ugrósor (E55)
 NO_NAV = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-elemzesek.html", "rampak.html", "magyar-kiesesek.html", "piac.html", "gaz.html", "elemzesek.html", "adatok.html", "adattar.html")
 
@@ -282,9 +282,9 @@ def main():
             check("NaN" not in txt and "undefined" not in txt, "%s: nincs NaN vagy undefined a látható szövegben" % name)
             if name == "magyarorszag.html":
                 check(pg.evaluate("document.querySelectorAll('#most svg.rk-svg, #napi svg.rk-svg').length") >= 1, "a rendszerkép-ábra a Magyarország oldalon látszik")
-            elif name == "tudasbazis.html":
-                check(pg.evaluate("document.querySelectorAll('#magyarazo #x_balance').length") == 1, "Tudásbázis: a rendszeregyensúly és a frekvencia magyarázata betöltődik")
-                check(pg.evaluate("[...document.querySelectorAll('#magyarazo [id^=x_]')].filter(e => e.offsetParent !== null).map(e => e.id).join()") == "x_balance,x_nuclear,x_gas,x_hydro,x_wind,x_solar", "Tudásbázis: az egyensúly után az öt erőműtípus rövid magyarázata is látszik")
+            elif name == "egyensuly.html":
+                check(pg.evaluate("document.querySelectorAll('#magyarazo #x_balance').length") == 1, "Egyensúly: a rendszeregyensúly és a frekvencia magyarázata betöltődik")
+                check(pg.evaluate("[...document.querySelectorAll('#magyarazo [id^=x_]')].filter(e => e.offsetParent !== null).map(e => e.id).join()") == "x_balance,x_nuclear,x_gas,x_hydro,x_wind,x_solar", "Egyensúly: utána az öt erőműtípus rövid magyarázata is látszik")
             elif name == "magyar-eromuvek.html":
                 check(pg.evaluate("document.querySelectorAll('#eromuvek #cTech').length") == 1, "Erőművek: a technológiai diagramok az oldalon vannak")
             elif name == "orszagok.html":
@@ -314,7 +314,7 @@ def main():
             cur = pg.evaluate("(document.querySelector('#pgNav a[aria-current]')||{getAttribute:()=>null}).getAttribute('href')")
             check(cur == "#" + sec, "az ugrósor a látott szakaszt jelöli: #%s (jelölt: %s)" % (sec, cur))
         pg.close()
-        for old, page_, new in (("rendszerallapot", "magyarorszag.html", "most"), ("terkepek", "piac.html", "piac"), ("magyarazo", "tudasbazis.html", "magyarazo"), ("historikus", "adattar.html", "adattar")):
+        for old, page_, new in (("rendszerallapot", "magyarorszag.html", "most"), ("terkepek", "piac.html", "piac"), ("magyarazo", "egyensuly.html", "magyarazo"), ("historikus", "adattar.html", "adattar")):
             pg = b.new_page(viewport={"width": 1280, "height": 900}); pg.goto(base + "/index.html?demo=1#" + old); pg.wait_for_timeout(1500); settle(pg)
             check("/" + page_ in pg.url, "a régi #%s horgony a(z) %s oldalra visz (%s)" % (old, page_, pg.url.split("/")[-1]))
             check(-400 < pg.evaluate("document.getElementById('%s').getBoundingClientRect().top" % new) < 260, "a régi #%s horgony a #%s szakaszra ugrik" % (old, new))

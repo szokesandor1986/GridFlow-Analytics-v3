@@ -54,7 +54,7 @@ TOPICS = [t["t"][0] for t in fomenu.TOPICS]
 # modul -> az a főoldal, amelyen a tartalma él (a menüben ez a jelölt)
 HOME = {"fooldal": "magyarorszag.html", "modul-elemzesek": "magyar-elemzesek.html", "rendszerkep": "magyarorszag.html", "historikus": "adattar.html", "nemzetkozi": "orszagok.html",
         "modszertan": "adatok.html", "rolunk": "adatok.html", "hatarok": "magyar-halozat.html", "muszaki": "magyar-rendszerallapot.html", "europa": "piac.html", "idojaras": "magyar-idojaras.html",
-        "aszaly": "magyar-aszaly.html", "forgotomeg": "stabilitas.html", "stresszradar": "kiegyenlites.html", "foldgaz": "magyar-foldgaz.html", "modul-eromuvek": "magyar-eromuvek.html", "magyarazo": "tudasbazis.html"}
+        "aszaly": "magyar-aszaly.html", "forgotomeg": "stabilitas.html", "stresszradar": "kiegyenlites.html", "foldgaz": "magyar-foldgaz.html", "modul-eromuvek": "magyar-eromuvek.html", "magyarazo": "egyensuly.html"}
 DATAMENU = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]
 SUBMENU = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]      # az aktuális rendszerkép nézetei
 VIEW = [("asztali", {"width": 1280, "height": 900}), ("mobil", {"width": 390, "height": 800})]
@@ -809,9 +809,9 @@ def test_magyarazo(browser, base):
     # ---- a Tudásbázis főoldalon (E02 előtt a Hálózat szakasz lenyílójában)
     errs = []
     pg = browser.new_page(viewport={"width": 1280, "height": 900}); pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
-    pg.goto("%s/index.html?demo=1#magyarazo" % base); pg.wait_for_url("**/tudasbazis.html*#magyarazo", timeout=10000); pg.wait_for_selector("#x_balance .ex", timeout=15000); settle(pg)
+    pg.goto("%s/index.html?demo=1#magyarazo" % base); pg.wait_for_url("**/egyensuly.html*#magyarazo", timeout=10000); pg.wait_for_selector("#x_balance .ex", timeout=15000); settle(pg)
     nav = pg.evaluate("({top: document.getElementById('magyarazo').getBoundingClientRect().top, current: [...document.querySelectorAll('nav.mainnav a[aria-current=page]')].map(a => a.getAttribute('href').split('?')[0])})")
-    check(0 <= nav["top"] < 200 and nav["current"] == ["tudasbazis.html"], "a régi #magyarazo horgony a Tudásbázis oldal magyarázatára visz %s" % nav)
+    check(0 <= nav["top"] < 200 and nav["current"] == ["tudasbazis.html"], "a régi #magyarazo horgony az Egyensúly és frekvencia oldalra visz %s" % nav)
     FIGQ = "['wind','solar','gas','nuclear','balance','hydro'].map(k => document.querySelectorAll('#x_' + k + ' .ex').length)"
     pg.wait_for_timeout(3000)
     figs = pg.evaluate(FIGQ)

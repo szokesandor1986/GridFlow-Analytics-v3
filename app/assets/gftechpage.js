@@ -142,7 +142,7 @@
     }
     function all() { head(); picture(); tracker(); reservoir(); where(); output(); text(); }
     function spot(id) {      // a menüben a technológia polca a kijelölt: erőművek, tárolás vagy hálózati berendezések
-      const shelf = (T.shelfOf(id) || {}).id; doc.body.setAttribute("data-spot", "eromuvek.html#" + ({ tar: "polc-tar", hal: "polc-hal" }[shelf] || "katalogus")); doc.dispatchEvent(new Event("gf-jump"));
+      const shelf = (T.shelfOf(id) || {}).id; doc.body.setAttribute("data-spot", "tudasbazis.html" + ({ tar: "#polc-tar", hal: "#polc-hal" }[shelf] || "")); doc.dispatchEvent(new Event("gf-jump"));
     }
     function go(id, push) {
       const n = T.byId(id); if (!n || n === x) return; x = n;

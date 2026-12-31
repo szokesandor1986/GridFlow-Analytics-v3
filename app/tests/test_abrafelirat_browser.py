@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_menu_browser import serve                                          # noqa: E402  (Playwright nélkül itt lép ki)
 from playwright.sync_api import sync_playwright                              # noqa: E402
 
-PAGES = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "eromuvek.html", "egynap.html", "piac.html", "gaz.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html",
+PAGES = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "eromuvek.html", "egynap.html", "piac.html", "gaz.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "egyensuly.html", "adatok.html",
          "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "frekvencia.html", "kiegyenlites.html", "rampak.html")
 MIN = 10.9                                                                  # 11 px, kerekítési ráhagyással
 SMALL = """min => { const out = {}; let n = 0;
@@ -73,7 +73,7 @@ def balance(base):
         for lang in ("hu", "en"):
             page = b.new_context(viewport={"width": 320, "height": 700}, reduced_motion="reduce").new_page()
             page.on("pageerror", lambda e: bad.append("oldalhiba: " + str(e)[:200]))
-            page.goto("%s/tudasbazis.html?demo&lang=%s#magyarazo" % (base, lang), wait_until="load")
+            page.goto("%s/egyensuly.html?demo&lang=%s#magyarazo" % (base, lang), wait_until="load")
             page.wait_for_selector("#x_balance .ex-svg.ex-phone", timeout=15000)
             for i in range(1, 8):
                 page.locator("#x_balance .ex-dot[data-i='%d']" % i).click()

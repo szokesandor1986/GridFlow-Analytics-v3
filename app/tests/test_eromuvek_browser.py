@@ -111,11 +111,10 @@ def filters(browser, base):
 
     t = Tab(browser, base, "/eromuvek.html?demo&t=wind_off&lang=en", theme="dark"); p = t.page; ready(p)
     ok(p.locator('#emT [data-t="wind_off"]').get_attribute("aria-pressed") == "true" and p.locator('#emG [data-g="wind"]').get_attribute("aria-pressed") == "true", "a cím ?t= része beállítja a szűrőt")
-    text = p.locator("#eromuterkep").inner_text() + p.locator("#katalogus").inner_text()
+    text = p.locator("#eromuterkep").inner_text() + p.locator("#hogyan").inner_text()
     ok("Every country" in text and "plants" in text and not re.search(r"erőmű(?!v)|teljesítmény|ország|Minden", text), "angolul nincs magyar felirat")
     p.locator("#gfLangBtn").click(); p.wait_for_function("document.querySelector('#emSide').innerText.includes('erőmű')")
     ok(p.locator('#emT [data-t="wind_off"]').get_attribute("aria-pressed") == "true", "nyelvváltás után a szűrő megmarad")
-    p.locator('#emPolc [data-polc="lap"]').click(); p.locator('#emRest [data-type="oil"]').click(); ok(p.locator('#emT [data-t="oil"]').get_attribute("aria-pressed") == "true", "a rajz nélküli típus gombja a térképet szűri")
     t.close("angol, sötét")
 
 
@@ -153,7 +152,7 @@ def mapping(browser, base):
         touch("touchMove", [(cx - d, cy), (cx + d, cy)])
     touch("touchEnd", []); p.wait_for_timeout(200); ok(p.evaluate("GFEromuvek.map.zoom()") > 1.8, "két ujjal nagyítható (%.2f)" % p.evaluate("GFEromuvek.map.zoom()"))
     ok(p.locator("#emMap canvas").evaluate("e=>getComputedStyle(e).touchAction") == "none", "nagyítva az ujj a térképet mozgatja")
-    small = p.evaluate("""[...document.querySelectorAll('#eromuterkep :is(button,select,input), #katalogus :is(a,button)')].filter(e=>e.getClientRects().length&&!e.closest('.eu-tip')).map(e=>[e.className||e.id||e.textContent,e.getBoundingClientRect().height]).filter(x=>x[1]<36)""")
+    small = p.evaluate("""[...document.querySelectorAll('#eromuterkep :is(button,select,input), #hogyan .pg-card')].filter(e=>e.getClientRects().length&&!e.closest('.eu-tip')).map(e=>[e.className||e.id||e.textContent,e.getBoundingClientRect().height]).filter(x=>x[1]<36)""")
     ok(not small, "telefonon minden gomb legalább 36 képpont magas %s" % small[:3])
     t.close("telefon")
 
@@ -191,25 +190,46 @@ def tour(browser, base):
 
 
 def catalogue(browser, base):
-    print("[katalógus]")
+    print("[katalógus: a Tudásbázis nyitóoldala, E57]")
     t = Tab(browser, base, "/eromuvek.html?demo"); p = t.page; ready(p)
-    ok(p.evaluate("typeof GFIsoHydro") in ("undefined", "object"), "rajzok igény szerint")
-    p.locator("#emCat").scroll_into_view_if_needed(); p.wait_for_function("document.querySelectorAll('#emCat .pic svg').length === 12", timeout=20000)
-    ok(p.eval_on_selector_all("#emCat a", "a=>a.map(x=>x.dataset.tech)") == list(TECHS), "minden technológia kártyával és rajzzal"); ok("két hálózatot köt össze" in p.locator('#emCat [data-tech="hvdc"]').inner_text(), "az egyenáramú összeköttetés kártyája nem erőműként szól")
-    ok(p.locator("#emCat [tabindex]").count() == 0, "a kártya rajzán nincs külön billentyűzet-állomás")
-    shelves = p.evaluate("GFTech.SHELVES.map(g => [g.id, g.has.length])"); seen = lambda: p.locator("#emCat a:visible").count()
-    ok(seen() == shelves[0][1] and p.locator('#emPolc [aria-pressed="true"]').get_attribute("data-polc") == shelves[0][0], "először az első polc látszik")
-    for g, n in shelves[1:] + shelves[:1]:
-        p.locator('#emPolc [data-polc="%s"]' % g).click(); ok(seen() == n and p.locator("#emPolc [aria-pressed=\"true\"]").count() == 1 and p.evaluate("document.activeElement.dataset.polc") == g, "%s: a gombra csak ez a polc látszik (%d), a fókusz marad" % (g, n))
-    ok(not p.locator("#emRest").is_visible(), "a rövid adatlapok külön polcon vannak"); p.locator('#emPolc [data-polc="lap"]').click()
-    ok(p.locator("#emRest .em-brief:visible").count() == 3 and seen() == 0 and p.locator('#emPolc [aria-pressed="true"]').count() == 1 and p.evaluate("document.activeElement.dataset.polc") == "lap", "a Más tüzelőanyagok polcon a három rövid adatlap látszik"); p.locator('#emPolc [data-polc="ho"]').click()
-    ok(p.eval_on_selector_all("#emRest [data-type]", "a=>a.map(x=>x.dataset.type)") == ["gas", "oil", "oil_shale"], "a rajz nélküli típusok rövid adatlapot kapnak")
-    cards = p.eval_on_selector_all(".em-brief", "a=>a.map(x=>[x.id, x.querySelector('.cnt').textContent, x.querySelectorAll('.eu-num').length, x.querySelectorAll('details li a[href^=https]').length])"); ok(len(cards) == 3 and all(re.match(r"\d+ erőmű, [\d,]+\sGW$", c[1]) and c[2] == 3 and c[3] >= 2 for c in cards), "adatlaponként darabszám, három szám és forráslista: %s" % cards)
-    p.locator("#emQ").fill("Karlshamn"); p.locator(".em-list [data-id]").first.click(); link = p.locator('#emSide a[href="#adatlap-oil"]'); ok(link.count() == 1 and "Olajtüzelésű erőmű" in link.inner_text(), "az olajos erőmű adatlapja a rövid leírásra mutat"); link.click(); p.wait_for_timeout(300); ok(p.evaluate("(()=>{const r=document.querySelector('#adatlap-oil').getBoundingClientRect();return r.top>=0&&r.top<innerHeight})()"), "a hivatkozás az adatlaphoz visz")
-    p.locator("#emSide .em-back").click(); p.locator("#emQ").fill("")
-    ok(p.locator('#emPolc [data-polc="lap"]').get_attribute("aria-pressed") == "true" and p.locator("#adatlap-oil").is_visible(), "a hivatkozás kinyitja a rövid adatlapok polcát"); p.locator('#emPolc [data-polc="ter"]').click()
-    p.locator('#emCat [data-tech="hydro"]').click(); p.wait_for_url("**/technologia.html?t=hydro*"); ok("demo" in p.url, "a kártya a technológiaoldalra visz, a mód megmarad")
+    ok(p.eval_on_selector_all("#hogyan .pg-card", "a=>a.map(x=>x.pathname.split('/').pop()+x.hash)") == ["tudasbazis.html", "tudasbazis.html#polc-tar", "tudasbazis.html#polc-hal"], "az Erőművek oldalról mindhárom csoport elérhető: %s" % p.eval_on_selector_all("#hogyan .pg-card", "a=>a.map(x=>x.getAttribute('href'))"))
+    ok(p.locator("#emCat, .em-card").count() == 0, "a katalógus nincs kétszer")
+    p.locator("#emQ").fill("Karlshamn"); p.locator(".em-list [data-id]").first.click(); link = p.locator('#emSide a[href*="#adatlap-oil"]'); ok(link.count() == 1 and "Olajtüzelésű erőmű" in link.inner_text(), "az olajos erőmű adatlapja a rövid leírásra mutat"); link.click()
+    p.wait_for_url("**/tudasbazis.html?demo#adatlap-oil"); p.wait_for_selector("#katalogus[data-ready]"); p.wait_for_timeout(500); ok(p.evaluate("(()=>{const r=document.querySelector('#adatlap-oil').getBoundingClientRect();return r.top>=0&&r.top<innerHeight*.6})()"), "a hivatkozás az adatlaphoz visz")
+    p.locator('#adatlap-oil a[href*="t=oil"]').click(); p.wait_for_url("**/eromuvek.html?*t=oil*"); ready(p); ok(p.locator('#emT [data-t="oil"]').get_attribute("aria-pressed") == "true", "a rajz nélküli típus hivatkozása a térképet szűri")
+    t.close("az Erőművek és a Tudásbázis között")
+
+    t = Tab(browser, base, "/tudasbazis.html?demo"); p = t.page; p.wait_for_selector("#katalogus[data-ready]")
+    shelves = p.evaluate("GFTech.SHELVES.map(g => [g.id, g.has])")
+    ok(p.evaluate("[...document.querySelectorAll('.em-cat')].map(c=>[c.dataset.polc,[...c.querySelectorAll('a')].map(a=>a.dataset.tech)])") == shelves and sorted(x for _, h in shelves for x in h) == sorted(TECHS), "minden technológia a maga csoportjában, egyszer")
+    ok(p.locator(".em-card:visible").count() == len(TECHS) and p.locator(".em-brief:visible").count() == 3 and p.locator("main [role=tab], main [aria-pressed]").count() == 0, "minden csoport és mindhárom rövid adatlap nyitva áll, gombnyomás nélkül")
+    ok(p.evaluate("GFTech.TECHS.every(x=>{const b=document.querySelector('[data-tech=\"'+x.id+'\"] b');return b.textContent===x.t[0]&&b.dataset.en===x.t[1]})"), "a kártyák neve a gftech.js két nyelvű neve")
+    ok(p.locator(".em-card .pic svg").count() < len(TECHS), "a lejjebb lévő rajzok csak görgetéskor töltődnek")
+    for _ in range(12):
+        p.evaluate("scrollBy({top:innerHeight*.8,behavior:'instant'})"); p.wait_for_timeout(120)
+    p.wait_for_function("document.querySelectorAll('.em-card .pic svg').length === %d" % len(TECHS), timeout=20000); ok(True, "minden kártyának van rajza")
+    ok(p.locator(".em-card [tabindex]").count() == 0, "a kártya rajzán nincs külön billentyűzet-állomás")
+    ok("két hálózatot köt össze" in p.locator('[data-tech="hvdc"]').inner_text() and re.search(r"\d+ erőmű, [\d,]+\sGW\s+A legnagyobb: .+\sMW", p.locator('[data-tech="wind"]').inner_text()), "a kártya darabszámot, összteljesítményt és a legnagyobbat írja; az egyenáramú összeköttetésé nem erőműként szól")
+    cards = p.eval_on_selector_all(".em-brief", "a=>a.map(x=>[x.id, x.querySelector('.cnt').textContent, x.querySelectorAll('.eu-num').length, x.querySelectorAll('details li a[href^=https]').length])"); ok([c[0] for c in cards] == ["adatlap-gas", "adatlap-oil", "adatlap-oil_shale"] and all(re.match(r"\d+ erőmű, [\d,]+\sGW$", c[1]) and c[2] == 3 and c[3] >= 2 for c in cards), "adatlaponként darabszám, három szám és forráslista: %s" % cards)
+    p.locator("#gfLangBtn").click(); p.wait_for_function("document.querySelector('[data-tech=wind] .n').innerText.includes('plants')"); text = p.locator("main").inner_text()
+    ok("Storage technologies" in text and "Short data sheets".lower() in text.lower() and not re.search(r"erőmű(?!v)|teljesítmény|legnagyobb|Tárol", text), "angolul nincs magyar felirat")
+    p.locator('[data-tech="hydro"]').click(); p.wait_for_url("**/technologia.html?t=hydro*"); ok("demo" in p.url, "a kártya a technológiaoldalra visz, a mód megmarad")
     t.close("katalógus")
+
+    t = Tab(browser, base, "/tudasbazis.html?demo", width=390, theme="light"); p = t.page; p.wait_for_selector("#katalogus[data-ready]")
+    wide = p.evaluate("[...document.querySelectorAll('.em-card')].filter(a=>{const r=a.getBoundingClientRect();return a.scrollWidth>a.clientWidth+1||r.right>innerWidth}).map(a=>a.dataset.tech)"); ok(not wide and p.evaluate("document.documentElement.scrollWidth<=innerWidth"), "telefonon semmi sem lóg ki a kártyákból %s" % wide)
+    small = p.evaluate("[...document.querySelectorAll('#emRest :is(a.ex-chip,summary)')].filter(e=>e.getBoundingClientRect().height<43.5).length"); ok(not small, "telefonon az adatlapok gombjai legalább 44 képpont magasak")
+    t.close("katalógus telefonon")
+
+    # erőműlista nélkül is megvan minden kártya, csak a szám hiányzik; nem áll nulla a helyén
+    t = Tab(browser, base, None); p = t.page; p.route("**/plants-eu.json*", lambda r: r.abort()); p.goto(base + "/tudasbazis.html?demo"); p.wait_for_selector("#katalogus[data-ready]")
+    text = p.locator('[data-tech="wind"]').inner_text(); ok("nem érhető el" in text and not re.search(r"\b0\b", text) and p.locator(".em-card:visible").count() == len(TECHS), "adat nélkül is minden technológia elérhető: %s" % text.replace("\n", " | "))
+    t.errors[:] = [e for e in t.errors if "plants-eu.json" not in e and "ERR_FAILED" not in e]; t.close("katalógus adat nélkül")
+
+    # telefonon a 3D nézet régi, közvetlen címe a rajzhoz visz (nem csak a típusválasztóhoz)
+    t = Tab(browser, base, "/eromuvek.html?demo&nezet=3d#villamos", width=390); p = t.page; p.wait_for_selector("#emDraw svg", timeout=20000); p.wait_for_timeout(1500)
+    seen = p.evaluate("(()=>{const r=[...document.querySelectorAll('#emDraw svg')].sort((a,b)=>b.getBoundingClientRect().height-a.getBoundingClientRect().height)[0].getBoundingClientRect();return Math.round(Math.min(innerHeight,r.bottom)-r.top)})()"); ok(seen >= 150 and p.locator('#emDraw [data-view="iso"]').get_attribute("aria-pressed") == "true", "telefonon a ?nezet=3d#villamos cím a 3D rajzhoz visz (%d képpont látszik belőle)" % seen)
+    t.close("3D cím telefonon")
 
 
 def drawings(browser, base):
@@ -387,7 +407,7 @@ def tech_page(browser, base):
     # mozgás: gombbal megállítható, és a képernyőn kívül magától áll
     ok("gfiso-playing" in p.locator("#tcPic").get_attribute("class"), "a felső rajz mozog"); p.locator("#tcRun").click(); ok("gfiso-playing" not in p.locator("#tcPic").get_attribute("class"), "és megállítható"); p.locator("#tcRun").click()
     p.locator("#elonyok").scroll_into_view_if_needed(); p.wait_for_function("!document.querySelector('#tcPic').className.includes('gfiso-playing')"); ok(True, "képernyőn kívül nem fut")
-    ok(p.locator('nav.mainnav a[aria-current], #tpNav .ta[aria-current]').evaluate_all("a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["tudasbazis.html", "eromuvek.html#polc-hal", "eromuvek.html#polc-hal"], "a menüben és a második sorban a Tudásbázis és a hálózati berendezések a kijelölt (HVDC)")
+    ok(p.locator('nav.mainnav a[aria-current], #tpNav .ta[aria-current]').evaluate_all("a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["tudasbazis.html", "tudasbazis.html#polc-hal", "tudasbazis.html#polc-hal"], "a menüben és a második sorban a Tudásbázis és a hálózati berendezések a kijelölt (HVDC)")
     p.locator("#tcTop button").first.click(); ok(p.locator('#tcTop [aria-pressed="true"]').count() == 1 and "MW" in p.locator("#tcSel").inner_text(), "névre kattintva a térkép odaközelít")
     p.locator("#tcTyp a").click(); p.wait_for_function("document.querySelector('#forrasok').open"); ok(p.locator("#tcSrc li").count() >= 4, "a Források hivatkozás kinyitja a forráslistát")
     t.close("technológiaoldal")

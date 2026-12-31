@@ -139,9 +139,9 @@ PAGES = [
          desc=("Európa erőművei térképen, erőművenként sémarajzzal, végigvezetett animációval, 3D nézettel és villamos rajzzal, és hogyan működnek a technológiák.",
                "Power plants of Europe on a map, each with a schematic, a guided animation, a 3D view and an electrical diagram, and how the technologies work."),
          image="eromuvek", css=["gfeuropa.css", "gferomuvek.css"],
-         nav=[("eromuterkep", "Térkép", "Map"), ("villamos", "Rajzok", "Drawings"), ("katalogus", "Technológiák", "Technologies")]),
+         nav=[("eromuterkep", "Térkép", "Map"), ("villamos", "Rajzok", "Drawings"), ("hogyan", "Hogyan működnek?", "How do they work?")]),
     # egy technológia oldala közös sablonból (?t=nuclear); a menüben a katalógusa van kijelölve
-    dict(file="technologia.html", h1=("Hogyan működnek az erőművek?", "How do power plants work?"),
+    dict(file="technologia.html", menu=("Egy technológia belülről", "Inside a technology"), h1=("Hogyan működnek az erőművek?", "How do power plants work?"),
          title=("Erőművi technológiák – hogyan működnek | EuroPhase", "Power plant technologies – how they work | EuroPhase"),
          desc=("Atomerőmű, gázerőmű, vízerőmű, szélerőmű, naperőmű, akkumulátoros tároló és alállomás: mozgó rajz, végigvezetett animáció, európai térkép és friss termelés.",
                "Nuclear, gas, hydro, wind and solar plants, battery storage and substations: moving drawings, guided animations, a map of Europe and current generation."),
@@ -162,11 +162,17 @@ PAGES = [
                "Europe's electricity prices month by month on an animated map since 2019, negative-price hours, a battery's daily earnings, import dependence and CO₂ intensity."),
          image="elemzesek", own_h1=True, css=["gfeuropa.css", "gfeugaz.css", "gfeuan.css", "gfarak.css"]),
     dict(file="tudasbazis.html", h1=("Hogyan működik?", "How does it work?"),
-         title=("Tudásbázis – hogyan működik a villamosenergia-rendszer | EuroPhase", "Knowledge base – how the electricity system works | EuroPhase"),
-         desc=("Lépésenkénti magyarázatok a villamosenergia-rendszerről: egyensúly és frekvencia, erőművi technológiák, forgó tömeg.",
-               "Step-by-step explanations of the electricity system: balance and frequency, power plant technologies, rotating mass."),
-         image="tudasbazis", nav=[("x_balance", "Egyensúly és frekvencia", "Balance and frequency"), ("x_nuclear", "Atomerőmű", "Nuclear plant"), ("x_gas", "Gázturbina", "Gas turbine"),
-              ("x_hydro", "Vízerőmű", "Hydro plant"), ("x_wind", "Szélerőmű", "Wind turbine"), ("x_solar", "Napelem", "Solar panel"), ("technologiak", "Technológiák", "Technologies")]),
+         title=("Tudásbázis – hogyan működnek az erőművek és a tárolók | EuroPhase", "Knowledge base – how power plants and storage work | EuroPhase"),
+         desc=("Erőművek, energiatárolók és hálózati berendezések belülről: mozgó rajzok, végigvezetett animációk, és hogy Európában hány van belőlük.",
+               "Power plants, energy storage and grid equipment from the inside: moving drawings, guided animations, and how many of each there are in Europe."),
+         image="tudasbazis", css=["gfeuropa.css", "gferomuvek.css"],
+         nav=[("polc-ter", "Nap, szél, víz", "Sun, wind, water"), ("polc-ho", "Atom és hő", "Nuclear and thermal"), ("tuzeloanyagok", "Más tüzelőanyagok", "Other fuels"), ("polc-tar", "Tárolás", "Storage"), ("polc-hal", "Hálózat", "Grid")]),
+    dict(file="egyensuly.html", h1=("Miért kell minden pillanatban egyensúly?", "Why must the grid balance at every moment?"),
+         title=("Egyensúly és frekvencia, lépésenként | EuroPhase", "Balance and frequency, step by step | EuroPhase"),
+         desc=("Lépésenként: mi történik a frekvenciával, ha hiányzik a termelés, és mi hozza vissza. Utána röviden az atom-, gáz-, víz-, szél- és naperőmű működése.",
+               "Step by step: what happens to the frequency when generation is missing, and what brings it back. Then how nuclear, gas, hydro, wind and solar plants work, in brief."),
+         image="egyensuly", nav=[("x_balance", "Egyensúly és frekvencia", "Balance and frequency"), ("x_nuclear", "Atomerőmű", "Nuclear plant"), ("x_gas", "Gázturbina", "Gas turbine"),
+              ("x_hydro", "Vízerőmű", "Hydro plant"), ("x_wind", "Szélerőmű", "Wind turbine"), ("x_solar", "Napelem", "Solar panel")]),
     dict(file="adatok.html", h1=("Honnan van, és mennyire pontos?", "Where does it come from, and how accurate is it?"),
          title=("Adatok – lefedettség, források, módszertan | EuroPhase", "Data – coverage, sources, methodology | EuroPhase"),
          desc=("Melyik országról milyen adat van meg, és milyen friss; az adatforrások listája, a számítások leírása és az adatok korlátai.",
@@ -180,12 +186,13 @@ PAGES = [
 ]
 
 for _p in PAGES:
-    _p["menu"] = fomenu.page_name(_p["file"])       # az oldal neve: a rá mutató menüpont neve (a megosztókép is ezt írja ki)
+    _p.setdefault("menu", fomenu.page_name(_p["file"]))      # az oldal neve: a rá mutató menüpont neve (a megosztókép is ezt írja ki)
 
 # A régi, egyoldalas felület horgonyai, amelyek ma már más néven élnek. A többi régi horgony azonosítója változatlan, azokat
 # az építő az oldalak tartalmából veszi.
 ALIAS = {
     "rendszerallapot": "most", "figyelo": "most", "terkepek": "piac", "historikus": "adattar",
+    "technologiak": "katalogus",      # a Tudásbázis E57 előtti kártyái
     "tabPiacEu": "europa", "tabPiacHu": "magyar-piac",
     # az E11–E53 fülei: a tartalmuk ma nyitott szakasz (E54), a címük él tovább
     "nowPMap": "nowMapBox", "nowPDay": "nowMotion", "nowPPrice": "nowPriceClock", "pNetDay": "napigorbek", "pNetSk": "skCard", "pNetOut": "net", "pNetAll": "reszletes",
@@ -205,7 +212,7 @@ RUNTIME = {
     "magyar-piac.html": {"nowPriceClock": "dayHost", "olLoad": "gfOutlook", "olGen": "gfOutlook", "olBal": "gfOutlook"},
     "magyar-foldgaz.html": {"gzRelation": "gzHost", "gh-gaz": "gaz"},
     "piac.html": {"pmSel": "prHost", "euTable": "europa.html"},
-    "eromuvek.html": {"adatlap-gas": "katalogus", "adatlap-oil": "katalogus", "adatlap-oil_shale": "katalogus", "polc-ter": "katalogus", "polc-ho": "katalogus", "polc-tar": "katalogus", "polc-hal": "katalogus"},
+    "tudasbazis.html": {"adatlap-gas": "emRest", "adatlap-oil": "emRest", "adatlap-oil_shale": "emRest"},
     "elemzesek.html": {"kerdes-" + q: "eaHost" for q in ("tarozo", "naphullam", "import", "rampa", "arak", "co2", "forgotomeg")},
 }
 # A modulok (data-src) közös, csak a saját szkriptjüknek szóló dobozai: minden modulban ugyanaz a nevük, ezért cím nem lehet belőlük.
@@ -218,14 +225,14 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfplant-el gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeugaz gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gftarozo gfeuan gfeuan2 gfarak gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeugaz gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="nowDetailHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="txHost"': "gfoutage.js", 'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
-    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="arMap"': "gfarak.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="arMap"': "gfarak.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }
@@ -498,8 +505,19 @@ def address(p, en=0):
     return BASE + ("en/" if en else "") + ("" if p["file"] == "index.html" else p["file"])
 
 
+def tech_cards(shelf):
+    """A Tudásbázis katalógusának egy csoportja: kártyák a technológiák oldalaira. A név és a sorrend forrása az assets/gftech.js (TECHS, SHELVES); a rajzot és az
+    erőművek számát a gfkatalogus.js teszi bele. Így a hivatkozások JavaScript nélkül is megvannak, és a kártyák helye előre foglalt."""
+    text = (ROOT / "assets" / "gftech.js").read_text(encoding="utf-8")
+    techs, shelves = text[text.index("const TECHS = ["):text.index("const BRIEFS = [")], text[text.index("const SHELVES = ["):]
+    names = dict((i, (hu, en)) for i, hu, en in re.findall(r'^    \{ id: "(\w+)",.*?[ {]t: \["([^"]+)", "([^"]+)"\]', techs, flags=re.S | re.M))
+    has = re.findall(r'"(\w+)"', re.search(r'\{ id: "%s", t: [^\n]*?has: \[([^\]]+)\]' % shelf, shelves).group(1))
+    return "".join(f'\n      <a class="em-card" href="technologia.html?t={i}" data-tech="{i}"><span class="pic" aria-hidden="true"></span>{both("b", names[i])}<span class="n" data-i18n-ignore>&nbsp;</span></a>' for i in has) + "\n    "
+
+
 def render(p, parts, graph, template, en=0):
     body = parts[p["file"]].replace("{{magyar-oldalak}}", fomenu.hungary_cards()).rstrip("\n")
+    body = re.sub(r"\{\{polc-(\w+)\}\}", lambda m: tech_cards(m.group(1)), body)
     for sec in HERO_FIRST:
         body = re.sub(r'(<section id="%s" [^>]*>.*?</header>)' % sec, r'\1\n    <div class="gh-wait" aria-hidden="true"></div>', body, count=1, flags=re.S)
     head_js, body_js = scripts_for(parts[p["file"]], graph)
