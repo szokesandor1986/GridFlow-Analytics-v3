@@ -176,6 +176,7 @@
   run("wxHost", function (box) { root.GFWx3.mount(box); });
   late("GFChp", "chpHost", function (C, box) { C.mount(box); });
   run("covHost", function (box) { root.GFCoverage.mount(box); });
+  run("rightsHost", function (box) { root.GFDataRights.mount(box); });
   run("euMap", function () { root.GFEuropa.mount(document); });
   run("egMap", function () { root.GFEuGaz.mount(document); });
   run("nnPlay", function () { root.GFEgyNap.mount(document); });

@@ -116,7 +116,7 @@ PAGES = [
          title=("Adatok – adattár, források, módszertan | EuroPhase", "Data – archive, sources, methodology | EuroPhase"),
          desc=("Historikus adatok böngészése és letöltése, az adatforrások listája, a számítások leírása és az adatok korlátai.",
                "Browse and download historical data, the list of data sources, how the figures are calculated, and the limits of the data."),
-         image="adatok", nav=[("lefedettseg", "Lefedettség", "Coverage"), ("adattar", "Adattár", "Data archive"), ("modszertan", "Módszertan", "Methodology")]),
+         image="adatok", css=["gfdata-rights.css"], nav=[("lefedettseg", "Lefedettség", "Coverage"), ("adatjogok", "Adatjogosultságok", "Data reuse rights"), ("adattar", "Adattár", "Data archive"), ("modszertan", "Módszertan", "Methodology")]),
 ]
 
 for _p in PAGES:
@@ -150,14 +150,14 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfplant-el gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeugaz gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gftarozo gfeuan gfeuan2 gfarak gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeugaz gfegynap gforszag gftech gfplantmap gferomuvek gftechpage gftarozo gfeuan gfeuan2 gfarak gfspa gfreading gfdata-rights gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
-    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="arMap"': "gfarak.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="rightsHost"': "gfdata-rights.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="arMap"': "gfarak.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }

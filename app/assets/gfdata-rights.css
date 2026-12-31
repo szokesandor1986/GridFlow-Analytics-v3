@@ -1,0 +1,13 @@
+#rightsHost .rights-intro {max-width: 90ch}
+#rightsHost label {font-weight: 600}
+#rightsHost select {margin:.3rem .5rem; max-width:100%; min-height:2.4rem; color:inherit; background:var(--panel,Canvas); border:1px solid currentColor; border-radius:.4rem;padding:.3rem}
+#rightsHost .rights-scroll {overflow-x:auto; margin:1rem 0}
+#rightsHost table {width:100%; border-collapse:collapse; text-align:left; font-size:.94rem}
+#rightsHost th, #rightsHost td {padding:.6rem; border-bottom:1px solid var(--line,#8885); vertical-align:top}
+#rightsHost caption {text-align:left; font-weight:650; padding:.4rem 0}
+#rightsHost small {display:block; opacity:.85; margin-top:.2rem}
+#rightsHost .rights-state {display:inline-block; padding:.2rem .45rem; border:1px solid currentColor; border-radius:.4rem; font-weight:600; line-height:1.35}
+#rightsHost .rights-listed {border-style:solid}
+#rightsHost .rights-pending {border-style:dashed}
+#rightsHost .rights-review {border-style:dotted}
+#rightsHost .rights-excluded {border-width:2px}
