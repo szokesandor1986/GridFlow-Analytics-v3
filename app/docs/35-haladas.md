@@ -1138,6 +1138,7 @@ hosszkorlát így volt tartható. A tulajdonos döntése („Kinyitás és v2 ol
 - **Mérés:** mind a kilenc megadott útvonal a határon belül van egérrel, billentyűzettel és érintéssel, magyarul és angolul; a látogatónak sehol nem kell görgetnie. Az előtte–utána táblázat a navigációs terv 8.5. fejezetében van.
   A 3D nézet egy kattintással hosszabb lett, a közvetlen címe megmaradt.
 - **Talált és javított hibák:** az önálló elemzőoldalak láblécének hibája, az Elemzések oldal tetején rossz menüpont volt kijelölve, a technológiai oldal első betöltéskor nem jelölte a helyét, több angol szöveg hiányzott, szélesebb betűkészletű gépen 1366
-  képpontnál a fejléc tömör menüre váltott, telefonon az Adattár választója a képernyő alá szorult.
+  képpontnál a fejléc tömör menüre váltott, telefonon az Adattár választója a képernyő alá szorult,
+  a Módszertan menüpont csukott részhez vitt, a hálózati térkép adatminőség-sora nem a térkép forrásait nevezte meg.
 - **Nem készült el itt:** a technológiai katalógus áthelyezése (E57), a kereső (E58), a tárolás saját oldala. Egyik régi kódrész sem lett törölve.
 - **Teszt:** `test_menu_browser.py` és `test_menupontok_browser.py` újraírva a megadott szélességekkel (360–1920 képpont); minden más, a menüre épülő teszt az új rendhez igazítva, ellenőrzés nem maradt el.
