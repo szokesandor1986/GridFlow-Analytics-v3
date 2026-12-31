@@ -105,9 +105,6 @@ def links(args):
     return out
 
 
-COUNTRY = "header nav.mainnav > ul > li > a[href^='orszagok.html']"
-
-
 def behaviour(base):
     out = []
     ok = lambda c, m: out.append((bool(c), m))
@@ -115,39 +112,33 @@ def behaviour(base):
         b = p.chromium.launch()
         page = b.new_context(viewport={"width": 1440, "height": 900}).new_page()
         page.goto(base + "/index.html?demo", wait_until="load")
-        sub, toggle = page.locator("#gf-sub-orszagok"), page.locator("[aria-controls=gf-sub-orszagok]")
-        ok(not sub.is_visible(), "asztalin az almenü zárva van")
-        page.hover("header nav.mainnav a[href='orszagok.html']")
-        ok(sub.is_visible(), "ráállásra az almenü legördül")
-        page.mouse.move(700, 700)
-        toggle.focus(); page.keyboard.press("Enter")
-        ok(sub.is_visible() and toggle.get_attribute("aria-expanded") == "true", "billentyűzettel nyílik")
-        page.keyboard.press("Escape")
-        ok(not sub.is_visible() and page.evaluate("document.activeElement.getAttribute('aria-controls')") == "gf-sub-orszagok", "Escape zárja, a fókusz a gombon marad")
-        # Országok: a menüpontra kattintva minden ország legördül, a hiányzó adat jelölve
-        page.mouse.move(700, 700); page.click(COUNTRY); page.wait_for_selector(".cm-list .none small"); page.mouse.move(1300, 850)
+        # Rendszerkép: a panelben minden ország ott van, a hiányzó adat jelölve; kereshető
+        sub, toggle = page.locator("#gf-sub-rendszerkep"), page.locator("[aria-controls=gf-sub-rendszerkep]")
+        country = lambda name: (toggle.click(), page.click(".cm-list a:has-text('%s')" % name))
+        ok(not sub.is_visible() and page.locator(".cm-list li").count() == 0, "a panel zárva van, és az országlista adatait csak megnyitáskor kéri le")
+        toggle.click(); page.wait_for_selector(".cm-list .none small"); page.mouse.move(1300, 880)
         rows = page.evaluate("[...document.querySelectorAll('.cm-list li')].map(l => [l.querySelector('span').textContent, (l.querySelector('small') || {}).textContent || '', !!l.querySelector('a')])")
         ok("/index.html" in page.url and sub.is_visible() and len(rows) == 40 and [r[0] for r in rows] == sorted((r[0] for r in rows), key=lambda x: x.translate(str.maketrans("áéíóöőúüűÁÉÍÓÖŐÚÜŰ", "aeiooouuuAEIOOOUUU"))), "a menüpontra kattintva mind a 40 ország látszik, betűrendben (%d)" % len(rows))
         ok([r[0] for r in rows if r[1] == "nincs adat"] == ["Belarusz", "Izland", "Málta", "Törökország"] and all(r[2] != (r[1] == "nincs adat") for r in rows) and ["Szerbia", "nincs ár", True] in rows, "a hiányzó adat ki van írva: %s" % [r for r in rows if r[1]])
-        box = sub.bounding_box(); ok(box["x"] >= 0 and box["x"] + box["width"] <= 1440 and box["y"] + box["height"] <= 900, "a lista a képernyőn belül van")
-        page.keyboard.press("Escape"); ok(not sub.is_visible(), "Escape ezt is zárja")
-        page.click(COUNTRY); page.click(".cm-list a:has-text('Franciaország')"); page.wait_for_load_state("load"); page.wait_for_selector("#orszaglapok[data-ready]")
+        ok(page.locator(".cm-list li").evaluate_all("l => l.every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })"), "a teljes lista görgetés nélkül a képernyőn van")
+        shown = lambda: page.locator(".cm-list li:visible span").all_inner_texts()
+        page.fill(".cm-find input", "osztrák"); none = page.locator(".cm-none").is_visible(); page.fill(".cm-find input", "AUSZTR"); hit = shown(); page.fill(".cm-find input", "nemet"); other = shown()
+        ok(none and hit == ["Ausztria"] and other == ["Németország–Luxemburg"], "a kereső ékezet és nagybetű nélkül is talál, és kiírja, ha nincs találat (%s, %s)" % (hit, other))
+        page.fill(".cm-find input", ""); page.keyboard.press("Escape"); ok(not sub.is_visible(), "Escape zárja")
+        country("Franciaország"); page.wait_for_url("**/orszagok.html*"); page.wait_for_selector("#orszaglapok[data-ready]")
         ok("orszag=FR" in page.url and "demo" in page.url and page.locator("#h-orszaglapok").inner_text().startswith("Franciaország"), "az ország a saját oldalát nyitja (%s)" % page.url)
-        page.click(COUNTRY); page.click(".cm-list a:has-text('Spanyolország')"); page.mouse.move(1300, 850); page.wait_for_function("document.querySelector('#h-orszaglapok').textContent.startsWith('Spanyolország')")
-        ok(not sub.is_visible(), "országváltás után a lista bezárul")
-        toggle.click(); page.click("#gf-sub-orszagok > li:first-child a"); page.wait_for_function("(()=>{const r=document.querySelector('#orszagtabla').getBoundingClientRect();return r.top<innerHeight/2&&r.bottom>0})()")
-        ok("#orszagtabla" in page.url and "demo" in page.url, "a lista első sora az összehasonlító táblázathoz visz (%s)" % page.url)
-        page.click(COUNTRY); page.click(".cm-list a:has-text('Magyarország')"); page.wait_for_load_state("load")
-        ok("/magyarorszag.html" in page.url and "demo" in page.url, "Magyarország az országlistából is a saját oldalát nyitja, a demó jelző megmarad (%s)" % page.url)
-        # Magyarország: saját főmenüpont, alatta minden magyar oldal (E44)
-        page.mouse.move(700, 700); page.click("[aria-controls=gf-sub-magyarorszag]"); hu = page.locator("#gf-sub-magyarorszag a")
-        ok(hu.all_inner_texts() == ["Magyar erőművek", "Magyar piac és határok", "Magyar stabilitás", "Magyar földgáz", "Magyar elemzések"] and all(hu.nth(i).is_visible() for i in range(5)), "a Magyarország almenüje: %s" % hu.all_inner_texts())
-        hu.nth(1).click(); page.wait_for_load_state("load"); ok("/magyar-piac.html" in page.url and page.get_attribute("header nav.mainnav > ul > li > a[href^='magyarorszag.html']", "aria-current") == "true", "az almenü a magyar piac oldalára visz, a szülő jelölve van")
-        page.goto(base + "/magyarorszag.html?demo", wait_until="load")
-        ok(page.get_attribute("header nav.mainnav > ul > li > a[href^='magyarorszag.html']", "aria-current") == "page", "az aktuális oldal jelölve van")
+        country("Spanyolország"); page.mouse.move(1300, 850); page.wait_for_function("document.querySelector('#h-orszaglapok').textContent.startsWith('Spanyolország')")
+        ok(not sub.is_visible(), "országváltás után a panel bezárul")
+        toggle.click(); page.keyboard.press("ArrowDown"); page.focus(".cm-find input"); page.fill(".cm-find input", "portug"); page.keyboard.press("Enter"); page.wait_for_function("document.querySelector('#h-orszaglapok').textContent.startsWith('Portugália')")
+        ok("orszag=PT" in page.url, "a keresőben az Enter az első találatot nyitja")
+        country("Magyarország"); page.wait_for_url("**/magyarorszag.html*")
+        ok("demo" in page.url, "Magyarország az országlistából is a saját oldalát nyitja, a demó jelző megmarad (%s)" % page.url)
+        # a Magyarország oldal alján minden magyar oldal ott van, egy-egy kérdéssel (E53)
+        cards = page.locator("#magyar-oldalak a"); hrefs = {h.split("?")[0].split("#")[0].split("/")[-1] for h in cards.evaluate_all("l => l.map(a => a.getAttribute('href'))")}
+        ok(cards.count() == 12 and {"magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html", "magyar-elemzesek.html"} <= hrefs, "a Magyarország oldal minden magyar oldalra elvisz (%d, %s)" % (cards.count(), sorted(hrefs)))
         # nyelv: oldalváltás után is angol, és a váz fordítása oda-vissza megy
         page.click("#gfLangBtn"); page.wait_for_timeout(300)
-        page.click("header nav.mainnav a[href^='adatok.html']"); page.wait_for_load_state("load"); page.wait_for_timeout(400)
+        page.click("header.site a.mt >> nth=0"); page.click(".mm-foot a[href='adatok.html']"); page.wait_for_url("**/adatok.html*"); page.wait_for_load_state("load"); page.wait_for_timeout(400)
         ok(page.locator(".pg-head h1").inner_text() == "Where does it come from, and how accurate is it?" and page.title().startswith("Data – "), "a nyelv oldalváltáskor megmarad: cím és kérdés angolul")
         page.click("#gfLangBtn"); page.wait_for_timeout(300)
         ok(page.locator(".pg-head h1").inner_text() == "Honnan van, és mennyire pontos?" and page.title().startswith("Adatok – "), "visszaváltva magyar")
@@ -188,11 +179,15 @@ def behaviour(base):
         for w in (390, 320):
             page = b.new_context(viewport={"width": w, "height": 700}).new_page()
             page.goto(base + "/index.html?demo", wait_until="load"); page.click("header.site .menu-toggle")
-            seen = page.evaluate("[...document.querySelectorAll('header nav.mainnav a')].filter(a => a.getBoundingClientRect().height >= 40).length")
-            ok(seen == 15, "%d px: a nyitott menü mind a tizennégy oldalt és az országlistát mutatja, legalább 40 px magas pontokkal (%d)" % (w, seen))
+            tall = "l => l.filter(a => a.getBoundingClientRect().height >= 40).length"
+            seen = [page.locator(q).evaluate_all(tall) for q in ("header.site a.mt", ".mm-foot a")]
+            ok(seen == [7, 6], "%d px: a nyitott menü a hét témát és a hat másodlagos pontot mutatja, legalább 40 px magasan (%s)" % (w, seen))
+            page.wait_for_selector(".cm-list .none small", state="attached"); before = page.locator(".cm-list li:visible").count(); page.fill(".cm-find input", "szlov"); hit = page.locator(".cm-list li:visible span").all_inner_texts(); page.fill(".cm-find input", "")
+            page.click(".cm-all"); every = page.locator(".cm-list li:visible").count()
+            ok(before == 0 and hit == ["Szlovákia", "Szlovénia"] and every == 40, "%d px: az országlista kereséssel vagy a Teljes lista gombbal nyílik (%d, %s, %d)" % (w, before, hit, every))
         page = b.new_context(viewport={"width": 1440, "height": 900}, java_script_enabled=False).new_page()
         page.goto(base + "/piac.html", wait_until="load")
-        ok(page.locator("nav.nsnav a").count() == 14 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
+        ok(page.locator("nav.nsnav a").count() == 15 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
         b.close()
     return out
 

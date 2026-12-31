@@ -179,7 +179,7 @@ def addresses(base):
         ok(at(w) == "/piac.html?demo" and w.page.evaluate("document.documentElement.lang") == "hu", "a kért magyar újratöltve is magyar (%s)" % at(w)); w.ctx.close()
         # hivatkozások: főoldal, önálló elemzés, módszertan, vissza
         w = Watch(b, base, "/en/elemzesek.html?demo"); p = w.page
-        p.locator('header nav.mainnav a[href^="piac.html"]').click(); p.wait_for_load_state("load"); ok(at(w) == "/en/piac.html?demo", "menüpont: az angol címen marad (%s)" % at(w))
+        p.locator('header a.mt[href^="piac.html"]').click(); p.locator('#gf-sub-piac a.mi[href^="piac.html"]').first.click(); p.wait_for_url("**/piac.html*"); p.wait_for_load_state("load"); ok(at(w) == "/en/piac.html?demo", "menüpont: az angol címen marad (%s)" % at(w))
         p.goto(base + "/en/elemzesek.html?demo"); w.all(); link = p.locator('.ea a[href*="arak-europaban"]').first; link.evaluate("e => { for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; e.scrollIntoView({block: 'center'}); }"); link.click()
         p.wait_for_url("**/adatelemzesek/arak-europaban.html*"); p.wait_for_function("document.documentElement.lang === 'en'")
         ok("/en/" not in p.url and "lang=en" in p.url, "önálló elemzés: a gyökérből, angolul (%s)" % at(w))
@@ -195,7 +195,7 @@ def addresses(base):
         w.ctx.close()
         # JavaScript nélkül
         w = Watch(b, base, "/en/piac.html", js=False); p = w.page
-        ok(p.locator("h1").inner_text() == H1["piac.html"] and p.locator("nav.nsnav a").count() == 14 and p.locator('a[hreflang="hu"]').get_attribute("href") == "../piac.html", "JavaScript nélkül: angol cím, menü, magyar hivatkozás")
+        ok(p.locator("h1").inner_text() == H1["piac.html"] and p.locator("nav.nsnav a").count() == 15 and p.locator('a[hreflang="hu"]').get_attribute("href") == "../piac.html", "JavaScript nélkül: angol cím, menü, magyar hivatkozás")
         p.locator('nav.nsnav a[href="orszagok.html"]').click(); p.wait_for_load_state("load"); ok(at(w) == "/en/orszagok.html" and not w.bad, "JavaScript nélkül is az angol lapok között marad %s" % w.bad[:3]); w.ctx.close()
         b.close()
     return out

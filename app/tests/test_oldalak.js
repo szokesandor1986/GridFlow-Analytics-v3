@@ -65,16 +65,19 @@ const uj = boot({ page: "piac.html", folder: "uj/en/", script: "https://europhas
 same([uj.at("data.json?1"), uj.at("hist/manifest.json"), uj.at("assets/a.js"), uj.address("hu")], ["https://europhase.eu/data.json?1", "https://europhase.eu/hist/manifest.json", "https://europhase.eu/uj/assets/a.js", "https://europhase.eu/uj/piac.html"], "előnézetben az adat a főoldalról, a többi az előnézetből");
 
 console.log("[menü]");
+// oldal -> a témája (a téma első oldala)
+const TOPIC = { "index.html": "index.html", "magyarorszag.html": "index.html", "orszagok.html": "index.html", "egynap.html": "index.html", "eromuvek.html": "eromuvek.html", "magyar-eromuvek.html": "eromuvek.html", "piac.html": "piac.html", "magyar-piac.html": "piac.html",
+  "stabilitas.html": "stabilitas.html", "gaz.html": "gaz.html", "magyar-foldgaz.html": "gaz.html", "elemzesek.html": "elemzesek.html", "magyar-elemzesek.html": "elemzesek.html", "tudasbazis.html": "tudasbazis.html" };
 fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => /^[^_].*\.html$/.test(f)).forEach(f => {
-  const m = /<nav class="mainnav" id="gf-menu"[^>]*><ul>(.*?)<\/ul><\/nav>/.exec(fs.readFileSync(path.join(ROOT, f), "utf8"));
+  const m = /<nav class="mainnav" id="gf-menu"[^>]*>(.*?)<\/nav>/.exec(fs.readFileSync(path.join(ROOT, f), "utf8"));
   ok(m && m[1] === GF.menuHTML(f, ""), f + ": a kész oldal menüje azonos a gf.js menüjével");
-  // a technológiaoldalnak és a 24 órás lejátszásnak nincs menüpontja: ott a szülő van kijelölve, és egyik pont sem az aktuális oldal
-  const own = { "technologia.html": "eromuvek", "egynap.html": "index" }[f]; ok(m && (m[1].match(/aria-current="page"/g) || []).length === (own ? 0 : 1), f + ": pontosan egy pont az aktuális oldal");
-  if (own) ok(m && m[1].indexOf('href="' + own + '.html" aria-current="true"') > 0 && (m[1].match(/aria-current/g) || []).length === 1, f + ": a szülő menüpont van kijelölve");
+  const on = m ? [...m[1].matchAll(/<a class="(\w+)[^"]*" href="([^"]*)"[^>]*? aria-current="(\w+)"/g)].map(x => x.slice(1)) : [];
+  // a téma és a menüpont van kijelölve; az Adatok nem téma, a technológiai lapoknak nincs saját pontjuk (a katalógus van kijelölve)
+  const want = f === "adatok.html" ? [["mf", f, "page"]] : f === "technologia.html" ? [["mt", "tudasbazis.html", "true"], ["mi", "eromuvek.html#katalogus", "true"]] : [["mt", TOPIC[f], "true"], ["mi", f, "page"]];
+  same(on, want, f + ": a téma és az oldal menüpontja van kijelölve");
 });
-ok(/href="\.\.\/piac\.html"/.test(GF.menuHTML("elemzesek.html", "../")), "alkönyvtárból a menü a gyökérre mutat");
-["magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html", "magyar-elemzesek.html"].forEach(f => ok(/href="magyarorszag\.html" aria-current="true"/.test(GF.menuHTML(f, "")), f + ": az almenü oldala a szülőt is jelöli"));
-ok(!/href="orszagok\.html" aria-current/.test(GF.menuHTML("magyarorszag.html", "")), "a Magyarország saját főmenüpont, nem az Országok alatt van");
+ok(/href="\.\.\/piac\.html"/.test(GF.menuHTML("elemzesek.html", "../")) && !/href="(?!\.\.\/)/.test(GF.menuHTML("elemzesek.html", "../")), "alkönyvtárból a menü a gyökérre mutat");
+ok(!/aria-current/.test(GF.menuHTML("", "")), "ismeretlen oldalon nincs kijelölt menüpont");
 
 console.log("[nyelv]");
 ok(boot({ search: "?lang=en", saved: "hu" }).GF.lang() === "en" && boot({ saved: "en" }).GF.lang() === "en" && boot({ search: "?lang=xx" }).GF.lang() === "hu", "a cím nyelve erősebb a mentettnél, ismeretlen érték: magyar");
@@ -83,7 +86,7 @@ const nodes = [el("Countries", "Országok"), el("Data", "Adatok")], scope = { qu
 GF.texts(scope, "en"); same(nodes.map(x => x.textContent), ["Countries", "Data"], "angolra");
 GF.texts(scope, "en"); GF.texts(scope, "hu"); same(nodes.map(x => x.textContent), ["Országok", "Adatok"], "vissza magyarra, ismételve is");
 
-// ---- Országok menü: a lista és az adatok állapota
+// ---- országlista a menüben: a lista és az adatok állapota
 const EU = require(path.join(ROOT, "assets/gfeuropa.js"));
 same(GF.COUNTRIES.filter(c => c[3]).map(c => c[0]).sort(), EU.COUNTRIES.slice().sort(), "minden ország, amelynek oldala van, a menüben is benne van");
 ok(GF.COUNTRIES.every(c => !EU.NAMES[c[0]] || (EU.NAMES[c[0]][0] === c[1] && EU.NAMES[c[0]][1] === c[2])), "a menü ugyanazokat a neveket használja, mint a térkép");

@@ -29,7 +29,7 @@ def open_page(browser, base, width, theme, motion, path):
     page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
     page.goto(base + path, wait_until="networkidle")
     if page.locator("html").get_attribute("data-theme") != theme:
-        page.locator("#themeBtn").click()
+        page.locator("#themeBtn").dispatch_event("click")      # keskeny telefonon a kapcsoló a menü alján van: a helyét a test_menu_browser.py nézi
     assert page.locator("html").get_attribute("data-theme") == theme
     return ctx, page, errors, failed
 
@@ -147,10 +147,10 @@ def verify_page(browser, base, width, theme, motion, output, file, IDS):
         anim = run.evaluate("e => getComputedStyle(e).animationName")
         if motion:
             assert anim != "none", anim
-            page.locator("#motionBtn").click()
+            page.locator("#motionBtn").dispatch_event("click")
             page.wait_for_timeout(200)
             assert run.evaluate("e => getComputedStyle(e).animationName") == "none", "a GFMotion kapcsoló leállítja az ábrák mozgását"
-            page.locator("#motionBtn").click()
+            page.locator("#motionBtn").dispatch_event("click")
             page.wait_for_timeout(200)
             assert run.evaluate("e => getComputedStyle(e).animationName") != "none"
         else:

@@ -3105,6 +3105,8 @@
     "Magyar piaci nézetek": "Hungarian market views",
     "Több éves nézetek": "Multi-year views",
     "Ezen az oldalon": "On this page",
+    "A téma oldalai": "Pages of this topic",
+    "Az adatokról és az oldalról": "About the data and the site",
     "Forgó tömeg: nézetek": "Rotating mass: views",
     "Földgáz-nézetek": "Natural gas views",
     "Főmenü": "Main menu",

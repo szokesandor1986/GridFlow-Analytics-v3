@@ -83,7 +83,7 @@ def audit_page(browser, args, name):
     SECTIONS = page.locator("main > section.spa-sec[id]").evaluate_all("els => els.map(e => e.id)")
     assert SECTIONS, name
     if args.theme and page.locator("html").get_attribute("data-theme") != args.theme:
-        page.locator("#themeBtn").click()
+        page.locator("#themeBtn").dispatch_event("click")      # keskeny telefonon a kapcsoló a menü alján van: a helyét a test_menu_browser.py nézi
     # A.8: egy modul stílusa (pl. :root{--imp,--exp}) nem írhatja át az oldal globális tokenjeit. A tokeneket a modulok
     # betöltése előtt és után is leolvassuk; a Határok modul korábban a Piac betöltése után az egész oldalon átszínezte az
     # import/export színt (a normál frekvenciaállapot is piros lett).

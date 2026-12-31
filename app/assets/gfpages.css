@@ -1,6 +1,30 @@
-/* EuroPhase – a többoldalas váz elemei (E02): oldalcím, lapon belüli ugrósor, oldalkártyák. A menü almenüje a gf.css-ben van. */
-.pg-head{padding:34px 0 0}
-.pg-eyebrow{margin:0 0 6px;color:var(--turq);font-size:14px;font-weight:600;letter-spacing:.02em}
+/* EuroPhase – a többoldalas váz elemei (E02): témasáv, oldalcím, lapon belüli ugrósor, oldalkártyák. A menü a gf.css-ben van. */
+/* Témasáv (E53): a téma neve, az oldalai, jobbra a terület. A kijelölt oldallal együtt ez a morzsaút is. Telefonon az oldalak sora külön, húzható sor. */
+.tp{display:flex;align-items:stretch;gap:0 6px;min-height:44px;margin:4px 0 0;border-bottom:1px solid var(--grid);font-size:14px;line-height:1.3}
+.tp-root{display:flex;align-items:center;flex:none;margin:0;color:var(--ink2);white-space:nowrap}
+.tp-root a{color:inherit;text-decoration:none}
+.tp-root a:hover{color:var(--ink);text-decoration:underline}
+.tp:has(.tp-nav) .tp-root::after{content:"›";content:"›" / "";margin:0 2px 0 8px;color:var(--ink2)}
+.tp-nav{display:flex;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tp-nav::-webkit-scrollbar{display:none}
+.tp-nav a{flex:none;display:flex;align-items:center;padding:0 11px;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.tp-nav a:hover{color:var(--ink)}
+.tp-nav a[aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--brass)}
+.tp-nav a:focus-visible{outline-offset:-3px}
+.tp-area{display:flex;align-items:center;gap:5px;flex:none;margin:0 0 0 auto;padding-left:12px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.tp-area b{font-weight:600;color:var(--ink)}
+.tp-area.sw{align-self:center;gap:0;padding:2px;border:1px solid var(--grid);border-radius:999px}
+.tp-area.sw>*{display:flex;align-items:center;min-height:28px;padding:0 12px;border-radius:999px;color:var(--ink2);text-decoration:none}
+.tp-area.sw>b{background:color-mix(in srgb,var(--ink) 13%,transparent);color:var(--ink)}
+.tp-area.sw>a:hover{color:var(--ink)}
+@media (max-width:1100px){
+  .tp{flex-wrap:wrap;align-items:center;margin-top:0}
+  .tp-root{min-height:42px}
+  .tp:has(.tp-nav) .tp-root::after{display:none}
+  .tp-nav{order:3;flex:1 0 100%;min-height:44px;margin:0 -14px;padding:0 3px;box-sizing:content-box;width:100%}
+  .tp-area.sw>*{min-height:34px}
+}
+.pg-head{padding:22px 0 0}
 .pg-head h1{margin:0;font-family:var(--serif-gf);font-weight:600;font-size:clamp(28px,4vw,46px);line-height:1.08;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
 .pg-head+.spa-sec{padding-top:30px;border-top:0}
 .pg-head-nav{padding:12px 0 10px}
@@ -24,25 +48,15 @@ body[data-page="eromuvek.html"] .pg-nav{flex-wrap:wrap}}
 .pg-card:hover,.pg-card:focus-visible{border-color:var(--turq)}
 .pg-card:hover b{color:var(--link)}
 @media (max-width:1100px){.pg-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* a magyar oldalak listája: a kérdés egy sorral rövidebb kártyán is elfér */
+.hu-all .pg-card{padding:12px 15px;gap:3px}.hu-all .pg-card b{font-size:16px}
 @media (max-width:480px){.pg-cards{grid-template-columns:minmax(0,1fr);gap:10px}.pg-card{padding:13px 15px}}
 
-/* A hét menüpont asztalin kényelmesen elfér (a korábbi tizenegyhez szűkített méretek helyett); szélesebb rendszerbetűnél a gf.js itt is szűkít. */
-@media (min-width:1101px){html[lang] header.site.spa-head nav.mainnav>ul>li>a{padding:8px 9px;font-size:14px}html[lang] header.site.spa-head nav.mainnav>ul{gap:2px 4px}html[lang] header.site.spa-head .gfbar{gap:10px 16px}}
-@media (min-width:1400px){header.site.spa-head .gfbar{max-width:1376px}}  /* E45: a Földgáz menüponttal együtt is egy sorban, rendes betűmérettel */
+@media (min-width:1400px){header.site.spa-head .gfbar{max-width:1376px}}
 
 /* Címrend: az oldal kérdése (h1) a legnagyobb, a szakaszcím eggyel kisebb (a régi, egyoldalas felületen a szakaszcím volt az oldalcím). */
 .pg-head~.spa-sec .sec-head h2{font-size:clamp(24px,2.6vw,34px)}
 
-/* Telefonos menü: egy oszlop, az almenü a szülője alatt; így a sorrend egyértelmű. */
-@media (max-width:600px){header.site.spa-head nav.mainnav ul,header.site.spa-head nav.mainnav .has-sub .sub{grid-template-columns:minmax(0,1fr);gap:0}}
-/* Keskeny telefonon a téma és a mozgás gomb ikon, hogy a fejléc két sorban elférjen; a gomb szövege a felolvasónak megmarad. */
-@media (max-width:380px){
-  header.site.spa-head :is(#themeBtn,#motionBtn){font-size:0;min-width:36px}
-  header.site.spa-head :is(#themeBtn,#motionBtn)::before{font-size:14px;line-height:normal}
-  header.site.spa-head #themeBtn::before{content:"◐";content:"◐" / ""}
-  header.site.spa-head #motionBtn::before{content:"⏸";content:"⏸" / ""}
-  header.site.spa-head #motionBtn[aria-pressed="true"]::before{content:"▶";content:"▶" / ""}
-}
 
 /* Helyfoglalás betöltés alatt: amíg egy doboz csak a „betöltődik” sort mutatja, egy képernyőnyi helyet tart, így ami alatta van, nem ugrik fel-le. */
 main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost,#eaHost):has(>p.hint:only-child){min-height:100vh}

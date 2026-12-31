@@ -13,23 +13,8 @@ header.site.spa-head{position:sticky;top:0;z-index:50;background:rgba(13,13,13,.
 .spa-head .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--hdr-ink,#f0efec)}
 .spa-head .bn{font-weight:700;font-size:15px;display:block;line-height:1.1}
 .spa-head .bs{font-size:12px;color:var(--hdr-ink2,#a9a89f);display:block}
-.spa-head .mainnav{flex:1;min-width:0}
-.spa-head .mainnav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
-.spa-head .mainnav a{display:block;padding:8px 9px;border-radius:6px;color:var(--hdr-ink2,#a9a89f);text-decoration:none;font-size:13.5px;white-space:nowrap;border-bottom:2px solid transparent;border-radius:0}
-.spa-head .mainnav a:hover{color:var(--hdr-ink,#f0efec)}
-.spa-head .mainnav a[aria-current]{color:var(--turq);border-bottom-color:var(--turq);background:none}
 .spa-head .themebtn{background:none;border:1px solid var(--grid);color:var(--hdr-ink2,#a9a89f);border-radius:6px;padding:5px 10px;font-size:12.5px;cursor:pointer}
-.spa-head .menu-toggle{display:none;background:none;border:1px solid var(--grid);color:var(--hdr-ink,#f0efec);border-radius:6px;padding:6px 12px;font-size:13px;margin-left:auto}
-/* A töréspont a gf.css és a gfdash.css menüjével közös (1100 px): ha eltér, köztük se menü, se menügomb nem látszik (E00). */
-@media (max-width:1100px){
-  .spa-head .gfbar{flex-wrap:wrap}
-  .spa-head .menu-toggle{display:block}
-  .spa-head .gftools{order:2}
-  .spa-head .mainnav{display:none;flex-basis:100%;order:5}
-  .spa-head .mainnav.open{display:block}
-  .spa-head .mainnav ul{flex-direction:column;overflow:visible}
-  .spa-head .mainnav a{padding:11px 4px;border-bottom:1px solid var(--grid);font-size:15px}
-}
+.spa-head .menu-toggle{background:none;border:1px solid var(--grid);color:var(--hdr-ink,#f0efec);border-radius:6px;padding:6px 12px;font-size:13px}
 .nsmsg{max-width:1100px;margin:16px auto;padding:0 20px}
 
 /* ---- oldalváz */

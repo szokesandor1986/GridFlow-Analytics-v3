@@ -217,7 +217,7 @@ def check(browser, url, width, theme):
     p.wait_for_selector(".now-extra", state="attached")
     p.evaluate("document.querySelector('.now-extra').open = true")
     if loc("html").get_attribute("data-theme") != theme:
-        loc("#themeBtn").click()
+        loc("#themeBtn").dispatch_event("click")      # keskeny telefonon a kapcsoló a menü alján van: a helyét a test_menu_browser.py nézi
     assert loc("html").get_attribute("data-theme") == theme
     out = os.environ.get("GRIDFLOW_TEST_OUTPUT")
 
@@ -997,7 +997,7 @@ def check(browser, url, width, theme):
     # 10/F.1 + E02: a fejezetek a főoldalakon, a „Működés közben” rajz erőműtípus-gombokkal is váltható (térképre kattintás nélkül),
     # és a műszaki rajzok (séma, 3D térhatású, vezetett animáció) a technológiaoldalon (fent), lenyíló nélkül. A teljes szakasz- és menürendet a test_oldalak.py méri.
     assert loc("main > section[id]").evaluate_all("els => els.map(e => e.id)") == ["eromuvek"]
-    assert loc('nav.mainnav a[aria-current="page"]').evaluate_all("els => els.map(a => a.getAttribute('href').split('?')[0])") == ["magyar-eromuvek.html"]
+    assert loc('nav.mainnav a[aria-current]').evaluate_all("els => els.map(a => a.getAttribute('href').split('?')[0])") == ["eromuvek.html", "magyar-eromuvek.html"]      # a téma és az oldal
     kinds = loc("#pvSceneTypes [data-sk]").evaluate_all("els => els.map(b => b.dataset.sk)")
     assert {"nuclear", "gas", "coal", "solar", "wind", "hydro", "storage"} <= set(kinds), kinds
     seen_scenes = set()

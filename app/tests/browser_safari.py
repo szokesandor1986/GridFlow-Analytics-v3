@@ -80,7 +80,8 @@ def main():
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True); page = ctx.new_page(); page.set_default_timeout(30000)
         page.goto(base + "/technologia.html?t=wind&demo"); page.wait_for_selector(".tr svg")
         menu = page.locator("header button", has_text="Menü").first; menu.click(); page.wait_for_timeout(300)
-        ok(page.locator('header nav.mainnav a[href^="piac.html"]').is_visible(), "a mobil menü kinyílik"); menu.click()
+        top = page.locator('header a.mt[href^="piac.html"]'); ok(top.is_visible(), "a mobil menü kinyílik"); top.click(); page.wait_for_timeout(200)
+        ok(page.locator("#gf-sub-piac a.mi").first.is_visible() and page.locator("#gf-sub-piac a.mi").first.bounding_box()["height"] >= 40, "a téma helyben kinyílik"); page.locator("header .menu-toggle").click()
         before = page.evaluate("document.documentElement.getAttribute('data-theme')"); page.evaluate("document.getElementById('themeBtn').click()"); page.wait_for_timeout(200)
         ok(page.evaluate("document.documentElement.getAttribute('data-theme')") != before or page.evaluate("localStorage.getItem('gf-theme')"), "a témaváltó működik")
         title = page.locator(".tr-title").inner_text(); step = page.locator(".tr button[data-k='next'], .tr button:has-text('Tovább'), .tr button:has-text('›')").first

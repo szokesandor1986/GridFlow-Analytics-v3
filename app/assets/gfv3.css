@@ -64,12 +64,9 @@
 .spa-head .hdr-live{display:flex;align-items:baseline;gap:14px;color:var(--hdr-ink2,#a9a89f);font-size:12.5px;white-space:nowrap}
 .spa-head .hdr-live b{font:600 15px/1 var(--serif-gf);color:var(--hdr-ink,#f0efec);font-variant-numeric:lining-nums tabular-nums;margin-left:5px}
 .spa-head .hdr-live:empty{display:none}
-header.site.spa-head nav.mainnav a{font-size:14px;padding:7px 8px}
-header.site.spa-head nav.mainnav ul{flex-wrap:nowrap}
 header.site.spa-head .gfbar{flex-wrap:nowrap}
 @media (max-width:1480px){.spa-head .hdr-live .hl-t{display:none}}
 @media (max-width:1260px){.spa-head .hdr-live{display:none}}
-@media (max-width:1100px){header.site.spa-head .gfbar{flex-wrap:wrap}header.site.spa-head nav.mainnav ul{flex-wrap:wrap}}
 
 /* ================================================================ kezdőképernyő */
 #most{padding:0}
@@ -246,7 +243,6 @@ details.mod-fold>summary::before{content:none}
 
 /* világos téma: a (sötét alapú) fejléc színei a világos hátteren olvashatók */
 :root[data-theme="light"] header.site.spa-head{--hdr-ink:#0b0b0b;--hdr-ink2:#52514e}
-:root[data-theme="light"] header.site.spa-head nav.mainnav a:hover{background:rgba(0,0,0,.06)}
 :root[data-theme="light"] header.site.spa-head .themebtn{border-color:var(--grid)}
 
 /* Erőműsémák az erőműnézetben (GFPlant): a kijelölt erőmű működési sémája a térkép alatt, teljes szélességben */

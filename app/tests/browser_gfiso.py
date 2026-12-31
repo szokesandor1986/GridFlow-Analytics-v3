@@ -107,7 +107,7 @@ def verify_parameters(browser, base, width, theme, motion, output):
     page.goto(base+"/technologia.html?t=ccgt&demo&lang=hu")
     page.wait_for_selector("#tcNav .gf-eng-types")
     if page.locator("html").get_attribute("data-theme")!=theme:
-        page.locator("#themeBtn").click()
+        page.locator("#themeBtn").dispatch_event("click")      # keskeny telefonon a kapcsoló a menü alján van: a helyét a test_menu_browser.py nézi
     eng=page.locator(".gf-engineering")
     eng.locator('button[data-view="iso"]').click()
     for tech in ["ccgt","ocgt","nuclear","reactors","agr","coal","wte","bio","chp","hydro","hydrores","tidal","geo","phs","wind","offshore","solar","csp","battery","caes","laes","fly","heat","flow","smr","ccs","dual","inv","h2","hvdc","sub","syn","pst"]:

@@ -24,7 +24,7 @@ def open_page(browser, base, width, theme, route_json=None, motion=False):
     page.locator("#tPrOut").click()     # az előretekintés saját fülön van (E12), és csak ekkor töltődik be
     page.wait_for_selector("#gfOutlook:not([hidden]) .ol-tiles", state="attached")
     if page.locator("html").get_attribute("data-theme") != theme:
-        page.locator("#themeBtn").click()
+        page.locator("#themeBtn").dispatch_event("click")      # keskeny telefonon a kapcsoló a menü alján van: a helyét a test_menu_browser.py nézi
     assert page.locator("html").get_attribute("data-theme") == theme
     page.locator("#gfOutlook").scroll_into_view_if_needed()
     page.wait_for_timeout(400)

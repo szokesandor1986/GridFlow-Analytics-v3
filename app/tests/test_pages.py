@@ -26,6 +26,7 @@ import contextlib
 import functools
 import http.server
 import os
+import re
 import socketserver
 import sys
 import threading
@@ -43,13 +44,16 @@ PAGES = ["fooldal", "modul-elemzesek", "rendszerkep", "historikus", "nemzetkozi"
 SECTION_OF = {"fooldal": "kezdolap", "modul-elemzesek": "elemzesek", "rolunk": "rolunk"}
 for _n in ("rendszerkep", "stilus", "hatarok", "muszaki", "europa", "idojaras", "aszaly", "forgotomeg", "stresszradar", "foldgaz", "historikus", "modul-eromuvek", "magyarazo", "nemzetkozi", "modszertan"):
     SECTION_OF[_n] = "adatok"
-MAIN = [("index.html", "Európa"), ("orszagok.html", "Országok"), ("magyarorszag.html", "Magyarország"), ("magyar-eromuvek.html", "Magyar erőművek"),
-        ("magyar-piac.html", "Magyar piac és határok"), ("stabilitas.html", "Magyar stabilitás"), ("magyar-foldgaz.html", "Magyar földgáz"), ("magyar-elemzesek.html", "Magyar elemzések"), ("eromuvek.html", "Erőművek"),
-        ("piac.html", "Piac és hálózat"), ("gaz.html", "Földgáz"), ("elemzesek.html", "Elemzések"), ("tudasbazis.html", "Tudásbázis"), ("adatok.html", "Adatok")]
-MENU = [h for h, _ in MAIN]                                                  # a főmenü pontjai és a Magyarország alpontjai, sorrendben
-NAV = [x for h in MENU for x in ([h, "orszagok.html#orszagtabla"] if h == "orszagok.html" else [h])]   # a lenyíló országlista alján az „összes ország” hivatkozás
-NSMENU = [t for _, t in MAIN]                                                # a JavaScript nélküli menü ugyanez
-PARENT = {h: "magyarorszag.html" for h, t in MAIN if t.startswith("Magyar ")}          # az almenü: a magyar oldalak
+MAIN = [("index.html", "Európa most"), ("magyarorszag.html", "Magyarország most"), ("orszagok.html", "Országok"), ("egynap.html", "Európa egy napja"),
+        ("eromuvek.html", "Európai erőművek"), ("magyar-eromuvek.html", "Magyar erőművek"), ("piac.html", "Európai árak"), ("magyar-piac.html", "Magyar árak"),
+        ("stabilitas.html", "Forgási energia és RoCoF"), ("gaz.html", "Európai gáztárolók"), ("magyar-foldgaz.html", "Magyar földgázrendszer"), ("elemzesek.html", "Európai elemzések"),
+        ("magyar-elemzesek.html", "Magyar elemzések"), ("tudasbazis.html", "Egyensúly és frekvencia"), ("adatok.html", "Lefedettség")]
+MENU = [h for h, _ in MAIN]                                                  # a főoldalak, a témák sorrendjében
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import fomenu                                                                # noqa: E402
+NAV = re.findall(r'href="([^"]*)"', fomenu.template())                       # a főmenü összes hivatkozása (téma, panel, alsó sor)
+NSMENU = [t for _, t in MAIN]                                                # a JavaScript nélküli menü
+TOPICS = [t["t"][0] for t in fomenu.TOPICS]
 # modul -> az a főoldal, amelyen a tartalma él (a menüben ez a jelölt)
 HOME = {"fooldal": "magyarorszag.html", "modul-elemzesek": "magyar-elemzesek.html", "rendszerkep": "magyarorszag.html", "historikus": "adatok.html", "nemzetkozi": "orszagok.html",
         "modszertan": "adatok.html", "rolunk": "adatok.html", "hatarok": "magyar-piac.html", "muszaki": "magyarorszag.html", "europa": "piac.html", "idojaras": "magyarorszag.html",
@@ -174,9 +178,9 @@ def test_all_pages(browser, base):
                 if scheme == "light" and label == "asztali":
                     menu = pg.evaluate("[...document.querySelectorAll('header.site nav.mainnav a')].map(a=>a.getAttribute('href'))")
                     cur = pg.evaluate("[...document.querySelectorAll('header.site nav.mainnav a[aria-current]')].map(a=>a.getAttribute('href'))")
-                    check(menu == NAV and all(os.path.exists(os.path.join(ROOT, h.split("#")[0])) for h in menu), "%s: a főmenü minden oldalra mutat, mind létezik" % name)
-                    want_cur = [h for h in (PARENT.get(HOME[name]), HOME[name]) if h]
-                    check(cur == want_cur, "%s: a főmenüben az a főoldal jelölt, amelyen a modul tartalma él (%s)" % (name, cur))
+                    check(menu == NAV and all(os.path.exists(os.path.join(ROOT, re.split("[?#]", h)[0])) for h in menu), "%s: a főmenü minden oldalra mutat, mind létezik" % name)
+                    want_cur = [h for h in fomenu.where(HOME[name]) if h]
+                    check(cur == want_cur, "%s: a főmenüben az a téma és az a főoldal jelölt, amelyen a modul tartalma él (%s)" % (name, cur))
                     crumb = pg.evaluate("[...document.querySelectorAll('nav.crumb > a')].map(a=>a.getAttribute('href'))")
                     crumbcur = pg.evaluate("(document.querySelector('nav.crumb b[aria-current=page]')||{textContent:''}).textContent")
                     sel = pg.evaluate("[...document.querySelectorAll('nav.crumb select option')].map(o=>o.value)")
@@ -200,7 +204,7 @@ def test_all_pages(browser, base):
                     check(tg is not None and tg.is_visible(), "%s: mobilon van menügomb" % name)
                     pg.click("header.site .menu-toggle")
                     pg.wait_for_timeout(200)
-                    vis = pg.evaluate("[...document.querySelectorAll('header.site nav.mainnav a')].every(a=>a.getBoundingClientRect().height>0)")
+                    vis = pg.evaluate("[...document.querySelectorAll('header.site a.mt, header.site .mm-foot a')].every(a=>a.getBoundingClientRect().height>=44)") and pg.locator("header.site a.mt[aria-expanded=true]").count() == (0 if HOME[name] == "adatok.html" else 1)
                     check(vis and pg.get_attribute("header.site .menu-toggle", "aria-expanded") == "true", "%s: a mobil menü kinyílik, a pontok látszanak" % name)
                 pg.close()
 
@@ -529,11 +533,10 @@ def test_keyboard(browser, base):
     pg.goto(pg.url.split("#")[0])
     pg.wait_for_timeout(2500)
     seen = []
-    for _ in range(len(MAIN) - len(PARENT) + 5):                             # ugrólink, embléma, két lenyitó gomb és egy ráadás
+    for _ in range(len(TOPICS) + 3):                                         # ugrólink, embléma és egy ráadás
         pg.keyboard.press("Tab")
         seen.append(pg.evaluate("document.activeElement.textContent.trim().slice(0,28)"))
-    need = {t for h, t in MAIN if h not in PARENT}
-    check(need <= set(seen), "Billentyűzet: minden főmenüpont Tab-bal bejárható %s" % seen)
+    check(set(TOPICS) <= set(seen), "Billentyűzet: mind a hét téma Tab-bal bejárható %s" % seen)
     ow = pg.evaluate("(()=>{const a=document.querySelector('header.site nav.mainnav a'); a.focus(); return getComputedStyle(a).outlineStyle + ' ' + getComputedStyle(a).outlineWidth})()")
     check("solid" in ow and not ow.endswith(" 0px"), "Billentyűzet: látható fókuszkeret (%s)" % ow)
     check(not errs, "Billentyűzet: nincs JS-hiba %s" % errs[:2])
@@ -931,7 +934,6 @@ import datetime as _dt
 import decimal as _dec
 import json
 import math
-import re
 from zoneinfo import ZoneInfo
 
 BUD = ZoneInfo("Europe/Budapest")

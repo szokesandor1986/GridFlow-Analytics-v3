@@ -92,7 +92,7 @@ main.spa #technologia{padding-top:16px;border-top:0}
 .tc-fig{position:relative}.tc-pic{display:flex;align-items:center;justify-content:center;height:min(56vh,500px)}.tc-pic svg{display:block;width:100%;height:100%}
 .tc-run{position:absolute;left:0;bottom:0;margin:0;padding:6px 0;border:0;background:none;color:var(--link);font:inherit;font-size:14px;cursor:pointer}
 .tc .sec-head h1{margin:4px 0 0;font-family:var(--serif-gf);font-weight:600;font-size:clamp(28px,3.1vw,42px);line-height:1.1;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
-.tc .pg-eyebrow a{color:inherit}
+
 .tc-lead{min-height:4.5em;margin:12px 0 0;font-size:17px;line-height:1.5;color:var(--ink2)}
 .tc-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px;min-height:120px;margin:18px 0 0}
 .tc-nums .eu-num,.tc-nums .eu-num:last-child{border-bottom:0;border-top:1px solid var(--grid)}.tc-nums .eu-num dd:not(.n){font-size:25px}.tc-nums dd small{white-space:nowrap}

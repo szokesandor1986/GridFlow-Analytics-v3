@@ -836,12 +836,13 @@ def paras(items):
 QUALITY_TXT = {"végleges": ("final", "Végleges"), "előzetes": ("prelim", "Előzetes"), "hiányzik": ("miss", "Hiányzik")}
 
 
-# A főoldalak a JavaScript nélküli menühöz. Forrása a scripts/build_pages.py PAGES listája (a gyűjtő futásakor a scripts/ nincs kéznél);
+# A főoldalak a JavaScript nélküli menühöz. Forrása a scripts/fomenu.py (a gyűjtő futásakor a scripts/ nincs kéznél);
 # az egyezést a tests/test_oldalak.py ellenőrzi.
-MENU = [("index.html", "Európa"), ("orszagok.html", "Országok"), ("magyarorszag.html", "Magyarország"), ("magyar-eromuvek.html", "Magyar erőművek"),
-        ("magyar-piac.html", "Magyar piac és határok"), ("stabilitas.html", "Magyar stabilitás"), ("magyar-foldgaz.html", "Magyar földgáz"),
-        ("magyar-elemzesek.html", "Magyar elemzések"), ("eromuvek.html", "Erőművek"),
-        ("piac.html", "Piac és hálózat"), ("gaz.html", "Földgáz"), ("elemzesek.html", "Elemzések"), ("tudasbazis.html", "Tudásbázis"), ("adatok.html", "Adatok")]
+MENU = [("index.html", "Európa most"), ("magyarorszag.html", "Magyarország most"), ("orszagok.html", "Országok"),
+        ("egynap.html", "Európa egy napja"), ("eromuvek.html", "Európai erőművek"), ("magyar-eromuvek.html", "Magyar erőművek"),
+        ("piac.html", "Európai árak"), ("magyar-piac.html", "Magyar árak"), ("stabilitas.html", "Forgási energia és RoCoF"),
+        ("gaz.html", "Európai gáztárolók"), ("magyar-foldgaz.html", "Magyar földgázrendszer"), ("elemzesek.html", "Európai elemzések"),
+        ("magyar-elemzesek.html", "Magyar elemzések"), ("tudasbazis.html", "Egyensúly és frekvencia"), ("adatok.html", "Lefedettség")]
 
 
 def ns_nav(root):
