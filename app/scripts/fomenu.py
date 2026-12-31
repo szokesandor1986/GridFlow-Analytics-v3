@@ -4,7 +4,7 @@ A scripts/build_pages.py használja: ebből készül minden oldal fejléce, a t�
 amelyet az önállóan nyitott modulok és elemzések fejléce kap. A terv: docs/EUROPHASE_NAVIGACIOS_AUDIT.md 5. és 8. fejezete.
 
 Egy pontnak egy elsődleges helye van (a téma oszlopai); máshol csak a „Kapcsolódó” oszlopban szerepelhet. A pontok egy része ma még egy másik
-oldal szakaszára mutat: amelyik saját oldalt kap (E54–E60), annak itt csak a címe változik.
+oldal szakaszára mutat: amelyik saját oldalt kap, annak itt csak a címe változik (E54: hálózat, időjárás, aszály, évek, frekvencia, kiegyenlítés, rámpák).
 """
 import html
 import re
@@ -24,7 +24,8 @@ ITEMS = {
     "R2": item("magyarorszag.html", "Magyarország most", "Hungary now", HU, small=False),
     "R3": item("orszagok.html", "Országok", "Countries", ("ország, ajánlattételi zóna", "country, bidding zone")),
     "R4": item("egynap.html", "Európa egy napja", "A day in Europe", EU, small=False),
-    "R5": item("magyarorszag.html#idojaras", "Időjárás és aszály", "Weather and drought", HU, ask=("Mit okoz ma az időjárás a termelésben?", "What does today's weather do to generation?")),
+    "R6": item("magyar-aszaly.html", "Aszály és talajnedvesség", "Drought and soil moisture", HU, short=("Aszály", "Drought"), ask=("Mennyire száraz a talaj, és mit jelent ez a rendszernek?", "How dry is the soil, and what does it mean for the system?")),
+    "R5": item("magyar-idojaras.html", "Időjárás", "Weather", HU, ask=("Mit okoz ma az időjárás a termelésben?", "What does today's weather do to generation?")),
     "EU-15": item("index.html#kulonos", "Mi a különös ma?", "What stands out today?", EU),
     "HU-02": item("magyarorszag.html#nowWatch", "Figyelő: rendkívüli jelenségek", "Watch: unusual events", HU),
     "HU-00": item("magyarorszag.html#magyar-oldalak", "Magyarország minden oldala", "All pages about Hungary"),
@@ -37,20 +38,20 @@ ITEMS = {
     "E2": item("magyar-eromuvek.html", "Magyar erőművek", "Hungarian power plants", HU, small=False, ask=("Mi termel itthon most, egységenként?", "What is generating in Hungary now, unit by unit?")),
     "E3": item("magyar-eromuvek.html#plant-production", "Termelés és kihasználtság", "Generation and utilisation", HU,
                ask=("Mennyit termelnek az erőművek a beépített teljesítményhez képest?", "How much do the plants generate compared with their capacity?")),
-    "E4": item("magyarorszag.html#outHost", "Erőművi kiesések", "Power plant outages", HU, ask=("Mekkora kapacitás hiányzik, és mikor tér vissza?", "How much capacity is out, and when is it back?")),
+    "E4": item("magyar-halozat.html#kiesesek", "Erőművi kiesések", "Power plant outages", HU, ask=("Mekkora kapacitás hiányzik, és mikor tér vissza?", "How much capacity is out, and when is it back?")),
     # Piac és hálózat
     "P1": item("piac.html", "Európai árak", "European prices", ZONE),
     "P2": item("piac.html#europa", "Európai áramlások és zónák", "European flows and zones", ("országhatár, zóna", "country border, zone")),
     "P3": item("magyar-piac.html", "Magyar árak", "Hungarian prices", ("magyar ajánlattételi zóna", "Hungarian bidding zone"), ask=("Mennyibe kerül itthon a villamos energia, és miért?", "What does electricity cost in Hungary, and why?")),
-    "P4": item("magyar-piac.html#hatarok", "Magyar hálózat és határok", "Hungarian grid and borders", ("magyar határok", "Hungarian borders"),
-               ask=("Merre folyik a villamos energia a magyar határokon?", "Which way does electricity flow across the Hungarian borders?")),
+    "P4": item("magyar-halozat.html", "Magyar hálózat és határok", "Hungarian grid and borders", ("magyar határok", "Hungarian borders"),
+               ask=("Merre folyik a villamos energia a határokon, és mi korlátozza a hálózatot?", "Which way does electricity flow across the borders, and what limits the grid?")),
     "MP-11": item("magyar-piac.html#nowPriceClock", "Mikor olcsó?", "When is it cheap?", ("magyar ajánlattételi zóna", "Hungarian bidding zone")),
     # Rendszerstabilitás
     "S1": item("stabilitas.html", "Forgási energia és RoCoF", "Rotational energy and RoCoF", SYNC),
-    "S2": item("magyarorszag.html#fq_cMin", "Frekvencia", "Frequency", ("kontinentális szinkronterület", "Continental synchronous area")),
-    "S3": item("stabilitas.html#kiegyenlites", "Kiegyenlítő és szabályozási energia", "Balancing and regulating energy", ("magyar szabályozási zóna", "Hungarian control area"), short=("Kiegyenlítő energia", "Balancing energy"),
+    "S2": item("frekvencia.html", "Frekvencia", "Frequency", ("kontinentális szinkronterület", "Continental synchronous area")),
+    "S3": item("kiegyenlites.html", "Kiegyenlítő és szabályozási energia", "Balancing and regulating energy", ("magyar szabályozási zóna", "Hungarian control area"), short=("Kiegyenlítő energia", "Balancing energy"),
                ask=("Mennyibe kerül az egyensúly?", "What does it cost to keep the balance?")),
-    "S4": item("magyarorszag.html#cRes", "Nettó terhelés és rámpák", "Net load and ramps", HU, ask=("Mekkora ugrást kell követni esténként?", "How steep is the evening ramp?")),
+    "S4": item("rampak.html", "Nettó terhelés és rámpák", "Net load and ramps", HU, ask=("Mekkora ugrást kell követni esténként?", "How steep is the evening ramp?")),
     "S5": item("elemzesek.html#kerdes-tarozo", "Energiatárolás", "Energy storage", ("ország, szivattyús tározók", "country, pumped storage")),
     "ST-01": item("stabilitas.html#cTour", "Egy kiesés lépésről lépésre", "An outage step by step", SYNC),
     "ST-08": item("stabilitas.html#cSupport", "Frekvenciatámogatás", "Frequency support", SYNC),
@@ -73,7 +74,7 @@ ITEMS = {
     "EL-10": item("elemzesek.html#kerdes-co2", "Mekkora a termelés CO₂-intenzitása?", "How carbon-intensive is generation?"),
     "EL-11": item("elemzesek.html#kerdes-forgotomeg", "Hol fogy el a legtöbbször a forgó tömeg?", "Where does rotating mass run low?"),
     "L2": item("magyar-elemzesek.html", "Magyar elemzések", "Hungarian analyses", HU, small=False, ask=("Mit mutatnak a magyar adatok?", "What do the Hungarian data show?")),
-    "L3": item("magyar-piac.html#magyar-evek", "Magyar idősorok 2019 óta", "Hungarian time series since 2019", HU, small=False, short=("Magyar idősorok", "Hungarian time series"),
+    "L3": item("magyar-evek.html", "Magyar idősorok 2019 óta", "Hungarian time series since 2019", HU, small=False, short=("Magyar idősorok", "Hungarian time series"),
                ask=("Hogyan alakult át a magyar rendszer?", "How has the Hungarian system changed?")),
     "L4": item("orszagok.html#orszagtabla", "Országok összehasonlítása", "Comparing countries", ZONE),
     "L5": item("adatok.html#adattar", "Historikus adattár", "Historical data archive", ("ország, zóna, szinkronterület", "country, zone, synchronous area")),
@@ -97,8 +98,8 @@ ITEMS = {
 RELATED = ("Kapcsolódó", "Related")
 # A hét téma: név, első oldal (a menüpont ide visz; a panel kiemelt sora), oszlopok, témasáv, kapcsolódó pontok. Az országválasztó a jelölt oszlop aljára kerül (gf.js, countryMenu).
 TOPICS = [
-    dict(id="rendszerkep", t=("Rendszerkép", "System overview"), first="R1", strip="R1 R2 R3 R4 R5",
-         cols=[(EU, "R1 R4 EU-15"), (HU, "R2 R5 HU-02")], related="L4", wide=(("Országonként", "By country"), "R3")),
+    dict(id="rendszerkep", t=("Rendszerkép", "System overview"), first="R1", strip="R1 R2 R3 R4 R5 R6",
+         cols=[(EU, "R1 R4 EU-15"), (HU, "R2 R5 R6 HU-02")], related="L4", wide=(("Országonként", "By country"), "R3")),
     dict(id="eromuvek", t=("Erőművek", "Power plants"), first="E1", strip="E1 E2 E3 E4",
          cols=[(EU, "E1"), (("Rajzok minden erőműhöz", "Drawings of every plant"), "E1a E1b E1c E1d"), (HU, "E2 E3 E4")], related="T1 T2"),
     dict(id="piac", t=("Piac és hálózat", "Market and grid"), first="P1", strip="P1 P2 P3 P4", cols=[(EU, "P1 P2"), (HU, "P3 P4 MP-11")], related="S5 L4"),
@@ -116,14 +117,15 @@ OTHER = dict(id="adatok", t=("Adatok és módszertan", "Data and methodology"), 
 PAGES = {
     "index.html": ("rendszerkep", "R1"), "magyarorszag.html": ("rendszerkep", "R2"), "orszagok.html": ("rendszerkep", "R3"), "egynap.html": ("rendszerkep", "R4"),
     "eromuvek.html": ("eromuvek", "E1"), "magyar-eromuvek.html": ("eromuvek", "E2"), "piac.html": ("piac", "P1"), "magyar-piac.html": ("piac", "P3"),
-    "stabilitas.html": ("stabilitas", "S1"), "gaz.html": ("foldgaz", "G1"), "magyar-foldgaz.html": ("foldgaz", "G5"),
+    "magyar-halozat.html": ("piac", "P4"), "magyar-idojaras.html": ("rendszerkep", "R5"), "magyar-aszaly.html": ("rendszerkep", "R6"), "magyar-evek.html": ("elemzesek", "L3"),
+    "stabilitas.html": ("stabilitas", "S1"), "frekvencia.html": ("stabilitas", "S2"), "kiegyenlites.html": ("stabilitas", "S3"), "rampak.html": ("stabilitas", "S4"), "gaz.html": ("foldgaz", "G1"), "magyar-foldgaz.html": ("foldgaz", "G5"),
     "elemzesek.html": ("elemzesek", "L1"), "magyar-elemzesek.html": ("elemzesek", "L2"), "tudasbazis.html": ("tudasbazis", "T4"), "technologia.html": ("tudasbazis", "T1"),
     "adatok.html": ("adatok", "A3"),
 }
 # Európa / Magyarország váltó: csak ott, ahol a két oldal ugyanarra a kérdésre válaszol
 PAIRS = [("R1", "R2"), ("E1", "E2"), ("P1", "P3"), ("G1", "G5"), ("L1", "L2")]
 # A „Magyarország minden oldala” kártyái, a témák sorrendjében
-HUNGARY = "R5 E2 E3 E4 P3 P4 S3 S4 G5 G6 L2 L3".split()
+HUNGARY = "R5 R6 E2 E3 E4 P3 P4 S3 S4 G5 G6 L2 L3".split()
 
 
 def esc(text):

@@ -993,7 +993,6 @@
     "Mutatók": "Key figures",
     "Olcsó órák": "Cheap hours",
     "Egy nap mozgásban": "A day in motion",
-    "További elemzések: rendszerállapot, összetevők, napi lefolyás": "More analysis: system status, components, daily profile",
     "További témák": "More topics",
     "Ugrás a tartalomra": "Skip to content",
     "Téma: sötét": "Theme: dark",
@@ -1122,7 +1121,7 @@
     "Működés közben": "In operation",
     "A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat a térképen vagy a listán választhatsz.":
       "The diagram shows the selected plant (Paks by default). Select another plant from the map or list. See the diagram for the data used to drive motion.",
-    "A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat az alábbi gombokkal vagy a „Térkép és lista” fülön választhatsz. Alatta az erőmű villamos egyvonalas rajza következik.":
+    "A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat az alábbi gombokkal vagy lejjebb, a térképen és a listában választhatsz. Alatta az erőmű villamos egyvonalas rajza következik.":
       "The diagram shows the selected plant (Paks by default). Select another plant from the map, the list or the buttons below. See the diagram for the data used to drive motion. The single-line electrical diagram of the plant follows below it.",
     "Erőműtípus a rajzhoz": "Plant type for the diagram",
     "Erőműtípusok működése: animáció": "How each plant type works: animation",

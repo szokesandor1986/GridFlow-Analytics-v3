@@ -21,15 +21,22 @@
   var header = $("header.site");
   root.GF.wireMenu(header);
   var nav = $("#pgNav"), links = nav ? Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]')) : [];
-  var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  var marked = -1;
   function mark() {
-    var cur = 0, best = -Infinity, limit = Math.max(160, header.getBoundingClientRect().bottom + 24);
-    secs.forEach(function (s, i) {
-      if (!s || !s.getClientRects().length) return;        // rejtett fülön lévő vagy még üres cél nem lehet az aktív pont
+    if (!links.length) return;
+    var cur = 0, best = -Infinity, limit = Math.max(160, nav.getBoundingClientRect().bottom + 24);
+    links.forEach(function (a, i) {
+      var s = document.getElementById(a.getAttribute("href").slice(1));        // egyes célokat a kód tesz ki, ezért mindig a mostani lapon keressük
+      if (!s || !s.getClientRects().length) return;                            // még üres cél nem lehet az aktív pont
       var top = s.getBoundingClientRect().top;
       if (top <= limit && top >= best) { best = top; cur = i; }
     });
+    if (cur === marked) return;
+    marked = cur;
     links.forEach(function (a, i) { if (i === cur) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); });
+    // keskeny képernyőn a sor oldalra húzható: a kijelölt pont mindig látszódjon
+    var on = links[cur], left = on.offsetLeft - nav.offsetLeft;
+    if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, left - (nav.clientWidth - on.offsetWidth) / 2);
   }
   var tick = false;
   function later() { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; mark(); }); } }
@@ -40,14 +47,17 @@
     if (root.ResizeObserver) new ResizeObserver(later).observe(document.body);
   }
 
-  // a menü tényleges magassága: a rögzített szűrősávok (időablak, ország) ez alatt tapadnak meg
-  function navH() { html.style.setProperty("--nav-h", Math.ceil(header.getBoundingClientRect().height) + "px"); }
+  // a menü tényleges magassága (--nav-h); a rögzített szűrősávok (időablak, ország) és a horgonyok a menü és az ugrósor alatt állnak meg (--bar-h)
+  function navH() {
+    var h = Math.ceil(header.getBoundingClientRect().height);
+    html.style.setProperty("--nav-h", h + "px");
+    html.style.setProperty("--bar-h", h + (nav ? Math.ceil(nav.getBoundingClientRect().height) : 0) + "px");
+  }
   navH(); root.addEventListener("resize", navH); root.addEventListener("load", navH);
   if (root.ResizeObserver) new ResizeObserver(navH).observe(header);
 
   // ---------------------------------------------------------------- modulok, ugrás
   root.GFSpa.relink(document);
-  root.GFSpa.tabs(document);
   root.GFSpa.lazy(document);
   // a szakaszok tartalma betöltés közben nő: amíg az olvasó nem görget, a célszakasz a helyén marad
   var holdT = 0, holdRO = null, holdStop = null, readingStop = null;
@@ -97,7 +107,7 @@
     mo.observe($("#main"), { childList: true, subtree: true });
     timer = setTimeout(off, 30000);
   }
-  // A cél egy még be nem töltött modulban vagy egy zárt fülön készül el: megnyitjuk a helyét, odagörgetünk, és ha elkészült, a whenBuilt pontosít.
+  // A cél egy még be nem töltött modulban vagy egy zárt lenyílóban készül el: megnyitjuk a helyét, odagörgetünk, és ha elkészült, a whenBuilt pontosít.
   function openHolder(raw) {
     var at = root.GF.place(raw), h = at && at.page === root.GF.page ? root.GF.holder(at.id) : null; if (h == null) return;
     var mod = /\.html$/.test(h), box = mod ? $('.mod[data-src="' + h + '"]') : document.getElementById(h); if (!box) return;
@@ -111,9 +121,6 @@
     if (!id) { if (!root.GF.route()) { openHolder(raw); if (here(raw)) jump(); else whenBuilt(raw); } return; }
     var el = document.getElementById(id);
     openFoldIn(el); root.GFSpa.ensure(id);
-    // egy fül címe a fülsort is mutatja, hogy a többi nézet is látszódjon
-    var tab = el.matches("[role=tabpanel]") && document.querySelector('[role=tab][aria-controls="' + id + '"]'), bar = tab && tab.closest("[role=tablist]");
-    if (bar && bar.getClientRects().length) el = bar;
     el.scrollIntoView({ behavior: "instant", block: "start" });
     mark(); hold(el);
   }
@@ -137,42 +144,35 @@
     t.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
   });
 
-  // egy kiválasztott erőmű adatlapja a „Térkép és lista” fülön van
-  function plantMap() { var b = document.getElementById("tHuMap"); if (b && b.getAttribute("aria-selected") !== "true") root.GFSpa.showTab(b); }
   // Egy erőmű megnyitása: ha a magyar erőműnézet itt van, helyben, különben a Magyar erőművek oldalon.
   P.openPlant = function (id) {
     var sec = document.getElementById("eromuvek");
     if (!sec) { P.go("magyar-eromuvek.html?p=" + encodeURIComponent(id) + "#eromuvek"); return; }
-    root.GFSpa.ensure("eromuvek"); plantMap(); root.GFPlants3.requestSelect(id);
-    sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    root.GFSpa.ensure("eromuvek"); root.GFPlants3.requestSelect(id);
+    (document.getElementById("pHuMap") || sec).scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   // ---------------------------------------------------------------- nézetek: csak az indul, amelynek a doboza az oldalon van
   function run(id, fn) {
     var box = document.getElementById(id); if (!box) return;
-    root.GFSpa.whenShown(box, function () {
-      try { fn(box); } catch (e) {
-        if (root.console) console.error("[gfpage] " + id + ": ", e);
-        box.innerHTML = '<p class="nodata" role="alert">Ez a rész most nem érhető el.</p>';
-      }
-    });
+    try { fn(box); } catch (e) {
+      if (root.console) console.error("[gfpage] " + id + ": ", e);
+      box.innerHTML = '<p class="nodata" role="alert">Ez a rész most nem érhető el.</p>';
+    }
   }
   var demo = new URLSearchParams(location.search).has("demo");
   run("elemzesek", function (box) { root.GFSpa.reader(box, $("#anReader")); });
   run("nowHost", function (box) { root.GFNow.mount(box); });
   run("flexHost", function (box) { root.GFFlex.lazy(box); });
   run("regHost", function (box) { root.GFReg.lazy(box); });
-  // A késleltetett (defer) szkriptek ez után futnak: a címről nyitott fülnek meg kell várnia őket, különben „nem érhető el” maradna.
+  // A késleltetett (defer) szkriptek ez után futnak: meg kell várni őket, különben „nem érhető el” maradna.
   function late(name, id, fn) {
     run(id, function (box) { if (root[name]) fn(root[name], box); else document.addEventListener("DOMContentLoaded", function () { fn(root[name], box); }, { once: true }); });
   }
-  // az erőműnézet két fülön osztozik: a működő rajz (#pvRun) az első, a térkép és a lista a második; amelyik előbb látszik, az indítja a nézetet
-  var plantsOn = false;
-  ["pvRun", "pvHost"].forEach(function (id) { run(id, function () {
-    if (plantsOn) return; plantsOn = true;
-    root.GFPlants3.mount(document.getElementById("pvHost"));
-    var wanted = new URLSearchParams(location.search).get("p"); if (wanted) { plantMap(); root.GFPlants3.requestSelect(wanted); }
-  }); });
+  run("pvHost", function (box) {
+    root.GFPlants3.mount(box);
+    var wanted = new URLSearchParams(location.search).get("p"); if (wanted) root.GFPlants3.requestSelect(wanted);
+  });
   run("wxHost", function (box) { root.GFWx3.mount(box); });
   late("GFChp", "chpHost", function (C, box) { C.mount(box); });
   run("covHost", function (box) { root.GFCoverage.mount(box); });
@@ -187,7 +187,7 @@
   // közös hálózati térkép: a kiesések és a korlátozó elemek ugyanazon a térképen
   var netReady = new Promise(function (res) {
     var box = $("#netMap"); if (!box) { res(null); return; }
-    root.GFSpa.whenShown(box, function () { try {
+    try {
       var map = root.GFMap && root.GFMap.create && root.GFMap.create(box, { label: "Kiesések és korlátozó hálózati elemek a magyar hálózati térképen", cities: false, counties: false, rivers: false, neighbours: true, zoomControls: true });
       if (!map) { res(null); return; }
       Promise.resolve(map.setGrid ? map.setGrid(true) : null).then(function () { try { map.setGridLevel("110", false); map.setGridLevel("220", false); } catch (e) { /* a réteg nem töltődött be */ } res(map); }, function () { res(map); });
@@ -197,7 +197,7 @@
         b.setAttribute("aria-pressed", String(on)); map.layers[ly].style.display = on ? "" : "none";
         map.__hide = map.__hide || {}; map.__hide[ly === "flows" ? "outtx" : ly] = !on;
       });
-    } catch (e) { res(null); } });
+    } catch (e) { res(null); }
   });
   function outages(box, fill) {
     Promise.all([root.GFPlants3.shared(), netReady]).then(function (a) { fill(a[0], a[1]); })
@@ -223,14 +223,13 @@
   }
   run("prHost", prices); run("prHuHost", prices);
 
-  // a magyar rendszer egy napja mozgásban és az olcsó órák: ugyanaz a két ábra, mint a Magyarország oldal fülein, itt fül nélkül
+  // az olcsó és drága órák (a nap mozgásban a Magyarország most oldalon van)
   run("dayHost", function (box) {
     root.GFPlants3.shared().then(function (S) {
-      box.innerHTML = '<section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section><section id="nowPriceClock" class="panel" data-i18n-ignore hidden></section>';
+      box.innerHTML = '<section id="nowPriceClock" class="panel" data-i18n-ignore hidden></section>';
       var m = root.GFSystem.model({ E: S.E, D: S.D, F: S.F, P: S.P, nowMs: S.nowMs });
-      root.GFScene.mount(box.firstChild, { E: S.E, D: S.D, F: S.F, nowMs: S.nowMs });
       root.GFPulse.mount({ host: box, m: m, D: S.D, E: S.E, F: S.F, plants: S.P, price: root.GFNow.priceNow(S.D, S.nowMs), nowMs: S.nowMs });
-      if (box.firstChild.hidden && box.lastChild.hidden) box.innerHTML = '<p class="nodata" data-en="There are not enough hourly data right now.">Most nincs elég óránkénti adat.</p>';
+      if (box.firstChild.hidden) box.innerHTML = '<p class="nodata" data-en="Prices are not available right now.">Az árak most nem érhetők el.</p>';
     });
   });
   run("gfPriceCal", function (box) { root.GFPulse.mountCalendar(box); });

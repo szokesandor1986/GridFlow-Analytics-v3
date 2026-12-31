@@ -120,5 +120,16 @@
  "Lejátszás": "Play",
  "Hónap": "Month",
  "Napok": "Days",
- "Mit mutasson a térkép?": "What should the map show?"
+ "Mit mutasson a térkép?": "What should the map show?",
+ "A blokkszintű termelés betöltése…": "Loading generation by unit…",
+ "A frekvencia betöltése…": "Loading the frequency…",
+ "A nem szinkron részarány betöltése…": "Loading the non-synchronous share…",
+ "A rendszeregyensúly betöltése…": "Loading the system balance…",
+ "A részletes adatok betöltése…": "Loading the detailed data…",
+ "A termelési adatok betöltése…": "Loading the generation data…",
+ "A zónaárak betöltése…": "Loading the zone prices…",
+ "Az áramlások betöltése…": "Loading the flows…",
+ "A nettó terhelés betöltése…": "Loading net load…",
+ "Előretekintés és tartalékok": "Outlook and reserves",
+ "Hő és villamos energia együtt": "Combined heat and power"
 }

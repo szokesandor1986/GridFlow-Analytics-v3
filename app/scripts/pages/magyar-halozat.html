@@ -1,0 +1,42 @@
+  <section id="hatarok" class="spa-sec" aria-labelledby="h-hatarok">
+    <header class="sec-head"><h2 id="h-hatarok" data-en="Cross-border flows">Határáramlások</h2><p class="sec-sub" data-en="Which way electricity flows at each border, hour by hour, and the total import or export.">Merre folyik a villamos energia az egyes határokon, óráról órára, és mennyi az összes import vagy export.</p></header>
+    <div class="mod" data-notitle data-hide="#heroCard,#cHuPrice" data-nav data-src="hatarok.html"><p class="hint">A határáramlások betöltése…</p></div>
+  </section>
+
+  <section id="fizikai" class="spa-sec" aria-labelledby="h-fizikai">
+    <header class="sec-head"><h2 id="h-fizikai" data-en="Physical and scheduled flows">Fizikai és menetrendezett áramlás</h2><p class="sec-sub" data-en="Electricity does not always flow where it was bought. This shows the difference, and how heavily the borders are used.">A villamos energia nem mindig ott folyik, ahol megvették. Itt látszik a különbség, és az is, mennyire vannak kihasználva a határok.</p></header>
+    <div class="mod" data-notitle data-only="#ctl,#cFlow" data-src="muszaki.html"><p class="hint">Az áramlások betöltése…</p></div>
+  </section>
+
+  <section id="halozat" class="spa-sec" aria-labelledby="h-halozat">
+    <header class="sec-head"><h2 id="h-halozat" data-en="What limits the grid?">Mi korlátozza a hálózatot?</h2><p class="sec-sub" data-en="On the map: plants and cross-border lines that are out, and the grid elements that limit the market.">A térképen: kiesett erőművek és határvezetékek, valamint a piacot korlátozó hálózati elemek.</p></header>
+      <div class="net" id="net">
+        <aside class="net-side" id="netSide">
+          <div class="net-ctl" id="netCtl" role="group" aria-label="A térkép rétegei">
+            <button type="button" data-ly="plants" aria-pressed="true">Erőmű-kiesések</button>
+            <button type="button" data-ly="flows" aria-pressed="true">Határ-kiesések</button>
+            <button type="button" data-ly="cnec" aria-pressed="true">Korlátozó elemek</button>
+          </div>
+          <div class="net-map" id="netMap"></div>
+          <ul class="net-key" aria-label="Jelmagyarázat">
+            <li><i class="nk nk-t"></i>szűk (a RAM az Fmax kevesebb mint fele)</li>
+            <li><i class="nk nk-m"></i>közepes</li>
+            <li><i class="nk nk-l"></i>tágabb</li>
+            <li><i class="nk nk-u"></i>nem tervezett határ-kiesés</li>
+            <li><i class="nk nk-p"></i>tervezett határ-kiesés</li>
+          </ul>
+          <p class="ou-mapnote" id="netNote"></p>
+          <div class="cn-dw net-detail" id="netDetail" aria-live="polite"><p class="cn-hint">Kattints egy korlátozó elemre (színes vonal) a térképen vagy a listában: itt látod a részleteit.</p></div>
+        </aside>
+        <div class="net-main">
+          <header class="sub-head"><h4>Korlátozó hálózati elemek</h4><p class="sec-sub">A színek a JAO Core másnapi piaci kapacitásának RAM/Fmax arányát jelzik. A mért vezetékterhelés külön mennyiség.</p></header>
+          <div id="cnHost" class="cn"><p class="hint">A korlátozó elemek betöltése…</p></div>
+        </div>
+      </div>
+  </section>
+
+  <section id="kiesesek" class="spa-sec" aria-labelledby="h-kiesesek">
+    <header class="sec-head"><h2 id="h-kiesesek" data-en="Reported outages">Közölt kiesések</h2><p class="sec-sub" data-en="ENTSO-E and HUPX: planned and unplanned capacity outages and the expected return.">ENTSO-E és HUPX: tervezett és nem tervezett kapacitáskiesések, várható visszatérés.</p></header>
+    <div id="outHost" class="ou"><p class="hint">A kiesések betöltése…</p></div>
+    <p class="pg-more"><a href="magyar-eromuvek.html" data-en="What the plants are generating now →">Mit termelnek most az erőművek →</a> <a href="magyar-piac.html" data-en="Hungarian prices →">Magyar árak →</a></p>
+  </section>
