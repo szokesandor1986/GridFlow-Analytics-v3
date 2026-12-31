@@ -1195,4 +1195,4 @@ technológiai oldalán egy.
 - **Teszt:** a megváltozott helyek próbái átkerültek az új oldalakra; új próba nézi, hogy a gáz európai oldalán nincs magyar viszonyítás, a magyar ártérkép rangsora csak a szomszédokat mutatja, és az előrejelzés és a tartalék adathiánya külön-külön
   szólal meg.
 
-Közben javítva: 47 kártya forrássora angolul is megvan (`data-src-en`, a `test_angol_cimek.py` ezután mindet nézi), az órás ábrák „ma/tegnap/holnap” felirata angolul is lefordul, és 460 px alatt a számok mértékegysége új sorba törik ahelyett, hogy a szomszéd számra csúszna.
+Közben javítva: 47 kártya forrássora angolul is megvan (`data-src-en`, a `test_angol_cimek.py` ezután mindet nézi), az órás ábrák „ma/tegnap/holnap” felirata angolul is lefordul, és 460 px alatt a számok mértékegysége új sorba törik ahelyett, hogy a szomszéd számra csúszna. Az energiamérleg és a rendszerkép nyelvváltáskor újrarajzol, így a számok formája is vált.
