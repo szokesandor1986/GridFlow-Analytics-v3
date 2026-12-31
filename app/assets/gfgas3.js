@@ -211,7 +211,17 @@
     // data-tabs: a doboz rétegei. A magyar oldalé a hazai hálózat és a határpontok; az LNG-terminálok térképe a gaz.html-en van (E61).
     var want = (host.getAttribute("data-tabs") || "pipes flows storage lng").split(" "), home = want.indexOf("pipes") >= 0;
     var tabs = TABS.filter(function (t) { return want.indexOf(t[0]) >= 0; }).filter(function (t) { return t[0] === "storage" || (t[0] === "flows" && flows) || (t[0] === "lng" && lng) || (t[0] === "pipes" && pipes); });
-    if (!tabs.length) { host.innerHTML = '<p class="nodata">' + tr("Ez az adat most nem érhető el.", "This data is not available right now.") + "</p>"; return; }
+    if (!tabs.length) {
+      // Üres térkép helyett: mi hiányzik, és hol van meg országonként. (Az ALSI időnként csak országos LNG-adatot ad.)
+      var absent = function () {
+        host.innerHTML = '<p class="nodata">' + (want.indexOf("lng") >= 0 && d.lng && d.lng.series ?
+          tr('Terminálonkénti adat most nem érkezik a forrásból (GIE ALSI), ezért a térkép nem rajzolható meg. <a href="#gz_cLng">LNG országonként, számokban →</a>',
+            'The source (GIE ALSI) is not supplying data by terminal at the moment, so the map cannot be drawn. <a href="#gz_cLng">LNG by country, in numbers →</a>') :
+          tr("Ez az adat most nem érhető el.", "This data is not available right now.")) + "</p>";
+      };
+      absent(); document.addEventListener("gf-language", function redo() { if (host.isConnected) absent(); else document.removeEventListener("gf-language", redo); });
+      return;
+    }
     host.innerHTML =
       '<div class="wx gz">' +
       '<div class="panel wx-main"><div class="wx-bar"' + (tabs.length < 2 ? " hidden" : "") + '><div class="wx-seg" role="group" aria-label="Térképréteg">' + tabs.map(function (t, i) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (i === 0) + '">' + tr(t[1], t[2]) + '</button>'; }).join("") + '</div></div>' +

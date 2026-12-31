@@ -1196,3 +1196,5 @@ technológiai oldalán egy.
   szólal meg.
 
 Közben javítva: 47 kártya forrássora angolul is megvan (`data-src-en`, a `test_angol_cimek.py` ezután mindet nézi), az órás ábrák „ma/tegnap/holnap” felirata angolul is lefordul, és 460 px alatt a számok mértékegysége új sorba törik ahelyett, hogy a szomszéd számra csúszna. Az energiamérleg és a rendszerkép nyelvváltáskor újrarajzol, így a számok formája is vált.
+
+Az élő próba után javítva ([164](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/164)): a forrás (GIE ALSI) most csak országos LNG-adatot ad, terminálonként nem. Az európai gázoldalon a térkép üres doboza és az üres szűrő helyén ezért egy mondat írja le, mi hiányzik, és hivatkozás visz az országos számokhoz. A tárolók táblázatában minden ország a nevével szerepel (eddig hat csak a kódjával: PT, SE, DK, ES, BE, LV).
