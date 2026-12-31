@@ -84,7 +84,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E48 Elemzések átgondolva: árak 2019 óta mozgó térképen, akkumulátor, kérdéskártyák; magyar elemzések külön | kész, a gyűjtőágban | [152](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/152) |
 | E51 Navigációs audit: teljes funkcionális leltár és új menüterv | kész, a terv jóváhagyva (hét téma) | [155](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/155) |
 | E52 Alapozás: talált hibák javítása, minden fülnek és ábrának saját címe, funkciólista-próba | kész, a gyűjtőágban | [156](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/156) |
-| E53 Új menükeret: hét téma, menüpanel, telefonos menü, témasáv, Európa–Magyarország váltó | kész, a gyűjtőágban | E53PRLINK |
+| E53 Új menükeret: hét téma, menüpanel, telefonos menü, témasáv, Európa–Magyarország váltó | kész, a gyűjtőágban | [157](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/157) |
 
 ## Visszaállás
 
