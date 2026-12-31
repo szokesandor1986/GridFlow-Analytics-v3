@@ -618,7 +618,7 @@
     const tr = (hu,en) => window.GFI18n?.language === "en" ? en : hu;
     const T = (x) => window.GFI18n?.language === "en" ? GFI18n.t(String(x == null ? "" : x)) : x;
     var S = (o.series || []).filter(function (s) { return s.values && s.values.some(function (v) { return v != null && !Number.isNaN(v); }); });
-    if (!host.hasAttribute("data-gf-title")) host.setAttribute("data-gf-title", host.getAttribute("aria-label") || "");
+    if (!host.hasAttribute("data-gf-title")) host.setAttribute("data-gf-title", (window.GFI18n?.source ? GFI18n.source(host, "aria-label") : host.getAttribute("aria-label")) || "");
     var f = o.fmt || fmtNum;
     var unitText = function () { return o.unit === "óra" ? tr("óra", "h") : o.unit; }, u = o.unit ? " " + unitText() : "";
     function currentTitle() {   // a „fejezet – ábra” alakú összetett címet részenként fordítjuk, ha egészben nincs a szótárban

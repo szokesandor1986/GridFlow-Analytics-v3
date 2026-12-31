@@ -3091,6 +3091,12 @@
     "nem az OVF eredeti adatai": "not OVF's original data",
     // E29: a lapok álló feliratai (scripts/pages/en.json); egyezésüket a tests/test_angol_cimek.js nézi
     "A határáramlások betöltése…": "Loading cross-border flows…",
+    "Rendszermérleg": "System balance",
+    "További zónák hozzáadása": "Add more zones",
+    "Fogyasztás: az óránkénti átlag. Folytonos vonal, ahol mért (ENTSO-E), szaggatott, ahol csak a day-ahead előrejelzés áll rendelkezésre.": "Demand: the hourly average. The line is solid where measured (ENTSO-E) and dashed where only the day-ahead forecast is available.",
+    "Termelés típusonként: a halmozott területek a jelentett termelést mutatják, tömör kitöltéssel, mert mért. Ahol a nyolc típusból legfeljebb négy jelentett adatot, a terület megszakad, nem rajzolunk részösszeget.": "Generation by type: the stacked areas show reported generation, in solid fill because it is measured. Where no more than four of the eight types reported data, the area breaks off; we do not draw a partial total.",
+    "Nettó terhelés: a fogyasztás mínusz a szél- és naperőművi termelés. Pont-vonal, mert számított; szaggatott, ahol a mért termelés még hiányzik és az előrejelzésből számoltuk. A háztartási méretű kiserőművek (HMKE) valószínűleg nem látszanak teljesen az adatban, ezért a valóságosnál magasabb lehet.": "Net load: demand minus wind and solar generation. Dash-dotted because it is calculated; dashed where measured generation is still missing and the forecast was used. Household-scale small power plants (HMKE) are probably not fully visible in the data, so the value may be higher than in reality.",
+    "Esti rámpa: ezen a napon nem számolható, mert a 14:00–22:00 közötti háromórás szakaszok végpontjaiból hiányzik adat. A hiányzó érték nem nulla.": "Evening ramp: it cannot be calculated for this day, because data are missing at the ends of the three-hour periods between 14:00 and 22:00. A missing value is not zero.",
     "A blokkszintű termelés betöltése…": "Loading generation by unit…",
     "A frekvencia betöltése…": "Loading the frequency…",
     "A nem szinkron részarány betöltése…": "Loading the non-synchronous share…",
@@ -3156,6 +3162,15 @@
       (m, none, err) => "Data quality: " + (none ? none + (none === "1" ? " query" : " queries") + " returned no data" : "every query returned data") + (err ? ", " + err + (err === "1" ? " error" : " errors") : "")],
     [/^Időszak: Legutóbbi 12 lezárt hónap \((.+)\)\. Az oszlopok csökkenő sorrendben állnak, Magyarország külön színnel\.$/,
       (m, range) => "Period: last 12 closed months (" + range.replace(/(\d{4})\. ([a-zá]+\.)/g, (x, y, mo) => (MONTHS_SHORT[mo] ? MONTHS_SHORT[mo] + " " + y : x)) + "). Columns are in descending order; Hungary has its own colour."],
+    [/^További zónák \((\d+)\)…$/, "More zones ($1)…"],
+    // Egy nap története (assets/gfstage.js): az esti rámpa és az ár lépése a nap számaival
+    [/^Esti rámpa: a kiemelt sáv a nettó terhelés legnagyobb háromórás emelkedése 14:00 és 22:00 között: (\d\d:00) és (\d\d:00) között \+(.+) MW, átlagosan (.+) MW\/h \((mért|számított|becsült|előrejelzett|nincs adat)\)\. Óránkénti átlagokból számolva, a 15 perces csúcs ennél nagyobb lehet\.$/,
+      (m, from, to, mw, avg, q) => "Evening ramp: the highlighted band is the largest three-hour rise in net load between 14:00 and 22:00: +" + mw + " MW between " + from + " and " + to + ", " + avg + " MW/h on average (" +
+        { mért: "measured", számított: "calculated", becsült: "estimated", előrejelzett: "forecast", "nincs adat": "no data" }[q] + "). Calculated from hourly averages; the 15-minute peak may be higher."],
+    [/^Ár: a day-ahead ár óránkénti átlaga \(a négy negyedórás érték átlaga; ha egy negyedóra hiányzik, az óra is hiányzik\)\. (?:(\d+) órában negatív az ár, ezek narancssárgák, ▼ jelzéssel|(Ezen a napon nincs negatív árú óra)|Ehhez a naphoz nincs ár)\. A nulla alatti ár fizikai oka a termelés és a fogyasztás pillanatnyi viszonya, de ez az ábra önmagában nem bizonyít ok-okozati kapcsolatot\.$/,
+      (m, n, none) => "Price: the hourly average of the day-ahead price (the mean of the four quarter-hour values; if a quarter-hour is missing, so is the hour). " +
+        (n ? "The price is negative in " + n + (n === "1" ? " hour" : " hours") + ", shown in orange with a ▼ mark. " : none ? "There is no hour with a negative price on this day. " : "There is no price for this day. ") +
+        "The physical reason for a price below zero is the momentary balance of generation and demand, but this chart alone does not prove cause and effect."],
     [/^(?:Franciaország|Németország–Luxemburg|Németország|Ausztria|Szlovákia)(?:, [^,]{3,40}){2,}$/, (m) => countryList(m)],
   );
   // A szövegcsomópontok ezrei ismétlődnek, a minták száma pedig több száz: az eredményt karakterláncra megjegyezzük.
@@ -3292,6 +3307,8 @@
   }
   window.GFI18n = {
     t,
+    // egy attribútum magyar eredetije akkor is, ha a szótár közben angolra írta (a rajzok ebből készítik a leírásukat)
+    source: (el, k) => { const o = attrs.get(el)?.[k], cur = el.getAttribute(k); return o && o.last === cur ? o.raw : cur; },
     locale,
     country: (name) => (lang === "en" ? auditCountry(name) : name),
     get language() {
