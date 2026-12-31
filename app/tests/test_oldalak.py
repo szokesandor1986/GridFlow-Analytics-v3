@@ -20,13 +20,15 @@ FAIL, COUNT = [], 0
 
 # A 2026-12-25-i egyoldalas felület (main, 7d7a4a6 előtti index.html) horgonyai: menüpontok, álnevek, a szövegben hivatkozott dobozok.
 LEGACY = {
-    "magyarorszag.html": ["most", "rendszerallapot", "figyelo", "halozat", "reszletes", "integrated-map", "net", "netMap", "cnHost", "outHost",
-                          "idojaras", "aszaly", "napigorbek", "wxHost", "nowHost", "nowMapBox", "nowWatch",
-                          "nowSystemTitle", "nowDailyTitle", "rzHost"],
+    "magyarorszag.html": ["most", "rendszerallapot", "figyelo", "reszletes", "integrated-map", "napigorbek", "nowHost", "nowMapBox", "nowWatch",
+                          "nowSystemTitle", "nowDailyTitle", "rzHost", "magyar-nap"],
+    "magyar-halozat.html": ["halozat", "net", "netMap", "cnHost", "outHost", "hatarok"],
+    "magyar-idojaras.html": ["idojaras", "wxHost"],
+    "magyar-aszaly.html": ["aszaly"],
     "magyar-eromuvek.html": ["eromuvek", "pvHost", "plant-production", "chpHost"],
     "technologia.html": ["engHead", "engHost"],
     "piac.html": ["piac", "terkepek", "prHost", "europa", "tabPiacEu", "piacEu"],
-    "magyar-piac.html": ["tabPiacHu", "piacHu", "gfPriceCal", "gfOutlook", "hatarok", "magyar-nap"],
+    "magyar-piac.html": ["tabPiacHu", "piacHu", "gfPriceCal", "gfOutlook"],
     "magyar-foldgaz.html": ["gaz", "gzHost", "gzOutHost"],
     "stabilitas.html": ["forgotomeg"],
     "elemzesek.html": ["ar-film", "akku", "europai-kerdesek", "eaHost"],
@@ -37,9 +39,9 @@ LEGACY = {
 # Modulfájl -> hová visz, ha közvetlenül nyitják meg (a régi hivatkozások és a keresők miatt)
 MODULES = {
     "fooldal.html": "magyarorszag.html#most", "figyelo.html": "magyarorszag.html#most", "muszaki.html": "magyarorszag.html#most",
-    "rendszerkep.html": "magyarorszag.html#halozat", "idojaras.html": "magyarorszag.html#idojaras", "aszaly.html": "magyarorszag.html#aszaly",
-    "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-piac.html#hatarok", "europa.html": "piac.html#europa",
-    "nemzetkozi.html": "orszagok.html#orszagtabla", "forgotomeg.html": "stabilitas.html#forgotomeg", "stresszradar.html": "stabilitas.html#kiegyenlites",
+    "rendszerkep.html": "magyarorszag.html#napi", "idojaras.html": "magyar-idojaras.html#idojaras", "aszaly.html": "magyar-aszaly.html#aszaly",
+    "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-halozat.html#hatarok", "europa.html": "piac.html#europa",
+    "nemzetkozi.html": "orszagok.html#orszagtabla", "forgotomeg.html": "stabilitas.html#forgotomeg", "stresszradar.html": "kiegyenlites.html#kiegyenlites",
     "magyarazo.html": "tudasbazis.html#magyarazo", "historikus.html": "adatok.html#adattar", "modszertan.html": "adatok.html#modszertan",
     "rolunk.html": "adatok.html#rolunk", "modul-eromuvek.html": "magyar-eromuvek.html#eromuvek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek",
 }
@@ -88,7 +90,7 @@ for code, x in M.ITEMS.items():
     check(not re.search(r"áram(?!l|k)|GridFlow", " ".join(x["t"])), code + ": helyes szóhasználat")
 for a, b in M.PAIRS:
     check(M.ITEMS[a]["href"] in M.PAGES and M.ITEMS[b]["href"] in M.PAGES and M.PAGES[M.ITEMS[a]["href"]][0] == M.PAGES[M.ITEMS[b]["href"]][0], "Európa / Magyarország váltó: %s ↔ %s ugyanabban a témában" % (a, b))
-hungarian = {"magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html"}
+hungarian = {"magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html"}
 check(hungarian - {"magyarorszag.html"} <= {M.ITEMS[c]["href"].split("#")[0] for c in M.HUNGARY} and all(M.ITEMS[c]["ask"] for c in M.HUNGARY), "a Magyarország minden oldala lista teljes")
 for name in ("piac.html", "eromuvek.html", "gaz.html", "elemzesek.html"):                                  # az európai oldalakon nincs magyar szakasz és magyar modul
     body = read(name).split('<main', 1)[1].split("</main>")[0]
@@ -96,6 +98,7 @@ for name in ("piac.html", "eromuvek.html", "gaz.html", "elemzesek.html"):       
 check('id="piacEu" data-scope="eu"' in read("piac.html") and 'id="prHost" data-scope="eu"' in read("piac.html"), "a Piac oldal az európai kivitelt kéri")
 
 print("[cím, leírás, kérdés, megosztókép]")
+DEEP = bp.deep(bp.bodies())
 for field in ("menu", "h1", "title", "desc"):
     for i, lang in enumerate(("magyar", "angol")):
         values = [p[field][i] for p in bp.PAGES]
@@ -116,7 +119,8 @@ for p in bp.PAGES:
     check(h1 == (0 if p["file"] == "magyarorszag.html" else 1), p["file"] + ": egy h1 (a Magyarország oldalét a gfnow.js adja)")
     ids = ids_of(p["file"])
     check(len(ids) == len(set(ids)), "%s: nincs ismétlődő azonosító %s" % (p["file"], sorted({i for i in ids if ids.count(i) > 1})))
-    check([i for i, _, _ in p.get("nav", ()) if i not in ids] == [], p["file"] + ": az ugrósor minden pontja létezik")
+    lost = [i for i, _, _ in p.get("nav", ()) if i not in DEEP.get(p["file"], {}) and i not in ids and i not in bp.RUNTIME.get(p["file"], {})]
+    check(not lost, p["file"] + ": az ugrósor minden pontja létezik (az oldalon, egy látható modulkártyán vagy a futó kódból) %s" % lost)
     english = re.findall(r'data-en="([^"]*)"', text)
     check(len(english) >= 13 and all(e.strip() for e in english), p["file"] + ": a váz szövegeinek van angol párja")
 
@@ -130,7 +134,8 @@ for page, anchors in LEGACY.items():
         to = alias.get(a, a)
         check(routes.get(to) == page, "#%s a(z) %s oldalra visz (%s)" % (a, page, routes.get(to)))
         check(to in have or (to in runtime and re.search(r'id="%s"' % to, gfnow)), "#%s -> %s#%s létező elem" % (a, page, to))
-check(all(t in routes for t in alias.values()), "minden álnév célja ismert")
+loose = [t for t in alias.values() if not (t in routes or ("#" in t and t.split("#")[1] in set(ids_of(t.split("#")[0])) | set(DEEP.get(t.split("#")[0], {}))) or any(t in d for d in DEEP.values()) or t in runtime)]
+check(not loose, "minden álnév célja ismert %s" % loose)
 section_of = dict(re.findall(r'"([\w-]+\.html)": "([\w-]+)"', re.search(r"var SECTION_OF = \{(.*?)\};", read("assets/gfspa.js"), re.S).group(1)))
 for name, target in MODULES.items():
     page, anchor = target.split("#")

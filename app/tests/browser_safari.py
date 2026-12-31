@@ -13,7 +13,8 @@ import build_pages as bp                                                     # n
 
 FAIL, COUNT = [], [0]
 # az az elem, amelyik oldalanként a legkésőbb kerül ki: ha ez megvan, a lap végig felépült
-LAST = {"index.html": "#euScene canvas", "egynap.html": "main svg", "orszagok.html": "#orszaglapok[data-ready] svg", "magyarorszag.html": "#nowMap svg", "magyar-eromuvek.html": "#pvScene svg", "magyar-piac.html": "#nowMotion canvas", "magyar-foldgaz.html": "#gzMap svg", "gaz.html": "#egMap canvas", "eromuvek.html": "main canvas",
+LAST = {"index.html": "#euScene canvas", "egynap.html": "main svg", "orszagok.html": "#orszaglapok[data-ready] svg", "magyarorszag.html": "#nowMap svg", "magyar-eromuvek.html": "#pvScene svg", "magyar-piac.html": "#cHuPrice svg", "magyar-halozat.html": "#hatarok svg", "magyar-idojaras.html": "#wxMap svg", "magyar-aszaly.html": "#aszaly svg", "magyar-evek.html": "#cMix svg",
+        "frekvencia.html": "#fq_cMin svg", "kiegyenlites.html": "#kiegyenlites svg", "rampak.html": "#cRes svg", "magyar-foldgaz.html": "#gzMap svg", "gaz.html": "#egMap canvas", "eromuvek.html": "main canvas",
         "technologia.html": ".tr svg", "piac.html": "#pmMap svg", "stabilitas.html": "#forgotomeg #tourHost .tr", "elemzesek.html": "#akCell", "magyar-elemzesek.html": "#elemzesek svg", "tudasbazis.html": "main svg", "adatok.html": "#adattar svg"}
 
 # ahol a lap a betöltés után saját főcímet ír ki

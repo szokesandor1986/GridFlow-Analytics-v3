@@ -922,7 +922,7 @@
   H.mount = function (id, S, X) {
     var sec = document.getElementById(id), head0 = sec && sec.querySelector(".sec-head");
     if (!sec || !head0 || sec.querySelector(".gh")) return null;
-    var slot = sec.querySelector("[data-hero-slot]");     // füles fejezetben az ábra a kijelölt fülre kerül
+    var slot = sec.querySelector("[data-hero-slot]");     // ahol az ábrának kijelölt helye van, oda kerül
     var fig = document.createElement("figure"); fig.className = "gh"; fig.id = "gh-" + id; fig.setAttribute("data-hero", id);
     var after = sec.querySelector(":scope > [data-hero-after]") || head0;
     // A Módszertan ábrája („Honnan tudjuk, mennyire biztos egy szám”) alapból összecsukott; a lenyitás gombja a címe.

@@ -67,7 +67,8 @@ same([uj.at("data.json?1"), uj.at("hist/manifest.json"), uj.at("assets/a.js"), u
 console.log("[menü]");
 // oldal -> a témája (a téma első oldala)
 const TOPIC = { "index.html": "index.html", "magyarorszag.html": "index.html", "orszagok.html": "index.html", "egynap.html": "index.html", "eromuvek.html": "eromuvek.html", "magyar-eromuvek.html": "eromuvek.html", "piac.html": "piac.html", "magyar-piac.html": "piac.html",
-  "stabilitas.html": "stabilitas.html", "gaz.html": "gaz.html", "magyar-foldgaz.html": "gaz.html", "elemzesek.html": "elemzesek.html", "magyar-elemzesek.html": "elemzesek.html", "tudasbazis.html": "tudasbazis.html" };
+  "stabilitas.html": "stabilitas.html", "gaz.html": "gaz.html", "magyar-foldgaz.html": "gaz.html", "elemzesek.html": "elemzesek.html", "magyar-elemzesek.html": "elemzesek.html", "tudasbazis.html": "tudasbazis.html",
+  "magyar-idojaras.html": "index.html", "magyar-aszaly.html": "index.html", "magyar-halozat.html": "piac.html", "frekvencia.html": "stabilitas.html", "kiegyenlites.html": "stabilitas.html", "rampak.html": "stabilitas.html", "magyar-evek.html": "elemzesek.html" };
 fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => /^[^_].*\.html$/.test(f)).forEach(f => {
   const m = /<nav class="mainnav" id="gf-menu"[^>]*>(.*?)<\/nav>/.exec(fs.readFileSync(path.join(ROOT, f), "utf8"));
   ok(m && m[1] === GF.menuHTML(f, ""), f + ": a kész oldal menüje azonos a gf.js menüjével");

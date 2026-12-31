@@ -36,9 +36,7 @@ def drained(page):
 
 
 def show(page, sel):
-    """A kártyák fülekre osztva élnek (E12): a látogató is a fülre kattint, hogy lássa őket."""
-    tab = page.locator("#forgotomeg " + sel).evaluate("e => e.closest('.mod-pane').getAttribute('aria-labelledby')")
-    page.locator("#" + tab).click()
+    """A kártyák egymás alatt, kattintás nélkül látszanak (E54)."""
     assert page.locator("#forgotomeg " + sel).is_visible(), sel
 
 
@@ -93,11 +91,9 @@ def verify(browser, base, width, theme, motion, output):
     assert tr.locator('.tr-seg button[data-d="min"]').get_attribute("aria-pressed") == "true"
     assert tr.locator('[data-inset="cls"].on svg rect').count() >= 3
     # a frekvenciatámogatás kártya gombjai a vezetett séma lépésére ugranak
-    page.locator("#tInRes").click()         # a kártya másik fülön van (E12); a gombja a bemutató fülét is megnyitja
-    assert not tr.is_visible()
     page.locator("#forgotomeg #cSupport [data-tour-step]").nth(1).scroll_into_view_if_needed()
     page.locator("#forgotomeg #cSupport [data-tour-step]").nth(1).click()
-    assert tr.is_visible() and page.locator("#tInTour").get_attribute("aria-selected") == "true"
+    page.wait_for_function("() => { const r = document.querySelector('#forgotomeg #cTour').getBoundingClientRect(); return r.top > -200 && r.top < innerHeight / 2; }", timeout=8000)      # a gomb a bemutatóhoz visz
     assert tr.locator(".tr-kick").inner_text().startswith("5 / 8")
     assert page.locator("#forgotomeg #cSupport [data-tour-step]").count() == 4
     # a nézet és az állapot megmarad a területváltás előtt; a lépés szövege magyarul szól

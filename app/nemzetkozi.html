@@ -35,6 +35,8 @@ table.cmp td sup{color:var(--ink2);font-weight:400}
 table.cmp tr.hu td{background:color-mix(in srgb,var(--turq) 11%,transparent);font-weight:650}
 table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size:12px}
 .chart{min-height:120px}
+/* széles kijelzőn a rangsor és a termelési mix egymás mellett áll */
+@media(min-width:1100px){.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;align-items:start}}
 .qline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px;color:var(--ink2);font-size:13px}
 .defs{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .defs li{max-width:90ch;font-size:14.5px;color:var(--ink2)}
@@ -70,6 +72,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
       <p class="note" id="tblNote"></p>
     </section>
 
+    <div class="duo">
     <section class="card" id="cRank" aria-labelledby="h-rank" data-src="ENTSO-E Transparency Platform; saját számítás az időszak havi összesítéseiből">
       <h2 id="h-rank">Rangsor</h2>
       <div class="ctl2"><label>Mutató<select id="met"></select></label></div>
@@ -77,13 +80,13 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
       <p class="note" id="rankNote"></p>
     </section>
 
-    <details class="mod-fold"><summary>Részletek: termelési mix és havi alakulás<small>két ábra</small></summary>
     <section class="card" id="cMix" aria-labelledby="h-mix" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C); a részarány a jelentett csoportok összegéhez viszonyít">
       <h2 id="h-mix">Termelési mix</h2>
       <p class="hint">A zónánként jelentett termelés összetétele az időszakban, százalékban. Csak azok a hónapok számítanak, amelyekben minden jelentett csoportnak van adata.</p>
       <div class="chart" id="mix"></div>
       <p class="note" id="mixNote"></p>
     </section>
+    </div>
 
     <section class="card" id="cHeat" aria-labelledby="h-heat" data-src="ENTSO-E Transparency Platform; saját számítás havi bontásban">
       <h2 id="h-heat">Hónapról hónapra</h2>
@@ -91,7 +94,6 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
       <div class="chart" id="heat" style="margin-top:12px"></div>
       <p class="note" id="heatNote"></p>
     </section>
-    </details>
   </div>
 
   <details class="mod-fold"><summary id="h-def">Mit hasonlítunk össze, és mit nem?</summary>
@@ -247,7 +249,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
     rows.sort((a, b) => b.v - a.v);
     const host = $("rank");
     GFChart.bars(host, {
-      labels: rows.map((r) => label(r.z)), unit: m.u, dec: m.d, height: 280, stacked: true, title: m.t + ", " + CUR.label,
+      labels: rows.map((r) => label(r.z)), unit: m.u, dec: m.d, height: 280, tickPx: 44, stacked: true, title: m.t + ", " + CUR.label,
       longLabel: (i) => ZN[rows[i].z] || rows[i].z,
       series: [
         { id: "other", label: "Többi zóna", values: rows.map((r) => (r.z === "HU" ? null : r.v)), color: "var(--c1)" },
@@ -260,7 +262,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
   function renderMix() {
     const zs = Z.slice(), act = GRP.filter((g) => zs.some((z) => AGG[z].mix && AGG[z].mix.shares[g.k] != null));
     GFChart.bars(document.getElementById("mix"), {
-      labels: zs.map(label), unit: "%", dec: 1, height: 320, stacked: true, max: 100, title: "Termelési mix, " + CUR.label, longLabel: (i) => ZN[zs[i]] || zs[i],
+      labels: zs.map(label), unit: "%", dec: 1, height: 320, tickPx: 44, stacked: true, max: 100, title: "Termelési mix, " + CUR.label, longLabel: (i) => ZN[zs[i]] || zs[i],
       series: act.map((g) => ({ id: g.k, label: g.n, color: "var(" + g.c + ")", values: zs.map((z) => (AGG[z].mix && AGG[z].mix.shares[g.k] != null ? AGG[z].mix.shares[g.k] : null)) }))
     });
     const miss = zs.filter((z) => !AGG[z].mix);

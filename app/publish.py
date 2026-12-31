@@ -840,9 +840,12 @@ QUALITY_TXT = {"végleges": ("final", "Végleges"), "előzetes": ("prelim", "El�
 # az egyezést a tests/test_oldalak.py ellenőrzi.
 MENU = [("index.html", "Európa most"), ("magyarorszag.html", "Magyarország most"), ("orszagok.html", "Országok"),
         ("egynap.html", "Európa egy napja"), ("eromuvek.html", "Európai erőművek"), ("magyar-eromuvek.html", "Magyar erőművek"),
-        ("piac.html", "Európai árak"), ("magyar-piac.html", "Magyar árak"), ("stabilitas.html", "Forgási energia és RoCoF"),
-        ("gaz.html", "Európai gáztárolók"), ("magyar-foldgaz.html", "Magyar földgázrendszer"), ("elemzesek.html", "Európai elemzések"),
-        ("magyar-elemzesek.html", "Magyar elemzések"), ("tudasbazis.html", "Egyensúly és frekvencia"), ("adatok.html", "Lefedettség")]
+        ("piac.html", "Európai árak"), ("magyar-piac.html", "Magyar árak"), ("magyar-halozat.html", "Magyar hálózat és határok"),
+        ("magyar-idojaras.html", "Időjárás"), ("magyar-aszaly.html", "Aszály és talajnedvesség"), ("magyar-evek.html", "Magyar idősorok 2019 óta"),
+        ("stabilitas.html", "Forgási energia és RoCoF"), ("frekvencia.html", "Frekvencia"), ("kiegyenlites.html", "Kiegyenlítő és szabályozási energia"),
+        ("rampak.html", "Nettó terhelés és rámpák"), ("gaz.html", "Európai gáztárolók"), ("magyar-foldgaz.html", "Magyar földgázrendszer"),
+        ("elemzesek.html", "Európai elemzések"), ("magyar-elemzesek.html", "Magyar elemzések"), ("tudasbazis.html", "Egyensúly és frekvencia"),
+        ("adatok.html", "Lefedettség")]
 
 
 def ns_nav(root):

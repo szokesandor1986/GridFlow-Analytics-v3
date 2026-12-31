@@ -183,7 +183,6 @@ details.mod-fold>.mod{padding:0 16px 14px}
 .dash-chips small{font:400 12px/1 var(--sans);color:var(--muted)}
 :root[data-theme="light"] .dash-chips li{background:#fff;box-shadow:0 0 0 1px #d4dde4}
 
-
 /* Visual refinement: scoped to the existing overview, no chart or map geometry changes. */
 .spa-now .dash-anchors a{min-height:36px;display:inline-flex;align-items:center;line-height:1.3}
 .spa-now .dash-anchors a:focus-visible,.spa-now button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
@@ -192,7 +191,6 @@ details.mod-fold>.mod{padding:0 16px 14px}
   .spa-now .dash-map{padding:10px}
 }
 @media(max-width:340px){.spa-now .dash-kpis{grid-template-columns:minmax(0,1fr)}}
-
 
 /* Stage 02: navigation hierarchy; preserve map, chart and scene styles. */
 header.site.spa-head .gfbar{gap:10px 20px}
@@ -218,7 +216,6 @@ header.site.spa-head .gfbar{gap:10px 20px}
 header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .spa .sec-head h2{line-height:1.16;letter-spacing:-.02em}
 .spa .sec-head .sec-sub{line-height:1.6}
-
 
 /* Stage 04A: overview hierarchy, existing map and panorama retained. */
 .spa-now .now-map-heading{margin:0 0 14px}
@@ -438,14 +435,11 @@ html[data-theme] .watch-strip[data-state=nodata]{border-left:4px dotted var(--mu
 .now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
 .now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}
 
-/* 10/K.3: fülsor a Piac és határok fejezetben */
 @media (min-width:1101px){
   header.site.spa-head[data-nav-fit="4"] .gfbar{flex-wrap:wrap;justify-content:space-between}
   header.site.spa-head[data-nav-fit="4"] nav.mainnav{flex:1 0 100%;order:5}
   header.site.spa-head[data-nav-fit="4"] nav.mainnav>ul{justify-content:space-between}
 }
-
-[role=tabpanel][hidden]{display:none}
 
 .ramp-components{margin:12px 0 24px;min-width:0}
 .ramp-components dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:8px 0}

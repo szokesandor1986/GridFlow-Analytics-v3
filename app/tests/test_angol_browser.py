@@ -66,11 +66,8 @@ class Watch:
         return seen
 
     def everything(self):
-        """Minden fület végignyit, minden lenyíló részt kinyit: az is letöltődik, ami csak ekkor kell."""
-        p = self.page; n = p.locator('[role="tab"]').count()
-        for i in range(n):
-            p.locator('[role="tab"]').nth(i).evaluate("e => e.click()"); p.wait_for_timeout(200)
-        p.evaluate("() => document.querySelectorAll('main details').forEach(d => { d.open = true; })"); p.wait_for_timeout(300)
+        """Minden lenyíló részt kinyit: az is letöltődik, ami csak ekkor kell."""
+        p = self.page; n = p.evaluate("() => { const l = document.querySelectorAll('main details'); l.forEach(d => { d.open = true; }); return l.length; }"); p.wait_for_timeout(300)
         return n
 
     def all(self):
@@ -115,7 +112,7 @@ def compare(task):
             ok(p.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, "%s %s: nincs vízszintes túlcsordulás" % (name, key))
             if key == "en":
                 tabs = w.everything(); full = set(w.all()) | w.buttons()
-                ok(not w.bad and not [u for u in w.asked if "/en/" in u and not re.search(r"/en/([\w-]+\.html)?(\?|$)", u)], "%s: %d fül és minden gomb végignyomva, hiba nélkül %s" % (name, tabs, w.bad[:4]))
+                ok(not w.bad and not [u for u in w.asked if "/en/" in u and not re.search(r"/en/([\w-]+\.html)?(\?|$)", u)], "%s: %d lenyíló és minden gomb végignyomva, hiba nélkül %s" % (name, tabs, w.bad[:4]))
             w.ctx.close()
         for a, b in (("en", "hu→en"), ("hu", "en→hu")):
             d = [list((seen[x][0] - seen[y][0]).items())[:5] for x, y in ((a, b), (b, a))]

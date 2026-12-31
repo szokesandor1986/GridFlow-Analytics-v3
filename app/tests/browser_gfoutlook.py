@@ -21,7 +21,6 @@ def open_page(browser, base, width, theme, route_json=None, motion=False):
     if route_json is not None:
         page.route("**/demo-outlook.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(route_json)))
     page.goto(base.rstrip("/") + "/magyar-piac.html?demo&lang=hu#magyar-piac", wait_until="networkidle")
-    page.locator("#tPrOut").click()     # az előretekintés saját fülön van (E12), és csak ekkor töltődik be
     page.wait_for_selector("#gfOutlook:not([hidden]) .ol-tiles", state="attached")
     if page.locator("html").get_attribute("data-theme") != theme:
         page.locator("#themeBtn").dispatch_event("click")      # keskeny telefonon a kapcsoló a menü alján van: a helyét a test_menu_browser.py nézi

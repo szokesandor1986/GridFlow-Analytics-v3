@@ -44,10 +44,14 @@ PAGES = ["fooldal", "modul-elemzesek", "rendszerkep", "historikus", "nemzetkozi"
 SECTION_OF = {"fooldal": "kezdolap", "modul-elemzesek": "elemzesek", "rolunk": "rolunk"}
 for _n in ("rendszerkep", "stilus", "hatarok", "muszaki", "europa", "idojaras", "aszaly", "forgotomeg", "stresszradar", "foldgaz", "historikus", "modul-eromuvek", "magyarazo", "nemzetkozi", "modszertan"):
     SECTION_OF[_n] = "adatok"
-MAIN = [("index.html", "Európa most"), ("magyarorszag.html", "Magyarország most"), ("orszagok.html", "Országok"), ("egynap.html", "Európa egy napja"),
-        ("eromuvek.html", "Európai erőművek"), ("magyar-eromuvek.html", "Magyar erőművek"), ("piac.html", "Európai árak"), ("magyar-piac.html", "Magyar árak"),
-        ("stabilitas.html", "Forgási energia és RoCoF"), ("gaz.html", "Európai gáztárolók"), ("magyar-foldgaz.html", "Magyar földgázrendszer"), ("elemzesek.html", "Európai elemzések"),
-        ("magyar-elemzesek.html", "Magyar elemzések"), ("tudasbazis.html", "Egyensúly és frekvencia"), ("adatok.html", "Lefedettség")]
+MAIN = [("index.html", "Európa most"), ("magyarorszag.html", "Magyarország most"), ("orszagok.html", "Országok"),
+        ("egynap.html", "Európa egy napja"), ("eromuvek.html", "Európai erőművek"), ("magyar-eromuvek.html", "Magyar erőművek"),
+        ("piac.html", "Európai árak"), ("magyar-piac.html", "Magyar árak"), ("magyar-halozat.html", "Magyar hálózat és határok"),
+        ("magyar-idojaras.html", "Időjárás"), ("magyar-aszaly.html", "Aszály és talajnedvesség"), ("magyar-evek.html", "Magyar idősorok 2019 óta"),
+        ("stabilitas.html", "Forgási energia és RoCoF"), ("frekvencia.html", "Frekvencia"), ("kiegyenlites.html", "Kiegyenlítő és szabályozási energia"),
+        ("rampak.html", "Nettó terhelés és rámpák"), ("gaz.html", "Európai gáztárolók"), ("magyar-foldgaz.html", "Magyar földgázrendszer"),
+        ("elemzesek.html", "Európai elemzések"), ("magyar-elemzesek.html", "Magyar elemzések"), ("tudasbazis.html", "Egyensúly és frekvencia"),
+        ("adatok.html", "Lefedettség")]
 MENU = [h for h, _ in MAIN]                                                  # a főoldalak, a témák sorrendjében
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import fomenu                                                                # noqa: E402
@@ -56,8 +60,8 @@ NSMENU = [t for _, t in MAIN]                                                # a
 TOPICS = [t["t"][0] for t in fomenu.TOPICS]
 # modul -> az a főoldal, amelyen a tartalma él (a menüben ez a jelölt)
 HOME = {"fooldal": "magyarorszag.html", "modul-elemzesek": "magyar-elemzesek.html", "rendszerkep": "magyarorszag.html", "historikus": "adatok.html", "nemzetkozi": "orszagok.html",
-        "modszertan": "adatok.html", "rolunk": "adatok.html", "hatarok": "magyar-piac.html", "muszaki": "magyarorszag.html", "europa": "piac.html", "idojaras": "magyarorszag.html",
-        "aszaly": "magyarorszag.html", "forgotomeg": "stabilitas.html", "stresszradar": "stabilitas.html", "foldgaz": "magyar-foldgaz.html", "modul-eromuvek": "magyar-eromuvek.html", "magyarazo": "tudasbazis.html"}
+        "modszertan": "adatok.html", "rolunk": "adatok.html", "hatarok": "magyar-halozat.html", "muszaki": "magyarorszag.html", "europa": "piac.html", "idojaras": "magyar-idojaras.html",
+        "aszaly": "magyar-aszaly.html", "forgotomeg": "stabilitas.html", "stresszradar": "kiegyenlites.html", "foldgaz": "magyar-foldgaz.html", "modul-eromuvek": "magyar-eromuvek.html", "magyarazo": "tudasbazis.html"}
 DATAMENU = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]
 SUBMENU = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]      # az aktuális rendszerkép nézetei
 VIEW = [("asztali", {"width": 1280, "height": 900}), ("mobil", {"width": 390, "height": 800})]
@@ -2062,8 +2066,8 @@ def test_aszaly(browser, base):
     pg.wait_for_selector("#aszaly section.card.ovf #mapHost .am-st", timeout=15000)
     pg.wait_for_timeout(1500)
     check(pg.evaluate("document.querySelectorAll('#aszaly section.card.ovf').length") == 5, "Aszály / főoldal: mind az öt kártya betöltődik az #aszaly horgonyra")
-    check(pg.evaluate("document.getElementById('aszaly').closest('section#idojaras') !== null"), "Aszály / főoldal: a modul az Időjárás szakaszban van (nincs új főmenüpont)")
-    check(pg.evaluate("document.querySelectorAll('header.site nav.mainnav a').length") == len(NAV) and "/magyarorszag.html" in pg.url, "Aszály / főoldal: a Magyarország oldalon nyílik, a menü változatlan")
+    check(pg.evaluate("document.querySelector('main > section#aszaly') !== null && !!document.querySelector('header.site a[aria-current=true][href^=\"index.html\"], header.site a.mt[aria-current]')"), "Aszály / főoldal: a modul a saját oldalán, a Rendszerkép témában van")
+    check(pg.evaluate("document.querySelectorAll('header.site nav.mainnav a').length") == len(NAV) and "/magyar-aszaly.html" in pg.url, "Aszály / főoldal: a saját oldalán nyílik, a menü változatlan")
     check(not errs, "Aszály / főoldal: nincs JS- vagy konzolhiba %s" % errs[:2])
     # a modul CSS-e nem ront el más modulokat: minden szabálya az .ovf osztályra van leszűkítve (az egyoldalas felületen a stílusok közösek)
     check(pg.evaluate("""(() => { const st = [...document.querySelectorAll('style[data-spa-mod]')].find(s => s.textContent.includes('.ovf .ctl'));

@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAIL = []
 SECTIONS = {"spa", "kezdolap", "elemzesek", "adatok", "rolunk"}
 # A főoldalak (E02, E44; a scripts/build_pages.py építi) – ugyanez a JavaScript nélküli tartalék menü
-MAIN = ["index.html", "magyarorszag.html", "orszagok.html", "egynap.html", "eromuvek.html", "magyar-eromuvek.html", "piac.html", "magyar-piac.html", "stabilitas.html", "gaz.html", "magyar-foldgaz.html", "elemzesek.html", "magyar-elemzesek.html", "tudasbazis.html", "adatok.html"]
+MAIN = ["index.html", "magyarorszag.html", "orszagok.html", "egynap.html", "eromuvek.html", "magyar-eromuvek.html", "piac.html", "magyar-piac.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "stabilitas.html", "frekvencia.html", "kiegyenlites.html", "rampak.html", "gaz.html", "magyar-foldgaz.html", "elemzesek.html", "magyar-elemzesek.html", "tudasbazis.html", "adatok.html"]
 TOPICS = ["index.html", "eromuvek.html", "piac.html", "stabilitas.html", "gaz.html", "elemzesek.html", "tudasbazis.html"]      # a hét téma első oldala
 DATA = ["rendszerkep.html", "historikus.html", "modul-eromuvek.html", "magyarazo.html", "idojaras.html", "aszaly.html", "forgotomeg.html", "stresszradar.html", "foldgaz.html", "nemzetkozi.html", "modszertan.html"]   # a különálló modulok sora
 SUB = ["rendszerkep.html", "hatarok.html", "muszaki.html", "europa.html"]       # az aktuális rendszerkép nézetei

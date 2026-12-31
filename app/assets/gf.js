@@ -128,7 +128,7 @@
 
   // ---------------------------------------------------------------- oldalak közti hivatkozások
   // Egy horgony helye a többoldalas felületen: { page, id }, vagy null, ha ismeretlen. A régi, egyoldalas felület horgonyait is ismeri.
-  // DEEP: a modulok ábrái és fülei. Ugyanaz a név több modulban is előfordulhat: a mostani oldalé az első, máshonnan csak az egyértelmű név vezet el.
+  // DEEP: a modulok ábrái. Ugyanaz a név több modulban is előfordulhat: a mostani oldalé az első, máshonnan csak az egyértelmű név vezet el.
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   GF.page = root.getAttribute && root.getAttribute("data-gf-page") || "";
   // MOVED: az oldal részei hová költöztek (E54); ha a név több oldalon is előfordul, a régi címről ezek közül az első oldalra visz.

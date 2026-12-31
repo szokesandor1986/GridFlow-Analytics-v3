@@ -3143,8 +3143,6 @@
     "Megújulók és szabályozás": "Renewables and balancing",
     "Kiesések és importigény": "Outages and import needs",
     "Szezonális trendek": "Seasonal trends",
-    "Részletek: termelési mix és havi alakulás": "Details: generation mix and monthly change",
-    "két ábra": "two charts",
     "A rendszerállapot nézetei": "Views of the system status",
   };
   const countryList = (text) => text.split(", ").map((part) => auditCountry(part)).join(", ");

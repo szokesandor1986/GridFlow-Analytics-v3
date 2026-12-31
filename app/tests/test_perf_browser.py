@@ -28,10 +28,11 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = 3
 PAGE = "magyarorszag.html"
-OTHERS = ("index.html", "orszagok.html", "eromuvek.html", "magyar-eromuvek.html", "piac.html", "gaz.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html", "technologia.html", "egynap.html")
+OTHERS = ("index.html", "orszagok.html", "eromuvek.html", "magyar-eromuvek.html", "piac.html", "gaz.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "adatok.html", "technologia.html", "egynap.html",
+          "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "frekvencia.html", "kiegyenlites.html", "rampak.html")
 CLS_LIMIT = 0.1            # a koncepció (docs/34) 2. fejezetének határa
 LCP_LIMIT = 4000           # ms, lassított mobilon; a koncepció határa a főoldalra
-ENGLISH = (("index.html", 390), (PAGE, 390), (PAGE, 1024), (PAGE, 1440), ("stabilitas.html", 1024), ("stabilitas.html", 1440), ("technologia.html", 1440), ("piac.html", 1024))
+ENGLISH = (("index.html", 390), (PAGE, 390), (PAGE, 1024), (PAGE, 1440), ("stabilitas.html", 1024), ("stabilitas.html", 1440), ("magyar-halozat.html", 1024), ("kiegyenlites.html", 1024), ("technologia.html", 1440), ("piac.html", 1024))
 MOBILE_WIDTHS = (320, 600, 820, 1024)   # a 390 px-es telefont a fő mérés adja
 OBSERVE = """window.__m={lcp:0,cls:0,shifts:[]};
 const nev=n=>{n=n&&n.nodeType!==1?n.parentElement:n; if(!n) return '?'; const h=n.id?n:n.closest('[id]'); return n.tagName.toLowerCase()+(n.id?'#'+n.id:(typeof n.className==='string'&&n.className.trim()?'.'+n.className.trim().split(/[ ]+/)[0]:'')+(h?' @#'+h.id:''))};

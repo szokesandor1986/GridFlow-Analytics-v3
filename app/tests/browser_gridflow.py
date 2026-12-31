@@ -56,7 +56,7 @@ def check_language_scroll(browser, url, width):
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
-    p.goto(url + "magyarorszag.html?demo&zone=HU&cat=generation&lang=hu#halozat")      # a leghosszabb oldal: három szakasz, tizenhárom modul
+    p.goto(url + "magyarorszag.html?demo&zone=HU&cat=generation&lang=hu#reszletes")      # az egyik leghosszabb oldal
     p.wait_for_selector(".network-inspector")
     p.evaluate("""() => {
       for (const section of document.querySelectorAll('main > section[id]')) GFSpa.ensure(section.id);
@@ -131,7 +131,7 @@ def check_language_scroll(browser, url, width):
     }""")
     # Cancel the initial hash hold, just as a reader does before scrolling.
     p.keyboard.press("Shift")
-    for section, lang in (("halozat", "en"), ("idojaras", "hu")):
+    for section, lang in (("reszletes", "en"), ("napi", "hu")):
         # Establish a stable, actually visible starting anchor. Repositioning
         # is only allowed BEFORE clicking; the production helper alone must
         # correct the subsequent injected shift. Require 600 ms of stable
@@ -193,7 +193,7 @@ def check_language_scroll(browser, url, width):
         assert abs(after["spacer"] - (280 if lang == "en" else 0)) <= 1, (width, section, lang, after)
         assert abs(after["offset"] - offset) <= 12, (width, section, lang, before, after, trace)
         expect(p.locator('#pgNav a[aria-current="location"]')).to_have_attribute("href", "#" + section)
-        assert urlsplit(p.url).fragment == "halozat", p.url
+        assert urlsplit(p.url).fragment == "reszletes", p.url
     p.close()
     print(width, "language reading-position OK", flush=True)
 
@@ -214,8 +214,6 @@ def check(browser, url, width, theme):
 
     p.goto(url + "magyarorszag.html?demo&lang=en")
     p.wait_for_selector(".network-inspector")
-    p.wait_for_selector(".now-extra", state="attached")
-    p.evaluate("document.querySelector('.now-extra').open = true")
     if loc("html").get_attribute("data-theme") != theme:
         loc("#themeBtn").dispatch_event("click")      # keskeny telefonon a kapcsoló a menü alján van: a helyét a test_menu_browser.py nézi
     assert loc("html").get_attribute("data-theme") == theme
@@ -244,12 +242,6 @@ def check(browser, url, width, theme):
         assert b"var(--" not in data
         if out and chart == "historyPriceChart":
             downloaded.value.save_as(str(Path(out) / f"demo-{theme}.svg"))
-
-    def open_tab(tab):
-        """A fejezetek nézetei fülön vannak (E11): a látogató is a fülre kattint. Egyszerre pontosan egy nézet látszik."""
-        loc("#" + tab).click()
-        expect(loc("#" + tab)).to_have_attribute("aria-selected", "true")
-        assert loc("#" + tab).evaluate("b=>[...b.parentNode.children].filter(t=>!document.getElementById(t.getAttribute('aria-controls')).hidden).length") == 1
 
     settle()
     assert "reported groups" in loc("#nowMixNote").text_content()
@@ -284,17 +276,11 @@ def check(browser, url, width, theme):
         assert loc("#nowMap").bounding_box()["y"] > rz["y"] + rz["height"] - 1
     # Az animált panoráma a fejlécben áll, ahogy a régi kezdőlapon (tulajdonosi kérés, E32).
     assert loc("header.dash-top #dtPano svg").first.is_visible()
-    # Az „Egy nap mozgásban” jelenet (#nowMotion) és a forrásösszetétel a saját fülén van: rejtve nem látszik, megnyitva igen.
-    assert not loc("#nowMotion").is_visible()
-    open_tab("nowTDay")
+    # Az „Egy nap mozgásban” jelenet (#nowMotion) és a forrásösszetétel kattintás nélkül látszik (E54).
     for part in ("#nowMotion canvas", "#nowPulse"):
         loc(part).first.wait_for(state="visible")
     settle()
-    snapshot("#nowPDay", "day")
-    open_tab("nowTPrice")
-    loc("#nowPriceClock .pc-grid").first.wait_for(state="visible")
-    settle()
-    open_tab("nowTMap")
+    snapshot("#nowMotion", "day")
     # A fejlécpanelben a hét napi összesítő kártya és az aktuális day-ahead ár áll; asztali nézetben a kártyák az első képernyőn.
     assert loc("header.dash-top #nowNums > .nk-day").count() == 7
     assert loc("header.dash-top #nowNums > .nk-price").count() == 1
@@ -405,6 +391,11 @@ def check(browser, url, width, theme):
         if mode == "eu":
             p.wait_for_function("document.querySelector('.network-mode-data').innerText.includes('Countries with prices')")
         settle()
+    if width == 1440:
+        for chart in ("nowDayPower", "nowDayPrice", "nowRelations"):
+            check_svg(chart)
+    # --- Időjárás: a térképes előrejelzés és a részletes elemzés külön oldalon (E54)
+    visit("magyar-idojaras")
     loc("#wxRange").wait_for()
     rain = loc('#wxHost [data-l="precipitation"]')
     rain.click()
@@ -442,31 +433,8 @@ def check(browser, url, width, theme):
     assert "Precipitation (mm/h)" in loc("#wxLegend").inner_text()
     settle()
     snapshot("#wxHost", "weather")
-    network = loc("#halozat")
-    assert "How the grid balances generation and demand" in network.locator(":scope > header.sec-head .sec-sub").inner_text()
-    assert "Generation and demand (ENTSO-E)" in network.locator(".sec-data").inner_text()
-    def open_fold(src, scope=network):
-        # 10/J: a részletes modulok alapból összecsukva vannak; a látogató a fejlécre kattintva nyitja meg (a kattintás a valódi úton történik)
-        fold = scope.locator("details.mod-fold").filter(has=loc('.mod[data-src="%s"]' % src))
-        if not fold.evaluate("d => d.open"):
-            fold.locator(":scope > summary").click()
-        assert fold.evaluate("d => d.open")
-    technical = network.locator('.mod[data-src="muszaki.html"]')
-    open_tab("tNetAll")
-    # A modulok a képernyő közelébe érve töltődnek (GFSpa, IntersectionObserver): a látogató a szakaszhoz görget, a teszt is.
-    technical.scroll_into_view_if_needed()
-    technical.locator("#fq_minLegend").get_by_text("Minute mean", exact=True).wait_for()
-    technical.locator('#fq_win [data-k="14"]').click()
-    assert technical.locator("#fq_histLegend").get_by_text("Past 14 days", exact=True).count() == 1
-    set_lang("hu")
-    assert "Percátlag" in technical.locator("#fq_minLegend").inner_text()
-    assert technical.locator('#fq_win [data-k="14"]').get_attribute("aria-pressed") == "true"
-    set_lang("en")
-    assert "Minute mean" in technical.locator("#fq_minLegend").inner_text()
-    settle()
-    snapshot("#halozat #fq_cMin", "frequency")
-    weather = loc('#idojaras .mod[data-src="idojaras.html"]').locator
-    open_tab("tWxAll")
+    weather = loc('#idojaras-termeles .mod[data-src="idojaras.html"]').locator
+    loc("#idojaras-termeles").scroll_into_view_if_needed()          # a modul a képernyő közelébe érve töltődik (GFSpa)
     weather("#winChips button").first.wait_for()
     weather("#winChips button").first.click()
     weather("#placeChips button").filter(has_text="Budapest").click()
@@ -488,47 +456,61 @@ def check(browser, url, width, theme):
     weather("#relBody").get_by_text("Chart data table", exact=True).first.wait_for()
     assert weather("#h-rel").inner_text() == "Weather and electricity system correlations"
     settle()
-    snapshot('#idojaras .mod[data-src="idojaras.html"] #cSun', "weather-analysis")
-    if width == 1440:
-        for chart in ("nowDayPower", "nowDayPrice", "nowRelations"):
-            check_svg(chart)
-    # --- Stabilitás: a Hálózat szakasz hivatkozása visz át
-    network.locator('.pg-more a[href^="stabilitas.html"]').click()
-    p.wait_for_url("**/stabilitas.html*#forgotomeg")
-    expect(loc("html")).to_have_attribute("lang", "en")
+    snapshot('#idojaras-termeles .mod[data-src="idojaras.html"] #cSun', "weather-analysis")
+    # --- Frekvencia: saját oldalon (E54)
+    visit("frekvencia")
+    technical = loc('.mod[data-src="muszaki.html"]')
+    technical.scroll_into_view_if_needed()
+    technical.locator("#fq_minLegend").get_by_text("Minute mean", exact=True).wait_for()
+    technical.locator('#fq_win [data-k="14"]').click()
+    assert technical.locator("#fq_histLegend").get_by_text("Past 14 days", exact=True).count() == 1
+    set_lang("hu")
+    assert "Percátlag" in technical.locator("#fq_minLegend").inner_text()
+    assert technical.locator('#fq_win [data-k="14"]').get_attribute("aria-pressed") == "true"
+    set_lang("en")
+    assert "Minute mean" in technical.locator("#fq_minLegend").inner_text()
+    settle()
+    snapshot("#frekvencia #fq_cMin", "frequency")
+    # --- Kiegyenlítő energia: a Stresszradar mérőszámai
+    visit("kiegyenlites")
     stress = loc('.mod[data-src="stresszradar.html"]')
-    stress.scroll_into_view_if_needed()          # a Stresszradar nyitva van, a részei füleken (E12)
+    stress.scroll_into_view_if_needed()
     indicator = stress.locator('[data-id="imb_short_avg"]')
     p.evaluate("history.replaceState(history.state, '', '#kiegyenlites')")
     indicator.click()
     assert "bal-ind=imb_short_avg" in p.url and p.url.endswith("#kiegyenlites")
     assert stress.locator("#detTitle").inner_text() == "Shortfall imbalance price, daily mean"
-    open_tab("tStHow")
     assert "at least 30 prior days are required" in stress.locator("#st_cHow").inner_text()
-    open_tab("tStNow")
     assert indicator.get_attribute("aria-pressed") == "true"
+    set_lang("hu")
+    assert stress.locator("#detTitle").inner_text() == "Hiány-oldali eltérési ár, napi átlag"
+    assert indicator.get_attribute("aria-pressed") == "true"
+    set_lang("en")
+    settle()
+    snapshot('#kiegyenlites .mod[data-src="stresszradar.html"] #cDet', "balancing")
+    # --- Stabilitás: a Magyarország oldal hivatkozása visz át
+    visit("magyarorszag")
+    loc('.pg-more a[href^="stabilitas.html"]').first.click()
+    p.wait_for_url("**/stabilitas.html*")
+    expect(loc("html")).to_have_attribute("lang", "en")
     inertia = loc('#forgotomeg .mod[data-src="forgotomeg.html"]')
     inertia.locator("#tourHost .tr").wait_for()
-    open_tab("tInNow")
     inertia.locator("#chE svg").first.wait_for()
-    # ugrás egy rejtett fülön lévő részre: a hivatkozás megnyitja a fülét, és a fejléc alá görget
+    # ugrás az oldal távolabbi részére: a hivatkozás a fejléc alá görget
     p.evaluate("""() => { const b = document.createElement('button'); b.id = 'jumpTest'; b.textContent = 'How'; b.setAttribute('data-goto', 'chLong'); document.querySelector('#forgotomeg .sec-head').append(b); }""")
     loc("#jumpTest").click()
     p.wait_for_function("""() => {
         const top = document.querySelector('#forgotomeg #chLong').getBoundingClientRect().top;
         return top >= document.querySelector('header.site').getBoundingClientRect().bottom && top < innerHeight / 2;
     }""")
-    expect(loc("#tInLong")).to_have_attribute("aria-selected", "true")
     p.evaluate("document.getElementById('jumpTest').remove()")
-    open_tab("tInHow")
     expect(inertia.locator("#cHow h2")).to_be_visible()
     assert inertia.locator("#cWin").evaluate("e => getComputedStyle(e).position") == "static"
     inertia.locator("#dpChips").get_by_role("button", name="1,000 MW").click()
-    assert "inertia-dp=1000" in p.url and "bal-ind=imb_short_avg" in p.url
+    assert "inertia-dp=1000" in p.url
     assert "Estimated rotational energy" in inertia.locator("#chE").get_attribute("aria-label")
     assert "The model assigns H = 0 to solar and wind generation" in inertia.locator("#cHow").inner_text()
     assert inertia.locator(".inertia-age").count() == 0
-    open_tab("tInRes")
     pair = inertia.locator("#cCompare")
     expect(pair.locator("h2")).to_have_text("Comparable generation, different inertia")
     expect(pair.locator(".pair-hour")).to_have_count(2)
@@ -591,8 +573,6 @@ def check(browser, url, width, theme):
             support.locator("#supportTime").press("End")
         expect(support.locator("#supportPlay")).to_be_disabled()
     set_lang("hu")
-    assert stress.locator("#detTitle").inner_text() == "Hiány-oldali eltérési ár, napi átlag"
-    assert indicator.get_attribute("aria-pressed") == "true"
     assert "Becsült forgó tömeg" in inertia.locator("#chE").get_attribute("aria-label")
     expect(pair.locator("h2")).to_have_text("Azonos nagyságrendű termelés, eltérő tehetetlenség")
     assert "DEMÓ · szintetikus órák" in pair.inner_text()
@@ -603,14 +583,11 @@ def check(browser, url, width, theme):
     expect(support.locator("#supportTime")).to_have_value("2")
     snapshot('#forgotomeg #cSupport', "inertia-support-hu")
     snapshot('#forgotomeg #cCompare', "inertia-comparison-hu")
-    open_tab("tInHow")
     assert "A modell nap- és széltermeléshez H = 0 értéket rendel" in inertia.locator("#cHow").inner_text()
     assert "1" in inertia.locator('#dpChips [aria-pressed="true"]').inner_text()
     set_lang("en")
     assert "Initial RoCoF" in inertia.locator("#chRoc").get_attribute("aria-label")
     settle()
-    snapshot('#kiegyenlites .mod[data-src="stresszradar.html"] #cDet', "balancing")
-    open_tab("tInNow")
     snapshot('#forgotomeg .mod[data-src="forgotomeg.html"] #cE', "inertia")
     # --- Piac: az ártérkép (a főoldal új térképét a test_fooldal_browser.py nézi)
     visit("magyar-foldgaz")                                          # a magyar gázoldal (E45); az európai: gaz.html (tests/test_eugaz_browser.py)
@@ -685,7 +662,7 @@ def check(browser, url, width, theme):
     assert "30/30 complete common gas days" in gas_link.inner_text()
     settle()
     gas = loc('#gaz .mod[data-src="foldgaz.html"]').locator
-    open_tab("tGzAll")
+    loc("#pGzAll").scroll_into_view_if_needed()
     gas("#gz_areaChips button").first.wait_for()
     gas('#gz_cWin [data-k="30"]').click()
     assert gas("#gz_cWin").evaluate("e => getComputedStyle(e).position") == ("static" if width <= 640 else "sticky")
@@ -711,7 +688,6 @@ def check(browser, url, width, theme):
     settle()
     snapshot('#gaz .mod[data-src="foldgaz.html"] #gz_cSeason', "gas-year")
     visit("magyar-piac")                                             # a magyar ártól való eltérés a magyar oldalon van (E44)
-    loc("#tPrMap").click()
     loc("#pmRange").wait_for()
     loc('#prHuHost [data-t="delta"]').click()
     interval = loc("#pmRange").input_value()
@@ -883,11 +859,8 @@ def check(browser, url, width, theme):
         expect(engineering.locator('[data-view="iso"]')).to_have_attribute("aria-pressed", "true")
         settle()
 
-    # --- Erőművek: a magyar rész négy fülön (térkép és lista, működés közben, termelési adatok, hő és villamos energia)
+    # --- Magyar erőművek: működés közben, térkép és lista, termelési adatok, hő és villamos energia egymás alatt (E54)
     visit("magyar-eromuvek")
-    def hu_tab(name):
-        loc("#" + name).click()
-        expect(loc("#" + name)).to_have_attribute("aria-selected", "true")
     p.wait_for_selector("#pvTypes [data-k]", state="attached")
     assert "reported generation and unit data" in loc("#eromuvek .sec-sub").first.text_content()
     p.evaluate("GFSpa.ensure('eromuvek');GFPlants3.requestSelect('paks')")
@@ -897,13 +870,11 @@ def check(browser, url, width, theme):
     # Energy-Charts types must be localized from the source vocabulary without
     # changing the series ID or its visibility state. The outer module is opened above
     # and the source-comparison disclosure is initially closed.
-    # a termelési adatok a harmadik fülön vannak; a látogatóhoz hasonlóan a fülre kattintva töltődnek
-    hu_tab("tHuGen")
+    # a termelési adatok a képernyő közelébe érve töltődnek
+    loc("#plant-production").scroll_into_view_if_needed()
     source = loc('#eromuvek .mod[data-src="modul-eromuvek.html"] #cInst')
     source.locator("#instTbl tbody tr").first.wait_for(state="attached")
-    source_fold = source.locator("..")
-    if not source_fold.evaluate("e=>e.open"):
-        source_fold.locator(":scope > summary").click()
+    expect(source).to_be_visible()          # kattintás nélkül látszik (E54)
     labels = {
         "en": ["Solar", "Fossil gas", "Nuclear", "Fossil brown coal/lignite", "Wind onshore", "Hydro Run-of-River"],
         "hu": ["Napenergia", "Fosszilis földgáz", "Atomenergia", "Fosszilis barnaszén/lignit", "Szárazföldi szélenergia", "Átfolyásos vízenergia"],
@@ -916,7 +887,6 @@ def check(browser, url, width, theme):
         return gas_chip
     verify_source_types("en", True).click()
     verify_source_types("en", False)
-    hu_tab("tHuRun")
     p.wait_for_selector("#pvSide .pv-state",state="attached")
     assert "Last reported" in loc("#pvSide .pv-state").text_content()
     scene = loc("#pvScene .pl")
@@ -982,10 +952,8 @@ def check(browser, url, width, theme):
             assert "Reaktor hőteljesítménye" in scene.locator(".pl-calc").inner_text()
             expect(scene.locator(".pl-dh")).to_have_text(dossier_hu)
         settle()
-    hu_tab("tHuGen")
     verify_source_types("en", False).click()
     verify_source_types("en", True)
-    hu_tab("tHuRun")
     scene.locator(".pl-tend").click()
     expect(scene.locator(".pl-dh")).to_have_text("Click an element")
     loc("#gfLangBtn").click()

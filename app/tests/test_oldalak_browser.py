@@ -15,21 +15,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_menu_browser import serve                                          # noqa: E402  (Playwright nélkül itt lép ki)
 from playwright.sync_api import sync_playwright                              # noqa: E402
 
-# Asztali határ képernyőben (1440×900, zárt lenyílókkal). A koncepció a főoldalra 4, az ország- és technológiaoldalra 6, Magyarországra 8
-# képernyőt ad; a többi oldalra nincs száma, ezekre a legtágabb megadott határ (8) érvényes.
-LIMIT = {"index.html": 4, "orszagok.html": 6, "magyarorszag.html": 8, "eromuvek.html": 6, "technologia.html": 6, "egynap.html": 4, "piac.html": 6, "stabilitas.html": 8, "magyar-eromuvek.html": 6, "magyar-piac.html": 8, "magyar-foldgaz.html": 6, "magyar-elemzesek.html": 6, "gaz.html": 5,
-         "elemzesek.html": 8, "tudasbazis.html": 8, "adatok.html": 8}
+# Asztali határ képernyőben (1440×900, zárt lenyílókkal). A koncepció a főoldalra 4, az ország- és technológiaoldalra 6 képernyőt ad.
+# A többi oldalon a tulajdonos 2026-12-31-i döntése érvényes (docs/34, 2. fejezet): ami a régi oldalon nyitva látszott, nyitva marad, akkor is, ha
+# az oldal ettől hosszabb. Itt a szám a mért hossz felfelé kerekítve: arra való, hogy az oldal ne nőjön tovább észrevétlenül; ha új téma kerül rá, az saját oldalt kap.
+LIMIT = {"index.html": 4, "orszagok.html": 6, "technologia.html": 6, "egynap.html": 4, "eromuvek.html": 6, "gaz.html": 5, "magyar-elemzesek.html": 6, "elemzesek.html": 8, "adatok.html": 8,
+         "magyarorszag.html": 15, "magyar-halozat.html": 12, "magyar-idojaras.html": 11, "magyar-aszaly.html": 11, "magyar-evek.html": 10, "magyar-piac.html": 8, "magyar-eromuvek.html": 10, "magyar-foldgaz.html": 16,
+         "stabilitas.html": 15, "frekvencia.html": 6, "kiegyenlites.html": 9, "rampak.html": 4, "piac.html": 10, "tudasbazis.html": 10}
 # oldal: (mostani asztali hossz felfelé kerekítve, melyik csomag dolgozza át) – 2026-12-25-i mérés
 PENDING = {}
 
 # régi hivatkozás -> (oldal, szakasz); az index.html után álló horgonyok, illetve a közvetlenül megnyitott modulfájlok
 OLD_LINKS = {
     "#most": "magyarorszag.html#most", "#rendszerallapot": "magyarorszag.html#most", "#nowMapBox": "magyarorszag.html#nowMapBox",
-    "#halozat": "magyarorszag.html#halozat", "#outHost": "magyarorszag.html#outHost", "#aszaly": "magyarorszag.html#aszaly", "#gaz": "magyar-foldgaz.html#gaz", "magyarorszag.html#gaz": "magyar-foldgaz.html#gaz",
-    "#eromuvek": "magyar-eromuvek.html#eromuvek", "eromuvek.html#eromuvek": "magyar-eromuvek.html#eromuvek", "piac.html#magyar-nap": "magyar-piac.html#magyar-nap", "#tabPiacHu": "magyar-piac.html#magyar-piac", "#engHead": "technologia.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
+    "#halozat": "magyar-halozat.html#halozat", "#outHost": "magyar-halozat.html#outHost", "#aszaly": "magyar-aszaly.html#aszaly", "magyarorszag.html#idojaras": "magyar-idojaras.html#idojaras", "#gaz": "magyar-foldgaz.html#gaz", "magyarorszag.html#gaz": "magyar-foldgaz.html#gaz",
+    "#eromuvek": "magyar-eromuvek.html#eromuvek", "eromuvek.html#eromuvek": "magyar-eromuvek.html#eromuvek", "piac.html#magyar-nap": "magyarorszag.html#nowMotion", "#tabPiacHu": "magyar-piac.html#magyar-piac", "#engHead": "technologia.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
     "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "magyar-elemzesek.html#elemzesek", "elemzesek.html#elemzesek": "magyar-elemzesek.html#elemzesek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek", "#magyarazo": "tudasbazis.html#magyarazo",
     "#historikus": "adatok.html#adattar", "#modszertan": "adatok.html#modszertan",
-    "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-piac.html#hatarok", "stresszradar.html": "stabilitas.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
+    "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-halozat.html#hatarok", "stresszradar.html": "kiegyenlites.html#kiegyenlites", "rolunk.html": "adatok.html#rolunk",
 }
 SIZES = ((1440, 900), (390, 844), (320, 700))
 
@@ -67,20 +69,8 @@ def measure(args):
                 scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } }""")
             settle(page)
         out = page.evaluate("() => ({ height: document.documentElement.scrollHeight, wide: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll('h1').length,"
-                            " empty: [...document.querySelectorAll('main .mod[data-src]')].filter(m => !m.closest('details:not([open]),[role=tabpanel][hidden]') && m.getBoundingClientRect().height < 60).map(m => m.dataset.src) })")
+                            " empty: [...document.querySelectorAll('main .mod[data-src]')].filter(m => !m.closest('details:not([open])') && !m.parentElement.closest('.mod [hidden]') && m.getBoundingClientRect().height < 60).map(m => m.dataset.src) })")
         # (a modulba ágyazott modult a külső data-only szándékosan rejtheti: az nem hiba)
-        # a hossz a megnyitáskori állapoté; a többi fület (E11) egyenként megnyitja, és ott is ugyanazt várja: betöltött modul, túlcsordulás nélkül
-        for tab in page.evaluate("[...document.querySelectorAll('.pg-tabs [role=tab][aria-selected=false]')].map(t => t.id)"):
-            page.locator("#" + tab).click()
-            for _ in range(60):
-                empty = page.evaluate("""id => { const p = document.getElementById(document.getElementById(id).getAttribute('aria-controls')); if (p.hidden) return ['rejtve maradt: ' + id];
-                    p.scrollIntoView(); return [...p.querySelectorAll('.mod[data-src]')].filter(m => !m.closest('details:not([open])') && !m.parentElement.closest('.mod [hidden]') && m.getBoundingClientRect().height < 60).map(m => m.dataset.src); }""", tab)
-                if not empty:
-                    break
-                page.wait_for_timeout(200)
-            page.wait_for_timeout(200)
-            out["empty"] += empty
-            out["wide"] = max(out["wide"], page.evaluate("document.documentElement.scrollWidth - innerWidth"))
         b.close()
     return name, w, dict(out, screens=out["height"] / h, errors=errors)
 
@@ -135,7 +125,7 @@ def behaviour(base):
         ok("demo" in page.url, "Magyarország az országlistából is a saját oldalát nyitja, a demó jelző megmarad (%s)" % page.url)
         # a Magyarország oldal alján minden magyar oldal ott van, egy-egy kérdéssel (E53)
         cards = page.locator("#magyar-oldalak a"); hrefs = {h.split("?")[0].split("#")[0].split("/")[-1] for h in cards.evaluate_all("l => l.map(a => a.getAttribute('href'))")}
-        ok(cards.count() == 12 and {"magyar-eromuvek.html", "magyar-piac.html", "stabilitas.html", "magyar-foldgaz.html", "magyar-elemzesek.html"} <= hrefs, "a Magyarország oldal minden magyar oldalra elvisz (%d, %s)" % (cards.count(), sorted(hrefs)))
+        ok(cards.count() == 13 and {"magyar-eromuvek.html", "magyar-piac.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "kiegyenlites.html", "rampak.html", "magyar-foldgaz.html", "magyar-elemzesek.html"} <= hrefs, "a Magyarország oldal minden magyar oldalra elvisz (%d, %s)" % (cards.count(), sorted(hrefs)))
         # nyelv: oldalváltás után is angol, és a váz fordítása oda-vissza megy
         page.click("#gfLangBtn"); page.wait_for_timeout(300)
         page.click("header.site a.mt >> nth=0"); page.click(".mm-foot a[href='adatok.html']"); page.wait_for_url("**/adatok.html*"); page.wait_for_load_state("load"); page.wait_for_timeout(400)
@@ -187,7 +177,7 @@ def behaviour(base):
             ok(before == 0 and hit == ["Szlovákia", "Szlovénia"] and every == 40, "%d px: az országlista kereséssel vagy a Teljes lista gombbal nyílik (%d, %s, %d)" % (w, before, hit, every))
         page = b.new_context(viewport={"width": 1440, "height": 900}, java_script_enabled=False).new_page()
         page.goto(base + "/piac.html", wait_until="load")
-        ok(page.locator("nav.nsnav a").count() == 15 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
+        ok(page.locator("nav.nsnav a").count() == 22 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
         b.close()
     return out
 

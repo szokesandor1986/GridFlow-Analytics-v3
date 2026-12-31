@@ -16,7 +16,7 @@
     "figyelo.html": "most", "fooldal.html": "most", "muszaki.html": "most",
     "modul-eromuvek.html": "eromuvek",
     "europa.html": "europa", "nemzetkozi.html": "orszagtabla", "hatarok.html": "hatarok",
-    "rendszerkep.html": "halozat", "magyarazo.html": "magyarazo", "forgotomeg.html": "forgotomeg", "stresszradar.html": "kiegyenlites",
+    "rendszerkep.html": "napi", "magyarazo.html": "magyarazo", "forgotomeg.html": "forgotomeg", "stresszradar.html": "kiegyenlites",
     "idojaras.html": "idojaras", "aszaly.html": "aszaly", "foldgaz.html": "gaz",
     "modul-elemzesek.html": "elemzesek", "historikus.html": "adattar",
     "modszertan.html": "modszertan", "rolunk.html": "rolunk"            // a stilus.html önálló lap, nem egy szakasz

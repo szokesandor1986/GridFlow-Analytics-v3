@@ -51,7 +51,7 @@
 <script>try { var t = localStorage.getItem("gf-theme"); document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark"); } catch (e) { document.documentElement.setAttribute("data-theme", "dark"); }</script>
 </head>
 <body data-section="spa" data-page="frekvencia.html" data-static>
-<a class="skip" href="#main" data-en="Skip to content">Ugrás a tartalomra</a>
+<a class="skip" href="#fq_cNow" data-en="Skip to content">Ugrás a tartalomra</a>
 <header class="site spa-head">
   <div class="gfbar">
     <a class="brand" href="index.html" aria-label="EuroPhase European Energy Intelligence – kezdőlap">
@@ -80,10 +80,11 @@
   <header class="pg-head">
     <h1 data-en="How far does the frequency stray from 50 Hz?">Mennyire tér el a frekvencia az 50 Hz-től?</h1>
   </header>
+  <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon"><a href="#fq_cNow" data-en="Now">Most</a><a href="#fq_cMin" data-en="24 hours">24 óra</a><a href="#fq_cDaily" data-en="Daily indicators">Napi mutatók</a><a href="#fq_cHist" data-en="Distribution">Eloszlás</a><a href="#fq_cEvents" data-en="Largest deviations">Legnagyobb kilengések</a></nav>
 
   <section id="frekvencia" class="spa-sec" aria-labelledby="h-frekvencia">
     <header class="sec-head"><h2 id="h-frekvencia" data-en="Grid frequency">Hálózati frekvencia</h2><p class="sec-sub" data-en="The whole Continental grid shares one frequency: it falls when generation is short and rises when there is too much. Shown here by minute, by day and as a distribution.">A frekvencia az egész kontinentális hálózatban közös: ha kevés a termelés, csökken, ha sok, nő. Itt percenként, naponként és eloszlásban is látszik.</p></header>
-    <div class="mod" data-notitle data-only="#ctl,#fq_cNow,#fq_cMin,#fq_cDaily,#fq_cHist,#fq_cEvents" data-nav data-src="muszaki.html"><p class="hint">A frekvencia betöltése…</p></div>
+    <div class="mod" data-notitle data-only="#ctl,#fq_cNow,#fq_cMin,#fq_cDaily,#fq_cHist,#fq_cEvents" data-src="muszaki.html"><p class="hint">A frekvencia betöltése…</p></div>
     <p class="pg-more"><a href="tudasbazis.html#x_balance" data-en="How balance and frequency work, step by step →">Hogyan működik az egyensúly és a frekvencia, lépésenként →</a> <a href="stabilitas.html" data-en="Rotational energy and RoCoF →">Forgási energia és RoCoF →</a></p>
   </section>
 </main>
