@@ -13,7 +13,7 @@ main.spa .cx+.spa-sec{padding-top:30px;border-top:0;margin-top:20px}main.spa .cx
 .cx-zones a:hover{color:var(--ink);border-color:var(--ink2)}.cx-zones a[aria-current]{background:var(--neutral);color:var(--ink);font-weight:600}
 #cxHu a,.cx-more a{color:var(--link);font-size:15px}#cxHu:empty{display:none}
 .cx h2{margin:0 0 10px;font-family:var(--serif-gf);font-weight:600;font-size:clamp(22px,2.1vw,28px);line-height:1.2;color:var(--ink)}
-.cx h2.cx-h{margin:38px 0 12px}
+.cx h2.cx-h{margin:30px 0 12px}
 .cx-none{margin:0;padding:18px 0;font-size:16px;line-height:1.5;color:var(--ink2)}
 
 /* energiaút */
@@ -33,10 +33,10 @@ main.spa .cx+.spa-sec{padding-top:30px;border-top:0;margin-top:20px}main.spa .cx
 .cx-leg i{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:3px;vertical-align:-1px}.cx-leg i.l{height:3px;width:16px;background:var(--ink);vertical-align:4px}
 .cx-leg i.h{background:repeating-linear-gradient(135deg,var(--m-land) 0 3px,var(--m-none) 3px 6px)}.cx-leg b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 
-.cx-nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 24px;margin:26px 0 0}.cx:not([data-ready]) .cx-nums{min-height:102px}
+.cx-nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 24px;margin:20px 0 0}.cx:not([data-ready]) .cx-nums{min-height:102px}
 .cx-nums .eu-num,.cx-nums .eu-num:last-child{border-bottom:0;border-top:1px solid var(--grid)}
 .cx-nums .eu-num dd:not(.n){font-size:28px}.cx-nums .eu-num.no dd:not(.n){font-size:20px}
-.cx-two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 44px;margin-top:34px}
+.cx-two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 44px;margin-top:26px}
 .cx-plants{margin-top:0;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
 .cx-plants.none{grid-template-columns:minmax(0,1fr)}.cx-plants.none .cx-map{height:auto;background:none}.cx-plants.none .cx-leg{display:none}
 
@@ -65,7 +65,7 @@ main.spa .cx+.spa-sec{padding-top:30px;border-top:0;margin-top:20px}main.spa .cx
 .cx-top td:first-child{width:30px;white-space:nowrap;padding-left:0;color:var(--ink2)}.cx-top tr:last-child :is(td,th){border-bottom:0}.cx-top td:nth-child(3){color:var(--ink2)}.cx-top td:last-child{padding-right:0;text-align:right;white-space:nowrap}
 .cx-top thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .cx-tab{margin-top:14px}.cx-tab>.hint{max-width:80ch;padding:0 16px 14px;margin:0;font-size:15px;line-height:1.6}
-.cx-plants+.cx-tab{margin-top:30px}
+.cx-plants+.cx-tab{margin-top:20px}
 .cx-scroll{overflow-x:auto;padding:0 16px 14px}
 .cx-scroll table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .cx-scroll :is(td,th){padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap;font-weight:400;color:var(--ink)}.cx-scroll :is(td,th):first-child{padding-left:0;text-align:left}.cx-scroll thead th{color:var(--ink2);font-weight:600}.cx-scroll .no{color:var(--muted)}

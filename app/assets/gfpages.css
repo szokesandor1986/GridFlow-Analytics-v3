@@ -26,7 +26,7 @@ html.gf-compact .tp-root{display:block}
 
 /* ugrósor: görgetéskor a menü alatt marad, így hosszú oldalon is látszik, hol tartasz; telefonon egy sorban, oldalra húzható */
 .pg-nav{display:flex;gap:6px;margin:0;padding:8px 0;overflow-x:auto;scrollbar-width:none}
-@media (min-width:1101px){.pg-top{display:flex;align-items:center;justify-content:space-between;gap:0 16px}.pg-top .pg-nav{min-width:0}}
+@media (min-width:1101px){.pg-top{display:flex;align-items:center;justify-content:space-between;gap:0 16px}.pg-top .pg-nav{min-width:0}.pg-top .watch-strip{order:1}}
 .pg-nav::-webkit-scrollbar{display:none}
 .pg-head+.pg-nav{margin-top:8px}
 .pg-nav a{flex:none;display:flex;align-items:center;min-height:36px;padding:0 14px;box-sizing:border-box;border:1px solid var(--grid);border-radius:999px;color:var(--ink2);background:var(--surface);font-size:14px;text-decoration:none}

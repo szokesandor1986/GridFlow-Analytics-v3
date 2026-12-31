@@ -483,7 +483,7 @@ def page_head(p):
     if p.get("own_h1"):                        # az oldal főcímét az első szakasza adja
         # a magyar oldal teteje: közvetlen ugrások a rendszer mérlegétől, mellettük a rendkívüli jelzés egysoros sávja (szövegét a gfnow.js írja bele)
         go = "".join(f'<a href="{href}" data-en="{esc(en)}">{esc(hu)}</a>' for href, hu, en in p.get("go", ()))
-        strip = f'  <div class="pg-top"><nav class="pg-nav" aria-label="Ezen az oldalon">{go}</nav><a class="watch-strip" id="nowStrip" href="#most" data-state="pending">…</a></div>\n' if go else ""
+        strip = f'  <div class="pg-top"><a class="watch-strip" id="nowStrip" href="#most" data-state="pending">…</a><nav class="pg-nav" aria-label="Ezen az oldalon">{go}</nav></div>\n' if go else ""
         return top + strip + nav
     return top + f'  <header class="pg-head">\n    {both("h1", p["h1"])}{fomenu.area(p["file"])}\n  </header>\n{nav}'
 

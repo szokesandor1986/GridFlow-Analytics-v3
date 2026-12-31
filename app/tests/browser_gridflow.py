@@ -56,8 +56,8 @@ def check_language_scroll(browser, url, width):
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
-    p.goto(url + "magyarorszag.html?demo&zone=HU&cat=generation&lang=hu#reszletes")      # az egyik leghosszabb oldal
-    p.wait_for_selector(".network-inspector")
+    p.goto(url + "magyar-halozat.html?demo&zone=HU&cat=generation&lang=hu#hatar-kiesesek")      # az egyik leghosszabb oldal, négy szakasszal
+    p.wait_for_selector("#netMap svg")
     p.evaluate("""() => {
       for (const section of document.querySelectorAll('main > section[id]')) GFSpa.ensure(section.id);
       // The promises stay reachable from window. Awaiting them inside one evaluate failed twice in CI with
@@ -131,7 +131,7 @@ def check_language_scroll(browser, url, width):
     }""")
     # Cancel the initial hash hold, just as a reader does before scrolling.
     p.keyboard.press("Shift")
-    for section, lang in (("reszletes", "en"), ("napi", "hu")):
+    for section, lang in (("hatar-kiesesek", "en"), ("fizikai", "hu")):
         # Establish a stable, actually visible starting anchor. Repositioning
         # is only allowed BEFORE clicking; the production helper alone must
         # correct the subsequent injected shift. Require 600 ms of stable
@@ -193,7 +193,7 @@ def check_language_scroll(browser, url, width):
         assert abs(after["spacer"] - (280 if lang == "en" else 0)) <= 1, (width, section, lang, after)
         assert abs(after["offset"] - offset) <= 12, (width, section, lang, before, after, trace)
         expect(p.locator('#pgNav a[aria-current="location"]')).to_have_attribute("href", "#" + section)
-        assert urlsplit(p.url).fragment == "reszletes", p.url
+        assert urlsplit(p.url).fragment == "hatar-kiesesek", p.url
     p.close()
     print(width, "language reading-position OK", flush=True)
 
@@ -244,21 +244,17 @@ def check(browser, url, width, theme):
             downloaded.value.save_as(str(Path(out) / f"demo-{theme}.svg"))
 
     settle()
-    assert "reported groups" in loc("#nowMixNote").text_content()
-    assert "not availability" in loc("#nowMixNote").text_content()
     if out:
         p.evaluate("window.scrollTo(0,0)")
         p.screenshot(path=str(Path(out) / f"{width}-{theme}-overview-en.png"), animations="disabled")
     loc("#gfLangBtn").click()
     settle()
-    assert "közölt csoport" in loc("#nowMixNote").text_content()
     assert "-6,91" in loc("#nowNums > div:last-child dd").text_content()
     if out:
         p.evaluate("window.scrollTo(0,0)")
         p.screenshot(path=str(Path(out) / f"{width}-{theme}-overview-hu.png"), animations="disabled")
     loc("#gfLangBtn").click()
     settle()
-    assert "reported groups" in loc("#nowMixNote").text_content()
     assert "-6.91" in loc("#nowNums > div:last-child dd").text_content()
     assert "System balance" in loc("#nowWhen").inner_text()
     assert "DEMO" in loc("#nowWhen").inner_text()
@@ -288,34 +284,6 @@ def check(browser, url, width, theme):
         p.evaluate("window.scrollTo(0,0)")
         kpis = loc("#nowNums").bounding_box()
         assert kpis["y"] + kpis["height"] < 800, kpis
-    selected_day = loc("#nowDaySelect").input_value()
-    loc("#nowDaySelect").select_option("2026-11-22")
-    assert loc("#nowSolarValue .capture-row").count() == 2
-    assert "24/24 paired hours" in loc("#nowSolarValue").inner_text()
-    snapshot("#nowSolarValue", "solar-price")
-    ramp = loc("#nowRampComponents")
-    slider = ramp.get_by_role("slider", name="Hourly replay")
-    expect(slider).to_be_visible()
-    expect(ramp.get_by_role("button", name="Play", include_hidden=True)).to_be_hidden()
-    full_window = slider.get_attribute("aria-valuetext")
-    slider.press("Home")
-    assert slider.get_attribute("aria-valuetext") != full_window
-    slider.press("End")
-    expect(slider).to_have_attribute("aria-valuetext", full_window)
-    expect(ramp.locator("dl > div")).to_have_count(3)
-    for label in ("Load", "− Solar", "− Wind", "Net"):
-        expect(ramp.locator(".ramp-bars svg text").get_by_text(label, exact=True)).to_be_visible()
-    snapshot("#nowRampComponents", "ramp")
-    assert loc("#nowBattery [data-storage=power]").input_value() == "500"
-    assert loc("#nowStoragePower svg").count() > 0
-    assert "State of charge" in loc("#nowStorageSOC").get_attribute("aria-label")
-    loc("#nowBattery [data-storage=power]").select_option("200")
-    assert "400 MWh" in loc("#nowBattery .storage-controls").inner_text()
-    assert loc("#nowBattery [data-storage=power]").input_value() == "200"
-    settle()
-    snapshot("#nowBattery", "battery")
-    loc("#nowBattery [data-storage=power]").select_option("500")
-    loc("#nowDaySelect").select_option(selected_day)
     snapshot("#nowMapBox", "map")
     loc("#nowWatch summary").first.click()
     p.wait_for_selector("#nowWatch .fg-how", state="attached")
@@ -330,17 +298,13 @@ def check(browser, url, width, theme):
     assert "Nem tervezett kiesés" in loc("#nowWatch").inner_text()
     assert "Rendszermérleg" in loc("#nowWhen").inner_text()
     assert "Frekvencia" in loc("#dtFreq .dt-fl").inner_text()
-    assert "közös óra" in loc("#nowSolarValue").inner_text()
     assert "érvényes óra" in loc("#nowNums").inner_text()
-    assert "Napi termelési szerkezet" in loc("#nowGenerationSummary").inner_text()
     assert "névleges" in loc("#nowMap .gm-p").first.get_attribute("aria-label").lower()
     set_lang("en")
     settle()
     assert loc("#nowWatch .fg-how").evaluate("d=>d.open")
     assert loc("#nowNums > .nk-day").count() == 7
     assert "valid hours" in loc("#nowNums").inner_text()
-    assert loc("#nowGenerationSummary strong").count() == 8
-    assert "Daily generation mix" in loc("#nowGenerationSummary").inner_text()
     assert "Nameplate" in loc("#nowMap .gm-p").first.get_attribute("aria-label")
     loc('#nowMap .gm-p[data-id="paks"]').press("Enter")
     assert "Last reported output" in loc(".network-mode-data").inner_text()
@@ -391,6 +355,49 @@ def check(browser, url, width, theme):
         if mode == "eu":
             p.wait_for_function("document.querySelector('.network-mode-data').innerText.includes('Countries with prices')")
         settle()
+    # --- Magyar részletes rendszerállapot: a napi elemzések saját oldalon (E55)
+    visit("magyar-rendszerallapot")
+    loc("#nowMixNote").wait_for(state="attached")
+    assert "reported groups" in loc("#nowMixNote").text_content() and "not availability" in loc("#nowMixNote").text_content()
+    assert loc("#nowGenerationSummary strong").count() == 8 and "Daily generation mix" in loc("#nowGenerationSummary").inner_text()
+    assert loc("#nowNums > .nk-day").count() == 7 and "valid hours" in loc("#nowNums").inner_text()
+    set_lang("hu")
+    settle()
+    assert "közölt csoport" in loc("#nowMixNote").text_content()
+    assert "közös óra" in loc("#nowSolarValue").inner_text() and "érvényes óra" in loc("#nowNums").inner_text()
+    assert "Napi termelési szerkezet" in loc("#nowGenerationSummary").inner_text()
+    set_lang("en")
+    settle()
+    assert "reported groups" in loc("#nowMixNote").text_content()
+    selected_day = loc("#nowDaySelect").input_value()
+    loc("#nowDaySelect").select_option("2026-11-22")
+    assert loc("#nowSolarValue .capture-row").count() == 2
+    assert "24/24 paired hours" in loc("#nowSolarValue").inner_text()
+    snapshot("#nowSolarValue", "solar-price")
+    ramp = loc("#nowRampComponents")
+    slider = ramp.get_by_role("slider", name="Hourly replay")
+    expect(slider).to_be_visible()
+    expect(ramp.get_by_role("button", name="Play", include_hidden=True)).to_be_hidden()
+    full_window = slider.get_attribute("aria-valuetext")
+    slider.press("Home")
+    assert slider.get_attribute("aria-valuetext") != full_window
+    slider.press("End")
+    expect(slider).to_have_attribute("aria-valuetext", full_window)
+    expect(ramp.locator("dl > div")).to_have_count(3)
+    for label in ("Load", "− Solar", "− Wind", "Net"):
+        expect(ramp.locator(".ramp-bars svg text").get_by_text(label, exact=True)).to_be_visible()
+    snapshot("#nowRampComponents", "ramp")
+    assert loc("#nowBattery [data-storage=power]").input_value() == "500"
+    assert loc("#nowStoragePower svg").count() > 0
+    assert "State of charge" in loc("#nowStorageSOC").get_attribute("aria-label")
+    loc("#nowBattery [data-storage=power]").select_option("200")
+    assert "400 MWh" in loc("#nowBattery .storage-controls").inner_text()
+    assert loc("#nowBattery [data-storage=power]").input_value() == "200"
+    settle()
+    snapshot("#nowBattery", "battery")
+    loc("#nowBattery [data-storage=power]").select_option("500")
+    loc("#nowDaySelect").select_option(selected_day)
+    settle()
     if width == 1440:
         for chart in ("nowDayPower", "nowDayPrice", "nowRelations"):
             check_svg(chart)
@@ -489,7 +496,7 @@ def check(browser, url, width, theme):
     settle()
     snapshot('#kiegyenlites .mod[data-src="stresszradar.html"] #cDet', "balancing")
     # --- Stabilitás: a Magyarország oldal hivatkozása visz át
-    visit("magyarorszag")
+    visit("magyar-rendszerallapot")
     loc('.pg-more a[href^="stabilitas.html"]').first.click()
     p.wait_for_url("**/stabilitas.html*")
     expect(loc("html")).to_have_attribute("lang", "en")
