@@ -213,7 +213,7 @@ def catalogue(browser, base):
     ok("két hálózatot köt össze" in p.locator('[data-tech="hvdc"]').inner_text() and re.search(r"\d+ erőmű, [\d,]+\sGW\s+A legnagyobb: .+\sMW", p.locator('[data-tech="wind"]').inner_text()), "a kártya darabszámot, összteljesítményt és a legnagyobbat írja; az egyenáramú összeköttetésé nem erőműként szól")
     cards = p.eval_on_selector_all(".em-brief", "a=>a.map(x=>[x.id, x.querySelector('.cnt').textContent, x.querySelectorAll('.eu-num').length, x.querySelectorAll('details li a[href^=https]').length])"); ok([c[0] for c in cards] == ["adatlap-gas", "adatlap-oil", "adatlap-oil_shale"] and all(re.match(r"\d+ erőmű, [\d,]+\sGW$", c[1]) and c[2] == 3 and c[3] >= 2 for c in cards), "adatlaponként darabszám, három szám és forráslista: %s" % cards)
     p.locator("#gfLangBtn").click(); p.wait_for_function("document.querySelector('[data-tech=wind] .n').innerText.includes('plants')"); text = p.locator("main").inner_text()
-    ok("Storage technologies" in text and "Short data sheets".lower() in text.lower() and not re.search(r"erőmű(?!v)|teljesítmény|legnagyobb|Tárol", text), "angolul nincs magyar felirat")
+    ok("Storage technologies" in text and "Short data sheets".lower() in text.lower() and not re.search(r"erőmű(?!v)|teljesítmény|legnagyobb|Tárol", text), "angolul nincs magyar felirat"); ok("1 plant, " in p.locator('[data-tech="caes"]').inner_text() and not re.search(r"\b1 plants", text), "angolul egy erőműnél egyes szám áll")
     p.locator('[data-tech="hydro"]').click(); p.wait_for_url("**/technologia.html?t=hydro*"); ok("demo" in p.url, "a kártya a technológiaoldalra visz, a mód megmarad")
     t.close("katalógus")
 

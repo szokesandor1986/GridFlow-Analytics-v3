@@ -8,7 +8,7 @@
     const en = () => !!(root.GFI18n && root.GFI18n.language === "en"), t = (hu, e) => (en() ? e : hu), two = (a) => (Array.isArray(a) ? a[en() ? 1 : 0] : a), N = (v, d) => EU.nf(v, d, en());
     const carry = (h) => root.GF.carry(h, root.location.search);
     let L = null, failed = false;
-    const count = (v) => N(v.length) + t(" erőmű, ", " plants, ") + P.power(T.sum(v));
+    const count = (v) => N(v.length) + t(" erőmű, ", v.length === 1 ? " plant, " : " plants, ") + P.power(T.sum(v));
 
     // a kártya sorai: darabszám és a legnagyobb; aminek nincs európai erőműve, arról egy rövid mondat
     function lines(x) {
