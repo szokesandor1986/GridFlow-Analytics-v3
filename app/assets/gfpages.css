@@ -155,3 +155,8 @@ main.spa :is(.mod,#prHost,#pvHost,#flexHost,#regHost,#wxHost,#gzHost,#covHost,#e
   #outHost:has(>.ou-mapw:not([hidden]))>.ou-top{grid-column:2;grid-row:1;align-content:start;margin-top:14px}
   #outHost:has(>.ou-mapw:not([hidden]))>.ou-mapw{grid-column:1;grid-row:1}
 }
+/* Adattár telefonon (E55): az első képernyőn a zóna választója is ott legyen; az adatminőség sora ezért a böngésző alá kerül */
+@media (max-width:600px){
+  #adattar{display:flex;flex-direction:column;position:relative}#adattar>*{min-width:0;order:2}#adattar>.sec-head{display:contents}
+  #adattar .sec-sub{order:0;padding-right:46px}#adattar>.hubjump{order:1;margin:12px 0 18px}#adattar .sec-data{order:3}#adattar>#gfHistoryCompare{order:4}
+}

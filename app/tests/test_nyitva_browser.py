@@ -1,6 +1,7 @@
 """Ami a régi oldalon nyitva látszott, az itt is kattintás nélkül látszik (E54, tulajdonosi döntés, 2026-12-31).
   - nyitva.json: oldal -> címek. A címeket 2026-12-31-én az élő régi oldalról olvastuk le (ami ott görgetéssel, kattintás nélkül látszott); a gázév-összevetés, az országok két ábrája és az öt rövid
-    magyarázat a régebbi változatból tért vissza. Ha egy tartalom elköltözik, itt az oldala változik; törölni csak tulajdonosi döntéssel szabad.
+    magyarázat a régebbi változatból tért vissza. Ha egy tartalom elköltözik, itt az oldala változik (E55: három rész a saját oldalán új címet kapott: Közölt kiesések → Melyik erőmű esett ki…, a határvezetékek
+    korlátozásai → Határkeresztező vezetékek kiesései, Adattár → Historikus adattár); törölni csak tulajdonosi döntéssel szabad.
   - fül egyik oldalon sincs, és zárt lenyíló csak az lehet, ami a régi oldalon is az volt, vagy új oldalon táblázat és módszertan (FOLDS).
 Demó adattal fut.  Futtatás:  python -I tests/test_nyitva_browser.py [oldal …]   (négy folyamatban, kb. fél perc)"""
 import concurrent.futures

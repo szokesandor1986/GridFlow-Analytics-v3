@@ -138,6 +138,9 @@ def panels(page, lang):
         page.set_viewport_size({"width": width, "height": 768})
         frames(page)
         bad = []
+        if not arrow(page, TOPICS[0]).is_visible():                          # kompakt fejléc ott, ahol a teljes sornak kellene állnia: az állapotát írja ki, ne az időkorlát járjon le
+            check(False, "%s, %d px: a teljes menüsor nem látszik %s" % (lang, width, page.evaluate(STATE)))
+            continue
         for topic in TOPICS:
             arrow(page, topic).click()
             frames(page)

@@ -85,8 +85,8 @@ main.spa .cx+.spa-sec{padding-top:44px;border-top:0;margin-top:26px}
 }
 /* minden ország egy helyen, a hiányzó adatok megnevezésével (gf.js, countryList); telefonon a gomb nyitja */
 .cm{margin:10px -4px 0}
-.cm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:0 8px;margin:0;padding:0;list-style:none}
-.cm-list>li>:is(a,div){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;padding:4px;border-radius:6px;font-size:14px;line-height:1.35;color:var(--ink);text-decoration:none}
+.cm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:0;margin:0;padding:0;list-style:none}
+.cm-list>li>:is(a,div){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;padding:3px 4px;border-radius:6px;font-size:14px;line-height:1.35;color:var(--ink);text-decoration:none}
 .cm-list a:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
 .cm-list a[aria-current]{font-weight:600;background:color-mix(in srgb,var(--ink) 13%,transparent)}
 .cm-list small{font-size:12px;color:var(--ink2)}

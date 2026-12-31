@@ -48,7 +48,7 @@ megnyitja a megadott oldalt, és megnézi, hogy az elem látszik-e, és nem üre
 | Egy korlátozó elem részletei | a térkép alatt | `magyar-halozat.html` | – | `#netDetail` |
 | Közölt kiesések (ENTSO-E, HUPX) | saját rész | `magyar-kiesesek.html` | – | `#outHost` |
 | Részletes rendszerállapot | lenyíló | `magyar-rendszerallapot.html` | – | `#genChart svg` |
-| Forgó tömeg és frekvencia (hivatkozás) | ugrósor | `magyarorszag.html` | – | `#magyar-oldalak a[href^="stabilitas.html"]` |
+| Forgó tömeg és frekvencia (hivatkozás) | ugrósor | `magyar-rendszerallapot.html` | – | `main .pg-more a[href^="stabilitas.html"]` |
 
 ## Időjárás
 

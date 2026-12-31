@@ -7,9 +7,7 @@
   "Hálózati elem műszaki adatlapja",
   "Energiamérleg: honnan jön és hová megy",
   "Napi terhelés, termelés és ár",
-  "Napi megfigyelés",
-  "Földgáz",
-  "Termelés típusonként – Magyarország"
+  "Napi megfigyelés"
  ],
  "magyar-piac.html": [
   "Mikor olcsó a villamos energia?",
@@ -24,10 +22,7 @@
   "Korlátozó hálózati elemek",
   "Nettó pozíciók a Core-régióban",
   "A magyar határok legnagyobb kétoldalú cseréje (MaxBex)",
-  "Közölt kiesések",
-  "Most nem elérhető kapacitás",
-  "Mikor áll vissza? Idővonal két nappal ezelőttől három hétig",
-  "Határkeresztező vezetékek: bejelentett korlátozások"
+  "Határkeresztező vezetékek kiesései"
  ],
  "magyar-eromuvek.html": [
   "Működés közben",
@@ -115,11 +110,6 @@
   "Azonos órák összevetése – nettóterhelés-változás és közölt ajánlatok"
  ],
  "adatok.html": [
-  "Adattár",
-  "Hosszú távú adatok, egy helyen",
-  "Beállítások",
-  "További nézetek",
-  "Éves havi árprofil összehasonlítása",
   "Módszertan"
  ],
  "magyar-aszaly.html": [
@@ -153,5 +143,21 @@
   "Hogyan működik egy gázturbinás erőmű?",
   "Hogyan működik egy nyomottvizes atomerőmű?",
   "Hogyan működik egy vízerőmű?"
+ ],
+ "magyar-rendszerallapot.html": [
+  "Földgáz",
+  "Termelés típusonként – Magyarország"
+ ],
+ "magyar-kiesesek.html": [
+  "Melyik erőmű esett ki, és mikor tér vissza?",
+  "Most nem elérhető kapacitás",
+  "Mikor áll vissza? Idővonal két nappal ezelőttől három hétig"
+ ],
+ "adattar.html": [
+  "Historikus adattár",
+  "Hosszú távú adatok, egy helyen",
+  "Beállítások",
+  "További nézetek",
+  "Éves havi árprofil összehasonlítása"
  ]
 }
