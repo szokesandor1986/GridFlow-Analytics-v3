@@ -136,7 +136,7 @@ def tab_address(base):
             out.append((page.url.endswith("?demo#pInZone") and page.evaluate("history.length") == steps, page.url, "a fül címe", steps))
             copy = browser.new_page(viewport={"width": width, "height": 844}, reduced_motion="reduce")
             copy.goto(page.url, wait_until="domcontentloaded")
-            copy.wait_for_function(IN_VIEW, arg=["cZones", "pInZone"], timeout=20000)
+            copy.wait_for_function(STATE, arg=["cZones", "pInZone"], timeout=20000)            # a fül ábrája megrajzolódott; telefonon a közös vezérlők és számok alatt van
             copy.wait_for_timeout(600)
             top = copy.evaluate("document.querySelector('#tInZone').closest('[role=tablist]').getBoundingClientRect().top - document.querySelector('header.site').getBoundingClientRect().bottom")
             out.append((-2 <= top <= 60, page.url, "megosztva: a fülsor a menü alatt látszik", round(top)))
