@@ -308,6 +308,7 @@ async function load(){
   refresh(); FQ.load();
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(renderCharts, 120); });
   document.addEventListener("gf-theme", render);   // assets/gf.js: kézi témaváltó és rendszerbeállítás
+  document.addEventListener("gf-language", render);   // a szám- és dátumformátum, az ábrák leírása is a nyelvé
 }
 
 // ---------------------------------------------------------------- nézet: ország és időablak

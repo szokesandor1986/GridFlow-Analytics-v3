@@ -10,7 +10,7 @@ import collections, concurrent.futures, functools, http.server, json, os, pathli
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_menu_browser import serve                                          # noqa: E402  (Playwright nélkül itt lép ki)
-from playwright.sync_api import sync_playwright                              # noqa: E402
+from playwright.sync_api import Error, sync_playwright                              # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -41,7 +41,7 @@ class Watch:
     """Egy lap; a hiányzó fájlokat, külső kéréseket és hibákat gyűjti."""
     def __init__(self, browser, base, path, width=1440, saved=None, js=True):
         self.ctx = browser.new_context(viewport={"width": width, "height": 900 if width > 700 else 844}, reduced_motion="reduce", java_script_enabled=js)
-        self.page, self.bad, self.asked, self.base, self.known = self.ctx.new_page(), [], [], base, set()
+        self.page, self.bad, self.asked, self.base, self.known, self.away = self.ctx.new_page(), [], [], base, set(), []
         self.page.on("pageerror", lambda e: self.bad.append("JS: " + str(e)[:160]))
         self.page.on("response", lambda r: self.bad.append("%d %s" % (r.status, r.url)) if r.status >= 400 else None)
         self.page.on("request", lambda r: self.asked.append(r.url))
@@ -57,7 +57,13 @@ class Watch:
         """Minden látható gombot végignyom (a képmentést és a letöltést nem), és közben gyűjti a szövegeket: a lépések, választók feliratai is sorra kerülnek."""
         p, seen = self.page, set()
         for i in range(p.locator("main button").count()):
-            text = set(p.evaluate(CLICK, i) or [])
+            home, text = p.url, set()
+            try:
+                text = set(p.evaluate(CLICK, i) or [])
+            except Error as e:                                           # a gomb másik lapra vitt (egy kiesés neve az erőmű lapjára): ez rendben van, a próba visszajön
+                if "context was destroyed" not in str(e): raise
+            if p.url.split("#")[0].split("?")[0] != home.split("#")[0].split("?")[0]:
+                p.wait_for_load_state("load"); self.away.append(p.url); p.goto(home, wait_until="load"); self.all(); continue
             for _ in range(12):                                          # az utólag rajzolt rész később készül el, és a szótár a következő képkockán fordítja
                 if not any(HUNGARIAN.search(t) for t in text - seen - self.known): break
                 p.wait_for_timeout(250); text = set(p.evaluate(TEXTS))
@@ -112,6 +118,7 @@ def compare(task):
             ok(p.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, "%s %s: nincs vízszintes túlcsordulás" % (name, key))
             if key == "en":
                 tabs = w.everything(); full = set(w.all()) | w.buttons()
+                ok(all("/en/" in u for u in w.away), "%s: a másik lapra vivő gombok az angol lapra visznek %s" % (name, w.away[:3]))
                 ok(not w.bad and not [u for u in w.asked if "/en/" in u and not re.search(r"/en/([\w-]+\.html)?(\?|$)", u)], "%s: %d lenyíló és minden gomb végignyomva, hiba nélkül %s" % (name, tabs, w.bad[:4]))
             w.ctx.close()
         for a, b in (("en", "hu→en"), ("hu", "en→hu")):
@@ -136,7 +143,9 @@ CITIES = {"Kecskemét", "Székesfehérvár", "Nyíregyháza", "Pécs", "Győr", 
 
 def data_names():
     """A mintaadat és a magyar erőmű-nyilvántartás (egységek, üzemeltetők) nagybetűvel kezdődő, rövid nevei; mondat és felirat nem számít névnek (a névben nincs kettőspont, és nem ponttal zárul, csak rövidítéssel)."""
-    out = {"Mátra", "Kelenföld", "Oroszlány", "Aszálymonitoring", "José María de Oriol", "Sajószöged", "Litér"}
+    out = {"Mátra", "Kelenföld", "Oroszlány", "Aszálymonitoring", "José María de Oriol", "Sajószöged", "Litér",
+           # a korlátozó hálózati elemek végpontjai és a magyar erőmű-nyilvántartás hatósága, egységjele
+           "Göd", "Gönyű", "Sándorfalva", "Sajóivánka", "Martonvásár", "MÁ2", "Heves Vármegyei Kormányhivatal", "Ajkai Hőerőmű", "Bakonyi Bioerőmű", "Bakonyi Gázturbinás Erőmű"}
     def walk(v):
         if isinstance(v, dict):
             for x in v.values(): walk(x)
@@ -191,7 +200,7 @@ def addresses(base):
         w.ctx.close()
         # JavaScript nélkül
         w = Watch(b, base, "/en/piac.html", js=False); p = w.page
-        ok(p.locator("h1").inner_text() == H1["piac.html"] and p.locator("nav.nsnav a").count() == 15 and p.locator('a[hreflang="hu"]').get_attribute("href") == "../piac.html", "JavaScript nélkül: angol cím, menü, magyar hivatkozás")
+        ok(p.locator("h1").inner_text() == H1["piac.html"] and p.locator("nav.nsnav a").count() == len(PAGES) - 1 and p.locator('a[hreflang="hu"]').get_attribute("href") == "../piac.html", "JavaScript nélkül: angol cím, menü, magyar hivatkozás")
         p.locator('nav.nsnav a[href="orszagok.html"]').click(); p.wait_for_load_state("load"); ok(at(w) == "/en/orszagok.html" and not w.bad, "JavaScript nélkül is az angol lapok között marad %s" % w.bad[:3]); w.ctx.close()
         b.close()
     return out
@@ -205,7 +214,7 @@ def preview(_):
         dist = pathlib.Path(tmp)
         for f in ROOT.glob("demo-*.json"):
             text = f.read_text(encoding="utf-8")
-            (dist / f.name[5:]).write_text(re.sub(r'"demo":\s*true', '"demo":false', text), encoding="utf-8")
+            (dist / {"installed.json": "installed-hu.json", "jao-core.json": "jao_core.json"}.get(f.name[5:], f.name[5:])).write_text(re.sub(r'"demo":\s*true', '"demo":false', text), encoding="utf-8")
         (dist / "index.html").write_text("<!doctype html><title>most</title>", encoding="utf-8")
         build_preview.build(ROOT, dist, "0" * 40)
 
@@ -224,7 +233,7 @@ def preview(_):
             for name, start in (("piac.html", "/uj/"), ("piac.html", "/uj/en/"), ("magyar-eromuvek.html", "/uj/"), ("eromuvek.html", "/uj/")):
                 w = Watch(b, base, start + name); p = w.page; p.wait_for_selector("#gfLangBtn"); w.switch(); w.all()
                 to = "/uj/en/" if start == "/uj/" else "/uj/"
-                ok(p.url == base + to + name, "előnézet: %s → %s" % (start + name, p.url[len(base):]))
+                ok(p.url.split("?")[0] == base + to + name, "előnézet: %s → %s" % (start + name, p.url[len(base):]))
                 data = [u for u in w.asked if re.search(r"/(data|engineer|europe|countries|history)\.json", u)]
                 # az Erőművek oldal listája a lappal együtt jön; élő adatot csak a kiválasztott erőműhöz kér
                 ok((data or name == "eromuvek.html") and not [u for u in data if "/uj/" in u], "előnézet %s: az adat a főoldalról jön %s" % (start + name, [u for u in data if "/uj/" in u][:3]))

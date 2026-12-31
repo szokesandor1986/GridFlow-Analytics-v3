@@ -204,7 +204,7 @@
     } catch (e) { res(null); }
   });
   function outages(box, fill) {
-    Promise.all([root.GFPlants3.shared(), netReady]).then(function (a) { fill(a[0], a[1]); })
+    Promise.all([root.GFPlants3.shared(), netReady]).then(function (a) { fill(a[0], a[1]); document.addEventListener("gf-language", function () { fill(a[0], a[1]); }); })      // nyelvváltáskor újra: a szám- és dátumformátum is vált
       .catch(function () { box.innerHTML = '<p class="nodata" role="alert">A kiesések most nem érhetők el.</p>'; });
   }
   run("outHost", function (box) {

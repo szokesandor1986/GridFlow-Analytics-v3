@@ -431,7 +431,7 @@
       "Ha egy forrás nem közöl kiesést, az nem bizonyíték arra, hogy nincs. Források: ENTSO-E átláthatósági platform (" + (S.part === "gen" ? "15.1.A/B" : "15.1.A/B, 10.1.A/B") + "), HUPX Inside Information Platform (REMIT), a HUPX írásbeli engedélyével, forrásmegjelöléssel.</p>";
     host.innerHTML = h;
     if (hasMap && typeof host.querySelector === "function") { try { O.mountMap(host, S, { plants: plantsDoc, mk: mk, tg: tg, bp: bp, now: now }); } catch (err) { var mb = host.querySelector(".ou-mapw"); if (mb) mb.hidden = true; if (root.console) console.error("[gf] kiesési térkép:", err); } }
-    host.addEventListener("click", function (e) { var b = e.target.closest("[data-plant]"); if (b && S.onSelectPlant) S.onSelectPlant(b.getAttribute("data-plant")); });
+    host.onclick = function (e) { var b = e.target.closest("[data-plant]"); if (b && S.onSelectPlant) S.onSelectPlant(b.getAttribute("data-plant")); };
     return C;
   };
 
