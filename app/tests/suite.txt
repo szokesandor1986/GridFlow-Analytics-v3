@@ -144,6 +144,7 @@ browser   tests/test_spa.py        # egyoldalas szerkezet; három ISMERT tervez�
 browser   tests/test_historikus.py
 browser   tests/test_perf_browser.py
 browser   tests/test_oldalak_browser.py   # régi linkek, oldalhossz, túlcsordulás, menü (E02)
+browser   tests/test_funkciok_browser.py   # a navigációs felmérés 270 tétele, minden fül és ábra saját címről nyílik; régi modulcímek (E52)
 browser   tests/test_kit_browser.py
 browser   tests/test_fooldal_browser.py   # élő Európa-térkép, rétegek, visszajátszás, keresés, hiányzó adat (E09)
 browser   tests/test_orszag_browser.py   # országoldal: energiaút, hiányos országok, országváltás (E10)
@@ -215,6 +216,7 @@ offline   tests/test_gfsolartrack.js   # napkövető, kétoldalas napelem: a tá
 offline   tests/test_gfcsp.js   # naphőerőmű: napállás, hőmérleg, éves termelés a közölthöz mérve, sótömeg, a tükrök iránya, a két tükörmező rajza (E19)
 offline   tests/test_gfcaes.js   # sűrített levegős tározó: a példagép fizikája, a példanap, a két változat rajza (E16)
 offline   tests/test_angol_cimek.py   # az angol lapok (/en/): szerkezet, fej, nyelv, hivatkozások, szótár (E29)
+offline   tests/test_hivatkozasok.py   # minden belső hivatkozás létező oldalra, részre és paraméterrel mutat (E52)
 offline   tests/test_haladas.py   # a haladási napló táblázata: egy csomag egy sor, valódi hivatkozás, a leírások léteznek (E31)
 offline   tests/test_gfeuan.js      # négy kérdés Európáról: tározók, naphullám, nettó import, esti rámpa; kiugró tárolási érték szűrése (E26)
 offline   tests/test_gfeuan2.js     # A6–A8: árak együttmozgása, CO₂-intenzitás, forgó tömeg (E27)

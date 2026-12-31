@@ -134,8 +134,8 @@ def stability_tabs(c):
     page.wait_for_timeout(300)
     page.locator("#tInNow").click()
     c.ok(page.locator("#forgotomeg #cNow").is_visible() and page.locator("#forgotomeg #cNow").inner_text() != before, "a közös beállítás a fülek fölött marad, és hat a számokra")
-    c.ok(page.locator("#kiegyenlites details.mod-fold").count() == 0 and page.locator("#kiegyenlites #cNow").is_visible(), "a Stresszradar nyitva van, nem egy zárt lenyílóban")
-    page.locator("#kiegyenlites #cNow button, #kiegyenlites #cNow [role=button]").nth(2).click()
+    c.ok(page.locator("#kiegyenlites details.mod-fold").count() == 0 and page.locator("#kiegyenlites #st_cNow").is_visible(), "a Stresszradar nyitva van, nem egy zárt lenyílóban")
+    page.locator("#kiegyenlites #st_cNow button, #kiegyenlites #st_cNow [role=button]").nth(2).click()
     c.ok(page.locator("#kiegyenlites #cDet").is_visible(), "a választott mutató idősora ugyanazon a fülön látszik")
 
 

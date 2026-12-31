@@ -117,7 +117,7 @@ def lower(browser, ok):
     k = months.index("2025-03"); p.mouse.move(b["x"] + 46 + (b["width"] - 54) * (k + 0.5) / len(months), b["y"] + 150); tip = flat(p.inner_text("#egLng .eu-tip")); idx = [i for i, d in enumerate(L["dates"]) if d[:7] == "2025-03"]; mean = sum(L["series"]["EU"]["send"][i] for i in idx) / len(idx)
     ok("2025. március" in tip and hu(mean) in re.sub(r"(?<=\d) (?=\d)", "", tip), "LNG: a hónap napi átlaga (%.0f; %s)" % (mean, tip))
     ok(p.locator("#egLngKey span").count() == 6, "öt ország és a többi a jelmagyarázatban"); p.click("#gaz-lng summary"); p.wait_for_selector("#egLngTab table"); ok(p.locator("#egLngTab tbody tr").count() == len(months), "a táblázat minden hónapot tartalmaz")
-    p.wait_for_selector("#egBurn a"); v = p.eval_on_selector_all("#egBurn a", "a=>a.map(x=>[x.getAttribute('href'),parseInt(x.querySelector('b').textContent)])"); ok(len(v) == 14 and all(x[0].startswith("orszagok.html?c=") for x in v) and any("c=HU" in x[0] for x in v), "gázerőművek: 14 ország, köztük Magyarország %s" % v[:3])
+    p.wait_for_selector("#egBurn a"); v = p.eval_on_selector_all("#egBurn a", "a=>a.map(x=>[x.getAttribute('href'),parseInt(x.querySelector('b').textContent)])"); ok(len(v) == 14 and all(x[0].startswith("orszagok.html?orszag=") for x in v) and any(x[0] == "orszagok.html?orszag=HU" for x in v), "gázerőművek: 14 ország, köztük Magyarország %s" % v[:3])
     ok(p.get_attribute(".eg-hu", "href").startswith("magyar-foldgaz.html") and hu(S["HU"]["full"][N], 1) in p.inner_text("#egHuNow"), "a magyar oldalra mutató kártya a mostani magyar töltöttséggel")
     ok(p.locator("main [data-src]").count() == 0 and p.locator("#gzHost").count() == 0, "magyar modul nincs az európai oldalon")
     close(t, ok, "alsó részek")

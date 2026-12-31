@@ -504,7 +504,7 @@ def check(browser, url, width, theme):
     assert "bal-ind=imb_short_avg" in p.url and p.url.endswith("#kiegyenlites")
     assert stress.locator("#detTitle").inner_text() == "Shortfall imbalance price, daily mean"
     open_tab("tStHow")
-    assert "at least 30 prior days are required" in stress.locator("#cHow").inner_text()
+    assert "at least 30 prior days are required" in stress.locator("#st_cHow").inner_text()
     open_tab("tStNow")
     assert indicator.get_attribute("aria-pressed") == "true"
     inertia = loc('#forgotomeg .mod[data-src="forgotomeg.html"]')

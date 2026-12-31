@@ -102,9 +102,9 @@ Az E44 óta a Piac és hálózat oldal csak Európáról szól (`piac.html`); a 
 
 | Funkció | Régen | Fül | Lenyíló | Elem |
 | --- | --- | --- | --- | --- |
-| Nap és időszak választása | zárt lenyíló | – | – | `#kiegyenlites #cWin` |
-| Stresszradar mutatói | zárt lenyíló | `tStNow` | – | `#kiegyenlites #cNow` |
+| Nap és időszak választása | zárt lenyíló | – | – | `#kiegyenlites #st_cWin` |
+| Stresszradar mutatói | zárt lenyíló | `tStNow` | – | `#kiegyenlites #st_cNow` |
 | A választott mutató idősora | zárt lenyíló | `tStNow` | – | `#kiegyenlites #chDet svg` |
 | Óránkénti részlet, 7 nap | zárt lenyíló | `tStHr` | – | `#kiegyenlites #chHr svg` |
 | Összefoglaló táblázat | zárt lenyíló | `tStTbl` | – | `#kiegyenlites #tbl table` |
-| Számítási módszer és korlátok | zárt lenyíló | `tStHow` | – | `#kiegyenlites #cHow` |
+| Számítási módszer és korlátok | zárt lenyíló | `tStHow` | – | `#kiegyenlites #st_cHow` |
