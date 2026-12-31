@@ -84,7 +84,9 @@ codes = lambda t: [c for k in ("panel", "row", "eu", "hu") for c in t.get(k, "")
 primary = {c for t in [*M.TOPICS, M.OTHER] for c in codes(t) if c[0] != "~"}
 related = {c[1:] for t in M.TOPICS for c in codes(t) if c[0] == "~"}
 check(set(M.HOME) == primary and related <= primary, "minden pontnak egy elsődleges helye van; a kapcsolódó pontoké egy másik témában %s" % sorted(related - primary))
-check(set(M.ITEMS) == primary | set(M.FOOT), "minden felvett pont szerepel a menüben %s" % sorted(set(M.ITEMS) - primary - set(M.FOOT)))
+shown = primary | set(M.FOOT) | set(M.HUNGARY)
+check(set(M.ITEMS) == shown, "minden felvett pont szerepel a menüben, a láblécben vagy a magyar kártyák között %s" % sorted(set(M.ITEMS) ^ shown))
+check(all(M.ITEMS[c]["href"].split("#")[0].split("?")[0] in M.PAGES for c in set(M.ITEMS) - set(M.HOME)), "a csak kártyáról vagy láblécből elérhető pont olyan oldalra visz, amelynek van helye a menüben")
 for t in M.TOPICS:
     panel, name = t["panel"].split(), t["t"][0]
     check(4 <= len(panel) <= 6 and panel[0] == t["first"], "%s: a panel rövid, négy–hat cél, az első a téma nyitóoldala (%d)" % (name, len(panel)))

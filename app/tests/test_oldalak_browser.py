@@ -32,7 +32,7 @@ OLD_LINKS = {
     "#eromuvek": "magyar-eromuvek.html#eromuvek", "eromuvek.html#eromuvek": "magyar-eromuvek.html#eromuvek", "piac.html#magyar-nap": "magyarorszag.html#nowMotion", "#tabPiacHu": "magyar-piac.html#magyar-piac", "#engHead": "technologia.html#engHead", "#terkepek": "piac.html#piac", "#tabPiacEu": "piac.html#europa",
     "#forgotomeg": "stabilitas.html#forgotomeg", "#elemzesek": "magyar-elemzesek.html#elemzesek", "elemzesek.html#elemzesek": "magyar-elemzesek.html#elemzesek", "modul-elemzesek.html": "magyar-elemzesek.html#elemzesek", "#magyarazo": "egyensuly.html#magyarazo", "tudasbazis.html#x_wind": "egyensuly.html#x_wind", "eromuvek.html#katalogus": "tudasbazis.html#katalogus",
     "#historikus": "adattar.html#adattar", "adatok.html#adattar": "adattar.html#adattar", "historikus.html": "adattar.html#adattar", "#modszertan": "adatok.html#modszertan",
-    "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-halozat.html#hatarok", "stresszradar.html": "kiegyenlites.html#kiegyenlites", "elemzesek.html#akku": "tarolas.html#akku", "elemzesek.html#kerdes-tarozo": "tarolas.html#kerdes-tarozo", "technologia.html?t=phs#tarozo": "tarolas.html#tarozo", "#nowBattery": "tarolas.html#nowBattery", "rolunk.html": "adatok.html#rolunk",
+    "foldgaz.html": "magyar-foldgaz.html#gaz", "hatarok.html": "magyar-halozat.html#hatarok", "stresszradar.html": "kiegyenlites.html#kiegyenlites", "elemzesek.html#akku": "tarolas.html#akku", "elemzesek.html#kerdes-tarozo": "tarolas.html#kerdes-tarozo", "#nowBattery": "tarolas.html#nowBattery", "rolunk.html": "adatok.html#rolunk",
 }
 SIZES = ((1440, 900), (390, 844), (320, 700))
 
@@ -117,7 +117,7 @@ def behaviour(base):
         ok("demo" in page.url, "Magyarország az országlistából is a saját oldalát nyitja, a demó jelző megmarad (%s)" % page.url)
         # a Magyarország oldal alján minden magyar oldal ott van, egy-egy kérdéssel (E53)
         cards = page.locator("#magyar-oldalak a"); hrefs = {h.split("?")[0].split("#")[0].split("/")[-1] for h in cards.evaluate_all("l => l.map(a => a.getAttribute('href'))")}
-        ok(cards.count() == 14 and {"magyar-rendszerallapot.html", "magyar-kiesesek.html", "magyar-eromuvek.html", "magyar-piac.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "kiegyenlites.html", "rampak.html", "magyar-foldgaz.html", "magyar-elemzesek.html"} <= hrefs, "a Magyarország oldal minden magyar oldalra elvisz (%d, %s)" % (cards.count(), sorted(hrefs)))
+        ok(cards.count() == 15 and {"tarolas.html", "magyar-rendszerallapot.html", "magyar-kiesesek.html", "magyar-eromuvek.html", "magyar-piac.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "kiegyenlites.html", "rampak.html", "magyar-foldgaz.html", "magyar-elemzesek.html"} <= hrefs, "a Magyarország oldal minden magyar oldalra elvisz (%d, %s)" % (cards.count(), sorted(hrefs)))
         # nyelv: oldalváltás után is angol, és a váz fordítása oda-vissza megy
         page.click("#gfLangBtn"); page.wait_for_timeout(300)
         page.click(".ft-nav a[href='adatok.html']"); page.wait_for_url("**/adatok.html*"); page.wait_for_load_state("load"); page.wait_for_timeout(400)

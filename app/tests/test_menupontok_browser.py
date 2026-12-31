@@ -142,7 +142,7 @@ def visit(args):
                     page.wait_for_function("scrollY < 5 && document.querySelector('main h1') && document.querySelector('main h1').getClientRects().length", timeout=15000)
                 if query:
                     page.wait_for_function("document.querySelector('#villamos [aria-pressed=\"true\"]') !== null && location.search.includes('%s')" % query, timeout=15000)
-                bad = marked(page, "R2") if code == "HU-00" else marked(page, code)
+                bad = marked(page, code if code in fomenu.HOME else fomenu.PAGES[path])       # ami csak kártyán vagy a láblécben áll, ott az oldal saját pontja van kijelölve
                 same = page.evaluate("document.documentElement.lang") == lang
                 out.append((not bad and same, label, bad or "más nyelvű oldal"))
             except (Late, Error) as e:

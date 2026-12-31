@@ -197,7 +197,7 @@ def peak(c):
     c.ok(page.evaluate("document.activeElement.dataset.storage") == "hours", "választás után a fókusz a helyén marad")
     part = next(d for d in net if d not in full)
     pick("day").select_option(part)
-    c.ok(page.locator("#nowBattery svg, #nowBattery dl").count() == 0 and "teljes nap" in page.locator("#nowBattery .storage-none").inner_text(), "hiányos napra (%s) nincs eredmény, csak magyarázat" % part)
+    c.ok(page.locator("#nowBattery .chart, #nowBattery dl").count() == 0 and "teljes nap" in page.locator("#nowBattery .storage-none").inner_text(), "hiányos napra (%s) nincs eredmény, csak magyarázat" % part)
     page.locator("#tlBattery > button").click()
     c.ok(pick("day").input_value() == full[-1] and page.locator("#nowStoragePower svg").count() == 1, "a gomb a legutóbbi teljes napra visz")
     page.evaluate("GFI18n.set('en')")
@@ -207,7 +207,7 @@ def peak(c):
     bad = json.loads(json.dumps(N))
     bad["load"]["actual"] = [None if i % 5 == 0 else v for i, v in enumerate(bad["load"]["actual"])]
     page = c.page(files={"demo-engineer.json": bad}, wait="#nowBattery .storage-none")
-    c.ok(page.locator("#tlBattery > button").is_disabled() and page.locator("#nowBattery svg").count() == 0, "ha nincs teljes nap, a gomb is ezt mondja")
+    c.ok(page.locator("#tlBattery > button").is_disabled() and page.locator("#nowBattery .chart, #nowBattery dl").count() == 0, "ha nincs teljes nap, a gomb is ezt mondja")
 
 
 def screens(c):

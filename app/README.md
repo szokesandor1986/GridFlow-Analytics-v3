@@ -8,15 +8,15 @@ Ez a repó (javasolt név: `GridFlow-Analytics-v2`) a korábbi két oldalcsalád
 
 ## Az oldal szerkezete (E02, többoldalas váz)
 
-Huszonhat oldal van hét témában és az Adatok alatt, mindegyik angolul is (`en/`). A döntések a [34-es dokumentumban](docs/34-europai-koncepcio.md) és a
+Huszonnyolc oldal van hét témában és az Adatok alatt, mindegyik angolul is (`en/`). A döntések a [34-es dokumentumban](docs/34-europai-koncepcio.md) és a
 [navigációs tervben](../docs/EUROPHASE_NAVIGACIOS_AUDIT.md), a haladás a [35-ösben](docs/35-haladas.md).
 
 | Téma | Oldalak |
 |---|---|
 | Rendszerkép | `index.html` (élő Európa-térkép), `magyarorszag.html` (Magyarország most), `orszagok.html` (egy ország), `egynap.html` (24 óra két térképen), `magyar-rendszerallapot.html` (részletes magyar rendszerállapot), `magyar-idojaras.html`, `magyar-aszaly.html` |
-| Erőművek | `eromuvek.html` (európai térkép, rajzok, technológiai katalógus), `magyar-eromuvek.html` (működés közben, térkép, termelés, kapcsolt termelés), `magyar-kiesesek.html` (erőművi kiesések) |
+| Erőművek | `eromuvek.html` (európai térkép, minden erőmű négy rajza), `magyar-eromuvek.html` (működés közben, térkép, termelés, kapcsolt termelés), `magyar-kiesesek.html` (erőművi kiesések) |
 | Piac és hálózat | `piac.html` (európai árak, áramlások), `magyar-piac.html` (magyar árak, olcsó órák, előretekintés), `magyar-halozat.html` (határáramlások, korlátozó elemek, határkeresztező kiesések) |
-| Rendszerstabilitás | `stabilitas.html` (forgási energia), `frekvencia.html`, `kiegyenlites.html` (kiegyenlítő energia), `rampak.html` (nettó terhelés) |
+| Rendszerstabilitás | `stabilitas.html` (forgási energia), `frekvencia.html`, `kiegyenlites.html` (kiegyenlítő energia), `rampak.html` (nettó terhelés), `tarolas.html` (energiatárolás: az akkumulátor bevétele és csúcscsökkentése, a szivattyús tározók élő adatai) |
 | Földgáz | `gaz.html` (európai tárolók, LNG), `magyar-foldgaz.html` (magyar rendszer) |
 | Elemzések | `elemzesek.html` (kérdések Európáról), `magyar-elemzesek.html`, `magyar-evek.html` (több év idősorai) |
 | Tudásbázis | `tudasbazis.html` (erőművi és tárolási technológiák, hálózati berendezések), `egyensuly.html` (egyensúly és frekvencia, öt erőműtípus röviden), `technologia.html?t=…` (egy berendezés belülről) |
