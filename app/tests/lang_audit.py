@@ -97,15 +97,18 @@ def audit_page(browser, args, name):
     page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
     for sec in SECTIONS:
         page.evaluate("id => GFSpa.ensure(id)", sec)
-    page.evaluate("() => Promise.all(document.querySelectorAll('.mod[data-src]') ? [...document.querySelectorAll('.mod[data-src]')].map(m=>m.__mounted) : [])")
+    # A modulok saját jelzését (aria-busy) figyeljük, nem a betöltési ígéretet várjuk ki: a Chromium 151 mérőcsatornája szemétgyűjtéskor
+    # eldobhatja a függő ígéretet („Resulting promise was garbage collected”), miközben a modul rendben betöltődik.
+    def loaded():
+        page.wait_for_function("() => [...document.querySelectorAll('.mod[data-src]')].every(m => !m.__mounted || !m.hasAttribute('aria-busy'))", timeout=30000)
+        return page.locator(".mod[data-src]").count()
     # A betöltött modul is betölthet beágyazott modult és lenyitható részt: addig ismételjük, amíg új már nem jön (lassú gépen egy kör kevés).
-    mods = "() => Promise.all([...document.querySelectorAll('.mod[data-src]')].map(m => m.__mounted)).then(() => document.querySelectorAll('.mod[data-src]').length)"
-    seen, now = -1, page.evaluate(mods)
+    seen, now = -1, loaded()
     while now != seen:
         page.evaluate("() => document.querySelectorAll('details').forEach(d => d.open = true)")
         for sec in SECTIONS:
             page.evaluate("id => GFSpa.ensure(id)", sec)
-        seen, now = now, page.evaluate(mods)
+        seen, now = now, loaded()
     for sec in SECTIONS:
         page.locator("main > section.spa-sec#"+sec).evaluate("e => e.scrollIntoView({block:'start',behavior:'instant'})")
     page.wait_for_timeout(6500)  # includes the existing deferred card-navigation refresh
