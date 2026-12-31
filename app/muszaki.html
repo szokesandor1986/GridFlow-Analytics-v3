@@ -20,6 +20,7 @@
 .tile{border-left:3px solid var(--grid);padding:2px 0 2px 10px}
 .tile .k{color:var(--ink2);font-size:12.5px}
 .tile .n{font-size:24px;font-weight:650;line-height:1.2;white-space:nowrap}
+@media (max-width:460px){.tile .n{white-space:normal}}
 .tile .n small{font-size:13px;color:var(--ink2);font-weight:600}
 .tile .s{color:var(--muted);font-size:12px}
 .legend svg{display:block}
@@ -74,9 +75,9 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <p class="note" id="ctlNote"></p>
   </section>
 
-  <section class="card" id="snap" data-src="ENTSO-E Transparency Platform – fogyasztás (6.1.A), termelés típusonként (16.1.B&C), határkeresztező áramlás (12.1.G)"></section>
+  <section class="card" id="snap" data-src="ENTSO-E Transparency Platform – fogyasztás (6.1.A), termelés típusonként (16.1.B&C), határkeresztező áramlás (12.1.G)" data-src-en="ENTSO-E Transparency Platform – load (6.1.A), generation by type (16.1.B&C), cross-border flows (12.1.G)"></section>
 
-  <section class="card" id="cGen" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C). CO₂-tényezők: IPCC AR5 WG3 Annex III életciklus-mediánok, saját számítás">
+  <section class="card" id="cGen" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C). CO₂-tényezők: IPCC AR5 WG3 Annex III életciklus-mediánok, saját számítás" data-src-en="ENTSO-E Transparency Platform – generation by type (16.1.B&C). CO₂ factors: IPCC AR5 WG3 Annex III life-cycle medians, own calculation">
     <h2>Termelés típusonként <span class="zn"></span></h2>
     <p class="hint">Órás átlag, MW; a vonal a fogyasztás. A halvány terület a még nem közölt időszak.</p>
     <div class="legend" id="genLeg"></div>
@@ -93,7 +94,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <p class="note" id="co2RankNote"></p>
   </section>
 
-  <section class="card" id="cLoad" data-src="ENTSO-E Transparency Platform – tényleges fogyasztás (6.1.A) és day-ahead előrejelzés (6.1.B)">
+  <section class="card" id="cLoad" data-src="ENTSO-E Transparency Platform – tényleges fogyasztás (6.1.A) és day-ahead előrejelzés (6.1.B)" data-src-en="ENTSO-E Transparency Platform – actual load (6.1.A) and day-ahead forecast (6.1.B)">
     <h2>Fogyasztás: tény és day-ahead előrejelzés <span class="zn"></span></h2>
     <p class="hint">A rendszerirányító előző napi előrejelzése és a tényleges terhelés. A különbség a szabályozási igény egyik fő forrása.</p>
     <div class="legend" id="loadLeg"></div>
@@ -103,7 +104,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <div class="tiles" id="loadTiles" style="margin-top:14px"></div>
   </section>
 
-  <section class="card" id="cRes" data-src="ENTSO-E Transparency Platform – fogyasztás (6.1.A), nap- és szélerőművi termelés (16.1.B&C) és day-ahead előrejelzés (14.1.D); maradék terhelés: saját számítás">
+  <section class="card" id="cRes" data-src="ENTSO-E Transparency Platform – fogyasztás (6.1.A), nap- és szélerőművi termelés (16.1.B&C) és day-ahead előrejelzés (14.1.D); maradék terhelés: saját számítás" data-src-en="ENTSO-E Transparency Platform – load (6.1.A), solar and wind generation (16.1.B&C) and day-ahead forecast (14.1.D); residual load: own calculation">
     <h2>Maradék terhelés és esti rámpa <span class="zn"></span></h2>
     <p class="hint">Maradék terhelés = fogyasztás − (nap + szél): ezt fedezik a szabályozható erőművek és az import. A délutáni–esti emelkedés (MW/h) a napelemes rendszerek fő üzemi kihívása.</p>
     <div class="legend" id="resLeg"></div>
@@ -148,7 +149,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
 
   <section class="card" id="fq_cEvents" data-src="Energy-Charts (Fraunhofer ISE), CC BY 4.0, energy-charts.info; saját számítás" data-src-en="Energy-Charts (Fraunhofer ISE), CC BY 4.0, energy-charts.info; calculated indicators"></section>
 
-  <section class="card" id="cFlow" data-src="ENTSO-E Transparency Platform – fizikai áramlás (12.1.G), menetrendezett kereskedelmi csere (12.1.F), napi NTC (11.1.A)">
+  <section class="card" id="cFlow" data-src="ENTSO-E Transparency Platform – fizikai áramlás (12.1.G), menetrendezett kereskedelmi csere (12.1.F), napi NTC (11.1.A)" data-src-en="ENTSO-E Transparency Platform – physical flows (12.1.G), scheduled commercial exchanges (12.1.F), daily NTC (11.1.A)">
     <h2>Határkeresztező áramlás: fizikai és menetrendezett</h2>
     <p class="hint">Pozitív érték: import Magyarországra. A fizikai áramlás mért, a menetrend kereskedelmi; a különbség a hurok- és tranzitáramlás.</p>
     <div class="chips" id="flowChips"></div>
@@ -162,7 +163,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <div id="ntcBox"></div>
   </section>
 
-  <section class="card" id="cBal" data-src="ENTSO-E Transparency Platform – havi pénzügyi mérleg (17.1.I), aggregált szabályozási energia ajánlatok és aktivált mennyiségek (GL EB 12.3.E), aktivált szabályozási energia ára (17.1.F), eltérési ár (17.1.G) és mennyiség (17.1.H)">
+  <section class="card" id="cBal" data-src="ENTSO-E Transparency Platform – havi pénzügyi mérleg (17.1.I), aggregált szabályozási energia ajánlatok és aktivált mennyiségek (GL EB 12.3.E), aktivált szabályozási energia ára (17.1.F), eltérési ár (17.1.G) és mennyiség (17.1.H)" data-src-en="ENTSO-E Transparency Platform – monthly financial balance (17.1.I), aggregated balancing energy bids and activated volumes (GL EB 12.3.E), price of activated balancing energy (17.1.F), imbalance price (17.1.G) and volume (17.1.H)">
     <h2>Rendszeregyensúly <span class="zn"></span></h2>
     <p class="hint">Az eltérési ár és a szabályozási energia megmutatja, mikor volt feszes a rendszer, függetlenül a day-ahead ártól.</p>
     <div id="finBox">
@@ -188,7 +189,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <p class="note" id="balNote"></p>
   </section>
 
-  <section class="card" id="cSnsp" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C) és határkeresztező áramlás (12.1.G); a mutatók saját számítás">
+  <section class="card" id="cSnsp" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C) és határkeresztező áramlás (12.1.G); a mutatók saját számítás" data-src-en="ENTSO-E Transparency Platform – generation by type (16.1.B&C) and cross-border flows (12.1.G); indicators: own calculation">
     <h2>Nem-szinkron részarány és importfüggés <span class="zn"></span></h2>
     <p class="hint">Nem-szinkron részarány (SNSP) = (nap + szél) / (fogyasztás + export), becslés: minél nagyobb, annál kisebb a rendszer tehetetlensége. Az importfüggés a nettó import a fogyasztás %-ában; a forgó tömeg: <a href="forgotomeg.html">Forgó tömeg</a>.</p>
     <div class="legend" id="snspLeg"></div>
@@ -196,13 +197,13 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <p class="note">Az SNSP itt becslés, nem mérés: a háztartási és egyéb, az ENTSO-E-n nem közölt napelemek hiányoznak a termelési adatból, ezért a valós érték eltérhet a megjelenítettől. Nem üzemi korlát, hanem a helyzet jellemzője.</p>
   </section>
 
-  <section class="card" id="cUnits" data-src="ENTSO-E Transparency Platform – termelés erőművi blokkonként (16.1.A)">
+  <section class="card" id="cUnits" data-src="ENTSO-E Transparency Platform – termelés erőművi blokkonként (16.1.A)" data-src-en="ENTSO-E Transparency Platform – generation per unit (16.1.A)">
     <h2>Blokkszintű termelés</h2>
     <p class="hint">A 100 MW feletti egységek óránkénti teljesítménye. A szín a blokk saját, a megfigyelt időszakban mért legnagyobb teljesítményéhez viszonyított terhelés. Szürke cella: 0 MW, azaz a blokk nem termel.</p>
     <div class="chart" id="unitHeat" role="img" aria-label="Blokkszintű termelés hőtérképe"></div>
   </section>
 
-  <section class="card" id="cOut" data-src="ENTSO-E Transparency Platform – termelő egységek (15.1.A&B) és átviteli hálózati elemek (10.1.A&B) elérhetetlensége">
+  <section class="card" id="cOut" data-src="ENTSO-E Transparency Platform – termelő egységek (15.1.A&B) és átviteli hálózati elemek (10.1.A&B) elérhetetlensége" data-src-en="ENTSO-E Transparency Platform – unavailability of generation units (15.1.A&B) and transmission elements (10.1.A&B)">
     <h2>Kiesések és korlátozások</h2>
     <p class="hint">A rendszerirányítók és az erőművek közzétett kiesési bejelentései. A sáv hossza a kiesés időtartama, a szöveg a rendelkezésre álló teljesítményt mutatja.</p>
     <div class="chips" id="outChips"></div>
@@ -213,7 +214,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <div class="chart" id="outTx"></div>
   </section>
 
-  <section class="card" id="cHupx" data-src="HUPX Inside Information Platform (REMIT bennfentes információk), iip.hupx.hu" style="display:none">
+  <section class="card" id="cHupx" data-src="HUPX Inside Information Platform (REMIT bennfentes információk), iip.hupx.hu" data-src-en="HUPX Inside Information Platform (REMIT inside information), iip.hupx.hu" style="display:none">
     <h2>Kiesések a HUPX közlései szerint</h2>
     <p class="hint">A magyar piaci szereplők REMIT szerint közzétett termelői kiesései (HUPX); gyakran előbb és részletesebben jelennek meg, mint az ENTSO-E-n. A nyitott végű kiesések 60 napig látszanak.</p>
     <div class="chart" id="hxGantt"></div>

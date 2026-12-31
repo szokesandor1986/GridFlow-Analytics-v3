@@ -2693,7 +2693,7 @@
   patterns.push(
     [new RegExp("^(\\d{4})\\. (" + Object.keys(MONTHS).join("|") + ")$"), (m, y, mo) => MONTHS[mo] + " " + y],
     [new RegExp("^(" + Object.keys(MONTHS_SHORT).map((k) => k.replace(".", "\\.")).join("|") + ") (\\d{4})$"), (m, mo, y) => MONTHS_SHORT[mo] + " " + y],
-    [new RegExp("^(ma|tegnap|holnap) · (" + Object.keys(DAYS).join("|") + ")$"), (m, r, d) => REL[r] + " · " + DAYS[d]],
+    [new RegExp("^(ma|tegnap|holnap)(?: · (" + Object.keys(DAYS).concat(Object.values(DAYS)).join("|") + "))?$"), (m, r, d) => REL[r] + (d ? " · " + (DAYS[d] || d) : "")],
     [/^DEMO egység (\d+)$/, "DEMO unit $1"],
     [/^Lépés (\d+) \/ (\d+)$/, "Step $1 / $2"],
     [/^(\d+) % a közöltből$/, "$1 % of reported"],

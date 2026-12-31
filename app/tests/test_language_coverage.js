@@ -32,6 +32,7 @@ const pairs = [
   ["Ez a rész most nem érhető el.", "This section is currently unavailable."],
   ["Alapelvek", "Principles"],
   ["fel", "up"],
+  ["tegnap", "yesterday"], ["ma", "today"], ["holnap · Tuesday", "tomorrow · Tuesday"], ["tegnap · vasárnap", "yesterday · Sunday"],
   ["le", "down"],
   ["fizikai", "physical"],
   ["menetrend", "schedule"],

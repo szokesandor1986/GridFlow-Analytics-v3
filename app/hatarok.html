@@ -88,16 +88,16 @@ td.nm small{color:var(--muted);font-weight:500;margin-left:4px}
 
   <details class="card intro" id="intro"></details>
 
-  <section class="card" id="heroCard" data-src="ENTSO-E Transparency Platform (day-ahead árak 12.1.D, fizikai határkeresztező áramlás 12.1.G)" aria-live="polite"></section>
+  <section class="card" id="heroCard" data-src="ENTSO-E Transparency Platform (day-ahead árak 12.1.D, fizikai határkeresztező áramlás 12.1.G)" data-src-en="ENTSO-E Transparency Platform (day-ahead prices 12.1.D, physical cross-border flows 12.1.G)" aria-live="polite"></section>
 
-  <section class="card" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), óránként">
+  <section class="card" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), óránként" data-src-en="ENTSO-E Transparency Platform – physical cross-border flows (12.1.G), hourly">
     <h2>Merre folyik a villamos energia?</h2>
     <p class="hint">A nyilak a legutóbbi olyan órára vonatkoznak, amelyre minden határ adata megvan. Kék nyíl: import Magyarországra, piros: export; a nyíl vastagsága a nettó teljesítménnyel arányos. A szomszéd színe a day-ahead ár különbsége a magyarhoz képest: kék, ha olcsóbb, piros, ha drágább (a villamos energia általában az olcsóbb zóna felől folyik). A nyilak a határátlépés irányát jelzik, nem az egyes távvezetékek nyomvonalát.</p>
     <div class="mapwrap" id="mapWrap" role="img" aria-label="Magyarország és szomszédai a határkeresztező áramlások nyilaival"></div>
     <div class="legend" id="mapLegend" style="margin-top:10px"></div>
   </section>
 
-  <section class="card" id="schCard" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), óránként; a nettó egyenleg saját számítás">
+  <section class="card" id="schCard" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), óránként; a nettó egyenleg saját számítás" data-src-en="ENTSO-E Transparency Platform – physical cross-border flows (12.1.G), hourly; net balance: own calculation">
     <h2>Egyvonalas séma: a határkeresztező kapcsolatok</h2>
     <p class="hint">Villamos egyvonalas rajz az óránkénti fizikai áramlásból: a jelképes átviteli gyűjtősínre minden szomszéd egy kijáratként kapcsolódik. A vezeték mellett futó vonal vastagsága a nettó teljesítménnyel nő, a nyílhegy az energia irányát mutatja. A megszakítók és szakaszolók jelképek, kapcsolási állapotot nem jeleznek, a rajz nem mutatja az egyes vezetékeket, feszültségszinteket és a hálózati topológiát.</p>
     <div class="chips" style="align-items:center"><label for="schSlider" style="font-size:13.5px;color:var(--ink2)">Óra:</label><input type="range" id="schSlider" min="0" max="0" step="1" style="flex:1;min-width:160px;max-width:520px"><b id="schLabel" class="num" style="font-size:13.5px"></b><button class="chip" type="button" id="schPlay" aria-pressed="false">▶ Lejátszás</button></div>
@@ -107,14 +107,14 @@ td.nm small{color:var(--muted);font-weight:500;margin-left:4px}
     <details class="how"><summary>Az ábra értékei szövegesen</summary><div id="schText"></div></details>
   </section>
 
-  <section class="card" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), óránként">
+  <section class="card" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), óránként" data-src-en="ENTSO-E Transparency Platform – physical cross-border flows (12.1.G), hourly">
     <h2>Határonkénti áramlás</h2>
     <p class="hint">A nettó érték pozitív importnál, negatív exportnál. Az árak a jelenlegi day-ahead piaci időegységre vonatkoznak.</p>
     <div class="legend"><span><i style="background:var(--hk-imp)"></i>Import (a szomszédból ide)</span><span><i style="background:var(--hk-exp)"></i>Export (innen a szomszédba)</span></div>
     <div id="bordersWrap"></div>
   </section>
 
-  <section class="card" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), nettó import saját számítás">
+  <section class="card" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), nettó import saját számítás" data-src-en="ENTSO-E Transparency Platform – physical cross-border flows (12.1.G); net imports: own calculation">
     <h2>Nettó import <span id="netTitle">az elmúlt 48 órában</span></h2>
     <p class="hint">Órás átlag, MW. A körvonalas oszlop a fő szám órája, a halvány oszlopokból még hiányzik legalább egy határ adata. Egérrel húzd végig a kívánt szakaszt a nagyításhoz (a két grafikon együtt nagyít), dupla kattintással vissza.</p>
     <div class="chips" id="winNet" role="group" aria-label="Időablak"></div>
@@ -122,7 +122,7 @@ td.nm small{color:var(--muted);font-weight:500;margin-left:4px}
     <div class="chart" id="netChart" role="img" aria-label="Nettó import az elmúlt 48 órában, óránként"></div>
   </section>
 
-  <section class="card" id="cHuPrice" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), zónánként">
+  <section class="card" id="cHuPrice" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), zónánként" data-src-en="ENTSO-E Transparency Platform – day-ahead prices (12.1.D) by bidding zone">
     <h2>Day-ahead zónaárak</h2>
     <p class="hint">€/MWh. A Magyarország vonal mindig látszik, a szomszédos zónák ki- és bekapcsolhatók.</p>
     <div class="chips" id="winPrice" role="group" aria-label="Időablak"></div>

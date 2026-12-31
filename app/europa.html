@@ -21,6 +21,7 @@
 .tile{border-left:3px solid var(--grid);padding:2px 0 2px 10px}
 .tile .k{color:var(--ink2);font-size:12.5px}
 .tile .n{font-size:24px;font-weight:650;line-height:1.2;white-space:nowrap}
+@media (max-width:460px){.tile .n{white-space:normal}}
 .tile .n small{font-size:13px;color:var(--ink2);font-weight:600}
 .tile .s{color:var(--muted);font-size:12px}
 .legend svg{display:block}
@@ -66,8 +67,8 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
     <div class="meta" id="meta"></div>
   </header>
 
-  <section class="card" id="cEu" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D)"></section>
-  <section class="card" id="cMap" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), termelés típusonként (16.1.B&C), fizikai áramlás (12.1.G); CO₂-intenzitás és részarányok: saját számítás" style="display:none">
+  <section class="card" id="cEu" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D)" data-src-en="ENTSO-E Transparency Platform – day-ahead prices (12.1.D)"></section>
+  <section class="card" id="cMap" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), termelés típusonként (16.1.B&C), fizikai áramlás (12.1.G); CO₂-intenzitás és részarányok: saját számítás" data-src-en="ENTSO-E Transparency Platform – day-ahead prices (12.1.D), generation by type (16.1.B&C), physical flows (12.1.G); CO₂ intensity and shares: own calculation" style="display:none">
     <h2>Térkép: az európai zónák egy pillantásra</h2>
     <p class="hint">Egy színes terület egy ajánlati zóna (Észak-Olaszország az ország északi része, közelítő határral). Válassz mutatót. Egérrel vagy érintéssel az adott zóna összes elérhető értéke látszik.</p>
     <div class="chips" id="mapChips" role="group" aria-label="Térkép mutatója"></div>
@@ -78,7 +79,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
     <p class="note" id="mapNote"></p>
     <div id="mapMiss"></div>
   </section>
-  <section class="card" id="cFmap" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), zónapáronként; a zóna nettó pozíciója a térképen szereplő határok összege, saját számítás" style="display:none">
+  <section class="card" id="cFmap" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), zónapáronként; a zóna nettó pozíciója a térképen szereplő határok összege, saját számítás" data-src-en="ENTSO-E Transparency Platform – physical cross-border flows (12.1.G) by zone pair; a zone’s net position is the sum of the borders shown on the map, own calculation" style="display:none">
     <h2>Európai áramlási térkép</h2>
     <p class="hint" id="fmHint"></p>
     <div class="chips" id="fmOpts" role="group" aria-label="Megjelenítés"></div>
@@ -87,16 +88,16 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
     <div class="legend" id="fmLegend" style="margin-top:10px"></div>
     <p class="note" id="fmNote"></p>
   </section>
-  <section class="card" id="cKey" data-src="ENTSO-E Transparency Platform – havi összesítés (history.json), saját számítás"></section>
+  <section class="card" id="cKey" data-src="ENTSO-E Transparency Platform – havi összesítés (history.json), saját számítás" data-src-en="ENTSO-E Transparency Platform – monthly aggregates (history.json), own calculation"></section>
   <section class="card" id="cWin"></section>
-  <section class="card" id="cMix" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C), havi összesítés">
+  <section class="card" id="cMix" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C), havi összesítés" data-src-en="ENTSO-E Transparency Platform – generation by type (16.1.B&C), monthly aggregates">
     <h2>A magyar termelés típusonként, havonta</h2>
     <p class="hint">A hónap termelt villamos energiája GWh-ban (nettó termelés), vagy a hónap termelésének megoszlása százalékban. A hiányos hónapot a rendelkezésre álló órák átlagából becsüljük a teljes hónapra.</p>
     <div class="chips" id="mixChips"></div>
     <div class="legend" id="mixLegend"></div>
     <div class="chart" id="mixChart"></div>
   </section>
-  <section class="card" id="cSolar" data-src="ENTSO-E Transparency Platform – termelés (16.1.B&C) és beépített teljesítmény (14.1.A), havi összesítés">
+  <section class="card" id="cSolar" data-src="ENTSO-E Transparency Platform – termelés (16.1.B&C) és beépített teljesítmény (14.1.A), havi összesítés" data-src-en="ENTSO-E Transparency Platform – generation (16.1.B&C) and installed capacity (14.1.A), monthly aggregates">
     <h2>A napenergia térnyerése</h2>
     <p class="hint">A nap részaránya a magyar termelésben, és a havi legnagyobb napelemes teljesítmény az ENTSO-E-n közölt erőművi adatok szerint. A háztartási és egyéb, az ENTSO-E-n nem közölt napelemek hiányoznak, ezért a valós napenergia ennél több.</p>
     <h3>A nap részaránya a termelésből, %</h3>
@@ -105,7 +106,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
     <div class="legend" id="solLegend"></div>
     <div class="chart" id="solPeak"></div>
   </section>
-  <section class="card" id="cZone" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), havi összesítés">
+  <section class="card" id="cZone" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), havi összesítés" data-src-en="ENTSO-E Transparency Platform – day-ahead prices (12.1.D), monthly aggregates">
     <h2>Az európai árak összevetése</h2>
     <p class="hint">Válaszd ki az összehasonlítandó zónákat (legfeljebb hatot).</p>
     <div class="chips" id="zoneChips"></div>
@@ -115,7 +116,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
     <h3>Negatív árú órák havonta (óránkénti átlagár alapján)</h3>
     <div class="chart" id="zNeg"></div>
   </section>
-  <section class="card" id="cSame" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), havi összesítés; saját számítás">
+  <section class="card" id="cSame" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), havi összesítés; saját számítás" data-src-en="ENTSO-E Transparency Platform – day-ahead prices (12.1.D), monthly aggregates; own calculation">
     <h2>Milyen gyakran azonos a magyar ár a többi zónáéval?</h2>
     <p class="hint">A magyar ár akkor követi szorosan egy másik zóna árát, ha a köztük lévő határkapacitás nem szűk keresztmetszet. Válaszd ki a zónákat (legfeljebb hatot).</p>
     <div class="chips" id="sameChips"></div>
@@ -124,7 +125,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
     <div class="chart" id="zSame"></div>
     <p class="note">Az azonos árú órák aránya a piaci összekapcsolás egyik jele: minél magasabb, annál ritkábban volt a két zóna között olyan szűk keresztmetszet, ami szétválasztotta az árat. A magyar zónára nem számolható saját magával, ezért a HU ebben az ábrában nem szerepel.</p>
   </section>
-  <section class="card" id="cDuck" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), fogyasztás és nap/szél termelés; maradék terhelés: saját számítás">
+  <section class="card" id="cDuck" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), fogyasztás és nap/szél termelés; maradék terhelés: saját számítás" data-src-en="ENTSO-E Transparency Platform – day-ahead prices (12.1.D), load, solar and wind generation; residual load: own calculation">
     <h2>A „kacsagörbe": déli és esti ár, esti rámpa</h2>
     <p class="hint">A napelemek délben lenyomják az árat, este viszont a termelés hirtelen eltűnik, miközben a fogyasztás csúcsra ér. A maradék terhelés (fogyasztás − nap − szél) déli mélypontja és esti emelkedése mutatja, mekkora terhelést kell a szabályozható erőműveknek és az importnak kiegyenlítenie.</p>
     <h3>Magyar day-ahead ár: déli (10–16) és esti (18–22) átlag, €/MWh</h3>
@@ -135,7 +136,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
     <h3>Legnagyobb esti (15–22 óra) rámpa: a havi 99. percentilis, MW/h</h3>
     <div class="chart" id="ramp"></div>
   </section>
-  <section class="card" id="cLoad" data-src="ENTSO-E Transparency Platform – tényleges fogyasztás (6.1.A), havi összesítés">
+  <section class="card" id="cLoad" data-src="ENTSO-E Transparency Platform – tényleges fogyasztás (6.1.A), havi összesítés" data-src-en="ENTSO-E Transparency Platform – actual load (6.1.A), monthly aggregates">
     <h2>Fogyasztás: évi terhelési tartamgörbe</h2>
     <p class="hint">A terhelési tartamgörbe azt mutatja, hogy az év óráinak hány százalékában haladta meg a fogyasztás az adott értéket. A bal szélén az évi csúcs, a jobb szélén az évi minimum áll. A görbe alakja és az évek közti eltolódása a rendszer méretezési igényét jelzi.</p>
     <div class="legend" id="ldcLegend"></div>
@@ -144,7 +145,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
     <div class="legend" id="loadLegend"></div>
     <div class="chart" id="loadPm"></div>
   </section>
-  <section class="card" id="cImp" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), havi összesítés">
+  <section class="card" id="cImp" data-src="ENTSO-E Transparency Platform – fizikai határkeresztező áramlás (12.1.G), havi összesítés" data-src-en="ENTSO-E Transparency Platform – physical cross-border flows (12.1.G), monthly aggregates">
     <h2>Import és export határonként</h2>
     <p class="hint">A hónap nettó importja GWh-ban: a pozitív érték import Magyarországra, a negatív export. Az import részaránya a hónap fogyasztásához viszonyítva mutatja a külső függést.</p>
     <div class="legend" id="impLegend"></div>
@@ -152,7 +153,7 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
     <h3>Nettó import a fogyasztás %-ában (összes határ)</h3>
     <div class="chart" id="impPct"></div>
   </section>
-  <section class="card" id="cYear" data-src="ENTSO-E Transparency Platform – havi összesítés (history.json), saját számítás"></section>
+  <section class="card" id="cYear" data-src="ENTSO-E Transparency Platform – havi összesítés (history.json), saját számítás" data-src-en="ENTSO-E Transparency Platform – monthly aggregates (history.json), own calculation"></section>
   <footer id="foot"></footer>
   <p class="note" style="text-align:center;margin:6px 0 24px" id="ver"><span>Oldalverzió:</span> v3 · <span>helyi fejlesztői változat</span></p>
 </main>

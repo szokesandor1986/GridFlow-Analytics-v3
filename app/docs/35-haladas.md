@@ -89,7 +89,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E55 Navigációs javítás az E53 visszajelzése után: két sor, rövid panelek, három új oldal | kész, a gyűjtőágban | [160](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/160) |
 | E57 Tudásbázis: a technológiai katalógus új helye, az egyensúly saját oldala | kész, a gyűjtőágban | [161](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/161) |
 | E63 Energiatárolás: egy oldal a tárolásról | kész, a gyűjtőágban | [162](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/162) |
-| E61 Ismétlődések rendezése: egy ábra, egy fő hely | ellenőrzés alatt | – |
+| E61 Ismétlődések rendezése: egy ábra, egy fő hely | kész, a gyűjtőágban | [163](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/163) |
 
 ## Visszaállás
 
@@ -1194,3 +1194,5 @@ technológiai oldalán egy.
 - **Semmi nem lett törölve:** minden ábra, táblázat és választó megvan, a megfeleltetés a navigációs terv 8.8. fejezetében.
 - **Teszt:** a megváltozott helyek próbái átkerültek az új oldalakra; új próba nézi, hogy a gáz európai oldalán nincs magyar viszonyítás, a magyar ártérkép rangsora csak a szomszédokat mutatja, és az előrejelzés és a tartalék adathiánya külön-külön
   szólal meg.
+
+Közben javítva: 47 kártya forrássora angolul is megvan (`data-src-en`, a `test_angol_cimek.py` ezután mindet nézi), az órás ábrák „ma/tegnap/holnap” felirata angolul is lefordul, és 460 px alatt a számok mértékegysége új sorba törik ahelyett, hogy a szomszéd számra csúszna.
