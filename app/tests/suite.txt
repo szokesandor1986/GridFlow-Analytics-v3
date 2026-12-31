@@ -163,8 +163,8 @@ browser   tests/test_euan_browser.py       # Hét kérdés Európáról: kárty�
 browser   tests/test_angol_browser.py      # angol címek (/en/): megnyitva és átváltva ugyanaz, címek, hivatkozások, előnézet (E29)
 browser   tests/test_egynap_browser.py      # Európa egy napja (L2): lejátszás, hiányzó órák, ország, nap, téma, telefon (E14)
 browser   tests/test_coverage_browser.py   # lefedettségi táblázat: feliratok, nyitás, szűrő, nyelv (E07)
-browser   tests/test_menu_browser.py   # 320–1920 px között mindig van menü vagy menügomb; panelek, billentyűzet, érintés (E00, E53)
-browser   tests/test_menupontok_browser.py   # a menü, a témasáv és a területváltó minden pontja a helyére visz, két nyelven (E53)
+browser   tests/test_menu_browser.py   # 320–1920 px között mindig van menü vagy menügomb; két állandó sor, nyílgomb, panelek, billentyűzet, érintés, JavaScript nélkül (E00, E55)
+browser   tests/test_menupontok_browser.py   # a menü, a második sor és a lábléc minden pontja a helyére visz, két nyelven; a kilenc kért útvonal kattintásszáma és láthatósága hat összeállításban (E55)
 browser   tests/test_flex_browser.py
 browser   tests/test_reg_browser.py
 browser   tests/test_pages.py      # mind a különálló oldalak; ISMERT tervezési eltérések a fájl KNOWN listájában (10/I.4)

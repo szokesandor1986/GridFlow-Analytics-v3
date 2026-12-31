@@ -111,6 +111,8 @@ A főmenü hét elem, a két behúzott sor almenü. A régi horgonyok (`#europa`
 
 **Tulajdonosi módosítás (2026-12-31, E53-tól):** a főmenü hét téma: Rendszerkép, Erőművek, Piac és hálózat, Rendszerstabilitás, Földgáz, Elemzések, Tudásbázis. A Magyarország nem külön főmenüpont: minden témában megvan a magyar rész, és a „Magyarország minden oldala” lista egy helyen is összefogja őket. Az adatforrások, a módszertan és a lefedettség a menü alsó sorában és a láblécben van. A részletes terv: `docs/EUROPHASE_NAVIGACIOS_AUDIT.md`.
 
+**Tulajdonosi módosítás (2026-12-31, E55):** a menüben a téma neve hivatkozás, külön nyíl nyitja a rövid panelt; a rámutatás nem nyit semmit. Legfeljebb két állandó sor lehet: a témáké és az aktuális feladatoké. Egyetlen területválasztó van. Az Adattár közvetlenül a fejlécből nyílik. Az országlista és az adathiány jelzése az Országok oldalon van. A főoldalon a térkép alatt három saját előnézet áll (Adattár, Frekvencia, Kiesési szimuláció), ezért a hosszkorlátja 4 helyett 4,5 képernyő.
+
 **Mobilon:** cím → térkép teljes szélességben → rétegváltó → fő számok két oszlopban → a többi egymás alatt.
 
 ---

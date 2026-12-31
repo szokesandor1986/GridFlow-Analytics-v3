@@ -8,20 +8,22 @@ Ez a repó (javasolt név: `GridFlow-Analytics-v2`) a korábbi két oldalcsalád
 
 ## Az oldal szerkezete (E02, többoldalas váz)
 
-Huszonhárom oldal van hét témában, mindegyik angolul is (`en/`). A döntések a [34-es dokumentumban](docs/34-europai-koncepcio.md) és a
+Huszonhat oldal van hét témában és az Adatok alatt, mindegyik angolul is (`en/`). A döntések a [34-es dokumentumban](docs/34-europai-koncepcio.md) és a
 [navigációs tervben](../docs/EUROPHASE_NAVIGACIOS_AUDIT.md), a haladás a [35-ösben](docs/35-haladas.md).
 
 | Téma | Oldalak |
 |---|---|
-| Rendszerkép | `index.html` (élő Európa-térkép), `magyarorszag.html` (Magyarország most), `orszagok.html` (egy ország), `egynap.html` (24 óra két térképen), `magyar-idojaras.html`, `magyar-aszaly.html` |
-| Erőművek | `eromuvek.html` (európai térkép, rajzok, technológiai katalógus), `magyar-eromuvek.html` (működés közben, térkép, termelés, kapcsolt termelés) |
-| Piac és hálózat | `piac.html` (európai árak, áramlások), `magyar-piac.html` (magyar árak, olcsó órák, előretekintés), `magyar-halozat.html` (határáramlások, korlátozó elemek, kiesések) |
+| Rendszerkép | `index.html` (élő Európa-térkép), `magyarorszag.html` (Magyarország most), `orszagok.html` (egy ország), `egynap.html` (24 óra két térképen), `magyar-rendszerallapot.html` (részletes magyar rendszerállapot), `magyar-idojaras.html`, `magyar-aszaly.html` |
+| Erőművek | `eromuvek.html` (európai térkép, rajzok, technológiai katalógus), `magyar-eromuvek.html` (működés közben, térkép, termelés, kapcsolt termelés), `magyar-kiesesek.html` (erőművi kiesések) |
+| Piac és hálózat | `piac.html` (európai árak, áramlások), `magyar-piac.html` (magyar árak, olcsó órák, előretekintés), `magyar-halozat.html` (határáramlások, korlátozó elemek, határkeresztező kiesések) |
 | Rendszerstabilitás | `stabilitas.html` (forgási energia), `frekvencia.html`, `kiegyenlites.html` (kiegyenlítő energia), `rampak.html` (nettó terhelés) |
 | Földgáz | `gaz.html` (európai tárolók, LNG), `magyar-foldgaz.html` (magyar rendszer) |
 | Elemzések | `elemzesek.html` (kérdések Európáról), `magyar-elemzesek.html`, `magyar-evek.html` (több év idősorai) |
 | Tudásbázis | `tudasbazis.html` (egyensúly és frekvencia, öt erőműtípus röviden), `technologia.html?t=…` (egy berendezés belülről) |
-| Másodlagos | `adatok.html` (lefedettség, adattár, módszertan, bemutatkozás) |
+| Adatok | `adattar.html` (Adattár: több év adatai, letöltés), `adatok.html` (lefedettség, adatforrások, módszertan, bemutatkozás) |
 
+- **Menü:** a téma neve hivatkozás, a mellette lévő nyíl rövid panelt nyit; a rámutatás semmit. Legfeljebb két állandó sor van: a témáké és az aktuális feladatoké. A részletek:
+  [navigációs terv, 8.5.](../docs/EUROPHASE_NAVIGACIOS_AUDIT.md)
 - **Nincs fül, és tartalom nem kerül zárt lenyíló mögé** (tulajdonosi döntés, 2026-12-31): ami a régi oldalon nyitva látszott, itt is kattintás nélkül látszik. Ha egy oldal
   túl hosszú lenne, a téma saját oldalt kap a menüben. Zárva csak az ábrák adattáblája és a módszertani leírás maradhat. A listát a `tests/nyitva.json` és a `tests/test_nyitva_browser.py` őrzi.
 - **Az oldalakat nem kézzel írjuk.** A sablon és a tartalom az `app/scripts/pages/` mappában van, a menü a `scripts/fomenu.py`-ban, a címek és az átirányítások listája a

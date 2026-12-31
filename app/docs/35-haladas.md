@@ -86,6 +86,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E52 Alapozás: talált hibák javítása, minden fülnek és ábrának saját címe, funkciólista-próba | kész, a gyűjtőágban | [156](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/156) |
 | E53 Új menükeret: hét téma, menüpanel, telefonos menü, témasáv, Európa–Magyarország váltó | kész, a gyűjtőágban | [157](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/157) |
 | E54 Kinyitás: nincs fül, hét új oldal | kész, a gyűjtőágban | [159](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/159) |
+| E55 Navigációs javítás az E53 visszajelzése után: két sor, rövid panelek, három új oldal | kész, a gyűjtőágban | @@E55@@ |
 
 ## Visszaállás
 
@@ -1121,3 +1122,21 @@ hosszkorlát így volt tartható. A tulajdonos döntése („Kinyitás és v2 ol
   betekintettünk; semmi nem változott benne, hivatkozás és függés nem keletkezett, és a továbbiakban ismét úgy kezeljük, mintha nem létezne.
 - **Teszt:** `test_nyitva_browser.py` (a régi oldal nyitva látszó címei kattintás nélkül látszanak, fül nincs, új zárt lenyíló nincs), `test_funkciok_browser.py` (minden ábra és minden régi cím a
   helyére visz, és a célt semmi nem takarja); a fülekre épülő tesztek átírva, ellenőrzés nem maradt el.
+- **Telefonos feliratok:** a kinyitott ábrák közül többnek túl apró volt a felirata (3,6–10 képpont). Most legalább 11 képpontosak: a működési ábrák oldalra húzhatók és a lépés kiemelt részéhez ugranak, a kiesések idővonala
+  és a nettó pozíciók ábrája a kijelző szélességére készül, a térképek végpontnevei nem takarják egymást.
+
+### E55 – Navigációs javítás az E53 visszajelzése után (2026-12-31)
+
+**Ok:** a tulajdonos kipróbálta az E53 menüjét, és új leírást adott: a cél a rövid és kiszámítható út a tartalomhoz. A hét téma marad.
+
+- **Két állandó sor.** Fent a témák és az Adattár, alatta az aktuális téma területválasztója és feladatai. A morzsaút, a témasáv és a tapadó ugrósor helyett ez az egy rend van minden oldalon.
+- **A téma neve hivatkozás,** a mellette lévő nyíl gomb rövid panelt nyit 4–6 céllal. A rámutatás nem nyit semmit, a térkép szabad marad. A panelek ismétlődő alsó sora megszűnt, a közös hivatkozások a láblécben és az
+  Adatok oldalon vannak.
+- **Három új oldal** meglévő tartalomból: Adattár, Magyar részletes rendszerállapot, Erőművi kiesések. A régi címek (`#adattar`, `#pNetAll`, `#outHost`) az új helyre visznek.
+- **Országok:** az országlista és az adathiány jelzése a menüből az Országok oldalra került. A nyelvváltás nem vált országot.
+- **Főoldal:** a térkép alatt három előnézet saját ábrából: Adattár, Frekvencia, Kiesési szimuláció.
+- **Mérés:** mind a kilenc megadott útvonal a határon belül van egérrel, billentyűzettel és érintéssel, magyarul és angolul; a látogatónak sehol nem kell görgetnie. Az előtte–utána táblázat a navigációs terv 8.5. fejezetében van.
+  A 3D nézet egy kattintással hosszabb lett, a közvetlen címe megmaradt.
+- **Talált és javított hibák:** az önálló elemzőoldalak láblécének hibája, az Elemzések oldal tetején rossz menüpont volt kijelölve, a technológiai oldal első betöltéskor nem jelölte a helyét, több angol szöveg hiányzott.
+- **Nem készült el itt:** a technológiai katalógus áthelyezése (E57), a kereső (E58), a tárolás saját oldala. Egyik régi kódrész sem lett törölve.
+- **Teszt:** `test_menu_browser.py` és `test_menupontok_browser.py` újraírva a megadott szélességekkel (360–1920 képpont); minden más, a menüre épülő teszt az új rendhez igazítva, ellenőrzés nem maradt el.
