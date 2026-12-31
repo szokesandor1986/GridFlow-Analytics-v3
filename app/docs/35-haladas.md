@@ -88,7 +88,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E54 Kinyitás: nincs fül, hét új oldal | kész, a gyűjtőágban | [159](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/159) |
 | E55 Navigációs javítás az E53 visszajelzése után: két sor, rövid panelek, három új oldal | kész, a gyűjtőágban | [160](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/160) |
 | E57 Tudásbázis: a technológiai katalógus új helye, az egyensúly saját oldala | kész, a gyűjtőágban | [161](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/161) |
-| E63 Energiatárolás: egy oldal a tárolásról | kész, a gyűjtőágban | @@E63@@ |
+| E63 Energiatárolás: egy oldal a tárolásról | kész, a gyűjtőágban | [162](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/162) |
 
 ## Visszaállás
 
