@@ -135,7 +135,7 @@ main.spa .eh-duo>.spa-sec{min-width:0;margin:0;padding:0;border:0;display:flex;f
   body[data-page="index.html"] main.spa>*,.eu-now>:not(.eu-fig){width:min(1240px,100% - 40px);margin-left:auto;margin-right:auto}
   body[data-page="index.html"] main.spa>.eu-now{width:auto}
   .eu-fig{--side:max(20px,calc((100% - 1240px)/2))}
-  .eu-map{aspect-ratio:auto;height:clamp(540px,100vh - 134px,1100px)}
+  .eu-map{aspect-ratio:auto;height:clamp(540px,100vh - 178px,1100px)}
   .eu-now .sec-head{position:absolute;z-index:2;left:var(--side);right:var(--side);top:0;padding:22px 0 0;pointer-events:none}.eu-now .sec-head>*{pointer-events:auto}.eu-now h1{display:table}.eu-now .eu-when{display:table}
   .eu-find{width:clamp(190px,19vw,250px)}
   .eu-now .gf-cam{top:18px}

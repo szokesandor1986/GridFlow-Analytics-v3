@@ -174,7 +174,7 @@ header.site nav.mainnav .cm-list .none>:is(a,div){color:var(--ink2)}
 /* keskeny telefonon a fejléc egy sor: márka, nyelv, menü */
 @media (max-width:600px){header.site .gfbar{flex-wrap:nowrap}header.site .gfbar>.gftools>:not(#gfLangBtn){display:none}}
 @media (max-width:360px){header.site .brand .bs{display:none}}
-.ft-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:14px}
+.ft-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:14px}.ft-nav a{text-decoration:none}.ft-nav a:hover{text-decoration:underline}
 nav.tabs a:hover{border-color:var(--ink2)}
 footer.site{margin-top:32px;background:var(--navy-deep);color:var(--hdr-ink2);font-size:13px;line-height:1.5}
 footer.site .gfin{max-width:1100px;margin:0 auto;padding:18px 16px 26px}
