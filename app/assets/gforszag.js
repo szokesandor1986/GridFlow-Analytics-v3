@@ -201,7 +201,7 @@
       const v = st.v, li = (ok, a, b) => '<li class="' + ok + '"><span>' + a + "</span><b>" + b + "</b></li>";
       const rows = v.cover.map((c) => { const b = v.borders, name = c.id === "flow" && !b.all ? null : two(COVER[c.id]); if (!name) return li("no", t("Áramlás a határokon", "Cross-border flows"), EU.PARENT[v.z] ? t("csak az egész országra", "whole country only") : t("nincs figyelt határ", "no border monitored"));
         return li(c.n === c.of ? "yes" : c.n ? "part" : "no", name, c.n === c.of ? t("teljes", "complete") : c.n ? t(c.of + " órából " + c.n, c.n + " of " + c.of + " hours") : c.last >= 0 ? t("utoljára: ", "last: ") + brief(c.last) : t("nem érkezett", "not received")); });
-      const s = store(); if (s) rows.push(li(s.ok, s.link ? '<a href="' + root.GF.carry("technologia.html?t=phs&tarozo=" + st.z + "#tarozo", root.location.search) + '">' + t("Szivattyús tározók külön", "Pumped storage separately") + "</a>" : t("Szivattyús tározók külön", "Pumped storage separately"), s.text));
+      const s = store(); if (s) rows.push(li(s.ok, s.link ? '<a href="' + root.GF.carry("tarolas.html?tarozo=" + st.z + "#tarozo", root.location.search) + '">' + t("Szivattyús tározók külön", "Pumped storage separately") + "</a>" : t("Szivattyús tározók külön", "Pumped storage separately"), s.text));
       const why = EU.doubtNote(st.m, [v.z], Math.max(0, v.at - 23), st.m.ts.length, en()); if (why) rows.push('<li class="why">' + esc(why) + "</li>");
       $("cxCover").innerHTML = rows.join("");
     }

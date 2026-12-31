@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kérdések Európáról (E26, E27) az Elemzések oldalon, böngészőben: mind a hét válasz, ábra, magyarázat és táblázat megjelenik, a gomb a teljes listát nyitja,
+"""Kérdések Európáról (E26, E27) az Elemzések oldalon, böngészőben (a szivattyús tározóké az Energiatárolás oldalon, E63): mind a hét válasz, ábra, magyarázat és táblázat megjelenik, a gomb a teljes listát nyitja,
 az óra értéke rámutatásra és koppintásra is olvasható, a nyelvváltás a nyitott részeket megtartja, hiányzó adatnál nincs kitalált válasz.
 Futtatás: python tests/test_euan_browser.py   (mintaadattal, külső hálózat nélkül)"""
 import json, os, re, sys
@@ -10,7 +10,7 @@ from test_eromuvek_browser import FAIL, Tab, ok                              # n
 import test_eromuvek_browser as base_test                                    # noqa: E402
 from playwright.sync_api import sync_playwright                              # noqa: E402
 
-KEYS = ("pumped", "wave", "trade", "ramps", "prices", "carbon", "mass")
+KEYS = ("wave", "trade", "ramps", "prices", "carbon", "mass")
 
 
 def ready(p):
@@ -27,16 +27,36 @@ def show(p, k):
     return a
 
 
+def pumped(browser, base):
+    """Az Energiatárolás oldalon a kérdés maga a szakasz: a válasz, az ábra és a magyarázat kattintás nélkül látszik."""
+    print("[szivattyús tározók az Energiatárolás oldalon]")
+    for width, theme in ((1440, "light"), (390, "dark"), (320, "light")):
+        tag = "%d %s tározók" % (width, theme); t = Tab(browser, base, "/tarolas.html?demo#kerdes-tarozo", width=width, theme=theme); p = t.page; asked = []; p.on("request", lambda r: asked.append(r.url)); p.wait_for_selector('#tlPumped[data-ready="1"] .ea-rows')
+        a = p.locator("#tlPumped .ea"); ok(a.count() == 1 and a.locator(".ea-q, .ea-m, h3").count() == 0 and len(a.locator(".ea-a").inner_text()) > 30 and a.locator(".ea-rows").is_visible() and a.locator(".ea-t p").count() >= 2, tag + ": a válasz, az ábra és a magyarázat nyitva áll, kártya nélkül")
+        rows = a.locator(".ea-rows li:not(.hd)"); n = rows.count(); ok(n >= 4 and all(x.strip() for x in a.locator(".ea-rows li:not(.hd) .vl b").all_inner_texts()), "%s: %d sor, mindnek van értéke" % (tag, n))
+        out = a.evaluate("e => [...e.querySelectorAll('.ea-rows li:not(.hd) .pl')].filter(p => { const b = p.getBoundingClientRect(); return [...p.children].some(c => { const q = c.getBoundingClientRect(); return q.left < b.left - 8 || q.right > b.right + 8; }); }).length"); ok(out == 0, tag + ": egyik jel sem lóg ki az ábrából")
+        more = a.locator(".ea-more")
+        if more.count():
+            total = int(re.search(r"\d+", more.inner_text()).group()); more.click(); ok(rows.count() == total > n and p.evaluate("document.activeElement.dataset.more") == "pumped", "%s: a gomb mind a %d sort megmutatja, a fókusz marad" % (tag, total)); more.click(); ok(rows.count() == n, tag + ": vissza a rövid listára")
+        a.locator('details[data-d="h-pumped"] summary').click(); how = a.locator(".ea-how dl").inner_text(); ok(all(w in how for w in ("Időszak", "Lefedettség", "Számítás", "ENTSO-E")), tag + ": időszak, lefedettség, számítás, forrás")
+        cell = a.locator('li[data-z="AT"] rect[data-h="19"]'); cell.scroll_into_view_if_needed(); cell.hover() if width > 700 else cell.tap(); tip = a.locator(".eu-tip.on"); text = tip.inner_text()
+        want = p.evaluate("fetch('demo-storage.json').then(r => r.json()).then(S => GF.getJson('demo-countries.json').then(C => GF.getJson('demo-europe.json').then(E => { const m = GFEuropa.addStorage(GFEuropa.model(C, E, null), S); return Math.round(GFEuAn.pumped(m).rows.find(r => r.z === 'AT').net[19]); })))")
+        ok("Ausztria" in text and "19–20" in text and "termelés" in text and int(re.sub(r"\D", "", tip.locator(".v").inner_text().split("MW")[0])) == abs(want), "%s: az óra értéke a számolt érték, %s MW: %s" % (tag, want, text.replace("\n", " ")))
+        p.mouse.move(2, 2); a.locator('details[data-d="t-pumped"] summary').click(); a.locator(".ea-tab table").wait_for()
+        ok(not any("demo-history" in u or "demo-hist/" in u or "demo-data" in u for u in asked), tag + ": a többi kérdés adata itt nem töltődik le")
+        p.evaluate("GFI18n.set('en')"); p.wait_for_function("/pumped most|generated most|between/.test(document.querySelector('#tlPumped .ea-a').textContent)"); ok(not re.search(r"[őűŐŰ]", p.locator("#tlPumped").text_content()) and a.locator('details[data-d="t-pumped"][open] table').count() == 1, tag + ": angolul is teljes, a nyitott táblázat nyitva marad"); t.close(tag)
+
+
 def main():
     with serve() as base, sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(); pumped(browser, base)
         for width, theme in ((1440, "dark"), (390, "light"), (320, "dark")):
             tag = "%d %s" % (width, theme); print("[%s]" % tag)
             t = Tab(browser, base, "/elemzesek.html?demo", width=width, theme=theme); p = t.page; asked = []; p.on("request", lambda r: asked.append(r.url)); ready(p)
-            ok(not any("demo-hist/" in u for u in asked) and p.locator('.ea[data-k="mass"]').get_attribute("data-s") == "0", tag + ": a sok kis fájlból álló kérdés nem töltődik előre")
-            shut = p.eval_on_selector_all(".ea-q", "a => a.map(d => d.open)"); ok(not any(shut) and len(shut) >= 4, "%s: a kérdések kártyái zárva indulnak, így mind a hét egyszerre látszik: %s" % (tag, shut))
+            ok(not any("demo-hist/" in u or "storage.json" in u for u in asked) and p.locator('.ea[data-k="mass"]').get_attribute("data-s") == "0", tag + ": a sok kis fájlból álló kérdés nem töltődik előre, a tárolási adat ide nem kell")
+            shut = p.eval_on_selector_all(".ea-q", "a => a.map(d => d.open)"); ok(not any(shut) and len(shut) >= 4, "%s: a kérdések kártyái zárva indulnak, így mind a hat egyszerre látszik: %s" % (tag, shut))
             cards = p.evaluate("""() => [...document.querySelectorAll('.ea')].map(e => { const c = e.querySelector('.ea-m canvas'), x = c.getContext('2d'), d = c.width ? x.getImageData(0, 0, c.width, c.height).data : [], q = new Set(); for (let i = 0; i < d.length; i += 4 * 37) if (d[i + 3] > 40) q.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); const b = e.getBoundingClientRect(); return [e.dataset.k, q.size, e.querySelector('.ea-m small').textContent.trim().length, Math.round(b.left), Math.round(b.top)]; })""")
-            ok(len(cards) == 7 and all(n >= 3 and cap > 10 for k, n, cap, *_ in cards if k != "mass"), "%s: minden kártyán van kis kép és jelmagyarázat %s" % (tag, [c[:3] for c in cards])); ok(len({c[3] for c in cards}) == (2 if width > 700 else 1), tag + ": a kártyák asztalin két, telefonon egy oszlopban")
+            ok(len(cards) == 6 and all(n >= 3 and cap > 10 for k, n, cap, *_ in cards if k != "mass"), "%s: minden kártyán van kis kép és jelmagyarázat %s" % (tag, [c[:3] for c in cards])); ok(len({c[3] for c in cards}) == (2 if width > 700 else 1), tag + ": a kártyák asztalin két, telefonon egy oszlopban")
             closed = p.locator('.ea[data-k="ramps"]'); ok(closed.locator(".ea-a").is_visible() and not closed.locator(".ea-c").is_visible() and closed.bounding_box()["height"] < 260, tag + ": zárva is látszik a kérdés és a válasz")
             for k in KEYS:
                 a = show(p, k)
@@ -60,10 +80,7 @@ def main():
 
         print("[óra értéke, táblázat, nyelv]")
         t = Tab(browser, base, "/elemzesek.html?demo"); p = t.page; ready(p)
-        [show(p, k) for k in KEYS[:-1]]; cell = p.locator('.ea[data-k="pumped"] li[data-z="AT"] rect[data-h="19"]'); cell.scroll_into_view_if_needed(); cell.hover(); tip = p.locator('.ea[data-k="pumped"] .eu-tip')
-        ok("on" in tip.get_attribute("class") and "Ausztria" in tip.inner_text() and "19–20" in tip.inner_text() and "termelés" in tip.inner_text(), "rámutatásra az óra értéke: " + tip.inner_text().replace("\n", " "))
-        want = p.evaluate("fetch('demo-storage.json').then(r => r.json()).then(S => GF.getJson('demo-countries.json').then(C => GF.getJson('demo-europe.json').then(E => { const m = GFEuropa.addStorage(GFEuropa.model(C, E, null), S); return Math.round(GFEuAn.pumped(m).rows.find(r => r.z === 'AT').net[19]); })))")
-        ok(int(re.sub(r"\D", "", tip.locator(".v").inner_text().split("MW")[0])) == abs(want), "a buborék a számolt érték: %s MW" % want)
+        [show(p, k) for k in KEYS[:-1]]
         s = p.locator('.ea[data-k="wave"] li[data-z="HU"] rect[data-h]').nth(6); s.scroll_into_view_if_needed(); s.hover(); w = p.locator('.ea[data-k="wave"] .eu-tip'); hour = int(re.search(r"(\d\d)–\d\d", w.inner_text()).group(1))
         ax = p.evaluate("""() => { const a = document.querySelector('.ea[data-k="wave"]'), r = a.querySelectorAll('li[data-z="HU"] rect[data-h]')[6].getBoundingClientRect(), t = [...a.querySelectorAll('.hd .pl:nth-child(2) .ea-ax span')].slice(1, -1).map(e => { const b = e.getBoundingClientRect(); return [+e.textContent, b.left + b.width / 2]; }), k = (t[1][1] - t[0][1]) / (t[1][0] - t[0][0]); return t[0][0] + (r.left - t[0][1]) / k; }""")
         ok(abs(ax - hour) < 0.15, "a naphullám buboréka és a tengely ugyanazt az órát mondja: %s, %.2f" % (hour, ax))
@@ -91,8 +108,8 @@ def main():
         ok(-20 <= p.locator("#kerdes-forgotomeg").evaluate("e => e.getBoundingClientRect().top") <= 400, "a később töltődő kérdésre mutató cím is a kérdéshez visz"); t.close("késő horgony")
 
         print("[koppintás telefonon]")
-        t = Tab(browser, base, "/elemzesek.html?demo", width=390); p = t.page; ready(p); show(p, "pumped"); c = p.locator('.ea[data-k="pumped"] rect[data-h="13"]').first; c.scroll_into_view_if_needed(); c.tap()
-        ok("13–14" in p.locator('.ea[data-k="pumped"] .eu-tip.on').inner_text(), "koppintásra is megjelenik az óra értéke"); t.close("koppintás")
+        t = Tab(browser, base, "/elemzesek.html?demo", width=390); p = t.page; ready(p); show(p, "wave"); c = p.locator('.ea[data-k="wave"] li[data-z="HU"] rect[data-h]').nth(6); c.scroll_into_view_if_needed(); c.tap()
+        ok(re.search(r"\d\d–\d\d", p.locator('.ea[data-k="wave"] .eu-tip.on').inner_text()), "koppintásra is megjelenik az óra értéke"); t.close("koppintás")
 
         print("[betöltés közben]")
         for w, h in ((390, 844), (1440, 900)):         # az indító szkript nélkül: ez látszik az első pillanatban
@@ -103,11 +120,12 @@ def main():
         print("[hiányzó adat]")
         t = Tab(browser, base, "/stilus.html"); p = t.page
         p.route("**/demo-*.json", lambda r: r.fulfill(status=404, body="") if re.search(r"demo-(storage|data)\.json", r.request.url) else r.fallback())
-        p.goto(base + "/elemzesek.html?demo"); ready(p); a = p.locator('.ea[data-k="pumped"]')
-        ok("nincs elég adat" in a.inner_text() and a.locator(".ea-rows, details, summary").count() == 0, "tárolási fájl nélkül nincs válasz és nincs ábra"); ok(p.locator('.ea[data-k="ramps"] .ea-rows').count() == 1, "a többi kérdés ettől még működik"); t.ctx.close()
+        p.goto(base + "/tarolas.html?demo"); p.wait_for_selector('#tlPumped[data-ready="1"]'); a = p.locator("#tlPumped .ea")
+        ok("nincs elég adat" in a.inner_text() and a.locator(".ea-rows, details, summary").count() == 0, "tárolási fájl nélkül nincs válasz és nincs ábra")
+        p.goto(base + "/elemzesek.html?demo"); ready(p); ok(p.locator('.ea[data-k="ramps"] .ea-rows').count() == 1, "a többi kérdés ettől még működik"); t.ctx.close()
         t = Tab(browser, base, "/stilus.html"); p = t.page
         p.route("**/demo-*.json", lambda r: r.fulfill(status=404, body="") if re.search(r"demo-(countries|europe|engineer|storage|data|history)\.json", r.request.url) else r.fallback())
-        p.goto(base + "/elemzesek.html?demo"); p.wait_for_function("document.querySelectorAll('#eaHost .ea-w').length === 7 && /nincs elég adat/.test(document.getElementById('eaHost').textContent)", timeout=15000); ok(True, "adat nélkül mind a hét kérdés jelzi a hiányt"); t.ctx.close()
+        p.goto(base + "/elemzesek.html?demo"); p.wait_for_function("document.querySelectorAll('#eaHost .ea-w').length === 6 && /nincs elég adat/.test(document.getElementById('eaHost').textContent)", timeout=15000); ok(True, "adat nélkül mind a hat kérdés jelzi a hiányt"); t.ctx.close()
         browser.close()
 
 

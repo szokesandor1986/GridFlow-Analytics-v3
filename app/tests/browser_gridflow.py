@@ -387,6 +387,15 @@ def check(browser, url, width, theme):
     for label in ("Load", "− Solar", "− Wind", "Net"):
         expect(ramp.locator(".ramp-bars svg text").get_by_text(label, exact=True)).to_be_visible()
     snapshot("#nowRampComponents", "ramp")
+    loc("#nowDaySelect").select_option(selected_day)
+    settle()
+    if width == 1440:
+        for chart in ("nowDayPower", "nowDayPrice", "nowRelations"):
+            check_svg(chart)
+    # --- Energiatárolás: a csúcscsökkentés szemléltető számítása (E63)
+    visit("tarolas")
+    loc("#nowBattery [data-storage=power]").wait_for()
+    loc("#nowBattery [data-storage=day]").select_option("2026-11-22")
     assert loc("#nowBattery [data-storage=power]").input_value() == "500"
     assert loc("#nowStoragePower svg").count() > 0
     assert "State of charge" in loc("#nowStorageSOC").get_attribute("aria-label")
@@ -396,11 +405,7 @@ def check(browser, url, width, theme):
     settle()
     snapshot("#nowBattery", "battery")
     loc("#nowBattery [data-storage=power]").select_option("500")
-    loc("#nowDaySelect").select_option(selected_day)
     settle()
-    if width == 1440:
-        for chart in ("nowDayPower", "nowDayPrice", "nowRelations"):
-            check_svg(chart)
     # --- Időjárás: a térképes előrejelzés és a részletes elemzés külön oldalon (E54)
     visit("magyar-idojaras")
     loc("#wxRange").wait_for()

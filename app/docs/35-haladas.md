@@ -88,6 +88,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E54 Kinyitás: nincs fül, hét új oldal | kész, a gyűjtőágban | [159](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/159) |
 | E55 Navigációs javítás az E53 visszajelzése után: két sor, rövid panelek, három új oldal | kész, a gyűjtőágban | [160](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/160) |
 | E57 Tudásbázis: a technológiai katalógus új helye, az egyensúly saját oldala | kész, a gyűjtőágban | [161](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/161) |
+| E63 Energiatárolás: egy oldal a tárolásról | kész, a gyűjtőágban | [162](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/162) |
 
 ## Visszaállás
 
@@ -1157,3 +1158,21 @@ közben csak egyetlen magyarázatot mutatott.
 - **Gyorsabb nyitás:** a kártyák szövegét az építő írja az oldalba, ezért betöltés közben semmi nem ugrik el; a rajzok görgetéskor töltődnek. Ha az erőműlista nem érhető el, a kártya ezt írja, nem nullát.
 - **Maradt a helyén:** a kapcsolt termelés kalkulátora egyelőre a Magyar erőművek oldalán van, a Tudásbázisból menüpont és kártya visz oda. Semmi nem lett törölve.
 - **Teszt:** a katalógus próbája az új helyre írva (minden kártya nyitva, minden rajz betöltődik, telefonon semmi nem lóg ki, adat nélkül is használható), a régi címek a menütesztben, a 3D cím telefonon külön próbával.
+
+### E63 – Energiatárolás: egy oldal a tárolásról (2026-12-31)
+
+**Ok:** a menüterv következő lépése, a tulajdonos külön jóváhagyásával („Tárolás mehet”). A tárolásról szóló részek négy helyen voltak: az Elemzésekben kettő, a részletes magyar rendszerállapotban egy, a szivattyús tározó
+technológiai oldalán egy.
+
+- **Új oldal: `tarolas.html`**, a Rendszerstabilitás menüből. Sorban, mind nyitva: mennyit keresne egy akkumulátor; mennyit vágna le a magyar csúcsból; mikor töltenek és mikor termelnek a szivattyús tározók; a lélegző
+  tározó az árral együtt; végül négy kártya a tárolók belső felépítéséhez (Tudásbázis) és a földgáztárolókhoz.
+- **A csúcscsökkentésnek saját napválasztója van,** és a legutóbbi teljes nappal nyílik. Eddig a fölötte álló napi ábra választójától függött, ezért hiányos napon üresen állt.
+- **A szivattyús tározók kérdése nyitva áll.** Az Elemzésekben a kártyán csak kis kép és rövid válasz látszott, az ábra gombnyomásra jött elő.
+- **Minden rész kiírja, mire vonatkozik:** ajánlattételi zóna, Magyarország vagy ország, és hogy számított vagy mért.
+- **Régi címek:** `elemzesek.html#akku`, `#kerdes-tarozo`, `magyar-rendszerallapot.html#nowBattery`, `magyarorszag.html#nowBattery`, `technologia.html?t=phs#tarozo` és az országgal elmentett `?t=phs&tarozo=AT` az új helyre visz.
+- **Maradt a helyén:** a szivattyús tározó technológiai oldalán az országonkénti pillanatnyi érték. Az ott, az Elemzésekben, a Stabilitás, a Nettó terhelés és a Tudásbázis oldalon hivatkozás mutat az új oldalra.
+- **Kevesebb letöltés:** az Elemzések oldalnak nem kell a tárolási adatfájl, az új oldal pedig nem tölti le a többi kérdés adatait.
+- **Teszt:** a csúcscsökkentés számai a nyers adatból újraszámolva (három méretre), hiányos nap és teljes nap nélküli adat külön esetként; a tározók, az akkumulátor és a lélegző tározó próbái az új oldalon futnak; hat régi cím a
+  menütesztben.
+- **A GitHubon futó böngészős tesztsor három részben fut** kettő helyett: a második rész az oldalak számával elérte a 40 perces időkorlátot. Teszt nem maradt ki, ezt a `test_suite_manifest.py` ellenőrzi.
+- **Kereső (E58):** a tulajdonos egyelőre nem kért keresőt, ezért ez a csomag nem készül.

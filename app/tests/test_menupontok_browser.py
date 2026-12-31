@@ -26,6 +26,7 @@ ROUTES = [("Magyarország most", 1, 1, "sor", "magyarorszag.html", "#nowHost .da
           ("Kiesési szimuláció", 2, 3, "stabilitas", "stabilitas.html#cTour", "#cTour svg.tr-svg", 100),
           ("Magyar hálózati térkép", 2, 3, "piac", "magyar-halozat.html", "#netMap svg", 150),
           ("Mikor olcsó?", 2, 3, "piac", "magyar-piac.html#nowPriceClock", "#nowPriceClock", 200),
+          ("Energiatárolás", 2, 3, "stabilitas", "tarolas.html", "#akChart svg", 100),
           ("Működési rajzok, 3D", 3, 4, "eromuvek", "eromuvek.html?nezet=semarajz#villamos", "#emDraw svg", 120)]
 # régi cím -> (mai oldal, a látandó elem, a kijelölt téma, a kijelölt pont címe)
 OLD = {"index.html#outHost": ("magyar-kiesesek.html", "outHost", "eromuvek", "magyar-kiesesek.html"),
@@ -52,7 +53,12 @@ OLD = {"index.html#outHost": ("magyar-kiesesek.html", "outHost", "eromuvek", "ma
        "eromuvek.html#adatlap-oil": ("tudasbazis.html", "adatlap-oil", "tudasbazis", "tudasbazis.html"),
        "tudasbazis.html#technologiak": ("tudasbazis.html", "katalogus", "tudasbazis", "tudasbazis.html"),
        "tudasbazis.html#x_balance": ("egyensuly.html", "x_balance", "tudasbazis", "egyensuly.html"),
-       "tudasbazis.html#magyarazo": ("egyensuly.html", "magyarazo", "tudasbazis", "egyensuly.html")}
+       "tudasbazis.html#magyarazo": ("egyensuly.html", "magyarazo", "tudasbazis", "egyensuly.html"),
+       "elemzesek.html#akku": ("tarolas.html", "akku", "stabilitas", "tarolas.html"),
+       "elemzesek.html#kerdes-tarozo": ("tarolas.html", "kerdes-tarozo", "stabilitas", "tarolas.html"),
+       "technologia.html?t=phs#tarozo": ("tarolas.html", "tarozo", "stabilitas", "tarolas.html"),
+       "magyarorszag.html#nowBattery": ("tarolas.html", "nowBattery", "stabilitas", "tarolas.html"),
+       "magyar-rendszerallapot.html#nowBattery": ("tarolas.html", "nowBattery", "stabilitas", "tarolas.html")}
 # mi van kijelölve: [téma, menüpont a panelben, feladat a második sorban, a második sor témája]; ugyanaz a cím két pontban is szerepelhet
 MARKS = """() => { const clean = a => { const u = new URL(a.href); u.searchParams.delete('demo'); u.searchParams.delete('lang'); return u.pathname.split('/').pop() + u.search + u.hash; };
   const on = q => [...document.querySelectorAll(q)].map(clean);
@@ -135,7 +141,7 @@ def visit(args):
                     page.wait_for_function("scrollY < 5 && document.querySelector('main h1') && document.querySelector('main h1').getClientRects().length", timeout=15000)
                 if query:
                     page.wait_for_function("document.querySelector('#villamos [aria-pressed=\"true\"]') !== null && location.search.includes('%s')" % query, timeout=15000)
-                bad = marked(page, "R2") if code == "HU-00" else marked(page, code)
+                bad = marked(page, code if code in fomenu.HOME else fomenu.PAGES[path])       # ami csak kártyán vagy a láblécben áll, ott az oldal saját pontja van kijelölve
                 same = page.evaluate("document.documentElement.lang") == lang
                 out.append((not bad and same, label, bad or "más nyelvű oldal"))
             except (Late, Error) as e:

@@ -5,7 +5,7 @@
 #   bash scripts/run_tests.sh              offline csoport (python -I és node; hálózat és böngésző nélkül)
 #   bash scripts/run_tests.sh --node       az offline csoport csak node fájljai (nem kell hozzá Python-csomag)
 #   bash scripts/run_tests.sh --browser    önálló Playwright-tesztek (saját szervert indítanak)
-#   bash scripts/run_tests.sh --browser pages | rest   ugyanez két részben (a CI párhuzamosan futtatja): a leghosszabb teszt, illetve az összes többi
+#   bash scripts/run_tests.sh --browser pages | long | rest   ugyanez három részben (a CI párhuzamosan futtatja): a leghosszabb teszt, a három következő, és az összes többi
 #   bash scripts/run_tests.sh --all        offline + browser
 #
 # Nem áll meg az első hibánál: minden tesztet lefuttat, a végén kiírja a bukókat, és 1-gyel lép ki, ha volt bukás.
@@ -28,7 +28,7 @@ select_files() {
 }
 
 part="${2:-}"
-case "$part" in "" | pages | rest ) ;; * ) echo "ismeretlen rész: $part (pages vagy rest)" >&2; exit 2 ;; esac
+case "$part" in "" | pages | long | rest ) ;; * ) echo "ismeretlen rész: $part (pages, long vagy rest)" >&2; exit 2 ;; esac
 
 case "$mode" in
   offline ) files="$(select_files offline)" ;;
@@ -37,9 +37,14 @@ case "$mode" in
   all )     files="$(select_files offline; select_files browser)" ;;
 esac
 
-# A két rész együtt mindig a teljes lista: ami nem a „pages”, az a „rest”.
+# A három rész együtt mindig a teljes lista: ami nem „pages” és nem „long”, az „rest”.
 if [ "$mode" = browser ] && [ -n "$part" ]; then
-  if [ "$part" = pages ]; then files="$(grep -x 'tests/test_pages.py' <<<"$files")"; else files="$(grep -vx 'tests/test_pages.py' <<<"$files")"; fi
+  pages='tests/test_pages\.py' long='tests/test_(spa|perf_browser|angol_browser)\.py'
+  case "$part" in
+    pages ) files="$(grep -xE "$pages" <<<"$files")" ;;
+    long )  files="$(grep -xE "$long" <<<"$files")" ;;
+    rest )  files="$(grep -vxE "$pages|$long" <<<"$files")" ;;
+  esac
 fi
 
 if [ "${LIST_ONLY:-}" = 1 ]; then printf '%s\n' $files; exit 0; fi

@@ -1348,7 +1348,7 @@ Előtte: az élő `/uj/` az E53 állapotában. Utána: ez a változat, mintaadat
 - **Teszt:** `test_menupontok_browser.py` (a kilenc útvonal hat összeállításban, minden menü- és lábléc-hivatkozás két nyelven, 17 régi mély hivatkozás; a téma, a helyi jelölés és a tartalom együtt), `test_menu_browser.py`
   (320–1920 képpont, egér, billentyűzet, érintés, JavaScript nélkül).
 
-Tartalomáthelyezést igénylő, külön jóváhagyandó lépések: a technológiai katalógus a Tudásbázisba (E57), a tárolás saját oldala, a magyar energiamérleg egyetlen helye. A keresés (E58) kiegészítés lesz, nem a menü pótlása.
+Tartalomáthelyezést igénylő, külön jóváhagyandó lépések: a technológiai katalógus a Tudásbázisba (E57), a tárolás saját oldala (E63), a magyar energiamérleg egyetlen helye. A keresés (E58) kiegészítés lett volna, nem a menü pótlása; a tulajdonos 2026-12-31-én egyelőre nem kért keresőt.
 
 ### 8.6. A Tudásbázis megvalósult rendje (E57)
 
@@ -1364,6 +1364,21 @@ A 8. fejezet táblázatának T1–T6 sora így valósult meg; ahol a fenti címe
 
 Az egyes technológiák címe változatlan (`technologia.html?t=…`). Az `eromuvek.html` és a `tudasbazis.html` régi horgonyai az új helyre visznek.
 
+### 8.7. Az Energiatárolás oldal (E63)
+
+A 8. fejezet S5 pontja és a 4. fejezet „Tárolás” sora így valósult meg: a számítások és az élő adatok egy oldalon, a műszaki rajzok a Tudásbázisban, kölcsönös hivatkozással.
+
+| Kód | Rész | Cím | Korábbi cím |
+|---|---|---|---|
+| EL-04 | Mennyit keresne egy akkumulátor? | `tarolas.html#akku` | `elemzesek.html#akku` |
+| HU-16 | Csúcscsökkentés akkumulátorral | `tarolas.html#nowBattery` | `magyar-rendszerallapot.html#nowBattery`, `magyarorszag.html#nowBattery` |
+| EL-05 | Mikor töltenek és mikor termelnek a szivattyús tározók? | `tarolas.html#kerdes-tarozo` | `elemzesek.html#kerdes-tarozo` |
+| TP-09 | Lélegző tározó: a víz szintje és az ár együtt | `tarolas.html#tarozo`, országgal `tarolas.html?tarozo=AT#tarozo` | `technologia.html?t=phs#tarozo` |
+
+- **Menü:** a Rendszerstabilitás „Energiatárolás” pontja nyitja, és a Magyarország most oldal kártyái között is szerepel. Az Elemzések panelje hat helyett öt pont, mert az akkumulátor onnan ide került.
+- **Terület részenként kiírva:** az oldalon ajánlattételi zóna, ország és Magyarország is előfordul, ezért minden rész címe alatt ott áll, mire vonatkozik, és hogy számított vagy mért adat.
+- **Marad a helyén:** a szivattyús tározó technológiai oldalán az országonkénti pillanatnyi termelés és szivattyúzás; a tárolási technológiák rajzai a Tudásbázisban.
+
 ## 9. Fejlesztések sorrendje
 
 Minden csomag külön ágon készül, teljes teszttel, és a gyűjtőágba kerül. A `/uj/` előnézet csomagonként frissül, az éles főoldal nem változik. Méret: **S** kicsi, **M** közepes, **L** nagy.
@@ -1376,7 +1391,7 @@ Minden csomag külön ágon készül, teljes teszttel, és a gyűjtőágba kerü
 | 4 | **E55 Hálózat és kiesések** | Magyar hálózat és határok oldal, az egyvonalas határséma visszahozása; erőművi kiesések az erőművekhez | M | a `magyar-piac.html` legfeljebb 6 képernyő |
 | 5 | **E56 Magyarország most és időjárás** | az elosztólap; időjárás és aszály külön oldala | M | a `magyarorszag.html` legfeljebb 5 képernyő, minden magyar oldal egy kattintás |
 | 6 | **E57 Tudásbázis** | a technológiai katalógus ide kerül három csoportban; az öt rövid magyarázat visszajön; a kapcsolt termelés kalkulátora | M | minden technológia két kattintás |
-| 7 | **E58 Kereső** | az építéskor készülő találati lista, rokon szavak, billentyűk, angol | M | az 5.5. fejezet nyolc példája az első találat |
+| 7 | **E58 Kereső** | az építéskor készülő találati lista, rokon szavak, billentyűk, angol | M | az 5.5. fejezet nyolc példája az első találat. **Elhalasztva:** a tulajdonos 2026-12-31-én egyelőre nem kért keresőt |
 | 8 | **E59 Kezdőlapi belépők** | a kilenc belépő | M | a kezdőlap legfeljebb 4 képernyő, a térkép változatlan |
 | 9 | **E60 Elemzések és adattár** | országok összehasonlítása, magyar idősorok, historikus adattár külön oldala; az Adatok lap közvetlen címei | M | az `adatok.html` minden része címről nyílik |
 | 10 | **E61 Összekötések** | kereszthivatkozások; LNG-terminálok az európai lapra; kettőzések megszüntetése | M | minden adatlapról elérhető a technológia és a termelés |

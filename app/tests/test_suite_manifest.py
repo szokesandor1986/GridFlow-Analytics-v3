@@ -60,7 +60,7 @@ def main():
         names = [x.strip() for x in parts.group(1).split(",")] if parts else []
         part = lambda *a: subprocess.run(["bash", os.path.join(ROOT, "scripts", "run_tests.sh"), "--browser", *a], capture_output=True, text=True, env={**os.environ, "LIST_ONLY": "1"}).stdout.split()
         split = [f for n in names for f in part(n)]
-        check(len(names) == 2 and "--browser ${{ matrix.part }}" in y and sorted(split) == sorted(part()) == sorted(p[1] for _, p, _ in rows if p[0] == "browser"), "a két rész együtt a teljes böngészős csoport (%d + … = %d)" % (len(part(names[0])) if names else 0, len(split)))
+        check(len(names) == 3 and all(part(n) for n in names) and "--browser ${{ matrix.part }}" in y and sorted(split) == sorted(part()) == sorted(p[1] for _, p, _ in rows if p[0] == "browser"), "a három rész együtt a teljes böngészős csoport (%d + … = %d)" % (len(part(names[0])) if names else 0, len(split)))
     print("\n%s" % ("MINDEN OK" if not FAIL else "%d HIBA:\n  - " % len(FAIL) + "\n  - ".join(FAIL)))
     sys.exit(1 if FAIL else 0)
 

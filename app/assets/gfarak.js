@@ -1,6 +1,6 @@
-/* EuroPhase – GFArak: a villamosenergia-ár Európában, két szemléletes ábrán (E48, Elemzések oldal).
-   1. „Árak 2019 óta”: a havi átlagárak és a negatív árú órák oszlopokként a térképen, hónapról hónapra lejátszva (history.json, ENTSO-E másnapi árak havi statisztikája).
-   2. „Mennyit keresne egy akkumulátor?”: 1 MW-os, 4 órás tároló legjobb napi menetrendje a közölt másnapi árakon (countries.json, europe.json). Ez számított példa.
+/* EuroPhase – GFArak: a villamosenergia-ár Európában, két szemléletes ábrán (E48). Mindegyik ott indul el, ahol a helye megvan.
+   1. „Árak 2019 óta” (Elemzések oldal): a havi átlagárak és a negatív árú órák oszlopokként a térképen, hónapról hónapra lejátszva (history.json, ENTSO-E másnapi árak havi statisztikája).
+   2. „Mennyit keresne egy akkumulátor?” (Energiatárolás oldal): 1 MW-os, 4 órás tároló legjobb napi menetrendje a közölt másnapi árakon (countries.json, europe.json). Ez számított példa.
    A hiányzó hónap és óra üres marad, sosem nulla. A számoló rész tiszta (tests/test_gfarak.js). Global: GFArak. */
 (function (root, make) {
   const node = typeof module === "object" && module.exports, api = make(root, node ? require("./gfeuropa.js") : root.GFEuropa, node ? require("./gfeumap.js") : root.GFEuMap, node ? require("./gfeuan.js") : root.GFEuAn);
@@ -183,7 +183,7 @@
     }
     function rank() {
       const top = B.rows[0].eur, few = B.rows.length > FEW + 2 && !st.more, L = few ? B.rows.filter((r, i) => i < FEW - 1 || r.z === st.z || (i === B.rows.length - 1 && B.rows.findIndex((q) => q.z === st.z) < FEW - 1)) : B.rows, strip = (r) => '<svg viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true">' + r.prof.map((v, h) => (num(v) ? '<rect class="' + (v < 0 ? "lo" : "hi") + '" x="' + h + '" width="1.02" height="10" fill-opacity="' + (0.08 + 0.92 * Math.pow(Math.abs(v) / far, 0.6)).toFixed(2) + '"/>' : "")).join("") + "</svg>";
-      $("akRank").innerHTML = '<li class="hd" aria-hidden="true"><span></span><span class="s"><i>0</i><i>6</i><i>12</i><i>18</i><i>24</i></span><span>' + t("€/nap", "€/day") + "</span></li>" + L.map((r) => '<li><button type="button" data-z="' + r.z + '" aria-pressed="' + (r.z === st.z) + '"><span class="c">' + nm(r.z) + '</span><span class="s">' + strip(r) + '</span><span class="v"><i style="width:' + Math.max(0, 100 * r.eur / top).toFixed(1) + '%"></i><b>' + N(r.eur) + "</b></span></button></li>").join(""); const b = $("akMore"); b.hidden = B.rows.length <= FEW + 2; b.textContent = st.more ? t("Rövidebb lista", "Shorter list") : t("Mind a " + B.rows.length + " árzóna", "All " + B.rows.length + " bidding zones"); b.setAttribute("aria-expanded", String(st.more));
+      $("akRank").innerHTML = '<li class="hd" aria-hidden="true"><span></span><span class="s"><i>0</i><i>6</i><i>12</i><i>18</i><i>24</i></span><span>' + t("€/nap", "€/day") + "</span></li>" + L.map((r) => '<li><button type="button" data-z="' + r.z + '" aria-pressed="' + (r.z === st.z) + '"><span class="c">' + nm(r.z) + '</span><span class="s">' + strip(r) + '</span><span class="v"><i style="width:' + Math.max(0, 100 * r.eur / top).toFixed(1) + '%"></i><b>' + N(r.eur) + "</b></span></button></li>").join(""); const b = $("akMore"); b.hidden = B.rows.length <= FEW + 2; b.textContent = st.more ? t("Rövidebb lista", "Shorter list") : t("Mind " + (/^5/.test(B.rows.length) ? "az " : "a ") + B.rows.length + " árzóna", "All " + B.rows.length + " bidding zones"); b.setAttribute("aria-expanded", String(st.more));
     }
     const btn = $("akPlay"), label = () => { btn.classList.toggle("run", !!st.run); btn.setAttribute("aria-label", st.run ? t("Megállítás", "Pause") : t("A nap lejátszása", "Play the day")); };
     function all() { words(); bars(); numbers(); label(); } function stop() { if (st.run) root.cancelAnimationFrame(st.run); st.run = 0; label(); }
@@ -196,9 +196,9 @@
 
   function mount(doc) {
     const demo = new URLSearchParams(root.location.search).has("demo"), get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null), { t } = lang(doc), fail = (id) => { const h = doc.getElementById(id); h.classList.add("off"); const q = h.querySelector(".ar-off"), say = () => { q.textContent = t("Ez az adat most nem érhető el; a következő gyűjtés újra megpróbálja.", "This data is not available right now; the next collection run will try again."); }; q.hidden = false; say(); doc.addEventListener("gf-language", say); h.dataset.ready = "0"; };
-    get("history.json").then((H) => { if (mountFilm(doc, H)) doc.getElementById("ar-film").dataset.ready = "1"; else fail("ar-film"); });
-    Promise.all(["countries.json", "europe.json", "engineer.json"].map(get)).then((a) => { if (mountBattery(doc, EU.model(a[0], a[1], a[2]))) doc.getElementById("akku").dataset.ready = "1"; else fail("akku"); });
+    if (doc.getElementById("ar-film")) get("history.json").then((H) => { if (mountFilm(doc, H)) doc.getElementById("ar-film").dataset.ready = "1"; else fail("ar-film"); });
+    if (doc.getElementById("akku")) Promise.all(["countries.json", "europe.json", "engineer.json"].map(get)).then((a) => { if (mountBattery(doc, EU.model(a[0], a[1], a[2]))) doc.getElementById("akku").dataset.ready = "1"; else fail("akku"); });
   }
-  if (root && root.document) { const go = () => { if (root.document.getElementById("arMap")) mount(root.document); }; if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", go); else go(); }
+  if (root && root.document) { const go = () => { if (root.document.querySelector("#arMap,#akChart")) mount(root.document); }; if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", go); else go(); }
   return { order, film, facts, year, word, inside, blend, plan, battery, chart, shapesOf, spot, HOURS, EFF, mean, median };
 });
