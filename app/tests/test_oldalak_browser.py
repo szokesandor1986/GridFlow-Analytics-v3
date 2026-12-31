@@ -1,7 +1,7 @@
 """A többoldalas váz (E02) böngészőben, demó adattal:
   - a régi, egyoldalas hivatkozások és a modulfájlok tényleg a megfelelő oldal megfelelő szakaszára visznek,
   - oldalhossz (koncepció, 2. fejezet), vízszintes túlcsordulás 1440, 390 és 320 px-en, oldalhiba és 404 egyik oldalon sincs,
-  - menü: almenü egérrel, billentyűzettel és telefonon; a nyelv és a demó oldalváltáskor megmarad; erőmű megnyitása másik oldalról.
+  - menü: országlista a Rendszerkép paneljén, telefonos menü; a nyelv és a demó oldalváltáskor megmarad; erőmű megnyitása másik oldalról.
 A határok nem emelhetők. Amelyik oldal átdolgozása későbbi csomag dolga, az a PENDING listában van, a mostani hosszával: annál hosszabb
 nem lehet, és ha már teljesíti a határt, a teszt jelzi, hogy a kivétel törlendő.
 Futtatás:  python -I tests/test_oldalak_browser.py   (Playwright nélkül kihagyja magát; négy folyamatban, kb. 1 perc)"""
