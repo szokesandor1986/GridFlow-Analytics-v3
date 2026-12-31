@@ -283,7 +283,7 @@
     Object.keys(CITY_LL).forEach(function (c) {
       var p = G.cities && G.cities[c]; if (!p) return;
       var dot = el("circle", { class: "pm-city", r: 2 }, gLab);
-      labels.push({ t: el("text", { class: "pm-cname" }, gLab), dot: dot, x: p[0], y: p[1], s: c, fs: 10.5, dx: 5, dy: 3.5 });
+      labels.push({ t: el("text", { class: "pm-cname" }, gLab), dot: dot, x: p[0], y: p[1], s: c, fs: 11.5, dx: 5, dy: 3.5 });
     });
     labels.forEach(function (l) { l.t.textContent = l.s; });
 

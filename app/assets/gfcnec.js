@@ -200,12 +200,12 @@
   }
 
   // Nettó pozíciók: vízszintes osztott oszlopok a kiválasztott órára; a magyar sor kiemelve.
-  function netChart(J) {
+  function netChart(J, wide) {
     var i = C.hubIndex(J); if (i < 0) return "";
     var items = Object.keys(HUBS).map(function (k) { var a = J.net_pos.hubs[k]; return { k: k, v: a && num(a[i]) ? +a[i] : null }; }).filter(function (x) { return x.v != null; });
     if (!items.length) return "";
     items.sort(function (a, b) { return b.v - a.v; });
-    var mxv = Math.max.apply(null, items.map(function (x) { return Math.abs(x.v); })) || 1, w = 640, rowH = 24, lab = 140, val = 82, cw = w - lab - val, mid = lab + cw / 2, h = items.length * rowH + 10;
+    var mxv = Math.max.apply(null, items.map(function (x) { return Math.abs(x.v); })) || 1, w = wide || 640, rowH = 24, lab = wide ? 112 : 140, val = wide ? 74 : 82, cw = w - lab - val, mid = lab + cw / 2, h = items.length * rowH + 10;
     var g = '<svg class="cn-np" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="A Core-zónák nettó pozíciója az adott órában">';
     g += '<line class="cn-z" x1="' + mid + '" x2="' + mid + '" y1="2" y2="' + (h - 4) + '"/>';
     items.forEach(function (x, n) {
@@ -219,12 +219,12 @@
   }
 
   // A magyar nettó pozíció 48 órája (−24 h … +24 h az aktuális órához képest), a kiválasztott óra jelölve.
-  function huSeries(J) {
+  function huSeries(J, wide) {
     var np = J.net_pos, a = np && np.hubs && np.hubs.HU; if (!a || a.length < 3) return "";
     var pts = [], t0 = ms(np.hours[0]);
     a.forEach(function (v, i) { var t = ms(np.hours[i]); if (num(v) && t != null) pts.push([t, +v]); });
     if (pts.length < 3) return "";
-    var w = 640, h = 130, L = 52, R = 10, T = 12, B = 22, tmin = pts[0][0], tmax = pts[pts.length - 1][0] + 36e5;
+    var w = wide || 640, h = 130, L = wide ? 44 : 52, R = 10, T = 12, B = 22, tmin = pts[0][0], tmax = pts[pts.length - 1][0] + 36e5;
     var vmin = Math.min(0, Math.min.apply(null, pts.map(function (p) { return p[1]; }))), vmax = Math.max(0, Math.max.apply(null, pts.map(function (p) { return p[1]; })));
     if (vmax - vmin < 1) vmax = vmin + 1;
     var X = function (t) { return L + (w - L - R) * (t - tmin) / (tmax - tmin); }, Y = function (v) { return T + (h - T - B) * (1 - (v - vmin) / (vmax - vmin)); };
@@ -237,7 +237,7 @@
     if (vmax > 0) g += '<text class="cn-ax" x="' + (L - 6) + '" y="' + (Y(vmax) + 4).toFixed(1) + '" text-anchor="end">' + esc(NF0.format(Math.round(vmax))) + "</text>";
     g += '<path class="cn-hl" d="' + d + '"/>';
     if (cur != null) { var hv = pts.filter(function (p) { return p[0] === cur; })[0]; g += '<line class="cn-nowl" x1="' + X(cur).toFixed(1) + '" x2="' + X(cur).toFixed(1) + '" y1="' + T + '" y2="' + (h - B) + '"/>' + (hv ? '<circle class="cn-dot" cx="' + (X(cur) + (X(cur + 36e5) - X(cur)) / 2).toFixed(1) + '" cy="' + Y(hv[1]).toFixed(1) + '" r="4"/>' : ""); }
-    [0, 12, 24, 36, 47].forEach(function (k, n, arr) { var p = pts[Math.min(k, pts.length - 1)]; g += '<text class="cn-ax" x="' + X(p[0]).toFixed(1) + '" y="' + (h - 5) + '" text-anchor="' + (n === 0 ? "start" : n === arr.length - 1 ? "end" : "middle") + '">' + esc(DD.format(new Date(p[0]))) + "</text>"; });
+    (wide ? [0, 24, 47] : [0, 12, 24, 36, 47]).forEach(function (k, n, arr) { var p = pts[Math.min(k, pts.length - 1)]; g += '<text class="cn-ax" x="' + X(p[0]).toFixed(1) + '" y="' + (h - 5) + '" text-anchor="' + (n === 0 ? "start" : n === arr.length - 1 ? "end" : "middle") + '">' + esc(DD.format(new Date(p[0]))) + "</text>"; });
     return g + "</svg>";
   }
 
@@ -265,6 +265,7 @@
       list = C.rank(J, mode);
       var h = "";
       if (stale) h += '<p class="cn-warn">A gyűjtés ' + Math.round((now - sm.genMs) / 36e5) + " órával ezelőtti: a lista nem biztosan friss.</p>";
+      var wide = host.clientWidth && host.clientWidth < 560 ? Math.round(host.clientWidth) : 0;      // telefonon a rajz a kijelző szélességére készül, a felirat így nem zsugorodik
       h += '<div class="cn-top">' +
         tile("Magyar nettó pozíció", sm.huNet != null ? NF0.format(Math.round(sm.huNet)).replace(/^-/, "−") : "—", " MW", sm.huNet == null ? "az adott órára nincs érték" : sm.huNet < 0 ? "nettó import, a day-ahead piaci eredmény szerint" : "nettó export, a day-ahead piaci eredmény szerint") +
         tile("Korlátozó elem a Core-ban", NF0.format(sm.total), "", "ebből " + sm.mavir + " magyar (MAVIR)" + (sm.rows ? "; összesen " + NF0.format(sm.rows) + " figyelt elemből" : "")) +
@@ -274,9 +275,9 @@
       h += '<div class="cn-grid' + (S.map ? " cn-one" : "") + '"><div class="cn-lw"><p class="cn-hint">Szűk → tágabb: a RAM és az Fmax aránya szerint. A függőleges jel a referencia-terhelés (Fref).</p><ul class="cn-list">' +
         (list.length ? list.slice(0, 40).map(function (r, i) { return rowHtml(r, i, i === selI); }).join("") : '<li class="cn-none">Ebben a szűrésben nincs elem.</li>') +
         "</ul>" + (list.length > 40 ? '<p class="cn-hint">A legszűkebb 40 elem látszik a(z) ' + list.length + "-ből.</p>" : "") + '</div><div class="cn-rw">' + (S.map ? '<p class="cn-hint" id="cnMapNote"></p>' : '<div class="cn-mapw"><div class="cn-map" id="cnMap"></div><p class="cn-hint" id="cnMapNote"></p></div><div class="cn-dw" id="cnDetail" aria-live="polite">' + (list[selI] ? detail(list[selI]) : "") + "</div>") + "</div></div>";
-      h += '<h4 class="cn-h4">Nettó pozíciók a Core-régióban</h4><div class="cn-two"><div>' + (netChart(J) || '<p class="hint">A nettó pozíciók nem érhetők el.</p>') +
+      h += '<h4 class="cn-h4">Nettó pozíciók a Core-régióban</h4><div class="cn-two"><div>' + (netChart(J, wide) || '<p class="hint">A nettó pozíciók nem érhetők el.</p>') +
         '<p class="cn-hint">Pozitív: nettó export, negatív: nettó import. A kiválasztott óra: ' + esc(DH.format(new Date(sm.mtuMs))) + ".</p></div>" +
-        "<div><h5 class=\"cn-h5\">A magyar nettó pozíció −24 és +24 óra között</h5>" + (huSeries(J) || '<p class="hint">Az órás sor nem érhető el.</p>') + '<p class="cn-hint">A függőleges vonal a kiválasztott óra; az órák a day-ahead piaci eredményből valók (a 15 perces értékek órás átlaga), nem mérések.</p></div></div>';
+        "<div><h5 class=\"cn-h5\">A magyar nettó pozíció −24 és +24 óra között</h5>" + (huSeries(J, wide) || '<p class="hint">Az órás sor nem érhető el.</p>') + '<p class="cn-hint">A függőleges vonal a kiválasztott óra; az órák a day-ahead piaci eredményből valók (a 15 perces értékek órás átlaga), nem mérések.</p></div></div>';
       var bx = bexTable(J);
       if (bx) h += '<h4 class="cn-h4">A magyar határok legnagyobb kétoldalú cseréje (MaxBex)</h4>' + bx +
         '<p class="cn-hint">A flow-based tartományból számolt elméleti felső érték egy határpárra; nem garantált kapacitás, és a határok nem egyszerre használhatók.</p>';
@@ -318,10 +319,27 @@
         paintMap();
       });
     }
+    // a végpontok nevei állandó képpontméretűek; amelyik egy másikra kerülne, a jel másik oldalára ül, és ha ott sincs hely, elmarad (nagyításkor megjelenik)
+    var ends = [];
+    function place() {
+      var map = cnMap; if (!map || !map.pxScale) return;
+      var s = map.pxScale(), put = [];
+      ends.forEach(function (e) {
+        e.w = e.w || (e.t.getComputedTextLength ? e.t.getComputedTextLength() : 0) || 60;
+        var x = e.p[0] / s, y = e.p[1] / s, spots = [[6, 3.5, "start"], [-6, 3.5, "end"], [0, -8, "middle"], [0, 16, "middle"]], ok = null;
+        spots.some(function (q) {
+          var l = x + q[0] - (q[2] === "end" ? e.w : q[2] === "middle" ? e.w / 2 : 0), b = [l, y + q[1] - 10, l + e.w, y + q[1] + 3];
+          if (put.some(function (o) { return b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3]; })) return false;
+          ok = q; put.push(b); return true;
+        });
+        e.t.style.display = ok ? "" : "none";
+        if (ok) { e.t.setAttribute("x", ok[0]); e.t.setAttribute("y", ok[1]); e.t.setAttribute("text-anchor", ok[2]); }
+      });
+    }
     function paintMap() {
       var map = cnMap; if (!map || !locate) return;
       var R = C.mapSegments(list, locate, list[selI] || null), layer = map.layers[LY];
-      map.clear(LY);
+      map.clear(LY); ends = [];
       var nodes = {};
       function seg(a, b, cls, extra) { var e = map.el("path", { d: "M" + a[0].toFixed(1) + " " + a[1].toFixed(1) + "L" + b[0].toFixed(1) + " " + b[1].toFixed(1), class: cls, "vector-effect": "non-scaling-stroke" }, layer); if (extra) for (var k in extra) e.setAttribute(k, extra[k]); return e; }
       if (R.cont) seg(R.cont.a, R.cont.b, "cn-mc");
@@ -338,10 +356,11 @@
             "<span class=\"t3\">" + (g.n > 1 ? g.n + " meghibásodási eset; a legszűkebb: " : "") + esc(C.contingency(r)) + " · kattintásra a részletek</span>";
         } });
       Object.keys(nodes).forEach(function (k) {
-        var n = nodes[k], g = map.el("g", { transform: "translate(" + n[0][0].toFixed(1) + "," + n[0][1].toFixed(1) + ")" }, layer);
+        var n = nodes[k], at = map.el("g", { transform: "translate(" + n[0][0].toFixed(1) + "," + n[0][1].toFixed(1) + ")" }, layer), g = map.addFixed ? map.addFixed(map.el("g", {}, at)) : at;
         map.el("circle", { r: 3.2, class: "cn-mn" }, g);
-        var tx = map.el("text", { x: 6, y: 3.5, class: "cn-ml" }, g); tx.textContent = n[1];
+        var tx = map.el("text", { x: 6, y: 3.5, class: "cn-ml" }, g); tx.textContent = n[1]; ends.push({ p: n[0], t: tx, w: 0 });
       });
+      place(); if (map.onZoom && !map.gfEnds) { map.gfEnds = 1; map.onZoom(place); }
       var note = host.querySelector("#cnMapNote");
       if (note) note.textContent = R.segs.length ? "Egyenes vonal köti össze az elem két végpontját, a színe a RAM/Fmax aránya szerint szűk, közepes vagy tágabb; a szaggatott vonal a kiválasztott meghibásodási eset kiesett eleme." +
         (R.miss.length ? " Nem rajzolható (a végpont helye nem biztos): " + R.miss.join(", ") + "." : "") : "A listában szereplő elemek végpontjait nem tudjuk biztosan elhelyezni a térképen" + (R.miss.length ? ": " + R.miss.join(", ") + "." : ".");
