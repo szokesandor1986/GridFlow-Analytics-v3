@@ -147,17 +147,17 @@ html{scroll-padding-top:calc(var(--bar-h,72px) + 8px)}
 @media (max-width:1200px){#modInertia #cWin{min-height:138px}#modInertia #cNow{min-height:365px}}
 @media (max-width:900px){#modInertia #cNow{min-height:343px}}
 /* a saját oldalra került modulok (E54) első kártyái: a megérkező adat ne tolja lejjebb, ami alattuk van; az értékek a kész kártyák legkisebb magasságai */
-#frekvencia .mod,#rampak #cRes,#modStress #st_cNow{min-height:100vh}
+#frekvencia .mod,#nettoterheles #cRes,#modStress #st_cNow{min-height:100vh}
 /* az ugrósor és a választók gombjai később kerülnek ki: a sor helye addig üres, a félkész választó rejtett */
 .sec-head+#modStress{padding-top:48px}#modStress .grp:has(>.chips:empty){visibility:hidden}
-#modStress header{min-height:19px}#modStress #st_cWin{min-height:82px}#rampak #ctl{min-height:110px}#frekvencia #fq_cNow{min-height:426px}#modEvek #cKey{min-height:336px}#modEvek #cMix{min-height:546px}
-@media (max-width:1300px){#modStress #st_cWin{min-height:150px}#rampak #ctl{min-height:145px}}
-@media (max-width:900px){#modStress #st_cWin{min-height:189px}#rampak #ctl{min-height:180px}}
-@media (max-width:640px){#rampak #ctl{min-height:222px}#frekvencia #fq_cNow{min-height:540px}#modEvek #cKey{min-height:447px}}
-@media (max-width:460px){#modStress #st_cWin{min-height:229px}#rampak #ctl{min-height:295px}#frekvencia #fq_cNow{min-height:630px}#modEvek #cKey{min-height:557px}}
+#modStress header{min-height:19px}#modStress #st_cWin{min-height:82px}#nettoterheles #ctl{min-height:110px}#frekvencia #fq_cNow{min-height:426px}#modEvek #cKey{min-height:336px}#modEvek #cMix{min-height:546px}
+@media (max-width:1300px){#modStress #st_cWin{min-height:150px}#nettoterheles #ctl{min-height:145px}}
+@media (max-width:900px){#modStress #st_cWin{min-height:189px}#nettoterheles #ctl{min-height:180px}}
+@media (max-width:640px){#nettoterheles #ctl{min-height:222px}#frekvencia #fq_cNow{min-height:540px}#modEvek #cKey{min-height:447px}}
+@media (max-width:460px){#modStress #st_cWin{min-height:229px}#nettoterheles #ctl{min-height:295px}#frekvencia #fq_cNow{min-height:630px}#modEvek #cKey{min-height:557px}}
 /* a részletes rendszerállapot és a kiesések saját oldala (E55): ugyanígy előre foglalt hely */
 #nowDetailHost,#kiesesek #outHost{min-height:100vh}:is(#nowDetailHost,#outHost)>p.hint:only-child{margin:0;padding:14px 2px}
-#nowDetailHost .now-detail{min-height:352px}#nowDetailHost .now-system-panel{min-height:752px}
+#nowDetailHost .now-detail{min-height:352px}
 @media (max-width:900px){#nowDetailHost .now-detail{min-height:451px}}
 @media (max-width:460px){#nowDetailHost .now-detail{min-height:844px}}
 /* Magyar piac: a határáramlások fejléce és bevezetője a tartalma előtt is a végleges helyét foglalja, így a térkép nem csúszik el betöltéskor */

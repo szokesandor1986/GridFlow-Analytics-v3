@@ -59,7 +59,7 @@ PAGES = [
          desc=("A magyar villamosenergia-rendszer részletesen: mérleg, termelés és kihasználtság technológiánként, a nap menete, a napenergia értéke, összefüggések és CO₂-intenzitás.",
                "The Hungarian electricity system in detail: balance, generation and utilisation by technology, the course of the day, the value of solar, relationships and CO₂ intensity."),
          image="magyar-rendszerallapot",
-         nav=[("reszletes", "Mérleg", "Balance"), ("nowSystemTitle", "Összetevők", "Components"), ("nowDailyTitle", "A nap menete", "The course of the day"), ("tipusonkent", "Termelés típusonként", "Generation by type")]),
+         nav=[("energiamerleg", "Energiamérleg", "Energy balance"), ("reszletes", "Számokban", "In numbers"), ("nowDailyTitle", "A nap menete", "The course of the day"), ("tipusonkent", "Termelés típusonként", "Generation by type")]),
     dict(file="magyar-eromuvek.html", h1=("Mi termel itthon most?", "What is generating in Hungary now?"),
          title=("Magyar erőművek – mi termel most, egységenként | EuroPhase", "Hungarian power plants – what is generating now, unit by unit | EuroPhase"),
          desc=("Magyarország minden erőműve térképen és listában: a mostani termelés egységenként és típusonként, beépített teljesítmény, működési és villamos rajz.",
@@ -99,7 +99,7 @@ PAGES = [
                "Monthly totals since 2019: generation by type, the rise of solar, demand, midday and evening prices, imports and exports by border, and a yearly summary."),
          image="magyar-evek",
          nav=[("cKey", "12 hónap", "12 months"), ("cMix", "Termelés", "Generation"), ("cSolar", "Napenergia", "Solar"), ("cLoad", "Fogyasztás", "Demand"), ("cDuck", "Déli és esti ár", "Midday and evening price"),
-              ("cZone", "Európai árak", "European prices"), ("cImp", "Import és export", "Imports and exports"), ("cYear", "Éves összefoglaló", "Yearly summary")]),
+              ("cSame", "Azonos árak", "Same prices"), ("cImp", "Import és export", "Imports and exports"), ("cYear", "Éves összefoglaló", "Yearly summary")]),
     dict(file="stabilitas.html", h1=("Mi történik, ha kiesik egy nagy erőmű?", "What happens when a large power plant trips?"),
          title=("Forgási energia és RoCoF – mi történik kieséskor | EuroPhase", "Rotational energy and RoCoF – when a plant trips | EuroPhase"),
          desc=("Mennyi energiát tárolnak a forgó gépek, hogyan változik a frekvencia egy kiesés után, és mekkora a nem szinkron termelés aránya. Becslések, közölt feltevésekkel.",
@@ -118,12 +118,12 @@ PAGES = [
          title=("Kiegyenlítő és szabályozási energia | EuroPhase", "Balancing and regulating energy | EuroPhase"),
          desc=("Mennyi kiegyenlítő energiát használt a magyar rendszerirányító, mennyibe került, eltérési ár, aktivált szabályozási teljesítmény, és mennyire szokatlan a mostani helyzet.",
                "How much balancing energy the Hungarian system operator used and what it cost, the imbalance price, activated capacity, and how unusual the situation is now."),
-         image="kiegyenlites", nav=[("kiegyenlites", "Stresszradar", "Stress radar"), ("rendszeregyensuly", "Szabályozás és eltérési ár", "Regulation and imbalance price")]),
+         image="kiegyenlites", nav=[("kiegyenlites", "Stresszradar", "Stress radar"), ("tartalekok", "Lekötött tartalékok", "Contracted reserves"), ("rendszeregyensuly", "Szabályozás és eltérési ár", "Regulation and imbalance price"), ("ajanlatok", "Ajánlatok", "Bids")]),
     dict(file="rampak.html", h1=("Mekkora ugrást kell követni esténként?", "How steep is the evening ramp?"),
          title=("Nettó terhelés és esti rámpa | EuroPhase", "Net load and the evening ramp | EuroPhase"),
          desc=("Fogyasztás és előrejelzése, a nap- és szélerőművek termelése, és ami utánuk marad: a nettó terhelés és az esti rámpa óráról órára, tíz ajánlattételi zónára.",
                "Demand and its forecast, solar and wind generation, and what remains after them: net load and the evening ramp hour by hour, for ten bidding zones."),
-         image="rampak"),
+         image="rampak", nav=[("rampak", "24 óra", "24 hours"), ("fedezet", "Mi fedezi?", "What covers it?"), ("nettoterheles", "Több nap, országok", "More days, countries"), ("oraparok", "Órapárok", "Hour pairs")]),
     dict(file="tarolas.html", h1=("Mennyit segít és mennyit keres egy tároló?", "What is energy storage worth?"),
          title=("Energiatárolás – akkumulátor és szivattyús tározó | EuroPhase", "Energy storage – batteries and pumped storage | EuroPhase"),
          desc=("Mennyit keresne egy akkumulátor a villamos energia árán, mennyit vágna le a magyar csúcsterhelésből, és mikor töltenek és termelnek Európa szivattyús tározói.",
@@ -203,19 +203,21 @@ ALIAS = {
     # az E11–E53 fülei: a tartalmuk ma nyitott szakasz (E54), a címük él tovább
     "nowPMap": "nowMapBox", "nowPDay": "nowMotion", "nowPPrice": "nowPriceClock", "pNetDay": "napigorbek", "pNetSk": "skCard", "pNetOut": "net", "pNetAll": "reszletes",
     "pWxMap": "idojaras", "pWxAll": "idojaras-termeles", "pPrCal": "gfPriceCal", "pPrOut": "gfOutlook", "magyar-nap": "nowMotion", "pGzMap": "gaz",
-    "pEuGen": "magyar-evek.html#cMix", "pHuLoad": "magyar-evek.html#cLoad", "pHuDuck": "magyar-evek.html#cDuck", "pHuCmp": "magyar-evek.html#cZone", "pEuYear": "magyar-evek.html#cYear",
+    "pEuGen": "magyar-evek.html#cMix", "pHuLoad": "magyar-evek.html#cLoad", "pHuDuck": "magyar-evek.html#cDuck", "pHuCmp": "magyar-evek.html#cSame", "pEuYear": "magyar-evek.html#cYear",
     "pEuFlow": "piac.html#cFmap", "pEuPrice": "piac.html#cEu", "pEuMap": "piac.html#cMap", "pEuCmp": "piac.html#cZone",
+    "nowMix": "magyar-eromuvek.html#h-tech", "nowSystemTitle": "magyar-eromuvek.html#h-tech", "gh-elemzesek": "gh-rampak",      # E61
     "pInTour": "cTour", "pInNow": "cE", "pInRes": "cCompare", "pInLong": "cLong", "pInZone": "cZones", "pInHow": "cHow", "pStNow": "kiegyenlites", "pStHr": "cHr", "pStTbl": "cTbl", "pStHow": "st_cHow",
 }
 # Azonosítók, amelyeket csak a futó kód tesz ki, de hivatkozás mutathat rájuk: azonosító -> az a doboz vagy modul, amelyet meg kell nyitni, hogy elkészüljön
 RUNTIME = {
     "magyarorszag.html": dict({i: "nowHost" for i in ("dtPano", "nowMapBox", "nowWatch", "nowPulse", "nowNums", "rzHost", "nowMotion")}),
-    "magyar-rendszerallapot.html": dict({i: "nowDetailHost" for i in ("nowSystemTitle", "nowDailyTitle", "nowDetail", "nowMix", "nowDaySelect", "nowSolarValue", "nowRampComponents", "nowRelations", "nowCorrelation")}),
+    "magyar-rendszerallapot.html": dict({i: "nowDetailHost" for i in ("nowDailyTitle", "nowDetail", "nowDaySelect", "nowSolarValue", "nowCorrelation")}),
     "magyar-idojaras.html": dict(wxPick="wxHost", **{"gh-idojaras": "idojaras"}),
     "magyar-aszaly.html": dict(hChart="aszaly"),
     "magyar-eromuvek.html": {"gh-eromuvek": "eromuvek"},
-    "magyar-elemzesek.html": {"gh-elemzesek": "elemzesek"},
-    "magyar-piac.html": {"nowPriceClock": "dayHost", "olLoad": "gfOutlook", "olGen": "gfOutlook", "olBal": "gfOutlook"},
+    "rampak.html": {"gh-rampak": "rampak", "nowRampComponents": "rpHost", "nowRelations": "rpHost"},
+    "kiegyenlites.html": {i: "gfReserves" for i in ("olResMw", "olResPrice", "olBal")},
+    "magyar-piac.html": {"nowPriceClock": "dayHost", "olLoad": "gfOutlook", "olGen": "gfOutlook"},
     "magyar-foldgaz.html": {"gzRelation": "gzHost", "gh-gaz": "gaz"},
     "piac.html": {"pmSel": "prHost", "euTable": "europa.html"},
     "tudasbazis.html": {"adatlap-gas": "emRest", "adatlap-oil": "emRest", "adatlap-oil_shale": "emRest"},
@@ -231,19 +233,19 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfplant-el gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeugaz gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeugaz gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gframpa gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="nowDetailHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
-    'id="txHost"': "gfoutage.js", 'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js",
+    'id="txHost"': "gfoutage.js", 'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js", 'id="gfReserves"': "gfoutlook.js", 'id="rpHost"': "gframpa.js",
     'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="arMap"': "gfarak.js", 'id="akChart"': "gfarak.js", 'id="tlBattery"': "gftarolas.js", 'id="tlPumped"': "gfeuan.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
-    'id="eromuvek"': "gfhero.js", 'id="elemzesek"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
+    'id="eromuvek"': "gfhero.js", 'id="rampak"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }
 # Oldalak, ahol az első képernyőn fejlécábra lesz: a helyét már a HTML lefoglalja (assets/gfpages.css, .gh-wait), hogy ne tolja le a tartalmat.
-HERO_FIRST = ("eromuvek", "elemzesek")
+HERO_FIRST = ("eromuvek", "rampak")
 # Nem exportáló kiegészítők: a megnevezett szkripttel együtt töltődnek.
 EXTENDS = {
     "gftour.js": ["gftour-solartrack.js", "gftour-csp.js", "gftour-coal.js", "gftour-wte.js", "gftour-bio.js", "gftour-chp.js", "gftour-hvdc.js", "gftour-offshore.js", "gftour-hydro.js", "gftour-hydrores.js", "gftour-tidal.js", "gftour-geo.js", "gftour-phs.js", "gftour-caes.js", "gftour-h2.js", "gftour-syn.js", "gftour-pst.js", "gftour-agr.js", "gftour-laes.js", "gftour-fly.js", "gftour-heat.js", "gftour-flow.js", "gftour-smr.js", "gftour-ccs.js", "gftour-dual.js", "gftour-inv.js", "gftour-ccgt.js", "gftour-ocgt.js", "gftour-nuclear.js", "gftour-reactors.js", "gftour-solar.js", "gftour-substation.js", "gftour-battery.js"],

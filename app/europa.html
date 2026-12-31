@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"magyar-evek.html":"cDuck cImp cKey cLoad cMix cSolar cYear duckLegend duckPrice impChart impLegend impPct ldc ldcLegend loadLegend loadPm mixChart mixChips mixLegend ramp resMin solLegend solPeak solShare","piac.html":"cEu cFmap cMap cWin cZone euMapLegend fmChart fmLegend fmOpts mapChart mapChips mapMiss mapPanel mapTime zAvg zNeg zSame zoneChips zoneLegend"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("piac.html"+location.search+"#europa");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"magyar-evek.html":"cDuck cImp cKey cLoad cMix cSame cSolar cYear duckLegend duckPrice impChart impLegend impPct ldc ldcLegend loadLegend loadPm mixChart mixChips mixLegend ramp resMin sameChips sameLegend solLegend solPeak solShare zSame","piac.html":"cEu cFmap cMap cWin cZone euMapLegend fmChart fmLegend fmOpts mapChart mapChips mapMiss mapPanel mapTime zAvg zNeg zoneChips zoneLegend"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("piac.html"+location.search+"#europa");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Európai piac – árak, zónák és több éves trendek</title>
@@ -107,18 +107,22 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
   </section>
   <section class="card" id="cZone" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), havi összesítés">
     <h2>Az európai árak összevetése</h2>
-    <p class="hint">Válaszd ki az összehasonlítandó zónákat (legfeljebb hatot). <span class="huonly">A magyar ár akkor követi szorosan egy másik zóna árát, ha a köztük lévő határkapacitás nem szűk keresztmetszet.</span></p>
+    <p class="hint">Válaszd ki az összehasonlítandó zónákat (legfeljebb hatot).</p>
     <div class="chips" id="zoneChips"></div>
     <h3>Havi átlagár, €/MWh</h3>
     <div class="legend" id="zoneLegend"></div>
     <div class="chart" id="zAvg"></div>
     <h3>Negatív árú órák havonta (óránkénti átlagár alapján)</h3>
     <div class="chart" id="zNeg"></div>
-    <div class="huonly">
+  </section>
+  <section class="card" id="cSame" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), havi összesítés; saját számítás">
+    <h2>Milyen gyakran azonos a magyar ár a többi zónáéval?</h2>
+    <p class="hint">A magyar ár akkor követi szorosan egy másik zóna árát, ha a köztük lévő határkapacitás nem szűk keresztmetszet. Válaszd ki a zónákat (legfeljebb hatot).</p>
+    <div class="chips" id="sameChips"></div>
     <h3>Azonos árú órák a magyar zónával, a hónap óráinak %-ában</h3>
+    <div class="legend" id="sameLegend"></div>
     <div class="chart" id="zSame"></div>
     <p class="note">Az azonos árú órák aránya a piaci összekapcsolás egyik jele: minél magasabb, annál ritkábban volt a két zóna között olyan szűk keresztmetszet, ami szétválasztotta az árat. A magyar zónára nem számolható saját magával, ezért a HU ebben az ábrában nem szerepel.</p>
-    </div>
   </section>
   <section class="card" id="cDuck" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), fogyasztás és nap/szél termelés; maradék terhelés: saját számítás">
     <h2>A „kacsagörbe": déli és esti ár, esti rámpa</h2>
@@ -201,7 +205,7 @@ function setView(a, b){ VIEW = {a:Math.max(0, a), b:b}; winSection(); renderChar
 // A Piac és hálózat oldalon a modul doboza data-scope="eu": ott nincs magyar viszonyítás, a kiemelt zóna Németország–Luxemburg, amíg az olvasó mást nem választ.
 const EUR = $("cEu")?.closest(".mod")?.dataset.scope === "eu", HOME = EUR ? "DE_LU" : "HU";
 if (EUR) document.querySelectorAll(".huonly").forEach(x => { x.hidden = true; });
-let zoneSel = EUR ? ["DE_LU", "FR", "ES", "PL"] : ["HU", "DE_LU", "AT", "RO"], zoneSlot = {};
+let zoneSel = EUR ? ["DE_LU", "FR", "ES", "PL"] : ["AT", "SK", "RO", "DE_LU"], zoneSlot = {};
 
 const getJson = (url, opt) => GF.getJson(url, opt);   // assets/gf.js: feltételes kérés (ETag), betöltésjelző
 async function load(){
@@ -1185,10 +1189,11 @@ function solarSection(){
 }
 
 // ---------------------------------------------------------------- zónák
-function chipsZone(){
-  const host = $("zoneChips");
+// Két kártya ugyanazzal a választással: a havi árak (cZone, Európa) és az azonos árú órák (cSame, a magyar zónához képest, ezért HU nélkül).
+function chipsZone(){ zoneButtons($("zoneChips"), ""); zoneButtons($("sameChips"), "HU"); }
+function zoneButtons(host, skip){
   if (!H){ host.innerHTML = ""; return; }
-  const zs = (H.zones || []).filter(z => R.rows.some(r => r.z && r.z[z]));
+  const zs = (H.zones || []).filter(z => z !== skip && R.rows.some(r => r.z && r.z[z]));
   const names = (H && H.names) || (EU && EU.names) || {};
   host.innerHTML = zs.map(z => {
     const on = zoneSel.includes(z), c = on ? css("--c" + (zoneSlot[z] + 1)) : "transparent";
@@ -1204,9 +1209,10 @@ function chipsZone(){
 function zoneSection(){
   const names = (H && H.names) || (EU && EU.names) || {};
   const sel = zoneSel.filter(z => R.rows.some(r => r.z && r.z[z]));
-  if (!sel.length){ ["zAvg","zNeg","zSame"].forEach(id => noData($(id), "Válassz ki legalább egy zónát.")); $("zoneLegend").innerHTML = ""; return; }
+  if (!sel.length){ ["zAvg","zNeg","zSame"].forEach(id => noData($(id), "Válassz ki legalább egy zónát.")); $("zoneLegend").innerHTML = $("sameLegend").innerHTML = ""; return; }
   const col = (z) => css("--c" + (zoneSlot[z] + 1));
-  legend("zoneLegend", sel.map(z => ({label:names[z] || z, color:col(z), kind:"line"})));
+  const key = list => list.map(z => ({label:names[z] || z, color:col(z), kind:"line"}));
+  legend("zoneLegend", key(sel)); legend("sameLegend", key(sel.filter(z => z !== "HU")));
   const mk = (f, skipHU) => sel.filter(z => !(skipHU && z === "HU")).map(z => ({label:names[z] || z, color:col(z), values:zoneVals(z, f), short:sel.length <= 3 ? z.replace("_LU", "") : undefined}));
   mchart($("zAvg"), {series:mk(zz => zz ? zz.avg : null), unit:"€/MWh", fmt:nf1.format});
   mchart($("zNeg"), {series:mk(zz => zz ? zz.neg : null), unit:window.GFI18n?.language === "en" ? "h" : "óra"});

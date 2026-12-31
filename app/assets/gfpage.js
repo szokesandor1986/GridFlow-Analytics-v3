@@ -190,6 +190,7 @@
   run("polc-ter", function () { root.GFKatalogus.mount(document); });
   run("eaHost", function (box) { root.GFEuAn.mount(box); });
   run("tlPumped", function (box) { root.GFEuAn.mount(box); });
+  run("rpHost", function (box) { root.GFRampa.mount(box); });
   run("tlBattery", function (box) { root.GFTarolas.mountBattery(box); });
   run("tzHost", function (box) { root.GFTarolas.mountReservoir(box); });
   run("tcPic", function () { root.GFTechPage.mount(document); });
@@ -247,7 +248,7 @@
     });
   });
   run("gfPriceCal", function (box) { root.GFPulse.mountCalendar(box); });
-  late("GFOutlook", "gfOutlook", function (O, box) { O.mount(box); });
+  late("GFOutlook", "gfOutlook", function (O, box) { O.mount(box); }); late("GFOutlook", "gfReserves", function (O, box) { O.mount(box); });
 
   root.GFPage = P;
 })(window);

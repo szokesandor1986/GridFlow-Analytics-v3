@@ -207,9 +207,8 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 
 /* Stage 04A: overview hierarchy, existing map and panorama retained. */
 .spa-now .now-map-heading{margin:0 0 14px}
-.spa-now .now-map-heading h2,.spa-now .now-system-panel>h2{font:600 clamp(20px,2.1vw,28px)/1.2 var(--sans);color:var(--ink);margin:0 0 5px;letter-spacing:-.02em}
+.spa-now .now-map-heading h2{font:600 clamp(20px,2.1vw,28px)/1.2 var(--sans);color:var(--ink);margin:0 0 5px;letter-spacing:-.02em}
 .spa-now .now-map-heading p{margin:0;color:var(--ink2);font:400 13px/1.5 var(--sans)}
-.spa-now .now-system-panel{padding:clamp(12px,2vw,22px);margin:14px 0;min-width:0}
 .spa-now .dash-map{scroll-margin-top:160px}
 @media(max-width:600px){.spa-now .now-map-heading{margin-bottom:10px}}
 
@@ -226,19 +225,6 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 @media(max-width:850px){.spa-now .now-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.spa-now .now-detail-grid{grid-template-columns:1fr}}
 
-/* Stage 04C: technology capacity cards below the original animated SVG. */
-.spa-now .now-mix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.spa-now .now-mix-item{min-width:0;padding:12px;border:1px solid var(--panel-line,var(--grid));border-top:3px solid var(--tech);border-radius:6px}
-.spa-now .now-mix-item :is(h3,h4){margin:0 0 10px;font-size:15px}
-.spa-now .now-mix-item dl{margin:0;display:grid;gap:8px}
-.spa-now .now-mix-item dt{font-size:12px;color:var(--ink2)}
-.spa-now .now-mix-item dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.spa-now .now-mix-item dl>div:first-child dd{font-size:clamp(20px,2vw,27px)}
-.spa-now .now-mix-track{height:6px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:12px}
-.spa-now .now-mix-track i{display:block;height:100%;background:var(--tech)}
-.spa-now .now-mix-item p{font-size:12px;color:var(--ink2)}
-@media(max-width:1000px){.spa-now .now-mix{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){.spa-now .now-mix{grid-template-columns:1fr}}
 
 /* Stage 04D: daily chart panel. */
 .spa-now .now-daily{margin:14px 0;padding:clamp(12px,2vw,22px);min-width:0}
@@ -248,7 +234,7 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 .spa-now #nowDayPrice{border-top:1px solid var(--grid);padding-top:12px}
 
 /* Stage 04F: consistent hierarchy and progressive disclosure. */
-.spa-now :is(.now-detail,.now-system-panel,.now-daily,.dash-map){margin-block:14px;padding:clamp(12px,2vw,22px)}
+.spa-now :is(.now-detail,.now-daily,.dash-map){margin-block:14px;padding:clamp(12px,2vw,22px)}
 .spa-now details[open]>summary{margin-bottom:10px}
 .spa-now summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch){scroll-margin-top:calc(var(--bar-h,100px) + 16px)}
@@ -413,6 +399,15 @@ html[data-theme] .watch-strip[data-state=nodata]{border-left:4px dotted var(--mu
 .ramp-controls label{font-size:.875rem}
 .ramp-controls button{min-height:44px}
 .ramp-controls button[hidden]{display:none}
+/* a Nettó terhelés oldal: a nap választója, a válasz egy mondatban, alatta a két ábra (gframpa.js) */
+.ramp-day{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--ink2)}
+.ramp-day select{min-height:42px;padding:0 12px;border:1px solid var(--grid);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+.ramp-say{max-width:96ch;margin:14px 0 18px;font-size:18px;line-height:1.5}
+.ramp-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px 40px;align-items:start}
+.ramp-cols>*{min-width:0}.ramp-cols .ramp-components{margin:0}
+.ramp-cols h3{margin:0 0 6px;font-size:17px;font-weight:650;color:var(--ink)}.ramp-cols .now-detail-note{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+#rpHost:has(>p.hint:only-child){min-height:640px}
+@media (max-width:1000px){.ramp-cols{grid-template-columns:minmax(0,1fr)}#rpHost:has(>p.hint:only-child){min-height:1180px}}
 
 #gzLinkPair{display:block;max-width:100%;margin:6px 0 12px}
 #gzLinkScatter{margin-bottom:10px}

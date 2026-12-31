@@ -120,94 +120,6 @@
   };
 
   // ------------------------------------------------------------------ nézet
-  function renderRampComponents(host, day, demo) {
-    const tr = (hu, en) => root.GFI18n?.language === "en" ? en : hu;
-    const info = root.GFDay.rampComponents(day);
-    const chart = host.querySelector(".ramp-bars");
-    const note = host.querySelector(".ramp-basis");
-    const controls = host.querySelector(".ramp-controls");
-    const slider = controls.querySelector("input");
-    const play = controls.querySelector("button");
-    const interval = host.querySelector(".ramp-window");
-    host.stopReplay?.();
-    root.GFChart.destroy(chart);
-    host.hidden = !info;
-    if (!info) return;
-    controls.hidden = !info.source;
-    const locale = root.GFI18n?.locale() || "hu-HU";
-    const hour = new Intl.DateTimeFormat(locale, {hour:"2-digit", minute:"2-digit", timeZone:"Europe/Budapest"});
-    const context = host.querySelector("dl");
-    const {from, to} = day.ramp;
-    const steps = info.source ? Array.from({length:to - from}, (_, i) => root.GFDay.rampComponents(day, from + i + 1)) : [];
-    const values = steps.flatMap(step => step.values);
-    const lower = Math.min(0, ...values), upper = Math.max(lower < 0 ? 0 : 1, ...values);
-    const reduced = root.matchMedia("(prefers-reduced-motion: reduce)");
-    const playLabel = tr("Lejátszás", "Play");
-    let timer;
-    function stop() {
-      clearInterval(timer);
-      timer = undefined;
-      play.textContent = playLabel;
-    }
-    host.stopReplay = stop;
-    play.hidden = reduced.matches;
-    play.textContent = playLabel;
-    slider.min = from + 1;
-    slider.max = to;
-    if (host.dataset.day !== day.day) slider.value = to;
-    host.dataset.day = day.day;
-    slider.parentElement.querySelector("span").textContent = tr("Órás visszajátszás", "Hourly replay");
-    note.textContent = info.source === "measured" ?
-      tr("Számítás közölt órás adatokból. A nap- és széltermelés csökkenése növeli a nettó terhelést.", "Calculated from reported hourly data. Falling solar and wind generation raises net load.") :
-      info.source === "forecast" ? tr("Számítás előrejelzett órás értékekből.", "Calculated from forecast hourly values.") :
-      tr("Az intervallum közölt és előrejelzett értékeket vegyít.", "The interval mixes reported and forecast values.");
-    function draw(end) {
-      const current = steps[end - from - 1] || info;
-      const windowLabel = hour.format(new Date(day.ts[from])) + "–" + hour.format(new Date(day.ts[end]));
-      interval.textContent = windowLabel;
-      slider.setAttribute("aria-valuetext", windowLabel);
-      if (info.source) {
-        const title = tr("Az esti rámpa összetevői", "Evening ramp components") + " · " + windowLabel;
-        root.GFChart.bars(chart, {
-          title, exportLabel: day.day + " · " + title + (demo ? " · DEMO" : ""),
-          labels: [tr("Terhelés", "Load"), tr("− Nap", "− Solar"), tr("− Szél", "− Wind"), tr("Nettó", "Net")],
-          series: [{id:"contribution", label:tr("Számított változás", "Calculated change"), values:current.values, color:"#168779"}],
-          unit:"MW", height:220, min:lower, max:upper, tickPx:46, noLegend:true
-        });
-      }
-      context.replaceChildren();
-      for (const [label, value, unit, decimals] of [
-        [tr("Gázerőművi termelés", "Gas-fired generation"), current.context.gas, "MW", 0],
-        [tr("Nettó import", "Net imports"), current.context.imports, "MW", 0],
-        [tr("Órás day-ahead ár", "Hourly day-ahead price"), current.context.price, "€/MWh", 2]
-      ]) {
-        const row = document.createElement("div");
-        const term = document.createElement("dt");
-        const result = document.createElement("dd");
-        term.textContent = label;
-        const formatted = new Intl.NumberFormat(locale, {signDisplay:"exceptZero", maximumFractionDigits:decimals});
-        result.textContent = num(value) ? formatted.format(value) + " " + unit : tr("nincs adat", "no data");
-        row.append(term, result);
-        context.append(row);
-      }
-    }
-    slider.oninput = () => { stop(); draw(slider.valueAsNumber); };
-    play.onclick = () => {
-      if (timer || reduced.matches) { stop(); return; }
-      slider.value = slider.min;
-      draw(slider.valueAsNumber);
-      play.textContent = tr("Megállítás", "Pause");
-      timer = setInterval(() => {
-        if (reduced.matches || document.hidden) { stop(); return; }
-        slider.stepUp();
-        draw(slider.valueAsNumber);
-        if (slider.valueAsNumber === to) stop();
-      }, 1100);
-    };
-    draw(info.source ? slider.valueAsNumber : to);
-    host.querySelector(".ramp-context").textContent = tr("Közölt értékek változása ugyanebben az időablakban. A nettó import növekedése pozitív.", "Change in reported values over the same interval. An increase in net imports is positive.");
-  }
-
   function renderCapture(host, c) {
     host.replaceChildren();
     function add(parent, tag, content) {
@@ -266,9 +178,8 @@
       '<section class="panel now-scene" id="nowMotion" data-i18n-ignore hidden></section><section id="nowPulse" class="panel now-pulse" data-i18n-ignore hidden></section><p class="nodata now-none" data-en="There are not enough reported hours for this view.">Ehhez a nézethez most nincs elég közölt óra.</p>' +
       '<p class="pg-more"><a href="magyar-piac.html#nowPriceClock" data-en="When is electricity cheap? Hourly prices →">Mikor olcsó a villamos energia? Az órák ára →</a></p>';
     const detail =
-      '<section class="panel now-detail" aria-labelledby="nowDetailTitle"><h2 id="nowDetailTitle">Rendszermérleg</h2><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl></section>' +
-      '<section class="panel now-system-panel" aria-labelledby="nowSystemTitle"><h2 id="nowSystemTitle">A rendszer összetevői</h2><h3>Termelés és beépített teljesítmény technológiánként</h3><p class="now-detail-note" id="nowMixNote"></p><div class="now-mix" id="nowMix"></div></section>' +
-      '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><dl class="now-nums dash-kpis" id="nowNums"></dl><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3>Energetikai összefüggések</h3><p class="now-detail-note" id="nowRamp"></p><div class="ramp-components" id="nowRampComponents" data-i18n-ignore hidden><p class="ramp-basis now-detail-note"></p><div class="ramp-controls"><label><span></span><input type="range"></label><button type="button" class="chip"></button></div><p class="ramp-window now-detail-note"></p><div class="ramp-bars"></div><p class="ramp-context now-detail-note"></p><dl></dl></div><div id="nowRelations"></div><div id="nowCorrelation"></div><p class="pg-more"><a href="tarolas.html#nowBattery" data-en="How much would a battery cut from the peak? →">Mennyit vágna le egy akkumulátor a csúcsból? →</a></p></section>';
+      '<section class="panel now-detail" aria-labelledby="nowDetailTitle"><h2 id="nowDetailTitle">Rendszermérleg</h2><p id="nowDetailTime" class="now-detail-note"></p><dl id="nowDetail" class="now-detail-grid"></dl><p class="pg-more"><a href="magyar-eromuvek.html#h-tech" data-en="Generation, capacity and utilisation by technology →">Termelés, beépített teljesítmény és kihasználtság technológiánként →</a></p></section>' +
+      '<section class="panel now-daily" aria-labelledby="nowDailyTitle"><h2 id="nowDailyTitle">Napon belüli teljesítmény és ár</h2><label>Nap: <select id="nowDaySelect"></select></label><p class="now-detail-note" id="nowDayNote"></p><dl class="now-nums dash-kpis" id="nowNums"></dl><div id="nowGenerationSummary"></div><div id="nowDayPower"></div><div id="nowDayPrice"></div><div id="nowSolarValue"></div><h3 data-en="Solar generation and price">Napenergia és ár</h3><div id="nowCorrelation"></div><p class="pg-more"><a href="rampak.html#nowRampComponents" data-en="What covers the evening ramp? →">Mi fedezi az esti rámpát? →</a> <a href="tarolas.html#nowBattery" data-en="How much would a battery cut from the peak? →">Mennyit vágna le egy akkumulátor a csúcsból? →</a></p></section>';
     const own = host.id === "nowDetailHost";
     host.innerHTML = '<div class="now dash">' + (own ? detail : summary) + "</div>";
     if (mapAnchor && !own) host.querySelector("#nowMapBox").before(mapAnchor);
@@ -345,7 +256,6 @@
       if (hz && freq) hz.textContent = f3(freq.hz);
       const fl = q("#dtFreq .dt-fl");
       if (fl) fl.textContent = tr("Frekvencia · percátlag", "Frequency · minute mean") + " · " + stamp(freq?.ts) + " · " + (S.demo ? "DEMO" : tr("Helyi adatcsomag", "Local snapshot"));
-      q("#nowMixNote").textContent = m ? dhm.format(new Date(m.ts)) + tr(" (budapesti idő) • ", " (Budapest time) • ") + m.genN + tr("/8 közölt csoport. Kihasználtság = közölt termelés / közölt beépített teljesítmény; nem rendelkezésre állás.", "/8 reported groups. Utilisation = reported generation / reported installed capacity; not availability.") + (S.demo ? " • DEMO" : "") : tr("Nincs megfelelő pillanatkép.", "No suitable snapshot.");
       const note = q("#nowDataNote");
       if (note) {
         const text = N.outageNote(E, m, stamp, tr);
@@ -381,17 +291,6 @@
 
       // ---- fejléc-panoráma: szemléltető rajz a pillanatkép órájának termeléséből (animált erőművek és az értékek; 10/K: visszakerült a négy mutatókártya helyett)
       if (!offSummary && root.GFPano) { var pn = q("#dtPano"); root.GFPano.mount(pn, m, { when: m ? dhm.format(new Date(m.ts)) : "" }); }
-
-      // ---- technológiai teljesítmények, azonos pillanatkép
-      var mix = q("#nowMix");
-      var pct = nfmt(0, 1);
-
-      mix.innerHTML = m ? m.gen.map(function(g) {
-        var cap = num(g.installed) && g.installed > 0 ? g.installed : null;
-        var ratio = cap != null && num(g.mw) ? 100*g.mw/cap : null;
-        var share = m.genComplete && m.genTotal > 0 && num(g.mw) ? 100*g.mw/m.genTotal : null;
-        return '<article class="now-mix-item" style="--tech:var(--s-' + esc(g.key) + ',var(--brass))"><h3>' + esc(g.label) + '</h3><dl><div><dt>Termelés</dt><dd>' + (num(g.mw) ? f0(g.mw)+' MW' : 'nincs adat') + '</dd></div><div><dt>Beépített</dt><dd>' + (cap != null ? f0(cap)+' MW' : 'nincs adat') + '</dd></div><div><dt>Kihasználtság</dt><dd>' + (ratio != null ? pct.format(ratio)+' %' : 'nincs adat') + '</dd></div><div><dt>Termelési részarány</dt><dd>' + (share != null ? pct.format(share)+' %' : 'nincs adat') + '</dd></div></dl>' + (ratio != null ? '<div class="now-mix-track" aria-hidden="true"><i style="width:' + Math.max(0,Math.min(100,ratio)) + '%"></i></div>' : '') + (ratio != null && (ratio > 100 || ratio < 0) ? '<p>Az érték kívül esik a 0–100%-os tartományon; ellenőrizendő adatlefedettség.</p>' : '') + '</article>';
-      }).join("") : "<p>Termelési adatok nem érhetők el.</p>";
 
       // ---- fejléc élő sora
       var hl = document.getElementById("hdrLive");
@@ -462,17 +361,6 @@
         var extrema=document.createElement("p");extrema.className="now-detail-note";extrema.textContent=mix.peak?tr("Közölt órás fogyasztás maximuma: ","Maximum reported hourly load: ")+f0(mix.peak.mw)+" MW ("+dhm.format(new Date(mix.peak.ts))+" / "+mix.peak.ts+"); "+tr("minimuma: ","minimum: ")+f0(mix.low.mw)+" MW ("+dhm.format(new Date(mix.low.ts))+" / "+mix.low.ts+") · "+mix.loadHours+"/"+expected+" h":tr("Nincs közölt fogyasztási érték.","No reported load values.");mh.append(extrema);
         root.GFChart.line(q("#nowDayPower"),{exportLabel:sel.value+(S.demo?" · DEMO":""),labels:labels,longLabel:longLabel,series:series,unit:"MW",title:tr("Teljesítmény","Power"),height:300,zero:true});
         root.GFChart.line(q("#nowDayPrice"),{exportLabel:sel.value+(S.demo?" · DEMO":""),labels:labels,longLabel:longLabel,series:[{id:"price",label:tr("Day-ahead ár (HU)","Day-ahead price (HU)"),values:day.price,color:"#8170B0"}],unit:"€/MWh",title:tr("Villamosenergia-ár","Electricity price"),height:190,zero:true,dec:2});
-        var actualNL = day.nl.values.map(function(v,i){return day.nl.src[i]==="measured"?v:null;});
-        var forecastNL = day.nl.values.map(function(v,i){return day.nl.src[i]==="forecast"?v:null;});
-        var ramp = day.ramp;
-        q("#nowRamp").textContent = ramp ? (ramp.delta>0?tr("Legnagyobb háromórás nettóterhelés-emelkedés","Largest three-hour net load increase"):tr("Nincs pozitív háromórás rámpa; legnagyobb változás","No positive three-hour ramp; largest change"))+tr(" (14–22 óra): "," (14:00–22:00): ") + f0(ramp.delta) + " MW; " + f0(ramp.avg) + " MW/h; " + labels[ramp.from] + "–" + labels[ramp.to] + (ramp.quality==="forecast"?tr(" (előrejelzést is tartalmaz)"," (includes forecasts)"):tr(" (közölt adatokból számítva)"," (calculated from reported data)")) : tr("Az esti rámpához nincs elegendő adat.","Insufficient data for the evening ramp.");
-        renderRampComponents(q("#nowRampComponents"), day, S.demo);
-        root.GFChart.line(q("#nowRelations"),{exportLabel:sel.value+(S.demo?" · DEMO":""),labels:labels,longLabel:longLabel,unit:"MW",height:280,zero:true,title:tr("Nettó terhelés és termelési válasz","Net load and generation response"),series:[
-          {id:"nl",label:tr("Nettó terhelés (fogyasztás − nap − szél)","Net load (load − solar − wind)"),values:actualNL,color:"#64748b"},
-          {id:"nlf",label:tr("Nettó terhelés – előrejelzett","Net load – forecast"),values:forecastNL,color:"#94a3b8",dash:"5 4"},
-          {id:"gas",label:tr("Földgáztüzelésű termelés","Gas-fired generation"),values:day.gen.gas,color:"#168779"},
-          {id:"solar",label:tr("Napenergia","Solar generation"),values:day.gen.solar,color:"#D8B15F"},
-          {id:"wind",label:tr("Szélenergia","Wind generation"),values:day.gen.wind,color:"#76B9CA"}]});
         var pairs=day.ts.map(function(t,i){return {x:day.gen.solar[i],y:day.price[i],label:longLabel(i)};}).filter(function(p){return typeof p.x==="number"&&isFinite(p.x)&&typeof p.y==="number"&&isFinite(p.y);});
         var ch=q("#nowCorrelation");
         if (ch.firstElementChild?.nextElementSibling) root.GFChart.destroy(ch.firstElementChild.nextElementSibling);
