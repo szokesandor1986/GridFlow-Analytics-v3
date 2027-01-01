@@ -219,7 +219,7 @@
       if (S.lit) {
         const on = tree.items.filter((x) => lit(j, x.el)), was = tree.items.filter((x) => q < 1 && lit(j - 1, x.el)), level = Math.max(on.length ? q : 0, was.length ? 1 - q : 0);
         if (level > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 0.42 * level; c.fillStyle = "#0b141c"; c.fillRect(box.x, box.y, box.w, box.h); [[was, 1 - q], [on, q]].forEach((g) => { if (g[0].length && g[1] > 0) put(g[0], M, { px: zoom * k, label, glow: () => ({ list: S.halo, a: g[1] }), mix: (x) => (x.up ? x.op : x.op * g[1]) }); });
-          const tag = S.tag && tree.items.filter((x) => S.tag(j - 1, x.el)); if (tag && tag.length && j <= n) put(tag, M, { px: zoom * k, label, mix: (x) => (x.up ? x.op : x.op * q) }); }      // a rész száma a tetejére
+          const tag = S.tag && j >= 1 && j <= n ? tree.items.filter((x) => S.tag(j - 1, x.el)) : []; if (tag.length) put(tag, M, { px: zoom * k, label, mix: (x) => (x.up ? x.op : x.op * q) }); }      // a rész száma a tetejére
       }
       c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
     }

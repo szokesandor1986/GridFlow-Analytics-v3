@@ -1,6 +1,6 @@
 """A rajzok videója (E70) valódi böngészőben: a Technológia oldal minden technológiájának minden nézete (Végigvezetett, 3D, Villamos) filmre vihető,
 magyarul és angolul, álló és fekvő alakban; a Sémarajz, a hazai erőművek, a tehetetlenségi rajz gombja; egy valódi MP4; és hogy az oldal rajza közben nem változik.
-Futtatás:  python -I tests/test_rajzvideo_browser.py   (kb. egy perc, négy szálon)"""
+Futtatás:  python -I tests/test_rajzvideo_browser.py   (kb. két és fél perc, négy szálon)"""
 import http.server
 import re
 import sys
@@ -28,12 +28,12 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:%d/" % server.server_address[1]
 CLIP = '[data-k="clip"]:visible, [data-iso-clip]:visible, .pl-clip:visible'
 SPY = "(()=>{const o=CanvasRenderingContext2D.prototype.fillText;window.__txt=new Set();CanvasRenderingContext2D.prototype.fillText=function(s){if(window.__spy)window.__txt.add(s);return o.apply(this,arguments)}})()"
-# a gomb forrása (a párbeszédablak nélkül), aztán egy film: minden lépés közepe és a két szélső kép; az összes felirat; hány képpont különbözik a háttértől
+# a gomb forrása (a párbeszédablak nélkül), aztán egy film: minden lépés közepe és átmenete, a két szélső kép; az összes felirat; hány képpont különbözik a háttértől
 GRAB = """async()=>{const b=[...document.querySelectorAll('[data-k="clip"],[data-iso-clip],.pl-clip')].find(x=>x.offsetParent);let src=null;
   b.click();for(let i=0;i<200&&!document.querySelector('.gfv canvas');i++)await new Promise(r=>setTimeout(r,25));
   const close=document.querySelector('.gfv [data-act="close"]');if(!close)return false;close.click();const o=GFVideo.open;GFVideo.open=(s)=>{src=s};b.click();for(let i=0;i<100&&!src;i++)await new Promise(r=>setTimeout(r,20));GFVideo.open=o;window.SRC=src;return !!src}"""
 FILM = """([shape,lang])=>{window.__txt.clear();window.__spy=true;const f=GFVideo.film(SRC,{shape,lang}),n=f.stage.shots.length,g=f.canvas.getContext('2d'),A=f.stage.area,ink=[];let was=-1;
-  for(let i=0;i<f.frames;i++){const p=f.plan.at(i);if(p.k!==was){was=p.k;const j=i+Math.round((p.k>n?3:1.6)*f.fps);f.draw(Math.min(f.frames-1,j));
+  for(let i=0;i<f.frames;i++){const p=f.plan.at(i);if(p.k!==was){was=p.k;if(lang==='hu')for(const q of [0,0.25,0.6])f.draw(Math.min(f.frames-1,i+Math.round(q*f.fps)));const j=i+Math.round((p.k>n?3:1.6)*f.fps);f.draw(Math.min(f.frames-1,j));
     if(p.k<=n){const k=f.canvas.width/(shape==='portrait'?540:1280),d=g.getImageData(Math.round(A.x*k),Math.round(A.y*k),Math.round(A.w*k),Math.round(A.h*k)).data,s=new Set();for(let q=0;q<d.length;q+=404)s.add((d[q]>>4)*256+(d[q+1]>>4)*16+(d[q+2]>>4));ink.push(s.size)}}}
   window.__spy=false;const r={n,ink,sec:f.seconds,story:f.story,shots:f.stage.shots.map(s=>[s.title,s.text]),txt:[...window.__txt],still:f.still};f.close();return r}"""
 
@@ -124,6 +124,14 @@ def save(c, browser):
     info = page.evaluate("()=>{const v=document.querySelector('.gfv video');return [v.videoWidth,v.videoHeight,v.duration]}")
     c.ok(data[4:8] == b"ftyp" and d.value.suggested_filename.endswith(".mp4") and info[:2] == [1080, 1350] and 15 <= info[2] <= 34 and 5e5 < len(data) < 3e7, "lejátszható MP4: %s, %.1f mp, %.1f MB" % (d.value.suggested_filename, info[2], len(data) / 1e6))
     page.keyboard.press("Escape")
+    # a 3D és a villamos film végig kódolható: a tartalék felvétel kikapcsolva, hogy ne fedje el, ha a kódolás közben hiba van
+    for view in ("iso", "elec"):
+        page.click('button[data-view="%s"]' % view)
+        page.wait_for_selector(CLIP)
+        r = page.evaluate("async()=>{const ok=await (" + GRAB + ")(),keep=window.MediaRecorder;if(!ok)return ['nincs forrás'];window.MediaRecorder=undefined;try{const V=await GFVideo.render(SRC,{shape:'portrait',lang:'hu',fps:5}),v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(V.blob);await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=j});return [V.ext,v.videoWidth,v.duration]}catch(e){return [String(e)]}finally{window.MediaRecorder=keep}}")
+        c.ok(r[0] == "mp4" and r[1] == 1080 and 15 <= r[2] <= 34, "%s: a teljes film kódolható: %s" % (view, r))
+    page.click('button[data-view="schematic"]')
+    page.wait_for_selector(CLIP)
     c.ok(page.evaluate(state) == before and page.evaluate("document.documentElement.lang") == "hu", "bezárás után az oldal rajza és nyelve a régi, rejtett rajz nem maradt")
     page.context.close()
 
