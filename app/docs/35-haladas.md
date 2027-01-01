@@ -98,6 +98,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E68 Videó mentése (MP4): Európa és Magyarország egy nap mozgásban | kész, a gyűjtőágban | [171](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/171) |
 | E69 Európa egy napja: nagy ország késő adata miatt ne maradjon ki az országa | kész, a gyűjtőágban | [172](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/172) |
 | E70 Videó mentése (MP4): erőművi rajzok (végigvezetett, 3D, villamos) és az európai áramlási térkép | kész, a gyűjtőágban | [173](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/173) |
+| E71 ENTSOG–GIE kapacitástérkép: beolvasó, ellenőrzési jelentés, magyar regressziós teszt (az adat csak helyben) | kész, a gyűjtőágban | [174](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/174) |
 
 ## Visszaállás
 
@@ -1332,3 +1333,14 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 **Nem ellenőrzött:** Safari (iPhone, Mac) és Firefox; a tesztek Chromiumban futnak.
 
 **Teszt:** új `test_gfdrawfilm.js`, `test_gfflowfilm.js` (tiszta számítások) és `test_rajzvideo_browser.py` (minden technológia minden nézete két nyelven, kész MP4, telefon, kikapcsolt mozgás); a `test_video_browser.py` az áramlási videóval bővült (összegek a nyers adatból, hiányzó óra, kevés adat). A funkciólista 285 tétel.
+
+### E71 – Az ENTSOG–GIE kapacitástérkép beolvasása (2027-01-01)
+
+**Kérés (tulajdonos):** a két európai térkép újratervezése és az ENTSOG–GIE System Capacity Map 2026 feldolgozása. Ez az első csomag: a beolvasó és az ellenőrzés.
+
+- **Beolvasó:** `scripts/import_entsog_capacity.py`, külső könyvtár nélkül, újrafuttatható. 192 számérték, a négy szakaszban 140, 4, 17 és 31; 134 pont, ebből 19 virtuális. Az eredeti sorok és a pontonként rendezett adat külön állomány, sorszámmal visszakereshetően.
+- **Hiány:** az egyetlen üres irány (VIP Bereg, Magyarország → Ukrajna) üres marad. A több üzemeltető közös kapacitása egyszer számít.
+- **Magyar pontok:** mind a 11 irány értéke egyezik a tulajdonos által megadottal, sorszámmal együtt; automatikus teszt őrzi.
+- **Nem nyilvános:** az ENTSOG honlapjának feltételei írásos engedély nélkül tiltják a közzétételt, ezért sem az Excel, sem a feldolgozott adat nincs a tárban és az előnézeten. A részletek és a kérőlevél tervezete: [42](42-entsog-kapacitasterkep.md).
+
+**Teszt:** új `test_entsog_capacity.py`: minden olvasási szabály kitalált táblán; a hivatalos fájlon 19 további ellenőrzés, ha a fájl helyben megvan.
