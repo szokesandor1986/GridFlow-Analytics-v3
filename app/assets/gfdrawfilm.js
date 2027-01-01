@@ -145,15 +145,22 @@
   /** A rajz egy jelenete a vászon megadott részére. glow(n): a csoport fényudvarának erőssége; a halvány csoportok közös, áttetsző rétegre kerülnek. */
   function painter(c, box) {
     const Q = 4, lay = sheet(box.w, box.h), lc = lay.getContext("2d"), sm = sheet(box.w / Q, box.h / Q), sc = sm.getContext("2d");
-    /** Fényudvar és árnyék negyed méretben: elmosódott, ezért nem látszik a különbség, és sokszorta gyorsabb. Álló kameránál egyszer készül el, kivéve ha a csoportban forgó rész van. */
+    /** A csoport helye a vásznon, R: [x0, y0, x1, y1] bővítve. */
+    const reach = (n, M, px, R) => {
+      if (n.m) M = mul(M, n.m); if (n.kids) { n.kids.forEach((q) => reach(q, M, px, R)); return R; }
+      const s = Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2])), p = (n.fixed ? n.sw * px / Math.max(s, 1e-6) : n.sw) + 1;
+      [n.b[0] - p, n.b[2] + p].forEach((x) => [n.b[1] - p, n.b[3] + p].forEach((y) => { const u = M[0] * x + M[2] * y + M[4], v = M[1] * x + M[3] * y + M[5]; R[0] = Math.min(R[0], u); R[1] = Math.min(R[1], v); R[2] = Math.max(R[2], u); R[3] = Math.max(R[3], v); })); return R;
+    };
+    /** Fényudvar és árnyék negyed méretben, csak a csoport környékén: elmosódott, ezért nem látszik a különbség, és sokszorta gyorsabb. Álló kameránál egyszer készül el, kivéve ha a csoportban forgó rész van. */
     function halo(n, M, al, list, o) {
       const key = M.join(), had = n.halo; if (!had || had.key !== key || had.list !== list || n.spins) {
         const k = 1 / Q, m = mul([k, 0, 0, k, -box.x * k, -box.y * k], M), s = Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2])) * k, pic = had ? had.pic : sheet(box.w / Q, box.h / Q), hc = pic.getContext("2d");
         sc.setTransform(1, 0, 0, 1, 0, 0); sc.globalAlpha = 1; sc.clearRect(0, 0, sm.width, sm.height); draw(sc, n, m, 1, Object.assign({}, o, { px: o.px * k, x: 0, y: 0, w: sm.width, h: sm.height, halo: null, mix: (q) => (q === n ? 1 : q.op) }));
-        hc.clearRect(0, 0, pic.width, pic.height); list.slice().reverse().forEach((g) => { hc.save(); hc.shadowColor = g.color; hc.shadowBlur = 2 * g.blur * s; hc.shadowOffsetX = pic.width + g.x * s; hc.shadowOffsetY = g.y * s; hc.drawImage(sm, -pic.width, 0); hc.restore(); });
-        n.halo = { key, list, pic };
+        const R = reach(n, m, o.px * k, [Infinity, Infinity, -Infinity, -Infinity]), far = 2 + Math.max(...list.map((g) => (3 * g.blur + Math.max(Math.abs(g.x), Math.abs(g.y))) * s)), x = Math.max(0, Math.floor(R[0] - far)), y = Math.max(0, Math.floor(R[1] - far)), w = Math.min(pic.width, Math.ceil(R[2] + far)) - x, h = Math.min(pic.height, Math.ceil(R[3] + far)) - y;
+        hc.clearRect(0, 0, pic.width, pic.height); if (w > 0 && h > 0) list.slice().reverse().forEach((g) => { hc.save(); hc.shadowColor = g.color; hc.shadowBlur = 2 * g.blur * s; hc.shadowOffsetX = pic.width + g.x * s; hc.shadowOffsetY = g.y * s; hc.drawImage(sm, x, y, w, h, x - pic.width, y, w, h); hc.restore(); });
+        n.halo = { key, list, pic, x, y, w, h };
       }
-      c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = al; c.drawImage(n.halo.pic, box.x, box.y, box.w, box.h);
+      const H = n.halo; if (!(H.w > 0 && H.h > 0)) return; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = al; const u = box.w / sm.width, v = box.h / sm.height; c.drawImage(H.pic, H.x, H.y, H.w, H.h, box.x + H.x * u, box.y + H.y * v, H.w * u, H.h * v);
     }
     return (items, M, o) => {
       o = Object.assign({ x: box.x, y: box.y, w: box.w, h: box.h, words: false }, o); o.halo = (n, m, al) => halo(n, m, al, n.glow, o); const op = (n) => (o.mix ? o.mix(n) : n.op), dim = {};
