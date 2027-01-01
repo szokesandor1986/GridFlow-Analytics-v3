@@ -2,6 +2,7 @@
    Nem tud az egyes oldalakról: bármely jelenet menthető, amelynek van film(vászon, alak) és story() tagja (gfscene.js, gfeuday.js).
    A videó a látogató gépén készül, képkockánként, ugyanabból a rajzból és ugyanazokból a közölt számokból, mint az oldalon látható jelenet;
    semmi nem megy ki a gépről. Ár nincs a videón: a tőzsdei ár továbbadásának joga nincs tisztázva (docs/29-adatforras-matrix.md).
+   A vonalas rajzok (erőművi sémák, villamos rajzok, 3D nézetek) filmjét a gfdrawfilm.js adja, ugyanezzel az ablakkal és kódolóval.
    Felépítés: nyitókép (a legtöbbet termelő óra) -> 24 óra -> záró kép három számmal. Hiányzó óra hiányzó marad.
    Ha a böngésző nem tud képkockánként H.264-et kódolni, valós idejű felvétel készül (MP4, ennek hiányában WebM).
    A tiszta részek (plan, mp4, peak, totals) Node-ban tesztelhetők (tests/test_gfvideo.js). Global: GFVideo. */
@@ -83,24 +84,30 @@
   const doc = root.document, FONT = "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
   const INK = "#f2f4f8", SOFT = "#b4bfd6", GOLD = "#ffd08a", BACK = "#0b1120", GROUND = "#111827";
   const pageLang = () => (root.GFI18n && root.GFI18n.language === "en" ? "en" : "hu");
+  /** Közös tollak egy vászonhoz: szöveg (szükség szerint kisebb betűvel), sortörés, az EuroPhase jele. */
+  const pens = (c) => ({
+    text: (s, x, y, px, weight, color, align, max) => { c.fillStyle = color; c.textAlign = align || "left"; c.textBaseline = "alphabetic"; let q = px; do c.font = weight + " " + q + "px " + FONT; while (max && c.measureText(s).width > max && (q -= 0.5) > 9); c.fillText(s, x, y); return c.measureText(s).width; },
+    wrap: (s, px, weight, max) => { c.font = weight + " " + px + "px " + FONT; const L = [""]; s.split(" ").forEach((w) => { const t = L[L.length - 1] ? L[L.length - 1] + " " + w : w; if (L[L.length - 1] && c.measureText(t).width > max) L.push(w); else L[L.length - 1] = t; }); return L; },
+    mark: (x, y, size) => { if (root.GFShare && root.GFShare.mark) root.GFShare.mark(c, x, y, size); }
+  });
+  const KIT = { SHAPES, FPS, INK, SOFT, GOLD, BACK, GROUND, pens };
 
   /** A videó képkockái sorban: draw(i) a canvas-ra rajzolja az i.-t (csak előre; a kihagyott képkockák mozgása is végigszámolódik). */
   function film(scene, o) {
+    if (scene.draw === true) return root.GFDrawFilm.film(scene, o, KIT);      // vonalas rajz: gfdrawfilm.js
     const sh = SHAPES[o.shape] || SHAPES.portrait, en = o.lang === "en", tr = (hu, e) => (en ? e : hu), canvas = doc.createElement("canvas"); canvas.width = sh.w * sh.k; canvas.height = sh.h * sh.k;
     const K = root.GFScene.kit, c = canvas.getContext("2d", { alpha: false }), F = scene.frames, P = plan(F.length, o.fps), tall = o.shape !== "landscape";
     const spoken = (fn) => { const was = root.GFScene.lang; root.GFScene.lang = en ? "en" : "hu"; try { return fn(); } finally { root.GFScene.lang = was; } };
-    const text = (s, x, y, px, weight, color, align, max) => { c.fillStyle = color; c.textAlign = align || "left"; c.textBaseline = "alphabetic"; let q = px; do c.font = weight + " " + q + "px " + FONT; while (max && c.measureText(s).width > max && (q -= 0.5) > 9); c.fillText(s, x, y); return c.measureText(s).width; };
-    const wrap = (s, px, weight, max) => { c.font = weight + " " + px + "px " + FONT; const L = [""]; s.split(" ").forEach((w) => { const t = L[L.length - 1] ? L[L.length - 1] + " " + w : w; if (L[L.length - 1] && c.measureText(t).width > max) L.push(w); else L[L.length - 1] = t; }); return L; };
+    const { text, wrap, mark } = pens(c);
     const Y = spoken(() => scene.story()), keys = Y.strip.map((x) => x[0]), T = totals(F, keys), top = peak(F.map((f, i) => ({ ts: f.ts, v: T[i].sum })), (x) => x.v), first = Date.parse(F[0].ts), last = Date.parse(F[F.length - 1].ts) + 36e5;
     const day = (ms, y) => new Intl.DateTimeFormat(en ? "en-GB" : "hu-HU", { timeZone: "Europe/Budapest", year: y ? "numeric" : undefined, month: y ? "short" : "long", day: "numeric", weekday: y ? undefined : "long" }).format(ms);
     const span = spoken(() => day(first, 1) + " " + K.clock(first) + " – " + day(last, 1) + " " + K.clock(last)) + tr(" (budapesti idő)", " (Budapest time)");
     const stars = Y.stars || [], foot = Y.foot || "";      // csillag: lényeges hiány, a lábjegyzet minden képkockán ott van
-    const facts = Y.facts.map((x) => [x[0] + (stars.indexOf(x[2]) >= 0 ? "*" : ""), peak(F, x[1])]).filter((x) => x[1]), broken = T.some((t) => !t.whole);
+    const facts = Y.facts.map((x) => [x[0] + (stars.indexOf(x[2]) >= 0 ? "*" : ""), peak(F, x[1]), x[3]]).filter((x) => x[1]), broken = T.some((t) => !t.whole);
 
     let s = null, at = -1;
     const start = (t) => { s = scene.film(canvas, o.shape); s.ctx = c; s.stars = stars; s.t = t; s.anim = 20; for (let j = 0; j < 84; j++) s.step(1 / 30); };      // a füst már az első képkockán is ott van
     const scenery = () => { c.save(); c.beginPath(); c.rect(0, sh.scene, sh.w, s.L.h); c.clip(); c.translate(0, sh.scene); s.draw(); c.restore(); };
-    const mark = (x, y, size) => { if (root.GFShare && root.GFShare.mark) root.GFShare.mark(c, x, y, size); };
 
     function header(i, clock) {
       c.fillStyle = BACK; c.fillRect(0, 0, sh.w, sh.scene); const ms = Date.parse(F[i].ts), r = sh.w - (tall ? 20 : 36);
@@ -115,7 +122,7 @@
     // az órák oszlopai: erőműfajták egymásra rakva; ami még nem jött el, halványabb
     function strip(i) {
       const y0 = sh.scene + s.L.h, x0 = tall ? 20 : 36, W = sh.w - 2 * x0, h = tall ? (foot ? 30 : 38) : foot ? 60 : 78, y = y0 + (tall ? (foot ? 49 : 58) : foot ? 96 : 116), bw = W / F.length, fs = tall ? 14 : 18; c.fillStyle = GROUND; c.fillRect(0, y0, sh.w, sh.h - y0);
-      text(tr("Termelés óránként", "Generation by hour"), x0, y - h - (tall ? 8 : 14), fs, 600, INK);
+      text(Y.stripTitle || tr("Termelés óránként", "Generation by hour"), x0, y - h - (tall ? 8 : 14), fs, 600, INK);
       if (top) text(tr("legtöbb: ", "highest: ") + spoken(() => Y.value(top.v)) + ", " + K.clock(Date.parse(top.ts)), sh.w - x0, y - h - (tall ? 8 : 14), fs, 500, SOFT, "right");
       F.forEach((f, j) => {
         let v = y; const x = x0 + j * bw, past = j <= i;
@@ -136,14 +143,14 @@
       c.globalAlpha = a; c.fillStyle = "rgba(8,12,24,.965)"; c.fillRect(0, 0, sh.w, sh.h); const m = sh.w / 2, W = tall ? 460 : 760, x = m - W / 2; let y = tall ? 46 : 42; const size = tall ? 74 : 70;
       mark(m - size / 2, y, size); y += size + (tall ? 42 : 40); text("EuroPhase", m, y, tall ? 36 : 38, 700, INK, "center"); text("European Energy Intelligence", m, y + 25, tall ? 16 : 18, 400, SOFT, "center"); y += tall ? 76 : 70;
       text(Y.title, m, y, tall ? 24 : 28, 700, INK, "center", W); text(span, m, y + 24, tall ? 14.5 : 17, 400, SOFT, "center", sh.w - 40); y += tall ? 48 : 50; const row = tall ? 66 : 72;
-      facts.forEach((f) => { const q = Date.parse(f[1].ts); c.globalAlpha = a; c.fillStyle = "rgba(255,255,255,.08)"; c.fillRect(x, y, W, row - 8); text(f[0], x + 16, y + (row - 8) / 2 - 3, tall ? 17 : 20, 600, INK); text(day(q) + ", " + K.clock(q), x + 16, y + (row - 8) / 2 + 17, tall ? 13.5 : 15, 400, SOFT); text(spoken(() => Y.value(f[1].v)), x + W - 16, y + (row - 8) / 2 + 11, tall ? 30 : 34, 700, GOLD, "right"); y += row; });
+      facts.forEach((f) => { const q = Date.parse(f[1].ts); c.globalAlpha = a; c.fillStyle = "rgba(255,255,255,.08)"; c.fillRect(x, y, W, row - 8); text(f[0], x + 16, y + (row - 8) / 2 - 3, tall ? 17 : 20, 600, INK, "left", W - 140); text((f[2] ? f[2] + " · " : "") + day(q) + ", " + K.clock(q), x + 16, y + (row - 8) / 2 + 17, tall ? 13.5 : 15, 400, SOFT, "left", W - 140); text(spoken(() => Y.value(f[1].v)), x + W - 16, y + (row - 8) / 2 + 11, tall ? 30 : 34, 700, GOLD, "right"); y += row; });
       const z = sh.h - (tall ? 84 : 76); text("europhase.eu", m, z, tall ? 28 : 30, 700, INK, "center"); text(tr("Forrás: ", "Source: ") + Y.source + " · " + Y.scope, m, z + 24, tall ? 12.5 : 15, 400, SOFT, "center", sh.w - 40); if (foot) text(foot, m, z + (tall ? 41 : 43), tall ? 12 : 14, 400, GOLD, "center", sh.w - 40);
       if (root.GFShare) text(tr("Készítette: ", "By ") + root.GFShare.config.creator, m, z + (foot ? 61 : 46), tall ? 13 : 15, 500, SOFT, "center"); c.globalAlpha = 1;
     }
 
     function move(i) {
       const p = P.at(i); if (i === 0) start(top ? top.i + 0.5 : 0); else if (i === P.dayFrom) start(0);
-      const dt = i === 0 ? 0 : 1 / P.fps; s.anim += dt; if (p.part === "day") s.t = p.t; s.step(dt); return p;
+      const dt = i === 0 ? 0 : 1 / P.fps; s.anim += dt; s.part = p.part; if (p.part === "day") s.t = p.t; s.step(dt); return p;
     }
     return { canvas, fps: P.fps, frames: P.frames, seconds: P.seconds, plan: P, story: Y, span, lang: o.lang, shape: o.shape,
       draw: (i) => {
@@ -206,9 +213,10 @@
   }
   /** A kész videó: { blob, ext, film }. o: { shape, lang, fps, signal, progress, live } (live: a valós idejű felvétel kérése, tesztekhez) */
   async function render(scene, o) {
-    const f = film(scene, o), cfg = o.live ? null : await codec(f.canvas.width, f.canvas.height, f.fps);
-    if (cfg) try { return Object.assign(await encode(f, cfg, o), { film: f }); } catch (e) { if (e.name === "AbortError") throw e; /* a kódoló menet közben állt le: marad a felvétel */ }
-    const g = film(scene, o); return Object.assign(await record(g, o), { film: g });
+    const run = async (how) => { const f = film(scene, o); try { return Object.assign(await how(f), { film: f }); } finally { if (f.close) f.close(); } };
+    const sh = SHAPES[o.shape] || SHAPES.portrait, cfg = o.live ? null : await codec(sh.w * sh.k, sh.h * sh.k, o.fps || FPS);
+    if (cfg) try { return await run((f) => encode(f, cfg, o)); } catch (e) { if (e.name === "AbortError") throw e; /* a kódoló menet közben állt le: marad a felvétel */ }
+    return run((f) => record(f, o));
   }
 
   // ================================================================ felület
@@ -216,7 +224,7 @@
   let box2 = null;
   function open(scene, btn) {
     if (box2) box2.close();
-    const ui = pageLang(), t = (hu, en) => (ui === "en" ? en : hu), was = [scene.userPaused, scene.playing], st = { shape: "portrait", lang: ui, url: null, out: null, job: null }, ov = doc.createElement("div"), sec = btn.closest("section[id]"), S = root.GFShare;
+    const ui = pageLang(), t = (hu, en) => (ui === "en" ? en : hu), was = [scene.userPaused, scene.playing], moves = !!scene.setPlaying, st = { shape: "portrait", lang: ui, url: null, out: null, job: null }, ov = doc.createElement("div"), sec = btn.closest("section[id]"), S = root.GFShare;
     const seg = (name, label, list) => '<fieldset class="gfv-seg"><legend>' + esc(label) + "</legend>" + list.map((x) => '<label><input type="radio" name="gfv-' + name + '" value="' + x[0] + '"' + (st[name] === x[0] ? " checked" : "") + "><span>" + esc(x[1]) + "</span></label>").join("") + "</fieldset>";
     ov.className = "gfsh-ov gfv"; ov.setAttribute("data-gf-nocap", "");
     ov.innerHTML = '<div class="gfsh" role="dialog" aria-modal="true" aria-labelledby="gfvT"><div class="gfsh-h"><h2 id="gfvT">' + esc(t("Videó mentése", "Save video")) + '</h2><button type="button" class="gfsh-x" data-act="close" aria-label="' + esc(t("Bezárás", "Close")) + '">×</button></div>' +
@@ -227,13 +235,13 @@
       '<p class="gfsh-hint">' + esc(t("A videó a te eszközödön készül, és semmi nem megy ki magától: töltsd le, a LinkedIn szerkesztőjében csatold, és te küldöd el a posztot. Nincs hangja; a LinkedIn némítva indítja a videókat, ezért minden szöveg a képen van.",
         "The video is created on your device and nothing is published automatically: download it, attach it in the LinkedIn editor and send the post yourself. It has no sound; LinkedIn starts videos muted, so all text is in the picture.")) + "</p></div>";
     const $ = (a) => ov.querySelector('[data-act="' + a + '"]'), pv = ov.querySelector(".gfv-pv"), bar = ov.querySelector("progress"), note = ov.querySelector(".gfsh-note"), ta = ov.querySelector("textarea"), say = (x) => { note.textContent = x; };
-    const link = () => { if (S) $("li").href = S.linkedinHref(ta.value); }, name = () => "europhase-" + st.out.film.story.id + "-" + (st.shape === "portrait" ? "4x5" : "16x9") + "-" + st.lang + "-" + String(scene.frames[scene.frames.length - 1].ts).slice(0, 10) + "." + st.out.ext;
+    const link = () => { if (S) $("li").href = S.linkedinHref(ta.value); }, name = () => "europhase-" + st.out.film.story.id + "-" + (st.shape === "portrait" ? "4x5" : "16x9") + "-" + st.lang + (scene.frames ? "-" + String(scene.frames[scene.frames.length - 1].ts).slice(0, 10) : "") + "." + st.out.ext;
     const drop = () => { if (st.url) URL.revokeObjectURL(st.url); st.url = st.out = null; $("get").hidden = $("share").hidden = true; $("make").hidden = false; };
     // nyitókép: azonnal látszik, milyen lesz a videó; a posztszöveg a videó nyelvén szól
     function preview() {
-      drop(); say(""); const f = film(scene, st); f.draw(0); pv.textContent = ""; f.canvas.setAttribute("role", "img"); f.canvas.setAttribute("aria-label", t("A videó nyitóképe: ", "Opening picture of the video: ") + f.story.hook); pv.append(f.canvas); pv.setAttribute("data-shape", st.shape);
-      if (S) ta.value = S.postText({ title: f.story.hook, sub: "", url: S.permalink(location.href, sec ? sec.id : ""), source: f.story.source, lang: st.lang }).replace("\n\n", "\n" + f.story.sub + "\n" + f.span + (f.story.foot ? "\n" + f.story.foot : "") + "\n\n"); link();
-      say(t("Hossza " + Math.round(f.seconds) + " másodperc, mérete " + f.canvas.width + " × " + f.canvas.height + " képpont.", "Length " + Math.round(f.seconds) + " seconds, size " + f.canvas.width + " × " + f.canvas.height + " pixels."));
+      drop(); say(""); const f = film(scene, st); f.draw(0); if (f.close) f.close(); pv.textContent = ""; f.canvas.setAttribute("role", "img"); f.canvas.setAttribute("aria-label", t("A videó nyitóképe: ", "Opening picture of the video: ") + f.story.hook); pv.append(f.canvas); pv.setAttribute("data-shape", st.shape);
+      if (S) ta.value = S.postText({ title: f.story.hook, sub: "", url: S.permalink(location.href, sec ? sec.id : ""), source: f.story.source, lang: st.lang }).replace("\n\n", "\n" + (f.story.post || f.story.sub) + (f.span ? "\n" + f.span : "") + (f.story.foot ? "\n" + f.story.foot : "") + "\n\n"); link();
+      say(t("Hossza " + Math.round(f.seconds) + " másodperc, mérete " + f.canvas.width + " × " + f.canvas.height + " képpont.", "Length " + Math.round(f.seconds) + " seconds, size " + f.canvas.width + " × " + f.canvas.height + " pixels.") + (f.still ? t(" A mozgás ezen az eszközön ki van kapcsolva, ezért a videóban is áll a rajz.", " Motion is switched off on this device, so the drawing stands still in the video too.") : ""));
     }
     function busy(on) { $("make").hidden = on; $("stop").hidden = bar.hidden = !on; ov.querySelectorAll("input").forEach((x) => { x.disabled = on; }); bar.value = 0; }
     async function start() {
@@ -253,7 +261,7 @@
       if (e.key === "Escape") { e.preventDefault(); close(); return; } if (e.key !== "Tab") return;
       const f = [...ov.querySelectorAll("button,a[href],textarea,input,video")].filter((x) => !x.disabled && x.offsetParent), a = doc.activeElement; if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
     };
-    function close() { if (st.job) st.job.abort(); drop(); ov.remove(); doc.removeEventListener("keydown", key, true); box2 = null; scene.userPaused = was[0]; if (btn.isConnected) { btn.focus(); if (was[1]) scene.setPlaying(true); } }
+    function close() { if (st.job) st.job.abort(); drop(); ov.remove(); doc.removeEventListener("keydown", key, true); box2 = null; if (moves) scene.userPaused = was[0]; if (btn.isConnected) { btn.focus(); if (moves && was[1]) scene.setPlaying(true); } }
     ov.addEventListener("change", (e) => { const m = /^gfv-(shape|lang)$/.exec(e.target.name || ""); if (m) { st[m[1]] = e.target.value; preview(); } }); ta.addEventListener("input", link);
     ov.addEventListener("click", (e) => {
       if (e.target === ov && !(st.job && $("make").hidden && !st.out)) { close(); return; } const q = e.target.closest("[data-act]"), a = q && q.getAttribute("data-act"); if (!a) return;
@@ -261,7 +269,7 @@
       else if (a === "copy") (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => say(t("A szöveg a vágólapon.", "Text copied.")), () => { ta.select(); say(t("Jelöld ki és másold a szöveget.", "Select and copy the text.")); });
       else if (a === "share" && st.out) navigator.share({ files: [new File([st.out.blob], name(), { type: st.out.blob.type })], text: ta.value }).catch(() => { /* mégse */ });
     });
-    scene.userPaused = true; scene.setPlaying(false);           // két mozgás egyszerre fölösleges terhelés
+    if (moves) { scene.userPaused = true; scene.setPlaying(false); }           // két mozgás egyszerre fölösleges terhelés
     doc.body.append(ov); doc.addEventListener("keydown", key, true); box2 = { close }; $("close").focus(); preview();
   }
 

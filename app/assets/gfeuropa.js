@@ -364,6 +364,9 @@
     const a = lat * rad, c = PROJ[0] * rad, d = (lon - PROJ[1]) * rad, k = Math.sqrt(2 / (1 + Math.sin(c) * Math.sin(a) + Math.cos(c) * Math.cos(a) * Math.cos(d)));
     return [PROJ[2] * k * Math.cos(a) * Math.sin(d) + PROJ[3], -PROJ[2] * k * (Math.cos(c) * Math.sin(a) - Math.sin(c) * Math.cos(a) * Math.cos(d)) + PROJ[4]];
   }
+  /** Az ország középpontja, ahonnan az áramlás vonalai indulnak; az árzónákra bontott országoknál a legnagyobb forgalmú zóna. */
+  const HUB = MAP && MAP.labels ? { NO: MAP.labels.NO_1, SE: MAP.labels.SE_3, DK: MAP.labels.DK_1, TR: project(40.6, 29.6), BY: project(53.6, 27.6) } : {}, hub = (z) => HUB[z] || (MAP && MAP.labels && MAP.labels[z]) || null;
+  const CODE = { DE_LU: "DE" };                                                  // az országkód a térképen, ahol eltér az adat jelétől
 
   /** Az ország kerete a térképen: árzónánként a legnagyobb darab és a közeli szigetek; a távoli szigetek (Kanári-szigetek, Azori-szigetek) nem kicsinyítik le. */
   function frame(shapes, ratio) {
@@ -379,7 +382,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay };
+  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
@@ -408,7 +411,6 @@
     plants: { still: true, unit: "MW", t: ["Erőművek 100 MW-tól", "Power plants of 100 MW or more"], src: ["Forrás: powerplantmatching (CC BY 4.0), Magyarország: OpenStreetMap, ENTSO-E. A kör területe a beépített teljesítménnyel arányos.", "Source: powerplantmatching (CC BY 4.0); Hungary: OpenStreetMap, ENTSO-E. The circle area is proportional to installed capacity."] }
   };
   const PLANT_KEY = [["n", "atomerőmű", "nuclear"], ["f", "fosszilis és egyéb", "fossil and other"], ["r", "megújuló és tárolás", "renewable and storage"]];
-  const CODE = { DE_LU: "DE" };
 
   function mount(doc) {
     const M = root.GFEuMap, $ = (id) => doc.getElementById(id), box = $("euMap"), sec = $("europa-most"), esc = root.GF.esc, demo = new URLSearchParams(root.location.search).has("demo");
@@ -488,8 +490,7 @@
       }
       g.innerHTML = out;
     }
-    // az ország középpontja, ahonnan a vonalak indulnak; az árzónákra bontott országoknál a legnagyobb forgalmú zóna
-    const HUB = { NO: M.labels.NO_1, SE: M.labels.SE_3, DK: M.labels.DK_1, TR: project(40.6, 29.6), BY: project(53.6, 27.6) }, hub = (z) => HUB[z] || M.labels[z] || null, focus = () => (st.sel && st.layer === "flow" ? node(st.sel) : null);
+    const focus = () => (st.sel && st.layer === "flow" ? node(st.sel) : null);
     /** Egy áramlás vonala: x1, y1 a kiinduló ország közepe, hx, hy a fogadóé; a nyíl hegye (x2, y2) kicsivel előtte áll meg. */
     function line(f) {
       const a = hub(f.from), b = hub(f.to); if (!a || !b) return null;
@@ -571,6 +572,14 @@
         (F.length ? '<ol class="eu-big" aria-label="' + t("A legnagyobb áramlások", "The largest flows") + '">' + F.map((f) => "<li><span>" + esc(nm(short(f.from))) + " → " + esc(nm(short(f.to))) + "</span><b>" + N(f.mw) + " MW</b></li>").join("") + "</ol>" : "") : "";
       const late = !L.fill || !st.m || st.i < 0 || st.i < st.m.flowNow ? "" : st.i > st.m.flowNow ? t(" Erre az órára még nem érkezett meg minden határ adata.", " Not every border has reported for this hour yet.") : st.m.flowNow < st.m.now ? t(" A határadatok órákkal később érkeznek: ez a legfrissebb óra, amelyre a zömük megvan.", " Border data arrive hours late: this is the latest hour with most of them in.") : "";
       $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + (L.q ? '<span class="gq gq-' + L.q + '"><span class="sw" aria-hidden="true"></span>' + (L.q === "measured" ? t("MÉRT", "MEASURED") : t("BECSÜLT", "ESTIMATED")) + "</span> " : "") + esc(two(L.src)) + (st.layer === "plants" && st.list ? " " + N(st.list.length) + t(" erőmű.", " plants.") : "") + dots + late + "</p>" + (key ? '<div class="eu-key' + (st.layer === "grid" ? " kv" : "") + '">' + key + "</div>" : "") + more;
+      const row = $("euUnder").querySelector(".eu-opt"); if (row && F.length) row.append(clip());
+    }
+    // az áramlás 24 órája videóban (gfflowfilm.js); a gomb egyszer készül el, a sor újraírásakor is ugyanaz marad
+    let clipBtn = null, flowFilm = null;
+    function clip() {
+      if (!clipBtn) { clipBtn = doc.createElement("button"); clipBtn.className = "eu-clip"; root.GF.clip(clipBtn, () => (root.GFScene ? [] : ["gfscene.js"]).concat("gfflowfilm.js"), () => { if (!flowFilm || flowFilm.m !== st.m) flowFilm = { m: st.m, src: root.GFFlowFilm.source(api, st.m) }; return flowFilm.src; }); }
+      else if (!clipBtn.disabled) clipBtn.textContent = t("Videó mentése", "Save video");
+      return clipBtn;
     }
     $("euUnder").addEventListener("click", (e) => {
       const o = e.target.closest("[data-opt]"), v = e.target.closest("[data-kv]"), back = (q) => { const b = $("euUnder").querySelector(q); if (b) b.focus(); };

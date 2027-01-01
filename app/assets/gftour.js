@@ -249,6 +249,40 @@
       '" data-k="svg" viewBox="' + camera.join(" ") + '" role="img" aria-label="' + esc(label) + '">' + sc.svg() + '</svg>';
   }
 
+  // ---------------------------------------------------------------- videó (gfdrawfilm.js)
+  /* Ugyanaz a rajz és ugyanazok a lépések, a csúszka alapértékével: élő vagy előrejelzett adat nem kerül a videóra.
+     name: a technológia neve [magyar, angol]; a nyelvet a hívó állítja be (GFI18n.within), ezért itt minden szöveg újra elkészül. */
+  T.reel = function (id, state, name) {
+    // sc.film (elhagyható): { skip: a csak az oldalra való (friss adatot mutató) lépések azonosítói, src: a filmre írt forrás }; ilyenkor a nézet neve sem kerül a filmre
+    var sc = SC[id], FM = sc.film || {}, variant = sc.film ? sc.variants[0].id : (state && state.variant) || (sc.variants ? sc.variants[0].id : "");
+    var nth = sc.steps({ i: 0, v: sc.param.def, variant: variant, paused: false }).map(function (s, i) { return (FM.skip || []).indexOf(s.id) < 0 ? i : -1; }).filter(function (i) { return i >= 0; });
+    // az állapot a k. lépésnél: a lépések sorban állítják a csúszkát, mint az oldalon végiglépkedve
+    function at(k) { var st = { i: 0, v: sc.param.def, variant: variant, paused: false }, i, to; for (i = 0; i <= k; i++) { st.i = i; to = sc.steps(st)[i].set; if (to != null) st.v = to; } return st; }
+    return {
+      draw: true,
+      story: function () {
+        var all = sc.steps(at(-1)), S = nth.map(function (i) { return all[i]; }), n = name ? tr(name[0], name[1]) : S[0].kick, v = (sc.variants || []).filter(function (x) { return x.id === variant; })[0], d = document.createElement("div");
+        d.innerHTML = FM.src ? FM.src() : sc.src ? sc.src() : ""; if (sc.film) v = null;
+        return { id: "rajz-" + id + (v && sc.variants.length > 1 ? "-" + v.id : ""), title: n, kind: tr("Végigvezetett rajz", "Guided drawing"), says: tr("Így működik", "How it works"), hook: n + tr(": így működik", ": how it works"),
+          sub: tr(S.length + " lépésben", "In " + S.length + " steps") + (v && sc.variants.length > 1 ? " · " + tr(v.hu, v.en) : ""), post: S.map(function (s, i) { return (i + 1) + ". " + s.title; }).join("\n"),
+          source: tr("Forrás: az EuroPhase saját rajza. ", "Source: EuroPhase’s own drawing. ") + d.textContent };
+      },
+      stage: function (host, w, h) {
+        T.ensureDefs();
+        host.innerHTML = '<div class="tr" style="display:block;height:100%;min-height:0;border:0;border-radius:0;background:none">' + sceneSvg(sc, sc.cam.all, "", variant) + "</div>";
+        var svg = host.querySelector(".tr-svg"); svg.style.cssText = "position:absolute;left:0;top:0;max-height:none;aspect-ratio:auto;width:" + w + "px;height:" + h + "px";
+        return { svg: svg, dark: true, relabel: true, whole: sc.cam.all, shots: nth.map(function (k) { var s = sc.steps(at(k))[k]; return { kick: s.kick, title: s.title, cam: sc.cam[s.cam] }; }),
+          show: function (j) {
+            var k = j < 0 ? -1 : nth[j], st = at(k), s = k < 0 ? null : sc.steps(st)[k], c = s ? sc.cam[s.cam] : sc.cam.all;
+            svg.setAttribute("class", "tr-svg" + (s ? " has-focus" : "") + (variant ? " v-" + variant : "") + (s ? " s" + (k + 1) : ""));
+            svg.querySelectorAll("[data-p]").forEach(function (g) { g.classList.toggle("on", !!s && s.on.indexOf(g.getAttribute("data-p")) >= 0); });
+            sc.apply(st, { svg: svg }); svg.setAttribute("viewBox", c.join(" ")); sizeOf(svg); textScale(svg, sc, c); settle(svg);
+          } };
+      }
+    };
+  };
+  function clip(btn, source) { if (root.GF && root.GF.clip) root.GF.clip(btn, ["gfdrawfilm.js"], source); else btn.hidden = true; }
+
   T.mountOverview = function (host, opt) {
     var sc = SC[opt.scene];
     if (!sc) return;
@@ -260,9 +294,10 @@
     var legend = '<ol class="tr-overview-parts" aria-label="' + esc(tr("A folyamat elemei", "Process components")) + '">' +
       parts.map(function (part) { return "<li>" + esc(part) + "</li>"; }).join("") + "</ol>";
     host.innerHTML = '<figure class="tr tr-overview paused"><figcaption class="tr-overview-caption"><h3>' +
-      esc(opt.label) + '</h3><p class="tr-src">' + src + '</p></figcaption><div class="tr-main">' +
+      esc(opt.label) + '</h3><p class="tr-src">' + src + '</p><button class="tr-btn" data-k="clip" type="button"></button></figcaption><div class="tr-main">' +
       sceneSvg(sc, sc.cam.all, opt.label, st.variant) + '</div>' + legend + '</figure>';
     var svg = host.querySelector(".tr-svg");
+    clip(host.querySelector('[data-k="clip"]'), function () { return T.reel(opt.scene, st, opt.name); });
     sc.apply(st, { svg: svg });
     var fit = function () { sizeOf(svg); textScale(svg, sc, sc.cam.all); lift(svg); settle(svg); };
     fit();
@@ -270,7 +305,7 @@
   };
 
   // ---------------------------------------------------------------- a mount (minden jelenetre közös)
-  // opt: { scene:"wind", v, src: string | függvény, state: közös állapotobjektum (a nézetváltás után is megmarad) }
+  // opt: { scene:"wind", name: [magyar, angol] a videó címéhez, v, src: string | függvény, state: közös állapotobjektum (a nézetváltás után is megmarad) }
   T.mount = function (host, opt) {
     opt = opt || {};
     var sc = SC[opt.scene || "wind"];
@@ -326,7 +361,7 @@
       var variants = sc.variants ? '<div class="tr-seg" role="group" aria-label="' + esc(sc.variantsLabel ? tr(sc.variantsLabel.hu, sc.variantsLabel.en) : tr("Kivitel", "Design")) + '">' + sc.variants.map(function (v) { return '<button type="button" data-d="' + v.id + '" aria-pressed="' + (v.id === st.variant) + '">' + esc(tr(v.hu, v.en)) + '</button>'; }).join("") + '</div>' : "";
       var insets = (sc.insets || []).map(function (o) { return '<div class="tr-inset' + (o.pos === "l" ? " l" : "") + '" data-inset="' + o.id + '"' + (o.w ? ' style="width:' + o.w + 'px"' : "") + '></div>'; }).join("");
       host.innerHTML = '<div class="tr" data-k="root" tabindex="0"><div class="tr-side"><div aria-live="polite"><p class="tr-kick" data-k="kick"></p><h3 class="tr-title" data-k="title"></h3><div class="tr-text" data-k="text"></div></div><div class="tr-calc" data-k="calc"></div>' +
-        '<div class="tr-nav"><button class="tr-btn" data-k="prev" type="button">' + tr("← Előző", "← Previous") + '</button><button class="tr-btn pri" data-k="next" type="button"></button></div><p class="tr-src" data-k="src"></p></div>' +
+        '<div class="tr-nav"><button class="tr-btn" data-k="prev" type="button">' + tr("← Előző", "← Previous") + '</button><button class="tr-btn pri" data-k="next" type="button"></button><button class="tr-btn" data-k="clip" type="button"></button></div><p class="tr-src" data-k="src"></p></div>' +
         '<div class="tr-main">' + variants +
         sceneSvg(sc, cam, sc.aria(), st.variant) +
         '<div class="tr-dots" data-k="dots" role="group" aria-label="' + esc(tr("Lépések", "Steps")) + '"></div>' + insets +
@@ -338,6 +373,7 @@
       var root_ = $("root"); root_.classList.toggle("paused", st.paused);
       var pb = $("pause"), pbLabel = function () { pb.textContent = st.paused ? "▶" : "❚❚"; pb.setAttribute("aria-label", st.paused ? tr("Mozgás indítása", "Start motion") : tr("Mozgás szüneteltetése", "Pause motion")); pb.setAttribute("aria-pressed", String(st.paused)); };
       pbLabel();
+      clip($("clip"), function () { return T.reel(opt.scene || "wind", st, opt.name); });
       $("prev").addEventListener("click", function () { go(st.i - 1); });
       $("next").addEventListener("click", function () { go(st.i + 1); });
       dots.addEventListener("click", function (e) { var d = e.target.closest(".tr-dot"); if (d) go(+d.dataset.i); });

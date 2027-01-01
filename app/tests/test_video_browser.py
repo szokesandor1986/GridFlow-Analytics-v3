@@ -138,6 +138,53 @@ def hungary(c):
     page.context.close()
 
 
+def flows(c):
+    """Az áramlási térkép 24 órája (E70): csak az Áramlás rétegen, teljes sorú határokkal; a hiányos határ meg van nevezve."""
+    page = c.page("index.html?demo&lang=hu&r=flow", "#euScene")
+    page.wait_for_selector(".eu-opt .eu-clip")
+    c.ok(page.inner_text(".eu-clip") == "Videó mentése" and not page.evaluate("[...document.scripts].some(s=>/gfflowfilm|gfvideo/.test(s.src))"), "a gomb az Áramlás rétegen ott van, a videókészítő gombnyomásig nem töltődik le")
+    page.evaluate("()=>{const r=document.querySelector('#euPlay input');r.value=+r.value-3;r.dispatchEvent(new Event('input',{bubbles:true}))}")
+    c.ok(page.locator(".eu-clip").count() == 1, "másik órára állítva is egy gomb van")
+    page.click(".eu-clip")
+    page.wait_for_selector(".gfv-pv canvas")
+    text = page.input_value("#gfvTxt")
+    c.ok("Merre folyt Európa villamos energiája" in text and "ENTSO-E Transparency Platform" in text and "r=flow" in text and "budapesti idő" in text, "posztszöveg: kérdés, időszak, forrás, hivatkozás a rétegre")
+    page.click('.gfv [data-act="close"]')
+    c.ok(page.evaluate("document.activeElement.className") == "eu-clip" and page.evaluate("[...document.scripts].filter(s=>/gfscene/.test(s.src)).length") == 1, "bezárás után a fókusz a gombon; a közös készlet egyszer töltődik be")
+    r = page.evaluate("""async()=>{let s;const o=GFVideo.open;GFVideo.open=x=>{s=x};document.querySelector('.eu-clip').click();await new Promise(r=>setTimeout(r,300));GFVideo.open=o;window.SRC=s;window.__txt.clear();window.__spy=true;const H={};
+      for(const [shape,lang] of [['portrait','hu'],['landscape','en']]){const f=GFVideo.film(s,{shape,lang});for(let i=0;i<f.frames;i+=7)f.draw(i);f.draw(f.frames-1);H[lang]={story:{...f.story,value:f.story.value(12345),facts:f.story.facts.map(x=>[x[0],x[1](s.frames[5]),x[3]||''])},txt:[...window.__txt]};window.__txt.clear()}window.__spy=false;
+      const V=await GFVideo.render(s,{shape:'portrait',lang:'hu',fps:6}),v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(V.blob);await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=j});
+      return {H,ext:V.ext,size:[v.videoWidth,v.videoHeight,v.duration],frames:s.frames.map(f=>({ts:f.ts,sum:f.gen.flow,mw:f.mw})),pairs:s.day.pairs.map(p=>p.key),left:s.day.left,lang:document.documentElement.lang}}""")
+    hu, en = r["H"]["hu"], r["H"]["en"]
+    joined, jen = " | ".join(hu["txt"]), " | ".join(t for t in en["txt"] if "Szőke Sándor" not in t)
+    c.ok(r["ext"] == "mp4" and r["size"][:2] == [1080, 1350] and 15 <= r["size"][2] <= 25, "kész MP4, %.1f mp" % r["size"][2])
+    c.ok(all("%02d:00" % h in hu["txt"] for h in range(24)) and "többet ad, mint kap" in hu["txt"] and "sends out more" in en["txt"] and "Largest flows in this hour" in en["txt"], "mind a 24 óra, a jelmagyarázat, fekvő képen az óra legnagyobb áramlásai")
+    c.ok(not re.search("undefined|NaN|null|€", joined + jen) and not re.search("[őűŐŰ]", jen) and r["lang"] == "hu", "nincs ár, hibás szöveg vagy magyar szó az angol videón")
+    # a nyers fájlból, a programtól függetlenül: a teljes sorú határok óránkénti összege
+    for f in r["frames"]:
+        f["sum2"] = sum(abs(v) for v in f["mw"].values())
+    c.ok(len(r["frames"]) == 24 and all(abs(f["sum"] - f["sum2"]) < 0.5 and len(f["mw"]) == len(r["pairs"]) for f in r["frames"]) and "%d határ" % len(r["pairs"]) in joined, "az összes áramlás a látható %d határ összege, mindegyik mind a 24 órában" % len(r["pairs"]))
+    model = page.evaluate("async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.json()),[C,E,X]=await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g));const m=GFEuropa.model(C,E,X);return {ts:m.ts,flows:m.flows.map(p=>({key:p.key,mw:p.mw}))}}")
+    at = [model["ts"].index(f["ts"]) for f in r["frames"]]
+    c.ok(at == list(range(at[0], at[0] + 24)) and all(f["mw"][p["key"]] == p["mw"][i] for p in model["flows"] if p["key"] in r["pairs"] for f, i in zip(r["frames"], at)) and all(any(p["mw"][i] is None for i in at) for p in model["flows"] if p["key"] not in r["pairs"]), "24 egymást követő óra, az oldal térképének értékeivel; csak hiányos határ marad ki")
+    page.click('#euSeg [data-layer="co2"]')
+    page.wait_for_timeout(300)
+    c.ok(not page.locator(".eu-clip:visible").count(), "más rétegen nincs ilyen gomb")
+    page.context.close()
+    # egy nagy határ egyetlen hiányzó órája; és ha csak pár óra adat van
+    page = c.page("index.html?demo&lang=hu&r=flow", "#euScene")
+    page.wait_for_selector(".eu-clip")
+    page.add_script_tag(url=BASE + "assets/gfflowfilm.js")
+    g = page.evaluate("""async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.json()),[C,E,X]=await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g));const m=GFEuropa.model(C,E,X),A=GFFlowFilm.source(GFEuropa,m),p=A.day.pairs[0],q=m.flows.find(x=>x.key===p.key);
+      q.mw=q.mw.slice();q.mw[A.day.to-10]=null;const B=GFFlowFilm.source(GFEuropa,m);m.flows.forEach(f=>{f.mw=f.mw.map((v,i)=>i<A.day.to-5?null:v)});return {a:A.day.pairs.length,b:B.day.pairs.length,foot:B.story().foot,named:B.day.left.some(x=>x.join('-')===p.key),none:GFFlowFilm.source(GFEuropa,m)}}""")
+    c.ok(g["b"] == g["a"] - 1 and g["named"] and "Hiányos adat miatt kimaradt" in g["foot"] and g["none"] is None, "egyetlen hiányzó óra: a határ kimarad és meg van nevezve, nem 0; 24 óránál kevesebből nincs videó")
+    page.evaluate("()=>{Object.defineProperty(window,'GFFlowFilm',{get:()=>({source:()=>null}),set(){}})}")
+    page.click(".eu-clip")
+    page.wait_for_function("/nincs elég adat/.test(document.querySelector('.eu-clip').textContent)")
+    c.ok(page.is_enabled(".eu-clip") and not page.locator(".gfv").count(), "adat nélkül a gomb ezt írja ki, üres ablak nem nyílik")
+    page.context.close()
+
+
 def fallback(c):
     page = c.page("index.html?demo&lang=en", "#euScene", init="delete window.VideoEncoder", reduced_motion="reduce")
     c.ok(page.is_visible("#euScene .sc-video") and not page.is_visible("#euScene .sc-play") and page.inner_text("#euScene .sc-video") == "Save video", "kikapcsolt mozgásnál is menthető (angolul)")
@@ -170,7 +217,7 @@ def run(case):
 
 
 with ThreadPoolExecutor(4) as pool:
-    done = list(pool.map(run, (europe, picture, hungary, fallback)))
+    done = list(pool.map(run, (europe, picture, hungary, flows, fallback)))
 for c in done:
     print("\n".join(c.out))
 bad = sum(c.fails for c in done)

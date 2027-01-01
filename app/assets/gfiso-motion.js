@@ -142,7 +142,8 @@
     const toolbar=document.createElement("div");toolbar.className="ccgt-animation-toolbar";
     const toggle=document.createElement("button");toggle.type="button";toggle.className="ex-chip";toggle.dataset.isoAnimation="toggle";
     const status=document.createElement("span");status.className="ccgt-animation-status";
-    toolbar.append(toggle,status);wrap.insertBefore(toolbar,wrap.children[1]);
+    const clip=wrap.querySelector("[data-iso-clip]");
+    toolbar.append(toggle,...(clip?[clip]:[]),status);wrap.insertBefore(toolbar,wrap.children[1]);
     const explanations={
       nuclear:["Meleg és hideg primer ág, szekunder gőz, hűtővíz és illusztratív lapátsorok.","Hot and cold primary legs, secondary steam, cooling water and illustrative blade rows."],
       reactors:["A hűtővíz, a gőz és a villamos energia útja a reaktortól a hálózatig. Nem mért áramlás.","The path of the coolant, of the steam and of the electrical energy from the reactor to the grid. Not a measured flow."],

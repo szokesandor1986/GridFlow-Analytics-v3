@@ -40,3 +40,6 @@
 
 A két „egy nap mozgásban” jelenet MP4-videóba menthető (`assets/gfvideo.js`, csak gombnyomásra töltődik). Új jelenet akkor menthető, ha a `gfscene.js` lejátszóját használja, és megadja a `filmLayout()` (álló és fekvő elrendezés) és a `story()` (cím, nyitókérdés,
 oszlopok, három szám, forrás, lényeges hiányok) függvényt. Ár, időjárási és JAO-adat nem kerülhet videóra, amíg a továbbadás joga nincs tisztázva ([29](29-adatforras-matrix.md)). Tesztek: `tests/test_gfvideo.js`, `tests/test_video_browser.py`.
+
+**Rajzok és áramlási térkép (E70).** A vonalas SVG-rajzokat az `assets/gfdrawfilm.js` viszi filmre: a komponens egy `{ draw: true, story(), stage() }` forrást ad (`GFTour.reel`, `GFPlant.reel`, `GFIsoCore` `reel`), a film lépésenként beolvassa a rajzot, és képkockánként csak a mozgó részeit olvassa újra.
+Az új végigvezetett rajznak nincs külön teendője; ha egy lépése friss adatot mutat, a jelenet `film: { skip, src }` tagja hagyja ki. Az európai áramlások filmje az `assets/gfflowfilm.js`, a `gfeuropa.js` színeivel és vonalaival. A gombot mindenhol a `GF.clip` (gf.js) adja. Tesztek: `tests/test_gfdrawfilm.js`, `tests/test_gfflowfilm.js`, `tests/test_rajzvideo_browser.py`.

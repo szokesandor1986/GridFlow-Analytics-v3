@@ -148,7 +148,7 @@
       }
       bar.append(sw);
       section.append(bar);
-      const type = one ? [selected, one.name[0], one.name[1], types.find((t) => t[0] === selected)[3]] : types.find((t) => t[0] === selected);
+      const kind = types.find((t) => t[0] === selected), type = one ? [selected, one.name[0], one.name[1], kind[3]] : kind;      // kind: a technológia; a videók címe ez, nem az erőmű neve
       if (one) {
         const say = one.note(shown), p = document.createElement("p"); if (say) { p.className = "hint gf-eng-note"; p.textContent = say; section.append(p); }
         if (!ready[shown]) {
@@ -160,7 +160,7 @@
       const spatial = document.createElement("div");
       if (shown === "schematic") {
         section.append(spatial);
-        window.GFTour.mountOverview(spatial, {scene: TOUR[selected], state: tourStates[selected], label: tr(type[1], type[2])});
+        window.GFTour.mountOverview(spatial, {scene: TOUR[selected], state: tourStates[selected], label: tr(type[1], type[2]), name: kind.slice(1, 3)});
         return;
       }
       if (shown === "elec") {
@@ -169,13 +169,13 @@
         if (one) return one.electric(spatial);
         const C = CIRCUIT[selected], spec = Object.assign({}, circuit(selected), { live: () => "<span>" + tr("<b>Típus szerinti, elvi rajz.</b> Az azonos típusú erőművek rajza egyforma, mert a tényleges villamos kapcsolásukat nem ismerjük. ", "<b>Conceptual drawing by type.</b> Plants of the same type share one drawing, because their actual electrical layout is not known to us. ") +
           (C[1] ? tr(C[1], C[2]) + " " : "") + tr("A mozgás a villamos energia útját mutatja, nem mérés.", "The motion shows the path of electricity; it is not a measurement.") + "</span>" });
-        spec.live.localized = true; window.GFPlant.mount(spatial, spec, { plantName: tr(type[1], type[2]), compact: true });
+        spec.live.localized = true; window.GFPlant.mount(spatial, spec, { plantName: tr(type[1], type[2]), compact: true, name: kind.slice(1, 3) });
         return;
       }
       if (shown === "tour") {
         // Vezetett animáció: lépések, kamera, számolt érték; az állapot (lépés, érték, kivitel) a nézetváltás után is megmarad
         section.append(spatial);
-        const t = window.GFTour.mount(spatial, { scene: TOUR[selected], state: (tourStates[selected] = tourStates[selected] || {}) });
+        const t = window.GFTour.mount(spatial, { scene: TOUR[selected], name: kind.slice(1, 3), state: (tourStates[selected] = tourStates[selected] || {}) });
         cleanup = () => t?.destroy();
         return;
       }

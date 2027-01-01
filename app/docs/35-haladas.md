@@ -97,6 +97,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E67 Hamis nulla szél és nap felismerése előrejelzés nélkül is | kész, a gyűjtőágban | [170](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/170) |
 | E68 Videó mentése (MP4): Európa és Magyarország egy nap mozgásban | kész, a gyűjtőágban | [171](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/171) |
 | E69 Európa egy napja: nagy ország késő adata miatt ne maradjon ki az országa | kész, a gyűjtőágban | [172](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/172) |
+| E70 Videó mentése (MP4): erőművi rajzok (végigvezetett, 3D, villamos) és az európai áramlási térkép | kész, a gyűjtőágban | [173](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/173) |
 
 ## Visszaállás
 
@@ -1315,3 +1316,19 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 - A jelenet és a kezdőlap 24 órás csempéi most legfeljebb 12 órát lépnek vissza, és csak akkor, ha a teljesebb kép megéri: óránként legalább 0,4 %. Kis ország késése miatt nem lesz régebbi a kép. Az időszak mindenhol ki van írva.
 
 **Teszt:** `test_gfeuday.js` (késő nagy ország, késő apró ország, 12 órás korlát); a mai három élő adatcsomagon mindháromszor ugyanaz, a 2027-01-01 04:00-kor (budapesti idő) záruló nap látszik, Németország fogyasztásával.
+
+### E70 – Videó az erőművi rajzokból és az európai áramlási térképből (2027-01-01)
+
+**Kérés (tulajdonos):** az E68 második lépése, jóváhagyva: „Erőművi videók mehetnek”.
+
+- **Rajzok:** mind a 33 technológia menthető a Végigvezetett és a 3D nézetből, 23 a Villamos rajzból is (a többinek nincs villamos rajza). A gomb ott van az Erőművek, a Technológia, a Magyar erőművek és a Stabilitás oldalon is, mert a rajzé, nem az oldalé.
+  A Sémarajz és a Végigvezetett nézet gombja ugyanazt a videót adja: az egész rajz, aztán részenként egy közelítés nagy felirattal, végül záró kép. Hossza 20–32 másodperc.
+- **Nem az erőmű terve:** a videó címe a technológia, nem az erőmű neve, és végig rajta van, hogy az EuroPhase saját, szemléltető rajza. Mért vagy előrejelzett érték nincs rajta; a rendszer-tehetetlenség rajzából ezért kimarad a „Mennyi forgó tömeg van most?” lépés.
+- **Áramlási térkép:** a kezdőlapi térkép Áramlás rétegén. 24 egymást követő óra közölt, mért áramlása mozgó nyilakkal, MW-értékekkel, az országok kivitel–behozatal színével; fekvő képen az óra hat legnagyobb áramlása listában is. Hossza 22 másodperc.
+  Csak az a határ szerepel, amelyiknek mind a 24 órája megvan (most 76); a jelentős kimaradtak neve végig a képen van (most: Egyesült Királyság–Dánia és –Írország), az érintett ország vonalkázott. Forrás: ENTSO-E; ár és JAO-adat nincs rajta.
+- **Hogyan készül:** új `assets/gfdrawfilm.js` (bármely vonalas SVG-rajz filmje) és `assets/gfflowfilm.js` (a térképé), mindkettő csak gombnyomásra töltődik. A rajz egy láthatatlan példányban épül fel a videó nyelvén, az oldalon látható rajz nem változik.
+  Az egymásra csúszó vagy félbevágott feliratok közül a videón a fontosabb marad meg. A 33 technológia minden lépését az oldal rajzával képpontonként összevetettem: a feliratokon kívül legfeljebb 1,6 % eltérés.
+
+**Nem ellenőrzött:** Safari (iPhone, Mac) és Firefox; a tesztek Chromiumban futnak.
+
+**Teszt:** új `test_gfdrawfilm.js`, `test_gfflowfilm.js` (tiszta számítások) és `test_rajzvideo_browser.py` (minden technológia minden nézete két nyelven, kész MP4, telefon, kikapcsolt mozgás); a `test_video_browser.py` az áramlási videóval bővült (összegek a nyers adatból, hiányzó óra, kevés adat). A funkciólista 285 tétel.

@@ -505,6 +505,27 @@
   };
   function done() { pending = Math.max(0, pending - 1); if (pending === 0) setTimeout(function () { if (pending === 0) GF.loaded(); }, 80); }
 
+  // ---------------------------------------------------------------- „Videó mentése" gomb
+  // btn: a komponens saját gombja, files: a videókészítő fájljai vagy egy függvény, amely megadja (csak az első gombnyomáskor töltődnek be), source(): a mentendő jelenet (gfvideo.js, open)
+  var fetched = {};
+  function asset(f) {
+    return (fetched[f] = fetched[f] || new Promise(function (res, rej) {
+      var css = /\.css$/.test(f), el = document.createElement(css ? "link" : "script"), url = GF.at("assets/" + f);
+      if (css) { el.rel = "stylesheet"; el.href = url; } else { el.src = url; el.async = false; }
+      el.onload = res; el.onerror = function () { delete fetched[f]; el.remove(); rej(new Error(f)); }; document.head.appendChild(el);
+    }));
+  }
+  GF.clip = function (btn, files, source) {
+    var say = function (hu, en) { btn.textContent = window.GFI18n && window.GFI18n.language === "en" ? en : hu; }, name = function () { say("Videó mentése", "Save video"); };
+    btn.type = "button"; btn.hidden = !(window.VideoEncoder || window.MediaRecorder); btn.setAttribute("data-gf-nocap", ""); name();
+    btn.addEventListener("click", function () {
+      btn.disabled = true; say("Betöltés…", "Loading…");
+      Promise.all(["gfvideo.css", "gfvideo.js"].concat(typeof files === "function" ? files() : files).map(asset)).then(function () { btn.disabled = false; var s = source(); if (!s) return say("Most nincs elég adat a videóhoz", "Not enough data for a video now"); name(); window.GFVideo.open(s, btn); },
+        function () { btn.disabled = false; say("Most nem tölthető be, próbáld újra", "Could not be loaded, try again"); });
+    });
+    return btn;
+  };
+
   // ---------------------------------------------------------------- számformátum, escape
   GF.esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   // UI-only formatters: read the current language when formatting, not when a module loads.

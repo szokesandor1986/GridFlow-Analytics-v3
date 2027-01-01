@@ -63,7 +63,7 @@
   function postText(o) {   // o: {title, sub, url, source, lang}
     var en = o.lang === "en";
     var head = o.sub ? o.title + " – " + o.sub : o.title;
-    return head + "\n\n" + (en ? "Live view: " : "Élő nézet: ") + o.url + "\n" + (en ? "Source: " : "Adatforrás: ") + o.source + "\n\n" + HASHTAGS;
+    return head + "\n\n" + (en ? "Live view: " : "Élő nézet: ") + o.url + "\n" + (/^(Forrás|Source): /.test(o.source) ? "" : en ? "Source: " : "Adatforrás: ") + o.source + "\n\n" + HASHTAGS;
   }
   function linkedinHref(text) { return CFG.linkedinShare + encodeURIComponent(text); }
   function redditHref(url, title) { return CFG.redditSubmit + "url=" + encodeURIComponent(url) + "&title=" + encodeURIComponent(title); }   // másodlagos: hivatkozásos poszt, kép nélkül

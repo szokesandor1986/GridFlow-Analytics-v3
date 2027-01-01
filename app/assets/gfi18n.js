@@ -3423,6 +3423,8 @@
     get language() {
       return lang;
     },
+    // fn eredménye úgy, mintha az oldal a megadott nyelven lenne (videó a másik nyelven); az oldal nyelve nem változik, esemény sincs
+    within: (l, fn) => { const was = lang; lang = l === "en" ? "en" : "hu"; try { return fn(); } finally { lang = was; } },
     set,
     number: (v, o) => new Intl.NumberFormat(locale(), o).format(v),
     date: (v, o) => new Intl.DateTimeFormat(locale(), o).format(v),

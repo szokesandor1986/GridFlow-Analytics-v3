@@ -102,6 +102,7 @@ def years(c):
     page.wait_for_selector("#hyNeg svg path, #hyNeg svg rect", state="attached", timeout=20000)
     table = page.locator("#hyAvg + details")
     table.locator("summary").click()
+    table.locator("tbody tr").first.locator("th,td").nth(1).wait_for(timeout=20000)      # a táblázat a lenyitás után töltődik ki
     cells = [x.strip() for x in table.locator("tbody tr").first.locator("th,td").all_inner_texts()]
     c.ok(page.locator("#hyLegend").inner_text().startswith("Magyarország") and abs(float(cells[1].replace(",", ".")) - zone["avg"]) < .06, f"a magyar havi átlagár kattintás nélkül látszik, az értéke a havi fájlé ({cells[:2]}, {first}: {zone['avg']})")
 

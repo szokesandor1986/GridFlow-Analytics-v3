@@ -177,7 +177,7 @@ def verify(browser, base, width, theme, motion, output):
         overview = eng.locator(".tr-overview")
         assert overview.locator("svg.tr-svg [data-p]").count() > 0
         assert overview.locator(".tr-overview-parts li").count() >= 4
-        assert overview.locator("button, input, .tr-dot").count() == 0
+        assert overview.locator('button:not([data-k="clip"]), input, .tr-dot').count() == 0 and overview.locator('[data-k="clip"]').count() == 1      # léptető nincs, csak a videó gombja (E70)
         assert overview.locator("svg [data-p]").evaluate_all("parts => parts.every(p => [p, ...p.querySelectorAll('*')].every(e => getComputedStyle(e).animationName === 'none'))")
         assert eng.locator(".tr-nav").count() == 0, (tech, "a végigvezetés csak kérésre jelenik meg")
 
