@@ -96,6 +96,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E66 Hamis nulla szél és nap a Piac oldal térképén és a CO₂-rangsorban | kész, a gyűjtőágban | [169](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/169) |
 | E67 Hamis nulla szél és nap felismerése előrejelzés nélkül is | kész, a gyűjtőágban | [170](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/170) |
 | E68 Videó mentése (MP4): Európa és Magyarország egy nap mozgásban | kész, a gyűjtőágban | [171](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/171) |
+| E69 Európa egy napja: nagy ország késő adata miatt ne maradjon ki az országa | kész, a gyűjtőágban | [172](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/172) |
 
 ## Visszaállás
 
@@ -1306,3 +1307,11 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 **Következő lépés, külön döntéssel:** az erőművi rajzok, a végigvezetett sémák, a térhatású nézetek és az áramlási térkép.
 
 **Teszt:** új `test_gfvideo.js` (idővonal, összegek, az MP4 szerkezete) és `test_video_browser.py` (gomb, ablak, kész és visszajátszott videó, feliratok, hiányjelölés, tartalék felvétel, megszakítás, telefon). A funkciólista 282 tétel.
+
+### E69 – Az utolsó teljes nap jobb kiválasztása (2027-01-01)
+
+**Ok:** az E68 élő ellenőrzésén a videó 285 GW legnagyobb fogyasztást írt (337 GW helyett). Németország fogyasztása hét órája késett, a jelenet viszont legfeljebb hat órát lépett vissza, ezért az egész ország kimaradt a sorból (csillaggal jelölve).
+
+- A jelenet és a kezdőlap 24 órás csempéi most legfeljebb 12 órát lépnek vissza, és csak akkor, ha a teljesebb kép megéri: óránként legalább 0,4 %. Kis ország késése miatt nem lesz régebbi a kép. Az időszak mindenhol ki van írva.
+
+**Teszt:** `test_gfeuday.js` (késő nagy ország, késő apró ország, 12 órás korlát); a mai három élő adatcsomagon mindháromszor ugyanaz, a 2027-01-01 04:00-kor (budapesti idő) záruló nap látszik, Németország fogyasztásával.
