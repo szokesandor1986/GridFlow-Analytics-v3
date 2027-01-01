@@ -40,11 +40,12 @@
     return out;
   }
   const median = (a) => { const s = a.slice().sort((x, y) => x - y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
-  /** Az utolsó 24 óra, amelyre a legtöbb ország teljes sort adott: a „most”-tól legfeljebb 6 órát lépünk vissza, ha attól érezhetően (2 %-kal) teljesebb lesz a kép. */
+  /** Az utolsó 24 óra, amelyre a legtöbb ország teljes sort adott: a „most”-tól legfeljebb 12 órát lépünk vissza, és minden óra visszalépésnek legalább 0,4 %-kal
+      teljesebb képet kell hoznia (egy nagy ország kiesése egyetlen sorból 1,5–2 %). Így nem marad ki például Németország fogyasztása csak azért, mert az utolsó órája még nem érkezett meg. */
   function frames(EU, m) {
     if (!m || m.now < HOURS - 1 || !m.whole) return null;
     const zones = EU.COUNTRIES, rows = (to) => { const o = { gen: {}, to }; let w = 0; FUELS.forEach((f) => { o.gen[f] = row(zones, (z, i) => fuel(EU, m, z, f, i), to - HOURS + 1, to); w += o.gen[f].set.length ? o.gen[f].w : 0; }); o.load = row(zones, (z, i) => demand(EU, m, z, i), to - HOURS + 1, to); o.w = (w + o.load.w) / (FUELS.length + 1); return o; };
-    let best = null; for (let to = m.now; to >= Math.max(HOURS - 1, m.now - 6); to--) { const o = rows(to); if (!best || o.w > best.w + 0.02) best = o; }
+    let best = null; for (let to = m.now; to >= Math.max(HOURS - 1, m.now - 12); to--) { const o = rows(to); o.worth = o.w - (m.now - to) * 0.004; if (!best || o.worth > best.worth + 1e-9) best = o; }
     if (!best.load.set.length || !FUELS.some((f) => best.gen[f].set.length)) return null;
     const from = best.to - HOURS + 1, prices = Object.keys(m.price).filter((z) => EU.NAMES[z] && !EU.SPLIT[z]);
     const sto = m.sto ? ["gen", "pump"].map((k) => { const other = k === "gen" ? "pump" : "gen"; return row(zones, (z, i) => { const s = EU.store(m, z, i); if (!s) return undefined; return s[k] != null ? s[k] : s[other] != null ? 0 : null; }, from, best.to); }) : null;   // aki egy órára csak az egyik irányt közli, annál a másik irányban nem volt mit közölni (gfeuropa.js, oneWay)

@@ -19,9 +19,15 @@ check(F.sto === null && F.list.every((f) => f.sto === null), "tárolóadat nélk
 m = model(); m.g.FR.nuclear[15] = null; F = D.frames(G, m);
 check(F.gen.nuclear.set.join() === "HU" && F.gen.nuclear.miss.join() === "FR" && F.list.every((f) => f.gen.nuclear === 1900), "hiányos sor: az ország kimarad, és meg is van nevezve");
 m = model(); m.l.HU = full(null); F = D.frames(G, m); check(F.load.set.join() === "AT,FR" && F.list[3].load === 56000, "teljesen üres sor nem számít közlőnek");
-// a legfrissebb órák még hiányosak: legfeljebb 6 órát lép vissza
+// a legfrissebb órák még hiányosak: annyit lép vissza, amennyit a teljesebb kép megér (legfeljebb 12 órát)
 m = model(); [28, 29].forEach((i) => { m.g.FR.nuclear[i] = null; m.l.FR[i] = null; }); F = D.frames(G, m);
 check(F.to === 27 && F.list.length === 24 && F.load.set.includes("FR"), "ha az utolsó órák hiányosak, az utolsó teljes 24 óra látszik");
+// egy nagy ország egyetlen sora (a fogyasztása) 7 órája késik: hosszú, 48 órás adaton visszalép; apró ország miatt nem; 12 óránál tovább soha
+const long = Array.from({ length: 48 }, (_, i) => new Date(Date.UTC(2026, 11, 25, i)).toISOString()), run = (v) => long.map(() => v);
+const late = (z, h) => { const M2 = { ts: long, now: 47, whole: 47, from: 24, to: 47, odd: {}, price: {}, flows: [], l: { DE_LU: run(50000), FR: run(60000), HR: run(500) }, g: { FR: {} } }; D.FUELS.forEach((k) => { M2.g.FR[k] = run(5000); }); for (let i = 48 - h; i < 48; i++) M2.l[z][i] = null; return D.frames(G, M2); };
+check(late("DE_LU", 7).to === 40 && late("DE_LU", 7).load.set.length === 3, "késő nagy ország: az utolsó olyan nap látszik, amelyben a fogyasztása is teljes");
+check(late("HR", 7).to === 47 && late("HR", 7).load.miss.join() === "HR", "apró ország késése miatt nem lesz régebbi a kép; az ország meg van nevezve");
+check(late("DE_LU", 15).to === 47 && late("DE_LU", 15).load.miss.join() === "DE_LU", "12 óránál régebbre nem lép vissza");
 check(D.frames(G, model({ now: 20 })) === null && D.frames(G, null) === null && D.frames(G, model({ g: {}, l: {} })) === null, "24 óránál rövidebb vagy üres adatból nincs jelenet");
 // több zónás ország: a zónák összege; ha egy zóna hiányzik, az az óra hiány
 m = model({ g: { NO_1: { hydro: full(1000) }, NO_2: { hydro: full(500) } }, l: { NO_1: full(900), NO_2: full(300) } });
