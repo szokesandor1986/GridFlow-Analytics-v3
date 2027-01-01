@@ -14,7 +14,7 @@ Készült: 2027-01-01 (E71). A beolvasó: `scripts/import_entsog_capacity.py`, a
 
 ## 2. Felhasználási feltétel: nyilvánosan nem használható engedély nélkül
 
-Az [ENTSOG honlapjának feltételei](https://www.entsog.eu/terms-of-use) szerint (2027-01-01-i olvasat):
+Az [ENTSOG honlapjának feltételei](https://www.entsog.eu/privacy-policy-and-terms-use) szerint (2027-01-01-i olvasat):
 
 - 4.1.: a tartalom letölthető, tárolható és felhasználható;
 - 4.2.: előzetes, kifejezett **írásos hozzájárulás nélkül nem** adható tovább, nem tehető közzé más weboldalon, és nem készíthető belőle származtatott mű;
