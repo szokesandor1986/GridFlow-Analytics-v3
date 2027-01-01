@@ -106,6 +106,8 @@
 .ccgt-animation-toolbar button{min-height:40px}
 .ccgt-animation-toolbar button:disabled{opacity:.55;cursor:not-allowed}
 .ccgt-animation-toolbar button:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+/* telefonon a cím körüli üres hely helyett a rajz látszódjon */
+@media(max-width:600px){:is(.gfiso-animated,.ccgt-detailed)>h4:first-child{margin:2px 0 12px}}
 .ccgt-animation-status{color:var(--ink2);font-size:12px}
 .ccgt-detailed svg{display:block}
 .ccgt-detailed .ccgt-shaft-rotor,.ccgt-detailed .ccgt-fan-rotor{transform-box:fill-box;transform-origin:center}
