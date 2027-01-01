@@ -95,7 +95,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E65 Mennyi villamos energiát termel Európa: 24 óra, hét, hónap, év, forrásonként és országonként | kész, a gyűjtőágban | [168](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/168) |
 | E66 Hamis nulla szél és nap a Piac oldal térképén és a CO₂-rangsorban | kész, a gyűjtőágban | [169](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/169) |
 | E67 Hamis nulla szél és nap felismerése előrejelzés nélkül is | kész, a gyűjtőágban | [170](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/170) |
-| E68 Videó mentése (MP4): Európa és Magyarország egy nap mozgásban | kész, a gyűjtőágban | [000](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/000) |
+| E68 Videó mentése (MP4): Európa és Magyarország egy nap mozgásban | kész, a gyűjtőágban | [171](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/171) |
 
 ## Visszaállás
 
