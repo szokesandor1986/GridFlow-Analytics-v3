@@ -104,6 +104,7 @@
 {"id": "EH-08", "nev": "Beépített teljesítmény évenként, két forrásból", "cim": "magyar-eromuvek.html#h-inst"},
 {"id": "EH-09", "nev": "Erőművek táblázata, lefedettség és forrásellenőrzés", "cim": "magyar-eromuvek.html#plant-production"},
 {"id": "EH-10", "nev": "Kapcsolt termelés kalkulátora: megtakarítás, gőzelvétel, hulladékhő", "cim": "magyar-eromuvek.html#chpHost"},
+{"id": "EH-11", "nev": "Adatlefedettség és forrásellenőrzés: mit lát az ENTSO-E, nem azonosított egységek, források és korlátok", "cim": "magyar-eromuvek.html#h-cov"},
 {"id": "TP-01", "nev": "Mozgó térhatású rajz és három jellemző szám", "cim": "technologia.html?t=nuclear#engHost"},
 {"id": "TP-02", "nev": "Végigvezetett, 8–9 lépéses animáció állítható csúszkával", "cim": "technologia.html?t=nuclear#engHead"},
 {"id": "TP-03", "nev": "Nézetváltó: sémarajz, végigvezetett, 3D, villamos rajz", "cim": "technologia.html?t=nuclear&nezet=villamos#engHost"},
@@ -177,6 +178,7 @@
 {"id": "MP-17", "nev": "Más zónákhoz képest: azonos árú órák (az átlagár és a negatív órák: PI-09, PI-10)", "cim": "magyar-evek.html#cSame"},
 {"id": "MP-18", "nev": "Import és export határonként; nettó import aránya", "cim": "magyar-evek.html#cImp", "regi": "magyar-piac.html#cImp"},
 {"id": "MP-19", "nev": "Éves összefoglaló", "cim": "magyar-evek.html#cYear", "regi": "magyar-piac.html#cYear"},
+{"id": "MP-20", "nev": "A magyar havi átlagár és a negatív árú órák 2019 óta, választható zónák mellett", "cim": "magyar-evek.html#cHuYears"},
 {"id": "ST-01", "nev": "Egy kiesés lépésről lépésre: végigvezetett animáció, állítható kieséssel", "cim": "stabilitas.html#cTour"},
 {"id": "ST-02", "nev": "A kiesés utáni első másodpercek (forgórész és frekvencia)", "cim": "stabilitas.html#cAnim"},
 {"id": "ST-03", "nev": "Becsült forgó tömeg (mozgási energia) idősora", "cim": "stabilitas.html#cE"},
@@ -268,5 +270,6 @@
 {"id": "RJ-08", "nev": "Vizuális nyelv: színek, jelölések, mozgás", "cim": "stilus.html"},
 {"id": "RJ-09", "nev": "HUPX-közlések az erőmű-kiesésekről, külön nézet", "cim": "muszaki.html?modul=1#cHupx"},
 {"id": "RJ-10", "nev": "Kombinált ciklus általános működési folyamatábrája", "cim": null, "miert": "egyik oldal sem tölti be; sorsa tulajdonosi döntésre vár"},
-{"id": "RJ-11", "nev": "Elvi blokksémák (GFBlock)", "cim": null, "miert": "egyik oldal sem tölti be; sorsa tulajdonosi döntésre vár"}
+{"id": "RJ-11", "nev": "Elvi blokksémák (GFBlock)", "cim": null, "miert": "egyik oldal sem tölti be; sorsa tulajdonosi döntésre vár"},
+{"id": "RJ-12", "nev": "A magyar ár a többi zónához mérve: 24 órás átlag, eltérés a német ártól, azonos árú zónák, zónánkénti különbség", "cim": "magyar-piac.html#cHuDiff"}
 ]

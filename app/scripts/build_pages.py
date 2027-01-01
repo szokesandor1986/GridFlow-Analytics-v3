@@ -206,6 +206,7 @@ ALIAS = {
     "pEuGen": "magyar-evek.html#cMix", "pHuLoad": "magyar-evek.html#cLoad", "pHuDuck": "magyar-evek.html#cDuck", "pHuCmp": "magyar-evek.html#cSame", "pEuYear": "magyar-evek.html#cYear",
     "pEuFlow": "piac.html#cFmap", "pEuPrice": "piac.html#cEu", "pEuMap": "piac.html#cMap", "pEuCmp": "piac.html#cZone",
     "nowMix": "magyar-eromuvek.html#h-tech", "nowSystemTitle": "magyar-eromuvek.html#h-tech", "gh-elemzesek": "gh-rampak",      # E61
+    "nowMap": "nowMapBox", "integrated-map": "nowMapBox", "nowDayPower": "magyar-rendszerallapot.html#nowDailyTitle",      # E62: az élő oldalon működő címek
     "pInTour": "cTour", "pInNow": "cE", "pInRes": "cCompare", "pInLong": "cLong", "pInZone": "cZones", "pInHow": "cHow", "pStNow": "kiegyenlites", "pStHr": "cHr", "pStTbl": "cTbl", "pStHow": "st_cHow",
 }
 # Azonosítók, amelyeket csak a futó kód tesz ki, de hivatkozás mutathat rájuk: azonosító -> az a doboz vagy modul, amelyet meg kell nyitni, hogy elkészüljön
