@@ -33,5 +33,9 @@ const GF = ctx.GF;
   assert.deepStrictEqual(Array.from(GF.closedGasDays(gas("2000-01-03T09:00:00Z")).flows.points[0].gwh), [10, 20], "az értékek a napokkal együtt rövidülnek");
   assert.deepStrictEqual(days("nem dátum"), ["2000-01-01", "2000-01-02", "2000-01-03"], "időbélyeg nélkül nem vág");
   assert.deepStrictEqual(GF.closedGasDays({ generation: 1 }), { generation: 1 }, "más fájlhoz nem nyúl");
-  console.log("test_gfjson: 11 ellenőrzés OK");
+  // hamis nulla (E66): pontosan 0 MW legalább 1000 MW-os előrejelzés mellett; a kis előrejelzésű, a hiányzó és az előrejelzés nélküli óra nem az
+  const zone = { generation: { wind: [0, 0, 5, null, 0], solar: [0, 0, 0, 0, 0] }, solar_wind_forecast: { wind: [40000, 200, 40000, 40000, null], solar: [0, 0, 0, 0, 7000] } };
+  assert.deepStrictEqual([0, 1, 2, 3, 4].map((k) => GF.falseZero(zone, k)), [true, false, false, false, true], "hamis nulla");
+  assert.deepStrictEqual([GF.falseZero(null, 0), GF.falseZero({ generation: zone.generation }, 0)], [false, false], "előrejelzés nélkül nem ítél");
+  console.log("test_gfjson: 13 ellenőrzés OK");
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -65,7 +65,19 @@
     for (let i = 0; i < a.length; i++) {
       if (a[i] !== 0) continue;
       let j = i, on = false; while (j < a.length && a[j] === 0) { on = on || bright(j); j++; }
-      for (let k = i; on && k < j; k++) if (Math.max(up(k, 0), up(k, 1)) > 0) { out[k] = null; (m.odd[z] = m.odd[z] || { at: {} }).at[k] = 1; }
+      for (let k = i; on && k < j; k++) if (Math.max(up(k, 0), up(k, 1)) > 0) { out[k] = null; const o = m.odd[z] = m.odd[z] || {}; (o.at = o.at || {})[k] = 1; }
+      i = j;
+    }
+    return out;
+  }
+
+  /** A szélerőművi sor a hihetetlen nullák nélkül (2026-12-28-tól a forrás napokig pontosan 0 MW német szelet közölt, 43 GW-os előrejelzés mellett). Egy nullasor hiánynak számít,
+      ha legalább 100 MW-ról esett egyik óráról a másikra pontosan 0-ra, vagy ha az óráinak felére legalább 1000 MW volt az előrejelzés. A csendes óra nullája marad. A kihagyott órák: m.odd[z].wind. */
+  function calm(m, z, a, plan) {
+    const out = a.slice();
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== 0) continue; let j = i, big = 0; while (j < a.length && a[j] === 0) { if (plan && plan[j] >= 10 * FLEET) big++; j++; }
+      if (i && a[i - 1] >= FLEET || big * 2 >= j - i) for (let k = i; k < j; k++) { out[k] = null; const o = m.odd[z] = m.odd[z] || {}; (o.wind = o.wind || {})[k] = 1; }
       i = j;
     }
     return out;
@@ -79,16 +91,18 @@
       hit.forEach((f) => { const a = g[f] = g[f].slice(); for (let k = i; k < a.length && a[k] === 0; k++) { a[k] = null; const o = m.odd[z] = m.odd[z] || {}; (o.drop = o.drop || {})[k] = 1; } });
     }
   }
-  /** Magyarázat a kihagyott nullákhoz egy vagy több országra, a [from, to] órákra; ha nincs ilyen, üres. */
-  function doubtNote(m, zones, from, to, en) {
-    const at = (z, k) => m.odd[z] && m.odd[z][k] && Object.keys(m.odd[z][k]).some((i) => i >= from && i <= to), hit = (z) => at(z, "at"), some = zones.filter(hit), none = zones.filter((z) => m.odd[z] && m.odd[z].none);
-    if (some.length) return en ? "The source reports 0 MW of solar output even in daylight" + (zones.length > 1 ? " for " + some.map((z) => name(z, en)).join(", ") : "") + ". That is not credible, so it counts as missing."
-      : "A forrás " + (zones.length > 1 ? some.map((z) => name(z, en)).join(", ") + " naptermelését" : "a naptermelést") + " nappalra is 0 MW-nak közli. Ez nem hihető, ezért hiánynak számít.";
-    if (zones.length > 1) return "";
-    return [at(zones[0], "drop") && (en ? "The source reports 0 MW for several plant types at once. That is not credible, so it counts as missing." : "A forrás egyszerre több erőműfajtára is 0 MW-ot közöl. Ez nem hihető, ezért hiánynak számít."),
-      none.length && (en ? "The source reports 0 MW of solar output for every hour, so it is not shown." : "A forrás a naptermelést minden órára 0 MW-nak közli, ezért nem mutatjuk.")].filter(Boolean).join(" ");
+  /** Magyarázat a kihagyott nullákhoz egy vagy több országra, a [from, to] órákra; ha nincs ilyen, üres. Több országnál egy forrásról szól: kind „at” (nap) vagy „wind” (szél). */
+  function doubtNote(m, zones, from, to, en, kind) {
+    const at = (z, k) => m.odd[z] && m.odd[z][k] && Object.keys(m.odd[z][k]).some((i) => i >= from && i <= to), one = zones.length === 1, who = (L) => (one ? "" : L.map((z) => name(z, en)).join(", "));
+    const sun = kind === "wind" ? [] : zones.filter((z) => at(z, "at")), wind = one || kind === "wind" ? zones.filter((z) => at(z, "wind")) : [], none = zones.filter((z) => m.odd[z] && m.odd[z].none), out = [];
+    if (sun.length) out.push(en ? "The source reports 0 MW of solar output even in daylight" + (one ? "" : " for " + who(sun)) + ". That is not credible, so it counts as missing."
+      : "A forrás " + (one ? "a naptermelést" : who(sun) + " naptermelését") + " nappalra is 0 MW-nak közli. Ez nem hihető, ezért hiánynak számít.");
+    if (wind.length) out.push(en ? "The source reports exactly 0 MW of wind output" + (kind === "wind" ? " for " + wind.map((z) => name(z, en)).join(", ") : "") + " straight after strong wind or against a large forecast. That is not credible, so it counts as missing."
+      : "A forrás " + (kind === "wind" ? wind.map((z) => name(z, en)).join(", ") + " széltermelését" : "a széltermelést") + " erős szél után vagy nagy előrejelzés mellett pontosan 0 MW-nak közli. Ez nem hihető, ezért hiánynak számít.");
+    if (one && !out.length && at(zones[0], "drop")) out.push(en ? "The source reports 0 MW for several plant types at once. That is not credible, so it counts as missing." : "A forrás egyszerre több erőműfajtára is 0 MW-ot közöl. Ez nem hihető, ezért hiánynak számít.");
+    if (one && none.length) out.push(en ? "The source reports 0 MW of solar output for every hour, so it is not shown." : "A forrás a naptermelést minden órára 0 MW-nak közli, ezért nem mutatjuk.");
+    return out.join(" ");
   }
-
   // ================================================================ adatmodell: minden sor ugyanarra az órasorra igazítva
   const FACTORS = { nuclear: 12, gas: 490, coal: 820, solar: 48, wind: 11, bio: 230, hydro: 24, other: 700 };
   function align(ts, from, arr) {
@@ -100,18 +114,19 @@
   function model(C, E, X, nowMs) {
     const ts = C && C.hourly_ts || X && X.hourly_ts || E && E.ts || [];
     const m = { ts, g: {}, l: {}, price: {}, flows: [], odd: {}, factors: C && C.co2 && C.co2.factors || X && X.co2 && X.co2.factors || FACTORS, now: -1, from: 0, to: 0, whole: !!(C && C.zones) };   // whole: megvan az európai termelés; enélkül csak Magyarországé ismert, és az nem Európa összege
-    const add = (z, src, gen, load) => {
+    const add = (z, src, gen, load, plan) => {
       const g = {}; Object.keys(gen || {}).forEach((f) => {
         const a = align(ts, src, gen[f]); if (!a || !a.some(num)) return;
         g[f] = f === "solar" || f === "wind" ? a.map((v) => (num(v) ? Math.max(0, v) : null)) : a;       // az éjszakai önfogyasztás nem termelés
         if (f === "solar" && !(g[f] = doubt(m, z, g[f]))) delete g[f];
+        if (f === "wind") g[f] = calm(m, z, g[f], plan && align(ts, src, plan.wind));
       });
       drops(m, z, g);
       if (Object.keys(g).length) m.g[z] = g;
       const l = load && align(ts, src, load.actual); if (l && l.some(num)) m.l[z] = l;
     };
-    if (C) Object.keys(C.zones || {}).forEach((z) => add(z, ts, C.zones[z].generation, C.zones[z].load));
-    if (X) add("HU", X.hourly_ts, X.generation, X.load);
+    if (C) Object.keys(C.zones || {}).forEach((z) => add(z, ts, C.zones[z].generation, C.zones[z].load, C.zones[z].solar_wind_forecast));
+    if (X) add("HU", X.hourly_ts, X.generation, X.load, X.solar_wind_forecast);
     if (E) {
       Object.keys(E.zones || {}).forEach((z) => { const a = align(ts, E.ts, E.zones[z]); if (a && a.some(num)) m.price[z] = a; });
       (E.flows || []).forEach((p) => { const a = align(ts, E.flow_ts || E.ts, p.mw); if (a && a.some(num)) m.flows.push({ a: p.a, b: p.b, key: p.a + "-" + p.b, mw: a }); });
@@ -187,7 +202,7 @@
   /** A „most”: a legutóbbi óra, amelyre a szokásos termelés legalább 90 %-a megérkezett. Egy-egy kimaradó ország nem tartja vissza az egészet:
       legfeljebb hat órát lépünk vissza attól az órától, amelyre az országok fele már jelentett. A hamis nulla megjött, csak hibás: arra nem érdemes várni. */
   function latest(m, nowMs) {
-    const bad = (z, i) => { const o = m.odd[z]; return !!o && !!(o.at && o.at[i] || o.drop && o.drop[i]); }, came = (z, i) => gen(m, z, i) != null || bad(z, i);
+    const bad = (z, i) => { const o = m.odd[z]; return !!o && !!(o.at && o.at[i] || o.drop && o.drop[i] || o.wind && o.wind[i]); }, came = (z, i) => gen(m, z, i) != null || bad(z, i);
     const n = m.ts.length; if (!n) return -1;
     const W = {};
     COUNTRIES.forEach((z) => { let s = 0, k = 0; for (let i = 0; i < n; i++) { const v = gen(m, z, i); if (v != null) { s += v; k++; } } if (k) W[z] = s / k; });
@@ -617,7 +632,7 @@
     base.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !(drag && drag.on)) hover(e); });
     base.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !st.pin) unpin(); });
     base.addEventListener("click", (e) => {
-      if (Date.now() - dragged < 250) return;                                     // húzás vége, nem kattintás
+      if (dragged) return;                                                         // húzás vége, nem kattintás (lassú gépen is: a következő lenyomásig)
       const pl = st.list ? plantAt(e) : null, el = e.target.closest("[data-z]"), z = el && el.getAttribute("data-z"), p = local(e), w = st.layer === "grid" ? near(e) : null; stop();
       if (pl || w) { unpin(); showTip(pl ? detail(null, pl) : w, p[0], p[1], true); } else if (z && z !== st.sel) choose(z, p[0], p[1]); else unpin();
     });
@@ -631,10 +646,10 @@
     $("euZoom").addEventListener("keydown", (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || st.zoom === 1) return; e.preventDefault(); unpin(); zoomTo(st.zoom, [st.at[0] + d[0] * vb[2] / 6, st.at[1] + d[1] * vb[3] / 6]); redraw(); });
     base.addEventListener("dblclick", (e) => { if (!narrow()) { e.preventDefault(); zoomBy(1.8, place(e)); } });
     base.addEventListener("wheel", (e) => { if (!e.ctrlKey || narrow()) return; e.preventDefault(); zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 200), place(e)); }, { passive: false });
-    let drag = null, dragged = 0;
-    base.addEventListener("pointerdown", (e) => { if (st.zoom > 1 && e.button === 0 && e.pointerType === "mouse") drag = { x: e.clientX, y: e.clientY, at: st.at.slice(), on: false }; });
+    let drag = null, dragged = false;
+    base.addEventListener("pointerdown", (e) => { dragged = false; if (st.zoom > 1 && e.button === 0 && e.pointerType === "mouse") drag = { x: e.clientX, y: e.clientY, at: st.at.slice(), on: false }; });
     root.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) < 5) return; if (!drag.on) { drag.on = true; unpin(); box.classList.add("drag"); } zoomTo(st.zoom, [drag.at[0] - dx * unit(), drag.at[1] - dy * unit()]); });
-    root.addEventListener("pointerup", () => { if (drag && drag.on) { dragged = Date.now(); box.classList.remove("drag"); redraw(); } drag = null; });
+    root.addEventListener("pointerup", () => { if (drag && drag.on) { dragged = true; box.classList.remove("drag"); redraw(); } drag = null; });
 
     // ---- keresés: a kiválasztott országot a térkép kijelöli
     function options() { $("euList").innerHTML = COUNTRIES.map(nm).sort((a, b) => a.localeCompare(b, en() ? "en" : "hu")).map((n) => '<option value="' + esc(n) + '">').join(""); const q = $("euQ"); q.placeholder = t("Ország keresése", "Find a country"); q.setAttribute("aria-label", q.placeholder); }
@@ -715,7 +730,7 @@
     let sceneNear = false, scene = null;
     function day24() {
       const h = $("euScene"); if (!sceneNear || !st.ready || scene) return;
-      scene = Promise.all([get("storage.json"), script("gfscene.js").then(() => script("gfeuday.js"))]).then((a) => {
+      scene = Promise.all([get("storage.json"), lib("gfscene.js").then(() => lib("gfeuday.js"))]).then((a) => {
         if (a[0]) addStorage(st.m, a[0]);
         const s = root.GFEuDay.mount(h, { EU: api, m: st.m }); h.scene = s; if (s) h.setAttribute("data-ready", "1");
         else h.innerHTML = '<p class="nodata">' + t("Most nincs elég teljes órányi adat az animációhoz.", "There are not enough complete hours of data for the animation right now.") + "</p>";
@@ -728,6 +743,14 @@
       if (st.ready && !duo.wx) duo.wx = script("gfeuwx.js").then(() => up(a, root.GFEuWx.mount(a, { m: st.m })), () => lost(a));
       if (!duo.gas) duo.gas = Promise.all([get("gas.json"), script("gfeugaz.js")]).then((x) => up(b, root.GFEuGaz.card(b, { G: x[0] })), () => lost(b));
     }
+    // Megtermelt energia (gfeuenergy.js): a fő számok, az időszakok és a hosszú távú változás; a havi adat csak akkor töltődik, ha a sáv közel van
+    let energyNear = false, energy = null;
+    function power() {
+      if (!energyNear || !st.ready || energy) return; const h = $("szamokban");
+      energy = Promise.all([root.GF.getJson("eu-energy.json", { static: true }).catch(() => null), lib("gfeuday.js"), lib("gfeuenergy.js")]).then((a) => { h.energy = root.GFEuEnergy.mount(doc, { EU: api, Day: root.GFEuDay, m: st.m, D: a[0] }); h.setAttribute("data-ready", "1"); },
+        () => { energy = null; h.setAttribute("data-ready", "1"); ["enTiles", "enSum", "enTrend"].forEach((id) => { $(id).innerHTML = '<p class="nodata">' + t("Ez a rész most nem tölthető be; az oldal frissítésével újra próbálhatod.", "This part cannot be loaded right now; refresh the page to try again.") + "</p>"; }); });
+    }
+    const libs = {}, lib = (src) => (libs[src] = libs[src] || script(src).catch((e) => { delete libs[src]; throw e; }));
     const script = (src) => new Promise((res, rej) => { const s = doc.createElement("script"); s.src = root.GF.at("assets/" + src); s.async = false; s.onload = res; s.onerror = rej; doc.head.append(s); });
 
     // ---- indulás
@@ -735,7 +758,7 @@
     words(); frame(); options(); fill(); under(); ctl(); cards(); plantsDraw(); gridDraw();      // az erőművek és a hálózat nem függ az óránkénti adattól
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
-      st.m = model(a[0], a[1], a[2]); st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); ask(); day24(); maps();
+      st.m = model(a[0], a[1], a[2]); st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); ask(); power(); day24(); maps();
       box.setAttribute("data-ready", "1");
     });
     get("frequency.json").then((F) => { st.F = F && F.minute && F.minute.mean ? F : null; if (st.m) numbers(); });
@@ -746,9 +769,10 @@
     if (root.IntersectionObserver) {
       new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; box.classList.toggle("on", on); if (!on) stop(); }, { threshold: 0.05 }).observe(box);
       const ia = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ia.disconnect(); askNear = true; ask(); } }, { rootMargin: "300px" }); ia.observe($("euWave"));
+      const ie = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ie.disconnect(); energyNear = true; power(); } }, { rootMargin: "700px" }); ie.observe($("szamokban"));
       const ip = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ip.disconnect(); sceneNear = true; day24(); } }, { rootMargin: "500px" }); ip.observe($("euScene"));
       const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); iq.observe($("szel-nap"));
-    } else { box.classList.add("on"); askNear = sceneNear = duoNear = true; ask(); day24(); maps(); }
+    } else { box.classList.add("on"); askNear = energyNear = sceneNear = duoNear = true; ask(); power(); day24(); maps(); }
   }
   Object.assign(api, { mount, plants, FUEL, view });
   return api;
