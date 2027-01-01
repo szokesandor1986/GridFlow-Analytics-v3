@@ -129,7 +129,7 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
 
 @media (min-width:1001px){
   /* a térkép az ablak teljes szélességét kitölti, a többi tartalom marad az 1240 képpontos hasábban */
-  body[data-page="index.html"] main.spa{max-width:none;padding:0 0 24px}.eu-tab{margin-top:8px}main.spa .eu-sec{padding-top:25px}
+  body[data-page="index.html"] main.spa{max-width:none;padding:0 0 24px}.eu-tab{margin-top:8px}body[data-page="index.html"] main.spa>:is(.eu-sec,.atlas){padding:20px 0 4px}
   body[data-page="index.html"] main.spa>*,.eu-now>:not(.eu-fig){width:min(1240px,100% - 40px);margin-left:auto;margin-right:auto}
   body[data-page="index.html"] main.spa>.eu-now{width:auto}
   .eu-fig{--side:max(20px,calc((100% - 1240px)/2))}

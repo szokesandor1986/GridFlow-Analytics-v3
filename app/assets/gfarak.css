@@ -1,4 +1,39 @@
-/* EuroPhase – az Elemzések oldal két nagy ábrája (gfarak.js): árak 2019 óta, akkumulátor. A közös keret (eg-*) a gfeugaz.css-ből jön. */
+/* EuroPhase – az árak filmje és az akkumulátor ábrája (gfarak.js). A keretük (eg-*) itt van: térkép, kulcs, idősor-csúszka, gombok, számok; a cím és a lábjegyzet a gfeugaz.css-ben. */
+.eg-fig{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"map nums" "map rank" "key rank" "time win";gap:0 28px;align-items:start}
+.eg-map{grid-area:map;position:relative;aspect-ratio:552/372;overflow:hidden;border-radius:14px;box-shadow:inset 0 0 0 1px var(--grid)}
+.eg-map canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.eg-key{grid-area:key;display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink2)}
+.eg-key li{display:flex;align-items:center;gap:7px}.eg-key i{flex:none;display:block;width:16px;height:12px;border-radius:3px}
+.eg-key .g{background:var(--eg-gas)}.eg-key .a{height:0;border-top:2px dashed var(--ink);border-radius:0}.eg-key .l{width:13px;height:13px;border-radius:50%;background:var(--eg-lng)}
+.eg-key .h{background:repeating-linear-gradient(135deg,var(--m-land) 0 3px,var(--m-none) 3px 6px)}
+.eg-time{grid-area:time;display:flex;align-items:center;gap:18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--grid)}
+.eg-ctl.eu-play{flex:0 0 auto}.eg-ctl.eu-play output{min-width:122px;text-align:left}
+.eg-line{position:relative;flex:1 1 auto;min-width:0}
+.eg-line svg{display:block;width:100%;height:auto}
+.eg-line text{font-size:12px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+.eg-line .g{stroke:var(--grid);stroke-width:1}.eg-line .t{stroke:var(--grid);stroke-width:1}
+.eg-line .a{fill:var(--eg-gas);fill-opacity:.28}.eg-line .l{fill:none;stroke:var(--eg-gas);stroke-width:2;stroke-linejoin:round}
+.eg-line .p line{stroke:var(--ink);stroke-width:1.5}.eg-line .p circle{fill:var(--eg-gas);stroke:var(--surface);stroke-width:2}
+/* a csúszka láthatatlanul az idősor fölött ül: egérrel, ujjal és billentyűzettel is ez léptet */
+.eg-line input{position:absolute;top:0;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+.eg-line input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:110px}.eg-line input::-moz-range-thumb{width:22px;height:110px;border:0}
+.eg-line:has(input:focus-visible){outline:2px solid var(--focus,var(--link));outline-offset:3px;border-radius:6px}
+.eg-win{grid-area:win;display:flex;gap:8px;align-self:center;margin-top:14px;padding-top:12px}
+.eg-win button{min-height:42px;margin:0;padding:0 15px;border:1px solid var(--grid);border-radius:999px;background:none;color:var(--ink2);font:inherit;font-size:15px;cursor:pointer}
+.eg-win button:hover{color:var(--ink)}.eg-win button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);font-weight:650}
+.eg-nums{grid-area:nums;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin:0 0 12px}
+.eg-num{min-width:0;padding:8px 0;border-top:1px solid var(--grid)}.eg-num.big{grid-column:1/-1;border-top:0;padding-top:0}
+.eg-num dt{font-size:13px;line-height:1.35;color:var(--ink2)}.eg-num.big dt{font-size:15px}
+.eg-num dd{margin:1px 0 0;font-size:21px;font-weight:650;line-height:1.15;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums}.eg-num.big dd:not(.n){font-size:46px}
+.eg-num dd small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--ink2)}.eg-num:not(.big) dd small{display:block;margin-top:2px}.eg-num.big dd small{font-size:22px}.eg-num dd.n{margin-top:3px;font-size:12.5px;font-weight:400;line-height:1.35;letter-spacing:0;color:var(--ink2)}.eg-num.big dd.n{font-size:14px}
+.eg-num .no{font-size:16px;font-weight:500;color:var(--ink2)}
+@media (max-width:1100px){.eg-fig{grid-template-columns:minmax(0,1fr) 290px;gap:0 20px}.eg-num.big dd:not(.n){font-size:38px}.eg-win button{padding:0 11px;font-size:14px}}
+@media (max-width:860px){
+  .eg-fig{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "time" "win" "key" "nums" "rank"}
+  .eg-map{aspect-ratio:494/376;margin:0 -14px;border-radius:0;box-shadow:none}
+  .eg-time{flex-direction:column;align-items:stretch;gap:8px;margin-top:8px;padding-top:8px;border-top:0}.eg-ctl.eu-play output{font-size:18px}
+  .eg-win{margin-top:4px;padding-top:4px}.eg-win button{flex:1}.eg-nums{margin-top:16px;gap:0 12px}
+}
 .ar{--ar-l:#1f6fc0;--ar-z:#c2632b;--ak-in:#2f78c4;--ak-out:#c2632b;--ak-fill:#2f9e6e}
 :root[data-theme="dark"] .ar{--ar-l:#6db3ff;--ar-z:#e58f56;--ak-in:#4a90d9;--ak-out:#e07c3d;--ak-fill:#3fc19a}
 #ar-film[data-mode="hours"]{--ar-l:#1f7f5f}:root[data-theme="dark"] #ar-film[data-mode="hours"]{--ar-l:#62c9a2}
