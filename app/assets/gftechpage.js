@@ -87,7 +87,7 @@
     // ---- naperőmű: a napkövető, kétoldalas változat külön vezetett animációja (gftour-solartrack.js)
     function tracker() {
       const sec = $("napkoveto"); sec.hidden = !x.track; if (!x.track) { if (trk) { trk.destroy(); trk = null; $("tkHost").replaceChildren(); } return; }
-      if (trk) return; trk = root.GFTour.mount($("tkHost"), { scene: "solartrack", state: trkState }); if (!landed && root.location.hash === "#napkoveto") land(sec); landed = true;
+      if (trk) return; trk = root.GFTour.mount($("tkHost"), { scene: "solartrack", name: ["Napkövető naperőmű", "Solar power plant with trackers"], state: trkState }); if (!landed && root.location.hash === "#napkoveto") land(sec); landed = true;
     }
     /** Szivattyús tározó: a két irány külön fájlban van (storage.json), csak ennél a technológiánál töltődik be. */
     function stock() { if (x.storage && m && !sto) sto = get("storage.json").then((S) => { EU.addStorage(m, S); if (x.storage) output(); }); }

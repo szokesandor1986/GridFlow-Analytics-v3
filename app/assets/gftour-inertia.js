@@ -439,6 +439,7 @@
     param: { min: 500, max: 3000, step: 100, def: 1500, hu: "Kiesett teljesítmény (ΔP)", en: "Lost power (ΔP)", fmt: function (v) { return nf(v, 0) + " MW"; } },
     insets: [{ id: "curve", pos: "r", w: 250, dyn: true, html: curveInset }, { id: "curveS", pos: "l", w: 250, dyn: true, html: curveSInset }, { id: "cls", pos: "r", w: 250, dyn: true, html: clsInset }],
     aria: function () { return tr("A forgó tömeg és a frekvencia animált, elvi rajza: szinkrongépek, inverteres termelők, fogyasztás, frekvenciamérő; lépésenként nagyítva", "Animated schematic of rotating mass and frequency: synchronous machines, inverter-based generation, consumption and a frequency meter; zoomed step by step"); },
+    film: { skip: ["data"], src: function () { return tr("Elvi séma, nem egy konkrét rendszer rajza.", "Schematic principle, not a drawing of a specific system."); } },      // a videón nincs friss becslés
     src: function () { return tr("Elvi séma, nem egy konkrét rendszer rajza; a szöveg és a szám a legutóbbi becslést használja.", "Schematic principle, not a drawing of a specific system; the text and numbers use the latest estimate."); }
   });
 })(typeof window !== "undefined" ? window : globalThis);

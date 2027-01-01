@@ -53,6 +53,8 @@ offline   tests/test_gfdatagap.js
 offline   tests/test_gfscene.js
 offline   tests/test_gfeuday.js   # Európa egy nap mozgásban: az adatrész (E39)
 offline   tests/test_gfvideo.js   # videó mentése: idővonal, összegek, az MP4-fájl szerkezete (E68)
+offline   tests/test_gfdrawfilm.js   # rajzok videója: idővonal, kamera, alakzatok, feliratok (E70)
+offline   tests/test_gfflowfilm.js   # áramlási térkép videója: teljes sorok, kimaradó határok, a nap helye (E70)
 offline   tests/test_collector_errors.py
 offline   tests/test_inertia.py
 offline   tests/test_production_types.py
@@ -163,6 +165,7 @@ browser   tests/test_gfchart_browser.py   # a közös diagramkönyvtár: a hián
 browser   tests/test_euan_browser.py       # Hét kérdés Európáról: kártyák kis képpel, válasz, ábra, lista, táblázat, buborék, nyelv, hiányzó adat, telefon (E26)
 browser   tests/test_angol_browser.py      # angol címek (/en/): megnyitva és átváltva ugyanaz, címek, hivatkozások, előnézet (E29)
 browser   tests/test_video_browser.py      # videó mentése: gomb, ablak, kész MP4, feliratok, hiányjelölés, tartalék felvétel, telefon (E68)
+browser   tests/test_rajzvideo_browser.py   # rajzok videója: minden technológia minden nézete, két nyelven; gombok, kész MP4, telefon (E70)
 browser   tests/test_egynap_browser.py      # Európa egy napja (L2): lejátszás, hiányzó órák, ország, nap, téma, telefon (E14)
 browser   tests/test_coverage_browser.py   # lefedettségi táblázat: feliratok, nyitás, szűrő, nyelv (E07)
 browser   tests/test_menu_browser.py   # 320–1920 px között mindig van menü vagy menügomb; két állandó sor, nyílgomb, panelek, billentyűzet, érintés, JavaScript nélkül (E00, E55)

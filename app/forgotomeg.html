@@ -427,7 +427,7 @@ ul.lim li{margin:3px 0}
     if (tourHandle && key === tourKey && host.firstChild) return;
     tourKey = key;
     tourHandle?.destroy?.();
-    tourHandle = window.GFTour.mount(host, { scene: "inertia", state: tourState });
+    tourHandle = window.GFTour.mount(host, { scene: "inertia", name: ["Rendszer-tehetetlenség", "System inertia"], state: tourState });
   }
 
   function renderFast(reset = true) {

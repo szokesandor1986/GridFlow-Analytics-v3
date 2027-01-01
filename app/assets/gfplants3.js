@@ -345,6 +345,9 @@
     var v = bi >= 0 ? best.hourly.wind_speed_120m[bi] : null;
     return typeof v === "number" && isFinite(v) && bt <= 3 * 3600e3 ? { v: v, place: best.name, t: W.ts[bi], km: Math.sqrt(bd) * 111 } : null;
   };
+  // a villamos rajzról készülő videó címe: a technológia, nem az erőmű
+  var FILM = { ccgt: ["Kombinált ciklusú erőmű", "Combined-cycle power plant"], gt: ["Gázturbinás erőmű", "Gas turbine power plant"], coal: ["Széntüzelésű erőmű", "Coal-fired power plant"], nuclear: ["Atomerőmű", "Nuclear power plant"], hydro: ["Vízerőmű", "Hydropower plant"],
+    wind: ["Szélerőmű", "Wind power plant"], solar: ["Naperőmű", "Solar power plant"], storage: ["Akkumulátoros energiatároló", "Battery energy storage"], bio: ["Biomassza- és biogázerőmű", "Biomass and biogas power plant"], geo: ["Geotermikus erőmű", "Geothermal power plant"], kelenfold: ["Kelenföldi Erőmű", "Kelenföld Power Plant"] };
   // A séma kirajzolása a box-ba. ctx: {doc, ST, kindBy}. Kimenet: a GFPlant példány, vagy null, ha ehhez az erőműhöz nincs séma.
   // elecBox (nem kötelező): ide kerül az erőmű villamos egyvonalas rajza, a működési rajztól külön, mindig látható helyre.
   P3.renderScene = function (box, p, ctx, elecBox) {
@@ -375,7 +378,7 @@
     }
     var inst = root.GFPlant.mount(sceneBox, spec, { plantName: p.name });
     if (tourHost) {
-      var tour = root.GFTour.mount(tourHost, { scene: "wind", v: 9 });
+      var tour = root.GFTour.mount(tourHost, { scene: "wind", name: ["Szélerőmű", "Wind turbine"], v: 9 });
       root.document.addEventListener("gf-language", function relabel() { var h = sceneBox && sceneBox.parentNode && sceneBox.parentNode.querySelector(".tr-det"); if (!h || !h.isConnected) return root.document.removeEventListener("gf-language", relabel); h.textContent = tr("Részletek: kattintható rajz az elemek adatlapjaival", "Details: clickable drawing with data sheets of the parts"); });
       var demoW = /[?&]demo\b/.test(location.search);
       GF.getJson(demoW ? "demo-weather.json" : "weather.json").then(function (W) {
@@ -391,7 +394,7 @@
     var es = elecBox && SC.electric ? SC.electric(id, vw) : null;
     if (elecBox) { elecBox.innerHTML = ""; elecBox.hidden = !es; }
     if (es) {
-      var el = root.GFPlant.mount(elecBox, es, { plantName: p.name, compact: true }), relang = inst.refreshLanguage;
+      var el = root.GFPlant.mount(elecBox, es, { plantName: p.name, compact: true, name: FILM[id] }), relang = inst.refreshLanguage;
       el.motion(L.run === true, L.run === true ? null : L.run === false ? "Áll: a mért termelés 0 MW" : p.kind === "storage" ? "Áll: töltési és kisütési mérés nincs" : "Nincs élő mérés: a séma áll");
       el.speed(P3.speedFactor(L.frac));
       inst.electric = el; inst.refreshLanguage = function () { relang(); el.refreshLanguage(); };

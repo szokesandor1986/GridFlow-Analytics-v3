@@ -120,10 +120,9 @@
       '<p class="sc-note"></p><details class="sc-table"><summary></summary><div class="sc-scroll"><table><thead></thead><tbody></tbody></table></div></details>';
     this.canvas = host.querySelector("canvas"); this.ctx = this.canvas.getContext("2d");
     this.button = host.querySelector(".sc-play"); this.range = host.querySelector("input"); this.button.hidden = this.reduced;
-    this.clip = host.querySelector(".sc-video"); this.clip.hidden = !(root.VideoEncoder || root.MediaRecorder);
+    this.clip = host.querySelector(".sc-video"); root.GF.clip(this.clip, [], function () { return self; });
     var on = signal ? { signal: signal } : undefined;
     this.button.addEventListener("click", function () { self.userPaused = self.playing; self.setPlaying(!self.playing); }, on);
-    this.clip.addEventListener("click", function () { self.saveVideo(); }, on);
     this.range.addEventListener("input", function () { self.userPaused = true; self.setPlaying(false); self.t = +self.range.value; self.level = null; self.draw(); }, on);
     doc.addEventListener("gf-language", function () { self.texts(); self.shown = -1; self.draw(); }, on);
     this.texts(); this.resize();
@@ -167,16 +166,7 @@
     this.clip.textContent = tr("Videó mentése", "Save video");
   };
 
-  // ---- videó: a gfvideo.js csak az első gombnyomáskor töltődik be
-  Scene.prototype.saveVideo = function () {
-    var self = this, doc = root.document, b = this.clip, note = function (on) { b.disabled = on; b.textContent = on ? tr("Betöltés…", "Loading…") : tr("Videó mentése", "Save video"); };
-    if (root.GFVideo) { root.GFVideo.open(this, b); return; }
-    note(true);
-    var s = doc.createElement("script"); s.src = root.GF && root.GF.at ? root.GF.at("assets/gfvideo.js") : "assets/gfvideo.js";
-    s.onload = function () { note(false); root.GFVideo.open(self, b); };
-    s.onerror = function () { s.remove(); note(false); b.textContent = tr("Most nem tölthető be, próbáld újra", "Could not be loaded, try again"); };
-    doc.head.appendChild(s);
-  };
+  // ---- videó (gfvideo.js); a gombot és a betöltést a GF.clip adja (gf.js)
   /* Ugyanaz a jelenet ugyanazokkal az adatokkal, saját vászonra és elrendezéssel; az oldalon látható példányhoz nem nyúl. */
   Scene.prototype.film = function (canvas, shape) {
     var s = Object.create(this);

@@ -1,0 +1,13 @@
+/* EuroPhase – a „Videó mentése" ablaka (gfvideo.js); az ablak közös része a gfshare.css-ben van. Csak gombnyomásra töltődik be. */
+.gfv-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.gfv-pv canvas,.gfv-pv video{display:block;max-width:100%;max-height:56vh;width:auto;height:auto}
+.gfv-seg{margin:0 0 14px;padding:0;border:0;display:flex;flex-direction:column;gap:8px}
+.gfv-seg legend{padding:0;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--ink2)}
+.gfv-seg label{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 12px;border:1px solid var(--grid);border-radius:10px;font-size:15px;cursor:pointer}
+.gfv-seg label:has(:checked){border-color:var(--link);background:color-mix(in srgb,var(--link) 12%,transparent)}
+.gfv-seg input{width:18px;height:18px;margin:0;accent-color:var(--link)}
+.gfv-bar{display:block;width:100%;height:10px;margin-top:14px;accent-color:var(--link)}
+.gfv [hidden]{display:none!important}
+@media(max-width:700px){.gfv-body{grid-template-columns:minmax(0,1fr)}.gfv-pv canvas,.gfv-pv video{max-height:46vh}.gfv-seg[class]{flex-direction:column}}
+/* a videóhoz felépített láthatatlan rajz (gfdrawfilm.js): átmenet nélkül, azonnal a végső állapotában */
+.gfv-stage *{transition:none!important}

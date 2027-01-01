@@ -118,7 +118,7 @@
     function electric(box, p) {
       const off = p.s === "offline", spec = Object.assign({}, circuit(p), { live: () => "<span>" + (p.id === "kelenfold" ? t("<b>Elvi rajz.</b> A Kelenföldi Erőmű felépítését követi, de nem a pontos kapcsolási rajza. ", "<b>Conceptual drawing.</b> It follows the structure of the Kelenföld plant, but is not its exact circuit diagram. ") : t("<b>Típus szerinti, elvi rajz.</b> Az erőmű tényleges villamos kapcsolását nem ismerjük, ezért az azonos típusú erőművek rajza egyforma. ", "<b>Conceptual drawing by type.</b> The actual electrical layout of the plant is not known to us, so plants of the same type share one drawing. ")) +
         (off ? t("Az erőmű tartósan nem termel, ezért a rajz áll.", "The plant has not been generating for a long time, so the drawing stands still.") : t("A mozgás a villamos energia útját mutatja, nem mérés.", "The motion shows the path of electricity; it is not a measurement.")) + "</span>" });
-      spec.live.localized = true; const inst = root.GFPlant.mount(box, spec, { plantName: nameOf(p), compact: true }); if (off) inst.motion(false, "Áll: az erőmű tartósan nem termel");
+      spec.live.localized = true; const inst = root.GFPlant.mount(box, spec, { plantName: nameOf(p), compact: true, name: p.id === "kelenfold" ? ["Kelenföldi Erőmű", "Kelenföld Power Plant"] : p.type }); if (off) inst.motion(false, "Áll: az erőmű tartósan nem termel");
     }
     const facts = (p) => [two(p.type), land(p.c), N(p.mw, p.mw < 10 ? 1 : 0) + "\u00a0MW", p.units ? t(N(p.units) + " egység", N(p.units) + (p.units === 1 ? " unit" : " units")) : "", p.y ? t("az első üzembe helyezés éve ", "first commissioned in ") + p.y : "", p.s ? two(STATE[p.s]) : ""].filter(Boolean).join(" · ");
     function head() {

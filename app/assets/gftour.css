@@ -11,7 +11,7 @@
 .tr .tr-calc{margin:6px 0 12px;padding:10px 12px;border:1px solid var(--tr-line2);border-radius:9px;background:rgba(138,180,255,.045);font:400 13.5px/1.45 var(--sans,system-ui);color:var(--tr-ink2)}
 .tr .tr-calc b{color:var(--tr-ink);font-variant-numeric:tabular-nums;font-weight:600}
 .tr .tr-calc small{display:block;margin-top:4px;color:var(--tr-mut);font-size:12px}
-.tr-nav{margin-top:auto;display:flex;gap:8px;align-items:center;padding-top:10px}
+.tr-nav{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px}
 .tr-btn{font:600 14px/1 var(--sans,system-ui);color:var(--tr-ink);background:#13222a;border:1px solid var(--tr-line2);border-radius:8px;padding:10px 14px;cursor:pointer}
 .tr-btn:hover{border-color:var(--tr-acc);color:var(--tr-acc)}
 .tr-btn:focus-visible,.tr-dot:focus-visible,.tr-seg button:focus-visible,.tr-pause:focus-visible{outline:2px solid var(--tr-acc);outline-offset:2px}
@@ -122,6 +122,7 @@
 /* Full equipment drawing with the same materials and process paths as the guided views. */
 .tr.tr-overview{display:block;min-height:0;margin:0}
 .tr-overview .tr-overview-caption{padding:14px 18px;background:var(--tr-panel);border-bottom:1px solid var(--tr-line)}
+.tr-overview-caption .tr-btn{margin-top:12px}.tr [data-k="clip"][hidden]{display:none}
 .tr-overview h3{margin:0;color:var(--tr-ink);font:650 clamp(16px,2.4vw,23px)/1.2 var(--sans,system-ui)}
 .tr-overview .tr-src{margin:5px 0 0;color:var(--tr-ink2)}
 .tr-overview .tr-svg{aspect-ratio:auto;max-height:620px}
