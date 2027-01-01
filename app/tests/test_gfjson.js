@@ -33,9 +33,16 @@ const GF = ctx.GF;
   assert.deepStrictEqual(Array.from(GF.closedGasDays(gas("2000-01-03T09:00:00Z")).flows.points[0].gwh), [10, 20], "az értékek a napokkal együtt rövidülnek");
   assert.deepStrictEqual(days("nem dátum"), ["2000-01-01", "2000-01-02", "2000-01-03"], "időbélyeg nélkül nem vág");
   assert.deepStrictEqual(GF.closedGasDays({ generation: 1 }), { generation: 1 }, "más fájlhoz nem nyúl");
-  // hamis nulla (E66): pontosan 0 MW legalább 1000 MW-os előrejelzés mellett; a kis előrejelzésű, a hiányzó és az előrejelzés nélküli óra nem az
-  const zone = { generation: { wind: [0, 0, 5, null, 0], solar: [0, 0, 0, 0, 0] }, solar_wind_forecast: { wind: [40000, 200, 40000, 40000, null], solar: [0, 0, 0, 0, 7000] } };
-  assert.deepStrictEqual([0, 1, 2, 3, 4].map((k) => GF.falseZero(zone, k)), [true, false, false, false, true], "hamis nulla");
-  assert.deepStrictEqual([GF.falseZero(null, 0), GF.falseZero({ generation: zone.generation }, 0)], [false, false], "előrejelzés nélkül nem ítél");
-  console.log("test_gfjson: 13 ellenőrzés OK");
+  // hamis nulla (E66, E67): nagy előrejelzés mellett, erős szél után, sok erőműnél előrejelzés nélkül is; a csendes óra nullája nem az
+  const hours = Array.from({ length: 24 }, (_, i) => new Date(Date.UTC(2000, 0, 1, i)).toISOString()), day = (f) => hours.map((_, i) => f(i));
+  const bad = (g, z, p) => Object.keys(GF.falseZeros({ generation: g, solar_wind_forecast: p }, hours, z)).map(Number);
+  assert.deepStrictEqual(bad({ wind: day((i) => (i < 20 ? 30 : 0)) }, "RO"), [], "elcsendesedő szél: a nulla valódi");
+  assert.deepStrictEqual(bad({ wind: day((i) => (i < 20 ? 300 : 0)) }, "RO"), [20, 21, 22, 23], "erős szél után a nulla hamis");
+  assert.deepStrictEqual(bad({ wind: day((i) => (i < 20 ? 30 : 0)) }, "RO", { wind: day(() => 4000) }), [20, 21, 22, 23], "nagy előrejelzés mellett a nulla hamis");
+  assert.strictEqual(bad({ wind: day(() => 0) }, "DE_LU").length, 24, "a német szél nullája előrejelzés nélkül is hamis");
+  assert.deepStrictEqual(bad({ solar: day(() => 0) }, "DE_LU"), [7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "a német nap nullája nappal hamis, éjjel nem");
+  assert.deepStrictEqual(bad({ solar: day((i) => (i > 7 && i < 16 ? 900 : 0)), wind: day(() => null) }, "DE_LU"), [], "éjszakai nulla és hiányzó érték: nem hamis nulla");
+  assert.deepStrictEqual([bad({ solar: day(() => 0) }, "SK"), Object.keys(GF.falseZeros(null, hours, "DE_LU"))], [[], []], "kevés naperőműnél és adat nélkül nem ítél");
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(GF.BIG)), require("../assets/gfeuropa.js").BIG, "a két szabály ugyanazt az országlistát használja");
+  console.log("test_gfjson: 19 ellenőrzés OK");
 })().catch((e) => { console.error(e); process.exit(1); });

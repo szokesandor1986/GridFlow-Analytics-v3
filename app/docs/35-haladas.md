@@ -94,6 +94,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E64 Európa-térkép: erőművek az alapértelmezett, új Hálózat réteg, új áramlási térkép, kék árskála | kész, a gyűjtőágban | [167](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/167) |
 | E65 Mennyi villamos energiát termel Európa: 24 óra, hét, hónap, év, forrásonként és országonként | kész, a gyűjtőágban | [168](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/168) |
 | E66 Hamis nulla szél és nap a Piac oldal térképén és a CO₂-rangsorban | kész, a gyűjtőágban | [169](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/169) |
+| E67 Hamis nulla szél és nap felismerése előrejelzés nélkül is | kész, a gyűjtőágban | [000](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/000) |
 
 ## Visszaállás
 
@@ -1267,8 +1268,21 @@ fájlok jelzéseit. A funkciólista 280 tétel. A kezdőlap hosszhatára 4,5-rő
 
 **Ok:** az E65 közben kiderült, hogy az ENTSO-E 2026-12-28. óta pontosan 0 MW német széltermelést közöl. A kezdőlap ezt már hiánynak vette, a Piac oldal térképe viszont a nyers adattal számolt: Németország CO₂-értéke 575 g/kWh volt, mert a szél kimaradt belőle.
 
-- Közös szabály a `gf.js` fájlban (`GF.falseZero`): pontosan 0 MW szél vagy nap legalább 1000 MW-os előrejelzés mellett hamis nulla. Az ilyen óra összes termelése, megújuló részaránya és CO₂-intenzitása ismeretlen.
+- Közös szabály a `gf.js` fájlban (`GF.falseZero`, az E67 óta `GF.falseZeros`): pontosan 0 MW szél vagy nap legalább 1000 MW-os előrejelzés mellett hamis nulla. Az ilyen óra összes termelése, megújuló részaránya és CO₂-intenzitása ismeretlen.
 - A Piac oldal térképén az érintett zóna csíkozott, a jegyzet megnevezi, és leírja az okot. Az országok CO₂-rangsora az ilyen órákat kihagyja az átlagból.
 - A gyűjtő és a tárolt adat nem változott: a nyers érték a forrásé. Az archívum napi átlagaiban ezért a hamis nulla benne marad; ennek javítása a gyűjtőben történhet, ahhoz tulajdonosi jóváhagyás kell.
 
 **Teszt:** a `test_gfjson.js` a szabályt, a `test_piac_browser.py` a térképet nézi ép és hamis nullás adattal.
+
+### E67 – Hamis nulla felismerése előrejelzés nélkül is (2027-01-01)
+
+**Ok:** az E66 élő ellenőrzésén Németország a Piac oldal térképén továbbra is 576 g/kWh-t mutatott. Az E66 szabálya a közölt előrejelzésre támaszkodott, a 09:12-es gyűjtésből viszont minden ország előrejelzése kimaradt (a gyűjtő 420 másodperces időkerete
+lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullasor eleje benne van a nyolcnapos ablakban.
+
+- **Új, előrejelzéstől független szabály:** ahol egy forrás átlagos termelése legalább 1000 MW (Eurostat, 2025. október – 2026. szeptember), ott a pontosan 0 MW sosem valódi. Szél: Belgium, Németország–Luxemburg, Spanyolország, Finnország, Franciaország,
+  Görögország, Írország, Hollandia, Norvégia, Lengyelország, Portugália, Svédország. Nap, nappal: Ausztria, Belgium, Németország–Luxemburg, Spanyolország, Franciaország, Hollandia, Lengyelország, Portugália. Máshol a korábbi két jel marad (erős szél után vagy
+  nagy előrejelzés mellett 0), így a kisebb országok csendes óráinak nullája megmarad.
+- A `gfeuropa.js` (kezdőlap, országoldalak, elemzések) és a `gf.js` (Piac oldal térképe, CO₂-rangsor) ugyanazt az országlistát használja; az egyezést próba őrzi.
+- A negatív naptermelés (éjszakai önfogyasztás) továbbra is 0 MW termelés, nem hiány.
+
+**Teszt:** `test_gfeuropa.js`, `test_gfjson.js` és `test_piac_browser.py` (előrejelzés nélküli, végig nulla német széllel is).
