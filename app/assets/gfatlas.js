@@ -37,6 +37,8 @@
   function between(v, p) { const a = Math.floor(p), k = p - a, x = v[a], y = v[a + 1]; if (k < 1e-6) return num(x) ? x : null; if (num(x) && num(y)) return x + (y - x) * k; if (num(x) && k < 0.5) return x; return num(y) && k >= 0.5 ? y : null; }
 
   // ================================================================ térkép
+  /** Egy terület alakjainak kulcsai: a részletes alaptérképen Németország és Luxemburg külön alak; a terület „fine” listája mondja meg, ha ott más kell. */
+  const APART = { DE_LU: ["DE", "LU"] }, keys = (u, hi) => (hi ? u.fine || u.shapes.reduce((a, q) => a.concat(APART[q] || q), []) : u.shapes);
   let fine = null;                                                                 // a részletes alakok: egyszer töltődik, minden térkép közösen használja
   const loadFine = () => fine || (fine = new Promise((ok) => { const s = root.document.createElement("script"); s.src = root.GF.at("assets/gfeumap10.js"); s.onload = () => ok(root.GFEuMap10 || null); s.onerror = () => { fine = null; ok(null); }; root.document.head.append(s); }));
   /**
@@ -53,7 +55,7 @@
     function shapes(D, hi) {
       const s = { hi, f: hi ? D.scale : 0.1, far: new Path2D(), all: new Path2D(), lakes: hi ? new Path2D(D.lakes) : null, p: {} }, whole = D.outline || {}; Object.keys(D.ctx).forEach((q) => s.far.addPath(new Path2D(D.ctx[q])));
       s.of = (key) => s.p[key] || (s.p[key] = new Path2D(D.shapes[key] || whole[key] || "")); const kids = new Set(Object.keys(M.parent || {})); Object.keys(D.shapes).filter((q) => !kids.has(q)).concat(hi ? [] : Object.keys(whole)).forEach((q) => s.all.addPath(s.of(q)));
-      s.unit = (u) => { const id = "§" + u.shapes.join(); if (!s.p[id]) { s.p[id] = new Path2D(); u.shapes.forEach((q) => s.p[id].addPath(s.of(q))); } return s.p[id]; }; return s;
+      s.unit = (u) => { const list = keys(u, hi), id = "§" + list.join(); if (!s.p[id]) { s.p[id] = new Path2D(); list.forEach((q) => s.p[id].addPath(s.of(q))); } return s.p[id]; }; return s;
     }
     const low = shapes(M, false); set = low;
     function colors() { const q = root.getComputedStyle(box); ["sea", "land", "far", "line", "coast", "none", "halo", "ink", "ink2", "sel", "grat"].forEach((n) => { C[n] = q.getPropertyValue("--at-" + n).trim(); }); C.font = q.fontFamily || "sans-serif"; }
@@ -79,23 +81,25 @@
     function outline(id, w, color) { const u = U.filter((q) => q.id === id || q.c === id); if (!u.length) return; geo(c); u.forEach((q) => { const p = set.unit(q); c.lineWidth = px(w + 2.6); c.strokeStyle = C.halo; c.stroke(p); }); u.forEach((q) => { c.lineWidth = px(w); c.strokeStyle = color; c.stroke(set.unit(q)); }); }
     function paint() {
       if (!size()) return; if (!C.land) colors(); ground(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(base, 0, 0); if (o.under) { g.flat(c); o.under(c, g); }
-      geo(c); let pat = null; U.forEach((u) => { const q = o.fill(u); if (q === undefined) return; c.fillStyle = q || (pat = pat || hatch(c)); c.fill(set.unit(u), "evenodd"); });
+      geo(c); let pat = null; under = {}; U.forEach((u) => { const q = o.fill(u); if (q === undefined) return; under[u.id] = q; c.fillStyle = q || (pat = pat || hatch(c)); c.fill(set.unit(u), "evenodd"); });
       if (o.field) { g.flat(c); o.field(c, g); } c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(ink, 0, 0); if (hot && hot !== sel) outline(hot, 1.1, C.ink2); if (sel) outline(sel, 2, C.sel); g.flat(c); if (o.over) o.over(c, g); labels(); bar();
     }
+    /** A felirat színe: sötét kitöltésen világos, világoson sötét; a szegélye a kitöltés színe, így a szám nem mosódik el. */
+    let under = {}; const tone = (id) => { const a = under[id] && String(under[id]).match(/[\d.]+/g); if (!a || a.length < 3) return { ink: C.ink, soft: C.ink2, halo: C.halo }; const l = (0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]) / 255, dark = l < 0.47; return { ink: dark ? "#ffffff" : "#0d141b", soft: dark ? "#eef2f6" : "#2a3640", halo: under[id] }; };
     function labels() {
       if (!o.label) return; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; const list = [];
       U.forEach((u) => {
         const q = o.label(u, g); if (!q) return; const room = u.r * k, big = clamp(room * 0.62, 11.5, z > 2 ? 19 : 17), own = u.id === sel || u.c === sel; c.font = "650 " + big.toFixed(1) + "px " + C.font; const w = c.measureText(q.v).width; let name = "", nw = 0, ns = 11; if (q.n && room > 15) { c.font = "500 " + ns + "px " + C.font; name = q.n; nw = c.measureText(name).width; if (nw > room * 2.15 && q.s) { name = q.s; nw = c.measureText(name).width; } }
-        if (!own && Math.max(w, nw) > room * 2.5) return; const bar_ = q.parts ? 5 : 0, h = big + (name ? ns + 2 : 0) + bar_; list.push({ x: g.X(u.x), y: g.Y(u.y), w: Math.max(w, nw, q.parts ? 24 : 0) + 6, h: h + 2, rank: (own ? 1e9 : 0) + (q.rank || 0), q, big, name, ns, bar: bar_ });
+        if (!own && Math.max(w, nw) > room * 2.5) return; const bar_ = q.parts ? 5 : 0; let sub = "", sw = 0; if (q.d && name && room > 21) { c.font = "500 11px " + C.font; sw = c.measureText(q.d).width; if (sw < room * 2.3) sub = q.d; else sw = 0; } let h = big + (name ? ns + 2 : 0) + bar_; if (sub) { if (g.Y(u.y) - h / 2 < 11 || g.Y(u.y) + h / 2 > H - 11) { sub = ""; sw = 0; } else h += 13; } list.push({ t: tone(u.id), sub, x: g.X(u.x), y: g.Y(u.y), w: Math.max(w, nw, sw, q.parts ? 24 : 0) + 6, h: h + 2, rank: (own ? 1e9 : 0) + (q.rank || 0), q, big, name, ns, bar: bar_ });
       });
       place(list, W, H, panels()).forEach((p) => {
-        let y = p.y - p.h / 2 + 1; if (p.name) { c.font = "500 " + p.ns + "px " + C.font; say(p.name, p.x, y + p.ns / 2, C.ink2, 2.6); y += p.ns + 2; } c.font = "650 " + p.big.toFixed(1) + "px " + C.font; say(p.q.v, p.x, y + p.big / 2, C.ink, 3.2); y += p.big;
+        let y = p.y - p.h / 2 + 1; if (p.name) { c.font = "500 " + p.ns + "px " + C.font; say(p.name, p.x, y + p.ns / 2, p.t.soft, 2.6, p.t.halo); y += p.ns + 2; } c.font = "650 " + p.big.toFixed(1) + "px " + C.font; say(p.q.v, p.x, y + p.big / 2, p.t.ink, 3.2, p.t.halo); y += p.big; if (p.sub) { c.font = "500 11px " + C.font; say(p.sub, p.x, y + 6.5, p.t.soft, 2.6, p.t.halo); y += 13; }
         if (p.bar) { let x = p.x - 11; const all = p.q.parts.reduce((s, a) => s + Math.max(0, a[0]), 0); if (all > 0) { c.fillStyle = C.halo; c.fillRect(x - 1, y, 24, 5); p.q.parts.forEach((a) => { const w = 22 * Math.max(0, a[0]) / all; c.fillStyle = a[1]; c.fillRect(x, y + 1, w, 3); x += w; }); } }
       });
     }
     /** A térkép fölött álló dobozok (jelmagyarázat, nagyító): alájuk nem kerül felirat. */
     const panels = () => [box.parentNode.querySelector(".at-key"), ctl].filter((e) => e && root.getComputedStyle(e).position === "absolute").map((e) => [e.offsetLeft - 4, e.offsetTop - 4, e.offsetLeft + e.offsetWidth + 4, e.offsetTop + e.offsetHeight + 4]);
-    function say(s, x, y, color, halo) { c.lineWidth = halo; c.strokeStyle = C.halo; c.globalAlpha = 0.85; c.strokeText(s, x, y); c.globalAlpha = 1; c.fillStyle = color; c.fillText(s, x, y); } g.say = say;
+    function say(s, x, y, color, halo, edge) { c.lineWidth = halo; c.strokeStyle = edge || C.halo; c.globalAlpha = 0.85; c.strokeText(s, x, y); c.globalAlpha = 1; c.fillStyle = color; c.fillText(s, x, y); } g.say = say;
     /** Lépték a jobb alsó sarokban; a vetület területtartó, ezért a térkép közepén pontos. */
     function bar() { if (W < 520 || o.bar === false) return; const km = 7.4263, n = [25, 50, 100, 200, 500].filter((q) => q / km * k < 130).pop() || 25, w = n / km * k, x = W - 62 - w, y = H - 16; c.strokeStyle = C.ink2; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y - 4); c.stroke(); c.font = "500 11px " + C.font; c.textAlign = "center"; c.textBaseline = "alphabetic"; say(n + " km", x + w / 2, y - 5, C.ink2, 2.5); }
     // ---- mutató, érintés, billentyűzet
@@ -124,6 +128,8 @@
     const s = { seen: false, paint, hide, wake, g, get zoom() { return z; }, get sel() { return sel; }, set units(list) { U = list; }, get units() { return U; }, select(id) { sel = id || null; box.dataset.sel = sel || ""; paint(); }, by, fine: () => loadFine(), words,
       view(nz, to) { size(); move(nz, to); paint(); if (o.zoomed) o.zoomed(z); }, center: () => at && at.slice(),
       /** Egy ország kitöltse a térképet. */
+      /** A terület most látható kitöltése: [r, g, b], vagy null, ha nincs adata. */
+      fillOf(id) { const a = under[id] && String(under[id]).match(/[\d.]+/g); return a && a.length > 2 ? a.slice(0, 3).map(Number) : null; },
       fit(id) { const u = U.find((q) => q.id === id || q.c === id); if (!u || !size()) return; s.view(clamp(Math.min(W, H) * 0.3 / (u.r * k0), 1, max), [u.x, u.y]); } };
     if (root.IntersectionObserver) new IntersectionObserver((es) => { on = s.seen = es[es.length - 1].isIntersecting; if (on) { paint(); wake(); } else if (o.away) o.away(); }, { threshold: 0.05 }).observe(box); else on = s.seen = true;
     doc.addEventListener("visibilitychange", () => { if (!doc.hidden) wake(); }); doc.addEventListener("gf-theme", () => { C.land = ""; sig = ""; if (o.theme) o.theme(); paint(); }); doc.addEventListener("gf-language", () => { words(); });
@@ -185,5 +191,5 @@
     const tick = (ts) => { if (!s.run) return; id = root.requestAnimationFrame(tick); const dt = Math.min(0.1, (ts - (last || ts)) / 1000); last = ts; const p = Math.min(o.to(), o.at() + dt * o.rate() * s.speed); o.go(p); if (p >= o.to()) s.stop(); };
     s.stop = () => { if (!s.run) return; s.run = false; root.cancelAnimationFrame(id); o.go(Math.round(o.at())); o.ctl(); }; s.start = () => { if (o.at() >= o.to() - 0.01) o.go(o.from()); s.run = true; last = 0; o.ctl(); id = root.requestAnimationFrame(tick); }; s.toggle = () => (s.run ? s.stop() : s.start()); s.next = () => { s.speed = SP[(SP.indexOf(s.speed) + 1) % SP.length]; o.ctl(); }; return s;
   }
-  return { ramp, scale, nice, place, between, map, legend, mark, time, shell, seg, areas, player, num, clamp };
+  return { ramp, scale, nice, place, between, map, legend, mark, time, shell, seg, areas, player, num, clamp, keys };
 });

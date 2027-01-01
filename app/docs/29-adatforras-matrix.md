@@ -95,6 +95,7 @@ tudatos vállalása. Ez tulajdonosi döntés, az oldalon semmit nem változtatta
 | **ENTSO-E** | ✅ a listán lévő adat (CC BY 4.0); ⚠️ a listán kívüli (ár, fogyasztás, termelés stb.): 2. pont | „ENTSO-E Transparency Platform”, a változtatás jelzése | (használjuk) |
 | **ENTSOG** | ✅ letöltés, tárolás, felhasználás jóhiszeműen; automatikus letöltés csak API-n, mértékkel | `ENTSOG TP [dátum] https://transparency.entsog.eu/` | minden határpont, kapacitáskihasználás |
 | **ENTSOG–GIE System Capacity Map 2026** (PDF, Excel) | ❌ a honlap feltételei (4.2.) írásos hozzájárulás nélkül tiltják a közzétételt és a származtatott művet; helyben feldolgozható ([42](42-entsog-kapacitasterkep.md)) | „ENTSOG and/or its members”, a szakasz címe | európai gázhálózat-nézet kapacitásrétege |
+| **OpenStreetMap az Overture Maps kiadásából** (gáztárolók, LNG-terminálok, szállítóvezetékek) | ✅ ODbL 1.0; a származtatott adatbázis is ODbL | „© OpenStreetMap-közreműködők”, hivatkozással | telephelyek a gáztérképen ([43](43-terkepek-modszertana.md)), vezetéknyomvonalak |
 | **GIE** | ✅ (leltár) | „GIE AGSI/ALSI” | (használjuk) |
 | **HungaroMet** | ✅ [feltételekkel](https://odp.met.hu/ODP_altalanos_felhasznalasi_feltetelek.pdf): az adat nem módosítható; átlag, összeg, grafikon jelöléssel megengedett | „Adatbázis: Meteorológiai Adattár, HungaroMet Nonprofit Zrt.” és a feldolgozás jelzése | mért sugárzás és szél a PV- és széltermelés mellé, mért fűtési foknapok |
 | **OVF** | ✅ a Módszertanban rögzített feltételekkel (leltár) | OVF-jelölés, módosítás nélkül | (használjuk) |

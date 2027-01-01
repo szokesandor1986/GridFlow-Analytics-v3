@@ -748,12 +748,12 @@
         else h.innerHTML = '<p class="nodata">' + t("Most nincs elég teljes órányi adat az animációhoz.", "There are not enough complete hours of data for the animation right now.") + "</p>";
       }, () => { scene = null; h.innerHTML = '<p class="nodata">' + t("Az animáció most nem tölthető be.", "The animation cannot be loaded right now.") + "</p>"; });
     }
-    // Szél és nap (gfatlas.js, gfeuwx.js), földgáz (gfeugaz.js): a nagy adattérképek; a gázadat és a fájlok csak akkor töltődnek, ha a sáv közel van a képernyőhöz
-    let duoNear = false; const duo = {}, lost = (h) => { (h.querySelector(".at") || h.querySelector(".eh-nums")).innerHTML = '<p class="nodata">' + t("Ez az adat most nem érhető el; a következő gyűjtés újra megpróbálja.", "This data is not available right now; the next collection run will try again.") + "</p>"; h.classList.add("off"); h.setAttribute("data-ready", "0"); };
+    // Szél és nap (gfatlas.js, gfeuwx.js), földgáz (gfeugaz.js, gfgazmap.js): a nagy adattérképek; a gázadat és a fájlok csak akkor töltődnek, ha a sáv közel van a képernyőhöz
+    let duoNear = false; const duo = {}, lost = (h) => { h.querySelector(".at").innerHTML = '<p class="nodata">' + t("Ez az adat most nem érhető el; a következő gyűjtés újra megpróbálja.", "This data is not available right now; the next collection run will try again.") + "</p>"; h.classList.add("off"); h.setAttribute("data-ready", "0"); };
     function maps() {
       if (!duoNear) return; const a = $("szel-nap"), b = $("gaz-tarolok"), up = (h, x) => { if (x) h.setAttribute("data-ready", "1"); else lost(h); };
       if (st.ready && !duo.wx) duo.wx = Promise.all([lib("gfatlas.js"), lib("gfeucap.js"), lib("gfeuwx.js")]).then(() => up(a, a.atlas = root.GFEuWx.mount(a, { m: st.m, hu: st.cap, get })), () => lost(a));
-      if (!duo.gas) duo.gas = Promise.all([get("gas.json"), script("gfeugaz.js")]).then((x) => up(b, root.GFEuGaz.card(b, { G: x[0] })), () => lost(b));
+      if (!duo.gas) duo.gas = Promise.all([get("gas.json"), lib("gfatlas.js"), lib("gfgassites.js"), lib("gfeugaz.js").then(() => lib("gfgazmap.js"))]).then((x) => { const m = root.GFEuGaz.model(x[0]); up(b, b.atlas = m && root.GFGazMap.mount(b, { m, sites: root.GFGasSites })); }, () => lost(b));
     }
     // Megtermelt energia (gfeuenergy.js): a fő számok, az időszakok és a hosszú távú változás; a havi adat csak akkor töltődik, ha a sáv közel van
     let energyNear = false, energy = null;

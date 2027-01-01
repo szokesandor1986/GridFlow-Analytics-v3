@@ -17,14 +17,14 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta property="og:site_name" content="EuroPhase – European Energy Intelligence">
 <meta property="og:title" content="Földgáz Európában – tárolók, LNG, erőművek | EuroPhase">
-<meta property="og:description" content="Európa gáztárolói napról napra, lejátszható térképen 2021 óta: töltöttség országonként, a telek összevetése, a hajón érkező LNG és a gázerőművek részaránya.">
+<meta property="og:description" content="Európa gáztárolói napról napra, lejátszható térképen 2021 óta: töltöttség országonként, a telek összevetése, az LNG-terminálok betáplálása és a gázerőművek részaránya.">
 <meta property="og:url" content="https://europhase.eu/gaz.html">
 <meta property="og:image" content="https://europhase.eu/assets/og/foldgaz.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Földgáz Európában – tárolók, LNG, erőművek | EuroPhase">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Európa gáztárolói napról napra, lejátszható térképen 2021 óta: töltöttség országonként, a telek összevetése, a hajón érkező LNG és a gázerőművek részaránya.">
+<meta name="description" content="Európa gáztárolói napról napra, lejátszható térképen 2021 óta: töltöttség országonként, a telek összevetése, az LNG-terminálok betáplálása és a gázerőművek részaránya.">
 <script>window.__GF_SPA = true;</script>
 <link rel="stylesheet" href="assets/gf.css">
 <link rel="stylesheet" href="assets/gfspa.css">
@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="assets/gfpulse.css">
 <link rel="stylesheet" href="assets/gfpages.css">
 <link rel="stylesheet" href="assets/gfeuropa.css">
+<link rel="stylesheet" href="assets/gfatlas.css">
 <link rel="stylesheet" href="assets/gfeugaz.css">
 <script src="assets/gf.js"></script>
 <script src="assets/gfquality.js"></script>
@@ -79,19 +80,10 @@
   <p class="tp-root" id="tpRoot"><span data-en="Natural gas">Földgáz</span></p>
   <nav class="tp" id="tpNav" data-topic="foldgaz" data-side="0" aria-label="A téma feladatai"><span class="tp-area" role="group" aria-label="Terület"><a class="ar on" href="gaz.html" aria-current="page" data-en="Europe">Európa</a><a class="ar" href="magyar-foldgaz.html" data-en="Hungary">Magyarország</a></span><a class="ta" href="gaz.html#gaz-telek" data-en="Winters compared">Téli összehasonlítás</a><a class="ta" href="gaz.html#gaz-lng" data-en="LNG">LNG</a><a class="ta" href="gaz.html#gaz-aram" data-en="Gas-fired power">Gázerőművek</a></nav>
 
-  <section id="gaz-terkep" class="spa-sec eg" aria-labelledby="h-gaz-terkep">
-    <header class="sec-head"><h1 id="h-gaz-terkep" data-en="How much gas does Europe have in storage?">Mennyi gáz van Európa tárolóiban?</h1><p class="sec-sub" data-en="Each country is filled to the level of its storage. The dashed line is the level a year earlier.">Az országok annyira telnek meg, amennyire a gáztárolóik. A szaggatott vonal az egy évvel korábbi szint.</p></header>
-    <div class="eg-fig">
-      <div class="eg-map" id="egMap" data-i18n-ignore></div>
-      <ul class="eg-key"><li><i class="g"></i><span data-en="gas in storage">gáz a tárolókban</span></li><li><i class="a"></i><span data-en="a year earlier">egy éve ilyenkor</span></li><li><i class="l"></i><span data-en="LNG arriving by ship, GWh/day (country total, symbolic position)">hajón érkező LNG, GWh/nap (országos összeg, jelképes helyen)</span></li><li><i class="h"></i><span data-en="not collected by us">nem gyűjtött adat</span></li></ul>
-      <div class="eg-time" data-i18n-ignore>
-        <div class="eg-ctl eu-play"><button type="button" id="egPlay" aria-label="Lejátszás"></button><output id="egWhen">&nbsp;</output></div>
-        <div class="eg-line"><div id="egLine"></div><input type="range" id="egRange" min="0" max="1" step="1" value="1" aria-label="A térkép napja"></div>
-      </div>
-      <div class="eg-win" id="egWin" role="group" aria-label="Időszak"><button type="button" data-w="all" aria-pressed="true" data-en="Since 2021">2021 óta</button><button type="button" data-w="year" aria-pressed="false" data-en="One year">Egy év</button><button type="button" data-w="winter" aria-pressed="false" data-en="This winter">Ez a tél</button></div>
-      <dl class="eg-nums" id="egNums" data-i18n-ignore><div class="eg-num big"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eg-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eg-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eg-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div></dl>
-      <ol class="eg-rank" id="egRank" data-i18n-ignore></ol>
-    </div>
+  <section id="gaz-terkep" class="spa-sec eg atlas" aria-labelledby="h-gaz-terkep">
+    <header class="sec-head"><h1 id="h-gaz-terkep" data-en="How much gas does Europe have in storage?">Mennyi gáz van Európa tárolóiban?</h1><p class="sec-sub" data-en="Storage levels, capacity and daily movements reported by country, with the same day a year earlier, and the gas LNG terminals feed into the grid.">A közölt tárolói készlet, kapacitás és napi mozgás országonként, az egy évvel korábbi nappal együtt, és az LNG-terminálokról a hálózatba adott gáz.</p></header>
+    <div class="at" id="egMap" data-i18n-ignore></div>
+    <p class="eh-foot"><span class="eh-src" data-i18n-ignore></span></p>
     <ul class="eu-odd eg-facts" id="egFacts" data-i18n-ignore><li><p class="hint">Az adatok betöltése…</p></li></ul>
   </section>
 
@@ -102,7 +94,7 @@
   </section>
 
   <section id="gaz-lng" class="spa-sec eg" aria-labelledby="h-gaz-lng">
-    <header class="sec-head"><h2 id="h-gaz-lng" data-en="How much gas arrives by ship?">Mennyi gáz érkezik hajón?</h2><p class="sec-sub" data-en="Regasified LNG fed into the grid, daily average by month.">Az LNG-terminálokról a hálózatba adott gáz, napi átlag hónaponként.</p></header>
+    <header class="sec-head"><h2 id="h-gaz-lng" data-en="How much gas do LNG terminals feed into the grid?">Mennyi gázt adnak a hálózatba az LNG-terminálok?</h2><p class="sec-sub" data-en="Regasified LNG fed into the grid, daily average by month.">Az LNG-terminálokról a hálózatba adott gáz, napi átlag hónaponként.</p></header>
     <p class="eg-lkey" id="egLngKey" data-i18n-ignore></p>
     <div class="eg-chart" id="egLng" data-i18n-ignore></div>
     <details class="mod-fold"><summary data-en="Months in a table">Hónapok táblázatban</summary><div class="eg-tab" id="egLngTab" data-i18n-ignore></div></details>
@@ -142,7 +134,10 @@
 <script src="assets/gfgas3.js"></script>
 <script src="assets/gfeumap.js"></script>
 <script src="assets/gfeuropa.js"></script>
+<script src="assets/gfatlas.js"></script>
+<script src="assets/gfgassites.js"></script>
 <script src="assets/gfeugaz.js"></script>
+<script src="assets/gfgazmap.js"></script>
 <script src="assets/gftarozo.js"></script>
 <script src="assets/gfeuan.js"></script>
 <script src="assets/gfeuan2.js"></script>
