@@ -92,10 +92,10 @@ def main():
         a2, b2 = ("IT" if v == "IT_NORD" else v for v in (a, b))
         if a2 in whole and b2 in whole:
             links["%s-%s" % (a, b)] = crossing(whole[a2], whole[b2], at[a2], at[b2])
-    data = {"shapes": shapes, "ctx": ctx, "labels": labels, "parent": {s: p for s, p in parent.items() if s in shapes}, "links": links,
+    data = {"shapes": shapes, "outline": {z: path(polygons(geo["zones"][z])) for z in SPLIT}, "ctx": ctx, "labels": labels, "parent": {s: p for s, p in parent.items() if s in shapes}, "links": links,
             "proj": [55.1485, 13.9083, 857.9, 492.4336, 382.9486]}
     text = ("/* EuroPhase – a főoldal Európa-térképének alapja. A scripts/build_europe_map.py írja, kézzel ne szerkeszd.\n"
-            "   Forrás: Natural Earth (közkincs). shapes, ctx: útvonalak tizedképpontban (scale(.1)); labels: [x, y, szabad sugár];\n"
+            "   Forrás: Natural Earth (közkincs). shapes, ctx: útvonalak tizedképpontban (scale(.1)); outline: a zónákra bontott országok egyben; labels: [x, y, szabad sugár];\n"
             "   links: a határt keresztező szakasz [x1, y1, x2, y2]; proj: a területtartó vetület középpontja, léptéke és eltolása. */\n"
             "(function(root){var D=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";if(typeof module===\"object\"&&module.exports)module.exports=D;root.GFEuMap=D;})"
             "(typeof window!==\"undefined\"?window:globalThis);\n")

@@ -35,7 +35,7 @@ PAGES = [
          title=("EuroPhase – az európai villamosenergia-rendszer most", "EuroPhase – the European electricity system now"),
          desc=("Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, országonként is.",
                "Independent, unofficial analyses from public data: electricity prices, cross-border flows, generation and power plants in Europe and by country."),
-         image="europa", own_h1=True, css=["gfeuropa.css", "gfscene.css"]),
+         image="europa", own_h1=True, css=["gfeuropa.css", "gfatlas.css", "gfscene.css"]),
     # 24 óra lejátszva
     dict(file="egynap.html", h1=("Európa egy napja", "A day in Europe"),
          title=("Európa egy napja – napkelte, naptermelés, ár | EuroPhase", "A day in Europe – sunrise, solar output, price | EuroPhase"),
@@ -269,8 +269,10 @@ OPTIONAL = {
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
     # az európai nap jelenete: a sáv közelébe görgetve tölti be a gfeuropa.js
-    "gfeuropa.js": {"GFEuDay", "GFEuWx", "GFEuGaz", "GFEuGrid", "GFHvdc", "GFEuEnergy", "GFFlowFilm", "GFScene"},
+    "gfeuropa.js": {"GFEuDay", "GFEuWx", "GFAtlas", "GFEuCap", "GFEuGaz", "GFEuGrid", "GFHvdc", "GFEuEnergy", "GFFlowFilm", "GFScene"},
 }
+OPTIONAL["gfeuwx.js"] = {"GFAtlas", "GFEuCap"}                              # a gfeuropa.js sorrendben tölti be őket
+OPTIONAL["gfatlas.js"] = {"GFEuMap10"}                                     # a részletes alaptérkép csak nagyításkor töltődik
 # Ami feltételes, de ezen az oldalon kell: doboz -> szkriptek
 WITH_HOST = {
     'id="pvHost"': ["gftour.js", "gfplant.js", "gfplant-scenes.js", "gfplant-i18n.js", "gfplant-en.js"],

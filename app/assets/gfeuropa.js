@@ -31,6 +31,8 @@
   const SPLIT = { NO: ["NO_1", "NO_2", "NO_3", "NO_4", "NO_5"], SE: ["SE_1", "SE_2", "SE_3", "SE_4"], DK: ["DK_1", "DK_2"], IT: ["IT_NORD", "IT_CNOR", "IT_CSUD", "IT_SUD", "IT_CALA", "IT_SICI", "IT_SARD"] };
   const PARENT = {}; Object.keys(SPLIT).forEach((c) => SPLIT[c].forEach((z) => { PARENT[z] = c; }));
   const COUNTRIES = Object.keys(NAMES).filter((z) => !PARENT[z] && z !== "TR" && z !== "BY");
+  // az Európai Unió tagállamai az ENTSO-E sorai szerint (Németország és Luxemburg közös sor; Málta nem közöl)
+  const EU27 = "AT BE BG CY CZ DE_LU DK EE ES FI FR GR HR HU IE IT LT LV NL PL PT RO SE SI SK".split(" ");
   const name = (z, en) => (NAMES[z] ? NAMES[z][en ? 1 : 0] : z);
 
   // ================================================================ napállás (NOAA közelítő képlete, mint a gfsolarday.js-ben)
@@ -382,7 +384,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
+  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, EU27, name, model, sun, elev, unproject, CENTER, doubtNote, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
@@ -746,11 +748,11 @@
         else h.innerHTML = '<p class="nodata">' + t("Most nincs elég teljes órányi adat az animációhoz.", "There are not enough complete hours of data for the animation right now.") + "</p>";
       }, () => { scene = null; h.innerHTML = '<p class="nodata">' + t("Az animáció most nem tölthető be.", "The animation cannot be loaded right now.") + "</p>"; });
     }
-    // Szél és nap, földgáz (gfeuwx.js, gfeugaz.js): két mozgó térkép egymás mellett; a gázadat és a két fájl csak akkor töltődik, ha a sáv közel van a képernyőhöz
-    let duoNear = false; const duo = {}, lost = (h) => { h.querySelector(".eh-nums").innerHTML = '<p class="nodata">' + t("Ez az adat most nem érhető el; a következő gyűjtés újra megpróbálja.", "This data is not available right now; the next collection run will try again.") + "</p>"; h.classList.add("off"); h.setAttribute("data-ready", "0"); };
+    // Szél és nap (gfatlas.js, gfeuwx.js), földgáz (gfeugaz.js): a nagy adattérképek; a gázadat és a fájlok csak akkor töltődnek, ha a sáv közel van a képernyőhöz
+    let duoNear = false; const duo = {}, lost = (h) => { (h.querySelector(".at") || h.querySelector(".eh-nums")).innerHTML = '<p class="nodata">' + t("Ez az adat most nem érhető el; a következő gyűjtés újra megpróbálja.", "This data is not available right now; the next collection run will try again.") + "</p>"; h.classList.add("off"); h.setAttribute("data-ready", "0"); };
     function maps() {
       if (!duoNear) return; const a = $("szel-nap"), b = $("gaz-tarolok"), up = (h, x) => { if (x) h.setAttribute("data-ready", "1"); else lost(h); };
-      if (st.ready && !duo.wx) duo.wx = script("gfeuwx.js").then(() => up(a, root.GFEuWx.mount(a, { m: st.m })), () => lost(a));
+      if (st.ready && !duo.wx) duo.wx = Promise.all([lib("gfatlas.js"), lib("gfeucap.js"), lib("gfeuwx.js")]).then(() => up(a, a.atlas = root.GFEuWx.mount(a, { m: st.m, hu: st.cap, get })), () => lost(a));
       if (!duo.gas) duo.gas = Promise.all([get("gas.json"), script("gfeugaz.js")]).then((x) => up(b, root.GFEuGaz.card(b, { G: x[0] })), () => lost(b));
     }
     // Megtermelt energia (gfeuenergy.js): a fő számok, az időszakok és a hosszú távú változás; a havi adat csak akkor töltődik, ha a sáv közel van
@@ -768,7 +770,7 @@
     words(); frame(); options(); fill(); under(); ctl(); cards(); plantsDraw(); gridDraw();      // az erőművek és a hálózat nem függ az óránkénti adattól
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
-      st.m = model(a[0], a[1], a[2]); st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); ask(); power(); day24(); maps();
+      st.m = model(a[0], a[1], a[2]); st.cap = a[2] && a[2].installed_mw; st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); ask(); power(); day24(); maps();
       box.setAttribute("data-ready", "1");
     });
     get("frequency.json").then((F) => { st.F = F && F.minute && F.minute.mean ? F : null; if (st.m) numbers(); });

@@ -124,7 +124,7 @@ def views(c):
             hu = [w for w in re.findall(r"\S*[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]\S*", text + " " + page.get_attribute("#euQ", "placeholder") + " " + page.get_attribute(".eu-base", "aria-label"))]
             c.ok(not hu and page.locator("h1").inner_text() == "Europe now", "%s: az angol nézetben nem marad magyar szöveg %s" % (tag, hu[:6]))
         page.context.close()
-    c.ok(screens[1440, "hu"] <= 7.5 and screens[390, "hu"] <= 2 * screens[1440, "hu"], "a lap hossza %.1f képernyő asztalin (határ: 7,5; a három előnézet, E55, és a megtermelt energia, E65, a tulajdonos kérése) és %.1f telefonon (határ: az asztali kétszerese)" % (screens[1440, "hu"], screens[390, "hu"]))
+    c.ok(screens[1440, "hu"] <= 8.2 and screens[390, "hu"] <= 2 * screens[1440, "hu"], "a lap hossza %.1f képernyő asztalin (határ: 8,2; a három előnézet, E55, a megtermelt energia, E65, és a két egymás alatti, teljes szélességű térkép, E72, a tulajdonos kérése) és %.1f telefonon (határ: az asztali kétszerese)" % (screens[1440, "hu"], screens[390, "hu"]))
 
 
 def layers(c):
