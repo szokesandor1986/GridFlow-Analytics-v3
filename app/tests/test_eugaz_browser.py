@@ -123,6 +123,7 @@ def lower(browser, ok):
     ok(p.locator("main .mod[data-src]").count() == 1 and p.locator("#gzHost").count() == 0, "a magyar gázrendszer moduljai nincsenek az európai oldalon"); p.locator("#gaz-szamok").scroll_into_view_if_needed(); p.wait_for_selector("#gz_cNb tbody tr", timeout=20000)
     shown = p.evaluate("[...document.querySelectorAll('#gaz-szamok .card')].filter(e=>e.getClientRects().length).map(e=>e.id).join()"); ok(shown == "gz_cNb,gz_cLng", "csak a tárolók és az LNG kártyája látszik (%s)" % shown)
     rows = p.eval_on_selector_all("#gz_cNb tbody tr", "r=>r.map(x=>x.cells[0].textContent.trim())"); ok(rows[0] == "EU összesen" and len(rows) == len([z for z in S if any(v is not None for v in S[z]["full"])]), "minden közölt ország egyszer, az EU-összeg elöl (%d: %s)" % (len(rows), rows[:3]))
+    code = [x for x in rows if re.fullmatch(r"[A-Z]{2}", x)]; ok(not code, "minden ország a nevével szerepel, nem a kódjával %s" % code)
     text = p.inner_text("#gaz-szamok"); ok(not [x for x in ("Magyarország környéke", "a magyar rendszerhez", "Szomszédok") if x in text] and not re.search(r"NaN|undefined|null", text), "nincs magyar viszonyítás a táblázatokban")
     p.locator("#lngHost").scroll_into_view_if_needed(); p.wait_for_selector("#lngHost .gz-lng", timeout=20000); ok(p.locator("#lngHost .gz-lng").count() == len([f for f in L["fac"] if f.get("lat") is not None]) and p.locator('#lngHost [data-z="reset"], #lngHost #gzRelation').count() == 0, "minden terminál a térképen, magyar nézet nélkül")
     ok("Magyar tárolók" not in p.inner_text("#lngHost"), "a terminálok térképénél nincs magyar tárolóadat")
@@ -142,6 +143,12 @@ def missing(browser, ok):
     t = Page(browser, reduced=True, route=("**/demo-gas.json*", lambda r: r.fulfill(body=json.dumps(cut), content_type="application/json"))); p = t.ready()
     ok(p.locator('#egRank [data-z="AT"]').count() == 0 and p.locator('#egRank [data-z="PL"] b').inner_text() == "–", "az adat nélküli ország kimarad, a hiányzó nap gondolatjel"); got = p.evaluate(SHARE, "PL"); ok(not got, "a hiányzó nap országa nincs kitöltve (%s)" % got)
     p.click('#egRank [data-z="PL"]'); ok("nincs adat" in p.inner_text('.eg-num[data-k="full"]'), "a szám helyén: nincs adat"); close(t, ok, "hiány")
+    # Csak országos LNG-adat (a forrás időnként nem ad terminálonkéntit): üres térkép és üres szűrő helyett magyarázat, működő hivatkozással.
+    few = json.loads(json.dumps(G)); few["lng"]["fac"] = []
+    t = Page(browser, reduced=True, route=("**/demo-gas.json*", lambda r: r.fulfill(body=json.dumps(few), content_type="application/json"))); p = t.ready(); p.locator("#lngHost").scroll_into_view_if_needed(); p.wait_for_selector("#lngHost .nodata", timeout=20000)
+    ok("Terminálonkénti adat most nem érkezik" in p.inner_text("#lngHost") and p.locator("#lngHost svg").count() == 0, "terminálok nélkül: magyarázat a térkép helyén"); p.wait_for_selector("#gz_lngCountries tbody tr", timeout=20000)
+    ok(p.locator("#gz_lngFilter button").count() == 0 and "nem érkezik a forrásból" in p.inner_text("#gz_lngFac") and "terminálok táblája" not in p.inner_text("#gz_lngNote").lower(), "terminálok nélkül nincs üres szűrő, és az országos táblázat megvan")
+    p.click('#lngHost a[href="#gz_cLng"]'); p.wait_for_function("Math.abs(document.querySelector('#gz_cLng').getBoundingClientRect().top - 110) < 60", timeout=8000); p.evaluate("GFI18n.set('en')"); p.wait_for_function("document.querySelector('#lngHost').innerText.includes('not supplying data by terminal')"); ok("not supplying data by terminal" in p.inner_text("#gz_lngFac") and re.search(r"\d{4}\. National", p.inner_text("#gz_lngNote")), "angolul is"); close(t, ok, "terminálok nélkül")
     t = Page(browser, route=("**/demo-gas.json*", lambda r: r.abort())); p = t.p; p.wait_for_selector("#egNums .nodata", timeout=10000); ok("nem érhetők el" in p.inner_text("#egNums"), "hiányzó fájl: magyarázat"); p.wait_for_selector("#egBurn a"); ok(True, "a gázerőművek része ettől függetlenül működik"); t.ctx.close()
 
 
