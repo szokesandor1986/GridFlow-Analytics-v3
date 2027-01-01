@@ -99,7 +99,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E69 Európa egy napja: nagy ország késő adata miatt ne maradjon ki az országa | kész, a gyűjtőágban | [172](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/172) |
 | E70 Videó mentése (MP4): erőművi rajzok (végigvezetett, 3D, villamos) és az európai áramlási térkép | kész, a gyűjtőágban | [173](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/173) |
 | E71 ENTSOG–GIE kapacitástérkép: beolvasó, ellenőrzési jelentés, magyar regressziós teszt (az adat csak helyben) | kész, a gyűjtőágban | [174](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/174) |
-| E72 Szél- és napenergia-térkép újratervezve: nagyítható elemzőtérkép hat réteggel, idővonallal, valódi időjárási modellel | kész, a gyűjtőágban | [PRSZAM](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/PRSZAM) |
+| E72 Szél- és napenergia-térkép újratervezve: nagyítható elemzőtérkép hat réteggel, idővonallal, valódi időjárási modellel | kész, a gyűjtőágban | [175](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/175) |
 
 ## Visszaállás
 
