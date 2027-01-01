@@ -36,7 +36,7 @@ A főoldal és a Földgáz oldal térképei (`gfatlas.js` motor) ezek szerint sz
 `gfgassites.js`, a `build_gas_sites.py` állítja elő az OpenStreetMapből (ODbL 1.0), az Overture Maps 2026-12-16.0 kiadásán át (`fetch_overture_gas.py`, egyszeri letöltés). A koordináta mindig a név szerint megtalált térképi elemé; kézzel beírt hely nincs.
 
 - **Szerepel:** 23 LNG-terminál és 95 tároló. Az üzemi állapotukat a forrás nem közli, ezt a súgó kiírja.
-- **Kimaradt, mert nincs név szerinti elemük.** LNG: Cartagena, Huelva, Revithoussa, Klaipėda, Inkoo, Wilhelmshaven, Mukran, Alexandroupolis, OLT Toscana, Piombino, Ravenna. Tároló: Hajdúszoboszló, Szőreg-1, Dolní Dunajovice, Tvrdonice, Lobodice, Kiel-Rönne, Jemgum, Nüttermoor, Huntorf, Bernburg, Fronhofen, Loenhout, Tersanne, Étrez, Lussagnet, Izaute, Cornegliano, Bilche-Volytsko-Uherske, Bilciurești, Urziceni, Sărmășel, Târgu Mureș, Banatski Dvor.
+- **Kimaradt, mert nincs név szerinti elemük.** LNG: Cartagena, Huelva, Revithoussa, Klaipėda, Inkoo, Wilhelmshaven, Mukran, Alexandroupolis, OLT Toscana, Piombino, Ravenna. Tároló: Hajdúszoboszló, Szőreg-1, Tvrdonice, Lobodice, Kiel-Rönne, Jemgum, Nüttermoor, Bernburg, Fronhofen, Loenhout, Tersanne, Étrez, Lussagnet, Izaute, Cornegliano, Bilche-Volytsko-Uherske, Bilciurești, Urziceni, Sărmășel, Târgu Mureș, Banatski Dvor.
 - Az országos adatuk ettől megvan; csak a pont hiányzik a térképről.
 
 ## Szél- és napenergia

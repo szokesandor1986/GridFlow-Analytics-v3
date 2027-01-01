@@ -1371,7 +1371,7 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 - **Előjel, EU-összeg, átsorolás:** a [43-as leírás](43-terkepek-modszertana.md) rögzíti. Az EU-érték a GIE közölt összesítése.
 - **LNG:** a hálózati betáplálás és a hajón érkező mennyiség külön; az utóbbit nem gyűjtjük, a panel kiírja. Javítva: a régi szöveg a betáplálást „hajón érkező gáznak” nevezte.
 - **Javított hiba:** a forrás az utolsó közölt LNG-nap után az előző értéket ismétli. Az összehasonlítás ezt új napnak vette, és 2 % csökkenést írt; a valódi változás 6 % növekedés.
-- **Telephelyek:** 23 LNG-terminál és 95 tároló az OpenStreetMapből, név szerint azonosítva. Aminek nincs ilyen eleme, kimaradt; a lista a 43-as leírásban.
+- **Telephelyek:** 23 LNG-terminál és 97 tároló az OpenStreetMapből, név szerint azonosítva. Aminek nincs ilyen eleme, kimaradt; a lista a 43-as leírásban.
 - **Javítás az E72 térképén is:** a részletes alaptérképen Németország szürke maradt, mert ott Luxemburggal külön alak.
 
 **Teszt:** új `test_gaztarolo_browser.py` (10 rész, a számok a nyers fájlból) és `test_gfgazmap.js`; átírt `test_eugaz_browser.py`, `test_gfeugaz.js`; bővített `test_szelnap_browser.py`.
