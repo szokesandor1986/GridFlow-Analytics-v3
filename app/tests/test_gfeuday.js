@@ -35,6 +35,13 @@ check(D.share(3645, 7290) === 0.5 && D.share(null, 10) === 0 && D.share(20, 10) 
 check(D.dots(80000) === 20 && D.dots(40) === 0 && D.dots(700) === 1 && D.dots(null) === 0 && D.dots(-15000) === 4 && D.dots(1e6) === 30, "nagyjából 4 GW-onként egy pont");
 const at = (h) => D.sunX(G.sun(Date.UTC(2026, 11, 26, h)).l); check(at(6) > at(9) && at(9) > at(12) && at(12) > at(15), "a nap a képen keletről nyugatra halad");
 
+// ---- a videóra is rákerülő, lényeges hiányok
+m = model(); m.g.FR.wind[15] = null; m.g.AT.hydro[15] = null; F = D.frames(G, m); const gaps = Object.fromEntries(D.holes(G, F).map((x) => [x.key, x.zones.join()]));
+check(gaps.wind === "FR" && gaps.hydro === "AT" && Object.keys(gaps).length === 2 && F.list[3].gen.hydro === null, "nagy széltermelő hiánya és az egyetlen közlő hiánya: mindkettő meg van nevezve");
+m = model(); m.g.FR.wind = m.g.FR.wind.map(() => 100000); m.g.HU.wind = m.g.FR.wind.map((_, i) => (i === 15 ? null : 50)); check(D.holes(G, D.frames(G, m)).length === 0, "kis rész hiánya nem kap csillagot (az oldal szövege azt is felsorolja)");
+m = model(); m.g.HU.solar[15] = null; m.g.AT.solar = m.g.HU.solar.map(() => 50); F = D.frames(G, m); check(D.holes(G, F).some((x) => x.key === "solar" && x.zones.join() === "HU"), "a sor nagyobb részét adó ország hiánya akkor is, ha nem a nagy termelők egyike");
+check(D.holes(G, D.frames(G, model())).length === 0, "teljes adatnál nincs csillag");
+
 // ---- a mintafájlokkal is összeáll, és minden összeg a kihagyott országok nélkül értendő
 const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", f), "utf8")), M = G.model(read("demo-countries.json"), read("demo-europe.json"), read("demo-engineer.json")); G.addStorage(M, read("demo-storage.json"));
 F = D.frames(G, M); check(F && F.list.length === 24 && F.load.set.length >= 5, "a mintaadatból 24 óra áll össze (" + (F && F.load.set.length) + " ország fogyasztása)");

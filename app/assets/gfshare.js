@@ -399,7 +399,7 @@
       head.classList.add("has-cam"); head.appendChild(b);
     });
   }
-  root.GFShare = { analysisInfo: analysisInfo, source: source, permalink: permalink, postText: postText, linkedinHref: linkedinHref, redditHref: redditHref, svgDoc: svgDoc, fileBase: fileBase, region: region, stamp: stamp, defaultOffset: defaultOffset, mount: mount, open: open, config: CFG };
+  root.GFShare = { analysisInfo: analysisInfo, source: source, permalink: permalink, postText: postText, linkedinHref: linkedinHref, redditHref: redditHref, svgDoc: svgDoc, fileBase: fileBase, region: region, stamp: stamp, defaultOffset: defaultOffset, mark: drawMark, mount: mount, open: open, config: CFG };
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
     // egyetlen figyelő az elemzés-gombokhoz: az egyoldalas nézetben az elemzés újra és újra megnyílhat

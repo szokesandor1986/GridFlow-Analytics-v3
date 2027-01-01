@@ -35,3 +35,8 @@
 
 ## Tesztek
 `tests/test_gfshare.js` (tiszta függvények: forrás, hivatkozás, posztszöveg, LinkedIn-hivatkozás, geometria, időbélyeg), `tests/browser_gfshare.py` (1440 sötét HU/piac, 1440 világos EN/forgó tömeg, 390 sötét HU/európa, 390 világos EN/gáz: gomb minden fejezetben, kép mérete és nem üres volta, letöltés valódi PNG, LinkedIn nem hívódik, Esc és fókusz, túlcsordulás, oldalhiba). Megnézett képek: piac (1440 sötét), forgó tömeg (1440 világos EN) és európa (390 sötét) kép és párbeszédablak.
+
+## Videó (E68)
+
+A két „egy nap mozgásban” jelenet MP4-videóba menthető (`assets/gfvideo.js`, csak gombnyomásra töltődik). Új jelenet akkor menthető, ha a `gfscene.js` lejátszóját használja, és megadja a `filmLayout()` (álló és fekvő elrendezés) és a `story()` (cím, nyitókérdés,
+oszlopok, három szám, forrás, lényeges hiányok) függvényt. Ár, időjárási és JAO-adat nem kerülhet videóra, amíg a továbbadás joga nincs tisztázva ([29](29-adatforras-matrix.md)). Tesztek: `tests/test_gfvideo.js`, `tests/test_video_browser.py`.
