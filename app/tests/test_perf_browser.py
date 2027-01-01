@@ -28,7 +28,7 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = 3
 PAGE = "magyarorszag.html"
-OTHERS = ("index.html", "orszagok.html", "eromuvek.html", "magyar-eromuvek.html", "piac.html", "gaz.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "egyensuly.html", "adatok.html", "technologia.html", "egynap.html",
+OTHERS = ("index.html", "orszagok.html", "eromuvek.html", "magyar-eromuvek.html", "piac.html", "gaz.html", "gaz-halozat.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "egyensuly.html", "adatok.html", "technologia.html", "egynap.html",
           "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "frekvencia.html", "kiegyenlites.html", "rampak.html", "tarolas.html", "magyar-rendszerallapot.html", "magyar-kiesesek.html", "adattar.html")
 CLS_LIMIT = 0.1            # a koncepció (docs/34) 2. fejezetének határa
 LCP_LIMIT = 4000           # ms, lassított mobilon; a koncepció határa a főoldalra

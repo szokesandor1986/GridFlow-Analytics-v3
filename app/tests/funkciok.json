@@ -216,6 +216,8 @@
 {"id": "GZ-05", "nev": "Hol készül gázból villamos energia?", "cim": "gaz.html#gaz-aram"},
 {"id": "MG-01", "nev": "Hazai gázrendszer térképe: vezetékek, tárolók, kompresszorállomások", "cim": "magyar-foldgaz.html#gzHost"},
 {"id": "MG-02", "nev": "Magyar határpontok réteg, napcsúszkával", "cim": "magyar-foldgaz.html#gzHost"},
+{"id": "GZ-07", "nev": "Európai gázhálózat térképe: vezetékek, határpontok, LNG, tárolók, mért áramlás", "cim": "gaz-halozat.html#gaz-halozat"},
+{"id": "GZ-08", "nev": "A gázhálózat pontjai rendezhető táblázatban", "cim": "gaz-halozat.html#gnTable"},
 {"id": "MG-03", "nev": "Tárolók töltöttsége réteg", "cim": "gaz.html#gaz-terkep"},
 {"id": "MG-04", "nev": "LNG-terminálok réteg", "cim": "gaz.html#lngHost"},
 {"id": "MG-05", "nev": "Tárolói kivétel, időjárás és gázerőművek (30, 90, 365 nap)", "cim": "magyar-foldgaz.html#gzRelation"},

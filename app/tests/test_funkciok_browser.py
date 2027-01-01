@@ -18,7 +18,7 @@ from test_menu_browser import serve                                          # n
 from playwright.sync_api import TimeoutError as Late, sync_playwright        # noqa: E402
 import build_pages as bp                                                     # noqa: E402
 
-COUNT = 285                                                                  # a felmérés tételei: ennél kevesebb nem lehet
+COUNT = 287                                                                  # a felmérés tételei: ennél kevesebb nem lehet
 LIST = json.load(open(os.path.join(HERE, "funkciok.json"), encoding="utf-8"))
 MODULE_LINKS = {"muszaki.html#cBal": "kiegyenlites.html", "muszaki.html#cUnits": "magyar-eromuvek.html", "foldgaz.html#gz_cLng": "gaz.html", "foldgaz.html#gz_cSeason": "magyar-foldgaz.html", "forgotomeg.html#cHeat": "stabilitas.html",
                 "stresszradar.html#cTbl": "kiegyenlites.html", "europa.html#cFmap": "piac.html", "europa.html#cYear": "magyar-evek.html", "idojaras.html#cPlaces": "magyar-idojaras.html",

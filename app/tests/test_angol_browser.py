@@ -155,6 +155,12 @@ def data_names():
             out.add(v)
     for f in [*ROOT.glob("demo-*.json"), *ROOT.glob("demo-hist/**/*.json"), *ROOT.glob("assets/*grid*.json"), *ROOT.glob("grid*.json"), ROOT / "plants3.json"]:
         walk(json.loads(f.read_text(encoding="utf-8")))
+    # a gázhálózat hely-, vezeték- és cégnevei; a bennük lévő magyar köznév („gázvezeték”, „Magreb–Európa”) nem része a névnek, azt az angol lap lefordítja
+    for f in ("gfgasnet.js", "gfgassites.js"):
+        for s in re.findall(r'"((?:[^"\\]|\\.)*)"', (ROOT / "assets" / f).read_text(encoding="utf-8")):
+            s = re.sub(r" gázvezeték$", "", s)
+            if len(s) <= 60 and HUNGARIAN.search(s) and "Európa" not in s:
+                out.add(s)
     return out
 
 
