@@ -454,10 +454,10 @@ function mapSeries(){
   if (EU && EU.zones) Object.keys(EU.zones).forEach(z => { const a = EU.zones[z], r = Z(z); EU.ts.forEach((t, k) => { const i = at.get(+new Date(t)); if (i != null && has(a[k])) r.price[i] = a[k]; }); });
   const F = (C && C.co2 && C.co2.factors) || (E && E.co2 && E.co2.factors) || {};
   const fill = (z, ts, G, load, netArr, netTs, zz) => {
-    const r = Z(z), types = G ? Object.keys(G) : [];
+    const r = Z(z), types = G ? Object.keys(G) : [], lie = GF.falseZeros(zz, ts, z);
     (ts || []).forEach((t, k) => {
       const i = at.get(+new Date(t)); if (i == null) return;
-      if (GF.falseZero(zz, k)) (r.lie = r.lie || {})[i] = 1;                       // hamis nulla: az óra összes termelése nem ismert
+      if (lie[k]) (r.lie = r.lie || {})[i] = 1;                       // hamis nulla: az óra összes termelése nem ismert
       else if (types.some(x => has(G[x] && G[x][k]))){
         let tot = 0, em = 0, rs = 0;
         types.forEach(x => { const v = G[x][k]; if (!has(v) || v < 0) return; tot += v; em += v * (F[x] != null ? F[x] : (F.other != null ? F.other : 700)); if (["solar", "wind", "hydro", "bio"].includes(x)) rs += v; });
@@ -664,7 +664,7 @@ function geoZoneMap(host, M, cur, vals, color, info, nm){
 // ---- ország-panel: termelés, fogyasztás, nettó import, ár, CO₂, megújuló, frekvencia
 const NONSYNC = new Set(["NO", "SE", "FI", "IE", "CY", "GE"]);
 function zSeries(z){
-  const mk = (ts, L, G, o) => { const gen = G ? ts.map((_, i) => { if (GF.falseZero(o, i)) return null; let s = 0, any = false; Object.keys(G).forEach(t => { const v = G[t] && G[t][i]; if (has(v) && v > 0){ s += v; any = true; } }); return any ? s : null; }) : null; return {ts:ts.map(x => +new Date(x)), load:L, gen}; };
+  const mk = (ts, L, G, o) => { const lie = GF.falseZeros(o, ts, z), gen = G ? ts.map((_, i) => { if (lie[i]) return null; let s = 0, any = false; Object.keys(G).forEach(t => { const v = G[t] && G[t][i]; if (has(v) && v > 0){ s += v; any = true; } }); return any ? s : null; }) : null; return {ts:ts.map(x => +new Date(x)), load:L, gen}; };
   if (!MAPX) return null;
   if (z === "HU" && MAPX.e && MAPX.e.hourly_ts) return mk(MAPX.e.hourly_ts, MAPX.e.load && MAPX.e.load.actual, MAPX.e.generation, MAPX.e);
   const C = MAPX.c, zz = C && C.zones && C.zones[z]; if (!zz) return null;
@@ -823,7 +823,7 @@ function mapSection(keep){
   const tr = (hu, en) => window.GFI18n?.language === "en" ? en : hu;
   const winTxt = (M.win && !["avg12", "neg12"].includes(mapMetric)) ? tr(" Időablak: ", " Time window: ") + T(M.win.label) + "." : "";
   const lie = M.lie && ["co2", "res", "gen"].includes(mapMetric) ? M.lie.map(z => T(nm(z))).join(", ") : "";
-  $("mapNote").textContent = (lie ? tr("Nincs érték: " + lie + ". A forrás 0 MW szelet vagy naptermelést közöl, miközben az előrejelzés legalább 1000 MW; ez nem hihető. ", "No value: " + lie + ". The source reports 0 MW of wind or solar output against a forecast of at least 1000 MW, which is not credible. ") : "") + T(cur.d) + (mapMetric === "avg12" || mapMetric === "neg12" ? " (" + T(M.span || "") + ")" : "") + winTxt +
+  $("mapNote").textContent = (lie ? tr("Nincs érték: " + lie + ". A forrás pontosan 0 MW szelet vagy nappali naptermelést közöl; ez nem hihető. ", "No value: " + lie + ". The source reports exactly 0 MW of wind or daytime solar output, which is not credible. ") : "") + T(cur.d) + (mapMetric === "avg12" || mapMetric === "neg12" ? " (" + T(M.span || "") + ")" : "") + winTxt +
     tr(" A zónák időbeli adata eltérhet, mert a közlők késve töltik fel; az utolsó órák később módosulhatnak. A kiemelt keret " + (EUR ? "az alább részletezett zóna" : "a magyar zóna (vagy a kiválasztott ország)") + ". Norvégia, Svédország, Dánia és Olaszország ajánlati zónánként látszik (a zónahatárok közelítők, megyék/régiók alapján rajzoltuk). A csíkozott területekhez ehhez a mutatóhoz nincs érték a legutóbbi gyűjtésben. Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatható.", " Reporting times may differ across zones because of transmission system operators’ reporting delays; the latest hours may be revised later. The highlighted outline indicates " + (EUR ? "the zone detailed below" : "Hungary (or the selected country)") + ". Norway, Sweden, Denmark and Italy are shown by bidding zone (approximate boundaries drawn using counties or regions). Hatched areas have no value for this indicator in the latest collection. Zoom with the +/− buttons, Ctrl + scroll wheel, double-click or two-finger pinch; drag to pan.");
   mapPanel(M, nm);
   const miss = !GEO ? [] : zoneList("s").filter(z => !has(vals[z])).map(z => nm(z));

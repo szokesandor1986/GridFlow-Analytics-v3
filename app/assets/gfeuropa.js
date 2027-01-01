@@ -54,13 +54,15 @@
 
   // ================================================================ hamis nulla: a forrás fényes nappalra is pontosan 0 MW naptermelést közöl
   const BRIGHT = 5, FLEET = 100;                                              // fok a látóhatár fölött; MW, ekkora csúcs fölött a déli nulla nem lehet valódi
+  // ahol az átlagos termelés legalább 1000 MW (Eurostat, 2025. október – 2026. szeptember), ott a pontos 0 MW szél, illetve déli nap sosem valódi; ugyanez a lista: gf.js (GF.BIG)
+  const BIG = { wind: "BE DE_LU ES FI FR GR IE NL NO PL PT SE", solar: "AT BE DE_LU ES FR NL PL PT" }, big = (f, z) => BIG[f].split(" ").indexOf(z) >= 0;
   /** A naperőművi sor a hihetetlen nullák nélkül. Ahol a tárolt napokban volt legalább 100 MW, ott egy napsütéses órát is tartalmazó nullasor nappali órái hiánynak
       számítanak; ahol az egész sor nulla, ott az ország valójában nem közöl naptermelést (null). Az éjszakai nulla marad. A kihagyott órák: m.odd. */
   function doubt(m, z, a) {
     const l = MAP && MAP.labels[z], g = l ? unproject(l[0], l[1]) : CENTER[z] ? [CENTER[z].lat, CENTER[z].lon] : null; if (!g) return a;
     const top = Math.max(...a.filter(num)), up = (i, add) => elev(g[0], g[1], sun(Date.parse(m.ts[i]) + add * H)), bright = (i) => a[i] === 0 && up(i, 0.5) >= BRIGHT;
-    if (top > 0 && top < FLEET) return a;
-    if (!top) { if (a.filter((v, i) => bright(i)).length < 3) return a; m.odd[z] = { none: true }; return null; }
+    if (top > 0 && top < FLEET && !big("solar", z)) return a;
+    if (!top && !big("solar", z)) { if (a.filter((v, i) => bright(i)).length < 3) return a; m.odd[z] = { none: true }; return null; }
     const out = a.slice();
     for (let i = 0; i < a.length; i++) {
       if (a[i] !== 0) continue;
@@ -72,12 +74,12 @@
   }
 
   /** A szélerőművi sor a hihetetlen nullák nélkül (2026-12-28-tól a forrás napokig pontosan 0 MW német szelet közölt, 43 GW-os előrejelzés mellett). Egy nullasor hiánynak számít,
-      ha legalább 100 MW-ról esett egyik óráról a másikra pontosan 0-ra, vagy ha az óráinak felére legalább 1000 MW volt az előrejelzés. A csendes óra nullája marad. A kihagyott órák: m.odd[z].wind. */
+      ha a zónában sok a szélerőmű (BIG), ha legalább 100 MW-ról esett egyik óráról a másikra pontosan 0-ra, vagy ha az óráinak felére legalább 1000 MW volt az előrejelzés. A csendes óra nullája marad. A kihagyott órák: m.odd[z].wind. */
   function calm(m, z, a, plan) {
     const out = a.slice();
     for (let i = 0; i < a.length; i++) {
-      if (a[i] !== 0) continue; let j = i, big = 0; while (j < a.length && a[j] === 0) { if (plan && plan[j] >= 10 * FLEET) big++; j++; }
-      if (i && a[i - 1] >= FLEET || big * 2 >= j - i) for (let k = i; k < j; k++) { out[k] = null; const o = m.odd[z] = m.odd[z] || {}; (o.wind = o.wind || {})[k] = 1; }
+      if (a[i] !== 0) continue; let j = i, due = 0; while (j < a.length && a[j] === 0) { if (plan && plan[j] >= 10 * FLEET) due++; j++; }
+      if (big("wind", z) || i && a[i - 1] >= FLEET || due * 2 >= j - i) for (let k = i; k < j; k++) { out[k] = null; const o = m.odd[z] = m.odd[z] || {}; (o.wind = o.wind || {})[k] = 1; }
       i = j;
     }
     return out;
@@ -97,8 +99,8 @@
     const sun = kind === "wind" ? [] : zones.filter((z) => at(z, "at")), wind = one || kind === "wind" ? zones.filter((z) => at(z, "wind")) : [], none = zones.filter((z) => m.odd[z] && m.odd[z].none), out = [];
     if (sun.length) out.push(en ? "The source reports 0 MW of solar output even in daylight" + (one ? "" : " for " + who(sun)) + ". That is not credible, so it counts as missing."
       : "A forrás " + (one ? "a naptermelést" : who(sun) + " naptermelését") + " nappalra is 0 MW-nak közli. Ez nem hihető, ezért hiánynak számít.");
-    if (wind.length) out.push(en ? "The source reports exactly 0 MW of wind output" + (kind === "wind" ? " for " + wind.map((z) => name(z, en)).join(", ") : "") + " straight after strong wind or against a large forecast. That is not credible, so it counts as missing."
-      : "A forrás " + (kind === "wind" ? wind.map((z) => name(z, en)).join(", ") + " széltermelését" : "a széltermelést") + " erős szél után vagy nagy előrejelzés mellett pontosan 0 MW-nak közli. Ez nem hihető, ezért hiánynak számít.");
+    if (wind.length) out.push(en ? "The source reports exactly 0 MW of wind output" + (kind === "wind" ? " for " + wind.map((z) => name(z, en)).join(", ") : "") + ". That is not credible, so it counts as missing."
+      : "A forrás " + (kind === "wind" ? wind.map((z) => name(z, en)).join(", ") + " széltermelését" : "a széltermelést") + " pontosan 0 MW-nak közli. Ez nem hihető, ezért hiánynak számít.");
     if (one && !out.length && at(zones[0], "drop")) out.push(en ? "The source reports 0 MW for several plant types at once. That is not credible, so it counts as missing." : "A forrás egyszerre több erőműfajtára is 0 MW-ot közöl. Ez nem hihető, ezért hiánynak számít.");
     if (one && none.length) out.push(en ? "The source reports 0 MW of solar output for every hour, so it is not shown." : "A forrás a naptermelést minden órára 0 MW-nak közli, ezért nem mutatjuk.");
     return out.join(" ");
@@ -117,9 +119,8 @@
     const add = (z, src, gen, load, plan) => {
       const g = {}; Object.keys(gen || {}).forEach((f) => {
         const a = align(ts, src, gen[f]); if (!a || !a.some(num)) return;
-        g[f] = f === "solar" || f === "wind" ? a.map((v) => (num(v) ? Math.max(0, v) : null)) : a;       // az éjszakai önfogyasztás nem termelés
-        if (f === "solar" && !(g[f] = doubt(m, z, g[f]))) delete g[f];
-        if (f === "wind") g[f] = calm(m, z, g[f], plan && align(ts, src, plan.wind));
+        const b = f === "solar" ? doubt(m, z, a) : f === "wind" ? calm(m, z, a, plan && align(ts, src, plan.wind)) : a; if (!b) return;
+        g[f] = f !== "solar" && f !== "wind" ? a : b.map((v) => (num(v) ? Math.max(0, v) : null));       // az éjszakai önfogyasztás nem termelés
       });
       drops(m, z, g);
       if (Object.keys(g).length) m.g[z] = g;
@@ -378,7 +379,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay };
+  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };

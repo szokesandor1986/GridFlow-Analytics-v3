@@ -29,14 +29,14 @@ def market(c):
 
 
 def falsezero(c):
-    """Hamis nulla (E66): ha a forrás 0 MW német szelet közöl nagy előrejelzés mellett, a térképen Németországnak nincs termelése és CO₂-értéke, és a jegyzet kimondja."""
+    """Hamis nulla (E66, E67): ha a forrás 0 MW német szelet közöl, és az előrejelzés is hiányzik, a térképen Németországnak nincs termelése és CO₂-értéke, és a jegyzet kimondja."""
     data = json.loads((ROOT / "demo-countries.json").read_text(encoding="utf-8"))
     labels, note = "e=>e.map(x=>x.textContent)", lambda p: p.inner_text("#mapNote")
     for broken in (False, True):
         page = c.page()
         if broken:
             z = data["zones"]["DE_LU"]
-            z["generation"]["wind"], z["solar_wind_forecast"]["wind"] = [0] * len(data["hourly_ts"]), [40000] * len(data["hourly_ts"])
+            z["generation"]["wind"], z["solar_wind_forecast"] = [0] * len(data["hourly_ts"]), None
             page.route("**/demo-countries.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(data)))
             page.reload(wait_until="load")
         page.wait_for_selector("#cMap svg text", state="attached", timeout=20000)

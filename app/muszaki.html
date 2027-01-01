@@ -783,12 +783,12 @@ function co2Of(G, f, n){
   }
   return out;
 }
-function co2Mean(G, f, i0, n, zone){
+function co2Mean(G, f, i0, n, lie){
   const keys = GRP.map(g => g.k).filter(k => G[k]);
   let e = 0, g = 0, hours = 0;
   if (!keys.length) return null;
   for (let i = i0; i < n; i++){
-    let ee = 0, gg = 0, full = !GF.falseZero(zone, i);                              // hamis nullás óra nem számít teljesnek
+    let ee = 0, gg = 0, full = !lie[i];                              // hamis nullás óra nem számít teljesnek
     keys.forEach(k => { const v = G[k][i]; if (v == null || f[k] == null) full = false; else { ee += v * f[k]; gg += v; } });
     if (full && gg > 0){ e += ee; g += gg; hours++; }
   }
@@ -800,7 +800,7 @@ function co2Rank(){
   zl.list.forEach(z => {
     const src = z === "HU" ? E0 : (C0.zones[z] ? {hourly_ts:C0.hourly_ts, generation:C0.zones[z].generation || {}, solar_wind_forecast:C0.zones[z].solar_wind_forecast} : null);
     if (!src || !src.generation) return;
-    const [i0, i1] = winRange(src.hourly_ts, SEL.win), r = co2Mean(src.generation, f, i0, i1, src);
+    const [i0, i1] = winRange(src.hourly_ts, SEL.win), r = co2Mean(src.generation, f, i0, i1, GF.falseZeros(src, src.hourly_ts, z));
     if (r) items.push({z, name:zl.names[z] || z, v:r.v, hours:r.hours});
   });
   host.innerHTML = "";

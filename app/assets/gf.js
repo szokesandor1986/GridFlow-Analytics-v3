@@ -471,11 +471,24 @@
     } catch (e) { /* hibás fájlnál az eredeti marad */ }
     return j;
   };
-  // Hamis nulla: a forrás néha napokig pontosan 0 MW szelet vagy naptermelést közöl, miközben az előrejelzés legalább 1000 MW (2026-12-28-tól Németország). Az ilyen óra
-  // összes termelése és CO₂-intenzitása ismeretlen. o: a countries.json egy zónája (vagy az engineer.json), k: az óra sorszáma. A kezdőlap részletesebb szabálya: gfeuropa.js (calm, doubt).
-  GF.falseZero = function (o, k) {
-    var g = o && o.generation, f = o && o.solar_wind_forecast;
-    return !!(g && f) && ["solar", "wind"].some(function (s) { return g[s] && g[s][k] === 0 && f[s] && f[s][k] >= 1000; });
+  // Hamis nulla: a forrás néha napokig pontosan 0 MW szelet vagy nappali naptermelést közöl (2026-12-28-tól Németország). Az ilyen óra összes termelése és CO₂-intenzitása
+  // ismeretlen. o: a countries.json egy zónája (vagy az engineer.json), ts: az órái, z: a zóna jele; a válasz az érintett órák sorszáma: {17: 1, …}. Egy nullasor hamis, ha
+  // - a zóna átlagos termelése abból a forrásból legalább 1000 MW (Eurostat, 2025. október – 2026. szeptember: GF.BIG); a napnál a 9–13 óra (UTC) közé eső sor 7–16 órás része;
+  // - vagy legalább 100 MW-ról esett pontosan 0-ra (szél), vagy az óráinak felére legalább 1000 MW volt az előrejelzés. A kezdőlap részletesebb szabálya: gfeuropa.js (calm, doubt).
+  GF.BIG = { wind: "BE DE_LU ES FI FR GR IE NL NO PL PT SE", solar: "AT BE DE_LU ES FR NL PL PT" };
+  GF.falseZeros = function (o, ts, z) {
+    var out = {}, g = o && o.generation; if (!g || !ts) return out;
+    ["wind", "solar"].forEach(function (s) {
+      var a = g[s], p = (o.solar_wind_forecast || {})[s], big = GF.BIG[s].split(" ").indexOf(z) >= 0, hour = function (k) { return new Date(ts[k]).getUTCHours(); }; if (!a) return;
+      for (var i = 0; i < a.length; i++) {
+        if (a[i] !== 0) continue;
+        var j = i, plan = 0, noon = false; while (j < a.length && a[j] === 0) { if (p && p[j] >= 1000) plan++; noon = noon || hour(j) >= 9 && hour(j) <= 13; j++; }
+        var all = s === "wind" ? big || i > 0 && a[i - 1] >= 100 || plan * 2 >= j - i : false;
+        for (var k = i; k < j; k++) if (all || p && p[k] >= 1000 || s === "solar" && big && noon && hour(k) >= 7 && hour(k) <= 16) out[k] = 1;
+        i = j;
+      }
+    });
+    return out;
   };
   GF.NON_EUR = { UA: "UAH" };
   GF.sanitizePrices = function (j) {
