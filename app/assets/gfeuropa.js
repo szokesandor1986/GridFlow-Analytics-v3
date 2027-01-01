@@ -632,7 +632,7 @@
     base.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !(drag && drag.on)) hover(e); });
     base.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !st.pin) unpin(); });
     base.addEventListener("click", (e) => {
-      if (Date.now() - dragged < 250) return;                                     // húzás vége, nem kattintás
+      if (dragged) return;                                                         // húzás vége, nem kattintás (lassú gépen is: a következő lenyomásig)
       const pl = st.list ? plantAt(e) : null, el = e.target.closest("[data-z]"), z = el && el.getAttribute("data-z"), p = local(e), w = st.layer === "grid" ? near(e) : null; stop();
       if (pl || w) { unpin(); showTip(pl ? detail(null, pl) : w, p[0], p[1], true); } else if (z && z !== st.sel) choose(z, p[0], p[1]); else unpin();
     });
@@ -646,10 +646,10 @@
     $("euZoom").addEventListener("keydown", (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || st.zoom === 1) return; e.preventDefault(); unpin(); zoomTo(st.zoom, [st.at[0] + d[0] * vb[2] / 6, st.at[1] + d[1] * vb[3] / 6]); redraw(); });
     base.addEventListener("dblclick", (e) => { if (!narrow()) { e.preventDefault(); zoomBy(1.8, place(e)); } });
     base.addEventListener("wheel", (e) => { if (!e.ctrlKey || narrow()) return; e.preventDefault(); zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 200), place(e)); }, { passive: false });
-    let drag = null, dragged = 0;
-    base.addEventListener("pointerdown", (e) => { if (st.zoom > 1 && e.button === 0 && e.pointerType === "mouse") drag = { x: e.clientX, y: e.clientY, at: st.at.slice(), on: false }; });
+    let drag = null, dragged = false;
+    base.addEventListener("pointerdown", (e) => { dragged = false; if (st.zoom > 1 && e.button === 0 && e.pointerType === "mouse") drag = { x: e.clientX, y: e.clientY, at: st.at.slice(), on: false }; });
     root.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) < 5) return; if (!drag.on) { drag.on = true; unpin(); box.classList.add("drag"); } zoomTo(st.zoom, [drag.at[0] - dx * unit(), drag.at[1] - dy * unit()]); });
-    root.addEventListener("pointerup", () => { if (drag && drag.on) { dragged = Date.now(); box.classList.remove("drag"); redraw(); } drag = null; });
+    root.addEventListener("pointerup", () => { if (drag && drag.on) { dragged = true; box.classList.remove("drag"); redraw(); } drag = null; });
 
     // ---- keresés: a kiválasztott országot a térkép kijelöli
     function options() { $("euList").innerHTML = COUNTRIES.map(nm).sort((a, b) => a.localeCompare(b, en() ? "en" : "hu")).map((n) => '<option value="' + esc(n) + '">').join(""); const q = $("euQ"); q.placeholder = t("Ország keresése", "Find a country"); q.setAttribute("aria-label", q.placeholder); }

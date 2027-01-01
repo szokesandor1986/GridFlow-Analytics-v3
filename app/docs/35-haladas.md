@@ -1256,7 +1256,8 @@ rajzot; a három ártérkép színeinek azonosságát is próba őrzi. A funkci�
 - **Hiányok:** Olaszország 2017–2021 között nem bontotta források szerint a gáz-, szén- és biomassza-termelését. A nyers EU-összeg ezért 2022-ben látszólag nagyot ugrana; az oldal a hiányos szakaszt szaggatottan, megszakítva rajzolja, a változást csak a mindkét
   időszakra közlő országokra számolja, és megnevezi, ki hiányzik. A nem bontott termelés az „egyéb” részben van.
 
-**Közben javítva:** az ENTSO-E 2026-12-28. óta pontosan 0 MW német széltermelést közöl (az előrejelzés 43 GW). A kezdőlap, az országoldal és az európai elemzések ezt valódinak vették; most hiánynak számít, az ok kiírásával (`calm` a `gfeuropa.js` fájlban).
+**Közben javítva:** az ENTSO-E 2026-12-28. óta pontosan 0 MW német széltermelést közöl (az előrejelzés 43 GW). A kezdőlap, az országoldal és az európai elemzések ezt valódinak vették; most hiánynak számít, az ok kiírásával (`calm` a `gfeuropa.js` fájlban). Lassú gépen a nagyított térkép húzása után kinyílt egy ország
+kártyája; most a húzás vége sosem számít kattintásnak.
 
 **Teszt:** új `test_gfeuenergy.js` (időszakok, hiányok, összevetés, óránkénti összegek) és `test_eu_energy.py` (a fájl szerkezete, jogosultság, összefüggések, a készítő); a főoldal böngészős próbája az adatfájlokból számolja újra a kiírt értékeket, és megnézi a hiányzó
 fájlok jelzéseit. A funkciólista 280 tétel. A kezdőlap hosszhatára 4,5-ről 7,5 képernyőre nőtt, mert a tulajdonos több tartalmat kért.

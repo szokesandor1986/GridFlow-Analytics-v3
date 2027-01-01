@@ -190,7 +190,7 @@ main.spa .eh-duo>.spa-sec{min-width:0;margin:0;padding:0;border:0;display:flex;f
   .eu-tip.pin{left:8px!important;right:8px;top:auto!important;bottom:8px;max-width:none}.eu-tip.pin.up{top:8px!important;bottom:auto}
   .eu-tab :is(th,td){padding:7px 3px;font-size:13px}#euTabBody{padding:0 10px 12px}
 }
-@media (max-width:360px){.eu-seg button{font-size:14px;padding:0 2px}#enSeg button{font-size:13px;padding:0 1px}.eu-play output{min-width:96px;font-size:15px}}
+@media (max-width:360px){.eu-seg button{font-size:14px;padding:0 2px}#enSeg{flex-wrap:wrap}#enSeg button{font-size:13px;padding:0 1px}.eu-play output{min-width:96px;font-size:15px}}
 @media (prefers-reduced-motion:reduce){.eu-z[data-z]{transition:none}.eu-dt{animation:none;display:none}.eu-ch{animation:none}}
 /* A magyar rendszer mozgó rajza (gfpano.js). A magassága előre megvan, hogy betöltéskor ne ugorjon az oldal. */
 .eu-hu{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px;padding-right:52px}
@@ -249,6 +249,6 @@ html[data-theme=light] .eu-ask .d,html:not([data-theme=light]) .eu-ask .l{displa
 @media (max-width:1000px){.en-tiles{grid-template-columns:repeat(2,minmax(0,1fr));min-height:560px}.en-two{grid-template-columns:minmax(0,1fr);min-height:900px}}
 @media (max-width:640px){
   .en-tiles{gap:10px;min-height:640px}.en-tile{padding:12px}.en-tile dt{font-size:13.5px}.en-tile dd{font-size:25px}.en-tile dd small{font-size:13.5px}.en-tile dd.n{font-size:13px}
-  #enSeg{width:100%;box-sizing:border-box}#enSeg button{flex:1 1 auto;min-height:44px;padding:0 4px;font-size:14px}.en-step{width:100%;justify-content:space-between}.en-step button{width:44px;height:44px}
+  #enSeg{display:flex;flex-wrap:nowrap;width:100%;box-sizing:border-box}#enSeg button{flex:1 1 auto;min-height:44px;padding:0 4px;font-size:14px}.en-step{width:100%;justify-content:space-between}.en-step button{width:44px;height:44px}
   .en-src button{grid-template-columns:112px minmax(0,1fr) 80px 44px;gap:8px;min-height:46px;padding:0 4px;font-size:14.5px}.en-src .c,.en-hint .w{display:none}.en-chart{min-height:360px}.en-trend{min-height:300px}.en-facts{min-height:300px}.en-tb{padding:0 10px 12px}
 }
