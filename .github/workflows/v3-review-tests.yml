@@ -39,7 +39,7 @@ jobs:
           python-version: '3.12'
       - name: Install Chromium test runner
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
       - name: Test both languages and themes at desktop and mobile widths
         working-directory: app
@@ -112,7 +112,7 @@ jobs:
           python-version: '3.12'
       - name: Install Chromium test runner
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
       - name: Test the single-page structure and the historical pages (list in tests/suite.txt, group browser)
         working-directory: app
@@ -131,7 +131,7 @@ jobs:
           python-version: '3.12'
       - name: Install WebKit (the engine of Safari)
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.63.0
           python -m playwright install --with-deps webkit
       - name: Open every main page in both languages with the Safari engine
         working-directory: app
@@ -152,7 +152,7 @@ jobs:
           python-version: '3.12'
       - name: Install Chromium test runner
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
       - name: Test engineering views on synthetic demo only
         working-directory: app
@@ -188,7 +188,7 @@ jobs:
           python-version: '3.12'
       - name: Install Chromium test runner
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
       - name: Inventory both languages using only synthetic fixtures
         working-directory: app

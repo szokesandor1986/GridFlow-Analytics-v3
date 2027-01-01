@@ -11,6 +11,7 @@ import functools
 import http.server
 import io
 import os
+import re
 import socketserver
 import sys
 import threading
@@ -173,13 +174,13 @@ def desktop(browser, base):
     check([h.split("?")[0] for h in page.locator("header.site .mt").evaluate_all("l => l.map(a => a.getAttribute('href'))")] == FIRST and page.locator("header.site .mt[role], header.site .mt[aria-expanded]").count() == 0, "a hét témanév rendes link a téma oldalára")
     with ctx.expect_page() as other:
         top(page, "stabilitas").click(modifiers=["ControlOrMeta"])
-    other.value.wait_for_url("**/stabilitas.html?demo")
+    other.value.wait_for_url(re.compile(r"/stabilitas\.html\?demo"))      # a cím betöltés után a választott zónával bővülhet
     check("/index.html" in page.url, "Ctrl+kattintásra a téma új lapon nyílik, a mostani lap marad")
     other.value.close()
     arrow(page, "eromuvek").click()
     with ctx.expect_page() as other:
         page.locator("#gf-sub-eromuvek a", has_text="Erőművi kiesések").click(modifiers=["ControlOrMeta"])
-    other.value.wait_for_url("**/magyar-kiesesek.html?demo")
+    other.value.wait_for_url(re.compile(r"/magyar-kiesesek\.html\?demo"))
     check("/index.html" in page.url and page.locator("#gf-sub-eromuvek").is_visible(), "a panel pontja is megnyitható új lapon, a panel közben nyitva marad")
     other.value.close()
     page.mouse.move(700, 700)
