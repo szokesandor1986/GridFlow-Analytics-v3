@@ -91,7 +91,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E63 Energiatárolás: egy oldal a tárolásról | kész, a gyűjtőágban | [162](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/162) |
 | E61 Ismétlődések rendezése: egy ábra, egy fő hely | kész, a gyűjtőágban | [163](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/163) |
 | E62 Záró ellenőrzés: az új oldal tételes összevetése az élővel | kész, a gyűjtőágban | [166](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/166) |
-| E64 Európa-térkép: erőművek az alapértelmezett, új Hálózat réteg, új áramlási térkép, kék árskála | kész, beolvasztásra vár | PRLINK |
+| E64 Európa-térkép: erőművek az alapértelmezett, új Hálózat réteg, új áramlási térkép, kék árskála | kész, a gyűjtőágban | [167](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/167) |
 
 ## Visszaállás
 
