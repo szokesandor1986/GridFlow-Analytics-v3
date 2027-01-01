@@ -240,10 +240,10 @@
       }
       // haladás: lépésenként egy szakasz; alatta a forrás végig látszik
       const y = A.y + A.h + (tall ? 11 : 14), X = tall ? 20 : 36, T = sh.w - 2 * X, gap = 5, w = (T - gap * (n - 1)) / n; for (let q = 1; q <= n; q++) { c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(X + (q - 1) * (w + gap), y, w, 4); const f = q < j ? 1 : q === j ? clamp(p.s / P.each, 0, 1) : 0; if (f) { c.fillStyle = GOLD; c.fillRect(X + (q - 1) * (w + gap), y, w * f, 4); } }
-      origin(T).forEach((z, q) => text(z, X, y + (tall ? 21 : 26) + q * (tall ? 15 : 19), tall ? 12 : 15, 400, SOFT, "left", T));
+      const O = origin(T); O.rows.forEach((z, q) => text(z, X, y + (tall ? 21 : 26) - O.up + q * O.gap, O.px, 400, SOFT, "left", T));
     }
-    // a forrás egy sorban, ha kicsit kisebb betűvel elfér, különben kettőben
-    const origin = (w) => { const px = tall ? 12 : 15; return wrap(Y.source, px * 0.92, 400, w).length < 2 ? [Y.source] : wrap(Y.source, px, 400, w).slice(0, 3); };
+    // a forrás egy sorban, ha kicsit kisebb betűvel elfér, különben kettőben (ehhez a betű legfeljebb hatodával kisebb), végső esetben három sűrűbb sorban: { px, rows, gap, up }
+    const origin = (w) => { const px = tall ? 12 : 15; if (wrap(Y.source, px * 0.92, 400, w).length < 2) return { px, rows: [Y.source], gap: 0, up: 0 }; let q = px, rows = wrap(Y.source, q, 400, w); while (rows.length > 2 && q > px * 0.84) rows = wrap(Y.source, q -= 0.25, 400, w); const three = rows.length > 2; return { px: q, rows, gap: tall ? (three ? 12.3 : 15) : 18, up: three ? 3 : 0 }; };
     // fekvő képen a lépések neve is elfér, az éppen mutatott kiemelve
     function steps(j, x, y, W) { const room = A.y + A.h - 8 - y, row = Math.min(30, room / n); if (row < 20) return; S.shots.forEach((s, q) => { const on = q === j - 1; if (on) { c.fillStyle = "rgba(255,208,138,.14)"; c.fillRect(x - 8, y + q * row, W + 8, row - 3); } text(q + 1 + ". " + (s.kick || s.title), x, y + q * row + row * 0.64, Math.min(17, row * 0.6), on ? 700 : 400, on ? GOLD : SOFT, "left", W - 8); }); }
     function closing(a) {
@@ -253,7 +253,7 @@
       const two = !tall && n > 5, rows = Math.ceil(n / (two ? 2 : 1)), cw = two ? W / 2 : W, row = Math.min(tall ? 42 : 46, (sh.h - (tall ? 108 : 118) - y) / rows), fs = Math.min(tall ? 17 : 19, row * 0.56), names = S.shots.map((s) => s.kick || s.title);
       c.font = "500 " + fs + "px system-ui"; const wide = Math.max(...names.map((q) => c.measureText(q).width)) + fs * 1.6, off = two ? 4 : Math.max(0, (W - wide) / 2);
       S.shots.forEach((s, q) => { const X = m - W / 2 + Math.floor(q / rows) * cw + off, Z = y + (q % rows) * row + row * 0.66; text(String(q + 1), X, Z, fs, 700, GOLD); text(s.kick || s.title, X + fs * 1.6, Z, fs, 500, INK, "left", cw - off - fs * 1.6 - 4); });
-      const z = sh.h - (tall ? 76 : 78); text("europhase.eu", m, z, tall ? 28 : 30, 700, INK, "center"); origin(sh.w - 40).forEach((q, r) => text(q, m, z + 22 + r * (tall ? 15 : 18), tall ? 12 : 15, 400, SOFT, "center", sh.w - 30));
+      const z = sh.h - (tall ? 76 : 78); text("europhase.eu", m, z, tall ? 28 : 30, 700, INK, "center"); const O = origin(sh.w - 40); O.rows.forEach((q, r) => text(q, m, z + 22 - O.up + r * O.gap, O.px, 400, SOFT, "center", sh.w - 30));
       if (root.GFShare) text(tr("Készítette: ", "By ") + root.GFShare.config.creator, m, z + (tall ? 56 : 62), tall ? 13 : 15, 500, SOFT, "center"); c.globalAlpha = 1;
     }
     pose(0); const still = !tree.moving;

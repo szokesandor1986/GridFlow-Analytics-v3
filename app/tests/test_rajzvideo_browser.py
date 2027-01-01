@@ -27,15 +27,15 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, direct
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:%d/" % server.server_address[1]
 CLIP = '[data-k="clip"]:visible, [data-iso-clip]:visible, .pl-clip:visible'
-SPY = "(()=>{const o=CanvasRenderingContext2D.prototype.fillText;window.__txt=new Set();CanvasRenderingContext2D.prototype.fillText=function(s){if(window.__spy)window.__txt.add(s);return o.apply(this,arguments)}})()"
+SPY = "(()=>{const o=CanvasRenderingContext2D.prototype.fillText;window.__txt=new Set();CanvasRenderingContext2D.prototype.fillText=function(s){if(window.__spy){window.__txt.add(s);const m=this.getTransform();if(this.canvas.width>=1080)(window.__pos=window.__pos||[]).push([s,(arguments[2]*m.d+m.f)/this.canvas.height])}return o.apply(this,arguments)}})()"
 # a gomb forrása (a párbeszédablak nélkül), aztán egy film: minden lépés közepe és átmenete, a két szélső kép; az összes felirat; hány képpont különbözik a háttértől
 GRAB = """async()=>{const b=[...document.querySelectorAll('[data-k="clip"],[data-iso-clip],.pl-clip')].find(x=>x.offsetParent);let src=null;
   b.click();for(let i=0;i<200&&!document.querySelector('.gfv canvas');i++)await new Promise(r=>setTimeout(r,25));
   const close=document.querySelector('.gfv [data-act="close"]');if(!close)return false;close.click();const o=GFVideo.open;GFVideo.open=(s)=>{src=s};b.click();for(let i=0;i<100&&!src;i++)await new Promise(r=>setTimeout(r,20));GFVideo.open=o;window.SRC=src;return !!src}"""
-FILM = """([shape,lang])=>{window.__txt.clear();window.__spy=true;const f=GFVideo.film(SRC,{shape,lang}),n=f.stage.shots.length,g=f.canvas.getContext('2d'),A=f.stage.area,ink=[];let was=-1;
+FILM = """([shape,lang])=>{window.__txt.clear();window.__pos=[];window.__spy=true;const f=GFVideo.film(SRC,{shape,lang}),n=f.stage.shots.length,g=f.canvas.getContext('2d'),A=f.stage.area,ink=[];let was=-1;
   for(let i=0;i<f.frames;i++){const p=f.plan.at(i);if(p.k!==was){was=p.k;if(lang==='hu')for(const q of [0,0.25,0.6])f.draw(Math.min(f.frames-1,i+Math.round(q*f.fps)));const j=i+Math.round((p.k>n?3:1.6)*f.fps);f.draw(Math.min(f.frames-1,j));
     if(p.k<=n){const k=f.canvas.width/(shape==='portrait'?540:1280),d=g.getImageData(Math.round(A.x*k),Math.round(A.y*k),Math.round(A.w*k),Math.round(A.h*k)).data,s=new Set();for(let q=0;q<d.length;q+=404)s.add((d[q]>>4)*256+(d[q+1]>>4)*16+(d[q+2]>>4));ink.push(s.size)}}}
-  window.__spy=false;const r={n,ink,sec:f.seconds,story:f.story,shots:f.stage.shots.map(s=>[s.title,s.text]),txt:[...window.__txt],still:f.still};f.close();return r}"""
+  window.__spy=false;const r={n,ink,sec:f.seconds,story:f.story,shots:f.stage.shots.map(s=>[s.title,s.text]),txt:[...window.__txt],pos:window.__pos,still:f.still};f.close();return r}"""
 
 
 class Case:
@@ -73,6 +73,12 @@ def sound(film, lang):
         bad.append("friss adatra utal, pedig a videón nincs")
     if lang == "en" and re.search("[őűŐŰ]", joined):
         bad.append("magyar szó az angol videón: " + next(t for t in T if re.search("[őűŐŰ]", t)))
+    pos = film["pos"]
+    low = max(y for t, y in pos if len(t) > 12 and t in film["story"]["source"] or "Szőke Sándor" in t)      # a rajz saját, levágott feliratai nem számítanak
+    end = pos[max(i for i, x in enumerate(pos) if x[0] == "europhase.eu"):]       # a záró kép alja: cím, forrás, készítő
+    rows, by = [y for t, y in end if t in film["story"]["source"]], [y for t, y in end if "Szőke Sándor" in t]
+    if low > 0.993 or not rows or not by or by[0] - rows[-1] < 0.015 or "".join(t for t, _ in end if t in film["story"]["source"]).replace(" ", "") != film["story"]["source"].replace(" ", ""):
+        bad.append("a forrás nem fér ki (alja %.3f, a záró képen %d sor)" % (low, len(rows)))
     if min(film["ink"]) < 6:
         bad.append("üres kép a(z) %d. jelenetben" % film["ink"].index(min(film["ink"])))
     return bad
