@@ -100,6 +100,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E70 Videó mentése (MP4): erőművi rajzok (végigvezetett, 3D, villamos) és az európai áramlási térkép | kész, a gyűjtőágban | [173](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/173) |
 | E71 ENTSOG–GIE kapacitástérkép: beolvasó, ellenőrzési jelentés, magyar regressziós teszt (az adat csak helyben) | kész, a gyűjtőágban | [174](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/174) |
 | E72 Szél- és napenergia-térkép újratervezve: nagyítható elemzőtérkép hat réteggel, idővonallal, valódi időjárási modellel | kész, a gyűjtőágban | [175](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/175) |
+| E73 Gáztárolói térkép újratervezve: hat réteg, egy évvel korábbi érték, valódi helyű tárolók és LNG-terminálok | kész, a gyűjtőágban | [176](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/176) |
 
 ## Visszaállás
 
@@ -1360,3 +1361,17 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 - **A kezdőlap hossza:** a két teljes szélességű térkép miatt 8,0 képernyő lett volna; maradt a 7,5-ös határ (1440×900). A térkép, az idővonal és a panel együtt egy képernyőre fér; a „Mi változott 2017 óta?” tényei az ábra mellé, a „Mennyi villamos energiát termel Európa?” időszakváltója a cím sorába került.
 
 **Teszt:** új `test_szelnap_browser.py` (9 rész, a számok a nyers fájlból), új `test_gfatlas.js`, átírt `test_gfeuwx.js`. A régi közös böngészős teszt a gáztérképre szűkült.
+
+### E73 – Gáztárolói térkép (2027-01-01)
+
+**Kérés (tulajdonos):** a „Mennyi gáz van a tárolókban?” térkép teljes újratervezése; a narancssárga folyadék és a túlméretezett LNG-körök helyett pontos, mérnöki megjelenítés.
+
+- **Hat réteg:** töltöttség, tárolt energia, munkagáz-kapacitás, be- és kitárolás, eltérés egy évhez képest, LNG a hálózatba. Folytonos színskála, országpanel (most, egy éve, eltérés, rangsor), görbe 2021 óta, teljes képernyő, megosztható cím (`?gaz=net.DE`).
+- **Egy modul két helyen:** `gfgazmap.js` a kezdőlapon és a Földgáz oldalon. A folyadékszerű kitöltés kódja megszűnt.
+- **Előjel, EU-összeg, átsorolás:** a [43-as leírás](43-terkepek-modszertana.md) rögzíti. Az EU-érték a GIE közölt összesítése.
+- **LNG:** a hálózati betáplálás és a hajón érkező mennyiség külön; az utóbbit nem gyűjtjük, a panel kiírja. Javítva: a régi szöveg a betáplálást „hajón érkező gáznak” nevezte.
+- **Javított hiba:** a forrás az utolsó közölt LNG-nap után az előző értéket ismétli. Az összehasonlítás ezt új napnak vette, és 2 % csökkenést írt; a valódi változás 6 % növekedés.
+- **Telephelyek:** 23 LNG-terminál és 97 tároló az OpenStreetMapből, név szerint azonosítva. Aminek nincs ilyen eleme, kimaradt; a lista a 43-as leírásban.
+- **Javítás az E72 térképén is:** a részletes alaptérképen Németország szürke maradt, mert ott Luxemburggal külön alak.
+
+**Teszt:** új `test_gaztarolo_browser.py` (10 rész, a számok a nyers fájlból) és `test_gfgazmap.js`; átírt `test_eugaz_browser.py`, `test_gfeugaz.js`; bővített `test_szelnap_browser.py`.

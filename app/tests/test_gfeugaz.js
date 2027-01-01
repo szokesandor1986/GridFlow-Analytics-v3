@@ -1,22 +1,10 @@
-// Európai földgáz (E45): a megtelő térkép szintje, a napi modell, telek egymáson, LNG havonta, gáz a termelésben, megállapítások.  Futtatás: node tests/test_gfeugaz.js
+// Európai földgáz (E45): a napi modell, telek egymáson, LNG havonta, gáz a termelésben, megállapítások.  Futtatás: node tests/test_gfeugaz.js
 "use strict";
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "..");
-const Z = require("../assets/gfeugaz.js"), EU = require("../assets/gfeuropa.js"), M = require("../assets/gfeumap.js");
+const Z = require("../assets/gfeugaz.js"), EU = require("../assets/gfeuropa.js");
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8")), G = read("demo-gas.json");
 let n = 0, bad = 0;
 const ok = (c, m) => { n++; if (!c) { bad++; console.log("  HIBA " + m); } }, near = (a, b, e, m) => ok(Math.abs(a - b) <= e, m + " (" + a + " ~ " + b + ")");
-
-console.log("[szint: a terület szerint]");
-{
-  const sq = Z.profile(["M0 0L100 0L100 200L0 200Z"]); near(sq.area, 20000, 1, "négyzet területe"); near(Z.level(sq, 0.25), 150, 1.1, "téglalap negyede"); near(Z.level(sq, 0), 200, 1e-6, "üres: a legalja"); near(Z.level(sq, 1), 0, 1e-6, "tele: a teteje");
-  const tri = Z.profile(["M0 200L200 200L100 0Z"]); near(Z.level(tri, 0.75), 100, 2, "háromszög: a terület háromnegyede az alsó felében van");
-  const rel = Z.profile(["M0 0l100 0l0 200l-100 0z"]); near(rel.area, 20000, 1, "relatív koordináták"); const hole = Z.profile(["M0 0L100 0L100 100L0 100ZM25 25L75 25L75 75L25 75Z"]); near(hole.area, 7500, 60, "a lyuk nem számít bele");
-  ok(Z.level(sq, 1.4) === Z.level(sq, 1) && Z.level(sq, -1) === Z.level(sq, 0), "0 és 100 % közé szorít");
-  // független ellenőrzés a valódi térképen: rácspontokkal mérve is a kért hányad van a szint alatt
-  const inside = (rings, x, y) => { let c = false; rings.forEach((r) => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; }); return c; };
-  const rings = (d) => d.split("M").filter(Boolean).map((r) => { const rel2 = /[a-z]/.test(r.replace(/z/gi, "")), a = r.match(/-?\d+\.?\d*/g).map(Number), out = []; let x = 0, y = 0; for (let k = 0; k + 1 < a.length; k += 2) { if (rel2 && k) { x += a[k]; y += a[k + 1]; } else { x = a[k]; y = a[k + 1]; } out.push([x, y]); } return out; });
-  ["HU", "PL", "FR"].forEach((z) => { const p = Z.profile([M.shapes[z]]), R = rings(M.shapes[z]), y = Z.level(p, 0.6); let all = 0, low = 0; for (let i = 0; i < 90; i++) for (let j = 0; j < 90; j++) { const X = p.box[0] + (i + 0.5) / 90 * (p.box[2] - p.box[0]), Y = p.box[1] + (j + 0.5) / 90 * (p.box[3] - p.box[1]); if (inside(R, X, Y)) { all++; if (Y > y) low++; } } near(low / all, 0.6, 0.015, z + ": 60 % a szint alatt"); });
-}
 
 console.log("[napi modell]");
 const m = Z.model(G), last = m.n;
@@ -25,7 +13,7 @@ const m = Z.model(G), last = m.n;
   ok(m.full("EU", last) === G.agsi.series.EU.full[last] && m.full("XX", last) === null, "a közölt érték, ismeretlen ország: null");
   const w = m.net("EU", last); ok(!w.made && Math.abs(w.v - (G.agsi.series.EU.wdr[last] - G.agsi.series.EU.inj[last])) < 1e-9, "EU: a közölt ki- és betárolás különbsége");
   const d = m.net("DE", last), g = G.agsi.series.DE.gis; ok(d.made && Math.abs(d.v - (g[last - 1] - g[last]) * 1000) < 1e-6, "ahol nincs közölt forgalom: a készlet változása, jelölve");
-  ok(m.lngs.every((z) => Z.SEA[z] || z === "GB") && m.lng("HU", last) === null, "minden közlő LNG-országnak van helye a térképen, terminál nélkül null (" + m.lngs + ")");
+  ok(m.lngs.every((z) => Z.zones(z).length) && m.lng("HU", last) === null, "minden közlő LNG-ország rajta van a térképen, terminál nélkül null (" + m.lngs + ")");
   ok(m.dates[m.ago(last)] === "2025" + m.dates[last].slice(4) && m.ago(0) === -1, "egy évvel korábbi nap"); ok(Z.yearAgo("2028-02-29") === "2027-02-28", "szökőnap");
   ok(Z.model(null) === null && Z.model({ agsi: { dates: [], series: {} } }) === null, "adat nélkül null");
   const cut = JSON.parse(JSON.stringify(G)); cut.agsi.series.EU.full[last] = null; cut.agsi.series.HU.full[5] = null; const c = Z.model(cut); ok(c.n === last - 1 && c.full("HU", 5) === null, "a hiányzó nap null, az utolsó nap az utolsó közölt");
@@ -56,4 +44,11 @@ console.log("[megállapítások]");
 ["hu", "en"].forEach((l) => { const F = Z.facts(m, last, l === "en"); ok(F.length === 3 && F.map((f) => f.id).join() === "eu,range,lng", l + ": három állítás"); ok(F.every((f) => !/undefined|NaN|null/.test(f.title + f.text)), l + ": nincs hiányzó érték"); if (l === "en") ok(!/[őűáéí]/.test(F.map((f) => f.title + f.text).join("")), "angolul nincs magyar szöveg"); });
 { const c = JSON.parse(JSON.stringify(G)), k = m.ago(last); c.agsi.series.EU.full[k] = c.agsi.series.EU.full[last] + 12.5; const f = Z.facts(Z.model(c), last)[0]; ok(f.title.indexOf("12,5 százalékponttal üresebbek") > 0, "az eltérés iránya és nagysága (" + f.title + ")"); c.agsi.series.EU.full[k] = c.agsi.series.EU.full[last] - 3; ok(Z.facts(Z.model(c), last)[0].title.indexOf("3,0 százalékponttal teltebbek") > 0, "fordítva is"); }
 ok(Z.name("DE") === "Németország" && Z.name("EU", true) === "European Union" && Z.name("IT", true) === "Italy", "nevek");
+console.log("[az LNG ismételt utolsó sora]");
+{
+  // a forrás az utolsó közölt nap után az előző értéket ismétli: a hasonlítás a közölt nap egy évvel korábbi párjával készül
+  const g = read("demo-gas.json"), d = g.agsi.dates, e = d.length - 1, L = g.lng; L.last_day = d[e - 1]; const at = (x) => L.dates.indexOf(x), s = L.series.EU.send; s[at(d[e])] = s[at(d[e - 1])];
+  const k = Z.model(g), day = d[e - 1], old = s[at(String(+day.slice(0, 4) - 1) + day.slice(4))], now = s[at(day)], f = Z.facts(k, k.n).find((x) => x.id === "lng"), p = 100 * (now - old) / old;
+  ok(k.lng("EU", e) === null && k.lng("EU", e - 1) === now, "az ismételt nap nem érték"); ok(f.text.indexOf(EU.nf(now, 0) + "\u00a0GWh, egy évvel korábban " + EU.nf(old, 0)) > 0 && (Math.abs(p) < 0.5 || f.title.indexOf(EU.nf(Math.abs(p), 0) + " százalékkal " + (p < 0 ? "kevesebb" : "több")) > 0), "nap a saját, egy évvel korábbi párjával: " + f.title + " / " + f.text);
+}
 console.log(n + " ellenőrzés, " + bad + " hiba"); process.exit(bad ? 1 : 0);

@@ -159,9 +159,9 @@ PAGES = [
          image="piac"),
     dict(file="gaz.html", h1=("Mennyi gáz van Európa tárolóiban?", "How much gas does Europe have in storage?"),
          title=("Földgáz Európában – tárolók, LNG, erőművek | EuroPhase", "Natural gas in Europe – storage, LNG, power plants | EuroPhase"),
-         desc=("Európa gáztárolói napról napra, lejátszható térképen 2021 óta: töltöttség országonként, a telek összevetése, a hajón érkező LNG és a gázerőművek részaránya.",
-               "Europe's gas storage day by day on an animated map since 2021: fullness by country, winters compared, LNG arriving by ship and the share of gas-fired power."),
-         image="foldgaz", own_h1=True, css=["gfeuropa.css", "gfeugaz.css"]),
+         desc=("Európa gáztárolói napról napra, lejátszható térképen 2021 óta: töltöttség országonként, a telek összevetése, az LNG-terminálok betáplálása és a gázerőművek részaránya.",
+               "Europe's gas storage day by day on an animated map since 2021: fullness by country, winters compared, LNG terminal send-out and the share of gas-fired power."),
+         image="foldgaz", own_h1=True, css=["gfeuropa.css", "gfatlas.css", "gfeugaz.css"]),
     dict(file="elemzesek.html", h1=("Hogyan változott a villamos energia ára Európában?", "How has the price of electricity changed in Europe?"),
          title=("Elemzések – villamosenergia-árak Európában 2019 óta | EuroPhase", "Analyses – electricity prices in Europe since 2019 | EuroPhase"),
          desc=("Európa villamosenergia-árai hónapról hónapra mozgó térképen 2019 óta, a negatív árú órák, importfüggőség, esti rámpa és CO₂-intenzitás.",
@@ -207,6 +207,7 @@ ALIAS = {
     "pEuFlow": "piac.html#cFmap", "pEuPrice": "piac.html#cEu", "pEuMap": "piac.html#cMap", "pEuCmp": "piac.html#cZone",
     "nowMix": "magyar-eromuvek.html#h-tech", "nowSystemTitle": "magyar-eromuvek.html#h-tech", "gh-elemzesek": "gh-rampak",      # E61
     "nowMap": "nowMapBox", "integrated-map": "nowMapBox", "nowDayPower": "magyar-rendszerallapot.html#nowDailyTitle",      # E62: az élő oldalon működő címek
+    "egNums": "gaz-terkep", "egRank": "gaz-terkep", "egLine": "gaz-terkep", "egPlay": "gaz-terkep", "egRange": "gaz-terkep", "egWhen": "gaz-terkep", "egWin": "gaz-terkep",      # E73: a régi gáztérkép részei
     "pInTour": "cTour", "pInNow": "cE", "pInRes": "cCompare", "pInLong": "cLong", "pInZone": "cZones", "pInHow": "cHow", "pStNow": "kiegyenlites", "pStHr": "cHr", "pStTbl": "cTbl", "pStHow": "st_cHow",
 }
 # Azonosítók, amelyeket csak a futó kód tesz ki, de hivatkozás mutathat rájuk: azonosító -> az a doboz vagy modul, amelyet meg kell nyitni, hogy elkészüljön
@@ -234,7 +235,7 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfplant-el gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeugaz gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gframpa gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfatlas gfgassites gfeugaz gfgazmap gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gframpa gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
@@ -269,7 +270,7 @@ OPTIONAL = {
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
     # az európai nap jelenete: a sáv közelébe görgetve tölti be a gfeuropa.js
-    "gfeuropa.js": {"GFEuDay", "GFEuWx", "GFAtlas", "GFEuCap", "GFEuGaz", "GFEuGrid", "GFHvdc", "GFEuEnergy", "GFFlowFilm", "GFScene"},
+    "gfeuropa.js": {"GFEuDay", "GFEuWx", "GFAtlas", "GFEuCap", "GFEuGaz", "GFGazMap", "GFGasSites", "GFEuGrid", "GFHvdc", "GFEuEnergy", "GFFlowFilm", "GFScene"},
 }
 OPTIONAL["gfeuwx.js"] = {"GFAtlas", "GFEuCap"}                              # a gfeuropa.js sorrendben tölti be őket
 OPTIONAL["gfatlas.js"] = {"GFEuMap10"}                                     # a részletes alaptérkép csak nagyításkor töltődik
