@@ -179,10 +179,13 @@
     // ahol a böngésző nem ad teljes képernyőt egy lapelemnek (iPhone), ott az ablakot tölti ki
     full.addEventListener("click", () => { const on = !host.classList.contains("full"); if (on && host.requestFullscreen) host.requestFullscreen().then(() => turn(true), () => turn(true)); else if (!on && doc.fullscreenElement) doc.exitFullscreen(); else turn(on); });
     doc.addEventListener("fullscreenchange", () => { if (doc.fullscreenElement === host) turn(true); else if (host.classList.contains("full")) turn(false); }); host.addEventListener("keydown", (e) => { if (e.key === "Escape" && host.classList.contains("full") && !doc.fullscreenElement) { turn(false); full.focus(); } }); doc.addEventListener("gf-language", say); say();
+    if (root.GF.tapNote) root.GF.tapNote(q(".at-stage"), "Koppints a részletekért", "Tap for details");
     return { host, full, bar: q(".at-bar"), map: q(".at-map"), key: q(".at-key"), side: q(".at-side"), when: q(".at-time output"), play: q(".at-play .run"), speed: q(".at-play .spd"), line: q(".at-line"), timebox: q(".at-time") };
   }
   /** Gombsor: egy kérdés, több válasz. list: [[id, hu, en, tiltott?]] */
   function seg(host, name, list, now, en) { return '<div class="at-seg" role="group" aria-label="' + root.GF.esc(name) + '" data-k="' + host + '">' + list.map((q) => '<button type="button" data-v="' + q[0] + '" aria-pressed="' + (q[0] === now) + '"' + (q[3] ? " disabled" : "") + ">" + root.GF.esc(q[en ? 2 : 1]) + "</button>").join("") + "</div>"; }
+  /** Az eszköztár gombsorai: telefonon, ahol nem férnek ki, oldalra húzhatók (GF.edges); az egyválasztós sorban a kijelölt gomb látszik. */
+  function rows(bar) { if (!root.GF || !root.GF.edges) return; [].forEach.call(bar.querySelectorAll(".at-seg"), (r) => { const on = r.querySelectorAll('[aria-pressed="true"]'); if (on.length === 1 && r.scrollWidth > r.clientWidth) { const a = on[0].getBoundingClientRect(), b = r.getBoundingClientRect(); r.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } root.GF.edges(r); }); }
   /** Országválasztó: legördülő lista, csoportokkal. groups: [[cím|null, [[id, név], …]], …] */
   function areas(label, groups, now) { const e = root.GF.esc, op = (q) => '<option value="' + q[0] + '"' + (q[0] === now ? " selected" : "") + ">" + e(q[1]) + "</option>"; return '<label class="at-area"><span>' + e(label) + "</span><select>" + groups.map((g) => (g[0] ? '<optgroup label="' + e(g[0]) + '">' + g[1].map(op).join("") + "</optgroup>" : g[1].map(op).join(""))).join("") + "</select></label>"; }
   /** A lejátszás órája: start, stop, sebesség. o: { from(), to(), rate() (lépés másodpercenként 1×-en), at(), go(p), ctl() } */
@@ -191,5 +194,5 @@
     const tick = (ts) => { if (!s.run) return; id = root.requestAnimationFrame(tick); const dt = Math.min(0.1, (ts - (last || ts)) / 1000); last = ts; const p = Math.min(o.to(), o.at() + dt * o.rate() * s.speed); o.go(p); if (p >= o.to()) s.stop(); };
     s.stop = () => { if (!s.run) return; s.run = false; root.cancelAnimationFrame(id); o.go(Math.round(o.at())); o.ctl(); }; s.start = () => { if (o.at() >= o.to() - 0.01) o.go(o.from()); s.run = true; last = 0; o.ctl(); id = root.requestAnimationFrame(tick); }; s.toggle = () => (s.run ? s.stop() : s.start()); s.next = () => { s.speed = SP[(SP.indexOf(s.speed) + 1) % SP.length]; o.ctl(); }; return s;
   }
-  return { ramp, scale, nice, place, between, map, legend, mark, time, shell, seg, areas, player, num, clamp, keys };
+  return { ramp, scale, nice, place, between, map, legend, mark, time, shell, seg, rows, areas, player, num, clamp, keys };
 });

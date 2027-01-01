@@ -13,6 +13,9 @@
     var real = new URL(location.href); real.searchParams.delete("demo"); location.replace(real.href);
   }
 
+  // Az előnézet (/uj/) jelzése keskeny sáv a fejléc fölött, nem lebeg a gombokon: a helyét az osztály már az első kirajzolás előtt lefoglalja (gfpages.css).
+  if (/\/uj(\/|$)/.test(location.pathname)) root.classList.add("gf-elonezet");
+
   // ---------------------------------------------------------------- téma
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function keep(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) { /* privát mód */ } }
@@ -194,12 +197,51 @@
       var v = n.getAttribute(lang === "en" ? "data-en" : "data-hu"); if (n.textContent !== v) n.textContent = v;
     });
   };
+  // Érintőképernyőn (nincs egérmutató) az útmutatók koppintásról szólnak, és kimarad belőlük, ami ott nem megy (húzás egérrel, dupla kattintás, Ctrl + görgő).
+  // Egy helyen történik, a kész szövegcsomópontokon: a modulok és a szótár az egeres szöveget írják. GF.untap: a csomópont egeres szövege (gfi18n.js).
+  GF.touch = function () { return !!(window.matchMedia && window.matchMedia("(hover:none) and (pointer:coarse)").matches); };
+  var MOUSE = /attint|gérrel húz|az egeret|húzással nagy|\bclick|the mouse|hover|Ctrl|^\W*drag /i, TAP = [
+    [/ ?(?:· )?(?:Az óránkénti grafikonokon e|E)gérrel húzd végig [^.;]*vissza\./g, ""], [/ ?(?:· )?(?:On the hourly charts,? d|D)rag (?:over|across) [^.]*?(?:return|reset|zoom out)\./g, ""],
+    [/A napi grafikonon húzással nagyíthatsz, dupla kattintással visszaállíthatod\./g, ""], [/Drag on a daily chart to zoom\. Double-click to reset\./g, ""],
+    [/,? ?(?:vagy |or )?(?:Ctrl \+ (?:görgő|scroll wheel|scroll|mouse wheel|wheel)|dupla kattintás(?!sal)|double[- ]click)(?=[,.;)]| vagy | or |$)/g, ""], [/, (két ujjas csípés|pinch)(?=\.)/g, function (a, w) { return (w === "pinch" ? " or " : " vagy ") + w; }], [/ \((?:vagy|or) Tab \+ Enter\)/g, ""],
+    [/Vidd az egeret/g, "Koppints"], [/([Kk])attin(ts|tv|tás|that)/g, "$1oppin$2"], [/(?:Move the (?:mouse|pointer)|Hover) over/g, "Tap"], [/\bClick/g, "Tap"], [/\bclick/g, "tap"]], tapped = new WeakMap();
+  GF.tap = function (s) { return s && MOUSE.test(s) ? TAP.reduce(function (a, r) { return a.replace(r[0], r[1]); }, s) : s; };
+  GF.untap = function (n) { var w = tapped.get(n); return w && w[1] === n.nodeValue ? w[0] : n.nodeValue; };
+  function tapText(n) {
+    var s = n.nodeValue, v = GF.tap(s), p = n.parentElement;
+    if (v !== s && p && !p.closest("script,style,textarea,code,pre,svg")) { tapped.set(n, [s, v]); n.nodeValue = v; }
+  }
+  function tapAll() {
+    if (!GF.touch() || !window.MutationObserver) return;
+    function walk(n) { if (n.nodeType === 3) tapText(n); else if (n.nodeType === 1 && !n.ownerSVGElement) for (var w = document.createTreeWalker(n, 4), x; (x = w.nextNode());) tapText(x); }
+    new MutationObserver(function (list) { list.forEach(function (r) { if (r.type === "characterData") tapText(r.target); else Array.prototype.forEach.call(r.addedNodes, walk); }); }).observe(document.body, { childList: true, characterData: true, subtree: true });
+    walk(document.body);
+  }
+  // Rövid útmutató a térkép sarkában, csak érintőképernyőn; az első érintés után eltűnik, és a látogatás végéig nem jön vissza.
+  GF.tapNote = function (box, hu, en) {
+    var p, key = "gf-tapped", seen = function () { try { return sessionStorage.getItem(key); } catch (e) { return null; } };
+    if (!box || !GF.touch() || seen() || box.querySelector(".gf-tapnote")) return;
+    p = document.createElement("p"); p.className = "gf-tapnote"; p.setAttribute("data-gf-nocap", ""); p.setAttribute("data-i18n-ignore", ""); box.appendChild(p);
+    function say() { p.textContent = GF.lang() === "en" ? en : hu; }
+    say(); document.addEventListener("gf-language", say);
+    document.addEventListener("gf-tapped", function () { p.remove(); });
+    box.addEventListener("click", function () { try { sessionStorage.setItem(key, "1"); } catch (e) { /* tárolás nélkül csak most tűnik el */ } document.dispatchEvent(new CustomEvent("gf-tapped")); });
+  };
+  // Oldalra húzható sor: a szélén elhalványul és nyilat kap, amerre még van tovább (.gf-row, data-more: l, r).
+  GF.edges = function (row) {
+    if (!row || row.classList.contains("gf-row")) return;
+    function set() { var max = row.scrollWidth - row.clientWidth, x = row.scrollLeft, s = max < 6 ? "" : (x > 5 ? "l" : "") + (max - x > 5 ? "r" : ""); if (row.getAttribute("data-more") !== s) row.setAttribute("data-more", s); }
+    row.classList.add("gf-row"); row.addEventListener("scroll", set, { passive: true });
+    if (window.ResizeObserver) { var ro = new ResizeObserver(set), kids = function () { Array.prototype.forEach.call(row.children, function (x) { ro.observe(x); }); }; ro.observe(row); kids(); new MutationObserver(kids).observe(row, { childList: true }); }      // a gombok szélessége a nyelvvel változik, a számuk a betöltéssel
+    set();
+  };
   GF.early = function () {
-    var en = GF.lang() === "en";
+    var en = GF.lang() === "en"; tapAll();
     if (window.GFQ && window.GFQ.tagSections) window.GFQ.tagSections(document);
     if (en || inEnglish()) GF.texts(document, en ? "en" : "hu");
     if (window.GFNavFit) window.GFNavFit();
     var row = document.getElementById("tpNav"); if (row) GF.rowSeen(row);
+    Array.prototype.forEach.call(document.querySelectorAll(".tp,.pg-nav,.tc-nav"), GF.edges);
   };
 
   // A főmenü és a második sor HTML-je a kijelöléssel; a kész oldalakba ugyanezt írja a scripts/fomenu.py (menu_html, strip).

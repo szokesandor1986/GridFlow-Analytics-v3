@@ -158,6 +158,7 @@ browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrz�
 browser   tests/test_piac_browser.py           # Piac és Stabilitás oldal: ellenőrző lista (docs/39), árnaptár, régi hivatkozások, elrendezés (E12)
 browser   tests/test_eugaz_browser.py   # európai földgázoldal: megállapítások, telek, LNG havonta, táblázatok, hiányzó adat, nyelv, telefon (E45, E73)
 browser   tests/test_szelnap_browser.py   # a kezdőlap szél- és napenergia-térképe: rétegek, idővonal, időjárási modell, nagyítás, teljes képernyő, hiányzó adat, telefon (E72)
+browser   tests/test_mobil_browser.py   # telefon: nincs ismétlődő menüpont, húzható sorok jelzése, térképfeliratok ütközés nélkül, nagyítás ujjal, koppintós útmutatók, az előnézet jelzése (E76)
 browser   tests/test_gazhalo_browser.py   # európai gázhálózat: nyilvános nézet kapacitásadat nélkül, magyar pontok, szűrők, táblázat, mélyhivatkozás, telefon; helyi kapacitásréteg mintával (E74)
 browser   tests/test_gaztarolo_browser.py   # gáztárolói térkép a kezdőlapon és a Földgáz oldalon: hat réteg, egy évvel korábbi érték, előjel, idővonal, nagyítás, hiányzó adat, telefon (E73)
 browser   tests/test_arak_browser.py   # Elemzések: az árak filmje 2019 óta és az akkumulátor számított bevétele; idővonal, sorrend, hónap–zóna kép, menetrend újraszámolva, hiányzó adat, telefon (E48)

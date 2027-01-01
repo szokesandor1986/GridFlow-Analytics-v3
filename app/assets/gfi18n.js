@@ -3302,6 +3302,8 @@
   const known = (k) => lookup(k) !== null;
   const t = (key) => (lang !== "en" ? key : (lookup(key) ?? key));
   const locale = () => (lang === "en" ? "en-GB" : "hu-HU");
+  // Érintőképernyőn a gf.js a kész szövegben írja át az egeres útmutatót: a fordító az eredetijével számol.
+  const plain = (n) => window.GF?.untap?.(n) ?? n.nodeValue;
   function translate(root) {
     if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -3309,7 +3311,7 @@
     while ((n = walker.nextNode())) {
       if (!n.parentElement || n.parentElement.closest("script,style,textarea,code,pre,[data-i18n-ignore],[data-en]"))
         continue;
-      const current = n.nodeValue;
+      const current = plain(n);
       let o = originals.get(n);
       if (!o || current !== o.last) o = { raw: current, last: current };
       const k = o.raw.trim();
@@ -3351,9 +3353,9 @@
           if (el.getAttribute(at) === enText) a[at] = { raw: huText, last: enText };
           continue;
         }
-        const node = [...el.childNodes].find((n) => n.nodeType === 3 && !originals.has(n) && n.nodeValue.trim() === enText);
+        const node = [...el.childNodes].find((n) => n.nodeType === 3 && !originals.has(n) && plain(n).trim() === enText);
         if (!node) continue;
-        originals.set(node, { raw: node.nodeValue.replace(enText, () => huText), last: node.nodeValue });
+        originals.set(node, { raw: plain(node).replace(enText, () => huText), last: plain(node) });
         if (el.closest("[data-i18n-ignore]")) waiting.push([node, enText, huText]);
       }
       attrs.set(el, a);
@@ -3390,7 +3392,7 @@
     translate(document.body);
     for (const [node, enText, huText] of waiting) {
       const [from, to] = lang === "en" ? [huText, enText] : [enText, huText];
-      if (node.nodeValue.trim() === from) node.nodeValue = node.nodeValue.replace(from, () => to);
+      if (plain(node).trim() === from) node.nodeValue = plain(node).replace(from, () => to);
     }
     label();
   }

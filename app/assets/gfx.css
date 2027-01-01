@@ -28,6 +28,7 @@
 .wx-chk input{accent-color:var(--link)}
 .wx-mapbox{position:relative}
 .wx-legend{position:absolute;left:10px;bottom:10px;z-index:4;background:color-mix(in srgb,var(--surface) 90%,transparent);border:1px solid var(--panel-line);border-radius:8px;padding:7px 10px 6px;font:400 12px/1.2 var(--sans);color:var(--ink2);min-width:150px;pointer-events:none}
+@media (max-width:640px){.mk .wx-legend{position:static;margin-top:8px;background:none;border:0;padding:0}}
 .wx-legend b{display:block;font-weight:600;color:var(--ink);margin-bottom:5px;font-size:12px}
 .wx-legend .bar{display:block;height:8px;border-radius:4px;background-color:#11161c}
 .wx-legend .ticks{display:flex;justify-content:space-between;margin-top:3px}

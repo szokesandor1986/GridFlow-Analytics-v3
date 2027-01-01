@@ -58,9 +58,9 @@ main.spa .atlas{padding-top:26px;border-top:0}body[data-page="index.html"] main.
   .at.full{display:block;overflow:auto}
 }
 @media (max-width:640px){
-  body[data-page="index.html"] main.spa>.atlas{width:auto}main.spa .atlas{overflow-x:visible}.atlas .sec-head :is(h1,h2){padding-right:54px}.at{margin:0 -14px;border-left:0;border-right:0;border-radius:0}.at-bar{padding:8px 14px;gap:8px}.at-seg{width:100%;box-sizing:border-box}.at-seg button{flex:1 1 auto;min-height:42px;padding:0 6px;font-size:14px}.at-gap{display:none}
+  body[data-page="index.html"] main.spa>.atlas{width:auto}main.spa .atlas{overflow-x:visible}.atlas .sec-head :is(h1,h2){padding-right:54px}.at{margin:0 -14px;border-left:0;border-right:0;border-radius:0}.at-bar{padding:8px 14px;gap:8px}.at-seg{width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}.at-seg::-webkit-scrollbar{display:none}.at-seg button{flex:1 0 auto;min-height:42px;padding:0 6px;font-size:14px}.at-gap{display:none}
   /* sok réteg: vízszintesen görgethető sor; a szélén átlátszóvá váló gomb jelzi, hogy van tovább */
-  .at-seg.more{overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}.at-seg.more.end{-webkit-mask:none;mask:none}.at-seg.more button{flex:none;padding:0 12px}.at-seg.more::-webkit-scrollbar{display:none}
+  .at-seg.more button{flex:none;padding:0 12px}
   .at-seg[data-k="win"]{width:auto;flex:1}.at-full{width:44px;height:44px}.at-map{aspect-ratio:1/.94}.at-key{padding:8px 14px}.at-time{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"play when" "line line";padding:8px 14px 4px;gap:6px 12px}.at-time output{align-self:center;margin:0}.at-play .run{width:44px;height:44px}.at-play .spd{height:40px}.at-line{height:96px}
   .at-side{display:block;padding:12px 14px}.at-area select{min-height:44px;font-size:16px}.at-rank{border-top:1px solid var(--grid)}.at-rank button{min-height:40px;font-size:15px;grid-template-columns:minmax(0,1fr) 110px 60px}.at-tab{font-size:14.5px}.at:empty{min-height:1000px}
   /* telefonon a fő értékek látszanak; a többi gombra vagy egy ország érintésére nyílik ki */

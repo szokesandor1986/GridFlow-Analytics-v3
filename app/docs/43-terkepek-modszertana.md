@@ -108,3 +108,13 @@ Termelés osztva a beépített teljesítménnyel (ENTSO-E 14.1.A, a legutóbbi k
 ## Naphullám: súlypont
 
 A „súlypont” az óra közepének termeléssel súlyozott átlaga: Σ(óra közepe × termelés) / Σ termelés. Nem medián. A mérési időszakba csak olyan óra számít, amelyre volt közölt nappali termelés, ezért a felirat nem mutathat jövőbeli napot.
+
+## Telefon és érintőképernyő
+
+- **Nagyítás:** gomb, két ujj, nagyítva egyujjas húzás. Nagyítás nélkül az egy ujj az oldalt görgeti, a térkép nem állítja meg.
+- **Feliratok:** ugyanaz az ütközésvizsgálat dolgozik, mint asztalin, de telefonon nagyobb hézaggal; ami nem fér el, az nagyításkor jelenik meg. A szám a koppintásra nyíló kártyán mindig ott van.
+- **Jelmagyarázat:** 640 képpont alatt a térkép alatt áll, nem rajta. Az árkép kivágása telefonon közel négyzetes.
+- **Húzható sor** (`GF.edges`): amerre még van tovább, ott a sor elhalványul és nyilat kap. Új, oldalra görgethető sornál is ezt kell használni.
+- **Ismétlődés:** ha az ugrósor egy pontja a fölötte lévő második sorban is szerepel, telefonon csak az egyik látszik (`scripts/build_pages.py`, `dup` osztály).
+- **Útmutató szövegek:** a kódba az egeres változat kerül („Kattints…”). Érintőképernyőn a `gf.js` (`GF.tap`) írja át koppintásra, és kihagyja, ami ott nem működik (húzás egérrel, dupla kattintás, Ctrl + görgő). Külön telefonos szöveget nem kell írni.
+- **Előnézeti jelzés:** a fejléc fölötti sáv, a lappal elgördül (`gf-elonezet` osztály).

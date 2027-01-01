@@ -180,7 +180,7 @@
       '<aside class="wx-side"><section class="panel mk-sel" id="pmSel" aria-live="polite"></section><section class="panel mk-rank" id="pmRank"></section></aside></div>' +
       '<p class="wx-src" id="pmSrc"></p>';
     var $ = function (s) { return host.querySelector(s); };
-    var map = M.create($("#pmMap"), { cities: false, counties: false, rivers: false, world: true, label: "Európa day-ahead villamosenergia-árai és határkeresztező áramlásai" });
+    var map = M.create($("#pmMap"), { cities: false, counties: false, rivers: false, world: true, tall: eu, label: "Európa day-ahead villamosenergia-árai és határkeresztező áramlásai" });
     map.setGrid(false);
     if (eu) { $("#pmOnlyW").remove(); var huBtn = host.querySelector('#pmMap [data-z="reset"]'); if (huBtn) huBtn.remove(); }
     var euReady = map.setEurope(), anchor = {}, flowG = null, labG = null;

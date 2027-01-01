@@ -154,7 +154,7 @@
   };
   // Az Európa-nézet: középpont 14° K / 50° É, a magasság kb. 3100 km. Kimenet: {k, x, y} (a nagyítócsoport transzformációja).
   M.euView = function (D) {
-    var c = M.project(50, 14, D), k = D.h / (3100 * D.s);
+    var at = D.mid || [50, 14], c = M.project(at[0], at[1], D), k = D.h / ((D.span || 3100) * D.s);
     return { k: k, x: D.w / 2 - c[0] * k, y: D.h / 2 - c[1] * k };
   };
   // A nézet korlátozása: a látható téglalap nem hagyhatja el a határt (b); ha nagyobb nála, középre kerül. Z: {k, x, y}; kimenet új objektum.
@@ -223,6 +223,13 @@
     // ---- nagyítás és húzás (viewBox helyett a csoport transzformációja; a jelek mérete állandó marad)
     // opts.world: Európa-nézet is elérhető (kicsinyítés a magyar keret alá, pásztázás az egész kontinensen).
     var world = !!opts.world, WB = world ? M.worldBounds(D) : { x0: 0, y0: 0, x1: D.w, y1: D.h }, EU = M.euView(D);
+    // opts.tall: telefonon közel négyzetes kivágás, így Európa a teljes szélességet kitölti, és Portugáliától Ukrajnáig minden látszik
+    var FULL = D, isTall = false;
+    function reframe() {
+      var tall = !!opts.tall && host.clientWidth > 0 && host.clientWidth < 560; if (tall === isTall) return false;
+      isTall = tall; D = FULL; if (tall) { D = Object.create(FULL); D.h = FULL.w; D.span = 4150; D.mid = [51, 13]; }
+      svg.setAttribute("viewBox", "0 0 " + D.w + " " + D.h); EU = M.euView(D); KMIN = world ? EU.k * 0.8 : 1; return true;
+    }
     var KMIN = world ? EU.k * 0.8 : 1, KMAX = world ? 24 : 14;
     var Z = { k: 1, x: 0, y: 0 }, listeners = [], anim = null;
     var reduce = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -290,6 +297,7 @@
     function endDrag(e) { if (e && e.pointerId != null) delete ptrs[e.pointerId]; if (Object.keys(ptrs).length < 2) pinch = null; if (!Object.keys(ptrs).length) drag = null; }
     svg.addEventListener("pointerup", endDrag); svg.addEventListener("pointercancel", endDrag); svg.addEventListener("lostpointercapture", endDrag);
     svg.addEventListener("dblclick", function (e) { var q = vbOf(e.clientX, e.clientY); zoomAt(Z.k * 1.8, q[0], q[1]); });
+    if (root.GF && root.GF.tapNote) root.GF.tapNote(host, "Koppints a részletekért", "Tap for details");
     var hintT = null, hint = document.createElement("div"); hint.className = "gm-hint"; hint.hidden = true; host.appendChild(hint);   // a szövege a megjelenéskor kerül bele, az épp választott nyelven
     svg.addEventListener("wheel", function (e) {
       if (!(e.ctrlKey || e.metaKey)) {            // sima görgetés az oldalt görgeti; Ctrl+görgő nagyít
@@ -378,7 +386,8 @@
       var cs = pxScale() / Z.k; L.labels.style.setProperty("--gm-fs", (11 * cs).toFixed(2) + "px");
     }
     listeners.push(rescale);
-    const resize = root.ResizeObserver ? new ResizeObserver(rescale) : null;
+    reframe();
+    const resize = root.ResizeObserver ? new ResizeObserver(function () { if (reframe()) goTo(EU.k, (D.w / 2 - EU.x) / EU.k, (D.h / 2 - EU.y) / EU.k, true); rescale(); }) : null;
     if (resize) resize.observe(host); else root.addEventListener("resize", rescale);
     api.destroy = function () {
       resize?.disconnect();

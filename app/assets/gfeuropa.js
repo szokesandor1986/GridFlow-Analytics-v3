@@ -434,6 +434,7 @@
       '<g mask="url(#euMask)"><g transform="scale(.1)">' + Object.keys(M.ctx).map((z) => p10(M.ctx[z], "")).join("") + '</g></g><g transform="scale(.1)" id="euZ">' + Object.keys(M.shapes).map((z) => p10(M.shapes[z], "", z)).join("") + '</g><g class="eu-inc" id="euInc" transform="scale(.1)"></g><g mask="url(#euMask)"><g class="eu-net" id="euG" transform="scale(.1)"></g></g><g id="euP"></g></svg>' +
       '<svg class="eu-over" aria-hidden="true"><g class="eu-hi" id="euHi" transform="scale(.1)"></g><g id="euFl"></g><g id="euLb"></g></svg><div class="eu-tip" role="status"></div>';
     box.append($("euZoom"));
+    if (root.GF.tapNote) root.GF.tapNote(box, "Koppints egy országra vagy erőműre", "Tap a country or a plant");
     const base = box.querySelector(".eu-base"), over = box.querySelector(".eu-over"), tip = box.querySelector(".eu-tip"), paths = {};
     [].forEach.call(box.querySelectorAll("[data-z]"), (p) => { paths[p.getAttribute("data-z")] = p; });
     let vb = NARROW, whole = NARROW;                                             // a látható rész és az egész Európa kivágása
@@ -443,7 +444,7 @@
       const nums = $("euNums"), side = root.matchMedia("(min-width:1001px)").matches ? box.getBoundingClientRect().right - nums.getBoundingClientRect().left : 0;
       whole = narrow() || !box.clientHeight ? NARROW : view(box.clientWidth, box.clientHeight, side);
       const g = box.querySelector("#euFade"), end = narrow() ? 764 : Math.max(790, whole[0] + (box.clientWidth - side + 60) * whole[2] / (box.clientWidth || 1)); g.setAttribute("x1", end - (narrow() ? 64 : 120)); g.setAttribute("x2", end);
-      if (narrow()) st.zoom = 1; zoomTo(st.zoom, st.at);
+      zoomTo(st.zoom, st.at);
     }
     /** Nagyítás z-szeresre az at pont köré (térképegység); a kivágás Európa keretén belül marad. */
     function zoomTo(z, at) {
@@ -468,13 +469,13 @@
     }
     // feliratok: nagyság szerint, csak ahol elfér és nem takar másikat
     function labels() {
-      const g = box.querySelector("#euLb"), L = LAYERS[st.layer], k = unit(), fs = (narrow() ? 11.5 : 12.5) * k, taken = []; let out = "";
+      const g = box.querySelector("#euLb"), L = LAYERS[st.layer], k = unit(), fs = (narrow() ? 11.5 : 12.5) * k, taken = [], gap = narrow() ? 7 : 2; let out = "";                       // telefonon nagyobb hely marad a feliratok között
       const free = (x, y, w, h) => { const b = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]; if (taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return false; taken.push(b); return true; };
       if (L.get && st.m) {
         const seen = {};
         Object.keys(paths).map((z) => ({ z, v: value(z), l: M.labels[z] })).filter((x) => x.v != null).sort((a, b) => (b.z === "HU") - (a.z === "HU") || b.l[2] - a.l[2]).forEach((x) => {
           const whole = PARENT[x.z] && L.get(st.m, x.z, st.i) == null; if (whole) { if (seen[PARENT[x.z]]) return; seen[PARENT[x.z]] = 1; }      // országérték: egyszer elég
-          const s = N(x.v), w = s.length * 0.57 * fs; if (x.l[2] < 0.3 * w || !free(x.l[0], x.l[1], w + 2 * k, fs)) return;
+          const s = N(x.v), w = s.length * 0.57 * fs; if (x.l[2] < 0.3 * w || !free(x.l[0], x.l[1], w + gap * k, fs + (gap - 2) * k)) return;
           const sc = L.kind === "price" ? st.scale : null, f = color(L.kind, x.v, dark(), sc);
           out += '<text class="eu-lab" data-c="' + x.z + '" x="' + x.l[0] + '" y="' + (x.l[1] + 0.36 * fs).toFixed(1) + '" style="font-size:' + fs.toFixed(2) + "px;fill:" + ink(L.kind, x.v, dark(), sc) + ";stroke:" + f + ";stroke-width:" + (2.5 * k).toFixed(2) + '">' + s + "</text>";
         });
@@ -482,7 +483,7 @@
         // országkódok a középpontokban, utána a vonalakon a MW-értékek: elöl a kijelölt országéi, aztán a nagyobbak; ahol nem fér el, másik helyet keres
         const codes = [], hit = (L2, x, y, w, h) => L2.some((o) => x - w / 2 < o[2] && x + w / 2 > o[0] && y - h / 2 < o[3] && y + h / 2 > o[1]), put = (L2, x, y, w, h) => L2.push([x - w / 2, y - h / 2, x + w / 2, y + h / 2]), foc = focus(), seen = {};
         Object.keys(M.labels).sort((a, b) => M.labels[b][2] - M.labels[a][2]).forEach((z) => {
-          const c = PARENT[z] || z, code = CODE[c] || c, p = hub(node(c)) || M.labels[z], w = code.length * 0.72 * fs; if (seen[c] || M.labels[z][2] < 0.3 * w || hit(codes, p[0], p[1], w, fs)) return; seen[c] = 1; put(codes, p[0], p[1], w, fs);
+          const c = PARENT[z] || z, code = CODE[c] || c, p = hub(node(c)) || M.labels[z], w = code.length * 0.72 * fs; if (seen[c] || M.labels[z][2] < 0.3 * w || hit(codes, p[0], p[1], w + (gap - 2) * k, fs + (gap - 2) * k)) return; seen[c] = 1; put(codes, p[0], p[1], w, fs);
           const f = balColor(L.fill(st.m, node(c), st.i), dark());
           out += '<text class="eu-lab c" x="' + p[0] + '" y="' + (p[1] + 0.36 * fs).toFixed(1) + '" style="font-size:' + fs.toFixed(2) + "px;stroke-width:" + (3 * k).toFixed(2) + (f ? ";stroke:" + f : "") + '">' + code + "</text>";
         });
@@ -498,7 +499,7 @@
     /** Egy áramlás vonala: x1, y1 a kiinduló ország közepe, hx, hy a fogadóé; a nyíl hegye (x2, y2) kicsivel előtte áll meg. */
     function line(f) {
       const a = hub(f.from), b = hub(f.to); if (!a || !b) return null;
-      const k = unit(), len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, end = len - Math.max(Math.min(9 * k, 0.25 * len), Math.min(0.16 * len, 22 * k));
+      const k = unit(), len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, end = len - (narrow() ? Math.min(13 * k, 0.34 * len) : Math.max(Math.min(9 * k, 0.25 * len), Math.min(0.16 * len, 22 * k)));
       return { x1: a[0], y1: a[1], x2: a[0] + ux * end, y2: a[1] + uy * end, hx: b[0], hy: b[1], len: end, ux, uy };
     }
     let kept = {}; const floor = () => (narrow() ? 200 : MIN_MW);                 // telefonon a kisebb áramlások vonalai összeérnének
@@ -667,9 +668,18 @@
     base.addEventListener("dblclick", (e) => { if (!narrow()) { e.preventDefault(); zoomBy(1.8, place(e)); } });
     base.addEventListener("wheel", (e) => { if (!e.ctrlKey || narrow()) return; e.preventDefault(); zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 200), place(e)); }, { passive: false });
     let drag = null, dragged = false;
-    base.addEventListener("pointerdown", (e) => { dragged = false; if (st.zoom > 1 && e.button === 0 && e.pointerType === "mouse") drag = { x: e.clientX, y: e.clientY, at: st.at.slice(), on: false }; });
-    root.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) < 5) return; if (!drag.on) { drag.on = true; unpin(); box.classList.add("drag"); } zoomTo(st.zoom, [drag.at[0] - dx * unit(), drag.at[1] - dy * unit()]); });
-    root.addEventListener("pointerup", () => { if (drag && drag.on) { dragged = true; box.classList.remove("drag"); redraw(); } drag = null; });
+    const fingers = new Map(), two2 = () => { const q = [...fingers.values()], r = box.getBoundingClientRect(); return { d: Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]) || 1, m: [(q[0][0] + q[1][0]) / 2 - r.left, (q[0][1] + q[1][1]) / 2 - r.top] }; };
+    base.addEventListener("pointerdown", (e) => {
+      dragged = false; if (e.pointerType !== "mouse") fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (fingers.size === 2) { const q = two2(), k = unit(); drag = { d: q.d, z: st.zoom, w: [vb[0] + q.m[0] * k, vb[1] + q.m[1] * k], on: false }; }      // két ujj: nagyítás
+      else if (st.zoom > 1 && e.button === 0 && fingers.size < 2) drag = { x: e.clientX, y: e.clientY, at: st.at.slice(), on: false };
+    });
+    root.addEventListener("pointermove", (e) => {
+      if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (drag && drag.d) { if (fingers.size < 2) return; if (!drag.on) { drag.on = true; unpin(); } const q = two2(), z = Math.max(1, Math.min(6, drag.z * q.d / drag.d)), k = whole[2] / z / box.clientWidth; zoomTo(z, [drag.w[0] - q.m[0] * k + whole[2] / z / 2, drag.w[1] - q.m[1] * k + whole[3] / z / 2]); return; }
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on && Math.hypot(dx, dy) < 5) return; if (!drag.on) { drag.on = true; unpin(); box.classList.add("drag"); } zoomTo(st.zoom, [drag.at[0] - dx * unit(), drag.at[1] - dy * unit()]); });
+    const lift = (e) => { fingers.delete(e.pointerId); if (fingers.size) return; if (drag && drag.on) { dragged = true; box.classList.remove("drag"); redraw(); } drag = null; };
+    root.addEventListener("pointerup", lift); root.addEventListener("pointercancel", lift);
 
     // ---- keresés: a kiválasztott országot a térkép kijelöli
     function options() { $("euList").innerHTML = COUNTRIES.map(nm).sort((a, b) => a.localeCompare(b, en() ? "en" : "hu")).map((n) => '<option value="' + esc(n) + '">').join(""); const q = $("euQ"); q.placeholder = t("Ország keresése", "Find a country"); q.setAttribute("aria-label", q.placeholder); }
@@ -744,7 +754,7 @@
         h.innerHTML = n ? L.map((r) => "<i>" + esc(nm(r.z)) + '</i><svg viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true">' + r.avg.map((v, x) => (num(v) ? '<rect x="' + (x + 0.04) + '" width=".92" height="10" opacity="' + (0.08 + 0.92 * Math.min(1, Math.max(0, v) / r.top)).toFixed(2) + '"/>' : "")).join("") + "</svg>").join("") + "<i></i><small><span>0</span><span>6</span><span>12</span><span>18</span><span>24 " + t("óra", "h") + "</span></small>" : '<span class="nodata">' + t("nincs adat", "no data") + "</span>";
         $("euWaveNote").textContent = a ? a.a + t(" Mért termelés, ", " Measured generation, ") + a.meta[0][1].replace(/\.$/, "") + "." : t("Az európai naptermelés keletről nyugatra, óránként.", "Solar generation across Europe from east to west, hour by hour."); h.setAttribute("data-ready", n ? "1" : "0");
       };
-      wave = wave || (root.GFEuAn ? Promise.resolve() : script("gfeuan.js")); wave.then(() => draw(root.GFEuAn), () => draw(null));
+      wave = wave || (root.GFEuAn ? Promise.resolve() : script("gftarozo.js").then(() => script("gfeuan.js"))); wave.then(() => draw(root.GFEuAn), () => draw(null));
     }
     // Európa egy nap mozgásban (gfeuday.js): a jelenet és a tárolók adata csak akkor töltődik, ha a sáv közel van a képernyőhöz
     let sceneNear = false, scene = null;
