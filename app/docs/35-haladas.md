@@ -102,6 +102,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E72 Szél- és napenergia-térkép újratervezve: nagyítható elemzőtérkép hat réteggel, idővonallal, valódi időjárási modellel | kész, a gyűjtőágban | [175](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/175) |
 | E73 Gáztárolói térkép újratervezve: hat réteg, egy évvel korábbi érték, valódi helyű tárolók és LNG-terminálok | kész, a gyűjtőágban | [176](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/176) |
 | E74 Európai gázhálózat: vezetékek, határpontok, magyar kapcsolatok, mért áramlás, rendezhető táblázat (a kapacitásréteg csak helyben) | kész, a gyűjtőágban | [177](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/177) |
+| E75 Adatminőség az audit szerint: kihasználtság, EU-27 / Európa területválasztó, naphullám képlete, egységes adatfrissesség | kész, a gyűjtőágban | [178](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/178) |
 
 ## Visszaállás
 
@@ -1390,3 +1391,15 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 - **Méret:** a hálózati adat 352 KB (tömörítve 120 KB), csak ezen az oldalon töltődik.
 
 **Teszt:** új `test_gfgazhalo.js`, `test_gas_match.py`, `test_gazhalo_browser.py` (8 rész; a kapacitásréteg mesterséges mintával). Módszertan: [43](43-terkepek-modszertana.md).
+
+### E75 – Adatminőség az audit szerint (2027-01-01)
+
+**Kérés (tulajdonos):** a tulajdonosi audit 10.1–10.4 pontja: pontos kihasználtság, az EU-27 és Európa következetes elkülönítése, egységes naptermelési képlet, egységes adatfrissesség.
+
+- **Kihasználtság:** minden oldalon ugyanaz a formázási szabály (`GFCap.pct`); 44 / 9004 MW már nem 0, hanem 0,5 %. 100 % fölött a magyar erőművek első nézete azonnal figyelmeztet, és leírja a lehetséges okot; az érték nincs levágva.
+- **Terület:** közös kapcsoló (EU-27, Európa) a kezdőlap három szakaszában. Hat a csempékre, az összesítőre, az országlistára, a táblázatra, a grafikonokra és a megállapításokra. Alapérték: EU-27, mert ott az óránkénti és a havi adat országköre azonos. A víznél a Norvégiával és a nélküle számolt érték is látszik.
+- **Naphullám:** a felirat és a magyarázat magyarul és angolul is termeléssel súlyozott átlagidőt mond, képlettel; az időszak nem mutat jövőbeli napot. Ahol egy oldal előrejelzett napot kínál, azt kiírja.
+- **Adatfrissesség:** egységes sor (`GFQ.fresh`): jelleg, adat ideje, referenciaidő, a forrás közlése, letöltés, késés, lefedettség. Az óraátállítást és a gáznap végét is helyesen számolja. Amit a forrás nem ad meg, az kimarad.
+- **Nem változott:** adatforrás, gyűjtés, adatág.
+
+**Teszt:** bővült a `test_gfeuenergy.js`, `test_gfquality.js`, `test_gfeuan.js`, `test_gfcap.js`, `test_gfhero.js`, `test_gfday.js` és a kezdőlap böngészős tesztje. Módszertan: [43](43-terkepek-modszertana.md).
