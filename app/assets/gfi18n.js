@@ -1030,6 +1030,8 @@
     "a nagyfeszültségű egyenáramú kábelek végpontjai és névleges teljesítménye": "end points and rated power of the high-voltage direct current cables",
     "CC BY 4.0 (PyPSA-Eur). Tájékoztató adat, 300 MW-tól.": "CC BY 4.0 (PyPSA-Eur). Indicative data, from 300 MW.",
     "a kapcsolt termelés aránya országonként": "share of combined heat and power by country",
+    "havi nettó villamosenergia-termelés forrásonként, EU-27 és országok, 2017-től (kezdőlap)": "monthly net electricity generation by source, EU-27 and countries, from 2017 (home page)",
+    "CC BY 4.0. Rögzített letöltés, a napja a kezdőlapon olvasható; a hiányzó érték nem nulla. Az Egyesült Királyság és Koszovó adata kimarad, mert csak nem kereskedelmi célra használható.": "CC BY 4.0. A fixed download; its date is shown on the home page. A missing value is not zero. Data for the United Kingdom and Kosovo are left out because they may only be used non-commercially.",
     "CC BY 4.0. Éves adat; a hiányzó érték nem nulla.": "CC BY 4.0. Annual data; a missing value is not zero.",
     "HU – Magyarország nézet": "HU – Hungary view",
     "EU – Európa nézet": "EU – Europe view",

@@ -172,6 +172,15 @@ check(G.view(1440, 766, 336)[2] < 1180, "nagyobb, mint a korábbi 1180 egységes
   check(at(row(500, [23]), row(500, [...Array(24).keys()].filter((i) => i % 2 === 0)), row(300, [...Array(24).keys()].filter((i) => i % 2))) === 21, "ha egyik óra sem elég teljes, a legteljesebb közül a legfrissebb");
   check(G.flowHour({ now: 23, from: 0, to: 23, flows: [] }) === 23 && G.flowHour({ now: -1, from: 0, to: 0, flows: [] }) === -1, "határadat vagy óra nélkül nem mozdul");
 }
+// ---- hamis nulla a szélben: erős szél után vagy nagy előrejelzés mellett a pontos 0 MW hiány; a csendes óra nullája marad (E65)
+{
+  const ts = Array.from({ length: 24 }, (_, i) => new Date(Date.UTC(2026, 11, 28, i)).toISOString()), at = (wind, plan) => G.model({ hourly_ts: ts, zones: { DE_LU: { generation: { gas: ts.map(() => 5000), wind }, solar_wind_forecast: plan && { wind: plan }, load: { actual: ts.map(() => 50000) } } } }, null, null, Date.parse(ts[23]));
+  const a = at(ts.map((_, i) => (i < 10 ? 37000 : 0)));
+  check(a.g.DE_LU.wind[9] === 37000 && a.g.DE_LU.wind.slice(10).every((v) => v === null) && G.gen(a, "DE_LU", 20) === null && G.co2(a, "DE_LU", 20) === null, "37 000 MW után a 0 hiány, és az összeg sem ismert");
+  check(/szél/.test(G.doubtNote(a, ["DE_LU"], 0, 23, false)) && /wind output for Germany/.test(G.doubtNote(a, ["DE_LU", "AT"], 0, 23, true, "wind")) && G.doubtNote(a, ["DE_LU", "AT"], 0, 23, true) === "" && G.doubtNote(a, ["DE_LU"], 0, 5, false) === "", "a hiány okát leírja, csak az érintett órákra");
+  check(at(ts.map(() => 0), ts.map(() => 40000)).g.DE_LU.wind === undefined || at(ts.map(() => 0), ts.map(() => 40000)).g.DE_LU.wind.every((v) => v === null), "végig nulla, 40 000 MW-os előrejelzés mellett: hiány");
+  const b = at(ts.map((_, i) => (i < 5 ? 60 - 12 * i : i < 12 ? 0 : 30)), ts.map(() => 90)); check(b.g.DE_LU.wind[7] === 0 && !b.odd.DE_LU, "fokozatosan elcsendesedő szélnél a nulla valódi");
+}
 // ---- a valódi és a demó fájl szerkezete
 for (const pre of ["demo-"]) {
   const rd = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", pre + f), "utf8"));

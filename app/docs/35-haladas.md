@@ -92,6 +92,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E61 Ismétlődések rendezése: egy ábra, egy fő hely | kész, a gyűjtőágban | [163](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/163) |
 | E62 Záró ellenőrzés: az új oldal tételes összevetése az élővel | kész, a gyűjtőágban | [166](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/166) |
 | E64 Európa-térkép: erőművek az alapértelmezett, új Hálózat réteg, új áramlási térkép, kék árskála | kész, a gyűjtőágban | [167](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/167) |
+| E65 Mennyi villamos energiát termel Európa: 24 óra, hét, hónap, év, forrásonként és országonként | kész, a gyűjtőágban | [000](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/000) |
 
 ## Visszaállás
 
@@ -1241,3 +1242,21 @@ Piac és hálózat oldal áramlási térképe; az árak az ottani zónatérkép 
 
 **Teszt:** a főoldal böngészős próbája minden réteget külön néz (nyíl csak az áramláson, a vonalak a mért irányban, vastagság és sebesség, kapcsolók, kijelölés, hálózati szintek, feliratok ütközése); új `test_europe_grid.py` a hálózat forrásával veti össze a
 rajzot; a három ártérkép színeinek azonosságát is próba őrzi. A funkciólista 274 tétel.
+
+### E65 – Mennyi villamos energiát termel Európa (2027-01-01)
+
+**Ok:** a tulajdonos kérése: az európai kezdőlap elég karcsú a magyarhoz képest; érdekes a megtermelt villamos energia MWh-ban, főleg hosszabb időre: mennyit termel a nap, a szél és a többi erőmű.
+
+- **Az elmúlt 24 óra számokban** (`index.html#szamokban`): fogyasztás, megtermelt energia, ebből szél és nap (a csúcs órájával), a határokon áthaladt energia, az árzónák átlagára a két szélsővel, a negatív árú zónák száma, CO₂-intenzitás. Kattintás nélkül látszik.
+- **Mennyi villamos energiát termel Európa?** (`#energia`): 24 óra, 7 nap, hónap, 12 hónap, év. Nagy összeg TWh-ban és MWh-ban, átlagos teljesítmény, változás egy év alatt; nyolc forrás energiával és részaránnyal; a kiválasztott forrás nyolc legnagyobb
+  országa; oszlopos idősor (óránként, 2017 óta havonta vagy évente), ahol egy oszlopra kattintva az az időszak nyílik meg; minden ország és forrás táblázatban.
+- **Mi változott 2017 óta?** (`#valtozas`): hét forrás 12 hónapos gördülő összege, és három, az adatból számolt megállapítás.
+- **Adat:** a 24 óra és a hét az ENTSO-E óránkénti adatából (`countries.json`), a többi az Eurostat havi nettó termeléséből (nrg_cb_pem). Az `eu-energy.json` fájlt a `scripts/build_eu_energy.py` írja az `eurostat_el.py` kimenetéből; rögzített letöltés, a napja az
+  oldalon olvasható. A rendszeres frissítéshez új gyűjtési lépés kellene, ahhoz tulajdonosi jóváhagyás kell. Az Egyesült Királyság és Koszovó kimarad (az adatuk csak nem kereskedelmi célra használható).
+- **Hiányok:** Olaszország 2017–2021 között nem bontotta források szerint a gáz-, szén- és biomassza-termelését. A nyers EU-összeg ezért 2022-ben látszólag nagyot ugrana; az oldal a hiányos szakaszt szaggatottan, megszakítva rajzolja, a változást csak a mindkét
+  időszakra közlő országokra számolja, és megnevezi, ki hiányzik. A nem bontott termelés az „egyéb” részben van.
+
+**Közben javítva:** az ENTSO-E 2026-12-28. óta pontosan 0 MW német széltermelést közöl (az előrejelzés 43 GW). A kezdőlap, az országoldal és az európai elemzések ezt valódinak vették; most hiánynak számít, az ok kiírásával (`calm` a `gfeuropa.js` fájlban).
+
+**Teszt:** új `test_gfeuenergy.js` (időszakok, hiányok, összevetés, óránkénti összegek) és `test_eu_energy.py` (a fájl szerkezete, jogosultság, összefüggések, a készítő); a főoldal böngészős próbája az adatfájlokból számolja újra a kiírt értékeket, és megnézi a hiányzó
+fájlok jelzéseit. A funkciólista 280 tétel. A kezdőlap hosszhatára 4,5-ről 7,5 képernyőre nőtt, mert a tulajdonos több tartalmat kért.

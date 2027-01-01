@@ -124,7 +124,7 @@ def views(c):
             hu = [w for w in re.findall(r"\S*[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]\S*", text + " " + page.get_attribute("#euQ", "placeholder") + " " + page.get_attribute(".eu-base", "aria-label"))]
             c.ok(not hu and page.locator("h1").inner_text() == "Europe now", "%s: az angol nézetben nem marad magyar szöveg %s" % (tag, hu[:6]))
         page.context.close()
-    c.ok(screens[1440, "hu"] <= 4.5 and screens[390, "hu"] <= 2 * screens[1440, "hu"], "a lap hossza %.1f képernyő asztalin (határ: 4,5; a három előnézet a tulajdonos kérése, E55) és %.1f telefonon (határ: az asztali kétszerese)" % (screens[1440, "hu"], screens[390, "hu"]))
+    c.ok(screens[1440, "hu"] <= 7.5 and screens[390, "hu"] <= 2 * screens[1440, "hu"], "a lap hossza %.1f képernyő asztalin (határ: 7,5; a három előnézet, E55, és a megtermelt energia, E65, a tulajdonos kérése) és %.1f telefonon (határ: az asztali kétszerese)" % (screens[1440, "hu"], screens[390, "hu"]))
 
 
 def layers(c):
@@ -329,6 +329,55 @@ def gaps(c):
     page.context.close()
 
 
+ENERGY = """async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.json()),[C,E,X,D]=await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json','eu-energy.json'].map(g)),m=GFEuropa.model(C,E,X),F=GFEuDay.frames(GFEuropa,m),
+  n=(s,q)=>s.reduce((a,b)=>a+(b||0),0),T=D.data.EU27,L=D.periods.length,y=D.periods.indexOf('2021-01'),H=GFEuEnergy.hours(GFEuropa,GFEuDay,m,F.to,24);
+  return {load:Math.round(n(F.load.v)/1000),gen:Math.round(H.total/1000),day:Math.round(H.total),roll:n(T.total.slice(L-12))*1000,wind:n(T.wind.slice(L-12)),y2021:n(T.total.slice(y,y+12))*1000,last:T.total[L-1]*1000,prev:T.total[L-2]*1000,months:L}}"""
+
+
+def energy(c):
+    """Megtermelt energia (E65): a számok a két adatfájlból újraszámolva, az időszakok, a források és a hiányjelzések."""
+    near = lambda page: (page.locator("#szamokban").scroll_into_view_if_needed(), page.wait_for_selector("#szamokban[data-ready]", state="attached", timeout=10000), page.wait_for_timeout(200))
+    mwh = lambda page: number(page.inner_text("#enSum .m"))
+    page = c.page("&lang=hu"); near(page); want = page.evaluate(ENERGY); tile = lambda k: page.inner_text('#enTiles [data-k="%s"] dd:not(.n)' % k)
+    c.ok(page.locator("#enTiles .en-tile").count() == 8 and number(tile("load")) == want["load"] and number(tile("gen")) == want["gen"] and "nincs adat" not in page.inner_text("#enTiles"), "a 24 óra nyolc csempéje az adatfájlból számolt érték (%s GWh)" % want["gen"])
+    c.ok(mwh(page) == want["roll"] and "TWh" in page.inner_text("#enSum .v") and number(page.inner_text('#enSum [data-k="wind"] b')) == round(want["wind"] / 1000), "alapból az elmúlt 12 hónap: %d MWh" % want["roll"])
+    c.ok(page.locator("#enSum [data-k]").count() == 8 and page.locator("#enWhere .en-rows b").count() == 8 and "Nap" in page.inner_text("#enWhere h3"), "nyolc forrás és a naptermelés nyolc legnagyobb országa")
+    page.click('#enSum [data-k="coal"]')
+    c.ok("Szén" in page.inner_text("#enWhere h3") and "Lengyelország" in page.inner_text("#enWhere") and page.locator("#enChart .dim").count() > 20 and page.evaluate("document.activeElement.dataset.k") == "coal", "a kiválasztott forrás országai és kiemelése, a billentyűzet helye megmarad")
+    page.click('#enSeg [data-p="month"]'); a = mwh(page); page.click('#enStep [data-d="prev"]'); b = mwh(page)
+    c.ok(a == want["last"] and b == want["prev"] and page.locator("#enChart .c").count() == want["months"], "hónap: a legfrissebb, majd az előző; a grafikon minden hónapot mutat")
+    page.click('#enSeg [data-p="year"]'); box = page.locator("#enChart .c").nth(4).bounding_box(); page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2); page.wait_for_timeout(100); tip = page.inner_text("#enChart .eu-tip")
+    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    c.ok(tip.startswith("2021") and "Összesen" in tip and mwh(page) == want["y2021"] and page.inner_text("#enStep output").startswith("2021") and "Olaszország" in page.inner_text("#enNote"), "a 2021-es oszlopra kattintva a 2021-es év; a le nem bontott olasz adat megnevezve")
+    page.click("#enTab summary"); page.wait_for_timeout(150)
+    c.ok(page.locator("#enTabBody tbody tr").count() >= 35 and "–" in page.inner_text("#enTabBody"), "minden ország táblázatban, a hiány kötőjel")
+    page.click('#enSeg [data-p="day"]')
+    c.ok(mwh(page) == want["day"] and page.locator("#enChart .c").count() == 24 and not page.locator("#enStep").is_visible(), "24 óra: ugyanaz az összeg, mint a csempén, 24 oszlop")
+    page.click('#enSeg [data-p="week"]'); c.ok(mwh(page) > want["day"] * 5 and page.locator("#enChart .c").count() == 168, "hét nap, óránként")
+    page.locator("#enTrend").scroll_into_view_if_needed(); t = page.locator("#enTrend svg").bounding_box(); page.mouse.move(t["x"] + 90, t["y"] + 120); page.wait_for_timeout(100)
+    c.ok(page.locator("#enTrend .l:not(.part)").count() == 7 and page.locator("#enTrend .part").count() == 3 and "Olaszország" in page.inner_text("#enTrend .eu-tip") and page.locator("#enFacts li").count() == 3, "hosszú táv: hét vonal, a hiányos szakasz szaggatott és megnevezett, három megállapítás")
+    page.context.close()
+    for width, lang in ((390, "en"), (320, "hu")):
+        page = c.page("&lang=" + lang, width, 800); near(page); bad = []
+        for k in ("day", "week", "month", "roll", "year"):
+            page.click('#enSeg [data-p="%s"]' % k); page.wait_for_timeout(120)
+            bad += page.evaluate("""()=>{const W=innerWidth,o=[];if(document.documentElement.scrollWidth>W)o.push('túlcsordul');for(const s of ['enTiles','enSum','enWhere','enChart','enTrend','enFacts','enNote'])for(const e of document.getElementById(s).querySelectorAll('*')){const r=e.getBoundingClientRect();if(r.width&&(r.right>W+1||r.left<-1)&&getComputedStyle(e).visibility!=='hidden')o.push(s+' '+e.tagName+' '+e.textContent.slice(0,20));if(!e.children.length&&e.textContent.trim()&&r.width&&parseFloat(getComputedStyle(e).fontSize)<11)o.push('apró: '+e.textContent)}
+              const t=[...document.querySelectorAll('#enChart text,#enTrend text')].map(e=>[e.textContent,e.getBoundingClientRect(),e.closest('svg')]);t.forEach(([a,r,s],i)=>t.forEach(([b,q,u],j)=>{if(j<i&&s===u&&r.left<q.right-1&&q.left<r.right-1&&r.top<q.bottom-3&&q.top<r.bottom-3)o.push(a+' × '+b)}));return o}""")
+            text = " ".join(page.inner_text("#" + i) for i in ("szamokban", "energia", "valtozas"))
+            if re.search(r"\b(NaN|undefined|null|Invalid)\b", text) or lang == "en" and re.search(r"[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]", text.replace("Türkiye", "")):
+                bad.append("%s: hibás szöveg %s" % (k, re.findall(r"\S*[áéíóöőúűÁÉÍÓÖŐÚŰ]\S*|NaN|undefined|Invalid", text)[:5]))
+        c.ok(not bad, "%d px, %s: az energiarész minden időszakban belefér, olvasható, a feliratok nem takarják egymást %s" % (width, lang, bad[:5]))
+        page.context.close()
+    page = c.page("&lang=hu", block=("eu-energy.json",)); near(page)
+    c.ok(page.locator("#enChart .c").count() == 168 and "nem érhetők el" in page.inner_text("#enTrend"), "havi adat nélkül az óránkénti hét látszik, a hosszú távú rész szöveges jelzés"); page.click('#enSeg [data-p="year"]')
+    c.ok("nincs adat" in page.inner_text("#enSum"), "havi adat nélkül az év helyén jelzés"); page.context.close()
+    page = c.page("&lang=hu", block=("demo-countries.json",)); near(page); text = page.inner_text("#enTiles")
+    c.ok(text.count("nincs adat") == 8 and not re.search(r"\d+ (GWh|GW)", text) and page.locator("#enChart .c").count() == 10, "óránkénti adat nélkül a csempéken „nincs adat”, a hosszú távú rész működik"); page.click('#enSeg [data-p="day"]')
+    c.ok("nincs adat" in page.inner_text("#enSum"), "óránkénti adat nélkül a 24 óra helyén jelzés"); page.context.close()
+    page = c.page("&lang=hu", block=("gfeuenergy.js",)); near(page)
+    c.ok("nem tölthető be" in page.inner_text("#enSum"), "hiányzó modulnál szöveges jelzés"); page.context.close()
+
+
 def run(fn):
     with sync_playwright() as p:
         case = Case(p.chromium.launch())
@@ -342,7 +391,7 @@ def run(fn):
 
 
 with ThreadPoolExecutor(4) as pool:
-    results = [r for out in pool.map(run, (views, layers, controls, zoom, late, gaps)) for r in out]
+    results = [r for out in pool.map(run, (views, layers, controls, zoom, late, gaps, energy)) for r in out]
 server.shutdown()
 for good, what in results:
     print(("  ok   " if good else "  HIBA ") + what)
