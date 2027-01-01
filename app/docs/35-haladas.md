@@ -92,7 +92,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E61 Ismétlődések rendezése: egy ábra, egy fő hely | kész, a gyűjtőágban | [163](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/163) |
 | E62 Záró ellenőrzés: az új oldal tételes összevetése az élővel | kész, a gyűjtőágban | [166](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/166) |
 | E64 Európa-térkép: erőművek az alapértelmezett, új Hálózat réteg, új áramlási térkép, kék árskála | kész, a gyűjtőágban | [167](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/167) |
-| E65 Mennyi villamos energiát termel Európa: 24 óra, hét, hónap, év, forrásonként és országonként | kész, a gyűjtőágban | [000](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/000) |
+| E65 Mennyi villamos energiát termel Európa: 24 óra, hét, hónap, év, forrásonként és országonként | kész, a gyűjtőágban | [168](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/168) |
 
 ## Visszaállás
 
