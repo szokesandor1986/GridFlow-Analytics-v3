@@ -95,6 +95,8 @@
       hit.forEach((f) => { const a = g[f] = g[f].slice(); for (let k = i; k < a.length && a[k] === 0; k++) { a[k] = null; const o = m.odd[z] = m.odd[z] || {}; (o.drop = o.drop || {})[k] = 1; } });
     }
   }
+  /** Ha egy magyarázatban többször állna a „nem hihető” mondat, csak a végén marad meg. */
+  function once(s, en) { const P = en ? " That is not credible, so it counts as missing." : " Ez nem hihető, ezért hiánynak számít.", a = s.split(P), z = a.pop(); return a.length < 2 ? s : a.join("") + P + z; }
   /** Magyarázat a kihagyott nullákhoz egy vagy több országra, a [from, to] órákra; ha nincs ilyen, üres. Több országnál egy forrásról szól: kind „at” (nap) vagy „wind” (szél). */
   function doubtNote(m, zones, from, to, en, kind) {
     const at = (z, k) => m.odd[z] && m.odd[z][k] && Object.keys(m.odd[z][k]).some((i) => i >= from && i <= to), one = zones.length === 1, who = (L) => (one ? "" : L.map((z) => name(z, en)).join(", "));
@@ -105,7 +107,7 @@
       : "A forrás " + (kind === "wind" ? wind.map((z) => name(z, en)).join(", ") + " széltermelését" : "a széltermelést") + " pontosan 0 MW-nak közli. Ez nem hihető, ezért hiánynak számít.");
     if (one && !out.length && at(zones[0], "drop")) out.push(en ? "The source reports 0 MW for several plant types at once. That is not credible, so it counts as missing." : "A forrás egyszerre több erőműfajtára is 0 MW-ot közöl. Ez nem hihető, ezért hiánynak számít.");
     if (one && none.length) out.push(en ? "The source reports 0 MW of solar output for every hour, so it is not shown." : "A forrás a naptermelést minden órára 0 MW-nak közli, ezért nem mutatjuk.");
-    return out.join(" ");
+    return once(out.join(" "), en);
   }
   // ================================================================ adatmodell: minden sor ugyanarra az órasorra igazítva
   const FACTORS = { nuclear: 12, gas: 490, coal: 820, solar: 48, wind: 11, bio: 230, hydro: 24, other: 700 };
@@ -384,7 +386,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, EU27, name, model, sun, elev, unproject, CENTER, doubtNote, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
+  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, EU27, name, model, sun, elev, unproject, CENTER, doubtNote, once, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };

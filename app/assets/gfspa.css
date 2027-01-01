@@ -70,9 +70,9 @@ details.mod-fold>.mod{padding-bottom:12px}
 .reader-close{background:none;border:1px solid var(--grid);color:var(--ink2);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px}
 .reader[hidden]{display:none}
 
-footer.site{border-top:1px solid var(--grid);background:transparent;margin-top:24px;color:var(--ink2)}
+footer.site{border-top:1px solid var(--grid);background:transparent;margin-top:12px;color:var(--ink2)}
 /* Lábléc: a témától függő tokenek (a gf.css sötét lábléc-színei világos témában olvashatatlanok voltak), a tartalom a szakaszok szélességéhez igazítva. */
-footer.site .gfin{max-width:1280px;margin:0 auto;padding:28px 20px 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,auto);grid-template-areas:"brand cr" "nav cr" "src src" "build build";gap:10px 40px;align-items:start}
+footer.site .gfin{max-width:1280px;margin:0 auto;padding:24px 20px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,auto);grid-template-areas:"brand cr" "nav cr" "src src" "build build";gap:10px 40px;align-items:start}
 footer.site .gf-foot-brand{grid-area:brand;margin:0;max-width:62ch;font-size:15px;line-height:1.55;color:var(--ink2)}
 footer.site .gf-foot-cr{grid-area:cr;justify-self:end}
 footer.site .ft-nav{grid-area:nav;margin:0}

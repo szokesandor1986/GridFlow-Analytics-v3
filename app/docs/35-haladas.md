@@ -1358,6 +1358,7 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 - **Beépített teljesítmény:** Eurostat `nrg_inf_epc`, országonként a legfrissebb év (2023–2025), az évszám kiírva; Magyarországnál az ENTSO-E értéke. 100 % fölött figyelmeztetés a két számmal.
 - **Részletes alaptérkép:** `gfeumap10.js` (Natural Earth 1:10 millió, 173 KB tömörítve), csak nagyításkor töltődik. A Krímet Ukrajnához rajzolja (ENSZ 68/262. határozat); a többi, korábbi térkép még a Natural Earth alapbeállítását követi.
 - **Megszűnt:** a forgó rotorok és a sárga kitöltés.
+- **A kezdőlap hossza:** a két teljes szélességű térkép miatt 8,0 képernyő lett volna; maradt a 7,5-ös határ (1440×900). A térkép, az idővonal és a panel együtt egy képernyőre fér; a „Mi változott 2017 óta?” tényei az ábra mellé, a „Mennyi villamos energiát termel Európa?” időszakváltója a cím sorába került.
 
 **Teszt:** új `test_szelnap_browser.py` (9 rész, a számok a nyers fájlból), új `test_gfatlas.js`, átírt `test_gfeuwx.js`. A régi közös böngészős teszt a gáztérképre szűkült.
 
