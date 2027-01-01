@@ -154,7 +154,7 @@ def missing(browser, ok):
 
 def weather(browser, ok):
     """Az időjárási réteg csak valódi rácsadatból rajzol, és modellnek nevezi magát; enélkül megmondja, hogy nincs adat."""
-    t = Page(browser, reduced=True); t.layer("q", "met"); t.p.wait_for_timeout(400); ok("nem érhető el" in t.p.inner_text(S + " .eh-src"), "adat nélkül nem rajzol időjárást"); close(t, ok, "időjárás nélkül")
+    t = Page(browser, reduced=True, routes=[("**/demo-wxeu.json*", lambda r: r.fulfill(status=404, body=""))]); t.layer("q", "met"); t.p.wait_for_timeout(400); ok("nem érhető el" in t.p.inner_text(S + " .eh-src"), "adat nélkül nem rajzol időjárást"); close(t, ok, "időjárás nélkül")
     now = C["hourly_ts"]; grid = {"lat0": 70, "lon0": -24, "dlat": 1.5, "dlon": 2.5, "ny": 25, "nx": 29}; n = 25 * 29; rows = [now[i] for i in range(0, len(now), 3)]
     wx = {"schema": 1, "generated_utc": now[-1], "source": "Open-Meteo.com", "grid": grid, "ts": rows, "vars": {"wind_speed_10m": {"scale": 10}, "wind_direction_10m": {"scale": 1}, "shortwave_radiation": {"scale": 1}}, "data": {"wind_speed_10m": [[30 + 4 * (k % 29) for k in range(n)] for _ in rows], "wind_direction_10m": [[270] * n for _ in rows], "shortwave_radiation": [[10 * (k // 29) for k in range(n)] for _ in rows]}}
     route = ("**/demo-wxeu.json*", lambda r: r.fulfill(body=json.dumps(wx), content_type="application/json")); t = Page(browser, routes=[route]); p = t.p; ok(not [u for u in t.asked if "wxeu" in u], "az időjárás csak a réteg választásakor töltődik"); t.layer("q", "met"); p.wait_for_function("document.querySelector('%s').atlas.st.W" % S); t.slide(4); p.wait_for_timeout(300)

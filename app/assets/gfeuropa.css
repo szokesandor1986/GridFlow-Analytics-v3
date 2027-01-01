@@ -103,7 +103,7 @@ main.spa .eu-now{padding-top:0;border-top:0}
 #euTabBody{padding:0 16px 14px}
 
 /* mi a különös ma: három mondat, szabály írja a számokból */
-main.spa .eu-sec{padding-top:30px;border-top:0}
+main.spa .eu-sec{padding-top:26px;border-top:0}
 .eu-sec .sec-head{margin-bottom:12px;max-width:none}.eu-sec .sec-head h2{font-size:clamp(23px,2.2vw,30px)}
 .eu-odd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;margin:0;padding:0;list-style:none;min-height:150px}
 .eu-odd li{padding:14px 0 0;border-top:2px solid var(--ink2)}
@@ -146,7 +146,7 @@ main.spa .eh-duo>.spa-sec{min-width:0;margin:0;padding:0;border:0;display:flex;f
 
 @media (min-width:1001px){
   /* a térkép az ablak teljes szélességét kitölti, a többi tartalom marad az 1240 képpontos hasábban */
-  body[data-page="index.html"] main.spa{max-width:none;padding:0 0 44px}.eu-tab{margin-top:8px}main.spa .eu-sec{padding-top:25px}
+  body[data-page="index.html"] main.spa{max-width:none;padding:0 0 24px}.eu-tab{margin-top:8px}main.spa .eu-sec{padding-top:25px}
   body[data-page="index.html"] main.spa>*,.eu-now>:not(.eu-fig){width:min(1240px,100% - 40px);margin-left:auto;margin-right:auto}
   body[data-page="index.html"] main.spa>.eu-now{width:auto}
   .eu-fig{--side:max(20px,calc((100% - 1240px)/2))}
@@ -225,7 +225,7 @@ html[data-theme=light] .eu-ask .d,html:not([data-theme=light]) .eu-ask .l{displa
 .en-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:16px}
 .en-step{display:flex;align-items:center;gap:6px}.en-step.none{display:none}.en-step output{min-width:150px;text-align:center;font-size:16px;font-weight:650;color:var(--ink)}
 .en-step button{width:40px;height:40px;margin:0;padding:0;border:1px solid var(--grid);border-radius:50%;background:var(--surface);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}.en-step button:disabled{opacity:.35;cursor:default}
-.en-two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px 40px;min-height:520px}
+.en-two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px 40px;min-height:490px}
 .en-big p{margin:0;color:var(--ink2);font-size:15px;line-height:1.5;max-width:none}.en-big .v{font-size:clamp(40px,5vw,60px);font-weight:650;line-height:1.08;color:var(--ink);font-variant-numeric:tabular-nums}.en-big .v small{font-size:.45em;font-weight:600;color:var(--ink2)}
 .en-big .m{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
 .en-src{margin:14px 0 0;padding:0;list-style:none}
@@ -236,13 +236,15 @@ html[data-theme=light] .eu-ask .d,html:not([data-theme=light]) .eu-ask .l{displa
 .en-hint{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2);max-width:none}
 .en-where{align-self:start;padding:16px 18px;border:1px solid var(--grid);border-radius:14px;background:var(--panel,var(--surface))}.en-where:empty{visibility:hidden}.en-where h3,.en-head h3{margin:0;font-size:17px;font-weight:650;line-height:1.35;color:var(--ink)}
 .en-rows{display:grid;grid-template-columns:minmax(0,auto) minmax(40px,1fr) auto;gap:13px 10px;align-items:center;margin-top:14px;font-size:14.5px;color:var(--ink)}.en-rows b{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.en-chart,.en-trend{position:relative;min-height:352px;margin-top:22px}.en-trend{min-height:340px}.en-chart.pick svg{cursor:pointer}
+.en-chart,.en-trend{position:relative;min-height:272px;margin-top:16px}.en-trend{min-height:304px}.en-chart.pick svg{cursor:pointer}
 .en-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;margin-bottom:6px}.en-leg{display:flex;flex-wrap:wrap;gap:3px 14px;margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--ink2)}
 :is(.en-chart,.en-trend) svg{display:block;max-width:100%;touch-action:pan-y}:is(.en-chart,.en-trend) .g{stroke:var(--grid);stroke-width:1}:is(.en-chart,.en-trend) text{font-size:12.5px;fill:var(--ink2);font-variant-numeric:tabular-nums}.en-chart .v{font-weight:600;fill:var(--ink)}
 .en-chart .dim{opacity:.22}.en-chart .h{fill:var(--ink);opacity:.07;pointer-events:none}.en-chart .u{fill:var(--ink)}.en-chart .m{fill:none;stroke:var(--ink);stroke-width:1.5}
 .en-chart .eu-tip,.en-trend .eu-tip{min-width:210px}:is(.en-chart,.en-trend) .eu-tip .t{padding-top:3px;font-weight:650;color:var(--ink)}
 .en-trend .l{fill:none;stroke-width:2;stroke-linejoin:round}.en-trend .part{stroke-dasharray:5 4}.en-trend .eu-tip .s{color:var(--ink2)}.en-trend circle{stroke:var(--page);stroke-width:2}.en-trend .e{fill:var(--ink)}.en-trend .x{stroke:var(--ink2);stroke-width:1}.en-trend .p{fill:transparent}
-.en-facts{min-height:112px}.en-tb{overflow-x:auto;padding:0 16px 14px}.en-tb table{min-width:720px}.en-tb caption{padding:8px 0;text-align:left;font-size:13.5px;color:var(--ink2)}.en-tb .t :is(th,td){font-weight:650}
+.en-facts{min-height:112px}
+@media (min-width:1101px){#energia{position:relative}#energia>.sec-head{margin-bottom:0;pointer-events:none}#energia>.sec-head .gf-cam{pointer-events:auto}#energia>.en-bar{width:max-content;min-height:44px;margin:-44px 60px 14px auto}#energia>.en-bar #enStep{position:absolute;top:84px;right:calc(39.216% + 24px)}.en-src button{min-height:36px}}
+@media (min-width:1001px){  #valtozas{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);column-gap:44px}#valtozas>:is(.sec-head,.en-note,details){grid-column:1/-1}#valtozas .eu-odd{grid-template-columns:minmax(0,1fr);align-content:space-between;min-height:0}#valtozas .eu-odd li{padding-top:8px}#valtozas .eu-odd b{margin-bottom:2px;font-size:16.5px}#valtozas .eu-odd p{font-size:14px;line-height:1.4}#valtozas .en-trend{margin-top:0}}.en-tb{overflow-x:auto;padding:0 16px 14px}.en-tb table{min-width:720px}.en-tb caption{padding:8px 0;text-align:left;font-size:13.5px;color:var(--ink2)}.en-tb .t :is(th,td){font-weight:650}
 @media (max-width:1000px){.en-tiles{grid-template-columns:repeat(2,minmax(0,1fr));min-height:560px}.en-two{grid-template-columns:minmax(0,1fr);min-height:900px}}
 @media (max-width:640px){
   .en-tiles{gap:10px;min-height:640px}.en-tile{padding:12px}.en-tile dt{font-size:13.5px}.en-tile dd{font-size:25px}.en-tile dd small{font-size:13.5px}.en-tile dd.n{font-size:13px}
