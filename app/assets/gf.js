@@ -471,6 +471,12 @@
     } catch (e) { /* hibás fájlnál az eredeti marad */ }
     return j;
   };
+  // Hamis nulla: a forrás néha napokig pontosan 0 MW szelet vagy naptermelést közöl, miközben az előrejelzés legalább 1000 MW (2026-12-28-tól Németország). Az ilyen óra
+  // összes termelése és CO₂-intenzitása ismeretlen. o: a countries.json egy zónája (vagy az engineer.json), k: az óra sorszáma. A kezdőlap részletesebb szabálya: gfeuropa.js (calm, doubt).
+  GF.falseZero = function (o, k) {
+    var g = o && o.generation, f = o && o.solar_wind_forecast;
+    return !!(g && f) && ["solar", "wind"].some(function (s) { return g[s] && g[s][k] === 0 && f[s] && f[s][k] >= 1000; });
+  };
   GF.NON_EUR = { UA: "UAH" };
   GF.sanitizePrices = function (j) {
     try {

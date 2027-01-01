@@ -28,6 +28,28 @@ def market(c):
     c.ok(tops == sorted(tops), f"a kártyák az oldal rendjében állnak: áramlás, árak, térkép, összevetés ({tops})")
 
 
+def falsezero(c):
+    """Hamis nulla (E66): ha a forrás 0 MW német szelet közöl nagy előrejelzés mellett, a térképen Németországnak nincs termelése és CO₂-értéke, és a jegyzet kimondja."""
+    data = json.loads((ROOT / "demo-countries.json").read_text(encoding="utf-8"))
+    labels, note = "e=>e.map(x=>x.textContent)", lambda p: p.inner_text("#mapNote")
+    for broken in (False, True):
+        page = c.page()
+        if broken:
+            z = data["zones"]["DE_LU"]
+            z["generation"]["wind"], z["solar_wind_forecast"]["wind"] = [0] * len(data["hourly_ts"]), [40000] * len(data["hourly_ts"])
+            page.route("**/demo-countries.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(data)))
+            page.reload(wait_until="load")
+        page.wait_for_selector("#cMap svg text", state="attached", timeout=20000)
+        for name in ("CO₂-intenzitás", "Termelés"):
+            page.locator("#cMap").get_by_role("button", name=name, exact=True).click()
+            page.wait_for_timeout(300)
+            text = page.eval_on_selector_all("#cMap svg text", labels)
+            value, said = text[text.index("DE") - 1], "Nincs érték: Németország" in note(page)
+            c.ok((value == "–") == broken and said == broken, f"{name}: Németország értéke {value}, {'hamis nullával a jegyzet kimondja a hiányt' if broken else 'ép adatnál van érték'}")
+        page.locator("#cMap").get_by_role("button", name="Ár", exact=True).click()
+        c.ok("Nincs érték" not in note(page), "az ár térképén nincs ilyen jegyzet")
+
+
 def hungarian(c):
     """Magyar árak: az ártérkép a magyar árhoz mér, alatta a zónaárak idősora."""
     page = c.page()
@@ -171,5 +193,5 @@ OLD = (("piac.html#gfPriceCal", "magyar-piac.html", "#gfPriceCal"), ("piac.html#
        ("magyar-piac.html#pEuGen", "magyar-evek.html", "#cMix"), ("magyar-piac.html#pHuDuck", "magyar-evek.html", "#cDuck"), ("magyar-piac.html#hatarok", "magyar-halozat.html", "#hatarok"), ("index.html#terkepek", "piac.html", "#piac"),
        ("piac.html#pEuCmp", "piac.html", "#cZone"), ("europa.html", "piac.html", "#europa"), ("forgotomeg.html", "stabilitas.html", "#forgotomeg"), ("stabilitas.html#pInZone", "stabilitas.html", "#cZones"),
        ("stresszradar.html", "kiegyenlites.html", "#kiegyenlites"), ("stabilitas.html#pStHr", "kiegyenlites.html", "#cHr"))
-run(walk(DOC) + [PIAC + (market,), HU + (hungarian,), HU + (calendar,), HU + (missing,), STRESS + (missing,), EVEK + (years,), STAB + (stability,), STRESS + (stress,), ("piac.html", (), links(OLD[::2])), ("piac.html", (), links(OLD[1::2]))]
+run(walk(DOC) + [PIAC + (market,), PIAC + (falsezero,), HU + (hungarian,), HU + (calendar,), HU + (missing,), STRESS + (missing,), EVEK + (years,), STAB + (stability,), STRESS + (stress,), ("piac.html", (), links(OLD[::2])), ("piac.html", (), links(OLD[1::2]))]
     + [(name, ready, layout(w, h, theme)) for name, ready in (PIAC, HU, STAB, EVEK, STRESS) for w, h, theme in ((1440, 900, "dark"), (820, 1180, "light"), (390, 844, "dark"), (320, 700, "light"))])

@@ -93,6 +93,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E62 Záró ellenőrzés: az új oldal tételes összevetése az élővel | kész, a gyűjtőágban | [166](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/166) |
 | E64 Európa-térkép: erőművek az alapértelmezett, új Hálózat réteg, új áramlási térkép, kék árskála | kész, a gyűjtőágban | [167](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/167) |
 | E65 Mennyi villamos energiát termel Európa: 24 óra, hét, hónap, év, forrásonként és országonként | kész, a gyűjtőágban | [168](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/168) |
+| E66 Hamis nulla szél és nap a Piac oldal térképén és a CO₂-rangsorban | kész, a gyűjtőágban | [000](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/000) |
 
 ## Visszaállás
 
@@ -1261,3 +1262,13 @@ kártyája; most a húzás vége sosem számít kattintásnak.
 
 **Teszt:** új `test_gfeuenergy.js` (időszakok, hiányok, összevetés, óránkénti összegek) és `test_eu_energy.py` (a fájl szerkezete, jogosultság, összefüggések, a készítő); a főoldal böngészős próbája az adatfájlokból számolja újra a kiírt értékeket, és megnézi a hiányzó
 fájlok jelzéseit. A funkciólista 280 tétel. A kezdőlap hosszhatára 4,5-ről 7,5 képernyőre nőtt, mert a tulajdonos több tartalmat kért.
+
+### E66 – Hamis nulla szél és nap a Piac oldal térképén (2027-01-01)
+
+**Ok:** az E65 közben kiderült, hogy az ENTSO-E 2026-12-28. óta pontosan 0 MW német széltermelést közöl. A kezdőlap ezt már hiánynak vette, a Piac oldal térképe viszont a nyers adattal számolt: Németország CO₂-értéke 575 g/kWh volt, mert a szél kimaradt belőle.
+
+- Közös szabály a `gf.js` fájlban (`GF.falseZero`): pontosan 0 MW szél vagy nap legalább 1000 MW-os előrejelzés mellett hamis nulla. Az ilyen óra összes termelése, megújuló részaránya és CO₂-intenzitása ismeretlen.
+- A Piac oldal térképén az érintett zóna csíkozott, a jegyzet megnevezi, és leírja az okot. Az országok CO₂-rangsora az ilyen órákat kihagyja az átlagból.
+- A gyűjtő és a tárolt adat nem változott: a nyers érték a forrásé. Az archívum napi átlagaiban ezért a hamis nulla benne marad; ennek javítása a gyűjtőben történhet, ahhoz tulajdonosi jóváhagyás kell.
+
+**Teszt:** a `test_gfjson.js` a szabályt, a `test_piac_browser.py` a térképet nézi ép és hamis nullás adattal.
