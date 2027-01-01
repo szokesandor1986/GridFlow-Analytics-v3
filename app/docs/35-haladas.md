@@ -95,6 +95,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E65 Mennyi villamos energiát termel Európa: 24 óra, hét, hónap, év, forrásonként és országonként | kész, a gyűjtőágban | [168](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/168) |
 | E66 Hamis nulla szél és nap a Piac oldal térképén és a CO₂-rangsorban | kész, a gyűjtőágban | [169](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/169) |
 | E67 Hamis nulla szél és nap felismerése előrejelzés nélkül is | kész, a gyűjtőágban | [170](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/170) |
+| E68 Videó mentése (MP4): Európa és Magyarország egy nap mozgásban | kész, a gyűjtőágban | [000](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/000) |
 
 ## Visszaállás
 
@@ -1286,3 +1287,22 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 - A negatív naptermelés (éjszakai önfogyasztás) továbbra is 0 MW termelés, nem hiány.
 
 **Teszt:** `test_gfeuropa.js`, `test_gfjson.js` és `test_piac_browser.py` (előrejelzés nélküli, végig nulla német széllel is).
+
+### E68 – Videó mentése az „egy nap mozgásban” jelenetekből (2027-01-01)
+
+**Kérés (tulajdonos):** a mozgó animációk legyenek menthetők MP4-be, LinkedIn-posztokhoz. Jóváhagyva az első lépés: a két „egy nap mozgásban” jelenet.
+
+- **Hol:** a kezdőlap európai és a Magyarország oldal magyar jelenete alatt „Videó mentése” gomb. Az ablakban választható az alak (álló 4:5, 1080 × 1350, LinkedInre és telefonra; fekvő 16:9, 1920 × 1080) és a videó nyelve; a nyitókép azonnal látszik.
+  A kész videó letölthető, telefonon megosztható, és szerkeszthető posztszöveg tartozik hozzá. Magától semmi nem kerül ki.
+- **Mi van a videóban:** nyitókép kérdéssel (a legtöbbet termelő óra), 24 óra futó órával és óránkénti oszlopokkal, záró kép három számmal; összesen 22 másodperc, hang nélkül. A forrás, az országok száma és a „szemléltető rajz” jelzés végig látszik.
+- **Hiány a képen is:** a nagy szél- és naptermelők hiányát csillag és lábjegyzet jelzi minden képkockán (most: szél Írország, nap Németország–Luxemburg nélkül), mert a videó az oldal magyarázata nélkül terjed. Hiányzó óra helye üres, hiányos óra oszlopa halványabb.
+- **Ár nincs a videón:** a tőzsdei ár továbbadásának joga nincs tisztázva ([29](29-adatforras-matrix.md)). Az időjárási (Open-Meteo, csak nem kereskedelmi célra ingyenes) és a JAO-adatra épülő ábrák nem kaptak videógombot.
+- **Hogyan készül:** új, közös `assets/gfvideo.js`, csak gombnyomásra töltődik. Bármely jelenet menthető, amelynek van `film()` és `story()` tagja; a gomb a `gfscene.js` lejátszójáé, ezért a jelenettel együtt költözik, ha az oldal átrendeződik.
+  A böngésző képkockánként kódol (WebCodecs, H.264), az MP4-fájlt saját, rövid kód rakja össze, külső könyvtár nincs. Ahol ez nem megy, valós idejű felvétel készül (MP4, ennek hiányában WebM).
+- Az oldalon látható két jelenet képe képpontra azonos maradt (telefonos és asztali szélességen, mindkét nyelven összevetve).
+
+**Nem ellenőrzött:** Safari (iPhone, Mac) és Firefox; a tesztek Chromiumban futnak.
+
+**Következő lépés, külön döntéssel:** az erőművi rajzok, a végigvezetett sémák, a térhatású nézetek és az áramlási térkép.
+
+**Teszt:** új `test_gfvideo.js` (idővonal, összegek, az MP4 szerkezete) és `test_video_browser.py` (gomb, ablak, kész és visszajátszott videó, feliratok, hiányjelölés, tartalék felvétel, megszakítás, telefon). A funkciólista 282 tétel.

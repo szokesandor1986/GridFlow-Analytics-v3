@@ -68,19 +68,23 @@
     out.sto = Math.max(1, ...F.list.map((x) => (x.sto ? Math.max(x.sto.gen, x.sto.pump) : 0))); out.trade = Math.max(1, ...F.list.map((x) => x.trade || 0)); out.load = Math.max(out.load, ...F.list.map((x) => x.load || 0)) || null;
     return out;
   }
+  /** A lényeges hiányok, amelyeknek magán a képen is ott a helyük (a videón nincs alatta magyarázat): a nagy szél- és naptermelők (BIG), illetve ahol a sor legalább tizede hiányzik. */
+  function holes(EU, F) {
+    return FUELS.concat("load").map((key) => { const r = key === "load" ? F.load : F.gen[key], big = (EU.BIG[key] || "").split(" "); return { key, zones: r.miss.filter((z, j) => big.indexOf(z) >= 0 || (r.w < 0.9 && j === 0)) }; }).filter((x) => x.zones.length);
+  }
   /** A futó pontok száma: nagyjából 4 GW-onként egy, de közölt termelésnél legalább egy; 0 vagy hiány: nincs pont. */
   const dots = (mw) => (num(mw) && Math.abs(mw) >= 50 ? Math.max(1, Math.min(30, Math.round(Math.abs(mw) / 4000))) : 0);
   const share = (v, cap) => (num(v) && cap > 0 ? Math.max(0, Math.min(1, v / cap)) : 0);
   /** A nap vízszintes helye a képen (0 nyugat, 1 kelet): ahol a legmagasabban áll, onnan számítva; keletről nyugatra halad. */
   const sunX = (l) => { const d = ((l - (LON[0] + LON[1]) / 2 + 540) % 360) - 180; return 0.5 + d / 90 * 0.46; };
-  const api = { FUELS, LON, LAT, frames, peaks, dots, share, sunX, fuel, demand };
+  const api = { FUELS, LON, LAT, frames, holes, peaks, dots, share, sunX, fuel, demand };
   if (!root.document) return api;
 
   // ================================================================ rajz
   const COL = { nuclear: "#9b8cff", gas: "#e8844f", coal: "#b6a59a", solar: "#f2b632", wind: "#3fc1a0", bio: "#86b84a", hydro: "#5aa2e6", sto: "#7cc4ff", other: "#6f7a94", city: "#ffd08a" };
   const NAMES = { nuclear: ["Atom", "Nuclear"], gas: ["Földgáz", "Gas"], coal: ["Szén", "Coal"], solar: ["Nap", "Solar"], wind: ["Szél", "Wind"], bio: ["Biomassza", "Biomass"], hydro: ["Víz", "Hydro"], other: ["Egyéb", "Other"], city: ["Fogyasztás", "Demand"], sto: ["Tározó", "Storage"] };
   const KEYS = ["wind", "nuclear", "gas", "coal", "hydro", "sto", "bio", "solar"];
-  const en = () => !!(root.GFI18n && root.GFI18n.language === "en"), tr = (hu, e) => (en() ? e : hu), name = (k) => NAMES[k][en() ? 1 : 0];
+  const en = () => ((root.GFScene && root.GFScene.lang) || (root.GFI18n && root.GFI18n.language)) === "en", tr = (hu, e) => (en() ? e : hu), name = (k) => NAMES[k][en() ? 1 : 0];
   let EU = null;
   const N = (v, d) => EU.nf(v, d, en()), GW = (v) => (num(v) ? N(v / 1000, Math.abs(v) < 9950 ? 1 : 0) + " GW" : tr("nincs adat", "no data"));
 
@@ -99,6 +103,19 @@
     Day.prototype = Object.create(S.Scene.prototype); const P = Day.prototype;
     P.head = () => '<p class="ed-lead"></p>';
     P.layout = layout;
+    // ---- videó (gfvideo.js): elrendezés nagyobb feliratokkal, és a képre írt szövegek
+    P.filmLayout = (shape) => (shape === "portrait"
+      ? { film: true, narrow: true, w: 540, h: 467, g1: 172, g2: 368, k: 0.82, fs: 16, foot: 98, at: { wind: [0.14, 0], nuclear: [0.4, 0], hydro: [0.66, 0], sto: [0.88, 0], gas: [0.1, 1], coal: [0.275, 1], bio: [0.44, 1], city: [0.64, 1], solar: [0.848, 1] } }
+      : { film: true, narrow: false, w: 1280, h: 476, g1: 372, g2: 372, k: 1.12, fs: 17, foot: 104, at: layout(1280).at });
+    P.story = () => {
+      const H2 = holes(EU, F), nm = (k) => name(k === "load" ? "city" : k);
+      return { id: "europa-egy-nap", title: tr("Európa egy nap mozgásban", "Europe: a day in motion"), hook: tr("Honnan jött Európa villamos energiája egy nap alatt?", "Where did Europe’s electricity come from over one day?"),
+        sub: tr("Az erőművek, a fogyasztás és a nappal vonulása 24 egymást követő órában, közölt mérésekből.", "24 consecutive hours of power plants, demand and daylight, from reported measurements."),
+        strip: ["nuclear", "hydro", "bio", "other", "coal", "gas", "wind", "solar"].map((k) => [k, COL[k]]), value: GW,
+        facts: [[tr("Legnagyobb fogyasztás", "Highest demand"), (f) => f.load, "load"], [tr("Legtöbb napenergia", "Highest solar output"), (f) => f.gen.solar, "solar"], [tr("Legtöbb szélenergia", "Highest wind output"), (f) => f.gen.wind, "wind"]],
+        source: "ENTSO-E Transparency Platform", scope: tr(F.gen.wind.set.length + " ország közölt mérései, fogyasztás: " + F.load.set.length + " ország", "reported measurements from " + F.gen.wind.set.length + " countries, demand: " + F.load.set.length),
+        stars: H2.map((x) => x.key), foot: H2.length ? "* " + tr("Hiányos adat miatt kimaradt – ", "Left out because of gaps – ") + H2.map((x) => nm(x.key) + ": " + x.zones.map((z) => EU.name(z, en())).join(", ")).join("; ") : "" };
+    };
 
     P.texts = function () {
       const h = this.host, f = this.frames, first = f[0], last = f[f.length - 1];
@@ -136,7 +153,7 @@
 
     P.draw = function () {
       const L = this.L, w = this.w, c = this.ctx; if (!L) return;
-      const n = this.frames.length, i = K.clamp(Math.floor(this.t), 0, n - 1), f = this.frames[i], frac = this.playing ? this.t - i : 0.5, ms = Date.parse(f.ts) + frac * H, k = L.k, cap = this.scales.cap, A = this.anim, line = (p) => K.line(c, p), g1 = L.g1;
+      const n = this.frames.length, i = K.clamp(Math.floor(this.t), 0, n - 1), f = this.frames[i], frac = this.playing ? this.t - i : 0.5, ms = Date.parse(f.ts) + frac * H, k = L.k, cap = this.scales.cap, A = this.anim, line = (p) => K.line(c, p), g1 = L.g1, cs = L.fs ? L.fs / 12.5 : 1;
       const sun = EU.sun(ms), el = (x) => EU.elev(LAT, LON[0] + (LON[1] - LON[0]) * x, sun), nightAt = (x) => K.clamp((2 - el(x)) / 9, 0, 1), mid = el(0.5), night = nightAt(0.5);
       const target = { load: share(f.load, this.scales.load), level: f.sto ? f.sto.level : 0.5 }; KEYS.forEach((x) => { if (x !== "sto") target[x] = share(f.gen[x], cap[x]); });
       if (!this.level || !this.playing) this.level = target; else Object.keys(target).forEach((x) => { this.level[x] += (target[x] - this.level[x]) * 0.1; });
@@ -222,20 +239,23 @@
       for (let r = SR - 1; r >= 0; r--) for (let q = 0; q < 4; q++) { const s = 1 - r * 0.14, x = p.x + (q - 2) * 34 * k * s + 4 * k, y = p.g - (7 + r * 23) * k, d = 9 * lean * k, up = 17 * k * s; c.strokeStyle = "#8b95ac"; c.lineWidth = 1.6 * k; line([[x + 13 * k * s, y - up / 2], [x + 13 * k * s, y + 6 * k]]); c.beginPath(); c.moveTo(x - d / 2, y); c.lineTo(x + 27 * k * s - d / 2, y); c.lineTo(x + 27 * k * s + d / 2, y - up); c.lineTo(x + d / 2, y - up); c.closePath(); c.fillStyle = "#1d2b4a"; c.fill(); c.globalAlpha = glow; c.fillStyle = COL.solar; c.fill(); c.globalAlpha = 1; c.strokeStyle = "rgba(255,255,255,.45)"; c.lineWidth = 1; c.stroke(); line([[x + 13.5 * k * s - d / 2, y], [x + 13.5 * k * s + d / 2, y - up]]); }
 
       // ---- vezetékek a városig, rajtuk a pontok
-      const city = pos("city"), gapY = 60, lane = (key) => (KEYS.indexOf(key) - 3.5) * 3.2;
-      const path = (key) => { const a = pos(key), y = a.g + gapY + lane(key); if (L.narrow && a.g === g1) { const e = w - 6 - (KEYS.indexOf(key)) * 3; return [[a.x, a.g + 46], [a.x, y], [e, y], [e, city.g + gapY + lane(key)], [city.x, city.g + gapY + lane(key)], [city.x, city.g + 46]]; } return [[a.x, a.g + 46], [a.x, y], [city.x, y], [city.x, city.g + 46]]; };
+      const city = pos("city"), gapY = 60 * cs, lane = (key) => (KEYS.indexOf(key) - 3.5) * 3.2;
+      const path = (key) => { const a = pos(key), y = a.g + gapY + lane(key); if (L.narrow && a.g === g1) { const e = w - 6 - (KEYS.indexOf(key)) * 3; return [[a.x, a.g + 46 * cs], [a.x, y], [e, y], [e, city.g + gapY + lane(key)], [city.x, city.g + gapY + lane(key)], [city.x, city.g + 46 * cs]]; } return [[a.x, a.g + 46 * cs], [a.x, y], [city.x, y], [city.x, city.g + 46 * cs]]; };
       KEYS.forEach((key) => { const v = key === "sto" ? (f.sto ? net : null) : f.gen[key], cnt = dots(v), pts = path(key), back = key === "sto" && net < 0; c.strokeStyle = COL[key]; c.globalAlpha = cnt ? 0.4 : 0.14; c.lineWidth = 1.6; c.setLineDash(cnt ? [] : [3, 4]); line(pts); c.setLineDash([]); c.globalAlpha = 1; c.fillStyle = COL[key]; const len = cnt ? K.along(pts, 0)[2] : 0; for (let d = 0; d < cnt; d++) { const u = (d / cnt + A * 85 / len) % 1, q = K.along(pts, back ? 1 - u : u); c.beginPath(); c.arc(q[0], q[1], 2.7, 0, 7); c.fill(); } });
 
       // ---- feliratok
-      c.textAlign = "center"; c.textBaseline = "alphabetic"; const fs = L.narrow ? 12 : 13;
-      const caps = KEYS.map((key) => (key === "sto" ? [key, sto ? (net >= 0 ? tr("Tározó termel", "From storage") : tr("Tározó tölt", "Pumping")) : name(key), sto ? GW(Math.abs(net)) : "–"] : [key, name(key), num(f.gen[key]) ? GW(f.gen[key]) : "–"])).concat([["city", name("city"), num(f.load) ? GW(f.load) : "–"]]);
+      c.textAlign = "center"; c.textBaseline = "alphabetic"; const fs = L.fs || (L.narrow ? 12 : 13);
+      const star = (key) => (this.stars && this.stars.indexOf(key) >= 0 ? "*" : ""), caps = KEYS.map((key) => (key === "sto" ? [key, sto ? (net >= 0 ? tr("Tározó termel", "From storage") : tr("Tározó tölt", "Pumping")) : name(key), sto ? GW(Math.abs(net)) : "–"] : [key, name(key) + star(key), num(f.gen[key]) ? GW(f.gen[key]) : "–"])).concat([["city", name("city") + star("load"), num(f.load) ? GW(f.load) : "–"]]);
       const font = (px) => { c.font = "600 " + px + "px system-ui,sans-serif"; }, fits = () => grounds.every((g) => caps.reduce((q, x) => q + (pos(x[0]).g === g ? Math.max(c.measureText(x[1]).width, c.measureText(x[2]).width) + 7 : 0), 2) <= w);
-      font(fs); if (!fits()) font(11);                                              // széles betűkészlettel, 320 képponton
+      font(fs); if (!fits()) font(L.fs ? L.fs - 3 : 11);                                              // széles betűkészlettel, 320 képponton
       const boxes = caps.map((q) => { const a = pos(q[0]); return { key: q[0], title: q[1], value: q[2], g: a.g, x: a.x + (q[0] === "sto" ? 8 * k : 0), half: Math.max(c.measureText(q[1]).width, c.measureText(q[2]).width) / 2 + 3 }; });
       // egy sorban a feliratok annyira húzódnak odébb, hogy ne érjenek össze; keskeny képen a jobb szélen a vezetékeknek is marad hely
       grounds.forEach((g) => { const r = boxes.filter((b) => b.g === g).sort((a, b) => a.x - b.x), need = r.reduce((q, b) => q + 2 * b.half + 1, 2), end = w - (L.narrow && g === L.g2 ? Math.max(1, Math.min(27, w - need)) : 1); let at = 1; r.forEach((b) => { b.x = Math.max(b.x, at + b.half); at = b.x + b.half + 1; }); at = end; r.slice().reverse().forEach((b) => { b.x = Math.min(b.x, at - b.half); at = b.x - b.half - 1; }); });
-      boxes.forEach((b) => { c.fillStyle = "#111827"; c.globalAlpha = 0.9; c.fillRect(b.x - b.half, b.g + 11, b.half * 2, 33); c.globalAlpha = 1; c.fillStyle = COL[b.key]; c.fillText(b.title, b.x, b.g + 25); c.fillStyle = "#f2f4f8"; c.fillText(b.value, b.x, b.g + 41); this.boxes.push([b.key, b.x - b.half, b.g + 12, b.x + b.half, b.g + 45]); });
-
+      boxes.forEach((b) => { c.fillStyle = "#111827"; c.globalAlpha = 0.9; c.fillRect(b.x - b.half, b.g + 11 * cs, b.half * 2, 33 * cs); c.globalAlpha = 1; c.fillStyle = COL[b.key]; c.fillText(b.title, b.x, b.g + 25 * cs); c.fillStyle = "#f2f4f8"; c.fillText(b.value, b.x, b.g + 41 * cs); this.boxes.push([b.key, b.x - b.half, b.g + 12, b.x + b.half, b.g + 45]); });
+      this.hud(f, i, sto, net);
+    };
+    P.hud = function (f, i, sto, net) {
+      const n = this.frames.length;
       if (i !== this.shown || !this.playing) {
         this.shown = i; const t0 = Date.parse(f.ts), q = (s) => this.host.querySelector(s), price = f.price ? N(f.price.mid) + " €/MWh" : tr("nincs adat", "no data");
         q(".sc-clock").textContent = K.clock(t0); q(".sc-day").textContent = K.day(t0); q(".sc-load").textContent = name("city") + tr(" (" + F.load.set.length + " ország): ", " (" + F.load.set.length + " countries): ") + GW(f.load); q(".sc-price").textContent = tr("Középső ár: ", "Median price: ") + price;
