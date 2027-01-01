@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm"), assert = r
 const ROOT = path.resolve(__dirname, "..");
 const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Error, Intl, isFinite, Map, Set };
 ctx.window = ctx; vm.createContext(ctx);
-for (const f of ["gfday.js", "gfsystem.js", "gfquality.js", "gfhero.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT, "assets", f), "utf8"), ctx);
+for (const f of ["gfday.js", "gfsystem.js", "gfquality.js", "gfcap.js", "gfhero.js"]) vm.runInContext(fs.readFileSync(path.join(ROOT, "assets", f), "utf8"), ctx);
 const H = ctx.GFHero;
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; console.log("  ok   " + m); };
@@ -118,6 +118,14 @@ eq(H.weatherAt(W2, W2.ts[10]).wind, null, "hiányzó szélérték: null, nem 0")
 const Dd = J("demo-data.json"), Ed = J("demo-engineer.json"), Fd = J("demo-frequency.json");
 const S = { D: Dd, E: Ed, F: Fd, H: J("demo-history.json"), X: J("demo-hupx.json"), P: null, demo: true, nowMs: Date.parse(Dd.generated_utc) };
 const X = { gas: G, weather: W, gasBalance: J("demo-gazmerleg.json") };
+// 100 % fölött az első nézetben jelzés; kis kihasználtság tizedessel (E75)
+for (const lang of ["hu", "en"]) {
+  ctx.GFI18n = { language: lang };
+  const c = H.context(S, X); c.m.gen.forEach((t) => { if (t.key === "nuclear") t.mw = 1956; if (t.key === "solar") t.mw = 44; }); c.E = Object.assign({}, c.E, { installed_mw: Object.assign({}, c.E.installed_mw, { nuclear: 1916, solar: 9004 }) });
+  const sp = H.SPECS.eromuvek(c), row = (t) => sp.rows.find((r) => t.test(r[0]))[1], w = sp.chips.filter((x) => x.k === "warn");
+  ok(/102\s?%/.test(row(/Atom|Nuclear/)) && /0[.,]5\s?%/.test(row(/Nap|Solar/)), lang + " · 1956/1916 MW: 102 %, 44/9004 MW: 0,5 %");
+  ok(w.length === 1 && /1\D?956.*1\D?916/.test(w[0].t) && sp.warn.length > 40, lang + " · 100 % fölött jelzés és magyarázat: " + (w[0] || {}).t);
+}
 for (const lang of ["hu", "en"]) {
   ctx.GFI18n = { language: lang };
   for (const id of H.IDS) {

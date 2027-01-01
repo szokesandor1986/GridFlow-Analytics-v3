@@ -46,8 +46,8 @@
     return { m, S, list, row, day, capacity, zones };
   }
   const fmtDay = typeof Intl !== "undefined" ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit" }) : null, dayKey = (t) => fmtDay.format(new Date(t));
-  /** A kihasználtság kiírása: kis értéknél tizedessel, hogy a 0,5 % ne legyen 0 %. */
-  function pct(v, en) { if (!num(v)) return null; const a = Math.abs(v), s = v !== 0 && a < 0.05 ? "<" + EU.nf(0.1, 1, en) : EU.nf(v, a === 0 || a >= 9.95 ? 0 : 1, en); return s + (en ? "%" : "\u00a0%"); }
+  /** A kihasználtság kiírása: kis értéknél tizedessel, hogy a 0,5 % ne legyen 0 %. Ugyanaz a szabály, mint a GFCap.pct (tests/test_gfcap.js). */
+  function pct(v, en) { if (!num(v)) return null; const a = Math.abs(v), s = v !== 0 && a < 0.05 ? "<" + EU.nf(0.1, 1, en) : EU.nf(v, a === 0 || a === 100 || (a >= 9.95 && Math.abs(a - 100) >= 0.5) ? 0 : 1, en); return s + (en ? "%" : "\u00a0%"); }
 
   // ---- időjárási rács
   /** Az időjárási csomag egy rácspontja között kétirányú, két időpont között egyenletes közelítés. ms: időpont. Vissza: (név, lat, lon) → érték vagy null */

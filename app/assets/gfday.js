@@ -25,6 +25,12 @@
     for (var i = 0; i < ts.length; i++) if (localDate(ts[i]) === day) out.push(i);
     return out;
   }
+  // Igaz, ha a napnak nincs egyetlen közölt (mért) órája sem, csak előrejelzése: az ilyen napot a választó „előrejelzés” jelzéssel írja ki.
+  function onlyForecast(E, day) {
+    var idx = dayIndices(E.hourly_ts, day), G = E.generation || {}, L = E.load || {}, has = function (a) { return Array.isArray(a) && idx.some(function (i) { return typeof a[i] === "number" && isFinite(a[i]); }); };
+    return idx.length > 0 && !has(L.actual) && !Object.keys(G).some(function (k) { return has(G[k]); });
+  }
+
   // A listában előforduló helyi napok (növekvő sorrendben) és óraszámuk.
   function days(ts) {
     var m = {}, order = [];
@@ -338,7 +344,7 @@
 
   root.GFDay = {
     solarCapture: solarCapture, batteryScenario: batteryScenario,
-    generationSummary: generationSummary, energySummary: energySummary, GROUPS: GROUPS, localDate: localDate, localHour: localHour, dayIndices: dayIndices, days: days, hourlyPrice: hourlyPrice, netImportHourly: netImportHourly,
+    generationSummary: generationSummary, energySummary: energySummary, GROUPS: GROUPS, localDate: localDate, localHour: localHour, dayIndices: dayIndices, onlyForecast: onlyForecast, days: days, hourlyPrice: hourlyPrice, netImportHourly: netImportHourly,
     build: build, eveningRamp: eveningRamp, rampComponents: rampComponents, niceTicks: niceTicks, solarPeak: solarPeak, flips: flips, observation: observation, MIN_REF_DAYS: MIN_REF_DAYS,
     minOf: minOf, maxOf: maxOf
   };

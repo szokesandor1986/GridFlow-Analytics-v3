@@ -253,6 +253,8 @@
   function tr(hu,en) { return root.GFI18n?.language === "en" ? en : hu; }
   function translate(s) { return root.GFI18n?.t(s) || s; }
   function mwTxt(v) { return !num(v) ? "–" : new Intl.NumberFormat(tr("hu-HU","en-GB"), {maximumFractionDigits:1}).format(v); }
+  // kihasználtság arányból (0–1), a közös szabály szerint (GFCap.pct)
+  function use(f) { return root.GFCap.pct(100 * f, tr("hu", "en") === "en"); }
   function when(d) {
     return new Intl.DateTimeFormat(tr("hu-HU","en-GB"), {timeZone:"Europe/Budapest", dateStyle:"short", timeStyle:"short"}).format(new Date(d));
   }
@@ -307,7 +309,7 @@
     if (root.GFI18n?.language === "en") {
       if (L.basis === "unit") {
         h = "<span><b>" + P3.statusText(st) + ":</b> " + mwTxt(L.mw) + " MW" +
-          (L.frac == null ? "" : " (" + mwTxt(100 * L.frac) + "% of reported installed capacity)") +
+          (L.frac == null ? "" : " (" + use(L.frac) + " of reported installed capacity)") +
           ", ENTSO-E, " + esc(when(st.t)) + " (Budapest time). Motion follows reported output.</span>";
         if (bl && bl.unknown === bl.n) h += "<span><b>Units:</b> " + bl.n + "; no current measurement per unit, only the plant total.</span>";
         else if (bl) h += "<span><b>Units:</b> " + bl.running + "/" + bl.n + " generating. Unknown: " + bl.unknown + ". " +
@@ -321,7 +323,7 @@
       return h;
     }
     if (L.basis === "unit") {
-      h += '<span><b>' + (st.partial ? 'Részleges közlés' : 'Mért terhelés') + ':</b> <b>' + mwTxt(L.mw) + ' MW</b>' + (L.frac != null ? " (a közölt beépített teljesítmény " + Math.round(100 * L.frac) + "%-a)" : "") + ", ENTSO-E, " + esc(when(st.t)) + " (budapesti idő). A séma mozgása ezt követi.</span>";
+      h += '<span><b>' + (st.partial ? 'Részleges közlés' : 'Mért terhelés') + ':</b> <b>' + mwTxt(L.mw) + ' MW</b>' + (L.frac != null ? " (a közölt beépített teljesítmény " + use(L.frac) + "-a)" : "") + ", ENTSO-E, " + esc(when(st.t)) + " (budapesti idő). A séma mozgása ezt követi.</span>";
       if (bl && bl.unknown === bl.n) h += "<span><b>Blokkok:</b> " + bl.n + " blokk van; blokkonkénti mérés most nincs, csak az erőmű összege.</span>";
       else if (bl) h += '<span><b>Blokkok:</b> ' + bl.n + " blokkból " + bl.running + " termel" + (bl.unknown ? ", " + bl.unknown + " blokkhoz nincs adat" : "") + ": " + bl.items.map(function (i) { return i.b + ". " + (i.mw == null ? "nincs adat" : mwTxt(i.mw) + " MW" + (i.complete ? "" : " (részleges)")); }).join(", ") + ".</span>";
     } else if (L.basis === "kind") {
@@ -455,6 +457,7 @@
     var typeTime = idx >= 0 ? new Date(E.hourly_ts[idx]) : null;
     host.querySelector("#pvTypeTime").textContent = tr("Országos termelés és beépített teljesítmény az ENTSO-E közléséből.", "National generation and installed capacity as reported by ENTSO-E.") +
       (typeTime ? " " + tr("Termelési óra (budapesti idő): ", "Generation hour (Budapest time): ") + when(typeTime) + "." : "") +
+      (KS.some(function (k) { return num(k.frac) && root.GFCap.over(100 * k.frac); }) ? " " + tr("100 % fölött: ", "Above 100%: ") + tr(root.GFCap.OVER[0], root.GFCap.OVER[1]) : "") +
       (S.demo ? " · DEMO" : "");
     T.innerHTML = KS.filter(function (k) { return k.n > 0; }).map(function (k) {
       var reported = num(k.gen), hasCapacity = num(k.installed);
@@ -466,7 +469,7 @@
         '<span class="pn">' + symSvg(k.k, 6) + esc(translate(SHORT[k.k] || k.label)) + '</span>' +
         '<span class="pv">' + output + "</span>" +
         '<span class="ps">' + capacity + "</span>" +
-        (num(k.frac) ? '<span class="ps">' + tr("Számított kihasználtság: ", "Calculated utilisation: ") + mwTxt(100 * k.frac) + '%</span>' +
+        (num(k.frac) ? '<span class="ps">' + tr("Számított kihasználtság: ", "Calculated utilisation: ") + use(k.frac) + '</span>' + (root.GFCap.over(100 * k.frac) ? '<span class="ps pv-over">' + tr("100 % fölött", "Above 100%") + "</span>" : "") +
           '<span class="bar" aria-hidden="true"><i style="width:' + Math.round(100 * Math.max(0, Math.min(1, k.frac))) + '%"></i></span>' : "") + "</button>";
     }).join("");
     T.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(active[b.dataset.k])));
@@ -558,7 +561,7 @@
             (ser ? '<svg class="pv-spark" viewBox="0 0 200 34" preserveAspectRatio="none" role="img" aria-label="' + esc(label) + tr(": az elmúlt " + ser.v.length + " óra teljesítménye", ": output over the last " + ser.v.length + " hours") + '"><line class="z" x1="0" y1="32" x2="200" y2="32" vector-effect="non-scaling-stroke"/><path d="' + P3.sparkPath(ser.v, 200, 34, ser.max) + '"/></svg>' : "") + "</span>" +
             '<span class="uw">' + (mw != null ? mwTxt(mw) + " MW" : tr("nincs adat", "no data")) +
             (cap != null ? "<small>" + tr("Beépítve: ", "Installed: ") + mwTxt(cap) + " MW</small>" : "") +
-            (cap != null && mw != null ? "<small>" + tr("Számított: ", "Calculated: ") + mwTxt(100 * mw / cap) + "%</small>" : "") +
+            (cap != null && mw != null ? "<small>" + tr("Számított: ", "Calculated: ") + use(mw / cap) + "</small>" : "") +
             (ser ? "<small>" + tr("Csúcs: ", "Peak: ") + mwTxt(ser.max) + " MW</small>" : "") + "</span></li>";
         }).join("");
         var values = g.units.map(atPlantHour);
@@ -579,7 +582,7 @@
         (p.op ? tr(", üzemeltető: ",", operator: ") + esc(p.op) : "") + (p.since ? tr(", kezdés: ",", commissioned: ") + p.since : "") + "</p>";
       const measured = num(st.mw);
       const note = measured ? tr("Utolsó közlés: ", "Last reported: ") + when(st.t) + tr(" (budapesti idő)", " (Budapest time)") + ", ENTSO-E" +
-        (st.frac != null ? tr(" · Kihasználtság: "," · Utilisation: ") + mwTxt(100 * st.frac) + "%" : "") +
+        (st.frac != null ? tr(" · Kihasználtság: "," · Utilisation: ") + use(st.frac) : "") +
         (st.mwh != null ? tr(" · Energia: ", " · Energy: ") + mwTxt(st.mwh) + " MWh (" + st.mwhN + "/24 h)" : "") :
         tr("Nincs közölt termelési érték ehhez az erőműhöz.", "No generation value reported for this plant.");
       h += '<div class="pv-state"><span class="lbl"><span class="pv-dot s-' + (st.state || "nodata") + '" aria-hidden="true"></span>' +

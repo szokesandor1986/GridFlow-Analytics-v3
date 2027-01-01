@@ -261,4 +261,9 @@ const activeBordersTotal = {hourly_ts:testGrid.hourly_ts, net_import_mw:Array(11
 eq(G.rampComponents(G.build(testGrid, activeBordersTotal, "2026-01-03")).context.imports, 210, "nettó import válasza hét közölt határból");
 delete testGrid.flows.RO;
 eq(G.rampComponents(G.build(testGrid, activeBordersTotal, "2026-01-03")).context.imports, null, "aktív határok teljes jelzője nem pótolja a hetedik határt");
+// a holnapi nap: csak előrejelzése van, ezt a napválasztó kiírja (E75)
+const two = { hourly_ts: hours("2026-01-03T22:00:00Z", 4), load: { actual: [5000, null, null, null], forecast: [1, 2, 3, 4] }, generation: { solar: [null, null, null, null] } };
+eq([G.onlyForecast(two, "2026-01-03"), G.onlyForecast(two, "2026-01-04"), G.onlyForecast(two, "2026-01-09")], [false, true, false], "csak előrejelzett nap; a részben mért és a nem létező nap nem az");
+two.generation.solar[2] = 0;
+eq(G.onlyForecast(two, "2026-01-04"), false, "a közölt nulla mért érték");
 console.log("\n%d ellenőrzés rendben", n);

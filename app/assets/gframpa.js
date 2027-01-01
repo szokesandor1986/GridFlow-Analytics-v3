@@ -113,11 +113,14 @@
       const hm = new Intl.DateTimeFormat(loc(), { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), full = new Intl.DateTimeFormat(loc(), { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
       const labels = day.ts.map((t) => hm.format(new Date(t))), at = (i) => labels[i];
       $(".ramp-day span").textContent = tr("Nap:", "Day:");
-      [...sel.options].forEach((o) => { o.textContent = new Date(o.value + "T12:00:00Z").toLocaleDateString(loc(), { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" }); });
+      [...sel.options].forEach((o) => { o.textContent = new Date(o.value + "T12:00:00Z").toLocaleDateString(loc(), { timeZone: "UTC", year: "numeric", month: "short", day: "numeric" }) + (root.GFDay.onlyForecast(E, o.value) ? tr(" (előrejelzés)", " (forecast)") : ""); });
       $("#nowRampComponents h3").textContent = tr("Miből áll össze az emelkedés?", "What makes up the rise?");
       $(".ramp-rel h3").textContent = tr("Nettó terhelés és termelés a nap folyamán", "Net load and generation over the day");
-      const basis = !r ? "" : r.quality === "forecast" ? tr(" Előrejelzést is tartalmaz.", " Includes forecasts.") : tr(" Közölt adatokból számítva.", " Calculated from reported data.");
+      const ahead = r && day.nl.src.slice(r.from, r.to + 1).every((s) => s === "forecast");                                  // minden órája előrejelzés: jövő idő
+      const basis = !r ? "" : ahead ? tr(" Előrejelzésből számítva.", " Calculated from forecasts.") : r.quality === "forecast" ? tr(" Előrejelzést is tartalmaz.", " Includes forecasts.") : tr(" Közölt adatokból számítva.", " Calculated from reported data.");
       $("#nowRamp").textContent = !r ? tr("Ezen a napon az esti rámpához nincs elegendő adat.", "Insufficient data for the evening ramp on this day.")
+        : ahead && r.delta > 0 ? tr(`${at(r.from)} és ${at(r.to)} között várhatóan ${f0(r.delta)} MW-tal nő a nettó terhelés, óránként átlagosan ${f0(r.avg)} MW-tal. Ez a nap legnagyobb háromórás emelkedése 14 és 22 óra között.`,
+          `Net load is expected to rise by ${f0(r.delta)} MW between ${at(r.from)} and ${at(r.to)}, on average ${f0(r.avg)} MW per hour. This is the largest three-hour rise of the day between 14:00 and 22:00.`) + basis
         : r.delta > 0 ? tr(`${at(r.from)} és ${at(r.to)} között ${f0(r.delta)} MW-tal nőtt a nettó terhelés, óránként átlagosan ${f0(r.avg)} MW-tal. Ez a nap legnagyobb háromórás emelkedése 14 és 22 óra között.`,
           `Net load rose by ${f0(r.delta)} MW between ${at(r.from)} and ${at(r.to)}, on average ${f0(r.avg)} MW per hour. This is the largest three-hour rise of the day between 14:00 and 22:00.`) + basis
           : tr(`Ezen a napon 14 és 22 óra között nem nőtt a nettó terhelés. A legnagyobb háromórás változás ${f0(r.delta)} MW volt (${at(r.from)}–${at(r.to)}).`,

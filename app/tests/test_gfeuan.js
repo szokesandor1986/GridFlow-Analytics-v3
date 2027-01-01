@@ -51,6 +51,12 @@ ts = hours("2026-12-10");                                                       
   const eot = (doy) => { const B = 2 * Math.PI * (doy - 81) / 364; return 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B); };
   ["GR", "HU", "PT"].forEach((z) => near(A.noon(z, Date.parse("2026-06-18T00:00:00Z")), 12 - EU.CENTER[z].lon / 15 - eot(169) / 60, 0.03, z + ": a delelés ideje")); near(A.noon("HU", Date.parse("2026-12-26T00:00:00Z")), 12 - EU.CENTER.HU.lon / 15 - eot(360) / 60, 0.03, "a delelés télen");
   ok(Q.hi.n + Q.lo.n === 3 && Q.both === 3, "minden ország az egyik csoportban"); const t = A.answer("wave", Q, false), min = Math.round((r("PT").mid - r("GR").mid) * 60); ok(t.a.indexOf(Math.floor(min / 60) + " óra " + (min % 60) + " perc") > 0 && min >= 144 && min <= 150 && /Görögország, 11:1[789]/.test(t.p[0]) && /Portugália, 13:4[2-6]/.test(t.p[0]), "a válasz budapesti téli időben: " + t.a + " " + t.p[0]);
+  // a súlypont energiával súlyozott átlag, nem medián: ferde napgörbén a kettő eltér (E75)
+  const skew = [[6, 100], [7, 900], [8, 300], [9, 150], [10, 100], [11, 100], [12, 100], [13, 100], [14, 100]], all = skew.reduce((a, x) => a + x[1], 0), sk = (i, h) => { const q = skew.find((x) => x[0] === h); return q ? q[1] : 0; }, S = A.wave(world({ HU: zone(() => 2000, { solar: sk, gas: () => 1000 }), AT: zone(() => 2000, { solar: sk, gas: () => 1000 }) }, {}).m);
+  near(S.rows[0].mid, skew.reduce((a, x) => a + (x[0] + 0.5) * x[1], 0) / all, 1e-9, "a súlypont: az órák energiával súlyozott átlaga"); ok(S.rows[0].mid - (7 + (all / 2 - 100) / 900) > 0.5, "ferde napgörbén ez nem a fele-fele időpont");
+  const how = (e) => A.answer("wave", Q, e).meta.map((x) => x[1]).join(" "); ok(/energiával súlyozott átlaga/.test(how(false)) && /energy-weighted average/.test(how(true)) && !/kiegyenlíti/.test(how(false)), "a magyar és az angol leírás ugyanazt a képletet írja le");
+  // a mérési időszak az utolsó nappali órával ér véget, nem a következő nap első órájában
+  const lastDay = ts.filter((x) => x.slice(11, 13) === "23").pop().slice(0, 10), end = A.local(Q.to - 1, "Europe/Budapest"); ok(end.day === lastDay && end.h < 19, "az időszak vége az utolsó teljes nap délutánja: " + JSON.stringify(end));
 }
 
 ts = hours("2026-06-10");
