@@ -68,3 +68,43 @@ A főoldal és a Földgáz oldal térképei (`gfatlas.js` motor) ezek szerint sz
 - **Termelés:** ENTSO-E, óránként, árzónákból összegezve. **Beépített teljesítmény:** Eurostat `nrg_inf_epc`, országonként a legfrissebb év; Magyarországnál az ENTSO-E értéke.
 - **Kihasználtság** = termelés / beépített teljesítmény, számított. 100 % fölött a két szám is látszik, mert olyankor a kettő köre vagy éve eltér.
 - **Időjárás** csak az Open-Meteo modell rácsából, külön rétegen. A termelésből szelet, szélirányt vagy besugárzást nem számolunk.
+
+## Terület: EU-27 és Európa
+
+A kezdőlap három szakaszát („Az elmúlt 24 óra számokban”, „Mennyi villamos energiát termel Európa?”, „Mi változott 2017 óta?”) egyetlen kapcsoló vezérli. A választás mindenre hat: csempék, összesítő, országlista, táblázat, grafikonok, megállapítások. A böngésző megjegyzi (`gf-area`).
+
+| | EU-27 | Európa |
+|---|---|---|
+| Óránkénti adat (ENTSO-E) | a 27 tagállam; Németország és Luxemburg közös sor, Málta nem közöl | minden közlő ország (legfeljebb 36 sor) |
+| Havi adat (Eurostat) | az Eurostat saját EU-összege | EU-27 és azok az országok, amelyek 2017 óta **minden** hónapra közöltek |
+| Határáramlás | csak a tagállamok közötti határok | minden határ |
+| Árak | a tagállamok árzónái | minden árzóna |
+
+- A havi Európa-összeg országköre állandó, mert így az évek összevethetők. Aki kimarad, azt az oldal név szerint felsorolja; a listában ott van, csillaggal. Az Egyesült Királyság és Koszovó Eurostat-adatát a felhasználási feltételek miatt nem vesszük át.
+- Törökország és Grúzia a havi listában szerepel, az összegben nem: az óránkénti adatban sincsenek benne.
+- A víznél külön sor mutatja a termelést Norvégiával és nélküle.
+
+## Adatfrissesség
+
+Minden európai modul alatt ugyanaz a sor áll, ugyanabban a sorrendben (`GFQ.fresh`, `assets/gfquality.js`):
+
+| Név | Mit jelent |
+|---|---|
+| MÉRT, SZÁMÍTOTT, BECSÜLT, ELŐREJELZETT | az adat jellege (Módszertan: Adatminőség) |
+| Adat | az utolsó közölt időszak **vége**, budapesti idő szerint; gáznál a gáznap |
+| Referenciaidő | rögzített adatnál (beépített teljesítmény, hálózat, kapacitás): mikori állapot |
+| A forrás közlése | mikor frissítette a forrás; csak ahol közli (Eurostat) |
+| Letöltve | a gyűjtőnk futása |
+| Késés | letöltés mínusz az adat vége; óraátállításkor is a valódi eltelt idő. A gáznap vége reggel 6 óra |
+| Lefedettség | hány ország, árzóna vagy határ közölt |
+| Nem frissült | csak akkor látszik, ha a letöltés a szokásosnál háromszor régebbi |
+
+Amit a forrás nem ad meg, az kimarad a sorból; helyette nem írunk becslést.
+
+## Kihasználtság
+
+Termelés osztva a beépített teljesítménnyel (ENTSO-E 14.1.A, a legutóbbi közölt év). Egyetlen szabály formázza mindenhol (`GFCap.pct`): 10 % alatt és a 100 % közelében egy tizedes, egyébként egész; a 0,05 % alatti érték „<0,1 %”, a 0 % csak valódi nulla. 100 % fölött az érték nem kerül levágásra: már az első nézet figyelmeztet, mert a két szám köre eltérhet (bruttó vagy nettó érték, más egységek).
+
+## Naphullám: súlypont
+
+A „súlypont” az óra közepének termeléssel súlyozott átlaga: Σ(óra közepe × termelés) / Σ termelés. Nem medián. A mérési időszakba csak olyan óra számít, amelyre volt közölt nappali termelés, ezért a felirat nem mutathat jövőbeli napot.

@@ -119,7 +119,7 @@
   }
   function model(C, E, X, nowMs) {
     const ts = C && C.hourly_ts || X && X.hourly_ts || E && E.ts || [];
-    const m = { ts, g: {}, l: {}, price: {}, flows: [], odd: {}, factors: C && C.co2 && C.co2.factors || X && X.co2 && X.co2.factors || FACTORS, now: -1, from: 0, to: 0, whole: !!(C && C.zones) };   // whole: megvan az európai termelés; enélkül csak Magyarországé ismert, és az nem Európa összege
+    const m = { ts, g: {}, l: {}, price: {}, flows: [], odd: {}, factors: C && C.co2 && C.co2.factors || X && X.co2 && X.co2.factors || FACTORS, now: -1, from: 0, to: 0, got: { gen: (C || X || {}).generated_utc || null, flow: E && E.generated_utc || null }, whole: !!(C && C.zones) };   // whole: megvan az európai termelés; enélkül csak Magyarországé ismert, és az nem Európa összege
     const add = (z, src, gen, load, plan) => {
       const g = {}; Object.keys(gen || {}).forEach((f) => {
         const a = align(ts, src, gen[f]); if (!a || !a.some(num)) return;
@@ -409,10 +409,10 @@
   const LAYERS = {
     price: { kind: "price", unit: "€/MWh", get: price, q: "measured", t: ["Másnapi ár", "Day-ahead price"], src: ["ENTSO-E, árzónánként.", "ENTSO-E, by bidding zone."] },
     flow: { unit: "MW", fill: (m, z, i) => { const b = known(m, z, i); return b && b.v; }, q: "measured", t: ["Európai áramlási térkép, MW", "European flow map, MW"], src: ["ENTSO-E. Vastagabb és gyorsabb, ahol több a teljesítmény. Kattints egy országra: kiemeli, honnan kap és hová ad.", "ENTSO-E. Thicker and faster where there is more power. Click a country to highlight where it gets power from and where it sends it."] },
-    grid: { still: true, unit: "kV", t: ["Az európai villamosenergia-hálózat", "The European electricity grid"], src: ["Forrás: ENTSO-E hálózati térkép (2024), a rajzból kiolvasva; az egyenáramú összeköttetések helye: PyPSA-Eur (CC BY 4.0). Nem hivatalos adatállomány, a vezetékek terhelését nem mutatja.", "Source: ENTSO-E grid map (2024), read from the drawing; DC links: PyPSA-Eur (CC BY 4.0). Not an official dataset; line loading is not shown."] },
+    grid: { still: true, unit: "kV", ref: "2024", t: ["Az európai villamosenergia-hálózat", "The European electricity grid"], src: ["Forrás: ENTSO-E hálózati térkép (2024), a rajzból kiolvasva; az egyenáramú összeköttetések helye: PyPSA-Eur (CC BY 4.0). Nem hivatalos adatállomány, a vezetékek terhelését nem mutatja.", "Source: ENTSO-E grid map (2024), read from the drawing; DC links: PyPSA-Eur (CC BY 4.0). Not an official dataset; line loading is not shown."] },
     gen: { kind: "share", unit: "%", get: share, q: "measured", t: ["A nap- és szélerőművek aránya a termelésben", "Share of solar and wind in generation"], src: ["ENTSO-E, előzetes.", "ENTSO-E, preliminary."] },
     co2: { kind: "co2", unit: "g/kWh", get: co2, q: "estimated", t: ["A termelés CO₂-intenzitása", "CO₂ intensity of generation"], src: ["Az ENTSO-E termeléséből és az IPCC életciklus-tényezőiből.", "From ENTSO-E generation and IPCC life-cycle factors."] },
-    plants: { still: true, unit: "MW", t: ["Erőművek 100 MW-tól", "Power plants of 100 MW or more"], src: ["Forrás: powerplantmatching (CC BY 4.0), Magyarország: OpenStreetMap, ENTSO-E. A kör területe a beépített teljesítménnyel arányos.", "Source: powerplantmatching (CC BY 4.0); Hungary: OpenStreetMap, ENTSO-E. The circle area is proportional to installed capacity."] }
+    plants: { still: true, unit: "MW", ref: "2026", got: "2025-12-25", t: ["Erőművek 100 MW-tól", "Power plants of 100 MW or more"], src: ["Forrás: powerplantmatching (CC BY 4.0), Magyarország: OpenStreetMap, ENTSO-E. A kör területe a beépített teljesítménnyel arányos.", "Source: powerplantmatching (CC BY 4.0); Hungary: OpenStreetMap, ENTSO-E. The circle area is proportional to installed capacity."] }
   };
   const PLANT_KEY = [["n", "atomerőmű", "nuclear"], ["f", "fosszilis és egyéb", "fossil and other"], ["r", "megújuló és tárolás", "renewable and storage"]];
 
@@ -562,6 +562,12 @@
     function when(i) { const d = new Date(st.m.ts[i]); return d.toLocaleDateString(en() ? "en-GB" : "hu-HU", { year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Budapest" }) + ", " + clock(st.m.ts[i]); }
     function day(i) { const f = (x) => new Date(x).toLocaleDateString("en-CA", { timeZone: "Europe/Budapest" }); return f(st.m.ts[i]) === f(st.m.ts[st.m.to]) ? "" : new Date(st.m.ts[i]).toLocaleDateString(en() ? "en-GB" : "hu-HU", { month: "short", day: "numeric", timeZone: "Europe/Budapest" }) + " "; }
     const gone = {}, GONE = { plants: ["Az erőműlista most nem érhető el.", "The list of power plants is not available right now."], grid: ["A hálózat térképe most nem érhető el.", "The grid map is not available right now."] };      // betöltési hiba rétegenként
+    /** Az adatfrissesség sora a látható réteghez és órához: az országok, az árzónák vagy a határok közül mennyi közölt erre az órára. */
+    function fresh(L) {
+      if (!root.GFQ) return ""; if (L.still) return root.GFQ.fresh({ ref: L.ref, got: L.got }, en()); const m = st.m, i = st.i; if (!m || i < 0) return ""; const e = Date.parse(m.ts[i]) + 36e5, P = Object.keys(m.price);
+      const c = L.fill ? [m.flows.filter((p) => num(p.mw[i])).length, m.flows.length, t(" határ", " borders")] : L.kind === "price" ? [P.filter((z) => num(m.price[z][i])).length, P.length, t(" árzóna", " zones")] : [COUNTRIES.filter((z) => L.get(m, z, i) != null).length, COUNTRIES.length, t(" ország", " countries")];
+      return root.GFQ.fresh({ q: L.q, brief: true, to: e, got: L.fill || L.kind === "price" ? m.got.flow : m.got.gen, every: 2, cov: c[0] + "/" + c[1] + c[2] }, en());
+    }
     function under() {
       if (gone[st.layer]) { $("euUnder").innerHTML = '<p><span class="nodata">' + two(GONE[st.layer]) + "</span></p>"; return; }
       const L = LAYERS[st.layer], timed = !L.still, grad = L.kind && RAMP[L.kind].l.map((_, j, a) => j / (a.length - 1)).map((x) => css(mix(L.kind, x, dark()))).join(",");
@@ -575,7 +581,7 @@
       const F = L.fill && st.m && st.i >= 0 ? flows(st.m, st.i).slice(0, 4) : [], more = L.fill ? '<div class="eu-opt" role="group" aria-label="' + t("Megjelenítés", "Display") + '">' + [["vals", t("Értékek (MW)", "Values (MW)")], ["move", t("Mozgó nyilak", "Moving arrows")]].map((x) => '<button type="button" data-opt="' + x[0] + '" aria-pressed="' + (st[x[0]] && !(x[0] === "move" && still)) + '"' + (x[0] === "move" && still ? " disabled" : "") + ">" + x[1] + "</button>").join("") + "</div>" +
         (F.length ? '<ol class="eu-big" aria-label="' + t("A legnagyobb áramlások", "The largest flows") + '">' + F.map((f) => "<li><span>" + esc(nm(short(f.from))) + " → " + esc(nm(short(f.to))) + "</span><b>" + N(f.mw) + " MW</b></li>").join("") + "</ol>" : "") : "";
       const late = !L.fill || !st.m || st.i < 0 || st.i < st.m.flowNow ? "" : st.i > st.m.flowNow ? t(" Erre az órára még nem érkezett meg minden határ adata.", " Not every border has reported for this hour yet.") : st.m.flowNow < st.m.now ? t(" A határadatok órákkal később érkeznek: ez a legfrissebb óra, amelyre a zömük megvan.", " Border data arrive hours late: this is the latest hour with most of them in.") : "";
-      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + (L.q ? '<span class="gq gq-' + L.q + '"><span class="sw" aria-hidden="true"></span>' + (L.q === "measured" ? t("MÉRT", "MEASURED") : t("BECSÜLT", "ESTIMATED")) + "</span> " : "") + esc(two(L.src)) + (st.layer === "plants" && st.list ? " " + N(st.list.length) + t(" erőmű.", " plants.") : "") + dots + late + "</p>" + (key ? '<div class="eu-key' + (st.layer === "grid" ? " kv" : "") + '">' + key + "</div>" : "") + more;
+      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + esc(two(L.src)) + (st.layer === "plants" && st.list ? " " + N(st.list.length) + t(" erőmű.", " plants.") : "") + dots + late + " " + fresh(L) + "</p>" + (key ? '<div class="eu-key' + (st.layer === "grid" ? " kv" : "") + '">' + key + "</div>" : "") + more;
       const row = $("euUnder").querySelector(".eu-opt"); if (row && F.length) row.append(clip());
     }
     // az áramlás 24 órája videóban (gfflowfilm.js); a gomb egyszer készül el, a sor újraírásakor is ugyanaz marad

@@ -53,4 +53,29 @@ const sample = (edit) => {
   check(p("solar").v === 11000 && p("solar").miss.join() === "BE" && near(p("solar").have, 11000 / 44000, 0.001), "a nappali hiány nem bújik el az éjszakai nullák mögé: " + p("solar").have);
   check(X.total === 71000 && X.countries === 2 && X.hour.wind.every((v) => v === 2000) && X.hour.nuclear.every((v) => v === null), "összeg és órák");
 }
+// ---- terület: EU-27 és Európa (E75)
+{
+  const D = sample((a, b, c) => { c.hydro = fill(7); }); D.data.DD = land({ total: fill(5).map((v, i) => (i === 3 ? null : v)) }); D.data.EE = land({ total: fill(900) }); const known = ["AA", "BB", "CC", "DD"], s = [24, 35];
+  const A = E.region(D, "EU", known), B = E.region(D, "EUR", known);
+  check(Object.keys(A.data).join() === "EU27,AA,BB" && E.mix(A, s).total === 1920 && E.ranking(A, "gas", s).rows.map((r) => r.c).join() === "AA,BB", "EU-27: csak a tagállamok az összegben, a listában és a táblázatban");
+  check(E.joins(D, known).join() === "CC" && B.more.join() === "CC" && B.eu27.join() === "AA,BB,CC" && B.out.join() === "DD,EE", "Európa: csak az az ország számít bele, amely a teljes idősorra közölt és az óránkénti adatban is szerepel");
+  check(E.mix(B, s).total === 1920 + 120 && E.mix(B, s).parts.find((p) => p.k === "hydro").v === 84 && E.mix(B, s).parts.find((p) => p.k === "coal").v === 108, "Európa összege = EU-27 + a beleszámított országok");
+  const R = E.ranking(B, "other", s).rows; check(R.find((r) => r.c === "CC").eu && !R.find((r) => r.c === "EE").eu && E.ranking(B, "gas", [0, 11]).none.join() === "DD", "a listában a kimaradó ország is ott van, megjelölve; a hiányos külön");
+  check(D.data.EU27.total[0] === 160 && D.eu27.length === 2, "a közös adat nem változik meg");
+  const real = JSON.parse(fs.readFileSync(at("eu-energy.json"), "utf8")), W = E.region(real, "EUR", EU.COUNTRIES), U = E.region(real, "EU", EU.COUNTRIES), last = real.periods.length - 1, hy = (q) => E.sum(q, "EU27", "hydro", last - 11, last).v;
+  check(W.more.includes("NO") && !W.more.includes("TR") && !W.more.includes("GE") && U.eu27.length === 27 && Object.keys(U.data).length === 28, "a közzétett adatban Norvégia beleszámít, Törökország és Grúzia nem: " + W.more);
+  check(near(hy(W) - hy(U), W.more.reduce((q, c) => q + E.sum(real, c, "hydro", last - 11, last).v, 0), 1), "a víz különbsége éppen a hozzáadott országok termelése");
+  check(E.holes(W).map((h) => h.c).join() === "IT" && E.rolling(W, "gas")[last].state === "full", "a hiányjelzések Európára is működnek: " + JSON.stringify(E.holes(W)));
+}
+{ // órák területenként
+  const ts = Array.from({ length: 48 }, (_, i) => new Date(Date.UTC(2026, 0, 5, i)).toISOString()), one = (o, l) => ({ generation: o, load: { actual: ts.map(() => l) } });
+  const C = { hourly_ts: ts, zones: { AT: one({ gas: ts.map(() => 500), hydro: ts.map(() => 100) }, 1400), NO: one({ hydro: ts.map(() => 2000) }, 1500), CH: one({ hydro: ts.map(() => 300) }, 700) } }, fl = (a, b, v) => ({ a, b, mw: ts.map(() => v) });
+  const X0 = { ts, flow_ts: ts, zones: { AT: ts.map(() => 80), NO_1: ts.map(() => -5), CH: ts.map(() => 90) }, flows: [fl("AT", "CH", -50), fl("AT", "HU", 30)] };
+  const m = EU.model(C, X0, null, Date.parse(ts[47])), F = Day.frames(EU, m), all = E.hours(EU, Day, m, F.to, 24), eu = E.hours(EU, Day, m, F.to, 24, EU.EU27);
+  check(all.total === 24 * 2900 && eu.total === 24 * 600 && eu.countries === 1 && all.countries === 3 && eu.silent.length === EU.EU27.length - 1 && eu.silent.indexOf("AT") < 0, "óránkénti termelés: EU-27 és Európa külön, a hallgató tagállam megnevezhető");
+  const a = E.daily(EU, m, F, all, Day, null), b = E.daily(EU, m, F, eu, Day, EU.EU27);
+  check(a.load.v === 24 * 3600 && b.load.v === 24 * 1400 && b.load.n === 1, "fogyasztás területenként");
+  check(a.trade.v === 24 * 80 && a.trade.n === 2 && b.trade.v === 24 * 30 && b.trade.n === 1, "az EU-nál csak a tagállamok közötti határok");
+  check(a.price.n === 3 && a.neg.zones === 1 && b.price.n === 1 && b.neg.zones === 0 && b.price.avg === 80, "árzónák a saját országuk területe szerint (NO_1 → Norvégia)");
+}
 if (!process.exitCode) console.log("gfeuenergy: " + n + " ellenőrzés rendben");

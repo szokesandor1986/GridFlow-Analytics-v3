@@ -455,7 +455,7 @@
     var T = host.querySelector("#pvTypes");
     function filters() {
     var typeTime = idx >= 0 ? new Date(E.hourly_ts[idx]) : null;
-    host.querySelector("#pvTypeTime").textContent = tr("Országos termelés és beépített teljesítmény az ENTSO-E közléséből.", "National generation and installed capacity as reported by ENTSO-E.") +
+    host.querySelector("#pvTypeTime").textContent = tr("Országos termelés az ENTSO-E közléséből; a beépített teljesítmény éves adat (14.1.A), a legutóbbi közölt évből.", "National generation as reported by ENTSO-E; installed capacity is a yearly figure (14.1.A) from the latest published year.") +
       (typeTime ? " " + tr("Termelési óra (budapesti idő): ", "Generation hour (Budapest time): ") + when(typeTime) + "." : "") +
       (KS.some(function (k) { return num(k.frac) && root.GFCap.over(100 * k.frac); }) ? " " + tr("100 % fölött: ", "Above 100%: ") + tr(root.GFCap.OVER[0], root.GFCap.OVER[1]) : "") +
       (S.demo ? " · DEMO" : "");

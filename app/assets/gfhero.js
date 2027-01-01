@@ -195,6 +195,7 @@
     rows.push([tr("Közölt termelés összesen", "Total reported generation"), m.genN ? (m.genComplete ? "" : tr("legalább ", "at least ")) + fmt(m.genTotal, 0) + " MW" : tr("nincs adat", "no data")]);
     var chips = chipsBase(c), hc = hourChip(c); if (hc) chips.push(hc);
     chips.push({ k: m.genComplete ? "ok" : "gap", t: tr("Közölt adat: ", "Reported data: ") + m.genN + "/8 " + tr("termelési csoport", "generation groups") });
+    chips.push({ k: "ok", t: tr("Beépített teljesítmény: ENTSO-E 14.1.A, a legutóbbi közölt év", "Installed capacity: ENTSO-E 14.1.A, latest published year") });
     var over = tech.filter(function (x) { return x.u != null && root.GFCap.over(100 * x.u); });
     over.forEach(function (x) { chips.push({ k: "warn", t: tr("100 % fölött: ", "Above 100%: ") + techName(x.t) + ", " + fmt(x.mw, 0) + tr(" MW termelés, ", " MW generated, ") + fmt(x.inst, 0) + tr(" MW beépítve", " MW installed") }); });
     function colour(x) { return "var(--s-" + x.t.key + ")"; }

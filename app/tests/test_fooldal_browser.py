@@ -332,8 +332,8 @@ def gaps(c):
 
 
 ENERGY = """async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.json()),[C,E,X,D]=await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json','eu-energy.json'].map(g)),m=GFEuropa.model(C,E,X),F=GFEuDay.frames(GFEuropa,m),
-  n=(s,q)=>s.reduce((a,b)=>a+(b||0),0),T=D.data.EU27,L=D.periods.length,y=D.periods.indexOf('2021-01'),H=GFEuEnergy.hours(GFEuropa,GFEuDay,m,F.to,24);
-  return {load:Math.round(n(F.load.v)/1000),gen:Math.round(H.total/1000),day:Math.round(H.total),roll:n(T.total.slice(L-12))*1000,wind:n(T.wind.slice(L-12)),y2021:n(T.total.slice(y,y+12))*1000,last:T.total[L-1]*1000,prev:T.total[L-2]*1000,months:L}}"""
+  n=(s,q)=>s.reduce((a,b)=>a+(b||0),0),T=D.data.EU27,L=D.periods.length,y=D.periods.indexOf('2021-01'),Z=GFEuropa.EU27,H=GFEuEnergy.hours(GFEuropa,GFEuDay,m,F.to,24,Z),H2=GFEuEnergy.hours(GFEuropa,GFEuDay,m,F.to,24),W=GFEuEnergy.region(D,'EUR',GFEuropa.COUNTRIES),V=W.data.EU27,eu=F.load.set.filter(z=>Z.includes(z));
+  return {load:Math.round(n(F.load.v.map((_,i)=>n(eu.map(z=>GFEuDay.demand(GFEuropa,m,z,F.from+i)))))/1000),load2:Math.round(n(F.load.v)/1000),gen2:Math.round(H2.total/1000),roll2:n(V.total.slice(L-12))*1000,hydro:n(T.hydro.slice(L-12)),hydro2:n(V.hydro.slice(L-12)),norway:n(D.data.NO.hydro.slice(L-12)),more:W.more.length,gen:Math.round(H.total/1000),day:Math.round(H.total),roll:n(T.total.slice(L-12))*1000,wind:n(T.wind.slice(L-12)),y2021:n(T.total.slice(y,y+12))*1000,last:T.total[L-1]*1000,prev:T.total[L-2]*1000,months:L}}"""
 
 
 def energy(c):
@@ -342,17 +342,26 @@ def energy(c):
     mwh = lambda page: number(page.inner_text("#enSum .m"))
     page = c.page("&lang=hu"); near(page); want = page.evaluate(ENERGY); tile = lambda k: page.inner_text('#enTiles [data-k="%s"] dd:not(.n)' % k)
     c.ok(page.locator("#enTiles .en-tile").count() == 8 and number(tile("load")) == want["load"] and number(tile("gen")) == want["gen"] and "nincs adat" not in page.inner_text("#enTiles"), "a 24 óra nyolc csempéje az adatfájlból számolt érték (%s GWh)" % want["gen"])
-    c.ok(mwh(page) == want["roll"] and "TWh" in page.inner_text("#enSum .v") and number(page.inner_text('#enSum [data-k="wind"] b')) == round(want["wind"] / 1000), "alapból az elmúlt 12 hónap: %d MWh" % want["roll"])
+    c.ok(mwh(page) == want["roll"] and "TWh" in page.inner_text("#enSum .v") and number(page.inner_text('#enSum [data-k="wind"] b')) == round(want["wind"] / 1000), "alapból az elmúlt 12 hónap, EU-27: %d MWh" % want["roll"])
     c.ok(page.locator("#enSum [data-k]").count() == 8 and page.locator("#enWhere .en-rows b").count() == 8 and "Nap" in page.inner_text("#enWhere h3"), "nyolc forrás és a naptermelés nyolc legnagyobb országa")
     page.click('#enSum [data-k="coal"]')
     c.ok("Szén" in page.inner_text("#enWhere h3") and "Lengyelország" in page.inner_text("#enWhere") and page.locator("#enChart .dim").count() > 20 and page.evaluate("document.activeElement.dataset.k") == "coal", "a kiválasztott forrás országai és kiemelése, a billentyűzet helye megmarad")
+    # E75: közös területválasztó. Bármelyik szakaszban átállítva mindegyik vált: csempék, összesítő, országlista, grafikon, hosszú táv
+    seg = lambda: page.evaluate("[...document.querySelectorAll('[data-area-seg] [aria-pressed=true]')].map(b=>b.dataset.a).join()")
+    page.click('#enSum [data-k="hydro"]'); tw = lambda v: "%d TWh" % round(v / 1000); nor = page.inner_text("#enWhere .en-nor"); rows = page.inner_text("#enWhere")
+    c.ok(seg() == "EU,EU,EU" and page.inner_text("#enSum .k").startswith("EU\u201127") and "Norvégia\n" not in rows and tw(want["hydro"]) in nor and tw(want["hydro"] + want["norway"]) in nor, "EU-27: a listában csak tagállam van, a víz Norvégiával és nélküle is olvasható: " + nor)
+    page.click('#szamokban [data-a="EUR"]'); page.wait_for_timeout(200); nor = page.inner_text("#enWhere .en-nor")
+    c.ok(seg() == "EUR,EUR,EUR" and number(tile("load")) == want["load2"] and number(tile("gen")) == want["gen2"] and mwh(page) == want["roll2"] and "Európa, %d ország" % (27 + want["more"]) in page.inner_text("#enSum .k"), "Európa: a csempék és az összesítő is átáll (%d MWh)" % want["roll2"])
+    c.ok(page.inner_text("#enWhere .en-rows span").startswith("Norvégia") and tw(want["hydro2"]) in nor and tw(want["hydro2"] - want["norway"]) in nor and "Európa" in page.inner_text("#enChart h3") and "Egyesült Királyság" in page.inner_text("#enNote") and page.inner_text("#enTrendNote").startswith("Európa"), "Európa: Norvégia a lista élén, a kimaradó országok megnevezve, a grafikonok is átállnak")
+    page.click("#enTab summary"); page.wait_for_timeout(150); many = page.locator("#enTabBody tbody tr").count(); page.click('#valtozas [data-a="EU"]'); page.wait_for_timeout(200)
+    c.ok(many >= 35 and page.locator("#enTabBody tbody tr").count() == 28 and mwh(page) == want["roll"] and page.evaluate("localStorage.getItem('gf-area')") == "EU", "visszaváltva a táblázatban a 27 tagállam és az összeg marad"); page.click("#enTab summary"); page.click('#enSum [data-k="coal"]')
     page.click('#enSeg [data-p="month"]'); a = mwh(page); page.click('#enStep [data-d="prev"]'); b = mwh(page)
     c.ok(a == want["last"] and b == want["prev"] and page.locator("#enChart .c").count() == want["months"], "hónap: a legfrissebb, majd az előző; a grafikon minden hónapot mutat")
     page.click('#enSeg [data-p="year"]'); box = page.locator("#enChart .c").nth(4).bounding_box(); page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2); page.wait_for_timeout(100); tip = page.inner_text("#enChart .eu-tip")
     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
     c.ok(tip.startswith("2021") and "Összesen" in tip and mwh(page) == want["y2021"] and page.inner_text("#enStep output").startswith("2021") and "Olaszország" in page.inner_text("#enNote"), "a 2021-es oszlopra kattintva a 2021-es év; a le nem bontott olasz adat megnevezve")
     page.click("#enTab summary"); page.wait_for_timeout(150)
-    c.ok(page.locator("#enTabBody tbody tr").count() >= 35 and "–" in page.inner_text("#enTabBody"), "minden ország táblázatban, a hiány kötőjel")
+    c.ok(page.locator("#enTabBody tbody tr").count() == 28 and "–" in page.inner_text("#enTabBody"), "minden tagállam táblázatban, a hiány kötőjel")
     page.click('#enSeg [data-p="day"]')
     c.ok(mwh(page) == want["day"] and page.locator("#enChart .c").count() == 24 and not page.locator("#enStep").is_visible(), "24 óra: ugyanaz az összeg, mint a csempén, 24 oszlop")
     page.click('#enSeg [data-p="week"]'); c.ok(mwh(page) > want["day"] * 5 and page.locator("#enChart .c").count() == 168, "hét nap, óránként")
