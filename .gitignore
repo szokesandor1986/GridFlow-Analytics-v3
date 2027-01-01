@@ -16,3 +16,6 @@ language-audit/
 # Szerkesztők, operációs rendszer
 .DS_Store
 Thumbs.db
+
+# Helyben használt adat, amelyet a forrás feltételei miatt nem adhatunk tovább (ENTSOG kapacitástérkép)
+/app/local/
