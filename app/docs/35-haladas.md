@@ -96,7 +96,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E66 Hamis nulla szél és nap a Piac oldal térképén és a CO₂-rangsorban | kész, a gyűjtőágban | [169](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/169) |
 | E67 Hamis nulla szél és nap felismerése előrejelzés nélkül is | kész, a gyűjtőágban | [170](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/170) |
 | E68 Videó mentése (MP4): Európa és Magyarország egy nap mozgásban | kész, a gyűjtőágban | [171](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/171) |
-| E69 Európa egy napja: nagy ország késő adata miatt ne maradjon ki az országa | kész, a gyűjtőágban | [000](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/000) |
+| E69 Európa egy napja: nagy ország késő adata miatt ne maradjon ki az országa | kész, a gyűjtőágban | [172](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/172) |
 
 ## Visszaállás
 
