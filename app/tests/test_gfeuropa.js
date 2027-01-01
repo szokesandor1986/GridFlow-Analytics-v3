@@ -121,7 +121,17 @@ check(G.model(null, E, null).now >= 0 && G.gen(G.model(null, E, null), "DE_LU", 
 check(G.model(null, null, null).now === -1, "adat nélkül nincs „most”");
 // ---- színskála: hiányzó értékre nincs szín, a határon túli érték a szélső színt kapja
 check(G.color("share", null, true) === null && G.color("share", 500, true) === G.color("share", 80, true), "skála");
-check(G.priceScale(m).lo <= -5 && G.priceScale(m).hi >= 100, "az árskála a 24 óra áraihoz igazodik");
+check(G.priceScale(m).lo === 0 && G.priceScale(m).hi >= 100 && G.priceScale(m).hi % 25 === 0 && G.priceScale(m).min <= -5, "az árskála nullától a 24 óra áraihoz igazodik: " + JSON.stringify(G.priceScale(m)));
+{
+  const s = { lo: 0, hi: 200 }, rgb = (v, d) => G.color("price", v, d, s).match(/\d+/g).map(Number), sum = (c) => c[0] + c[1] + c[2];
+  for (const d of [true, false]) {
+    const c = [0, 50, 100, 150, 200].map((v) => rgb(v, d)); check(c.every((x, i) => x[2] > x[0] && (!i || sum(x) < sum(c[i - 1]))), "ár: világoskéktől sötétkékig, a sötétebb a drágább");
+    check(rgb(-1, d)[0] > rgb(-1, d)[2] + 60 && rgb(-1, d).join() === rgb(-500, d).join(), "a negatív ár narancs"); check(rgb(900, d).join() === rgb(200, d).join(), "a skálán felüli ár a legsötétebb");
+  }
+  check([0, 50, 100, 200].every((v) => rgb(v, true).join() === rgb(v, false).join()), "az ár színe mindkét témában ugyanaz");
+  const piac = fs.readFileSync(path.join(__dirname, "..", "europa.html"), "utf8").match(/const RAMP = (\[[^\]]+\])/)[1], M3 = require("../assets/gfmarket3.js"), hx = (c) => "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
+  check(JSON.parse(piac).every((h, i) => hx(rgb(200 * i / 12, true)) === h && hx(M3.RAMP[i]) === h), "a három ártérkép (kezdőlap, zónatérkép, országtérkép) színei azonosak");
+}
 // ---- a térkép alapja és az adatok zónái
 const shapes = Object.keys(M.shapes);
 check(shapes.length === 50 && shapes.every((z) => M.labels[z] && M.labels[z].length === 3 && G.NAMES[z]), "minden alaknak van felirathelye és neve");
@@ -145,9 +155,11 @@ check(G.view(1440, 766, 336)[2] < 1180, "nagyobb, mint a korábbi 1180 egységes
   check(G.balance(m, "HU", 0) === 500 && G.balance(m, "AT", 0) === -700 && G.balance(m, "HU", 1) === null && G.balance(m, "PL", 0) === null, "egyenleg: behozatal pluszban; egyetlen hiányzó határnál nincs érték");
   check(G.balance(m, "SE_3", 0) === -900 && G.balance(m, "DK_1", 0) === 900 && G.balance(m, "IT_SUD", 0) === 400, "az árzóna az ország egyenlegét kapja");
   const rgb = (v, d) => G.balColor(v, d).match(/\d+/g).map(Number);
-  for (const d of [true, false]) { const e = rgb(-4000, d), i = rgb(4000, d); check(e[2] > e[0] + 40 && i[0] > i[2] + 40, "kivitel kék, behozatal vörös"); check(rgb(0, d).join() === rgb(1e-9, d).join() && rgb(9000, d).join() === i.join(), "nulla a semleges szín, 4 GW fölött nem telítődik tovább"); }
+  for (const d of [true, false]) { const e = rgb(-4000, d), i = rgb(4000, d); check(e[2] > e[0] + 40 && i[0] > i[2] + 40, "kivitel kék, behozatal narancs"); check(rgb(0, d).join() === rgb(1e-9, d).join() && rgb(9000, d).join() === i.join(), "nulla a semleges szín, 4 GW fölött nem telítődik tovább"); }
   check(G.balColor(null, true) === null, "hiányzó egyenlegnek nincs színe");
-  check(G.thick(50) > 3 && G.thick(3000) > G.thick(1000) && G.thick(9000) === G.thick(5000), "a nyíl a teljesítménnyel vastagszik, felső határral");
+  check(G.thick(50) >= 1.4 && G.thick(3000) > G.thick(1000) && G.thick(9000) === G.thick(5000), "a vonal a teljesítménnyel vastagszik, felső határral");
+  check(G.pace(50) > 0 && G.pace(3000) > 2 * G.pace(200) && G.pace(9000) === G.pace(4000), "a nyílhegyek nagyobb áramlásnál gyorsabban haladnak, felső határral");
+  check(G.known(m, "HU", 0).v === 500 && G.known(m, "HU", 0).full === true && G.known(m, "HU", 1).v === 700 && G.known(m, "HU", 1).full === false && G.known(m, "PL", 0) === null, "a közölt határok összege: hiányzó határnál megjelölve, adat nélkül nincs");
 }
 // ---- az áramlás órája: a legfrissebb, amelyre a megszokott forgalom legalább 80 %-a megérkezett
 {

@@ -43,11 +43,11 @@ th.forEach((t) => {
   ok(P.priceColor(null, t) === null && P.priceColor(NaN, t) === null, t + ": adat nélkül nincs szín");
   const neg = P.priceColor(-30, t), z = P.priceColor(0, t), hi = P.priceColor(300, t);
   ok(neg.join() !== z.join() && hi.join() !== z.join(), t + ": negatív és magas ár megkülönböztethető a nullától");
-  ok(P.priceColor(-500, t).join() === P.priceColor(-60, t).join() && P.priceColor(900, t).join() === P.priceColor(360, t).join(), t + ": a skálán kívüli érték a szélre szorul");
-  ok(neg[1] > neg[0] && hi[0] > hi[2], t + ": a negatív ár zöldeskék, a magas ár meleg árnyalat");
+  ok(P.priceColor(-500, t).join() === neg.join() && P.priceColor(900, t, 200).join() === P.priceColor(200, t, 200).join(), t + ": a skálán kívüli érték a szélre szorul");
+  ok(neg[0] > neg[2] && hi[2] > hi[0] && z[2] > z[0], t + ": a negatív ár narancs, a többi kék");
+  ok(sum(z) > sum(P.priceColor(60, t)) && sum(P.priceColor(60, t)) > sum(P.priceColor(110, t)) && sum(P.priceColor(110, t)) > sum(P.priceColor(240, t)), t + ": a drágább mindig sötétebb");
 });
-ok(sum(P.priceColor(0, "dark")) < sum(P.priceColor(110, "dark")), "sötét témán a drágább világosabb");
-ok(sum(P.priceColor(0, "light")) > sum(P.priceColor(60, "light")), "világos témán a nulla a legvilágosabb");
+ok(P.priceTop({ zones: { A: [10, null, 120], B: [130, -20, 90] } }) === 150 && P.priceTop({ zones: { A: [1, 2] } }) === 50 && P.priceTop(null) === 250, "a skála teteje az adatokhoz igazodik, 25 euróra kerekítve");
 th.forEach((t) => {
   const z = P.deltaColor(0, t), up = P.deltaColor(80, t), dn = P.deltaColor(-80, t);
   ok(P.deltaColor(null, t) === null, t + ": eltérés adat nélkül nincs szín");

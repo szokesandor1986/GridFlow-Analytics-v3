@@ -45,6 +45,16 @@ def one(args):
                 break
             last = now
         r = page.evaluate(SMALL, MIN)
+        if name == "index.html":                                            # az alapréteg (erőművek) felirat nélküli: a többi réteget egyenként kell megmérni
+            page.evaluate("scrollTo(0, 0)")
+            for layer in ("grid", "flow", "price", "gen", "co2"):
+                page.locator("#euSeg [data-layer='%s']" % layer).click()
+                page.wait_for_timeout(900)
+                x = page.evaluate(SMALL, MIN)
+                r["small"].update(x["small"])
+                if layer in ("flow", "price") and x["n"] < 5:
+                    bad.append("a térkép %s rétegén csak %d felirat van" % (layer, x["n"]))
+                r["n"] += x["n"]
         bad += ["%s %s" % kv for kv in r["small"].items()]
         if name in PLAIN:                                                   # nincs mit mérni, de a rajzoknak meg kell érkezniük
             if page.locator(PLAIN[name]).count() < 30 or r["n"]:

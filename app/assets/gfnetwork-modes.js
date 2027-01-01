@@ -100,7 +100,7 @@
           for (const p of map.layers.europe.querySelectorAll("[data-c]")) {
             const a = P.priceAt(E, p.dataset.c, i);
             if (!a || !Number.isFinite(a.v)) continue;
-            p.style.fill = P.css(P.priceColor(a.v, document.documentElement.dataset.theme));
+            p.style.fill = P.css(P.priceColor(a.v, document.documentElement.dataset.theme, P.priceTop(E)));
             const t = map.el("title", { "data-price": "1" }, p);
             t.textContent = p.dataset.c + " · " + fmt(a.v, "€/MWh") + " · " + a.n + "/" + a.of;
           }
