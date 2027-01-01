@@ -99,6 +99,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E69 Európa egy napja: nagy ország késő adata miatt ne maradjon ki az országa | kész, a gyűjtőágban | [172](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/172) |
 | E70 Videó mentése (MP4): erőművi rajzok (végigvezetett, 3D, villamos) és az európai áramlási térkép | kész, a gyűjtőágban | [173](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/173) |
 | E71 ENTSOG–GIE kapacitástérkép: beolvasó, ellenőrzési jelentés, magyar regressziós teszt (az adat csak helyben) | kész, a gyűjtőágban | [174](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/174) |
+| E72 Szél- és napenergia-térkép újratervezve: nagyítható elemzőtérkép hat réteggel, idővonallal, valódi időjárási modellel | kész, a gyűjtőágban | [175](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/175) |
 
 ## Visszaállás
 
@@ -1344,3 +1345,18 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 - **Nem nyilvános:** az ENTSOG honlapjának feltételei írásos engedély nélkül tiltják a közzétételt, ezért sem az Excel, sem a feldolgozott adat nincs a tárban és az előnézeten. A részletek és a kérőlevél tervezete: [42](42-entsog-kapacitasterkep.md).
 
 **Teszt:** új `test_entsog_capacity.py`: minden olvasási szabály kitalált táblán; a hivatalos fájlon 19 további ellenőrzés, ha a fájl helyben megvan.
+
+### E72 – Szél- és napenergia-térkép (2027-01-01)
+
+**Kérés (tulajdonos):** a „Hol fúj a szél, hol süt a nap?” térkép teljes újratervezése; a forgó turbinák helyett számszerű, mérnöki megjelenítés.
+
+- **Közös motor:** `gfatlas.js`: folytonos színskála számozott beosztással, nagyítás és mozgatás (egér, ujj, billentyűzet), ütközés nélküli feliratok, teljes képernyő, idővonal. Erre épül a gáztárolói térkép és a gázhálózat is.
+- **Rétegek:** szél, nap, együtt × termelés, beépített teljesítmény, kihasználtság, óránkénti változás. A skála a teljes adatsorhoz igazodik, ezért lejátszás közben nem mozdul. Nagyítva az olasz, svéd és norvég árzónák saját értéke látszik.
+- **Időjárás külön rétegen:** az Open-Meteo modell szélsebessége, széliránya és napsugárzása a meglévő `wxeu.json` rácsából (1,5° × 2,5°, 3 óránként). A termelésből nem számolunk szelet vagy besugárzást; a réteg modellnek nevezi magát.
+- **Hiány:** csíkozott terület és „nincs adat”. Ha a szokásos termelés ötödénél több hiányzik az összegből, a szám elé „legalább” kerül. Dánia és az Egyesült Királyság most egyáltalán nem szerepel az adatban.
+- **Beépített teljesítmény:** Eurostat `nrg_inf_epc`, országonként a legfrissebb év (2023–2025), az évszám kiírva; Magyarországnál az ENTSO-E értéke. 100 % fölött figyelmeztetés a két számmal.
+- **Részletes alaptérkép:** `gfeumap10.js` (Natural Earth 1:10 millió, 173 KB tömörítve), csak nagyításkor töltődik. A Krímet Ukrajnához rajzolja (ENSZ 68/262. határozat); a többi, korábbi térkép még a Natural Earth alapbeállítását követi.
+- **Megszűnt:** a forgó rotorok és a sárga kitöltés.
+- **A kezdőlap hossza:** a két teljes szélességű térkép miatt 8,0 képernyő lett volna; maradt a 7,5-ös határ (1440×900). A térkép, az idővonal és a panel együtt egy képernyőre fér; a „Mi változott 2017 óta?” tényei az ábra mellé, a „Mennyi villamos energiát termel Európa?” időszakváltója a cím sorába került.
+
+**Teszt:** új `test_szelnap_browser.py` (9 rész, a számok a nyers fájlból), új `test_gfatlas.js`, átírt `test_gfeuwx.js`. A régi közös böngészős teszt a gáztérképre szűkült.

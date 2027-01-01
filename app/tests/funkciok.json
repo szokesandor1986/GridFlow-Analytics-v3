@@ -12,7 +12,7 @@
 {"id": "EU-10", "nev": "Minden ország táblázatban", "cim": "index.html#euTab"},
 {"id": "EU-11", "nev": "Európa egy nap mozgásban (animált jelenet, 24 óra)", "cim": "index.html#nap"},
 {"id": "EU-12", "nev": "A jelenet óránkénti adatai", "cim": "index.html#euScene"},
-{"id": "EU-13", "nev": "Hol fúj a szél, hol süt a nap? (termelésből, 24 óra)", "cim": "index.html#szel-nap"},
+{"id": "EU-13", "nev": "Hol fúj a szél, hol süt a nap? (termelés, kapacitás, kihasználtság, változás, időjárási modell)", "cim": "index.html#szel-nap"},
 {"id": "EU-14", "nev": "Mennyi gáz van a tárolókban? (egy év lejátszva)", "cim": "index.html#gaz-tarolok"},
 {"id": "EU-15", "nev": "Mi a különös ma? (szabályból írt megállapítások)", "cim": "index.html#kulonos"},
 {"id": "EU-16", "nev": "Ki ad el, és ki vesz villamos energiát?", "cim": "index.html#tovabb"},

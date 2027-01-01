@@ -1,30 +1,39 @@
-// Szél és nap Európában (E47): egységek (ország vagy zóna), óra közötti érték, európai összeg, legerősebb ország, éjszaka.  Futtatás: node tests/test_gfeuwx.js
+// Szél és nap Európában (E47, E72): országok és területi összegek, hiányos összeg, változás, kihasználtság, napi értékek, beépített teljesítmény, időjárási rács.  Futtatás: node tests/test_gfeuwx.js
 "use strict";
 const fs = require("fs"), path = require("path"), ROOT = path.join(__dirname, "..");
-const W = require("../assets/gfeuwx.js"), EU = require("../assets/gfeuropa.js"), M = require("../assets/gfeumap.js");
-const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8")), C = read("demo-countries.json"), X = read("demo-engineer.json"), now = Date.parse(C.generated_utc);
-let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log("  HIBA " + m); } }, near = (a, b, e, m) => ok(typeof a === "number" && Math.abs(a - b) <= e, m + " (" + a + " ~ " + b + ")");
-const m = EU.model(C, null, X, now), i = m.to, num = (v) => typeof v === "number";
+const W = require("../assets/gfeuwx.js"), EU = require("../assets/gfeuropa.js"), CAP = require("../assets/gfeucap.js");
+const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8")), C = read("demo-countries.json"), X = read("demo-engineer.json"), now = Date.parse(C.generated_utc), copy = (x) => JSON.parse(JSON.stringify(x));
+let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log("  HIBA " + m); } }, num = (v) => typeof v === "number" && isFinite(v), near = (a, b, e, m) => ok(num(a) && Math.abs(a - b) <= e, m + " (" + a + " ~ " + b + ")");
+const make = (c) => W.model(EU.model(c, null, X, now), CAP, X.installed_mw), D = make(C), m = D.m, i = m.to, raw = (c, z, f) => EU.model(c, null, X, now).ts.map((t) => c.zones[z].generation[f][c.hourly_ts.indexOf(t)]);
 
-console.log("[egységek]");
+console.log("[országsor]");
 {
-  const U = W.units(m), id = U.map((u) => u.id); ok(new Set(id).size === id.length && U.length > 30, "minden egység egyszer szerepel (" + id.length + ")"); ok(id.includes("DE") !== id.includes("DE_LU") && id.includes("HU") && id.includes("NO_2") && !id.includes("NO"), "felosztott ország helyett a zónái");
-  ok(U.every((u) => u.shapes.length && u.shapes.every((z) => M.shapes[z]) && num(u.lat) && u.lat > 34 && u.lat < 72 && u.lon > -25 && u.lon < 45), "mindnek van helye és alakja a térképen");
-  const h = U.find((u) => u.id === "HU"), raw = X.generation.wind.map((v) => (num(v) ? Math.max(0, v) : null)); let top = 0; X.hourly_ts.forEach((t, k) => { if (m.ts.indexOf(t) >= 0 && m.ts.indexOf(t) <= i && raw[k] > top) top = raw[k]; }); near(h.wind.top, top, 1e-6, "Magyarország szélcsúcsa a nyers sorból"); near(h.wind.v[i], raw[X.hourly_ts.indexOf(m.ts[i])], 1e-6, "a mostani óra a közölt érték");
-  const cut = JSON.parse(JSON.stringify(C)); Object.keys(cut.zones).forEach((z) => { if (/^NO/.test(z)) { delete cut.zones[z].generation.wind; delete cut.zones[z].generation.solar; } if (z === "FR") cut.zones[z].generation.wind[i] = null; });
-  const V = W.units(EU.model(cut, null, X, now)); ok(!V.some((u) => /^NO/.test(u.id)), "amelyik ország nem közöl, az nem kap jelet"); ok(V.find((u) => u.id === "FR").wind.v[i] === null, "a hiányzó óra null, nem nulla");
+  const r = D.row("PL", "wind"), w = raw(C, "PL", "wind"); near(r.v[i], w[i], 1e-6, "a termelés a nyers adat"); near(r.step[i], w[i] - w[i - 1], 1e-6, "a változás az előző órához"); near(r.use[i], 100 * w[i] / CAP.data.PL.wind[0], 1e-6, "kihasználtság = termelés / beépített teljesítmény"); ok(r.of === 1 && r.n[i] === 1 && !r.low[i], "egy ország sosem hiányos összeg");
+  const both = D.row("PL", "both"), s = D.row("PL", "solar"); near(both.v[i], r.v[i] + s.v[i], 1e-6, "szél + nap"); near(both.use[i], 100 * both.v[i] / (CAP.data.PL.wind[0] + CAP.data.PL.solar[0]), 1e-6, "együttes kihasználtság");
+  const hu = D.capacity("HU", "solar"); ok(hu.mw === X.installed_mw.solar && hu.years === null, "Magyarország kapacitása az ENTSO-E értéke, nem az Eurostaté");
 }
-console.log("[óra között]");
-ok(W.between([10, 20, null, 40], 0) === 10 && W.between([10, 20, null, 40], 0.5) === 15 && W.between([10, 20, null, 40], 1.4) === 20 && W.between([10, 20, null, 40], 1.6) === null && W.between([10, 20, null, 40], 2) === null && W.between([10, 20, null, 40], 2.7) === 40, "egyenletes átmenet, a hiányzó óra körül nincs kitalált érték");
-
-console.log("[összeg és legerősebb]");
+console.log("[hiányzó adat]");
 {
-  const T = W.total(m, i); let w = 0, s = 0, a = 0, k = 0; EU.COUNTRIES.forEach((z) => { const g = EU.gen(m, z, i); if (g == null) return; k++; w += EU.part(m, z, i, ["wind"]) || 0; s += EU.part(m, z, i, ["solar"]) || 0; a += EU.made(m, z, i); }); near(T.wind, w, 1e-6, "szél"); near(T.solar, s, 1e-6, "nap"); near(T.all, a, 1e-6, "termelés"); ok(T.n === k && T.wind < T.all, k + " ország");
-  const b = W.best(m, i, "wind"), all = EU.COUNTRIES.map((z) => [z, EU.part(m, z, i, ["wind"]) || 0]).sort((x, y) => y[1] - x[1])[0]; ok(b.z === all[0] && b.mw === all[1] && b.of > 0 && b.of <= 1, "a legtöbb szél: " + b.z);
-  const night = m.ts.findIndex((t, q) => q >= m.from && new Date(t).getUTCHours() === 1); const d = W.best(m, night, "solar"); ok(!d || d.mw >= W.MIN.solar, "éjjel nincs napenergia-első"); ok(W.best(m, -5, "wind") === null && W.total(m, -5).n === 0 && W.total(m, -5).wind === null, "nem létező óra: nincs adat");
+  const c = copy(C), k = c.hourly_ts.indexOf(m.ts[i]); c.zones.FR.generation.wind[k] = null; c.zones.PL.generation.wind[k] = 0; c.zones.AT.generation.wind[k] = 0; c.zones.AT.generation.wind[k - 1] = 50; if (c.zones.AT.solar_wind_forecast) c.zones.AT.solar_wind_forecast.wind[k] = 3; const H = make(c), r = H.row("FR", "wind"); ok(r.v[i] === null && r.step[i] === null && r.use[i] === null && r.n[i] === 0, "a hiányzó óra mindenhol hiány"); ok(H.row("FR", "wind").v[i - 1] === D.row("FR", "wind").v[i - 1], "a többi óra marad");
+  ok(H.row("AT", "wind").v[i] === 0 && H.row("AT", "wind").use[i] === 0, "a valódi nulla nulla marad"); ok(H.row("PL", "wind").v[i] === null, "ahol a pontos nulla nem lehet valódi (nagy szélerőműpark), ott hiány");
+  const a = D.row("EUR", "wind"), b = H.row("EUR", "wind"); near(b.v[i], a.v[i] - D.row("FR", "wind").v[i] - D.row("PL", "wind").v[i] - D.row("AT", "wind").v[i], 1e-6, "az összeg a közlőké"); ok(b.n[i] === a.n[i] - 2 && b.of === a.of, "a hiányzók száma látszik: " + b.n[i] + "/" + b.of);
+  const d = copy(C); Object.keys(d.zones).forEach((z) => { if (d.zones[z].generation.wind && z !== "HU") d.zones[z].generation.wind[k] = null; }); const L = make(d).row("EUR", "wind"); ok(L.low[i] === true && !a.low[i - 5], "ha a zöm hiányzik, az összeg csak alsó becslés"); const gone = copy(d); Object.keys(gone.zones).forEach((z) => { if (z !== "HU") gone.zones[z].generation = {}; }); ok(make(gone).row("EU27", "solar").of === 1, "aki nem közöl, nem szerepel az összegben");
 }
-console.log("[éjszaka]");
+console.log("[terület]");
 {
-  ok(W.dark(30) === 0 && W.dark(-20) === 1 && W.dark(0) > 0.2 && W.dark(0) < 0.5, "világos, sötét, alkony"); const S = EU.sun(Date.parse("2026-12-21T23:00:00Z")), D = EU.sun(Date.parse("2026-06-21T11:00:00Z")); ok(W.dark(EU.elev(47.5, 19, S)) === 1 && W.dark(EU.elev(47.5, 19, D)) === 0, "Budapest december éjfélkor és júniusi délben");
+  const e = D.row("EUR", "both"), u = D.row("EU27", "both"), out = D.list.filter((z) => !EU.EU27.includes(z)), q = out.reduce((s, z) => s + (D.S[z].both ? D.S[z].both[i] || 0 : 0), 0); near(e.v[i] - u.v[i], q, 1e-6, "Európa és az EU-27 különbsége pontosan a nem tagállamok: " + out); const c = D.capacity("EU27", "wind"); near(c.mw, c.list.reduce((s, z) => s + (z === "HU" ? X.installed_mw.wind : CAP.data[z].wind[0]), 0), 1e-6, "a területi kapacitás az országoké"); ok(c.years[0] >= 2023 && c.years[1] <= 2026, "évszámmal: " + c.years);
+}
+console.log("[napi értékek]");
+{
+  const d = D.day("PL", "solar", i), r = D.row("PL", "solar"), idx = m.ts.map((t, k) => k).filter((k) => k <= i && W.dayKey(m.ts[k]) === W.dayKey(m.ts[i])); near(d.mwh, idx.reduce((s, k) => s + r.v[k], 0), 1e-6, "a napi energia az óraértékek összege (MWh)"); ok(d.top === Math.max(...idx.map((k) => r.v[k])) && r.v[d.at] === d.top && d.got === idx.length && d.hours === 24, "napi legnagyobb és órája, " + d.got + "/" + d.hours + " óra");
+  const sw = (day) => { const ts = []; for (let t = Date.parse(day + "T00:00Z") - 3 * 36e5; ts.length < 40; t += 36e5) ts.push(new Date(t).toISOString().replace(".000", "")); const f = { hourly_ts: ts, zones: { PL: { generation: { wind: ts.map(() => 100), coal: ts.map(() => 5000) } } } }; const q = W.model(EU.model(f, null, null, Date.parse(ts[39])), CAP), at = ts.findIndex((t) => t.includes(day + "T12")); q.m.to = 39; return q.day("PL", "wind", at); }; ok(sw("2026-03-29").hours === 23 && sw("2026-10-25").hours === 25 && sw("2026-10-25").mwh === 2500, "óraátállításkor a nap 23, illetve 25 órás");
+}
+console.log("[kiírás]");
+ok(W.pct(100 * 44 / 9004, false) === "0,5\u00a0%" && W.pct(0, false) === "0\u00a0%" && W.pct(0.01, false) === "<0,1\u00a0%" && W.pct(102.1, true) === "102%" && W.pct(null) === null, "a 44 MW a 9004-ből 0,5 %, nem 0 %");
+console.log("[időjárási rács]");
+{
+  const grid = { lat0: 60, lon0: 0, dlat: 10, dlon: 10, ny: 3, nx: 3 }, F = (v) => [Array(9).fill(v), Array(9).fill(v)], wx = { grid, ts: ["2027-01-01T00:00:00Z", "2027-01-01T03:00:00Z"], vars: { wind_speed_10m: { scale: 10 }, wind_direction_10m: { scale: 1 }, shortwave_radiation: { scale: 1 } }, data: { wind_speed_10m: [Array(9).fill(100), Array(9).fill(40)], wind_direction_10m: F(270), shortwave_radiation: [[0, 100, 200, 0, 100, 200, 0, 100, 200], F(0)[0]] } };
+  const w = W.weather(wx), t = (h) => w.at(Date.parse("2027-01-01T00:00Z") + h * 36e5), c = w.cell(55, 5); near(w.value("wind_speed_10m", c, t(0)), 10, 1e-9, "a léptékkel osztott szélsebesség"); near(w.value("wind_speed_10m", c, t(1)), 8, 1e-9, "két időpont között egyenletesen"); const uv = w.uv(c, t(0)); ok(Math.abs(uv[0] - 10) < 1e-9 && Math.abs(uv[1]) < 1e-9, "a 270 fokos (nyugati) szél kelet felé fúj: " + uv);
+  near(w.value("shortwave_radiation", w.cell(50, 15), t(0)), 150, 1e-9, "rácspontok között egyenletesen"); ok(w.cell(70, 5) === null && w.cell(55, -1) === null && w.at(Date.parse("2027-01-02T00:00Z")) === null, "a rácson és az időszakon kívül nincs érték"); wx.data.wind_speed_10m[0][0] = null; ok(W.weather(wx).value("wind_speed_10m", c, t(0)) === null && W.weather(null) === null, "a hiányzó rácspont hiány marad");
 }
 console.log(n + " ellenőrzés, " + bad + " hiba"); process.exit(bad ? 1 : 0);
