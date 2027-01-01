@@ -100,7 +100,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E70 Videó mentése (MP4): erőművi rajzok (végigvezetett, 3D, villamos) és az európai áramlási térkép | kész, a gyűjtőágban | [173](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/173) |
 | E71 ENTSOG–GIE kapacitástérkép: beolvasó, ellenőrzési jelentés, magyar regressziós teszt (az adat csak helyben) | kész, a gyűjtőágban | [174](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/174) |
 | E72 Szél- és napenergia-térkép újratervezve: nagyítható elemzőtérkép hat réteggel, idővonallal, valódi időjárási modellel | kész, a gyűjtőágban | [175](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/175) |
-| E73 Gáztárolói térkép újratervezve: hat réteg, egy évvel korábbi érték, valódi helyű tárolók és LNG-terminálok | kész, a gyűjtőágban | [PRNUM](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/PRNUM) |
+| E73 Gáztárolói térkép újratervezve: hat réteg, egy évvel korábbi érték, valódi helyű tárolók és LNG-terminálok | kész, a gyűjtőágban | [176](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/176) |
 
 ## Visszaállás
 
