@@ -43,6 +43,26 @@ def hungarian(c):
     page.locator("#cHuPrice").get_by_role("button", name="7 nap").click()
     page.wait_for_timeout(400)
     c.ok(page.locator("#cHuPrice svg").first.inner_html() != before, "a zónaárak idősora hosszabb időszakra is átáll")
+    compare(c, page)
+
+
+def compare(c, page):
+    """A magyar ár a többi zónához mérve (E62): a csempék és a táblázat számai a demó adatból, a kóddal független számolással; hiányzó ár helyén gondolatjel."""
+    data = json.loads((ROOT / "demo-europe.json").read_text(encoding="utf-8"))
+    at = lambda s: datetime.fromisoformat(s.replace("Z", "+00:00"))
+    now = at(json.loads((ROOT / "demo-data.json").read_text(encoding="utf-8"))["generated_utc"])
+    k = next(i for i, t in enumerate(data["ts"]) if at(t) <= now < at(t) + timedelta(hours=1))
+    zones, number = data["zones"], lambda s: float(s.replace("\u2212", "-").replace("\u00a0", "").replace(",", "."))
+    hu, others = zones["HU"][k], {z: v[k] for z, v in zones.items() if z != "HU" and v[k] is not None}
+    page.wait_for_selector("#cHuDiff .hd-tile b", timeout=20000)
+    shown = page.eval_on_selector_all("#cHuDiff .hd-tile b", "l => l.map(e => e.firstChild.textContent.trim())")
+    want = [hu, sum(zones["HU"][k - 23:k + 1]) / 24, hu - zones["DE_LU"][k], sum(abs(v - hu) < .01 for v in others.values())]
+    c.ok(len(shown) == 4 and all(abs(number(s) - w) <= .051 for s, w in zip(shown, want)), f"a négy csempe a demó adatból számolt érték ({shown})")
+    c.ok(page.locator("#hdTiles").is_visible() and f"/ {len(others)}" in page.locator("#hdTiles").inner_text(), "a csempék kattintás nélkül látszanak, a zónák száma csak az árat közlőké")
+    page.locator("#hdSum").click()
+    rows = page.eval_on_selector_all("#hdTable tbody tr", "l => l.map(r => [...r.cells].slice(0, 3).map(d => d.textContent.trim()))")
+    bad = [r for r in rows if (r[1] == "–") != (r[2] == "–") and r[0] != "Magyarország" or r[1] != "–" and r[2] != "–" and abs(number(r[1]) - number(r[2]) - hu) > .11]
+    c.ok(len(rows) == len(zones) and not bad and sum(r[1] == "–" for r in rows) == len(zones) - len(others) - 1, f"a táblázat minden zónát mutat, a különbség a magyar ártól; hiányzó ár gondolatjel, nem nulla ({len(rows)} sor, hibás: {bad})")
 
 
 def years(c):
@@ -52,6 +72,16 @@ def years(c):
     page.wait_for_timeout(500)
     c.ok(page.locator("#magyar-evek #cWin").count() == 1 and page.locator('#magyar-evek #cWin [aria-pressed="true"]').inner_text() == "2 év", "egy időszakválasztó van, a választás látszik rajta")
     c.ok(all(page.locator(i).is_visible() for i in ("#zSame", "#cImp", "#cMix", "#cYear")) and not page.locator("#zAvg").is_visible(), "az azonos árú órák, a határok, a termelés és az éves összefoglaló egyszerre látszik")
+    page.locator("#magyar-evek #cWin").get_by_role("button", name="Mind").click()
+    hist = json.loads((ROOT / "demo-history.json").read_text(encoding="utf-8"))["months"]
+    first = next(m for m in sorted(hist) if (hist[m].get("zones") or hist[m].get("z") or {}).get("HU"))
+    zone = (hist[first].get("zones") or hist[first].get("z"))["HU"]
+    page.locator("#cHuYears").scroll_into_view_if_needed()
+    page.wait_for_selector("#hyNeg svg path, #hyNeg svg rect", state="attached", timeout=20000)
+    table = page.locator("#hyAvg + details")
+    table.locator("summary").click()
+    cells = [x.strip() for x in table.locator("tbody tr").first.locator("th,td").all_inner_texts()]
+    c.ok(page.locator("#hyLegend").inner_text().startswith("Magyarország") and abs(float(cells[1].replace(",", ".")) - zone["avg"]) < .06, f"a magyar havi átlagár kattintás nélkül látszik, az értéke a havi fájlé ({cells[:2]}, {first}: {zone['avg']})")
 
 
 def calendar(c):

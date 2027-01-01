@@ -90,6 +90,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E57 Tudásbázis: a technológiai katalógus új helye, az egyensúly saját oldala | kész, a gyűjtőágban | [161](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/161) |
 | E63 Energiatárolás: egy oldal a tárolásról | kész, a gyűjtőágban | [162](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/162) |
 | E61 Ismétlődések rendezése: egy ábra, egy fő hely | kész, a gyűjtőágban | [163](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/163) |
+| E62 Záró ellenőrzés: az új oldal tételes összevetése az élővel | kész, a gyűjtőágban | [166](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/166) |
 
 ## Visszaállás
 
@@ -1198,3 +1199,25 @@ technológiai oldalán egy.
 Közben javítva: 47 kártya forrássora angolul is megvan (`data-src-en`, a `test_angol_cimek.py` ezután mindet nézi), az órás ábrák „ma/tegnap/holnap” felirata angolul is lefordul, és 460 px alatt a számok mértékegysége új sorba törik ahelyett, hogy a szomszéd számra csúszna. Az energiamérleg és a rendszerkép nyelvváltáskor újrarajzol, így a számok formája is vált.
 
 Az élő próba után javítva ([164](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/164)): a forrás (GIE ALSI) most csak országos LNG-adatot ad, terminálonként nem. Az európai gázoldalon a térkép üres doboza és az üres szűrő helyén ezért egy mondat írja le, mi hiányzik, és hivatkozás visz az országos számokhoz. A tárolók táblázatában minden ország a nevével szerepel (eddig hat csak a kódjával: PT, SE, DK, ES, BE, LV).
+
+### E62 – Záró ellenőrzés: az új oldal tételes összevetése az élővel (2027-01-01)
+
+**Ok:** a menüterv utolsó lépése, a tulajdonos jóváhagyásával („Záró ellenőrzés mehet”). Az összevetés alapja a most élő europhase.eu és az előnézet, ugyanazokkal az adatokkal, magyarul és angolul, asztali (1440) és telefonos (390) szélességen: címek,
+ábrák, táblázatok, választók, gombok, hivatkozások és a teljes szöveg, nyitva és minden lenyíló kinyitása után.
+
+**Ami hiányzott, és most a helyére került:**
+
+- **Adatlefedettség és forrásellenőrzés** (`magyar-eromuvek.html#h-cov`): mit lát az ENTSO-E a magyar kapacitásból, melyik egységet nem tudtuk erőműhöz rendelni, források és korlátok. Lenyitható, mint az élő oldalon.
+- **A magyar ár a többi zónához mérve** (`magyar-piac.html#cHuDiff`): 24 órás átlag, különbség a német–luxemburgi zónához, azonos árú zónák, és minden zóna ára a magyartól mért különbséggel. Az európai ároldal magyar viszonyítás nélküli, ezért
+  onnan kimaradt, a magyar oldalra pedig nem került át.
+- **A magyar havi átlagár és a negatív árú órák 2019 óta** (`magyar-evek.html#cHuYears`): az E61-ben csak az európai oldalon maradt meg, ott a magyar zóna külön bekapcsolva látszott. Most nyitva áll a magyar évek között, választható zónák mellett.
+- **Régi hivatkozások:** az egyoldalas változat szakaszcímei (`#h-gaz`, `#h-europa`, `#h-halozat`, `#h-modszertan` …), az `#integrated-map`, a `#nowMap` és a `#nowDayPower` az új helyükre visznek.
+
+**Közben javítva:** ha egy órára még nincs közölt magyar határáramlás, a térkép oldalsávja ezt írja ki, és nem „0 MW”-ot; az „éppen nincs közölt korlátozás” és a kiesési adatok hiányának mondata angolul is megvan.
+
+**Megnézve, rendben:** a gázerőmű és a többi technológia rajza és lépései; a 100 % fölötti kihasználtság figyelmeztetése; az elköltözött ábrák (gáztárolók, rámpák, akkumulátor) az új oldalukon; az `adatelemzesek/` hat oldala. Az `elemzesek/` tíz
+oldalát a gyűjtő állítja elő a főcímen, az előnézet ezért a főoldalira visz; az új menüvel is megnyílnak (a demó változaton kipróbálva).
+
+**Teszt:** a funkciólista 273 tétel (három új), az új csempék, táblázat és havi átlagár a demó adatból külön számolva; a régi címek próbája kibővült. A Playwright 1.63-ra állt át (Chromium 159). A Ctrl+kattintás próbája ezután a kattintás eseményét
+nézi (a lap nem tartja vissza, a link célja külön lapon megnyílik), mert az új lapot a böngésző nyitja, és terhelt gépen szkript nélküli oldalon is elejti néha (293 kattintásból hatszor a 151-es, a CI-ban a 159-es Chromiumon is). A magyar évek oldal
+hossza 10 képernyő (eddig 9).

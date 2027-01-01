@@ -458,7 +458,9 @@ def check(browser, url, width, theme):
     settle()
     snapshot("#wxHost", "weather")
     weather = loc('#idojaras-termeles .mod[data-src="idojaras.html"]').locator
-    loc("#idojaras-termeles").scroll_into_view_if_needed()          # a modul a képernyő közelébe érve töltődik (GFSpa)
+    # a modul a képernyő közelébe érve töltődik (GFSpa); amíg tölt, a felette lévő ábrák újrarajzolása elcsúsztathatja, ezért a képernyőn tartjuk
+    p.wait_for_function("""() => { const m = document.querySelector('#idojaras-termeles .mod[data-src="idojaras.html"]');
+        if (m.querySelector('#winChips button')) return true; m.scrollIntoView({ block: 'center' }); return false; }""", polling=250)
     weather("#winChips button").first.wait_for()
     weather("#winChips button").first.click()
     weather("#placeChips button").filter(has_text="Budapest").click()

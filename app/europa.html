@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"magyar-evek.html":"cDuck cImp cKey cLoad cMix cSame cSolar cYear duckLegend duckPrice impChart impLegend impPct ldc ldcLegend loadLegend loadPm mixChart mixChips mixLegend ramp resMin sameChips sameLegend solLegend solPeak solShare zSame","piac.html":"cEu cFmap cMap cWin cZone euMapLegend fmChart fmLegend fmOpts mapChart mapChips mapMiss mapPanel mapTime zAvg zNeg zoneChips zoneLegend"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("piac.html"+location.search+"#europa");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"magyar-evek.html":"cDuck cHuYears cImp cKey cLoad cMix cSame cSolar cYear duckLegend duckPrice hyAvg hyChips hyLegend hyNeg impChart impLegend impPct ldc ldcLegend loadLegend loadPm mixChart mixChips mixLegend ramp resMin sameChips sameLegend solLegend solPeak solShare zSame","piac.html":"cEu cFmap cMap cWin cZone euMapLegend fmChart fmLegend fmOpts mapChart mapChips mapMiss mapPanel mapTime zAvg zNeg zoneChips zoneLegend"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("piac.html"+location.search+"#europa");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Európai piac – árak, zónák és több éves trendek</title>
@@ -115,6 +115,16 @@ h2.grp{font-size:22px;margin:38px 0 -4px;letter-spacing:-.01em}
     <div class="chart" id="zAvg"></div>
     <h3>Negatív árú órák havonta (óránkénti átlagár alapján)</h3>
     <div class="chart" id="zNeg"></div>
+  </section>
+  <section class="card" id="cHuYears" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), havi összesítés" data-src-en="ENTSO-E Transparency Platform – day-ahead prices (12.1.D), monthly aggregates">
+    <h2>A magyar havi átlagár és a negatív árú órák</h2>
+    <p class="hint">A magyar zóna mindig látszik. Válaszd ki, melyik zónákhoz méred (legfeljebb hatot).</p>
+    <div class="chips" id="hyChips"></div>
+    <h3>Havi átlagár, €/MWh</h3>
+    <div class="legend" id="hyLegend"></div>
+    <div class="chart" id="hyAvg"></div>
+    <h3>Negatív árú órák havonta (óránkénti átlagár alapján)</h3>
+    <div class="chart" id="hyNeg"></div>
   </section>
   <section class="card" id="cSame" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), havi összesítés; saját számítás" data-src-en="ENTSO-E Transparency Platform – day-ahead prices (12.1.D), monthly aggregates; own calculation">
     <h2>Milyen gyakran azonos a magyar ár a többi zónáéval?</h2>
@@ -983,7 +993,7 @@ function renderCharts(){
 }
 function noHist(){
   const msg = '<div class="nodata">A több éves adat (<code>history.json</code>) még nem készült el. Indítsd el a <b>Hosszú távú adatok</b> workflow-t: GitHub → <b>Actions</b> → <b>Hosszú távú adatok</b> → <b>Run workflow</b>.</div>';
-  ["mixChart","solShare","solPeak","zAvg","zNeg","zSame","duckPrice","resMin","ramp","ldc","loadPm","impChart","impPct"].forEach(id => $(id).innerHTML = "");
+  ["mixChart","solShare","solPeak","zAvg","zNeg","zSame","hyAvg","hyNeg","duckPrice","resMin","ramp","ldc","loadPm","impChart","impPct"].forEach(id => $(id).innerHTML = "");
   $("cKey").innerHTML = msg; $("cYear").innerHTML = "";
   ["cMix","cSolar","cZone","cDuck","cLoad","cImp","cYear"].forEach(id => { $(id).style.display = "none"; });
 }
@@ -1191,7 +1201,7 @@ function solarSection(){
 
 // ---------------------------------------------------------------- zónák
 // Két kártya ugyanazzal a választással: a havi árak (cZone, Európa) és az azonos árú órák (cSame, a magyar zónához képest, ezért HU nélkül).
-function chipsZone(){ zoneButtons($("zoneChips"), ""); zoneButtons($("sameChips"), "HU"); }
+function chipsZone(){ zoneButtons($("zoneChips"), ""); zoneButtons($("sameChips"), "HU"); zoneButtons($("hyChips"), "HU"); }
 function zoneButtons(host, skip){
   if (!H){ host.innerHTML = ""; return; }
   const zs = (H.zones || []).filter(z => z !== skip && R.rows.some(r => r.z && r.z[z]));
@@ -1210,6 +1220,7 @@ function zoneButtons(host, skip){
 function zoneSection(){
   const names = (H && H.names) || (EU && EU.names) || {};
   const sel = zoneSel.filter(z => R.rows.some(r => r.z && r.z[z]));
+  if (!EUR) hungarianYears(names, sel.filter(z => z !== "HU"));
   if (!sel.length){ ["zAvg","zNeg","zSame"].forEach(id => noData($(id), "Válassz ki legalább egy zónát.")); $("zoneLegend").innerHTML = $("sameLegend").innerHTML = ""; return; }
   const col = (z) => css("--c" + (zoneSlot[z] + 1));
   const key = list => list.map(z => ({label:names[z] || z, color:col(z), kind:"line"}));
@@ -1218,6 +1229,15 @@ function zoneSection(){
   mchart($("zAvg"), {series:mk(zz => zz ? zz.avg : null), unit:"€/MWh", fmt:nf1.format});
   mchart($("zNeg"), {series:mk(zz => zz ? zz.neg : null), unit:window.GFI18n?.language === "en" ? "h" : "óra"});
   mchart($("zSame"), {series:mk(zz => zz ? zz.same : null, true), unit:"%", fmt:nf1.format, yMax:100, empty:"Válassz ki a magyaron kívül legalább egy zónát."});
+}
+
+// A magyar zóna havi átlagára és negatív árú órái, mellette a választott zónák (E62). Csak a Magyar évek oldalon; az európai oldalon a cZone ábrái élnek.
+function hungarianYears(names, others){
+  const all = ["HU"].concat(others), col = z => z === "HU" ? css("--ink") : css("--c" + (zoneSlot[z] + 1));
+  legend("hyLegend", all.map(z => ({label:names[z] || z, color:col(z), kind:"line"})));
+  const mk = f => all.map(z => ({label:names[z] || z, color:col(z), values:zoneVals(z, f), w:z === "HU" ? 2.6 : 1.4, short:z === "HU" ? "HU" : undefined}));
+  mchart($("hyAvg"), {series:mk(zz => zz ? zz.avg : null), unit:"€/MWh", fmt:nf1.format});
+  mchart($("hyNeg"), {series:mk(zz => zz ? zz.neg : null), unit:window.GFI18n?.language === "en" ? "h" : "óra"});
 }
 
 // ---------------------------------------------------------------- kacsagörbe

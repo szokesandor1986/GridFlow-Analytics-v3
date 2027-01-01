@@ -363,6 +363,7 @@
     function hungaryFlows(fl) {
       var rows = P.aggregateFlows(pairs, fl, 1).filter(function (r) { return r.from === "HU" || r.to === "HU"; }), imp = 0, exp = 0;
       rows.forEach(function (r) { if (r.to === "HU") imp += r.mw; else exp += r.mw; });
+      if (!rows.length) return '<h4>' + tr('Közölt magyar határáramlások','Reported flows at Hungarian borders') + '</h4><p class="hint">' + tr("Erre az órára még nincs közölt határáramlás.","No cross-border flow has been reported for this hour yet.") + "</p>";
       return '<h4>' + tr('Közölt magyar határáramlások','Reported flows at Hungarian borders') + '</h4><ul class="mk-bd">' + rows.map(function (r) { var o = r.from === "HU" ? r.to : r.from; return '<li class="' + (r.to === "HU" ? "in" : "out") + '"><span>' + esc(cname(o)) + " <small>" + (r.to === "HU" ? "import" : "export") + "</small></span><b>" + f(r.mw, 0) + " <small>MW</small></b></li>"; }).join("") +
         '</ul><p class="hint">' + tr("Megjelenített nettó behozatal: ","Displayed net imports: ") + f(imp, 0) + " MW · " + tr("megjelenített nettó kivitel: ","displayed net exports: ") + f(exp, 0) + " MW</p>";
     }

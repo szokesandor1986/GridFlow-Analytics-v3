@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"magyar-halozat.html":"bordersWrap intro mapLegend mapWrap netChart schCard schFoot schHost schLegend schText winNet","magyar-piac.html":"cHuPrice chips priceChart winPrice"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("magyar-halozat.html"+location.search+"#hatarok");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"magyar-halozat.html":"bordersWrap intro mapLegend mapWrap netChart schCard schFoot schHost schLegend schText winNet","magyar-piac.html":"cHuDiff cHuPrice chips hdAll hdTable hdTiles hdTitle priceChart winPrice"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("magyar-halozat.html"+location.search+"#hatarok");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Határkeresztező villamosenergia-áramlás – Magyarország</title>
@@ -50,6 +50,15 @@ td.nm small{color:var(--muted);font-weight:500;margin-left:4px}
 .bar b.imp{right:50%;background:var(--hk-imp)}
 .bar b.exp{left:50%;background:var(--hk-exp)}
 .nodata{color:var(--muted);white-space:nowrap}
+.hd-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px;margin:14px 0 6px;min-height:84px}
+.hd-tile{border-left:3px solid var(--grid);padding:2px 0 2px 10px}
+.hd-tile p{margin:0;font-size:12.5px;color:var(--ink2)}
+.hd-tile b{display:block;font-size:22px;font-weight:650;line-height:1.25}
+.hd-tile b small{font-size:13px;color:var(--ink2);font-weight:600}
+.hd-tile>span{font-size:12px;color:var(--muted)}
+#hdAll summary{cursor:pointer;padding:10px 0;font-weight:600}
+.hd-hu td{font-weight:650;background:var(--neutral)}
+@media (max-width:900px){.hd-tiles{grid-template-columns:repeat(2,minmax(0,1fr));min-height:176px}}
 @media (max-width:640px){.hide-sm{display:none}.barcell{min-width:110px}}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
 .chart{position:relative;width:100%}
@@ -122,6 +131,13 @@ td.nm small{color:var(--muted);font-weight:500;margin-left:4px}
     <div class="chart" id="netChart" role="img" aria-label="Nettó import az elmúlt 48 órában, óránként"></div>
   </section>
 
+  <section class="card" id="cHuDiff" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), órás átlag; a különbségek saját számítás" data-src-en="ENTSO-E Transparency Platform – day-ahead prices (12.1.D), hourly average; differences are our own calculation">
+    <h2 id="hdTitle"></h2>
+    <p class="hint" id="hdHint"></p>
+    <div class="hd-tiles" id="hdTiles"></div>
+    <details id="hdAll"><summary id="hdSum"></summary><div class="tbl" id="hdTable"></div></details>
+  </section>
+
   <section class="card" id="cHuPrice" data-src="ENTSO-E Transparency Platform – day-ahead árak (12.1.D), zónánként" data-src-en="ENTSO-E Transparency Platform – day-ahead prices (12.1.D) by bidding zone">
     <h2>Day-ahead zónaárak</h2>
     <p class="hint">€/MWh. A Magyarország vonal mindig látszik, a szomszédos zónák ki- és bekapcsolhatók.</p>
@@ -165,6 +181,8 @@ function nice(min, max, n){
   return {lo, hi, ticks:t};
 }
 
+const tr = (hu, en) => window.GFI18n && window.GFI18n.language === "en" ? en : hu;
+let EUP = null;             // europe.json: minden zóna órás ára (a magyar ár összevetéséhez)
 let D = null, M = null, NOW = new Date(), selected = new Set(["AT","SK"]);
 
 async function load(){
@@ -281,7 +299,7 @@ function schemeCard(){
   if (!SCH_TIMER){ play.setAttribute("aria-pressed", "false"); play.textContent = "▶ Lejátszás"; }
 }
 
-function renderCharts(){ mapCard(); schemeCard(); netChart(); priceChart(); }
+function renderCharts(){ diffCard(); mapCard(); schemeCard(); netChart(); priceChart(); }
 function winChips(){
   ["winNet", "winPrice"].forEach(id => {
     const box = $(id), isP = id === "winPrice"; box.innerHTML = "";
@@ -552,6 +570,7 @@ async function loadEuZones(){
   try{
     const E = await GF.getJson(new URLSearchParams(location.search).has("demo") ? "demo-europe.json" : "europe.json");
     if (!E || !E.ts || !E.zones) return;
+    EUP = E; diffCard();
     const idx = new Map(); E.ts.forEach((t, k) => idx.set(Math.floor(new Date(t).getTime() / 3600e3), k));
     EUZ = {};
     Object.keys(E.zones).forEach(z => {
@@ -701,6 +720,38 @@ function hover(host, svg, W, H, x0, x1, n, info){
   const hide = () => { tip.style.display = "none"; guide.setAttribute("visibility","hidden"); };
   svg.addEventListener("pointermove", move); svg.addEventListener("pointerleave", hide);
   svg.addEventListener("pointerdown", move);
+}
+
+// ---------- a magyar ár a többi zónához mérve (csempék és zónánkénti táblázat)
+function diffCard(){
+  const card = $("cHuDiff"); if (!card) return;
+  const E = EUP, T = E ? E.ts.map(s => new Date(s).getTime()) : [], H = 3600e3, ok = v => v != null && isFinite(v);
+  let k = -1; T.forEach((t, i) => { if (t <= NOW.getTime() && NOW.getTime() < t + H) k = i; });
+  const Z = E ? E.zones : {}, hu = Z.HU && k >= 0 ? Z.HU[k] : null;
+  $("hdTitle").textContent = tr("A magyar ár a többi zónához mérve", "The Hungarian price against the other zones");
+  if (!ok(hu)){
+    $("hdHint").textContent = tr("A mostani óra magyar ára nem érhető el, ezért nincs mihez mérni a többi zónát.", "The Hungarian price of the current hour is not available, so there is nothing to compare the other zones with.");
+    $("hdTiles").innerHTML = ""; $("hdAll").hidden = true; return;
+  }
+  const nm = z => "<span>" + esc(E.names && E.names[z] || z) + "</span>";      // külön elemben: a zónák nevét a közös szótár fordítja
+  const live = Object.keys(Z).filter(z => z !== "HU" && ok(Z[z][k])), u = " <small>€/MWh</small>";
+  const tile = (l, v, s) => '<div class="hd-tile"><p>' + l + '</p><b>' + v + '</b><span>' + s + '</span></div>';
+  const avg = a => { const v = a.filter(ok); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+  const day = Z.HU.slice(Math.max(0, k - 23), k + 1).filter(ok), same = live.filter(z => Math.abs(Z[z][k] - hu) < .01), less = live.filter(z => Z[z][k] < hu - .01).length;
+  const hour = fTime.format(new Date(T[k])) + "–" + fTime.format(new Date(T[k] + H));
+  $("hdHint").textContent = tr("Day-ahead ár, a " + hour + " közötti óra átlaga. A különbség előjele a táblázatban: pozitív, ahol a zóna drágább Magyarországnál.",
+    "Day-ahead price, average of the hour " + hour + ". In the table a positive difference means the zone is more expensive than Hungary.");
+  $("hdTiles").innerHTML =
+    tile(tr("Magyar ár most", "Hungarian price now"), nf1.format(hu) + u, tr(less + " zóna olcsóbb, " + (live.length - less - same.length) + " drágább", less + " zones cheaper, " + (live.length - less - same.length) + " more expensive")) +
+    (day.length >= 12 ? tile(tr("Az elmúlt 24 óra átlaga", "Average of the past 24 hours"), nf1.format(avg(day)) + u, tr("a mostani óra mellé, a napszak torzítása nélkül", "alongside the current hour, without the time-of-day bias")) : "") +
+    (ok((Z.DE_LU || [])[k]) ? tile(tr("Különbség a német–luxemburgi zónához", "Difference from Germany–Luxembourg"), signed(hu - Z.DE_LU[k], nf1) + u, tr("pozitív: a magyar ár magasabb", "positive: the Hungarian price is higher")) : "") +
+    tile(tr("Azonos árú zóna a magyarral", "Zones with the Hungarian price"), same.length + " <small>/ " + live.length + "</small>", same.length ? same.map(nm).join(", ") : tr("nincs ilyen zóna most", "no such zone now"));
+  const tk = localDayKey(NOW), mk = localDayKey(new Date(NOW.getTime() + 24 * H)), key = T.map(t => localDayKey(new Date(t))), dayAvg = (z, d) => avg(Z[z].filter((v, i) => key[i] === d));
+  const f = v => ok(v) ? nf1.format(v) : "–";
+  $("hdAll").hidden = false; $("hdSum").textContent = tr("Minden zóna ára és különbsége a magyar ártól (" + Object.keys(Z).length + " zóna, táblázat)", "Price of all " + Object.keys(Z).length + " zones and the difference from Hungary (table)");
+  $("hdTable").innerHTML = '<table><thead><tr><th>' + tr("Zóna", "Zone") + '</th><th class="r">' + tr("Most, €/MWh", "Now, €/MWh") + '</th><th class="r">' + tr("Különbség a HU-hoz", "Difference from HU") + '</th><th class="r hide-sm">' + tr("Mai átlag", "Today's average") + '</th><th class="r hide-sm">' + tr("Holnapi átlag", "Tomorrow's average") + '</th></tr></thead><tbody>' +
+    Object.keys(Z).sort((a, b) => !ok(Z[a][k]) - !ok(Z[b][k]) || Z[a][k] - Z[b][k]).map(z => '<tr' + (z === "HU" ? ' class="hd-hu"' : "") + '><td class="nm">' + nm(z) + '</td><td class="r num">' + f(Z[z][k]) + '</td><td class="r num">' + (z === "HU" || !ok(Z[z][k]) ? "–" : signed(Z[z][k] - hu, nf1)) +
+      '</td><td class="r num hide-sm">' + f(dayAvg(z, tk)) + '</td><td class="r num hide-sm">' + f(dayAvg(z, mk)) + '</td></tr>').join("") + "</tbody></table>";
 }
 
 // ---------- árgrafikon
