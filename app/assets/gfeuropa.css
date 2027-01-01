@@ -1,7 +1,7 @@
 /* EuroPhase – főoldal (E09): élő Európa-térkép, fő számok, megállapítások, három továbbvezető kártya. Csak az index.html tölti be. */
-/* --m-flow, --m-fdot: a nyilak és a bennük futó pontok; --m-sell, --m-buy: kivitel és behozatal (gfeuropa.js, BAL) */
-:root{--m-land:#e9e8e1;--m-line:#ffffff;--m-none:#d3d1c6;--m-dot:#0b0b0b;--m-halo:#ffffff;--m-sea:#dfe8ee;--m-flow:#17212b;--m-fdot:#ffd24a;--m-sell:#2f78c4;--m-buy:#c8502f}
-:root[data-theme="dark"]{--m-land:#1b242d;--m-line:#0a1118;--m-none:#2c3843;--m-dot:#ffffff;--m-halo:#0a1118;--m-sea:#0a1118;--m-flow:#ffcf4a;--m-fdot:#1a1405;--m-sell:#4a90d9;--m-buy:#d9603f}
+/* --m-flow: az áramlás vonala és nyílhegyei; --m-sell, --m-buy: kivitel és behozatal (gfeuropa.js, BAL); --gv-…: feszültségszintek (gfdash.css), --gv-dc: egyenáramú */
+:root{--m-land:#e9e8e1;--m-line:#ffffff;--m-none:#d3d1c6;--m-dot:#0b0b0b;--m-halo:#ffffff;--m-sea:#dfe8ee;--m-flow:#0b1117;--m-fdot:#ffd24a;--m-sell:#2a78d6;--m-buy:#eb6834;--gv-dc:#7a3ff2;--m-in:#b5400f;--m-out:#0e55ad}
+:root[data-theme="dark"]{--m-land:#1b242d;--m-line:#0a1118;--m-none:#2c3843;--m-dot:#ffffff;--m-halo:#0a1118;--m-sea:#0a1118;--m-flow:#ffffff;--m-fdot:#1a1405;--m-sell:#3987e5;--m-buy:#d95926;--gv-dc:#c79bff;--m-in:#ffa26b;--m-out:#86c5ff}
 main.spa .eu-now{padding-top:0;border-top:0}
 .eu-fig{position:relative}
 .eu-now .sec-head{margin:0;max-width:none}
@@ -25,7 +25,20 @@ main.spa .eu-now{padding-top:0;border-top:0}
 .eu-hi path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .eu-lab{font-weight:650;text-anchor:middle;font-variant-numeric:tabular-nums;paint-order:stroke;stroke-linejoin:round}
 .eu-lab.f{fill:var(--ink);stroke:var(--m-halo)}.eu-lab.c{fill:var(--ink2);stroke:var(--m-halo);stroke-opacity:.55;font-weight:600}
-.eu-ar{fill:var(--m-flow);stroke:var(--m-halo);stroke-linejoin:round;paint-order:stroke}
+.eu-ar,.eu-ch{fill:var(--m-flow);stroke:var(--m-halo);stroke-linejoin:round;paint-order:stroke}
+.eu-tr{fill:none;stroke:var(--m-flow);opacity:.42}.eu-tr.b{stroke:var(--m-halo);opacity:.3}
+.eu-fw.in{--m-flow:var(--m-in)}.eu-fw.out{--m-flow:var(--m-out)}.eu-fw.dim{opacity:.22}.eu-fw:is(.in,.out) .eu-tr:not(.b){opacity:.75}.eu-fw:is(.in,.out) .eu-tr.b{opacity:.85}
+.eu-ch{animation:eu-go var(--dur,1s) linear var(--at,0s) infinite paused}
+.eu-map.on .eu-ch{animation-play-state:running}.eu-map.calm .eu-ch{animation:none}
+@keyframes eu-go{from{transform:translateX(0)}to{transform:translateX(var(--sp,30px))}}
+.eu-over .eu-lab.c{fill:var(--ink);stroke-opacity:.8}.eu-mw rect{fill:var(--surface);opacity:.93}.eu-mw .eu-lab.f{stroke:none}.eu-mw.in rect{stroke:var(--m-in)}.eu-mw.out rect{stroke:var(--m-out)}
+.eu-inc path{fill:url(#euPart);pointer-events:none}
+/* hálózat: feszültségszintenként egy útvonal; a kikapcsolt szint a réteg osztályából tűnik el */
+.eu-net{pointer-events:none}
+.eu-gl{fill:none;stroke:var(--g);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.g750{--g:var(--gv-750)}.g400{--g:var(--gv-400)}.g330{--g:var(--gv-330)}.g220{--g:var(--gv-220)}.g110{--g:var(--gv-110)}.gdc{--g:var(--gv-dc)}
+.eu-gl.g750{stroke-width:1.9}.eu-gl.g400{stroke-width:1.5}.eu-gl.g220{stroke-width:.9;opacity:.9}.eu-gl.g110{stroke-width:.7;opacity:.8}.eu-gl.gdc{stroke-width:1.8;stroke-dasharray:6 3}
+.x750 .g750,.x400 .g400,.x330 .g330,.x220 .g220,.x110 .g110,.xdc .gdc{display:none}
 .eu-dt{fill:none;stroke-linecap:round;stroke:var(--m-fdot);stroke-width:2.6;animation:eu-run var(--dur,1s) linear infinite paused}
 .eu-map.on .eu-dt{animation-play-state:running}
 @keyframes eu-run{from{stroke-dashoffset:0}to{stroke-dashoffset:calc(-1*var(--gap,10px))}}
@@ -69,14 +82,19 @@ main.spa .eu-now{padding-top:0;border-top:0}
 .eu-play button.run::before{left:14px;top:13px;width:3px;height:14px;border:solid currentColor;border-width:0 4px}
 .eu-play input{flex:1;min-width:0;height:32px;margin:0;accent-color:var(--ink)}
 .eu-play output{flex:none;min-width:108px;font-size:16px;font-weight:650;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
-.eu-play.off{opacity:.45}
-.eu-day,.eu-goto{display:inline-flex;align-items:center;min-height:42px;font-size:15px;font-weight:600;color:var(--link);white-space:nowrap}
+.eu-play.off{opacity:.45}.eu-play.none{display:none}
+.eu-day{margin-left:auto}.eu-day,.eu-goto{display:inline-flex;align-items:center;min-height:42px;font-size:15px;font-weight:600;color:var(--link);white-space:nowrap}
 .eu-under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 24px;margin-top:10px;min-height:44px}
 .eu-under p{margin:0;max-width:78ch;font-size:14px;line-height:1.5;color:var(--ink2)}.eu-under p b{color:var(--ink);font-weight:600}.eu-under .gq{margin:0 6px 0 2px;vertical-align:1px}
 .eu-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px;line-height:22px;color:var(--ink2)}
 .eu-key .r{display:block;width:150px;height:9px;border-radius:5px}
 .eu-key .s{display:inline-block;width:14px;height:10px;margin-right:5px;border-radius:3px;vertical-align:-1px}.eu-key .c{width:10px;border-radius:50%}
 .eu-key .h{background:repeating-linear-gradient(135deg,var(--m-land) 0 3px,var(--m-none) 3px 6px)}
+.eu-key .l{display:inline-block;width:20px;height:0;margin-right:6px;border-top:3px solid var(--g);vertical-align:4px}.eu-key .l.gdc{border-top-style:dashed}
+.eu-key.kv{gap:6px}:is(.eu-key.kv,.eu-opt) button{min-height:32px;margin:0;padding:3px 11px;border:1px solid var(--grid);border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:1.3;cursor:pointer}
+:is(.eu-key.kv,.eu-opt) button[aria-pressed="false"]{color:var(--ink2);text-decoration:line-through}.eu-key.kv button[aria-pressed="false"] .l{opacity:.35}.eu-opt button[aria-pressed="true"]{background:var(--neutral);border-color:var(--ink2);font-weight:600}.eu-opt button:disabled{opacity:.55;cursor:default}
+.eu-opt{display:flex;flex-wrap:wrap;gap:6px}
+.eu-big{flex:1 1 240px;max-width:420px;margin:0;padding:0;list-style:none;font-size:13px;line-height:1.5;color:var(--ink2)}.eu-big li{display:flex;justify-content:space-between;gap:10px}.eu-big b{flex:none;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .eu-tab{margin-top:14px}
 .eu-tab table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .eu-tab :is(th,td){padding:7px 6px;border-bottom:1px solid var(--grid);text-align:right;white-space:normal;color:var(--ink)}
@@ -146,8 +164,10 @@ main.spa .eh-duo>.spa-sec{min-width:0;margin:0;padding:0;border:0;display:flex;f
 }
 @media (min-width:1200px){
   .eu-fig .eu-under{position:absolute;z-index:2;left:var(--side);bottom:18px;width:236px;min-height:0;margin:0;padding:12px 14px;box-sizing:border-box;border:1px solid var(--grid);border-radius:14px;background:color-mix(in srgb,var(--surface) 88%,transparent)}
-  .eu-under p{font-size:13px;line-height:1.45}.eu-under .eu-key{gap:4px 8px;font-size:12.5px}.eu-under .eu-key .r{width:auto;flex:1 1 60px}.eu-under .eu-key span:nth-child(n+4){flex-basis:100%}
+  .eu-big{flex-basis:100%}:is(.eu-key.kv,.eu-opt) button{min-height:27px;padding:2px 8px;font-size:12.5px}.eu-under .eu-key.kv{gap:5px}.eu-key.kv .l{width:14px;margin-right:5px}.eu-fig:has(.eu-tip.dock) .eu-big{display:none}.eu-tip.pin.dock{left:var(--side)!important;top:160px!important;width:236px;max-height:calc(100% - 180px);overflow:auto;z-index:4}
+  .eu-under p{font-size:13px;line-height:1.45}.eu-under .eu-key{gap:4px 8px;font-size:12.5px}.eu-under .eu-key .r{width:auto;flex:1 1 60px}.eu-under .eu-key:not(.kv) span:nth-child(n+4){flex-basis:100%}
 }
+@media (min-width:1200px) and (max-height:819px){.eu-fig .eu-big{display:none}}
 @media (max-width:1000px){
   .eu-now .sec-head{padding:22px 0 10px}
   .eu-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:6px}
@@ -162,7 +182,7 @@ main.spa .eh-duo>.spa-sec{min-width:0;margin:0;padding:0;border:0;display:flex;f
   .eu-now .sec-head{order:0;padding:14px 0 6px}
   .eu-map{order:1;aspect-ratio:556/572}.eu-zoom{display:none}
   .eu-bar{order:2;margin-top:4px;padding-top:4px;border-top:0}.eu-under{order:3;min-height:112px;align-content:flex-start}.eu-nums{order:4}.eu-tab{order:5}
-  .eu-seg{width:100%;box-sizing:border-box}.eu-seg button{flex:1 1 auto;min-height:44px;padding:0 4px}
+  .eu-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;box-sizing:border-box}.eu-seg button{min-height:44px;padding:0 4px}:is(.eu-key.kv,.eu-opt) button{min-height:40px}.eu-big{flex-basis:100%;max-width:none}
   .eu-play{flex-basis:100%}
   .eu-num dd{font-size:26px}.eu-num.big dd:not(.n){font-size:36px}
   .eu-odd{grid-template-columns:minmax(0,1fr);min-height:420px}.eu-odd li{margin-bottom:14px;padding-top:10px}
@@ -171,7 +191,7 @@ main.spa .eh-duo>.spa-sec{min-width:0;margin:0;padding:0;border:0;display:flex;f
   .eu-tab :is(th,td){padding:7px 3px;font-size:13px}#euTabBody{padding:0 10px 12px}
 }
 @media (max-width:360px){.eu-seg button{font-size:14px;padding:0 2px}.eu-play output{min-width:96px;font-size:15px}}
-@media (prefers-reduced-motion:reduce){.eu-z[data-z]{transition:none}.eu-dt{animation:none;display:none}}
+@media (prefers-reduced-motion:reduce){.eu-z[data-z]{transition:none}.eu-dt{animation:none;display:none}.eu-ch{animation:none}}
 /* A magyar rendszer mozgó rajza (gfpano.js). A magassága előre megvan, hogy betöltéskor ne ugorjon az oldal. */
 .eu-hu{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px;padding-right:52px}
 .eu-scene{min-height:640px}.eu-scene .ed-lead{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--ink2);max-width:none}

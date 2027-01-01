@@ -26,7 +26,7 @@ main.spa .nn .sec-sub{max-width:96ch;margin:6px 0 0}
 .nn-bars text{font-size:12px;fill:var(--ink2);font-variant-numeric:tabular-nums}
 .nn-bars .g{stroke:var(--grid);stroke-width:1}.nn-bars .g.z{stroke:var(--ink2);stroke-opacity:.6}
 .nn-bars .h{fill:transparent}.nn-bars .on .h{fill:var(--ink);fill-opacity:.12}
-.nn-bars .b.sun{fill:var(--f-solar);fill-opacity:.62}.nn-bars .b.price{fill:var(--f-gas);fill-opacity:.42}
+.nn-bars .b.sun{fill:var(--f-solar);fill-opacity:.62}.nn-bars .b.price{fill:#3987e5;fill-opacity:.5}
 .nn-bars .on .b{fill-opacity:1}.nn-bars .t{stroke:var(--ink);stroke-width:2}
 .nn-bars .p1{fill:transparent}.nn-bars .p2{fill:var(--ink2);fill-opacity:.38}
 .nn-miss{margin:8px 0 0;min-height:1.45em;font-size:14px;line-height:1.45;color:var(--ink2)}.nn-miss.on{color:var(--ink)}

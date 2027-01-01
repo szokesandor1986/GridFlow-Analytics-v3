@@ -117,6 +117,7 @@
       (E.flows || []).forEach((p) => { const a = align(ts, E.flow_ts || E.ts, p.mw); if (a && a.some(num)) m.flows.push({ a: p.a, b: p.b, key: p.a + "-" + p.b, mw: a }); });
     }
     m.now = latest(m, nowMs); m.to = m.now; m.from = Math.max(0, m.now - 23); m.flowNow = flowHour(m);
+    m.flowFrom = Math.min(m.from, Math.max(0, m.now - 47, m.flows.length ? Math.min(...m.flows.map((p) => p.mw.findIndex(num))) : m.from));     // a határadat két napra van meg
     return m;
   }
   /** Összes termelés egy sorból; ha egy máskor közölt erőműfajta hiányzik, az összeg sem ismert. */
@@ -246,7 +247,10 @@
   }
 
   /** Nettó import a határokon, MW (negatív: kivitel). Az árzónákra bontott országoknál az ország értéke; null, ha bármelyik határáról hiányzik az adat. */
-  function balance(m, z, i) { const c = PARENT[z] || z, p = partners(m, c === "IT" ? "IT_NORD" : c, i); return p ? p.net : null; }
+  const node = (z) => { const c = PARENT[z] || z; return c === "IT" ? "IT_NORD" : c; };
+  function balance(m, z, i) { const p = partners(m, node(z), i); return p ? p.net : null; }
+  /** A közölt határok egyenlege akkor is, ha valamelyik határ adata hiányzik; full: minden határ megvan-e. Ha egy sincs, null. */
+  function known(m, z, i) { const p = partners(m, node(z), i), sum = (a) => a.reduce((s, x) => s + x.mw, 0); return p ? { v: sum(p.in) - sum(p.out), full: p.net != null } : null; }
 
   // ================================================================ a mozgás: K / teljesítmény a pontok távolsága, a sebesség állandó
   const SPEED = 15, K = 26000, STEP = 1.12, MIN_MW = 50;
@@ -254,35 +258,37 @@
   const dur = (mw) => gap(mw) / SPEED;
 
   // ================================================================ színskálák: egy árnyalat, a kis érték a háttérhez simul
+  const PRICE = ["#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7", "#3987e5", "#2a78d6", "#256abf", "#1c5cab", "#184f95", "#104281", "#0d366b"], MINUS = { l: "#eb6834", d: "#d95926" };
   const RAMP = {
-    price: { l: ["#fbe6d8", "#f3bd97", "#e58f56", "#c2632b", "#873d16"], d: ["#38241a", "#6b3b20", "#a85526", "#e07c3d", "#ffc592"], lo: 0, hi: 200 },
+    // ár: világoskéktől sötétkékig, mint a Piac oldal zónatérképén (europa.html); mindkét témában a sötétebb a drágább, a negatív ár narancs (MINUS)
+    price: { l: PRICE, d: PRICE, lo: 0, hi: 200 },
     share: { l: ["#dcf1e8", "#a3dac3", "#58b996", "#218a69", "#0c5943"], d: ["#18302a", "#205848", "#24876b", "#3fc19a", "#aef2d8"], lo: 0, hi: 80 },
     co2: { l: ["#ede6f4", "#cfbde3", "#a78bcc", "#7a5cab", "#4c3478"], d: ["#2a2337", "#483865", "#70559c", "#a187d5", "#decfff"], lo: 0, hi: 800 }
   };
-  // egyenleg: két árnyalat, középen a szárazföld semleges színe; kék a kivitel, vörös a behozatal
-  const BAL = { l: ["#e9e8e1", "#2f78c4", "#c8502f"], d: ["#1b242d", "#4a90d9", "#d9603f"], top: 4000 };
+  // egyenleg: két árnyalat, középen a szárazföld semleges színe; kék a kivitel, narancs a behozatal (mint a Piac oldal áramlási térképén)
+  const BAL = { l: ["#e9e8e1", "#2a78d6", "#eb6834"], d: ["#1b242d", "#3987e5", "#d95926"], top: 4000 };
   /** Az egyenleg színe: a telítettség a nagysággal nő, 4 GW fölött már nem. */
   function balColor(v, dark) { if (!num(v)) return null; const c = BAL[dark ? "d" : "l"], a = hex(c[0]), b = hex(c[v < 0 ? 1 : 2]), t = 0.78 * Math.pow(Math.min(1, Math.abs(v) / BAL.top), 0.7); return css(a.map((x, j) => Math.round(x + (b[j] - x) * t))); }
-  /** A nyíl szárának vastagsága képpontban: a teljesítménnyel nő, 5 GW fölött már nem. */
-  const thick = (mw) => 3.4 + 2.5 * Math.min(5, Math.abs(mw) / 1000);
+  /** Az áramlás vonalának vastagsága (képpont) és a rajta futó nyílhegyek sebessége (képpont/s): a teljesítménnyel egyenesen nőnek, 5, illetve 4 GW fölött már nem. */
+  const thick = (mw) => 1.4 + 1.1 * Math.min(5, Math.abs(mw) / 1000), pace = (mw) => 20 + 64 * Math.min(1, Math.abs(mw) / 4000);
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
   function mix(kind, t, dark) {
-    const r = RAMP[kind][dark ? "d" : "l"], x = Math.max(0, Math.min(1, t)) * 4, i = Math.min(3, Math.floor(x)), a = hex(r[i]), b = hex(r[i + 1]);
+    const r = RAMP[kind][dark ? "d" : "l"], n = r.length - 1, x = Math.max(0, Math.min(1, t)) * n, i = Math.min(n - 1, Math.floor(x)), a = hex(r[i]), b = hex(r[i + 1]);
     return a.map((v, j) => Math.round(v + (b[j] - v) * (x - i)));
   }
   const css = (c) => "rgb(" + c.join(",") + ")";
-  function color(kind, v, dark, scale) { const s = scale || RAMP[kind]; return num(v) ? css(mix(kind, (v - s.lo) / (s.hi - s.lo || 1), dark)) : null; }
+  const shade = (kind, v, dark, s) => (kind === "price" && v < 0 ? hex(MINUS[dark ? "d" : "l"]) : mix(kind, (v - s.lo) / (s.hi - s.lo || 1), dark));
+  function color(kind, v, dark, scale) { return num(v) ? css(shade(kind, v, dark, scale || RAMP[kind])) : null; }
   function ink(kind, v, dark, scale) {                  // felirat a kitöltésen: amelyikkel nagyobb a kontraszt
-    const s = scale || RAMP[kind], f = mix(kind, (v - s.lo) / (s.hi - s.lo || 1), dark).map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    const f = shade(kind, v, dark, scale || RAMP[kind]).map((c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
     return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2] > 0.18 ? "#0b0b0b" : "#ffffff";
   }
-  /** Az ár skálája a megjelenített 24 órából: a szélső 2-2 % nem húzza szét. */
+  /** Az ár skálája a megjelenített 24 órából: nullától a felső 2 % alatti legnagyobb árig, 25 euróra kerekítve. A negatív ár külön színt kap. */
   function priceScale(m) {
     const v = []; Object.keys(m.price).forEach((z) => { if (NAMES[z] && !SPLIT[z]) for (let i = m.from; i <= m.to; i++) if (num(m.price[z][i])) v.push(m.price[z][i]); });
     if (!v.length) return { lo: 0, hi: 200, min: 0, max: 200 };
     v.sort((a, b) => a - b);
-    const q = (p) => v[Math.min(v.length - 1, Math.max(0, Math.round(p * (v.length - 1))))], lo = Math.floor(q(0.02) / 10) * 10, hi = Math.max(lo + 20, Math.ceil(q(0.98) / 10) * 10);
-    return { lo, hi, min: v[0], max: v[v.length - 1] };
+    return { lo: 0, hi: Math.max(50, Math.ceil(v[Math.round(0.98 * (v.length - 1))] / 25) * 25), min: v[0], max: v[v.length - 1] };
   }
 
   // ================================================================ szöveg
@@ -357,7 +363,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, balColor, thick, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay };
+  const api = { NAMES, SPLIT, PARENT, COUNTRIES, name, model, sun, elev, unproject, CENTER, doubtNote, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
@@ -379,10 +385,11 @@
   }
   const LAYERS = {
     price: { kind: "price", unit: "€/MWh", get: price, q: "measured", t: ["Másnapi ár", "Day-ahead price"], src: ["ENTSO-E, árzónánként.", "ENTSO-E, by bidding zone."] },
-    flow: { unit: "GW", fill: balance, q: "measured", t: ["Fizikai áramlás a határokon, GW", "Physical flow across borders, GW"], src: ["ENTSO-E. A nyíl az áramlás iránya; vastagabb, ahol több a teljesítmény.", "ENTSO-E. Arrows show the direction of flow; thicker means more power."] },
+    flow: { unit: "MW", fill: (m, z, i) => { const b = known(m, z, i); return b && b.v; }, q: "measured", t: ["Európai áramlási térkép, MW", "European flow map, MW"], src: ["ENTSO-E. Vastagabb és gyorsabb, ahol több a teljesítmény. Kattints egy országra: kiemeli, honnan kap és hová ad.", "ENTSO-E. Thicker and faster where there is more power. Click a country to highlight where it gets power from and where it sends it."] },
+    grid: { still: true, unit: "kV", t: ["Az európai villamosenergia-hálózat", "The European electricity grid"], src: ["Forrás: ENTSO-E hálózati térkép (2024), a rajzból kiolvasva; az egyenáramú összeköttetések helye: PyPSA-Eur (CC BY 4.0). Nem hivatalos adatállomány, a vezetékek terhelését nem mutatja.", "Source: ENTSO-E grid map (2024), read from the drawing; DC links: PyPSA-Eur (CC BY 4.0). Not an official dataset; line loading is not shown."] },
     gen: { kind: "share", unit: "%", get: share, q: "measured", t: ["A nap- és szélerőművek aránya a termelésben", "Share of solar and wind in generation"], src: ["ENTSO-E, előzetes.", "ENTSO-E, preliminary."] },
     co2: { kind: "co2", unit: "g/kWh", get: co2, q: "estimated", t: ["A termelés CO₂-intenzitása", "CO₂ intensity of generation"], src: ["Az ENTSO-E termeléséből és az IPCC életciklus-tényezőiből.", "From ENTSO-E generation and IPCC life-cycle factors."] },
-    plants: { unit: "MW", t: ["Erőművek 100 MW-tól", "Power plants of 100 MW or more"], src: ["Forrás: powerplantmatching (CC BY 4.0), Magyarország: OpenStreetMap, ENTSO-E. A kör területe a beépített teljesítménnyel arányos.", "Source: powerplantmatching (CC BY 4.0); Hungary: OpenStreetMap, ENTSO-E. The circle area is proportional to installed capacity."] }
+    plants: { still: true, unit: "MW", t: ["Erőművek 100 MW-tól", "Power plants of 100 MW or more"], src: ["Forrás: powerplantmatching (CC BY 4.0), Magyarország: OpenStreetMap, ENTSO-E. A kör területe a beépített teljesítménnyel arányos.", "Source: powerplantmatching (CC BY 4.0); Hungary: OpenStreetMap, ENTSO-E. The circle area is proportional to installed capacity."] }
   };
   const PLANT_KEY = [["n", "atomerőmű", "nuclear"], ["f", "fosszilis és egyéb", "fossil and other"], ["r", "megújuló és tárolás", "renewable and storage"]];
   const CODE = { DE_LU: "DE" };
@@ -392,14 +399,17 @@
     const en = () => !!(root.GFI18n && root.GFI18n.language === "en"), t = (hu, e) => (en() ? e : hu), two = (a) => a[en() ? 1 : 0], N = (v, d) => nf(v, d, en()), nm = (z) => name(z, en());
     const dark = () => doc.documentElement.getAttribute("data-theme") !== "light", still = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const mq = root.matchMedia("(max-width:760px)"), narrow = () => mq.matches, wanted = new URLSearchParams(root.location.search).get("r");
-    const st = { layer: LAYERS[wanted] ? wanted : "flow", m: null, i: -1, zoom: 1, at: null, scale: null, F: undefined, sel: null, pin: false, timer: 0, plants: null, failed: false, moved: false };       // moved: a látogató már választott órát
+    // a két kapcsoló állását a böngésző megjegyzi, közösen a Piac oldal áramlási térképével (europa.html)
+    function pref(k) { try { return root.localStorage.getItem("gf-fm-" + k) !== "0"; } catch (e) { return true; } }
+    const st = { layer: LAYERS[wanted] ? wanted : "plants", m: null, i: -1, zoom: 1, at: null, scale: null, F: undefined, sel: null, pin: false, timer: 0, plants: null, failed: false, moved: false, vals: pref("vals"), move: pref("move"), off: {} };       // moved: a látogató már választott órát; vals, move: az áramlás két kapcsolója; off: a hálózat kikapcsolt szintjei
     const NS = "http://www.w3.org/2000/svg", GEN = ["nuclear", "hydro", "wind", "solar", "bio", "gas", "coal", "other"];
 
     // ---- rajz: az országok egyszer készülnek el, később csak a kitöltésük változik
     const p10 = (d, cls, z) => '<path class="eu-z' + cls + '"' + (z ? ' data-z="' + z + '"' : "") + ' d="' + d + '"/>';
     box.innerHTML = '<svg class="eu-base" role="img"><defs><pattern id="euHatch" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="52" height="52" fill="var(--m-land)"/><path d="M0 0V52" stroke="var(--m-none)" stroke-width="26"/></pattern>' +
+      '<pattern id="euPart" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V60" stroke="var(--m-line)" stroke-opacity=".5" stroke-width="14"/></pattern>' +
       '<linearGradient id="euFade" gradientUnits="userSpaceOnUse" x1="740" x2="850" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="euMask" maskUnits="userSpaceOnUse" x="-50" y="0" width="1300" height="900"><rect x="-50" y="0" width="1300" height="900" fill="url(#euFade)"/></mask></defs>' +
-      '<g mask="url(#euMask)"><g transform="scale(.1)">' + Object.keys(M.ctx).map((z) => p10(M.ctx[z], "")).join("") + '</g></g><g transform="scale(.1)" id="euZ">' + Object.keys(M.shapes).map((z) => p10(M.shapes[z], "", z)).join("") + '</g><g id="euP"></g></svg>' +
+      '<g mask="url(#euMask)"><g transform="scale(.1)">' + Object.keys(M.ctx).map((z) => p10(M.ctx[z], "")).join("") + '</g></g><g transform="scale(.1)" id="euZ">' + Object.keys(M.shapes).map((z) => p10(M.shapes[z], "", z)).join("") + '</g><g class="eu-inc" id="euInc" transform="scale(.1)"></g><g mask="url(#euMask)"><g class="eu-net" id="euG" transform="scale(.1)"></g></g><g id="euP"></g></svg>' +
       '<svg class="eu-over" aria-hidden="true"><g class="eu-hi" id="euHi" transform="scale(.1)"></g><g id="euFl"></g><g id="euLb"></g></svg><div class="eu-tip" role="status"></div>';
     box.append($("euZoom"));
     const base = box.querySelector(".eu-base"), over = box.querySelector(".eu-over"), tip = box.querySelector(".eu-tip"), paths = {};
@@ -421,7 +431,7 @@
       st.at = st.zoom === 1 ? null : [vb[0] + w / 2, vb[1] + h / 2]; show(); box.classList.toggle("zoomed", st.zoom > 1);
       [].forEach.call($("euZoom").children, (b) => { const k = b.getAttribute("data-zoom"); b.disabled = k === "in" ? st.zoom >= 6 : st.zoom === 1; });
     }
-    const redraw = () => { labels(); Object.keys(kept).forEach((k) => { kept[k].sig = ""; }); flowsDraw(); if (st.list) plantsDraw(); };
+    const redraw = () => { labels(); kept = { "": undefined }; flowsDraw(); if (st.list) plantsDraw(); };
     const zones = (z) => (SPLIT[z] ? SPLIT[z].filter((s) => paths[s]) : paths[z] ? [z] : []);
     const value = (z) => { const L = LAYERS[st.layer]; return L.get && st.m && st.i >= 0 ? of(L.get, st.m, z, st.i) : null; };
 
@@ -431,7 +441,8 @@
         const v = L.fill && ready ? L.fill(st.m, z, st.i) : value(z), c = L.fill ? balColor(v, dark()) : L.get ? color(L.kind, v, dark(), L.kind === "price" ? st.scale : null) : null;
         paths[z].style.fill = c || ""; paths[z].classList.toggle("none", !!((L.get || L.fill) && ready && c == null));
       });
-      const T = LAYERS[st.layer].t; base.setAttribute("aria-label", t("Európa térképe. ", "Map of Europe. ") + two(T) + (ready && st.layer !== "plants" ? ", " + when(st.i) : "") + t(". Az értékek a térkép alatti táblázatban is olvashatók.", ". The values are also in the table below the map."));
+      box.querySelector("#euInc").innerHTML = L.fill && ready ? Object.keys(paths).filter((z) => { const b = known(st.m, z, st.i); return b && !b.full; }).map((z) => '<path d="' + M.shapes[z] + '"/>').join("") : "";      // egy-egy határ adata hiányzik: a szín fölött csíkozás
+      const T = LAYERS[st.layer].t; base.setAttribute("aria-label", t("Európa térképe. ", "Map of Europe. ") + two(T) + (ready && !L.still ? ", " + when(st.i) : "") + t(". Az értékek a térkép alatti táblázatban is olvashatók.", ". The values are also in the table below the map."));
     }
     // feliratok: nagyság szerint, csak ahol elfér és nem takar másikat
     function labels() {
@@ -446,74 +457,110 @@
           out += '<text class="eu-lab" data-c="' + x.z + '" x="' + x.l[0] + '" y="' + (x.l[1] + 0.36 * fs).toFixed(1) + '" style="font-size:' + fs.toFixed(2) + "px;fill:" + ink(L.kind, x.v, dark(), sc) + ";stroke:" + f + ";stroke-width:" + (2.5 * k).toFixed(2) + '">' + s + "</text>";
         });
       } else if (st.layer === "flow" && st.m) {
-        const list = flows(st.m, st.i).filter((f) => f.mw >= floor()).map((f) => ({ f, p: line(f) })).filter((x) => x.p), seen = {};
-        // a nyilak helye foglalt: a szárak mentén néhány kis négyzet; szám csak mellettük állhat
-        list.forEach((x) => { const e = (thick(x.f.mw) / 2 + 1) * k; for (let u = 0; u <= 1; u += 0.25) { const a = x.p.x1 + (x.p.x2 - x.p.x1) * u, b = x.p.y1 + (x.p.y2 - x.p.y1) * u; taken.push([a - e, b - e, a + e, b + e]); } });
-        list.forEach(({ f, p }) => {
-        if (f.mw < (narrow() ? 500 : 150)) return;
-        const s = N(f.mw / 1000, 1), w = s.length * 0.55 * fs, nx = -(p.y2 - p.y1) / p.len, ny = (p.x2 - p.x1) / p.len, off = (thick(f.mw) / 2 + 3) * k;
-        const at = [1, -1, 1.5, -1.5].map((d) => [p.mx + d * nx * (off + 0.5 * w) , p.my + d * ny * (off + 0.5 * fs)]).find((q) => free(q[0], q[1], w + 2 * k, 0.86 * fs)); if (!at) return;
-        out += '<text class="eu-lab f" x="' + at[0].toFixed(1) + '" y="' + (at[1] + 0.36 * fs).toFixed(1) + '" style="font-size:' + fs.toFixed(2) + "px;stroke-width:" + (3 * k).toFixed(2) + '">' + s + "</text>";
+        // országkódok a középpontokban, utána a vonalakon a MW-értékek: elöl a kijelölt országéi, aztán a nagyobbak; ahol nem fér el, másik helyet keres
+        const codes = [], hit = (L2, x, y, w, h) => L2.some((o) => x - w / 2 < o[2] && x + w / 2 > o[0] && y - h / 2 < o[3] && y + h / 2 > o[1]), put = (L2, x, y, w, h) => L2.push([x - w / 2, y - h / 2, x + w / 2, y + h / 2]), foc = focus(), seen = {};
+        Object.keys(M.labels).sort((a, b) => M.labels[b][2] - M.labels[a][2]).forEach((z) => {
+          const c = PARENT[z] || z, code = CODE[c] || c, p = hub(node(c)) || M.labels[z], w = code.length * 0.72 * fs; if (seen[c] || M.labels[z][2] < 0.3 * w || hit(codes, p[0], p[1], w, fs)) return; seen[c] = 1; put(codes, p[0], p[1], w, fs);
+          const f = balColor(L.fill(st.m, node(c), st.i), dark());
+          out += '<text class="eu-lab c" x="' + p[0] + '" y="' + (p[1] + 0.36 * fs).toFixed(1) + '" style="font-size:' + fs.toFixed(2) + "px;stroke-width:" + (3 * k).toFixed(2) + (f ? ";stroke:" + f : "") + '">' + code + "</text>";
         });
-        // tájékozódáshoz az országok kódja, ahol a nyilak és a számok mellett elfér
-        Object.keys(paths).sort((a, b) => M.labels[b][2] - M.labels[a][2]).forEach((z) => {
-          const c = PARENT[z] || z, s = CODE[c] || c, l = M.labels[z], w = s.length * 0.72 * fs; if (seen[c] || l[2] < 0.55 * w || !free(l[0], l[1], w + 2 * k, fs)) return; seen[c] = 1;
-          out += '<text class="eu-lab c" x="' + l[0] + '" y="' + (l[1] + 0.36 * fs).toFixed(1) + '" style="font-size:' + fs.toFixed(2) + "px;stroke-width:" + (2.5 * k).toFixed(2) + '">' + s + "</text>";
+        if (st.vals) flows(st.m, st.i).filter((f) => f.mw >= floor()).map((f) => ({ f, p: line(f), o: f.to === foc ? 1 : f.from === foc ? 2 : 0 })).filter((x) => x.p && x.p.len > (x.o ? 16 : 44) * k).sort((a, b) => !!b.o - !!a.o || b.f.mw - a.f.mw).forEach(({ f, p, o }) => {
+          const s = (o === 1 ? "import " : o === 2 ? "export " : "") + N(f.mw), w = s.length * 0.58 * fs + 8 * k, h = 1.34 * fs, at = (u, all) => { const x = p.x1 + (p.hx - p.x1) * u, y = p.y1 + (p.hy - p.y1) * u; return hit(taken, x, y, w, h) || all && hit(codes, x, y, w, h) ? null : [x, y]; };
+          let q = null; for (const u of [0.46, 0.36, 0.56, 0.28, 0.64, 0.2, 0.72]) if ((q = at(u, true))) break; if (!q && o) for (const u of [0.46, 0.36, 0.56, 0.28, 0.64]) if ((q = at(u, false))) break; if (!q) return; put(taken, q[0], q[1], w, h);
+          out += '<g class="eu-mw' + ["", " in", " out"][o] + '"><rect x="' + (q[0] - w / 2).toFixed(1) + '" y="' + (q[1] - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + (h / 2).toFixed(1) + '" style="stroke-width:' + (1.3 * k).toFixed(2) + '"/><text class="eu-lab f" x="' + q[0].toFixed(1) + '" y="' + (q[1] + 0.36 * fs).toFixed(1) + '" style="font-size:' + fs.toFixed(2) + 'px">' + s + "</text></g>";
         });
       }
       g.innerHTML = out;
     }
-    // a határt keresztező szakasz, az áramlás irányába fordítva
+    // az ország középpontja, ahonnan a vonalak indulnak; az árzónákra bontott országoknál a legnagyobb forgalmú zóna
+    const HUB = { NO: M.labels.NO_1, SE: M.labels.SE_3, DK: M.labels.DK_1, TR: project(40.6, 29.6), BY: project(53.6, 27.6) }, hub = (z) => HUB[z] || M.labels[z] || null, focus = () => (st.sel && st.layer === "flow" ? node(st.sel) : null);
+    /** Egy áramlás vonala: x1, y1 a kiinduló ország közepe, hx, hy a fogadóé; a nyíl hegye (x2, y2) kicsivel előtte áll meg. */
     function line(f) {
-      const l = M.links[f.key]; if (!l) return null;
-      const r = f.key.indexOf(f.from + "-") === 0 ? l : [l[2], l[3], l[0], l[1]], len = Math.hypot(r[2] - r[0], r[3] - r[1]);
-      const k = unit(), mx = (r[0] + r[2]) / 2, my = (r[1] + r[3]) / 2, want = Math.max((narrow() ? 17 : 33) * k, Math.min(len, 84 * k)) / 2 / len;      // elég hosszú, hogy látszódjon az iránya; a hosszú tengeri kábelek rövidebb nyilat kapnak
-      return { x1: mx - (r[2] - r[0]) * want, y1: my - (r[3] - r[1]) * want, x2: mx + (r[2] - r[0]) * want, y2: my + (r[3] - r[1]) * want, mx, my, len: 2 * want * len };
+      const a = hub(f.from), b = hub(f.to); if (!a || !b) return null;
+      const k = unit(), len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, end = len - Math.max(Math.min(9 * k, 0.25 * len), Math.min(0.16 * len, 22 * k));
+      return { x1: a[0], y1: a[1], x2: a[0] + ux * end, y2: a[1] + uy * end, hx: b[0], hy: b[1], len: end, ux, uy };
     }
-    const kept = {}, floor = () => (narrow() ? 200 : MIN_MW);                    // telefonon a kisebb áramlások nyilai összeérnének
+    let kept = {}; const floor = () => (narrow() ? 200 : MIN_MW);                 // telefonon a kisebb áramlások vonalai összeérnének
+    /** Áramlás: halványabb pálya, rajta a teljesítménnyel sűrűbben és gyorsabban futó nyílhegyek, a végén álló nyíl. A kijelölt országnál narancs a behozatal, kék a kivitel. */
     function flowsDraw() {
-      const g = box.querySelector("#euFl"), strong = st.layer === "flow", k = unit(), min = strong ? floor() : narrow() ? 300 : 150, live = {};
-      if (st.m && st.i >= 0 && st.layer !== "plants") flows(st.m, st.i).forEach((f) => {
-        const p = line(f); let gp = gap(f.mw); if (!p || f.mw < min || gp == null) return;
-        const sig = [f.from, gp.toFixed(1), strong, Math.round(f.mw / 100)].join(); live[f.key] = 1; gp *= Math.min(1.1, k);
+      const g = box.querySelector("#euFl"), k = unit(), live = {}, foc = focus();
+      box.classList.toggle("calm", !st.move);
+      if (kept[""] !== foc) { g.textContent = ""; kept = { "": foc }; }          // új kijelölés: a kiemelt vonalak kerülnek fölülre
+      if (st.m && st.i >= 0 && st.layer === "flow") flows(st.m, st.i).filter((f) => f.mw >= floor()).map((f) => ({ f, o: f.to === foc ? 1 : f.from === foc ? 2 : 0 })).sort((a, b) => a.o - b.o || a.f.mw - b.f.mw).forEach(({ f, o }, n) => {
+        const p = line(f); if (!p) return;
+        const sig = [f.from, Math.round(f.mw / 50), o].join(); live[f.key] = 1;
         if (kept[f.key] && kept[f.key].sig === sig) return;                     // ami nem változott, az folyamatosan fut tovább
-        // egy nyíl: szár és hegy egyetlen alakzat, világos vagy sötét szegéllyel, a szárban futó pontokkal; a többi rétegen ugyanez kisebben
-        const px = thick(f.mw) * (strong ? 1 : 0.62) * (narrow() ? 0.6 : 1), w = px * k / 2, hw = w + ((narrow() ? 2 : 3) + 0.36 * px) * k, head = Math.min(0.6 * p.len, hw * 1.5), ux = (p.x2 - p.x1) / p.len, uy = (p.y2 - p.y1) / p.len, ex = p.x2 - ux * head, ey = p.y2 - uy * head;
-        const at = (x, y, o) => (x - uy * o).toFixed(2) + " " + (y + ux * o).toFixed(2), arrow = "M" + [at(p.x1, p.y1, w), at(ex, ey, w), at(ex, ey, hw), at(p.x2, p.y2, 0), at(ex, ey, -hw), at(ex, ey, -w), at(p.x1, p.y1, -w)].join("L") + "Z";
-        const d = "M" + p.x1.toFixed(1) + " " + p.y1.toFixed(1) + "L" + (ex + ux * head * 0.4).toFixed(1) + " " + (ey + uy * head * 0.4).toFixed(1);
+        const w = thick(f.mw) * (narrow() ? 0.62 : 1) * k, h = Math.max(0.95 * w, (narrow() ? 3.4 : 4.6) * k), tip = Math.min(1.7 * h, 0.5 * p.len), T = p.len - tip, sp = (narrow() ? 24 : 32) * k, id = "euC" + f.key, x = (v) => v.toFixed(2);
+        let run = ""; for (let q = -0.5 * sp; q < T + sp; q += sp) run += "M" + x(q + 0.9 * h) + " 0L" + x(q - 0.75 * h) + " " + x(0.9 * h) + "L" + x(q - 0.25 * h) + " 0L" + x(q - 0.75 * h) + " " + x(-0.9 * h) + "Z";
         const el = kept[f.key] ? kept[f.key].el : g.appendChild(doc.createElementNS(NS, "g"));
-        el.innerHTML = '<path class="eu-ar" d="' + arrow + '" style="stroke-width:' + (2.6 * k).toFixed(2) + '"/><path class="eu-dt" d="' + d + '" stroke-dasharray="0 ' + gp.toFixed(1) + '" style="--gap:' + gp.toFixed(1) + "px;--dur:" + (gp / SPEED).toFixed(2) + "s;stroke-width:" + (Math.max(1.8, px * 0.46) * k).toFixed(2) + '"/>';
-        el.setAttribute("data-f", f.from + ">" + f.to); kept[f.key] = { el, sig };
+        el.setAttribute("class", "eu-fw" + (foc ? [" dim", " in", " out"][o] : ""));
+        el.innerHTML = '<g transform="translate(' + x(p.x1) + " " + x(p.y1) + ") rotate(" + x(Math.atan2(p.uy, p.ux) / rad) + ')"><clipPath id="' + id + '"><rect y="' + x(-h - k) + '" width="' + x(T) + '" height="' + x(2 * h + 2 * k) + '"/></clipPath><path class="eu-tr b" d="M0 0H' + x(T) + '" style="stroke-width:' + x(w + 2 * k) + '"/><path class="eu-tr" d="M0 0H' + x(T) + '" style="stroke-width:' + x(w) + '"/>' +
+          '<g clip-path="url(#' + id + ')"><path class="eu-ch" d="' + run + '" style="--sp:' + x(sp) + "px;--dur:" + (sp / k / pace(f.mw)).toFixed(2) + "s;--at:" + (-0.37 * n % 1.5).toFixed(2) + "s;stroke-width:" + x(0.8 * k) + '"/></g><path class="eu-ar" d="M' + x(p.len) + " 0L" + x(T) + " " + x(1.1 * h) + "V" + x(-1.1 * h) + 'Z" style="stroke-width:' + x(1.2 * k) + '"/></g>';
+        el.setAttribute("data-f", f.from + ">" + f.to); el.setAttribute("data-w", x(w / k)); kept[f.key] = { el, sig };
       });
-      Object.keys(kept).forEach((key) => { if (!live[key]) { kept[key].el.remove(); delete kept[key]; } });
+      Object.keys(kept).forEach((key) => { if (key && !live[key]) { kept[key].el.remove(); delete kept[key]; } });
     }
+    /** A mutatóhoz legközelebbi vonal: az áramlás két ország között. */
+    const away = (x, y, a, b, c, d) => { const q = (c - a) * (c - a) + (d - b) * (d - b), u = q ? Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / q)) : 0; return Math.hypot(x - a - u * (c - a), y - b - u * (d - b)); };
+    function flowAt(x, y, reach) { let best = null, bd = reach; if (st.m && st.i >= 0) flows(st.m, st.i).filter((f) => f.mw >= floor()).forEach((f) => { const p = line(f), d = p ? away(x, y, p.x1, p.y1, p.x2, p.y2) : Infinity; if (d < bd) { bd = d; best = f; } }); return best; }
+
+    // ---- hálózat: az ENTSO-E térképének vezetékei feszültségszintenként és az egyenáramú összeköttetések; csak a réteg megnyitásakor töltődik
+    const KV = [["750", "500–750 kV"], ["400", "380–400 kV"], ["330", "300–330 kV"], ["220", "220 kV"], ["110", "132–150 kV"], ["dc", ""]];
+    let net = null;
+    function gridLoad() {
+      if (!net) net = Promise.all([root.GFEuGrid || script("gfeugrid.js"), root.GFHvdc || script("gfhvdc.js")]).then(() => {
+        const segs = [];                                                          // a rámutatáshoz: szakaszok a térkép egységében
+        root.GFEuGrid.levels.forEach((l) => l.d.split("M").slice(1).forEach((q) => { const v = q.match(/-?\d+/g).map(Number); let x = v[0], y = v[1]; for (let j = 2; j < v.length; j += 2) { const a = x, b = y; x += v[j]; y += v[j + 1]; segs.push({ k: l.k, v: l.v, p: [a / 10, b / 10, x / 10, y / 10] }); } }));
+        const dc = root.GFHvdc.items(project); dc.forEach((d) => segs.push({ k: "dc", dc: d, p: [].concat(d.ends[0], d.ends[1]) })); return { segs, dc };
+      }, (e) => { net = null; throw e; });
+      return net;
+    }
+    function gridDraw() {
+      const g = box.querySelector("#euG"); if (st.layer !== "grid") { g.textContent = ""; st.net = null; return; }
+      gridLoad().then((a) => {
+        if (st.layer !== "grid") return; st.net = a; gone.grid = false;
+        g.innerHTML = root.GFEuGrid.levels.slice().reverse().map((l) => '<path class="eu-gl g' + l.k + '" d="' + l.d + '"/>').join("") + '<path class="eu-gl gdc" d="' + a.dc.map((d) => "M" + d.ends.map((q) => q.map((v) => (10 * v).toFixed(0)).join(" ")).join("L")).join("") + '"/>'; under();
+      }, () => { gone.grid = true; under(); });
+    }
+    function wireAt(x, y, reach) { let best = null, bd = reach; if (st.net) st.net.segs.forEach((q) => { if (st.off[q.k] || Math.min(q.p[0], q.p[2]) > x + reach || Math.max(q.p[0], q.p[2]) < x - reach) return; const d = away(x, y, q.p[0], q.p[1], q.p[2], q.p[3]); if (d < bd) { bd = d; best = q; } }); return best; }
     function highlight(z) { box.querySelector("#euHi").innerHTML = z ? zones(z).map((s) => '<path d="' + M.shapes[s] + '"/>').join("") : ""; }
 
     // ---- erőművek: csak a réteg megnyitásakor töltődnek
     const plantsLoad = () => plants().then((a) => a.filter((p) => !p.s));       // ami tartósan nem termel, az a térképen nem szerepel
-    const rad10 = (mw) => Math.max(narrow() ? 1.1 : 0.9, Math.sqrt(mw) / (narrow() ? 15 : 13));
+    const rad10 = (mw) => Math.max(narrow() ? 1.2 : 1.05, Math.sqrt(mw) / (narrow() ? 14 : 11.5));
     function plantsDraw() {
       const g = box.querySelector("#euP");
       if (st.layer !== "plants") { g.textContent = ""; st.list = null; return; }
       plantsLoad().then((list) => {
         if (st.layer !== "plants") return;
-        st.list = list; g.innerHTML = list.map((p) => '<circle class="eu-pl ' + p.k + '" cx="' + p.at[0].toFixed(1) + '" cy="' + p.at[1].toFixed(1) + '" r="' + rad10(p.mw).toFixed(2) + '"/>').join(""); under();
-      }, () => { st.list = null; $("euUnder").firstChild.innerHTML = '<span class="nodata">' + t("Az erőműlista most nem érhető el.", "The list of power plants is not available right now.") + "</span>"; });
+        gone.plants = false; st.list = list; g.innerHTML = list.map((p) => '<circle class="eu-pl ' + p.k + '" cx="' + p.at[0].toFixed(1) + '" cy="' + p.at[1].toFixed(1) + '" r="' + rad10(p.mw).toFixed(2) + '"/>').join(""); under();
+      }, () => { st.list = null; gone.plants = true; under(); });
     }
 
     // ---- szövegek a térkép körül
     function when(i) { const d = new Date(st.m.ts[i]); return d.toLocaleDateString(en() ? "en-GB" : "hu-HU", { year: "numeric", month: "long", day: "numeric", timeZone: "Europe/Budapest" }) + ", " + clock(st.m.ts[i]); }
     function day(i) { const f = (x) => new Date(x).toLocaleDateString("en-CA", { timeZone: "Europe/Budapest" }); return f(st.m.ts[i]) === f(st.m.ts[st.m.to]) ? "" : new Date(st.m.ts[i]).toLocaleDateString(en() ? "en-GB" : "hu-HU", { month: "short", day: "numeric", timeZone: "Europe/Budapest" }) + " "; }
+    const gone = {}, GONE = { plants: ["Az erőműlista most nem érhető el.", "The list of power plants is not available right now."], grid: ["A hálózat térképe most nem érhető el.", "The grid map is not available right now."] };      // betöltési hiba rétegenként
     function under() {
-      const L = LAYERS[st.layer], timed = st.layer !== "plants", grad = L.kind && [0, 0.25, 0.5, 0.75, 1].map((x) => css(mix(L.kind, x, dark()))).join(",");
+      if (gone[st.layer]) { $("euUnder").innerHTML = '<p><span class="nodata">' + two(GONE[st.layer]) + "</span></p>"; return; }
+      const L = LAYERS[st.layer], timed = !L.still, grad = L.kind && RAMP[L.kind].l.map((_, j, a) => j / (a.length - 1)).map((x) => css(mix(L.kind, x, dark()))).join(",");
       const sc = L.kind === "price" ? st.scale || RAMP.price : L.kind ? { lo: 0, hi: RAMP[L.kind].hi, min: 0, max: Infinity } : null;
-      const key = L.kind ? "<span>" + (sc.min < sc.lo ? "≤ " : "") + N(sc.lo) + '</span><i class="r" style="background:linear-gradient(90deg,' + grad + ')"></i><span>' + (sc.max > sc.hi ? "≥ " : "") + N(sc.hi) + " " + L.unit + '</span><span><i class="s h"></i>' + t("nincs adat", "no data") + "</span>"
-        : L.fill ? "<span>" + t("kivitel", "exporting") + '</span><i class="r" style="background:linear-gradient(90deg,' + [-1, -0.5, -0.15, 0, 0.15, 0.5, 1].map((x) => balColor(x * BAL.top, dark())).join(",") + ')"></i><span>' + t("behozatal", "importing") + '</span><span><i class="s h"></i>' + t("nincs teljes adat", "incomplete data") + "</span>"
+      const key = L.kind ? "<span>" + N(sc.lo) + '</span><i class="r" style="background:linear-gradient(90deg,' + grad + ')"></i><span>' + (sc.max > sc.hi ? "≥ " : "") + N(sc.hi) + " " + L.unit + "</span>" + (L.kind === "price" && sc.min < 0 ? '<span><i class="s" style="background:' + MINUS[dark() ? "d" : "l"] + '"></i>' + t("negatív ár", "negative price") + "</span>" : "") + '<span><i class="s h"></i>' + t("nincs adat", "no data") + "</span>"
+        : L.fill ? "<span>" + t("kivitel", "exporting") + '</span><i class="r" style="background:linear-gradient(90deg,' + [-1, -0.5, -0.15, 0, 0.15, 0.5, 1].map((x) => balColor(x * BAL.top, dark())).join(",") + ')"></i><span>' + t("behozatal", "importing") + '</span><span><i class="s h"></i>' + t("egy-egy határ adata hiányzik", "some borders missing") + "</span>"
+        : st.layer === "grid" ? KV.map((x) => '<button type="button" data-kv="' + x[0] + '" aria-pressed="' + !st.off[x[0]] + '"><i class="l g' + x[0] + '"></i>' + (x[1] || t("egyenáramú", "direct current")) + "</button>").join("")
         : st.layer === "plants" ? PLANT_KEY.map((x) => '<span><i class="s c" style="background:var(--f-' + { n: "nuclear", f: "gas", r: "wind" }[x[0]] + ')"></i>' + t(x[1], x[2]) + "</span>").join("") : "";
-      const dots = L.fill && narrow() ? t(" Ezen a méreten csak a 200 MW fölötti áramlások látszanak.", " At this size only flows above 200 MW are shown.") : L.kind ? t(" A nyilak a határáramlást mutatják: vastagabban, ahol több.", " The arrows show cross-border flow: thicker where there is more.") : "";
+      const dots = L.fill && narrow() ? t(" Ezen a méreten csak a 200 MW fölötti áramlások látszanak.", " At this size only flows above 200 MW are shown.") : "";
+      // az áramláshoz: a két kapcsoló és az óra négy legnagyobb áramlása
+      const F = L.fill && st.m && st.i >= 0 ? flows(st.m, st.i).slice(0, 4) : [], more = L.fill ? '<div class="eu-opt" role="group" aria-label="' + t("Megjelenítés", "Display") + '">' + [["vals", t("Értékek (MW)", "Values (MW)")], ["move", t("Mozgó nyilak", "Moving arrows")]].map((x) => '<button type="button" data-opt="' + x[0] + '" aria-pressed="' + (st[x[0]] && !(x[0] === "move" && still)) + '"' + (x[0] === "move" && still ? " disabled" : "") + ">" + x[1] + "</button>").join("") + "</div>" +
+        (F.length ? '<ol class="eu-big" aria-label="' + t("A legnagyobb áramlások", "The largest flows") + '">' + F.map((f) => "<li><span>" + esc(nm(short(f.from))) + " → " + esc(nm(short(f.to))) + "</span><b>" + N(f.mw) + " MW</b></li>").join("") + "</ol>" : "") : "";
       const late = !L.fill || !st.m || st.i < 0 || st.i < st.m.flowNow ? "" : st.i > st.m.flowNow ? t(" Erre az órára még nem érkezett meg minden határ adata.", " Not every border has reported for this hour yet.") : st.m.flowNow < st.m.now ? t(" A határadatok órákkal később érkeznek: ez a legfrissebb óra, amelyre a zömük megvan.", " Border data arrive hours late: this is the latest hour with most of them in.") : "";
-      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + (L.q ? '<span class="gq gq-' + L.q + '"><span class="sw" aria-hidden="true"></span>' + (L.q === "measured" ? t("MÉRT", "MEASURED") : t("BECSÜLT", "ESTIMATED")) + "</span> " : "") + esc(two(L.src)) + (st.layer === "plants" && st.list ? " " + N(st.list.length) + t(" erőmű.", " plants.") : "") + dots + late + "</p>" + (key ? '<div class="eu-key">' + key + "</div>" : "");
+      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + (L.q ? '<span class="gq gq-' + L.q + '"><span class="sw" aria-hidden="true"></span>' + (L.q === "measured" ? t("MÉRT", "MEASURED") : t("BECSÜLT", "ESTIMATED")) + "</span> " : "") + esc(two(L.src)) + (st.layer === "plants" && st.list ? " " + N(st.list.length) + t(" erőmű.", " plants.") : "") + dots + late + "</p>" + (key ? '<div class="eu-key' + (st.layer === "grid" ? " kv" : "") + '">' + key + "</div>" : "") + more;
     }
+    $("euUnder").addEventListener("click", (e) => {
+      const o = e.target.closest("[data-opt]"), v = e.target.closest("[data-kv]"), back = (q) => { const b = $("euUnder").querySelector(q); if (b) b.focus(); };
+      if (o) { const k = o.getAttribute("data-opt"); st[k] = !st[k]; try { root.localStorage.setItem("gf-fm-" + k, st[k] ? "1" : "0"); } catch (x) { /* tárolás nélkül is működik */ } labels(); flowsDraw(); under(); back('[data-opt="' + k + '"]'); }
+      if (v) { const k = v.getAttribute("data-kv"); st.off[k] = !st.off[k]; box.querySelector("#euG").setAttribute("class", "eu-net" + KV.map((x) => (st.off[x[0]] ? " x" + x[0] : "")).join("")); under(); back('[data-kv="' + k + '"]'); }
+    });
     function number(cls, k, v, u, note) { return '<div class="eu-num' + cls + '"><dt>' + k + "</dt><dd>" + v + (u ? " <small>" + u + "</small>" : "") + '</dd><dd class="n">' + note + "</dd></div>"; }
     function numbers() {
       const no = (k, note) => number(" no", k, t("nincs adat", "no data"), "", note || "&nbsp;"), m = st.m, T = m && st.i >= 0 ? totals(m, st.i) : null, P = m && st.i >= 0 ? extremes(m, st.i) : null, at = m && st.i >= 0 ? clock(m.ts[st.i]) : "";
@@ -530,6 +577,8 @@
     }
 
     // ---- egy ország adatai: rámutatáskor és kijelöléskor
+    const wire = (q) => (q.dc ? "<b>" + esc(q.dc.n) + '</b><span class="v">' + N(q.dc.mw) + " <small>MW</small></span>" + t("egyenáramú, ±", "direct current, ±") + N(q.dc.kv) + " kV" + (q.dc.km ? ", " + N(q.dc.km) + " km" : "") + t(", üzemben: ", ", in service since ") + q.dc.y + t(" óta", "") : "<b>" + q.v + " kV</b>" + t("átviteli vezeték, váltakozó áramú", "transmission line, alternating current"));
+    const arrow = (f) => "<b>" + esc(nm(short(f.from))) + " → " + esc(nm(short(f.to))) + '</b><span class="v">' + N(f.mw) + " <small>MW</small></span>" + t("fizikai áramlás, mért", "physical flow, measured");
     function detail(z, plant) {
       const m = st.m, i = st.i, own = (fn, d, u) => { const v = zones(z).length > 1 && fn === price ? null : of(fn, m, z, i); return v == null ? null : N(v, d) + " " + u; };
       if (plant) return "<b>" + esc(plant.n) + '</b><span class="v">' + N(plant.mw) + " <small>MW</small></span>" + esc(two(plant.t)) + ", " + esc(nm(NAMES[plant.c] ? plant.c : plant.c === "DE" || plant.c === "LU" ? "DE_LU" : plant.c));
@@ -537,34 +586,40 @@
       const ps = (SPLIT[z] || []).map((s) => price(m, s, i)).filter(num), rows = [], c = PARENT[z] || z, link = "orszagok.html?orszag=" + c, E2 = c === "IT" ? "IT_NORD" : c, P = partners(m, E2, i);
       const pr = ps.length ? (Math.min(...ps) === Math.max(...ps) ? N(ps[0]) : N(Math.min(...ps)) + "–" + N(Math.max(...ps))) + " €/MWh" : own(price, 0, "€/MWh"), g = of(gen, m, z, i);
       const all = { price: [t("Másnapi ár", "Day-ahead price"), pr], gen: [t("Nap és szél", "Solar and wind"), own(share, 0, "%")], co2: [t("CO₂-intenzitás", "CO₂ intensity"), own(co2, 0, "g/kWh")], total: [t("Termelés", "Generation"), g == null ? null : N(g) + " MW"],
-        flow: P && P.net != null ? [P.net >= 0 ? t("Nettó import", "Net import") : t("Nettó export", "Net export"), N(Math.abs(P.net)) + " MW"] : [t("Nettó import", "Net import"), null] };
+        flow: P && P.net != null ? [P.net >= 0 ? t("Nettó import", "Net import") : t("Nettó export", "Net export"), N(Math.abs(P.net)) + " MW"] : st.layer === "flow" && P ? [known(m, z, i).v >= 0 ? t("nettó import a közölt határokon", "net import over the reported borders") : t("nettó export a közölt határokon", "net export over the reported borders"), N(Math.abs(known(m, z, i).v)) + " MW"] : [t("Nettó import", "Net import"), null] };
+      const own100 = st.layer === "plants" && st.list ? st.list.filter((p) => (p.c === "DE" || p.c === "LU" ? "DE_LU" : p.c) === c) : null;      // az Erőművek rétegen: mennyi erőmű van az országban
+      if (own100) all.plants = [t("beépítve, ", "installed, ") + N(own100.length) + t(" erőműben (100 MW-tól)", " plants (100 MW or more)"), own100.length ? N(own100.reduce((s, p) => s + p.mw, 0) / 1000, 1) + " GW" : null];
       const first = all[st.layer] || all.total; Object.keys(all).forEach((k) => { if (all[k] !== first) rows.push(all[k]); });
-      const partner = st.layer === "flow" && P ? P.in.slice(0, 3).map((x) => ["← " + nm(short(x.z)), N(x.mw) + " MW"]).concat(P.out.slice(0, 3).map((x) => ["→ " + nm(short(x.z)), N(x.mw) + " MW"])) : rows;
+      const partner = st.layer === "flow" && P ? P.in.slice(0, st.pin ? 99 : 4).map((x) => ["← " + nm(short(x.z)), N(x.mw) + " MW"]).concat(P.out.slice(0, st.pin ? 99 : 4).map((x) => ["→ " + nm(short(x.z)), N(x.mw) + " MW"])) : rows;
       return "<b>" + esc(nm(z)) + "</b>" + '<span class="v">' + (first[1] || "<small>" + t("nincs adat", "no data") + "</small>") + " <small>" + esc(first[0]) + "</small></span><dl>" + partner.map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + (r[1] || t("nincs adat", "no data")) + "</dd>").join("") + "</dl>" +
         '<a data-gf-nocap href="' + root.GF.carry(link, root.location.search) + '">' + t("Az ország részletesen", "Country in detail") + ' →</a><button type="button" data-gf-nocap aria-label="' + t("Bezárás", "Close") + '">×</button>';
     }
     function showTip(html, x, y, pin) {
-      st.pin = !!pin; tip.innerHTML = html; tip.className = "eu-tip on" + (pin ? " pin" + (y > box.clientHeight / 2 ? " up" : "") : "");
+      st.pin = !!pin; tip.innerHTML = html; tip.className = "eu-tip on" + (pin ? " pin" + (y > box.clientHeight / 2 ? " up" : "") + (st.layer === "flow" ? " dock" : "") : "");      // az áramlásnál a kártya oldalt áll, hogy a kijelölt ország vonalait ne takarja
       const W = box.clientWidth, w = tip.offsetWidth, h = tip.offsetHeight;
       tip.style.left = Math.min(Math.max(6, x + 14), W - w - 6) + "px"; tip.style.top = Math.max(4, Math.min(y - h - 12 < 4 ? y + 16 : y - h - 12, box.clientHeight - h - 4)) + "px";
     }
-    function unpin() { st.sel = null; st.pin = false; tip.className = "eu-tip"; highlight(null); }
+    function unpin() { const was = st.sel; st.sel = null; st.pin = false; tip.className = "eu-tip"; highlight(null); if (was && st.layer === "flow") { labels(); flowsDraw(); } }
+    /** Ország kijelölése: kerete és kártyája; az áramlásnál a behozatala és a kivitele is kiemelve. */
+    function choose(z, x, y) { st.sel = z; st.pin = true; highlight(z); if (st.layer === "flow") { labels(); flowsDraw(); } showTip(detail(z), x, y, true); }
     const local = (e) => { const b = box.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
     function plantAt(e) {                                                       // a kicsi pontokat ujjal is el lehet találni
       const k = unit(), p = local(e), x = vb[0] + p[0] * k, y = vb[1] + p[1] * k, reach = (e.pointerType === "mouse" ? 5 : 16) * k; let best = null, bd = Infinity;
       st.list.forEach((q) => { const d = Math.hypot(q.at[0] - x, q.at[1] - y) - rad10(q.mw); if (d < reach && d < bd) { bd = d; best = q; } }); return best;
     }
+    /** Az áramlás vagy a vezeték kártyája, ha a mutató közel van hozzá. */
+    function near(e) { const k = unit(), p = local(e), x = vb[0] + p[0] * k, y = vb[1] + p[1] * k, reach = (e.pointerType === "mouse" ? 6 : 12) * k, f = st.layer === "flow" ? flowAt(x, y, reach) : null, w = st.layer === "grid" ? wireAt(x, y, reach) : null; return f ? arrow(f) : w ? wire(w) : null; }
     function hover(e) {
       if (st.pin) return;
-      const pl = st.list ? plantAt(e) : null, el = e.target.closest && e.target.closest("[data-z]"), z = el && el.getAttribute("data-z"), p = local(e);
-      if (pl) { highlight(null); showTip(detail(null, pl), p[0], p[1]); } else if (z && !st.list) { highlight(z); showTip(detail(z), p[0], p[1]); } else unpin();
+      const pl = st.list ? plantAt(e) : null, el = e.target.closest && e.target.closest("[data-z]"), z = el && el.getAttribute("data-z"), p = local(e), thing = pl ? detail(null, pl) : near(e);
+      if (thing) { highlight(null); showTip(thing, p[0], p[1]); } else if (z) { highlight(z); showTip(detail(z), p[0], p[1]); } else unpin();
     }
     base.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && !(drag && drag.on)) hover(e); });
     base.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !st.pin) unpin(); });
     base.addEventListener("click", (e) => {
       if (Date.now() - dragged < 250) return;                                     // húzás vége, nem kattintás
-      const pl = st.list ? plantAt(e) : null, el = e.target.closest("[data-z]"), z = el && el.getAttribute("data-z"), p = local(e); stop();
-      if (pl) { unpin(); showTip(detail(null, pl), p[0], p[1], true); } else if (z && !st.list && z !== st.sel) { st.sel = z; highlight(z); showTip(detail(z), p[0], p[1], true); } else unpin();
+      const pl = st.list ? plantAt(e) : null, el = e.target.closest("[data-z]"), z = el && el.getAttribute("data-z"), p = local(e), w = st.layer === "grid" ? near(e) : null; stop();
+      if (pl || w) { unpin(); showTip(pl ? detail(null, pl) : w, p[0], p[1], true); } else if (z && z !== st.sel) choose(z, p[0], p[1]); else unpin();
     });
     tip.addEventListener("click", (e) => { if (e.target.closest("button")) unpin(); });
     doc.addEventListener("keydown", (e) => { if (e.key === "Escape" && st.pin) unpin(); });
@@ -588,8 +643,8 @@
       const q = plain($("euQ").value), old = $("euFind").querySelector(".no"); if (old) old.remove(); if (!q) return;
       const all = COUNTRIES.filter((z) => zones(z).length), z = all.find((c) => NAMES[c].some((n) => plain(n) === q)) || (loose && all.find((c) => NAMES[c].some((n) => plain(n).indexOf(q) === 0)));
       if (!z) { if (loose) { const s = doc.createElement("span"); s.className = "no"; s.setAttribute("role", "status"); s.textContent = t("Nincs ilyen ország a térképen.", "No such country on the map."); $("euFind").append(s); } return; }
-      stop(); if (st.layer === "plants") layer("flow"); if (st.zoom > 1) { zoomTo(1); redraw(); }
-      const l = zones(z).map((s) => M.labels[s]).sort((a, b) => b[2] - a[2])[0], k = unit(); st.sel = z; highlight(z); showTip(detail(z), (l[0] - vb[0]) / k, (l[1] - vb[1]) / k, true);
+      stop(); if (st.zoom > 1) { zoomTo(1); redraw(); }
+      const l = zones(z).map((s) => M.labels[s]).sort((a, b) => b[2] - a[2])[0], k = unit(); choose(z, (l[0] - vb[0]) / k, (l[1] - vb[1]) / k);
     }
     $("euFind").addEventListener("submit", (e) => { e.preventDefault(); find(true); });
     $("euQ").addEventListener("input", (e) => { if (e.inputType === "insertReplacementText" || !e.inputType) find(false); });
@@ -597,21 +652,21 @@
     // ---- réteg, óra, lejátszás
     const play = $("euPlay"), btn = play.querySelector("button"), range = play.querySelector("input"), out = play.querySelector("output");
     function ctl() {
-      const on = !!(st.m && st.i >= 0 && st.layer !== "plants" && st.m.to > st.m.from); play.classList.toggle("off", !on); btn.disabled = range.disabled = !on;
-      if (st.m && st.i >= 0) { range.max = st.m.to - st.m.from; range.value = st.i - st.m.from; out.textContent = day(st.i) + clock(st.m.ts[st.i]); range.setAttribute("aria-valuetext", when(st.i)); }
-      btn.classList.toggle("run", !!st.timer); btn.setAttribute("aria-label", st.timer ? t("Lejátszás megállítása", "Pause playback") : t("Az elmúlt 24 óra lejátszása", "Play the past 24 hours")); range.setAttribute("aria-label", t("Óra", "Hour"));
+      const timed = !LAYERS[st.layer].still, on = !!(st.m && st.i >= 0 && timed && st.m.to > st.m.from); play.classList.toggle("none", !timed); play.classList.toggle("off", !on); btn.disabled = range.disabled = !on;
+      if (st.m && st.i >= 0) { range.max = st.m.to - first(); range.value = st.i - first(); out.textContent = day(st.i) + clock(st.m.ts[st.i]); range.setAttribute("aria-valuetext", when(st.i)); }
+      btn.classList.toggle("run", !!st.timer); btn.setAttribute("aria-label", st.timer ? t("Lejátszás megállítása", "Pause playback") : st.layer === "flow" ? t("Az elmúlt 48 óra lejátszása", "Play the past 48 hours") : t("Az elmúlt 24 óra lejátszása", "Play the past 24 hours")); range.setAttribute("aria-label", t("Óra", "Hour"));
       [].forEach.call($("euSeg").children, (b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-layer") === st.layer)));
     }
     function hour() { head(); fill(); labels(); flowsDraw(); numbers(); under(); ctl(); table(); if (st.pin && st.sel) tip.innerHTML = detail(st.sel); }
     /** Amíg a látogató nem választ órát, minden réteg a saját legfrissebb használható óráján áll. */
-    const start = () => (st.layer === "flow" ? st.m.flowNow : st.m.now);
-    function layer(l) { st.layer = l; unpin(); if (l === "plants") stop(); else if (st.m && st.i >= 0 && !st.moved && start() !== st.i) { st.i = start(); head(); numbers(); table(); } fill(); labels(); flowsDraw(); plantsDraw(); under(); ctl(); }
+    const start = () => (st.layer === "flow" ? st.m.flowNow : st.m.now), first = () => (st.layer === "flow" ? st.m.flowFrom : st.m.from);      // a határadat két napra van meg, a többi réteg egy napot játszik le
+    function layer(l) { st.layer = l; unpin(); if (LAYERS[l].still) stop(); if (st.m && st.i >= 0) { const to = st.moved ? Math.max(first(), st.i) : start(); if (to !== st.i) { st.i = to; head(); numbers(); table(); } } fill(); labels(); flowsDraw(); plantsDraw(); gridDraw(); under(); ctl(); }
     function stop() { if (!st.timer) return; clearInterval(st.timer); st.timer = 0; ctl(); }
     $("euSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-layer]"); if (b) layer(b.getAttribute("data-layer")); });
-    range.addEventListener("input", () => { stop(); st.moved = true; st.i = st.m.from + +range.value; hour(); });
+    range.addEventListener("input", () => { const v = +range.value; stop(); st.moved = true; st.i = first() + v; hour(); });
     btn.addEventListener("click", () => {
       if (st.timer) return stop();
-      if (st.i >= st.m.to || !st.moved) st.i = st.m.from; st.moved = true;
+      if (st.i >= st.m.to || !st.moved) st.i = first(); st.moved = true;
       st.timer = setInterval(() => { if (st.i >= st.m.to) return stop(); st.i++; hour(); }, 800); hour();
     });
 
@@ -677,11 +732,10 @@
 
     // ---- indulás
     const words = () => { const z = $("euZoom"), b = z.children; z.setAttribute("aria-label", t("A térkép nagyítása", "Map zoom")); [t("Nagyítás", "Zoom in"), t("Kicsinyítés", "Zoom out"), t("Egész Európa", "All of Europe")].forEach((x, j) => { b[j].setAttribute("aria-label", x); b[j].title = x; }); };
-    words(); frame(); options(); fill(); under(); ctl(); cards();
+    words(); frame(); options(); fill(); under(); ctl(); cards(); plantsDraw(); gridDraw();      // az erőművek és a hálózat nem függ az óránkénti adattól
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
       st.m = model(a[0], a[1], a[2]); st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); ask(); day24(); maps();
-      if (st.layer === "plants") plantsDraw();
       box.setAttribute("data-ready", "1");
     });
     get("frequency.json").then((F) => { st.F = F && F.minute && F.minute.mean ? F : null; if (st.m) numbers(); });

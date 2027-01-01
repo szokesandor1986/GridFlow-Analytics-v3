@@ -1,6 +1,6 @@
 /* EuroPhase – az Elemzések oldal két nagy ábrája (gfarak.js): árak 2019 óta, akkumulátor. A közös keret (eg-*) a gfeugaz.css-ből jön. */
-.ar{--ar-l:#c2632b;--ar-z:#1f6fc0;--ak-in:#2f78c4;--ak-out:#c2632b;--ak-fill:#2f9e6e}
-:root[data-theme="dark"] .ar{--ar-l:#e58f56;--ar-z:#6db3ff;--ak-in:#4a90d9;--ak-out:#e07c3d;--ak-fill:#3fc19a}
+.ar{--ar-l:#1f6fc0;--ar-z:#c2632b;--ak-in:#2f78c4;--ak-out:#c2632b;--ak-fill:#2f9e6e}
+:root[data-theme="dark"] .ar{--ar-l:#6db3ff;--ar-z:#e58f56;--ak-in:#4a90d9;--ak-out:#e07c3d;--ak-fill:#3fc19a}
 #ar-film[data-mode="hours"]{--ar-l:#1f7f5f}:root[data-theme="dark"] #ar-film[data-mode="hours"]{--ar-l:#62c9a2}
 .ar .ar-off{margin:0 0 12px;font-size:16px;color:var(--ink2)}.ar.off :is(.eg-fig,.ak-fig,.ar-h,.ar-p,.ar-matrix,.eg-more){display:none}
 .ar .eg-fig{grid-template-areas:"win nums" "map nums" "map race" "key race" "time race" "leg race";grid-template-rows:auto auto 1fr auto auto auto}

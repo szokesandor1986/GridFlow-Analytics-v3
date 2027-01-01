@@ -1,4 +1,4 @@
-"""Főoldal (E09) valódi böngészőben, demó adattal: élő Európa-térkép, rétegváltó, 24 órás visszajátszás, keresés, fő számok, megállapítások, kártyák.
+"""Főoldal (E09) valódi böngészőben, demó adattal: élő Európa-térkép, rétegváltó (erőművek, hálózat, áramlás, ár, termelés, CO₂), visszajátszás, keresés, fő számok, megállapítások, kártyák.
 Az elvárt számokat ugyanabból az adatfájlból, a felülettől függetlenül számolja ki (GFEuropa.model), és azt is nézi, mi látszik hiányzó adatnál.
 Futtatás:  python -I tests/test_fooldal_browser.py   (kb. fél perc, négy szálon)"""
 import http.server
@@ -34,12 +34,11 @@ BASE = "http://127.0.0.1:%d/index.html?demo" % server.server_address[1]
 # az elvárt értékek a nyers fájlokból
 MODEL = """async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.ok?r.json():null),G=GFEuropa,m=G.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g)));
   const i=m.now,T=G.totals(m,i),P=G.extremes(m,i);return {gen:T.gen,share:T.share,n:T.n,hi:P&&P.hi.v,lo:P&&P.lo.v,hu:G.share(m,'HU',i),price:Object.keys(GFEuMap.shapes).filter(z=>G.of(G.price,m,z,i)!=null).length,
-  fl:G.flows(m,i).filter(f=>f.mw>=50&&GFEuMap.links[f.key]).map(f=>f.from+'>'+f.to).sort(),hours:m.to-m.from,first:G.clock(m.ts[m.from]),last:G.clock(m.ts[m.to]),
+  fl:G.flows(m,i).filter(f=>f.mw>=50&&GFEuMap.links[f.key]).map(f=>f.from+'>'+f.to).sort(),hours:m.to-m.from,first:G.clock(m.ts[m.from]),fhours:m.to-m.flowFrom,ffirst:G.clock(m.ts[m.flowFrom]),mw:Object.fromEntries(G.flows(m,i).map(f=>[f.from+'>'+f.to,f.mw])),last:G.clock(m.ts[m.to]),
   net:Object.fromEntries(['HU','DE_LU','FR','AT','CH','PL'].map(z=>{const l=m.flows.filter(p=>p.a===z||p.b===z);return [z,l.some(p=>p.mw[i]==null)?null:l.reduce((s,p)=>s+(p.b===z?1:-1)*p.mw[i],0)]}))}}"""
-# a nyilak képpontban: hossz és szárvastagság az alakzat csúcsaiból; a mért teljesítmény mellettük
+# az áramlás vonalai képpontban: hossz, vastagság, a futó nyílhegyek egy lépésének ideje; kijelölésnél az osztály
 ARROWS = """()=>{const o=document.querySelector('.eu-over'),k=o.getBoundingClientRect().width/o.viewBox.baseVal.width;return [...document.querySelectorAll('#euFl [data-f]')].map(g=>{
-  const q=g.querySelector('.eu-ar').getAttribute('d').match(/-?[\\d.]+/g).map(Number),P=[];for(let i=0;i<q.length;i+=2)P.push([q[i]*k,q[i+1]*k]);const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),tail=[(P[0][0]+P[6][0])/2,(P[0][1]+P[6][1])/2];
-  return {f:g.getAttribute('data-f'),len:d(tail,P[3]),w:d(P[0],P[6]),head:d(P[2],P[4])}})}"""
+  const t=g.querySelector('.eu-tr:not(.b)');return {f:g.getAttribute('data-f'),len:parseFloat(t.getAttribute('d').split('H')[1])*k,w:parseFloat(t.style.strokeWidth)*k,dur:parseFloat(g.querySelector('.eu-ch').style.getPropertyValue('--dur')),c:g.getAttribute('class')}})}"""
 # feliratok: tényleges képpontméret és egymásra csúszás; a lap hossza és szélessége
 LAYOUT = """()=>{const b=document.querySelector('.eu-over'),k=b.getBoundingClientRect().width/b.viewBox.baseVal.width,l=[...document.querySelectorAll('.eu-lab')],r=l.map(e=>e.getBBox());let hit=[];
   for(let i=0;i<r.length;i++)for(let j=0;j<i;j++)if(r[i].x+1<r[j].x+r[j].width&&r[j].x+1<r[i].x+r[i].width&&r[i].y+r[i].height*.3<r[j].y+r[j].height*.75&&r[j].y+r[j].height*.3<r[i].y+r[i].height*.75)hit.push(l[i].textContent+'/'+l[j].textContent);
@@ -97,10 +96,15 @@ def views(c):
         page = c.page("&lang=" + lang, width, height, theme)
         page.wait_for_function("/\\d/.test([...document.querySelectorAll('#euNums .eu-num dd:not(.n)')].pop().textContent)", timeout=8000)   # a frekvencia külön fájlból jön
         tag, s, m = "%d px, %s, %s" % (width, theme, lang), page.evaluate(LAYOUT), page.evaluate(MODEL)
+        for layer in ("grid", "flow", "price"):                                  # a feliratos rétegek; a végén újra az alapértelmezett
+            page.click('#euSeg [data-layer="%s"]' % layer); page.wait_for_timeout(250); q = page.evaluate(LAYOUT)
+            c.ok(q["over"] <= 0 and not q["clip"], "%s, %s réteg: nincs túlcsordulás, levágott felirat (%s px) %s" % (tag, layer, q["over"], q["clip"]))
+            if layer != "grid":
+                c.ok(q["n"] >= 5 and q["px"] >= 11 and not q["hit"], "%s, %s réteg: %d felirat, a legkisebb %.1f px, egyik sem takar másikat %s" % (tag, layer, q["n"], q["px"], q["hit"]))
+        page.click('#euSeg [data-layer="plants"]'); page.wait_for_timeout(250)
         screens[width, lang] = s["screens"]
         nums = page.locator("#euNums .eu-num dd:not(.n)").all_inner_texts()
         c.ok(s["zones"] == 50 and s["over"] <= 0, "%s: 50 árzóna a térképen, nincs vízszintes túlcsordulás (%s, %s px)" % (tag, s["zones"], s["over"]))
-        c.ok(s["n"] >= 5 and s["px"] >= 11 and not s["hit"], "%s: %d felirat, a legkisebb %.1f px, egyik sem takar másikat %s" % (tag, s["n"], s["px"], s["hit"]))
         c.ok(not s["clip"], "%s: egyetlen szám vagy cím sincs levágva %s" % (tag, s["clip"]))
         c.ok(len(nums) == 5 and number(nums[0]) == round(m["gen"] / 1000) and number(nums[1]) == round(m["share"]) and number(nums[2]) == round(m["hi"]) and number(nums[3]) == round(m["lo"]) and 49 < number(nums[4]) < 51,
              "%s: az öt fő szám az adatfájlból számolt érték (%s)" % (tag, [n.replace("\n", " ") for n in nums]))
@@ -113,7 +117,7 @@ def views(c):
         c.ok(moves(page), tag + ": a jelenet mozog")
         c.ok(page.eval_on_selector_all(".eu-go a", "a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["orszagok.html", "elemzesek.html"] and all(len(x) > 60 for x in page.locator(".eu-go a").all_inner_texts()), tag + ": két továbbvezető kártya, mindkettő tartalommal")
         # a főoldalon az erőművek csak a térkép rétegén látszanak (E43); működő erőmű és a nap technológiája nincs (E42)
-        c.ok(page.locator("main :is(.tr, .pl, #euPlant, #euKinds, #euTech)").count() == 0 and page.eval_on_selector_all("#euSeg [data-layer]", "a=>a.map(x=>x.dataset.layer)") == ["flow", "price", "gen", "co2", "plants"] and page.locator('main > :not(#kerdesek):not(.tp) a:is([href*="eromuvek"], [href*="technologia"])').count() == 0 and page.locator("#kerdesek :is(svg.tr-svg, canvas.tr)").count() == 0, tag + ": a főoldalon az erőművek csak térképrétegként szerepelnek, működő erőmű nincs")
+        c.ok(page.locator("main :is(.tr, .pl, #euPlant, #euKinds, #euTech)").count() == 0 and page.eval_on_selector_all("#euSeg [data-layer]", "a=>a.map(x=>x.dataset.layer)") == ["plants", "grid", "flow", "price", "gen", "co2"] and page.locator('main > :not(#kerdesek):not(.tp) a:is([href*="eromuvek"], [href*="technologia"])').count() == 0 and page.locator("#kerdesek :is(svg.tr-svg, canvas.tr)").count() == 0, tag + ": a főoldalon az erőművek csak térképrétegként szerepelnek, működő erőmű nincs")
         text = page.locator("main").inner_text()
         c.ok(not re.search(r"\b(NaN|undefined|null)\b", text), tag + ": nincs NaN, undefined vagy null a szövegben")
         if lang == "en":
@@ -127,40 +131,65 @@ def layers(c):
     page = c.page()
     m, press = page.evaluate(MODEL), lambda l: page.click('#euSeg [data-layer="%s"]' % l)
     fill = lambda z: page.evaluate("z=>getComputedStyle(document.querySelector('[data-z='+z+']')).fill", z)
-    c.ok(page.get_attribute('#euSeg [data-layer="flow"]', "aria-pressed") == "true", "a térkép az áramlás rétegével nyílik (E40)")
+    page.wait_for_selector("#euP circle", state="attached")
+    c.ok(page.locator('#euSeg [aria-pressed="true"]').get_attribute("data-layer") == "plants" and "Erőművek 100 MW-tól" in page.inner_text("#euUnder"), "a térkép az erőművekkel nyílik (E64)")
+    n = page.evaluate("()=>Promise.all(['plants-eu.json','plants3.json'].map(f=>fetch(f).then(r=>r.json()))).then(a=>a[0].plants.filter(p=>p.lat!=null&&!p.s).length+a[1].plants.filter(p=>p.mw>=100&&p.lat).length)")
+    c.ok(page.locator("#euP circle").count() == n and n > 1500 and not page.locator("#euPlay").is_visible(), "erőműréteg: %d erőmű; a visszajátszás itt nem látszik" % n)
+    c.ok(not page.evaluate("[...document.scripts].some(s=>/gftour|gfiso|gfplant|gfeugrid|gfhvdc/.test(s.src))"), "a hálózat rajza addig nem töltődik, amíg nem kérik; erőműrajz sosem")
+    b = page.locator("#euP circle").nth(0).bounding_box()                    # a legnagyobb; a lista nagyság szerint rendezett
+    page.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+    c.ok(page.locator(".eu-tip.pin").is_visible() and number(page.inner_text(".eu-tip .v")) > 2000, "kattintásra az erőmű neve és teljesítménye olvasható (%s)" % page.inner_text(".eu-tip").replace("\n", " "))
+    page.fill("#euQ", "Ausztria"); page.press("#euQ", "Enter"); tip = page.inner_text(".eu-tip.pin")
+    c.ok("Ausztria" in tip and re.search(r"beépítve, \d+ erőműben", tip) and "GW" in page.inner_text(".eu-tip .v") and page.locator('#euSeg [aria-pressed="true"]').get_attribute("data-layer") == "plants", "a kereső az erőművek rétegén marad, a kártya a beépített teljesítménnyel kezdődik"); page.keyboard.press("Escape")
     big = page.evaluate("()=>{const r=document.querySelector('#euMap').getBoundingClientRect();return [r.width,document.documentElement.clientWidth,r.height/innerHeight,r.bottom]}")
     c.ok(big[0] == big[1] and big[2] >= 0.8 and big[3] <= 900, "asztali gépen a térkép az ablak teljes szélességét és magasságának %d %%-át tölti ki" % (100 * big[2]))
     over = page.evaluate("()=>{const q=['#euFind','#h-europa-most','#euNums','#euUnder','#euZoom','.eu-now .gf-cam'].map(s=>[s,document.querySelector(s).getBoundingClientRect()]),h=[];q.forEach((a,i)=>q.slice(0,i).forEach(b=>{if(a[1].left<b[1].right&&b[1].left<a[1].right&&a[1].top<b[1].bottom&&b[1].top<a[1].bottom)h.push(a[0]+'/'+b[0])}));return h}")
     c.ok(not over, "a térképre tett dobozok nem takarják egymást %s" % over)
+    # hálózat: feszültségszintek és egyenáramú összeköttetések, kapcsolható jelmagyarázattal
+    none = lambda: page.locator("#euFl [data-f], #euFl path").count() == 0
+    c.ok(none(), "az erőművek rétegén nincs áramlásnyíl")
+    press("grid"); page.wait_for_selector("#euG .eu-gl", state="attached", timeout=10000); page.wait_for_timeout(200)
+    c.ok(page.locator("#euG .eu-gl").count() == 7 and page.evaluate("new Set([...document.querySelectorAll('#euG .eu-gl')].map(e=>e.getAttribute('class'))).size") == 6 and page.locator("#euP circle").count() == 0 and none() and not page.locator("#euPlay").is_visible(), "hálózat: öt feszültségszint és az egyenáramú vonalak; erőmű, nyíl és lejátszó nélkül")
+    text = page.inner_text("#euUnder"); c.ok("ENTSO-E" in text and "2024" in text and "Nem hivatalos" in text and page.locator(".eu-key [data-kv]").count() == 6, "a hálózat forrása és korlátja ki van írva, a jelmagyarázat hat sora kapcsolható")
+    page.click('.eu-key [data-kv="220"]'); c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-gl.g220')).display") == "none" and page.evaluate("getComputedStyle(document.querySelector('.eu-gl.g400')).display") != "none" and page.evaluate("document.activeElement.getAttribute('data-kv')") == "220", "egy szint külön kikapcsolható, a fókusz a gombon marad")
+    page.click('.eu-key [data-kv="220"]'); c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-gl.g220')).display") != "none", "és visszakapcsolható")
+    at = page.evaluate("()=>{const o=document.querySelector('.eu-over'),b=o.getBoundingClientRect(),v=o.viewBox.baseVal,d=GFHvdc.items(GFEuropa.project).find(d=>d.n==='NordLink'),p=[0,1].map(i=>(d.ends[0][i]+d.ends[1][i])/2);return [b.left+(p[0]-v.x)*b.width/v.width,b.top+(p[1]-v.y)*b.height/v.height]}")
+    page.mouse.move(*at); tip = page.inner_text(".eu-tip.on"); c.ok("NordLink" in tip and "1400 MW" in tip.replace("\u00a0", " ") and "egyenáramú" in tip, "rámutatva az összeköttetés neve és teljesítménye olvasható (%s)" % tip.replace("\n", " "))
+    at = page.evaluate("()=>{const o=document.querySelector('.eu-over'),b=o.getBoundingClientRect(),v=o.viewBox.baseVal,e=document.querySelector('.eu-gl.g400'),n=e.getTotalLength();for(let i=1;i<200;i++){const p=e.getPointAtLength(n*i/200),x=b.left+(p.x/10-v.x)*b.width/v.width,y=b.top+(p.y/10-v.y)*b.height/v.height;if(x>500&&x<900&&y>350&&y<650)return [x,y]}}")
+    page.mouse.move(*at); tip = page.inner_text(".eu-tip.on"); c.ok(re.search(r"\d kV", tip) and "vezeték" in tip, "a vezetéken a feszültségszint olvasható (%s)" % tip.replace("\n", " ")); page.mouse.move(700, 60)
+    press("flow"); page.wait_for_timeout(500)
+    c.ok(page.locator("#euG .eu-gl").count() == 0 and page.locator("#euPlay").is_visible(), "áramlás: a hálózat rajza eltűnik, a lejátszó megjelenik")
     rgb = lambda z: [int(x) for x in re.findall(r"\d+", fill(z))[:3]]; page.wait_for_timeout(500)
     known = {z: v for z, v in m["net"].items() if v is not None and abs(v) >= 300}
-    c.ok(len(known) >= 3 and all((rgb(z)[0] > rgb(z)[2]) == (v > 0) for z, v in known.items()), "az ország színe a mért egyenleg: kék a kivitel, vörös a behozatal %s" % {z: round(v) for z, v in known.items()})
-    a = page.evaluate(ARROWS); flow = dict(zip(m["fl"], m["fl"])); a.sort(key=lambda x: x["w"])
-    c.ok(len(a) == len(flow) and min(x["len"] for x in a) >= 30 and a[0]["w"] >= 3.2 and all(x["head"] >= x["w"] + 5 for x in a) and a[-1]["w"] > 1.4 * a[0]["w"],
-         "a nyilak jól láthatók: legalább %.0f px hosszúak, a szár %.1f–%.1f px, a hegy szélesebb nála" % (min(x["len"] for x in a), a[0]["w"], a[-1]["w"]))
+    c.ok(len(known) >= 3 and all((rgb(z)[0] > rgb(z)[2]) == (v > 0) for z, v in known.items()), "az ország színe a mért egyenleg: kék a kivitel, narancs a behozatal %s" % {z: round(v) for z, v in known.items()})
+    a = page.evaluate(ARROWS); a.sort(key=lambda x: m["mw"][x["f"]])
+    c.ok(sorted(x["f"] for x in a) == m["fl"] and len(a) >= 5, "minden 50 MW feletti határon vonal köti össze a két ország közepét, a mért irányban (%d)" % len(a))
+    c.ok(all(p["w"] <= q["w"] + .01 and p["dur"] >= q["dur"] - .01 for p, q in zip(a, a[1:])) and a[-1]["w"] > 1.5 * a[0]["w"] and a[-1]["dur"] < .6 * a[0]["dur"] and sorted(x["len"] for x in a)[len(a) // 10] > 15, "a nagyobb áramlás vonala vastagabb (%.1f–%.1f px), a nyilai gyorsabbak" % (a[0]["w"], a[-1]["w"]))
+    vals = [number(x) for x in page.locator(".eu-mw text").all_text_contents()]
+    c.ok(len(vals) >= 0.5 * len(a) and set(vals) <= {round(v) for v in m["mw"].values()}, "a vonalakon a mért MW-értékek olvashatók (%d a %d vonalból; a többinek nem jutna hely)" % (len(vals), len(a)))
+    run = "()=>{const e=document.querySelector('.eu-ch');return getComputedStyle(e).animationName+' '+getComputedStyle(e).animationPlayState}"
+    c.ok(page.evaluate(run) == "eu-go running", "a nyílhegyek futnak a vonalon, amíg a térkép látszik")
+    page.evaluate("scrollTo(0,document.body.scrollHeight)"); page.wait_for_timeout(400)
+    c.ok(page.evaluate(run).endswith("paused"), "a képernyőn kívüli térkép áll")
+    page.evaluate("scrollTo(0,0)"); page.wait_for_timeout(200)
+    page.click('[data-opt="move"]'); c.ok(page.evaluate(run).startswith("none") and page.get_attribute('[data-opt="move"]', "aria-pressed") == "false", "a Mozgó nyilak kikapcsolható"); page.click('[data-opt="move"]')
+    page.click('[data-opt="vals"]'); c.ok(page.locator(".eu-mw").count() == 0 and page.evaluate("localStorage.getItem('gf-fm-vals')") == "0", "az Értékek kikapcsolhatók, a böngésző megjegyzi"); page.click('[data-opt="vals"]')
+    big = [x.replace("\u00a0", " ") for x in page.locator(".eu-big b").all_inner_texts()]; top = sorted(m["mw"].values(), reverse=True)[:4]
+    c.ok([number(x) for x in big] == [round(x) for x in top], "a négy legnagyobb áramlás listája az adatfájlból (%s)" % ", ".join(big))
+    page.fill("#euQ", "Ausztria"); page.press("#euQ", "Enter"); page.wait_for_timeout(200)
+    b = page.evaluate(ARROWS); mine = {"in": {f for f in m["fl"] if f.endswith(">AT")}, "out": {f for f in m["fl"] if f.startswith("AT>")}}
+    c.ok(all({x["f"] for x in b if x["c"].split()[-1] == k} == v for k, v in mine.items()) and sum(map(len, mine.values())) >= 3 and all(x["c"].endswith("dim") for x in b if "AT" not in x["f"].split(">")), "az ország kijelölve: a behozatala narancs, a kivitele kék, a többi halvány (%s)" % mine)
+    said = page.locator(".eu-mw.in text, .eu-mw.out text").all_text_contents(); c.ok(said and all(x.startswith(("import ", "export ")) for x in said), "a kijelölt ország vonalain import és export felirat áll (%s)" % said)
+    page.keyboard.press("Escape"); c.ok(all(x["c"] == "eu-fw" for x in page.evaluate(ARROWS)), "bezárva minden vonal újra egyforma")
     press("gen"); page.wait_for_timeout(500)
     c.ok(number(page.locator('.eu-lab[data-c="HU"]').text_content()) == round(m["hu"]), "Magyarország felirata a nap- és szélarány")
-    small = page.evaluate(ARROWS); c.ok(len(small) >= 5 and small[0]["w"] < a[-1]["w"] and "nyilak" in page.inner_text("#euUnder"), "a többi rétegen is látszanak a nyilak, vékonyabban (%d)" % len(small))
+    c.ok(none() and "nyilak" not in page.inner_text("#euUnder"), "a termelés rétegén nincs áramlásnyíl (E64)")
     green = fill("HU")
     press("price"); page.wait_for_timeout(500)
-    c.ok(fill("HU") != green and "€/MWh" in page.inner_text(".eu-key") and page.locator(".eu-z.none").count() == 50 - m["price"], "árréteg: más színskála, a hiányzó ár sávozott (%d zóna)" % (50 - m["price"]))
+    c.ok(none() and fill("HU") != green and "€/MWh" in page.inner_text(".eu-key") and page.locator(".eu-z.none").count() == 50 - m["price"], "árréteg: nyíl nélkül, más színskála, a hiányzó ár sávozott (%d zóna)" % (50 - m["price"]))
     press("co2")
     c.ok("BECSÜLT" in page.inner_text("#euUnder") and "g/kWh" in page.inner_text(".eu-key"), "a CO₂-réteg becslésként van jelölve")
-    press("flow")
-    got = sorted(page.eval_on_selector_all("#euFl [data-f]", "a=>a.map(e=>e.getAttribute('data-f'))"))
-    c.ok(got == m["fl"] and len(got) >= 5 and page.locator("#euFl .eu-ar").count() == len(got), "áramlásréteg: minden 50 MW feletti határ a mért irányba mutató nyíllal (%d)" % len(got))
-    run = "()=>{const e=document.querySelector('.eu-dt');return getComputedStyle(e).animationPlayState}"
-    c.ok(page.evaluate(run) == "running", "a pontok mozognak, amíg a térkép látszik")
-    page.evaluate("scrollTo(0,document.body.scrollHeight)"); page.wait_for_timeout(400)
-    c.ok(page.evaluate(run) == "paused", "a képernyőn kívüli térkép áll")
-    page.evaluate("scrollTo(0,0)"); page.wait_for_timeout(200)
-    c.ok("plants-eu.json" not in c.asked and "plants3.json" not in c.asked and not page.evaluate("[...document.scripts].some(s=>/gftour|gfiso|gfplant/.test(s.src))"), "az erőműlista addig nem töltődik, amíg nem kérik; erőműrajz sosem")
-    press("plants"); page.wait_for_selector("#euP circle", state="attached")
-    n = page.evaluate("()=>Promise.all(['plants-eu.json','plants3.json'].map(f=>fetch(f).then(r=>r.json()))).then(a=>a[0].plants.filter(p=>p.lat!=null&&!p.s).length+a[1].plants.filter(p=>p.mw>=100&&p.lat).length)")
-    c.ok(page.locator("#euP circle").count() == n and n > 1500 and page.locator("#euPlay button").is_disabled(), "erőműréteg: %d erőmű, a visszajátszás itt nem érhető el" % n)
-    b = page.locator("#euP circle").nth(0).bounding_box()                    # a legnagyobb; a lista nagyság szerint rendezett
-    page.mouse.click(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
-    c.ok(page.locator(".eu-tip.pin").is_visible() and number(page.inner_text(".eu-tip .v")) > 2000, "kattintásra az erőmű neve és teljesítménye olvasható (%s)" % page.inner_text(".eu-tip").replace("\n", " "))
+    c.ok(none(), "a CO₂ rétegén sincs nyíl")
     dark = page.evaluate("getComputedStyle(document.querySelector('.eu-z')).fill")
     page.click(".themebtn:not(.motionbtn)"); page.wait_for_timeout(400)
     c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-z')).fill") != dark, "témaváltáskor a térkép is átszíneződik")
@@ -168,8 +197,12 @@ def layers(c):
 
 
 def controls(c):
-    page = c.page()
-    m, out = page.evaluate(MODEL), lambda: page.inner_text("#euPlay output").split()[-1]
+    page = c.page("&r=flow"); m, out, drag = page.evaluate(MODEL), lambda: page.inner_text("#euPlay output").split()[-1], lambda v: page.evaluate("n=>{const r=document.querySelector('#euPlay input');r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}))}", v)
+    c.ok(page.get_attribute("#euPlay input", "max") == str(m["fhours"]) and m["fhours"] >= m["hours"], "az áramlás csúszkája a meglévő határadatokat fogja át, legfeljebb 48 órát (%d óra vissza)" % m["fhours"])
+    drag(0); c.ok(out() == m["ffirst"], "az első közölt óráig vissza lehet menni (%s)" % out())
+    page.click("#euPlay button"); page.wait_for_timeout(300); drag(3); moved = page.input_value("#euPlay input")
+    c.ok(moved == "3" and page.locator("#euPlay button.run").count() == 0, "lejátszás közben a csúszka húzása megállítja a lejátszást, és a húzott órára áll")
+    drag(m["fhours"]); page.click('#euSeg [data-layer="price"]')
     c.ok(out() == m["last"] and page.get_attribute("#euPlay input", "max") == str(m["hours"]), "a csúszka az utolsó teljes órán áll (%s, %s óra vissza)" % (out(), m["hours"]))
     before = page.locator(".eu-lab").all_text_contents()
     page.evaluate("()=>{const r=document.querySelector('#euPlay input');r.value=0;r.dispatchEvent(new Event('input',{bubbles:true}))}")
@@ -180,7 +213,7 @@ def controls(c):
     page.wait_for_function("!document.querySelector('#euPlay button.run')", timeout=8000)
     c.ok(out() == m["last"], "a lejátszás az utolsó órán magától megáll (%s)" % out())
     # keresés: ékezet nélkül, a név elejére is
-    page.fill("#euQ", "magyar"); page.press("#euQ", "Enter")
+    page.click('#euSeg [data-layer="flow"]'); page.fill("#euQ", "magyar"); page.press("#euQ", "Enter")
     if m["net"]["HU"] is not None:
         c.ok(number(page.inner_text(".eu-tip .v")) == round(abs(m["net"]["HU"])) and ("import" if m["net"]["HU"] >= 0 else "export") in page.inner_text(".eu-tip .v"), "az áramlásrétegen az ország kártyája a mért nettó importot vagy exportot írja ki")
     page.click('#euSeg [data-layer="gen"]'); page.fill("#euQ", "magyar"); page.press("#euQ", "Enter")
@@ -214,10 +247,10 @@ def controls(c):
 
 def zoom(c):
     """Nagyítás gombbal, görgővel, dupla kattintással; húzás; vissza az egész térképre. A görgő önmagában az oldalt görgeti."""
-    page = c.page(); vb = lambda: [float(x) for x in page.get_attribute(".eu-base", "viewBox").split()]; whole = vb()
+    page = c.page("&r=flow"); vb = lambda: [float(x) for x in page.get_attribute(".eu-base", "viewBox").split()]; whole = vb()
     n = page.locator(".eu-lab.f").count(); page.click('#euZoom [data-zoom="in"]'); one = vb(); page.click('#euZoom [data-zoom="in"]'); two = vb()
     c.ok(whole[2] > one[2] > two[2] and one[0] >= whole[0] and page.get_attribute(".eu-over", "viewBox") == page.get_attribute(".eu-base", "viewBox"), "a gomb nagyít, a két réteg együtt mozog")
-    c.ok(page.locator(".eu-lab.f").count() > 0 and abs(page.evaluate(ARROWS)[0]["w"] - thick(page)) < 0.2, "nagyítva a nyilak vastagsága képpontban nem változik (%d, majd %d felirat)" % (n, page.locator(".eu-lab.f").count()))
+    c.ok(page.locator(".eu-lab.f").count() > 0 and abs(page.evaluate(ARROWS)[0]["w"] - thick(page)) < 0.2, "nagyítva a vonalak vastagsága képpontban nem változik (%d, majd %d felirat)" % (n, page.locator(".eu-lab.f").count()))
     page.mouse.move(700, 400); page.mouse.down(); page.mouse.move(560, 340, steps=5); page.mouse.up(); drag = vb()
     c.ok(drag[0] > two[0] and drag[1] > two[1] and drag[2] == two[2] and page.locator(".eu-tip.pin").count() == 0, "nagyítva húzható, és a húzás nem számít kattintásnak")
     page.wait_for_timeout(300); y = page.evaluate("scrollY"); page.mouse.wheel(0, 200); page.wait_for_timeout(300)
@@ -234,17 +267,17 @@ def zoom(c):
 
 def late(c):
     """A határadatok fele az utolsó három órából hiányzik, ahogy élőben szokott: az áramlás a legfrissebb teljes órán nyílik, a frissebbek elérhetők."""
-    raw = json.loads((ROOT / "demo-europe.json").read_text(encoding="utf-8")); whole = c.page(); m = whole.evaluate(MODEL); last = whole.evaluate("()=>document.querySelector('#euPlay input').value"); whole.context.close()
+    raw = json.loads((ROOT / "demo-europe.json").read_text(encoding="utf-8")); whole = c.page("&r=flow"); m = whole.evaluate(MODEL); last = whole.evaluate("()=>document.querySelector('#euPlay input').value"); whole.context.close()
     stamps = raw.get("flow_ts") or raw["ts"]; keep = [i for i, t in enumerate(stamps) if any(p["mw"][i] is not None for p in raw["flows"])]
     for k, p in enumerate(sorted(raw["flows"], key=lambda p: -sum(abs(x or 0) for x in p["mw"]))):
         if k % 2 == 0:
             p["mw"] = [None if i in keep[-3:] else x for i, x in enumerate(p["mw"])]
-    page = c.page(swap={"demo-europe.json": json.dumps(raw)}); slide = lambda: int(page.input_value("#euPlay input")); arrows = lambda: page.locator("#euFl .eu-ar").count()
-    now = page.evaluate("async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.json()),m=GFEuropa.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g)));return [m.now-m.from,m.flowNow-m.from,GFEuropa.clock(m.ts[m.flowNow])]}")
+    page = c.page("&r=flow", swap={"demo-europe.json": json.dumps(raw)}); slide = lambda: int(page.input_value("#euPlay input")); arrows = lambda: page.locator("#euFl .eu-ar").count()
+    now = page.evaluate("async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.json()),m=GFEuropa.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g)));return [m.now-m.flowFrom,m.flowNow-m.flowFrom,GFEuropa.clock(m.ts[m.flowNow])]}")
     full = arrows()
     c.ok(str(now[0]) == last and slide() == now[1] < now[0] and now[2] in page.inner_text("#euWhen") and now[2] in page.inner_text("#euUnder") and "a legfrissebb óra, amelyre a zömük megvan" in page.inner_text("#euUnder"), "késő határadatnál az áramlás a legfrissebb teljes órán nyílik, és ezt ki is írja (%s óra, %d nyíl)" % (now[2], full))
     c.ok(now[2] in page.inner_text("#euBal"), "a kiadó és vevő országok kártyája ugyanazt az órát mutatja")
-    page.click('#euSeg [data-layer="price"]'); c.ok(slide() == now[0] and m["last"] in page.inner_text("#euWhen") and "határadatok órákkal" not in page.inner_text("#euUnder"), "az ár rétege a legfrissebb órán áll")
+    page.click('#euSeg [data-layer="price"]'); c.ok(slide() == m["hours"] and m["last"] in page.inner_text("#euWhen") and "határadatok órákkal" not in page.inner_text("#euUnder"), "az ár rétege a legfrissebb órán áll")
     page.click('#euSeg [data-layer="flow"]'); c.ok(slide() == now[1] and arrows() == full, "vissza az áramlásra: megint a teljes óra")
     page.evaluate("n=>{const r=document.querySelector('#euPlay input');r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}))}", now[0])
     c.ok(arrows() < full and "még nem érkezett meg minden határ adata" in page.inner_text("#euUnder"), "a csúszkával a frissebb óra is megnézhető, a hiány jelzésével (%d nyíl)" % arrows())
@@ -253,13 +286,13 @@ def late(c):
 
 
 def thick(page):
-    """Az első nyíl várt szárvastagsága a hozzá tartozó mért teljesítményből."""
+    """Az első vonal várt vastagsága a hozzá tartozó mért teljesítményből."""
     return page.evaluate("async()=>{const f=document.querySelector('#euFl [data-f]').getAttribute('data-f').split('>'),g=x=>fetch(GF.at(x)).then(r=>r.json()),m=GFEuropa.model(...await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json'].map(g)));return GFEuropa.thick(GFEuropa.flows(m,m.now).find(x=>x.from===f[0]&&x.to===f[1]).mw)}")
 
 
 def gaps(c):
-    page = c.page(reduced_motion="reduce")
-    c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-dt')).display") == "none" and "mozgó" not in page.inner_text("#euUnder"), "csökkentett mozgásnál nincs mozgó pont, és a szöveg sem ígér")
+    page = c.page("&r=flow", reduced_motion="reduce")
+    c.ok(page.evaluate("getComputedStyle(document.querySelector('.eu-ch')).animationName") == "none" and page.locator("#euFl .eu-ar").count() >= 5 and page.locator('[data-opt="move"]').is_disabled(), "csökkentett mozgásnál a nyilak állnak, az irány így is látszik, a mozgás kapcsolója nem ígér semmit")
     page.locator("#euScene").scroll_into_view_if_needed(); page.wait_for_selector("#euScene[data-ready] canvas", timeout=10000)
     c.ok(not moves(page) and not page.locator("#euScene .sc-play").is_visible(), "csökkentett mozgásnál a jelenet állókép, lejátszógomb nélkül")
     page.context.close()
@@ -284,11 +317,14 @@ def gaps(c):
     page.click('#euSeg [data-layer="price"]'); page.click('#euSeg [data-layer="flow"]'); page.fill("#euQ", "Ausztria"); page.press("#euQ", "Enter")
     c.ok("Ausztria" in page.inner_text(".eu-tip.pin") and page.locator("#euPlay button").is_disabled(), "adat nélkül a kezelőszervek nem okoznak hibát")
     page.context.close()
-    page = c.page("&lang=hu&r=plants"); page.wait_for_selector("#euP circle", state="attached")
-    c.ok(page.locator('#euSeg [aria-pressed="true"]').get_attribute("data-layer") == "plants" and "Erőművek 100 MW-tól" in page.inner_text("#euUnder"), "közvetlen hivatkozással a térkép az erőművekkel nyílik")
+    page = c.page("&lang=hu&r=grid"); page.wait_for_selector("#euG .eu-gl", state="attached")
+    c.ok(page.locator('#euSeg [aria-pressed="true"]').get_attribute("data-layer") == "grid" and "Az európai villamosenergia-hálózat" in page.inner_text("#euUnder"), "közvetlen hivatkozással a térkép a hálózattal nyílik")
+    page.context.close()
+    page = c.page("&lang=hu", block=("gfeugrid.js",)); page.click('#euSeg [data-layer="grid"]'); page.wait_for_timeout(600)
+    c.ok("A hálózat térképe most nem érhető el." in page.inner_text("#euUnder"), "hiányzó hálózati rajznál szöveges jelzés")
     page.context.close()
     page = c.page("&lang=hu", block=("plants-eu.json",))
-    page.click('#euSeg [data-layer="plants"]'); page.wait_for_timeout(600)
+    page.wait_for_timeout(600)
     c.ok("Az erőműlista most nem érhető el." in page.inner_text("#euUnder"), "hiányzó erőműlistánál szöveges jelzés")
     page.context.close()
 

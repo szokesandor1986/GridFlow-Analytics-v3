@@ -91,6 +91,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E63 Energiatárolás: egy oldal a tárolásról | kész, a gyűjtőágban | [162](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/162) |
 | E61 Ismétlődések rendezése: egy ábra, egy fő hely | kész, a gyűjtőágban | [163](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/163) |
 | E62 Záró ellenőrzés: az új oldal tételes összevetése az élővel | kész, a gyűjtőágban | [166](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/166) |
+| E64 Európa-térkép: erőművek az alapértelmezett, új Hálózat réteg, új áramlási térkép, kék árskála | kész, beolvasztásra vár | PRLINK |
 
 ## Visszaállás
 
@@ -1221,3 +1222,22 @@ oldalát a gyűjtő állítja elő a főcímen, az előnézet ezért a főoldali
 **Teszt:** a funkciólista 273 tétel (három új), az új csempék, táblázat és havi átlagár a demó adatból külön számolva; a régi címek próbája kibővült. A Playwright 1.63-ra állt át (Chromium 159). A Ctrl+kattintás próbája ezután a kattintás eseményét
 nézi (a lap nem tartja vissza, a link célja külön lapon megnyílik), mert az új lapot a böngésző nyitja, és terhelt gépen szkript nélküli oldalon is elejti néha (293 kattintásból hatszor a 151-es, a CI-ban a 159-es Chromiumon is). A magyar évek oldal
 hossza 10 képernyő (eddig 9).
+
+### E64 – Európa-térkép: erőművek, hálózat, áramlás, árak (2027-01-01)
+
+**Ok:** a tulajdonos négy kérése a kezdőlap térképéhez: nyíl csak az Áramlás rétegén legyen, és az Erőművek legyen az alapértelmezett; jelenjen meg a villamosenergia-hálózat az ENTSO-E térképe alapján; az áramlás olyan legyen, mint a
+Piac és hálózat oldal áramlási térképe; az árak az ottani zónatérkép színeit kapják.
+
+- **Erőművek az alapértelmezett réteg.** Ország kártyája itt a beépített teljesítménnyel kezdődik (100 MW-tól), a kereső nem vált réteget. Az időtől független rétegeken (Erőművek, Hálózat) a lejátszó nem látszik.
+- **Nyíl csak az Áramláson.** Az Ár, a Termelés, a CO₂, a Hálózat és az Erőművek rétegén nincs nyíl.
+- **Új Hálózat réteg** (`index.html?r=grid`): 500–750, 380–400, 300–330, 220 és 132–150 kV-os vezetékek, és 35 egyenáramú összeköttetés; minden szint külön ki- és bekapcsolható, rámutatásra a feszültség, az egyenáramúaknál a név, a teljesítmény, a hossz
+  és az üzembe helyezés éve olvasható. Alapja a `data-src/entsoe-grid.json` (az ENTSO-E 2024-es hálózati térképének rajzából kiolvasva, nem hivatalos adatállomány); a `scripts/build_europe_grid.py` ebből írja az `assets/gfeugrid.js` fájlt, amely csak
+  a réteg megnyitásakor töltődik. A vezetékek terhelését nem mutatja, mert arra nincs nyilvános adatunk.
+- **Új áramlási térkép a Piac oldal mintájára:** vonal a két ország közepe között, vastagsága és a nyílhegyek sebessége a teljesítménnyel nő, rajta a MW-érték. Országra kattintva a behozatala narancs, a kivitele kék, a többi halvány, a kártya minden
+  szomszédot felsorol. Két kapcsoló (Értékek, Mozgó nyilak), a négy legnagyobb áramlás listája, és a csúszka a meglévő 48 órát fogja át. Ahol egy-egy határ adata hiányzik, az ország a közölt határok egyenlegét kapja, csíkozással jelölve.
+- **Egy árskála mindenhol:** világoskéktől sötétkékig, a negatív ár narancs; a kezdőlapon, az országtérképen, az „Egy nap lejátszása” és az „Árak időben” oldalon is. A skála teteje az adatokhoz igazodik.
+
+**Közben javítva:** négy ábrán a csúszka első húzása elveszett, ha éppen futott a lejátszás; a hiányzó erőműlista üzenetét felülírta a később érkező óránkénti adat.
+
+**Teszt:** a főoldal böngészős próbája minden réteget külön néz (nyíl csak az áramláson, a vonalak a mért irányban, vastagság és sebesség, kapcsolók, kijelölés, hálózati szintek, feliratok ütközése); új `test_europe_grid.py` a hálózat forrásával veti össze a
+rajzot; a három ártérkép színeinek azonosságát is próba őrzi. A funkciólista 274 tétel.
