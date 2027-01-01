@@ -35,9 +35,33 @@ A főoldal és a Földgáz oldal térképei (`gfatlas.js` motor) ezek szerint sz
 
 `gfgassites.js`, a `build_gas_sites.py` állítja elő az OpenStreetMapből (ODbL 1.0), az Overture Maps 2026-12-16.0 kiadásán át (`fetch_overture_gas.py`, egyszeri letöltés). A koordináta mindig a név szerint megtalált térképi elemé; kézzel beírt hely nincs.
 
-- **Szerepel:** 23 LNG-terminál és 95 tároló. Az üzemi állapotukat a forrás nem közli, ezt a súgó kiírja.
+- **Szerepel:** 23 LNG-terminál és 97 tároló. Az üzemi állapotukat a forrás nem közli, ezt a súgó kiírja.
 - **Kimaradt, mert nincs név szerinti elemük.** LNG: Cartagena, Huelva, Revithoussa, Klaipėda, Inkoo, Wilhelmshaven, Mukran, Alexandroupolis, OLT Toscana, Piombino, Ravenna. Tároló: Hajdúszoboszló, Szőreg-1, Tvrdonice, Lobodice, Kiel-Rönne, Jemgum, Nüttermoor, Bernburg, Fronhofen, Loenhout, Tersanne, Étrez, Lussagnet, Izaute, Cornegliano, Bilche-Volytsko-Uherske, Bilciurești, Urziceni, Sărmășel, Târgu Mureș, Banatski Dvor.
 - Az országos adatuk ettől megvan; csak a pont hiányzik a térképről.
+
+## Gázhálózat (`gaz-halozat.html`)
+
+**Vezetékek és határpontok:** `gfgasnet.js`, a `build_gas_network.py` állítja elő ugyanabból az Overture/OpenStreetMap-kiadásból (ODbL 1.0) és a Natural Earth országhatáraiból.
+
+- **Vezeték:** csak szállítóvezeték. Átmérő és üzemeltető az OSM-címkéből; ahol nincs, „nincs megadva”.
+- **Határpont:** a vezeték és az országhatár valódi metszéspontja. 14 pontnál a vezeték a térképen a határ előtt (legfeljebb 3 km-re) véget ér; ezt a pont panelje kiírja.
+- **Tengeri vezeték:** a partot érés helye. Az Északi Áramlat „2022 óta nem szállít” jelöléssel.
+- **Kapcsolat nyomvonal nélkül:** Pfronten, Zvornik, Ruse–Giurgiu, Kyustendil–Žideľovo. Szaggatott, sematikus vonal a két ország közepe között; nincs koordinátája.
+- **IGB (Komotini – Sztara Zagora):** az OSM még építés alattinak jelöli, de 2022 októbere óta üzemel, ezért szerepel.
+- A lista nem teljes hálózati nyilvántartás, és nem jelenti, hogy egy vezeték éppen szállít.
+
+**Mért áramlás:** ENTSOG TP, napi fizikai áramlás (`gas.json → flows`), csak a magyar határpontokon. Nettó = belépés − kilépés; **+ Magyarországra érkezik, − távozik**. A 30 és a 365 napos átlaghoz minden napnak meg kell lennie. Más pontnál sem szám, sem irány nincs. A beregi érték a VIP Bereg virtuális ponté; a jel a beregi vezeték határmetszésénél áll.
+
+**Műszaki kapacitás:** ENTSOG–GIE System Capacity Map, referencianap 2026. január 1. Az engedélyig csak helyben látható ([42](42-entsog-kapacitasterkep.md)):
+
+1. `python scripts/import_entsog_capacity.py --fetch`
+2. `python scripts/match_gas_capacity.py` (pontnév és országpár szerint illeszt; az illesztetleneket a `local/gas-network-report.md` sorolja fel)
+3. helyi kiszolgálón: `gaz-halozat.html?helyi`
+
+- Az üres cella „nincs közölt érték”, a 0 nulla, a forrásban nem szereplő irány „nem szerepel”.
+- A virtuális pont sematikus vonal, hely nélkül. Kivétel, ha a neve megnevezi a határpontot (például Bereg): ott a vezetéknél áll, „virtuális” jelöléssel.
+- **Kihasználtság** = mért áramlás / műszaki kapacitás, csak a kapacitás referencianapján, azonos irányban. Más napon „nem számítható”.
+- A kapacitás nem jelent szállítást, foglalást vagy szabad kapacitást; nyila nem mozog.
 
 ## Szél- és napenergia
 

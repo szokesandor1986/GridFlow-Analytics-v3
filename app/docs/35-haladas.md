@@ -101,6 +101,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E71 ENTSOG–GIE kapacitástérkép: beolvasó, ellenőrzési jelentés, magyar regressziós teszt (az adat csak helyben) | kész, a gyűjtőágban | [174](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/174) |
 | E72 Szél- és napenergia-térkép újratervezve: nagyítható elemzőtérkép hat réteggel, idővonallal, valódi időjárási modellel | kész, a gyűjtőágban | [175](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/175) |
 | E73 Gáztárolói térkép újratervezve: hat réteg, egy évvel korábbi érték, valódi helyű tárolók és LNG-terminálok | kész, a gyűjtőágban | [176](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/176) |
+| E74 Európai gázhálózat: vezetékek, határpontok, magyar kapcsolatok, mért áramlás, rendezhető táblázat (a kapacitásréteg csak helyben) | kész, a gyűjtőágban | [PRNUM](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/PRNUM) |
 
 ## Visszaállás
 
@@ -1375,3 +1376,17 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 - **Javítás az E72 térképén is:** a részletes alaptérképen Németország szürke maradt, mert ott Luxemburggal külön alak.
 
 **Teszt:** új `test_gaztarolo_browser.py` (10 rész, a számok a nyers fájlból) és `test_gfgazmap.js`; átírt `test_eugaz_browser.py`, `test_gfeugaz.js`; bővített `test_szelnap_browser.py`.
+
+### E74 – Európai gázhálózat (2027-01-01)
+
+**Kérés (tulajdonos):** önálló, interaktív európai gázhálózat-nézet a határpontokkal és a magyar kapcsolatokkal; kitalált nyomvonal, hely vagy áramlási irány nélkül.
+
+- **Új oldal:** `gaz-halozat.html`, a Földgáz témában; a kezdőlapról és a Földgáz oldalról közvetlenül elérhető. Rétegek, országválasztó, „Magyarország” gomb, üzemeltető-szűrő, pontnév-keresés ezen a nézeten belül, teljes képernyő, megosztható cím (`?halo=…`).
+- **Valódi geometria:** 83 szárazföldi határpont, 19 tengeri partot érés, a szállítóvezetékek átmérő szerint, az OpenStreetMapből. Négy kapcsolatnak nincs térképi nyomvonala: szaggatott, sematikus vonal.
+- **Áramlás:** mozgó nyíl csak a hat magyar határponton, ahol közölt napi adatunk van. A panel az aznapi értéket, a 30 és a 365 napos átlagot mutatja, az idővonal 401 napot.
+- **Kapacitás:** a 2026-os ENTSOG–GIE tábla illesztve (`match_gas_capacity.py`), de csak helyi futtatáskor látszik (`?helyi`). A nyilvános oldal nem kéri le, és kiírja, hogy engedélyre vár.
+- **Táblázat:** minden pont, oszloponként rendezhető, a térkép szűrőit követi.
+- **Közben javítva:** telefonon a nagyítható térképek valóban a képernyő széléig érnek, és a cím nem ér a képmentő gomb alá.
+- **Méret:** a hálózati adat 352 KB (tömörítve 120 KB), csak ezen az oldalon töltődik.
+
+**Teszt:** új `test_gfgazhalo.js`, `test_gas_match.py`, `test_gazhalo_browser.py` (8 rész; a kapacitásréteg mesterséges mintával). Módszertan: [43](43-terkepek-modszertana.md).

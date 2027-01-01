@@ -105,7 +105,7 @@ for code, x in M.ITEMS.items():
     check(not re.search(r"áram(?!l|k)|GridFlow", " ".join(x["t"])), code + ": helyes szóhasználat")
 hungarian = {"magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "magyar-rendszerallapot.html", "magyar-kiesesek.html"}
 check(hungarian - {"magyarorszag.html"} <= {M.ITEMS[c]["href"].split("#")[0] for c in M.HUNGARY} and all(M.ITEMS[c]["ask"] for c in M.HUNGARY), "a Magyarország minden oldala lista teljes")
-for name in ("piac.html", "eromuvek.html", "gaz.html", "elemzesek.html"):                                  # az európai oldalakon nincs magyar szakasz és magyar modul
+for name in ("piac.html", "eromuvek.html", "gaz.html", "gaz-halozat.html", "elemzesek.html"):                                  # az európai oldalakon nincs magyar szakasz és magyar modul
     body = read(name).split('<main', 1)[1].split("</main>")[0]
     body = re.sub(r'<div class="mod" data-notitle data-only="#gz_cNb,#gz_cLng" data-scope="eu" data-src="foldgaz\.html">', "", body)       # az országos tároló- és LNG-táblázatok európai kivitele (E61)
     check(not re.search(r'data-src="(hatarok|stresszradar|forgotomeg|foldgaz|modul-eromuvek)\.html"|id="(gfPriceCal|gfOutlook|dayHost|pvHost|pvRun|gzHost|gzOutHost)"', body), name + ": csak európai tartalom")

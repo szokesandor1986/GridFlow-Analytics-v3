@@ -73,6 +73,7 @@ offline   tests/test_gfgas3.js
 offline   tests/test_gfchp.js
 offline   tests/test_entsog_ref.js
 offline   tests/test_entsog_capacity.py
+offline   tests/test_gas_match.py   # a kapacitáspontok illesztése a térképhez, mesterséges mintán (E74)
 offline   tests/test_gfi18n_leftovers.js
 offline   tests/test_gfgaslink.js
 offline   tests/test_gfmarket3.js
@@ -157,6 +158,7 @@ browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrz�
 browser   tests/test_piac_browser.py           # Piac és Stabilitás oldal: ellenőrző lista (docs/39), árnaptár, régi hivatkozások, elrendezés (E12)
 browser   tests/test_eugaz_browser.py   # európai földgázoldal: megállapítások, telek, LNG havonta, táblázatok, hiányzó adat, nyelv, telefon (E45, E73)
 browser   tests/test_szelnap_browser.py   # a kezdőlap szél- és napenergia-térképe: rétegek, idővonal, időjárási modell, nagyítás, teljes képernyő, hiányzó adat, telefon (E72)
+browser   tests/test_gazhalo_browser.py   # európai gázhálózat: nyilvános nézet kapacitásadat nélkül, magyar pontok, szűrők, táblázat, mélyhivatkozás, telefon; helyi kapacitásréteg mintával (E74)
 browser   tests/test_gaztarolo_browser.py   # gáztárolói térkép a kezdőlapon és a Földgáz oldalon: hat réteg, egy évvel korábbi érték, előjel, idővonal, nagyítás, hiányzó adat, telefon (E73)
 browser   tests/test_arak_browser.py   # Elemzések: az árak filmje 2019 óta és az akkumulátor számított bevétele; idővonal, sorrend, hónap–zóna kép, menetrend újraszámolva, hiányzó adat, telefon (E48)
 browser   tests/test_eromuvek_browser.py     # Erőművek: szűrő, térkép, kameraút (L3), katalógus; technológiaoldal (E13)
@@ -234,6 +236,7 @@ offline   tests/test_gfeuan.js      # négy kérdés Európáról: tározók, na
 offline   tests/test_gfeuan2.js     # A6–A8: árak együttmozgása, CO₂-intenzitás, forgó tömeg (E27)
 offline   tests/test_gfeugaz.js   # európai földgáz: napi modell, az LNG utolsó közölt napja, telek, LNG havonta, gázerőművek, megállapítások (E45)
 offline   tests/test_gfeuwx.js   # szél és nap Európában: ország- és területi sor, hiányos összeg, változás, kihasználtság, napi értékek, időjárási rács (E47, E72)
+offline   tests/test_gfgazhalo.js   # európai gázhálózat: pontok, kapacitás (üres ≠ nulla), áramlás előjele, kihasználtság, rendezés, keresés; a hálózati adatfájl (E74)
 offline   tests/test_gfgazmap.js   # gáztárolói térkép: napi sorok, a nettó mozgás előjele, átsorolás, egy évvel korábbi eltérés; tárolók és LNG-terminálok helye (E73)
 offline   tests/test_gfatlas.js   # nagyítható adattérképek motorja: színskála, beosztás, ütközés nélküli feliratok, részletes alaptérkép (E72)
 offline   tests/test_gfarak.js   # árak Európában: havi film, hiányzó hónap, megállapítások, sorrend, az akkumulátor legjobb menetrendje nyers erővel ellenőrizve (E48)

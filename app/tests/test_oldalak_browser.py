@@ -21,7 +21,7 @@ from playwright.sync_api import sync_playwright                              # n
 # E61: ami két helyen szerepelt, egy helyre került, ezért három oldal hosszabb lett (földgáz Európában, kiegyenlítő energia, nettó terhelés), öt magyar oldal pedig rövidebb: mindkét irányban a mért hossz a határ.
 # E65: a kezdőlapra a tulajdonos kérésére került a megtermelt villamos energia (24 óra számokban, időszakok forrásonként, változás 2017 óta): három képernyővel hosszabb.
 # E62: a magyar évek oldalára visszakerült a magyar havi átlagár és a negatív árú órák ábrája (az élő oldalon nyitva látszott).
-LIMIT = {"index.html": 7.5, "orszagok.html": 6, "technologia.html": 6, "egynap.html": 4, "eromuvek.html": 6, "gaz.html": 10, "magyar-elemzesek.html": 4, "elemzesek.html": 8, "adatok.html": 3,
+LIMIT = {"index.html": 7.5, "orszagok.html": 6, "technologia.html": 6, "egynap.html": 4, "eromuvek.html": 6, "gaz.html": 10, "gaz-halozat.html": 3, "magyar-elemzesek.html": 4, "elemzesek.html": 8, "adatok.html": 3,
          "magyarorszag.html": 8, "magyar-halozat.html": 10, "magyar-idojaras.html": 11, "magyar-aszaly.html": 11, "magyar-evek.html": 10, "magyar-piac.html": 7, "magyar-eromuvek.html": 10, "magyar-foldgaz.html": 11,
          "stabilitas.html": 15, "frekvencia.html": 6, "kiegyenlites.html": 12, "rampak.html": 7, "tarolas.html": 6, "piac.html": 10, "tudasbazis.html": 6, "egyensuly.html": 10,
          "magyar-rendszerallapot.html": 8, "magyar-kiesesek.html": 3, "adattar.html": 3}

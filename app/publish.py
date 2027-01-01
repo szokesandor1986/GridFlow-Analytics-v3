@@ -844,7 +844,7 @@ MENU = [("index.html", "Európa most"), ("magyarorszag.html", "Magyarország mos
         ("magyar-kiesesek.html", "Erőművi kiesések"), ("piac.html", "Európai árak"), ("magyar-piac.html", "Magyar árak"), ("magyar-halozat.html",
         "Magyar hálózati térkép"), ("stabilitas.html", "Forgó tömeg és RoCoF"), ("frekvencia.html", "Frekvencia"), ("kiegyenlites.html",
         "Kiegyenlítő energia"), ("rampak.html", "Nettó terhelés és rámpák"), ("tarolas.html", "Energiatárolás"), ("gaz.html", "Európai tárolók"),
-        ("magyar-foldgaz.html", "Magyar gázrendszer"), ("elemzesek.html", "Európai elemzések"), ("magyar-elemzesek.html", "Magyar elemzések"), ("magyar-evek.html",
+        ("gaz-halozat.html", "Gázhálózat és határpontok"), ("magyar-foldgaz.html", "Magyar gázrendszer"), ("elemzesek.html", "Európai elemzések"), ("magyar-elemzesek.html", "Magyar elemzések"), ("magyar-evek.html",
         "Magyar idősorok 2019 óta"), ("tudasbazis.html", "Erőművi technológiák"),
         ("egyensuly.html", "Egyensúly és frekvencia"), ("adattar.html", "Adattár"), ("adatok.html", "Lefedettség")]
 
