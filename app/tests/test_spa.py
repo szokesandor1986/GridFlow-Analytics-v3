@@ -215,7 +215,7 @@ def main():
         check(pg.evaluate("document.querySelector('#nowPriceClock').offsetHeight") > 200, "Magyar piac: az olcsó órák ábrája kattintás nélkül látszik")
         go(pg, base, "magyar-halozat.html"); check(pg.locator("#hatarok").is_visible() and pg.locator('#hatarok .mod[data-src="hatarok.html"]').count() == 1, "Magyar hálózat: a határáramlások látszanak")
         go(pg, base, "magyar-evek.html"); pg.wait_for_selector("#mixChart svg", timeout=20000)
-        check(pg.evaluate("[...document.querySelectorAll('#modEvek .card')].filter(e=>e.offsetParent&&!e.closest('[hidden]')).map(e=>e.id).join()") == "cKey,cWin,cMix,cSolar,cLoad,cDuck,cSame,cImp,cYear", "Magyar évek: mind a kilenc kártya egyszerre látszik, a megadott sorrendben")
+        check(pg.evaluate("[...document.querySelectorAll('#modEvek .card')].filter(e=>e.offsetParent&&!e.closest('[hidden]')).map(e=>e.id).join()") == "cKey,cWin,cMix,cSolar,cLoad,cDuck,cHuYears,cSame,cImp,cYear", "Magyar évek: mind a tíz kártya egyszerre látszik, a megadott sorrendben")
         go(pg, base, "piac.html")
         pg.evaluate("document.getElementById('piac').scrollIntoView()"); pg.wait_for_timeout(1000)
         check(pg.locator('#prHost [data-t="delta"], #prHost #pmOnly, #prHost .mk-hu, #prHost [data-z="reset"]').count() == 0 and "Magyarország" not in pg.inner_text("#prHost #pmSel") and "magyar ár" not in pg.inner_text("#piac").lower(), "Piac: az ártérképen nincs magyar viszonyítás")
