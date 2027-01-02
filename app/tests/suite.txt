@@ -15,6 +15,7 @@
 offline   tests/test_collector.py
 offline   tests/test_freq.py
 offline   tests/test_energycharts.py
+offline   tests/test_potlas.py
 offline   tests/test_seo.py
 offline   tests/test_due_workflows.py
 offline   tests/test_publish_guard.py
@@ -32,6 +33,7 @@ offline   tests/test_jao.py
 offline   tests/test_jao_core.py
 offline   tests/test_weather.py
 offline   tests/test_wxgrid.py
+offline   tests/test_wxeu.py
 offline   tests/test_publish.py
 offline   tests/test_site.py
 offline   tests/test_spa_ids.py
