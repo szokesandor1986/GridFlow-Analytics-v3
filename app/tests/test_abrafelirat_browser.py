@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_menu_browser import serve                                          # noqa: E402  (Playwright nélkül itt lép ki)
 from playwright.sync_api import sync_playwright                              # noqa: E402
 
-PAGES = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "eromuvek.html", "egynap.html", "piac.html", "gaz.html", "gaz-halozat.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "egyensuly.html", "adatok.html",
+PAGES = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-eromuvek.html", "magyar-piac.html", "eromuvek.html", "egynap.html", "piac.html", "gaz.html", "gaz-halozat.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "egyensuly.html", "kerdesek.html", "adatok.html",
          "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "frekvencia.html", "kiegyenlites.html", "rampak.html", "tarolas.html")
 PLAIN = {"tudasbazis.html": ".em-card .pic svg"}                          # a katalógus kis rajzain szándékosan nincs felirat
 MIN = 10.9                                                                  # 11 px, kerekítési ráhagyással

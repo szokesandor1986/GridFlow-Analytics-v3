@@ -110,6 +110,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E80 Kezdőlap: európai rendszerállapot-sáv, benne a frekvencia az utolsó 60 perc görbéjével | kész, a gyűjtőágban | [183](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/183) |
 | E83 Kezdőlap: a nyitótérkép jobb oldali panelje a réteghez és a kijelölt országhoz igazodik | kész, a gyűjtőágban | [184](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/184) |
 | E82 Kezdőlap: „Mi a különös ma?” a térkép alatt, tizenöt figyelt jelenségből a három legnagyobb eltérés | kész, a gyűjtőágban | [185](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/185) |
+| E81 Kezdőlap: változó „Kezdd egy kérdéssel”, 66 kérdés, „Összes kérdés” oldal témaszűrővel és kereséssel | kész, a gyűjtőágban | [186](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/186) |
 
 ## Visszaállás
 
@@ -1542,3 +1543,26 @@ A sáv eddig a lap alján állt, és mindig ugyanabból a három témából írt
 **Gáz:** a 1,6 MB-os gázfájlt a kezdőlap csak a gáztárolói térképhez tölti le. Onnan egy rövid kivonat a böngészőben marad, ebből a következő látogatáson lehet megállapítás, ha négy napnál nem régebbi. Így nincs külön letöltés.
 
 **Teszt:** `test_gfodd.js` (nyugodt hét, tizenkét mesterségesen előidézett eltérés, adathiba, hiányos adat, választás, két nyelv); `test_fooldal_browser.py` `odd` vizsgálata. A korábbi megállapítások ellenőrzései megmaradtak a `test_gfeuropa.js`-ben, az új modulon.
+
+## E81: Változó „Kezdd egy kérdéssel” (2027. január 2.)
+
+**PR:** [186](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/186)
+
+A kezdőlap eddig mindig ugyanazt a három kérdést mutatta. Most egy 66 kérdéses gyűjteményből (`assets/gfkerdeslista.js`) választ hármat, és mind a 66 megtalálható egy új oldalon (`kerdesek.html`, Tudásbázis menü).
+
+**A gyűjtemény:** erőművek 16, piac és hálózat 13, rendszerstabilitás 12, megújulók 9, energiatárolás 8, földgáz 8. A korábbi három kérdés bent maradt. Kérdés csak létező, működő tartalomra mutathat; a hivatkozás célját teszt ellenőrzi.
+
+**Hogyan választ (`assets/gfkerdes.js`):**
+
+- Egyszerre egy műszaki magyarázat, egy friss adathoz kötött kérdés és egy szimuláció, térkép vagy összehasonlítás látszik, három különböző témából.
+- Nincs benne véletlen: ami ebben a böngészőben még nem volt, az kerül előre, a sorrend naponta más. Tizennégy hármasig nincs ismétlés.
+- Amiről a „Mi a különös ma?” éppen szól, arról nem tesz fel kérdést. Amihez nincs friss adat, az kimarad.
+- Nyelv- és témaváltáskor, visszalépéskor hat órán belül ugyanaz a három marad. A „Mutass másik hármat” gomb újratöltés nélkül cserél; magától nem vált.
+
+**Képek:** a saját műszaki rajzaink előnézetei (`scripts/build_previews.py`, WebP), illetve az oldal által már letöltött adatokból rajzolt kis ábrák (térkép, görbe, sávok), időponttal. Ha az adat hiányzik, „nincs adat” áll a helyén. Két elvi görbe (frekvenciaváltozás sebessége, tehetetlenség) szám nélkül. Csak a látható kártyák képe töltődik le.
+
+**Összes kérdés:** témánként csoportosítva, témaszűrővel, ékezet nélkül is működő, kétnyelvű kereséssel. A szűrés az oldal címében is benne van, tehát megosztható. A kérdések és a hivatkozások JavaScript nélkül is olvashatók.
+
+**Későbbre maradt témák (nincs hozzájuk tartalom):** az LNG visszagázosításának műszaki folyamata (a mostani kérdés a betáplált mennyiségről szól), és részletes magyarázat arra, hogyan alakul ki az áreltérés két szomszédos zóna között (most rövid válasz és térkép van).
+
+**Teszt:** `test_gfkerdes.js` (lista, hivatkozások, képek, választás, ismétlés, hiányzó adat); `test_fooldal_browser.py` `questions` és `collection` vizsgálata. Az oldalakat felsoroló tesztekbe bekerült a harmincadik oldal.

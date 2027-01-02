@@ -78,6 +78,7 @@ ITEMS = {
     "T2": item("tudasbazis.html#polc-tar", "Tárolási technológiák", "Storage technologies"),
     "T3": item("tudasbazis.html#polc-hal", "Hálózati berendezések", "Grid equipment"),
     "T4": item("egyensuly.html", "Egyensúly és frekvencia", "Balance and frequency"),
+    "T5": item("kerdesek.html", "Összes kérdés", "All questions"),
     "T6": item("magyar-eromuvek.html#chpHost", "Kapcsolt termelés kalkulátora", "Combined heat and power calculator"),
     # Adatok: a fejlécben külön link az Adattár, a többi az Adatok oldal sora és a lábléc
     "A0": item("adattar.html", "Adattár", "Data archive"),
@@ -97,7 +98,7 @@ TOPICS = [
     dict(id="stabilitas", t=("Stabilitás", "Stability"), first="S1", panel="S1 S2 S3 S4 S5 ST-01", row="S1 S2 S3 S4 S5 ST-01"),
     dict(id="foldgaz", t=("Földgáz", "Natural gas"), first="G1", panel="G1 G5 G4 G2 G3 G6", pair=("G1", "G5"), eu="G4 G2 G3 G7", hu="G6 G8"),
     dict(id="elemzesek", t=("Elemzések", "Analyses"), first="L1", panel="L1 L2 L6 EL-07 EL-06", pair=("L1", "L2"), eu="L6 EL-07 EL-06 ~S5", hu="L3"),
-    dict(id="tudasbazis", t=("Tudásbázis", "Knowledge"), first="T1", panel="T1 T2 T3 T4 T6", row="T1 T2 T3 T4 T6"),
+    dict(id="tudasbazis", t=("Tudásbázis", "Knowledge"), first="T1", panel="T1 T2 T3 T4 T5 T6", row="T1 T2 T3 T4 T5 T6"),
 ]
 OTHER = dict(id="adatok", t=("Adatok és módszertan", "Data and methodology"), first="A3", panel="", row="A0 A3 A1 A2 A4 A5")      # nem lenyíló téma: a fejlécben az Adattár külön link
 ARCHIVE = "A0"
@@ -107,7 +108,7 @@ PAGES = {
     "index.html": "R1", "magyarorszag.html": "R2", "magyar-rendszerallapot.html": "R7", "orszagok.html": "R3", "egynap.html": "R4", "magyar-idojaras.html": "R5", "magyar-aszaly.html": "R6",
     "eromuvek.html": "E1", "magyar-eromuvek.html": "E2", "magyar-kiesesek.html": "E4", "piac.html": "P1", "magyar-piac.html": "P3", "magyar-halozat.html": "P4",
     "stabilitas.html": "S1", "frekvencia.html": "S2", "kiegyenlites.html": "S3", "rampak.html": "S4", "tarolas.html": "S5", "gaz.html": "G1", "gaz-halozat.html": "G4", "magyar-foldgaz.html": "G5",
-    "elemzesek.html": "L1", "magyar-elemzesek.html": "L2", "magyar-evek.html": "L3", "tudasbazis.html": "T1", "technologia.html": "T1", "egyensuly.html": "T4", "adattar.html": "A0", "adatok.html": "A3",
+    "elemzesek.html": "L1", "magyar-elemzesek.html": "L2", "magyar-evek.html": "L3", "tudasbazis.html": "T1", "technologia.html": "T1", "egyensuly.html": "T4", "kerdesek.html": "T5", "adattar.html": "A0", "adatok.html": "A3",
 }
 # A „Magyarország minden oldala” kártyái, a témák sorrendjében
 HUNGARY = "R7 R5 R6 E2 E3 E4 P3 P4 S3 S4 HU-16 G5 G6 L2 L3".split()

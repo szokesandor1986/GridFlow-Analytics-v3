@@ -178,6 +178,11 @@ PAGES = [
                "Power plants, energy storage and grid equipment from the inside: moving drawings, guided animations, and how many of each there are in Europe."),
          image="tudasbazis", css=["gfeuropa.css", "gferomuvek.css"],
          nav=[("polc-ter", "Nap, szél, víz", "Sun, wind, water"), ("polc-ho", "Atom és hő", "Nuclear and thermal"), ("tuzeloanyagok", "Más tüzelőanyagok", "Other fuels"), ("polc-tar", "Tárolás", "Storage"), ("polc-hal", "Hálózat", "Grid")]),
+    dict(file="kerdesek.html", h1=("Mire vagy kíváncsi?", "What would you like to know?"),
+         title=("Összes kérdés az energiarendszerről | EuroPhase", "All questions about the energy system | EuroPhase"),
+         desc=("Több mint hatvan kérdés az európai villamosenergia- és gázrendszerről, témák szerint. Mindegyik egy ábrára, térképre vagy szimulációra visz, amely megválaszolja.",
+               "More than sixty questions about Europe's electricity and gas systems, by topic. Each leads to a chart, map or simulation that answers it."),
+         image="tudasbazis", css=["gfeuropa.css"]),
     dict(file="egyensuly.html", h1=("Miért kell minden pillanatban egyensúly?", "Why must the grid balance at every moment?"),
          title=("Egyensúly és frekvencia, lépésenként | EuroPhase", "Balance and frequency, step by step | EuroPhase"),
          desc=("Lépésenként: mi történik a frekvenciával, ha hiányzik a termelés, és mi hozza vissza. Utána röviden az atom-, gáz-, víz-, szél- és naperőmű működése.",
@@ -240,14 +245,14 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfplant-el gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfeupanel gfstate gfatlas gfgassites gfgasnet gfeugaz gfgazmap gfgazhalo gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gframpa gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfkerdeslista gfkerdes gfeumap gfeuropa gfeupanel gfstate gfatlas gfgassites gfgasnet gfeugaz gfgazmap gfgazhalo gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gframpa gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="nowDetailHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="lngHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="txHost"': "gfoutage.js", 'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js", 'id="gfReserves"': "gfoutlook.js", 'id="rpHost"': "gframpa.js",
-    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="rsHost"': "gfstate.js", 'id="euNums"': "gfeupanel.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="gnTable"': "gfgazhalo.js", 'id="arMap"': "gfarak.js", 'id="akChart"': "gfarak.js", 'id="tlBattery"': "gftarolas.js", 'id="tlPumped"': "gfeuan.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="kqList"': "gfkerdes.js", 'id="euMap"': "gfeuropa.js", 'id="rsHost"': "gfstate.js", 'id="euNums"': "gfeupanel.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="gnTable"': "gfgazhalo.js", 'id="arMap"': "gfarak.js", 'id="akChart"': "gfarak.js", 'id="tlBattery"': "gftarolas.js", 'id="tlPumped"': "gfeuan.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="rampak"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }
@@ -275,7 +280,8 @@ OPTIONAL = {
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
     # az európai nap jelenete: a sáv közelébe görgetve tölti be a gfeuropa.js
-    "gfeuropa.js": {"GFState", "GFEuPanel", "GFEuDay", "GFEuWx", "GFAtlas", "GFEuCap", "GFEuGaz", "GFGazMap", "GFGasSites", "GFEuGrid", "GFHvdc", "GFEuEnergy", "GFFlowFilm", "GFScene", "GFEuAn"},
+    "gfeuropa.js": {"GFState", "GFEuPanel", "GFEuDay", "GFEuWx", "GFAtlas", "GFEuCap", "GFEuGaz", "GFGazMap", "GFGasSites", "GFEuGrid", "GFHvdc", "GFEuEnergy", "GFFlowFilm", "GFScene", "GFEuAn", "GFQuestions"},
+    "gfkerdes.js": {"GFEuropa", "GFEuMap", "GFEuAn"},                       # az élő képekhez csak akkor tölti be őket, ha ilyen kártya kerül a képernyőre
 }
 OPTIONAL["gfeuwx.js"] = {"GFAtlas", "GFEuCap"}                              # a gfeuropa.js sorrendben tölti be őket
 OPTIONAL["gfatlas.js"] = {"GFEuMap10"}                                     # a részletes alaptérkép csak nagyításkor töltődik
@@ -537,9 +543,28 @@ def tech_cards(shelf):
     return "".join(f'\n      <a class="em-card" href="technologia.html?t={i}" data-tech="{i}"><span class="pic" aria-hidden="true"></span>{both("b", names[i])}<span class="n" data-i18n-ignore>&nbsp;</span></a>' for i in has) + "\n    "
 
 
+def questions():
+    """A kérdésgyűjtemény (assets/gfkerdeslista.js): soronként egy kérdés, érvényes JSON."""
+    text = (ROOT / "assets" / "gfkerdeslista.js").read_text(encoding="utf-8")
+    return json.loads(text[text.index("LIST = [") + 7:text.index("\n]; if (") + 2])
+
+
+QUESTION_TOPICS = (("stab", "Rendszerstabilitás", "System stability"), ("ero", "Erőművek", "Power plants"), ("tar", "Energiatárolás", "Energy storage"),
+                   ("piac", "Piac és hálózat", "Market and grid"), ("meg", "Megújulók", "Renewables"), ("gaz", "Földgáz", "Natural gas"))
+
+
+def question_cards():
+    """Az „Összes kérdés” oldal kártyái témánként; a hivatkozások JavaScript nélkül is működnek, a képet a gfkerdes.js teszi bele."""
+    out, rows = [], questions()
+    for s, hu, en in QUESTION_TOPICS:
+        out.append(f'\n      <div class="ka-t" data-s="{s}">{both("h2", (hu, en))}<div class="ka-rows">' + "".join(
+            f'\n        <a href="{esc(q["href"])}" data-q="{q["id"]}"><span class="pic" aria-hidden="true"></span>{both("b", q["t"])}{both("span", q["d"])}</a>' for q in rows if q["s"] == s) + "\n      </div></div>")
+    return "".join(out) + "\n    "
+
+
 def render(p, parts, graph, template, en=0):
     body = parts[p["file"]].replace("{{magyar-oldalak}}", fomenu.hungary_cards()).rstrip("\n")
-    body = re.sub(r"\{\{polc-(\w+)\}\}", lambda m: tech_cards(m.group(1)), body)
+    body = re.sub(r"\{\{polc-(\w+)\}\}", lambda m: tech_cards(m.group(1)), body).replace("{{kerdesek}}", question_cards() if "{{kerdesek}}" in body else "")
     for sec in HERO_FIRST:
         body = re.sub(r'(<section id="%s" [^>]*>.*?</header>)' % sec, r'\1\n    <div class="gh-wait" aria-hidden="true"></div>', body, count=1, flags=re.S)
     head_js, body_js = scripts_for(parts[p["file"]], graph)
@@ -591,6 +616,7 @@ def outputs():
     template = (SRC / "_vaz.html").read_text(encoding="utf-8")
     out = {ROOT / p["file"]: render(p, parts, graph, template) for p in PAGES}
     words, missing = json.loads((SRC / "en.json").read_text(encoding="utf-8")), set()
+    words = {**{q[k][0]: q[k][1] for q in questions() for k in "td"}, **words}      # a kérdések angolja a saját fájljukban van
     out.update({ROOT / "en" / p["file"]: render_en(p, parts, graph, template, words, missing) for p in PAGES})
     if missing:
         raise SystemExit("scripts/pages/en.json: hiányzó angol szöveg:\n  " + "\n  ".join(sorted(missing)))

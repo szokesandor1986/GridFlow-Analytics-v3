@@ -280,6 +280,44 @@ def panel(c):
         c.ok(not q["cut"] and q["right"] <= width and not q["wide"] and q["below"] == (width <= 1000), "%d px: a panel teljes, nem lóg ki, kis kijelzőn a térkép alatt áll %s" % (width, q)); page.context.close()
 
 
+READ_Q = """()=>({ids:document.getElementById('euAsk').dataset.ids,a:[...document.querySelectorAll('#euAsk>a')].map(a=>({q:a.dataset.q,t:a.querySelector('b').textContent,h:a.getAttribute('href'),cut:[...a.querySelectorAll('b,em')].some(e=>e.scrollWidth>e.clientWidth+1),
+  pic:!!a.querySelector('.pic>.kx svg,.pic img')})),img:performance.getEntriesByType('resource').filter(r=>/elonezet/.test(r.name)).length})"""
+
+
+def questions(c):
+    """Kezdd egy kérdéssel (E81): három kérdés három témából; nyelv-, témaváltás és visszalépés megtartja, a gomb újratöltés nélkül mást ad; csak a látható kártyák képe töltődik le."""
+    page = c.page(); c.ok(page.evaluate("performance.getEntriesByType('resource').filter(r=>/gfkerdes|elonezet/.test(r.name)).length") == 0, "a kérdések fájljai csak görgetéskor töltődnek le")
+    near = lambda: (page.locator("#kerdesek").scroll_into_view_if_needed(), page.wait_for_selector("#euAsk[data-ready]", timeout=15000))
+    near(); A = page.evaluate(READ_Q); META = page.evaluate("Object.fromEntries(GFQuestions.LIST.map(q=>[q.id,[q.s,q.k,q.o||'',q.t[0],q.t[1]]]))"); ids = A["ids"].split(",")
+    c.ok(len(ids) == 3 and [META[i][1] for i in ids] == ["tech", "data", "play"] and len({META[i][0] for i in ids}) == 3, "egy műszaki, egy adatos, egy kipróbálható kérdés, három témából (%s)" % ids)
+    c.ok(not {META[i][2] for i in ids if META[i][2]} & set(page.evaluate("document.getElementById('euOdd').odd.topics.map(x=>x.split(':')[0])")), "nem kérdezi azt, amiről a „Mi a különös ma?” már szól")
+    c.ok(all(x["pic"] and not x["cut"] and "demo" in x["h"] for x in A["a"]) and A["img"] <= 6, "minden kártyának van képe, a cím nincs levágva, legfeljebb a látható kártyák képe töltődött le (%s)" % A["img"])
+    page.click("#gfLangBtn"); page.wait_for_timeout(400); E = page.evaluate(READ_Q); c.ok(E["ids"] == A["ids"] and [x["t"] for x in E["a"]] == [META[i][4] for i in ids], "nyelvváltáskor ugyanaz a három marad, angolul"); page.click("#gfLangBtn"); page.wait_for_timeout(200)
+    page.click("#themeBtn"); page.wait_for_timeout(300); c.ok(page.evaluate("document.documentElement.dataset.theme") == "light" and page.evaluate(READ_Q)["ids"] == A["ids"], "témaváltáskor ugyanaz a három marad")
+    start = page.evaluate("performance.timeOrigin"); seen = set(ids); new = None
+    for k in range(5):
+        page.click("#kaNext"); page.wait_for_selector("#euAsk[data-ready]", timeout=15000); new = page.evaluate(READ_Q)["ids"].split(","); c.ok(not seen & set(new) and len({META[i][0] for i in new}) == 3, "a %d. új hármasban nincs ismétlés (%s)" % (k + 1, new)); seen |= set(new)
+    c.ok(page.evaluate("performance.timeOrigin") == start and page.evaluate("document.activeElement.id") == "kaNext" and all(META[i][3] in page.inner_text("#kaSay") for i in new), "a csere újratöltés nélkül történik, a fókusz a gombon marad, a képernyőolvasó felolvassa az új kérdéseket")
+    page.goto(page.evaluate("document.querySelector('#euAsk>a').href"), wait_until="load"); page.go_back(wait_until="load"); near(); c.ok(page.evaluate(READ_Q)["ids"].split(",") == new, "visszalépéskor ugyanaz a három kérdés fogad")
+    page.context.close()
+    page = c.page(block=("demo-gas.json", "eu-energy.json", "demo-outlook.json", "demo-frequency.json")); page.locator("#kerdesek").scroll_into_view_if_needed(); page.wait_for_selector("#euAsk[data-ready]", timeout=15000)
+    R = page.evaluate("""async()=>{const G=GFQuestions,d=document.createElement('div');d.innerHTML=Object.keys(G.DRAW).map(n=>'<span class="kx" data-elo="'+n+'"></span>').join('');await G.fill(d,G.loader(f=>GF.getJson('demo-'+f),true));
+      return [...d.children].map(e=>[e.dataset.elo,e.dataset.ready,e.textContent])}"""); miss = {k: t for k, r, t in R if r == "0"}
+    c.ok({"freq", "swing", "years", "reserve", "gasMap", "gasYears", "gasHu", "gasHuFull", "lng"} <= set(miss) and set(miss.values()) == {"nincs adat"} and not any("NaN" in t or "undefined" in t for _, _, t in R), "hiányzó adatfájlnál „nincs adat” áll a kép helyén, nem nulla (%s)" % sorted(miss)); page.context.close()
+
+
+def collection(c):
+    """Összes kérdés (kerdesek.html): minden kérdés egy helyen, témaszűrővel és kereséssel; a szűrés a címben is benne van."""
+    page = c.page(ready=False); page.goto(page.url.replace("index.html", "kerdesek.html"), wait_until="load"); page.wait_for_selector("#kqList[data-ready]")
+    N = page.evaluate("GFQuestions.LIST.length"); count = lambda: page.locator("#kqList a[data-q]:visible").count(); c.ok(count() == N and str(N) in page.inner_text("#kqOut"), "mind a(z) %d kérdés látszik" % N)
+    page.wait_for_timeout(600); c.ok(0 < page.locator("#kqList .pic:not(:empty)").count() < N / 2, "csak a képernyő közelében lévő kérdések képe készül el")
+    page.click("#kqTopic [data-s=gaz]"); g = count(); c.ok(0 < g < N and g == page.evaluate("GFQuestions.LIST.filter(q=>q.s==='gaz').length") and "tema=gaz" in page.url and page.locator("#kqList h2:visible").count() == 1, "témaszűrő: csak a Földgáz kérdései (%d)" % g)
+    page.fill("#kqText", "tarolo"); k = count(); c.ok(0 < k < g and "q=tarolo" in page.url, "ékezet nélküli keresés a témán belül (%d)" % k); page.reload(); page.wait_for_selector("#kqList[data-ready]"); c.ok(count() == k and page.input_value("#kqText") == "tarolo", "a szűrés újratöltés után is megmarad")
+    page.click("#gfLangBtn"); page.click("#kqTopic [data-s='']"); page.fill("#kqText", "nuclear"); c.ok(count() > 0 and not re.search("[őű]", page.inner_text("#kqList")), "angolul is keres, angol szöveggel (%d)" % count())
+    page.fill("#kqText", "zzqx"); c.ok(count() == 0 and "No question" in page.inner_text("#kqOut"), "találat nélkül megmondja, mit lehet tenni"); page.fill("#kqText", ""); page.keyboard.press("Tab"); page.keyboard.press("Tab"); page.keyboard.press("Enter"); c.ok("tema=stab" in page.url, "a szűrő billentyűzettel is kezelhető")
+    page.context.close()
+
+
 def odd(c):
     """Mi a különös ma? (E82): közvetlenül a térkép alatt, három különböző téma, mindegyik értékkel, idővel, forrással és élő hivatkozással; nyelvváltáskor ugyanazok maradnak."""
     page = c.page(); page.locator("#kulonos").scroll_into_view_if_needed(); page.wait_for_selector("#euOdd[data-ready]", timeout=10000)
@@ -457,7 +495,7 @@ def run(fn):
     return case.out
 
 
-FN = [f for f in (views, layers, controls, panel, odd, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
+FN = [f for f in (views, layers, controls, panel, odd, questions, collection, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
 with ThreadPoolExecutor(4) as pool:
     results = [r for out in pool.map(run, FN) for r in out]
 server.shutdown()

@@ -742,16 +742,18 @@
       $("euAn").innerHTML = card(t("Elemzés", "Analysis"), t("Mennyibe kerül a villamos energia Európában?", "What does electricity cost in Europe?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i style="width:' + Math.max(0, 100 * x.v / top).toFixed(1) + '%"></i><b>' + N(x.v) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("nincs adat", "no data") + "</span></div>",
         t("A másnapi ár átlaga az elmúlt 24 órában, €/MWh.", "Average day-ahead price over the past 24 hours, €/MWh."));
     }
-    // A harmadik kérdés előnézete (E55): soronként egy ország, keletről nyugatra; ugyanaz a számítás, mint az elemzésben (gfeuan.js)
-    let askNear = false, wave = null;
+    // Kezdd egy kérdéssel (gfkerdes.js): a három kérdés akkor készül el, amikor a sáv a képernyő közelébe ér; ugyanazokat az adatfájlokat használja, mint a többi sáv
+    let askNear = false, asked = null;
     function ask() {
-      const h = $("euWave"); if (!h || !askNear || !st.ready) return;
-      const draw = (A) => {
-        const Q = A && A.wave(st.m), a = Q && A.answer("wave", Q, en()), R = a ? Q.rows : [], n = Math.min(8, R.length), L = Array.from({ length: n }, (_, i) => R[Math.round(i * (R.length - 1) / Math.max(1, n - 1))]);
-        h.innerHTML = n ? L.map((r) => "<i>" + esc(nm(r.z)) + '</i><svg viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true">' + r.avg.map((v, x) => (num(v) ? '<rect x="' + (x + 0.04) + '" width=".92" height="10" opacity="' + (0.08 + 0.92 * Math.min(1, Math.max(0, v) / r.top)).toFixed(2) + '"/>' : "")).join("") + "</svg>").join("") + "<i></i><small><span>0</span><span>6</span><span>12</span><span>18</span><span>24 " + t("óra", "h") + "</span></small>" : '<span class="nodata">' + t("nincs adat", "no data") + "</span>";
-        $("euWaveNote").textContent = a ? a.a + t(" Mért termelés, ", " Measured generation, ") + a.meta[0][1].replace(/\.$/, "") + "." : t("Az európai naptermelés keletről nyugatra, óránként.", "Solar generation across Europe from east to west, hour by hour."); h.setAttribute("data-ready", n ? "1" : "0");
-      };
-      wave = wave || (root.GFEuAn ? Promise.resolve() : script("gftarozo.js").then(() => script("gfeuan.js"))); wave.then(() => draw(root.GFEuAn), () => draw(null));
+      if (!askNear || !st.ready || asked) return;
+      const memo = {}, once = (k, f) => (memo[k] = memo[k] || f().catch(() => null)), now = demo ? Date.parse(st.m.ts[Math.max(0, st.m.now)]) + H : Date.now();
+      const parts = { m: () => Promise.resolve(st.m.now >= 0 ? st.m : null), X: () => Promise.resolve(st.x), F: () => Promise.resolve(freqFile), E: () => once("E", () => root.GF.getJson("eu-energy.json", { static: true })), G: () => (duo.gasFile = duo.gasFile || get("gas.json")), O: () => once("O", () => get("outlook.json")),
+        A: () => once("A", () => (root.GFEuAn ? Promise.resolve() : lib("gftarozo.js").then(() => lib("gfeuan.js"))).then(() => root.GFEuAn)) };
+      const load = (need) => Promise.all([...need].map((k) => parts[k]())).then((r) => { const c = { EU: api, MAP: M, now }; [...need].forEach((k, i) => { c[k] = r[i]; if (c[k] == null) throw new Error(k); }); return c; });
+      asked = lib("gfkerdeslista.js").then(() => lib("gfkerdes.js")).then(() => root.GFQuestions.mount($("euAsk"), { load, now, demo, link: (h) => root.GF.carry(h, root.location.search), next: $("kaNext"), say: $("kaSay"),
+        avoid: Promise.resolve(findings).then(() => { const o = $("euOdd").odd; return o ? o.topics.map((x) => x.split(":")[0]) : []; }),
+        // kérdés csak akkor kerül elő, ha az órás adat, amelyhez kötődik, most megvan
+        ok: (q) => !/^elo:(map(?!Price)|hu|load|ramp|sunset|wind7|wave|gasPower)/.test(q.pic) || st.m.now >= 0 })).catch(() => { asked = null; });
     }
     // Európa egy nap mozgásban (gfeuday.js): a jelenet és a tárolók adata csak akkor töltődik, ha a sáv közel van a képernyőhöz
     let sceneNear = false, scene = null;
@@ -768,7 +770,7 @@
     function maps() {
       if (!duoNear) return; const a = $("szel-nap"), b = $("gaz-tarolok"), up = (h, x) => { if (x) h.setAttribute("data-ready", "1"); else lost(h); };
       if (st.ready && !duo.wx) duo.wx = Promise.all([lib("gfatlas.js"), lib("gfeucap.js"), lib("gfeuwx.js")]).then(() => up(a, a.atlas = root.GFEuWx.mount(a, { m: st.m, hu: st.cap, get })), () => lost(a));
-      if (!duo.gas) duo.gas = Promise.all([get("gas.json"), lib("gfatlas.js"), lib("gfgassites.js"), lib("gfeugaz.js").then(() => lib("gfgazmap.js"))]).then((x) => { const m = root.GFEuGaz.model(x[0]); if (m && !demo) lib("gfodd.js").then(() => { const O = root.GFOdd, g = O.gas(m); if (g) O.store(O.GAS, g); }, () => {}); up(b, b.atlas = m && root.GFGazMap.mount(b, { m, sites: root.GFGasSites })); }, () => lost(b));
+      if (!duo.gas) duo.gas = Promise.all([duo.gasFile = duo.gasFile || get("gas.json"), lib("gfatlas.js"), lib("gfgassites.js"), lib("gfeugaz.js").then(() => lib("gfgazmap.js"))]).then((x) => { const m = root.GFEuGaz.model(x[0]); if (m && !demo) lib("gfodd.js").then(() => { const O = root.GFOdd, g = O.gas(m); if (g) O.store(O.GAS, g); }, () => {}); up(b, b.atlas = m && root.GFGazMap.mount(b, { m, sites: root.GFGasSites })); }, () => lost(b));
     }
     // Megtermelt energia (gfeuenergy.js): a fő számok, az időszakok és a hosszú távú változás; a havi adat csak akkor töltődik, ha a sáv közel van
     let energyNear = false, energy = null;
@@ -790,14 +792,14 @@
       st.m = model(a[0], a[1], a[2]); if (demo && st.m.now >= 0) st.m.priceNow = priceHour(st.m, Date.parse(st.m.ts[st.m.now]) + 1); st.cap = a[2] && a[2].installed_mw; st.x = a[2]; st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); if (strip) strip.model(st.m); hour(); odd(); cards(); ask(); power(); day24(); maps();
       box.setAttribute("data-ready", "1");
     });
-    doc.addEventListener("gf-language", () => { words(); options(); hour(); cards(); ask(); if (st.pin && !st.sel) unpin(); });
+    doc.addEventListener("gf-language", () => { words(); options(); hour(); cards(); if (st.pin && !st.sel) unpin(); });
     doc.addEventListener("gf-theme", () => { fill(); labels(); under(); });
     let size = ""; const resize = () => { const now = box.clientWidth + "x" + box.clientHeight; if (now === size) return; size = now; frame(); redraw(); if (!st.sel) unpin(); };
     if (root.ResizeObserver) new ResizeObserver(resize).observe(box); else root.addEventListener("resize", resize);
     if (root.IntersectionObserver) {
       new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; box.classList.toggle("on", on); if (!on) stop(); }, { threshold: 0.05 }).observe(box);
       const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); oddNear = true; odd(); } }, { rootMargin: "300px" }); io.observe($("kulonos"));
-      const ia = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ia.disconnect(); askNear = true; ask(); } }, { rootMargin: "300px" }); ia.observe($("euWave"));
+      const ia = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ia.disconnect(); askNear = true; ask(); } }, { rootMargin: "300px" }); ia.observe($("kerdesek"));
       const ie = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ie.disconnect(); energyNear = true; power(); } }, { rootMargin: "700px" }); ie.observe($("szamokban"));
       const ip = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ip.disconnect(); sceneNear = true; day24(); } }, { rootMargin: "500px" }); ip.observe($("euScene"));
       const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); iq.observe($("szel-nap"));

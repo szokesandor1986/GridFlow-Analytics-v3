@@ -108,6 +108,7 @@ offline   tests/test_gfiso_motion.js
 offline   tests/test_gfiso_kit.js
 offline   tests/test_gfstate.js   # rendszerállapot-sáv: frekvencia, hat mutató, változás, lefedettség, ár súlyozása (E80)
 offline   tests/test_gfeupanel.js   # a nyitótérkép panelje: megoszlás, árak, áramlás, kihasználtság, hiány és nulla, két nyelv (E83)
+offline   tests/test_gfkerdes.js   # „Kezdd egy kérdéssel”: a kérdések listája és hivatkozásai, a választás szabályai, hiányzó adat (E81)
 offline   tests/test_gfodd.js   # „Mi a különös ma?”: eltérés a saját közelmúlttól, adathiba, hiány, választás, két nyelv (E82)
 offline   tests/test_gfeuropa.js   # a főoldal számai, skálái és megállapításai (E09)
 offline   tests/test_gforszag.js   # az országoldal számai hiányos országoknál is (E10)
