@@ -113,6 +113,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E81 Kezdőlap: változó „Kezdd egy kérdéssel”, 66 kérdés, „Összes kérdés” oldal témaszűrővel és kereséssel | kész, a gyűjtőágban | [186](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/186) |
 | E84 Országok egy táblázatban: legfrissebb értékek és összehasonlítható állapot; közös jelzések és küszöbök | kész, a gyűjtőágban | [187](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/187) |
 | E85 A kezdőlap új tartalmi sorrendje, rövidebb források, további elemzések | kész, a gyűjtőágban | [188](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/188) |
+| E86 Kereső az egész oldalhoz: erőművek, országok, fogalmak, rajzok, ábrák, kérdések | kész, a gyűjtőágban | [189](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/189) |
 
 ## Visszaállás
 
@@ -1601,3 +1602,19 @@ A kezdőlap eddig mindig ugyanazt a három kérdést mutatta. Most egy 66 kérd�
 **Javított hiba:** a „Kezdd egy kérdéssel” fejlécében a képmentés gombja 1440 képponton eltakarta az „Összes kérdés” hivatkozást.
 
 **Teszt:** `test_spa.py` (sorrend), `test_fooldal_browser.py order` (sorrend, takarás, hivatkozások), `test_potlas_browser.py` (a hosszú magyarázat egy helyen, a források mindenütt megnevezve), `test_oldalak_browser.py` (oldalhossz, változatlan határral).
+
+## E86: Kereső az egész oldalhoz (2027. január 2.)
+
+**PR:** [189](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/189)
+
+Nagyító minden oldal fejlécében, asztali gépen és telefonon is. A „/” és a Ctrl+K is megnyitja. Telefonon teljes képernyős. A korábbi országkereső a térképen változatlan.
+
+**Mit talál meg:** 33 fogalom rövid, kétnyelvű meghatározással, mind a 31 oldal, az oldalak ábrái és elemzései, 36 ország, 33 technológia és a rövid adatlapok, mind a 66 kérdés, és kb. 1900 erőmű a térkép két adatfájljából. A találatok fajtánként csoportosítva állnak, a legjobb fajta elöl; mindegyik közvetlenül a tartalomhoz visz (erőmű lapja, ország lapja, az oldal szakasza, a technológia rajza).
+
+**Hogyan keres:** magyarul és angolul, ékezet nélkül, rövidítéssel (CCGT, PHS, BESS, aFRR), rokon szóval (inercia, kacsagörbe, tőzsdei ár), toldalékkal, egy betű elgépeléssel. Minden beírt szónak egyeznie kell. Találat nélkül az „Összes kérdés” oldalt ajánlja.
+
+**Helyben működik:** külső szolgáltatás nincs, a beírt szó nem hagyja el a böngészőt. A tárgymutató (`assets/gfkeresolista.js`, 60 KB) és az erőműlista csak az első megnyitáskor töltődik le, egy keresés néhány ezredmásodperc. A tárgymutatót a `scripts/build_kereso.js` építi a kész oldalakból; a fogalmak és a rokon szavak a `scripts/kereso.json` fájlban vannak. Az oldalak építése magától frissíti.
+
+**Telefonos fejléc:** a kereső gombja mellett a márkanév, a nyelvváltó és a menü 320 képponttól egy sorban elfér.
+
+**Teszt:** `test_gfkereso.js` (friss tárgymutató, minden cél létezik, a megbízás tizenhárom példája, ékezet, rövidítés, rokon szó, elgépelés, sebesség), `test_kereso_browser.py` (gomb minden oldalon, billentyűk, telefon, angol, hiányzó fájl, országkereső).

@@ -16,6 +16,8 @@ import html
 import json
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
 from html.parser import HTMLParser
 
@@ -657,6 +659,9 @@ def main(argv=None):
         p.parent.mkdir(exist_ok=True)
         p.write_text(t, encoding="utf-8", newline="\n")
     print(f"Oldalak: {len(PAGES)}, frissített fájlok: {len(stale)}")
+    if shutil.which("node"):                                                 # a kereső tárgymutatója a kész oldalakból épül
+        return subprocess.run(["node", str(ROOT / "scripts" / "build_kereso.js")]).returncode
+    print("A kereső tárgymutatója nem frissült (nincs node): node scripts/build_kereso.js")
     return 0
 
 
