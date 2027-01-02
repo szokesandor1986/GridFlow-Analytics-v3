@@ -825,6 +825,8 @@ function co2Rank(){
   el("line", {x1:labW, x2:labW, y1:2, y2:H - 4, stroke:grid}, svg);
   const un = el("text", {x:W - 4, y:H - 2, "text-anchor":"end", "font-size":11, fill:css("--muted")}, svg); un.textContent = "g/kWh";
   note.textContent = (shown.length >= 5 && hiddenN > 0 ? "A rangsor Magyarországot, a szomszédokat és a nagy rendszereket mutatja (" + hiddenN + " további zóna az országválasztóval nézhető meg). " : "") + "Az átlag a kiválasztott időablak azon óráiból készül, amelyekre az adott országnál a termelés minden közölt típusa megvan, a termelés szerint súlyozva (a kisebb szolgáltatói lefedettségű országoknál pontatlanabb lehet). A tényezők mindenhol ugyanazok, az országok közti különbség csak a termelési mixből ered; a villamosenergia-kereskedelem (import) hatása nincs benne.";
+  const other = GF.filledNote(C0 && C0.filled, items.map(x => x.z), GF.lang() === "en", null, null, true);
+  if (other) note.insertAdjacentHTML("beforeend", ' <span data-i18n-ignore>' + other + '</span>');
 }
 
 // ---- fogyasztás

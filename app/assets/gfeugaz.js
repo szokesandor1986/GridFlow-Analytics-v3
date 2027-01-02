@@ -118,7 +118,7 @@
     function plants() {
       const host = $("egBurn"); if (!st.e) { host.innerHTML = '<li><p class="nodata">' + t("A termelési adatok most nem érhetők el.", "Generation data is not available right now.") + "</p></li>"; return; }
       const a = burn(st.e), hu = a.findIndex((x) => x.z === "HU"), show = a.slice(0, 14); if (hu >= 14) show[13] = a[hu]; host.innerHTML = show.map((x) => '<li><a href="orszagok.html?orszag=' + x.z + '"><span class="c">' + esc(EU.name(x.z, en())) + '</span><span class="b"><i style="width:' + Math.min(100, x.v).toFixed(1) + '%"></i></span><b>' + N(x.v) + (en() ? "%" : " %") + "</b><small>" + N(x.mw) + " MW</small></a></li>").join("");
-      const none = a.filter((x) => x.v < 0.5).length; $("egBurnSay").textContent = a.length ? t("Szinte semmi földgáz: " + none + " ország a " + a.length + " közül, amely közöl gázerőművi adatot.", "Almost no natural gas: " + none + " of the " + a.length + " countries that report gas-fired generation.") : "";
+      const none = a.filter((x) => x.v < 0.5).length; $("egBurnSay").textContent = a.length ? t("Szinte semmi földgáz: " + none + " ország a " + a.length + " közül, amely közöl gázerőművi adatot.", "Almost no natural gas: " + none + " of the " + a.length + " countries that report gas-fired generation.") + EU.source(st.e, null, en(), st.e.from, st.e.to) : "";
     }
     const said = () => { $("egFacts").innerHTML = facts(st.m, st.m.n, en()).map((f) => "<li><b>" + esc(f.title) + "</b><span>" + esc(f.text) + "</span></li>").join(""); };
     function hungary() { const m = st.m, f = m.full("HU", m.n), a = $("egHuNow"); if (a) a.textContent = f == null ? "" : t("A magyar tárolók most " + N(f, 1) + " %-on állnak.", "Hungarian storage now stands at " + N(f, 1) + "%."); }

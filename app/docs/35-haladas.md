@@ -1467,7 +1467,7 @@ A processzor-érték egy mag százaléka, grafikus gyorsító nélkül; valódi 
 
 - **Pótlás (`GF.fillIn`):** a `countries.json` minden betöltésekor fut, ezért minden ábra ugyanazt az értéket kapja. Egy óra vagy teljesen az ENTSO-E-é, vagy teljesen a pótló forrásé. Pótlás akkor kell, ha az ENTSO-E órája hiányos; ha a szél vagy a nap pontosan 0 MW, miközben a másik forrás legalább 100 MW-ot közöl; vagy ha az összeg a másik forrás 85 %-át sem éri el (ép órákban 97–99 %, a hibásakban legfeljebb 45 %). Ha az ENTSO-E megjavul, az oldal magától visszaáll rá.
 - **A hibás szakasz vége:** ahova a pótló forrás adata még nem ért el, ott hiány marad, nem nulla. A kezdőlap ezért az utolsó olyan órát mutatja, amelyben Németország is benne van.
-- **Forrásjelölés (`GF.filledNote`):** ott áll, ahol pótolt érték látszik: kezdőlap (a fő számok alatt, a Termelés és a CO₂ rétegnél, a táblázatnál, az elmúlt 24 óránál, a mozgó napnál és a videóján), szél- és naptérkép, országlapok, egy nap lejátszása, elemzések, technológiai lapok, Piac térképe, műszaki nézet. Magyarul és angolul, hivatkozással.
+- **Forrásjelölés (`GF.filledNote`):** ott áll, ahol pótolt érték látszik: kezdőlap (a fő számok alatt, a Termelés és a CO₂ rétegnél, a táblázatnál, az elmúlt 24 óránál, a mozgó napnál és a videóján), szél- és naptérkép, országlapok, egy nap lejátszása, elemzések, technológiai lapok, Földgáz oldal (gáz az erőművekben), Piac térképe, műszaki nézet. Magyarul és angolul, hivatkozással.
 - **Becslés:** ahol a német forrás az utolsó ismert biomasszaértéket ismétli, ott a felirat megmondja, mikortól becslés.
 - **Hatás** a január 2-i, 03:00-s (helyi idő) órára: 215 GW helyett 266 GW, 27 ország helyett 31; a nap és a szél aránya 27 % helyett 34 %.
 
