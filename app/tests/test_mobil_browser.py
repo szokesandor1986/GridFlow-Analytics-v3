@@ -97,6 +97,23 @@ def home(browser, ok):
     ok(not p.errors, "nincs hiba %s" % p.errors[:2]); p.context.close()
 
 
+def figure(browser, ok):
+    """A három elemzőtérkép fő értéke telefonon a térkép fölött is látszik, azonos a panelével, és követi a választást; asztalin nincs külön sor."""
+    for page, host in (("index.html", "#szel-nap"), ("index.html", "#gaz-tarolok"), ("gaz-halozat.html", "#gaz-halozat")):
+        for width in (360, 390, 1440):
+            p = opened(browser, page, width)
+            for _ in range(3):
+                p.evaluate("(s) => document.querySelector(s).scrollIntoView()", host); p.wait_for_timeout(500)
+            p.wait_for_selector(host + " .at-map canvas"); now = p.locator(host + " .at-now")
+            if width > 900:
+                ok(not now.is_visible(), "%s %d: nincs külön sor" % (host, width)); p.context.close(); continue
+            same = lambda: now.locator("b").inner_text() == p.locator(host + " .at-side .at-big b").first.inner_text()
+            b, m = now.bounding_box(), p.locator(host + " .at-map").bounding_box()
+            ok(same() and b["y"] + b["height"] <= m["y"] + 1 and b["x"] >= 0 and b["x"] + b["width"] <= width and b["height"] < 56, "%s %d: %s" % (host, width, " ".join(now.inner_text().split())))
+            was = now.inner_text(); p.select_option(host + " .at-side select >> nth=0", "HU"); p.wait_for_timeout(400); ok(same() and now.inner_text() != was, "%s %d, Magyarország: %s" % (host, width, " ".join(now.inner_text().split())))
+            p.context.close()
+
+
 def market(browser, ok):
     """A Piac árképe: a jelmagyarázat a térkép alatt áll, a feliratok nem érnek össze; asztali gépen a térképen marad."""
     gap = "() => { const a = document.querySelector('#pmMap svg').getBoundingClientRect(), b = document.querySelector('#pmLegend').getBoundingClientRect(); return [Math.round(b.top - a.bottom), a.width / a.height]; }"
@@ -160,7 +177,7 @@ def badge(browser, ok):
         srv.shutdown()
 
 
-CASES = {"badge": badge, "load": load, "menu": menu, "home": home, "market": market, "words": words}
+CASES = {"badge": badge, "load": load, "figure": figure, "menu": menu, "home": home, "market": market, "words": words}
 
 
 def run(name):

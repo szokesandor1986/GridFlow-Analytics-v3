@@ -502,7 +502,7 @@
       const a = hub(f.from), b = hub(f.to); if (!a || !b) return null;
       const k = unit(), len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len; let from = 0, end = len - Math.max(Math.min(9 * k, 0.25 * len), Math.min(0.16 * len, 22 * k));
       if (narrow()) {                                                            // telefonon a vonal az országkódok szélétől a széléig tart, így a nyílhegy nem takar betűt
-        const edge = Math.min(10.5 * k / (Math.abs(ux) || 1e-6), 8 * k / (Math.abs(uy) || 1e-6)), room = Math.max(len - 2 * edge, Math.min(6 * k, 0.5 * len)); end = Math.max(len - edge, 0.5 * len); from = Math.max(0, end - room);
+        const edge = Math.min(10.5 * k / (Math.abs(ux) || 1e-6), 8 * k / (Math.abs(uy) || 1e-6)), room = Math.max(len - 2 * edge, 6 * k); end = len - edge; from = end - room;
       }
       return { x1: a[0] + ux * from, y1: a[1] + uy * from, x2: a[0] + ux * end, y2: a[1] + uy * end, hx: b[0], hy: b[1], len: end - from, ux, uy };
     }

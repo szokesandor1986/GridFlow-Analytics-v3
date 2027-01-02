@@ -31,7 +31,7 @@
 .at-tab small{font-size:12px;font-weight:400;color:var(--ink2)}.at-tab th small,.at-tab small.t{display:block;line-height:1.3}
 .at-warn{margin:8px 0 0;padding:8px 10px;border-left:3px solid #c77700;border-radius:0 8px 8px 0;background:color-mix(in srgb,#c77700 12%,transparent);font-size:12.5px;line-height:1.45;color:var(--ink)}
 .at-rank{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--grid);list-style:none}.at-rank button{display:grid;grid-template-columns:minmax(0,1fr) 84px 50px;align-items:center;gap:8px;width:100%;min-height:25px;margin:0;padding:0 4px;border:0;border-radius:6px;background:none;color:var(--ink2);font:inherit;font-size:13px;text-align:left;cursor:pointer}.at-rank button:hover{background:var(--neutral);color:var(--ink)}.at-rank button[aria-pressed="true"]{background:var(--neutral);color:var(--ink);font-weight:650}.at-rank span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at-rank i{display:block;height:8px;border-radius:2px;background:var(--neutral);overflow:hidden}.at-rank u{display:block;height:100%;min-width:1px;border-radius:0 2px 2px 0}.at-rank b{text-align:right;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.at-more{display:none}.at-big b .lo,.at-tab .lo{font-weight:500}.at-cov{margin:8px 0 0;font-size:12.5px;line-height:1.4}
+.at-more,.at-now{display:none}.at-big b .lo,.at-tab .lo{font-weight:500}.at-cov{margin:8px 0 0;font-size:12.5px;line-height:1.4}
 /* idővonal */
 .at-time[hidden]{display:none!important}
 .at-time{grid-area:time;display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-areas:"play line" "when line";align-content:center;gap:0 10px;padding:8px 12px 6px;border-top:1px solid var(--grid)}
@@ -59,6 +59,7 @@ main.spa .atlas{padding-top:26px;border-top:0}body[data-page="index.html"] main.
 }
 @media (max-width:640px){
   body[data-page="index.html"] main.spa>.atlas{width:auto}main.spa .atlas{overflow-x:visible}.atlas .sec-head :is(h1,h2){padding-right:54px}.at{margin:0 -14px;border-left:0;border-right:0;border-radius:0}.at-bar{padding:8px 14px;gap:8px}.at-seg{width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}.at-seg::-webkit-scrollbar{display:none}.at-seg button{flex:1 0 auto;min-height:42px;padding:0 6px;font-size:14px}.at-gap{display:none}
+  .at{grid-template-areas:"bar" "now" "map" "time" "side"}.at-now{grid-area:now;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px;padding:6px 14px;color:var(--ink2);font-size:14px;line-height:1.25}.at-now span{min-width:0}.at-now b{flex:none;font-size:21px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}.at-now b small{font-size:14px;font-weight:500;color:var(--ink2)}.at-now b.gn-n{flex:0 1 auto;font-size:16px}
   /* sok réteg: vízszintesen görgethető sor; a szélén átlátszóvá váló gomb jelzi, hogy van tovább */
   .at-seg.more button{flex:none;padding:0 12px}
   .at-seg[data-k="win"]{width:auto;flex:1}.at-full{width:44px;height:44px}.at-map{aspect-ratio:1/.94}.at-key{padding:8px 14px}.at-time{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"play when" "line line";padding:8px 14px 4px;gap:6px 12px}.at-time output{align-self:center;margin:0}.at-play .run{width:44px;height:44px}.at-play .spd{height:40px}.at-line{height:96px}

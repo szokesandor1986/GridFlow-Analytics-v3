@@ -172,7 +172,7 @@
   /** host: a szakasz .at doboza. Felépíti a részeket; vissza: { bar, map, key, side, time, play, full } */
   function shell(host, o) {
     const doc = host.ownerDocument, t = (hu, e) => (o.en() ? e : hu), q = (s) => host.querySelector(s);
-    host.innerHTML = '<div class="at-bar" data-gf-nocap></div><div class="at-stage"><div class="at-map"></div><div class="at-key"></div></div><aside class="at-side"></aside><div class="at-time"><div class="at-play" data-gf-nocap><button type="button" class="run"></button><button type="button" class="spd"></button></div><output></output><div class="at-line"></div></div>';
+    host.innerHTML = '<div class="at-bar" data-gf-nocap></div><div class="at-now" aria-hidden="true" data-gf-nocap></div><div class="at-stage"><div class="at-map"></div><div class="at-key"></div></div><aside class="at-side"></aside><div class="at-time"><div class="at-play" data-gf-nocap><button type="button" class="run"></button><button type="button" class="spd"></button></div><output></output><div class="at-line"></div></div>';
     const full = doc.createElement("button"); full.type = "button"; full.className = "at-full"; full.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="c" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
     const say = () => { const on = host.classList.contains("full"), s = on ? t("Kilépés a teljes képernyőből", "Exit full screen") : t("Teljes képernyő", "Full screen"); full.title = s; full.setAttribute("aria-label", s); full.setAttribute("aria-pressed", String(on)); };
     const turn = (on) => { host.classList.toggle("full", on); doc.documentElement.classList.toggle("at-lock", on && !doc.fullscreenElement); say(); if (o.resized) o.resized(); };
@@ -180,7 +180,9 @@
     full.addEventListener("click", () => { const on = !host.classList.contains("full"); if (on && host.requestFullscreen) host.requestFullscreen().then(() => turn(true), () => turn(true)); else if (!on && doc.fullscreenElement) doc.exitFullscreen(); else turn(on); });
     doc.addEventListener("fullscreenchange", () => { if (doc.fullscreenElement === host) turn(true); else if (host.classList.contains("full")) turn(false); }); host.addEventListener("keydown", (e) => { if (e.key === "Escape" && host.classList.contains("full") && !doc.fullscreenElement) { turn(false); full.focus(); } }); doc.addEventListener("gf-language", say); say();
     if (root.GF.tapNote) root.GF.tapNote(q(".at-stage"), "Koppints a részletekért", "Tap for details");
-    return { host, full, bar: q(".at-bar"), map: q(".at-map"), key: q(".at-key"), side: q(".at-side"), when: q(".at-time output"), play: q(".at-play .run"), speed: q(".at-play .spd"), line: q(".at-line"), timebox: q(".at-time") };
+    /** Telefonon a panel a térkép alatt van: a fő értéke a térkép fölött is látszik. A panel minden frissítése után hívandó. */
+    const now = () => { const big = q(".at-side .at-big"), sel = q(".at-side .at-area select"), n = q(".at-now"); n.innerHTML = big ? "<span></span><b>" + big.querySelector("b").innerHTML + "</b>" : ""; if (big) n.firstChild.textContent = sel && big.hasAttribute("data-k") ? sel.options[sel.selectedIndex].text : big.querySelector("span").textContent; };
+    return { now, host, full, bar: q(".at-bar"), map: q(".at-map"), key: q(".at-key"), side: q(".at-side"), when: q(".at-time output"), play: q(".at-play .run"), speed: q(".at-play .spd"), line: q(".at-line"), timebox: q(".at-time") };
   }
   /** Gombsor: egy kérdés, több válasz. list: [[id, hu, en, tiltott?]] */
   function seg(host, name, list, now, en) { return '<div class="at-seg" role="group" aria-label="' + root.GF.esc(name) + '" data-k="' + host + '">' + list.map((q) => '<button type="button" data-v="' + q[0] + '" aria-pressed="' + (q[0] === now) + '"' + (q[3] ? " disabled" : "") + ">" + root.GF.esc(q[en ? 2 : 1]) + "</button>").join("") + "</div>"; }
