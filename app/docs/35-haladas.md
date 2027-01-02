@@ -112,6 +112,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E82 Kezdőlap: „Mi a különös ma?” a térkép alatt, tizenöt figyelt jelenségből a három legnagyobb eltérés | kész, a gyűjtőágban | [185](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/185) |
 | E81 Kezdőlap: változó „Kezdd egy kérdéssel”, 66 kérdés, „Összes kérdés” oldal témaszűrővel és kereséssel | kész, a gyűjtőágban | [186](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/186) |
 | E84 Országok egy táblázatban: legfrissebb értékek és összehasonlítható állapot; közös jelzések és küszöbök | kész, a gyűjtőágban | [187](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/187) |
+| E85 A kezdőlap új tartalmi sorrendje, rövidebb források, további elemzések | kész, a gyűjtőágban | [188](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/188) |
 
 ## Visszaállás
 
@@ -1584,3 +1585,19 @@ A kezdőlap eddig mindig ugyanazt a három kérdést mutatta. Most egy 66 kérd�
 **Kezdőlap:** a rendszerállapot lenyitható táblázata jelzi, melyik mutató becsült, illetve melyikben van pótló forrásból származó termelés, és ide vezet tovább. A német és a dán pótlás (E78–E79) változatlan, a pótolt értékek mellett P áll, a forrás a táblázat alatt.
 
 **Teszt:** `test_gffriss.js` (időpontok, összegek, hiány, nulla, hibás közlés, pótlás, lefedettség, közös küszöbök), `test_friss_browser.py` (két nézet, léptetés, rendezés, angol, telefon, hiányzó adatfájl).
+
+## E85: A kezdőlap tartalmi sorrendje (2027. január 2.)
+
+**PR:** [188](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/188)
+
+**Sorrend:** rendszerállapot és frekvencia → erőművi nyitótérkép → Mi a különös ma? → Kezdd egy kérdéssel → Az elmúlt 24 óra számokban → Európa egy nap mozgásban → szél és nap → gáztárolók → mennyi villamos energiát termel Európa → mi változott 2017 óta → további elemzések. Előbb a mostani állapot, utána a hosszú távú adatok. A szakaszok címe (`#nap`, `#energia`, …) nem változott, a régi hivatkozások működnek.
+
+**Kevesebb ismétlés:** a német és a dán pótlás hosszú magyarázata eddig négy helyen állt teljes terjedelmében. Most a lenyitható „Mutatók, források, a frekvencia 24 órája” rész tartalmazza, a többi helyen rövid sor nevezi meg a forrásokat, hivatkozással. Az „Európa egy nap mozgásban” jelenet számítási magyarázata az óránkénti táblázat lenyíló részébe került.
+
+**További elemzések:** a két élő kártya (ki ad el és ki vásárol; 24 órás átlagár) tömörebb lett, mellettük hat hivatkozás. A szerző és a teljes forráslista közvetlenül alatta, a láblécben áll.
+
+**Telefonon:** az elmúlt 24 óra nyolc mutatója keret nélküli sorokban, a lenyitható részek egymás alatt, egy-egy sorban.
+
+**Javított hiba:** a „Kezdd egy kérdéssel” fejlécében a képmentés gombja 1440 képponton eltakarta az „Összes kérdés” hivatkozást.
+
+**Teszt:** `test_spa.py` (sorrend), `test_fooldal_browser.py order` (sorrend, takarás, hivatkozások), `test_potlas_browser.py` (a hosszú magyarázat egy helyen, a források mindenütt megnevezve), `test_oldalak_browser.py` (oldalhossz, változatlan határral).

@@ -96,7 +96,7 @@
     }
   }
   /** A más forrásból pótolt termelés megjelölése (GF.filledNote) az i–k. órákra; zones: null = minden pótolt ország. Szóközzel kezdődik, vagy üres. */
-  function source(m, zones, en, i, k, html) { const s = m && m.filled && root.GF && root.GF.filledNote ? root.GF.filledNote(m.filled, zones, en, i, k, html) : ""; return s ? " " + s : ""; }
+  function source(m, zones, en, i, k, html, short) { const s = m && m.filled && root.GF && root.GF.filledNote ? root.GF.filledNote(m.filled, zones, en, i, k, html, short) : ""; return s ? " " + s : ""; }
   /** Ha egy magyarázatban többször állna a „nem hihető” mondat, csak a végén marad meg. */
   function once(s, en) { const P = en ? " That is not credible, so it counts as missing." : " Ez nem hihető, ezért hiánynak számít.", a = s.split(P), z = a.pop(); return a.length < 2 ? s : a.join("") + P + z; }
   /** Magyarázat a kihagyott nullákhoz egy vagy több országra, a [from, to] órákra; ha nincs ilyen, üres. Több országnál egy forrásról szól: kind „at” (nap) vagy „wind” (szél); ilyenkor az ország neve egyetlen országnál is benne van. */
@@ -564,7 +564,7 @@
       // az áramláshoz: a két kapcsoló
       const more = L.fill ? '<div class="eu-opt" role="group" aria-label="' + t("Megjelenítés", "Display") + '">' + [["vals", t("Értékek (MW)", "Values (MW)")], ["move", t("Mozgó nyilak", "Moving arrows")]].map((x) => '<button type="button" data-opt="' + x[0] + '" aria-pressed="' + (st[x[0]] && !(x[0] === "move" && still)) + '"' + (x[0] === "move" && still ? " disabled" : "") + ">" + x[1] + "</button>").join("") + "</div>" : "";
       const late = !L.fill || !st.m || st.i < 0 || st.i < st.m.flowNow ? "" : st.i > st.m.flowNow ? t(" Erre az órára még nem érkezett meg minden határ adata.", " Not every border has reported for this hour yet.") : st.m.flowNow < st.m.now ? t(" A határadatok órákkal később érkeznek: ez a legfrissebb óra, amelyre a zömük megvan.", " Border data arrive hours late: this is the latest hour with most of them in.") : "";
-      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + esc(two(L.src)) + (st.layer === "gen" || st.layer === "co2" ? source(st.m, null, en(), st.i, st.i, true) : "") + dots + late + " " + fresh(L) + "</p>" + (key ? '<div class="eu-key' + (st.layer === "grid" ? " kv" : "") + '">' + key + "</div>" : "") + more;
+      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + esc(two(L.src)) + (st.layer === "gen" || st.layer === "co2" ? source(st.m, null, en(), st.i, st.i, true, true) : "") + dots + late + " " + fresh(L) + "</p>" + (key ? '<div class="eu-key' + (st.layer === "grid" ? " kv" : "") + '">' + key + "</div>" : "") + more;
       const row = $("euUnder").querySelector(".eu-opt"); if (row && st.m && st.i >= 0) row.append(clip());
     }
     // az áramlás 24 órája videóban (gfflowfilm.js); a gomb egyszer készül el, a sor újraírásakor is ugyanaz marad
@@ -587,7 +587,7 @@
       el.setAttribute("aria-label", t("A térkép rétegének adatai", "Data for this map layer"));
       if (had) (el.querySelector('[data-link="' + had + '"]') || el).focus({ preventScroll: true });        // újraíráskor a billentyűzet helye megmarad
       if (st.layer === "gen" && !root.GFEuCap && !st.capAsk) { st.capAsk = true; lib("gfeucap.js").then(numbers, () => { st.capAsk = false; }); }      // a kihasználtsághoz a beépített teljesítmény; csak ezen a rétegen töltődik
-      const more = source(m, null, en(), st.i, st.i, true).trim(), p = $("euFill"); p.innerHTML = more; p.hidden = !more;
+      const more = source(m, null, en(), st.i, st.i, true, true).trim(), p = $("euFill"); p.innerHTML = more; p.hidden = !more;
     }
     $("euNums").addEventListener("click", (e) => {
       if (e.target.closest("[data-back]")) { unpin(); $("euNums").focus({ preventScroll: true }); return; }
@@ -732,15 +732,15 @@
       const m = st.m, i = m ? m.flowNow : -1, all = m && i >= 0 ? COUNTRIES.map((z) => ({ z, p: partners(m, z, i) })).filter((x) => x.p && x.p.net != null && Math.abs(x.p.net) >= 1).map((x) => ({ z: x.z, v: -x.p.net })).sort((a, b) => b.v - a.v) : [];
       const pick = all.length > 6 ? all.filter((x) => x.v > 0).slice(0, 3).concat(all.filter((x) => x.v < 0).slice(-3)) : all, top = Math.max(1, ...pick.map((x) => Math.abs(x.v)));
       $("euBal").setAttribute("href", root.GF.carry("orszagok.html", root.location.search));
-      $("euBal").innerHTML = card(t("Országok", "Countries") + (i >= 0 ? ", " + clock(m.ts[i]) : ""), t("Ki ad el, és ki vesz villamos energiát?", "Who is selling and who is buying electricity?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i class="' + (x.v > 0 ? "sell" : "buy") + '" style="width:' + (100 * Math.abs(x.v) / top).toFixed(1) + '%"></i><b>' + (x.v > 0 ? "+" : "") + N(x.v / 1000, 1) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("A határáramlások most nem érhetők el.", "Cross-border flows are not available right now.") + "</span></div>",
-        t("A határokon mért egyenleg, GW: + kivitel, − behozatal.", "Balance measured at the borders, GW: + export, − import."));
+      $("euBal").innerHTML = card(t("Országok", "Countries") + (i >= 0 ? ", " + clock(m.ts[i]) : ""), t("Ki ad el, és ki vásárol?", "Who sells and who buys?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i class="' + (x.v > 0 ? "sell" : "buy") + '" style="width:' + (100 * Math.abs(x.v) / top).toFixed(1) + '%"></i><b>' + (x.v > 0 ? "+" : "") + N(x.v / 1000, 1) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("A határáramlások most nem érhetők el.", "Cross-border flows are not available right now.") + "</span></div>",
+        t("Határokon mért egyenleg, GW; + kivitel, − behozatal", "Measured at borders, GW; + export, − import"));
     }
     function cards() {
       const m = st.m, i = m ? m.now : -1; balance();
       // elemzés: az elmúlt 24 óra átlagára
-      const pick = ["RO", "HU", "AT", "CZ", "DE_LU", "FR", "ES", "FI"].map((z) => { const v = []; if (m && i >= 0) for (let k = m.from; k <= m.to; k++) if (price(m, z, k) != null) v.push(price(m, z, k)); return { z, v: v.length >= 20 ? v.reduce((a, b) => a + b, 0) / v.length : null }; }).filter((x) => x.v != null).sort((a, b) => b.v - a.v), top = Math.max(1, ...pick.map((x) => x.v));
-      $("euAn").innerHTML = card(t("Elemzés", "Analysis"), t("Mennyibe kerül a villamos energia Európában?", "What does electricity cost in Europe?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i style="width:' + Math.max(0, 100 * x.v / top).toFixed(1) + '%"></i><b>' + N(x.v) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("nincs adat", "no data") + "</span></div>",
-        t("A másnapi ár átlaga az elmúlt 24 órában, €/MWh.", "Average day-ahead price over the past 24 hours, €/MWh."));
+      const pick = ["RO", "AT", "DE_LU", "FR", "ES", "FI"].map((z) => { const v = []; if (m && i >= 0) for (let k = m.from; k <= m.to; k++) if (price(m, z, k) != null) v.push(price(m, z, k)); return { z, v: v.length >= 20 ? v.reduce((a, b) => a + b, 0) / v.length : null }; }).filter((x) => x.v != null).sort((a, b) => b.v - a.v), top = Math.max(1, ...pick.map((x) => x.v));
+      $("euAn").innerHTML = card(t("Elemzés", "Analysis"), t("Mennyibe kerül a villamos energia?", "What does electricity cost?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i style="width:' + Math.max(0, 100 * x.v / top).toFixed(1) + '%"></i><b>' + N(x.v) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("nincs adat", "no data") + "</span></div>",
+        t("Másnapi ár, az elmúlt 24 óra átlaga, €/MWh", "Day-ahead price, 24-hour average, €/MWh"));
     }
     // Kezdd egy kérdéssel (gfkerdes.js): a három kérdés akkor készül el, amikor a sáv a képernyő közelébe ér; ugyanazokat az adatfájlokat használja, mint a többi sáv
     let askNear = false, asked = null;

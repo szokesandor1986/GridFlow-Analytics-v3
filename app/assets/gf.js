@@ -559,8 +559,8 @@
     });
     return C;
   };
-  // A pótlás forrásmegjelölése. f: C.filled; zones: csak ezekről (null: mind); i, k: csak az i–k. órákra; html: hivatkozással. Ha ott nincs pótolt óra, üres szöveg.
-  GF.filledNote = function (f, zones, en, i, k, html) {
+  // A pótlás forrásmegjelölése. f: C.filled; zones: csak ezekről (null: mind); i, k: csak az i–k. órákra; html: hivatkozással; short: csak a források nevével (a kezdőlapon, ahol a teljes magyarázat egyszer, a mutatók táblázatában áll). Ha ott nincs pótolt óra, üres szöveg.
+  GF.filledNote = function (f, zones, en, i, k, html, short) {
     if (!f) return "";
     var seen = {}, out = [], held = null, tz = { month: "long", day: "numeric", timeZone: "Europe/Budapest" };
     Object.keys(f).forEach(function (z) {
@@ -570,6 +570,7 @@
       out.push(who + " – " + (html && /^https:\/\/[\w.\/-]+$/.test(x.url) ? '<a href="' + x.url + '" rel="noopener">' + GF.esc(x.source) + "</a>" : x.source));
     });
     if (!out.length) return "";
+    if (short) return (en ? "From substitute sources: " : "Pótló forrásból: ") + out.join("; ") + "." + (held ? (en ? " German biomass is an estimate." : " A német biomassza becslés.") : "");
     return (en ? "Generation missing from ENTSO-E comes from another public source: " : "Az ENTSO-E-ről hiányzó termelést más nyilvános forrás pótolja: ") + out.join("; ") + "." +
       (held ? (en ? " German biomass since " + new Date(held).toLocaleDateString("en-GB", tz) + " is an estimate: the source repeats the last known value." : " A német biomassza " + new Date(held).toLocaleDateString("hu-HU", tz) + " óta becslés: a forrás az utolsó ismert értéket ismétli.") : "");
   };

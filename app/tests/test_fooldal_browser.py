@@ -125,7 +125,7 @@ def views(c):
         c.ok(d["hours"] == 24 and d["load"] == d["want"] and d["load"] > 0, "%s: a jelenet 24 órát mutat, a kiírt fogyasztás az adatfájl összege (%s GW, %d ország)" % (tag, d["load"], d["n"]))
         c.ok(not d["hit"] and not d["out"], "%s: a jelenet feliratai nem takarják egymást, és nem lógnak ki %s" % (tag, d["hit"] or d["out"]))
         c.ok(moves(page), tag + ": a jelenet mozog")
-        c.ok(page.eval_on_selector_all(".eu-go a", "a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["orszagok.html", "elemzesek.html"] and all(len(x) > 60 for x in page.locator(".eu-go a").all_inner_texts()), tag + ": két továbbvezető kártya, mindkettő tartalommal")
+        c.ok(page.eval_on_selector_all(".eu-go>a", "a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["orszagok.html", "elemzesek.html"] and all(len(x) > 60 for x in page.locator(".eu-go>a").all_inner_texts()), tag + ": két továbbvezető kártya, mindkettő tartalommal")
         # a főoldalon az erőművek csak a térkép rétegén látszanak (E43); működő erőmű és a nap technológiája nincs (E42)
         c.ok(page.locator("main :is(.tr, .pl, #euPlant, #euKinds, #euTech)").count() == 0 and page.eval_on_selector_all("#euSeg [data-layer]", "a=>a.map(x=>x.dataset.layer)") == ["plants", "grid", "flow", "price", "gen", "co2"] and page.locator('main > :not(#kerdesek):not(.tp) a:is([href*="eromuvek"], [href*="technologia"])').count() == 0 and page.locator("#kerdesek :is(svg.tr-svg, canvas.tr)").count() == 0, tag + ": a főoldalon az erőművek csak térképrétegként szerepelnek, működő erőmű nincs")
         text = page.locator("main").inner_text()
@@ -304,6 +304,18 @@ def questions(c):
     R = page.evaluate("""async()=>{const G=GFQuestions,d=document.createElement('div');d.innerHTML=Object.keys(G.DRAW).map(n=>'<span class="kx" data-elo="'+n+'"></span>').join('');await G.fill(d,G.loader(f=>GF.getJson('demo-'+f),true));
       return [...d.children].map(e=>[e.dataset.elo,e.dataset.ready,e.textContent])}"""); miss = {k: t for k, r, t in R if r == "0"}
     c.ok({"freq", "swing", "years", "reserve", "gasMap", "gasYears", "gasHu", "gasHuFull", "lng"} <= set(miss) and set(miss.values()) == {"nincs adat"} and not any("NaN" in t or "undefined" in t for _, _, t in R), "hiányzó adatfájlnál „nincs adat” áll a kép helyén, nem nulla (%s)" % sorted(miss)); page.context.close()
+
+
+def order(c):
+    """A kezdőlap tartalmi sorrendje (E85), a további elemzések sávja, és hogy a fejlécek gombjai nem takarják egymást."""
+    page = c.page("&lang=hu"); want = ["europa-most", "kulonos", "kerdesek", "szamokban", "nap", "szel-nap", "gaz-tarolok", "energia", "valtozas", "tovabb"]
+    page.evaluate("async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight){scrollTo(0,y);await new Promise(r=>setTimeout(r,120))}}"); page.wait_for_timeout(500)
+    got = page.evaluate("[...document.querySelectorAll('main section.spa-sec')].map(e=>[e.id,e.getBoundingClientRect().top]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])"); c.ok(got == want, "a szakaszok a megrendelt sorrendben állnak: " + " → ".join(got))
+    hit = page.evaluate("""()=>[...document.querySelectorAll('main .spa-sec .sec-head')].flatMap(h=>{const s=h.parentElement,cam=s.querySelector('.gf-cam');if(!cam)return [];const a=cam.getBoundingClientRect();
+      return [...h.querySelectorAll('a,button,h2')].filter(e=>e!==cam&&!cam.contains(e)).filter(e=>{const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return b.width&&b.right>a.left&&b.left<a.right&&b.bottom>a.top&&b.top<a.bottom}).map(e=>s.id+': '+e.textContent)})""")
+    c.ok(not hit, "a képmentés gombja egyik fejléc feliratát vagy gombját sem takarja %s" % hit)
+    links = page.eval_on_selector_all("#tovabb a", "a=>a.map(e=>e.getAttribute('href'))"); c.ok(len(links) == 8 and len(set(links[2:])) == 6 and "?" in links[0] and page.locator("#tovabb .eu-bars").count() == 2, "a további elemzések: két élő kártya és hat hivatkozás")
+    page.context.close()
 
 
 def collection(c):
@@ -495,7 +507,7 @@ def run(fn):
     return case.out
 
 
-FN = [f for f in (views, layers, controls, panel, odd, questions, collection, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
+FN = [f for f in (views, layers, controls, panel, odd, questions, order, collection, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
 with ThreadPoolExecutor(4) as pool:
     results = [r for out in pool.map(run, FN) for r in out]
 server.shutdown()
