@@ -61,7 +61,10 @@ jobs:
 
       - name: Gyűjtő tesztje (kitalált klienssel, hálózat nélkül; a v3 offline tesztcsomagja)
         if: steps.kod.outputs.uj == 'true'
-        run: bash scripts/run_tests.sh
+        # shapely: a hálózati réteg tesztje újraépíti a térképet; a gyűjtéshez és a közzétételhez nem kell, ezért csak itt települ
+        run: |
+          pip install shapely
+          bash scripts/run_tests.sh
 
       # A gáz-, a havi és a többéves óránkénti adat a "data" ágon él (a gyűjtő workflow-k oda mentenek); ha még nincs, a main példánya marad.
       # A hist/ mappa a historikus adattár (óránkénti és összesített); nélküle a Historikus adatok oldal a havi history.json-ra esik vissza.
