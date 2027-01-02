@@ -218,7 +218,7 @@
 /* „Mennyi ez valójában?” – a kulcsszámok hétköznapi léptékben (GFScale) */
 
 /* „Mozgás” kapcsoló a fejlécben (GFMotion) */
-header.site .gftools .motionbtn{margin-right:8px}
+header.site .gftools .motionbtn{margin-right:0}
 .gftools .motionbtn[aria-pressed="true"]{border-color:var(--turq,#4fb6b0)}
 .gftools .motionbtn:disabled{opacity:.92;cursor:default}
 

@@ -156,6 +156,7 @@ html.gf-compact header.site .mm-tools .themebtn{min-height:44px;padding:0 16px;c
 @media (max-width:600px){header.site .gfbar{flex-wrap:nowrap}header.site .gfbar>.gftools>:not(#gfLangBtn,#gfFindBtn){display:none}}
 @media (max-width:459px){html.gf-compact header.site .gfbar{gap:8px 5px;padding-inline:12px}html.gf-compact header.site .brand{gap:8px}html.gf-compact header.site .brand .bs{font-size:11px;letter-spacing:0}html.gf-compact .menu-toggle{padding:7px 11px;min-height:40px}}
 @media (max-width:389px){header.site .brand .bs{display:none}}
+@media (max-width:339px){html.gf-compact header.site .gfbar{gap:8px 4px;padding-inline:10px}html.gf-compact .menu-toggle{padding-inline:8px}}
 .ft-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:14px}.ft-nav a{text-decoration:none}.ft-nav a:hover{text-decoration:underline}
 nav.tabs a:hover{border-color:var(--ink2)}
 footer.site{margin-top:32px;background:var(--navy-deep);color:var(--hdr-ink2);font-size:13px;line-height:1.5}
