@@ -1657,6 +1657,7 @@ Telefon: 390 × 844, négyszer lassított processzor, 1,6 Mbit/s, tömörítés 
 - **A kezdőlap nyolc közös stíluslapot (92 kB) fölöslegesen töltött le.** Egyetlen szabályuk sem illett semmire; a kezdőlap kihagyja őket. Teszt őrzi: ha egyszer mégis kellenének, jelez.
 - **Közvetlen címről a termelési szakasz üres maradt** (`index.html#energia`): az új sorrend óta a betöltése a tőle távol került „elmúlt 24 óra” szakaszhoz volt kötve. Most bármelyik szakasz elindítja.
 - **Az „Országok egy táblázatban” oldal betöltéskor ugrott** (0,63 → 0,01): a táblázat helye előre foglalt.
+- **A „Mi a különös ma?” kártyái a pótolt német és dán termelésből számolt megállapításokra is „ENTSO-E”-t írtak.** Most a valódi forrás áll ott (például Energy-Charts), és a cím is azt a területet nevezi meg, amelyre a szám szól (Németország, Luxemburg nélkül). Egy ország a saját hetével csak azonos forrású órákban mérhető össze, így a forrásváltás nem látszhat eltérésnek vagy egyórás ugrásnak.
 - **A fejléc 320 képponton kilógott** a kereső gombjával (E86): javítva.
 
 ### Animációk
