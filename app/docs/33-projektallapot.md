@@ -3,7 +3,7 @@
 Ebből a fájlból egy új fejlesztő vagy egy másik LLM el tud indulni. Ami itt „ellenőrizve”, azt tényleg megnéztük; ami
 nem, azt külön jelöljük. Ha a kód és ez a fájl eltér, a kód az érvényes.
 
-> **Európai átépítés (2026-12-25-től):** ez a fájl a `main` ág mostani, élő oldalát írja le. Az új oldal terve a [34-es](34-europai-koncepcio.md), a haladása a [35-ös](35-haladas.md) dokumentumban van. A 4. fejezet „új ág a friss `main`-ről” szabálya a mostani oldal javításaira érvényes; az új oldal csomagjai az `epites/europa` ágról indulnak.
+> **Európai átépítés (2026-12-25-től):** **2027. január 2. óta az új oldal van a főcímen** (E89). Ez a fájl az átállás előtti oldalt írja le (`main`, c44dbacf; mentése: `backup/pre-foldal-atallas-2027-01-02-v3-main`). Az új oldal terve a [34-es](34-europai-koncepcio.md), a haladása a [35-ös](35-haladas.md) dokumentumban van. A 4. fejezet „új ág a friss `main`-ről” szabálya az adatgyűjtők és a közzététel javításaira érvényes; az új oldal csomagjai az `epites/europa` ágról indulnak.
 
 ## 1. Röviden
 
