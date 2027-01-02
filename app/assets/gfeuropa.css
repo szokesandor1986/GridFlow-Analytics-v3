@@ -66,13 +66,13 @@ main.spa .eu-now{padding-top:0;border-top:0}
 .pn-back{flex:0 0 100%;display:block;min-height:28px;margin:0 0 2px;padding:0;border:0;background:none;text-align:left;font:600 13px/1.4 var(--sans);color:var(--link);cursor:pointer}
 .pn-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin:0}.pn-k .eu-num.eu-num.eu-num{padding:5px 0 3px;border:0}.eu-nums .eu-num:only-child{grid-column:1/-1}.eu-nums .eu-num dt{font-size:12px;line-height:1.3}.eu-nums .eu-num dd{font-size:23px}.eu-nums .eu-num dd small{font-size:13.5px}.eu-nums .eu-num.no dd{font-size:15px;line-height:1.7}
 .pn-b{margin-top:7px;padding-top:6px;border-top:1px solid var(--grid)}.pn-b h3{margin:0 0 2px;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1.35;letter-spacing:0;color:var(--ink2)}.pn-b h3:empty{display:none}
-.pn-b ol{margin:0;padding:0;list-style:none}.pn-b li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:19px;font-size:13px;line-height:1.4;color:var(--ink2)}.pn-b li span{min-width:0;overflow-wrap:anywhere}.pn-b li b{flex:none;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.pn-b li b small{font-size:12px;font-weight:400;color:var(--ink2)}.pn-b .no{font-weight:400;color:var(--ink2)}
+.pn-b ol{margin:0;padding:0;list-style:none}.pn-b li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:19px;font-size:13px;line-height:1.4;color:var(--ink2)}.pn-b li span{min-width:0;overflow-wrap:anywhere}.pn-b abbr{margin-left:3px;font-size:12px;text-decoration:none}.pn-b li b{flex:none;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.pn-b li b small{font-size:12px;font-weight:400;color:var(--ink2)}.pn-b .no{font-weight:400;color:var(--ink2)}
 .pn-b.bar li{display:grid;grid-template-columns:minmax(0,8.2em) minmax(0,1fr) auto}.pn-b.bar i{height:7px;border-radius:0 2px 2px 0;background:linear-gradient(var(--c),var(--c)) 0 0/var(--w) 100% no-repeat}.pn-b.bar b{min-width:3.4em;text-align:right}
 .pn-b.lk button{display:block;width:100%;min-height:0;margin:0;padding:1px 0;border:0;background:none;font:inherit;text-align:left;color:var(--link);cursor:pointer}.pn-b.lk button[aria-pressed=true]{color:var(--ink);font-weight:600}.pn-b.lk button:hover{text-decoration:underline}
 .pn-b.ts svg{display:block;width:100%;height:46px;overflow:visible}.pn-b.ts .l{fill:none;stroke:var(--c1);stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}.pn-b.ts :is(.z,.x){fill:none;stroke:var(--ink2);stroke-width:1;vector-effect:non-scaling-stroke}.pn-b.ts .z{opacity:.55}.pn-b.ts .x{stroke-dasharray:2 3}.pn-b.ts .ax{display:flex;justify-content:space-between;gap:6px;margin:2px 0 0;font-size:11.5px;line-height:1.3;color:var(--ink2);font-variant-numeric:tabular-nums}
 .pn-n{margin:7px 0 0;font-size:12px;line-height:1.4;color:var(--ink2)}.pn-go{margin:7px 0 0;font-size:13px}.pn-go a{color:var(--link);font-weight:600}
 #euFl .pick .eu-tr:not(.b){stroke:var(--ink)}
-.eu-fill{margin:10px 0 0}
+.eu-fill{margin:10px 0 0;font-size:13px;line-height:1.5}
 .eu-num{min-width:0;padding:12px 0;border-bottom:1px solid var(--grid)}
 .eu-num:last-child{border-bottom:0}
 .eu-num dt{font-size:14px;line-height:1.35;color:var(--ink2)}
@@ -148,7 +148,7 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
 
 @media (min-width:1001px){
   /* a térkép az ablak teljes szélességét kitölti, a többi tartalom marad az 1240 képpontos hasábban */
-  body[data-page="index.html"] main.spa{max-width:none;padding:0 0 24px}.eu-tab{margin-top:8px}body[data-page="index.html"] main.spa>:is(.eu-sec,.atlas){padding:17px 0 4px}:is(#energia,#valtozas) .mod-fold>summary{padding:10px 16px}
+  body[data-page="index.html"] main.spa{max-width:none;padding:0 0 12px}.eu-tab{margin-top:8px}body[data-page="index.html"] main.spa>:is(.eu-sec,.atlas){padding:14px 0 3px}:is(#energia,#valtozas) .mod-fold>summary{padding:10px 16px}
   body[data-page="index.html"] main.spa>*,.eu-now>:not(.eu-fig){width:min(1240px,100% - 40px);margin-left:auto;margin-right:auto}
   body[data-page="index.html"] main.spa>.eu-now{width:auto}
   .eu-fig{--side:max(20px,calc((100% - 1240px)/2))}
@@ -162,6 +162,9 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
   .eu-tip.pin dl{display:none}      /* asztali gépen a részletek a panelen állnak */
   .eu-fig .eu-under{margin-left:var(--side);margin-right:var(--side)}
 }
+@media (min-width:1001px) and (max-height:820px){      /* alacsony kijelzőn is a panel teljes szövege látszik, görgetés nélkül */
+  .eu-now .gf-cam{top:10px}.eu-nums{top:56px;max-height:calc(100% - 66px);padding:8px 14px 8px}.pn-b{margin-top:5px;padding-top:4px}.pn-b li{min-height:18px;line-height:1.35}.pn-n{margin-top:5px;line-height:1.35}.pn-k .eu-num.eu-num.eu-num{padding:2px 0 1px}
+}
 @media (min-width:1200px){
   .eu-fig .eu-under{position:absolute;z-index:2;left:var(--side);bottom:18px;width:236px;min-height:0;margin:0;padding:12px 14px;box-sizing:border-box;border:1px solid var(--grid);border-radius:14px;background:color-mix(in srgb,var(--surface) 88%,transparent);max-height:calc(100% - 190px);overflow:auto;scrollbar-width:thin}
   :is(.eu-key.kv,.eu-opt) button{min-height:27px;padding:2px 8px;font-size:12.5px}.eu-under .eu-key.kv{gap:5px}.eu-key.kv .l{width:14px;margin-right:5px}.eu-tip.pin.dock{left:var(--side)!important;top:160px!important;width:236px;max-height:calc(100% - 180px);overflow:auto;z-index:4}
@@ -174,12 +177,12 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
   .eu-num.big{grid-column:1/-1}.eu-num.big dd.n{min-height:1.35em}
   .eu-go{grid-template-columns:repeat(2,minmax(0,1fr))}.eu-more{grid-column:1/-1;columns:2;column-gap:20px;border-top:0}.eu-more li{break-inside:avoid}
 }
-@media (max-width:760px){main.spa .eu-sec,main.spa .atlas{padding-top:20px}.eu-scene .ed-lead{margin-bottom:8px;font-size:14px}}
+@media (max-width:760px){main.spa .eu-sec,main.spa .atlas{padding-top:16px}#nap .sec-head{margin-bottom:4px}.eu-scene .ed-lead{margin-bottom:8px;font-size:14px}}
 /* telefonon: cím → frekvencia → fogyasztás és termelés → térkép → rétegváltó → a többi mutató → keresés, magyarázat, további számok */
 @media (max-width:760px){
   .eu-now{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.eu-now>*,.eu-fig>*{grid-column:1/-1}
   .eu-fig,.eu-now .rs,.eu-now .sec-head{display:contents}
-  .eu-now h1{order:0;grid-area:1/1;align-self:center;margin:8px 0 2px;font-size:25px;line-height:32px;white-space:nowrap}.eu-now .eu-when{order:0;grid-area:1/2;align-self:center;margin:8px 50px 2px 0;font-size:13px;line-height:17px;text-align:right}
+  .eu-now h1{order:0;grid-area:1/1;align-self:center;margin:8px 0 2px;font-size:25px;line-height:32px;white-space:nowrap}.eu-now .eu-when{order:0;grid-area:1/2;align-self:center;margin:8px 50px 2px 0;font-size:13px;line-height:17px;text-align:right;text-wrap:balance}.eu-when .y{display:none}
   .rs-f{order:1}.eu-now .rs-c{order:30;grid-column:auto}.eu-now .rs-c:is([data-k=load],[data-k=gen]){order:2}.rs-more{order:31}.eu-find{order:32;grid-column:1/-1;margin:6px 0 4px}
   .eu-map{order:10;aspect-ratio:556/572;touch-action:pan-y}.eu-map.zoomed{touch-action:none}
   .eu-zoom{right:8px;top:8px;bottom:auto}.eu-zoom button{width:42px;height:42px}.eu-zoom button:disabled{display:none}.eu-zoom button:first-child:has(+button:disabled){border-radius:10px}
@@ -270,8 +273,8 @@ html[data-theme=light] :is(.eu-ask,.ka-rows) .d,html:not([data-theme=light]) :is
 .en-trend .l{fill:none;stroke-width:2;stroke-linejoin:round}.en-trend .part{stroke-dasharray:5 4}.en-trend .eu-tip .s{color:var(--ink2)}.en-trend circle{stroke:var(--page);stroke-width:2}.en-trend .e{fill:var(--ink)}.en-trend .x{stroke:var(--ink2);stroke-width:1}.en-trend .p{fill:transparent}
 .en-facts{min-height:112px}
 @media (min-width:1101px){.en-src button{min-height:34px}}
-@media (min-width:1300px){#energia{position:relative}#energia>.sec-head{margin-bottom:0;pointer-events:none}#energia>.sec-head .gf-cam{pointer-events:auto}#energia>.en-bar{width:max-content;min-height:44px;margin:-44px 60px 14px auto;gap:10px}#energia>.en-bar #enStep{position:absolute;top:84px;right:calc(39.216% + 24px)}}
-@media (min-width:1001px){  #valtozas{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);column-gap:44px}#valtozas>:is(.sec-head,.en-note,details){grid-column:1/-1}#valtozas .eu-odd{grid-template-columns:minmax(0,1fr);align-content:space-between;min-height:0}#valtozas .eu-odd li{padding-top:8px}#valtozas .eu-odd b{margin-bottom:2px;font-size:16.5px}#valtozas .eu-odd p{font-size:14px;line-height:1.4}#valtozas .en-trend{margin-top:0}}.en-tb{overflow-x:auto;padding:0 16px 14px}.en-tb table{min-width:720px}.en-tb caption{padding:8px 0;text-align:left;font-size:13.5px;color:var(--ink2)}.en-tb .t :is(th,td){font-weight:650}
+@media (min-width:1300px){#energia{position:relative;display:flex;flex-wrap:wrap;align-items:center}#energia>*{flex:0 0 100%;min-width:0;max-width:100%}#energia>.sec-head{position:static;flex:0 0 auto;margin:0 18px 6px 0}#energia>.sec-head h2{padding-right:0}#energia>.sec-head .gf-cam{top:17px}#energia>.en-bar{flex:0 1 auto;min-height:44px;margin:0 60px 10px auto;gap:10px}#energia>.en-bar #enStep{position:absolute;top:84px;right:calc(39.216% + 24px)}}
+@media (min-width:1001px){  #valtozas{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);column-gap:44px}#valtozas>:is(.sec-head,.en-note,details){grid-column:1/-1}#valtozas .eu-odd{grid-template-columns:minmax(0,1fr);align-content:space-between;min-height:0}#valtozas .eu-odd li{padding:8px 0 9px}#valtozas .eu-odd b{margin-bottom:2px;font-size:16.5px}#valtozas .eu-odd p{font-size:14px;line-height:1.4}#valtozas .en-trend{margin-top:0}}.en-tb{overflow-x:auto;padding:0 16px 14px}.en-tb table{min-width:720px}.en-tb caption{padding:8px 0;text-align:left;font-size:13.5px;color:var(--ink2)}.en-tb .t :is(th,td){font-weight:650}
 @media (max-width:1000px){.en-tiles{grid-template-columns:repeat(2,minmax(0,1fr));min-height:560px}.en-two{grid-template-columns:minmax(0,1fr);min-height:900px}}
 @media (max-width:640px){
   .en-tiles{grid-template-columns:minmax(0,1fr);gap:0;min-height:520px;border-top:1px solid var(--grid)}.en-tile{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;padding:8px 0 9px;border:0;border-bottom:1px solid var(--grid);border-radius:0;background:none}.en-tile dt{font-size:14.5px;color:var(--ink)}.en-tile dd{margin:0;font-size:21px;text-align:right}.en-tile dd small{font-size:13.5px}.en-tile dd.n{grid-column:1/-1;font-size:13px;text-align:left}
