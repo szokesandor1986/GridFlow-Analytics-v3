@@ -95,11 +95,13 @@
       hit.forEach((f) => { const a = g[f] = g[f].slice(); for (let k = i; k < a.length && a[k] === 0; k++) { a[k] = null; const o = m.odd[z] = m.odd[z] || {}; (o.drop = o.drop || {})[k] = 1; } });
     }
   }
+  /** A más forrásból pótolt termelés megjelölése (GF.filledNote) az i–k. órákra; zones: null = minden pótolt ország. Szóközzel kezdődik, vagy üres. */
+  function source(m, zones, en, i, k, html) { const s = m && m.filled && root.GF && root.GF.filledNote ? root.GF.filledNote(m.filled, zones, en, i, k, html) : ""; return s ? " " + s : ""; }
   /** Ha egy magyarázatban többször állna a „nem hihető” mondat, csak a végén marad meg. */
   function once(s, en) { const P = en ? " That is not credible, so it counts as missing." : " Ez nem hihető, ezért hiánynak számít.", a = s.split(P), z = a.pop(); return a.length < 2 ? s : a.join("") + P + z; }
-  /** Magyarázat a kihagyott nullákhoz egy vagy több országra, a [from, to] órákra; ha nincs ilyen, üres. Több országnál egy forrásról szól: kind „at” (nap) vagy „wind” (szél). */
+  /** Magyarázat a kihagyott nullákhoz egy vagy több országra, a [from, to] órákra; ha nincs ilyen, üres. Több országnál egy forrásról szól: kind „at” (nap) vagy „wind” (szél); ilyenkor az ország neve egyetlen országnál is benne van. */
   function doubtNote(m, zones, from, to, en, kind) {
-    const at = (z, k) => m.odd[z] && m.odd[z][k] && Object.keys(m.odd[z][k]).some((i) => i >= from && i <= to), one = zones.length === 1, who = (L) => (one ? "" : L.map((z) => name(z, en)).join(", "));
+    const at = (z, k) => m.odd[z] && m.odd[z][k] && Object.keys(m.odd[z][k]).some((i) => i >= from && i <= to), one = zones.length === 1 && !kind, who = (L) => (one ? "" : L.map((z) => name(z, en)).join(", "));
     const sun = kind === "wind" ? [] : zones.filter((z) => at(z, "at")), wind = one || kind === "wind" ? zones.filter((z) => at(z, "wind")) : [], none = zones.filter((z) => m.odd[z] && m.odd[z].none), out = [];
     if (sun.length) out.push(en ? "The source reports 0 MW of solar output even in daylight" + (one ? "" : " for " + who(sun)) + ". That is not credible, so it counts as missing."
       : "A forrás " + (one ? "a naptermelést" : who(sun) + " naptermelését") + " nappalra is 0 MW-nak közli. Ez nem hihető, ezért hiánynak számít.");
@@ -119,7 +121,7 @@
   }
   function model(C, E, X, nowMs) {
     const ts = C && C.hourly_ts || X && X.hourly_ts || E && E.ts || [];
-    const m = { ts, g: {}, l: {}, price: {}, flows: [], odd: {}, asked: {}, factors: C && C.co2 && C.co2.factors || X && X.co2 && X.co2.factors || FACTORS, now: -1, from: 0, to: 0, got: { gen: (C || X || {}).generated_utc || null, flow: E && E.generated_utc || null }, whole: !!(C && C.zones) };   // whole: megvan az európai termelés; enélkül csak Magyarországé ismert, és az nem Európa összege
+    const m = { ts, g: {}, l: {}, price: {}, flows: [], odd: {}, asked: {}, factors: C && C.co2 && C.co2.factors || X && X.co2 && X.co2.factors || FACTORS, now: -1, from: 0, to: 0, got: { gen: (C || X || {}).generated_utc || null, flow: E && E.generated_utc || null }, whole: !!(C && C.zones), filled: C && C.filled || null };   // filled: más forrásból pótolt zónák (GF.fillIn); whole: megvan az európai termelés; enélkül csak Magyarországé ismert, és az nem Európa összege
     const add = (z, src, gen, load, plan) => {
       m.asked[z] = true; const g = {}; Object.keys(gen || {}).forEach((f) => {
         const a = align(ts, src, gen[f]); if (!a || !a.some(num)) return;
@@ -404,7 +406,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, EU27, name, model, sun, elev, unproject, CENTER, doubtNote, once, gen, made, share, load, co2, price, of, part, usual, totals, absent, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
+  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, EU27, name, model, sun, elev, unproject, CENTER, doubtNote, source, once, gen, made, share, load, co2, price, of, part, usual, totals, absent, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
@@ -603,7 +605,7 @@
       const F = L.fill && st.m && st.i >= 0 ? flows(st.m, st.i).slice(0, 4) : [], more = L.fill ? '<div class="eu-opt" role="group" aria-label="' + t("Megjelenítés", "Display") + '">' + [["vals", t("Értékek (MW)", "Values (MW)")], ["move", t("Mozgó nyilak", "Moving arrows")]].map((x) => '<button type="button" data-opt="' + x[0] + '" aria-pressed="' + (st[x[0]] && !(x[0] === "move" && still)) + '"' + (x[0] === "move" && still ? " disabled" : "") + ">" + x[1] + "</button>").join("") + "</div>" +
         (F.length ? '<ol class="eu-big" aria-label="' + t("A legnagyobb áramlások", "The largest flows") + '">' + F.map((f) => "<li><span>" + esc(nm(short(f.from))) + " → " + esc(nm(short(f.to))) + "</span><b>" + N(f.mw) + " MW</b></li>").join("") + "</ol>" : "") : "";
       const late = !L.fill || !st.m || st.i < 0 || st.i < st.m.flowNow ? "" : st.i > st.m.flowNow ? t(" Erre az órára még nem érkezett meg minden határ adata.", " Not every border has reported for this hour yet.") : st.m.flowNow < st.m.now ? t(" A határadatok órákkal később érkeznek: ez a legfrissebb óra, amelyre a zömük megvan.", " Border data arrive hours late: this is the latest hour with most of them in.") : "";
-      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + esc(two(L.src)) + (st.layer === "plants" && st.list ? " " + N(st.list.length) + t(" erőmű.", " plants.") : "") + dots + late + " " + fresh(L) + "</p>" + (key ? '<div class="eu-key' + (st.layer === "grid" ? " kv" : "") + '">' + key + "</div>" : "") + more;
+      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + esc(two(L.src)) + (st.layer === "gen" || st.layer === "co2" ? source(st.m, null, en(), st.i, st.i, true) : "") + (st.layer === "plants" && st.list ? " " + N(st.list.length) + t(" erőmű.", " plants.") : "") + dots + late + " " + fresh(L) + "</p>" + (key ? '<div class="eu-key' + (st.layer === "grid" ? " kv" : "") + '">' + key + "</div>" : "") + more;
       const row = $("euUnder").querySelector(".eu-opt"); if (row && F.length) row.append(clip());
     }
     // az áramlás 24 órája videóban (gfflowfilm.js); a gomb egyszer készül el, a sor újraírásakor is ugyanaz marad
@@ -627,6 +629,7 @@
       $("euNums").innerHTML = (T && T.gen != null ? number(" big", t("Termelés", "Generation"), (T.low ? "<small>" + t("legalább", "at least") + "</small> " : "") + N(T.gen / 1000), "GW", T.n + t(" ország összege", " countries in total") + miss) : no(t("Termelés", "Generation")).replace("eu-num no", "eu-num big no")) +
         (T && T.share != null ? number("", t("Nap és szél", "Solar and wind"), N(T.share), "%", t("a közölt termelésben, ", "of reported generation, ") + at) : no(t("Nap és szél", "Solar and wind"))) +
         (P ? number("", t("Legdrágább", "Highest price"), N(P.hi.v), "€/MWh", esc(list(P.hi.zones, en()))) + number("", t("Legolcsóbb", "Lowest price"), N(P.lo.v), "€/MWh", esc(list(P.lo.zones, en()))) : no(t("Legdrágább", "Highest price")) + no(t("Legolcsóbb", "Lowest price"))) + F;
+      const more = source(m, null, en(), st.i, st.i, true).trim(), p = $("euFill"); p.innerHTML = more; p.hidden = !more;
     }
     function head() {
       const late = !demo && st.m && st.m.now >= 0 && Date.now() - Date.parse(st.m.ts[st.m.now]) > 9 * 36e5;
@@ -743,6 +746,7 @@
       $("euTabBody").innerHTML = '<table><thead><tr><th scope="col">' + t("Ország, árzóna", "Country, zone") + "</th>" + [[t("Ár", "Price"), "€/MWh"], [t("Nap és szél", "Solar and wind"), "%"], [t("CO₂", "CO₂"), "g/kWh"], [t("Termelés", "Generation"), "MW"]].map((c) => '<th scope="col">' + c[0] + "<small>" + c[1] + "</small></th>").join("") + "</tr></thead><tbody>" +
         rows.map((z) => '<tr><th scope="row">' + esc(nm(z)) + "</th>" + cell(price(m, z, i)) + cell(of(share, m, z, i)) + cell(of(co2, m, z, i)) + cell(gen(m, z, i)) + "</tr>").join("") + "</tbody></table>";
       const T = totals(m, i); if (T.missing.length) $("euTabBody").insertAdjacentHTML("beforeend", '<p class="hint" id="euGone">' + t(clock(m.ts[i]) + "-ra nincs közölt vagy hihető termelési adat: ", "No reported or credible generation data for " + clock(m.ts[i]) + ": ") + T.missing.map((z) => esc(nm(z))).join(", ") + ".</p>");
+      const more = source(m, null, en(), i, i, true); if (more) $("euTabBody").insertAdjacentHTML("beforeend", '<p class="hint" id="euFilled">' + more.trim() + "</p>");
     }
     $("euTab").addEventListener("toggle", table);
 

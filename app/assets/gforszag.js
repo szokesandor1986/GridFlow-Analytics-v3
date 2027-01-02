@@ -203,6 +203,7 @@
         return li(c.n === c.of ? "yes" : c.n ? "part" : "no", name, c.n === c.of ? t("teljes", "complete") : c.n ? t(c.of + " órából " + c.n, c.n + " of " + c.of + " hours") : c.last >= 0 ? t("utoljára: ", "last: ") + brief(c.last) : t("nem érkezett", "not received")); });
       const s = store(); if (s) rows.push(li(s.ok, s.link ? '<a href="' + root.GF.carry("tarolas.html?tarozo=" + st.z + "#tarozo", root.location.search) + '">' + t("Szivattyús tározók külön", "Pumped storage separately") + "</a>" : t("Szivattyús tározók külön", "Pumped storage separately"), s.text));
       const why = EU.doubtNote(st.m, [v.z], Math.max(0, v.at - 23), st.m.ts.length, en()); if (why) rows.push('<li class="why">' + esc(why) + "</li>");
+      const other = EU.source(st.m, [v.z].concat(EU.SPLIT[v.z] || []), en(), Math.max(0, v.at - 23), v.at, true); if (other) rows.push('<li class="why">' + other.trim() + "</li>");
       $("cxCover").innerHTML = rows.join("");
     }
 

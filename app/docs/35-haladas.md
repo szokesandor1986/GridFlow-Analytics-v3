@@ -105,6 +105,8 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E75 Adatminőség az audit szerint: kihasználtság, EU-27 / Európa területválasztó, naphullám képlete, egységes adatfrissesség | kész, a gyűjtőágban | [178](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/178) |
 | E76 Telefonos használat (ismétlődés, húzható sorok, nagyítás ujjal, koppintós útmutatók, előnézeti jelzés) és záró ellenőrzés | kész, a gyűjtőágban | [179](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/179) |
 | E77 Tartósan hiányzó országok jelzése (kezdőlap, szél- és naptérkép), a kihasználtság nevezője, üres gázrészek | kész, a gyűjtőágban | [180](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/180) |
+| E78 Pótló gyűjtés: német (Energy-Charts) és dán (Energinet) termelés külön fájlba (`potlas.json`) | kész, a `main` ágba jóváhagyva | [181](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/181) |
+| E79 Előnézet: a hiányzó német és dán termelés pótlása a `potlas.json`-ból, forrásjelöléssel | kész, a gyűjtőágban | [PR182](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/182) |
 
 ## Visszaállás
 
@@ -1452,3 +1454,23 @@ A processzor-érték egy mag százaléka, grafikus gyorsító nélkül; valódi 
 - **Nem változott:** az értékek kiszámítása. A 212 GW és a 41 % eddig is a közlő országoké volt, csak ez nem derült ki.
 
 **Teszt:** `test_gfeuropa.js` (régóta hiányzó ország, sorrend, alsó becslés, felsorolás), `test_gfeuwx.js` (sosem közlő ország, a nevező), `test_szelnap_browser.py` (a két szám és a felsorolás magyarul, angolul, befér a panelbe), `test_eugaz_browser.py` (nincs üres doboz).
+
+## E78 és E79: a hiányzó német és dán termelés pótlása (2027. január 2.)
+
+**Kérés (tulajdonos):** „És németországról nem tudok máshonnan adatokat szerezni? Mert így elég értelmetlen az egész”, majd „Pótló gyűjtés mehet”.
+
+**Ok:** az ENTSO-E 2026. december 27. 18:00 UTC óta pontosan 0 MW német szelet és napot közöl, december 31. óta a biomassza is töredéke a korábbinak; Dánia termelése november óta hiányzik. A SMARD ugyanonnan veszi az adatot, ezért nála is ugyanaz az óra a határ.
+
+**E78, a gyűjtő (`main`, [181](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/181)):** `potlas.py` félóránként egy-egy kéréssel külön fájlt ír (`potlas.json`). Németország: Energy-Charts (Fraunhofer ISE), Dánia: Energinet (Energi Data Service). A mostani adatfájlok, az adatág története és az éles oldal tartalma nem változik. Szabályok: [README](../README.md).
+
+**E79, az előnézet:**
+
+- **Pótlás (`GF.fillIn`):** a `countries.json` minden betöltésekor fut, ezért minden ábra ugyanazt az értéket kapja. Egy óra vagy teljesen az ENTSO-E-é, vagy teljesen a pótló forrásé. Pótlás akkor kell, ha az ENTSO-E órája hiányos; ha a szél vagy a nap pontosan 0 MW, miközben a másik forrás legalább 100 MW-ot közöl; vagy ha az összeg a másik forrás 85 %-át sem éri el (ép órákban 97–99 %, a hibásakban legfeljebb 45 %). Ha az ENTSO-E megjavul, az oldal magától visszaáll rá.
+- **A hibás szakasz vége:** ahova a pótló forrás adata még nem ért el, ott hiány marad, nem nulla. A kezdőlap ezért az utolsó olyan órát mutatja, amelyben Németország is benne van.
+- **Forrásjelölés (`GF.filledNote`):** ott áll, ahol pótolt érték látszik: kezdőlap (a fő számok alatt, a Termelés és a CO₂ rétegnél, a táblázatnál, az elmúlt 24 óránál, a mozgó napnál és a videóján), szél- és naptérkép, országlapok, egy nap lejátszása, elemzések, technológiai lapok, Piac térképe, műszaki nézet. Magyarul és angolul, hivatkozással.
+- **Becslés:** ahol a német forrás az utolsó ismert biomasszaértéket ismétli, ott a felirat megmondja, mikortól becslés.
+- **Hatás** a január 2-i, 03:00-s (helyi idő) órára: 215 GW helyett 266 GW, 27 ország helyett 31; a nap és a szél aránya 27 % helyett 34 %.
+
+**Ellenőrzés:** 38 közös, ép órán (december 26–27.) a német forrás összege 1,4 %-kal tér el az ENTSO-E-étől; a szél 0,3, a nap 0,5, a földgáz 0,2 %-on belül egyezik. A német fogyasztással és határáramlással összevetve 36 órán át az eltérés átlaga −0,3 GW (a fogyasztás 47 GW). A dán mérlegben 0,7 GW marad; az oka nem ismert.
+
+**Teszt:** `test_gfjson.js` (az óránkénti szabály, a hiba vége, a hiányzó ország, a forrás szövege), `test_potlas_browser.py` (kivett német szél és nap, kivett dán termelés: a pótolt fő szám az ép adatéval egyezik; a forrás minden helyen ott áll, ép adatnál nincs felirat).

@@ -109,12 +109,13 @@
       ? { film: true, narrow: true, w: 540, h: 467, g1: 172, g2: 368, k: 0.82, fs: 16, foot: 98, at: { wind: [0.14, 0], nuclear: [0.4, 0], hydro: [0.66, 0], sto: [0.88, 0], gas: [0.1, 1], coal: [0.275, 1], bio: [0.44, 1], city: [0.64, 1], solar: [0.848, 1] } }
       : { film: true, narrow: false, w: 1280, h: 476, g1: 372, g2: 372, k: 1.12, fs: 17, foot: 104, at: layout(1280).at });
     P.story = () => {
+      const names = () => Object.keys(m.filled || {}).map((z) => m.filled[z]).filter((x) => Object.keys(x.hours).some((i) => i >= F.from && i <= F.to)).map((x) => x.source).filter((s, i, a) => a.indexOf(s) === i);
       const H2 = holes(EU, F), nm = (k) => name(k === "load" ? "city" : k);
       return { id: "europa-egy-nap", title: tr("Európa egy nap mozgásban", "Europe: a day in motion"), hook: tr("Honnan jött Európa villamos energiája egy nap alatt?", "Where did Europe’s electricity come from over one day?"),
         sub: tr("Az erőművek, a fogyasztás és a nappal vonulása 24 egymást követő órában, közölt mérésekből.", "24 consecutive hours of power plants, demand and daylight, from reported measurements."),
         strip: ["nuclear", "hydro", "bio", "other", "coal", "gas", "wind", "solar"].map((k) => [k, COL[k]]), value: GW,
         facts: [[tr("Legnagyobb fogyasztás", "Highest demand"), (f) => f.load, "load"], [tr("Legtöbb napenergia", "Highest solar output"), (f) => f.gen.solar, "solar"], [tr("Legtöbb szélenergia", "Highest wind output"), (f) => f.gen.wind, "wind"]],
-        source: "ENTSO-E Transparency Platform", scope: tr(F.gen.wind.set.length + " ország közölt mérései, fogyasztás: " + F.load.set.length + " ország", "reported measurements from " + F.gen.wind.set.length + " countries, demand: " + F.load.set.length),
+        source: ["ENTSO-E Transparency Platform"].concat(names()).join(", "), scope: tr(F.gen.wind.set.length + " ország közölt mérései, fogyasztás: " + F.load.set.length + " ország", "reported measurements from " + F.gen.wind.set.length + " countries, demand: " + F.load.set.length),
         stars: H2.map((x) => x.key), foot: H2.length ? "* " + tr("Hiányos adat miatt kimaradt – ", "Left out because of gaps – ") + H2.map((x) => nm(x.key) + ": " + x.zones.map((z) => EU.name(z, en())).join(", ")).join("; ") : "" };
     };
 
@@ -127,11 +128,11 @@
       const span = K.day(Date.parse(first.ts)) + " " + K.clock(Date.parse(first.ts)) + " – " + K.day(Date.parse(last.ts)) + " " + K.clock(Date.parse(last.ts) + H);
       h.querySelector(".ed-lead").textContent = tr("Mi termelt Európában, mennyit fogyasztott, és hogyan vonult végig rajta a nappal: ", "What generated in Europe, how much it used, and how daylight crossed it: ") + span + tr(" (budapesti idő).", " (Budapest time).");
       const lost = FUELS.concat("load").map((k) => { const r = k === "load" ? F.load : F.gen[k]; return r.miss.length && r.w < 0.98 ? (k === "load" ? name("city") : name(k)) + ": " + r.miss.slice(0, 3).map((z) => EU.name(z, en())).join(", ") + (r.miss.length > 3 ? tr(" és még " + (r.miss.length - 3), " and " + (r.miss.length - 3) + " more") : "") : ""; }).filter(Boolean);
-      const sun = F.gen.solar.miss.filter((z) => m.odd[z] && m.odd[z].at), doubt = EU.once([sun.length ? EU.doubtNote(m, sun, F.from, F.to, en()) : "", F.gen.wind.miss.length ? EU.doubtNote(m, F.gen.wind.miss, F.from, F.to, en(), "wind") : ""].filter(Boolean).join(" "), en());
+      const sun = F.gen.solar.miss.filter((z) => m.odd[z] && m.odd[z].at), doubt = EU.once([sun.length ? EU.doubtNote(m, sun, F.from, F.to, en(), "at") : "", F.gen.wind.miss.length ? EU.doubtNote(m, F.gen.wind.miss, F.from, F.to, en(), "wind") : ""].filter(Boolean).join(" "), en());
       if (sun.length && !lost.some((x) => x.indexOf(name("solar") + ":") === 0)) lost.push(name("solar") + ": " + sun.map((z) => EU.name(z, en())).join(", "));
       h.querySelector(".sc-note").textContent = tr("Szemléltető rajz, nem térkép: balra nyugat, jobbra kelet. A számok közölt mérések (ENTSO-E) " + F.gen.wind.set.length + " ország összegéből; a fogyasztás " + F.load.set.length + " országé. A mozgás, a fény és a pontok sűrűsége az elmúlt napok legnagyobb órájához viszonyul. A nap helye számított, a felhő díszítés.",
         "Illustrative drawing, not a map: west on the left, east on the right. Figures are reported measurements (ENTSO-E) summed over " + F.gen.wind.set.length + " countries; demand covers " + F.load.set.length + ". Motion, light and dot density are relative to the highest hour of recent days. The position of the Sun is calculated; clouds are decoration.") +
-        (lost.length ? tr(" Hiányos adat miatt kimaradt – ", " Left out because of gaps – ") + lost.join("; ") + "." : "") + (doubt ? " " + doubt : "");
+        (lost.length ? tr(" Hiányos adat miatt kimaradt – ", " Left out because of gaps – ") + lost.join("; ") + "." : "") + (doubt ? " " + doubt : "") + EU.source(m, null, en(), F.from, F.to);
       this.range.setAttribute("aria-label", tr("Óra kiválasztása", "Choose an hour"));
       h.querySelector(".sc-table summary").textContent = tr("Óránkénti adatok táblázatban", "Hourly data in a table");
       const g1 = (v) => (num(v) ? N(v / 1000, 1) : "–");

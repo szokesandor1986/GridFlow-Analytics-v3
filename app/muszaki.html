@@ -697,7 +697,7 @@ function meta(){
   const mod = E.modules || {}, gaps = Object.keys(mod).filter(k => mod[k] === false).length + (E.errors || []).length;
   const st = GF.state({demo:E.demo, generatedUtc:E.generated_utc, now:NOW, partial:gaps ? ["Néhány adatkör nem érkezett meg az ENTSO-E-től; részletek az oldal alján."] : []});
   $("meta").className = "status";
-  $("meta").innerHTML = GF.stateTag(st) + '<span><b>Adatgyűjtés:</b> ' + fFull.format(new Date(E.generated_utc)) + ' (helyi idő)</span><span>Forrás: ' + esc(E.source) + ' (nem valós idejű)</span>';
+  $("meta").innerHTML = GF.stateTag(st) + '<span><b>Adatgyűjtés:</b> ' + fFull.format(new Date(E.generated_utc)) + ' (helyi idő)</span><span>Forrás: ' + esc(E.source) + ' (nem valós idejű)</span>' + (SEL.zone !== "HU" && C0 ? '<span data-i18n-ignore>' + GF.filledNote(C0.filled, [SEL.zone], GF.lang && GF.lang() === "en", null, null, true) + '</span>' : '');
 }
 
 function tile(k, n, s){ return '<div class="tile"><div class="k">' + k + '</div><div class="n num">' + n + '</div><div class="s">' + s + '</div></div>'; }

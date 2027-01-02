@@ -68,6 +68,7 @@ A főoldal és a Földgáz oldal térképei (`gfatlas.js` motor) ezek szerint sz
 
 - **Termelés:** ENTSO-E, óránként, árzónákból összegezve. **Beépített teljesítmény:** Eurostat `nrg_inf_epc`, országonként a legfrissebb év; Magyarországnál az ENTSO-E értéke.
 - **Kihasználtság** = termelés / beépített teljesítmény, számított. Összesítésnél csak azok az országok vannak a nevezőben, amelyek arra az órára közöltek; a két szám a százalék mellett áll (E77). 100 % fölött a két szám is látszik, mert olyankor a kettő köre vagy éve eltér.
+- **Pótolt termelés (E79):** ha az ENTSO-E német vagy dán órája hiányzik vagy hibás, az egész óra az Energy-Charts, illetve az Energinet adata; a felirat megnevezi. Szabály: `GF.fillIn` a `gf.js`-ben.
 - **Időjárás** csak az Open-Meteo modell rácsából, külön rétegen. A termelésből szelet, szélirányt vagy besugárzást nem számolunk.
 
 ## Terület: EU-27 és Európa

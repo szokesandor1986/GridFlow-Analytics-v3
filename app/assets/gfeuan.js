@@ -285,7 +285,7 @@
       const top = '<article class="ea" id="' + q.id + '" data-k="' + k + '" data-s="' + (Q || st.failed ? 1 : 0) + '">' + (A ? '<details class="ea-q" data-d="q-' + k + '"' + (open["q-" + k] ? " open" : "") + '><summary class="ea-s">' : '<div class="ea-s">') + mini(k, A) + "<h3>" + esc(q.title[en() ? 1 : 0]) + '</h3><span class="' + (A ? 'ea-a">' + esc(A.a) : 'ea-w">' + none) + "</span>" + (A ? "" : "</div></article>");
       const body = () => '<div class="ea-b"><div class="ea-t">' + A.p.map((x) => "<p>" + esc(x) + "</p>").join("") +
         (LINK[k] ? '<p><a href="' + LINK[k][0] + '">' + t(LINK[k][1], LINK[k][2]) + "</a></p>" : "") + '</div><div class="ea-c">' + draw[k](Q) + '<div class="eu-tip" aria-hidden="true"></div></div>' +
-        fold("h-" + k, t("Időszak, lefedettség, számítás", "Period, coverage, method"), "ea-how", "<dl>" + A.meta.map((x) => "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>").join("") + "<dt>" + t("Forrás", "Source") + "</dt><dd>" + t("ENTSO-E Transparency Platform, előzetes adatok; az eredmény saját számítás.", "ENTSO-E Transparency Platform, preliminary data; the result is our own calculation.") + "</dd></dl>") +
+        fold("h-" + k, t("Időszak, lefedettség, számítás", "Period, coverage, method"), "ea-how", "<dl>" + A.meta.map((x) => "<dt>" + esc(x[0]) + "</dt><dd>" + esc(x[1]) + "</dd>").join("") + "<dt>" + t("Forrás", "Source") + "</dt><dd>" + t("ENTSO-E Transparency Platform, előzetes adatok; az eredmény saját számítás.", "ENTSO-E Transparency Platform, preliminary data; the result is our own calculation.") + (["wave", "trade", "ramps", "carbon"].indexOf(k) >= 0 ? EU.source(st.m, null, en(), null, null, true) : "") + "</dd></dl>") +
           fold("t-" + k, t("Minden érték táblázatban", "Every value in a table"), "ea-tab", '<div data-t="' + k + '" tabindex="0">' + (open["t-" + k] ? table(k, Q) : "") + "</div>") + "</div>";
       if (solo) return '<div class="ea solo" data-k="' + k + '"><p class="' + (A ? 'ea-a">' + esc(A.a) : 'ea-w">' + none) + "</p>" + (A ? body() : "") + "</div>";
       return !A ? top : top + "</summary>" + body() + "</details></article>";
@@ -333,7 +333,7 @@
     const redraw = () => render(); doc.addEventListener("gf-language", redraw); if (small.addEventListener) small.addEventListener("change", redraw); render();
     const get = (f) => (given ? Promise.resolve(given[f]) : root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null));
     return Promise.all(["countries.json", "europe.json", "engineer.json", here("pumped") && "storage.json", (here("trade") || Object.keys(extra).length) && "data.json"].map((f) => f && get(f))).then((a) => {
-      const m = EU.model(a[0], a[1], a[2]); if (a[3]) EU.addStorage(m, a[3]); if (!m.ts.length) st.failed = true; else { const Q = { pumped: () => (a[3] ? pumped(m) : { rows: [] }), wave: () => wave(m), trade: () => trade(m, a[0], a[4]), ramps: () => ramps(m) }; st.Q = {}; KEYS.filter(here).forEach((k) => { st.Q[k] = Q[k](); }); }
+      const m = EU.model(a[0], a[1], a[2]); st.m = m; if (a[3]) EU.addStorage(m, a[3]); if (!m.ts.length) st.failed = true; else { const Q = { pumped: () => (a[3] ? pumped(m) : { rows: [] }), wave: () => wave(m), trade: () => trade(m, a[0], a[4]), ramps: () => ramps(m) }; st.Q = {}; KEYS.filter(here).forEach((k) => { st.Q[k] = Q[k](); }); }
       if (st.Q) Object.keys(extra).forEach((k) => { start[k] = () => extra[k].load[k](get, m, a[0], a[4]); });
       render(); aim(); if (st.Q) Object.keys(extra).filter((k) => !extra[k].lazy[k]).forEach(begin);
       return st.Q;
