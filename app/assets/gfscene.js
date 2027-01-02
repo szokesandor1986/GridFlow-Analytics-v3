@@ -1,7 +1,8 @@
-/* GridFlow – GFScene: „Egy nap mozgásban” – animált jelenet az utolsó 24 közölt óráról.
+/* EuroPhase – GFScene: „Egy nap mozgásban” – animált jelenet az utolsó 24 közölt óráról.
    A rajz szemléltet: a gépek forgása, a füst, a panelek fénye, az ablakok és a vezetéken futó pontok az adott óra közölt értékeihez igazodnak.
    A nap helye számított (Budapest), a felhő díszítés. Hiányzó adatnál az elem szürke és áll; hiányzó nem nulla.
    Mozgás: a GFMotion kapcsoló / prefers-reduced-motion esetén nincs lejátszás, csak álló kép; képernyőn kívül megáll; mindig megállítható.
+   Videóba is menthető (gfvideo.js, csak gombnyomásra töltődik): a film() ugyanezt a rajzot adja saját vászonra, a story() a feliratait.
    A tiszta részek (sun, frames, scales, dots) Node-ban tesztelhetők (tests/test_gfscene.js). */
 (function (root) {
   "use strict";
@@ -63,7 +64,8 @@
 
   if (!root.document) return;
 
-  function en() { return !!(root.GFI18n && root.GFI18n.language === "en"); }
+  // C.lang: a videó nyelve (csak egy-egy képkocka rajzolása alatt él); egyébként az oldal nyelve számít
+  function en() { return (C.lang || (root.GFI18n && root.GFI18n.language)) === "en"; }
   function tr(hu, e) { return en() ? e : hu; }
   function fmt(v) { return num(v) ? new Intl.NumberFormat(tr("hu-HU", "en-GB"), { maximumFractionDigits: 0 }).format(v) : "–"; }
   function clock(ms) { return new Intl.DateTimeFormat(tr("hu-HU", "en-GB"), { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(ms)); }
@@ -113,11 +115,12 @@
     this.reduced = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
     this.t = this.reduced ? frames.length - 1 : 0; this.playing = false; this.userPaused = false; this.visible = false;
     this.anim = 0; this.angle = 0; this.puffs = []; this.shown = -1; this.level = null;
-    host.innerHTML = '<header class="sc-head"><h2></h2><p></p></header><div class="sc-stage"><canvas role="img"></canvas><div class="sc-hud" aria-hidden="true"><b class="sc-clock"></b><span class="sc-day"></span><span class="sc-load"></span><span class="sc-price"></span><span class="sc-imp"></span></div></div>' +
-      '<div class="sc-ctl"><button type="button" class="sc-play"></button><input type="range" min="0" max="' + (frames.length - 1) + '" step="1"><output></output></div>' +
+    host.innerHTML = this.head() + '<div class="sc-stage"><canvas role="img"></canvas><div class="sc-hud" aria-hidden="true"><b class="sc-clock"></b><span class="sc-day"></span><span class="sc-load"></span><span class="sc-price"></span><span class="sc-imp"></span></div></div>' +
+      '<div class="sc-ctl"><button type="button" class="sc-play"></button><input type="range" min="0" max="' + (frames.length - 1) + '" step="1"><output></output><button type="button" class="sc-video"></button></div>' +
       '<p class="sc-note"></p><details class="sc-table"><summary></summary><div class="sc-scroll"><table><thead></thead><tbody></tbody></table></div></details>';
     this.canvas = host.querySelector("canvas"); this.ctx = this.canvas.getContext("2d");
     this.button = host.querySelector(".sc-play"); this.range = host.querySelector("input"); this.button.hidden = this.reduced;
+    this.clip = host.querySelector(".sc-video"); root.GF.clip(this.clip, [], function () { return self; });
     var on = signal ? { signal: signal } : undefined;
     this.button.addEventListener("click", function () { self.userPaused = self.playing; self.setPlaying(!self.playing); }, on);
     this.range.addEventListener("input", function () { self.userPaused = true; self.setPlaying(false); self.t = +self.range.value; self.level = null; self.draw(); }, on);
@@ -135,6 +138,9 @@
     if (signal) signal.addEventListener("abort", function () { self.setPlaying(false); if (self.ro) self.ro.disconnect(); if (self.io) self.io.disconnect(); });
   }
 
+  // felülírható részek: az európai jelenet (gfeuday.js) ugyanezt a lejátszót használja, saját fejléccel, elrendezéssel, szöveggel és rajzzal
+  Scene.prototype.head = function () { return '<header class="sc-head"><h2></h2><p></p></header>'; };
+  Scene.prototype.layout = layout;
   Scene.prototype.texts = function () {
     var h = this.host, f = this.frames;
     h.querySelector("h2").textContent = tr("Egy nap mozgásban", "A day in motion");
@@ -157,12 +163,40 @@
   Scene.prototype.label = function () {
     this.button.textContent = this.playing ? tr("❚❚ Szünet", "❚❚ Pause") : tr("▶ Lejátszás", "▶ Play");
     this.button.setAttribute("aria-pressed", String(this.playing));
+    this.clip.textContent = tr("Videó mentése", "Save video");
+  };
+
+  // ---- videó (gfvideo.js); a gombot és a betöltést a GF.clip adja (gf.js)
+  /* Ugyanaz a jelenet ugyanazokkal az adatokkal, saját vászonra és elrendezéssel; az oldalon látható példányhoz nem nyúl. */
+  Scene.prototype.film = function (canvas, shape) {
+    var s = Object.create(this);
+    s.canvas = canvas; s.ctx = canvas.getContext("2d"); s.L = this.filmLayout(shape); s.w = s.L.w;
+    s.hud = function () { /* a videó feliratait a gfvideo.js rajzolja */ };
+    s.playing = true; s.t = 0; s.anim = 0; s.angle = 0; s.puffs = []; s.shown = -1; s.level = null; s.sky = null; s.tick = null;
+    return s;
+  };
+  // fs: a feliratok betűmérete; ehhez igazodik a földsáv és a vezetékek helye
+  Scene.prototype.filmLayout = function (shape) {
+    if (shape === "portrait") return { film: true, narrow: true, w: 540, h: 467, g1: 172, g2: 369, k: 0.84, fs: 16, foot: 98,
+      at: { wind: [0.16, 0], solar: [0.5, 0], nuclear: [0.82, 0], gas: [0.1, 1], coal: [0.29, 1], bio: [0.475, 1], city: [0.705, 1] } };
+    return { film: true, narrow: false, w: 1280, h: 476, g1: 374, g2: 374, k: 1.25, fs: 17, foot: 102,
+      at: { wind: [0.085, 0], solar: [0.235, 0], nuclear: [0.39, 0], gas: [0.53, 0], coal: [0.632, 0], bio: [0.715, 0], city: [0.865, 0] } };
+  };
+  Scene.prototype.story = function () {
+    var K = ["nuclear", "hydro", "bio", "other", "coal", "gas", "wind", "solar"];
+    return { id: "magyarorszag-egy-nap", title: tr("Magyarország egy nap mozgásban", "Hungary: a day in motion"),
+      hook: tr("Honnan jött a magyar villamos energia egy nap alatt?", "Where did Hungary’s electricity come from over one day?"),
+      sub: tr("Az erőművek, a fogyasztás és a határokon átfolyó villamos energia 24 egymást követő órája, közölt mérésekből.", "24 consecutive hours of power plants, demand and cross-border flows, from reported measurements."),
+      strip: K.map(function (k) { return [k, COL[k] || "#6f7a94"]; }), value: mw,
+      facts: [[tr("Legnagyobb fogyasztás", "Highest demand"), function (f) { return f.load; }], [tr("Legtöbb napenergia", "Highest solar output"), function (f) { return f.gen.solar; }],
+        [tr("Legnagyobb nettó import", "Highest net imports"), function (f) { return num(f.net) && f.net > 0 ? f.net : null; }]],
+      source: "ENTSO-E Transparency Platform", scope: tr("közölt mérések", "reported measurements") };
   };
 
   Scene.prototype.resize = function () {
     var w = Math.round(this.host.querySelector(".sc-stage").clientWidth);
     if (!w) return;
-    var L = layout(w), dpr = Math.min(2, root.devicePixelRatio || 1);
+    var L = this.layout(w), dpr = Math.min(2, root.devicePixelRatio || 1);
     this.w = w; this.L = L;
     this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(L.h * dpr);
     this.canvas.style.height = L.h + "px";
@@ -205,7 +239,7 @@
   Scene.prototype.draw = function () {
     var L = this.L, w = this.w, ctx = this.ctx;
     if (!L) return;
-    var n = this.frames.length, i = clamp(Math.floor(this.t), 0, n - 1), f = this.frames[i], frac = this.playing ? this.t - i : 0.5;
+    var n = this.frames.length, i = clamp(Math.floor(this.t), 0, n - 1), f = this.frames[i], frac = this.playing ? this.t - i : 0.5, cs = L.fs ? L.fs / 12 : 1;
     var ms = Date.parse(f.ts) + frac * H, sun = C.sun(ms), col = COL, cap = this.scales.cap, k = L.k, self = this;
     var night = clamp((2 - sun.el) / 8, 0, 1);
     // az erősségek lágyan követik az óra értékét; a feliratok mindig a közölt értéket mutatják
@@ -245,7 +279,7 @@
     // föld (mindkét sor)
     var grounds = L.narrow ? [L.g1, L.g2] : [L.g1];
     grounds.forEach(function (g, idx) {
-      ctx.fillStyle = "#111827"; ctx.fillRect(0, g, w, idx === grounds.length - 1 ? L.h - g : 74);
+      ctx.fillStyle = "#111827"; ctx.fillRect(0, g, w, idx === grounds.length - 1 ? L.h - g : L.foot || 74);
       ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 1; line(ctx, [[0, g + 0.5], [w, g + 0.5]]);
     });
 
@@ -326,11 +360,11 @@
     });
 
     // vezetékek és a rajtuk futó pontok
-    var city = pos("city"), busGap = 56, lanes = { wind: -6, solar: -3, nuclear: 0, gas: 3, coal: 6, bio: 9 };
+    var city = pos("city"), busGap = 56 * cs, lanes = { wind: -6, solar: -3, nuclear: 0, gas: 3, coal: 6, bio: 9 };
     function path(key) {
       var a = pos(key), bus = a.g + busGap + lanes[key];
-      if (L.narrow && a.g === L.g1) return [[a.x, a.g + 40], [a.x, bus], [w - 9 - lanes[key], bus], [w - 9 - lanes[key], city.g + busGap + lanes[key]], [city.x, city.g + busGap + lanes[key]], [city.x, city.g + 40]];
-      return [[a.x, a.g + 40], [a.x, bus], [city.x, bus], [city.x, city.g + 40]];
+      if (L.narrow && a.g === L.g1) return [[a.x, a.g + 40 * cs], [a.x, bus], [w - 9 - lanes[key], bus], [w - 9 - lanes[key], city.g + busGap + lanes[key]], [city.x, city.g + busGap + lanes[key]], [city.x, city.g + 40 * cs]];
+      return [[a.x, a.g + 40 * cs], [a.x, bus], [city.x, bus], [city.x, city.g + 40 * cs]];
     }
     function flow(pts, color, count, reverse) {
       ctx.strokeStyle = color; ctx.globalAlpha = count ? 0.34 : 0.14; ctx.lineWidth = 1.5; ctx.setLineDash(count ? [] : [3, 4]); line(ctx, pts); ctx.setLineDash([]);
@@ -343,27 +377,31 @@
     }
     ["wind", "solar", "nuclear", "gas", "coal", "bio"].forEach(function (key) { flow(path(key), col[key], C.dots(f.gen[key]), false); });
     var by = city.g + busGap + 14, exporting = num(f.net) && f.net < 0;
-    flow([[w + 6, by], [city.x + 7, by], [city.x + 7, city.g + 40]], col["import"], C.dots(f.net), exporting);
+    flow([[w + 6, by], [city.x + 7, by], [city.x + 7, city.g + 40 * cs]], col["import"], C.dots(f.net), exporting);
 
     // feliratok a földön
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
     function caption(x, g, title, value, color) {
-      ctx.font = "600 12px system-ui,sans-serif"; var half = Math.max(ctx.measureText(title).width, ctx.measureText(value).width) / 2 + 3;
+      ctx.font = "600 " + 12 * cs + "px system-ui,sans-serif"; var half = Math.max(ctx.measureText(title).width, ctx.measureText(value).width) / 2 + 3;
       var cx2 = clamp(x, half, w - half);
-      ctx.fillStyle = "#111827"; ctx.globalAlpha = 0.86; ctx.fillRect(cx2 - half, g + 13, half * 2, 30); ctx.globalAlpha = 1;
-      ctx.fillStyle = color; ctx.fillText(title, cx2, g + 25);
-      ctx.fillStyle = "#f2f4f8"; ctx.font = "500 12px system-ui,sans-serif"; ctx.fillText(value, cx2, g + 39);
+      ctx.fillStyle = "#111827"; ctx.globalAlpha = 0.86; ctx.fillRect(cx2 - half, g + 13 * cs, half * 2, 30 * cs); ctx.globalAlpha = 1;
+      ctx.fillStyle = color; ctx.fillText(title, cx2, g + 25 * cs);
+      ctx.fillStyle = "#f2f4f8"; ctx.font = "500 " + 12 * cs + "px system-ui,sans-serif"; ctx.fillText(value, cx2, g + 39 * cs);
     }
     ["wind", "solar", "nuclear", "gas", "coal", "bio"].forEach(function (key) {
       var a = pos(key); caption(a.x, a.g, name(key), num(f.gen[key]) ? fmt(f.gen[key]) + " MW" : "–", col[key]);
     });
     caption(city.x + (L.narrow ? (w < 330 ? 8 : -4) : -30), city.g, name("city"), num(f.load) ? fmt(f.load) + " MW" : "–", "#ffd08a");
     var impTitle = (exporting ? "▶ " + name("export") : "◀ " + name("import"));
-    // keskeny nézetben a behozatal a bal felső dobozban olvasható, hogy a feliratok ne fussanak egymásra
-    if (!L.narrow) caption(w - 44, city.g, impTitle, num(f.net) ? fmt(Math.abs(f.net)) + " MW" : "–", col["import"]);
+    // keskeny nézetben a behozatal a bal felső dobozban olvasható, hogy a feliratok ne fussanak egymásra (a videón nincs ilyen doboz)
+    if (!L.narrow || L.film) caption(w - 44 * cs, city.g, impTitle, num(f.net) ? fmt(Math.abs(f.net)) + " MW" : "–", col["import"]);
+    this.hud(f, i, impTitle, exporting);
+  };
 
+  // a rajz fölötti doboz, a csúszka és a képernyőolvasó szövege
+  Scene.prototype.hud = function (f, i, impTitle, exporting) {
     var imp = this.host.querySelector(".sc-imp");
-    imp.hidden = !L.narrow;
+    imp.hidden = !this.L.narrow;
     imp.textContent = impTitle + ": " + mw(num(f.net) ? Math.abs(f.net) : null);
     if (i !== this.shown) {
       this.shown = i;
@@ -381,11 +419,14 @@
     }
   };
 
+  C.Scene = Scene;
+  C.kit = { sky: sky, rnd: rnd, line: line, along: along, clamp: clamp, clock: clock, day: day };
+
   C.mount = function (host, o) {
     if (!host) return null;
     var frames = C.frames(o, 24);
     if (frames.length < 6) { host.hidden = true; return null; }
     host.hidden = false;
-    return new Scene(host, frames, C.scales(frames, o.E.installed_mw), o.signal);
+    return (host.scene = new Scene(host, frames, C.scales(frames, o.E.installed_mw), o.signal));
   };
 })(typeof window !== "undefined" ? window : globalThis);

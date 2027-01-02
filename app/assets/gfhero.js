@@ -23,6 +23,8 @@
     return f.format(v).replace(/^-/, "−");
   }
   function sgn(v, d) { return !num(v) ? tr("nincs adat", "no data") : (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), d); }
+  // kihasználtság arányból (0–1): a közös szabály szerint (GFCap.pct)
+  function use(u) { return root.GFCap.pct(100 * u, lang() === "en"); }
   function techName(t) { return lang() === "en" ? EN_TECH[t.key] || t.label : t.label; }
   function borderName(code, hu) { return lang() === "en" ? EN_BORDER[code] || hu || code : hu || HU_BORDER[code] || code; }
   var DF = {};
@@ -188,13 +190,16 @@
     var m = c.m; if (!m) return noData(c, ttl, sub);
     var inst = (c.E && c.E.installed_mw) || {}, tech = m.gen.map(function (t) { return { t: t, mw: t.mw, inst: num(inst[t.key]) ? inst[t.key] : null, u: H.utilisation(t.mw, inst[t.key]) }; });
     var rows = tech.map(function (x) {
-      return [techName(x.t), x.mw == null ? tr("nincs adat", "no data") : fmt(x.mw, 0) + " MW" + (x.u != null ? ", " + fmt(x.u * 100, 0) + " % " + tr("a beépítettnek (", "of installed (") + fmt(x.inst, 0) + " MW)" : ", " + tr("beépített teljesítmény: nincs adat", "installed capacity: no data"))];
+      return [techName(x.t), x.mw == null ? tr("nincs adat", "no data") : fmt(x.mw, 0) + " MW" + (x.u != null ? ", " + use(x.u) + " " + tr("a beépítettnek (", "of installed (") + fmt(x.inst, 0) + " MW)" : ", " + tr("beépített teljesítmény: nincs adat", "installed capacity: no data"))];
     });
     rows.push([tr("Közölt termelés összesen", "Total reported generation"), m.genN ? (m.genComplete ? "" : tr("legalább ", "at least ")) + fmt(m.genTotal, 0) + " MW" : tr("nincs adat", "no data")]);
     var chips = chipsBase(c), hc = hourChip(c); if (hc) chips.push(hc);
     chips.push({ k: m.genComplete ? "ok" : "gap", t: tr("Közölt adat: ", "Reported data: ") + m.genN + "/8 " + tr("termelési csoport", "generation groups") });
+    chips.push({ k: "ok", t: tr("Beépített teljesítmény: ENTSO-E 14.1.A, a legutóbbi közölt év", "Installed capacity: ENTSO-E 14.1.A, latest published year") });
+    var over = tech.filter(function (x) { return x.u != null && root.GFCap.over(100 * x.u); });
+    over.forEach(function (x) { chips.push({ k: "warn", t: tr("100 % fölött: ", "Above 100%: ") + techName(x.t) + ", " + fmt(x.mw, 0) + tr(" MW termelés, ", " MW generated, ") + fmt(x.inst, 0) + tr(" MW beépítve", " MW installed") }); });
     function colour(x) { return "var(--s-" + x.t.key + ")"; }
-    return { ttl: ttl, sub: sub, rows: rows, chips: chips,
+    return { ttl: ttl, sub: sub, rows: rows, chips: chips, warn: over.length ? tr(root.GFCap.OVER[0], root.GFCap.OVER[1]) : "",
       key: tr("Olvasás: a sáv a pillanatnyi teljesítmény és a beépített teljesítmény aránya. Ez kihasználtság, nem rendelkezésre állás. A cső vastagsága a teljesítménnyel nő (négyzetgyökkel), a szaggatott vékony vonal azt jelzi, hogy nincs adat, ami nem nulla. A transzformátor-jelkép az alállomást ábrázolja, mért adat nincs mögötte.",
         "How to read: the bar is current output relative to installed capacity. This is utilisation, not availability. Pipe width grows with power (as its square root); a thin dashed line means there is no data, which is not zero. The transformer symbol stands for the substation; no measured data is behind it."),
       wide: function (g) {
@@ -207,7 +212,7 @@
           T2(row, cx, 140, "gh-v3", gap ? tr("nincs adat", "no data") : fmt(x.mw, 0), gap ? "" : "MW", "middle");
           el("rect", { x: cx - 52, y: 152, width: 104, height: 9, rx: 4.5, "class": "gh-track" }, row);
           if (x.u != null) el("rect", { x: cx - 52, y: 152, width: Math.max(3, 104 * Math.min(1, x.u)), height: 9, rx: 4.5, style: "fill:" + colour(x), "class": "gh-fill" }, row);
-          T(row, cx, 187, "gh-v2", x.u != null ? fmt(x.u * 100, 0) + " %" : tr("nincs adat", "no data"), "middle");
+          T(row, cx, 187, "gh-v2" + (over.indexOf(x) >= 0 ? " gh-over" : ""), x.u != null ? use(x.u) : tr("nincs adat", "no data"), "middle");
           T(row, cx, 208, "gh-sm gh-mu", tr("beépítve", "installed"), "middle"); T(row, cx, 226, "gh-sm gh-mu", x.inst != null ? fmt(x.inst, 0) + " MW" : tr("nincs adat", "no data"), "middle");
           pipe(row, "M" + cx + ",236 V" + (busY - 8), x.mw, colour(x), { x: cx, y: busY - 2, dir: "d" });
         });
@@ -230,7 +235,7 @@
           var bw = W - 46 - 32 - 80;
           el("rect", { x: 46, y: y + 56, width: bw, height: 7, rx: 3.5, "class": "gh-track" }, row);
           if (x.u != null) el("rect", { x: 46, y: y + 56, width: Math.max(3, bw * Math.min(1, x.u)), height: 7, rx: 3.5, style: "fill:" + colour(x), "class": "gh-fill" }, row);
-          T(row, W - 32, y + 63, "gh-sm", x.u != null ? fmt(x.u * 100, 0) + " %" : tr("nincs adat", "no data"), "end");
+          T(row, W - 32, y + 63, "gh-sm" + (over.indexOf(x) >= 0 ? " gh-over" : ""), x.u != null ? use(x.u) : tr("nincs adat", "no data"), "end");
           pipe(row, "M" + (W - 98) + "," + (y + 38) + " H" + (bx - 8), x.mw, colour(x), { x: bx - 2, y: y + 38, dir: "r" });
         });
         var bh = 8 * rh - 20;
@@ -321,7 +326,7 @@
       { id: "temp", fuel: "other", a: w ? w.temp : null, au: "°C", an: tr("Hőmérséklet", "Temperature"), b: m.load, bn: tr("Fogyasztás", "Consumption"), u: null, d: 1 }
     ];
     var rows = [];
-    pairs.forEach(function (p) { rows.push([p.an + " → " + p.bn, (p.a == null ? tr("nincs adat", "no data") : fmt(p.a, p.d) + " " + p.au) + " → " + (p.b == null ? tr("nincs adat", "no data") : fmt(p.b, 0) + " MW" + (p.u != null ? " (" + fmt(p.u * 100, 0) + " % " + tr("a beépítettnek", "of installed") + ")" : ""))]); });
+    pairs.forEach(function (p) { rows.push([p.an + " → " + p.bn, (p.a == null ? tr("nincs adat", "no data") : fmt(p.a, p.d) + " " + p.au) + " → " + (p.b == null ? tr("nincs adat", "no data") : fmt(p.b, 0) + " MW" + (p.u != null ? " (" + use(p.u) + " " + tr("a beépítettnek", "of installed") + ")" : ""))]); });
     var chips = chipsBase(c), hc = hourChip(c); if (hc) chips.push(hc);
     chips.push({ k: w ? "ok" : "gap", t: w ? tr("Időjárás: Open-Meteo modell, magyarországi átlag", "Weather: Open-Meteo model, Hungarian average") : tr("Nincs időjárási adat erre az órára (hiányzó ≠ nulla)", "No weather data for this hour (missing ≠ zero)") });
     return { ttl: ttl, sub: sub, rows: rows, chips: chips,
@@ -335,7 +340,7 @@
           pipe(row, "M" + (x + 150) + "," + cy + " H" + (x + 210), p.b == null || p.a == null ? null : 1, "var(--ink2)", null, { w: 3, gap: p.a == null || p.b == null });
           box(row, x + 210, 16, 150, 190, { rx: 12, gap: p.b == null }); medal(row, isT ? "other" : p.fuel, x + 285, 66, 30, p.b == null, isT ? { color: "var(--ink2)" } : null);
           T(row, x + 285, 128, "gh-sm", p.bn, "middle"); T2(row, x + 285, 168, "gh-v3", p.b == null ? tr("nincs adat", "no data") : fmt(p.b, 0), p.b == null ? "" : "MW", "middle");
-          if (p.u != null) T(row, x + 285, 194, "gh-sm gh-mu", fmt(p.u * 100, 0) + " % " + tr("a beép.-nek", "of inst."), "middle");
+          if (p.u != null) T(row, x + 285, 194, "gh-sm gh-mu", use(p.u) + " " + tr("a beép.-nek", "of inst."), "middle");
         });
         return 226;
       },
@@ -349,7 +354,7 @@
           pipe(row, "M" + cw + "," + (y + 71) + " H" + (cw + 44), p.b == null || p.a == null ? null : 1, "var(--ink2)", null, { w: 3, gap: p.a == null || p.b == null });
           box(row, cw + 44, y, cw, 142, { rx: 10, gap: p.b == null }); medal(row, p.id === "temp" ? "other" : p.fuel, cw + 44 + cw / 2, y + 34, 22, p.b == null, p.id === "temp" ? { color: "var(--ink2)" } : null);
           T(row, cw + 44 + cw / 2, y + 80, "gh-sm", p.bn, "middle"); T2(row, cw + 44 + cw / 2, y + 116, "gh-v", p.b == null ? tr("nincs adat", "no data") : fmt(p.b, 0), p.b == null ? "" : "MW", "middle");
-          if (p.u != null) T(row, cw + 44 + cw / 2, y + 134, "gh-sm gh-mu", fmt(p.u * 100, 0) + " %", "middle");
+          if (p.u != null) T(row, cw + 44 + cw / 2, y + 134, "gh-sm gh-mu", use(p.u), "middle");
         });
         return 3 * 152;
       } };
@@ -808,7 +813,7 @@
   }
 
   // ------------------------------------------------------------ szakaszok, beillesztés, újrarajzolás
-  var SPECS = { eromuvek: specPlants, elemzesek: specAnalysis, idojaras: specWeather, gaz: specGas, modszertan: specMethod };
+  var SPECS = { eromuvek: specPlants, rampak: specAnalysis, idojaras: specWeather, gaz: specGas, modszertan: specMethod };
   H.SPECS = SPECS; H.context = function (S, X) { return context(S, X); };
   H.IDS = Object.keys(SPECS);
 
@@ -922,6 +927,7 @@
   H.mount = function (id, S, X) {
     var sec = document.getElementById(id), head0 = sec && sec.querySelector(".sec-head");
     if (!sec || !head0 || sec.querySelector(".gh")) return null;
+    var slot = sec.querySelector("[data-hero-slot]");     // ahol az ábrának kijelölt helye van, oda kerül
     var fig = document.createElement("figure"); fig.className = "gh"; fig.id = "gh-" + id; fig.setAttribute("data-hero", id);
     var after = sec.querySelector(":scope > [data-hero-after]") || head0;
     // A Módszertan ábrája („Honnan tudjuk, mennyire biztos egy szám”) alapból összecsukott; a lenyitás gombja a címe.
@@ -930,11 +936,13 @@
       fold = document.createElement("details"); fold.className = "mod-fold gh-fold"; fold.id = "gh-fold-" + id;
       foldSum = document.createElement("summary"); fold.appendChild(foldSum); fold.appendChild(fig);
       after.insertAdjacentElement("afterend", fold);
-    } else after.insertAdjacentElement("afterend", fig);
+    } else if (slot) slot.appendChild(fig);
+    else after.insertAdjacentElement("afterend", fig);
+    H.release(sec);
     var mode = null, io = null, ro = null;
     function render() {
       var spec = SPECS[id](context(S, X)), w = fig.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 1200), narrow = w < 900, W = Math.max(300, Math.min(640, w - 36));
-      fig.innerHTML = '<div class="gh-top"><div class="gh-hd"><p class="gh-ttl"></p><p class="gh-sub"></p></div><ul class="gh-chips"></ul></div><div class="gh-fig"></div>' +
+      fig.innerHTML = '<div class="gh-top"><div class="gh-hd"><p class="gh-ttl"></p><p class="gh-sub"></p></div><ul class="gh-chips"></ul></div><p class="gh-warn" hidden></p><div class="gh-fig"></div>' +
         '<p class="gh-key"></p><div class="gh-foot"><details class="gh-tab"><summary></summary><table class="gh-tbl"><tbody></tbody></table></details>' +
         '<div class="gh-save"><button type="button" data-k="png"></button><button type="button" data-k="svg"></button><span class="gh-save-msg" role="status"></span></div></div>';
       fig.querySelector(".gh-ttl").textContent = spec.ttl; if (foldSum) foldSum.textContent = spec.ttl; fig.querySelector(".gh-sub").textContent = spec.sub;
@@ -944,7 +952,7 @@
       var h = narrow ? spec.narrow(g, W) : spec.wide(g), vw = narrow ? W : 1200;
       svg.setAttribute("viewBox", "0 0 " + vw + " " + Math.ceil(h)); svg.setAttribute("aria-label", spec.ttl + ". " + spec.rows.slice(0, 10).map(function (r) { return r[0] + ": " + r[1]; }).join("; "));
       if (narrow) svg.style.maxWidth = vw + "px";
-      fig.querySelector(".gh-key").textContent = spec.key;
+      fig.querySelector(".gh-key").textContent = spec.key; if (spec.warn) { var wn = fig.querySelector(".gh-warn"); wn.textContent = spec.warn; wn.hidden = false; }
       fig.querySelector(".gh-tab summary").textContent = tr("Adattábla és szöveges megfelelő", "Data table and text equivalent");
       fig.querySelector("tbody").innerHTML = spec.rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("");
       var note = fig.querySelector(".gh-save-msg");
@@ -968,12 +976,15 @@
     return { id: id, fig: fig, render: render, destroy: function () { document.removeEventListener("gf-language", onLang); if (io) io.disconnect(); if (ro) ro.disconnect(); fig.remove(); if (fold) fold.remove(); } };
   };
 
+  // A lapépítő által lefoglalt hely (.gh-wait) felszabadítása: az ábra megérkezésekor vagy ha nem lesz ábra.
+  H.release = function (scope) { Array.prototype.forEach.call(scope.querySelectorAll(".gh-wait"), function (n) { n.remove(); }); };
   H.mountAll = function () {
-    if (!root.GFPlants3 || !root.GFPlants3.shared) return Promise.resolve([]);
+    var done = function (list) { H.release(document); return list; };
+    if (!root.GFPlants3 || !root.GFPlants3.shared) return Promise.resolve([]).then(done);
     return root.GFPlants3.shared().then(function (S) {
       if (!S || !S.E) return [];
       return loadExtra(S.demo).then(function (X) { return H.IDS.map(function (id) { return H.mount(id, S, X); }).filter(Boolean); });
-    }).catch(function (e) { if (root.console) console.error("[gfhero]", e); return []; });
+    }).catch(function (e) { if (root.console) console.error("[gfhero]", e); return []; }).then(done);
   };
 
   if (typeof document !== "undefined" && typeof module === "undefined") {

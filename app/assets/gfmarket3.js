@@ -56,18 +56,16 @@
     var i = P.idxOfTs(ts, ms);
     return i >= 0 && Number.isFinite(ms) && ms - Date.parse(ts[i]) < 3600e3 ? i : -1;
   };
-  // Árszínskála (€/MWh): negatív ár zöldeskék, a nulla közeli sötét, a magas ár borostyán, majd téglavörös. Világos témán halványabb alap.
-  var RAMP = {
-    dark: [[-60, [46, 118, 122]], [0, [30, 44, 56]], [60, [52, 84, 110]], [110, [112, 128, 138]], [160, [176, 150, 96]], [240, [196, 106, 72]], [360, [168, 64, 60]]],
-    light: [[-60, [90, 170, 170]], [0, [226, 232, 238]], [60, [170, 192, 214]], [110, [200, 205, 205]], [160, [226, 196, 130]], [240, [220, 140, 100]], [360, [184, 80, 72]]]
-  };
+  // Árszínskála: világoskéktől (olcsó) sötétkékig (drága), a negatív ár narancs; ugyanaz, mint a zónatérképen (europa.html) és a kezdőlapon (gfeuropa.js).
+  var RAMP = ["#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7", "#3987e5", "#2a78d6", "#256abf", "#1c5cab", "#184f95", "#104281", "#0d366b"].map(function (h) { return [1, 3, 5].map(function (k) { return parseInt(h.slice(k, k + 2), 16); }); }), MINUS = { dark: [217, 89, 38], light: [235, 104, 52] };
   P.RAMP = RAMP;
-  function lerp(st, p) {
-    if (p <= st[0][0]) return st[0][1].slice();
-    for (var i = 1; i < st.length; i++) if (p <= st[i][0]) { var a = st[i - 1], b = st[i], t = (p - a[0]) / (b[0] - a[0]); return [0, 1, 2].map(function (k) { return Math.round(a[1][k] + (b[1][k] - a[1][k]) * t); }); }
-    return st[st.length - 1][1].slice();
-  }
-  P.priceColor = function (v, theme) { return num(v) ? lerp(RAMP[theme === "light" ? "light" : "dark"], v) : null; };
+  P.priceColor = function (v, theme, top) {
+    if (!num(v)) return null; if (v < 0) return MINUS[theme === "light" ? "light" : "dark"].slice();
+    var x = Math.min(1, v / (top || 250)) * 12, i = Math.min(11, Math.floor(x));
+    return [0, 1, 2].map(function (k) { return Math.round(RAMP[i][k] + (RAMP[i + 1][k] - RAMP[i][k]) * (x - i)); });
+  };
+  // A skála teteje: a felső 2 % alatti legnagyobb ár, 25 euróra fölfelé kerekítve (legalább 50).
+  P.priceTop = function (E) { var v = [].concat.apply([], Object.keys((E && E.zones) || {}).map(function (z) { return E.zones[z]; })).filter(num).sort(function (a, b) { return a - b; }); return v.length ? Math.max(50, Math.ceil(v[Math.round(0.98 * (v.length - 1))] / 25) * 25) : 250; };
   // Eltérés a magyar ártól: a drágább zóna téglavörös, az olcsóbb kék; a négyzetgyökös skála a kis eltéréseket is mutatja (±120 €/MWh-nál telít).
   var DRAMP = { dark: { neg: [58, 112, 168], zero: [38, 50, 62], pos: [200, 108, 72] }, light: { neg: [96, 140, 196], zero: [232, 236, 240], pos: [214, 128, 92] } };
   P.deltaColor = function (d, theme) {
@@ -122,6 +120,8 @@
 
   // Országok jellemző pontja (szélesség, hosszúság): az áramlás-nyilak végpontjai és a feliratok helye. Nem pontos földrajzi középpont,
   // hanem a szárazföldi, a hálózat szempontjából jellemző hely (pl. Norvégia: a dél, ahol a kábelek indulnak).
+  // Magyarország és a szomszédai: a Magyar árak oldalának térképe és rangsora
+  P.NEAR = ["HU", "AT", "SK", "UA", "RO", "RS", "HR", "SI"];
   P.ANCHOR = {
     HU: [47.2, 19.4], AT: [47.5, 14.3], SK: [48.7, 19.5], RO: [45.9, 24.9], HR: [45.3, 16.3], SI: [46.1, 14.8], RS: [44.0, 20.8], CZ: [49.8, 15.5], DE: [51.0, 10.3], PL: [52.0, 19.4],
     BG: [42.7, 25.2], IT: [44.0, 11.5], FR: [46.8, 2.5], CH: [46.8, 8.2], NL: [52.2, 5.5], BE: [50.6, 4.6], ES: [40.2, -3.7], GR: [39.4, 22.0], PT: [39.5, -8.0], DK: [55.9, 9.5],
@@ -139,6 +139,7 @@
     flow: ["A nyíl iránya és vastagsága a közölt nettó fizikai határáramlást mutatja MW-ban. Az árnézet külön adatforrási mutatót jelenít meg.",
       "Arrow direction and width show reported net physical flow in MW. The price view displays a separate metric."]
   };
+  // A doboz data-scope="eu" jelölésével (Piac és hálózat oldal) a térkép csak európai: nincs magyar viszonyítás, és a legdrágább ország nyílik ki.
   P.mount = function (host) {
     var demo = /[?&]demo\b/.test(location.search);
     return root.GF.getJson(demo ? "demo-europe.json" : "europe.json").catch(function () { return null; }).then(function (E) {
@@ -150,7 +151,7 @@
   function build(host, E, demo) {
     var M = root.GFMap, ts = E.ts, n = ts.length, names = E.names || {}, pairs = Array.isArray(E.flows) ? E.flows : [];
     var nowMs = demo && E.generated_utc ? Date.parse(E.generated_utc) : Date.now(), i0 = P.idxOfTs(ts, nowMs); if (i0 < 0) i0 = 0;
-    var st = { tab: "price", i: i0, sel: "HU", playing: false, now: P.currentIdx(ts, nowMs) };
+    var eu = !!(host.dataset && host.dataset.scope === "eu"), st = { tab: "price", i: i0, sel: "HU", playing: false, now: P.currentIdx(ts, nowMs) };
     if (st.now >= 0) st.i = st.now;   // 10/K.3: alapból a jelenlegi (futó) óra értékei; ha az utolsó ár már régi, az utolsó közölt óra marad
     var theme = function () { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; };
     var cname = function (c) { return translate(c === "DE" ? "Németország" : c === "IT" ? "Olaszország" : c === "LU" ? "Luxemburg" : (names[c] || c)); };
@@ -167,7 +168,8 @@
     const zoneMean = p => p.n > 1 || p.of > 1 ? " · " + p.n + "/" + p.of +
       tr(" zóna átlaga"," zones included in mean") : "";
     var hasFlows = pairs.length > 0 && Array.isArray(E.flow_ts) && E.flow_ts.length > 0;
-    var tabs = TABS.filter(function (t) { return t[0] !== "flow" || hasFlows; });
+    if (eu) { var top = P.rank(E, st.i)[0]; st.sel = top ? top.c : "DE"; }
+    var tabs = TABS.filter(function (t) { return (t[0] !== "flow" || hasFlows) && (!eu || t[0] !== "delta"); });
     host.innerHTML =
       '<div class="wx mk">' +
       '<div class="panel wx-main"><div class="wx-bar"><div class="wx-seg" role="group" aria-label="Térképnézet">' + tabs.map(function (t, k) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (k === 0) + '">' + tr(t[1],t[2]) + '</button>'; }).join("") + '</div><label class="wx-chk" id="pmOnlyW" hidden><input type="checkbox" id="pmOnly"> <span class="pm-only-label">Csak a magyar határok</span></label></div>' +
@@ -178,11 +180,18 @@
       '<aside class="wx-side"><section class="panel mk-sel" id="pmSel" aria-live="polite"></section><section class="panel mk-rank" id="pmRank"></section></aside></div>' +
       '<p class="wx-src" id="pmSrc"></p>';
     var $ = function (s) { return host.querySelector(s); };
-    var map = M.create($("#pmMap"), { cities: false, counties: false, rivers: false, world: true, label: "Európa day-ahead villamosenergia-árai és határkeresztező áramlásai" });
+    var map = M.create($("#pmMap"), { cities: false, counties: false, rivers: false, world: true, tall: eu, label: "Európa day-ahead villamosenergia-árai és határkeresztező áramlásai" });
     map.setGrid(false);
+    if (eu) { $("#pmOnlyW").remove(); var huBtn = host.querySelector('#pmMap [data-z="reset"]'); if (huBtn) huBtn.remove(); }
     var euReady = map.setEurope(), anchor = {}, flowG = null, labG = null;
     Object.keys(P.ANCHOR).forEach(function (c) { anchor[c] = map.project(P.ANCHOR[c][0], P.ANCHOR[c][1]); });
-    var priced = P.countries(E);
+    var priced = P.countries(E), top = P.priceTop(E);
+    // A Magyar árak oldalán Magyarország és a szomszédai a téma; az egész Európa a Piac oldalon van (E61), itt az EU gomb mutatja.
+    function around() {
+      var box = map.svg.viewBox.baseVal, pts = P.NEAR.filter(function (c) { return anchor[c]; }).map(function (c) { return anchor[c]; }), xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
+      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+      map.goTo(Math.min(box.width / (x1 - x0), box.height / (y1 - y0)) * 0.72, (x0 + x1) / 2, (y0 + y1) / 2, true);
+    }
 
     // ---- térkép: országok színezése az aktuális órára és nézetre
     function paint() {
@@ -190,18 +199,18 @@
       map.svg.querySelectorAll("path[data-c]").forEach(function (p) {
         var c = p.getAttribute("data-c"), pr = P.priceAt(E, c, st.i), col = "";
         if (pr) {
-          if (st.tab === "price") col = P.css(P.priceColor(pr.v, th));
+          if (st.tab === "price") col = P.css(P.priceColor(pr.v, th, top));
           else if (st.tab === "delta") col = hu ? P.css(P.deltaColor(pr.v - hu.v, th)) : "";
-          else col = P.css(P.priceColor(pr.v, th)).replace("rgb", "rgba").replace(")", ",.34)");
+          else col = P.css(P.priceColor(pr.v, th, top)).replace("rgb", "rgba").replace(")", ",.34)");
         }
-        p.style.fill = col; p.classList.toggle("mk-sel", c === st.sel); p.classList.toggle("mk-hu", c === "HU");
+        p.style.fill = col; p.classList.toggle("mk-sel", c === st.sel); p.classList.toggle("mk-hu", !eu && c === "HU");
       });
     }
     function tipHtml(c, nm) {
       var p = P.priceAt(E, c, st.i), hu = P.priceAt(E, "HU", st.i), h = "<b>" + esc(cname(c) || nm) + "</b>";
       if (!p) return h + '<span class="t3">' + (c === "UA" && E.price_excluded?.UA ? tr("Ukrán ár hrivnyában, árfolyam híján kihagyva","Ukrainian price in hryvnia, omitted: no exchange rate") : tr("Nincs day-ahead ár ehhez az országhoz","No day-ahead price available for this country")) + "</span>";
       h += '<span class="t2">' + tr("day-ahead ár","day-ahead price") + ': <b>' + f(p.v, 1) + " €/MWh</b></span>";
-      if (c !== "HU" && hu) { var d = p.v - hu.v; h += '<span class="t3">' + priceDelta(d) + "</span>"; }
+      if (!eu && c !== "HU" && hu) { var d = p.v - hu.v; h += '<span class="t3">' + priceDelta(d) + "</span>"; }
       if (zoneMean(p)) h += '<span class="t3">' + esc(zoneMean(p).slice(3)) + "</span>";
       return h + '<span class="t3">' + esc(when(ts[st.i])) + "</span>";
     }
@@ -216,11 +225,13 @@
         if (TINY[c] || !anchor[c]) return; var pr = P.priceAt(E, c, st.i); if (!pr) return;
         var d = st.tab === "delta" && c !== "HU", hu = P.priceAt(E, "HU", st.i), val = d ? (hu ? pr.v - hu.v : null) : pr.v;
         var g = map.el("g", { transform: "translate(" + anchor[c][0].toFixed(1) + "," + anchor[c][1].toFixed(1) + ")", "pointer-events": "none" }, labG), inner = map.el("g", {}, g);
-        var t = map.el("text", { x: 0, y: 0, "text-anchor": "middle", class: "mk-v" + (c === "HU" ? " hu" : "") }, inner); t.textContent = !num(val) ? "–" : d ? (val > 0 ? "+" : val < 0 ? "−" : "") + f(Math.abs(val), 0) : f(val, 0);
-        var s = map.el("text", { x: 0, y: c === "HU" ? 15 : 12, "text-anchor": "middle", class: "mk-n" }, inner); s.textContent = c;
+        var t = map.el("text", { x: 0, y: 0, "text-anchor": "middle", class: "mk-v" + (!eu && c === "HU" ? " hu" : "") }, inner); t.textContent = !num(val) ? "–" : d ? (val > 0 ? "+" : val < 0 ? "−" : "") + f(Math.abs(val), 0) : f(val, 0);
+        var s = map.el("text", { x: 0, y: c === "HU" ? 15 : 12.5, "text-anchor": "middle", class: "mk-n" }, inner); s.textContent = c;
+        // az ár színe fölött a felirat színe az alaphoz igazodik: világoson fekete, sötéten fehér
+        if (st.tab === "price" && num(pr.v)) { var bg = P.priceColor(pr.v, theme(), top), ink = 0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2] > 128 ? "#0b0b0b" : "#fff"; [t, s].forEach(function (q) { q.style.fill = ink; q.style.stroke = P.css(bg); }); }
         map.addFixed(inner); inner.setAttribute("data-c", c);
       });
-      declutter();
+      declutter(); declutterSoon();                              // ha közben mozog a térkép, a megérkezés után még egyszer
     }
     // Átfedő feliratok elrejtése (a magyar felirat előbb, utána a lista sorrendje); nagyításkor több fér ki, ezért újraszámoljuk.
     function declutter() {
@@ -244,7 +255,7 @@
       if (fi < 0) return;
       var rows = P.aggregateFlows(pairs, fi, 80).filter(function (r) { return anchor[r.from] && anchor[r.to] && (!st.huOnly || r.from === "HU" || r.to === "HU"); }), vmax = rows.length ? rows[0].mw : 1;
       rows.forEach(function (r) {
-        var a = anchor[r.from], b = anchor[r.to], w = P.arrowWidth(r.mw, vmax), hu = r.from === "HU" || r.to === "HU";
+        var a = anchor[r.from], b = anchor[r.to], w = P.arrowWidth(r.mw, vmax), hu = !eu && (r.from === "HU" || r.to === "HU");
         var g = map.el("g", { class: "mk-arrow" + (hu ? " hu" : "") }, flowG);
         map.el("line", { x1: a[0].toFixed(1), y1: a[1].toFixed(1), x2: b[0].toFixed(1), y2: b[1].toFixed(1), "stroke-width": w.toFixed(1), class: "ln", "vector-effect": "non-scaling-stroke", style: "animation-duration:" + P.flowSpeed(r.mw, vmax).toFixed(2) + "s" }, g);
         var hit = map.el("line", { x1: a[0].toFixed(1), y1: a[1].toFixed(1), x2: b[0].toFixed(1), y2: b[1].toFixed(1), "stroke-width": 14, class: "hit gm-own", "vector-effect": "non-scaling-stroke" }, g);
@@ -267,11 +278,11 @@
       if (st.tab === "flow") {
         el.innerHTML = "<b>" + tr("Nettó fizikai áramlás","Net physical flow") +
           '</b><span class="mk-lg"><i class="a"></i>' + tr("Áramlási irány","Flow direction") +
-          '<i class="b"></i>' + tr("Magyar határ","Hungarian border") + "</span>";
+          (eu ? "" : '<i class="b"></i>' + tr("Magyar határ","Hungarian border")) + "</span>";
         return;
       }
-      var vs = [-60, 0, 60, 120, 180, 240, 360]; stops = vs.map(function (v, k) { return P.css(P.priceColor(v, th)) + " " + Math.round(k / (vs.length - 1) * 100) + "%"; }).join(",");
-      el.innerHTML = "<b>" + tr('Day-ahead ár (€/MWh)','Day-ahead price (€/MWh)') + "</b>" + '<span class="bar" style="background:linear-gradient(to right,' + stops + ')"></span><span class="ticks"><i>−60</i><i>0</i><i>60</i><i>120</i><i>180</i><i>240</i><i>360</i></span>';
+      var vs = [0, 1, 2, 3, 4].map(function (k) { return top * k / 4; }); stops = RAMP.map(P.css).join(",");
+      el.innerHTML = "<b>" + tr('Day-ahead ár (€/MWh)','Day-ahead price (€/MWh)') + "</b>" + '<span class="bar" style="background:linear-gradient(to right,' + stops + ')"></span><span class="ticks">' + vs.map(function (v, k) { return "<i>" + (k === 4 ? "≥ " : "") + f(v, 0) + "</i>"; }).join("") + '</span><span class="mk-lg"><i class="n" style="border-color:' + P.css(P.priceColor(-1, th)) + '"></i>' + tr("negatív ár", "negative price") + "</span>";
     }
 
     // ---- idősor: a kiválasztott ország és Magyarország ára
@@ -280,11 +291,11 @@
     function series(c) { return ts.map(function (_, i) { var p = P.priceAt(E, c, i); return p ? p.v : null; }); }
     function chart() {
       CW = chartHost.clientWidth || CW;
-      var sv = series(st.sel), hv = series("HU"), all = sv.concat(hv).filter(num), lo = Math.min(0, Math.min.apply(null, all)), hi = Math.max.apply(null, all.concat([10])), pad = (hi - lo) * 0.06; lo = lo < 0 ? lo - pad : 0; hi += pad;
+      var one = eu || st.sel === "HU", sv = series(st.sel), hv = one ? [] : series("HU"), all = sv.concat(hv).filter(num), lo = Math.min(0, Math.min.apply(null, all)), hi = Math.max.apply(null, all.concat([10])), pad = (hi - lo) * 0.06; lo = lo < 0 ? lo - pad : 0; hi += pad;
       function yOf(v) { return PT + (CH - PT - PB) * (1 - (v - lo) / (hi - lo)); }
       function path(vals) { var d = "", pen = false; vals.forEach(function (v, i) { if (!num(v)) { pen = false; return; } d += (pen ? "L" : "M") + xOf(i).toFixed(1) + " " + yOf(v).toFixed(1); pen = true; }); return d; }
       const title = tr("Másnapi ár", "Day-ahead price") + " · " + cname(st.sel) +
-        (st.sel === "HU" ? "" : " / " + cname("HU")) + " (€/MWh)";
+        (one ? "" : " / " + cname("HU")) + " (€/MWh)";
       var s = '<svg viewBox="0 0 ' + CW + " " + CH + '" class="wxc" role="img" aria-label="' + esc(title) + '">';
       const dateLabel = new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric", timeZone: "Europe/Budapest" });
       P.dayStarts(ts).forEach(function (day, k) {
@@ -294,12 +305,12 @@
       });
       if (lo < 0) s += '<line class="zero" x1="' + PL + '" x2="' + (CW - PR) + '" y1="' + yOf(0).toFixed(1) + '" y2="' + yOf(0).toFixed(1) + '"/>';
       if (st.now >= 0) { var nowX = xOf(st.now); s += '<line class="nowl" x1="' + nowX.toFixed(1) + '" x2="' + nowX.toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/>'; }
-      if (st.sel !== "HU") s += '<path class="pt ref" d="' + path(hv) + '"/>';
+      if (!one) s += '<path class="pt ref" d="' + path(hv) + '"/>';
       s += '<path class="pt" d="' + path(sv) + '"/>';
       s += '<text class="yl" x="' + (CW - PR) + '" y="' + (PT + 8) + '" text-anchor="end">' + f(hi, 0) + " €/MWh</text>";
       if (lo < 0) s += '<text class="yl" x="' + (CW - PR) + '" y="' + (CH - PB - 2) + '" text-anchor="end">' + f(lo, 0) + "</text>";
       s += '<g class="cur"><line x1="0" x2="0" y1="' + PT + '" y2="' + (CH - PB) + '"/><circle class="c2" r="3.4"/></g></svg>';
-      s += '<div class="wxc-leg"><i class="k pt"></i> ' + esc(cname(st.sel)) + (st.sel !== "HU" ? ' <i class="k ref"></i> ' + esc(cname("HU")) : "") + (st.now >= 0 ? ' <i class="k nowk"></i> ' + tr("Aktuális időszak", "Current interval") : "") + "</div>";
+      s += '<div class="wxc-leg"><i class="k pt"></i> ' + esc(cname(st.sel)) + (!one ? ' <i class="k ref"></i> ' + esc(cname("HU")) : "") + (st.now >= 0 ? ' <i class="k nowk"></i> ' + tr("Aktuális időszak", "Current interval") : "") + "</div>";
       chartHost.innerHTML = s;
       let right = 0;
       for (const tick of chartHost.querySelectorAll(".dl")) {
@@ -335,7 +346,7 @@
     function selPanel() {
       var c = st.sel, p = P.priceAt(E, c, st.i), hu = P.priceAt(E, "HU", st.i), el = $("#pmSel");
       if (!p) { el.innerHTML = "<h3>" + esc(cname(c)) + '</h3><p class="hint">' + tr("Ehhez az országhoz nincs day-ahead ár az adatban.","No day-ahead price available for this country.") + '</p>'; return; }
-      var d = c !== "HU" && hu ? p.v - hu.v : null, sv = series(c), dk = P.dayKey(ts[st.i]), a = -1, b = -1;
+      var d = !eu && c !== "HU" && hu ? p.v - hu.v : null, sv = series(c), dk = P.dayKey(ts[st.i]), a = -1, b = -1;
       ts.forEach(function (t, i) { if (P.dayKey(t) === dk) { if (a < 0) a = i; b = i; } });
       var ex = P.extremes(sv, a, b), fl = P.flowIdx(E, st.i);
       var note = p.v < 0 ? "Negatív day-ahead ár. Az okok vizsgálatához az ajánlatok és a piaci korlátok ismerete is szükséges." : p.v > 200 ? "Magas day-ahead ár. Az ár önmagában nem mutatja a termelési összetételt." : "";
@@ -347,20 +358,21 @@
           "</dt><dd>" + esc(P.hourLabel(ts[ex.hi])) + " · " + f(sv[ex.hi], 0) +
           " <small>€/MWh</small></dd></div></dl>" : "") +
         (note ? '<p class="hint">' + esc(translate(note)) + "</p>" : "") +
-        (c === "HU" && fl >= 0 ? hungaryFlows(fl) : "");
+        (!eu && c === "HU" && fl >= 0 ? hungaryFlows(fl) : "");
     }
     function hungaryFlows(fl) {
       var rows = P.aggregateFlows(pairs, fl, 1).filter(function (r) { return r.from === "HU" || r.to === "HU"; }), imp = 0, exp = 0;
       rows.forEach(function (r) { if (r.to === "HU") imp += r.mw; else exp += r.mw; });
+      if (!rows.length) return '<h4>' + tr('Közölt magyar határáramlások','Reported flows at Hungarian borders') + '</h4><p class="hint">' + tr("Erre az órára még nincs közölt határáramlás.","No cross-border flow has been reported for this hour yet.") + "</p>";
       return '<h4>' + tr('Közölt magyar határáramlások','Reported flows at Hungarian borders') + '</h4><ul class="mk-bd">' + rows.map(function (r) { var o = r.from === "HU" ? r.to : r.from; return '<li class="' + (r.to === "HU" ? "in" : "out") + '"><span>' + esc(cname(o)) + " <small>" + (r.to === "HU" ? "import" : "export") + "</small></span><b>" + f(r.mw, 0) + " <small>MW</small></b></li>"; }).join("") +
         '</ul><p class="hint">' + tr("Megjelenített nettó behozatal: ","Displayed net imports: ") + f(imp, 0) + " MW · " + tr("megjelenített nettó kivitel: ","displayed net exports: ") + f(exp, 0) + " MW</p>";
     }
     function rankPanel() {
-      var rows = P.rank(E, st.i), el = $("#pmRank"), hi = rows.length ? rows[0].v : 1, lo = rows.length ? Math.min(0, rows[rows.length - 1].v) : 0;
-      el.innerHTML = "<h3>" + tr('Országok az ár szerint','Countries ranked by price') + "</h3><ul class=\"mk-rk\">" + rows.map(function (r) {
+      var rows = P.rank(E, st.i).filter(function (r) { return eu || P.NEAR.indexOf(r.c) >= 0; }), el = $("#pmRank"), hi = rows.length ? rows[0].v : 1, lo = rows.length ? Math.min(0, rows[rows.length - 1].v) : 0;
+      el.innerHTML = "<h3>" + (eu ? tr('Országok az ár szerint','Countries ranked by price') : tr('Magyarország és a szomszédok az ár szerint','Hungary and its neighbours, ranked by price')) + "</h3><ul class=\"mk-rk\">" + rows.map(function (r) {
         var w = Math.max(2, (r.v - lo) / Math.max(1, hi - lo) * 100);
         return '<li><button type="button" data-c="' + r.c + '"' + (r.c === st.sel ? ' aria-current="true"' : "") + "><span>" + esc(cname(r.c)) + '</span><i style="width:' + w.toFixed(1) + '%"></i><b>' + f(r.v, 0) + "</b></button></li>";
-      }).join("") + "</ul>";
+      }).join("") + "</ul>" + (eu ? "" : '<p class="mk-all"><a href="piac.html#prHost">' + tr("Európa minden árzónája →", "All price zones of Europe →") + "</a></p>");
     }
     $("#pmRank").addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) { st.sel = b.getAttribute("data-c"); update(); } });
     function clearHl() { map.layers.europe.querySelectorAll("path.mk-hl").forEach(function (p) { p.classList.remove("mk-hl"); }); }
@@ -376,9 +388,9 @@
       host.querySelectorAll(".wx-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-t") === t)); });
       st.tab = t; $("#pmHelp").textContent = tr(...HELP[t]);
       if (t === "flow" && P.flowIdx(E, st.i) < 0 || t === "flow" && P.aggregateFlows(pairs, P.flowIdx(E, st.i), 30).length < 3) { var lf = P.lastFlowIdx(E); if (lf >= 0 && lf !== st.i) { st.i = lf; $("#pmRange").value = lf; } }
-      $("#pmOnlyW").hidden = t !== "flow"; legend(); update();
+      if (!eu) $("#pmOnlyW").hidden = t !== "flow"; legend(); update();
     }
-    $("#pmOnly").addEventListener("change", function () { st.huOnly = this.checked; update(true); });
+    if (!eu) $("#pmOnly").addEventListener("change", function () { st.huOnly = this.checked; update(true); });
     host.querySelector(".wx-seg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setTab(b.getAttribute("data-t")); });
     function labels() {
       const seg = host.querySelector(".wx-seg");
@@ -386,7 +398,7 @@
       tabs.forEach(([id,hu,en]) => seg.querySelector('[data-t="' + id + '"]').textContent = tr(hu,en));
       $("#pmRange").setAttribute("aria-label", tr("Piaci időszak","Market interval"));
       $("#pmPlay").setAttribute("aria-label", st.playing ? tr("Szünet","Pause") : tr("Lejátszás","Play"));
-      $(".pm-only-label").textContent = tr("Csak a magyar határok","Hungarian borders only");
+      if (!eu) $(".pm-only-label").textContent = tr("Csak a magyar határok","Hungarian borders only");
       map.svg.setAttribute("aria-label", tr("Európai day-ahead árak és határáramlások","European day-ahead prices and cross-border flows"));
       $("#pmHelp").textContent = tr(...HELP[st.tab]);
       $("#pmSrc").textContent = tr(
@@ -394,7 +406,10 @@
         "Source: ENTSO-E Transparency Platform (europe.json, hourly prices). The feed does not report underlying quarter-hour coverage; the overview’s 15-minute price may differ. For multi-zone countries, colours show the simple mean of available zones. Arrow positions are schematic.") +
         (E.price_excluded?.UA ? tr(" Az ukrán árat hrivnyában közlik.", " Ukrainian prices are published in hryvnia.") : "") +
         (E.fx?.UA ? tr(" Az ukrán ár hrivnyából, MNB-középárfolyamon átváltva.", " The Ukrainian price is converted from hryvnia at the MNB (Hungarian National Bank) mid rate.") : "") +
-        (E.generated_utc ? tr(" Letöltve: "," Downloaded: ") + E.generated_utc + "." : "");
+        "";
+      const eng = root.GFI18n?.language === "en", lastOf = (ts, rows) => (ts || []).reduce((b, x, i) => (rows.some((r) => r && r[i] != null) ? Date.parse(x) + 36e5 : b), null);
+      const priced = lastOf(E.ts, Object.values(E.zones || {})), flowed = lastOf(E.flow_ts, (E.flows || []).map((p) => p.mw)), upTo = (x) => (eng ? "to " + GFQ.when(x, true) : GFQ.when(x) + "-ig");
+      $("#pmSrc").insertAdjacentHTML("afterbegin", GFQ.fresh({ q: "measured", data: [priced && tr("ár ", "prices ") + upTo(priced), flowed && tr("áramlás ", "flows ") + upTo(flowed)].filter(Boolean).join(", "), to: flowed, got: E.generated_utc, every: 2 }, eng));
     }
     function onLanguage() {
       if (!host.isConnected || !$("#pmRange")) {
@@ -415,7 +430,7 @@
       });
       resize.observe(chartHost);
     }
-    euReady.then(function () { map.europe(); paint(); drawLabels(); });
+    euReady.then(function () { if (eu) map.europe(); else around(); paint(); drawLabels(); });
   }
 
   root.GFMarket3 = P;

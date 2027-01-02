@@ -99,8 +99,9 @@
     }
     parts.forEach(p=>{const btn=document.createElement("button");btn.type="button";btn.className="ex-chip";btn.dataset.id=p[0];btn.textContent=p[0]+" · "+tr(p[1],p[2]);btn.onclick=()=>select(p[0]);controls.append(btn);});
     sv.querySelectorAll("[data-iso-part]").forEach(e=>{e.style.cursor="pointer";e.addEventListener("click",()=>select(e.dataset.isoPart));e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(e.dataset.isoPart);}});});
+    root.GFIsoCore?.clip(controls,wrap,{cls:"gfiso-sub",title:["Alállomás","Substation"],note:["Elvi, nem méretarányos berendezésnézet; nem valós alállomás.","Conceptual equipment view, not to scale; not a real substation."],parts,viewBox:()=>"0 0 610 365"});
     select(options.defaultId||"5");host.append(wrap);
   }
-  root.GFIsoSubstation={mount,scene};
+  root.GFIsoSubstation={mount,scene,parts,viewBox:()=>"0 0 610 365"};
   if(typeof module!=="undefined"&&module.exports)module.exports=root.GFIsoSubstation;
 })(typeof window!=="undefined"?window:globalThis);

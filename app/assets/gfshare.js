@@ -15,14 +15,26 @@
     redditSubmit: "https://www.reddit.com/submit?"
   };
   var SRC = {
+    "egy-nap": ["ENTSO-E Transparency Platform; térkép: Natural Earth; napállás: számított", "ENTSO-E Transparency Platform; map: Natural Earth; sun position: calculated"],
+    "nap-tanulsag": ["ENTSO-E Transparency Platform; napállás: számított", "ENTSO-E Transparency Platform; sun position: calculated"],
+    eromuterkep: ["powerplantmatching (CC BY 4.0), © OpenStreetMap-közreműködők", "powerplantmatching (CC BY 4.0), © OpenStreetMap contributors"],
+    hol: ["powerplantmatching (CC BY 4.0), © OpenStreetMap-közreműködők", "powerplantmatching (CC BY 4.0), © OpenStreetMap contributors"],
+    termeles: ["ENTSO-E Transparency Platform", "ENTSO-E Transparency Platform"],
+    katalogus: ["EuroPhase, elvi rajzok; powerplantmatching (CC BY 4.0)", "EuroPhase, conceptual drawings; powerplantmatching (CC BY 4.0)"],
+    engHead: ["EuroPhase, szemléltető példagép", "EuroPhase, illustrative example machine"],
+    elonyok: ["EuroPhase", "EuroPhase"],
     most: ["ENTSO-E Transparency Platform, HUPX, Open-Meteo", "ENTSO-E Transparency Platform, HUPX, Open-Meteo"],
     halozat: ["ENTSO-E Transparency Platform; térkép: ENTSO-E, © OpenStreetMap-közreműködők (ODbL)", "ENTSO-E Transparency Platform; map: ENTSO-E, © OpenStreetMap contributors (ODbL)"],
     eromuvek: ["ENTSO-E Transparency Platform, Global Power Plant Database, © OpenStreetMap-közreműködők", "ENTSO-E Transparency Platform, Global Power Plant Database, © OpenStreetMap contributors"],
     piac: ["HUPX, ENTSO-E Transparency Platform, JAO Publication Tool", "HUPX, ENTSO-E Transparency Platform, JAO Publication Tool"],
+    "europa-most": ["ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0); térkép: Natural Earth", "ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0); map: Natural Earth"],
+    orszaglapok: ["ENTSO-E Transparency Platform; erőművek: powerplantmatching (CC BY 4.0), Magyarország: OpenStreetMap; térkép: Natural Earth", "ENTSO-E Transparency Platform; plants: powerplantmatching (CC BY 4.0), Hungary: OpenStreetMap; map: Natural Earth"],
+    kulonos: ["ENTSO-E Transparency Platform", "ENTSO-E Transparency Platform"],
     europa: ["ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0)", "ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0)"],
     forgotomeg: ["ENTSO-E történeti adattár; a forgó tömeg becslés, a feltevések a fejezetben", "ENTSO-E historical data; rotational energy is an estimate, assumptions in the chapter"],
     idojaras: ["Open-Meteo (CC BY 4.0), Országos Vízügyi Főigazgatóság (OVF) Aszálymonitoring", "Open-Meteo (CC BY 4.0), National Water Directorate (OVF) drought monitoring"],
     gaz: ["GIE AGSI+ és ALSI, ENTSOG", "GIE AGSI+ and ALSI, ENTSOG"],
+    rampak: ["ENTSO-E Transparency Platform", "ENTSO-E Transparency Platform"],
     elemzesek: ["ENTSO-E, Energy-Charts, GIE, HUPX – az egyes elemzések szerint", "ENTSO-E, Energy-Charts, GIE, HUPX – per analysis"],
     adattar: ["ENTSO-E Transparency Platform, Energy-Charts, Open-Meteo, GIE", "ENTSO-E Transparency Platform, Energy-Charts, Open-Meteo, GIE"],
     modszertan: ["Az adatforrások és a módszertan a fejezetben", "Data sources and methodology in the chapter"]
@@ -51,7 +63,7 @@
   function postText(o) {   // o: {title, sub, url, source, lang}
     var en = o.lang === "en";
     var head = o.sub ? o.title + " – " + o.sub : o.title;
-    return head + "\n\n" + (en ? "Live view: " : "Élő nézet: ") + o.url + "\n" + (en ? "Source: " : "Adatforrás: ") + o.source + "\n\n" + HASHTAGS;
+    return head + "\n\n" + (en ? "Live view: " : "Élő nézet: ") + o.url + "\n" + (/^(Forrás|Source): /.test(o.source) ? "" : en ? "Source: " : "Adatforrás: ") + o.source + "\n\n" + HASHTAGS;
   }
   function linkedinHref(text) { return CFG.linkedinShare + encodeURIComponent(text); }
   function redditHref(url, title) { return CFG.redditSubmit + "url=" + encodeURIComponent(url) + "&title=" + encodeURIComponent(title); }   // másodlagos: hivatkozásos poszt, kép nélkül
@@ -111,7 +123,7 @@
     "font-family", "font-size", "font-weight", "font-style", "font-variant-numeric", "font-stretch", "line-height", "letter-spacing", "word-spacing", "text-align", "text-transform",
     "text-decoration-line", "text-decoration-color", "text-overflow", "white-space", "overflow-wrap", "word-break", "vertical-align", "list-style-type", "list-style-position",
     "transform", "transform-origin", "box-shadow", "filter", "mix-blend-mode", "fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin",
-    "stroke-opacity", "fill-opacity", "stop-color", "stop-opacity", "text-anchor", "dominant-baseline", "clip-path", "object-fit", "aspect-ratio", "table-layout", "border-collapse", "border-spacing"];
+    "stroke-opacity", "fill-opacity", "paint-order", "vector-effect", "stop-color", "stop-opacity", "text-anchor", "dominant-baseline", "clip-path", "object-fit", "aspect-ratio", "table-layout", "border-collapse", "border-spacing"];
 
   function styleText(cs, extra) {
     var s = "", i, v;
@@ -138,14 +150,16 @@
     var dst = src.cloneNode(false), cs, kids, i, k, drop = [];
     if (src.nodeType !== 1) return dst;
     cs = getComputedStyle(src);
-    if (cs.display === "none" || src.hasAttribute("data-gf-nocap") || /^(SCRIPT|STYLE|IFRAME|NOSCRIPT|TEMPLATE|VIDEO|AUDIO)$/.test(src.tagName)) return null;
+    var def = src.ownerSVGElement && /^(defs|pattern|mask|clipPath|marker|linearGradient|radialGradient|symbol)$/.test(src.tagName);   // nem látszanak, de a rajz hivatkozik rájuk
+    if ((cs.display === "none" && !def) || src.hasAttribute("data-gf-nocap") || /^(SCRIPT|STYLE|IFRAME|NOSCRIPT|TEMPLATE|VIDEO|AUDIO)$/.test(src.tagName)) return null;
     if (src.tagName === "CANVAS") {
       var im = document.createElement("img"), u = null;
       try { u = src.toDataURL("image/png"); } catch (e) { /* szennyezett vászon */ }
       if (u) im.setAttribute("src", u);
       im.setAttribute("style", styleText(cs)); return im;
     }
-    dst.removeAttribute("id"); dst.removeAttribute("class");
+    if (!src.ownerSVGElement) dst.removeAttribute("id");
+    dst.removeAttribute("class");
     if (src.tagName === "IMG") { var d = imgData(src); if (d) dst.setAttribute("src", d); }
     dst.setAttribute("style", styleText(cs));
     if (src.tagName === "DETAILS" && !src.open) dst.removeAttribute("open");
@@ -233,7 +247,7 @@
   function defaultOffset(sec) { return Math.max(0, Math.round(parseFloat(getComputedStyle(sec).paddingTop) || 0) - 28); }
   /* ---- mit osztunk meg: fejezet vagy elemzés ---- */
   function chapterInfo(sec, l, href) {
-    var h2 = sec.querySelector(".sec-head h2"), sub = sec.querySelector(".sec-head .sec-sub"), src = source(sec.id, l);
+    var h2 = sec.querySelector(".sec-head :is(h1,h2)"), sub = sec.querySelector(".sec-head .sec-sub"), src = source(sec.id, l);
     var cited = sec.id === "gaz" && sec.querySelector("[data-entsog]");     // ENTSOG: a letöltés napjával idézendő
     if (cited) src = src.replace("ENTSOG", cited.getAttribute("data-entsog"));
     return { id: sec.id, title: h2 ? h2.textContent.trim() : sec.id, sub: sub ? sub.textContent.trim() : "", url: permalink(href, sec.id),
@@ -253,7 +267,7 @@
     var h1 = box.querySelector(".an-hero h1, .an-hero .mod-title"), meta = box.querySelector(".an-hero .an-meta"), holder = box.closest("[data-analysis]"), banners = box.querySelector("#banners");
     var spans = meta ? [].filter.call(meta.children, function (x) { return !x.classList.contains("an-chips"); }).map(function (x) { return x.textContent.replace(/\s+/g, " ").trim(); }) : [];
     return analysisInfo({ title: h1 ? h1.textContent.trim() : "", meta: spans, lang: l,
-      href: holder ? new URL(holder.getAttribute("data-analysis"), location.href).href : location.href,      // a főoldalon belül is az elemzés saját címe
+      href: holder ? new URL(root.GF && root.GF.at ? root.GF.at(holder.getAttribute("data-analysis")) : holder.getAttribute("data-analysis"), location.href).href : location.href,      // a főoldalon belül is az elemzés saját címe
       demo: new URLSearchParams(location.search).has("demo") || !!(banners && /demo/i.test(banners.textContent)) });
   }
 
@@ -368,9 +382,9 @@
 
   function labelAnalysis(b) { var t = tr("Kép készítése erről az elemzésről", "Create an image of this analysis"); b.setAttribute("aria-label", t); b.setAttribute("title", t); }
   function mount() {
-    [].forEach.call(document.querySelectorAll("main section.spa-sec > .sec-head"), function (head) {
+    [].forEach.call(document.querySelectorAll("main section.spa-sec > .sec-head, main section.spa-sec > .eu-fig > .sec-head"), function (head) {
       if (head.querySelector(".gf-cam")) return;
-      var sec = head.parentNode, b = el("button", { type: "button", "class": "gf-cam", "data-gf-nocap": "" }, CAM);
+      var sec = head.closest("section"), b = el("button", { type: "button", "class": "gf-cam", "data-gf-nocap": "" }, CAM);
       function lab() { var t = tr("Kép készítése erről a fejezetről", "Create an image of this chapter"); b.setAttribute("aria-label", t); b.setAttribute("title", t); }
       lab(); document.addEventListener("gf-language", lab);
       b.addEventListener("click", function () { open(sec, b); });
@@ -385,7 +399,7 @@
       head.classList.add("has-cam"); head.appendChild(b);
     });
   }
-  root.GFShare = { analysisInfo: analysisInfo, source: source, permalink: permalink, postText: postText, linkedinHref: linkedinHref, redditHref: redditHref, svgDoc: svgDoc, fileBase: fileBase, region: region, stamp: stamp, defaultOffset: defaultOffset, mount: mount, open: open, config: CFG };
+  root.GFShare = { analysisInfo: analysisInfo, source: source, permalink: permalink, postText: postText, linkedinHref: linkedinHref, redditHref: redditHref, svgDoc: svgDoc, fileBase: fileBase, region: region, stamp: stamp, defaultOffset: defaultOffset, mark: drawMark, mount: mount, open: open, config: CFG };
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
     // egyetlen figyelő az elemzés-gombokhoz: az egyoldalas nézetben az elemzés újra és újra megnyílhat

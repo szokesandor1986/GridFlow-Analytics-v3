@@ -70,4 +70,10 @@ ok(Rf.nuclear.available === 1100 && Rf.nuclear.outages.length === 1 && Rf.nuclea
 const Tn = C.table(E, { nowMs: now }), Rn = Tn.rows[0];
 near(Rn.unavailable, 250, 1e-9, "atMs nélkül változatlan: az utolsó óra kiesése (250 MW, tervezett)");
 
+console.log("[a kihasználtság kiírása: egy szabály minden oldalon, E75]");
+[[0, "0 %"], [100 * 44 / 9004, "0,5 %"], [0.01, "<0,1 %"], [0.05, "0,1 %"], [8.63, "8,6 %"], [9.96, "10 %"], [63.6, "64 %"], [99.7, "99,7 %"], [100, "100 %"], [100.3, "100,3 %"], [100 * 1956 / 1916, "102 %"]].forEach(([v, s]) => ok(C.pct(v, false).replace(/\u00a0/g, " ") === s, v.toFixed(2) + " → " + s + " (" + C.pct(v, false) + ")"));
+ok(C.pct(null, false) === null && C.pct(NaN, true) === null && C.pct(0.489, true) === "0.5%", "hiányzó érték nem szöveg; angolul pont, szóköz nélkül");
+ok(C.over(100 * 1956 / 1916) && C.over(100.2) && !C.over(100) && !C.over(null), "100 % fölött jelzés, pontosan 100 %-nál nem");
+const Wx = require("../assets/gfeuwx.js"); ok(Array.from({ length: 2600 }, (_, i) => i / 20).every((v) => [false, true].every((en) => C.pct(v, en) === Wx.pct(v, en))), "a kezdőlap térképe (GFEuWx.pct) ugyanezt a szabályt használja");
+
 console.log("\nMINDEN OK (" + n + " ellenőrzés)");

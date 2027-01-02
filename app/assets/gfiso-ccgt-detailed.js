@@ -202,7 +202,8 @@
     const toolbar=document.createElement("div");toolbar.className="ccgt-animation-toolbar";
     const toggle=document.createElement("button");toggle.type="button";toggle.className="ex-chip";toggle.dataset.ccgtAnimation="toggle";
     const status=document.createElement("span");status.className="ccgt-animation-status";
-    toolbar.append(toggle,status);wrap.insertBefore(toolbar,wrap.children[1]);
+    const clip=wrap.querySelector("[data-iso-clip]");
+    toolbar.append(toggle,...(clip?[clip]:[]),status);wrap.insertBefore(toolbar,wrap.children[1]);
     const reduced=root.matchMedia?.("(prefers-reduced-motion: reduce)");
     let requested=!!options.animate,visible=true;
     const blocked=()=>!!reduced?.matches||!!root.GFMotion?.isOff();

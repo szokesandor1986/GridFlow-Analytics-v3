@@ -36,7 +36,7 @@
     count.setAttribute("role", "status");
     sel.size = 8;
     panel.append(h, search, count, sel, dl, nav);
-    box.append(panel);
+    (box.querySelector(".map-side") || box).append(panel);
     const entries = [
       ...data.lines.map((l, i) => ({ line: l, i })),
       ...data.subs.map((a, i) => ({ sub: a, i })),
@@ -163,7 +163,7 @@
         ["piac", "Energiapiac", "Energy market"],
       ]) {
         const a = document.createElement("a");
-        a.href = "#" + id;
+        a.href = window.GF?.href ? GF.href(id) : "#" + id;
         a.textContent = tr(hu, en);
         nav.append(a);
       }
@@ -192,7 +192,7 @@
       const grid = box.querySelector("#nlGrid");
       if (!grid.checked) grid.click();
       const key = entry.line ? entry.line.k : entry.sub[2];
-      const level = box.querySelector('#nowGridLg li[data-k="' + key + '"].off');
+      const level = box.querySelector('#nowGridLg button[data-k="' + key + '"].off');
       if (level) level.click();
       api.selectGrid(entry.line ? "line" : "sub", entry.i);
     });

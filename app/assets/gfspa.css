@@ -13,23 +13,10 @@ header.site.spa-head{position:sticky;top:0;z-index:50;background:rgba(13,13,13,.
 .spa-head .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--hdr-ink,#f0efec)}
 .spa-head .bn{font-weight:700;font-size:15px;display:block;line-height:1.1}
 .spa-head .bs{font-size:12px;color:var(--hdr-ink2,#a9a89f);display:block}
-.spa-head .mainnav{flex:1;min-width:0}
-.spa-head .mainnav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
-.spa-head .mainnav a{display:block;padding:8px 9px;border-radius:6px;color:var(--hdr-ink2,#a9a89f);text-decoration:none;font-size:13.5px;white-space:nowrap;border-bottom:2px solid transparent;border-radius:0}
-.spa-head .mainnav a:hover{color:var(--hdr-ink,#f0efec)}
-.spa-head .mainnav a[aria-current]{color:var(--turq);border-bottom-color:var(--turq);background:none}
 .spa-head .themebtn{background:none;border:1px solid var(--grid);color:var(--hdr-ink2,#a9a89f);border-radius:6px;padding:5px 10px;font-size:12.5px;cursor:pointer}
-.spa-head .menu-toggle{display:none;background:none;border:1px solid var(--grid);color:var(--hdr-ink,#f0efec);border-radius:6px;padding:6px 12px;font-size:13px;margin-left:auto}
-/* A töréspont a gf.css és a gfdash.css menüjével közös (1100 px): ha eltér, köztük se menü, se menügomb nem látszik (E00). */
-@media (max-width:1100px){
-  .spa-head .gfbar{flex-wrap:wrap}
-  .spa-head .menu-toggle{display:block}
-  .spa-head .gftools{order:2}
-  .spa-head .mainnav{display:none;flex-basis:100%;order:5}
-  .spa-head .mainnav.open{display:block}
-  .spa-head .mainnav ul{flex-direction:column;overflow:visible}
-  .spa-head .mainnav a{padding:11px 4px;border-bottom:1px solid var(--grid);font-size:15px}
-}
+.spa-head .menu-toggle{background:none;border:1px solid var(--grid);color:var(--hdr-ink,#f0efec);border-radius:6px;padding:6px 12px;font-size:13px}
+/* a legkeskenyebb telefonon a „Bezárás” felirat szélesebb betűkészlettel is elfér */
+@media (max-width:360px){.spa-head .menu-toggle{padding:6px 7px}}
 .nsmsg{max-width:1100px;margin:16px auto;padding:0 20px}
 
 /* ---- oldalváz */
@@ -83,11 +70,12 @@ details.mod-fold>.mod{padding-bottom:12px}
 .reader-close{background:none;border:1px solid var(--grid);color:var(--ink2);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px}
 .reader[hidden]{display:none}
 
-footer.site{border-top:1px solid var(--grid);background:transparent;margin-top:24px;color:var(--ink2)}
+footer.site{border-top:1px solid var(--grid);background:transparent;margin-top:12px;color:var(--ink2)}
 /* Lábléc: a témától függő tokenek (a gf.css sötét lábléc-színei világos témában olvashatatlanok voltak), a tartalom a szakaszok szélességéhez igazítva. */
-footer.site .gfin{max-width:1280px;margin:0 auto;padding:28px 20px 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,auto);grid-template-areas:"brand cr" "src src" "build build";gap:14px 40px;align-items:start}
+footer.site .gfin{max-width:1280px;margin:0 auto;padding:24px 20px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,auto);grid-template-areas:"brand cr" "nav cr" "src src" "build build";gap:10px 40px;align-items:start}
 footer.site .gf-foot-brand{grid-area:brand;margin:0;max-width:62ch;font-size:15px;line-height:1.55;color:var(--ink2)}
 footer.site .gf-foot-cr{grid-area:cr;justify-self:end}
+footer.site .ft-nav{grid-area:nav;margin:0}
 footer.site .gf-foot-src{grid-area:src;margin:6px 0 0;padding-top:14px;border-top:1px solid var(--grid);max-width:110ch;font-size:13px;line-height:1.6;color:var(--muted)}
 footer.site .gf-foot-build{grid-area:build;margin:0;font-size:12px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
 footer.site b,footer.site i{color:var(--ink)}
@@ -109,9 +97,9 @@ footer.site a{color:var(--link)}
 .gfcr-act{margin:0}
 .gfcr-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--link);border-radius:999px;color:var(--link);text-decoration:none;font-weight:600;font-size:14.5px}
 .gfcr-btn:hover,.gfcr-btn:focus-visible{background:var(--link);color:var(--page)}
-@media (max-width:820px){footer.site .gfin{grid-template-columns:1fr;grid-template-areas:"cr" "brand" "src" "build";padding:22px 14px 30px}footer.site .gf-foot-cr{justify-self:start}.gfcr-card{gap:14px}.gfcr-card .gfcr-n{font-size:22px}}
+@media (max-width:820px){footer.site .gfin{grid-template-columns:1fr;grid-template-areas:"cr" "brand" "nav" "src" "build";padding:20px 14px 20px;gap:9px}footer.site{margin-top:16px}footer.site .ft-nav{gap:3px 18px}footer.site .gf-foot-src{margin-top:0;font-size:12.5px;line-height:1.5}.gfcr-nav{font-size:13px}footer.site .gf-foot-cr{justify-self:start}.gfcr-card{gap:14px}.gfcr-card .gfcr-n{font-size:22px}}
 @media (max-width:420px){.gfcr-card{flex-direction:column}}
-@media (max-width:820px){main.spa{padding:0 14px 56px}.spa-sec{padding-top:44px}.sec-head h2{font-size:34px}.sec-head .sec-sub{font-size:17px}}
+@media (max-width:820px){main.spa{padding:0 14px 16px}.spa-sec{padding-top:44px}.sec-head h2{font-size:34px}.sec-head .sec-sub{font-size:17px}}
 
 /* Elemzések: a modul saját címe a szekciófej miatt felesleges */
 #elemzesek .mod-title{display:none}
@@ -123,10 +111,12 @@ footer.site a{color:var(--link)}
 .hero-freq{display:none}
 
 /* rögzített szűrősávok (ország, időablak): a menü alatt tapadnak, nem mögötte */
-html{scroll-padding-top:calc(var(--nav-h,72px) + 8px)}
-.spa-sec{scroll-margin-top:calc(var(--nav-h,64px))}
-.spa #cWin,.spa #gz_cWin,.spa .ctl{top:calc(var(--nav-h,64px) + 6px)!important}
-.spa .plpanel{top:calc(var(--nav-h,64px) + 10px)!important}
+html{scroll-padding-top:calc(var(--bar-h,72px) + 8px)}
+.spa-sec{scroll-margin-top:calc(var(--bar-h,64px))}
+.spa :is(#cWin,#st_cWin,#gz_cWin,.ctl){top:var(--bar-h,64px)!important;background:var(--page)!important}
+/* az ugrás célja a tapadó szűrősáv alatt áll meg; a sáv magasságát (--ctl-h) a gfspa.js méri modulonként */
+.spa .mod [id]{scroll-margin-top:var(--ctl-h,0px)}
+.spa .plpanel{top:calc(var(--bar-h,64px) + 10px)!important}
 
 /* modulonkénti láblécek és oldalverziók elrejtése: a forrásokat és a módszert a Módszertan szekció, a verziót az oldal alja adja egyszer */
 .spa .mod footer,.spa .mod #ver,.spa .mod p.note[id=ver]{display:none}
@@ -150,3 +140,33 @@ html{scroll-padding-top:calc(var(--nav-h,72px) + 8px)}
 #most>#nowHost{min-height:100vh}
 /* a betöltés-felirat margója ne tolja le az egész tartalmat (margó-összevonás), mert eltűnésekor visszaugrana */
 #most>#nowHost>p.hint{margin:0;padding:14px 2px}
+
+/* a Stabilitás első moduljának sávjai az adattal együtt telnek meg: a helyük előre foglalt, így betöltéskor nem ugrik a lap (tests/test_perf_browser.py) */
+#modInertia header{min-height:19px}#modInertia #cWin{min-height:76px}#modInertia #cNow{min-height:259px}
+@media (min-width:1201px) and (max-width:1500px){:lang(en) #modInertia #cWin{min-height:122px}}
+@media (max-width:1200px){#modInertia #cWin{min-height:138px}#modInertia #cNow{min-height:365px}}
+@media (max-width:900px){#modInertia #cNow{min-height:343px}}
+/* a saját oldalra került modulok (E54) első kártyái: a megérkező adat ne tolja lejjebb, ami alattuk van; az értékek a kész kártyák legkisebb magasságai */
+#frekvencia .mod,#nettoterheles #cRes,#modStress #st_cNow{min-height:100vh}
+/* az ugrósor és a választók gombjai később kerülnek ki: a sor helye addig üres, a félkész választó rejtett */
+.sec-head+#modStress{padding-top:48px}#modStress .grp:has(>.chips:empty){visibility:hidden}
+#modStress header{min-height:19px}#modStress #st_cWin{min-height:82px}#nettoterheles #ctl{min-height:110px}#frekvencia #fq_cNow{min-height:426px}#modEvek #cKey{min-height:336px}#modEvek #cMix{min-height:546px}
+@media (max-width:1300px){#modStress #st_cWin{min-height:150px}#nettoterheles #ctl{min-height:145px}}
+@media (max-width:900px){#modStress #st_cWin{min-height:189px}#nettoterheles #ctl{min-height:180px}}
+@media (max-width:640px){#nettoterheles #ctl{min-height:222px}#frekvencia #fq_cNow{min-height:540px}#modEvek #cKey{min-height:447px}}
+@media (max-width:460px){#modStress #st_cWin{min-height:229px}#nettoterheles #ctl{min-height:295px}#frekvencia #fq_cNow{min-height:630px}#modEvek #cKey{min-height:557px}}
+/* a részletes rendszerállapot és a kiesések saját oldala (E55): ugyanígy előre foglalt hely */
+#nowDetailHost,#kiesesek #outHost{min-height:100vh}:is(#nowDetailHost,#outHost)>p.hint:only-child{margin:0;padding:14px 2px}
+#nowDetailTime:empty{min-height:19px}#nowDetail:empty{min-height:256px}#nowDetailHost #nowDayNote:empty{min-height:19px}#nowDetailHost #nowNums:empty{min-height:281px}#nowDetailHost #nowGenerationSummary:empty{min-height:320px}
+@media (max-width:1180px){#nowDetailHost #nowDayNote:empty{min-height:38px}#nowDetailHost #nowNums:empty{min-height:300px}}
+/* az energiamérleg és az elemzések listája a végleges magasságával várja az adatot (E61) */
+main.spa #energiamerleg .mod:has(>p.hint:only-child){min-height:550px}#energiamerleg #sk:empty{min-height:416px}#elemzesek #feat:empty{min-height:100vh}
+@media (max-width:900px){main.spa #energiamerleg .mod:has(>p.hint:only-child){min-height:460px}#energiamerleg #sk:empty{min-height:310px}}
+@media (max-width:700px){main.spa #energiamerleg .mod:has(>p.hint:only-child){min-height:620px}#energiamerleg #sk:empty{min-height:470px}}
+@media (max-width:520px){main.spa #energiamerleg .mod:has(>p.hint:only-child){min-height:846px}#energiamerleg #sk:empty{min-height:640px}}
+@media (max-width:850px){#nowDetail:empty{min-height:358px}}@media (max-width:700px){#nowDetailTime:empty{min-height:38px}#nowDetail:empty{min-height:380px}}@media (max-width:520px){#nowDetail:empty{min-height:460px}}
+@media (max-width:420px){#nowDetailTime:empty{min-height:57px}#nowDetail:empty{min-height:734px}}
+/* Magyar piac: a határáramlások fejléce és bevezetője a tartalma előtt is a végleges helyét foglalja, így a térkép nem csúszik el betöltéskor */
+#hatarok header:has(#meta:empty){min-height:69px}#hatarok #intro:empty{min-height:333px}
+@media (max-width:1200px){#hatarok #intro:empty{min-height:351px}}
+@media (max-width:640px){#hatarok header:has(#meta:empty){min-height:194px}#hatarok #intro:empty{min-height:81px}}

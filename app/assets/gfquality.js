@@ -22,6 +22,40 @@
     return d;
   }
 
+  // Adatfrissesség egy sorban, minden modulnál ugyanazokkal a nevekkel és sorrendben: jelleg, adat ideje, a forrás közlése, letöltés, késés, lefedettség, referenciaidő.
+  // o: { q: minőség; data: az adat ideje szövegként, vagy to: az utolsó közölt időszak VÉGE (ISO vagy ms); pub: mikor közölte a forrás; got: mikor töltöttük le; cov: lefedettség;
+  //      brief: az adat idejét a modul címe már mondja; ref: rögzített (nem időben változó) adat referenciaideje; every: a letöltések szokásos távolsága órában; now }
+  // Késés = letöltés − az adat vége, ugyanúgy, mint a GF.timeMeta-nál. Amit a forrás nem közöl, az kimarad: kitalált időpont nem kerülhet ide. Ha a letöltés a szokásosnál háromszor régebbi, a sor jelzi.
+  var EN = { measured: "MEASURED", calculated: "CALCULATED", estimated: "ESTIMATED", forecast: "FORECAST", missing: "NO DATA" };
+  var forms = {};   // a dátumformázó előállítása drága, a frissességi sor pedig sok helyen áll
+  function form(en, o) { var k = (en ? "en" : "hu") + o.timeZone; return forms[k] || (forms[k] = new Intl.DateTimeFormat(en ? "en-GB" : "hu-HU", o)); }
+  function stampOf(x, en) {
+    if (/^\d{4}-\d\d-\d\d$/.test(x)) return form(en, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(x + "T12:00:00Z"));
+    return form(en, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Budapest" }).format(new Date(x)).replace(",", "");
+  }
+  function span(h, en) { var m = Math.round(h * 60), d = Math.round(h / 24), H = Math.floor(m / 60); return h >= 48 ? d + (en ? " days" : " nap") : m < 60 ? m + (en ? " min" : " perc") : H + (en ? " h" : " óra") + (m % 60 && h < 10 ? " " + m % 60 + (en ? " min" : " perc") : ""); }
+  // a gáznap vége: a következő nap 6:00 közép-európai idő szerint
+  function gasEnd(day) { var a = Date.parse(day + "T00:00:00Z") + 864e5; return [4, 5].map(function (h) { return a + h * 36e5; }).filter(function (t) { return new Date(t).toLocaleString("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Budapest" }) === "06"; })[0]; }
+  function fresh(o, en) {
+    var t = function (hu, e) { return en ? e : hu; }, end = o.to == null ? NaN : +new Date(o.to), got = o.got ? Date.parse(/^\d{4}-\d\d-\d\d$/.test(o.got) ? o.got + "T12:00:00Z" : o.got) : NaN, now = o.now == null ? Date.now() : +new Date(o.now), R = [];
+    var put = function (k, v, c) { if (v) R.push('<span' + (c ? ' class="' + c + '"' : "") + "><i>" + k + "</i> " + String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>"); };
+    if (!o.brief) put(t("Adat:", "Data:"), o.data || (isFinite(end) ? t(stampOf(end) + "-ig", "to " + stampOf(end, true)) : ""));
+    put(t("Referenciaidő:", "Reference date:"), o.ref && /^\d{4}-\d\d-\d\d$/.test(o.ref) ? stampOf(o.ref, en) : o.ref);
+    put(t("A forrás közlése:", "Published:"), o.pub && stampOf(o.pub, en));
+    put(t("Letöltve:", "Downloaded:"), isFinite(got) ? stampOf(o.got, en) : "");
+    put(t("Késés:", "Delay:"), isFinite(end) && isFinite(got) && got >= end ? span((got - end) / 36e5, en) : "");
+    put(t("Lefedettség:", "Coverage:"), o.cov);
+    if (o.every && isFinite(got) && now - got > 3 * o.every * 36e5) put(t("Nem frissült:", "Not updated for:"), span((now - got) / 36e5, en), "w");
+    return '<span class="gq-fresh" title="' + t("A késés a közölt időszak vége és a letöltés között eltelt idő. Az időpontok budapesti idő szerint.", "Delay is the time between the end of the reported period and our download. Times are in Budapest time.") + '">' + (o.q ? '<span class="gq gq-' + describe(o.q).id + '"><span class="sw" aria-hidden="true"></span>' + (en ? EN[o.q] : Q[o.q].label) + "</span>" : "") + R.join("") + "</span>";
+  }
+
+  // Az adat állapota, mindenhol ugyanezekkel a szavakkal (rendszerállapot-sáv, országtáblázat, lefedettség; E80, E84).
+  var STATES = { fresh: ["Friss", "Fresh"], late: ["Késleltetett", "Delayed"], part: ["Hiányos", "Incomplete"], old: ["Elavult", "Outdated"], none: ["Nincs adat", "No data"], est: ["Becsült", "Estimated"], fill: ["Pótló forrásból", "Substitute source"] };
+  // Mennyi idős adat még friss, illetve csak késleltetett (óra, az adat időszakának végétől). A küszöb forrásonként más, mert a közlés ritmusa is más:
+  // a frekvencia percenként, a termelés és a fogyasztás órákkal később, a határáramlás még később, a gáztárolók naponta egyszer jön. A 12 óra a coverage.py LATE_H értéke.
+  var LIMIT = { freq: [1, 3], gen: [3, 12], flow: [4, 24], price: [0, 2], gas: [48, 96] };
+  function state(kind, end, now) { if (typeof end !== "number" || !isFinite(end)) return "none"; var h = (now - end) / 36e5, L = LIMIT[kind]; return h <= L[0] ? "fresh" : h <= L[1] ? "late" : "old"; }
+
   // Vonalstílus: a szaggatásmintát és a vonalvéget a kirajzoló SVG-attribútumként használja.
   // A kerek végű „0.1 4” minta pontsorozatot ad (becsült); a „7 5” hosszú szaggatás az előrejelzett.
   var LINES = {
@@ -180,10 +214,46 @@
     root.requestAnimationFrame(step);
   }
 
+  // ---------------------------------------------------------------- adatminőség a fejezetek élén
+  // Minden fejezet fejléce alatt kis sor mondja meg, milyen minőségű adat van a fejezetben (a meglévő MÉRT / SZÁMÍTOTT / BECSÜLT / ELŐREJELZETT
+  // címkékkel, lásd a Módszertan „Adatminőségi címkék” részét) és honnan jön. Egy sor = [címke-fajta, rövid szöveg].
+  var SEC_DATA = {
+    eromuvek: [["measured", "ENTSO-E blokkszintű termelés, a 100 MW feletti egységekről"], ["estimated", "a többi erőmű mozgása a típus átlagos kihasználtságából jön, nem saját mérés"]],
+    piac: [["measured", "ENTSO-E: day-ahead zónaár és fizikai határáramlás"], ["calculated", "nettó import, rangsorok és havi trendek az ENTSO-E adatokból"]],
+    europa: [["measured", "ENTSO-E: day-ahead zónaár és fizikai határáramlás"], ["calculated", "nettó import, rangsorok és havi trendek az ENTSO-E adatokból"]],
+    halozat: [["measured", "közölt kiesések (ENTSO-E, HUPX)"], ["calculated", "másnapi piaci korlátok (JAO Core)"]],
+    kiegyenlites: [["measured", "kiegyenlítő energia és eltérési ár (ENTSO-E)"], ["calculated", "a Stresszradar helyezése a korábbi napok között, a mért adatokból"]],
+    orszagtabla: [["measured", "ENTSO-E: ár, termelés, fogyasztás és fizikai határáramlás"], ["estimated", "a CO₂-intenzitás életciklus-tényezőkkel becsült"]],
+    forgotomeg: [["estimated", "a forgó tömeg becslés, a feltevések közölve"]],
+    idojaras: [["forecast", "Open-Meteo modell: a jövőbeli órák előrejelzés, a múltbeliek modellértékek, nem műszeres mérés"], ["measured", "aszály és talajnedvesség: OVF mérőállomások"]],
+    gaz: [["measured", "tárolók töltöttsége (GIE AGSI+, ALSI) és határponti áramlás (ENTSOG), napi adat; a hazai vezetékrendszer rajza OpenStreetMap-adat, nem hatósági térkép"]],
+    elemzesek: [["calculated", "valódi adatokból számolt válaszok; az előzetes vagy végleges állapot az alapadatból öröklődik"]],
+    adattar: [["measured", "ENTSO-E és Energy-Charts idősorok UTC rácson"], ["calculated", "az összesítés csak akkor érvényes, ha az elemi értékek legalább 70 %-a megvan"]]
+  };
+  // A sor HTML-je. chip(kind): a címke HTML-je (a böngészőben GF.q(kind, "", true)).
+  function secDataHTML(id, chip) {
+    var rows = SEC_DATA[id]; if (!rows) return "";
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return rows.map(function (r) { return '<span class="sd-item">' + chip(r[0]) + '<span class="gqsrc">' + esc(r[1]) + "</span></span>"; }).join("") +
+      '<a class="sd-more" href="' + (root.GF && root.GF.href ? root.GF.href("modszertan") : "#modszertan") + '">Mit jelentenek a címkék?</a>';
+  }
+  // A lap értelmezése közben fut (GF.early), hogy a sor ne utólag tolja le a tartalmat.
+  function tagSections(doc) {
+    if (!root.GF || !root.GF.q) return;
+    Object.keys(SEC_DATA).forEach(function (id) {
+      var sec = doc.getElementById(id), head = sec && sec.querySelector(".sec-head");
+      if (!head || head.querySelector(".sec-data")) return;
+      var p = doc.createElement("p"); p.className = "sec-data"; p.setAttribute("aria-label", "Az adatok minősége ebben a fejezetben");
+      p.innerHTML = secDataHTML(id, function (k) { return root.GF.q(k, "", true); });
+      head.appendChild(p);
+    });
+  }
+
   root.GFQ = {
-    Q: Q, describe: describe, lineStyle: lineStyle, patternDefs: patternDefs, areaStyle: areaStyle,
+    Q: Q, STATES: STATES, LIMIT: LIMIT, state: state, describe: describe, fresh: fresh, when: stampOf, gasEnd: gasEnd, lineStyle: lineStyle, patternDefs: patternDefs, areaStyle: areaStyle,
     segments: segments, linePath: linePath, sumNullable: sumNullable, localTime: localTime,
     label: label, chipHTML: chipHTML, easeOutBack: easeOutBack, easeOutCubic: easeOutCubic,
-    reducedMotion: reducedMotion, pauseOffscreen: pauseOffscreen, countUp: countUp
+    reducedMotion: reducedMotion, pauseOffscreen: pauseOffscreen, countUp: countUp,
+    SEC_DATA: SEC_DATA, secDataHTML: secDataHTML, tagSections: tagSections
   };
 })(typeof window !== "undefined" ? window : this);

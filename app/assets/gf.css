@@ -90,24 +90,74 @@ header.site a{color:var(--hdr-ink);text-decoration:none}
 .brand .bn{font-weight:750;font-size:17px;letter-spacing:-.01em}
 .brand .bs{font-size:12px;color:var(--hdr-ink2);letter-spacing:.02em}
 .brand .bn i{font-style:normal;color:#2fe0ef}
-header.site nav.mainnav{flex:1 1 auto;min-width:0}
-header.site nav.mainnav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 4px}
-header.site nav.mainnav a{display:block;padding:7px 10px;border-radius:8px;font-size:14.5px;color:var(--hdr-ink2)}
-header.site nav.mainnav a:hover{color:var(--hdr-ink);background:rgba(255,255,255,.1)}
-header.site nav.mainnav a[aria-current]{color:var(--hdr-ink);font-weight:650;box-shadow:inset 0 -3px 0 var(--turq)}
-header.site .gftools{margin-left:auto}
+header.site .gftools{display:flex;align-items:center;gap:6px;margin-left:auto}
+.findbtn{display:grid;place-items:center;flex:none;width:34px;height:34px;margin:0;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:transparent;color:var(--hdr-ink);cursor:pointer}.findbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}.findbtn:hover{border-color:var(--hdr-ink)}.spa-head .findbtn{border-radius:8px;color:var(--hdr-ink2)}.spa-head .findbtn:hover{border-color:var(--hdr-ink2);color:var(--hdr-ink)}html:not(.gf-compact) .spa-head .gftools>.themebtn{min-height:34px;border-radius:8px}html.gf-compact .findbtn{width:40px;height:40px}html.gf-compact .spa-head .gftools>.themebtn{min-height:40px;border-radius:8px}html.gf-open{overflow:hidden}
 header.site .themebtn{margin:0;background:transparent;color:var(--hdr-ink2);border-color:rgba(255,255,255,.35)}
 header.site .themebtn:hover{color:var(--hdr-ink);border-color:var(--hdr-ink)}
 header.site :where(a,button):focus-visible{outline-color:#ffffff}
+/* Főmenü (scripts/fomenu.py, gf.js wireMenu): hét téma; a témanév (.mt) rendes link, a nyíl (.mx) gomb nyitja a rövid panelt (.sub). Az Adattár (.ma)
+   külön link. Két alakja van: teljes sor, vagy kompakt fejléc menügombbal (html.gf-compact: 1100 képpontig, és ahol a sor nem fér el). */
+header.site{position:relative;z-index:50}
+header.site nav.mainnav ul{list-style:none;margin:0;padding:0}
+header.site nav.mainnav .sub{display:none}
+header.site nav.mainnav li.open>.sub{display:block}
+header.site nav.mainnav :is(.mt,.ma){display:flex;align-items:center;box-sizing:border-box;border-radius:6px;color:var(--hdr-ink2);white-space:nowrap}
+header.site nav.mainnav .mx{display:grid;place-items:center;flex:none;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:6px;background:none;color:var(--hdr-ink2);cursor:pointer}
+header.site nav.mainnav .mx::after{content:"";width:5px;height:5px;margin-top:-3px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg)}
+header.site nav.mainnav .mx[aria-expanded=true]::after{margin-top:3px;transform:rotate(-135deg)}
+header.site nav.mainnav .mi{display:block;box-sizing:border-box;border-radius:8px;font-weight:500;line-height:1.3;color:var(--ink)}
+header.site nav.mainnav .mi small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--ink2)}
+header.site nav.mainnav .mi[aria-current]{border-radius:2px 8px 8px 2px;box-shadow:inset 3px 0 0 var(--brass,var(--turq));font-weight:600}
 .menu-toggle{display:none;margin-left:auto;padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:transparent;color:var(--hdr-ink);font:inherit;font-size:14px;cursor:pointer}
-@media (max-width:1100px){
-  .menu-toggle{display:inline-block;margin-left:0;order:3}
-  header.site .gftools{margin-left:auto;order:2}
-  header.site nav.mainnav{flex:1 0 100%;display:none;order:5}
-  header.site nav.mainnav.open{display:block}
-  header.site nav.mainnav ul{flex-direction:column}
-  header.site nav.mainnav a[aria-current]{box-shadow:inset 3px 0 0 var(--turq)}
-}
+.menu-toggle[aria-expanded=false]>span+span,.menu-toggle[aria-expanded=true]>span:first-child{display:none}
+/* teljes sor */
+html:not(.gf-compact) header.site .gfbar{flex-wrap:nowrap}
+html:not(.gf-compact) header.site nav.mainnav{display:flex;align-items:center;flex:1 1 auto;min-width:0}
+html:not(.gf-compact) header.site nav.mainnav .mm{display:flex;flex-wrap:wrap;gap:2px 4px}
+html:not(.gf-compact) header.site nav.mainnav .mm>li{position:relative;display:flex;align-items:center}
+html:not(.gf-compact) header.site nav.mainnav :is(.mt,.ma){padding:8px 3px 8px 8px;font-size:14px;line-height:1.35}
+html:not(.gf-compact) header.site nav.mainnav .ma{margin-left:auto;padding:8px 10px}
+html:not(.gf-compact) header.site nav.mainnav .mx{width:24px;height:35px}
+html:not(.gf-compact) header.site nav.mainnav :is(.mt,.ma,.mx):hover,html:not(.gf-compact) header.site nav.mainnav .open>:is(.mt,.mx){color:var(--hdr-ink)}
+html:not(.gf-compact) header.site nav.mainnav .mx:is(:hover,[aria-expanded=true]){background:color-mix(in srgb,var(--hdr-ink) 14%,transparent)}
+html:not(.gf-compact) header.site nav.mainnav :is(.mt,.ma)[aria-current]{border-radius:0;color:var(--hdr-ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--brass,var(--turq))}
+html:not(.gf-compact) header.site nav.mainnav .sub{position:absolute;left:0;top:calc(100% + 11px);width:310px;box-sizing:border-box;max-height:calc(100vh - var(--nav-h,64px) - 12px);padding:8px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--grid);border-radius:12px;background:var(--surface);box-shadow:0 18px 40px rgba(0,0,0,.34)}
+html:not(.gf-compact) header.site nav.mainnav .r>.sub{left:auto;right:0}
+html:not(.gf-compact) header.site nav.mainnav .mi{padding:8px 12px;font-size:15px}
+html:not(.gf-compact) header.site nav.mainnav .mi:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+html:not(.gf-compact) header.site nav.mainnav :is(.mm-top,.mm-tools){display:none}
+/* ahol szoros (gf.js, data-nav-fit): a téma és a mozgás gomb ikon; a szöveg a DOM-ban marad, az ikon maszk, így nem kerül a felolvasott névbe */
+header.site:is([data-nav-fit="2"],[data-nav-fit="3"]) .bs{display:none}html:not(.gf-compact) header.site[data-nav-fit="3"] .gfbar{max-width:none}
+header.site[data-nav-fit] :is(#themeBtn,#motionBtn){font-size:0;min-width:34px}
+header.site[data-nav-fit] :is(#themeBtn,#motionBtn)::before{content:"";display:block;width:16px;height:16px;margin:auto;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+header.site[data-nav-fit] #themeBtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.2' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M8 1.8a6.2 6.2 0 0 0 0 12.4z'/%3E%3C/svg%3E")}
+header.site[data-nav-fit] #motionBtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 2.5h3v11h-3zM9.4 2.5h3v11h-3z'/%3E%3C/svg%3E")}
+header.site[data-nav-fit] #motionBtn[aria-pressed="true"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 2.2l9.4 5.8L4 13.8z'/%3E%3C/svg%3E")}
+/* kompakt fejléc: a menü a fejléc alatti teljes képernyő, a témák csukva; a név visz, a nyíl kibont */
+html.gf-compact .menu-toggle{display:inline-block;margin-left:0;order:3}
+html.gf-compact header.site nav.mainnav{display:none;position:absolute;inset-inline:0;top:100%;box-sizing:border-box;height:calc(100vh - 100%);height:calc(100dvh - 100%);padding:0 16px;overflow-y:auto;overscroll-behavior:contain;background:var(--page);color:var(--ink)}
+html.gf-compact header.site nav.mainnav.open{display:flex;flex-direction:column}
+html.gf-compact header.site nav.mainnav .mm-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:12px 0}
+html.gf-compact header.site nav.mainnav .mq{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 8px;border:1px solid var(--grid);border-radius:999px;font-size:15px;font-weight:500;line-height:1.2;text-align:center;color:var(--ink)}
+html.gf-compact header.site nav.mainnav .mq[aria-current]{border-color:var(--turq);font-weight:600}
+html.gf-compact header.site nav.mainnav .mm>li{display:grid;grid-template-columns:minmax(0,1fr) 56px;border-top:1px solid var(--grid)}
+html.gf-compact header.site nav.mainnav :is(.mt,.ma){min-height:52px;padding:0 6px 0 2px;font-size:17px;font-weight:500;color:var(--ink)}
+html.gf-compact header.site nav.mainnav .ma{flex:none;border-radius:0;border-block:1px solid var(--grid)}
+html.gf-compact header.site nav.mainnav :is(.mt,.ma)[aria-current]{font-weight:700;box-shadow:inset 3px 0 0 var(--brass,var(--turq));padding-left:12px}
+html.gf-compact header.site nav.mainnav .mx{border-left:1px solid var(--grid);border-radius:0;color:var(--ink2)}
+html.gf-compact header.site nav.mainnav .mx::after{width:9px;height:9px;border-width:0 2px 2px 0}
+html.gf-compact header.site nav.mainnav .sub{grid-column:1/-1;padding:0 0 12px 10px}
+html.gf-compact header.site nav.mainnav .mi{display:flex;flex-direction:column;justify-content:center;min-height:48px;padding:5px 10px;font-size:16px}
+html.gf-compact .mm-tools{display:flex;gap:8px;margin-top:auto;padding:16px 0 max(18px,env(safe-area-inset-bottom))}
+html.gf-compact .mm-tools:empty{display:none}
+html.gf-menu-open{overflow:hidden}
+html.gf-compact header.site .mm-tools .themebtn{min-height:44px;padding:0 16px;color:var(--ink);border-color:var(--grid);font-size:14.5px}
+/* keskeny telefonon a fejléc egy sor: márka, nyelv, menü */
+@media (max-width:600px){header.site .gfbar{flex-wrap:nowrap}header.site .gfbar>.gftools>:not(#gfLangBtn,#gfFindBtn){display:none}}
+@media (max-width:459px){html.gf-compact header.site .gfbar{gap:8px 5px;padding-inline:12px}html.gf-compact header.site .brand{gap:8px}html.gf-compact header.site .brand .bs{font-size:11px;letter-spacing:0}html.gf-compact .menu-toggle{padding:7px 11px;min-height:40px}}
+@media (max-width:389px){header.site .brand .bs{display:none}}
+@media (max-width:339px){html.gf-compact header.site .gfbar{gap:8px 4px;padding-inline:10px}html.gf-compact .menu-toggle{padding-inline:8px}}
+.ft-nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:14px}.ft-nav a{text-decoration:none}.ft-nav a:hover{text-decoration:underline}
 nav.tabs a:hover{border-color:var(--ink2)}
 footer.site{margin-top:32px;background:var(--navy-deep);color:var(--hdr-ink2);font-size:13px;line-height:1.5}
 footer.site .gfin{max-width:1100px;margin:0 auto;padding:18px 16px 26px}
@@ -136,7 +186,7 @@ footer.site i{color:var(--hdr-ink)}
 .pubcard .meta2{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--muted);font-size:12.5px}
 a.card.pubcard{display:flex}
 a.card.pubcard:hover{border-color:var(--ink2)}
-@media (forced-colors:active){header.site nav.mainnav a[aria-current]{outline:2px solid CanvasText}}
+@media (forced-colors:active){header.site nav.mainnav a[aria-current],.tp a[aria-current]{outline:2px solid CanvasText}}
 /* ---- publikációk (elemzesek/*.html): olvasható szövegoszlop, szélesebb ábrák */
 .pub{max-width:1100px;margin:0 auto}
 .pub>header,.pub>section{max-width:1100px}
@@ -206,7 +256,6 @@ nav.nsnav a{color:var(--hdr-ink);font-weight:650;text-decoration:none;padding:4p
 nav.nsnav a:hover{text-decoration:underline}
 
 header.site nav.mainnav a{font-weight:600}
-@media (min-width:1101px){header.site nav.mainnav a{padding:8px 16px;font-size:15.5px}}
 
 /* ---- energiaforrás-színek (azonosító színek): színvakság-ellenőrzött sorrend (atom, gáz, víz, szén, szél, nap, egyéb);
    a színt mindig jelalak és szöveg is kíséri, a térkép jelei ezért nem csak színnel különböznek. */
@@ -279,6 +328,7 @@ svg.pmap.grab{cursor:grabbing}
 /* Adatminőség-címke (.gq; a GF.q is ezt rajzolja – egyetlen nyelv): szó + glifa + a keret stílusa is a jelölést idézi, tehát nem csak színnel/mintával jelöl. */
 .gq{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.05em;text-transform:uppercase;
    line-height:1.2;color:var(--ink);background:transparent;border:1.5px solid var(--ink2);border-radius:var(--r-pill);padding:2px 9px;white-space:nowrap}
+.gq-fresh{display:flex;flex-wrap:wrap;align-items:center;gap:3px 16px;font-size:13.5px;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums}.gq-fresh>.gq{margin:0}.gq-fresh i{font-style:normal;color:var(--ink2)}.gq-fresh .w{font-weight:650;color:var(--warn-ink,var(--ink))}.gq-fresh .w::before{content:"⚠ "}
 .gq .sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid currentColor;flex:none}
 .gq-measured .sw{background:currentColor}
 .gq-calculated{border-style:solid}
@@ -331,7 +381,7 @@ nav.views a{flex:none;white-space:nowrap;padding:6px 14px;border-radius:var(--r-
 nav.views a:hover{color:var(--ink);background:var(--neutral)}
 nav.views a[aria-current="page"]{background:var(--navy-deep);color:var(--hdr-ink)}
 @media (forced-colors:active){nav.views a[aria-current="page"]{outline:2px solid CanvasText}}
-@media (max-width:560px){nav.crumb .modsel{margin-left:0;width:100%}nav.crumb select{max-width:100%;flex:1}}
+@media (max-width:560px){nav.crumb .modsel{margin-left:0;width:100%}nav.crumb select{min-width:0;max-width:100%;flex:1}}
 
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--sp-4);margin:var(--sp-5) 0 0}
 .tile{position:relative;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-5);margin:0;color:var(--ink);text-decoration:none;
@@ -643,6 +693,7 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 .sc-t{fill:var(--ink);font:500 13.5px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .sc-t.sc-b{font-weight:700}
 .sc-t.sc-mu{fill:var(--muted);font-size:12px}
+@media (max-width:560px){.sc-t.sc-mu{font-size:13px}}
 .sc-t.sc-v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .sc-foot{margin:10px 0 0;font-size:13px;color:var(--ink2)}
 .sc-foot p{margin:4px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
@@ -670,15 +721,14 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 .ex-dot.on::after{background:var(--ink);transform:scale(1.3)}
 .ex-fig{min-width:0}
 .ex-svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
-#x_balance .ex-svg{max-width:1100px}
+.ex-swipe{display:none;margin:0 0 8px;font-size:14px;color:var(--ink2)}
+@media (max-width:820px){.ex-swipe{display:block}.ex-wide{overflow-x:auto;overscroll-behavior-x:contain}.ex-wide .ex-svg{width:900px;max-width:none}}
+#x_balance .ex-svg{max-width:1100px}#x_balance .ex-svg.ex-phone{max-width:560px}
+#x_balance .ex-svg .ex-dim .ex-balance-trace{opacity:0}
+.ex-phone .ex-t{font-size:14px}.ex-phone .ex-line.ex-thick{stroke-width:4}
 #x_balance .ex-svg .ex-balance-rotor{animation-duration:6s}
 #x_balance .ex-svg .ex-balance-trace{stroke-dasharray:1;stroke-dashoffset:1}
-#x_balance .ex[data-step="1"] .ex-on .ex-balance-trace,
-#x_balance .ex[data-step="2"] .ex-on .ex-balance-trace,
-#x_balance .ex[data-step="3"] .ex-on .ex-balance-trace,
-#x_balance .ex[data-step="4"] .ex-on .ex-balance-trace,
-#x_balance .ex[data-step="5"] .ex-on .ex-balance-trace,
-#x_balance .ex[data-step="6"] .ex-on .ex-balance-trace{animation:exbal-draw .85s ease-out both}
+#x_balance .ex-svg .ex-on .ex-balance-trace{animation:exbal-draw .85s ease-out both}
 #x_balance .ex[data-step="2"] .ex-on .ex-balance-disturbance{animation:expulse .7s ease-in-out infinite}
 @keyframes exbal-draw{to{stroke-dashoffset:0}}
 .ex-live{margin:12px 0 0;padding:10px 12px;border:1px solid var(--grid);border-radius:10px;font-size:13.5px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
@@ -763,6 +813,7 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 .pl-chip i{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--k,var(--ink2));border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
 .pl-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px 20px;align-items:start}
 @media (max-width:1080px){.pl-body{grid-template-columns:minmax(0,1fr)}}
+.pl-main,.pl-col{min-width:0}
 .pl-fig{min-width:0;overflow-x:auto;border:1px solid var(--grid);border-radius:12px;background:var(--surface)}
 .pl-svg{display:block;width:100%;min-width:780px;height:auto}
 .pl-svg [data-l]{transition:opacity .25s}
@@ -834,7 +885,7 @@ a.gq:hover{border-color:var(--ink);background:var(--neutral)}
 .pl-t.xs{font-size:10px}
 .pl-bound{fill:none;stroke:var(--ink2);stroke-width:2.2;stroke-dasharray:10 5}
 .pl-ghost{fill:none;stroke:var(--ink2);stroke-width:1.4;opacity:.45}
-.pl-wire.pl-dcw{stroke:var(--c5)}
+.pl-wire.pl-dcw,.pl-bus.pl-dcw{stroke:var(--c5)}
 
 /* GFPlant: paraméter-csúszkák és számítási panel */
 .pl-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 24px;margin:0 0 12px}
@@ -861,6 +912,6 @@ small,sub{font-size:max(.83em,11.5px)}
 .sk-bar{rx:2}
 .sk-mid{fill:var(--ink2);opacity:.5}
 .sk-midt{fill:var(--ink2);font:700 12px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.03em}
-.sk-narrow .sk-t{font-size:20px}.sk-narrow .sk-midt{font-size:17px}
+.sk-narrow{overflow:visible}.sk-narrow .sk-t{font-size:20px}.sk-narrow .sk-midt{font-size:17px}
 .sk-node{cursor:default;outline:none}.sk-node:focus-visible .sk-bar{stroke:var(--ink);stroke-width:2}
 .sk-node:hover .sk-t,.sk-node:focus .sk-t{text-decoration:underline}

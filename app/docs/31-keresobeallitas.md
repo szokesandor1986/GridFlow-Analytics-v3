@@ -26,17 +26,19 @@ Bing (nem kötelező): <https://www.bing.com/webmasters> → importálható a Se
 
 Nem kell hozzá analitika, süti vagy fizetős szolgáltatás.
 
-## Nyelvi címek (javaslat, jóváhagyásra vár)
+## Nyelvi címek (E29, az `epites/europa` ágon; élesben az átállás után)
 
-Ma egy címen él a két nyelv (`?lang=hu|en`, böngészőoldali fordítás), ezért `hreflang` nincs: nincs két önállóan
-bejárható nyelvi oldal. Angol kereséshez a minimális, visszafelé kompatibilis megoldás:
+- Mind a tizenegy főoldalnak két címe van: `/piac.html` magyar, `/en/piac.html` angol. Az angol főoldal címe `/en/`.
+- Az angol lapok HTML-je már angolul készül (`scripts/build_pages.py`, `scripts/angol_oldal.py`), nem a böngészőben fordul le.
+  Az álló szövegek fordítása a `scripts/pages/en.json`; hiányzó fordításnál az építés megáll.
+- Mindkét lap a saját címére mutató `canonical` címkét és ugyanazt a három `hreflang` hivatkozást adja (hu, en, `x-default`).
+  Az `x-default` az angol: aki egyik nyelvet sem kéri, annak ezt ajánljuk.
+- A nyelvváltó gomb nem tölt újra: helyben vált, és átírja a címet. A régi `?lang=en` hivatkozás és a megjegyzett választás is az
+  angol címre visz.
+- A sitemapban mind a két nyelv címei benne vannak.
+- Az önálló elemzéseknek (`adatelemzesek/`) és a módszertannak nincs külön angol címe: ezek továbbra is `?lang=en` jelzővel váltanak.
 
-- a közzétételkor előállított `/en/…` statikus változat **csak az elemzésoldalakra** (a generátorok angol sablonjával),
-  a magyar címek változatlanul maradnak;
-- páronként kölcsönös `hreflang` (hu, en, `x-default` = magyar), angol `lang`, `title`, `description`, `canonical`;
-- a főoldal és a modulok akkor kerülhetnek sorra, ha a fordítási audit teljes.
-
-Ez URL-szerkezetet bővít, ezért megvalósítás előtt tulajdonosi döntés kell.
+Ellenőrzés: `python tests/test_angol_cimek.py`, `python tests/test_angol_browser.py`.
 
 ## Nem ellenőrizhető a tárból
 

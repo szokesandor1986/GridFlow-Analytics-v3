@@ -2,7 +2,7 @@
 Bukik, ha: egy teszt fájl kimaradt a listából, a lista nem létező fájlra mutat, egy fájl kétszer szerepel,
 egy kizárt tesztnek nincs indoka, a CI saját (glob-os) tesztlistát vezet, vagy a CI matrix eltér a listától.
 Futtatás: python -I tests/test_suite_manifest.py   (csak a szabványos könyvtárat használja)"""
-import glob, os, re, sys
+import subprocess, glob, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(ROOT)
@@ -51,9 +51,16 @@ def main():
         check("scripts/run_tests.sh" in y and "--node" in y and "--browser" in y, "a CI a run_tests.sh-t hívja (offline, --node, --browser)")
         m = re.search(r"test:\s*\[([^\]]*)\]", y)
         matrix = sorted(x.strip() for x in m.group(1).split(",") if x.strip()) if m else []
-        listed = sorted(re.match(r"tests/browser_(.+)\.py$", p[1]).group(1) for _, p, _ in rows if p[0] == "ci-yaml" and p[1] != "tests/browser_gridflow.py")
-        check(matrix == listed, "a CI matrix pontosan a ci-yaml sorok (browser_gridflow.py nélkül) %s vs %s" % (matrix, listed))
+        listed = sorted(re.match(r"tests/browser_(.+)\.py$", p[1]).group(1) for _, p, _ in rows if p[0] == "ci-yaml" and p[1] not in ("tests/browser_gridflow.py", "tests/browser_safari.py"))
+        check(matrix == listed, "a CI matrix pontosan a ci-yaml sorok (browser_gridflow.py és browser_safari.py nélkül) %s vs %s" % (matrix, listed))
         check("browser_gridflow.py" in y, "a browser_gridflow.py-ra hivatkozik a CI")
+        check("tests/browser_safari.py webkit" in y and "playwright install --with-deps webkit" in y, "a Safari motorjával is fut ellenőrzés")
+        # a böngészős csoport két részben fut a CI-ban: a kettő együtt pontosan a teljes lista
+        parts = re.search(r"part:\s*\[([^\]]*)\]", y)
+        names = [x.strip() for x in parts.group(1).split(",")] if parts else []
+        part = lambda *a: subprocess.run(["bash", os.path.join(ROOT, "scripts", "run_tests.sh"), "--browser", *a], capture_output=True, text=True, env={**os.environ, "LIST_ONLY": "1"}).stdout.split()
+        split = [f for n in names for f in part(n)]
+        check(len(names) == 3 and all(part(n) for n in names) and "--browser ${{ matrix.part }}" in y and sorted(split) == sorted(part()) == sorted(p[1] for _, p, _ in rows if p[0] == "browser"), "a három rész együtt a teljes böngészős csoport (%d + … = %d)" % (len(part(names[0])) if names else 0, len(split)))
     print("\n%s" % ("MINDEN OK" if not FAIL else "%d HIBA:\n  - " % len(FAIL) + "\n  - ".join(FAIL)))
     sys.exit(1 if FAIL else 0)
 

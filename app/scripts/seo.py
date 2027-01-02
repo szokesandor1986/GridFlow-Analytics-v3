@@ -19,9 +19,9 @@ SITE = "EuroPhase – European Energy Intelligence"
 IMAGE = BASE + "assets/og-europhase.png"
 AUTHOR = {"@type": "Person", "name": "Szőke Sándor",
           "url": "https://www.linkedin.com/in/sandor-szoke-%F0%9F%87%AD%F0%9F%87%BA-%F0%9F%87%AA%F0%9F%87%BA-455774105"}
-FOLDERS = ("", "adatelemzesek", "elemzesek")
+FOLDERS = ("", "en", "adatelemzesek", "elemzesek")   # en: a főoldalak angol címei; a hreflang és a canonical a build_pages.py-ból jön
 # Egy másik oldal másolatának számító cím -> a saját canonical helyett erre mutat (nem kerül a sitemapba).
-DUPLICATE_OF = {"fooldal.html": BASE}
+DUPLICATE_OF = {"fooldal.html": BASE + "magyarorszag.html"}
 
 
 # A GitHub Pages ezt adja nem létező címre. A csomagba itt kerül, mert nem modul-oldal (nincs szkriptje és menüje).
@@ -45,20 +45,26 @@ p{margin:.5rem 0}
 <main>
   <h1>Az oldal nem található</h1>
   <p>A keresett cím nem létezik vagy megszűnt. <a href="/">Vissza az EuroPhase főoldalára</a>.</p>
-  <p lang="en">Page not found. <a href="/?lang=en">Back to the EuroPhase home page</a>.</p>
+  <p lang="en">Page not found. <a href="/en/">Back to the EuroPhase home page</a>.</p>
 </main>
 </body>
 </html>
 """
 
 
-# A modul-oldalak megnyitáskor a főoldal megfelelő fejezetére ugranak (data-spa-skip átirányítás): a kereső számára ez átirányítás,
-# ezért nem kerülnek a sitemapba, és a canonical a főoldalra mutat. A közösségi előnézet a saját címük és leírásuk marad.
-REDIRECT = re.compile(r'<script data-spa-skip>[^<]*location\.replace\("index\.html"')
+# A modul-oldalak megnyitáskor a tartalmukat adó főoldal megfelelő szakaszára ugranak (data-spa-skip átirányítás): a kereső számára ez
+# átirányítás, ezért nem kerülnek a sitemapba, és a canonical az a főoldal. A közösségi előnézet a saját címük és leírásuk marad.
+REDIRECT = re.compile(r'<script data-spa-skip>[^<]*location\.replace\("([\w-]+\.html)"')
 
 
 def url_of(rel):
-    return BASE if rel == "index.html" else BASE + rel
+    return BASE + re.sub(r"(^|/)index\.html$", r"\1", rel)
+
+
+def file_of(url):
+    """A sitemap címéhez tartozó fájl a csomagban."""
+    rel = url[len(BASE):]
+    return rel + "index.html" if not rel or rel.endswith("/") else rel
 
 
 def _find(pattern, text):
@@ -79,7 +85,7 @@ def tags(rel, head, canonical, og_url=None):
     out = []
     if not re.search(r'<link[^>]+rel="canonical"', head, re.I):
         out.append('<link rel="canonical" href="%s">' % q(canonical))
-    props = [("og:type", "article" if article else "website"), ("og:site_name", SITE), ("og:locale", "hu_HU"),
+    props = [("og:type", "article" if article else "website"), ("og:site_name", SITE), ("og:locale", "en_GB" if rel.startswith("en/") else "hu_HU"),
              ("og:title", title), ("og:description", desc), ("og:url", og_url or canonical), ("og:image", IMAGE),
              ("og:image:width", "1200"), ("og:image:height", "630"), ("og:image:alt", "EuroPhase: " + title)]
     for name, value in props:
@@ -113,8 +119,8 @@ def apply(dist):
         head = text[:head_end]
         if noindex(head):
             continue
-        redirects = bool(REDIRECT.search(head))
-        canonical = DUPLICATE_OF.get(rel, BASE if redirects else url_of(rel))
+        redirects = REDIRECT.search(head)
+        canonical = DUPLICATE_OF.get(rel, url_of(redirects.group(1)) if redirects else url_of(rel))
         missing = tags(rel, head, canonical, url_of(rel) if redirects and rel not in DUPLICATE_OF else canonical)
         if missing:
             path.write_text(head + "\n".join(missing) + "\n" + text[head_end:], encoding="utf-8", newline="\n")

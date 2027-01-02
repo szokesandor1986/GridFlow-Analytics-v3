@@ -77,4 +77,19 @@ ok(Q.easeOutCubic(0.5) > 0.5 && Q.easeOutCubic(1) === 1, "a lassuló ütem gyors
 ok(Q.reducedMotion() === false, "matchMedia nélkül nincs csökkentett mozgás (a böngészőteszt a valós beállítást nézi)");
 function near01(v, t, m) { ok(Math.abs(v - t) < 1e-9, m); }
 
+console.log("[adatfrissesség]");
+{
+  const txt = (o, en) => Q.fresh(Object.assign({ now: "2027-01-01T20:00:00Z" }, o), en).replace(/<\/span><span/g, "</span> | <span").replace(/<[^>]+>/g, "");
+  eq(txt({ q: "measured", to: "2027-01-01T17:00:00Z", got: "2027-01-01T18:43:32Z", every: 2, cov: "26/32 ország" }), "MÉRT | Adat: jan. 1. 18:00-ig | Letöltve: jan. 1. 19:43 | Késés: 1 óra 44 perc | Lefedettség: 26/32 ország", "óránkénti adat: budapesti idő, a késés a letöltésig számít");
+  eq(txt({ q: "estimated", to: "2027-01-01T17:00:00Z", got: "2027-01-01T18:43:32Z" }, true), "ESTIMATED | Data: to 1 Jan 18:00 | Downloaded: 1 Jan 19:43 | Delay: 1 h 44 min", "angolul");
+  eq(txt({ data: "2026. szept.", to: Date.UTC(2026, 9, 1), pub: "2026-12-22", got: "2027-01-01" }), "Adat: 2026. szept. | A forrás közlése: 2026. dec. 22. | Letöltve: 2027. jan. 1. | Késés: 93 nap", "havi adat: a forrás közlése is látszik, a késés napban");
+  eq(txt({ ref: "2026-01-01" }), "Referenciaidő: 2026. jan. 1.", "rögzített adat: csak a referenciaidő, kitalált mérési idő nélkül");
+  eq(txt({ q: "measured", to: "2027-01-01T17:00:00Z" }), "MÉRT | Adat: jan. 1. 18:00-ig", "ismeretlen letöltési időnél nincs késés: nem nulla, hanem kimarad");
+  ok(/Nem frissült: 3 nap/.test(txt({ to: "2026-12-29T17:00:00Z", got: "2026-12-29T19:00:00Z", every: 2 })) && !/Nem frissült/.test(txt({ to: "2027-01-01T13:00:00Z", got: "2027-01-01T14:30:00Z", every: 2 })), "a szokásosnál jóval régebbi letöltést jelzi");
+  ok(!/Késés/.test(txt({ to: "2027-01-02T23:00:00Z", got: "2027-01-01T18:00:00Z" })), "jövőbeli (másnapi) adatnál nincs negatív késés");
+  eq(txt({ to: "2026-10-25T01:00:00Z", got: "2026-10-25T03:00:00Z" }), "Adat: okt. 25. 02:00-ig | Letöltve: okt. 25. 04:00 | Késés: 2 óra", "óraátállításkor a késés a valódi eltelt idő");
+  eq([Q.gasEnd("2026-12-31"), Q.gasEnd("2026-07-01"), Q.gasEnd("2026-10-24"), Q.gasEnd("2026-03-28")].map((x) => new Date(x).toISOString()), ["2027-01-01T05:00:00.000Z", "2026-07-02T04:00:00.000Z", "2026-10-25T05:00:00.000Z", "2026-03-29T04:00:00.000Z"], "a gáznap reggel 6-kor ér véget, óraátállításkor is");
+  ok(/&lt;b/.test(Q.fresh({ cov: "<b>" })), "a szöveg nem értelmeződik HTML-ként");
+}
+
 console.log("\n%d ellenőrzés rendben", n);

@@ -53,7 +53,7 @@
       '<p class="sg-live" id="sgLive" aria-live="polite"></p>' +
       '<div class="note" role="note"><b>Import- és export-jellegű sáv.</b> A halvány sáv a mért fogyasztás és a jelentett termelés különbsége (számított). Iránya megegyezik a nettó import irányával, de nem azonos a határkeresztező mért áramlással: a veszteség, a szivattyúzás, a jelentetlen termelés és a háztartási méretű kiserőművek miatt eltérhet. A pontos határáramlás a Térképek részben látható.</div>' +
       '<div class="note" role="note"><b>Háztartási méretű kiserőművek (HMKE).</b> Termelésük valószínűleg nem vagy csak részben látszik a rendszerirányítói adatokban, ezért a nettó terhelés a valóságosnál magasabb lehet. A fedés pontos mértéke ellenőrzés alatt van.</div>' +
-      '<details class="tview" id="sgTv"><summary>Táblázat az ábra adataival</summary><div class="tbl" id="sgTbl"></div></details>';
+      '<details class="tview" id="sgTv"><summary>Táblázat az ábra adataival</summary><div class="tbl" id="sgTbl" tabindex="0"></div></details>';
     var $ = function (id) { return host.querySelector("#" + id); };
     var fig = $("sgFig"), M = function () { return models[cur]; };
 
@@ -294,6 +294,8 @@
       }, { threshold: 0.2 });
       io.observe(fig);
     }
+    // nyelvváltás: a számformátum is a nyelvé, ezért újrarajzol
+    root.document.addEventListener("gf-language", function () { if (!host.contains(fig)) return; hoverK = -1; drawChips(); qchips(); draw(); table(); stepText(); });
     return { models: models, current: function () { return models[cur]; }, days: avail, today: today, observation: function () { var all = dlist.map(function (d) { return models[d.day]; }); return G.observation(all, dlist.map(function (d) { return d.day; }).indexOf(cur)); } };
   }
 

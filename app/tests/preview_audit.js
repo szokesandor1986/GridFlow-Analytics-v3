@@ -82,6 +82,7 @@ function mutatePrices(json, how) {
 
         /* „Mikor olcsó a villamos energia?”: a panelnek mindig meg kell jelennie (adatcsomag mellett), az állapotát az oldal
            data-pc-state attribútuma mondja meg; a rács csak akkor várható, ha van magyar ár. Hiányzó ár: kimondott üzenet, nem nulla. */
+        if (await page.locator("#nowTPrice").count()) await page.locator("#nowTPrice").click();   // E11: saját fülön van
         const panel = page.locator("#nowPriceClock");
         await panel.waitFor({ state: "visible", timeout: 60000 });
         const state = await panel.getAttribute("data-pc-state");
@@ -110,6 +111,7 @@ function mutatePrices(json, how) {
           if (zeros) throw Error("Missing price shown as 0");
         }
 
+        if (await page.locator("#nowTMap").count()) await page.locator("#nowTMap").click();
         await page.locator("#nowMapBox .network-modes").waitFor({ timeout: 60000 });
         if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)) throw Error("Horizontal page overflow");
         for (const id of ["nowMap", "nowDetail", "nowMix", "nowDayPrice", "nowRelations", "nowWatch", "nowPulse", "nowPriceClock"]) {

@@ -16,7 +16,7 @@ def verify(browser, base, width, theme, output):
     page.add_init_script(f"localStorage.setItem('gf-theme','{theme}')")
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.goto(base + "/#nowMapBox", wait_until="domcontentloaded")
+    page.goto(base + "/magyarorszag.html?demo&lang=hu#nowMapBox", wait_until="domcontentloaded")
     box = page.locator("#nowMapBox")
     box.locator(".gm-grid-hu path").first.wait_for(state="attached", timeout=60000)
     box.locator(".gm-p").first.wait_for(state="attached", timeout=60000)
@@ -53,8 +53,19 @@ def verify(browser, base, width, theme, output):
     assert details.locator("#nowLegend").is_visible(), "a jelmagyarázat nem látszik"
     details.locator("summary").click()
 
+    # 3b. billentyűzet: az erőművek együtt egyetlen Tab-megálló, belül a nyilak léptetnek körbe
+    plants = box.locator(".gm-l-plants")
+    assert plants.locator('.gm-p[tabindex="0"]').count() == 1 and plants.get_attribute("aria-label"), "az erőművek nem egyetlen Tab-megállót adnak"
+    first, active = plants.locator(".gm-p").first, "() => document.activeElement.getAttribute('data-id')"
+    first.focus(); start = page.evaluate(active)
+    page.keyboard.press("ArrowRight"); second = page.evaluate(active)
+    page.keyboard.press("End"); end = page.evaluate(active); page.keyboard.press("ArrowRight")
+    assert len({start, second, end}) == 3 and page.evaluate(active) == start, "a nyilak nem léptetnek körbe az erőműveken"
+    assert plants.locator('.gm-p[tabindex="0"]').count() == 1, "léptetés után is egyetlen Tab-megálló marad"
+    page.evaluate("document.activeElement.blur()")
+
     # 4. feszültségszintek: kétszeri kattintás oda-vissza, a rajz és az állapot együtt változik, a végén az eredeti állapot
-    levels = box.locator(".gm-grid-legend li[data-k]")
+    levels = box.locator(".gm-grid-legend button[data-k]")
     assert levels.count() >= 2
     for i in range(levels.count()):
         level = levels.nth(i)

@@ -34,8 +34,10 @@
     var lab = tr("Szőke Sándor LinkedIn-profilja (új lapon nyílik)", "Szőke Sándor on LinkedIn (opens in a new tab)");
     return '<a class="gfcr-li ' + cls + '" href="' + esc(u) + '" target="_blank" rel="me noopener noreferrer" aria-label="' + esc(lab) + '">LinkedIn<span aria-hidden="true"> ↗</span></a>';
   }
-  function about() { return '<a class="gfcr-about" href="#modszertan" data-gf-about>' + tr("Rólunk", "About us") + "</a>"; }
-  function method() { return '<a href="#modszertan">' + tr("Módszertan és adatforrások", "Methodology and data sources") + "</a>"; }
+  // a hivatkozás a szakaszt tartalmazó oldalra mutat (GFSpa.href); a modulbetöltő nélküli lapon helyi horgony marad
+  function to(id) { return window.GFSpa && window.GFSpa.href ? window.GFSpa.href(id) : "#" + id; }
+  function about() { return '<a class="gfcr-about" href="' + to("rolunk") + '" data-gf-about>' + tr("Rólunk", "About us") + "</a>"; }
+  function method() { return '<a href="' + to("modszertan") + '">' + tr("Módszertan és adatforrások", "Methodology and data sources") + "</a>"; }
 
   function html(kind) {
     var role = esc(tr(CFG.role.hu, CFG.role.en));

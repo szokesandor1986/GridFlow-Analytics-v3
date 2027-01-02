@@ -70,6 +70,38 @@
     const x=Math.min(...xs)-pad,y=Math.min(...ys)-pad;
     return [x,y,Math.max(...xs)+pad-x,Math.max(...ys)+pad-y].map(v=>Math.round(v)).join(" ");
   }
+  // Video (gfdrawfilm.js): the drawing as the visitor sees it (variant, mode, slider), then one close-up per part with its name.
+  function reel(wrap,o){
+    const lead=s=>{const m=/^.*?[.!?](?=\s|$)/.exec(s);return m?m[0]:s;};
+    return {
+      draw:true,
+      story(){
+        const name=tr(o.title[0],o.title[1]).replace(/\s*[–,]\s*(térbeli|részletes|spatial|detailed|equipment)[^–,]*$/i,"");
+        return {id:"3d-"+o.cls.replace("gfiso-",""),title:name,kind:tr("3D rajz","3D drawing"),says:tr("3D-ben, részről részre","In 3D, part by part"),hook:name+tr(" 3D-ben, részről részre"," in 3D, part by part"),sub:tr("A "+o.parts.length+" fő rész közelről","The "+o.parts.length+" main parts up close"),
+          post:o.parts.map((p,i)=>(i+1)+". "+tr(p[1],p[2])).join("\n"),source:tr("Forrás: az EuroPhase saját rajza. ","Source: EuroPhase’s own drawing. ")+lead(tr(o.note[0],o.note[1]))};
+      },
+      stage(host,w,h){
+        const box=wrap.cloneNode(false),sv=wrap.querySelector("svg").cloneNode(true),full=o.viewBox().split(" ").map(Number);
+        Object.assign(box.style,{margin:0,padding:0,border:0});box.classList.add("gfiso-playing","ccgt-playing");host.append(box);box.append(sv);
+        sv.style.cssText="position:absolute;left:0;top:0;min-width:0;max-height:none;width:"+w+"px;height:"+h+"px";sv.setAttribute("viewBox",full.join(" "));
+        sv.querySelectorAll("[data-iso-part]").forEach(e=>{e.style.filter="none";if(e.style.opacity==="0.82")e.style.opacity="";e.removeAttribute("aria-pressed");});
+        const near=id=>{
+          let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
+          sv.querySelectorAll('[data-iso-part="'+id+'"]').forEach(g=>{const b=g.getBBox();if(b.width>0){x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height);}});
+          const W=Math.max((x1-x0)*1.5,full[2]*.34),H=Math.max((y1-y0)*1.5,full[3]*.3);
+          return isFinite(W)&&W<.85*full[2]&&H<.95*full[3]?[(x0+x1)/2-W/2,(y0+y1)/2-H/2,W,H]:full;
+        };
+        return {svg:sv,whole:full,shots:o.parts.map(p=>({title:tr(p[1],p[2]),text:lead(tr(p[3],p[4])),cam:near(p[0])})),show(){},
+          tag:(i,e)=>e.getAttribute("pointer-events")==="none"&&e.textContent===o.parts[i][0],
+          lit:(i,e)=>e.getAttribute("data-iso-part")===o.parts[i][0],halo:[{color:"rgba(255,209,102,1)",x:0,y:0,blur:1.4},{color:"rgba(255,209,102,.9)",x:0,y:0,blur:5}]};
+      }
+    };
+  }
+  // The "Save video" button, appended to the given toolbar; needs o: title, note, cls, parts, viewBox.
+  function clip(bar,wrap,o){
+    if(!root.GF?.clip||!o.note)return;
+    const btn=document.createElement("button");btn.className="ex-chip";btn.dataset.isoClip="";root.GF.clip(btn,["gfdrawfilm.js"],()=>reel(wrap,o));bar.append(btn);
+  }
   // Builds the framed widget: title, scrollable svg, one chip per part, live detail text and a note.
   function mountScene(host,o){
     if(!host||host.querySelector("."+o.cls))return;
@@ -149,6 +181,8 @@
     o.parts.forEach(p=>{const btn=document.createElement("button");btn.type="button";btn.className="ex-chip";btn.dataset.id=p[0];btn.textContent=p[0]+" · "+tr(p[1],p[2]);btn.onclick=()=>select(p[0]);controls.append(btn);});
     sv.querySelectorAll("[data-iso-part]").forEach(e=>{e.style.cursor="pointer";e.addEventListener("click",()=>select(e.dataset.isoPart));e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();select(e.dataset.isoPart);}});});
     controls.append(reset);
+    // the animation toolbar (gfiso-motion.js, gfiso-ccgt-detailed.js) moves this button next to its own
+    clip(controls,wrap,o);
     host.append(wrap);select(o.defaultId||o.parts[0][0],true);
   }
   const CONC=["#d9dfde","#a3b0b3","#bdc8ca"],FLOOR=["#cfd6d4","#909d9c","#aab5b4"],STEEL=["#a7b8c0","#5f737d","#7d909a"];
@@ -167,6 +201,6 @@
     if(o.open)s+=prism(b.x0,b.y0,z,t,t,b.h,c)+prism(b.x0,b.y0,z+b.h-3,t,d-t,3,c);
     return s;
   }
-  root.GFIsoCore={shell,frame,CONC,FLOOR,STEEL,tr,P,xy,poly,line,path3,prism,hull,ring,arc,cyl,bands,G,U,defs,mark,grouper,boxOf,mountScene,CAP};
+  root.GFIsoCore={shell,frame,CONC,FLOOR,STEEL,tr,P,xy,poly,line,path3,prism,hull,ring,arc,cyl,bands,G,U,defs,mark,grouper,boxOf,mountScene,clip,CAP};
   if(typeof module!=="undefined"&&module.exports)module.exports=root.GFIsoCore;
 })(typeof window!=="undefined"?window:globalThis);

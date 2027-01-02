@@ -19,5 +19,6 @@ for (const s of [
   "Forrás: Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API",
 ]) ok(t(s) !== s && !HU.test(t(s)), "angol: " + s.slice(0, 40));
 ok(t("Franciaország, Németország–Luxemburg, Belgium") === "France, Germany–Luxembourg, Belgium", "országlista");
-ok(/lang/.test(read("nemzetkozi.html").match(/function writeUrl\(\) \{[\s\S]*?\n  \}/)[0]), "a nemzetközi modul megtartja a lang paramétert");
+const w = read("nemzetkozi.html").match(/function writeUrl\(\) \{[\s\S]*?\n  \}/)[0];
+ok(/new URL\(location\.href\)/.test(w) && !/new URLSearchParams\(\)/.test(w), "a nemzetközi modul a meglévő címet egészíti ki: a lang és az orszag paraméter megmarad (böngészőben: test_orszag_browser.py)");
 console.log("\n" + n + " ellenőrzés rendben");

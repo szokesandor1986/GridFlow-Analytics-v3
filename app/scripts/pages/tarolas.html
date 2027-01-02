@@ -1,0 +1,47 @@
+  <section id="akku" class="spa-sec eg ar" aria-labelledby="h-akku">
+    <header class="sec-head"><h2 id="h-akku" data-en="How much would a battery earn?">Mennyit keresne egy akkumulátor?</h2><p class="sec-sub" data-en="It charges in the cheapest hours and discharges in the dearest. The bigger the price gap within a day, the more storage is worth.">A legolcsóbb órákban tölt, a legdrágábbakban termel. Minél nagyobb a napon belüli árkülönbség, annál többet ér a tárolás.</p><p class="pg-area"><span data-en="Area:">Terület:</span> <b data-en="bidding zone">ajánlattételi zóna</b> · <span data-en="calculated from published prices">a közölt árakból számítva</span></p></header>
+    <p class="ar-off" hidden data-i18n-ignore></p>
+    <div class="ak-fig">
+      <div class="ak-l">
+        <p class="ak-of" id="akOf" data-i18n-ignore>&nbsp;</p>
+        <div class="ak-top" data-i18n-ignore><div class="ak-cell" id="akCell" data-s="idle"><i class="cap"></i><span class="can"><i id="akFill"></i></span><p><b id="akLevel">&nbsp;</b><span id="akDoes">&nbsp;</span></p></div><p class="ak-sum"><b id="akSum">&nbsp;</b></p></div>
+        <div class="ak-chart eg-line" id="akChart" data-i18n-ignore></div>
+        <div data-i18n-ignore class="eu-play"><button type="button" id="akPlay" aria-label="Lejátszás"></button><input type="range" id="akRange" min="0" max="24" step="1" value="24" aria-label="Óra"><output id="akWhen">&nbsp;</output></div>
+        <div data-i18n-ignore class="ak-days" id="akDays" role="group" aria-label="Napok"></div>
+        <dl class="eg-nums" id="akNums" data-i18n-ignore></dl>
+      </div>
+      <div class="ak-r">
+        <p class="ak-key"><span><i class="lo"></i><span data-en="cheaper than the daily average">olcsóbb a napi átlagnál</span></span><span><i class="hi"></i><span data-en="dearer">drágább</span></span></p>
+        <ol class="ak-rank" id="akRank" data-i18n-ignore></ol>
+        <button type="button" data-i18n-ignore class="ea-more" id="akMore" aria-expanded="false" hidden></button>
+      </div>
+    </div>
+    <p class="ar-p" id="akSay" data-i18n-ignore>&nbsp;</p>
+    <p class="eg-src" id="akSrc" data-i18n-ignore>&nbsp;</p>
+  </section>
+
+  <section id="nowBattery" class="spa-sec tl" aria-labelledby="h-nowBattery">
+    <header class="sec-head"><h2 id="h-nowBattery" data-en="How much would a battery cut from Hungary's peak?">Mennyit vágna le egy akkumulátor a magyar csúcsterhelésből?</h2><p class="sec-sub" data-en="Net load is demand minus solar and wind generation. A battery charges in the valleys and discharges at the peak. Choose a day and a size.">A nettó terhelés a fogyasztás a nap- és szélerőművek termelése nélkül. Az akkumulátor a völgyekben tölt, a csúcsban kisül. Válassz napot és méretet.</p><p class="pg-area"><span data-en="Area:">Terület:</span> <b data-en="Hungary">Magyarország</b> · <span data-en="illustrative calculation from reported data">szemléltető számítás a közölt adatokból</span></p></header>
+    <div id="tlBattery" data-i18n-ignore><p class="hint">Az adatok betöltése…</p></div>
+    <p class="pg-more"><a href="rampak.html" data-en="Net load and the evening ramp →">Nettó terhelés és esti rámpa →</a> <a href="magyar-rendszerallapot.html" data-en="Detailed system state →">Részletes rendszerállapot →</a></p>
+  </section>
+
+  <section id="kerdes-tarozo" class="spa-sec tl" aria-labelledby="h-kerdes-tarozo">
+    <header class="sec-head"><h2 id="h-kerdes-tarozo" data-en="When do pumped storage plants charge, and when do they generate?">Mikor töltenek és mikor termelnek a szivattyús tározók?</h2><p class="pg-area"><span data-en="Area:">Terület:</span> <b data-en="country, or bidding zone where there are several">ország, több árzónánál árzóna</b> · <span data-en="measured power, published price">mért teljesítmény, közölt ár</span></p></header>
+    <div id="tlPumped" data-q="pumped" data-solo data-i18n-ignore><p class="hint">Az adatok betöltése…</p></div>
+  </section>
+
+  <section id="tarozo" class="spa-sec tl" aria-labelledby="h-tarozo">
+    <header class="sec-head"><h2 id="h-tarozo" data-en="The breathing reservoir">A lélegző tározó</h2><p class="sec-sub" data-en="Does it fill in the cheap hours and empty in the expensive ones? Recent days, hour by hour.">Az olcsó órákban telik, a drágákban ürül? Az elmúlt napok, óráról órára.</p><p class="pg-area"><span data-en="Area:">Terület:</span> <b data-en="country, or bidding zone where there are several">ország, több árzónánál árzóna</b> · <span data-en="measured power, calculated change in stock">mért teljesítmény, számított készletváltozás</span></p></header>
+    <div id="tzHost" data-i18n-ignore><p class="hint">Az adatok betöltése…</p></div>
+  </section>
+
+  <section id="tarolok-belulrol" class="spa-sec tl" aria-labelledby="h-tarolok-belulrol">
+    <header class="sec-head"><h2 id="h-tarolok-belulrol" data-en="How do they work inside?">Hogyan működnek belülről?</h2></header>
+    <div class="pg-cards">
+      <a class="pg-card" href="technologia.html?t=battery"><b data-en="Battery storage">Akkumulátoros tároló</b><span data-en="A moving drawing and a guided animation, from the cells to the grid.">Mozgó rajz és végigvezetett animáció a celláktól a hálózatig.</span></a>
+      <a class="pg-card" href="technologia.html?t=phs"><b data-en="Pumped storage plant">Szivattyús tározó</b><span data-en="Two reservoirs, one machine: how water stores electricity.">Két medence, egy gép: hogyan tárol energiát a víz.</span></a>
+      <a class="pg-card" href="tudasbazis.html#polc-tar"><b data-en="All storage technologies">Minden tárolási technológia</b><span data-en="Compressed and liquid air, flywheel, heat, hydrogen, flow battery.">Sűrített és folyékony levegő, lendkerék, hő, hidrogén, folyadékáramos akkumulátor.</span></a>
+      <a class="pg-card" href="gaz.html"><b data-en="Gas storage in Europe">Gáztárolók Európában</b><span data-en="How full they are, day by day, on an animated map.">Mennyire vannak tele, napról napra, lejátszható térképen.</span></a>
+    </div>
+  </section>

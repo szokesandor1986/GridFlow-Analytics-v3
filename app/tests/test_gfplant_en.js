@@ -2,7 +2,7 @@
 const assert = require("assert");
 globalThis.window = globalThis;
 require("../assets/gfplant-en.js");
-const { IDS, exercise, I } = require("./gfplant_keys.js");
+const { IDS, specOf, exercise, I } = require("./gfplant_keys.js");
 globalThis.GFI18n.language = "en"; // a gfplant_keys.js magyarra állítja
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; console.log("  ok  ", m); };
@@ -24,7 +24,7 @@ function strings(o, acc, k) {
   return acc;
 }
 for (const id of IDS) {
-  const L = I.localize(globalThis.GFPlantScenes[id]);
+  const L = I.localize(specOf(id));
   const st = strings(L, []);
   const bad = st.filter((s) => HUN.test(s));
   ok(bad.length === 0, id + ": a lokalizált spec " + st.length + " szövegében nincs magyar ékezetes betű" + (bad.length ? " – " + bad[0].slice(0, 60) : ""));
@@ -39,6 +39,13 @@ for (const id of IDS) {
     const out = JSON.stringify(L.calc(vals));
     ok(!HUN.test(out) && !/\d,\d/.test(out.replace(/\d,\d{3}\b/g, "")), id + ": a számított kimenet angol, tizedespont");
   }
+}
+
+// A rajzok ékezet nélküli rövid magyar feliratai (turbinaházak, por) sem maradhatnak
+for (const id of IDS) {
+  const L = I.localize(specOf(id)), vals = {}; (L.controls || []).forEach((c) => (vals[c.id] = c.value));
+  const left = (L.variants || [{ id: "" }]).flatMap((v) => (L.scene(vals, v.id).match(/>([^<>]+)</g) || []).filter((t) => /\b(NYH|KYH|AYH|por|gipsz|hideg|meleg)\b/.test(t)));
+  ok(left.length === 0, id + ": nincs magyar rövidítés az angol rajzon " + left.slice(0, 3).join(" "));
 }
 
 // Számformátum és helyőrző

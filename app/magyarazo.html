@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#halozat");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"egyensuly.html":"x_balance x_gas x_hydro x_nuclear x_solar x_wind"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("egyensuly.html"+location.search+"#magyarazo");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hogyan működik? – animált magyarázó ábrák az erőművekről és a rendszerről | EuroPhase</title>
@@ -22,7 +22,7 @@
 </style>
 </head>
 <body data-section="adatok" data-page="magyarazo.html">
-<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Kiegyenlítő energia</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav></noscript>
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Európa most</a><a href="magyarorszag.html">Magyarország most</a><a href="magyar-rendszerallapot.html">Részletes rendszerállapot</a><a href="orszagok.html">Országok és összehasonlítás</a><a href="orszagok-tablazat.html">Országok egy táblázatban</a><a href="egynap.html">Egy nap lejátszása</a><a href="magyar-idojaras.html">Időjárás és aszály</a><a href="magyar-aszaly.html">Aszály és talajnedvesség</a><a href="eromuvek.html">Európai erőműtérkép</a><a href="magyar-eromuvek.html">Magyar erőművek</a><a href="magyar-kiesesek.html">Erőművi kiesések</a><a href="piac.html">Európai árak</a><a href="magyar-piac.html">Magyar árak</a><a href="magyar-halozat.html">Magyar hálózati térkép</a><a href="stabilitas.html">Forgó tömeg és RoCoF</a><a href="frekvencia.html">Frekvencia</a><a href="kiegyenlites.html">Kiegyenlítő energia</a><a href="rampak.html">Nettó terhelés és rámpák</a><a href="tarolas.html">Energiatárolás</a><a href="gaz.html">Európai tárolók</a><a href="gaz-halozat.html">Gázhálózat és határpontok</a><a href="magyar-foldgaz.html">Magyar gázrendszer</a><a href="elemzesek.html">Európai elemzések</a><a href="magyar-elemzesek.html">Magyar elemzések</a><a href="magyar-evek.html">Magyar idősorok 2019 óta</a><a href="tudasbazis.html">Erőművi technológiák</a><a href="egyensuly.html">Egyensúly és frekvencia</a><a href="kerdesek.html">Összes kérdés</a><a href="adattar.html">Adattár</a><a href="adatok.html">Lefedettség</a></nav></noscript>
 <main id="magyarazo-mod">
   <div id="banners"></div>
   <header>
@@ -30,17 +30,17 @@
     <p class="sub">Lépésenként magyarázó, animált ábrák az erőművek típusairól és a villamosenergia-rendszer egyensúlyáról. Az ábrák az általános fizikai elvet mutatják; a rajzolt arányok és a mozgás sebessége szemléltetők. Az ábra alatti sáv a legutóbbi közölt mért értéket mutatja, forrással és minőségjelzéssel.</p>
     <div class="status" id="meta"></div>
   </header>
-  <section class="card" id="x_wind" data-src="Elv: általános fizika. Élő érték: ENTSO-E Transparency Platform (tényleges termelés, beépített teljesítmény)"><div class="exh"></div></section>
-  <section class="card" id="x_solar" data-src="Elv: általános fizika. Élő érték: ENTSO-E Transparency Platform (tényleges termelés, beépített teljesítmény)"><div class="exh"></div></section>
-  <section class="card" id="x_gas" data-src="Elv: általános fizika. Élő érték: ENTSO-E Transparency Platform (tényleges termelés)"><div class="exh"></div></section>
-  <section class="card" id="x_nuclear" data-src="Elv: általános fizika (nyomottvizes reaktor). Élő érték: ENTSO-E Transparency Platform (blokkszintű termelés, 100 MW feletti egységek)"><div class="exh"></div></section>
-  <section class="card" id="x_hydro" data-src="Elv: általános fizika. Élő érték: ENTSO-E Transparency Platform (tényleges termelés)"><div class="exh"></div></section>
-  <section class="card" id="x_balance" data-src="Elv: kontinentális európai szinkronrendszer. Élő érték: Energy-Charts (Fraunhofer ISE, CC BY 4.0), a teljes rendszer hálózati frekvenciája"><div class="exh"></div></section>
+  <section class="card" id="x_wind" data-src="Elv: általános fizika. Élő érték: ENTSO-E Transparency Platform (tényleges termelés, beépített teljesítmény)" data-src-en="Principle: general physics. Live value: ENTSO-E Transparency Platform (actual generation, installed capacity)"><div class="exh"></div></section>
+  <section class="card" id="x_solar" data-src="Elv: általános fizika. Élő érték: ENTSO-E Transparency Platform (tényleges termelés, beépített teljesítmény)" data-src-en="Principle: general physics. Live value: ENTSO-E Transparency Platform (actual generation, installed capacity)"><div class="exh"></div></section>
+  <section class="card" id="x_gas" data-src="Elv: általános fizika. Élő érték: ENTSO-E Transparency Platform (tényleges termelés)" data-src-en="Principle: general physics. Live value: ENTSO-E Transparency Platform (actual generation)"><div class="exh"></div></section>
+  <section class="card" id="x_nuclear" data-src="Elv: általános fizika (nyomottvizes reaktor). Élő érték: ENTSO-E Transparency Platform (blokkszintű termelés, 100 MW feletti egységek)" data-src-en="Principle: general physics (pressurised water reactor). Live value: ENTSO-E Transparency Platform (generation per unit, units above 100 MW)"><div class="exh"></div></section>
+  <section class="card" id="x_hydro" data-src="Elv: általános fizika. Élő érték: ENTSO-E Transparency Platform (tényleges termelés)" data-src-en="Principle: general physics. Live value: ENTSO-E Transparency Platform (actual generation)"><div class="exh"></div></section>
+  <section class="card" id="x_balance" data-src="Elv: kontinentális európai szinkronrendszer. Élő érték: Energy-Charts (Fraunhofer ISE, CC BY 4.0), a teljes rendszer hálózati frekvenciája" data-src-en="Principle: the Continental European synchronous system. Live value: Energy-Charts (Fraunhofer ISE, CC BY 4.0), grid frequency of the whole system"><div class="exh"></div></section>
   <h2 class="part" id="reszletes">Részletes, kattintható sémák</h2>
   <p class="part-sub">Mérnöki részletességű elvi sémák: kattints egy elemre (szivattyú, turbina, transzformátor, szelep…), és megjelenik az adatlapja: szerepe, jellemző értékei és a kapcsolódó elemek. A közegek szerint szűrhetsz, a nézetek között válthatsz, a csúszkákkal pedig kipróbálhatod, mi történik a teljesítménnyel.</p>
-  <section class="card" id="p_ccgt" data-src="Elv: általános műszaki gyakorlat (elvi séma, nem egy konkrét erőmű rajza). Élő érték: ENTSO-E Transparency Platform (tényleges termelés)"><div class="plh"></div></section>
-  <section class="card" id="p_hydro" data-src="Elv: általános fizika és műszaki gyakorlat (elvi séma). Élő érték: ENTSO-E Transparency Platform (tényleges termelés)"><div class="plh"></div></section>
-  <section class="card" id="p_nuclear" data-src="Elv: általános fizika és műszaki gyakorlat (nyomottvizes reaktor, VVER-440 típus elve). Élő érték: ENTSO-E Transparency Platform (blokkszintű termelés, 100 MW feletti egységek)"><div class="plh"></div></section>
+  <section class="card" id="p_ccgt" data-src="Elv: általános műszaki gyakorlat (elvi séma, nem egy konkrét erőmű rajza). Élő érték: ENTSO-E Transparency Platform (tényleges termelés)" data-src-en="Principle: general engineering practice (schematic, not a drawing of a specific plant). Live value: ENTSO-E Transparency Platform (actual generation)"><div class="plh"></div></section>
+  <section class="card" id="p_hydro" data-src="Elv: általános fizika és műszaki gyakorlat (elvi séma). Élő érték: ENTSO-E Transparency Platform (tényleges termelés)" data-src-en="Principle: general physics and engineering practice (schematic). Live value: ENTSO-E Transparency Platform (actual generation)"><div class="plh"></div></section>
+  <section class="card" id="p_nuclear" data-src="Elv: általános fizika és műszaki gyakorlat (nyomottvizes reaktor, VVER-440 típus elve). Élő érték: ENTSO-E Transparency Platform (blokkszintű termelés, 100 MW feletti egységek)" data-src-en="Principle: general physics and engineering practice (pressurised water reactor, VVER-440 principle). Live value: ENTSO-E Transparency Platform (generation per unit, units above 100 MW)"><div class="plh"></div></section>
 </main>
 <script>
 (function () {
@@ -104,6 +104,7 @@
       var host = document.querySelector("#x_" + k + " .exh");
       ctl[k] = GFX.mount(host, spec);
     });
+    document.addEventListener("gf-language", refresh);   // a mért érték számformátuma is a nyelvé
   }
   var PL = window.GFPlant, PS = window.GFPlantScenes, plc = {}, PLIVE = { ccgt: ccgtLive(), hydro: genLive("hydro", "Vízerőművek", null), nuclear: nuclearLive() };
   function mountPlants() {

@@ -1,5 +1,5 @@
 /* GridFlow – vezetett, lépéses jelenet (GFTour). A kártya mindig sötét "műszerablak", a téma nem változtatja. */
-.tr{--tr-bg:#090f14;--tr-panel:#0c141a;--tr-line:#1d2b31;--tr-line2:#2a3d45;--tr-ink:#e9f1ee;--tr-ink2:#a3b6b1;--tr-mut:#6f8680;--tr-wire:#c5d2df;--tr-acc:#8ab4ff;--tr-fill:rgba(138,180,255,.07);--tr-mech:#b8a9ff;--tr-el:#f2b84b;--tr-air:#7fc4e6;
+.tr{--tr-bg:#090f14;--tr-panel:#0c141a;--tr-line:#1d2b31;--tr-line2:#2a3d45;--tr-ink:#e9f1ee;--tr-ink2:#a3b6b1;--tr-mut:#7a918b;--tr-wire:#c5d2df;--tr-acc:#8ab4ff;--tr-fill:rgba(138,180,255,.07);--tr-mech:#b8a9ff;--tr-el:#f2b84b;--tr-air:#7fc4e6;
   display:grid;grid-template-columns:minmax(260px,360px) 1fr;min-height:660px;border:1px solid var(--tr-line);border-radius:14px;overflow:hidden;background:var(--tr-bg);color:var(--tr-ink);font-family:var(--sans,system-ui,sans-serif);position:relative}
 .tr *{box-sizing:border-box}
 .tr-side{display:flex;flex-direction:column;padding:22px 22px 18px;background:var(--tr-panel);border-right:1px solid var(--tr-line);min-height:100%}
@@ -11,7 +11,7 @@
 .tr .tr-calc{margin:6px 0 12px;padding:10px 12px;border:1px solid var(--tr-line2);border-radius:9px;background:rgba(138,180,255,.045);font:400 13.5px/1.45 var(--sans,system-ui);color:var(--tr-ink2)}
 .tr .tr-calc b{color:var(--tr-ink);font-variant-numeric:tabular-nums;font-weight:600}
 .tr .tr-calc small{display:block;margin-top:4px;color:var(--tr-mut);font-size:12px}
-.tr-nav{margin-top:auto;display:flex;gap:8px;align-items:center;padding-top:10px}
+.tr-nav{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px}
 .tr-btn{font:600 14px/1 var(--sans,system-ui);color:var(--tr-ink);background:#13222a;border:1px solid var(--tr-line2);border-radius:8px;padding:10px 14px;cursor:pointer}
 .tr-btn:hover{border-color:var(--tr-acc);color:var(--tr-acc)}
 .tr-btn:focus-visible,.tr-dot:focus-visible,.tr-seg button:focus-visible,.tr-pause:focus-visible{outline:2px solid var(--tr-acc);outline-offset:2px}
@@ -78,7 +78,7 @@
 .tr-inset.l{left:14px;right:auto;top:12px;bottom:auto}
 @media (max-width:820px){.tr{grid-template-columns:1fr;min-height:0}.tr-side{order:2;border-right:0;border-top:1px solid var(--tr-line)}.tr-main{display:block}
 .tr-seg{top:8px;right:8px;transform:scale(.92);transform-origin:top right}.tr-inset{display:none}.tr-dots{position:static;transform:none;flex-direction:row;justify-content:center;padding:10px 0 0}
-.tr-ctl{position:static;margin:8px 12px 0;border-radius:12px;flex-wrap:wrap}.tr-ctl label{flex:1}.tr-ctl input{flex:1;min-width:120px}.tr-pause{position:static;margin:8px 12px 12px;display:block}}
+.tr-ctl{position:static;margin:8px 12px 0;border-radius:12px;flex-wrap:wrap}.tr-ctl label{flex:1;flex-wrap:wrap;min-width:0}.tr-ctl input{flex:1;min-width:120px}.tr-pause{position:static;margin:8px 12px 12px;display:block}}
 
 .tr.wk{min-height:0;margin-top:18px}
 
@@ -106,6 +106,7 @@
 @keyframes tr-flick{from{transform:scale(.9,.82)}to{transform:scale(1.06,1.12)}}
 @media (prefers-reduced-motion:reduce){.tr-svg .flame{animation:none}}
 .tr-svg text.xs{font-size:calc(10.5px * var(--k,1))}
+.tr-svg[data-small] text:is(.xs,.rc2){font-size:calc(11.6px * var(--k,1))}          /* kis kijelzőn legalább 11 px */
 
 /* atomerőművi jelenet (gftour-nuclear.js) */
 .tr-svg .glow{fill:#ffb36b;stroke:none;opacity:calc(var(--fl,1) * .6);animation:tr-glow 1.8s ease-in-out infinite alternate}
@@ -121,10 +122,14 @@
 /* Full equipment drawing with the same materials and process paths as the guided views. */
 .tr.tr-overview{display:block;min-height:0;margin:0}
 .tr-overview .tr-overview-caption{padding:14px 18px;background:var(--tr-panel);border-bottom:1px solid var(--tr-line)}
+.tr-overview-caption .tr-btn{margin-top:12px}.tr [data-k="clip"][hidden]{display:none}
 .tr-overview h3{margin:0;color:var(--tr-ink);font:650 clamp(16px,2.4vw,23px)/1.2 var(--sans,system-ui)}
 .tr-overview .tr-src{margin:5px 0 0;color:var(--tr-ink2)}
 .tr-overview .tr-svg{aspect-ratio:auto;max-height:620px}
 .tr-overview .tr-svg *{animation:none!important;transition:none!important}
+/* mozgás nélkül is a saját szöghelyzetükben állnak a lapátok, nem egymáson */
+.tr-overview .tr-svg .bs{transform:scaleY(cos(var(--ph,0)*1turn))}.tr-overview .tr-svg .bsx{transform:scaleX(cos(var(--ph,0)*1turn))}
+@media (prefers-reduced-motion:reduce){.tr-svg .bs{transform:scaleY(cos(var(--ph,0)*1turn))}.tr-svg .bsx{transform:scaleX(cos(var(--ph,0)*1turn))}}
 .tr-overview-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:5px 24px;margin:0;padding:10px 24px 12px 38px;border-top:1px solid var(--tr-line);color:var(--tr-ink2);font-size:.875rem}
 
 /* rendszer-tehetetlenség jelenet (gftour-inertia.js) */
@@ -163,4 +168,212 @@
 .tr-svg .air.stm{stroke:#e9f1ee}
 @media (prefers-reduced-motion:reduce){.tr-svg .kin,.tr-svg .sup{animation:none}.tr-svg:is(.s4,.s5,.s6,.s7) .needle{animation:none;transform:rotate(var(--fa,0deg))}}
 
-@media (max-width:820px){.tr:not(.tr-overview) .tr-main{padding-top:48px}}
+/* a választógomb mobilon a rajz fölött áll, nem rajta: hosszabb felirattal két sorba törhet */
+@media (max-width:820px){.tr-seg{position:static;transform:none;width:fit-content;max-width:calc(100% - 16px);margin:8px 8px 8px auto}.tr:not(.tr-overview) .tr-main{padding-top:1px}}
+
+/* szivattyús tározó (gftour-phs.js): két elrendezés, az üzemállapot szerinti áramlás */
+.tr-svg .tn-only,.tr-svg .ar,.tr-svg .lv{display:none}
+.tr-svg.v-tern .tn-only{display:inline}.tr-svg.v-tern .rv-only{display:none}
+.tr-svg .tun{fill:none;stroke:rgba(127,196,230,.2);stroke-width:15;stroke-linejoin:round}
+.tr-svg .tun.in{stroke-width:11}
+.tr-svg .cave{fill:#0e171d;fill-opacity:.92}
+.tr-svg .fl{opacity:.85;stroke-width:1.8}
+.tr-svg .off{opacity:.1;animation-play-state:paused}
+.tr-svg .back{animation-direction:reverse}
+.tr-svg[data-spin="back"] .rv-only :is(.bsx,.pole){animation-direction:reverse}
+.tr-svg .pole.off,.tr-svg .rot.still :is(.bs,.bsx){animation-play-state:paused;opacity:1}
+.tr-svg .ar{fill:none;stroke:var(--tr-air);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.tr-svg[data-net="down"] :is(.ar.d,.lv-d),.tr-svg[data-net="up"] :is(.ar.u,.lv-u){display:inline}
+/* sűrített levegős tározó (gftour-caes.js): két változat, a kaverna készlete pontokkal, a hőtároló hője */
+.tr-svg .adi-only,.tr-svg.v-adi .dia-only{display:none}.tr-svg.v-adi .adi-only{display:inline}
+.tr-svg .salt{fill:#cfd8e6;fill-opacity:.07;stroke:var(--tr-line2);stroke-width:1;vector-effect:non-scaling-stroke}
+.tr-svg .cav{fill:#0e171d;fill-opacity:.92}
+.tr-svg .tun.ap{stroke-width:9}
+.tr-svg .dt{fill:var(--tr-air);transition:opacity .4s}.tr-svg .dt.base{opacity:.3}.tr-svg .dt.no{opacity:0}
+.tr-svg .stone{fill:#ff9f6b;fill-opacity:var(--hot,1);stroke:#8d7f78;stroke-width:.8;vector-effect:non-scaling-stroke}
+.tr-svg .flame+.flame{animation-delay:-.2s}
+.tr-svg .fl.off{opacity:.1}
+/* kis kijelzőn a felirat nem zsugorodik a rajzzal (gftour.js: feliratok kis kijelzőn); a szegély a rajz fölött is olvashatóvá teszi */
+.tr-svg[data-small] text{paint-order:stroke;stroke:var(--tr-bg);stroke-width:calc(3px*var(--k,1));stroke-opacity:.8;stroke-linejoin:round}
+.tr-svg[data-small] text.mu{fill:var(--tr-ink2)}
+.tr-svg[data-small][data-fly] text{visibility:hidden}
+.tr-svg[data-small] text[data-more]{display:none}
+
+/* tengeri szélerőmű (gftour-offshore.js): két alap, hullámzó víz, horgonylánc, a dőlő úszótest, a tolóerő nyila */
+.tr-svg .flo-only,.tr-svg.v-flo .fix-only{display:none}.tr-svg.v-flo .flo-only{display:inline}
+.tr-svg .wtr.sea{stroke:none}.tr-svg.has-focus [data-p="dimh"]:not(.on){opacity:0}.tr-svg .rock{fill:#8b979c;stroke:#5f6d73;stroke-width:.8;vector-effect:non-scaling-stroke}
+.tr-svg .wave{fill:none;stroke:var(--tr-air);stroke-width:1.4;opacity:.8;vector-effect:non-scaling-stroke;animation:tr-wave 3.4s linear infinite}
+@keyframes tr-wave{to{transform:translateX(40px)}}
+.tr-svg .chn{fill:none;stroke:var(--tr-wire);stroke-width:2.6;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}.tr-svg .chn.thin{stroke-width:1.6;opacity:.7}
+.tr-svg .lean{transform-box:view-box;transform-origin:250px 352px;transition:transform .5s}
+.tr-svg .frc{fill:none;stroke:#ff9f6b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.tr.paused .wave{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.tr-svg .wave{animation:none}.tr-svg .lean{transition:none}}
+/* egyenáramú összeköttetés (gftour-hvdc.js): két átalakítófajta, megforduló áram, modulok kapcsolása, kábel keresztmetszet */
+.tr-svg .lcc-only,.tr-svg.v-lcc .vsc-only{display:none}.tr-svg.v-lcc .lcc-only{display:inline}
+.tr-svg [data-k="acl"],.tr-svg [data-k="acr"],.tr-svg [data-k="dct"],.tr-svg [data-k="dcb"]{animation-duration:var(--hv,1.3s)}.tr-svg .el.rev{animation-direction:reverse}
+.tr-svg .wtr.hv-sea{fill:rgba(96,164,214,.34)}.tr-svg.has-focus :is([data-p="lead"],[data-p="mod"]:not(.on) text,[data-p="cab"]:not(.on) text,[data-p="wav"]:not(.on) text){opacity:0}.tr-svg .cut{fill:rgba(9,15,20,.72);stroke:var(--tr-line2);stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .vlv{stroke-width:1}
+.tr-svg .pnl{fill:rgba(9,15,20,.82);stroke:var(--tr-line2);stroke-width:1;vector-effect:non-scaling-stroke}
+.tr-svg .hv-sin{fill:none;stroke:var(--tr-ink2);stroke-width:1.4;opacity:.6;vector-effect:non-scaling-stroke}.tr-svg .hv-st{fill:none;stroke:var(--tr-el);stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.tr-svg .cu{fill:#d98a4e;stroke:#7a431c;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .c-arm{fill:#b4c0c6;stroke:#4d5a60;stroke-width:.8;vector-effect:non-scaling-stroke}
+.tr-svg .c-srv{fill:#1b2428;stroke:var(--tr-wire);stroke-width:1.2;vector-effect:non-scaling-stroke}.tr-svg .c-pe{fill:#26343a}.tr-svg .c-pb{fill:#8793a0}.tr-svg .c-ins{fill:#c9b48a}.tr-svg .c-scr{fill:#2c2320}
+.tr-svg .hv-in{animation:tr-flow 1.3s linear infinite,tr-hvin 5s steps(1) infinite}.tr-svg .hv-by{animation:tr-flow 1.3s linear infinite,tr-hvby 5s steps(1) infinite}
+.tr-svg text.hv-in{animation:tr-hvin 5s steps(1) infinite}.tr-svg text.hv-by{animation:tr-hvby 5s steps(1) infinite}
+@keyframes tr-hvin{0%{opacity:1}50%{opacity:0}}@keyframes tr-hvby{0%{opacity:0}50%{opacity:1}}
+.tr.paused :is(.hv-in,.hv-by){animation-play-state:paused}.tr-overview .hv-by{opacity:0}
+@media (prefers-reduced-motion:reduce){.tr-svg :is(.hv-in,.hv-by){animation:none}.tr-svg .hv-by{opacity:0}}
+.tr-svg:is(.v-vsc,.v-lcc)[data-small].s8 :is(.k.far,:is([data-p="grid"],[data-p="gridb"],[data-p="traf"],[data-p="trafb"],[data-p="filt"],[data-p="hall"],[data-p="hallb"]) text){display:none}
+.tr-svg:is(.v-vsc,.v-lcc)[data-small].s8 [data-p="dir"]{transform:translateY(-58px)}
+/* naphőerőmű (gftour-csp.js): két tükörmező, a Nappal forduló tükrök, sószint a tartályokban, napi görbék */
+.tr-svg .twr-only,.tr-svg.v-tower .trg-only{display:none}.tr-svg.v-tower .twr-only{display:inline}
+.tr-svg .mir{fill:none;stroke:#cfe6f2;stroke-width:3.4;stroke-linecap:round;vector-effect:non-scaling-stroke}.tr-svg .rcv{fill:#ff9f6b;stroke:#5a2c16;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .hotln{fill:none;stroke:#ff9f6b;stroke-width:2;vector-effect:non-scaling-stroke}
+.tr-svg .arc{stroke-dasharray:2 5;opacity:.6}.tr-svg.night :is(.rays,[data-k="sun"]){opacity:0}.tr-svg .rays .air.sun{opacity:.55}
+.tr-svg .pip{fill:none;stroke:#7d4a33;stroke-width:5;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.75}.tr-svg .pip.cold{stroke:#5b5540}.tr-svg .pip.stp{stroke:#4b5c66}.tr-svg .pip.wt{stroke:#2d5872}.tr-svg .air.warm{stroke:#d9bd74}
+.tr-svg .slt{stroke:none;transition:none}.tr-svg .slt.hot{fill:#e8743c;fill-opacity:.62}.tr-svg .slt.cold{fill:#a88b4a;fill-opacity:.55}
+.tr-svg .gls{fill:rgba(170,214,236,.1);stroke:#a9cfe0;stroke-width:1.4;vector-effect:non-scaling-stroke}.tr-svg .stl{fill:#3a2a26;stroke:#8d6a5a;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.tr-svg .b-q{fill:#ffd166;fill-opacity:.6}.tr-svg .b-s{fill:#e8743c;fill-opacity:.62}.tr-svg .b-p{fill:var(--tr-el);fill-opacity:.8}.tr-svg .cur{fill:none;stroke:var(--tr-ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.tr-svg.has-focus :is([data-p="tube"],[data-p="day"]):not(.on) text,.tr-svg:not(.has-focus) [data-p="near"],.tr-svg.has-focus [data-p="near"]:not(.on){opacity:0}
+/* Napkövető, kétoldalas napelem (E19a) */
+.tr-svg .dec-only,.tr-svg.v-dec .jun-only{display:none}.tr-svg.v-dec .dec-only{display:inline}
+.tr-svg .pvm{fill:#274c77;stroke:#a9c6e2;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .lit{fill:none;stroke:#ffd166;stroke-width:3;opacity:.75;vector-effect:non-scaling-stroke}
+.tr-svg .gho{fill:none;stroke:var(--tr-ink2);stroke-width:1.2;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}.tr-svg :is([data-p="way"],[data-p="gho"],[data-p="drv"],[data-p="bnc"],[data-p="shd"]):not(.on) :is(text,.gho,.bn,.w,.ln){opacity:0}
+.tr-svg .air.sun.bn{stroke:#ffb86b;stroke-width:1.8;opacity:.95}
+.tr-svg .crv{fill:none;stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}.tr-svg .c-fix{stroke:#3f8fe8}.tr-svg .c-trk{stroke:#c98a12}.tr-svg .c-bif{stroke:#2aa48d}
+/* kapcsolt hő- és villamosenergia-termelés (gftour-chp.js, E20): három gép, távhővezeték-pár, hőtároló, P–Q ábra, tüzelőmérleg */
+.tr-svg :is(.ext-only,.eng-only),.tr-svg:is(.v-ext,.v-eng) .bp-only,.tr-svg.v-eng .stm-only{display:none}.tr-svg.v-ext .ext-only,.tr-svg.v-eng .eng-only{display:inline}
+.tr-svg .pip.gs{stroke:#3a6b52}.tr-svg .pip.ex{stroke:#5a4a44}.tr-svg .pip.wrm{stroke:#7a6440}.tr-svg .win{fill:#ffd9a8;fill-opacity:.5}.tr-svg .rad{stroke:#ff9f6b;stroke-width:1.1}
+.tr-svg .tk-h{fill:#e8743c;fill-opacity:.5}.tr-svg .tk-c{fill:#3f8fe8;fill-opacity:.3}.tr-svg .cyl{fill:#0e171d;stroke:var(--tr-wire);stroke-width:1.1;vector-effect:non-scaling-stroke}
+.tr-svg .pst{animation:tr-pst .9s ease-in-out infinite alternate;animation-delay:calc(var(--ph,0) * -1.8s)}@keyframes tr-pst{from{transform:translateY(-6px)}to{transform:translateY(34px)}}
+.tr-svg .pst.still,.tr.paused .pst{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .pst{animation:none;transform:translateY(calc(var(--ph,0) * 60px - 6px))}}
+.tr-svg .un{fill:#1b262c;stroke:var(--tr-mut);stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .run .un{fill:#c98a12;stroke:#ffe0a3}
+.tr-svg .c-bp{stroke:#3f8fe8}.tr-svg .c-ext{stroke:#c98a12}.tr-svg .c-eng{stroke:#2aa48d}.tr-svg .crv.faint{opacity:.4;stroke-dasharray:5 5}.tr-svg .c-reg{fill:#c98a12;fill-opacity:.16;stroke:none}.tr-svg .gr{opacity:.28}
+.tr-svg .pq-d{fill:var(--tr-ink);stroke:var(--tr-bg);stroke-width:2;vector-effect:non-scaling-stroke}.tr-svg .q-e{fill:#c98a12}.tr-svg .q-q{fill:#c2452f}.tr-svg .q-l{fill:#55656c}
+.tr-svg.has-focus :is([data-p="pqd"],[data-p="bal"]):not(.on){opacity:0}
+/* kőszén- és lignitblokk (gftour-coal.js, E21): szénpor, malom, füstgáztisztítás, szén-dioxid- és hatásfokábra */
+.tr-svg .lig-only,.tr-svg.v-lig .hard-only{display:none}.tr-svg.v-lig .lig-only{display:inline}
+.tr-svg .cl{fill:#2a3238;stroke:#7d8d95;stroke-width:.7;vector-effect:non-scaling-stroke}.tr-svg.v-lig .cl{fill:#5a4331;stroke:#a88a6c}.tr-svg .pip.dsp{stroke:#4a443e}.tr-svg .air.dst{stroke:#c9b39a}.tr-svg .air.gyp{stroke:#e8e6dc}
+.tr-svg .hl{paint-order:stroke;stroke:#121a23;stroke-width:5px;stroke-linejoin:round}.tr-svg .c-hard{stroke:#3f8fe8}.tr-svg .c-lig{stroke:#c98a12}.tr-svg .co-hard{fill:#3f8fe8}.tr-svg .co-lig{fill:#c98a12}.tr-svg .co-gas{fill:#55656c}.tr-svg :is(.co-hard,.co-lig).faint{opacity:.55}
+.tr-svg.has-focus :is([data-p="cot"],[data-p="eff"]):not(.on){opacity:0}
+/* hulladékhasznosító mű (gftour-wte.js, E28a): szemét, salak, tömeg-, hasznosítás- és szén-dioxid-ábra */
+.tr-svg .wb{stroke:#1b2226;stroke-width:.7;vector-effect:non-scaling-stroke}.tr-svg .w0{fill:#7f9a6a}.tr-svg .w1{fill:#b79d76}.tr-svg .w2{fill:#6f8fa8}.tr-svg .w3{fill:#a96b53}.tr-svg .sl{fill:#8d8a80;stroke:#1b2226;stroke-width:.7;vector-effect:non-scaling-stroke}.tr-svg .ir{fill:#a8623c;stroke:#1b2226;stroke-width:.7;vector-effect:non-scaling-stroke}.tr-svg .pip.ho{stroke:#7d3325}
+.tr-svg text.ib{fill:#fff;font-weight:600;font-size:calc(12.5px * var(--k,1))}.tr-svg .wm-s{fill:#6f6c63}.tr-svg .wm-r{fill:#c98a12}.tr-svg .wm-g{fill:#2f4a56}.tr-svg .wa-e{fill:#8a5f0c}.tr-svg .wa-q{fill:#a63c2b}.tr-svg .wc-b{fill:#1f7a67}.tr-svg .wc-f{fill:#5c6a74}
+.tr-svg.has-focus :is([data-p="mass"],[data-p="use"],[data-p="cotwo"]):not(.on){opacity:0}
+/* árapály-erőmű (gftour-tidal.js, E28b): mozgó vízszintek, kapu, egy árapály menete, Hold és Nap */
+.tr-svg .tlv{transition:transform .5s ease}.tr-svg .tgt{transition:transform .9s ease}.tr-svg .wtr.td{fill:rgba(74,146,196,.42);stroke:none}.tr-svg .wtr.dc{fill:rgba(120,190,226,.5);stroke:none}.tr-svg .ln.tsf{stroke:#8fd0f2;stroke-width:2}
+.tr-svg .tc-s,.tr-svg .tc-b{fill:none;stroke:#3f8fe8;stroke-width:2.6;vector-effect:non-scaling-stroke}.tr-svg .tc-b{stroke:#1fa596}.tr-svg .tc-g{fill:#e0a72e;fill-opacity:.38}.tr-svg .tc-p{fill:#c98a12;fill-opacity:.75;stroke:none}.tr-svg .tc-ds{fill:#3f8fe8;stroke:#fff;stroke-width:1.5}.tr-svg .tc-db{fill:#1fa596;stroke:#fff;stroke-width:1.5}
+.tr-svg text.tl-s,.tr-svg text.tl-b{font-weight:600;font-size:calc(13px * var(--k,1))}.tr-svg text.tl-s{fill:#8cbcf5}.tr-svg text.tl-b{fill:#6fdccd}
+.tr-svg .t-sun{fill:#f2b83c}.tr-svg .t-earth{fill:#3d7f6a;stroke:#1b2226;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .t-moon{fill:#d7dde0;stroke:#5c6a74;stroke-width:.8;vector-effect:non-scaling-stroke}.tr-svg .t-bulge{fill:rgba(74,146,196,.6)}.tr-svg .t-rg{fill:#3f8fe8}.tr-svg .t-en{fill:#c98a12}
+.tr-svg.has-focus :is([data-p="gate"],[data-p="cycle"],[data-p="moon"]):not(.on){opacity:0}
+@media (max-width:820px){.tr-svg:is(.s1,.s9) g.dt{display:none}}
+@media (prefers-reduced-motion:reduce){.tr-svg .tlv,.tr-svg .tgt{transition:none}}
+/* geotermikus erőmű (gftour-geo.js, E28c): kőzet, víztartó réteg, két kút, melegedés a mélységgel, a hő útja */
+.tr-svg .g-rock{fill:url(#geoG);stroke:none}.tr-svg .g-ly{opacity:.35}.tr-svg .g-res{fill:#c2502e;fill-opacity:.62}.tr-svg .g-dot{fill:#ffc7a6;fill-opacity:.55}.tr-svg .ground.gl{fill:none;stroke:var(--tr-wire)}
+.tr-svg .g-w1{fill:none;stroke:#c9d4d6;stroke-width:14}.tr-svg .g-w2{fill:none;stroke:#1a2326;stroke-width:10}.tr-svg .g-but{fill:rgba(110,196,146,.3)}.tr-svg .g-bb{fill:#bfeed3;fill-opacity:.85}
+.tr-svg .g-gh{fill:rgba(190,230,214,.24);stroke:var(--tr-wire);stroke-width:1.2;vector-effect:non-scaling-stroke}.tr-svg .g-pl{fill:none;stroke:#7fd6a5;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.tr-svg .g-c{fill:none;stroke-width:2.8;vector-effect:non-scaling-stroke}.tr-svg .g-c.g-world{stroke:#8ea3ad}.tr-svg .g-c.g-hu{stroke:#3f8fe8}.tr-svg .g-c.g-tw{stroke:#e0703f}.tr-svg .g-p{stroke:#fff;stroke-width:1.5}.tr-svg .g-p.g-world{fill:#8ea3ad}.tr-svg .g-p.g-hu{fill:#3f8fe8}.tr-svg .g-p.g-tw{fill:#e0703f}
+.tr-svg text.g-t{font-weight:600;font-size:calc(13px * var(--k,1))}.tr-svg text.g-world{fill:#b9c8ce}.tr-svg text.g-hu{fill:#8cbcf5}.tr-svg text.g-tw{fill:#ffae8a}.tr-svg .g-use{fill:#2aa48d;fill-opacity:.2;stroke:none}
+.tr-svg .g-bh{fill:#a63c2b}.tr-svg .g-bn{fill:#c98a12}.tr-svg .g-bo{fill:#8a5a86}.tr-svg .g-bc{fill:#4a5f6a}
+.tr-svg.has-focus :is([data-p="dep"],[data-p="use"],[data-p="dry"]):not(.on){opacity:0}
+/* nyílt ciklusú gázturbina (gftour-ocgt.js, E21a): ipari és hajtóműből készült gép, indítási menet, egy év napjai */
+.tr-svg .aero-only,.tr-svg.v-aero .fr-only{display:none}.tr-svg.v-aero .aero-only{display:inline}
+.tr-svg .tk-o{fill:#8a6a3a;fill-opacity:.6}.tr-svg .c-spd{stroke:#3f8fe8}.tr-svg .c-pow{stroke:#c98a12}
+.tr-svg .yr-u{fill:#c98a12}.tr-svg .yr-c{fill:rgba(201,138,18,.16);stroke:#c98a12;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .yr-w{fill:#2a3d45}
+.tr-svg.has-focus :is([data-p="cur"],[data-p="yr"]):not(.on){opacity:0}
+.tr-svg.s1 .z0{display:none}@media (max-width:820px){.tr-svg.s1 .z1{display:none}}
+/* tározós vízerőmű (gftour-hydrores.js, E22): Francis- és Pelton-turbina metszetben és felülnézetben, hatásfokgörbék, egy kilowattóra vize */
+.tr-svg .plt-only,.tr-svg.v-pelton .fcs-only{display:none}.tr-svg.v-pelton .plt-only{display:inline}
+.tr-svg .jet{fill:none;stroke:#cfeefc;stroke-width:5;stroke-linecap:round}.tr-svg .ndl{fill:var(--tr-mech)}.tr-svg .wtr.sq{fill:rgba(96,164,214,.5)}
+.tr-svg.has-focus :is([data-p="pl"],[data-p="ef"],[data-p="kw"]):not(.on){opacity:0}
+
+/* reaktorcsalád (gftour-reactors.js) */
+.tr-svg :is(.bwr-only,.cdu-only),.tr-svg:is(.v-bwr,.v-cdu) .epr-only{display:none}.tr-svg.v-bwr .bwr-only,.tr-svg.v-cdu .cdu-only{display:inline}
+.tr-svg .wtr.dto{fill:rgba(127,150,230,.2);stroke:none}.tr-svg .fa{fill:#ff9f6b;fill-opacity:calc(.28 + .6 * var(--fl,1));stroke:none}.tr-svg .crx{fill:none;stroke:var(--tr-mech);stroke-width:1.4;vector-effect:non-scaling-stroke}.tr-svg .melt{stroke-dasharray:3 4;opacity:.8}
+.tr-svg text.k.big{font-size:calc(30px * var(--k,1))}.tr-svg .yb{fill:#5aa8ff;fill-opacity:.55}.tr-svg .yg{fill:none;stroke:var(--tr-mut);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}.tr-svg .ytk{fill:none;stroke:#0b1220;stroke-width:1.6;vector-effect:non-scaling-stroke}.tr-svg .yr :is(rect,path){opacity:.45}.tr-svg.v-epr [data-y="epr"] rect,.tr-svg.v-bwr [data-y="bwr"] rect,.tr-svg.v-cdu [data-y="cdu"] :is(rect,path){opacity:1}.tr-svg .dhb{fill:#ff9f6b;fill-opacity:.7}
+.tr-svg.has-focus :is([data-p="co"],[data-p="lp"],[data-p="fu"],[data-p="dh"]):not(.on){opacity:0}
+/* biomassza-erőmű és biogáz (gftour-bio.js, E28d): apríték, homokágy buborékokkal, faigény-görbe, erdő, fermentor */
+.tr-svg .b-ch{stroke:none;fill:#c79a62}.tr-svg .b-ch.c1{fill:#a97a45}.tr-svg .b-ch.c2{fill:#dcb884}.tr-svg .b-pl{fill:#6f5232;stroke:#b08a55;stroke-width:1.2;vector-effect:non-scaling-stroke}.tr-svg .air.chp{stroke:#dcb884;opacity:.95;stroke-width:2.6}
+.tr-svg .b-sd{fill:#c0823c;fill-opacity:.6}.tr-svg .b-gr{fill:#ffdf9e;fill-opacity:.85}.tr-svg .b-bb{fill:rgba(255,240,210,.3);stroke:#fff0d2;stroke-width:1;vector-effect:non-scaling-stroke;animation:tr-bub 1.6s linear infinite}.tr-svg .b-bg{fill:#7fd6a5;fill-opacity:.8;animation:tr-bub 2.4s linear infinite}
+@keyframes tr-bub{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+.tr.paused :is(.b-bb,.b-bg){animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg :is(.b-bb,.b-bg){animation:none}}
+.tr-svg .b-cv{fill:none;stroke:#dcb884;stroke-width:2.8;vector-effect:non-scaling-stroke}.tr-svg .b-no{fill:#ff9f6b;fill-opacity:.14}.tr-svg .b-pt{fill:#dcb884;stroke:#fff;stroke-width:1.5}.tr-svg .b-co{fill:#b08a55}
+.tr-svg .b-tr{fill:#4d8f50}.tr-svg .b-tk{fill:none;stroke:#8a6438;stroke-width:3}.tr-svg .b-cow{fill:#d9cdb8;stroke:none}.tr-svg .b-dm{fill:rgba(110,196,146,.32);stroke:#7fd6a5;stroke-width:1.4;vector-effect:non-scaling-stroke}.tr-svg .b-sl{fill:#7a5f36;fill-opacity:.75}.tr-svg .air.slu{stroke:#c79a62;opacity:.9}
+/* hidrogénlánc (gftour-h2.js, E28f): hidrogén türkiz, oxigén kék, só halvány, a visszakapott energia sárga */
+.tr-svg .air.h2f{stroke:#7fe3d6;opacity:.95}.tr-svg .air.oxy{stroke:#9fc6ff;opacity:.85}.tr-svg .air.exg{stroke:#dfe6e8;opacity:.8}.tr-svg .pip.hy{stroke:#1f5c57}.tr-svg .pip.ox{stroke:#35507a}
+.tr-svg .h-salt{fill:#cfd3d1;fill-opacity:.13;stroke:#cfd3d1;stroke-opacity:.4;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .h-cav{fill:#0c1417;stroke:#cfd3d1;stroke-width:1.6;vector-effect:non-scaling-stroke}.tr-svg .h-dot{fill:#7fe3d6;fill-opacity:.85}
+.tr-svg .h-wat{fill:#2d5872;fill-opacity:.55}.tr-svg .h-mem{fill:#e0c27a;fill-opacity:.7}.tr-svg .h-h{fill:rgba(127,227,214,.35);stroke:#7fe3d6;stroke-width:1.2;vector-effect:non-scaling-stroke;animation:tr-bub 1.7s linear infinite}.tr-svg .h-o{fill:rgba(159,198,255,.35);stroke:#9fc6ff;stroke-width:1.2;vector-effect:non-scaling-stroke;animation:tr-bub 2.4s linear infinite}
+.tr.paused :is(.h-h,.h-o){animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg :is(.h-h,.h-o){animation:none}}
+.tr-svg text.ib.dk{fill:#0b181b;stroke:none}.tr-svg .h-b0{fill:#7fbf7a}.tr-svg .h-b1{fill:#7fe3d6}.tr-svg .h-b2{fill:#ffcf6b}.tr-svg .h-lost{fill:#e8743c;fill-opacity:.22}.tr-svg .h-hot{fill:#e8743c;fill-opacity:.7}
+/* szinkronkompenzátor és STATCOM (gftour-syn.js, E28g): ad = sárga, elnyel = lila */
+.tr-svg .s-bus{fill:none;stroke:#c9b48a;stroke-width:3.4;vector-effect:non-scaling-stroke}.tr-svg .air.s-up{stroke:#ffcf6b;stroke-width:3;opacity:.95}.tr-svg .air.s-dn{stroke:#c3a6ff;stroke-width:3;opacity:.95}.tr-svg .s-x{fill:none;stroke:var(--tr-ink);stroke-width:1.3;vector-effect:non-scaling-stroke}
+.tr-svg .s-st{fill:#b87a4c;fill-opacity:.55;stroke:#d79b6c;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .s-mod{fill:#2b3d47;stroke:#8fa7b2;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .s-on{fill:#ffcf6b;opacity:.15;animation:tr-mod 1.8s ease-in-out infinite}
+@keyframes tr-mod{0%,100%{opacity:.08}45%,55%{opacity:.85}}.tr.paused .s-on{animation-play-state:paused!important}@media (prefers-reduced-motion:reduce){.tr-svg .s-on{animation:none;opacity:.35}}
+.tr-svg :is(.s-c0,.s-c1,.s-w0,.s-w1,.s-ref,.s-yes,.s-no){fill:none;stroke-width:2.8;vector-effect:non-scaling-stroke}.tr-svg .s-c0{stroke:#ff9f6b}.tr-svg .s-c1{stroke:#7fd6a5}.tr-svg .s-w0{stroke:#8fb7ff}.tr-svg .s-w1{stroke:#ffcf6b;stroke-dasharray:7 4}.tr-svg .s-ref{stroke:#8ea3ad;stroke-width:1.2;stroke-dasharray:4 5}
+.tr-svg .s-pt{fill:#7fd6a5;stroke:#fff;stroke-width:1.5}.tr-svg .s-yes{stroke:#7fd6a5;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.tr-svg .s-no{stroke:#8ea3ad;stroke-linecap:round}
+/* fázistoló transzformátor (gftour-pst.js, E28h): zöld = belefér, narancs = túlterhelt, lila = kerülő út */
+.tr-svg .p-hill{fill:#12222a}.tr-svg .p-soil{fill:#1f3138}.tr-svg .p-l{fill:none;stroke:#7fd6a5;stroke-width:3;stroke-linecap:round;opacity:.8;vector-effect:non-scaling-stroke;transition:stroke-width .4s,stroke .4s}.tr-svg .p-l.hot{stroke:#ff8a5c;opacity:1}.tr-svg .p-l.big{stroke-width:7}.tr-svg .p-l.lp{stroke:#c3a6ff;opacity:.6}
+.tr-svg .air.p-f{stroke:#0d1a20;stroke-width:1.8;opacity:.75}.tr-svg .air.p-g{stroke:#ffcf6b;stroke-width:2.2;opacity:.95}.tr-svg text.k.hot{fill:#ffb08e}
+.tr-svg .p-cu{fill:#b87a4c;fill-opacity:.6;stroke:#d79b6c;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .p-bu{fill:none;stroke:#b98563;stroke-width:4.5;vector-effect:non-scaling-stroke}.tr-svg .p-coil{fill:none;stroke:#d79b6c;stroke-width:3;vector-effect:non-scaling-stroke}
+.tr-svg .p-sym circle{fill:#14252e;stroke:#ffcf6b;stroke-width:1.6;vector-effect:non-scaling-stroke}.tr-svg .p-sym path{fill:none;stroke:#ffcf6b;stroke-width:1.8;vector-effect:non-scaling-stroke}.tr-svg .p-land{fill:#233741;stroke:#4a626e;stroke-width:1;vector-effect:non-scaling-stroke}
+.tr-svg :is(.p-a,.p-b,.p-c,.p-ref){fill:none;stroke-width:2.8;vector-effect:non-scaling-stroke}.tr-svg .p-a{stroke:#8fb7ff}.tr-svg .p-b{stroke:#ffcf6b;stroke-dasharray:7 4}.tr-svg .p-c{stroke:#7fd6a5}.tr-svg .p-ref{stroke:#8ea3ad;stroke-width:1.2;stroke-dasharray:4 5}.tr-svg .p-dot{fill:#dfe9ee}.tr-svg .p-pt{fill:#ffcf6b;stroke:#fff;stroke-width:1.5}.tr-svg .p-arm{transition:transform .4s}
+@media (prefers-reduced-motion:reduce){.tr-svg :is(.p-arm,.p-l){transition:none}}
+/* gázhűtésű reaktor (gftour-agr.js, E28i): narancs = forró gáz, kék = lehűlt gáz */
+.tr-svg .ag-con{fill:#39474e;stroke:#93a7b0;stroke-width:1.2;vector-effect:non-scaling-stroke}.tr-svg .ag-ten{fill:none;stroke:#c9b48a;stroke-width:1;stroke-dasharray:9 5;opacity:.7;vector-effect:non-scaling-stroke}.tr-svg .ag-gr{fill:#4d5b64;stroke:#8fa3ad;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.tr-svg .air.ag-cold{stroke:#8fb7ff;opacity:.85}.tr-svg .ag-fan{animation:tr-spin 1.4s linear infinite;transform-box:view-box}.tr-svg .ag-fan.still,.tr.paused .ag-fan{animation-play-state:paused}
+.tr-svg .ag-at{fill:#71838d}.tr-svg .ag-n{fill:none;stroke:#ffe08a;stroke-width:2.2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;animation:tr-flow 3s linear infinite}.tr.paused .ag-n{animation-play-state:paused}.tr-svg .ag-dot{fill:#ff8a5c;stroke:#fff;stroke-width:1.4}.tr-svg .ag-dot.lo{fill:#8fb7ff}
+.tr-svg .ag-b0{fill:#8fb7ff}.tr-svg .ag-b1{fill:#ff9f6b}.tr-svg .ag-b2{fill:#ffcf6b}.tr-svg .ag-b3{fill:#7fd6a5}.tr-svg .ag-bk{fill:#26323a}.tr-svg .ag-key{fill:#17222a;stroke:#8fa3ad;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .ag-pin{fill:#ffb36b}.tr-svg .ag-crk{fill:none;stroke:#ff6f61;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion:reduce){.tr-svg :is(.ag-fan,.ag-n){animation:none}}
+/* folyékonylevegős tároló (gftour-laes.js, E28j): kék = folyadék és hideg, narancs = meleg */
+.tr-svg .l-liq{fill:#5aa8ff;fill-opacity:.6;stroke:none}.tr-svg .l-in{fill:#0c1417;stroke:none}.tr-svg .l-ph{fill:#ff9f6b;fill-opacity:.75}.tr-svg .l-pc{fill:#7fc4e6;fill-opacity:.7}
+.tr-svg .l-air{fill:rgba(190,212,220,.16);stroke:#a9c0c9;stroke-width:1.2;vector-effect:non-scaling-stroke}.tr-svg .l-liqc{fill:#5aa8ff;fill-opacity:.75;stroke:#cfe6ff;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.tr-svg .l-bh{fill:rgba(255,159,107,.22);stroke:#ff9f6b;stroke-width:1.3;vector-effect:non-scaling-stroke}.tr-svg .l-bc{fill:rgba(127,196,230,.2);stroke:#7fc4e6;stroke-width:1.3;vector-effect:non-scaling-stroke}
+.tr-svg .l-ar{fill:none;stroke-width:3;stroke-dasharray:9 7;vector-effect:non-scaling-stroke;animation:tr-flow 1.6s linear infinite}.tr-svg .l-ar.h{stroke:#ff9f6b}.tr-svg .l-ar.c{stroke:#7fc4e6}.tr-svg .l-ar.l{stroke:#5aa8ff}.tr-svg .l-rev{animation-direction:reverse}
+.tr-svg .l-b0{fill:#8fa3ad}.tr-svg .l-b1{fill:#5aa8ff}.tr-svg .l-half{fill-opacity:.45}.tr.paused .l-ar{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .l-ar{animation:none}}
+/* lendkerekes tároló (gftour-fly.js, E28k): lila = forgó korong, sárga = energia */
+.tr-svg .f-con{fill:#4a5a62;stroke:none}.tr-svg .f-vac{fill:#0a1115;stroke:none}.tr-svg .f-rot{fill:#5d5a86;stroke:#b6a2ff;stroke-width:1.6;vector-effect:non-scaling-stroke}.tr-svg .f-brg{fill:#c9a15a;stroke:none}.tr-svg .f-cu{fill:#c98352;stroke:none}
+.tr-svg .f-sp{fill:none;stroke:#e6dcff;stroke-width:2;stroke-opacity:.75;stroke-dasharray:26 38;vector-effect:non-scaling-stroke;animation:f-spin var(--rs,.6s) linear infinite}@keyframes f-spin{to{stroke-dashoffset:-64}}
+.tr-svg .f-ref{fill:none;stroke:#8fa3ad;stroke-width:1.4;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}.tr-svg .f-cv{fill:none;stroke:#ffcf6b;stroke-width:3;vector-effect:non-scaling-stroke}.tr-svg .f-pt{fill:#ffcf6b;stroke:#0c1417;stroke-width:2;vector-effect:non-scaling-stroke}
+.tr-svg .f-b0{fill:#8fa3ad}.tr-svg .f-b1{fill:#b6a2ff}.tr-svg .f-c0{fill:none;stroke:#dfe9ee;stroke-width:1.6;vector-effect:non-scaling-stroke}.tr-svg .f-c1{fill:none;stroke:#b6a2ff;stroke-width:1.8;vector-effect:non-scaling-stroke}.tr-svg .f-c2{fill:none;stroke:#79e2a0;stroke-width:2.4;vector-effect:non-scaling-stroke}.tr-svg .f-band{fill:#b6a2ff;fill-opacity:.2;stroke:none}
+.tr-svg .rot.still .f-sp,.tr.paused .f-sp{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .f-sp{animation:none}}
+/* hőtároló kőtorony (gftour-heat.js, E28l): narancs = meleg, kék = lehűlt */
+.tr-svg .q-ins{fill:#cdb27a;fill-opacity:.8;stroke:#ead9ae;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .q-s0{fill:#4a3d33}.tr-svg .q-s1{fill:#b4552a}.tr-svg .q-s2{fill:#ff9442}
+.tr-svg .q-duct{fill:none;stroke:#dfe9ee;stroke-width:2;stroke-opacity:.55;vector-effect:non-scaling-stroke}.tr-svg .q-coil{fill:none;stroke:#ff8a3c;stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}.tr-svg .q-coil.off{stroke:#5f737d}.tr-svg .q-hx{fill:none;stroke:#7fc4e6;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}.tr-svg .q-win{fill:#ffd98a}
+.tr-svg .q-pb{fill:none;stroke:#26323a;stroke-width:7;vector-effect:non-scaling-stroke}.tr-svg .q-ar{fill:none;stroke-width:3;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;animation:tr-flow 1.6s linear infinite}.tr-svg .q-ar.h{stroke:#ff9f6b}.tr-svg .q-ar.c{stroke:#7fc4e6}
+.tr-svg .q-cy{fill:#b4552a;stroke:#ffc394;stroke-width:1.4;vector-effect:non-scaling-stroke}.tr-svg .q-on{fill:#79e2a0;fill-opacity:.45}.tr-svg .q-pr{fill:none;stroke:#ffcf6b;stroke-width:2.4;vector-effect:non-scaling-stroke}.tr-svg .q-salt{fill:#ffcf6b}.tr-svg .q-wat{fill:#3f8fc4}.tr-svg .q-b0{fill:#ffcf6b}.tr-svg .q-b1{fill:#79e2a0}
+.tr-svg .spin.still{animation-play-state:paused}.tr.paused .q-ar{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .q-ar{animation:none}}
+/* folyadékáramos akkumulátor (gftour-flow.js, E28m): a két folyadék színe a töltöttséggel változik (--vn, --vp) */
+.tr-svg .vf-neg{fill:var(--vn,#7584bb)}.tr-svg .vf-pos{fill:var(--vp,#a7a872)}.tr-svg .vf-mem{fill:#dfe9ee}.tr-svg .vf-wall{fill:none;stroke:#93a8b3;stroke-width:11;stroke-linejoin:round}
+.tr-svg .vf-pipe{fill:none;stroke-width:7;stroke-linejoin:round}.tr-svg .vf-pipe.vf-neg{stroke:var(--vn,#7584bb)}.tr-svg .vf-pipe.vf-pos{stroke:var(--vp,#a7a872)}.tr-svg .vf-run{fill:none;stroke:#fff;stroke-width:2;stroke-opacity:.85;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;animation:tr-flow 1.6s linear infinite}
+.tr-svg .vf-imp{fill:none;stroke:#b6a2ff;stroke-width:2;vector-effect:non-scaling-stroke}.tr-svg .vf-con{fill:#5b6b73;fill-opacity:.5}.tr-svg .vf-br{fill:#b6a2ff}.tr-svg .vf-pl{fill:#8fa3ad}
+.tr-svg .vf-lead{fill:none;stroke:#5f737d;stroke-width:5;vector-effect:non-scaling-stroke}.tr-svg .vf-e{fill:none;stroke:#ffcf6b;stroke-width:3;stroke-dasharray:3 10;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:tr-flow 1.6s linear infinite}.tr-svg .vf-h{fill:none;stroke:#ff8fb3;stroke-width:4;stroke-dasharray:2 11;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:tr-flow 1.6s linear infinite}
+.tr-svg .vf-lamp{fill:#ffe59a;stroke:#fff6d6;stroke-width:1.4;vector-effect:non-scaling-stroke}.tr-svg .vf-se{fill:#ffcf6b}.tr-svg .vf-sh{fill:#ff8fb3}.tr-svg .vf-b0{fill:#b6a2ff}.tr-svg .vf-b1{fill:#79e2a0}.tr-svg .vf-hi{fill-opacity:.45}.tr-svg .vf-plan{fill:#b6a2ff;fill-opacity:.25;stroke:#b6a2ff;stroke-width:1.6;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.tr.paused :is(.vf-run,.vf-e,.vf-h){animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg :is(.vf-run,.vf-e,.vf-h){animation:none}}
+/* kis moduláris reaktor (gftour-smr.js, E28n) */
+.tr-svg .sm-con{fill:#7d8b93;fill-opacity:.55;stroke:#a9b7be;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .sm-in{fill:#0f1a21}.tr-svg .sm-steel{fill:#17242c;stroke:#9fb2bb;stroke-width:3;vector-effect:non-scaling-stroke}.tr-svg .sm-wat{fill:#3f8fc4;fill-opacity:.35}.tr-svg .sm-lake{fill:#2f6f9a;fill-opacity:.7}
+.tr-svg .sm-pipe{fill:none;stroke:#4a5d67;stroke-width:6;stroke-linejoin:round;vector-effect:non-scaling-stroke}.tr-svg .sm-coil{fill:none;stroke:#8a5a34;stroke-width:6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.tr-svg .sm-run{fill:none;stroke-width:3;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;animation:tr-flow 1.6s linear infinite}.tr-svg .sm-run.s{stroke:#eef5f8}.tr-svg .sm-run.w{stroke:#7fc4e6}.tr-svg .sm-run.h{stroke:#ff9f6b}
+.tr-svg .sm-cv{fill:none;stroke:#ffb36b;stroke-width:3;vector-effect:non-scaling-stroke}.tr-svg .sm-area{fill:#ffb36b;fill-opacity:.18}.tr-svg .sm-pt{fill:#ffcf6b}.tr-svg .sm-b0{fill:#7fb4ff}.tr-svg .sm-b1{fill:#8fa3ad}.tr-svg .sm-b2{fill:#ffb36b}.tr-svg .sm-no{fill:#26323a}
+.tr.paused .sm-run{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .sm-run{animation:none}}
+/* szén-dioxid-leválasztás és -tárolás (gftour-ccs.js, E28o) */
+.tr-svg .cc-pipe{fill:none;stroke:#4a5d67;stroke-width:6;stroke-linejoin:round;vector-effect:non-scaling-stroke}.tr-svg .cc-coil{fill:none;stroke:#ff9f6b;stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}.tr-svg .cc-pool{fill:#ffb36b;fill-opacity:.55}
+.tr-svg .cc-run{fill:none;stroke-width:3;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;animation:tr-flow 1.6s linear infinite}.tr-svg .cc-run.g{stroke:#b9a99c}.tr-svg .cc-run.t{stroke:#dfeaee}.tr-svg .cc-run.r{stroke:#ffb36b}.tr-svg .cc-run.l{stroke:#7fc4e6}.tr-svg .cc-run.h{stroke:#ff7d5c}.tr-svg .cc-run.c{stroke:#c9a2ff}
+.tr-svg .cc-rain{fill:none;stroke:#7fc4e6;stroke-width:2.4;stroke-dasharray:3 10;vector-effect:non-scaling-stroke;animation:tr-flow 2s linear infinite}
+.tr-svg .cc-sea{fill:#2f6f9a;fill-opacity:.7}.tr-svg .cc-cap{fill:#59646b}.tr-svg .cc-sand{fill:#8d7440;fill-opacity:.75}.tr-svg .cc-dots{fill:none;stroke:#e0c98d;stroke-opacity:.55;stroke-width:2;stroke-dasharray:3 14}.tr-svg .cc-plume{fill:#a77be0;fill-opacity:.6}
+.tr-svg .cc-b0{fill:#7fb4ff}.tr-svg .cc-b1{fill:#ffb36b}.tr-svg .cc-b2{fill:#c9a2ff}.tr-svg .cc-b3{fill:#8fa3ad}.tr-svg .cc-no{fill:#26323a}
+.tr.paused .cc-run,.tr.paused .cc-rain{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .cc-run,.tr-svg .cc-rain{animation:none}}
+/* úszó naperőmű és agrár-napelem (gftour-dual.js, E28p) */
+.tr-svg .du-wat{fill:#2f6f9a;fill-opacity:.62}.tr-svg .du-fl{fill:#c3d0d6;stroke:#7d919b;stroke-width:1;vector-effect:non-scaling-stroke}.tr-svg .du-pv{fill:none;stroke:#7fb4ff;stroke-width:6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.tr-svg .du-crop{fill:none;stroke:#79c26c;stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke}.tr-svg .du-tyre{fill:#0f181d;stroke:#9fb2bb;stroke-width:2;vector-effect:non-scaling-stroke}.tr-svg .du-sun{fill:#ffcf6b}.tr-svg .du-sr{fill:none;stroke:#ffcf6b;stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.tr-svg .du-ray{fill:none;stroke:#ffdf9a;stroke-opacity:.75;stroke-width:1.6;stroke-dasharray:3 10;vector-effect:non-scaling-stroke;animation:tr-flow 2.4s linear infinite}.tr-svg .du-ev{fill:none;stroke:#bfe3f3;stroke-width:1.8;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;animation:tr-flow 3.2s linear infinite}
+.tr-svg .du-b0{fill:#7fb4ff}.tr-svg .du-b1{fill:#79c26c}.tr-svg .du-b2{fill:#ffcf6b}.tr-svg .du-a0{fill:#ffcf6b;fill-opacity:.45;stroke:#ffcf6b;stroke-width:2;vector-effect:non-scaling-stroke}.tr-svg .du-a1{fill:#7fb4ff;fill-opacity:.4;stroke:#7fb4ff;stroke-width:2;vector-effect:non-scaling-stroke}
+.tr.paused .du-ray,.tr.paused .du-ev{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .du-ray,.tr-svg .du-ev{animation:none}}
+/* hálózatkövető és hálózatképző inverter (gftour-inv.js, E28q) */
+.tr-svg .iv-scr{fill:#0d171d;stroke:#5f7681;stroke-width:1.4;vector-effect:non-scaling-stroke}.tr-svg .iv-ax{fill:none;stroke:#5f7681;stroke-width:1;stroke-dasharray:3 6;vector-effect:non-scaling-stroke}.tr-svg .iv-pv{fill:none;stroke:#7fb4ff;stroke-width:6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.tr-svg .iv-g,.tr-svg .iv-f,.tr-svg .iv-c{fill:none;stroke-width:2.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}.tr-svg .iv-g{stroke:#c9d6dc}.tr-svg .iv-f{stroke:#7fb4ff}.tr-svg .iv-c{stroke:#ffcf6b}.tr-svg [data-p="scrf"] .iv-g{stroke-width:8;stroke-opacity:.28}
+.tr-svg .iv-cell{fill:#79c26c;fill-opacity:.7}.tr-svg .iv-win{fill:#ffe6a6}.tr-svg .iv-x{fill:none;stroke:#ff7a6b;stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke}.tr-svg .iv-b0{fill:#79c26c}.tr-svg .iv-b1{fill:#7fb4ff}.tr-svg .iv-b2{fill:#ffcf6b}
+.tr-svg .iv-lk{fill:none;stroke:#dfe9ee;stroke-width:2.4;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;animation:tr-flow 2.2s linear infinite}.tr-svg .iv-wv{animation:iv-wave 2.4s linear infinite}@keyframes iv-wave{to{transform:translateX(80px)}}
+.tr.paused .iv-lk,.tr.paused .iv-wv{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.tr-svg .iv-lk,.tr-svg .iv-wv{animation:none}}
+/* Ami forgás közben élére fordul (tr-side, tr-sidex: a nagyítás átmegy a nullán), nem kaphat állandó vonalvastagságot: a böngésző ilyenkor
+   végtelen nagy területtel számol, és 10–30 másodpercre megakad. A --k ugyanazt a vastagságot adja a kamera minden állásában. */
+.tr-svg .bs,.tr-svg .bsx,.tr-svg .bs *,.tr-svg .bsx *{vector-effect:none}
+.tr-svg :is(.bs,.bsx) :is(.bw,.ln),.tr-svg .bs.ln{stroke-width:calc(1.3px*var(--k,1))}.tr-svg :is(.bs,.bsx) .ln.bl{stroke-width:calc(1.5px*var(--k,1))}
+.tr-svg :is(.bs,.bsx) .ln.thin{stroke-width:calc(.9px*var(--k,1))}.tr-svg :is(.bs,.bsx) .pole{stroke-width:calc(4px*var(--k,1));stroke-dasharray:calc(5px*var(--k,1)) calc(9px*var(--k,1))}

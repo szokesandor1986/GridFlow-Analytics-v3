@@ -1,0 +1,174 @@
+{
+ "magyarorszag.html": [
+  "A magyar villamosenergia-rendszer állapota",
+  "Egy nap mozgásban",
+  "Rendszerkép",
+  "Órás rendszermérleg",
+  "Hálózati elem műszaki adatlapja",
+  "Napi terhelés, termelés és ár",
+  "Napi megfigyelés"
+ ],
+ "magyar-piac.html": [
+  "Mikor olcsó a villamos energia?",
+  "Árnaptár",
+  "Előretekintés: fogyasztás és termelés",
+  "Fogyasztás-előrejelzés",
+  "Másnapi termelési előrejelzés"
+ ],
+ "magyar-halozat.html": [
+  "Korlátozó hálózati elemek",
+  "Nettó pozíciók a Core-régióban",
+  "A magyar határok legnagyobb kétoldalú cseréje (MaxBex)",
+  "Határkeresztező vezetékek kiesései"
+ ],
+ "magyar-eromuvek.html": [
+  "Működés közben",
+  "Paksi Atomerőmű – részletes séma (VVER-440 típusú, nyomottvizes blokk elve)",
+  "Mennyit mutat a térkép az országos kapacitásból?",
+  "Kapcsolt hő- és villamosenergia-termelés",
+  "Beépített teljesítmény két független forrásból",
+  "Kapacitás és tényleges termelés technológiánként"
+ ],
+ "piac.html": [
+  "Országok az ár szerint",
+  "Day-ahead árak Európában",
+  "Árak zónánként és óránként, €/MWh",
+  "Térkép: az európai zónák egy pillantásra",
+  "Európai áramlási térkép",
+  "Az európai árak összevetése",
+  "Havi átlagár, €/MWh",
+  "Negatív árú órák havonta (óránkénti átlagár alapján)"
+ ],
+ "magyar-evek.html": [
+  "Az elmúlt 12 lezárt hónap",
+  "A magyar termelés típusonként, havonta",
+  "A napenergia térnyerése",
+  "A nap részaránya a termelésből, %",
+  "A havi legnagyobb napelemes teljesítmény és az évi beépített teljesítmény, MW",
+  "Azonos árú órák a magyar zónával, a hónap óráinak %-ában",
+  "A „kacsagörbe\": déli és esti ár, esti rámpa",
+  "Magyar day-ahead ár: déli (10–16) és esti (18–22) átlag, €/MWh",
+  "Maradék terhelés déli (9–17 óra) minimuma, MW",
+  "Legnagyobb esti (15–22 óra) rámpa: a havi 99. percentilis, MW/h",
+  "Fogyasztás: évi terhelési tartamgörbe",
+  "Havi csúcs és minimum, MW",
+  "Import és export határonként",
+  "Nettó import a fogyasztás %-ában (összes határ)",
+  "Éves összefoglaló"
+ ],
+ "stabilitas.html": [
+  "Forgó tömeg",
+  "Legutóbbi érvényes óra – Kontinentális Európa (CE)",
+  "Végigvezetve: mi történik, ha kiesik egy blokk?",
+  "A frekvencia a termelés és a fogyasztás egyensúlyát mutatja",
+  "Azonos nagyságrendű termelés, eltérő tehetetlenség",
+  "A · kisebb nap–szél részarány",
+  "B · nagyobb nap–szél részarány",
+  "Frekvenciatámogatás: fizikai és szabályozott válasz",
+  "Szinkrongenerátor",
+  "Hálózatkövető inverter (GFL)",
+  "Hálózatformáló inverter (GFM)",
+  "Szinkronkompenzátor",
+  "Mi változik gyors teljesítménypótlással?",
+  "Mi történik a kiesés utáni első másodpercekben?",
+  "Becsült forgó tömeg (mozgási energia)",
+  "Mely termelők adják a forgó tömeget",
+  "Kezdeti frekvenciaváltozási sebesség (RoCoF) egy példa-kiesésnél",
+  "Nap- és széltermelés részaránya és a forgó tömeg",
+  "Hosszabb távú alakulás",
+  "Napszak és hónap szerint",
+  "Zónák hozzájárulása",
+  "Ellenőrzés a rendszerüzemeltető becslésével (északi terület)",
+  "Hogyan számoljuk, és mit nem tud"
+ ],
+ "magyar-idojaras.html": [
+  "Időjárás",
+  "Becsült termelés ebben az órában",
+  "A következő napok, országos átlagban",
+  "Napi átlaghőmérséklet és a napi átlagos fogyasztás"
+ ],
+ "magyar-foldgaz.html": [
+  "Magyarország: tárolói kivétel, időjárás és gázerőművek",
+  "Kiesések a gázrendszerben",
+  "Magyar tárolók töltöttsége",
+  "Ugyanezen a napon korábban"
+ ],
+ "magyar-elemzesek.html": [
+  "Elemzések",
+  "Mit tesz a napenergia a délutáni maradék terheléssel és az árakkal?",
+  "Mekkora részben függ Magyarország az importtól?",
+  "Hogyan változott a magyar villamosenergia-termelés összetétele 2020 és 2026 között?",
+  "Mekkora a nap és a szél szerepe a rendszerben, és kiegészítik-e egymást?",
+  "Mennyivel drágább vagy olcsóbb a villamos energia nálunk, mint a környező zónákban?",
+  "Honnan jön a magyar villamos energia, és mikor lesz a napból negatív ár?",
+  "Hogyan készülnek az elemzések?"
+ ],
+ "adatok.html": [
+  "Módszertan"
+ ],
+ "magyar-aszaly.html": [
+  "Hogyan olvasd",
+  "Mérőállomások",
+  "Adatminőség és lefedettség",
+  "Talajnedvesség és talajhőmérséklet mélység szerint",
+  "Idősor mélységek szerint",
+  "Állomások összevetése",
+  "Aszály és vízhiány",
+  "Aszályindex (napi) – az állomás és az országos tartomány",
+  "Vízhiány 35 és 80 cm (napi)",
+  "Napi csapadék (mm, saját számítás az óraértékekből)",
+  "Területi összevetés",
+  "Legnagyobb értékek",
+  "Legkisebb értékek",
+  "Időbeli összevetés: az országos napi medián 2010-től",
+  "Évek összevetése ugyanazon naptári napokon",
+  "Összefüggések a villamosenergia-rendszerrel",
+  "Hőségnapok és fagyos napok a fogyasztáson",
+  "Aszályindex, vízhiány és a villamosenergia-rendszer: korrelációk",
+  "Aszályindex (országos medián) és a vízerőművi termelés"
+ ],
+ "orszagok.html": [
+  "Termelési mix",
+  "Hónapról hónapra"
+ ],
+ "tudasbazis.html": [
+  "Nap, szél, víz",
+  "Atom és hő",
+  "Más tüzelőanyagok: rövid adatlapok",
+  "Tárolási technológiák",
+  "Hálózati berendezések"
+ ],
+ "egyensuly.html": [
+  "Hogyan működik egy szélerőmű?",
+  "Hogyan termel villamos energiát egy napelem?",
+  "Hogyan működik egy gázturbinás erőmű?",
+  "Hogyan működik egy nyomottvizes atomerőmű?",
+  "Hogyan működik egy vízerőmű?"
+ ],
+ "magyar-rendszerallapot.html": [
+  "Termelés típusonként – Magyarország",
+  "Energiamérleg: honnan jön és hová megy"
+ ],
+ "magyar-kiesesek.html": [
+  "Melyik erőmű esett ki, és mikor tér vissza?",
+  "Most nem elérhető kapacitás",
+  "Mikor áll vissza? Idővonal két nappal ezelőttől három hétig"
+ ],
+ "adattar.html": [
+  "Historikus adattár",
+  "Hosszú távú adatok, egy helyen",
+  "Beállítások",
+  "További nézetek",
+  "Éves havi árprofil összehasonlítása"
+ ],
+ "rampak.html": [
+  "Mi történik, amikor változik a nettó terhelés?"
+ ],
+ "kiegyenlites.html": [
+  "Mit mutat a szabályozási adat a nettó terhelés változása mellett?",
+  "Milyen adatok állnak ténylegesen rendelkezésre?",
+  "Azonos órák összevetése – nettóterhelés-változás és közölt ajánlatok",
+  "Lekötött kiegyenlítő tartalékok",
+  "A rendszer egyensúlya"
+ ]
+}

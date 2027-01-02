@@ -28,6 +28,7 @@ offline   tests/test_gfovf.js
 offline   tests/test_gfscheme.js
 offline   tests/test_gfexplain.js
 offline   tests/test_gfplant.js
+offline   tests/test_gfplant_el.js
 offline   tests/test_jao.py
 offline   tests/test_jao_core.py
 offline   tests/test_weather.py
@@ -52,6 +53,10 @@ offline   tests/test_gfpulse.js
 offline   tests/test_gfoutlook.js
 offline   tests/test_gfdatagap.js
 offline   tests/test_gfscene.js
+offline   tests/test_gfeuday.js   # Európa egy nap mozgásban: az adatrész (E39)
+offline   tests/test_gfvideo.js   # videó mentése: idővonal, összegek, az MP4-fájl szerkezete (E68)
+offline   tests/test_gfdrawfilm.js   # rajzok videója: idővonal, kamera, alakzatok, feliratok (E70)
+offline   tests/test_gfflowfilm.js   # áramlási térkép videója: teljes sorok, kimaradó határok, a nap helye (E70)
 offline   tests/test_collector_errors.py
 offline   tests/test_inertia.py
 offline   tests/test_production_types.py
@@ -69,6 +74,8 @@ offline   tests/test_gfwx3.js
 offline   tests/test_gfgas3.js
 offline   tests/test_gfchp.js
 offline   tests/test_entsog_ref.js
+offline   tests/test_entsog_capacity.py
+offline   tests/test_gas_match.py   # a kapacitáspontok illesztése a térképhez, mesterséges mintán (E74)
 offline   tests/test_gfi18n_leftovers.js
 offline   tests/test_gfgaslink.js
 offline   tests/test_gfmarket3.js
@@ -98,6 +105,15 @@ offline   tests/test_gfshare.js
 offline   tests/test_gfiso_ccgt_flow.js
 offline   tests/test_gfiso_ccgt_detailed.js
 offline   tests/test_gfiso_motion.js
+offline   tests/test_gfiso_kit.js
+offline   tests/test_gfstate.js   # rendszerállapot-sáv: frekvencia, hat mutató, változás, lefedettség, ár súlyozása (E80)
+offline   tests/test_gfeupanel.js   # a nyitótérkép panelje: megoszlás, árak, áramlás, kihasználtság, hiány és nulla, két nyelv (E83)
+offline   tests/test_gffriss.js   # Országok egy táblázatban: legfrissebb és összehasonlítható értékek, hiány, nulla, hibás közlés, közös küszöbök (E84)
+offline   tests/test_gfkereso.js   # Kereső: friss tárgymutató, minden cél létezik, a megbízás példái, ékezet, rövidítés, rokon szó, elgépelés (E86)
+offline   tests/test_gfkerdes.js   # „Kezdd egy kérdéssel”: a kérdések listája és hivatkozásai, a választás szabályai, hiányzó adat (E81)
+offline   tests/test_gfodd.js   # „Mi a különös ma?”: eltérés a saját közelmúlttól, adathiba, hiány, választás, két nyelv (E82)
+offline   tests/test_gfeuropa.js   # a főoldal számai, skálái és megállapításai (E09)
+offline   tests/test_gforszag.js   # az országoldal számai hiányos országoknál is (E10)
 offline   tests/test_gfiso_parameters.js
 offline   tests/test_map_replay.js
 offline   tests/test_gfnetsearch.js
@@ -118,6 +134,7 @@ offline   tests/test_reading_position.js
 offline   tests/test_balancing.py
 offline   tests/test_gas.py
 offline   tests/test_eurostat_gas.py
+offline   tests/test_eurostat_el.py
 offline   tests/test_data_scripts.py
 offline   tests/test_stamp_dist.py
 offline   tests/test_entsoe_fixes.py
@@ -129,12 +146,47 @@ offline   tests/test_hist.py
 offline   tests/test_history.py
 offline   tests/test_history_repair.py
 offline   tests/test_suite_manifest.py
+offline   tests/test_oldalak.py      # a kilenc főoldal az építő kimenete; régi horgonyok, címek, szkriptek (E02)
+offline   tests/test_plants_eu.py   # európai erőműlista: szabályok, kézi javítások, a kész fájl (E04)
+offline   tests/test_coverage.py   # országonkénti lefedettség: állapotok, zónák, egyezés a többi listával (E07)
+offline   tests/test_gfcoverage.js   # a táblázat szövegei és rajza (E07)
+offline   tests/test_oldalak.js      # gf.js: horgony → oldal, átirányítás, menü, kétnyelvű váz (E02)
 
 # --- browser (Playwright, saját szerver)
 browser   tests/test_spa.py        # egyoldalas szerkezet; három ISMERT tervezési eltérés a fájl KNOWN listájában
 browser   tests/test_historikus.py
 browser   tests/test_perf_browser.py
-browser   tests/test_menu_browser.py   # 320–1440 px között mindig van menü vagy menügomb (E00)
+browser   tests/test_oldalak_browser.py   # régi linkek, oldalhossz, túlcsordulás, menü (E02)
+browser   tests/test_funkciok_browser.py   # a navigációs felmérés 270 tétele és minden ábra saját címről nyílik, az elköltözött és a régi címek is odavisznek (E52, E54)
+browser   tests/test_nyitva_browser.py    # ami a régi oldalon nyitva látszott, itt is kattintás nélkül látszik; nincs fül, nincs új zárt lenyíló (E54)
+browser   tests/test_kit_browser.py
+browser   tests/test_friss_browser.py   # Országok egy táblázatban: két nézet, óraléptetés, rendezés, telefon (E84)
+browser   tests/test_kereso_browser.py   # Kereső: gomb minden oldalon, billentyűk, telefon, angol, hiányzó fájl, országkereső (E86)
+browser   tests/test_fooldal_browser.py   # élő Európa-térkép, rétegek, visszajátszás, keresés, hiányzó adat (E09)
+browser   tests/test_allapot_browser.py   # rendszerállapot-sáv: a szám és a görbe a mért érték, telefonon görgetés nélkül látszik, hiány és régi adat (E80)
+browser   tests/test_potlas_browser.py   # pótló termelés: a fő szám az ép adatéval egyezik, a forrás mindenhol ott áll (E79)
+browser   tests/test_orszag_browser.py   # országoldal: energiaút, hiányos országok, országváltás (E10)
+browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrző lista (docs/38), régi hivatkozások, elrendezés (E11)
+browser   tests/test_piac_browser.py           # Piac és Stabilitás oldal: ellenőrző lista (docs/39), árnaptár, régi hivatkozások, elrendezés (E12)
+browser   tests/test_eugaz_browser.py   # európai földgázoldal: megállapítások, telek, LNG havonta, táblázatok, hiányzó adat, nyelv, telefon (E45, E73)
+browser   tests/test_szelnap_browser.py   # a kezdőlap szél- és napenergia-térképe: rétegek, idővonal, időjárási modell, nagyítás, teljes képernyő, hiányzó adat, telefon (E72)
+browser   tests/test_mobil_browser.py   # telefon: nincs ismétlődő menüpont, húzható sorok jelzése, térképfeliratok ütközés nélkül, nagyítás ujjal, koppintós útmutatók, az előnézet jelzése (E76)
+browser   tests/test_gazhalo_browser.py   # európai gázhálózat: nyilvános nézet kapacitásadat nélkül, magyar pontok, szűrők, táblázat, mélyhivatkozás, telefon; helyi kapacitásréteg mintával (E74)
+browser   tests/test_gaztarolo_browser.py   # gáztárolói térkép a kezdőlapon és a Földgáz oldalon: hat réteg, egy évvel korábbi érték, előjel, idővonal, nagyítás, hiányzó adat, telefon (E73)
+browser   tests/test_arak_browser.py   # Elemzések: az árak filmje 2019 óta és az akkumulátor számított bevétele; idővonal, sorrend, hónap–zóna kép, menetrend újraszámolva, hiányzó adat, telefon (E48)
+browser   tests/test_eromuvek_browser.py     # Erőművek: szűrő, térkép, kameraút (L3), katalógus; technológiaoldal (E13)
+browser   tests/test_tarozo_browser.py     # Szivattyús tározó oldala: lélegző tározó (L4), ország, hiányzó adat, országoldal (E15)
+browser   tests/test_felirat_browser.py   # a technológiai rajzok feliratai mobilon: méret, átfedés, kilógás (E15a)
+browser   tests/test_abrafelirat_browser.py   # minden oldal ábrafeliratai telefonon legalább 11 px-esek; a frekvencia ábrájának telefonos rajza (E31)
+browser   tests/test_gfchart_browser.py   # a közös diagramkönyvtár: a hiány nem nulla, arányos rajz, összegsor, CSV (E31)
+browser   tests/test_euan_browser.py       # Hét kérdés Európáról: kártyák kis képpel, válasz, ábra, lista, táblázat, buborék, nyelv, hiányzó adat, telefon (E26)
+browser   tests/test_angol_browser.py      # angol címek (/en/): megnyitva és átváltva ugyanaz, címek, hivatkozások, előnézet (E29)
+browser   tests/test_video_browser.py      # videó mentése: gomb, ablak, kész MP4, feliratok, hiányjelölés, tartalék felvétel, telefon (E68)
+browser   tests/test_rajzvideo_browser.py   # rajzok videója: minden technológia minden nézete, két nyelven; gombok, kész MP4, telefon (E70)
+browser   tests/test_egynap_browser.py      # Európa egy napja (L2): lejátszás, hiányzó órák, ország, nap, téma, telefon (E14)
+browser   tests/test_coverage_browser.py   # lefedettségi táblázat: feliratok, nyitás, szűrő, nyelv (E07)
+browser   tests/test_menu_browser.py   # 320–1920 px között mindig van menü vagy menügomb; két állandó sor, nyílgomb, panelek, billentyűzet, érintés, JavaScript nélkül (E00, E55)
+browser   tests/test_menupontok_browser.py   # a menü, a második sor és a lábléc minden pontja a helyére visz, két nyelven; a kilenc kért útvonal kattintásszáma és láthatósága hat összeállításban (E55)
 browser   tests/test_flex_browser.py
 browser   tests/test_reg_browser.py
 browser   tests/test_pages.py      # mind a különálló oldalak; ISMERT tervezési eltérések a fájl KNOWN listájában (10/I.4)
@@ -153,6 +205,52 @@ ci-yaml   tests/browser_map_interaction.py   # CI job: engineering-browser (matr
 ci-yaml   tests/browser_forgotomeg_tour.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_gfshare.py   # CI job: engineering-browser (matrix)
 ci-yaml   tests/browser_forgotomeg_grafikak.py   # CI job: engineering-browser (matrix)
+ci-yaml   tests/browser_safari.py   # CI job: safari-engine (WebKit); helyben: python tests/browser_safari.py (Chromium)
 
 # --- excluded (csak indokkal kerülhet ide teszt; kézzel futtatható: python -I <fájl>)
+offline   tests/test_gftech.js   # technológiai adatok, szűrő, erőműlista (E13)
+offline   tests/test_gfegynap.js   # napállás, egy nap órái, hiányzó adat (E14)
 offline   tests/test_css_braces.py
+offline   tests/test_gfphs.js   # szivattyús tározó: a példagép fizikája, a két elrendezés rajza (E15)
+offline   tests/test_gfoffshore.js   # tengeri szél: a példagép a közölt táblázathoz mérve, a kábelek és a billenés független számítása, a két alap rajza (E17)
+offline   tests/test_gfhvdc.js   # egyenáramú összeköttetés: veszteség, megfordítás, hullámalakok, a kábelek listája és a mért átvitel határai, a két átalakító rajza (E18)
+offline   tests/test_gfeuenergy.js   # megtermelt energia: időszakok, hiányok, egy évvel korábbi összevetés, óránkénti összegek (E65)
+offline   tests/test_eu_energy.py   # eu-energy.json: szerkezet, jogosultság, az összegek összefüggései, a készítő (E65)
+offline   tests/test_europe_grid.py   # a kezdőlap hálózati rétege: egyezik a forrásból épített változattal, a szintek és a helyük (E64)
+offline   tests/test_gfreactors.js   # atomerőmű-család: telített gőz, hőmérleg, urán, maradékhő, zónák, szövegek, a három rajz (E23)
+offline   tests/test_gfhydrores.js   # tározós vízerőmű: teljesítmény, sugár, fordulat, hatásfokgörbék, a tó napjai, szövegek, a két rajz (E22)
+offline   tests/test_gfocgt_tour.js   # nyílt ciklusú gázturbina: energiamérleg, nyomásviszony, indítási menet, az év órái, szövegek, a két rajz (E21a)
+offline   tests/test_gfcoal_tour.js   # szén- és lignitblokk: energia- és anyagmérleg, széntartalom, hatásfok részterhelésen, szövegek, a két rajz (E21)
+offline   tests/test_gfgeo_tour.js   # geotermikus erőmű: hőmérleg, a közölt turai adatok, független gőztáblázati ellenőrzés a toszkánai gépre, szövegek, a két rajz (E28c)
+offline   tests/test_gfbio_tour.js   # biomassza-erőmű és biogáz: hőmérleg, a közölt pécsi és szarvasi adatok, Eurostat-arányok, szövegek, a két rajz (E28d)
+offline   tests/test_gfh2_tour.js   # hidrogénlánc: anyag- és energiamérleg, körhatásfok, szövegek, a két rajz (E28f)
+offline   tests/test_gfsyn_tour.js   # szinkronkompenzátor és STATCOM: meddő teljesítmény, hullámok, forgási energia, szövegek, a két rajz (E28g)
+offline   tests/test_gfpst_tour.js   # fázistoló transzformátor: két párhuzamos út terhelése, elfordítás, szövegek, a két rajz (E28h)
+offline   tests/test_gfagr_tour.js   # gázhűtésű reaktor: hő, gázmennyiség, saját fogyasztás, szövegek, a két rajz (E28i)
+offline   tests/test_gflaes_tour.js   # folyékonylevegős tároló: napirend, energia- és anyagmérleg, szövegek, a két rajz (E28j)
+offline   tests/test_gffly_tour.js   # lendkerekes tároló: energia, peremsebesség, időtartam, szövegek, a két rajz (E28k)
+offline   tests/test_gfheat_tour.js   # hőtároló kőtorony: hőmérleg, méret, összehasonlítás, szövegek, a két rajz (E28l)
+offline   tests/test_gfflow_tour.js   # folyadékáramos akkumulátor: folyadékmennyiség, színek, méretezés, szövegek, a két rajz (E28m)
+offline   tests/test_gfsmr_tour.js   # kis moduláris reaktor: maradékhő, víz, ár, szövegek, a két rajz (E28n)
+offline   tests/test_gfccs_tour.js   # szén-dioxid-leválasztás és -tárolás: mérleg, energiaigény, szövegek, a két rajz (E28o)
+offline   tests/test_gfdual_tour.js   # úszó naperőmű és agrár-napelem: területhaszon, víz, szövegek, a két rajz (E28p)
+offline   tests/test_gfinv_tour.js   # hálózatkövető és hálózatképző inverter: gyenge hálózat, ütemugrás, szövegek, a két rajz (E28q)
+offline   tests/test_gftidal_tour.js   # árapály-erőmű: vízmérleg, energiamérleg, a közölt névleges pontok, egy teljes árapály menete, szövegek, a két rajz (E28b)
+offline   tests/test_gfwte_tour.js   # hulladékhasznosító mű: energia- és tömegmérleg, független gőztáblázati ellenőrzés, a távhő villamos ára, közölt sávok, szövegek, a két rajz (E28a)
+offline   tests/test_gfchp_tour.js   # kapcsolt termelés: gőzállapotok, hőmérleg három géppel, megtakarítás, hőtároló, szövegek, a három rajz (E20)
+offline   tests/test_chp_eu.py   # kapcsolt termelés országonként: az Eurostat-építő szabályai és a kész plants-chp.json (E20)
+offline   tests/test_gfsolartrack.js   # napkövető, kétoldalas napelem: a tábla szöge, visszabillenés, hátoldali fény, éves többlet a közölthöz mérve, a rajz (E19a)
+offline   tests/test_gfcsp.js   # naphőerőmű: napállás, hőmérleg, éves termelés a közölthöz mérve, sótömeg, a tükrök iránya, a két tükörmező rajza (E19)
+offline   tests/test_gfcaes.js   # sűrített levegős tározó: a példagép fizikája, a példanap, a két változat rajza (E16)
+offline   tests/test_angol_cimek.py   # az angol lapok (/en/): szerkezet, fej, nyelv, hivatkozások, szótár (E29)
+offline   tests/test_hivatkozasok.py   # minden belső hivatkozás létező oldalra, részre és paraméterrel mutat (E52)
+offline   tests/test_haladas.py   # a haladási napló táblázata: egy csomag egy sor, valódi hivatkozás, a leírások léteznek (E31)
+offline   tests/test_gfeuan.js      # négy kérdés Európáról: tározók, naphullám, nettó import, esti rámpa; kiugró tárolási érték szűrése (E26)
+offline   tests/test_gfeuan2.js     # A6–A8: árak együttmozgása, CO₂-intenzitás, forgó tömeg (E27)
+offline   tests/test_gfeugaz.js   # európai földgáz: napi modell, az LNG utolsó közölt napja, telek, LNG havonta, gázerőművek, megállapítások (E45)
+offline   tests/test_gfeuwx.js   # szél és nap Európában: ország- és területi sor, hiányos összeg, változás, kihasználtság, napi értékek, időjárási rács (E47, E72)
+offline   tests/test_gfgazhalo.js   # európai gázhálózat: pontok, kapacitás (üres ≠ nulla), áramlás előjele, kihasználtság, rendezés, keresés; a hálózati adatfájl (E74)
+offline   tests/test_gfgazmap.js   # gáztárolói térkép: napi sorok, a nettó mozgás előjele, átsorolás, egy évvel korábbi eltérés; tárolók és LNG-terminálok helye (E73)
+offline   tests/test_gfatlas.js   # nagyítható adattérképek motorja: színskála, beosztás, ütközés nélküli feliratok, részletes alaptérkép (E72)
+offline   tests/test_gfarak.js   # árak Európában: havi film, hiányzó hónap, megállapítások, sorrend, az akkumulátor legjobb menetrendje nyers erővel ellenőrizve (E48)
+offline   tests/test_gftarozo.js   # a lélegző tározó: idősor, készlet, hiány, megállapítások (E15, L4)

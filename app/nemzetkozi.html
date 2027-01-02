@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#piac");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"orszagok.html":"cDef cHeat cMix cRank cTable h-ctl h-heat h-mix h-rank h-table heat mix rank tbl"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("orszagok.html"+location.search+"#orszagtabla");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nemzetközi összehasonlítás – EuroPhase</title>
@@ -35,6 +35,8 @@ table.cmp td sup{color:var(--ink2);font-weight:400}
 table.cmp tr.hu td{background:color-mix(in srgb,var(--turq) 11%,transparent);font-weight:650}
 table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size:12px}
 .chart{min-height:120px}
+/* széles kijelzőn a rangsor és a termelési mix egymás mellett áll */
+@media(min-width:1100px){.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;align-items:start}}
 .qline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 12px;color:var(--ink2);font-size:13px}
 .defs{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .defs li{max-width:90ch;font-size:14.5px;color:var(--ink2)}
@@ -42,7 +44,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
 </style>
 </head>
 <body data-section="adatok" data-page="nemzetkozi.html">
-<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Kiegyenlítő energia</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav></noscript>
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Európa most</a><a href="magyarorszag.html">Magyarország most</a><a href="magyar-rendszerallapot.html">Részletes rendszerállapot</a><a href="orszagok.html">Országok és összehasonlítás</a><a href="orszagok-tablazat.html">Országok egy táblázatban</a><a href="egynap.html">Egy nap lejátszása</a><a href="magyar-idojaras.html">Időjárás és aszály</a><a href="magyar-aszaly.html">Aszály és talajnedvesség</a><a href="eromuvek.html">Európai erőműtérkép</a><a href="magyar-eromuvek.html">Magyar erőművek</a><a href="magyar-kiesesek.html">Erőművi kiesések</a><a href="piac.html">Európai árak</a><a href="magyar-piac.html">Magyar árak</a><a href="magyar-halozat.html">Magyar hálózati térkép</a><a href="stabilitas.html">Forgó tömeg és RoCoF</a><a href="frekvencia.html">Frekvencia</a><a href="kiegyenlites.html">Kiegyenlítő energia</a><a href="rampak.html">Nettó terhelés és rámpák</a><a href="tarolas.html">Energiatárolás</a><a href="gaz.html">Európai tárolók</a><a href="gaz-halozat.html">Gázhálózat és határpontok</a><a href="magyar-foldgaz.html">Magyar gázrendszer</a><a href="elemzesek.html">Európai elemzések</a><a href="magyar-elemzesek.html">Magyar elemzések</a><a href="magyar-evek.html">Magyar idősorok 2019 óta</a><a href="tudasbazis.html">Erőművi technológiák</a><a href="egyensuly.html">Egyensúly és frekvencia</a><a href="kerdesek.html">Összes kérdés</a><a href="adattar.html">Adattár</a><a href="adatok.html">Lefedettség</a></nav></noscript>
 <main>
   <div id="banners"></div>
   <header>
@@ -62,7 +64,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
   <noscript><p class="card plain">Az összehasonlítás böngészőben, JavaScripttel jelenik meg. Az elemzések <a href="elemzesek.html">statikus oldalakon</a> JavaScript nélkül is olvashatók.</p></noscript>
 
   <div id="body">
-    <section class="card" id="cTable" aria-labelledby="h-table" data-src="ENTSO-E Transparency Platform (12.1.D, 16.1.B&C, 6.1.A); a százalékos mutatók, a CO₂-intenzitás és az esti rámpa az EuroPhase számításai">
+    <section class="card" id="cTable" aria-labelledby="h-table" data-src="ENTSO-E Transparency Platform (12.1.D, 16.1.B&C, 6.1.A); a százalékos mutatók, a CO₂-intenzitás és az esti rámpa az EuroPhase számításai" data-src-en="ENTSO-E Transparency Platform (12.1.D, 16.1.B&C, 6.1.A); percentages, CO₂ intensity and the evening ramp are calculated by EuroPhase">
       <h2 id="h-table">Összehasonlító táblázat</h2>
       <p class="hint">Magyarország kiemelve. A † jel azt jelzi, hogy az időszak egyes hónapjaiban nincs elég közölt adat (legalább az időszak 80 %-ának meg kell lennie, különben a cella üres). A hiányzó adat nem nulla.</p>
       <div class="tbl" id="tbl"></div>
@@ -70,21 +72,23 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
       <p class="note" id="tblNote"></p>
     </section>
 
-    <section class="card" id="cRank" aria-labelledby="h-rank" data-src="ENTSO-E Transparency Platform; saját számítás az időszak havi összesítéseiből">
+    <div class="duo">
+    <section class="card" id="cRank" aria-labelledby="h-rank" data-src="ENTSO-E Transparency Platform; saját számítás az időszak havi összesítéseiből" data-src-en="ENTSO-E Transparency Platform; own calculation from the monthly aggregates of the period">
       <h2 id="h-rank">Rangsor</h2>
       <div class="ctl2"><label>Mutató<select id="met"></select></label></div>
       <div class="chart" id="rank" style="margin-top:12px"></div>
       <p class="note" id="rankNote"></p>
     </section>
 
-    <section class="card" id="cMix" aria-labelledby="h-mix" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C); a részarány a jelentett csoportok összegéhez viszonyít">
+    <section class="card" id="cMix" aria-labelledby="h-mix" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C); a részarány a jelentett csoportok összegéhez viszonyít" data-src-en="ENTSO-E Transparency Platform – generation by type (16.1.B&C); shares are relative to the sum of the reported groups">
       <h2 id="h-mix">Termelési mix</h2>
       <p class="hint">A zónánként jelentett termelés összetétele az időszakban, százalékban. Csak azok a hónapok számítanak, amelyekben minden jelentett csoportnak van adata.</p>
       <div class="chart" id="mix"></div>
       <p class="note" id="mixNote"></p>
     </section>
+    </div>
 
-    <section class="card" id="cHeat" aria-labelledby="h-heat" data-src="ENTSO-E Transparency Platform; saját számítás havi bontásban">
+    <section class="card" id="cHeat" aria-labelledby="h-heat" data-src="ENTSO-E Transparency Platform; saját számítás havi bontásban" data-src-en="ENTSO-E Transparency Platform; own calculation by month">
       <h2 id="h-heat">Hónapról hónapra</h2>
       <div class="ctl2"><label>Mutató<select id="hmet"></select></label></div>
       <div class="chart" id="heat" style="margin-top:12px"></div>
@@ -92,8 +96,8 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
     </section>
   </div>
 
+  <details class="mod-fold"><summary id="h-def">Mit hasonlítunk össze, és mit nem?</summary>
   <section class="card plain sec" id="cDef" aria-labelledby="h-def">
-    <h2 id="h-def">Mit hasonlítunk össze, és mit nem?</h2>
     <ul class="defs">
       <li><b>Ajánlati zóna, nem ország.</b> Az árakat az ENTSO-E ajánlati zónánként közli. A vizsgált zónák közül Németország közös ajánlati zónát alkot Luxemburggal (DE-LU), ezért az érték nem Németország egészére vonatkozik. Ukrajna adatközlése az ENTSO-E-n 2022 óta hiányos, ezért az értékei gyakran hiányoznak.</li>
       <li><b>Összevethető mutatók.</b> A day-ahead átlagár időátlag, a negatív árú órák aránya az óránkénti árakból, a nap- és szélrészarány a jelentett termelési csoportok energiájából, a CO₂-intenzitás pedig a termelés összetételéből számított életciklus-szemléletű becslés (IPCC AR5 WG3 Annex III medián-tényezők). Az esti rámpa a maradék terhelés (fogyasztás mínusz nap- és szélerőművi termelés) legnagyobb egyórás emelkedése 15 és 21 óra között (budapesti idő szerint), az időszak napjaira átlagolva, a zóna átlagos fogyasztásának százalékában.</li>
@@ -101,6 +105,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
       <li><b>Korlátok.</b> A jelentett termelés lefedettsége zónánként eltérhet, ezért a nap- és szélrészarány alulbecsülhet, a maradék terhelésre épülő esti rámpa pedig torzulhat. A részletes képleteket, az összesítés szabályait és az adatminőségi címkéket a <a href="modszertan.html">Módszertan</a> írja le.</li>
     </ul>
   </section>
+  </details>
 </main>
 <script>
 (function () {
@@ -229,7 +234,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
     h += "</tr></thead><tbody>";
     Z.forEach((z) => {
       const a = AGG[z];
-      h += '<tr' + (z === "HU" ? ' class="hu"' : "") + '><th scope="row" class="zn">' + GF.esc(ZN[z] || z) + "<small>" + GF.esc(label(z)) + (ZNOTE[z] ? " · " + GF.esc(ZNOTE[z]) : "") + "</small></th>";
+      h += '<tr' + (z === "HU" ? ' class="hu"' : "") + '><th scope="row" class="zn"><a href="' + GF.carry("orszagok.html?orszag=" + z, location.search) + '">' + GF.esc(ZN[z] || z) + "</a><small>" + GF.esc(label(z)) + (ZNOTE[z] ? " · " + GF.esc(ZNOTE[z]) : "") + "</small></th>";
       MET.forEach((m) => { h += '<td class="num">' + fmtCell(a[m.id], m) + "</td>"; });
       h += "</tr>";
     });
@@ -244,7 +249,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
     rows.sort((a, b) => b.v - a.v);
     const host = $("rank");
     GFChart.bars(host, {
-      labels: rows.map((r) => label(r.z)), unit: m.u, dec: m.d, height: 280, stacked: true, title: m.t + ", " + CUR.label,
+      labels: rows.map((r) => label(r.z)), unit: m.u, dec: m.d, height: 280, tickPx: 44, stacked: true, title: m.t + ", " + CUR.label,
       longLabel: (i) => ZN[rows[i].z] || rows[i].z,
       series: [
         { id: "other", label: "Többi zóna", values: rows.map((r) => (r.z === "HU" ? null : r.v)), color: "var(--c1)" },
@@ -257,7 +262,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
   function renderMix() {
     const zs = Z.slice(), act = GRP.filter((g) => zs.some((z) => AGG[z].mix && AGG[z].mix.shares[g.k] != null));
     GFChart.bars(document.getElementById("mix"), {
-      labels: zs.map(label), unit: "%", dec: 1, height: 320, stacked: true, max: 100, title: "Termelési mix, " + CUR.label, longLabel: (i) => ZN[zs[i]] || zs[i],
+      labels: zs.map(label), unit: "%", dec: 1, height: 320, tickPx: 44, stacked: true, max: 100, title: "Termelési mix, " + CUR.label, longLabel: (i) => ZN[zs[i]] || zs[i],
       series: act.map((g) => ({ id: g.k, label: g.n, color: "var(" + g.c + ")", values: zs.map((z) => (AGG[z].mix && AGG[z].mix.shares[g.k] != null ? AGG[z].mix.shares[g.k] : null)) }))
     });
     const miss = zs.filter((z) => !AGG[z].mix);
@@ -280,11 +285,9 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
   }
 
   function writeUrl() {
-    const p = new URLSearchParams(); if (DEMO) p.set("demo", "1"); if (qs.get("hist") === "off") p.set("hist", "off");
-    // a nyelv a megosztható cím része: nem veszhet el, amikor ez a modul a saját nézetét írja be
-    const lang = new URLSearchParams(location.search).get("lang"); if (lang) p.set("lang", lang);
-    p.set("per", S.per); p.set("met", S.met); p.set("hmet", S.hmet);
-    history.replaceState(history.state, "", "?" + p.toString() + (/[?&]modul=1/.test(location.search) ? "&modul=1" : "") + location.hash);
+    // a cím többi része (nyelv, a kiválasztott ország) nem ezé a modulé: megmarad
+    const u = new URL(location.href); [["per", S.per], ["met", S.met], ["hmet", S.hmet]].forEach((x) => u.searchParams.set(x[0], x[1]));
+    history.replaceState(history.state, "", u);
   }
   function drawAll() {
     CUR = PER.find((p) => p.id === S.per) || PER[0]; S.per = CUR.id;
@@ -314,8 +317,11 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
         const set = new Set();
         Z.forEach((z) => ["price_da", "generation"].forEach((c) => { if (DATA[z][c]) DATA[z][c].keys.forEach((k) => { if (k <= LAST) set.add(k); }); }));
         KEYS = [...set].sort();
-        const st = GF.banners($("banners"), { demo, generatedUtc: man.generated_utc, staleHours: 60, what: "a történeti adattár", demoText: "A kitalált minta csak az oldal működését mutatja." });
-        $("status").innerHTML = GF.stateTag(st) + '<span><b>Zónák:</b> ' + Z.length + "</span><span><b>Frissítve:</b> " + GF.esc(GF.stamp(man.generated_utc)) + "</span>" + (info.mode === "monthly" ? "<span><b>Adattár:</b> csak havi összesítés</span>" : "");
+        const status = () => {
+          const st = GF.banners($("banners"), { demo, generatedUtc: man.generated_utc, staleHours: 60, what: "a történeti adattár", demoText: "A kitalált minta csak az oldal működését mutatja." });
+          $("status").innerHTML = GF.stateTag(st) + '<span><b>Zónák:</b> ' + Z.length + "</span><span><b>Frissítve:</b> " + GF.esc(GF.stamp(man.generated_utc)) + "</span>" + (info.mode === "monthly" ? "<span><b>Adattár:</b> csak havi összesítés</span>" : "");
+        };
+        status();
         if (!KEYS.length) { $("body").innerHTML = '<section class="card plain"><h2>Nincs lezárt hónap</h2><p class="hint">Az adattárban még nincs lezárt hónapra érvényes adat.</p></section>'; $("per").disabled = true; return; }
         PER = periods();
         if (!PER.length) PER = [{ id: "all", label: "Elérhető lezárt hónapok (" + keyLabel(KEYS[0]) + " – " + keyLabel(KEYS[KEYS.length - 1]) + ")", keys: KEYS }];
@@ -326,6 +332,7 @@ table.cmp td.zn small{display:block;font-weight:400;color:var(--muted);font-size
         $("csv").addEventListener("click", () => csv(","));
         $("csv2").addEventListener("click", () => csv("."));
         drawAll();
+        document.addEventListener("gf-language", () => { status(); drawAll(); });   // a szám- és dátumformátum is a nyelvé
       });
     });
   }

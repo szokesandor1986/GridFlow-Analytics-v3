@@ -7,6 +7,15 @@
   function num(v) { return v != null && isFinite(v); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function tr(hu, en) { return root.GFI18n?.language === "en" ? en : hu; }
+  /** Egy létesítmény neve (OpenStreetMap); angolul a név mellett álló köznév angol, a tulajdonnév marad. */
+  G.siteName = function (n) {
+    var STOR = "underground gas storage";
+    return String(n || "").replace(/^Kompresszorállomás$/, "Compressor station").replace(/^Gáztároló$/, "Gas storage").replace(/^Zsanai Földalatti Gáztároló$/, "Zsana " + STOR).replace(/^E\.On Pusztaedericsi Földalatti Gáztározó$/, "E.On Pusztaederics " + STOR)
+      .replace(/^(.+) kompresszorállomás(?: (.+))?$/, function (_, a, b) { return a + " compressor station" + (b ? ", " + b : ""); }).replace(/^Kompresorová stanica (.+)$/, "$1 compressor station").replace(/^Erdgasspeicher (.+)$/, "$1 gas storage");
+  };
+  /** Magyarországi tároló-e: a bécsi medence osztrák és szlovák tárolói (é. sz. 48,3°, k. h. 16,7–17,0°) a térképen vannak, de a magyar kivételből nem kapnak részt. */
+  G.hungarianStore = function (x) { return x.k === "stor" && x.x > 16.1 && x.x < 22.9 && x.y > 45.7 && x.y < (x.x < 18.8 ? 48.05 : 48.6); };
+  function siteName(n) { return tr(n, G.siteName(n)); }
   var numbers = {};
   function f(v, digits) {
     if (!num(v)) return "–";
@@ -151,10 +160,10 @@
 
   // ------------------------------------------------------------------ nézet
   var TABS = [
-    ["storage", "Tárolók töltöttsége", "Storage fullness"],
+    ["pipes", "Hazai gázrendszer", "Hungarian gas network"],
     ["flows", "Magyar határpontok", "Hungarian border points"],
-    ["lng", "LNG-terminálok", "LNG terminals"],
-    ["pipes", "Hazai gázrendszer", "Hungarian gas network"]
+    ["storage", "Tárolók töltöttsége", "Storage fullness"],
+    ["lng", "LNG-terminálok", "LNG terminals"]
   ];
   var HELP = {
     storage: ["A töltöttség az eltárolt munkagáz aránya a munkagáz-kapacitáshoz képest. Az időcsúszkával és a lejátszással követhető az évszakos változás.", "Fullness is the gas in storage as a share of working gas capacity. Use the timeline to follow seasonal changes."],
@@ -166,6 +175,10 @@
   function flowDirection(side) { return side === "entry" ? tr("behozatal", "import") : tr("kivitel", "export"); }
   function missing() { return tr("nincs adat", "no data"); }
 
+  /** Terminálonkénti adat nélkül üres doboz helyett semmi: a cím elrejtve, a doboz üres, de a címe (#lngHost) megmarad. Amint a forrás újra közli, a térkép visszajön. */
+  G.hasTerminals = function (d) { return !!(d && d.lng && d.lng.fac_dates && d.lng.fac_dates.length && d.lng.fac && d.lng.fac.length); };
+  G.noTerminals = function (host) { var h = host.previousElementSibling; if (h && h.tagName === "H3") h.hidden = true; host.innerHTML = ""; };
+
   G.mount = function (host) {
     var unavailable = false;
     function message() {
@@ -174,8 +187,8 @@
         tr("A gázadat nem érhető el", "Gas data is unavailable") + '</h3><p>' +
         (window.GF && GF.demoAllowed === false ?
           tr("A forrásadat most nem érkezett meg; a következő gyűjtés újra megpróbálja.", "The source data did not arrive; the next collection run will try again.") :
-          tr('A <a href="?demo=1#gaz">demó nézet</a> szintetikus adatokkal működik.',
-            'The <a href="?demo=1#gaz">demo view</a> uses synthetic data.')) + '</p></div>' :
+          tr('A <a href="magyar-foldgaz.html?demo=1#gaz">demó nézet</a> szintetikus adatokkal működik.',
+            'The <a href="magyar-foldgaz.html?demo=1#gaz">demo view</a> uses synthetic data.')) + '</p></div>' :
         '<p class="hint">' + tr("A gázadatok betöltése…", "Loading gas data…") + '</p>';
     }
     message();
@@ -194,25 +207,35 @@
     function country(code, fallback) {
       return (tr(false, true) && /^[A-Z]{2}$/.test(code) ? englishRegions.of(code) : null) || fallback || names[code] || code;
     }
-    var st = { tab: "storage", i: dates.length - 1, sel: "HU", playing: false }, huRings = M.parsePath(D.hu);
+    var st = { tab: "pipes", i: dates.length - 1, sel: "HU", playing: false }, huRings = M.parsePath(D.hu);
     var flows = d.flows?.days?.length && d.flows?.points?.length ? d.flows : null;
-    var lng = d.lng?.fac_dates?.length && d.lng?.fac?.length ? d.lng : null;
+    var lng = G.hasTerminals(d) ? d.lng : null;
     var theme = function () { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; };
     var pipes = root.GFGasPipes && root.GFGasPipes.lines && root.GFGasPipes.lines.length ? root.GFGasPipes : null;
-    var tabs = TABS.filter(function (t) { return t[0] === "storage" || (t[0] === "flows" && flows) || (t[0] === "lng" && lng) || (t[0] === "pipes" && pipes); });
+    // data-tabs: a doboz rétegei. A magyar oldalé a hazai hálózat és a határpontok; az LNG-terminálok térképe a gaz.html-en van (E61).
+    var want = (host.getAttribute("data-tabs") || "pipes flows storage lng").split(" "), home = want.indexOf("pipes") >= 0;
+    var tabs = TABS.filter(function (t) { return want.indexOf(t[0]) >= 0; }).filter(function (t) { return t[0] === "storage" || (t[0] === "flows" && flows) || (t[0] === "lng" && lng) || (t[0] === "pipes" && pipes); });
+    if (!tabs.length) {
+      // Az ALSI időnként csak országos LNG-adatot ad: ilyenkor a terminálok térképének címe és helye sem látszik (G.noTerminals), az országos számok alatt egy mondat szól róla.
+      if (want.indexOf("lng") >= 0 && d.lng && d.lng.series) { G.noTerminals(host); return; }
+      var absent = function () { host.innerHTML = '<p class="nodata">' + tr("Ez az adat most nem érhető el.", "This data is not available right now.") + "</p>"; };
+      absent(); document.addEventListener("gf-language", function redo() { if (host.isConnected) absent(); else document.removeEventListener("gf-language", redo); });
+      return;
+    }
     host.innerHTML =
       '<div class="wx gz">' +
-      '<div class="panel wx-main"><div class="wx-bar"><div class="wx-seg" role="group" aria-label="Térképréteg">' + tabs.map(function (t, i) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (i === 0) + '">' + tr(t[1], t[2]) + '</button>'; }).join("") + '</div></div>' +
+      '<div class="panel wx-main"><div class="wx-bar"' + (tabs.length < 2 ? " hidden" : "") + '><div class="wx-seg" role="group" aria-label="Térképréteg">' + tabs.map(function (t, i) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (i === 0) + '">' + tr(t[1], t[2]) + '</button>'; }).join("") + '</div></div>' +
       '<div class="wx-mapbox"><div id="gzMap"></div><div class="wx-legend" id="gzLegend"></div>' + (demo ? '<span class="wx-demo">demo adat</span>' : "") + '</div>' +
       '<div class="wx-time"><button type="button" class="wx-play" id="gzPlay" aria-label="Lejátszás">▶</button><div class="wx-chart" id="gzChart"></div><div class="wx-when"><b id="gzWhen"></b><small id="gzKind"></small></div></div>' +
       '<input type="range" class="wx-range" id="gzRange" min="0" max="' + (dates.length - 1) + '" step="1" value="' + st.i + '" aria-label="Nap">' +
       '<p class="wx-help" id="gzHelp"></p></div>' +
       '<aside class="wx-side"><section class="panel gz-sel" id="gzSel" aria-live="polite"></section><section class="panel gz-rank" id="gzRank"></section></aside></div>' +
       '<p class="wx-src" id="gzSrc"></p>' +
-      '<section class="panel gaslink" id="gzRelation"></section>';
+      (home ? '<section class="panel gaslink" id="gzRelation"></section>' : "");
     var $ = function (s) { return host.querySelector(s); };
     var map = M.create($("#gzMap"), { cities: false, counties: false, rivers: false, world: true, label: "Európa földgázrendszere: tárolók, határpontok és LNG-terminálok" });
     map.setGrid(false);
+    if (!home) { var huBtn = host.querySelector('#gzMap [data-z="reset"]'); if (huBtn) huBtn.remove(); }
     var euReady = map.setEurope();
 
     // ---- idő: a fül saját napjai szerint
@@ -287,9 +310,9 @@
         hit.addEventListener("pointerenter", show); hit.addEventListener("pointermove", show); hit.addEventListener("pointerleave", map.tip.hide);
       });
       (pipes.sites || []).forEach(function (s) {
-        var xy = map.project(s.y, s.x), g = map.el("g", { class: "gz-site gm-own " + s.k, transform: "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")", tabindex: "0", role: "img", "aria-label": s.n }, L), inner = map.el("g", {}, g);
+        var xy = map.project(s.y, s.x), g = map.el("g", { class: "gz-site gm-own " + s.k, transform: "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")", tabindex: "0", role: "img", "aria-label": siteName(s.n) }, L), inner = map.el("g", {}, g);
         if (s.k === "comp") map.el("path", { d: "M0 -7L7 0L0 7L-7 0Z", class: "sc" }, inner); else map.el("circle", { r: 6, class: "sc" }, inner);
-        var tipf = function (e) { var b = e && e.clientX != null ? e : null, rect = g.getBoundingClientRect(); map.tip.show("<b>" + esc(s.n) + '</b><span class="t2">' + (s.k === "comp" ? tr("kompresszorállomás", "compressor station") : tr("tároló / gáztárolós létesítmény", "gas storage facility")) + (s.o ? " · " + esc(s.o) : "") + "</span>", b ? b.clientX : rect.left + rect.width / 2, b ? b.clientY : rect.top); };
+        var tipf = function (e) { var b = e && e.clientX != null ? e : null, rect = g.getBoundingClientRect(); map.tip.show("<b>" + esc(siteName(s.n)) + '</b><span class="t2">' + (s.k === "comp" ? tr("kompresszorállomás", "compressor station") : tr("tároló / gáztárolós létesítmény", "gas storage facility")) + (s.o ? " · " + esc(s.o) : "") + "</span>", b ? b.clientX : rect.left + rect.width / 2, b ? b.clientY : rect.top); };
         g.addEventListener("pointerenter", tipf); g.addEventListener("pointermove", tipf); g.addEventListener("pointerleave", map.tip.hide); g.addEventListener("focus", function () { tipf(null); }); g.addEventListener("blur", map.tip.hide);
         map.addFixed(inner);
       });
@@ -333,9 +356,9 @@
       });
       // földalatti tárolók: a magyar tárolók közös nettó kivétele (vagy betáplálása), tárolónként azonos arányban (a tárolónkénti adat itt nincs)
       var hs = A.series.HU, ai = G.idxOf(dates, iso()), net0 = dates[ai] === iso() && hs?.inj && hs?.wdr ? G.dayBalance(null, -1, G.valueAt(hs.inj, ai, 0), G.valueAt(hs.wdr, ai, 0)).stNet : null;
-      var stors = (pipes.sites || []).filter(function (x) { return x.k === "stor" && x.x > 16 && x.x < 23 && x.y > 45.6 && x.y < 48.7; });
+      var stors = (pipes.sites || []).filter(G.hungarianStore);
       if (num(net0) && Math.abs(net0) >= 1 && stors.length) stors.forEach(function (s0) {
-        var part = Math.abs(net0) / stors.length, nm = s0.n;
+        var part = Math.abs(net0) / stors.length, nm = siteName(s0.n);
         if (net0 > 0) route([s0.x, s0.y], hub, part, "st", nm + tr(" → a belföldi rendszer", " → domestic network"), tr("tárolói kivétel, a magyar tárolók összes kivétele egyenlően elosztva · ", "withdrawal, Hungarian total split equally between mapped storage sites · ") + sub);
         else route(hub, [s0.x, s0.y], part, "st", tr("a belföldi rendszer → ", "domestic network → ") + nm, tr("tárolói betáplálás, a magyar tárolók összes betáplálása egyenlően elosztva · ", "injection, Hungarian total split equally between mapped storage sites · ") + sub);
       });
@@ -367,9 +390,10 @@
     }
 
     // ---- idősor-diagram (a kiválasztott ország töltöttsége) és kurzor
-    var CW = 640, CH = 118, PL = 6, PR = 6, PT = 10, PB = 20, NS = "http://www.w3.org/2000/svg", chartHost = $("#gzChart"), ccur = null;
+    var CW0 = 640, CW = CW0, CH = 118, PL = 6, PR = 6, PT = 10, PB = 20, NS = "http://www.w3.org/2000/svg", chartHost = $("#gzChart"), ccur = null;
     function xOf(i, n) { return PL + (CW - PL - PR) * i / Math.max(1, n - 1); }
     function chart() {
+      CW = Math.min(CW0, chartHost.clientWidth || CW0);          // keskeny kijelzőn a felirat nem zsugorodik a rajzzal
       var dd = days(), n = dd.length, vals, lbl, lo = 0, hi = 100, unit = "%";
       if (st.tab === "storage") { var s = A.series[st.sel]; vals = s ? s.full : []; lbl = (country(st.sel)) + tr(" – tároló töltöttsége", " – storage fullness"); }
       else if (st.tab === "flows" || st.tab === "pipes") {
@@ -404,7 +428,12 @@
       });
       closeArea();
       var s2 = '<svg viewBox="0 0 ' + CW + " " + CH + '" class="wxc" role="img" aria-label="' + esc(lbl) + '">';
-      for (var i = 1; i < n; i++) if (dd[i].slice(0, 4) !== dd[i - 1].slice(0, 4)) s2 += '<line class="day" x1="' + xOf(i, n).toFixed(1) + '" x2="' + xOf(i, n).toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/><text class="dl" x="' + (xOf(i, n) + 4).toFixed(1) + '" y="' + (CH - 6) + '">' + dd[i].slice(0, 4) + "</text>";
+      var free = PL + 38;                                        // az évszám csak ott, ahol az előző mellett elfér
+      for (var i = 1; i < n; i++) if (dd[i].slice(0, 4) !== dd[i - 1].slice(0, 4)) {
+        var x = xOf(i, n), fits = x + 4 >= free && x + 32 <= CW;
+        s2 += '<line class="day" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + PT + '" y2="' + (CH - PB) + '"/>' + (fits ? '<text class="dl" x="' + (x + 4).toFixed(1) + '" y="' + (CH - 6) + '">' + dd[i].slice(0, 4) + "</text>" : "");
+        if (fits) free = x + 40;
+      }
       s2 += '<text class="dl" x="' + (PL + 2) + '" y="' + (CH - 6) + '">' + dd[0].slice(0, 4) + "</text>";
       s2 += '<path class="area" d="' + area + '"/><path class="pt" d="' + d0 + '"/>';
       s2 += '<text class="yl" x="' + (CW - PR) + '" y="' + (PT + 8) + '" text-anchor="end">' + f(hi, hi < 10 ? 1 : 0) + " " + unit + '</text><text class="yl" x="' + (CW - PR) + '" y="' + (CH - PB - 2) + '" text-anchor="end">0</text>';
@@ -415,6 +444,7 @@
       if (!ccur) return; var n = chartHost._n, i = st.i, x = xOf(i, n), v = chartHost._v[i]; ccur.querySelector("line").setAttribute("x1", x.toFixed(1)); ccur.querySelector("line").setAttribute("x2", x.toFixed(1));
       var c = ccur.querySelector(".c2"); c.style.display = num(v) ? "" : "none"; if (num(v)) { c.setAttribute("cx", x.toFixed(1)); c.setAttribute("cy", chartHost._y(v).toFixed(1)); }
     }
+    if (window.ResizeObserver) new ResizeObserver(function () { if (ccur && chartHost.clientWidth && Math.min(CW0, chartHost.clientWidth) !== CW) chart(); }).observe(chartHost);
     var dragging = false;
     function scrub(e) { var r = chartHost.getBoundingClientRect(), u = (e.clientX - r.left) / r.width * CW, n = chartHost._n; setIdx(Math.round((u - PL) / (CW - PL - PR) * (n - 1))); }
     chartHost.addEventListener("pointerdown", function (e) { dragging = true; chartHost.setPointerCapture && chartHost.setPointerCapture(e.pointerId); stopPlay(); scrub(e); });
@@ -505,25 +535,33 @@
         return;
       }
       var s = A.series[st.sel], v = s ? G.valueAt(s.full, ai) : null, nm = country(st.sel);
-      var same = s ? G.sameDay(dates, s.full, iso(), 4) : [];
-      var hu = st.sel === "HU" && s?.inj ? '<div class="gz-ie"><div><dt>' + tr("Betáplálás", "Injection") + '</dt><dd>' +
+      var hu = st.sel === "HU" && s?.inj ? '<dl class="gz-ie"><div><dt>' + tr("Betáplálás", "Injection") + '</dt><dd>' +
         f(G.valueAt(s.inj, ai, 0), 0) + ' <small>' + flowUnit() + '</small></dd></div><div><dt>' +
         tr("Kivétel", "Withdrawal") + '</dt><dd>' + f(G.valueAt(s.wdr || [], ai, 0), 0) + ' <small>' +
-        flowUnit() + '</small></dd></div></div>' : "";
+        flowUnit() + '</small></dd></div></dl>' : "";
       el.innerHTML = "<h3>" + esc(nm) + '</h3><p class="sub">' + esc(dateLabel(dates[ai])) + '</p><p class="gz-big"><b>' +
         f(v, 1) + '</b> <small>%</small></p><div class="gz-bar"><i style="width:' +
         (num(v) ? Math.min(100, v) : 0).toFixed(1) + '%"></i></div><p class="gz-sm">' +
         tr("Tárolt gáz: ", "Gas in storage: ") + f(G.valueAt(s?.gis || [], ai), 1) +
         tr(" TWh. Munkagáz-kapacitás: ", " TWh. Working gas capacity: ") + f(G.valueAt(s?.wgv || [], ai), 1) + " TWh.</p>" + hu +
-        '<h4>' + tr("Ugyanezen a napon korábban", "Same date in previous years") +
-        '</h4><ul class="gz-years">' + same.map(function (y) {
+        earlierYears(s);
+    }
+    function earlierYears(s) {
+      return '<h4>' + tr("Ugyanezen a napon korábban", "Same date in previous years") + '</h4><ul class="gz-years">' +
+        (s ? G.sameDay(dates, s.full, iso(), 4) : []).map(function (y) {
           return "<li><span>" + y.year + '</span><i style="width:' + (num(y.v) ? y.v : 0).toFixed(1) + '%"></i><b>' +
             (num(y.v) ? f(y.v, 0) + " %" : missing()) + "</b></li>";
         }).join("") + "</ul>";
     }
     function rankPanel() {
-      var el = $("#gzRank"); if (st.tab !== "storage") { el.hidden = true; return; } el.hidden = false;
-      var ai = G.idxOf(dates, iso()), rows = G.rank(A, ai);
+      var el = $("#gzRank"), ai = G.idxOf(dates, iso());
+      if (st.tab !== "storage") {                                            // a többi rétegnél a magyar tárolók szintje áll itt, a korábbi évekkel: rétegváltás nélkül is látszik
+        var hu = home ? A.series.HU : null, now = hu ? G.valueAt(hu.full, ai) : null; el.hidden = !hu; if (!hu) return;
+        el.innerHTML = "<h3>" + tr("Magyar tárolók töltöttsége", "Hungarian storage fullness") + '</h3><p class="sub">' + esc(dateLabel(iso())) + '</p><p class="gz-big"><b>' + (num(now) ? f(now, 1) : missing()) +
+          "</b>" + (num(now) ? " <small>%</small>" : "") + '</p><div class="gz-bar"><i style="width:' + (num(now) ? Math.min(100, now) : 0).toFixed(1) + '%"></i></div>' + earlierYears(hu); return;
+      }
+      el.hidden = false;
+      var rows = G.rank(A, ai);
       el.innerHTML = "<h3>" + tr("Országok töltöttségi sorrendje", "Countries ranked by storage fullness") + "</h3><ul class=\"gz-rk\">" + rows.map(function (r) { return '<li><button type="button" data-c="' + r.c + '"' + (r.c === st.sel ? ' aria-current="true"' : "") + "><span>" + esc(country(r.c)) + '</span><i style="width:' + (num(r.v) ? r.v : 0).toFixed(1) + '%"></i><b>' + (num(r.v) ? f(r.v, 0) + " %" : "–") + "</b></button></li>"; }).join("") + "</ul>";
     }
     $("#gzRank").addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) { st.sel = b.getAttribute("data-c"); update(); } });
@@ -551,7 +589,7 @@
         tr("Vezetékadatok: © OpenStreetMap-közreműködők, ODbL 1.0. A lefedettség hiányos lehet.",
            "Pipeline data: © OpenStreetMap contributors, ODbL 1.0. Coverage may be incomplete.") :
         demo ? tr("Forrás: szintetikus demóadat.", "Source: synthetic demo data.") :
-          tr("Forrás: GIE AGSI+ (tárolók) és ALSI (LNG), " + entsog + " (határponti áramlás).",
+          !home ? tr("Forrás: GIE ALSI (LNG-terminálok), naponta.", "Source: GIE ALSI (LNG terminals), daily.") : tr("Forrás: GIE AGSI+ (tárolók) és ALSI (LNG), " + entsog + " (határponti áramlás).",
              "Sources: GIE AGSI+ (storage) and ALSI (LNG), " + entsog + " (border flows).");
       if (demo && st.tab === "pipes" && flows) {
         source += tr(" Áramlási értékek: szintetikus demóadat.", " Flow volumes: synthetic demo data.");
@@ -572,7 +610,7 @@
       if (demo) $(".wx-demo").textContent = tr("demó adat", "demo data");
       map.svg.setAttribute("aria-label", tr("Európai földgáztérkép", "European gas map"));
       [["in", "Nagyítás", "Zoom in"], ["out", "Kicsinyítés", "Zoom out"],
-        ["reset", "Magyarország nézet", "Hungary view"], ["eu", "Európa nézet", "Europe view"]].forEach(function (z) {
+        ["reset", "HU – Magyarország nézet", "HU – Hungary view"], ["eu", "EU – Európa nézet", "EU – Europe view"]].forEach(function (z) {
         var button = $('#gzMap [data-z="' + z[0] + '"]');
         if (button) button.setAttribute("aria-label", tr(z[1], z[2]));
       });
@@ -582,10 +620,10 @@
       setSrc(); legend(); update();
     }
     document.addEventListener("gf-language", onLanguage);
-    setTab("storage");
+    setTab(tabs[0][0]);                                                    // a magyar oldal a hazai rendszerrel nyílik; Európa a gaz.html-en van
     onLanguage();
     euReady.then(function () { localiseCountryLabels(); paintCountries(); });
-    if (root.GFGasLink) root.GFGasLink.mount($("#gzRelation"), d, demo);
+    if (home && root.GFGasLink) root.GFGasLink.mount($("#gzRelation"), d, demo);
   }
 
   // ------------------------------------------------------------------ Havi földgázmérleg (Eurostat, gazmerleg.json)

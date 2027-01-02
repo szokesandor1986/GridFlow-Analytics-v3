@@ -23,9 +23,10 @@ def run(browser, base, width, theme, lang):
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(f"{base}/index.html?demo&lang={lang}#forgotomeg", wait_until="networkidle")
-    page.wait_for_selector("#forgotomeg #cHeat svg", timeout=30000)
-    page.wait_for_selector("#forgotomeg #cZones .zr", timeout=30000)
+    page.goto(f"{base}/stabilitas.html?demo&lang={lang}#forgotomeg", wait_until="networkidle")
+    page.wait_for_selector("#forgotomeg #cHeat svg", timeout=30000, state="attached")
+    page.wait_for_selector("#forgotomeg #cZones .zr", timeout=30000, state="attached")
+    check(page.locator("#forgotomeg #cHeat").is_visible() and page.locator("#forgotomeg #cZones").is_visible(), f"{tag}: a hőtérkép és a zónasáv kattintás nélkül látszik (E54)")
     if width >= 600:  # a hőtérkép a kész elrendezés szélességéhez igazodik; megvárjuk az újrarajzolást
         page.wait_for_function("document.querySelectorAll('#forgotomeg #cHeat svg')[0].querySelectorAll('text[aria-hidden=true]').length>=192", timeout=15000)
     page.wait_for_timeout(600)

@@ -16,7 +16,7 @@
 .gm-g-220{stroke:var(--gv-220);stroke-width:calc(1.5px*var(--gm-gk,1))}
 .gm-g-110{stroke:var(--gv-110);stroke-width:calc(.9px*var(--gm-gk,1));opacity:.75}
 .gm-gh-750 .gm-g-750,.gm-gh-400 .gm-g-400,.gm-gh-330 .gm-g-330,.gm-gh-220 .gm-g-220,.gm-gh-110 .gm-g-110,.gm-gh-110 .gm-sg-110{display:none}
-.gm-grid-legend li.off{opacity:.45;text-decoration:line-through}.gm-grid-legend li{cursor:pointer}
+.gm-grid-legend button.off{color:var(--ink2);text-decoration:line-through}.gm-grid-legend button.off i{opacity:.45}
 /* egy szint kiemelése a jelmagyarázatra állva */
 .gm-hl .gm-gl{opacity:.12}
 .gm-hl-750 .gm-g-750,.gm-hl-400 .gm-g-400,.gm-hl-330 .gm-g-330,.gm-hl-220 .gm-g-220,.gm-hl-110 .gm-g-110{opacity:1;stroke-width:calc(3px*var(--gm-gk,1))}
@@ -41,8 +41,8 @@
 .gm-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:color-mix(in srgb,var(--surface) 94%,transparent);color:var(--ink);border:1px solid var(--grid);border-radius:6px;padding:6px 12px;font:400 12.5px/1.3 system-ui,sans-serif;pointer-events:none;z-index:5}
 /* jelmagyarázat a hálózatrétegnek */
 .gm-grid-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink2);line-height:1.3}
-.gm-grid-legend li{display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:2px 4px;border-radius:4px}
-.gm-grid-legend li:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.gm-grid-legend button{font:inherit;color:inherit;background:none;border:0;display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:2px 4px;border-radius:4px}
+.gm-grid-legend button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .gm-grid-legend i{display:inline-block;width:26px;height:0;border-top:2.4px solid var(--c);border-radius:2px}
 .gm-grid-legend .l-750{--c:var(--gv-750)}.gm-grid-legend .l-400{--c:var(--gv-400)}.gm-grid-legend .l-330{--c:var(--gv-330)}.gm-grid-legend .l-220{--c:var(--gv-220)}.gm-grid-legend .l-110{--c:var(--gv-110)}
 .gm-grid-legend .l-750 i{border-top-width:3.4px}.gm-grid-legend .l-400 i{border-top-width:2.8px}.gm-grid-legend .l-110 i{border-top-width:1.6px}
@@ -52,14 +52,14 @@
    Sötét grafit alap, kékes árnyalattal; a színek halványak és tompák, nincs fény- és izzáshatás.
    A címek Garamond (mondatkezdő nagybetű), a szöveg és a számok rendszer-sans; a behozatal agyagszín, a kivitel zsálya-zöld, a „most" sárgaréz. */
 :root{
-  --imp:#b8703f; --exp:#3f8f7c; --brass:#a9823c; --panel:#fcfcfb; --panel-line:var(--grid);
+  --imp:#b8703f; --exp:#3f8f7c; --imp-t:#a4602f; --exp-t:#2f7564; --brass:#a9823c; --panel:#fcfcfb; --panel-line:var(--grid);
   --serif-gf:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 :root[data-theme="dark"]{
   --page:#0e1319; --surface:#141a21; --ink:#e5e9ed; --ink2:#a8b3be; --muted:#7c8894; --grid:#232c36; --neutral:#1b232c;
   --link:#8fb3d6; --focus:#8fb3d6; --turq:#8fb3d6; --hdr-ink:#e5e9ed; --hdr-ink2:#93a0ad; --bgreen:#6fae9a; --borange:#c9a066;
   --gm-sea:#0b1015; --gm-nb:#10171d; --gm-hu:#18212a; --gm-county:#27313c; --gm-line:#9db4c9; --gm-water:#4d6f8f; --gm-lbl:#8793a0;
-  --imp:#cf8d5c; --exp:#6fae9a; --brass:#c9a066; --panel:#161d25; --panel-line:#252f3a;
+  --imp:#cf8d5c; --exp:#6fae9a; --imp-t:#cf8d5c; --exp-t:#6fae9a; --brass:#c9a066; --panel:#161d25; --panel-line:#252f3a;
   --c1:#5f90c4; --c2:#c47a4e; --c3:#53a08a; --c4:#c7a24f; --c5:#b57792; --c6:#7fa35c; --c7:#8d86c3; --c8:#b46f6f;
   --f-bio:var(--s-bio); --f-nuclear:var(--s-nuclear); --f-gas:var(--s-gas); --f-hydro:var(--s-hydro); --f-coal:var(--s-coal); --f-wind:var(--s-wind); --f-solar:var(--s-solar); --f-other:var(--s-other);
 }
@@ -70,23 +70,20 @@
 .spa-head .bn{font:600 18px/1.1 var(--serif-gf);letter-spacing:.01em}
 .spa-head .bs{font:400 12px/1.2 var(--sans);letter-spacing:0;white-space:nowrap}
 .spa-head .logo{color:var(--brass)}
-header.site.spa-head nav.mainnav a{font:500 14px/1 var(--sans);letter-spacing:0;padding:9px 10px;border:0;border-radius:6px}
-header.site.spa-head nav.mainnav a:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.spa-head .mainnav a[aria-current]{background:none;color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--brass);border-radius:0}
 .spa-head .hdr-live b{font:600 14px/1 var(--sans);font-variant-numeric:tabular-nums}
 .spa-head .themebtn{font:500 12.5px/1 var(--sans);border-radius:6px}
 /* panel */
 .panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:8px;box-shadow:none}
 /* Most: fejlécpanel, horgonysor, térképpanel, mutatócsempék */
-.now.dash{display:block;padding:18px 0 0}
-.dash-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) auto;gap:10px 28px;align-items:center;padding:18px 22px}
+.now.dash{display:block;padding:10px 0 0}
+.dash-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) auto;gap:10px 28px;align-items:center;padding:15px 22px 14px}
 .dash-top h1{font:600 clamp(26px,3.2vw,38px)/1.12 var(--serif-gf);letter-spacing:0;margin:0 0 8px;color:var(--ink)}
 .dash-top h1 .q{color:var(--brass)}
 .dash-top .now-lead{font:400 15px/1.5 var(--sans);color:var(--ink2);margin:0;max-width:46ch}
 .dt-fh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .dt-fv{font:600 34px/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}.dt-fv.nd{color:var(--muted)}
 .dt-fu{font:400 14px/1 var(--sans);color:var(--muted)}
-.dt-fs{font:600 13px/1 var(--sans);color:var(--exp)}.dt-fs.warn{color:var(--borange)}
+.dt-fs{font:600 13px/1 var(--sans);color:var(--exp-t)}.dt-fs.warn{color:var(--borange)}
 .dt-spark{display:block;width:100%;height:44px;margin:6px 0 0}
 .dt-spark polyline{fill:none;stroke:var(--link);stroke-width:1.5;stroke-linejoin:round}
 .dt-spark .z{stroke:var(--grid);stroke-width:1;stroke-dasharray:3 4}
@@ -148,6 +145,8 @@ details.mod-fold>.mod{padding:0 16px 14px}
 .pv-scenetypes,.gf-eng-types{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .gf-eng-types{flex:1 1 100%;margin:0}
 .pv-scenetypes .ex-chip,.gf-eng-types .ex-chip{min-height:36px}
+.pv-toelec{display:inline-flex;align-items:center;min-height:36px;margin-left:10px;font-size:14px;font-weight:600;color:var(--link)}
+.pv-elec{margin-top:26px}@media(max-width:600px){.pv-toelec{min-height:44px;margin-left:4px}}
 @media(max-width:600px){.pv-scenetypes .ex-chip,.gf-eng-types .ex-chip{min-height:44px;padding-inline:12px}}
 .eng-host{padding:clamp(12px,2vw,22px);margin:10px 0 26px;min-width:0}
 .pv-gridchk{display:inline-flex;align-items:center;gap:6px;font:500 13.5px/1 var(--sans);margin-left:10px;cursor:pointer}
@@ -164,7 +163,9 @@ details.mod-fold>.mod{padding:0 16px 14px}
   .dash-map .now-ctl-h{display:none}
 }
 .k-imp{color:color-mix(in srgb,var(--imp) 72%,var(--ink));font-weight:600}.k-exp{color:color-mix(in srgb,var(--exp) 72%,var(--ink));font-weight:600}
-@media (max-width:1500px){.spa-head .hdr-live{display:none}}
+/* a kilenc menüpont mellett a sorban nincs hely: a frekvencia széles képernyőn a tartalom melletti margón áll; keskenyebben a lap fejléce mutatja */
+@media (max-width:1819px){.spa-head .hdr-live{display:none}}
+@media (min-width:1820px){.spa-head .gfbar{position:relative}.spa-head .hdr-live{position:absolute;left:100%;top:50%;transform:translateY(-50%)}}
 .gm-key .txt{display:block}
 .pv-t .pv,.pv-li .mw,.pv-state .big,.pv-u .uw,.pr-list .pv,.spa .tile .n,.spa .kpi .n{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums}
 .pv-d h3,.pv-scenebox .pl-head h3,.spa .card h2,.spa .sub-head h2,.spa .sub-head h3{font-family:var(--serif-gf);font-weight:600;letter-spacing:0}
@@ -175,13 +176,12 @@ details.mod-fold>.mod{padding:0 16px 14px}
 .dash-chips li{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n v" "d v";align-items:center;column-gap:8px;padding:6px 10px;border-left:3px solid var(--imp);background:var(--panel);border-radius:4px}
 .dash-chips li.ce{border-left-color:var(--exp)}
 .dash-chips .cn{grid-area:n;font:500 12px/1.2 var(--sans);color:var(--ink2);min-width:0;overflow-wrap:anywhere}
-.dash-chips .cd{grid-area:d;font:400 11.5px/1.2 var(--sans);color:var(--imp)}
-.dash-chips li.ce .cd{color:var(--exp)}
-.dash-chips .cv{grid-area:v;font:600 17px/1 var(--sans);color:var(--imp);white-space:nowrap;font-variant-numeric:tabular-nums}
-.dash-chips li.ce .cv{color:var(--exp)}
+.dash-chips .cd{grid-area:d;font:400 11.5px/1.2 var(--sans);color:var(--imp-t)}
+.dash-chips li.ce .cd{color:var(--exp-t)}
+.dash-chips .cv{grid-area:v;font:600 17px/1 var(--sans);color:var(--imp-t);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dash-chips li.ce .cv{color:var(--exp-t)}
 .dash-chips small{font:400 12px/1 var(--sans);color:var(--muted)}
 :root[data-theme="light"] .dash-chips li{background:#fff;box-shadow:0 0 0 1px #d4dde4}
-
 
 /* Visual refinement: scoped to the existing overview, no chart or map geometry changes. */
 .spa-now .dash-anchors a{min-height:36px;display:inline-flex;align-items:center;line-height:1.3}
@@ -192,63 +192,23 @@ details.mod-fold>.mod{padding:0 16px 14px}
 }
 @media(max-width:340px){.spa-now .dash-kpis{grid-template-columns:minmax(0,1fr)}}
 
-
 /* Stage 02: navigation hierarchy; preserve map, chart and scene styles. */
 header.site.spa-head .gfbar{gap:10px 20px}
-header.site.spa-head nav.mainnav{display:flex;flex-direction:column;gap:3px;min-width:0}
-header.site.spa-head nav.mainnav ul{flex-wrap:wrap;overflow:visible;gap:2px 4px}
-header.site.spa-head nav.mainnav a{line-height:1.35;padding:7px 9px}
-/* 10/E.1: asztali szélességen (a mobil menü 1100 px-ig tart) a kilenc fejezet egy sorban elférjen. A mérés szerint a 1280 px-es
-   fejlécsávban a felirat ~50 (HU) illetve ~45 px-szel (EN) hosszabb volt a rendelkezésre álló helynél, ezért a „Módszertan” új sorba tört. */
-@media (min-width:1101px){
-  header.site.spa-head .gfbar{gap:10px 8px}
-  header.site.spa-head nav.mainnav ul{gap:2px 2px}
-  header.site.spa-head nav.mainnav a{padding:7px 6px}
-  header.site.spa-head .gftools .themebtn{padding-inline:7px}
-  header.site.spa-head .bs{font-size:12px}
-  /* Szélesebb rendszerbetűnél a gf.js három fokozatban szűkít (data-nav-fit); a html[lang] az angol külön szabály fölé emeli a súlyt. */
-  html[lang] header.site.spa-head[data-nav-fit="1"] nav.mainnav a{padding:7px 3px}
-  html[lang] header.site.spa-head[data-nav-fit="1"] .gfbar{gap:10px 6px}
-  html[lang] header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) nav.mainnav a{padding:7px 2px;font-size:12px}
-  html[lang] header.site.spa-head:is([data-nav-fit="2"],[data-nav-fit="3"]) .gfbar{gap:10px 4px}
-  /* 3. fokozat (pl. angol felirat, széles betű, 1101–1220 px): a téma és a mozgás gomb ikon. A szöveg a DOM-ban marad
-     (akadálymentes név), a title mutatja egérrel; a content második sora az ikont kihagyja a felolvasott névből. */
-  header.site.spa-head[data-nav-fit="3"] :is(#themeBtn,#motionBtn){font-size:0;min-width:32px}
-  header.site.spa-head[data-nav-fit="3"] :is(#themeBtn,#motionBtn)::before{font-size:13px;line-height:normal}
-  header.site.spa-head[data-nav-fit="3"] #themeBtn::before{content:"◐";content:"◐" / ""}
-  header.site.spa-head[data-nav-fit="3"] #motionBtn::before{content:"⏸";content:"⏸" / ""}
-  header.site.spa-head[data-nav-fit="3"] #motionBtn[aria-pressed="true"]::before{content:"▶";content:"▶" / ""}
-}
-header.site.spa-head nav.mainnav .nav-more{position:relative}
-header.site.spa-head nav.mainnav .nav-more summary{list-style:none;cursor:pointer;padding:7px 9px;border-radius:8px;font-size:14.5px;line-height:1.35;color:var(--hdr-ink2)}
-header.site.spa-head nav.mainnav .nav-more summary::-webkit-details-marker{display:none}
-header.site.spa-head nav.mainnav .nav-more summary::after{content:"";display:inline-block;margin-inline-start:7px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
-header.site.spa-head nav.mainnav .nav-more details[open] summary::after{transform:translateY(1px) rotate(-135deg)}
-header.site.spa-head nav.mainnav .nav-more summary:hover{color:var(--hdr-ink);background:rgba(255,255,255,.1)}
-header.site.spa-head nav.mainnav .nav-more:has(a[aria-current]) summary{color:var(--hdr-ink);font-weight:650;box-shadow:inset 0 -2px 0 var(--brass)}
-header.site.spa-head nav.mainnav .nav-context{position:absolute;z-index:30;top:100%;inset-inline-start:0;min-width:160px;margin-top:6px;padding:6px;flex-direction:column;flex-wrap:nowrap;background:var(--surface);border:1px solid var(--grid);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-header.site.spa-head nav.mainnav .nav-context a{font-size:14px;color:var(--ink)}
-header.site.spa-head nav.mainnav .nav-context a:hover{color:var(--ink);background:var(--grid)}
-header.site.spa-head nav.mainnav a[aria-current]{color:var(--hdr-ink);box-shadow:inset 0 -2px 0 var(--brass)}
+/* A teljes menüsor (gf.css); ahol szoros, a téma és a mozgás gomb ikon (gf.js, data-nav-fit). A szöveg a DOM-ban marad (akadálymentes név), a title
+   mutatja egérrel; a content második sora az ikont kihagyja a felolvasott névből. */
+html:not(.gf-compact) header.site.spa-head .gfbar{gap:10px 14px}
+html:not(.gf-compact) header.site.spa-head .gftools{white-space:nowrap}
+html:not(.gf-compact) header.site.spa-head .gftools .themebtn{padding-inline:7px}
+header.site.spa-head .bs{font-size:12px}
+html:not(.gf-compact) header.site.spa-head[data-nav-fit] .gfbar{gap:10px 8px}
 header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .spa .sec-head h2{line-height:1.16;letter-spacing:-.02em}
 .spa .sec-head .sec-sub{line-height:1.6}
-@media(max-width:980px){
-  header.site.spa-head nav.mainnav{display:none;flex-basis:100%}
-  header.site.spa-head nav.mainnav.open{display:flex;max-height:60vh;overflow-y:auto}
-  header.site.spa-head nav.mainnav ul{flex-direction:column}
-  header.site.spa-head nav.mainnav a{padding:10px 8px;min-height:40px}
-  header.site.spa-head nav.mainnav .nav-more summary{padding:10px 8px;min-height:40px;display:flex;align-items:center}
-  header.site.spa-head nav.mainnav .nav-context{position:static;margin:0;padding:0 0 0 12px;border:0;box-shadow:none;background:none}
-  header.site.spa-head nav.mainnav .nav-context a{color:var(--hdr-ink2)}
-}
-
 
 /* Stage 04A: overview hierarchy, existing map and panorama retained. */
 .spa-now .now-map-heading{margin:0 0 14px}
-.spa-now .now-map-heading h2,.spa-now .now-system-panel>h2{font:600 clamp(20px,2.1vw,28px)/1.2 var(--sans);color:var(--ink);margin:0 0 5px;letter-spacing:-.02em}
+.spa-now .now-map-heading h2{font:600 clamp(20px,2.1vw,28px)/1.2 var(--sans);color:var(--ink);margin:0 0 5px;letter-spacing:-.02em}
 .spa-now .now-map-heading p{margin:0;color:var(--ink2);font:400 13px/1.5 var(--sans)}
-.spa-now .now-system-panel{padding:clamp(12px,2vw,22px);margin:14px 0;min-width:0}
 .spa-now .dash-map{scroll-margin-top:160px}
 @media(max-width:600px){.spa-now .now-map-heading{margin-bottom:10px}}
 
@@ -261,23 +221,10 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 .spa-now .now-detail-grid dt{font-size:13px;color:var(--ink2);line-height:1.4}
 .spa-now .now-detail-grid dd{font:600 clamp(20px,2vw,28px)/1.3 var(--sans);font-variant-numeric:tabular-nums;margin:6px 0;overflow-wrap:anywhere}
 .spa-now .now-detail-grid dd small{font-size:12px;color:var(--muted)}
-.spa-now .now-detail-grid p{font-size:12px;color:var(--ink2);margin:0;line-height:1.45}
+.spa-now .now-detail-grid dd.n{font:400 12px/1.45 var(--sans);color:var(--ink2);margin:0}
 @media(max-width:850px){.spa-now .now-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.spa-now .now-detail-grid{grid-template-columns:1fr}}
 
-/* Stage 04C: technology capacity cards below the original animated SVG. */
-.spa-now .now-mix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.spa-now .now-mix-item{min-width:0;padding:12px;border:1px solid var(--panel-line,var(--grid));border-top:3px solid var(--tech);border-radius:6px}
-.spa-now .now-mix-item :is(h3,h4){margin:0 0 10px;font-size:15px}
-.spa-now .now-mix-item dl{margin:0;display:grid;gap:8px}
-.spa-now .now-mix-item dt{font-size:12px;color:var(--ink2)}
-.spa-now .now-mix-item dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.spa-now .now-mix-item dl>div:first-child dd{font-size:clamp(20px,2vw,27px)}
-.spa-now .now-mix-track{height:6px;background:var(--grid);border-radius:4px;overflow:hidden;margin-top:12px}
-.spa-now .now-mix-track i{display:block;height:100%;background:var(--tech)}
-.spa-now .now-mix-item p{font-size:12px;color:var(--ink2)}
-@media(max-width:1000px){.spa-now .now-mix{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){.spa-now .now-mix{grid-template-columns:1fr}}
 
 /* Stage 04D: daily chart panel. */
 .spa-now .now-daily{margin:14px 0;padding:clamp(12px,2vw,22px);min-width:0}
@@ -287,13 +234,10 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
 .spa-now #nowDayPrice{border-top:1px solid var(--grid);padding-top:12px}
 
 /* Stage 04F: consistent hierarchy and progressive disclosure. */
-.spa-now :is(.now-detail,.now-system-panel,.now-daily,.dash-map){margin-block:14px;padding:clamp(12px,2vw,22px)}
-.spa-now :is(.now-detail,.now-more)>summary{cursor:pointer;font-weight:600;line-height:1.4;padding:8px 0}
-.spa-now .now-detail>summary{font-size:clamp(18px,2vw,24px)}
-.spa-now .now-more{margin-top:12px;border-top:1px solid var(--grid)}
+.spa-now :is(.now-detail,.now-daily,.dash-map){margin-block:14px;padding:clamp(12px,2vw,22px)}
 .spa-now details[open]>summary{margin-bottom:10px}
 .spa-now summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch){scroll-margin-top:calc(var(--nav-h,100px) + 16px)}
+.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch){scroll-margin-top:calc(var(--bar-h,100px) + 16px)}
 .spa-now .now-daily h3{margin-top:24px;padding-top:16px;border-top:1px solid var(--grid)}
 
 /* 04G mobile audit: compact existing heading and legend without hiding information. */
@@ -303,21 +247,8 @@ header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);
  .spa-now .now-ctl-h{font-size:12px;line-height:1.3}
 }
 
-/* UI refinement: align the navigation breakpoint with the shared header and keep chapter jumps compact. */
-@media (max-width:1100px){
-  header.site.spa-head nav.mainnav{display:none;flex-basis:100%}
-  header.site.spa-head nav.mainnav.open{display:flex;max-height:60vh;overflow-y:auto}
-  header.site.spa-head nav.mainnav ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-  header.site.spa-head nav.mainnav li{min-width:0}
-  header.site.spa-head nav.mainnav a{display:flex;align-items:center;min-height:44px;padding:8px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
-  header.site.spa-head nav.mainnav .nav-more{grid-column:1/-1}
-  header.site.spa-head nav.mainnav .nav-context a{font-size:13px}
-}
-@media (min-width:601px) and (max-width:1100px){
-  header.site.spa-head nav.mainnav ul{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
 /* The root scroll-padding already accounts for the sticky header. */
-main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch),.spa .mod section.card,.spa .fold-nav+.mod section.card{scroll-margin-top:0}
+main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWatch){scroll-margin-top:0}
 
 .map-replay{padding:14px 16px;margin:12px 0;border:1px solid var(--panel-line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .map-replay header,.map-replay .timeline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -334,9 +265,6 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .spa-now .dt-fv{font-size:26px}
 .spa-now .dt-spark{height:34px;margin-top:2px}
 .spa-now .dt-spark path{fill:none;stroke:var(--link);stroke-width:1.5;stroke-linejoin:round}
-.spa-now .now-detail{margin:8px 0;padding:0 14px}
-.spa-now .now-detail[open]{padding-bottom:14px}
-.spa-now .now-detail>summary{font-size:16px;padding:10px 0}
 .spa-now .dash-anchors{margin:8px 0;gap:6px}
 .spa-now #nowMapBox{margin:8px 0;padding:12px 14px}
 .spa-now .now-map-heading{margin-bottom:8px}
@@ -371,25 +299,6 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
   .capture-row span[aria-hidden]{grid-column:1/-1;grid-row:2}
 }
 
-/* Bounded daily battery scenario */
-#nowBattery{margin-block:18px;padding:16px;border:1px solid var(--grid);border-radius:8px;min-width:0}
-#nowBattery h3{margin:0 0 8px;padding:0;border:0}
-.storage-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-block:14px}
-.storage-controls label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.storage-controls select,#nowBattery>button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:8px;max-width:100%}
-.storage-controls span{font-size:13px;color:var(--ink2)}
-.storage-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px;margin-block:14px}
-.storage-metrics>div{border:1px solid var(--grid);border-radius:6px;padding:10px;min-width:0}
-.storage-metrics dt{font-size:13px;color:var(--ink2)}
-.storage-metrics dd{margin:6px 0 0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#nowStoragePower,#nowStorageSOC{margin-block:12px;min-width:0}
-@media(max-width:420px){#nowBattery{padding:10px}.storage-controls{gap:8px}.storage-controls label{justify-content:space-between;width:100%}}
-.storage-charts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
-.storage-charts>div{min-width:0}
-.storage-charts h4{margin:12px 0 0}
-@media(max-width:850px){.storage-charts{grid-template-columns:minmax(0,1fr);gap:8px}}
-@media(min-width:360px) and (max-width:420px){.storage-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
 /* Gas day analysis reuses the site's chart and panel primitives. */
 .gaslink{margin:14px 0;padding:16px;min-width:0}
 .gaslink h3{margin:0 0 12px}
@@ -418,9 +327,8 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .spa-now .dash-top .dash-kpis .kpi-delta{margin:4px 0 0}
 @media(max-width:820px){.spa-now .dash-top .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.spa-now .dash-top .dash-kpis dd{font-size:22px}}
 @media(max-width:340px){.spa-now .dash-top .dash-kpis{grid-template-columns:minmax(0,1fr)}}
-.now-extra{margin-top:12px}.now-extra>summary{cursor:pointer;padding:12px 16px}
+
 .spa-now .now-when small{display:block;margin-top:3px}.spa-now .now-when .lag{color:var(--borange);font-weight:600}
-@media(min-width:1101px){header.site.spa-head .gftools{white-space:nowrap}html[lang="en"] header.site.spa-head nav.mainnav a{padding:7px 4px;font-size:12.5px}html[lang="en"] header.site.spa-head .gfbar{gap:10px 8px}}
 /* 10/J.3: a három időadat kompakt, egymás alatti sorokban az Áttekintés fejlécében */
 .dt-time .tm-h{font-weight:700}.dt-time .tm-src{display:inline;margin-left:6px}
 .dt-time .time-meta.tm-compact{display:flex;flex-direction:column;gap:1px;margin-top:4px}
@@ -429,25 +337,21 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .dt-time .time-meta.tm-compact dd.lag{color:var(--borange);font-weight:600}
 @media (max-width:760px){.dt-time .time-meta.tm-compact>div{justify-content:flex-start}}
 /* 10/J.4: a rendkívüli állapotjelzés (Figyelő) az Áttekintés tetején; aktív jelzésnél erős keret, a szöveg és a ◇ jel is hordozza (nem csak szín) */
-.now .watch{margin:12px 0}
-/* rendkívüli állapotjelzés: széles képernyőn az Áttekintés legtetején (a cím és a mutatók fölött); nyugodt állapotban a fejlécpanel alatt marad.
-   Mobil nézetben (a menügombos szélességeken, 1100 px-ig) jelzésnél is a helyén marad, csak kiemelve (tulajdonosi döntés, D5):
-   a betöltés után a lap tetejére ugró doboz eltolta az egész képernyőt. */
+.now .watch{margin:10px 0;padding-top:12px;padding-bottom:12px}
+/* Rendkívüli állapotjelzés: egysoros jelzés a lap tetején (#nowStrip), a részletes Figyelő doboz pedig mindig a fejléc alatt marad.
+   A sor helye kezdettől megvan, ezért jelzéskor sem ugrik el semmi, a jelzés mégis görgetés nélkül látszik (tulajdonosi döntés, 2026-12-19; D5).
+   Széles képernyőn az ugrósor jobb oldalán áll, így nem kér külön sort. */
 .now.dash{display:flex;flex-direction:column;gap:0}
 .now.dash>*{align-self:stretch;min-width:0}
-@media(min-width:1101px){.now.dash>.watch[data-state=alert]{order:-1;margin:0 0 14px;align-self:stretch;width:auto;padding:12px 20px}}
-/* mobil nézetben egysoros jelzés a lap tetején: a helye kezdettől megvan, így semmi nem ugrik el, a jelzés mégis görgetés nélkül látszik */
-.watch-strip{display:none}
-@media(max-width:1100px){
-  .now.dash>.watch-strip{display:flex;align-items:center;height:44px;margin:0 0 10px;padding:0 14px;border:1px solid var(--panel-line);border-radius:8px;
-    background:var(--panel);color:var(--ink);font:500 14px/1.2 var(--sans);text-decoration:none;white-space:nowrap;overflow:hidden}
-  .watch-strip>span{flex:0 0 auto}
-  .watch-strip>b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .now.dash>.watch-strip[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
-  .now.dash>.watch-strip[data-state=nodata]{border-left:4px dotted var(--muted)}
-  .watch-strip .w-mark{width:9px;height:9px;border-radius:50%;background:var(--bgreen);margin-right:9px}
-  .watch-strip .w-mark.w-a{background:none;border:2px solid var(--borange);border-radius:2px;transform:rotate(45deg) scale(.9)}
-}
+html[data-theme] .watch-strip{display:flex;align-items:center;box-sizing:border-box;height:44px;margin:14px 0 0;padding:0 14px;border:1px solid var(--panel-line);border-radius:8px;
+  background:var(--panel);color:var(--ink);font:500 14px/1.2 var(--sans);text-decoration:none;white-space:nowrap;overflow:hidden}
+.watch-strip>span{flex:0 0 auto}
+.watch-strip>b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] .watch-strip[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
+html[data-theme] .watch-strip[data-state=nodata]{border-left:4px dotted var(--muted)}
+.watch-strip .w-mark{width:9px;height:9px;border-radius:50%;background:var(--bgreen);margin-right:9px}
+.watch-strip .w-mark.w-a{background:none;border:2px solid var(--borange);border-radius:2px;transform:rotate(45deg) scale(.9)}
+@media(min-width:1101px){html[data-theme] .watch-strip{flex:none;height:36px;max-width:50%;margin:8px 0 0}}
 /* A fejléc már betöltés közben lefoglalja a helyét (data-wait, amíg az adat meg nem jön), így alatta semmi nem ugrik el.
    A magasságok a kitöltött állapot mért értékei (E00: 601–1440 px, magyarul és angolul); a telefonos értékek a 600 px-es szabályban. */
 .dash-top[data-wait] #nowNums{align-content:start}
@@ -475,17 +379,16 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
   .dash-top[data-wait] .dt-time{min-height:111px}
   .dash-top[data-wait] #nowNums{min-height:447px}
 }
+/* Ugyanígy a Figyelő doboz és a Rendszerkép (E11): a mért legkisebb kitöltött magasságuk, amíg az adat meg nem jön. */
+.dash-top[data-wait]~#nowWatch{min-height:146px;box-sizing:border-box}
+.dash-top[data-wait]~#rzHost:empty{min-height:1500px;box-sizing:border-box}
+@media(min-width:941px){.dash-top[data-wait]~#nowWatch{min-height:122px}}
+@media(min-width:981px){.dash-top[data-wait]~#rzHost:empty{min-height:763px}}
+@media(min-width:1101px){.dash-top[data-wait]~#rzHost:empty{min-height:829px}}
+@media(min-width:1280px){.dash-top[data-wait]~#rzHost:empty{min-height:928px}}
 .now .watch[data-state=alert]{border-left:4px solid var(--borange);background:color-mix(in srgb,var(--borange) 8%,var(--panel,transparent))}
 .now .watch[data-state=nodata]{border-left:4px dotted var(--muted)}
 
-/* 10/K.3: fülsor a Piac és határok fejezetben */
-@media (min-width:1101px){
-  header.site.spa-head[data-nav-fit="4"] .gfbar{flex-wrap:wrap;justify-content:space-between}
-  header.site.spa-head[data-nav-fit="4"] nav.mainnav{flex:1 0 100%;order:5}
-  header.site.spa-head[data-nav-fit="4"] nav.mainnav ul{justify-content:space-between}
-}
-
-[role=tabpanel][hidden]{display:none}
 
 .ramp-components{margin:12px 0 24px;min-width:0}
 .ramp-components dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:8px 0}
@@ -496,6 +399,15 @@ main.spa>.spa-sec,.spa-now :is(#nowSystemTitle,#nowDailyTitle,#nowMapBox,#nowWat
 .ramp-controls label{font-size:.875rem}
 .ramp-controls button{min-height:44px}
 .ramp-controls button[hidden]{display:none}
+/* a Nettó terhelés oldal: a nap választója, a válasz egy mondatban, alatta a két ábra (gframpa.js) */
+.ramp-day{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--ink2)}
+.ramp-day select{min-height:42px;padding:0 12px;border:1px solid var(--grid);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+.ramp-say{max-width:96ch;margin:14px 0 18px;font-size:18px;line-height:1.5}
+.ramp-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px 40px;align-items:start}
+.ramp-cols>*{min-width:0}.ramp-cols .ramp-components{margin:0}
+.ramp-cols h3{margin:0 0 6px;font-size:17px;font-weight:650;color:var(--ink)}.ramp-cols .now-detail-note{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+#rpHost:has(>p.hint:only-child){min-height:640px}
+@media (max-width:1000px){.ramp-cols{grid-template-columns:minmax(0,1fr)}#rpHost:has(>p.hint:only-child){min-height:1180px}}
 
 #gzLinkPair{display:block;max-width:100%;margin:6px 0 12px}
 #gzLinkScatter{margin-bottom:10px}

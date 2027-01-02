@@ -11,6 +11,7 @@
 .gh-c-warn{border-color:var(--borange);background:color-mix(in srgb,var(--borange) 12%,transparent)}
 .gh-c-demo{background:var(--demo-bg);color:var(--demo-ink);border-color:transparent;font-weight:650}
 .gh-c-gap{border-style:dashed;border-color:var(--muted)}
+.gh-c-warn{border-color:var(--borange);background:color-mix(in srgb,var(--borange) 14%,transparent);font-weight:600}.gh-warn{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--ink2);max-width:86ch}.gh-warn[hidden]{display:none}.gh-svg .gh-over{fill:var(--borange);font-weight:700}
 .gh-fig{margin:14px -2px 0}
 .gh-svg{display:block;width:100%;height:auto;overflow:visible}
 .gh-svg.gh-narrow{margin:0 auto}

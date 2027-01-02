@@ -8,7 +8,7 @@ def verify(browser, base, width, output):
     page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.goto(base + "/#nowMapBox", wait_until="domcontentloaded")
+    page.goto(base + "/magyarorszag.html?demo&lang=hu#nowMapBox", wait_until="domcontentloaded")
     panel = page.locator(".map-replay")
     assert panel.locator("dl").is_hidden()  # live snapshot: values are in the headline cards, not repeated
     panel.locator(".switch").click()
@@ -44,6 +44,7 @@ def verify(browser, base, width, output):
     panel.locator(".switch").click()
     assert not slider.is_visible()
     assert panel.locator("dl").is_hidden()
+    page.goto(base + "/piac.html?demo&lang=hu", wait_until="domcontentloaded")      # az árkép a Piac és hálózat oldalon van
     page.locator("#piac").scroll_into_view_if_needed()
     chart = page.locator("#pmChart svg")
     chart.wait_for()

@@ -35,7 +35,7 @@ with sync_playwright() as p:
         ctx = b.new_context(viewport={"width": w, "height": 820}, reduced_motion="reduce")
         ctx.add_init_script("try{localStorage.setItem('gf-theme','%s')}catch(e){}" % theme)
         pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(BASE + "/index.html?demo", wait_until="networkidle")
+        pg.goto(BASE + "/magyarorszag.html?demo", wait_until="networkidle")
         tag = f"{w}-{theme}"
         scroll_bottom(pg)
         foot = pg.locator("footer.site [data-gf-creator=footer]")
@@ -47,6 +47,7 @@ with sync_playwright() as p:
         check(pg.evaluate(CONTRAST, "footer.site .gf-foot-brand") >= 4.5, f"{tag}: lábléc-szöveg kontrasztja")
         check(pg.evaluate(CONTRAST, "footer.site .gf-foot-src") >= 4.5, f"{tag}: lábléc-forráslista kontrasztja")
         if w == 1440:
+            pg.locator("#napigorbek").scroll_into_view_if_needed(); pg.wait_for_selector("#h-day", timeout=15000)      # a napi görbék modulja a közelébe érve töltődik
             pg.evaluate("document.getElementById('h-day').scrollIntoView()"); pg.wait_for_timeout(1200)
             check(pg.evaluate(CONTRAST, "#h-day") >= 4.5, f"{tag}: „Napi terhelés” cím kontrasztja")
         pg.evaluate("GFCreator.config.linkedin='https://www.linkedin.com/in/pelda-profil/';document.dispatchEvent(new CustomEvent('gf-language'))")

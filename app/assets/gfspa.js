@@ -10,24 +10,32 @@
   "use strict";
   var S = {};
 
-  // fájl -> szakasz azonosító (a modulok közti hivatkozások átírásához)
+  // modulfájl -> szakasz azonosító (a modulok közti hivatkozások átírásához; a modulfájlok átirányítása is ide visz,
+  // az egyezést a tests/test_oldalak.py ellenőrzi). Azt, hogy a szakasz melyik oldalon van, a GF.place mondja meg.
   var SECTION_OF = {
-    "index.html": "most", "figyelo.html": "most", "fooldal.html": "most", "muszaki.html": "most", "adatok.html": "most",
-    "eromuvek.html": "eromuvek",
-    "europa.html": "europa", "nemzetkozi.html": "piac", "hatarok.html": "piac",
-    "rendszerkep.html": "halozat", "magyarazo.html": "halozat", "forgotomeg.html": "forgotomeg", "stresszradar.html": "halozat",
+    "figyelo.html": "most", "fooldal.html": "most", "muszaki.html": "tipusonkent",
+    "modul-eromuvek.html": "eromuvek",
+    "europa.html": "europa", "nemzetkozi.html": "orszagtabla", "hatarok.html": "hatarok",
+    "rendszerkep.html": "napi", "magyarazo.html": "magyarazo", "forgotomeg.html": "forgotomeg", "stresszradar.html": "kiegyenlites",
     "idojaras.html": "idojaras", "aszaly.html": "aszaly", "foldgaz.html": "gaz",
-    "elemzesek.html": "elemzesek", "historikus.html": "adattar",
-    "modszertan.html": "modszertan", "rolunk.html": "modszertan", "stilus.html": "modszertan"
+    "modul-elemzesek.html": "elemzesek", "historikus.html": "adattar",
+    "modszertan.html": "modszertan", "rolunk.html": "rolunk"            // a stilus.html önálló lap, nem egy szakasz
   };
   S.SECTION_OF = SECTION_OF;
 
-  // Egy modulhivatkozás célja az egyoldalas felületen: "hatarok.html" -> "#terkepek"; ismeretlen vagy külső cím: null.
+  // Szakasz címe a mostani oldalról nézve: ugyanazon az oldalon "#piac", máshonnan "piac.html#piac".
+  S.href = function (id) { return root.GF && root.GF.href ? root.GF.href(id) : "#" + id; };
+  // Egy modulhivatkozás célja: "hatarok.html" -> "piac.html#hatarok"; ismeretlen vagy külső cím: null.
   S.hrefCel = function (href) {
     if (!href || /^(https?:|mailto:|tel:|#|data:)/i.test(href)) return null;
-    var f = href.split("#")[0].split("?")[0].replace(/^\.\//, "");
+    var f = href.split("#")[0].split("?")[0].replace(/^(\.\.?\/)+/, "");
     if (/^(adatelemzesek|elemzesek|demo-elemzesek)\//.test(f)) return null;   // az egyedi elemzések nyílnak az elemzés-szakaszban
-    return SECTION_OF[f] ? "#" + SECTION_OF[f] : null;
+    if (SECTION_OF[f]) {
+      var h = href.split("#")[1], at = h && root.GF && root.GF.place ? root.GF.place(h) : null;   // a modulon belüli cél (modszertan.html#minoseg) is megmarad
+      return S.href(at ? h : SECTION_OF[f]);
+    }
+    // főoldal az elemzések "../" gyökerével: a főoldalak mind egy szinten vannak
+    return /^\.\.\//.test(href) && /^[\w-]+\.html$/.test(f) ? href.replace(/^(\.\.\/)+/, "") : null;
   };
 
   // ---------------------------------------------------------------- szűkített document
@@ -51,7 +59,7 @@
   // ---------------------------------------------------------------- letöltés és értelmezés
   var pages = {};
   function load(url) {
-    if (!pages[url]) pages[url] = fetch(url, { cache: "no-cache" }).then(function (r) {
+    if (!pages[url]) pages[url] = fetch(root.GF && root.GF.at ? root.GF.at(url) : url, { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status + " " + url);
       return r.text();
     }).then(function (html) {
@@ -75,6 +83,17 @@
     });
   }
 
+  // A modul tapadó szűrősávjának (ország, időablak) magassága: az ábrára ugró hivatkozás a sáv alatt áll meg, nem mögötte (gfspa.css).
+  function bar(box) {
+    var c = box.querySelector("#cWin,#st_cWin,#gz_cWin,.ctl");
+    if (!c) return;
+    var old = 0, set = function () {
+      var h = getComputedStyle(c).position === "sticky" ? Math.ceil(c.getBoundingClientRect().height) : 0; if (h === old) return;
+      old = h; box.style.setProperty("--ctl-h", h + "px"); document.dispatchEvent(new Event("gf-bar"));
+    };
+    set(); if (root.ResizeObserver) new ResizeObserver(set).observe(c);
+  }
+
   // Betölti az url modult a box konténerbe. Ismételt hívás nem tölti be újra.
   S.mount = function (box, url) {
     if (box.__mounted) return box.__mounted;
@@ -84,6 +103,9 @@
       addStyles(pg.styles);
       var frag = document.createDocumentFragment();
       Array.prototype.forEach.call(pg.main.childNodes, function (n) { frag.appendChild(document.importNode(n, true)); });
+      // a modul képei a gyökérhez viszonyulnak, az angol lap viszont az /en/ mappában van
+      if (root.GF && root.GF.at) Array.prototype.forEach.call(frag.querySelectorAll("img[src]"), function (n) { n.setAttribute("src", root.GF.at(n.getAttribute("src"))); });
+      Array.prototype.forEach.call(frag.querySelectorAll(".tbl"), function (n) { n.tabIndex = 0; });       // az oldalra görgethető táblázat billentyűzettel is elérhető
       box.textContent = "";
       box.appendChild(frag);
       Array.prototype.forEach.call(box.querySelectorAll("noscript"), function (n) { n.parentNode.removeChild(n); });
@@ -110,10 +132,11 @@
       box.textContent = ""; var m = document.createElement("p"); m.className = "nodata"; m.setAttribute("role", "alert");
       m.textContent = "Ez a rész most nem érhető el."; box.appendChild(m); box.removeAttribute("aria-busy");
     });
+    box.__mounted.then(function () { bar(box); }, function () {});
     return box.__mounted;
   };
 
-  // Ugyanaz a modulfájl több helyen is megjelenhet, eltérő részekkel: data-only="#a,#b" csak a megnevezett kártyákat mutatja,
+  // Ugyanaz a modulfájl több helyen is megjelenhet, eltérő részekkel: data-only="#a,#b" csak a megnevezett kártyákat mutatja (data-sorted: ebben a sorrendben),
   // data-hide="#x" a megnevezetteket rejti. A rejtett elemek a DOM-ban maradnak (a modul szkriptje azonosító szerint hivatkozik rájuk), csak nem látszanak.
   S.partition = function (box) {
     var only = box.getAttribute("data-only"), hide = box.getAttribute("data-hide");
@@ -122,6 +145,7 @@
       Array.prototype.forEach.call(box.children, function (c) {
         if (!sel.some(function (q) { return c.matches(q) || c.querySelector(q); })) c.setAttribute("hidden", "");
       });
+      if (box.hasAttribute("data-sorted")) sel.forEach(function (q) { var c = box.querySelector(q); if (c && c.parentNode === box) box.appendChild(c); });
     }
     if (hide) hide.split(",").forEach(function (q) { q = q.trim(); if (q) Array.prototype.forEach.call(box.querySelectorAll(q), function (n) { n.setAttribute("hidden", ""); }); });
   };
@@ -159,6 +183,13 @@
     if (nav.__html !== html) { nav.innerHTML = html; nav.__html = html; }
   };
 
+  /** Egy elem láthatóvá tétele: kinyitja az őt rejtő lenyílókat (hivatkozás, keresés). */
+  S.reveal = function (el) {
+    for (var n = el; n && n !== document.body; n = n.parentElement) {
+      if (n !== el && n.tagName === "DETAILS" && !n.open) n.open = true;
+    }
+  };
+
   // ---------------------------------------------------------------- lusta betöltés
   // .mod[data-src]: a képernyő közelébe érve tölt; a <details class="mod-fold"> az első lenyitáskor.
   S.lazy = function (scope) {
@@ -168,16 +199,17 @@
       en.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); go(e.target); } });
     }, { rootMargin: "1400px 0px" }) : null;
     mods.forEach(function (m) {
-      var fold = m.closest("details.mod-fold"), tabp = m.closest("[role=tabpanel][hidden]");
-      if (tabp) { tabp.addEventListener("gf-tab-show", function () { go(m); }, { once: true }); return; }   // rejtett fül: az első megnyitáskor tölt (rejtve a méretek 0-k lennének)
+      var fold = m.closest("details.mod-fold");
       if (fold && !fold.open) { fold.addEventListener("toggle", function () { if (fold.open) go(m); }); return; }
       if (io) io.observe(m); else go(m);
     });
     // horgonyra ugrás: a célszakasz moduljai azonnal betöltődnek
     S.ensure = function (sectionId) {
       var sec = document.getElementById(sectionId); if (!sec) return;
-      Array.prototype.forEach.call(sec.querySelectorAll(".mod[data-src]"), function (m) { var f = m.closest("details.mod-fold"); if ((!f || f.open) && !m.closest("[role=tabpanel][hidden]")) go(m); });
+      Array.prototype.forEach.call(sec.querySelectorAll(".mod[data-src]"), function (m) { var f = m.closest("details.mod-fold"); if (!f || f.open) go(m); });
     };
+    // egy modul azonnali betöltése (hivatkozás a modul egy ábrájára); a lenyílóját előbb ki kell nyitni
+    S.start = go;
     return { go: go, mods: mods };
   };
 
@@ -189,7 +221,8 @@
     section.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest("a[href]");
       if (!a || reader.contains(a) || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-      var href = a.getAttribute("href"); if (!S.isAnalysis(href)) return;
+      var href = a.getAttribute("href"); if (root.GF && root.GF.local) href = root.GF.local(href);
+      if (!S.isAnalysis(href)) return;
       e.preventDefault(); S.open(reader, href);
     });
   };
@@ -206,38 +239,6 @@
       if (reader.scrollIntoView) reader.scrollIntoView({ behavior: "smooth", block: "start" }); });
   };
 
-
-  // ---------------------------------------------------------------- adatminőség a fejezetek élén
-  // Minden fejezet fejléce alatt kis sor mondja meg, milyen minőségű adat van a fejezetben (a meglévő MÉRT / SZÁMÍTOTT / BECSÜLT / ELŐREJELZETT
-  // címkékkel, lásd a Módszertan „Adatminőségi címkék” részét) és honnan jön. Egy sor = [címke-fajta, rövid szöveg].
-  S.SEC_DATA = {
-    eromuvek: [["measured", "ENTSO-E blokkszintű termelés, a 100 MW feletti egységekről"], ["estimated", "a többi erőmű mozgása a típus átlagos kihasználtságából jön, nem saját mérés"]],
-    piac: [["measured", "ENTSO-E: day-ahead zónaár és fizikai határáramlás"], ["calculated", "nettó import, rangsorok és havi trendek az ENTSO-E adatokból"]],
-    europa: [["measured", "ENTSO-E: day-ahead zónaár és fizikai határáramlás"], ["calculated", "nettó import, rangsorok és havi trendek az ENTSO-E adatokból"]],
-    halozat: [["measured", "termelés és fogyasztás (ENTSO-E), frekvencia (Energy-Charts, Fraunhofer ISE)"], ["calculated", "az egyensúly és a stresszmutatók a mért adatokból"]],
-    forgotomeg: [["estimated", "a forgó tömeg becslés, a feltevések közölve"]],
-    idojaras: [["forecast", "Open-Meteo modell: a jövőbeli órák előrejelzés, a múltbeliek modellértékek, nem műszeres mérés"], ["measured", "aszály és talajnedvesség: OVF mérőállomások"]],
-    gaz: [["measured", "tárolók töltöttsége (GIE AGSI+, ALSI) és határponti áramlás (ENTSOG), napi adat; a hazai vezetékrendszer rajza OpenStreetMap-adat, nem hatósági térkép"]],
-    elemzesek: [["calculated", "valódi adatokból számolt válaszok; az előzetes vagy végleges állapot az alapadatból öröklődik"]],
-    adattar: [["measured", "ENTSO-E és Energy-Charts idősorok UTC rácson"], ["calculated", "az összesítés csak akkor érvényes, ha az elemi értékek legalább 70 %-a megvan"]]
-  };
-  // A sor HTML-je. chip(kind): a címke HTML-je (a böngészőben GF.q(kind, "", true)).
-  S.secDataHTML = function (id, chip) {
-    var rows = S.SEC_DATA[id]; if (!rows) return "";
-    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-    return rows.map(function (r) { return '<span class="sd-item">' + chip(r[0]) + '<span class="gqsrc">' + esc(r[1]) + "</span></span>"; }).join("") +
-      '<a class="sd-more" href="#modszertan">Mit jelentenek a címkék?</a>';
-  };
-  S.tagSections = function (doc) {
-    if (!root.GF || !root.GF.q) return;
-    Object.keys(S.SEC_DATA).forEach(function (id) {
-      var sec = doc.getElementById(id), head = sec && sec.querySelector(".sec-head");
-      if (!head || head.querySelector(".sec-data")) return;
-      var p = doc.createElement("p"); p.className = "sec-data"; p.setAttribute("aria-label", "Az adatok minősége ebben a fejezetben");
-      p.innerHTML = S.secDataHTML(id, function (k) { return root.GF.q(k, "", true); });
-      head.appendChild(p);
-    });
-  };
 
   if (typeof document !== "undefined") {
     document.addEventListener("gf-language", function () {

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#forgotomeg");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"stabilitas.html":"animKpi animRotor areaChips cAnim cCompare cE cHeat cHow cInv cLong cMix cNow cRef cRoc cSupport cTour cWin cZones chAnim chE chHeat chInv chLong chMix chRoc dpChips heatYears longChips mixTbl pairBody refBody supportLab supportTech tm-h-how tourHost winChips zoneBody zoneMonths"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("stabilitas.html"+location.search+"#forgotomeg");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rendszer-tehetetlenség – a szinkron termelők mozgási energiájának becslése</title>
@@ -25,6 +25,7 @@
 .tile{border-left:3px solid var(--grid);padding:2px 0 2px 10px}
 .tile .k{color:var(--ink2);font-size:12.5px}
 .tile .n{font-size:24px;font-weight:650;line-height:1.2;white-space:nowrap}
+.tile .n:has(>.txt){white-space:normal;font-size:19px;line-height:1.3}   /* szöveges érték (zónák száma): törhet, nem vágódik le */
 .tile .n small{font-size:13px;color:var(--ink2);font-weight:600}
 .tile .s{color:var(--muted);font-size:12px}
 .chart{position:relative;width:100%}
@@ -162,7 +163,7 @@ ul.lim li{margin:3px 0}
 </style>
 </head>
 <body data-section="adatok" data-page="forgotomeg.html">
-<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Kiegyenlítő energia</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav></noscript>
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Európa most</a><a href="magyarorszag.html">Magyarország most</a><a href="magyar-rendszerallapot.html">Részletes rendszerállapot</a><a href="orszagok.html">Országok és összehasonlítás</a><a href="orszagok-tablazat.html">Országok egy táblázatban</a><a href="egynap.html">Egy nap lejátszása</a><a href="magyar-idojaras.html">Időjárás és aszály</a><a href="magyar-aszaly.html">Aszály és talajnedvesség</a><a href="eromuvek.html">Európai erőműtérkép</a><a href="magyar-eromuvek.html">Magyar erőművek</a><a href="magyar-kiesesek.html">Erőművi kiesések</a><a href="piac.html">Európai árak</a><a href="magyar-piac.html">Magyar árak</a><a href="magyar-halozat.html">Magyar hálózati térkép</a><a href="stabilitas.html">Forgó tömeg és RoCoF</a><a href="frekvencia.html">Frekvencia</a><a href="kiegyenlites.html">Kiegyenlítő energia</a><a href="rampak.html">Nettó terhelés és rámpák</a><a href="tarolas.html">Energiatárolás</a><a href="gaz.html">Európai tárolók</a><a href="gaz-halozat.html">Gázhálózat és határpontok</a><a href="magyar-foldgaz.html">Magyar gázrendszer</a><a href="elemzesek.html">Európai elemzések</a><a href="magyar-elemzesek.html">Magyar elemzések</a><a href="magyar-evek.html">Magyar idősorok 2019 óta</a><a href="tudasbazis.html">Erőművi technológiák</a><a href="egyensuly.html">Egyensúly és frekvencia</a><a href="kerdesek.html">Összes kérdés</a><a href="adattar.html">Adattár</a><a href="adatok.html">Lefedettség</a></nav></noscript>
 <main>
   <div id="banners"></div>
   <header>
@@ -426,7 +427,7 @@ ul.lim li{margin:3px 0}
     if (tourHandle && key === tourKey && host.firstChild) return;
     tourKey = key;
     tourHandle?.destroy?.();
-    tourHandle = window.GFTour.mount(host, { scene: "inertia", state: tourState });
+    tourHandle = window.GFTour.mount(host, { scene: "inertia", name: ["Rendszer-tehetetlenség", "System inertia"], state: tourState });
   }
 
   function renderFast(reset = true) {
@@ -495,6 +496,7 @@ ul.lim li{margin:3px 0}
     host.innerHTML='<div class="support-tech">'+items.map(([a,flow,p,step],i)=>'<article><div class="tech-ico">'+icons[i]+'</div><h3>'+esc(a)+'</h3><div class="tech-flow">'+esc(flow)+'</div><p>'+esc(p)+'</p><button type="button" class="btn" data-tour-step="'+step+'">'+esc(tr("Megnézem a vezetett sémában ("+step+". lépés)","Show in the guided scheme (step "+step+")"))+'</button></article>').join("")+'</div>';
     host.querySelectorAll("[data-tour-step]").forEach(b=>b.addEventListener("click",()=>{
       tourHandle?.go?.(+b.dataset.tourStep-1);
+      if(window.GFSpa&&$("cTour"))GFSpa.reveal($("cTour"));   // a hivatkozás a bejáráshoz visz
       $("cTour")?.scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
     }));
   }
@@ -647,7 +649,7 @@ ul.lim li{margin:3px 0}
       [tr("Nap- és széltermelés részaránya", "Solar and wind generation share"), share == null ? "–" : nf(share, 0) + " <small>%</small>", tr("nap + szél a közölt termelésből", "solar and wind share of reported generation")],
       [tr("Legkisebb érték az ablakban", "Minimum in the selected window"), nf(st.min, 0) + " <small>GWs</small>", stampOf(D.t[st.imin]) + " · RoCoF: " + nf(GI.rocof(st.min, S.dp), 3) + " Hz/s"]
     ];
-    if (nz) tiles.push([tr("Az összegben szereplő zónák", "Zones included"), esc(nz), tr("az óra érvényes, ha minden törzszóna érvényes", "an hour requires data from every core zone")]);
+    if (nz) tiles.push([tr("Az összegben szereplő zónák", "Zones included"), '<span class="txt">' + esc(nz) + "</span>", tr("az óra érvényes, ha minden törzszóna érvényes", "an hour requires data from every core zone")]);
     const archiveTime = Date.parse(manifest?.generated_utc);
     const ageDays = LAST ? Math.floor((Date.now() - (LAST.t + 3600) * 1000) / 864e5) : 0;
     const late = GI.coreFreshness(manifest, S.area === "CE" ? CE_CORE : NORD_Z, Date.now()/1000);
@@ -780,16 +782,17 @@ ul.lim li{margin:3px 0}
   }
 
   async function renderZones() {
-    const body = $("zoneBody"), tok = token, mc = $("zoneMonths"); mc.innerHTML = "";
+    const body = $("zoneBody"), tok = token, mc = $("zoneMonths");
     const members = GFHist.zones().filter((z) => !(GFHist.catalog().zones[z] || {}).area && GFHist.avail(z, "inertia") && (S.area === "NORD") === NORD_Z.includes(z));
-    if (!members.length) { body.innerHTML = '<div class="nodata">' + tr("Nincs zónánkénti adat.", "No data by zone.") + '</div>'; return; }
+    if (!members.length) { mc.innerHTML = ""; body.innerHTML = '<div class="nodata">' + tr("Nincs zónánkénti adat.", "No data by zone.") + '</div>'; return; }
     try {
       const tiers = await Promise.all(members.map((z) => GFHist.tier(z, "inertia", "m").then((t) => [z, t], () => [z, null])));
       if (tok !== token) return;
       const withData = (k) => tiers.some(([, t]) => { const i = t ? t.keys.indexOf(k) : -1; return i >= 0 && t.series.total && typeof t.series.total.avg[i] === "number"; });
       const keys = Array.from(new Set([].concat.apply([], tiers.filter((x) => x[1]).map((x) => x[1].keys)))).sort().filter(withData).slice(-18);
-      if (!keys.length) { body.innerHTML = '<div class="nodata">' + tr("Egyik zónának sincs érvényes havi értéke.", "No valid monthly values for these zones.") + '</div>'; return; }
+      if (!keys.length) { mc.innerHTML = ""; body.innerHTML = '<div class="nodata">' + tr("Egyik zónának sincs érvényes havi értéke.", "No valid monthly values for these zones.") + '</div>'; return; }
       if (!S.zmonth || !keys.includes(S.zmonth)) S.zmonth = keys[keys.length - 1];
+      mc.innerHTML = "";   // csak itt: két egyszerre futó rajzolás (pl. nyelvváltás betöltés közben) különben kétszer tenné ki a gombokat
       keys.slice().reverse().forEach((k) => chip(mc, GFHist.label("m", k), S.zmonth === k, () => { S.zmonth = k; renderZones(); }));
       const rows = tiers.map(([z, t]) => { const i = t ? t.keys.indexOf(S.zmonth) : -1, s = i >= 0 && t.series.total ? t.series.total.avg[i] : null; return { code: z, name: zname(z), v: typeof s === "number" ? s : null }; });
       const zr = GI.zoneRows(rows), mx = zr.rows.length ? zr.rows[0].v : 1;
@@ -890,6 +893,7 @@ ul.lim li{margin:3px 0}
       renderPair(); renderSupport(); renderInv();
       msg("cNow", tr("A forgó tömeg adata jelenleg nem érhető el.", "Rotational energy data is currently unavailable."));
       $("cWin").hidden = true;
+      $("zoneBody").innerHTML = '<p class="hint">' + tr("A zónák adata jelenleg nem érhető el.", "Zone data is currently unavailable.") + "</p>";
       return;
     }
     const demo = !!manifest.demo;
@@ -911,7 +915,7 @@ ul.lim li{margin:3px 0}
       if(!D) renderSupport();
       if (D) {
         controls(); renderFast(false); renderInv(); renderLong(false); renderHeat(); renderZones(); renderRef(false);
-      }
+      } else if ($("dpChips").children.length) controls();   // a gombok már kint vannak, az adat még úton
     };
     const recolour = () => { if (D) { renderFast(false); renderInv(); renderLong(false); renderHeat(); renderRef(false); } };
     document.addEventListener("gf-language", () => later(relabel));

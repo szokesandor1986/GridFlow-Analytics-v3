@@ -28,3 +28,6 @@
 @keyframes sc-sweep{from{stroke-dashoffset:46}to{stroke-dashoffset:-1100}}
 @keyframes sc-beat{0%,100%{stroke-width:6;opacity:.75}18%{stroke-width:12;opacity:1}36%{stroke-width:7;opacity:.85}}
 @media(max-width:640px){.sc-hud{left:8px;top:8px;padding:6px 9px;font-size:11.5px}.sc-clock{font-size:20px}.sc-ctl{flex-wrap:wrap}.sc-ctl input{flex:1 1 100%;order:3}.sc-ctl output{margin-left:auto}}
+
+.sc-ctl .sc-video{min-width:0}
+.sc-ctl .sc-video[hidden]{display:none}

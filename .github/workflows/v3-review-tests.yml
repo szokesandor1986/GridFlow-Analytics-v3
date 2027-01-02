@@ -39,7 +39,7 @@ jobs:
           python-version: '3.12'
       - name: Install Chromium test runner
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
       - name: Test both languages and themes at desktop and mobile widths
         working-directory: app
@@ -99,6 +99,10 @@ jobs:
   single-page-browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [pages, long, rest]     # három rész, együtt a teljes "browser" csoport (scripts/run_tests.sh)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -108,13 +112,30 @@ jobs:
           python-version: '3.12'
       - name: Install Chromium test runner
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
       - name: Test the single-page structure and the historical pages (list in tests/suite.txt, group browser)
         working-directory: app
         run: |
           echo "Source: $(git rev-parse HEAD)"
-          bash scripts/run_tests.sh --browser
+          bash scripts/run_tests.sh --browser ${{ matrix.part }}
+  safari-engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install WebKit (the engine of Safari)
+        run: |
+          python -m pip install playwright==1.63.0
+          python -m playwright install --with-deps webkit
+      - name: Open every main page in both languages with the Safari engine
+        working-directory: app
+        run: python -I -u tests/browser_safari.py webkit
   engineering-browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -131,7 +152,7 @@ jobs:
           python-version: '3.12'
       - name: Install Chromium test runner
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
       - name: Test engineering views on synthetic demo only
         working-directory: app
@@ -167,7 +188,7 @@ jobs:
           python-version: '3.12'
       - name: Install Chromium test runner
         run: |
-          python -m pip install playwright==1.62.0
+          python -m pip install playwright==1.63.0
           python -m playwright install --with-deps chromium
       - name: Inventory both languages using only synthetic fixtures
         working-directory: app

@@ -10,7 +10,7 @@
   const NUM = /\d+(?:[  ]\d{3})*(?:,\d+)?/g;
   const en = () => root.GFI18n?.language === "en";
   const dict = () => root.GFPlantEN || {};
-  const HUN = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]/;
+  const HUN = /[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]|\bpl\./;
 
   // magyar szám → angol: tizedesvessző → pont, nem törhető szóköz vagy szóköz ezres elválasztó → vessző
   const fmt = (v) => String(v).replace(/[  ](?=\d{3}\b)/g, ",").replace(",", ".").replace(/(\d),(\d{3})(?!\d)/g, "$1,$2");
@@ -47,7 +47,7 @@
   }
   const text = (s) => (/<[a-z/]/i.test(s) && !/^<sub>|<sub>|<sup>/.test(s) ? markup(s) : tr(s));
 
-  const SKIP = new Set(["id", "color", "viewBox", "k", "cls", "layer", "links", "tour", "tourOrder"]);
+  const SKIP = new Set(["id", "color", "viewBox", "k", "cls", "layer", "links", "tour", "tourOrder", "variant", "view", "partIdsByView"]);
   function out(r, k) {
     if (typeof r === "string") return text(r);
     return deep(r, k);

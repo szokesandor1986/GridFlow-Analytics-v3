@@ -13,7 +13,9 @@
     ["5","Középfeszültségű gyűjtőhálózat és alállomás","Medium-voltage collector network and substation","A földbe fektetett középfeszültségű kábelek viszik a villamos energiát az alállomásra. A főtranszformátor ott a hálózati csatlakozás feszültségére emeli. A rajz nem ad feszültség- vagy teljesítményadatot.","Buried medium-voltage cables carry the electrical energy to the substation, where the main transformer raises it to the grid-connection voltage. The drawing gives no voltage or power values."],
     ["6","Meteorológiai állomás","Weather station","A besugárzásmérő (piranométer), a modulhőmérséklet- és a szélérzékelő adataiból a felügyelet a tényleges termelést az elvárt értékkel hasonlítja össze. A mérőállomás nem része a villamos energia útjának.","From the pyranometer, module-temperature and wind sensors the monitoring system compares actual output with the expected value. The weather station is not part of the electrical energy path."]
   ];
-  const GR=K.grouper(parts),group=(id,s)=>GR.group(id,s);
+  const TRK=["2","Napkövető tartó","Tracker structure","Hosszú csőtengely észak–déli irányban, acélcölöpökön. Egy motor az egész sort forgatja: reggel kelet felé billen, délben vízszintes, este nyugat felé néz. Alacsony napállásnál laposabbra áll, hogy a sorok ne árnyékolják egymást.","A long torque tube on steel piles, running north to south. One motor turns the whole row: it tilts to the east in the morning, lies flat at noon and faces west in the evening. With a low Sun it lies flatter so that the rows do not shade each other."];
+  const partsTrack=parts.map(p=>p[0]==="2"?TRK:p);
+  let GR=K.grouper(parts);const group=(id,s)=>GR.group(id,s);
   const GROUND={x0:-30,x1:420,y0:-200,y1:140};
   const ROWS=[-170,-125,-80,-35],TAB=[[0,92],[100,192]],ZHI=28,ZLO=9,DEP=17;
   const pvDefs='<defs><linearGradient id="gfiso-pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#355b86"/><stop offset="1" stop-color="#1c3553"/></linearGradient></defs>';
@@ -32,10 +34,28 @@
     s+=line([P(x0,y0+DEP/2+1,(ZHI+ZLO)/2-3),P(x1,y0+DEP/2+1,(ZHI+ZLO)/2-3)],"#52656f",2.2);
     return s;
   }
+  // napkövető sorok: a tengely az y irányban (észak–dél) fut, a tábla a napszakkal együtt billen; u: 0 = reggel, 0,5 = dél, 1 = este
+  const TX=[14,56,98,140,182],TY=[[-170,-100],[-94,-24]],TZ=17,TW=11,LEAN=27*Math.PI/180;   // szemléltető dőlés: ennél meredekebben a néző a tábla élére látna rá
+  function trackTables(u=.3){
+    const a=(2*u-1)*LEAN,c=TW*Math.cos(a),h=TW*Math.sin(a);let s="";
+    TX.forEach(x=>TY.forEach(([y0,y1])=>{
+      const l=[x-c,TZ+1.5+h],r=[x+c,TZ+1.5-h];                                       // kelet felé (reggel) a bal él lejjebb, a jobb él följebb van
+      s+=poly([P(l[0],y0,l[1]),P(r[0],y0,r[1]),P(r[0],y1,r[1]),P(l[0],y1,l[1])],"url(#gfiso-pv)","#a9bccb",.9);
+      for(let i=1;i<7;i++){const y=y0+(y1-y0)*i/7;s+=line([P(l[0],y,l[1]),P(r[0],y,r[1])],"rgba(170,200,225,.38)",.6);}
+      s+=line([P(x,y0,TZ+1.5),P(x,y1,TZ+1.5)],"rgba(170,200,225,.38)",.6);
+    }));
+    return s;
+  }
+  function trackPosts(){
+    let s="";
+    TX.forEach(x=>{[-166,-132,-97,-62,-28].forEach(y=>{s+=line([P(x,y,0),P(x,y,TZ)],"#5d7079",2.2);});s+=line([P(x,-172,TZ),P(x,-20,TZ)],"#52656f",2.6)+prism(x-3,-100,TZ-7,6,6,6,["#c9d5da","#6c808a","#8a9ca4"]);});
+    return s;
+  }
   function viewBox(){
     return boxOf([P(GROUND.x0,GROUND.y0),P(GROUND.x1,GROUND.y0),P(GROUND.x1,GROUND.y1),P(GROUND.x0,GROUND.y1),P(380,50,60)]);
   }
-  function scene(animated=false){
+  function scene(animated=false,set="fix"){
+    const track=set==="track";GR=K.grouper(track?partsTrack:parts);
     GR.reset();
     let s=defs+pvDefs+prism(GROUND.x0,GROUND.y0,-4,GROUND.x1-GROUND.x0,GROUND.y1-GROUND.y0,4,(animated?["#aab8b6","#70827f","#8d9f9b"]:["#cfd9cf","#86958a","#a1b0a6"]));
     // access road and the fenced substation yard
@@ -51,7 +71,12 @@
         +M().flow([[292,-80,.4],[322,-80,.4],[322,64,.4],[352,64,.4]],"ac",1.6);
     }
     // panel rows from back to front: piles, rails and string cables, then the module tables
-    ROWS.forEach(y0=>{
+    if(track){
+      s+=group("2",trackPosts())+group("1",'<g data-iso-demo="tracker">'+trackTables()+"</g>");
+      TX.forEach(x=>{s+=group("3",path3([[x,-20,TZ-2],[x,-14,.4],[206,-14,.4],[206,-20,6]],DC,1.4));});
+      s+=group("3",prism(203,-27,0,7,7,10,["#c9d5da","#6c808a","#8a9ca4"])+path3([[210,-24,.4],[214,-27,.4]],DC,2.4));
+      if(animated)s+=M().flow([[14,-14,.4],[206,-14,.4],[206,-20,6]],"dc",1.4);
+    }else ROWS.forEach(y0=>{
       TAB.forEach(([x0,x1])=>{s+=group("2",posts(y0,x0,x1))+group("1",table(y0,x0,x1));});
       s+=group("3",path3([[2,y0+DEP+1.5,4],[190,y0+DEP+1.5,4],[206,y0+DEP+1.5,4],[206,y0+8,6]],DC,1.6)+prism(203,y0+5,0,7,7,10,["#c9d5da","#6c808a","#8a9ca4"])+path3([[210,y0+8,.4],[214,y0+8,.4]],DC,2.4));
       if(animated){
@@ -61,7 +86,7 @@
 
       }
     });
-    if(animated)s+=M().demo("sun");
+    if(animated)s+=M().demo(track?"suntrack":"sun");
     // inverter and transformer station: container with louvres, roof fans, transformer with fins, MV switchgear
     let g=prism(238,-88,0,44,20,19,["#cfdadf","#74878f","#93a5ad"]);
     for(let i=0;i<9;i++)g+=line([P(242+i*4.5,-68,4),P(242+i*4.5,-68,15)],"#566a74",1);
@@ -90,13 +115,15 @@
     g+=path3([[348,60,31],[348,60,38],[420,60,38]],HV,1.6);
     if(animated)g+=M().flow([[348,60,31],[348,60,38],[420,60,38]],"ac",1.8);
     s+=group("5",g);
-    [["1",96,-165,42],["2",1,-18,9],["3",206,-30,24],["4",260,-78,34],["5",364,56,44],["6",212,56,52]].forEach(a=>{s+=mark(a[0],...a.slice(1));});
+    (track?[["1",56,-150,44],["2",14,-14,24],["3",206,-24,24]]:[["1",96,-165,42],["2",1,-18,9],["3",206,-30,24]]).concat([["4",260,-78,34],["5",364,56,44],["6",212,56,52]]).forEach(a=>{s+=mark(a[0],...a.slice(1));});
     return s;
   }
   function mount(host,options={}){
-    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-solar",title:["Naperőmű – térbeli berendezésnézet","Solar power plant – spatial equipment view"],parts,scene:()=>scene(!!options.animated),viewBox,narrowBox:null,minWidth:620,defaultId:options.defaultId||"1",onSelect:options.onSelect,
-      note:["Elvi, nem méretarányos berendezésnézet, általános talajra telepített, rögzített dőlésszögű naperőmű. Nem konkrét erőmű, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, generic ground-mounted fixed-tilt solar plant. Not a specific plant, not operational data and not a switching instruction."]});
+    const track=options.set==="track";
+    mountScene(host,{fitMobile:!!options.animated,cls:"gfiso-solar",title:track?["Naperőmű napkövető sorokkal – térbeli berendezésnézet","Solar power plant with tracker rows – spatial equipment view"]:["Naperőmű – térbeli berendezésnézet","Solar power plant – spatial equipment view"],parts:track?partsTrack:parts,scene:()=>scene(!!options.animated,options.set),viewBox,narrowBox:null,minWidth:620,defaultId:options.defaultId||"1",onSelect:options.onSelect,
+      note:track?["Elvi, nem méretarányos berendezésnézet, általános talajra telepített, egytengelyes napkövető naperőmű. A billenés a napszakot szemlélteti. Nem konkrét erőmű, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, generic ground-mounted solar plant with single-axis trackers. The tilt illustrates the time of day. Not a specific plant, not operational data and not a switching instruction."]
+        :["Elvi, nem méretarányos berendezésnézet, általános talajra telepített, rögzített dőlésszögű naperőmű. Nem konkrét erőmű, nem üzemi mérés és nem kapcsolási utasítás.","Conceptual equipment view, not to scale, generic ground-mounted fixed-tilt solar plant. Not a specific plant, not operational data and not a switching instruction."]});
   }
-  root.GFIsoSolar={mount,scene,parts,viewBox};
+  root.GFIsoSolar={mount,scene,parts,partsTrack,trackTables,LEAN,viewBox,TX,TY};
   if(typeof module!=="undefined"&&module.exports)module.exports=root.GFIsoSolar;
 })(typeof window!=="undefined"?window:globalThis);

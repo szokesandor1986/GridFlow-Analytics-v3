@@ -8,8 +8,8 @@
   const xy=p=>p.map(v=>v.toFixed(1)).join(",");
   const projection={x:"-.82 .43 0 -1",y:".96 .43 0 -1",z:".96 .43 -.82 .43"};
   // Use the physical rotor plane, not a spin on the screen. Symmetric blade groups have a centre at (0,0).
-  function rotor(axis,center,kind,content){
-    return '<g transform="matrix('+projection[axis]+' '+center.join(" ")+')"><g class="gfiso-rotor" data-iso-rotor="'+kind+'">'+content+'</g></g>';
+  function rotor(axis,center,kind,content,reverse=false){
+    return '<g transform="matrix('+projection[axis]+' '+center.join(" ")+')"><g class="gfiso-rotor'+(reverse?" gfiso-rev":"")+'" data-iso-rotor="'+kind+'">'+content+'</g></g>';
   }
   function disc(axis,center,r,kind="shaft",n=18,hub=.32){
     let s=poly(circle(r),"#688894","#405864",.65);
@@ -65,6 +65,16 @@
       let s="";
       for(const y of [-170,-125,-80,-35])for(const x of [44,140]){
         const pts=[[x+offset,y-7,18.5+h],[x,y+8.5,18.5]];
+        s+=K.path3(pts,"#ad8b42",.85,"3 3")+flow(pts,"sun",1.7);
+      }
+      return s;
+    }
+    if(kind==="tracker")return root.GFIsoSolar?.trackTables(u)||"";                  // a napkövető táblák a napszakkal együtt billennek
+    if(kind==="suntrack"){
+      const a=(2*u-1)*root.GFIsoSolar.LEAN;
+      let s="";
+      for(const x of [14,98,182])for(const y of [-135,-59]){
+        const pts=[[x+30*Math.sin(a),y,19+30*Math.cos(a)],[x,y,19]];
         s+=K.path3(pts,"#ad8b42",.85,"3 3")+flow(pts,"sun",1.7);
       }
       return s;
@@ -132,17 +142,45 @@
     const toolbar=document.createElement("div");toolbar.className="ccgt-animation-toolbar";
     const toggle=document.createElement("button");toggle.type="button";toggle.className="ex-chip";toggle.dataset.isoAnimation="toggle";
     const status=document.createElement("span");status.className="ccgt-animation-status";
-    toolbar.append(toggle,status);wrap.insertBefore(toolbar,wrap.children[1]);
+    const clip=wrap.querySelector("[data-iso-clip]");
+    toolbar.append(toggle,...(clip?[clip]:[]),status);wrap.insertBefore(toolbar,wrap.children[1]);
     const explanations={
       nuclear:["Meleg és hideg primer ág, szekunder gőz, hűtővíz és illusztratív lapátsorok.","Hot and cold primary legs, secondary steam, cooling water and illustrative blade rows."],
+      reactors:["A hűtővíz, a gőz és a villamos energia útja a reaktortól a hálózatig. Nem mért áramlás.","The path of the coolant, of the steam and of the electrical energy from the reactor to the grid. Not a measured flow."],
       hydro:["A víz útja a turbinán át az alvíz felé; a zsilipállások nincsenek szimulálva.","Water passes through the turbine to the tailwater; sluice positions are not simulated."],
+      ocgt:["A levegő útja a szűrőháztól a kompresszoron, az égőtéren és a turbinán át a kéményig, a tüzelőé az égőtérig, a villamos energiáé a hálózatig. Nem mért áramlás.","The path of the air from the filter house through the compressor, the combustor and the turbine to the stack, of the fuel to the combustor, and of the electrical energy to the grid. Not a measured flow."],
+      tidal:["A beömlő víz a kapuknál, a visszafolyó víz a bulbagépen át a tenger felé, a villamos energia a hálózatig. A kettő a valóságban felváltva történik. Nem mért áramlás.","The water pouring in at the gates, the water running back to the sea through the bulb unit, and electrical energy to the grid. In reality the two take turns. Not a measured flow."],
+      geo:["A forró víz útja a termelőkúttól a hőcserélőn és az üvegházon át a visszasajtoló kútig, a bután köre a turbinán és a hűtőn át, a villamos energia a hálózatig. Nem mért áramlás.","The path of the hot water from the production well through the heat exchanger and the greenhouse to the reinjection well, the loop of the butane through the turbine and the cooler, and electrical energy to the grid. Not a measured flow."],
+      wte:["A füstgáz útja a tűztértől a mosótornyon és a zsákos szűrőn át a kéményig, a gőzé a turbináig, a távhő vizéé a házakig és vissza, a villamos energiáé a hálózatig. Nem mért áramlás.","The path of the flue gas from the furnace through the spray tower and the bag filter to the stack, of the steam to the turbine, of the district heating water to the homes and back, and of the electrical energy to the grid. Not a measured flow."],
+      bio:["Az apríték útja a halomtól a kazánig, a levegő a homokágyba, a füstgáz a porszűrőn át a kéményig, a gőz a turbináig, a forró víz a házakig, a biogáz a gázmotorig. Nem mért áramlás.","The path of the chips from the pile to the boiler, air into the sand bed, flue gas through the dust filter to the stack, steam to the turbine, hot water to the homes and biogas to the gas engine. Not a measured flow."],
+      coal:["A szén vagy lignit útja a malmokon át a kazánba, a gőzé a turbinán át, a füstgázé a tisztítóberendezéseken át a kéményig, a villamos energiáé a hálózatig. Nem mért áramlás.","The path of the coal or lignite through the mills to the boiler, of the steam through the turbine, of the flue gas through the cleaning equipment to the stack, and of the electrical energy to the grid. Not a measured flow."],
+      chp:["A gőz vagy a gáz útja a gépen át, a hőé a hőcserélőtől a hőtárolón át a házakig, a villamos energiáé a hálózatig. Nem mért áramlás.","The path of the steam or gas through the machine, of the heat from the heat exchanger through the store to the houses, and of the electrical energy to the grid. Not a measured flow."],
+      csp:["A hő útja a tükröktől a sótartályokon át a gőzturbináig, onnan a villamos energiáé a hálózatig. Nem mért áramlás.","The path of the heat from the mirrors through the salt tanks to the steam turbine, then of the electrical energy to the grid. Not a measured flow."],
+      hvdc:["A villamos energia útja a két hálózat között; a két kábelen az áram ellentétes irányú. Nem mért áramlás.","The path of the electrical energy between the two grids; the current runs in opposite directions in the two cables. Not a measured flow."],
+      offshore:["A rotor forgása és a villamos energia útja a partig; nem mért szélsebesség vagy teljesítmény.","Rotor rotation and the electrical energy path to the shore; not measured wind speed or power."],
       wind:["A rotor forgása és a villamos energia útja; nem mért szélsebesség vagy fordulatszám.","Rotor rotation and electrical energy path; not measured wind speed or RPM."],
       solar:["Besugárzás, DC- és AC-energiaút; a modulok dőlésszöge rögzített.","Irradiance and DC/AC energy paths; the module tilt is fixed."],
+      "solar:track":["Besugárzás, DC- és AC-energiaút; a „Napszak” csúszkával a táblák is elfordulnak.","Irradiance and DC/AC energy paths; the panels turn with the time-of-day slider."],
       sub:["Szemléltető energiaút a készülékek között; nem kapcsolási állapot.","Example energy path between devices; not a switching state."],
+      hydrores:["A víz útja a tóból a nyomócsövön és a turbinán át az alvízig, a villamos energiáé a generátortól a hálózatig. Nem mért áramlás.","The path of the water from the lake through the penstock and the turbine to the tailwater, and of the electrical energy from the generator to the grid. Not a measured flow."],
+      phs:["A víz és az energia iránya a választott üzemmód szerint; nem mért teljesítmény vagy vízállás.","Direction of water and energy for the selected mode; not measured power or water level."],
+      caes:["A levegő és az energia iránya a választott üzemmód szerint; nem mért teljesítmény vagy nyomás.","Direction of air and energy for the selected mode; not measured power or pressure."],
+      laes:["Töltés és kisütés egyszerre: a levegő útja a cseppfolyósítón, a tartályon és a turbinán át, a meleg és a hideg körforgása a két tároló között. Nem mért áramlás.","Charging and discharging at the same time: the path of the air through the liquefier, the tank and the turbine, and the circulation of heat and cold between the two stores. Not a measured flow."],
+      fly:["A korong és a villamos gépek forgása, az energia útja az átalakítón át a hálózatig és vissza. A forgás lassítva látszik. Nem mért áramlás.","The rotation of the disc and the electrical machines, the path of the energy through the converter to the grid and back. The rotation is shown in slow motion. Not measured flow."],
+      heat:["Töltés és fűtés egyszerre: a levegő körforgása a fűtőszál és a kő, illetve a kő és a hőcserélő között, a távhő vizének útja a házakig és vissza. Nem mért áramlás.","Charging and heating at the same time: the air circulating between the heating coil and the rock, and between the rock and the heat exchanger, and the path of the district heating water to the houses and back. Not measured flow."],
+      flow:["Kisütés: a szivattyúk a két külön folyadékot a cellakötegekhez viszik, onnan a villamos energia az átalakítón át a hálózatra jut. Nem mért áramlás.","Discharging: the pumps take the two separate liquids to the cell stacks, and from there the electricity reaches the grid through the converter. Not measured flow."],
+      smr:["Tervezett üzem: a víz szivattyú nélkül kering a tartályban, a gőz a turbinába megy, a villamos energia a hálózatra. Nem mért áramlás.","Planned operation: the water circulates in the vessel without pumps, the steam goes to the turbine and the electricity to the grid. Not measured flow."],
+      ccs:["Tervezett üzem: a füst az elnyelőtoronyba megy, a szén-dioxidot a sűrítő a tengerfenék alatti kőzetbe nyomja. Nem mért áramlás.","Planned operation: the flue gas goes to the absorber, and the compressor presses the carbon dioxide into the rock under the seabed. Not measured flow."],
+      dual:["Szemléltetett üzem: a napelemek egyenárama az inverterbe, onnan a villamos energia a hálózatra megy. Nem mért áramlás.","Illustrated operation: the direct current of the panels goes to the inverter, and from there the electricity goes to the grid. Not measured flow."],
+      inv:["Szemléltetett üzem: a napelem és az akkumulátor egyenáramából az inverterek a hálózat hullámát állítják elő, amely a házakhoz és a távvezetékre megy. Nem mért áramlás.","Illustrated operation: the inverters turn the direct current of the panels and the battery into the wave of the grid, which goes to the houses and the power line. Not measured flow."],
+      h2:["A víz útja az elektrolizálóba, az oxigéné a kéménybe, a hidrogéné a sűrítőn át a kavernába és onnan a turbináig, végül a villamos energiáé a hálózatig. Nem mért áramlás.","The path of water into the electrolyser, of oxygen to its vent, of hydrogen through the compressor into the cavern and on to the turbine, and of the electricity to the grid. Not a measured flow."],
+      syn:["A szinkrongép és a lendkerék forgása, és a teljesítmény útja a gyűjtősín, a transzformátorok és a két készülék között. Nem mért áramlás.","The rotation of the synchronous machine and the flywheel, and the path of power between the busbar, the transformers and the two devices. Not a measured flow."],
+      agr:["A gáz útja a zónán, a kazánokon és a keringtetőkön át, a gőz és a hűtővíz útja, valamint a turbina forgása. Nem mért áramlás.","The path of the gas through the core, the boilers and the circulators, the path of steam and cooling water, and the rotation of the turbine. Not a measured flow."],
+      pst:["A teljesítmény útja a vezetéken és a soros egységen át, a hozzáadott szelet útja a kábeleken, és a hűtőventilátorok. Nem mért áramlás.","The path of power through the line and the series unit, the path of the added slice through the cables, and the cooling fans. Not a measured flow."],
       battery:["Választható példa töltésre vagy kisütésre; nem mért teljesítmény vagy töltöttség.","Selectable charging or discharging example; not measured power or state of charge."]
     };
     if(explanations[options.tech]){
-      const info=document.createElement("p");info.className="gfiso-motion-info";info.textContent=tr(...explanations[options.tech]);toolbar.after(info);
+      const info=document.createElement("p");info.className="gfiso-motion-info";info.textContent=tr(...(explanations[options.tech+":"+options.set]||explanations[options.tech]));toolbar.after(info);
     }
     // Battery mode is a labelled example, not a readback. The same paths run in reverse.
     let direction=options.direction==="charge"?"charge":"discharge";

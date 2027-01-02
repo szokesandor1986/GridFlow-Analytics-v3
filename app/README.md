@@ -6,7 +6,36 @@
 
 Ez a repó (javasolt név: `GridFlow-Analytics-v2`) a korábbi két oldalcsalád egyesítése: a v2 térképei, az ábrák és a hozzáférhetőség, valamint a v1 szélessége (a Rendszerállapot, az Európai piac, az Időjárás és a Földgáz oldal). A v1 repó (`GridFlow-Analytics`) változatlan marad.
 
-## Az oldal szerkezete (v3, 2026. december 6.)
+## Az oldal szerkezete (E02, többoldalas váz)
+
+Huszonnyolc oldal van hét témában és az Adatok alatt, mindegyik angolul is (`en/`). A döntések a [34-es dokumentumban](docs/34-europai-koncepcio.md) és a
+[navigációs tervben](../docs/EUROPHASE_NAVIGACIOS_AUDIT.md), a haladás a [35-ösben](docs/35-haladas.md).
+
+| Téma | Oldalak |
+|---|---|
+| Rendszerkép | `index.html` (élő Európa-térkép), `magyarorszag.html` (Magyarország most), `orszagok.html` (egy ország), `egynap.html` (24 óra két térképen), `magyar-rendszerallapot.html` (részletes magyar rendszerállapot), `magyar-idojaras.html`, `magyar-aszaly.html` |
+| Erőművek | `eromuvek.html` (európai térkép, minden erőmű négy rajza), `magyar-eromuvek.html` (működés közben, térkép, termelés, kapcsolt termelés), `magyar-kiesesek.html` (erőművi kiesések) |
+| Piac és hálózat | `piac.html` (európai árak, áramlások), `magyar-piac.html` (magyar árak, olcsó órák, előretekintés), `magyar-halozat.html` (határáramlások, korlátozó elemek, határkeresztező kiesések) |
+| Rendszerstabilitás | `stabilitas.html` (forgási energia), `frekvencia.html`, `kiegyenlites.html` (kiegyenlítő energia), `rampak.html` (nettó terhelés), `tarolas.html` (energiatárolás: az akkumulátor bevétele és csúcscsökkentése, a szivattyús tározók élő adatai) |
+| Földgáz | `gaz.html` (európai tárolók, LNG), `magyar-foldgaz.html` (magyar rendszer) |
+| Elemzések | `elemzesek.html` (kérdések Európáról), `magyar-elemzesek.html`, `magyar-evek.html` (több év idősorai) |
+| Tudásbázis | `tudasbazis.html` (erőművi és tárolási technológiák, hálózati berendezések), `egyensuly.html` (egyensúly és frekvencia, öt erőműtípus röviden), `technologia.html?t=…` (egy berendezés belülről) |
+| Adatok | `adattar.html` (Adattár: több év adatai, letöltés), `adatok.html` (lefedettség, adatforrások, módszertan, bemutatkozás) |
+
+- **Menü:** a téma neve hivatkozás, a mellette lévő nyíl rövid panelt nyit; a rámutatás semmit. Legfeljebb két állandó sor van: a témáké és az aktuális feladatoké. A részletek:
+  [navigációs terv, 8.5.](../docs/EUROPHASE_NAVIGACIOS_AUDIT.md)
+- **Nincs fül, és tartalom nem kerül zárt lenyíló mögé** (tulajdonosi döntés, 2026-12-31): ami a régi oldalon nyitva látszott, itt is kattintás nélkül látszik. Ha egy oldal
+  túl hosszú lenne, a téma saját oldalt kap a menüben. Zárva csak az ábrák adattáblája és a módszertani leírás maradhat. A listát a `tests/nyitva.json` és a `tests/test_nyitva_browser.py` őrzi.
+- **Az oldalakat nem kézzel írjuk.** A sablon és a tartalom az `app/scripts/pages/` mappában van, a menü a `scripts/fomenu.py`-ban, a címek és az átirányítások listája a
+  `scripts/build_pages.py`-ban. Módosítás után: `python scripts/build_pages.py`. A `--check` kapcsoló jelzi, ha a kész oldal elavult (a teszt is ezt nézi).
+  Ugyanez készíti az angol lapokat az `en/` mappába; új álló szöveg fordítása a szótárba (`assets/gfi18n.js`) vagy a
+  `scripts/pages/en.json`-ba kerül, hiányzó fordításnál az építés megáll. Az `en/` lapjait kézzel nem szerkesztjük.
+- Az építő oldalanként csak a szükséges szkripteket teszi be, függőségi sorrendben.
+- Minden régi horgony és modul-cím (`#piac`, `europa.html`…) az új helyére visz; a táblázata az `assets/gf.js`-ben van, ezt is az építő írja.
+- A részletes modulok továbbra is külön fájlok (`rendszerkep.html`, `europa.html`…), az `assets/gfspa.js` tölti be őket a képernyő közelébe érve.
+  Névütközés miatt kettő új nevet kapott: `modul-eromuvek.html`, `modul-elemzesek.html`.
+
+## A korábbi, egyoldalas szerkezet (v3, 2026. december 6.; a `main` ágon még ez él)
 
 Az oldal egyetlen lap (`index.html`), nyolc fejezettel: **Most · Erőművek · Piac és határok · Hálózat · Időjárás és gáz · Elemzések · Adattár · Módszertan**. Alapból csak az „első nézet” látszik (kb. 8000 px a korábbi 65 000 px helyett); a részletes ábrák fejezetenként lenyíló részben vannak, és az első megnyitáskor töltődnek be. A régi horgonyok (`#rendszerallapot`, `#terkepek`, `#magyarazo`, `#historikus`…) az új fejezetre visznek; a régi modul-oldalak (`historikus.html` stb.) az egyoldalas nézet megfelelő fejezetére irányítanak.
 
@@ -14,15 +43,17 @@ Az oldal egyetlen lap (`index.html`), nyolc fejezettel: **Most · Erőművek · 
 |---|---|
 | `assets/gfmap-hu.js` | magyar térképalap (Natural Earth 1:10M; országok, megyék, tavak, folyók), előállítja: `scripts/build_map.py`; Lambert-féle kúpvetület |
 | `assets/gfmap.js` | az egyetlen térképmotor: vetítés, nagyítás/húzás, erőműjelek, áramlási nyilak, állandó képpontméretű feliratok |
+| `assets/gframpa.js` | Nettó terhelés és rámpák: mi fedezi az esti rámpát, saját napválasztóval, órás visszajátszással |
 | `assets/gfnow.js` | a „Most” fejezet: kulcsszámok, térkép határáramlásokkal és erőművekkel, figyelő sor; a „Piac” zónaár-térképe és rangsora |
 | `assets/gfplants3.js` + `plants3.json` | az egységes erőműnézet (114 erőmű, 9 típus; állapot, 24 órás görbe, egységek, kiesés), adatbázis: `scripts/build_plants3.py` (OpenStreetMap/Wikidata + ENTSO-E egységszerkezet + a Mátrai Erőmű engedélye) |
 | `assets/gfv3.css` | az új vizuális réteg (EB Garamond a címekhez és számokhoz, melegszürke paletta, a térkép és a fejezetek stílusa, a régi modulok egységes kinézete) |
 
 Az erőműveken **egyféle** animáció van (mozgó szaggatott vonal: közölt, nem nulla teljesítmény), és csak közölt adathoz kötődik. A típusszínek a térképen és a diagramokon azonosak (`--s-*`). A régi `gfexplain`/`gfplant` magyarázó jelenetek a kódban megmaradtak, de nem látszanak. Az MEKH és a MAVIR adatait **nem** használtuk. Részletek: `docs/07-atalakitas-v3.md`, a Módszertan `#forrasok` és `#eromuvek` pontja. Az alábbi, régebbi oldaltérkép a modulok fájljait írja le; ezek ma az egyes fejezetek lenyíló részeiben jelennek meg.
 
-## Oldaltérkép
+## A modulok fájljai (korábbi oldaltérkép)
 
-Három főmenüpont van: **Főoldal – Elemzések – Adatok**. Az Adatok belépőoldala (`adatok.html`) tíz csempén mutatja a modulokat; a modulokon morzsasor és modulváltó van, az Aktuális rendszerkép négy nézetét szegmentált választó adja.
+A menü azóta változott (lásd fent), a modulok fájljai és feladata nem. A lenti `elemzesek.html` ma `modul-elemzesek.html`, az `eromuvek.html` ma
+`modul-eromuvek.html`; a csempés `adatok.html` helyén az új Adatok oldal van. Akkor három főmenüpont volt: **Főoldal – Elemzések – Adatok**. Az Adatok belépőoldala (`adatok.html`) tíz csempén mutatja a modulokat; a modulokon morzsasor és modulváltó van, az Aktuális rendszerkép négy nézetét szegmentált választó adja.
 
 | Hely a menüben | Fájl | Mit ad |
 |---|---|---|
@@ -98,6 +129,9 @@ Amíg a `hist/` nincs meg, a Historikus adatok és a Nemzetközi összehasonlít
 **Méret és futásidő.** A `hist/` tár becsült mérete 70–100 MB; a 20 percenkénti közzététel ezt minden futásnál feltölti, ezért a futás hosszabb lehet. Ha ez gond, a közzététel ritkítható (az `update.yml` `cron` sora), vagy a tár külön tárhelyre tehető (lásd a döntési pontokat a `docs/02-adatarchitektura.md`-ben).
 
 ## Tesztek
+
+A teljes lista a `tests/suite.txt`; ez az egyetlen forrás. Futtatás: `bash scripts/run_tests.sh`, utána `bash scripts/run_tests.sh --browser`.
+A pull requesteken a `v3-review-tests.yml` futtatja ugyanezt. Az alábbi felsorolás régebbi, és csak a korábbi modulok tesztjeit magyarázza.
 
 ```
 python -I tests/test_site.py        # oldalszerkezet, hivatkozások, menü, noscript tartalék, szóhasználat (böngésző nélkül)
@@ -395,19 +429,20 @@ Hat lépésenként magyarázó, animált ábra, új adatforrás és új gyűjté
 - **Becsült rész:** ha a szolgáltató egy mellékes sorozatot az utolsó ismert értékkel tölt ki (2026-12-30 óta a biomasszát), a `held` mező megadja, mikortól. Ugyanez fő sorozatnál (szél, nap, szén, gáz, folyóvíz) hiánynak számít.
 
 
-## Egyoldalas felület (index.html)
+## Egyoldalas felület (index.html) – a `main` ágon; a gyűjtőágban a többoldalas váz váltotta
 
 Az `index.html` az egyetlen belépési pont: rögzített menü, nyolc szekció (Rendszerállapot, Térképek, Elemzések, Villamosenergia-piac, Erőművek, Időjárás, aszály és földgáz, Historikus adatok, Módszertan; az Aszály és talaj modul az Időjárás szakaszban, az `#aszaly` horgonyon nyílik, nincs új menüpont). A korábbi oldalak (`europa.html`, `historikus.html` stb.) modulforrásként megmaradnak: az `assets/gfspa.js` a görgetéskor lustán betölti őket a megfelelő szekcióba (a modul `<main>` tartalmát és szkriptjeit egy saját hatókörű `document`-tel futtatja, így az azonosítók nem ütköznek). A régi címek átirányítanak az egyoldalas nézetre; önállóan `?modul=1` paraméterrel nyithatók meg (a tesztek így használják őket). Az energiahordozók színe állandó: `--s-nuclear`, `--s-gas`, `--s-wind`, `--s-solar`, `--s-hydro`, `--s-coal`, `--s-bio`, `--s-other`, `--s-import`, `--s-export`, `--s-load` (a `--f-*` ugyanezekre mutat), a `GFChart` az azonos azonosítójú sorozatot automatikusan ezzel színezi.
 
 ## Bemutató- és magyarázó modulok (v3, 2026. december)
 
-Az alábbi kis modulok az egyoldalas felület (`index.html`) fejezeteibe kerülnek; mindegyik tiszta számítási részből (Node-ban tesztelhető) és vékony rajzoló rétegből áll, hiányzó adatnál nem nullát, hanem „nincs adat” állapotot mutat, és tiszteletben tartja a csökkentett mozgást.
+Az alábbi kis modulok a főoldalak szakaszaiba kerülnek; mindegyik tiszta számítási részből (Node-ban tesztelhető) és vékony rajzoló rétegből áll, hiányzó adatnál nem nullát, hanem „nincs adat” állapotot mutat, és tiszteletben tartja a csökkentett mozgást.
 
 | Modul | Hol jelenik meg | Mit csinál | Teszt |
 |---|---|---|---|
 | `assets/gftour.js`, `assets/gftour-hydro.js`, `assets/gftour-ccgt.js`, `assets/gftour-nuclear.js`, `assets/gftour-solar.js`, `assets/gftour-substation.js`, `assets/gftour-battery.js`, `assets/gftour.css` | Műszaki nézet (harmadik nézet: „Vezetett animáció”) és Erőművek: szélerőmű | vezetett, lépéses, magyar/angol jelenet jelenet-nyilvántartással (szél, vízerőmű, gázturbinás erőmű, atomerőmű, naperőmű, alállomás, akkumulátoros tároló: mind a hét technológia kész); a szél-, víz- és gázturbina-számolás tiszta függvény (`GFTour.windPhysics`, `GFTour.hydroPhysics`, `GFTour.ccgtPhysics`, `GFTour.nuclearPhysics`, `GFTour.solarPhysics`, `GFTour.subPhysics`, `GFTour.batteryPhysics`) | `tests/test_gftour.js`, `tests/browser_gftour.py` |
 | `assets/gfcnec.js` | Hálózat: „Korlátozó hálózati elemek” | a JAO Core napi előre számított kapacitása (jao_core.json): a legszűkebb magyar és a magyar pozíciót érintő külföldi elemek RAM/Fmax szerint, lépcsős ábra (Fmax → RAM), PTDF(HU), a Core-zónák nettó pozíciója, a magyar nettó pozíció 48 órája, MaxBex; nem mért terhelés | `tests/test_gfcnec.js`, `tests/test_jao_core.py` |
-| `assets/gfoutage.js` | Most: „Kiesések és korlátozások”; Földgáz: gázrendszeri kiesések; térképjelek | az ENTSO-E (15.1, 10.1) és a HUPX REMIT közölt kiesései: összevonás, tervezett/nem tervezett bontás, forrásonkénti összeg (a két forrás nincs összeadva), idővonal, erőműhöz rendelés (pulzáló gyűrű a térképen); a hiányzó MW nem nulla | `tests/test_gfoutage.js` |
+| `assets/gfoutage.js` | Most: „Kiesések és korlátozások”; Földgáz: gázrendszeri kiesések; térképjelek | az ENTSO-E (15.1, 10.1) és a HUPX REMIT közölt kiesései: összevonás, tervezett/nem tervezett bontás, forrásonkénti összeg (a két forrás nincs összeadva), idővonal, erőműhöz rendelés (pulzáló gyűrű a térképen); a gázkiesések kártyái és táblázata (`mountGas`, `mountRemit`); a hiányzó MW nem nulla | `tests/test_gfoutage.js` |
+| `assets/gfeuday.js` | Európa | „Európa egy nap mozgásban”: Európa keresztmetszete az utolsó 24 teljes óra közölt méréseivel; a lejátszója a `gfscene.js`-é | `tests/test_gfeuday.js` |
 | `assets/gfpano.js` | fejléc | élő panoráma: az elemek mozgása a pillanatkép órájának valós termeléséhez igazodik | `tests/test_gfpano.js` |
 | `assets/gfspa.js` (adatminőség-sor) | minden fejezet eleje | a fejezet adatainak minősége (MÉRT / SZÁMÍTOTT / BECSÜLT / ELŐREJELZETT / NINCS ADAT) | `tests/test_gfsecdata.js` |
 | `assets/gfmotion.js` | fejléc (Mozgás: be/ki) | az animációk kézi ki-/bekapcsolása (`localStorage gf-motion`), a rendszerbeállítást nem írja felül | `tests/test_gfmotion.js` |

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#most");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"frekvencia.html":"fq_cDaily fq_cEvents fq_cHist fq_cMin fq_cNow fq_histChart fq_histLegend fq_minChart fq_minLegend fq_mmChart fq_mmLegend fq_outChart fq_stdChart fq_tailTable fq_win","kiegyenlites.html":"afrrChart afrrPrice balLeg balPrLeg cBal finBox finChart finLeg finTiles impChart impLeg mfrrChart mfrrPrice volChart","magyar-eromuvek.html":"cUnits unitHeat","magyar-halozat.html":"cFlow flowChart flowChips flowDiff flowLeg flowTable ntcBox","magyar-rendszerallapot.html":"cGen co2Chart co2Leg co2Rank ctl genChart genLeg genTable mz_winChips zoneChips zoomRow","rampak.html":"cLoad cRes loadChart loadErr loadLeg loadTiles mz_windChart resChart resLeg resTiles solChart swLeg","stabilitas.html":"cSnsp snspChart snspLeg"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("magyar-rendszerallapot.html"+location.search+"#tipusonkent");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rendszerállapot – a magyar villamosenergia-rendszer ENTSO-E adatai</title>
@@ -20,6 +20,7 @@
 .tile{border-left:3px solid var(--grid);padding:2px 0 2px 10px}
 .tile .k{color:var(--ink2);font-size:12.5px}
 .tile .n{font-size:24px;font-weight:650;line-height:1.2;white-space:nowrap}
+@media (max-width:460px){.tile .n{white-space:normal}}
 .tile .n small{font-size:13px;color:var(--ink2);font-weight:600}
 .tile .s{color:var(--muted);font-size:12px}
 .legend svg{display:block}
@@ -58,7 +59,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
 </style>
 </head>
 <body data-section="adatok" data-page="muszaki.html">
-<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Kiegyenlítő energia</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav></noscript>
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Európa most</a><a href="magyarorszag.html">Magyarország most</a><a href="magyar-rendszerallapot.html">Részletes rendszerállapot</a><a href="orszagok.html">Országok és összehasonlítás</a><a href="orszagok-tablazat.html">Országok egy táblázatban</a><a href="egynap.html">Egy nap lejátszása</a><a href="magyar-idojaras.html">Időjárás és aszály</a><a href="magyar-aszaly.html">Aszály és talajnedvesség</a><a href="eromuvek.html">Európai erőműtérkép</a><a href="magyar-eromuvek.html">Magyar erőművek</a><a href="magyar-kiesesek.html">Erőművi kiesések</a><a href="piac.html">Európai árak</a><a href="magyar-piac.html">Magyar árak</a><a href="magyar-halozat.html">Magyar hálózati térkép</a><a href="stabilitas.html">Forgó tömeg és RoCoF</a><a href="frekvencia.html">Frekvencia</a><a href="kiegyenlites.html">Kiegyenlítő energia</a><a href="rampak.html">Nettó terhelés és rámpák</a><a href="tarolas.html">Energiatárolás</a><a href="gaz.html">Európai tárolók</a><a href="gaz-halozat.html">Gázhálózat és határpontok</a><a href="magyar-foldgaz.html">Magyar gázrendszer</a><a href="elemzesek.html">Európai elemzések</a><a href="magyar-elemzesek.html">Magyar elemzések</a><a href="magyar-evek.html">Magyar idősorok 2019 óta</a><a href="tudasbazis.html">Erőművi technológiák</a><a href="egyensuly.html">Egyensúly és frekvencia</a><a href="kerdesek.html">Összes kérdés</a><a href="adattar.html">Adattár</a><a href="adatok.html">Lefedettség</a></nav></noscript>
 <main>
   <div id="banners"></div>
   <header>
@@ -69,14 +70,14 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
 
   <section class="card ctl" id="ctl" aria-label="Ország és időablak">
     <div class="ctlrow"><span class="ctlk">Ország</span><div class="chips" id="zoneChips" role="group" aria-label="Ország"></div></div>
-    <div class="ctlrow"><span class="ctlk">Időablak</span><div class="chips" id="winChips" role="group" aria-label="Időablak"></div></div>
+    <div class="ctlrow"><span class="ctlk">Időablak</span><div class="chips" id="mz_winChips" role="group" aria-label="Időablak"></div></div>
     <div class="ctlrow" id="zoomRow" style="display:none"><span class="ctlk">Nagyítás</span><div class="chips"><span id="zoomTxt" style="align-self:center;font-size:13.5px"></span><button class="chip" type="button" id="zoomReset">Vissza az időablakra</button></div></div>
     <p class="note" id="ctlNote"></p>
   </section>
 
-  <section class="card" id="snap" data-src="ENTSO-E Transparency Platform – fogyasztás (6.1.A), termelés típusonként (16.1.B&C), határkeresztező áramlás (12.1.G)"></section>
+  <section class="card" id="snap" data-src="ENTSO-E Transparency Platform – fogyasztás (6.1.A), termelés típusonként (16.1.B&C), határkeresztező áramlás (12.1.G)" data-src-en="ENTSO-E Transparency Platform – load (6.1.A), generation by type (16.1.B&C), cross-border flows (12.1.G)"></section>
 
-  <section class="card" id="cGen" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C). CO₂-tényezők: IPCC AR5 WG3 Annex III életciklus-mediánok, saját számítás">
+  <section class="card" id="cGen" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C). CO₂-tényezők: IPCC AR5 WG3 Annex III életciklus-mediánok, saját számítás" data-src-en="ENTSO-E Transparency Platform – generation by type (16.1.B&C). CO₂ factors: IPCC AR5 WG3 Annex III life-cycle medians, own calculation">
     <h2>Termelés típusonként <span class="zn"></span></h2>
     <p class="hint">Órás átlag, MW; a vonal a fogyasztás. A halvány terület a még nem közölt időszak.</p>
     <div class="legend" id="genLeg"></div>
@@ -93,7 +94,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <p class="note" id="co2RankNote"></p>
   </section>
 
-  <section class="card" id="cLoad" data-src="ENTSO-E Transparency Platform – tényleges fogyasztás (6.1.A) és day-ahead előrejelzés (6.1.B)">
+  <section class="card" id="cLoad" data-src="ENTSO-E Transparency Platform – tényleges fogyasztás (6.1.A) és day-ahead előrejelzés (6.1.B)" data-src-en="ENTSO-E Transparency Platform – actual load (6.1.A) and day-ahead forecast (6.1.B)">
     <h2>Fogyasztás: tény és day-ahead előrejelzés <span class="zn"></span></h2>
     <p class="hint">A rendszerirányító előző napi előrejelzése és a tényleges terhelés. A különbség a szabályozási igény egyik fő forrása.</p>
     <div class="legend" id="loadLeg"></div>
@@ -103,7 +104,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <div class="tiles" id="loadTiles" style="margin-top:14px"></div>
   </section>
 
-  <section class="card" id="cRes" data-src="ENTSO-E Transparency Platform – fogyasztás (6.1.A), nap- és szélerőművi termelés (16.1.B&C) és day-ahead előrejelzés (14.1.D); maradék terhelés: saját számítás">
+  <section class="card" id="cRes" data-src="ENTSO-E Transparency Platform – fogyasztás (6.1.A), nap- és szélerőművi termelés (16.1.B&C) és day-ahead előrejelzés (14.1.D); maradék terhelés: saját számítás" data-src-en="ENTSO-E Transparency Platform – load (6.1.A), solar and wind generation (16.1.B&C) and day-ahead forecast (14.1.D); residual load: own calculation">
     <h2>Maradék terhelés és esti rámpa <span class="zn"></span></h2>
     <p class="hint">Maradék terhelés = fogyasztás − (nap + szél): ezt fedezik a szabályozható erőművek és az import. A délutáni–esti emelkedés (MW/h) a napelemes rendszerek fő üzemi kihívása.</p>
     <div class="legend" id="resLeg"></div>
@@ -112,7 +113,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <h3>Nap- és szélerőművek: day-ahead előrejelzés és tény</h3>
     <div class="legend" id="swLeg"></div>
     <div class="chart" id="solChart" role="img" aria-label="Napelemes termelés: tény és előrejelzés"></div>
-    <div class="chart" id="windChart" role="img" aria-label="Széltermelés: tény és előrejelzés" style="margin-top:8px"></div>
+    <div class="chart" id="mz_windChart" role="img" aria-label="Széltermelés: tény és előrejelzés" style="margin-top:8px"></div>
   </section>
 
   <section class="card" id="fq_cNow" data-src="Energy-Charts (Fraunhofer ISE), CC BY 4.0, energy-charts.info" data-src-en="Energy-Charts (Fraunhofer ISE), CC BY 4.0, energy-charts.info"></section>
@@ -148,7 +149,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
 
   <section class="card" id="fq_cEvents" data-src="Energy-Charts (Fraunhofer ISE), CC BY 4.0, energy-charts.info; saját számítás" data-src-en="Energy-Charts (Fraunhofer ISE), CC BY 4.0, energy-charts.info; calculated indicators"></section>
 
-  <section class="card" id="cFlow" data-src="ENTSO-E Transparency Platform – fizikai áramlás (12.1.G), menetrendezett kereskedelmi csere (12.1.F), napi NTC (11.1.A)">
+  <section class="card" id="cFlow" data-src="ENTSO-E Transparency Platform – fizikai áramlás (12.1.G), menetrendezett kereskedelmi csere (12.1.F), napi NTC (11.1.A)" data-src-en="ENTSO-E Transparency Platform – physical flows (12.1.G), scheduled commercial exchanges (12.1.F), daily NTC (11.1.A)">
     <h2>Határkeresztező áramlás: fizikai és menetrendezett</h2>
     <p class="hint">Pozitív érték: import Magyarországra. A fizikai áramlás mért, a menetrend kereskedelmi; a különbség a hurok- és tranzitáramlás.</p>
     <div class="chips" id="flowChips"></div>
@@ -162,7 +163,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <div id="ntcBox"></div>
   </section>
 
-  <section class="card" id="cBal" data-src="ENTSO-E Transparency Platform – havi pénzügyi mérleg (17.1.I), aggregált szabályozási energia ajánlatok és aktivált mennyiségek (GL EB 12.3.E), aktivált szabályozási energia ára (17.1.F), eltérési ár (17.1.G) és mennyiség (17.1.H)">
+  <section class="card" id="cBal" data-src="ENTSO-E Transparency Platform – havi pénzügyi mérleg (17.1.I), aggregált szabályozási energia ajánlatok és aktivált mennyiségek (GL EB 12.3.E), aktivált szabályozási energia ára (17.1.F), eltérési ár (17.1.G) és mennyiség (17.1.H)" data-src-en="ENTSO-E Transparency Platform – monthly financial balance (17.1.I), aggregated balancing energy bids and activated volumes (GL EB 12.3.E), price of activated balancing energy (17.1.F), imbalance price (17.1.G) and volume (17.1.H)">
     <h2>Rendszeregyensúly <span class="zn"></span></h2>
     <p class="hint">Az eltérési ár és a szabályozási energia megmutatja, mikor volt feszes a rendszer, függetlenül a day-ahead ártól.</p>
     <div id="finBox">
@@ -188,7 +189,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <p class="note" id="balNote"></p>
   </section>
 
-  <section class="card" id="cSnsp" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C) és határkeresztező áramlás (12.1.G); a mutatók saját számítás">
+  <section class="card" id="cSnsp" data-src="ENTSO-E Transparency Platform – termelés típusonként (16.1.B&C) és határkeresztező áramlás (12.1.G); a mutatók saját számítás" data-src-en="ENTSO-E Transparency Platform – generation by type (16.1.B&C) and cross-border flows (12.1.G); indicators: own calculation">
     <h2>Nem-szinkron részarány és importfüggés <span class="zn"></span></h2>
     <p class="hint">Nem-szinkron részarány (SNSP) = (nap + szél) / (fogyasztás + export), becslés: minél nagyobb, annál kisebb a rendszer tehetetlensége. Az importfüggés a nettó import a fogyasztás %-ában; a forgó tömeg: <a href="forgotomeg.html">Forgó tömeg</a>.</p>
     <div class="legend" id="snspLeg"></div>
@@ -196,13 +197,13 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <p class="note">Az SNSP itt becslés, nem mérés: a háztartási és egyéb, az ENTSO-E-n nem közölt napelemek hiányoznak a termelési adatból, ezért a valós érték eltérhet a megjelenítettől. Nem üzemi korlát, hanem a helyzet jellemzője.</p>
   </section>
 
-  <section class="card" id="cUnits" data-src="ENTSO-E Transparency Platform – termelés erőművi blokkonként (16.1.A)">
+  <section class="card" id="cUnits" data-src="ENTSO-E Transparency Platform – termelés erőművi blokkonként (16.1.A)" data-src-en="ENTSO-E Transparency Platform – generation per unit (16.1.A)">
     <h2>Blokkszintű termelés</h2>
     <p class="hint">A 100 MW feletti egységek óránkénti teljesítménye. A szín a blokk saját, a megfigyelt időszakban mért legnagyobb teljesítményéhez viszonyított terhelés. Szürke cella: 0 MW, azaz a blokk nem termel.</p>
     <div class="chart" id="unitHeat" role="img" aria-label="Blokkszintű termelés hőtérképe"></div>
   </section>
 
-  <section class="card" id="cOut" data-src="ENTSO-E Transparency Platform – termelő egységek (15.1.A&B) és átviteli hálózati elemek (10.1.A&B) elérhetetlensége">
+  <section class="card" id="cOut" data-src="ENTSO-E Transparency Platform – termelő egységek (15.1.A&B) és átviteli hálózati elemek (10.1.A&B) elérhetetlensége" data-src-en="ENTSO-E Transparency Platform – unavailability of generation units (15.1.A&B) and transmission elements (10.1.A&B)">
     <h2>Kiesések és korlátozások</h2>
     <p class="hint">A rendszerirányítók és az erőművek közzétett kiesési bejelentései. A sáv hossza a kiesés időtartama, a szöveg a rendelkezésre álló teljesítményt mutatja.</p>
     <div class="chips" id="outChips"></div>
@@ -213,7 +214,7 @@ nav.jump a:hover{color:var(--ink);border-color:var(--ink2)}
     <div class="chart" id="outTx"></div>
   </section>
 
-  <section class="card" id="cHupx" data-src="HUPX Inside Information Platform (REMIT bennfentes információk), iip.hupx.hu" style="display:none">
+  <section class="card" id="cHupx" data-src="HUPX Inside Information Platform (REMIT bennfentes információk), iip.hupx.hu" data-src-en="HUPX Inside Information Platform (REMIT inside information), iip.hupx.hu" style="display:none">
     <h2>Kiesések a HUPX közlései szerint</h2>
     <p class="hint">A magyar piaci szereplők REMIT szerint közzétett termelői kiesései (HUPX); gyakran előbb és részletesebben jelennek meg, mint az ENTSO-E-n. A nyitott végű kiesések 60 napig látszanak.</p>
     <div class="chart" id="hxGantt"></div>
@@ -308,6 +309,7 @@ async function load(){
   refresh(); FQ.load();
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(renderCharts, 120); });
   document.addEventListener("gf-theme", render);   // assets/gf.js: kézi témaváltó és rendszerbeállítás
+  document.addEventListener("gf-language", render);   // a szám- és dátumformátum, az ábrák leírása is a nyelvé
 }
 
 // ---------------------------------------------------------------- nézet: ország és időablak
@@ -364,7 +366,7 @@ function refresh(){
   model(); render();
 }
 function controls(){
-  const zl = zoneList(), zb = $("zoneChips"), wb = $("winChips");
+  const zl = zoneList(), zb = $("zoneChips"), wb = $("mz_winChips");
   zb.innerHTML = ""; wb.innerHTML = "";
   const mk = (box, label, on, fn) => {
     const b = document.createElement("button"); b.className = "chip"; b.type = "button";
@@ -695,7 +697,7 @@ function meta(){
   const mod = E.modules || {}, gaps = Object.keys(mod).filter(k => mod[k] === false).length + (E.errors || []).length;
   const st = GF.state({demo:E.demo, generatedUtc:E.generated_utc, now:NOW, partial:gaps ? ["Néhány adatkör nem érkezett meg az ENTSO-E-től; részletek az oldal alján."] : []});
   $("meta").className = "status";
-  $("meta").innerHTML = GF.stateTag(st) + '<span><b>Adatgyűjtés:</b> ' + fFull.format(new Date(E.generated_utc)) + ' (helyi idő)</span><span>Forrás: ' + esc(E.source) + ' (nem valós idejű)</span>';
+  $("meta").innerHTML = GF.stateTag(st) + '<span><b>Adatgyűjtés:</b> ' + fFull.format(new Date(E.generated_utc)) + ' (helyi idő)</span><span>Forrás: ' + esc(E.source) + ' (nem valós idejű)</span>' + (SEL.zone !== "HU" && C0 ? '<span data-i18n-ignore>' + GF.filledNote(C0.filled, [SEL.zone], GF.lang && GF.lang() === "en", null, null, true) + '</span>' : '');
 }
 
 function tile(k, n, s){ return '<div class="tile"><div class="k">' + k + '</div><div class="n num">' + n + '</div><div class="s">' + s + '</div></div>'; }
@@ -781,12 +783,12 @@ function co2Of(G, f, n){
   }
   return out;
 }
-function co2Mean(G, f, i0, n){
+function co2Mean(G, f, i0, n, lie){
   const keys = GRP.map(g => g.k).filter(k => G[k]);
   let e = 0, g = 0, hours = 0;
   if (!keys.length) return null;
   for (let i = i0; i < n; i++){
-    let ee = 0, gg = 0, full = true;
+    let ee = 0, gg = 0, full = !lie[i];                              // hamis nullás óra nem számít teljesnek
     keys.forEach(k => { const v = G[k][i]; if (v == null || f[k] == null) full = false; else { ee += v * f[k]; gg += v; } });
     if (full && gg > 0){ e += ee; g += gg; hours++; }
   }
@@ -796,9 +798,9 @@ function co2Rank(){
   const host = $("co2Rank"), note = $("co2RankNote"), zl = zoneList(), f = (E0.co2 || {}).factors || {};
   const items = [];
   zl.list.forEach(z => {
-    const src = z === "HU" ? E0 : (C0.zones[z] ? {hourly_ts:C0.hourly_ts, generation:C0.zones[z].generation || {}} : null);
+    const src = z === "HU" ? E0 : (C0.zones[z] ? {hourly_ts:C0.hourly_ts, generation:C0.zones[z].generation || {}, solar_wind_forecast:C0.zones[z].solar_wind_forecast} : null);
     if (!src || !src.generation) return;
-    const [i0, i1] = winRange(src.hourly_ts, SEL.win), r = co2Mean(src.generation, f, i0, i1);
+    const [i0, i1] = winRange(src.hourly_ts, SEL.win), r = co2Mean(src.generation, f, i0, i1, GF.falseZeros(src, src.hourly_ts, z));
     if (r) items.push({z, name:zl.names[z] || z, v:r.v, hours:r.hours});
   });
   host.innerHTML = "";
@@ -823,6 +825,8 @@ function co2Rank(){
   el("line", {x1:labW, x2:labW, y1:2, y2:H - 4, stroke:grid}, svg);
   const un = el("text", {x:W - 4, y:H - 2, "text-anchor":"end", "font-size":11, fill:css("--muted")}, svg); un.textContent = "g/kWh";
   note.textContent = (shown.length >= 5 && hiddenN > 0 ? "A rangsor Magyarországot, a szomszédokat és a nagy rendszereket mutatja (" + hiddenN + " további zóna az országválasztóval nézhető meg). " : "") + "Az átlag a kiválasztott időablak azon óráiból készül, amelyekre az adott országnál a termelés minden közölt típusa megvan, a termelés szerint súlyozva (a kisebb szolgáltatói lefedettségű országoknál pontatlanabb lehet). A tényezők mindenhol ugyanazok, az országok közti különbség csak a termelési mixből ered; a villamosenergia-kereskedelem (import) hatása nincs benne.";
+  const other = GF.filledNote(C0 && C0.filled, items.map(x => x.z), GF.lang() === "en", null, null, true);
+  if (other) note.insertAdjacentHTML("beforeend", ' <span data-i18n-ignore>' + other + '</span>');
 }
 
 // ---- fogyasztás
@@ -868,7 +872,7 @@ function resSection(){
   $("resTiles").innerHTML = t.join("");
   chart($("solChart"), {series:[{label:"Nap, tény", color:css("--ink"), values:M.sol, w:2.6, short:"tény"}, {label:"Nap, előrejelzés", color:css("--c1"), values:(M.SW.solar||[]), w:2.2, dash:"6 4", short:"előrejelzés"}], future:true, height:230, empty:"A napelemes termelés vagy előrejelzése nem érhető el.",
     extra: i => M.sol[i] != null && (M.SW.solar||[])[i] != null ? '<div class="sub">Hiba: ' + signed(M.sol[i] - M.SW.solar[i]) + ' MW</div>' : ""});
-  chart($("windChart"), {series:[{label:"Szél, tény", color:css("--ink"), values:M.wnd, w:2.6, short:"tény"}, {label:"Szél, előrejelzés", color:css("--c1"), values:(M.SW.wind||[]), w:2.2, dash:"6 4", short:"előrejelzés"}], future:true, height:200, empty:"A széltermelés vagy előrejelzése nem érhető el."});
+  chart($("mz_windChart"), {series:[{label:"Szél, tény", color:css("--ink"), values:M.wnd, w:2.6, short:"tény"}, {label:"Szél, előrejelzés", color:css("--c1"), values:(M.SW.wind||[]), w:2.2, dash:"6 4", short:"előrejelzés"}], future:true, height:200, empty:"A széltermelés vagy előrejelzése nem érhető el."});
 }
 
 // ---- határkeresztező áramlás

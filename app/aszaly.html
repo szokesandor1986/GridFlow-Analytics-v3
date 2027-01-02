@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <head>
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search+"#aszaly");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"magyar-aszaly.html":"areaBox az-h-map cDry cEn cMap cNote cSoil cmpChart cmpChips cmpLeg cmpW defChart defLeg dryTiles enBody h-dry h-en h-note h-soil histBox idxChart idxLeg mapHost mapLeg noteChips preChart quality soilChart soilFig soilLeg soilQ soilTbl soilTitle soilW stPanel stTable"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("magyar-aszaly.html"+location.search+"#aszaly");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aszály és talaj – talajnedvesség, vízhiány és az energetikai összefüggések | EuroPhase</title>
@@ -81,7 +81,7 @@
 </style>
 </head>
 <body data-section="adatok" data-page="aszaly.html">
-<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Kiegyenlítő energia</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav></noscript>
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Európa most</a><a href="magyarorszag.html">Magyarország most</a><a href="magyar-rendszerallapot.html">Részletes rendszerállapot</a><a href="orszagok.html">Országok és összehasonlítás</a><a href="orszagok-tablazat.html">Országok egy táblázatban</a><a href="egynap.html">Egy nap lejátszása</a><a href="magyar-idojaras.html">Időjárás és aszály</a><a href="magyar-aszaly.html">Aszály és talajnedvesség</a><a href="eromuvek.html">Európai erőműtérkép</a><a href="magyar-eromuvek.html">Magyar erőművek</a><a href="magyar-kiesesek.html">Erőművi kiesések</a><a href="piac.html">Európai árak</a><a href="magyar-piac.html">Magyar árak</a><a href="magyar-halozat.html">Magyar hálózati térkép</a><a href="stabilitas.html">Forgó tömeg és RoCoF</a><a href="frekvencia.html">Frekvencia</a><a href="kiegyenlites.html">Kiegyenlítő energia</a><a href="rampak.html">Nettó terhelés és rámpák</a><a href="tarolas.html">Energiatárolás</a><a href="gaz.html">Európai tárolók</a><a href="gaz-halozat.html">Gázhálózat és határpontok</a><a href="magyar-foldgaz.html">Magyar gázrendszer</a><a href="elemzesek.html">Európai elemzések</a><a href="magyar-elemzesek.html">Magyar elemzések</a><a href="magyar-evek.html">Magyar idősorok 2019 óta</a><a href="tudasbazis.html">Erőművi technológiák</a><a href="egyensuly.html">Egyensúly és frekvencia</a><a href="kerdesek.html">Összes kérdés</a><a href="adattar.html">Adattár</a><a href="adatok.html">Lefedettség</a></nav></noscript>
 <main>
   <div id="banners"></div>
   <header>
@@ -90,7 +90,7 @@
     <div class="status" id="meta"></div>
   </header>
 
-  <section class="card ovf" id="cNote" aria-labelledby="h-note" data-src="Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API.">
+  <section class="card ovf" id="cNote" aria-labelledby="h-note" data-src="Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API." data-src-en="General Directorate of Water Management, Hungary (OVF) – operational water-shortage assessment and forecasting system, drought monitoring API.">
     <h2 id="h-note">Hogyan olvasd</h2>
     <p class="hint">Az OVF közlése szerint az adatsorok egy része még nem feldolgozott, ezért a közzétett adatok <b>tájékoztató jellegűek</b>; hivatalos eljáráshoz az OVF feldolgozott és ellenőrzött adatsora kérhető. Az oldalon három fajta érték van, és mindig jelölve:</p>
     <div class="gqrow" id="noteChips"></div>
@@ -102,7 +102,7 @@
     <p class="note2">A hiányzó érték nem nulla: a görbe megszakad, az összegbe és az átlagba nem kerül be. A késés nem hiba: a mérőállomások óránként mérnek, a telemetria nyáron 2, télen 6 óránként küld adatot, és az adat legalább 1 órával később jelenik meg a rendszerben.</p>
   </section>
 
-  <section class="card ovf" id="cMap" aria-labelledby="az-h-map" data-src="Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API.">
+  <section class="card ovf" id="cMap" aria-labelledby="az-h-map" data-src="Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API." data-src-en="General Directorate of Water Management, Hungary (OVF) – operational water-shortage assessment and forecasting system, drought monitoring API.">
     <h2 id="az-h-map">Mérőállomások</h2>
     <p class="hint">Egy jel egy mérőállomás. A színezés a kiválasztott paraméter legutóbbi értékét mutatja, vagy az állomás frissességét; a kitöltött jel friss, a szaggatott körvonalú késik vagy régi. A koordináták az OVF EOV-adatainak WGS84-re átszámított értékei.</p>
     <div class="ctl">
@@ -121,7 +121,7 @@
     <div class="tbl" id="stTable"></div>
   </section>
 
-  <section class="card ovf" id="cSoil" aria-labelledby="h-soil" data-src="Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API.">
+  <section class="card ovf" id="cSoil" aria-labelledby="h-soil" data-src="Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API." data-src-en="General Directorate of Water Management, Hungary (OVF) – operational water-shortage assessment and forecasting system, drought monitoring API.">
     <h2 id="h-soil">Talajnedvesség és talajhőmérséklet mélység szerint</h2>
     <p class="hint">A kiválasztott állomás talajszelvénye: a sávok színe a talajnedvesség (V/V %, térfogatszázalék) a hat mérési mélységben, a cseppek mozgása csak szemléltet. A hőmérséklet külön oszlopban látszik. Az ábra a legutóbbi óraértékeket mutatja; a színskála rögzített (0–50 V/V %), ezért az állomások között összevethető.</p>
     <div id="soilTitle" class="meta" style="color:var(--ink2);font-size:13.5px;margin:0 0 8px"></div>
@@ -147,7 +147,7 @@
     <p class="note2" id="cmpNote"></p>
   </section>
 
-  <section class="card ovf" id="cDry" aria-labelledby="h-dry" data-src="Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API.">
+  <section class="card ovf" id="cDry" aria-labelledby="h-dry" data-src="Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API." data-src-en="General Directorate of Water Management, Hungary (OVF) – operational water-shortage assessment and forecasting system, drought monitoring API.">
     <h2 id="h-dry">Aszály és vízhiány</h2>
     <p class="hint">Az aszályindex és a vízhiány az OVF által számított paraméter, a közölt értékeket mutatjuk, értelmezés nélkül: az OVF oldalai a skála és az előjel jelentését nem határozzák meg, ezért ezt sem mi tulajdonítjuk hozzá. A csapadékösszegek saját számítások az óránkénti csapadékból.</p>
     <div class="ovk" id="dryTiles"></div>
@@ -166,7 +166,7 @@
     <div id="histBox"><p class="hint">Az országos múltbeli összesítés betöltése…</p></div>
   </section>
 
-  <section class="card ovf" id="cEn" aria-labelledby="h-en" data-src="Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API. ENTSO-E Transparency Platform – fogyasztás (6.1.A) és termelés (16.1.B&C), napi átlag.">
+  <section class="card ovf" id="cEn" aria-labelledby="h-en" data-src="Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API. ENTSO-E Transparency Platform – fogyasztás (6.1.A) és termelés (16.1.B&C), napi átlag." data-src-en="General Directorate of Water Management, Hungary (OVF) – operational water-shortage assessment and forecasting system, drought monitoring API. ENTSO-E Transparency Platform – load (6.1.A) and generation (16.1.B&C), daily means.">
     <h2 id="h-en">Összefüggések a villamosenergia-rendszerrel</h2>
     <p class="hint">Csak ott számolunk, ahol az OVF-adatnak és az ENTSO-E napi adatnak tényleges közös időszaka van; minden ábra mellett az időszak és a napok száma látszik. Az összefüggések <b>nem bizonyított okot</b> jelentenek: az évszak mindkét oldalt egyszerre mozgatja, ezért a táblázat a hónapátlag levonása utáni értéket is mutatja.</p>
     <div id="enBody"><p class="hint">Az összefüggések betöltése…</p></div>
@@ -201,7 +201,7 @@ let M = null, ORA = null, ORA_STATE = "wait", HIST = null, HIST_STATE = "wait", 
 const REL = {load:null, gen:null, state:"wait"};
 const SEL = {st:0, layer:"freshness", soilQ:"moist", soilW:"3", cmp:[], cmpVar:"soil_moist_10", cmpW:"30", areaVar:"drought_index", histKey:"drought_index", histR:"all", years:[]};
 const WIN = [["3", "3 nap, óránként", 3], ["30", "30 nap, napi", 30], ["90", "90 nap, napi", 90]];
-const lazy = (url) => fetch(url, {cache:"no-cache"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+const lazy = (url) => fetch(GF.at(url), {cache:"no-cache"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
 const stById = (i) => M.stations[i];
 const vmap = () => O.varMap(M);
 const kindWord = (v) => v.kind === "számított" ? "számított (OVF)" : "mért";
@@ -315,7 +315,7 @@ async function drawMap(){
   ["Budapest", "Debrecen", "Szeged", "Győr", "Pécs", "Miskolc"].forEach(c => {
     const p = G0.cities && G0.cities[c]; if (!p) return;
     el("circle", {class:"pm-city", cx:p[0], cy:p[1], r:(2 * k).toFixed(3)}, lab);
-    const t = el("text", {class:"pm-cname", x:(p[0] + 4 * k).toFixed(2), y:(p[1] + 3.5 * k).toFixed(2), "font-size":(10.5 * k).toFixed(3)}, lab); t.textContent = c;
+    const t = el("text", {class:"pm-cname", x:(p[0] + 4 * k).toFixed(2), y:(p[1] + 3.5 * k).toFixed(2), "font-size":(11.5 * k).toFixed(3)}, lab); t.textContent = c;
   });
   const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
   const layer = SEL.layer, rg = layer === "freshness" ? null : O.range(M, layer), r0 = 5.2 * k;

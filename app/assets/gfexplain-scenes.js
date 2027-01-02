@@ -83,7 +83,7 @@
       var blades = "";
       [0, 120, 240].forEach(function (a) { blades += '<g transform="rotate(' + a + ' 150 178)"><path class="ex-tech-blade" d="M147 178 Q145 145 137 76 Q145 67 156 76 L153 178 Z"/></g>'; });
       s += G("1-2 7", '<g class="ex-spin ex-tech-rotor" style="transform-box:view-box;transform-origin:150px 178px;animation-duration:7s">' + blades + "</g>" + circ(150, 178, 15, "ex-tech-machine") + circ(150, 178, 5, "ex-tech-core") + T(150, 267, "rotor / pitch", "ex-tech-tag"));
-      s += G("*", rect(158, 133, 345, 90, "ex-tech-housing", 8) + line([[158, 223], [503, 223]], "ex-tech-rule") + T(175, 141, "GONDOLOA · HOSSZMETSZET", "ex-tech-tag", "start"));
+      s += G("*", rect(158, 133, 345, 90, "ex-tech-housing", 8) + line([[158, 223], [503, 223]], "ex-tech-rule") + T(175, 141, "GONDOLA · HOSSZMETSZET", "ex-tech-tag", "start"));
       if (geared) {
         s += G("2-3", line([[163, 178], [242, 178]], "ex-tech-shaft") + line([[163, 170], [242, 170]], "ex-tech-shaft") + rect(237, 154, 77, 48, "ex-tech-metal", 3) + '<path class="ex-tech-gear" d="M246 160 l18 18 -18 18 M273 160 l18 18 -18 18 M300 160 l10 10 -10 10"/>' + T(276, 216, "bolygóműves hajtómű", "ex-tech-detail"));
         s += G("3-4", line([[314, 178], [368, 178]], "ex-tech-shaft") + '<rect class="ex-tech-stator" x="362" y="150" width="100" height="56" rx="18"/><ellipse class="ex-tech-machine" cx="412" cy="178" rx="31" ry="19"/><path class="ex-tech-coil" d="M381 159 v38 M392 155 v46 M432 155 v46 M443 159 v38"/>' + T(412, 216, "nagysebességű generátor", "ex-tech-detail"));
@@ -302,14 +302,14 @@
       '<path class="ex-tech-coil" d="M226 112 q14 10 0 20 t0 20 t0 20 M243 98 q14 10 0 20 t0 20 t0 20 t0 20 M337 98 q-14 10 0 20 t0 20 t0 20 t0 20 M354 112 q-14 10 0 20 t0 20 t0 20"/>' +
       '<g class="ex-spin ex-balance-rotor"><path class="ex-tech-rotor-detail" d="M264 149 H316 M290 133 V165 M271 136 L309 162 M271 162 L309 136"/></g>' +
       T(290, 231, "M1 · termelés · állórész / forgórész · tehetetlenség H", "ex-tech-detail"));
-    s += G("2-3", circ(290, 149, 3, "ex-tech-terminal") + '<path class="ex-tech-control" d="M290 88 V69"/>' +
+    s += G("2-3", circ(290, 149, 3, "ex-tech-terminal") + '<path class="ex-tech-control" d="M290 90 V81"/>' +
       T(290, 252, "terheléslépcső → ΔP > 0", "ex-tech-detail"));
     s += G("*", line([[370, 149], [393, 149]], "ex-tech-wire") + breaker(409, 149, "*") +
       line([[425, 149], [447, 149]], "ex-tech-wire") + transformer(465, 149, "*", "T1 · GSU") +
       line([[483, 149], [520, 149]], "ex-tech-wire") + line([[520, 112], [520, 218]], "ex-tech-bus") +
       line([[520, 112], [859, 112]], "ex-tech-wire") + line([[520, 218], [859, 218]], "ex-tech-wire") +
       T(688, 91, "ÁTVITELI HÁLÓZAT · SZINKRON RENDSZER", "ex-tech-tag") +
-      T(688, 240, "gyűjtősín / összeköttetés", "ex-tech-detail"));
+      T(640, 240, "gyűjtősín / összeköttetés", "ex-tech-detail"));
     s += G("2", line([[736, 112], [736, 142]], "ex-tech-wire") + breaker(736, 156, "2") +
       line([[736, 175], [736, 218]], "ex-tech-wire") + rect(672, 258, 128, 46, "ex-tech-eq", 4) +
       T(736, 278, "TERHELÉS", "ex-tech-tag") + T(736, 295, "fogyasztás · Pload ↑", "ex-tech-detail") +
@@ -317,15 +317,15 @@
     s += G("*", line([[559, 133], [559, 164]], "ex-tech-control") + circ(559, 149, 6, "ex-tech-terminal") +
       T(578, 151, "f, U mérése", "ex-tech-detail", "start"));
     s += G("*", T(38, 333, "SZABÁLYOZÁSI LÁNCOK", "ex-tech-tag", "start"));
-    s += G("4", rect(35, 348, 424, 55, "ex-tech-eq", 4) + T(50, 370, "FCR · AUTOMATIKUS", "ex-tech-tag", "start") +
+    s += G("4", rect(35, 348, 424, 55, "ex-tech-eq", 4) + T(50, 369, "FCR", "ex-tech-tag", "start") + T(50, 386, "AUTOMATIKUS", "ex-tech-tag", "start") +
       component(155, 356, 84, 40, "Δf", "droop", "4", "primer") + line([[239, 376], [268, 376]], "ex-tech-control") +
       component(268, 356, 86, 40, "GOV", "szelep", "4", "turbina") + line([[354, 376], [418, 376]], "ex-tech-control") +
       T(437, 382, "P↑", "ex-tech-tag", "end"));
-    s += G("5", rect(35, 414, 424, 55, "ex-tech-eq", 4) + T(50, 436, "aFRR · AUTOMATIKUS", "ex-tech-tag", "start") +
+    s += G("5", rect(35, 414, 424, 55, "ex-tech-eq", 4) + T(50, 435, "aFRR", "ex-tech-tag", "start") + T(50, 452, "AUTOMATIKUS", "ex-tech-tag", "start") +
       component(155, 422, 84, 40, "ACE", "számítás", "5", "f, határáram") + line([[239, 442], [268, 442]], "ex-tech-control") +
       component(268, 422, 86, 40, "AGC", "alapjel", "5", "TSO") + line([[354, 442], [418, 442]], "ex-tech-control") +
       T(437, 448, "ΔP", "ex-tech-tag", "end"));
-    s += G("6", rect(35, 480, 424, 55, "ex-tech-eq", 4) + T(50, 502, "mFRR · IRÁNYÍTÓI AKTIVÁLÁS", "ex-tech-tag", "start") +
+    s += G("6", rect(35, 480, 424, 55, "ex-tech-eq", 4) + T(50, 501, "mFRR", "ex-tech-tag", "start") + T(50, 518, "KÉZI", "ex-tech-tag", "start") +
       component(155, 488, 84, 40, "TSO", "diszpécser", "6", "kézi aktiválás") + line([[239, 508], [268, 508]], "ex-tech-control") +
       component(268, 488, 86, 40, "RES", "tartalék", "6", "egység") + line([[354, 508], [418, 508]], "ex-tech-control") +
       T(437, 514, "P↑", "ex-tech-tag", "end"));
@@ -334,17 +334,43 @@
     s += G("*", '<path class="ex-line" d="M510 358 V529 H866"/>' +
       '<path class="ex-line ex-tech-control" d="M510 391 H866"/>' +
       T(504, 396, "50 Hz", "ex-tech-detail", "end") + T(866, 551, "idő →", "ex-tech-detail", "end"));
-    s += G("1", '<path pathLength="1" class="ex-line ex-c1 ex-thick ex-balance-trace" d="M520 391 H565"/>');
-    s += G("2-3", '<path pathLength="1" class="ex-line ex-c2 ex-thick ex-balance-trace" d="M565 391 C584 414 592 464 622 473"/>' +
-      circ(565, 391, 6, "ex-fill2") + T(565, 516, "zavar", "ex-tech-detail"));
-    s += G("4", '<path pathLength="1" class="ex-line ex-c3 ex-thick ex-balance-trace" d="M622 473 Q653 484 677 463"/>' +
+    s += G("1-7", '<path pathLength="1" class="ex-line ex-c1 ex-thick ex-balance-trace" d="M520 391 H565"/>');
+    s += G("2-7", '<path pathLength="1" class="ex-line ex-c2 ex-thick ex-balance-trace" d="M565 391 C584 414 592 464 622 473"/>' +
+      circ(565, 391, 6, "ex-fill2") + T(576, 381, "zavar", "ex-tech-detail", "start"));
+    s += G("4-7", '<path pathLength="1" class="ex-line ex-c3 ex-thick ex-balance-trace" d="M622 473 Q653 484 677 463"/>' +
       T(652, 510, "FCR: RoCoF fékezése", "ex-tech-detail"));
-    s += G("5", '<path pathLength="1" class="ex-line ex-c3 ex-thick ex-balance-trace" d="M677 463 C714 445 751 407 790 395"/>' +
+    s += G("5-7", '<path pathLength="1" class="ex-line ex-c3 ex-thick ex-balance-trace" d="M677 463 C714 445 751 407 790 395"/>' +
       T(737, 451, "aFRR", "ex-tech-detail"));
     s += G("6-7", '<path pathLength="1" class="ex-line ex-c1 ex-thick ex-balance-trace" d="M790 395 Q825 391 856 391"/>' +
       T(822, 425, "mFRR / helyreállítás", "ex-tech-detail"));
     s += G("7", circ(856, 391, 5, "ex-fill3") + T(856, 374, "50 Hz közelében", "ex-tech-detail", "end"));
     s += G("1-7", T(38, 637, "A frekvenciamenet szemléltető; a valós válasz a rendszer állapotától, a tartalékoktól és az üzemirányítási szabályoktól függ.", "ex-tech-detail", "start"));
+    return s;
+  }
+
+  // Ugyanez keskeny kijelzőre: a lánc egy sorban, a három szabályozás egymás alatt, a frekvencia görbéje legalul; a lépések azonosak.
+  function frequencyPhone() {
+    var s = "", chain = [[172, "4", "FCR", "automatikus", "Δf", "szelep", "P↑"], [226, "5", "aFRR", "automatikus", "ACE", "AGC", "ΔP"], [280, "6", "mFRR", "kézi", "TSO", "tartalék", "P↑"]];
+    s += G("*", rect(5, 46, 64, 52, "ex-tech-eq", 5) + '<path class="ex-tech-gear" d="M16 56 l12 16 -12 16 M31 56 l12 16 -12 16 M46 56 l12 16 -12 16"/>' + T(39, 128, "turbina") + line([[72, 72], [99, 72]], "ex-tech-shaft"));
+    s += G("1-3", '<rect class="ex-tech-stator" x="102" y="32" width="84" height="80" rx="18"/>' + circ(144, 72, 29, "ex-tech-machine") +
+      '<g class="ex-spin ex-balance-rotor"><circle class="ex-tech-core" cx="144" cy="72" r="19"/><path class="ex-tech-rotor-detail" d="M125 72 H163 M144 53 V91"/></g>' + T(144, 128, "generátor"));
+    s += G("3", T(144, 20, "mozgási energia", "ex-b"));
+    s += G("*", line([[186, 72], [212, 72]], "ex-tech-wire") + line([[214, 40], [214, 104]], "ex-tech-bus") + T(214, 128, "hálózat"));
+    s += G("*", line([[218, 72], [252, 72]], "ex-tech-wire") + rect(252, 46, 82, 52, "ex-tech-eq", 5) + T(293, 77, "MW") + T(290, 128, "fogyasztás"));
+    s += G("2", T(334, 20, "hirtelen több", "ex-b", "end") + AR(320, 72, -90, "ex-c2"));
+    chain.forEach(function (c) {
+      var y = c[0], m = y + 23;
+      s += G(c[1], rect(5, y, 330, 46, "ex-tech-eq", 5) + T(14, y + 19, c[2], "ex-b", "start") + T(14, y + 37, c[3], "ex-tech-detail", "start") +
+        rect(106, y + 8, 52, 30, "ex-tech-metal", 4) + T(132, m + 5, c[4]) + line([[158, m], [184, m]], "ex-tech-control") + AR(186, m, 0, "ex-c3") +
+        rect(192, y + 8, 74, 30, "ex-tech-metal", 4) + T(229, m + 5, c[5]) + line([[266, m], [292, m]], "ex-tech-control") + AR(294, m, 0, "ex-c3") + T(315, m + 5, c[6], "ex-b"));
+    });
+    s += G("*", '<path class="ex-line" d="M8 350 V500 H334"/><path class="ex-line ex-tech-control" d="M8 380 H334"/>' + T(12, 371, "50 Hz", "ex-tech-detail", "start") + T(334, 518, "idő →", "ex-tech-detail", "end"));
+    s += G("1-7", '<path pathLength="1" class="ex-line ex-c1 ex-thick ex-balance-trace" d="M14 380 H56"/>');
+    s += G("2-7", '<path pathLength="1" class="ex-line ex-c2 ex-thick ex-balance-trace" d="M56 380 C74 408 82 468 110 478"/>' + circ(56, 380, 6, "ex-fill2") + T(62, 371, "zavar", "ex-tech-detail", "start"));
+    s += G("4-7", '<path pathLength="1" class="ex-line ex-c3 ex-thick ex-balance-trace" d="M110 478 Q139 491 162 466"/>' + T(136, 456, "FCR", "ex-b"));
+    s += G("5-7", '<path pathLength="1" class="ex-line ex-c3 ex-thick ex-balance-trace" d="M162 466 C196 445 231 399 268 385"/>' + T(236, 440, "aFRR", "ex-b"));
+    s += G("6-7", '<path pathLength="1" class="ex-line ex-c1 ex-thick ex-balance-trace" d="M268 385 Q301 380 330 380"/>' + T(300, 408, "mFRR", "ex-b"));
+    s += G("7", circ(328, 380, 5, "ex-fill3") + T(334, 366, "50 Hz közelében", "ex-tech-detail", "end"));
     return s;
   }
 
@@ -365,6 +391,7 @@
       ];
     },
     scene: frequencyScene,
+    phone: { viewBox: "0 0 340 524", scene: frequencyPhone },
     note: "Elvi, nem méretarányos animáció: a görbe és az időlépték szemléltető. Az élő frekvencia az egész kontinentális európai szinkronrendszer mért értéke; a forgó tömeg becslése külön szakaszban látható."
   };
 

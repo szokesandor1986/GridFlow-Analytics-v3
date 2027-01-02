@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/europhase-icon.svg">
 <meta name="description" content="Független, adatvezérelt elemzések a magyar villamosenergia-termelésről, a piacról és a hálózat működéséről: elemzések, rendszerkép, történeti adatok és nemzetközi összehasonlítás.">
 <link rel="stylesheet" href="assets/gf.css">
-<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){location.replace("index.html"+location.search.replace(/^\?/,"?")+"#most");}</script>
+<script data-spa-skip>if(!/[?&]modul=1/.test(location.search)&&!window.__GF_SPA){var h=location.hash.slice(1),t={"magyarorszag.html":"h-day obs stage"},p=h&&Object.keys(t).filter(function(k){return(" "+t[k]+" ").indexOf(" "+h+" ")>=0})[0];if(p)location.replace(p+location.search+"#"+h);else location.replace("magyarorszag.html"+location.search+"#most");}</script>
 <script src="assets/gf.js"></script>
 <script src="assets/gfquality.js"></script>
 <script src="assets/gfchart.js" defer></script>
@@ -20,7 +20,7 @@
 <script src="assets/gfhome.js" defer></script>
 </head>
 <body data-section="kezdolap" data-page="index.html">
-<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Főoldal</a><a href="elemzesek.html">Elemzések</a><a href="rendszerkep.html">Adatok: aktuális rendszerkép</a><a href="historikus.html">Historikus adatok</a><a href="eromuvek.html">Erőművek és termelőegységek</a><a href="magyarazo.html">Hogyan működik?</a><a href="idojaras.html">Időjárási adatok</a><a href="aszaly.html">Aszály és talaj</a><a href="forgotomeg.html">Forgó tömeg</a><a href="stresszradar.html">Kiegyenlítő energia</a><a href="foldgaz.html">Földgáz és tárolók</a><a href="nemzetkozi.html">Nemzetközi összehasonlítás</a><a href="modszertan.html">Módszertan és adatforrások</a><a href="rolunk.html">Rólunk</a></nav></noscript>
+<noscript><nav class="nsnav" aria-label="Főmenü"><a href="index.html">Európa most</a><a href="magyarorszag.html">Magyarország most</a><a href="magyar-rendszerallapot.html">Részletes rendszerállapot</a><a href="orszagok.html">Országok és összehasonlítás</a><a href="orszagok-tablazat.html">Országok egy táblázatban</a><a href="egynap.html">Egy nap lejátszása</a><a href="magyar-idojaras.html">Időjárás és aszály</a><a href="magyar-aszaly.html">Aszály és talajnedvesség</a><a href="eromuvek.html">Európai erőműtérkép</a><a href="magyar-eromuvek.html">Magyar erőművek</a><a href="magyar-kiesesek.html">Erőművi kiesések</a><a href="piac.html">Európai árak</a><a href="magyar-piac.html">Magyar árak</a><a href="magyar-halozat.html">Magyar hálózati térkép</a><a href="stabilitas.html">Forgó tömeg és RoCoF</a><a href="frekvencia.html">Frekvencia</a><a href="kiegyenlites.html">Kiegyenlítő energia</a><a href="rampak.html">Nettó terhelés és rámpák</a><a href="tarolas.html">Energiatárolás</a><a href="gaz.html">Európai tárolók</a><a href="gaz-halozat.html">Gázhálózat és határpontok</a><a href="magyar-foldgaz.html">Magyar gázrendszer</a><a href="elemzesek.html">Európai elemzések</a><a href="magyar-elemzesek.html">Magyar elemzések</a><a href="magyar-evek.html">Magyar idősorok 2019 óta</a><a href="tudasbazis.html">Erőművi technológiák</a><a href="egyensuly.html">Egyensúly és frekvencia</a><a href="kerdesek.html">Összes kérdés</a><a href="adattar.html">Adattár</a><a href="adatok.html">Lefedettség</a></nav></noscript>
 <main>
   <div id="banners"></div>
   <section class="stage home-stage hero-wrap" aria-label="Fő mutatók">
@@ -135,7 +135,7 @@
           }
         }
         GF.banners($("banners"), Object.assign({}, bOpt, { dataUtc: GF.lastDataTs(Em), now: nowMs }));   // a ténylegesen megjelenített adat órája szerint
-        now(Em, Dm, F);
+        now(Em, Dm, F); document.addEventListener("gf-language", function () { now(Em, Dm, F); });
         GFHome.reveal();
         if (note) $("nowhint").textContent += note;
         $("stage").textContent = "";
@@ -144,7 +144,8 @@
         if (!st && !$("stage").innerHTML) $("stage").innerHTML = '<p class="nodata">A napi nézet most nem jeleníthető meg: sem a friss fájlban, sem a történeti tárban nincs elég óránkénti adat. <a href="historikus.html">Historikus adatok</a></p>';
         if (st) {
           observation(st.observation() || plainObs(st.current()));
-          $("stage").addEventListener("click", function () { setTimeout(function () { observation(st.observation() || plainObs(st.current())); }, 0); });
+          var again = function () { setTimeout(function () { observation(st.observation() || plainObs(st.current())); }, 0); };
+          $("stage").addEventListener("click", again); document.addEventListener("gf-language", again);
         }
       });
     });

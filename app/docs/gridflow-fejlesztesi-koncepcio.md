@@ -2,6 +2,8 @@
 
 *Rögzítve: 2026-12-22 · Szerző: Szőke Sándor (a ChatGPT-vel közösen kidolgozott koncepció) · Közös hivatkozási alap a Claude-, ChatGPT- és Codex-fejlesztésekhez.*
 
+> **Érvényesség (2026-12-25):** a munkasort és a munkarendet az [európai koncepció](34-europai-koncepcio.md) váltotta fel. Az itteni nyitott csomagok ott folytatódnak: 05 → E20, 06 → E24, 07 → E24, 08 → E25, 09 → E30. Az „egyszerre egy csomag, utána tulajdonosi átnézés” szabály helyett hullámonként egy jóváhagyás van (D4), az egyetlen hosszú oldal helyett több rövid (D2). A többi elv (hiteles adat, kétnyelvűség, a jó ábrák megtartása) változatlan.
+
 **Állapot (2026-12-24):** az 01. csomag lezárult, a 02. csomag nagyrészt kész (képmegosztás), a 03. csomag elkészült (PR 53), a 04/A audit átnézésre vár, a 04/B–09. csomag a backlogban. Egyszerre csak egy csomag készül; az eredményt közösen ellenőrizzük, és a következőt külön indítjuk.
 
 | Csomag | Téma | Állapot |

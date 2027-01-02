@@ -273,15 +273,21 @@
     });
   }
 
-  function statusHtml(json) {
-    var st = O.status(json), out = "";
+  /* Az adatfájl két oldalt szolgál ki: „reserve” (kiegyenlites.html) a lekötött tartalék és a rendszer egyensúlya, „outlook” (magyar-piac.html) a két
+     előrejelzés. A doboz data-part jellemzője választ; minden rész csak a saját adatainak hiányát jelzi. */
+  var PARTS = {
+    outlook: ["generation_forecast", "load_week", "load_month", "load_year", "margin"],
+    reserve: ["reserve_fcr", "reserve_afrr", "reserve_mfrr", "balancing_state"]
+  };
+  function statusHtml(json, own) {
+    var all = O.status(json), st = { held: all.held.filter(function (h) { return own.indexOf(h.key) >= 0; }), missing: all.missing.filter(function (k) { return own.indexOf(k) >= 0; }) }, out = "";
     if (st.held.length) {
       out += '<p class="ol-warn" role="note">' + tr("Korábbi lekérésből megőrzött adat: ", "Kept from an earlier retrieval: ") + st.held.map(function (h) {
         return esc(MODULE_LABEL[h.key]()) + " (" + esc(when(Date.parse(h.at), true)) + ")";
       }).join(", ") + ".</p>";
     }
     var gone = st.missing.filter(function (k) { return !st.held.some(function (h) { return h.key === k; }); });
-    if (gone.length && gone.length < MODULES.length) {
+    if (gone.length && gone.length < own.length) {
       out += '<p class="ol-nd">' + tr("Most nem érkezett: ", "Not received now: ") + gone.map(function (k) { return esc(MODULE_LABEL[k]()); }).join(", ") + ".</p>";
     }
     return out;
@@ -297,16 +303,17 @@
     var data = (json && json.data) || {};
     var nowMs = json.demo ? Date.parse(json.generated_utc) : Date.now();
     if (!state.product || !data[state.product]) state.product = NAMES.filter(function (n) { return data[n[0]]; }).map(function (n) { return n[0]; })[0] || null;
-    host.innerHTML = '<header class="sub-head"><h3>' + tr("Előretekintés és tartalékok", "Outlook and reserves") + '</h3><p class="sec-sub">' +
-      tr("Mire számít a rendszerirányító, és mennyibe kerül a készenlét.", "What the system operator expects, and what standing ready costs.") + "</p></header>" +
+    var reserve = host.getAttribute("data-part") === "reserve";
+    host.innerHTML = '<header class="sub-head"><h3>' + (reserve ? tr("Lekötött tartalékok és a rendszer egyensúlya", "Contracted reserves and balancing state") : tr("Előretekintés: fogyasztás és termelés", "Outlook: demand and generation")) + '</h3><p class="sec-sub">' +
+      (reserve ? tr("Mennyi tartalék áll készen, mennyibe kerül a készenlét, és merre billen a rendszer.", "How much reserve is standing by, what that costs, and which way the system is leaning.") : tr("Mire számít a rendszerirányító a következő napokban, hetekben és az évben.", "What the system operator expects over the coming days and weeks, and over the year.")) + "</p></header>" +
       '<p class="ol-stamp">' + (json.demo ? "<b>" + tr("DEMO – kitalált adat.", "DEMO – synthetic data.") + "</b> " : "") + tr("Lekérve: ", "Retrieved: ") + esc(when(Date.parse(json.generated_utc), true)) + " · " + tr("Forrás: ENTSO-E Transparency Platform", "Source: ENTSO-E Transparency Platform") + "</p>" +
-      statusHtml(json) +
+      statusHtml(json, PARTS[reserve ? "reserve" : "outlook"]) + (reserve ?
       "<h4>" + tr("Lekötött kiegyenlítő tartalékok", "Contracted balancing reserves") + "</h4>" + reserveTiles(data, nowMs, state) +
       (state.product ? '<div class="ol-pair">' + chartHost("olResMw") + chartHost("olResPrice") + "</div>" +
         '<p class="ol-note">' + tr("Mennyiség: a fel irány a nulla fölött, a le irány alatta. Az ár a közölt egységár; a szimmetrikus termék egy sorozat.", "Volume: the up direction is above zero, the down direction below it. Price is the published unit price; a symmetric product is a single series.") + "</p>" : nodata(tr("Lekötött tartalék", "Contracted reserve"))) +
+      "<h4>" + tr("A rendszer egyensúlya", "Balancing state") + "</h4>" + (data.balancing_state ? chartHost("olBal") + '<p class="ol-note">' + tr("Az irány az ENTSO-E jelölése szerint; a jelentését a forrás dokumentációja adja. A hiányos negyedóra az egérfeliratban látszik.", "Direction follows the ENTSO-E labels; its meaning is defined in the source documentation. An incomplete quarter-hour shows in the tooltip.") + "</p>" : nodata("")) :
       "<h4>" + tr("Fogyasztás-előrejelzés", "Load forecast") + "</h4>" + loadHtml(data, state) +
-      "<h4>" + tr("Másnapi termelési előrejelzés", "Day-ahead generation forecast") + "</h4>" + (data.generation_forecast ? chartHost("olGen") : nodata("")) +
-      "<h4>" + tr("A rendszer egyensúlya", "Balancing state") + "</h4>" + (data.balancing_state ? chartHost("olBal") + '<p class="ol-note">' + tr("Az irány az ENTSO-E jelölése szerint; a jelentését a forrás dokumentációja adja. A hiányos negyedóra az egérfeliratban látszik.", "Direction follows the ENTSO-E labels; its meaning is defined in the source documentation. An incomplete quarter-hour shows in the tooltip.") + "</p>" : nodata(""));
+      "<h4>" + tr("Másnapi termelési előrejelzés", "Day-ahead generation forecast") + "</h4>" + (data.generation_forecast ? chartHost("olGen") : nodata("")));
     host.querySelectorAll("[data-h]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         state.horizon = btn.getAttribute("data-h"); O.render(host, json, state);
@@ -319,22 +326,18 @@
         host.querySelector('[data-p="' + state.product + '"]').focus({ preventScroll: true });
       });
     });
-    drawReserve(host, data, nowMs, state);
-    drawLoad(host, data, nowMs, state);
-    drawGeneration(host, data, nowMs);
-    drawBalancing(host, data, nowMs);
+    if (reserve) { drawReserve(host, data, nowMs, state); drawBalancing(host, data, nowMs); }
+    else { drawLoad(host, data, nowMs, state); drawGeneration(host, data, nowMs); }
   };
 
   O.mount = function (host) {
     var demo = /[?&]demo\b/.test(root.location.search), state = { horizon: "week", product: null }, json = null;
     function draw() {
-      host.hidden = !json;   // adat nélkül a blokk nem jelenik meg
+      host.hidden = false;
       if (json) O.render(host, json, state);
+      else host.innerHTML = '<p class="nodata">' + tr("Ez az adat most nem érhető el.", "This data is not available right now.") + "</p>";
     }
     root.document.addEventListener("gf-language", function () { if (root.GF && root.GF.redraw) root.GF.redraw(host, draw); else draw(); });
     root.GF.getJson(demo ? "demo-outlook.json" : "outlook.json").then(function (j) { json = j; draw(); }).catch(draw);
   };
-
-  var host = root.document.getElementById("gfOutlook");
-  if (host) O.mount(host);
 })(typeof window !== "undefined" ? window : globalThis);

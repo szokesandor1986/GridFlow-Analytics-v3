@@ -5,13 +5,11 @@
     "Erőművi nézetek": "Plant views",
     "Termelési adatok": "Generation data",
     "Működési animációk": "Technology animations",
-    "Hálózati nézetek": "Network views",
     "Integrált térkép": "Integrated map",
     "Adattári nézetek": "Archive views",
     "Historikus adatböngésző": "Historical data explorer",
     "Éves árprofilok": "Annual price profiles",
     "A színek a JAO Core másnapi piaci kapacitásának RAM/Fmax arányát jelzik. A mért vezetékterhelés külön mennyiség.": "Colours show the JAO Core day-ahead market capacity ratio RAM/Fmax. Measured line loading is a separate quantity.",
-    "ENTSO-E és HUPX: tervezett és nem tervezett kapacitáskiesések, várható visszatérés.": "ENTSO-E and HUPX: planned and unplanned capacity outages and expected return.",
     "A szinkrongépek forgórészeiben tárolt becsült energia és a frekvencia kezdeti változása hirtelen kiesés után.": "Estimated energy stored in synchronous rotors and the initial frequency change after a sudden outage.",
     "A forgótömeg-becslés betöltése…": "Loading grid inertia estimates…",
     "Piaci nézetek": "Market views",
@@ -144,6 +142,7 @@
     "Most, €/MWh": "Now, €/MWh",
     "Rendszerfrekvencia": "System frequency",
     "Hónap": "Month",
+    "Mit mutasson a térkép?": "What should the map show?",
     "Oroszország": "Russia",
     "Örményország": "Armenia",
     "Azerbajdzsán": "Azerbaijan",
@@ -288,6 +287,7 @@
     "Franciao.": "France",
     "Spanyolo.": "Spain",
     "Holnap": "Tomorrow",
+    "Ma": "Today",
     "holnap": "tomorrow",
     "Tegnap": "Yesterday",
     "Menetrend, MW": "Schedule, MW",
@@ -378,7 +378,7 @@
     "A gázrendszeri kiesések betöltése…": "Loading gas system outages…",
     "Az elemzések betöltése…": "Loading analyses…",
     "A historikus adatok betöltése…": "Loading historical data…",
-    "Adatforrások: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ és ALSI, ENTSOG, HUPX, JAO Publication Tool, Országos Vízügyi Főigazgatóság (OVF) Aszálymonitoring, Global Power Plant Database. Térkép és erőművek: Natural Earth (közkincs), © OpenStreetMap contributors (ODbL), Wikidata (CC0). Az oldal tájékoztató jellegű, nem valós idejű, és nem hivatalos forrás.": "Data sources: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ and ALSI, ENTSOG, HUPX, JAO Publication Tool, Országos Vízügyi Főigazgatóság (OVF) drought monitoring, Global Power Plant Database. Maps and power plants: Natural Earth (public domain), © OpenStreetMap contributors (ODbL), Wikidata (CC0). This site is indicative, not real-time and not an official source.",
+    "Adatforrások: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Energinet (CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ és ALSI, ENTSOG, HUPX, JAO Publication Tool, Országos Vízügyi Főigazgatóság (OVF) Aszálymonitoring, Global Power Plant Database, powerplantmatching (CC BY 4.0), Eurostat. Térkép és erőművek: Natural Earth (közkincs), © OpenStreetMap contributors (ODbL), Wikidata (CC0). Az oldal tájékoztató jellegű, nem valós idejű, és nem hivatalos forrás.": "Data sources: ENTSO-E Transparency Platform, Energy-Charts (Fraunhofer ISE, CC BY 4.0), Energinet (CC BY 4.0), Open-Meteo (CC BY 4.0), GIE AGSI+ and ALSI, ENTSOG, HUPX, JAO Publication Tool, Országos Vízügyi Főigazgatóság (OVF) drought monitoring, Global Power Plant Database, powerplantmatching (CC BY 4.0), Eurostat. Maps and power plants: Natural Earth (public domain), © OpenStreetMap contributors (ODbL), Wikidata (CC0). This site is indicative, not real-time and not an official source.",
     "Oldalverzió:": "Site version:",
     "helyi fejlesztői változat": "local development copy",
     "kód": "code",
@@ -519,9 +519,8 @@
     "Minden erőműtípus egy térképen: ki termel most, mennyit, és mit tudunk az egységeiről.": "Power plants on one map, with reported generation and unit data.",
     "Bejelentett erőművi kapacitáskiesések, korlátozások és várható visszatérési időpontok. A bejelentett tervezett és nem tervezett kiesések az ENTSO-E és a HUPX közléseiből.": "Capacity outages, restrictions and expected return times from ENTSO-E and HUPX notices.",
     "Mennyibe kerül a villamos energia Magyarországon és a szomszédos zónákban, és mennyi lép át a határokon.": "Electricity prices in Hungary and neighbouring bidding zones, and physical flows across the borders.",
-    "Hogyan tartja egyensúlyban a rendszer a termelést és a fogyasztást, és mi történik, ha ez megbillen.": "How the grid balances generation and demand and responds to imbalances.",
     "Az időjárás befolyásolja a szél- és napenergia-termelést, valamint a villamosenergia-fogyasztást. Válassz réteget, húzd az időcsúszkát, kattints egy helyre a térképen.": "Explore weather conditions relevant to wind power, solar power and electricity demand. Choose a layer, move the time slider and select a map location.",
-    "A földgáz a szabályozható villamosenergia-termelés és a fűtés fontos energiahordozója: tározók, határpontok és a hazai vezetékrendszer.": "Gas storage, cross-border gas flows and the Hungarian pipeline network.",
+    "Tárolók, határpontok, a hazai vezetékrendszer és a havi gázmérleg.": "Gas storage, cross-border gas flows, the Hungarian pipeline network and the monthly gas balance.",
     "Tárolók, besajtolási és kitermelési kapacitások: mi nem elérhető a HUPX REMIT-közlései szerint.": "Reported restrictions on gas storage and on injection and withdrawal capacity in HUPX REMIT notices.",
     "Nemzetközi összehasonlítás": "International comparison",
     "országok táblázata és rangsora": "Country tables and rankings",
@@ -599,6 +598,10 @@
     "Töltöttség gázévenként": "Storage fullness by gas year",
     "A gázév október 1-jén kezdődik és szeptember 30-án ér véget. A görbék a tározók töltöttségét (a munkagáz-kapacitás százalékában) mutatják a gázév napjai szerint, így egy adott nap értéke közvetlenül összevethető a korábbi évekével.": "The gas year runs from 1 October to 30 September. The curves compare storage fullness, as a percentage of working gas capacity, for the same calendar date across gas years.",
     "Terület": "Area",
+    "Téma": "Topic",
+    "Összes kérdés": "All questions",
+    "Keresés az oldalon": "Search the site",
+    "Országok egy táblázatban": "Countries in one table",
     "Betáplálás és kivétel, magyar tározók": "Injection and withdrawal at Hungarian storage sites",
     "A napi nettó mozgás GWh/nap egységben: felfelé a kivétel, lefelé a betáplálás. A szaggatott vonalak a technikai kapacitás, vagyis az a határ, amelyet a rendszer egy nap alatt legfeljebb teljesíteni tud.": "Daily volumes in GWh/day. Withdrawals are positive and injections are negative. Dashed lines show reported technical capacity.",
     "Határpontok: honnan érkezik a gáz?": "Gas flows at the border",
@@ -946,6 +949,8 @@
     Kihasználtság: "Capacity utilisation",
     "Termelési részarány": "Generation share",
     "nincs adat": "no data",
+    "Összesen": "Total",
+    "Közölt összeg": "Reported total",
     "Az érték kívül esik a 0–100%-os tartományon; ellenőrizendő adatlefedettség.":
       "Value outside the 0–100% range; data coverage requires verification.",
     "Mintavételi egység": "Sample unit",
@@ -969,7 +974,6 @@
     "Gáz- és olajtüzelésű erőmű": "Gas or oil-fired plant",
     "Biomassza, biogáz és hulladék": "Biomass, biogas and waste",
     "Akkumulátoros tároló": "Battery storage",
-    "Mozgás: ki (rendszer)": "Motion: off (system)",
     "Mozgás: ki": "Motion: off",
     "Mozgás: be": "Motion: on",
     "Az animációk ki vannak kapcsolva. Kattintásra újra bekapcsolódnak.": "Animations are turned off. Click to turn them back on.",
@@ -990,7 +994,6 @@
     "Mutatók": "Key figures",
     "Olcsó órák": "Cheap hours",
     "Egy nap mozgásban": "A day in motion",
-    "További elemzések: rendszerállapot, összetevők, napi lefolyás": "More analysis: system status, components, daily profile",
     "További témák": "More topics",
     "Ugrás a tartalomra": "Skip to content",
     "Téma: sötét": "Theme: dark",
@@ -1007,6 +1010,35 @@
     Nagyítás: "Zoom in",
     Kicsinyítés: "Zoom out",
     "Magyarország nézet": "Hungary view",
+    "A teljesítményigény hirtelen meghaladja a betáplálást. A zavar az összekapcsolt európai rendszerben jelenik meg; a hiányt nem egyetlen ország termelési mérlege viseli.": "Demand for power suddenly exceeds the power fed in. The disturbance appears across the interconnected European system; the shortfall is not carried by the generation balance of a single country.",
+    "A szinkron gépek forgó tömege átmenetileg fedezi a hiány egy részét. A forgás lassul, ezért a frekvencia esik; a tehetetlenség mérsékli a változás gyorsaságát. Az inverteres termelés nem ad közvetlenül szinkron forgó tömeget, de megfelelő vezérléssel gyors frekvenciatámogatást nyújthat.": "The rotating mass of synchronous machines temporarily covers part of the shortfall. The machines slow down, so the frequency falls; inertia limits how fast it changes. Inverter-based generation does not directly provide synchronous rotating mass, but with suitable control it can give fast frequency support.",
+    "A frekvenciaeltérésre a szabályozott egységek automatikusan reagálnak. Az elsődleges frekvenciaszabályozás (FCR) másodpercek alatt fékezi a változást; a frekvencia ekkor még eltérhet az 50 Hz-től.": "Controlled units respond automatically to the frequency deviation. Frequency containment reserve (FCR) slows the change within seconds; at this point the frequency may still differ from 50 Hz.",
+    "A másodlagos, automatikus szabályozás (aFRR) a rendszerirányító jelére változtatja a teljesítményt. Perces időskálán visszavezeti a frekvenciát 50 Hz közelébe, és segít helyreállítani az ütemezett határáramlásokat.": "Automatic frequency restoration reserve (aFRR) changes its output on a signal from the system operator. Over minutes it brings the frequency back close to 50 Hz and helps restore the scheduled cross-border flows.",
+    "A betáplált és kivett teljesítmény ismét egyensúlyban van, a frekvencia visszatér 50 Hz közelébe. A tartalékok rendezése felkészíti a rendszert a következő zavarra.": "Power fed in and power taken out are balanced again, and the frequency returns close to 50 Hz. Restoring the reserves prepares the system for the next disturbance.",
+    "Óra kiválasztása": "Choose an hour",
+    "betöltés…": "loading…",
+    "Ehhez a naphoz nincs archív adat.": "There are no archived data for this day.",
+    "a tény átlagosan alacsonyabb": "actual is lower on average",
+    "A menetrendezett áramlás nem érhető el az ENTSO-E-n.": "Scheduled flows are not available from ENTSO-E.",
+    "Az eltérési mennyiség nem érhető el.": "The imbalance volume is not available.",
+    "Határonkénti kapacitásadat nem érhető el.": "Capacity data by border are not available.",
+    "aFRR: az aktivált szabályozási teljesítményt csak Magyarországra gyűjtjük.": "aFRR: activated balancing power is collected for Hungary only.",
+    "mFRR: az aktivált szabályozási teljesítményt csak Magyarországra gyűjtjük.": "mFRR: activated balancing power is collected for Hungary only.",
+    "aFRR: az árakat csak Magyarországra gyűjtjük.": "aFRR: prices are collected for Hungary only.",
+    "mFRR: az árakat csak Magyarországra gyűjtjük.": "mFRR: prices are collected for Hungary only.",
+    "Ennél az országnál a nettó import a határokon mért fizikai áramlások különbsége (bejövő − kimenő). Az ENTSO-E termelési adata nem teljes (a kis erőművek és háztartási napelemek általában hiányoznak), ezért a termelés + import ritkán zárja pontosan a fogyasztást. A határonkénti áramlás, a blokkszintű termelés, a kiesések és az aFRR/mFRR csak Magyarországra készül. Az óránkénti grafikonokon egérrel húzd végig a kívánt szakaszt a nagyításhoz, dupla kattintással vissza.": "For this country, net import is the difference between the physical flows measured at the borders (inbound − outbound). ENTSO-E generation data are not complete (small plants and household solar are usually missing), so generation + import rarely matches consumption exactly. Flows by border, unit-level generation, outages and aFRR/mFRR are prepared for Hungary only. On the hourly charts, drag over a section to zoom in and double-click to zoom out.",
+    "Erőművek, a nyilakkal léptethetők": "Power plants, step through them with the arrow keys",
+    "az európai erőműtérkép 100 MW-nál nagyobb erőművei Magyarországon kívül: név, típus, hely, névleges teljesítmény": "power plants above 100 MW outside Hungary on the European map: name, type, location, nameplate capacity",
+    "CC BY 4.0. Közösségi adatokból összefésült lista (Global Energy Monitor, ENTSO-E, Open Power System Data, Global Power Plant Database, JRC, © OpenStreetMap contributors, ODbL); a javításainkat és a nyitott pontokat nyilvántartjuk. Tájékoztató adat, nem hatósági nyilvántartás.": "CC BY 4.0. A list merged from community data (Global Energy Monitor, ENTSO-E, Open Power System Data, Global Power Plant Database, JRC, © OpenStreetMap contributors, ODbL); we keep a record of our corrections and open points. Indicative data, not an official register.",
+    "PyPSA-Eur és az üzemeltetők közlései": "PyPSA-Eur and notices by the operators",
+    "a nagyfeszültségű egyenáramú kábelek végpontjai és névleges teljesítménye": "end points and rated power of the high-voltage direct current cables",
+    "CC BY 4.0 (PyPSA-Eur). Tájékoztató adat, 300 MW-tól.": "CC BY 4.0 (PyPSA-Eur). Indicative data, from 300 MW.",
+    "a kapcsolt termelés aránya országonként": "share of combined heat and power by country",
+    "havi nettó villamosenergia-termelés forrásonként, EU-27 és országok, 2017-től (kezdőlap)": "monthly net electricity generation by source, EU-27 and countries, from 2017 (home page)",
+    "CC BY 4.0. Rögzített letöltés, a napja a kezdőlapon olvasható; a hiányzó érték nem nulla. Az Egyesült Királyság és Koszovó adata kimarad, mert csak nem kereskedelmi célra használható.": "CC BY 4.0. A fixed download; its date is shown on the home page. A missing value is not zero. Data for the United Kingdom and Kosovo are left out because they may only be used non-commercially.",
+    "CC BY 4.0. Éves adat; a hiányzó érték nem nulla.": "CC BY 4.0. Annual data; a missing value is not zero.",
+    "HU – Magyarország nézet": "HU – Hungary view",
+    "EU – Európa nézet": "EU – Europe view",
     "Európa nézet": "Europe view",
     "Kiesések és korlátozások": "Outages and restrictions",
     "Korlátozó hálózati elemek": "Critical network elements",
@@ -1092,8 +1124,8 @@
     "Működés közben": "In operation",
     "A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat a térképen vagy a listán választhatsz.":
       "The diagram shows the selected plant (Paks by default). Select another plant from the map or list. See the diagram for the data used to drive motion.",
-    "A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat a térképen, a listán vagy az alábbi gombokkal választhatsz.":
-      "The diagram shows the selected plant (Paks by default). Select another plant from the map, the list or the buttons below. See the diagram for the data used to drive motion.",
+    "A rajz a kijelölt erőművet mutatja (alapból a paksit); a mozgás a mért termelést követi. Másikat az alábbi gombokkal vagy lejjebb, a térképen és a listában választhatsz. Alatta az erőmű villamos egyvonalas rajza következik.":
+      "The diagram shows the selected plant (Paks by default). Select another plant from the map, the list or the buttons below. See the diagram for the data used to drive motion. The single-line electrical diagram of the plant follows below it.",
     "Erőműtípus a rajzhoz": "Plant type for the diagram",
     "Erőműtípusok működése: animáció": "How each plant type works: animation",
     "Válassz típust a gombokkal: a térhatású (3D) rajz mozog, a vezetett animáció pedig lépésről lépésre mutatja a működést. Elvi rajzok, nem mérési adat és nem valós kapcsolási állapot.":
@@ -1203,6 +1235,8 @@
     "Nap + szél": "Solar + wind",
     "Nagyítás és végigvezetés": "Zoom and guided tour",
     "Nagyítás kattintásra": "Zoom on click",
+    "↔ Húzd oldalra: a rajz szélesebb a kijelzőnél.": "↔ Swipe sideways: the diagram is wider than the screen.",
+    "↔ Húzd oldalra: a rajz szélesebb a kijelzőnél. Lépéskor magától a kiemelt részhez ugrik.": "↔ Swipe sideways: the diagram is wider than the screen. Each step moves it to the highlighted part.",
     "Maradék terhelés, előrejelzés": "Residual load, forecast",
     "Hideg ág": "Cold leg",
     "Hermetikus tér (visszatartó határ)": "Containment (confinement boundary)",
@@ -1522,6 +1556,8 @@
     "A szél mozgási energiát hordoz": "Wind carries kinetic energy",
     "A termelés szerkezete, teljes évek (%)": "Generation mix, full years (%)",
     "A térkép rétegei": "Map layers",
+    "Európai rendszerállapot": "European system state",
+    "A térkép rétegének adatai": "Data for this map layer",
     "A villamosenergia-rendszer összetevői": "Components of the electricity system",
     "A „kacsagörbe\"": "The “duck curve”",
     "A „kacsagörbe\": déli és esti ár, esti rámpa": "The “duck curve”: midday and evening price, evening ramp",
@@ -1661,9 +1697,79 @@
     "Határonkénti áramlás": "Flow by border",
     "Havi csúcs és minimum, MW": "Monthly peak and minimum, MW",
     "Havi átlagár, €/MWh": "Monthly average price, €/MWh",
+    "A magyar havi átlagár és a negatív árú órák": "The Hungarian monthly average price and hours with negative prices",
+    "A magyar zóna mindig látszik. Válaszd ki, melyik zónákhoz méred (legfeljebb hatot).": "The Hungarian zone is always shown. Choose the zones to compare it with (up to six).",
     "Hazai fogyasztás": "Domestic demand",
     "Hogyan működik? Az animált magyarázó ábrák": "How does it work? The animated explainer diagrams",
     "Hogyan olvasható": "How to read it",
+    "Szélerőművek termelése:": "Wind generation:",
+    "Gázerőművek termelése:": "Gas-fired generation:",
+    "A frekvenciaadat nem érhető el, ezért élő érték nincs.": "The frequency data is not available, so there is no live value.",
+    "A frekvenciaadat hiányos, élő érték nincs.": "The frequency data is incomplete, so there is no live value.",
+    "Szélerőművek: nincs közölt érték (hiányzó adat, nem nulla).": "Wind: no reported value (missing data, not zero).",
+    "Napelemek: nincs közölt érték (hiányzó adat, nem nulla).": "Solar: no reported value (missing data, not zero).",
+    "Gázerőművek: nincs közölt érték (hiányzó adat, nem nulla).": "Gas-fired plants: no reported value (missing data, not zero).",
+    "Vízerőművek: nincs közölt érték (hiányzó adat, nem nulla).": "Hydropower: no reported value (missing data, not zero).",
+    "Atomerőművi: nincs közölt érték (hiányzó adat, nem nulla).": "Nuclear: no reported value (missing data, not zero).",
+    "Hogyan működik egy szélerőmű?": "How does a wind turbine work?",
+    "Metszeti gépegység- és egyvonalas villamos séma szélerőműhöz: lapátrotor, hajtómű vagy direkt hajtású generátor, teljes átalakítós csatlakozás, blokktranszformátor és hálózat": "Sectional and single-line electrical diagram of a wind turbine: blades and rotor, gearbox or direct-drive generator, full-converter connection, step-up transformer and grid",
+    "A lapát profilja a repülőgép-szárnyhoz hasonlóan felhajtóerőt kelt, ez forgatónyomatékot ad a rotor tengelyén. A nagy rotor lassan forog; az ábrán látható fordulatszám csak szemléltet.": "The blade profile creates lift much like an aircraft wing, and this puts torque on the rotor shaft. A large rotor turns slowly; the speed in the figure is only illustrative.",
+    "A lassú (jellemzően percenként néhány tíz fordulatú) rotortengelyt a hajtómű nagyságrendileg ezerszeres sebességű (percenként ezer-ezerötszáz körüli fordulatú) generátortengellyé alakítja. A hajtómű a kopó, karbantartást igénylő rész.": "The gearbox turns the slow rotor shaft (typically a few tens of revolutions per minute or less) into a generator shaft that turns at around 1,000 to 1,500 revolutions per minute. The gearbox is the part that wears and needs maintenance.",
+    "A forgó mágneses tér feszültséget indukál az állórész tekercseiben. A generátor villamos teljesítményt (W) ad le; a megtermelt villamos energia (Wh) a teljesítmény és a termelési idő szorzata.": "The rotating magnetic field induces a voltage in the stator windings. The generator delivers electrical power (W); the electricity generated (Wh) is power multiplied by generating time.",
+    "A generátor feszültségének frekvenciája a rotor fordulatszámával változik. Az átalakító (egyenirányító és inverter) ebből 50 Hz-es, a hálózattal szinkron váltakozó feszültséget állít elő. Emiatt a rotor fordulatszáma és a hálózati frekvencia nincs mechanikusan összekötve: a szélerőmű önmagában nem ad forgó tömeget a rendszernek.": "The frequency of the generator voltage changes with rotor speed. The converter (rectifier and inverter) turns it into 50 Hz alternating voltage, synchronised with the grid. Rotor speed and grid frequency are therefore not mechanically linked: on its own, the wind turbine adds no rotating mass to the system.",
+    "A transzformátor a feszültséget a csatlakozási szintre emeli, onnan a villamos energia a hálózatba kerül. A termelést a szélsebesség és a hálózati korlátok szabják meg; amit a hálózat nem tud fogadni, azt le kell szabályozni.": "The transformer raises the voltage to the connection level, and from there the electricity enters the grid. Generation depends on wind speed and grid limits; what the grid cannot take has to be curtailed.",
+    "A lapátszög-állítás (pitch) a lapátot szélnek vagy szél ellen forgatja, így tartja a teljesítményt a névleges értéken, és nagyon erős szélnél védekezésül leállítja a gépet. A gondola elforgatása (yaw) a rotort a szél irányába állítja.": "Pitch control turns the blades into or out of the wind. It keeps the output at the rated value, and in very strong wind it stops the machine for protection. Yaw control turns the nacelle so that the rotor faces the wind.",
+    "WTG · ELVI METSZET": "WTG · SCHEMATIC SECTION",
+    "GONDOLA · HOSSZMETSZET": "NACELLE · LONGITUDINAL SECTION",
+    "alacsony fordulat → nagy fordulat": "low speed → high speed",
+    "gondola yaw": "nacelle yaw",
+    "MECHANIKAI": "MECHANICAL",
+    "kis fordulatú, sokpólusú generátor": "low-speed, multi-pole generator",
+    "rotor és generátor közös tengelyen": "rotor and generator on one shaft",
+    "Nincs hajtómű: a generátor közvetlenül forog": "No gearbox: the generator turns directly",
+    "A direkt hajtású kivitelben a generátor a rotorral azonos, lassú fordulaton forog, ezért sok pólusú, nagy átmérőjű. Nincs hajtómű, így kevesebb a kopó alkatrész, viszont nagyobb és nehezebb a gondola.": "In the direct-drive design the generator turns at the same low speed as the rotor, so it has many poles and a large diameter. Without a gearbox fewer parts wear, but the nacelle is larger and heavier.",
+    "A fény fotonjai a félvezető (jellemzően szilícium) elektronjait magasabb energiaállapotba lökik. A p–n átmenet belső villamos tere a töltéseket szétválasztja, így a cella két érintkezője között feszültség keletkezik.": "Photons of light lift electrons of the semiconductor (typically silicon) into a higher energy state. The built-in electric field of the p–n junction separates the charges, so a voltage appears between the two contacts of the cell.",
+    "A cellák sorba és párhuzamosan kötve adják a panel és a string feszültségét és áramerősségét (V, A). A kimenet egyenáramú (DC): a teljesítmény W-ban a feszültség és az áramerősség szorzata.": "Cells connected in series and in parallel give the voltage and current (V, A) of the panel and the string. The output is direct current (DC): power in W is voltage multiplied by current.",
+    "Az inverter a DC-t 50 Hz-es váltakozó feszültséggé (AC) alakítja, és a hálózat frekvenciájához szinkronizál. Közben a munkapont-követés (MPPT) mindig a pillanatnyi besugárzáshoz és hőmérséklethez legjobban illő feszültségen tartja a stringet.": "The inverter converts DC into 50 Hz alternating voltage (AC) and synchronises with the grid frequency. Meanwhile, maximum power point tracking (MPPT) keeps the string at the voltage that best suits the irradiance and temperature of the moment.",
+    "A transzformátor a csatlakozási feszültségszintre emeli a feszültséget, innen a villamos energia a hálózatba kerül. A háztartási méretű rendszerek közvetlenül az épület hálózatára csatlakoznak.": "The transformer raises the voltage to the connection level, and from there the electricity enters the grid. Household-size systems connect directly to the building's own network.",
+    "A cella hőmérséklete: minél melegebb, annál kisebb a hatásfok. Az árnyékolás és a szennyeződés is csökkenti a termelést. A napelem nem forgó gép, ezért önmagában nem ad forgó tömeget (mozgási energiát) a villamosenergia-rendszernek.": "The temperature of the cell: the hotter it is, the lower the efficiency. Shading and dirt also reduce generation. A solar panel is not a rotating machine, so on its own it adds no rotating mass (kinetic energy) to the power system.",
+    "Hogyan működik egy gázturbinás erőmű?": "How does a gas turbine power plant work?",
+    "Gázturbina (egyszerű ciklus)": "Gas turbine (simple cycle)",
+    "Gázturbinás erőmű gépegység- és technológiai sémája: axiális kompresszor, égőtér, expander, közös tengelyű szinkrongenerátor; kombinált ciklusban hőhasznosító kazán, gőzturbina és kondenzátor": "Process diagram of a gas turbine power plant: axial compressor, combustion chamber, expander and synchronous generator on one shaft; in a combined cycle also a heat recovery steam generator, steam turbine and condenser",
+    "A sűrített levegőhöz földgázt adagolunk, és folyamatosan elégetjük. A forró égéstermék nyomása nagy, hőmérséklete több száz fok; ebben van a ciklus energiája. A földgázt a hálózat és a tárolók adják.": "Natural gas is added to the compressed air and burned continuously. The hot combustion gas has a high pressure and a temperature of many hundred degrees; this holds the energy of the cycle. The gas comes from the grid and from storage.",
+    "A gáz a turbinalapátokon kitágul, és forgatja a tengelyt. A turbina teljesítményének egy része a kompresszort hajtja, a maradék a generátort: ez a hasznos munka.": "The gas expands across the turbine blades and turns the shaft. Part of the turbine's power drives the compressor and the rest drives the generator: this is the useful work.",
+    "A generátor szinkron gép: a forgórész fordulatszáma a hálózati frekvenciához kötött (kétpólusú gépnél 50 Hz-nél 3000 fordulat/perc). A forgó tömeg mozgási energiát ad a rendszernek, ami a frekvencia stabilitását segíti.": "The generator is a synchronous machine: its rotor speed is tied to the grid frequency (3,000 revolutions per minute at 50 Hz for a two-pole machine). The rotating mass gives kinetic energy to the system, which helps keep the frequency stable.",
+    "Egyszerű ciklusban a kipufogógáz hője a légkörbe távozik, ezért a hatásfok alacsonyabb. Gyors indításra és terhelésváltoztatásra viszont alkalmas, ezért csúcsidőszaki és szabályozási feladatra is használják.": "In a simple cycle the heat of the exhaust gas goes into the atmosphere, so the efficiency is lower. It can start and change load quickly, however, so it is also used for peak hours and for balancing.",
+    "Mire jó a gázerőmű a rendszerben?": "What is a gas-fired plant good for in the system?",
+    "A gyorsan indítható gázgépek a termelés és a fogyasztás eltéréseit egyenlítik ki, például amikor a nap lenyugszik vagy a szél elül. Kombinált ciklusban (lásd a másik kivitel) ugyanabból a gázból lényegesen több villamos energia nyerhető.": "Fast-starting gas units even out the differences between generation and demand, for example when the sun sets or the wind drops. In a combined cycle (see the other version) the same gas yields considerably more electricity.",
+    "KOMPRESSZOR": "COMPRESSOR",
+    "túlhevítő · elpárologtató": "superheater · evaporator",
+    "hőhasznosítás": "heat recovery",
+    "A HRSG a kipufogógáz hulladékhőjét gőzciklussá alakítja; a két tengely külön generátort hajt.": "The HRSG turns the waste heat of the exhaust gas into a steam cycle; each of the two shafts drives its own generator.",
+    "Terhelésszabályozás: tüzelőanyag- és levegőáram; a válaszsebesség gép- és üzemállapot-függő.": "Load control: fuel and air flow; the response speed depends on the machine and its operating state.",
+    "A kipufogó hője gőzt fejleszt": "The exhaust heat raises steam",
+    "A kipufogógáz még mindig forró: a hőhasznosító kazán (HRSG) ebből gőzt fejleszt. A gőz a második, gőzturbinát hajtja, ami újabb generátort forgat. Kondenzátor és hűtővíz zárja a gőzkört.": "The exhaust gas is still hot: the heat recovery steam generator (HRSG) uses it to raise steam. The steam drives a second turbine, which turns another generator. A condenser and cooling water close the steam cycle.",
+    "Hatásfok és szabályozhatóság": "Efficiency and flexibility",
+    "A kombinált ciklus ugyanabból a gázból lényegesen több villamos energiát termel, mint az egyszerű ciklus; a pontos hatásfok a géptől és a terheléstől függ. A gázerőművek percek alatt szabályozhatók, ezért a megújulók ingadozását gyakran ők egyenlítik ki.": "A combined cycle generates considerably more electricity from the same gas than a simple cycle; the exact efficiency depends on the machine and the load. Gas-fired plants can change output within minutes, so they often even out the variation of renewables.",
+    "Hogyan működik egy nyomottvizes atomerőmű?": "How does a pressurised water nuclear power plant work?",
+    "A neutronokat elnyelő szabályozórudak mélyebb vagy sekélyebb behelyezésével állítható a reaktor teljesítménye; vészhelyzetben a rudak lehullanak, és leállítják a láncreakciót.": "Control rods absorb neutrons; inserting them deeper or less deep sets the power of the reactor. In an emergency the rods drop and stop the chain reaction.",
+    "A reaktoron átáramló víz felmelegszik. A magas nyomás miatt nem forr fel. A primerkör zárt: a radioaktív víz nem hagyja el az épületet.": "The water flowing through the reactor heats up. It does not boil because of the high pressure. The primary circuit is closed: the radioactive water does not leave the building.",
+    "A gőzfejlesztőben a primer víz csöveken keresztül melegíti a szekunder kör vizét, amely gőzzé alakul. A két kör vize nem keveredik, csak a hő megy át.": "In the steam generator the primary water heats the water of the secondary circuit through tubes, and that water turns into steam. The water of the two circuits does not mix; only heat passes through.",
+    "A nagy nyomású gőz a turbinán kitágul, és forgatja a generátort, ami villamos energiát termel. Az atomerőművi blokkok nagy, szinkron generátorai a rendszernek forgó tömeget is adnak.": "High-pressure steam expands in the turbine and turns the generator, which produces electricity. The large synchronous generators of nuclear units also add rotating mass to the system.",
+    "A turbinából kijövő gőzt a kondenzátor csövei vízzé hűtik: a hőt a folyóvíz viszi el. Ez a hő a termikus erőmű elkerülhetetlen hulladékhője; a hűtővíz felmelegedve visszatér a folyóba. A kondenzátum a tápszivattyúkon át visszamegy a gőzfejlesztőbe.": "The condenser tubes cool the steam leaving the turbine back into water: the river water carries the heat away. This is the unavoidable waste heat of a thermal power plant; the cooling water returns to the river warmer. Pumps send the condensate back to the steam generator.",
+    "A folyóba visszabocsátott víz hőmérsékletére környezetvédelmi határérték vonatkozik, ezért nagyon meleg vagy nagyon alacsony vízállású időszakban a blokkok teljesítményét csökkenteni kell. Ez nyilvánosan közölt üzemi gyakorlat; az ábra a mechanizmust mutatja.": "Environmental limits apply to the temperature of the water returned to the river, so the output of the units has to be reduced in very hot or very low-water periods. This is publicly reported operating practice; the figure shows the mechanism.",
+    "HP / IP / LP fokozatok": "HP / IP / LP stages",
+    "felmelegedve vissza": "returned warmer",
+    "Hogyan működik egy vízerőmű?": "How does a hydropower plant work?",
+    "Folyami vízerőmű metszeti és villamos sémája: felvíz, zsilip, nyomócső, Kaplan-turbina, függőleges tengelyű szinkrongenerátor, szívócső, alvíz, szabályozó és transzformátor": "Section and electrical diagram of a run-of-river hydropower plant: headwater, gate, penstock, Kaplan turbine, synchronous generator on a vertical shaft, draft tube, tailwater, governor and transformer",
+    "P = η · ρ · g · Q · H: a villamos teljesítmény az átfolyó vízhozam (Q, m³/s) és az esésmagasság (H, m) szorzatával arányos, η a gép hatásfoka. Kisvíznél ezért kisebb a teljesítmény.": "P = η · ρ · g · Q · H: electrical power is proportional to the flow (Q, m³/s) multiplied by the head (H, m); η is the efficiency of the machine. This is why output is lower when the river is low.",
+    "A vezetőkészülék (zsilip) szabályozza, mennyi víz jut a turbinalapátokra. A nagy hozamú, kis esésű folyami erőműveknél jellemzően Kaplan-turbina dolgozik, ennek lapátszöge állítható.": "The guide vanes (gate) control how much water reaches the turbine blades. Run-of-river plants with a large flow and a low head typically use a Kaplan turbine, whose blade angle can be adjusted.",
+    "A turbina lassan, függőleges tengelyen forog, ezért a generátor sok pólusú, nagy átmérőjű szinkron gép. Fordulatszáma az 50 Hz-hez kötött, így forgó tömeget ad a rendszernek.": "The turbine turns slowly on a vertical shaft, so the generator is a synchronous machine with many poles and a large diameter. Its speed is tied to 50 Hz, so it adds rotating mass to the system.",
+    "A turbinán átment víz a folyóba folyik vissza; az energiát a víz esése adta, a víz mennyisége nem fogy el. A folyóra az élővilág és a hajózás miatt vízhozam- és vízszint-előírások vonatkozhatnak.": "The water that has passed through the turbine flows back into the river; the energy came from the drop, and no water is used up. Flow and water-level rules may apply to the river because of wildlife and shipping.",
+    "A vízerőmű (különösen tározós, szivattyús) másodpercek–percek alatt tud teljesítményt változtatni, ezért frekvenciaszabályozásra és tartalék biztosítására is használják. A folyami erőmű termelését a pillanatnyi vízhozam korlátozza.": "Hydropower, especially with a reservoir or pumped storage, can change its output within seconds or minutes, so it is used for frequency control and as reserve. The generation of a run-of-river plant is limited by the flow of the moment.",
+    "KAPLAN · ELVI": "KAPLAN · SCHEMATIC",
+    "Atomerőművi termelése:": "Nuclear generation:",
+    "Az ENTSO-E termelési adat nem érhető el, ezért élő érték nincs.": "The ENTSO-E generation data is not available, so there is no live value.",
     "Hogyan termel villamos energiát egy napelem?": "How does a solar panel generate electricity?",
     "Honnan a küszöb": "Where the threshold comes from",
     "Horvátország, fizikai nettó áramlás": "Croatia, physical net flow",
@@ -1711,6 +1817,10 @@
     "Korlátozó elemek": "Limiting elements",
     "Korreláció": "Correlation",
     "Kulcs nélkül elérhető. Napi adat.": "Available without a key. Daily data.",
+    "Kulcs nélkül elérhető, forrásjelöléssel felhasználható. Havi adat, kb. két hónap késéssel; a friss hónapok előzetesek.": "Available without a key; reuse is allowed with attribution. Monthly data, about two months behind; recent months are preliminary.",
+    "havi magyar földgázmérleg: termelés, behozatal, kivitel, tárolói változás, felhasználás": "monthly Hungarian natural gas balance: production, imports, exports, storage change, consumption",
+    "Erőmű": "Power plant",
+    "– szintetikus, nem valós mérés. Az Aszály és talaj oldal kinézetének előnézete: kitalált állomások és értékek, nem valós mérés.": "– synthetic, not a real measurement. Layout preview of the Drought and soil page: invented stations and values.",
     "Kémény – Hőhasznosító kazán (HRSG)": "Stack – Heat recovery steam generator (HRSG)",
     "Késő forrásadat.": "Late source data.",
     "Külső források elérhetősége.": "Availability of external sources.",
@@ -1864,7 +1974,6 @@
     "Visszatöltés.": "Backfill.",
     "Vizuális nyelv": "Visual language",
     "VÍZERŐMŰ | HIDRAULIKUS METSZET ÉS SZINKRONGENERÁTOR": "HYDROPOWER PLANT | HYDRAULIC SECTION AND SYNCHRONOUS GENERATOR",
-    "Váltás magyar nyelvre": "Switch to Hungarian",
     "Végleges és előzetes: az ENTSO-E adat revíziós állapota": "Final and provisional: revision status of the ENTSO-E data",
     "Víz (kondenzátum, tápvíz)": "Water (condensate, feedwater)",
     "Vízenergia – termelés és beépített teljesítmény, MW (MW)": "Hydro – generation and installed capacity, MW (MW)",
@@ -1921,6 +2030,13 @@
     "gépház": "powerhouse",
     "gőz → tengelynyomaték": "steam → shaft torque",
     "gőzturbina": "steam turbine",
+    "turbina": "turbine",
+    "AUTOMATIKUS": "AUTOMATIC",
+    "KÉZI": "MANUAL",
+    "hirtelen több": "suddenly more",
+    "mozgási energia": "kinetic energy",
+    "automatikus": "automatic",
+    "kézi": "manual",
     "gőzvétel": "steam extraction",
     "határkeresztező mért áramlásokból": "from measured cross-border flows",
     "hideg visszatérő ág": "cold return leg",
@@ -2084,7 +2200,7 @@
     "Források, képletek, az adatminőségi jelölések (mért, számított, becsült, előrejelzett, hiányzó), összevonási szabályok és a korlátok. A": "Sources, formulas, data quality labels (measured, calculated, estimated, forecast, missing), aggregation rules and limitations. The",
     "oldal a színeket és a jelöléseket rögzíti.": "page records the colours and markings.",
     "Földgáz és tárolók": "Natural gas and storage",
-    "EuroPhase – kezdőlap": "EuroPhase – home",
+    "EuroPhase European Energy Intelligence – kezdőlap": "EuroPhase European Energy Intelligence – home",
     "Határok és árak": "Borders and prices",
     "Hét adatmodul, egy szabály: minden szám mellett ott a forrása és a minősége": "Seven data modules, one rule: every number carries its source and quality",
     "Hőmérséklet, szél, napsugárzás, felhőzet és csapadék magyar településekre, és hatásuk a termelésre és a fogyasztásra.": "Temperature, wind, solar radiation, cloud cover and precipitation for Hungarian towns, and their effect on generation and consumption.",
@@ -2103,6 +2219,8 @@
     "A nettó import a fogyasztáshoz viszonyítva, az évszakos mintázat, az import származása és az árkülönbségek a szomszédos piacokkal.": "Net imports relative to consumption, the seasonal pattern, where imports come from and the price differences with neighbouring markets.",
     "A napelemes és szélerőművi termelés aránya a fogyasztáshoz képest, a legmagasabb inverteres arány egy-egy órában, a két forrás évszakos és időjárási kiegészítése, és a kapcsolat a becsült forgó tömeggel.": "Solar and wind generation relative to consumption, the highest inverter-based share in a single hour, the seasonal and weather complementarity of the two sources, and the link with estimated rotating mass.",
     "Elemzés · Nap és szél": "Analysis · Solar and wind",
+    "Elemzés · Import": "Analysis · Imports",
+    "Elemzés · Termelési mix": "Analysis · Generation mix",
     "Elemzés · Napenergia és árak": "Analysis · Solar energy and prices",
     "Hogyan nő a naperőművi termelés, mi történik a maradék terheléssel és az esti felfutással, és hogyan követi mindezt a HUPX day-ahead ár, a negatív árú órák és a határkeresztező import.": "How solar generation grows, what happens to residual load and the evening ramp, and how the HUPX day-ahead price, negative-price hours and cross-border imports follow.",
     "Az atom-, nap-, szél-, gáz-, szén- és egyéb termelés havi GWh-ban és részarányban, a fordulópontokkal. A 2026-os év csak a lezárt hónapokat tartalmazza.": "Nuclear, solar, wind, gas, coal and other generation in monthly GWh and as shares, with the turning points. 2026 includes closed months only.",
@@ -2172,9 +2290,21 @@
     "Esti rámpa, havi 99. percentilis": "Evening ramp, monthly 99th percentile",
     "Az esti rámpa havi 99. percentilise (MW/h)": "Monthly 99th percentile of the evening ramp (MW/h)",
     "Az ENTSO-E-n az ukrán adatközlés 2022 óta hiányos; ami hiányzik, az üresen marad.": "Ukrainian data reporting on ENTSO-E has been incomplete since 2022; what is missing stays empty.",
+    "Energy-Charts (Fraunhofer ISE), német termelés": "Energy-Charts (Fraunhofer ISE), German generation",
+    "a német termelés fajtánként, órás átlagban, ha az ENTSO-E-ről hiányzik; Luxemburg nélkül": "German generation by type, hourly average, where it is missing from ENTSO-E; without Luxembourg",
+    "API: CC BY 4.0; a szolgáltató diagramfájljai nem kereskedelmi és újságírói célra használhatók, forrás: energy-charts.info. Egy óra vagy teljesen az ENTSO-E-é, vagy teljesen ezé a forrásé. Ahol a forrás az utolsó ismert értéket ismétli, azt becslésnek jelöljük.": "API: CC BY 4.0; the provider’s chart files are for non-commercial and journalistic use, source: energy-charts.info. An hour comes either entirely from ENTSO-E or entirely from this source. Where the source repeats the last known value, it is marked as an estimate.",
+    "a dán termelés fajtánként, óránként, ha az ENTSO-E-ről hiányzik": "Danish generation by type, hourly, where it is missing from ENTSO-E",
+    "CC BY 4.0. Előzetes mérés, amelyet az Energinet később pontosíthat.": "CC BY 4.0. Preliminary measurement that Energinet may revise later.",
     "CC BY 4.0, forrás: energy-charts.info. A nyers másodperces adatot nem tároljuk.": "CC BY 4.0, source: energy-charts.info. We do not store the raw second-by-second data.",
     "ENTSO-E Transparency Platform, kiegyenlítő energia (17.1.F, 17.1.G, 17.1.H, 12.3.E)": "ENTSO-E Transparency Platform, balancing energy (17.1.F, 17.1.G, 17.1.H, 12.3.E)",
     "ENTSO-E blokkszintű termelés (A73) és egységenkénti beépített teljesítmény (A71)": "ENTSO-E unit-level generation (A73) and installed capacity per unit (A71)",
+    "az egyensúly a mért adatokból": "the balance, from measured data",
+    "közölt kiesések (ENTSO-E, HUPX)": "reported outages (ENTSO-E, HUPX)",
+    "másnapi piaci korlátok (JAO Core)": "day-ahead market limits (JAO Core)",
+    "kiegyenlítő energia és eltérési ár (ENTSO-E)": "balancing energy and imbalance price (ENTSO-E)",
+    "a Stresszradar helyezése a korábbi napok között, a mért adatokból": "the Stress radar’s rank among earlier days, from measured data",
+    "ENTSO-E: ár, termelés, fogyasztás és fizikai határáramlás": "ENTSO-E: price, generation, load and physical cross-border flow",
+    "a CO₂-intenzitás életciklus-tényezőkkel becsült": "CO₂ intensity estimated with life-cycle factors",
     "ENTSO-E blokkszintű termelés, a 100 MW feletti egységekről": "ENTSO-E unit-level generation, for units above 100 MW",
     "Legnagyobb esti (15–22 óra) rámpa: a havi 99. percentilis, MW/h": "Largest evening (15–22 h) ramp: monthly 99th percentile, MW/h",
     "Magyar day-ahead ár: déli (10–16) és esti (18–22) átlag, €/MWh": "Hungarian day-ahead price: midday (10–16) and evening (18–22) average, €/MWh",
@@ -2295,7 +2425,13 @@
     "A hónap nettó importja GWh-ban: a pozitív érték import Magyarországra, a negatív export. Az import részaránya a hónap fogyasztásához viszonyítva mutatja a külső függést.": "Net import of the month in GWh: a positive value is import to Hungary, a negative one export. The share of imports relative to the month's demand shows external dependence.",
     "A hónap termelt villamos energiája GWh-ban (nettó termelés), vagy a hónap termelésének megoszlása százalékban. A hiányos hónapot a rendelkezésre álló órák átlagából becsüljük a teljes hónapra.": "Electricity generated in the month in GWh (net generation), or the distribution of the month's generation in percent. An incomplete month is estimated for the whole month from the average of the available hours.",
     "A jelentett termelés lefedettsége zónánként eltérhet, ezért a nap- és szélrészarány alulbecsülhet, a maradék terhelésre épülő esti rámpa pedig torzulhat. A részletes képleteket, az összesítés szabályait és az adatminőségi címkéket a": "The coverage of reported generation may differ by zone, so the solar and wind share may be underestimated and the evening ramp based on the residual load may be distorted. Detailed formulas, aggregation rules and data quality labels are described on the Methodology page.",
-    "A kiesés bejelentés, nem mérés: azt mutatja, mennyit közölt az üzemeltető vagy a piaci szereplő elérhetetlennek. A két forrás részben ugyanazt a kiesést közli, ezért az összegeket külön adjuk, nem adjuk össze. Ha egy forrás nem közöl kiesést, az nem bizonyíték arra, hogy nincs. Források: ENTSO-E átláthatósági platform (15.1.A/B, 10.1.A/B), HUPX Inside Information Platform (REMIT), a HUPX írásbeli engedélyével, forrásmegjelöléssel.": "An outage is a notification, not a measurement: it shows how much the operator or market participant reported as unavailable. The two sources partly report the same outage, so we show the totals separately and do not add them. If a source does not report an outage, that is not proof that there is none. Sources: ENTSO-E transparency platform (15.1.A/B, 10.1.A/B), HUPX Inside Information Platform (REMIT), with the written permission of HUPX, with attribution.",
+    "A kiesés bejelentés, nem mérés: azt mutatja, mennyit közölt az üzemeltető vagy a piaci szereplő elérhetetlennek. A két forrás részben ugyanazt a kiesést közli, ezért az összegeket külön adjuk, nem adjuk össze. Ha egy forrás nem közöl kiesést, az nem bizonyíték arra, hogy nincs. Források: ENTSO-E átláthatósági platform (15.1.A/B), HUPX Inside Information Platform (REMIT), a HUPX írásbeli engedélyével, forrásmegjelöléssel.": "An outage is a notification, not a measurement: it shows how much the operator or market participant reported as unavailable. The two sources partly report the same outage, so we show the totals separately and do not add them. If a source does not report an outage, that is not proof that there is none. Sources: ENTSO-E transparency platform (15.1.A/B), HUPX Inside Information Platform (REMIT), with the written permission of HUPX, with attribution.",
+    "A közölt erőműkiesések a magyar hálózati térképen": "Reported power plant outages on the map of the Hungarian grid",
+    "Az ENTSO-E most nem közöl érvényes vagy közelgő korlátozást a magyar határokon. Ez nem bizonyítja, hogy nincs.": "ENTSO-E currently reports no active or upcoming restriction on the Hungarian borders. This does not prove that there is none.",
+    "A kiesési adatok most nem érhetők el (engineer.json, hupx.json). A hiányzó adat nem azt jelenti, hogy nincs kiesés.": "Outage data are currently unavailable (engineer.json, hupx.json). Missing data do not mean that there are no outages.",
+    "Egyik forrás sem közöl most érvényes kiesést.": "Neither source currently reports an active outage.",
+    "Egyik forrás sem közöl most érvényes kiesést (a HUPX-fájl nem érhető el).": "No active outage is currently reported (the HUPX file is unavailable).",
+    "Az ENTSO-E a határra közli a korlátozást, nem egy-egy vezetékre. A kapacitás közölt érték, nem mérés. Forrás: ENTSO-E átláthatósági platform (10.1.A/B).": "ENTSO-E reports the restriction for the border, not for individual lines. The capacity is a reported value, not a measurement. Source: ENTSO-E transparency platform (10.1.A/B).",
     "A kiválasztott állomás talajszelvénye: a sávok színe a talajnedvesség (V/V %, térfogatszázalék) a hat mérési mélységben, a cseppek mozgása csak szemléltet. A hőmérséklet külön oszlopban látszik. Az ábra a legutóbbi óraértékeket mutatja; a színskála rögzített (0–50 V/V %), ezért az állomások között összevethető.": "Soil profile of the selected station: the colour of the bands is the soil moisture (V/V %, volume percent) at the six measurement depths, the movement of the drops is only illustrative. Temperature is shown in a separate column. The chart shows the latest hourly values; the colour scale is fixed (0–50 V/V %), so stations can be compared.",
     "A kompresszor beszívja a külső levegőt, és nagy nyomásra sűríti. Ez a turbina teljesítményének jelentős részét igényli; a kompresszor és a turbina közös tengelyen forog.": "The compressor draws in outside air and compresses it to high pressure. This takes a significant part of the turbine's power; the compressor and the turbine turn on a common shaft.",
     "A kontinentális Európa szinkronterületén a szabványos frekvenciasáv ±50 mHz, a megengedett legnagyobb állandósult eltérés 200 mHz (a 2017/1485 EU-rendelet, SO GL paraméterei). A percátlag a rövid kilengést elsimítja.": "In the continental European synchronous area the standard frequency band is ±50 mHz and the largest permitted steady-state deviation is 200 mHz (parameters of EU Regulation 2017/1485, SO GL). The minute average smooths out short swings.",
@@ -2366,7 +2502,8 @@
     "Termelésük valószínűleg nem vagy csak részben látszik a rendszerirányítói adatokban, ezért a nettó terhelés a valóságosnál magasabb lehet. A fedés pontos mértéke ellenőrzés alatt van.": "Their generation is probably not or only partly visible in the system-operator data, so net load may be higher than in reality. The exact extent of coverage is under review.",
     "Tárolás: a nyilvános telephelylista (OpenStreetMap) akkumulátoros tárolóinak névleges teljesítménye. A pillanatnyi töltésről és kisütésről nincs nyilvános adat.": "Storage: nameplate capacity of the battery storage units in the public site list (OpenStreetMap). There are no public data on instantaneous charging and discharging.",
     "Villamos egyvonalas rajz az óránkénti fizikai áramlásból: a jelképes átviteli gyűjtősínre minden szomszéd egy kijáratként kapcsolódik. A vezeték mellett futó vonal vastagsága a nettó teljesítménnyel nő, a nyílhegy az energia irányát mutatja. A megszakítók és szakaszolók jelképek, kapcsolási állapotot nem jeleznek, a rajz nem mutatja az egyes vezetékeket, feszültségszinteket és a hálózati topológiát.": "Electrical single-line diagram from the hourly physical flow: every neighbour connects to the symbolic transmission busbar as one outlet. The thickness of the line next to the conductor grows with net power, the arrowhead shows the direction of the energy. Circuit breakers and disconnectors are symbols and do not indicate switching state; the diagram does not show individual lines, voltage levels or the network topology.",
-    "Válaszd ki az összehasonlítandó zónákat (legfeljebb hatot). A magyar ár akkor követi szorosan egy másik zóna árát, ha a köztük lévő határkapacitás nem szűk keresztmetszet.": "Choose the zones to compare (up to six). The Hungarian price follows the price of another zone closely if the border capacity between them is not a bottleneck.",
+    "Válaszd ki az összehasonlítandó zónákat (legfeljebb hatot).": "Choose the zones to compare (up to six).",
+    "A magyar ár akkor követi szorosan egy másik zóna árát, ha a köztük lévő határkapacitás nem szűk keresztmetszet.": "The Hungarian price follows the price of another zone closely if the border capacity between them is not a bottleneck.",
     "a hiányzó vagy felesleges teljesítmény = (50 Hz − mért frekvencia) × 15 000 MW/Hz. Az egész európai (kontinentális) szinkronrendszerre érvényes becslés, nem magyar mérés; a tényleges frekvenciatényező ennél eltérhet.": "the missing or surplus power = (50 Hz − measured frequency) × 15 000 MW/Hz. An estimate valid for the whole European (continental) synchronous system, not a Hungarian measurement; the actual frequency factor may differ.",
     "az „Aszály és talaj adatok (OVF)” munkafolyamat első sikeres futása után jelenik meg. Addig az oldal nem mutat mérést, és nem pótol kitalált értéket.": "appears after the first successful run of the \"Drought and soil data (OVF)\" workflow. Until then the page shows no measurement and does not substitute invented values.",
     "Órás átlag, MW. A körvonalas oszlop a fő szám órája, a halvány oszlopokból még hiányzik legalább egy határ adata. Egérrel húzd végig a kívánt szakaszt a nagyításhoz (a két grafikon együtt nagyít), dupla kattintással vissza.": "Hourly average, MW. The outlined bar is the hour of the main number, the pale bars are still missing the data of at least one border. Drag across the section you want with the mouse to zoom (the two charts zoom together), double-click to return.",
@@ -2537,6 +2674,7 @@
   const q = new URL(location.href).searchParams.get("lang");
   let lang = "hu";
   if (q === "en" || q === "hu") lang = q;
+  else if (window.GF?.address?.("en")) lang = window.GF.lang(); // főoldal: az /en/ cím nyelve dönt, a gyökérben a tárolt választás
   else {
     try {
       lang = localStorage.getItem("gf-lang") === "en" ? "en" : "hu";
@@ -2574,7 +2712,7 @@
   patterns.push(
     [new RegExp("^(\\d{4})\\. (" + Object.keys(MONTHS).join("|") + ")$"), (m, y, mo) => MONTHS[mo] + " " + y],
     [new RegExp("^(" + Object.keys(MONTHS_SHORT).map((k) => k.replace(".", "\\.")).join("|") + ") (\\d{4})$"), (m, mo, y) => MONTHS_SHORT[mo] + " " + y],
-    [new RegExp("^(ma|tegnap|holnap) · (" + Object.keys(DAYS).join("|") + ")$"), (m, r, d) => REL[r] + " · " + DAYS[d]],
+    [new RegExp("^(ma|tegnap|holnap)(?: · (" + Object.keys(DAYS).concat(Object.values(DAYS)).join("|") + "))?$"), (m, r, d) => REL[r] + (d ? " · " + (DAYS[d] || d) : "")],
     [/^DEMO egység (\d+)$/, "DEMO unit $1"],
     [/^Lépés (\d+) \/ (\d+)$/, "Step $1 / $2"],
     [/^(\d+) % a közöltből$/, "$1 % of reported"],
@@ -2584,7 +2722,7 @@
     Bulgária: "Bulgaria", Csehország: "Czechia", Franciaország: "France", Görögország: "Greece", Hollandia: "Netherlands", Lengyelország: "Poland",
     Magyarország: "Hungary", Németország: "Germany", "Németország–Luxemburg": "Germany–Luxembourg", Spanyolország: "Spain", Svájc: "Switzerland",
     Olaszország: "Italy", Dánia: "Denmark", Norvégia: "Norway", Svédország: "Sweden", Portugália: "Portugal", Belgium: "Belgium", Írország: "Ireland",
-    Finnország: "Finland", Törökország: "Turkey", Észtország: "Estonia", Lettország: "Latvia", Litvánia: "Lithuania",
+    Finnország: "Finland", Törökország: "Türkiye", Észtország: "Estonia", Lettország: "Latvia", Litvánia: "Lithuania",
   };
   const huDate = (str) =>
     str.replace(
@@ -2710,7 +2848,7 @@
     [new RegExp("^a (" + NUM + ") MW beépített teljesítményhez$"), "for the $1 MW installed capacity"],
     [/^Nem közölt határ az egész időszakban: (.+)\. A nettó import ezek nélkül számított\.$/, (m, l) => "Border not reported during the whole period: " + l.split(", ").map(cn).join(", ") + ". Net import is calculated without them."],
     [/^Nincs elég adat a mixhez: (.+)\. Ahol egy csoportot a zóna nem jelent, ott a részaránya nem szerepel \(nem nulla\)\.$/, "Not enough data for the mix: $1. Where a zone does not report a group, its share is not shown (not zero)."],
-    [/^Nem közölt adat: (.+)\.$/, (m, l) => "Not reported: " + l.replace(/hálózati kiesés/g, "network outage").replace(/szabályozási energia/g, "balancing energy").replace(/menetrend/g, "schedule")],
+    [/^Nem közölt adat: (.+)\.$/, (m, l) => "Not reported: " + l.replace(/hálózati kiesés/g, "network outage").replace(/szabályozási energia/g, "balancing energy").replace(/menetrend/g, "schedule").replace(/határáramlás/g, "cross-border flow").replace(/(^|, )ár /g, "$1price ")],
     [new RegExp("^a HUPX REMIT-közlései szerint, (\\d+) közlés; az ENTSO-E (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), (m, n, mw) => "according to HUPX REMIT notices, " + count(n, "notice") + "; ENTSO-E reports " + mw + " MW (partly the same, so they are not added together)"],
     [new RegExp("^az ENTSO-E közlései szerint, (\\d+) közlés; a HUPX (" + NUM + ") MW-ot közöl \\(részben ugyanazt, ezért nem adjuk össze\\)$"), (m, n, mw) => "according to ENTSO-E notices, " + count(n, "notice") + "; HUPX reports " + mw + " MW (partly the same, so they are not added together)"],
     [/^az ENTSO-E közlései szerint, (\d+) közlés$/, (m, n) => "according to ENTSO-E notices, " + count(n, "notice")],
@@ -2723,7 +2861,16 @@
     [/^bemenet (\d+) napot tölt vissza\. Az oldal kimondja, ha egy állomásnál kevesebb napra van adat\.$/, "the input goes back $1 days. The page states when a station has data for fewer days."],
     [new RegExp("^ebből (\\d+) magyar \\(MAVIR\\); összesen ([\\d.,\\s]+) figyelt elemből$"), "of which $1 Hungarian (MAVIR); out of $2 monitored elements in total"],
     [new RegExp("^együtt (" + NUM + ") MW \\(csak párosított egységek\\)$"), "together $1 MW (matched units only)"],
-    [/^(határkeresztező )?távvezeték · (.+) · MAVIR(?: · (.+))?$/, (m, x, v, r) => (x ? "cross-border " : "") + "transmission line · " + v + " · MAVIR" + (r ? " · " + r.replace("alaphelyzet (N)", "base case (N)") : "")],
+    [/^(határkeresztező távvezeték|távvezeték|transzformátor|fáziseltoló transzformátor) · (\S+ kV) · ([^·]+?)(?: · (alaphelyzet \(N\)|N−1: .+))?$/,
+      (m, kind, v, tso, r) => ({ távvezeték: "transmission line", transzformátor: "transformer", "fáziseltoló transzformátor": "phase-shifting transformer" }[kind] || "cross-border transmission line") + " · " + v + " · " + tso +
+        (r ? " · " + r.replace("alaphelyzet (N)", "base case (N)") : "")],
+    [/^Blokkszintű adat \(ENTSO-E, 100 MW feletti egységek\): (.+:)$/, "Data by unit (ENTSO-E, units above 100 MW): $1"],
+    [/^Egyvonalas séma a magyar határkeresztező kapcsolatokról, (.+)$/, "Single-line diagram of the Hungarian cross-border connections, $1"],
+    [/^([+−]?[\d,.  ]+) MW \(részleges\)$/, "$1 MW (partial)"],
+    [/^Ebben az órában nincs adat: (.+)\. A nettó import ezek nélkül számított, ezért részleges; a hiányzó határ nem nulla áramlás\.$/,
+      (m, c) => "No data for this hour: " + c.split(", ").map(auditCountry).join(", ") + ". Net import is calculated without them, so it is partial; a missing border does not mean zero flow."],
+    [/^A mozgó vonal vastagsága az elmúlt 7 nap legnagyobb óránkénti határértékéhez \((.+) MW\) viszonyít, ezért órák között összehasonlítható\.$/,
+      "The thickness of the moving line is relative to the largest hourly border value of the past 7 days ($1 MW), so hours can be compared."],
     [new RegExp("^hiány ≈ (" + NUM + ") MW$"), "shortfall ≈ $1 MW"],
     [new RegExp("^hiány ≈ (" + NUM + ") MW az 50 Hz-hez, az egész európai szinkronrendszerre \\(nem csak Magyarországra\\)$"), "shortfall ≈ $1 MW relative to 50 Hz, for the whole European synchronous system (not only Hungary)"],
     [/^hálózati frekvencia, (\d{2}:\d{2})$/, "grid frequency, $1"],
@@ -2821,6 +2968,11 @@
     [/^Nincs adat: (.+)$/, (m, cs) => "No data: " + auditCountries(cs)],
     [/^Ehhez a mutatóhoz nincs érték a legutóbbi gyűjtésben: (.+)\.$/, (m, cs) => "No value for this indicator in the latest collection: " + auditCountries(cs) + "."],
     [/^Kimaradt vagy üres lekérdezések \((\d+)\): ((?:(?:ár [A-Z0-9_]+|áramlás [A-Z0-9_]+->[A-Z0-9_]+)(?:; |$))+)$/, (m,n,items) => "Missing or empty queries (" + n + "): " + items.replace(/(?:^|; )(ár|áramlás) /g, (a,k) => (a.startsWith("; ") ? "; " : "") + (k === "ár" ? "price " : "flow "))],
+    [/^Időablak: (\d{4}-\d\d-\d\d) napi átlag \(archívum\)\.$/, (m, d) => "Time window: " + d + ", daily average (archive)."],
+    [/^Időablak: (\d{1,2} [A-Z][a-z]{2} \d\d:\d\d–\d\d:\d\d)\.$/, "Time window: $1."],
+    [/^(\d+) zóna$/, (m, n) => count(n, "zone")],
+    [/^CO₂-intenzitás, (.+)$/, (m, c) => "CO₂ intensity, " + cn(c)],
+    [/^([^:.,]+) \(összevetés\)$/, (m, c) => cn(c) + " (comparison)"],
     [/^Időablak: az elmúlt 24 óra átlaga \((.+)\)\.$/, (m, d) => "Time window: last 24-hour average (" + anyDate(d) + ")."],
     [/^az elmúlt 24 óra átlaga \((.+)\)$/, (m,d) => "last 24-hour average (" + anyDate(d) + ")"],
     [/^Az aktuális óra ára mind az (\d+) zónában \(táblázat\)$/, "Current-hour prices in all $1 zones (table)"],
@@ -3036,6 +3188,89 @@
     "Forrás: Országos Vízügyi Főigazgatóság (OVF) – Operatív Vízhiány Értékelő és Előrejelző Rendszer, Aszálymonitoring API":
       "Source: General Directorate of Water Management (OVF) – Operational Water Scarcity Assessment and Forecasting System, Drought Monitoring API",
     "nem az OVF eredeti adatai": "not OVF's original data",
+    // E29: a lapok álló feliratai (scripts/pages/en.json); egyezésüket a tests/test_angol_cimek.js nézi
+    "A határáramlások betöltése…": "Loading cross-border flows…",
+    "A határkeresztező kiesések betöltése…": "Loading cross-border outages…",
+    "A magyar villamosenergia-rendszer részletes állapota": "Detailed state of the Hungarian electricity system",
+    "A részletes rendszerállapot betöltése…": "Loading the detailed system state…",
+    "A téma feladatai": "Tasks in this topic",
+    "Erőművi kiesések": "Power plant outages",
+    "Minden ország": "All countries",
+    "Térkép és korlátozások": "Map and constraints",
+    "Átviteli gyűjtősín (jelképes)": "Transmission busbar (symbolic)",
+    "Belső hálózat": "Internal grid",
+    "nettó import, számított": "net import, calculated",
+    "fizikai határkeresztező áramlás": "physical cross-border flow",
+    "nettó import = az adattal rendelkező határok nettó áramlásának összege": "net import = the sum of net flows on the borders with data",
+    "Megállítás": "Stop",
+    "❚❚ Állj": "❚❚ Stop",
+    "Nettó import (számított)": "Net import (calculated)",
+    "nincs áramlás": "no flow",
+    "Rendszermérleg": "System balance",
+    "További zónák hozzáadása": "Add more zones",
+    "Fogyasztás: az óránkénti átlag. Folytonos vonal, ahol mért (ENTSO-E), szaggatott, ahol csak a day-ahead előrejelzés áll rendelkezésre.": "Demand: the hourly average. The line is solid where measured (ENTSO-E) and dashed where only the day-ahead forecast is available.",
+    "Termelés típusonként: a halmozott területek a jelentett termelést mutatják, tömör kitöltéssel, mert mért. Ahol a nyolc típusból legfeljebb négy jelentett adatot, a terület megszakad, nem rajzolunk részösszeget.": "Generation by type: the stacked areas show reported generation, in solid fill because it is measured. Where no more than four of the eight types reported data, the area breaks off; we do not draw a partial total.",
+    "Nettó terhelés: a fogyasztás mínusz a szél- és naperőművi termelés. Pont-vonal, mert számított; szaggatott, ahol a mért termelés még hiányzik és az előrejelzésből számoltuk. A háztartási méretű kiserőművek (HMKE) valószínűleg nem látszanak teljesen az adatban, ezért a valóságosnál magasabb lehet.": "Net load: demand minus wind and solar generation. Dash-dotted because it is calculated; dashed where measured generation is still missing and the forecast was used. Household-scale small power plants (HMKE) are probably not fully visible in the data, so the value may be higher than in reality.",
+    "Esti rámpa: ezen a napon nem számolható, mert a 14:00–22:00 közötti háromórás szakaszok végpontjaiból hiányzik adat. A hiányzó érték nem nulla.": "Evening ramp: it cannot be calculated for this day, because data are missing at the ends of the three-hour periods between 14:00 and 22:00. A missing value is not zero.",
+    "A blokkszintű termelés betöltése…": "Loading generation by unit…",
+    "A frekvencia betöltése…": "Loading the frequency…",
+    "A nem szinkron részarány betöltése…": "Loading the non-synchronous share…",
+    "A rendszeregyensúly betöltése…": "Loading the system balance…",
+    "A részletes adatok betöltése…": "Loading the detailed data…",
+    "A termelési adatok betöltése…": "Loading the generation data…",
+    "A zónaárak betöltése…": "Loading the zone prices…",
+    "Az áramlások betöltése…": "Loading the flows…",
+    "A nettó terhelés betöltése…": "Loading net load…",
+    "Előretekintés: fogyasztás és termelés": "Outlook: demand and generation",
+    "Lekötött tartalékok és a rendszer egyensúlya": "Contracted reserves and balancing state",
+    "Mi történik, amikor változik a nettó terhelés?": "What changes when net load changes?",
+    "Szabályozási ajánlatok a nettó terhelés változása mellett": "Balancing bids alongside changes in net load",
+    "Milyen gyakran azonos a magyar ár a többi zónáéval?": "How often is the Hungarian price the same as in other zones?",
+    "A magyar ár akkor követi szorosan egy másik zóna árát, ha a köztük lévő határkapacitás nem szűk keresztmetszet. Válaszd ki a zónákat (legfeljebb hatot).": "The Hungarian price follows the price of another zone closely if the border capacity between them is not a bottleneck. Choose the zones (up to six).",
+    "Balra a hazai termelés és az import, jobbra a hazai fogyasztás és az export, a legutóbbi közölt órára. A sáv szélessége a teljesítménnyel arányos.": "Domestic generation and imports on the left; domestic demand and exports on the right, for the latest reported hour. Band width is proportional to power.",
+    "Hő és villamos energia együtt": "Combined heat and power",
+    "A kiegyenlítő energia adatainak betöltése…": "Loading balancing energy data…",
+    "A magyarázat betöltése…": "Loading the explanation…",
+    "A részletes gázadatok betöltése…": "Loading detailed gas data…",
+    "Az aszályadatok betöltése…": "Loading drought data…",
+    "Az energiamérleg betöltése…": "Loading the energy balance…",
+    "Az időjárás és a mért termelés betöltése…": "Loading weather and measured generation…",
+    "Az országok összehasonlítása betöltődik…": "Loading the country comparison…",
+    "Ezen az oldalon": "On this page",
+    "Az adatokról és az oldalról": "About the data and the site",
+    "Főmenü": "Main menu",
+    "Magyarország erőművei": "Power plants in Hungary",
+    "Melyik térkép": "Which map",
+    "Ország keresése": "Search for a country",
+    "A térkép napja": "The day on the map",
+    "Európai Unió": "European Union",
+    "A több éves adatok betöltése…": "Loading the multi-year data…",
+    "Térképréteg": "Map layer",
+    "A térkép nagyítása": "Map zoom",
+    "A nap 24 órájának lejátszása": "Play the 24 hours of the day",
+    "Az adatok betöltése…": "Loading data…",
+    "Az elmúlt 24 óra lejátszása": "Play the last 24 hours",
+    "Egész Európa": "All of Europe",
+    "Energiahordozó": "Energy source",
+    "Erőműtípus": "Plant type",
+    "Erőművek 100 MW-tól": "Power plants from 100 MW",
+    "Melyik nap": "Which day",
+    "Másik ország": "Another country",
+    "Másik ország keresése": "Search for another country",
+    "Tovább": "Read on",
+    "Árzónák": "Bidding zones",
+    "Óra": "Hour",
+    "Óránkénti adatok": "Hourly data",
+    "Importfüggőség": "Import dependence",
+    "Napenergia részaránya": "Share of solar",
+    "Napenergia és esti rámpa": "Solar and the evening ramp",
+    "Negatív HUPX-árak": "Negative HUPX prices",
+    "Szomszédos zónák árai": "Prices in neighbouring zones",
+    "Termelési mix átalakulása": "Changing generation mix",
+    "Megújulók és szabályozás": "Renewables and balancing",
+    "Kiesések és importigény": "Outages and import needs",
+    "Szezonális trendek": "Seasonal trends",
+    "A rendszerállapot nézetei": "Views of the system status",
   };
   const countryList = (text) => text.split(", ").map((part) => auditCountry(part)).join(", ");
   patterns.push(
@@ -3043,9 +3278,19 @@
     [/^24 órás átlag: (.+?) % \((.+?) MW\) · rendelkezésre álló: (.+?) MW, nincs bejelentett kiesés ·$/, "24-hour average: $1 % ($2 MW) · available: $3 MW, no reported outage ·"],
     [/^24 órás átlag: (.+?) % \((.+?) MW\) · rendelkezésre álló: (.+?) MW \(bejelentett kiesés: (.+?) MW\)( ·)?$/, "24-hour average: $1 % ($2 MW) · available: $3 MW (reported outage: $4 MW)$5"],
     [/^⚠ meghaladja a beépített teljesítményt: a két ENTSO-E adat lefedettsége eltér$/, "⚠ exceeds installed capacity: the coverage of the two ENTSO-E datasets differs"],
-    [/^Adatminőség: (\d+) lekérdezés nem adott adatot, (\d+) hiba$/, "Data quality: $1 queries returned no data, $2 errors"],
+    [/^Adatminőség: (?:(\d+) lekérdezés nem|minden lekérdezés) adott adatot(?:, (\d+) hiba)?$/,
+      (m, none, err) => "Data quality: " + (none ? none + (none === "1" ? " query" : " queries") + " returned no data" : "every query returned data") + (err ? ", " + err + (err === "1" ? " error" : " errors") : "")],
     [/^Időszak: Legutóbbi 12 lezárt hónap \((.+)\)\. Az oszlopok csökkenő sorrendben állnak, Magyarország külön színnel\.$/,
       (m, range) => "Period: last 12 closed months (" + range.replace(/(\d{4})\. ([a-zá]+\.)/g, (x, y, mo) => (MONTHS_SHORT[mo] ? MONTHS_SHORT[mo] + " " + y : x)) + "). Columns are in descending order; Hungary has its own colour."],
+    [/^További zónák \((\d+)\)…$/, "More zones ($1)…"],
+    // Egy nap története (assets/gfstage.js): az esti rámpa és az ár lépése a nap számaival
+    [/^Esti rámpa: a kiemelt sáv a nettó terhelés legnagyobb háromórás emelkedése 14:00 és 22:00 között: (\d\d:00) és (\d\d:00) között \+(.+) MW, átlagosan (.+) MW\/h \((mért|számított|becsült|előrejelzett|nincs adat)\)\. Óránkénti átlagokból számolva, a 15 perces csúcs ennél nagyobb lehet\.$/,
+      (m, from, to, mw, avg, q) => "Evening ramp: the highlighted band is the largest three-hour rise in net load between 14:00 and 22:00: +" + mw + " MW between " + from + " and " + to + ", " + avg + " MW/h on average (" +
+        { mért: "measured", számított: "calculated", becsült: "estimated", előrejelzett: "forecast", "nincs adat": "no data" }[q] + "). Calculated from hourly averages; the 15-minute peak may be higher."],
+    [/^Ár: a day-ahead ár óránkénti átlaga \(a négy negyedórás érték átlaga; ha egy negyedóra hiányzik, az óra is hiányzik\)\. (?:(\d+) órában negatív az ár, ezek narancssárgák, ▼ jelzéssel|(Ezen a napon nincs negatív árú óra)|Ehhez a naphoz nincs ár)\. A nulla alatti ár fizikai oka a termelés és a fogyasztás pillanatnyi viszonya, de ez az ábra önmagában nem bizonyít ok-okozati kapcsolatot\.$/,
+      (m, n, none) => "Price: the hourly average of the day-ahead price (the mean of the four quarter-hour values; if a quarter-hour is missing, so is the hour). " +
+        (n ? "The price is negative in " + n + (n === "1" ? " hour" : " hours") + ", shown in orange with a ▼ mark. " : none ? "There is no hour with a negative price on this day. " : "There is no price for this day. ") +
+        "The physical reason for a price below zero is the momentary balance of generation and demand, but this chart alone does not prove cause and effect."],
     [/^(?:Franciaország|Németország–Luxemburg|Németország|Ausztria|Szlovákia)(?:, [^,]{3,40}){2,}$/, (m) => countryList(m)],
   );
   // A szövegcsomópontok ezrei ismétlődnek, a minták száma pedig több száz: az eredményt karakterláncra megjegyezzük.
@@ -3068,14 +3313,16 @@
   const known = (k) => lookup(k) !== null;
   const t = (key) => (lang !== "en" ? key : (lookup(key) ?? key));
   const locale = () => (lang === "en" ? "en-GB" : "hu-HU");
+  // Érintőképernyőn a gf.js a kész szövegben írja át az egeres útmutatót: a fordító az eredetijével számol.
+  const plain = (n) => window.GF?.untap?.(n) ?? n.nodeValue;
   function translate(root) {
     if (!root) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = walker.nextNode())) {
-      if (!n.parentElement || n.parentElement.closest("script,style,textarea,code,pre,[data-i18n-ignore]"))
+      if (!n.parentElement || n.parentElement.closest("script,style,textarea,code,pre,[data-i18n-ignore],[data-en]"))
         continue;
-      const current = n.nodeValue;
+      const current = plain(n);
       let o = originals.get(n);
       if (!o || current !== o.last) o = { raw: current, last: current };
       const k = o.raw.trim();
@@ -3105,23 +3352,68 @@
       attrs.set(el, a);
     }
   }
+  // Az angol cím lapja (/en/, scripts/build_pages.py) már a HTML-ben angol. A magyar eredeti a data-orig jelölésben utazik
+  // ([hely, angol, magyar] hármasok; hely: "" = szöveg, különben az attribútum neve), így oda-vissza ugyanúgy váltható.
+  // A saját szkriptjükre váró dobozok ([data-i18n-ignore]) helykitöltő szövegét a translate() kihagyja: ezeket az apply() írja át.
+  const waiting = [];
+  function adopt() {
+    for (const el of document.querySelectorAll?.("[data-orig]") || []) {
+      const a = attrs.get(el) || {};
+      for (const [at, enText, huText] of JSON.parse(el.getAttribute("data-orig"))) {
+        if (at) {
+          if (el.getAttribute(at) === enText) a[at] = { raw: huText, last: enText };
+          continue;
+        }
+        const node = [...el.childNodes].find((n) => n.nodeType === 3 && !originals.has(n) && plain(n).trim() === enText);
+        if (!node) continue;
+        originals.set(node, { raw: plain(node).replace(enText, () => huText), last: plain(node) });
+        if (el.closest("[data-i18n-ignore]")) waiting.push([node, enText, huText]);
+      }
+      attrs.set(el, a);
+      el.removeAttribute("data-orig");
+    }
+  }
+  // A cím mindig a látható nyelvé: főoldalon a könyvtár jelzi (/piac.html, /en/piac.html), máshol a ?lang= rész.
+  function address(always) {
+    try {
+      let to = window.GF?.address?.(lang);
+      if (!to) {
+        if (!always) return;
+        to = new URL(location.href);
+        to.searchParams.set("lang", lang);
+      }
+      if (String(to) !== location.href) {
+        // A böngésző a lapfül ikonját az új címhez képest keresi újra: előbb teljes címet kap, különben az /en/ alatt nem létezne.
+        for (const el of document.querySelectorAll?.('link[rel~="icon"],link[rel="apple-touch-icon"]') || []) el.setAttribute("href", el.href);
+        history.replaceState(history.state, "", to);
+      }
+      // A kért magyar (?lang=hu) a főoldalak címéből kikerül: ha az angol volt megjegyezve, a kérés írja felül, különben az újratöltés angolra váltana.
+      if (!always && lang === "hu" && localStorage.getItem("gf-lang") === "en") localStorage.setItem("gf-lang", "hu");
+    } catch (e) {}
+  }
   function apply() {
     document.documentElement.lang = lang;
-    document.title =
-      lang === "en"
-        ? "EuroPhase – Hungarian electricity system"
-        : "EuroPhase – a magyar villamosenergia-rendszer most";
+    // A többoldalas váz oldalainak saját kétnyelvű címe van (data-title-en); az önálló elemzésoldalak a magyar címüket tartják meg.
+    const html = document.documentElement, titleEN = html.getAttribute?.("data-title-en");
+    if (titleEN) {
+      if (!html.hasAttribute("data-title-hu")) html.setAttribute("data-title-hu", document.title);
+      document.title = lang === "en" ? titleEN : html.getAttribute("data-title-hu");
+    }
+    window.GF?.texts?.(document, lang);
     translate(document.body);
+    for (const [node, enText, huText] of waiting) {
+      const [from, to] = lang === "en" ? [huText, enText] : [enText, huText];
+      if (plain(node).trim() === from) node.nodeValue = plain(node).replace(from, () => to);
+    }
+    label();
+  }
+  function label() {
     const b = document.getElementById("gfLangBtn");
     if (b) {
       b.textContent = lang === "hu" ? "EN" : "HU";
-      b.setAttribute(
-        "aria-label",
-        lang === "hu" ? "Switch to English (partial translation)" : "Váltás magyar nyelvre",
-      );
+      b.setAttribute("aria-label", lang === "hu" ? "EN – Switch to English" : "HU – Váltás magyar nyelvre");
+      b.lang = lang === "hu" ? "en" : "hu"; // a felirat a másik nyelven szól: a képernyőolvasó is azon olvassa
     }
-    const note = document.getElementById("gfLangNote");
-    if (note) note.hidden = lang !== "en";
   }
   function set(value) {
     if (value !== "hu" && value !== "en") return;
@@ -3131,30 +3423,41 @@
     try {
       localStorage.setItem("gf-lang", lang);
     } catch (e) {}
-    try {
-      const u = new URL(location.href);
-      u.searchParams.set("lang", lang);
-      history.replaceState(history.state, "", u);
-    } catch (e) {}
+    address(true);
     apply();
     document.dispatchEvent(new CustomEvent("gf-language", { detail: { lang } }));
   }
   window.GFI18n = {
     t,
+    // egy attribútum magyar eredetije akkor is, ha a szótár közben angolra írta (a rajzok ebből készítik a leírásukat)
+    source: (el, k) => { const o = attrs.get(el)?.[k], cur = el.getAttribute(k); return o && o.last === cur ? o.raw : cur; },
     locale,
     country: (name) => (lang === "en" ? auditCountry(name) : name),
     get language() {
       return lang;
     },
+    // fn eredménye úgy, mintha az oldal a megadott nyelven lenne (videó a másik nyelven); az oldal nyelve nem változik, esemény sincs
+    within: (l, fn) => { const was = lang; lang = l === "en" ? "en" : "hu"; try { return fn(); } finally { lang = was; } },
     set,
     number: (v, o) => new Intl.NumberFormat(locale(), o).format(v),
     date: (v, o) => new Intl.DateTimeFormat(locale(), o).format(v),
   };
+  let started = false;
   function init() {
     const b = document.getElementById("gfLangBtn");
     if (!b) return;
     b.addEventListener("click", () => set(lang === "hu" ? "en" : "hu"));
+    if (started) apply(); // az angol lapon a fordítás már fut: csak a közben elkészült fejléc van hátra
+    else start();
+  }
+  function start() {
+    started = true;
+    adopt();
+    address(false);
     apply();
+    // Angol induláskor a halasztott nyelvi szkript előtt elkészült részek (gyors adat, lassú szkript) magyarul állnak:
+    // ugyanaz az esemény szól nekik, mint a kézi nyelvváltáskor. Magyar induláskor nincs teendő.
+    if (lang === "en") document.dispatchEvent(new CustomEvent("gf-language", { detail: { lang, initial: true } }));
     const options = {
       subtree: true,
       childList: true,
@@ -3162,37 +3465,35 @@
       attributes: true,
       attributeFilter: ["aria-label", "aria-description", "aria-valuetext", "title", "placeholder", "data-l", "data-tooltip", "alt"],
     };
-    const pending = new Set();
-    let frame = 0;
+    // Azonnal fordít, még a kirajzolás előtt: egy képkocka késéssel a hosszabb magyar szöveg felvillanna, és a lap ugrana.
     const observer = new MutationObserver((records) => {
       if (lang !== "en") return;
+      const pending = new Set();
       for (const record of records) {
         if (record.type === "childList") {
           for (const node of record.addedNodes) pending.add(node.nodeType === 1 ? node : node.parentElement);
         } else pending.add(record.type === "attributes" ? record.target : record.target.parentElement);
       }
-      if (!frame && pending.size)
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          observer.disconnect();
-          try {
-            if (lang === "en")
-              for (const node of pending) {
-                if (!node?.isConnected) continue;
-                let parent = node.parentElement;
-                while (parent && !pending.has(parent)) parent = parent.parentElement;
-                if (!parent) translate(node);
-              }
-          } finally {
-            pending.clear();
-            observer.observe(document.body, options);
-          }
-        });
+      if (!pending.size) return;
+      observer.disconnect();
+      try {
+        for (const node of pending) {
+          if (!node?.isConnected) continue;
+          let parent = node.parentElement;
+          while (parent && !pending.has(parent)) parent = parent.parentElement;
+          if (!parent) translate(node);
+        }
+      } finally {
+        observer.observe(document.body, options);
+      }
     });
     observer.observe(document.body, options);
   }
   // A külön oldalakon a fejlécet (benne a nyelvváltót) a gf.js csak a DOMContentLoaded-kor rakja össze: a halasztott
   // szkript ekkor még előtte fut, ezért gomb nélkül nem indulhat el.
+  // Az angol lapon (/en/) ez a törzs első szkriptje, nem halasztott: a modulok előtt indul, így a feliratuk rögtön angolul jelenik meg,
+  // és nem méreteződik át a szemünk előtt (tests/test_perf_browser.py).
+  if (lang === "en" && document.readyState === "loading" && document.currentScript?.hasAttribute?.("data-first")) start();
   if (document.readyState === "loading" || (document.readyState === "interactive" && !document.getElementById("gfLangBtn")))
     document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();

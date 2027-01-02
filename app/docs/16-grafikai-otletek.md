@@ -1,5 +1,7 @@
 # 16 – Grafikai ötletek a referenciaoldalakról (2026-12-16/17)
 
+> **Érvényesség (2026-12-25):** az itt leírt nyitóoldal és menüsorrend a mostani, egyoldalas felületé (`main`). Az új oldal szerkezete: [34-europai-koncepcio.md](34-europai-koncepcio.md), 3. fejezet.
+
 A tulajdonos kérésére végignézett oldalak: holanap.hu, holazenergia.hu, holaszel.hu, holatarolo.hu, holaho.hu, holadelej.hu, holagaz.hu.
 Csak megoldási mintákat vettünk át; kód, rajz, szöveg és adat nem került át.
 

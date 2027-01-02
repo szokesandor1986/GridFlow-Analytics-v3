@@ -3,6 +3,8 @@
 Ebből a fájlból egy új fejlesztő vagy egy másik LLM el tud indulni. Ami itt „ellenőrizve”, azt tényleg megnéztük; ami
 nem, azt külön jelöljük. Ha a kód és ez a fájl eltér, a kód az érvényes.
 
+> **Európai átépítés (2026-12-25-től):** ez a fájl a `main` ág mostani, élő oldalát írja le. Az új oldal terve a [34-es](34-europai-koncepcio.md), a haladása a [35-ös](35-haladas.md) dokumentumban van. A 4. fejezet „új ág a friss `main`-ről” szabálya a mostani oldal javításaira érvényes; az új oldal csomagjai az `epites/europa` ágról indulnak.
+
 ## 1. Röviden
 
 - **Termék:** EuroPhase – European Energy Intelligence, https://europhase.eu. Egyoldalas, magyar–angol elemző oldal a
@@ -31,7 +33,7 @@ Teljesen: [`/AGENTS.md`](../../AGENTS.md) és [`app/AGENTS.md`](../AGENTS.md). A
 
 | Rész | Hol | Mit csinál |
 |---|---|---|
-| Oldal | `app/index.html`, `app/assets/` | statikus, egyoldalas; a fejezeteket az `assets/gfspa.js` tölti be a modul-oldalakból (`data-src`) |
+| Oldal | `app/index.html`, `app/assets/` | statikus, a `main`-en egyoldalas; a fejezeteket az `assets/gfspa.js` tölti be a modul-oldalakból (`data-src`). Az `epites/europa` ágban kilenc rövid oldal van, ezeket a `scripts/build_pages.py` építi a `scripts/pages/` mappából |
 | Fordítás | `app/assets/gfi18n.js` | szótár + DOM-figyelő; a saját nyelvű kártyák `tr()`-t használnak |
 | Gyűjtők | `app/*.py`, `.github/workflows/gyujto-*.yml` | GitHub Actions gyűjt, a tárolt adat a `data` ágon van |
 | Közzététel | `.github/workflows/gyujto-update.yml` | friss adatot gyűjt, összeállítja az oldalt, GitHub Pages-re teszi |
@@ -117,14 +119,14 @@ hiányozhat egy ábra: a megjelenítés sorrendjét is át kell alakítani, kül
 
 ### 6.4 Mobil ábrák és akadálymentesség
 - Néhány animált ábra (bejárás, erőmű-áttekintő, hálózati térkép) felirata 320 px-en 3–4 px: átrajzolás kell.
-- Nincs megvizsgálva: billentyűzetes végighaladás, valódi képernyőolvasó, Safari.
+- Billentyűzet, kontraszt és a Safari motorja (WebKit) ellenőrizve ([35](35-haladas.md), E30). Nincs megvizsgálva: valódi képernyőolvasó és valódi iPhone.
 
 ### 6.5 Tartalmi hiányok
 - Gáz: a fogyasztónkénti bontás csak éves (Eurostat `nrg_cb_gas`, a legfrissebb év a megjelenítés idején a 2024-es);
   nincs havi vagy napi ágazati adat, fűtési foknap, napi hivatalos felhasználás.
 - Kalkulátor: nincs trigeneráció, hőtároló, valós erőművi adat.
 - Tudásbázis, transzformátor-modul, Petersen-tekercs: **csak specifikáció** ([32](32-modulspecifikaciok.md)).
-- Nincsenek külön angol `/en/` címek ([31](31-keresobeallitas.md), javaslat).
+- Az önálló elemzéseknek és a módszertannak nincs külön angol címe; a tizenegy főoldalé elkészült ([31](31-keresobeallitas.md), E29).
 - Az áttekintés rajza alatt az atomenergia 100 % fölötti értéket is mutathat (2026-12-25 reggel 102 %): a közölt
   termelés nagyobb a közölt beépített teljesítménynél. Érdemes egy rövid magyarázatot kiírni mellé.
 
@@ -136,11 +138,12 @@ MAVIR-engedély írásos példányát meg kell őrizni, a HUPX-nél a REMIT-fel�
 ### 6.7 Elavult dokumentáció
 `app/AGENTS.md` „Current implementation”, „Tests” és „Next work packages” része, a menüsorrend leírása,
 `app/README.md`, `app/HANDOFF-PARALLEL.md`, a `PROGRESS.md` régi bejegyzései.
+**Javítva** az E31 csomagban (2026-12-27): az érintett részek frissültek, a régi naplók elejére lezáró megjegyzés került.
 
 ## 7. A tulajdonos teendői és döntései
 
 1. **2027-01-23 előtt:** új GitHub-kulcs a cron-job.org időzítőhöz (különben csak a GitHub késős ütemezése marad).
-2. Döntés a tervezett modulokról (6.5).
+2. Döntés a tervezett modulokról (6.5): a menetrendjüket a koncepció adja (E20, E24, E25); az E24 névadatai és az E25 példahálózata vár jóváhagyásra.
 3. Search Console beállítása: [31](31-keresobeallitas.md).
 4. Írásos kérdés a JAO-nak, MEKH-nek, FGSZ-nek (6.6).
 5. Régi pull requestek: #26 tartalma már a mainben van (lezárható), #61 elavult (lezárható), #23 (Energinet

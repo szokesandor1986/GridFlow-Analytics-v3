@@ -304,10 +304,10 @@
 
   // Idővonal: az aktív és a közelgő kiesések sávjai, „most” vonallal. W: a viewBox szélessége.
   function timeline(list, now, opt) {
-    opt = opt || {}; var W = 960, LAB = 232, PR = 14, PT = 26, RH = 24, rows = list.slice(0, opt.max || 16), more = list.length - rows.length;
+    opt = opt || {}; var ph = opt.width > 0, W = ph ? opt.width : 960, LAB = ph ? 6 : 232, PR = ph ? 6 : 14, PT = 26, RH = ph ? 42 : 24, BY = ph ? 20 : 5, rows = list.slice(0, opt.max || 16), more = list.length - rows.length;
     var t0 = now - 2 * 864e5, t1 = now + 21 * 864e5, H = PT + rows.length * RH + 10;
     var X = function (t) { return LAB + (W - LAB - PR) * (Math.min(t1, Math.max(t0, t)) - t0) / (t1 - t0); };
-    var s = '<svg class="ou-tl" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="A közölt erőmű-kiesések idővonala: két nappal ezelőttől három hétig"><defs>' +
+    var s = '<svg class="ou-tl' + (ph ? " ou-ph" : "") + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="A közölt erőmű-kiesések idővonala: két nappal ezelőttől három hétig"><defs>' +
       '<pattern id="ouHp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--surface)"/><rect width="3" height="6" fill="var(--c1)"/></pattern></defs>';
     for (var d = Math.ceil(t0 / 864e5) * 864e5; d <= t1; d += 864e5) {
       var wk = new Date(d).getUTCDay() === 1, x = X(d);
@@ -320,10 +320,10 @@
       s += '<g class="ou-row" tabindex="0" data-i="' + i + '" role="group" aria-label="' + esc(tip) + '"><title>' + esc(tip) + "</title>";
       s += '<rect class="ou-hit" x="0" y="' + y + '" width="' + W + '" height="' + RH + '"/>';
       var nm = e.label.length > 30 ? e.label.slice(0, 29) + "…" : e.label;
-      s += '<text class="ou-lb" x="' + (LAB - 8) + '" y="' + (y + 16) + '" text-anchor="end">' + esc(nm) + "</text>";
-      s += '<rect class="ou-bx ' + cls(e.planned) + '" x="' + x1.toFixed(1) + '" y="' + (y + 5) + '" width="' + (x2 - x1).toFixed(1) + '" height="14" rx="2" fill="' + c + '" stroke="' + (e.planned === true ? "var(--c1)" : "none") + '"/>';
+      s += '<text class="ou-lb" x="' + (ph ? LAB : LAB - 8) + '" y="' + (y + (ph ? 14 : 16)) + '" text-anchor="' + (ph ? "start" : "end") + '">' + esc(nm) + "</text>";
+      s += '<rect class="ou-bx ' + cls(e.planned) + '" x="' + x1.toFixed(1) + '" y="' + (y + BY) + '" width="' + (x2 - x1).toFixed(1) + '" height="14" rx="2" fill="' + c + '" stroke="' + (e.planned === true ? "var(--c1)" : "none") + '"/>';
       var lab = num(e.unavailMw) ? mw(e.unavailMw) + " MW" : "";
-      if (lab) { var inside = x2 - x1 > 64; s += '<text class="ou-bl' + (inside && e.planned !== true ? " ou-in" : "") + '" x="' + (inside ? x1 + 6 : Math.min(W - 60, x2 + 5)).toFixed(1) + '" y="' + (y + 16) + '">' + esc(lab) + "</text>"; }
+      if (lab) { var inside = x2 - x1 > 64; s += '<text class="ou-bl' + (inside && e.planned !== true ? " ou-in" : "") + '" x="' + (inside ? x1 + 6 : Math.min(W - 60, x2 + 5)).toFixed(1) + '" y="' + (y + BY + 11) + '">' + esc(lab) + "</text>"; }
       s += "</g>";
     });
     var xn = X(now);
@@ -333,10 +333,10 @@
     return s;
   }
 
-  function txList(tx, now) {
+  function txList(tx, now, bare) {
     var act = tx.filter(function (e) { return e.state !== "ended"; }).sort(function (a, b) { return a.startMs - b.startMs; });
     if (!act.length) return "";
-    var h = '<h4 class="ou-h4">Határkeresztező vezetékek: bejelentett korlátozások</h4><ul class="ou-tx">';
+    var h = (bare ? "" : '<h4 class="ou-h4">Határkeresztező vezetékek: bejelentett korlátozások</h4>') + '<ul class="ou-tx">';
     act.forEach(function (e) {
       h += '<li class="' + cls(e.planned) + '"><b>' + esc(e.from + " → " + e.to) + '</b> <span class="ou-kd">' + esc(kindWord(e.planned)) + "</span> " +
         (e.state === "active" ? '<span class="ou-now-t">most érvényes</span> ' : "<span>közelgő</span> ") + esc(O.range(e.startMs, e.endMs, true)) +
@@ -352,7 +352,7 @@
   O.mountMap = function (host, S, X) {
     var G = root.GFMap, D = root.GFMapData, box = host.querySelector("#ouMap"), note = host.querySelector("#ouMapNote");
     if ((!box && !S.map) || !G || !D || !G.create) { var w = host.querySelector(".ou-mapw"); if (w) w.hidden = true; return; }
-    var map = S.map || G.create(box, { label: "A közölt erőmű- és határvezeték-kiesések a magyar hálózati térképen", cities: false, counties: false, rivers: false, neighbours: true });
+    var map = S.map || G.create(box, { label: "A közölt erőműkiesések a magyar hálózati térképen", cities: false, counties: false, rivers: false, neighbours: true });
     if (!map) { host.querySelector(".ou-mapw").hidden = true; return; }
     if (S.map) note = S.mapNote || { textContent: "" };
     var byId = {}; X.plants.forEach(function (p) { byId[p.id] = p; });
@@ -398,15 +398,22 @@
     paint();
   };
 
-  // host: a kirajzolás helye. S: {E, X, nowMs, onSelectPlant(id), plants?}
+  // host: a kirajzolás helye. S: {E, X, nowMs, onSelectPlant(id), plants?, part?}; part: "gen" csak az erőművi, "tx" csak a határkeresztező
+  // vezetékek kiesései (a két oldal, E55); a közös hálózati térképen (S.map) mindkettő látszik.
   O.mount = function (host, S) {
     var now = S.nowMs != null ? S.nowMs : Date.now(), C = O.collect(S.E, S.X, now), h = "";
     var plantsDoc = (S.P && S.P.plants) || [], mName = root.GFPlants && root.GFPlants.matchName, bp = plantsDoc.length && mName ? O.byPlant(C.gen, plantsDoc, mName) : {}, mk = {};
     Object.keys(bp).forEach(function (id) { var m = O.markerFor(bp[id], now); if (m) mk[id] = m; });
-    var tg = O.txGroups(C.tx), hasMap = !!(Object.keys(mk).length || Object.keys(tg).length);
+    var tg = S.part === "gen" ? {} : O.txGroups(C.tx), hasMap = !!(Object.keys(mk).length || Object.keys(tg).length);
     var all = O.sort(O.dedupe(C.gen)), act = all.filter(function (e) { return e.state === "active"; }), sm = O.summary(C.gen);
     var upc = all.filter(function (e) { return e.state === "upcoming"; });
     if (!C.hasE && !C.hasX) { host.innerHTML = '<p class="hint">A kiesési adatok most nem érhetők el (engineer.json, hupx.json). A hiányzó adat nem azt jelenti, hogy nincs kiesés.</p>'; return; }
+    if (S.part === "tx") {
+      host.innerHTML = (txList(C.tx, now, true) || '<p class="hint">Az ENTSO-E most nem közöl érvényes vagy közelgő korlátozást a magyar határokon. Ez nem bizonyítja, hogy nincs.</p>') +
+        '<p class="ou-note">Az ENTSO-E a határra közli a korlátozást, nem egy-egy vezetékre. A kapacitás közölt érték, nem mérés. Forrás: ENTSO-E átláthatósági platform (10.1.A/B).</p>';
+      if (S.map && hasMap) { try { O.mountMap(host, S, { plants: plantsDoc, mk: mk, tg: tg, bp: bp, now: now }); } catch (err) { if (root.console) console.error("[gf] kiesési térkép:", err); } }
+      return C;
+    }
     var srcs = Object.keys(sm);
     var hl = O.headline(sm);
     h += '<div class="ou-top">' + (srcs.length ? sumTile(hl) : '<div class="ou-sum"><span class="ou-big">0<small> MW</small></span><span class="ou-sub">Egyik forrás sem közöl most érvényes kiesést' + (C.hasX ? "" : " (a HUPX-fájl nem érhető el)") + ".</span></div>") + "</div>";
@@ -417,14 +424,14 @@
       h += '<h4 class="ou-h4">Most nem elérhető kapacitás</h4><ul class="ou-list">' + act.map(function (e) { return activeItem(e, maxNom, now); }).join("") + "</ul>";
     }
     var tl = act.concat(upc);
-    if (tl.length) h += '<h4 class="ou-h4">Mikor áll vissza? Idővonal két nappal ezelőttől három hétig</h4><div class="ou-tlw">' + timeline(tl, now) + "</div>" +
+    if (tl.length) h += '<h4 class="ou-h4">Mikor áll vissza? Idővonal két nappal ezelőttől három hétig</h4><div class="ou-tlw">' + timeline(tl, now, host.clientWidth && host.clientWidth < 560 ? { width: Math.round(host.clientWidth) } : null) + "</div>" +
       '<ul class="ou-key" aria-label="Jelmagyarázat"><li><i class="ou-kb ou-u"></i>nem tervezett</li><li><i class="ou-kb ou-p"></i>tervezett</li><li><i class="ou-kb ou-n"></i>a tervezettség nincs megadva</li></ul>';
-    h += txList(C.tx, now);
+    if (S.part !== "gen") h += txList(C.tx, now);
     h += '<p class="ou-note">A kiesés bejelentés, nem mérés: azt mutatja, mennyit közölt az üzemeltető vagy a piaci szereplő elérhetetlennek. A két forrás részben ugyanazt a kiesést közli, ezért az összegeket külön adjuk, nem adjuk össze. ' +
-      "Ha egy forrás nem közöl kiesést, az nem bizonyíték arra, hogy nincs. Források: ENTSO-E átláthatósági platform (15.1.A/B, 10.1.A/B), HUPX Inside Information Platform (REMIT), a HUPX írásbeli engedélyével, forrásmegjelöléssel.</p>";
+      "Ha egy forrás nem közöl kiesést, az nem bizonyíték arra, hogy nincs. Források: ENTSO-E átláthatósági platform (" + (S.part === "gen" ? "15.1.A/B" : "15.1.A/B, 10.1.A/B") + "), HUPX Inside Information Platform (REMIT), a HUPX írásbeli engedélyével, forrásmegjelöléssel.</p>";
     host.innerHTML = h;
     if (hasMap && typeof host.querySelector === "function") { try { O.mountMap(host, S, { plants: plantsDoc, mk: mk, tg: tg, bp: bp, now: now }); } catch (err) { var mb = host.querySelector(".ou-mapw"); if (mb) mb.hidden = true; if (root.console) console.error("[gf] kiesési térkép:", err); } }
-    host.addEventListener("click", function (e) { var b = e.target.closest("[data-plant]"); if (b && S.onSelectPlant) S.onSelectPlant(b.getAttribute("data-plant")); });
+    host.onclick = function (e) { var b = e.target.closest("[data-plant]"); if (b && S.onSelectPlant) S.onSelectPlant(b.getAttribute("data-plant")); };
     return C;
   };
 
@@ -450,6 +457,42 @@
     });
     host.innerHTML = h + '</div><p class="ou-note">Forrás: HUPX Inside Information Platform (REMIT), a közölt egységben (átváltás nélkül); a GWh a tároló munkagáz-kapacitására, az MCM/nap (millió m³ naponta) a besajtolási és kitermelési teljesítményre vonatkozik.</p>';
     return C;
+  };
+
+  // Ugyanezek a közlések táblázatban, az elmúlt hét nap lezárultjaival együtt: közlő, típus, elérhető és névleges mennyiség (átváltás nélkül).
+  // Hiányzó lista és üres lista két külön szöveg: a „nem érhető el” nem jelent „nincs kiesést”.
+  O.mountRemit = function (host, X, S) {
+    var en = !!(root.GFI18n && root.GFI18n.language === "en"), t = function (hu, e) { return en ? e : hu; }, loc = t("hu-HU", "en-GB"), MAX = 15;
+    var n0 = new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }), day = new Intl.DateTimeFormat(loc, { timeZone: "Europe/Budapest", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), full = new Intl.DateTimeFormat(loc, { timeZone: "Europe/Budapest", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    var none = t("nincs közölve", "not reported"), qty = function (v) { return v == null ? none : n0.format(v); }, box = function (s) { return '<p class="nodata">' + s + "</p>"; }, sub = function (s) { return '<br><span class="ou-s">' + s + "</span>"; };
+    var KIND = { "Injection unavailability": "Betáplálási kiesés", "Storage unavailability": "Tárolói kiesés" }, UNIT = { "MCM/D": t("MCM/d (millió m³/nap)", "MCM/d (million m³/day)"), GWH: "GWh" };
+    var STATE = { active: t("folyamatban", "ongoing"), upcoming: t("később kezdődik", "upcoming"), ended: t("véget ért", "ended") }, RANK = { active: 0, upcoming: 1, ended: 2 };
+    var top = "<h4>" + t("Gáz-infrastruktúra kiesések a HUPX közlései szerint", "Gas infrastructure outages reported by HUPX") + '</h4><p class="hint">' + t("A piaci szereplők REMIT szerint közzétett közleményei a földgáztárolók és a betáplálás kieséséről vagy korlátozásáról, az elmúlt hét nap lezárult közléseivel együtt. A mennyiséget és a mértékegységet úgy mutatjuk, ahogy a közlő megadta (átváltás nélkül); a „tervezett” és „nem tervezett” jelzés is az övé.",
+      "Market participants’ REMIT notices about outages or restrictions of gas storage and injection, including notices that ended in the past seven days. Quantities and units are shown as reported (without conversion); the “planned” and “unplanned” labels are also the publisher’s.") + "</p>";
+    if (!X || !Array.isArray(X.gas)) {
+      host.innerHTML = top + box(X ? t("A HUPX gázközlései a legutóbbi gyűjtéskor nem érhetők el.", "HUPX gas notices were unavailable during the last collection.") : t("A HUPX közlései most nem érhetők el (hiányzik a kulcs, vagy a platform nem válaszolt a legutóbbi gyűjtéskor).", "HUPX notices are currently unavailable."));
+      return;
+    }
+    var gen = Date.parse(X.generated_utc), now = X.demo ? gen : S.nowMs != null ? S.nowMs : Date.now();
+    if (X.demo) top += '<p class="hint">' + t("Demo adat: kitalált közlések, nem valós közlemények.", "Demo data contains synthetic notices.") + "</p>";
+    else if (isFinite(gen) && now - gen > STALE_H * 36e5) top += box(t("Elavult HUPX-adat. Utolsó frissítés: ", "Stale HUPX data. Last update: ") + esc(full.format(gen)) + ".");
+    if (!X.gas.length) { host.innerHTML = top + box(t("A HUPX nem közölt gáz-infrastruktúra kiesést erre az időszakra (az elmúlt 7 nap és a következő 45 nap).", "HUPX reported no gas infrastructure outages in this interval (previous 7 days and next 45 days).")); return; }
+    var rows = X.gas.map(function (o) { var a = Date.parse(o.start), b = o.open_end || !o.end ? Infinity : Date.parse(o.end); return { o: o, st: now < a ? "upcoming" : now >= b ? "ended" : "active" }; })
+      .sort(function (a, b) { return RANK[a.st] - RANK[b.st] || String(a.o.start).localeCompare(String(b.o.start)); });
+    var count = function (f) { return rows.filter(f).length; }, silent = count(function (r) { return r.o.planned !== true && r.o.planned !== false; }), last = rows.map(function (r) { return r.o.published; }).filter(Boolean).sort().pop();
+    var body = rows.slice(0, MAX).map(function (r) {
+      var o = r.o, u = o.unit ? UNIT[String(o.unit).toUpperCase()] || o.unit : "", amount = o.unavailable == null && o.available == null && o.installed == null ? none :
+        t("kieső ", "unavailable ") + qty(o.unavailable) + "<br>" + t("elérhető ", "available ") + qty(o.available) + "<br>" + t("névleges ", "installed ") + qty(o.installed) + (u ? " " + esc(u) : "");
+      return "<tr><td>" + esc(o.name) + (o.participant ? sub(esc(o.participant)) : "") + "</td><td>" + esc(t(KIND[o.event_type] || o.event_type, o.event_type) || none) + (o.direction ? sub(t("irány: ", "direction: ") + esc(o.direction)) : "") + "</td><td>" +
+        (o.planned === true ? t("tervezett", "planned") : o.planned === false ? t("nem tervezett", "unplanned") : none) + "</td><td>" + amount + "</td><td>" + esc(day.format(Date.parse(o.start))) + " – " + (o.open_end || !o.end ? t("nyitott", "open-ended") : esc(day.format(Date.parse(o.end)))) + sub(STATE[r.st]) +
+        '</td><td class="ou-why">' + (esc(t(o.reason_hu || o.reason, o.reason || o.reason_hu) || "")) + "</td></tr>";
+    }).join("");
+    host.innerHTML = top + '<p class="hint">' + rows.length + t(" közlés: ", " notices: ") + ["active", "upcoming", "ended"].map(function (k) { return count(function (r) { return r.st === k; }) + " " + STATE[k]; }).join(" · ") + t(". Nem tervezett: ", ". Unplanned: ") + count(function (r) { return r.o.planned === false; }) +
+      (silent ? t(". Jelleg nélkül: ", ". Planning status unknown: ") + silent : "") + t(". Legutóbbi közzététel: ", ". Latest publication: ") + esc(full.format(last ? Date.parse(last) : gen)) + '.</p><div class="tbl" tabindex="0"><table><thead><tr>' +
+      [t("Létesítmény", "Facility"), t("Típus", "Type"), t("Jelleg", "Planning status"), t("Mennyiség (a közlés szerint)", "Quantity (as reported)"), t("Időszak", "Period")].map(function (h) { return "<th>" + h + "</th>"; }).join("") + '<th class="ou-why">' + t("Ok", "Reason") + "</th></tr></thead><tbody>" + body + "</tbody></table></div>" +
+      (rows.length > MAX ? '<p class="hint">' + (rows.length - MAX) + t(" további közlés nincs megjelenítve.", " more notices are outside this table.") + "</p>" : "") +
+      '<p class="ou-note">' + t("Ez közölt tény, nem hatásbecslés: a közlésből nem következik ellátási zavar vagy árhatás. A közlők utólag módosíthatnak. A „nincs közölve” azt jelenti, hogy a közlés nem tartalmazza az adatot, nem azt, hogy nulla. Forrás: HUPX Inside Information Platform (REMIT), iip.hupx.hu.",
+        "This is reported fact, not an impact estimate: a notice does not imply a supply disruption or a price effect. Publishers may revise notices. “Not reported” means the notice does not contain the value, not that it is zero. Source: HUPX Inside Information Platform (REMIT), iip.hupx.hu.") + "</p>";
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = O;

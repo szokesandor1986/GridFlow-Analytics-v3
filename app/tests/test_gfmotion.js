@@ -50,7 +50,7 @@ console.log("[gomb]");
 const a = M.buttonState(false, false), b = M.buttonState(false, true), d = M.buttonState(true, false);
 ok(a.text === "Mozgás: be" && a.pressed === false && !a.disabled, "bekapcsolt állapot");
 ok(b.text === "Mozgás: ki" && b.pressed === true && !b.disabled, "kézzel kikapcsolt állapot");
-ok(d.pressed === true && d.disabled && /rendszer/.test(d.text) && /rendszerbeállítás/.test(d.title), "ha a rendszer kéri, a gomb ezt jelzi és nem kapcsolható");
+ok(d.pressed === true && d.disabled && d.text === "Mozgás: ki" && /rendszerbeállítás/.test(d.title), "ha a rendszer kéri, a gomb kikapcsolt, nem kapcsolható, és a súgója megmondja az okát");
 ok(M.buttonState(true, true).disabled && M.buttonState(false, true).title !== M.buttonState(false, false).title, "a súgószöveg az állapottal változik");
 ok(M.osReduces(q => ({ matches: true })) === true && M.osReduces(null) === false && M.osReduces(() => { throw new Error("x"); }) === false, "a rendszerbeállítás felismerése hibatűrő");
 

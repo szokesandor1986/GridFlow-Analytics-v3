@@ -4,6 +4,7 @@
   const K=root.GFIsoCore||(typeof require!=="undefined"?require("./gfiso-core.js"):null);
   const {tr,P,line,path3,prism,ring,cyl,bands,G,U,defs,mark,poly,boxOf,mountScene}=K;
   const M=()=>root.GFIsoMotion||(typeof require!=="undefined"?require("./gfiso-motion.js"):null);
+  const Q=root.GFIsoKit||(typeof require!=="undefined"?require("./gfiso-kit.js"):null);
   const parts=[
     ["1","Duzzasztómű és felvíz","Dam and headwater","A duzzasztómű felduzzasztja a folyót: a felvíz és az alvíz szintkülönbsége az esés, ez adja a hasznosítható helyzeti energiát. A folyami erőműnél az esés kicsi, a vízhozam nagy. A felvízszintet az engedélyezett tartományban tartják.","The dam raises the river: the level difference between headwater and tailwater is the head, which gives the usable potential energy. A run-of-river plant has a small head and a large flow. The headwater level is held within the permitted range."],
     ["2","Gereb és bevezető zsilip","Trash rack and intake gate","A gereb (rács) a hordalékot, uszadékot és jeget tartja vissza a turbina előtt, a gerebtisztító gép tisztítja. A bevezető zsilip karbantartáskor vagy vészhelyzetben elzárja a turbina vízbevezetését, üzem közben fölemelve áll.","The trash rack holds back debris, floating matter and ice before the turbine and is cleaned by a rake machine. The intake gate closes the turbine water inlet for maintenance or in an emergency and stands raised during operation."],
@@ -15,7 +16,7 @@
     ["8","Transzformátor és kivezetés","Transformer and line outlet","A generátor-megszakítón át a transzformátor a generátor feszültségét a csatlakozási szintre emeli, innen a vezeték viszi tovább a villamos energiát. A rajz nem ad feszültség- vagy teljesítményadatot.","Through the generator circuit-breaker the transformer raises the generator voltage to the connection level, and the line carries the electrical energy on. The drawing gives no voltage or power values."]
   ];
   const GR=K.grouper(parts),group=(id,s)=>GR.group(id,s);
-  const EARTH=["#b8aa8c","#7a6f58","#978b72"],GRASS=["#c6d2ba","#7f8d72","#98a68a"],CONC=["#d9dfde","#9fabae","#b9c4c6"],WATER=["#a9d0e2","#5f93ae","#7aa9c1"],STEEL=["#a7b8c0","#5f737d","#7d909a"];
+  const EARTH=["#b8aa8c","#7a6f58","#978b72"],GRASS=["#c6d2ba","#7f8d72","#98a68a"],CONC=["#d9dfde","#9fabae","#b9c4c6"],STEEL=["#a7b8c0","#5f737d","#7d909a"];
   const S=(x,z)=>P(x,0,z);
   const ZR=32,ZT=2,CREST=44,XU=150,XD=262,XC=205,ZC=4;
   const GROUND={x0:-80,x1:480,y0:-140};
@@ -50,10 +51,7 @@
     s+=flat([[197,10],[213,10],[215,0],[195,0]],"#7f8e97","#46565f",.7);
     if(animated){
       // The runner turns about the vertical shaft. Show it obliquely in the opened turbine pit.
-      let disk=poly(M().circle(18),"#789aa9","#46565f",.7);
-      for(let i=0;i<4;i++){const a=i*Math.PI/2;disk+=poly([M().round(4,a-.1),M().round(15,a-.32),M().round(17,a+.15),M().round(6,a+.45)],"#d2e1e6","#46565f",.6);}
-      disk+=poly(M().circle(5),"#aebfc6","#46565f",.7);
-      return s+M().rotor("z",P(XC,0,ZC),"shaft",disk);
+      return s+Q.runner({kind:"kaplan",at:[XC,0,ZC],r:18});
     }
     s+=flat([[198,5.5],[186,9],[186,3],[198,2.5]],"#b8c4ca","#46565f",.7)+flat([[212,5.5],[224,9],[224,3],[212,2.5]],"#b8c4ca","#46565f",.7);
     return s+poly(ring("y",0,XC,ZC,7.4),"url(#gfiso-m)","#46565f",.8);
@@ -61,7 +59,7 @@
   // shaft through the turbine pit with guide bearing and servomotor ring
   const shaft=()=>flat([[203.2,9],[206.8,9],[206.8,40],[203.2,40]],"#8d9fa8","#46565f",.7)+flat([[198,24],[213,24],[213,28],[198,28]],"#c3b17a","#8a7b4b",.6)+flat([[195,12],[216,12],[216,15],[195,15]],"#93a5ad","#52656f",.6);
   function generator(){
-    let s=cyl("z",36,56,XC,2,15,15,U(G.g))+bands("z",[42,48],XC,2,15.4)+cyl("z",56,60,XC,2,8,8,U(G.m))+cyl("z",60,64,XC,2,4,4,U(G.h));
+    let s=Q.generator({axis:"z",t0:36,t1:56,c1:XC,c2:2,r:15,bands:[42,48],collars:[{len:4,r:8},{len:4,r:4,fill:"h"}]});
     // overhead crane across the hall
     s+=line([S(172,62),S(240,62)],"#6d7f88",2)+prism(196,-3,60,18,6,4,["#c3b17a","#8a7b4b","#a69660"])+line([S(205,60),S(205,56)],"#46565f",1.1);
     return s;
@@ -77,7 +75,7 @@
     // terrain, banks and water bodies
     s+=prism(-80,-140,-70,230,140,44,EARTH)+prism(262,-140,-70,218,140,36,EARTH);
     s+=prism(-80,-140,-26,230,50,62,GRASS)+prism(262,-140,-34,218,50,40,GRASS);
-    s+=animated?M().demo("reservoir"):prism(-80,-90,-26,230,90,58,WATER);
+    s+=animated?M().demo("reservoir"):Q.water({x:-80,y:-90,z:-26,w:230,d:90,h:58});
     // dam: abutment, spillway, powerhouse with its hall
     s+=prism(150,-140,-70,112,50,106,CONC);
     s+=group("6",prism(150,-90,-70,62,46,100,CONC)+slope()+gates());
@@ -95,10 +93,8 @@
         +M().flow([[XC,0,-6],[XC,0,-19],[228,0,-24],[262,0,-24]],"water",2.4);
     }
     // downstream water and the powerhouse transformer deck
-    s+=prism(262,-90,-34,218,90,36,WATER);
-    let g=prism(246,-40,44,14,16,18,["#b4c6cc","#617c85","#819ba2"]);
-    for(let i=0;i<3;i++)g+=prism(260,-39+i*4.6,47,4,2.2,11,["#a2b6bc","#536d77","#779098"]);
-    [-37,-33,-29].forEach(y=>{g+=line([P(252,y,62),P(252,y,68)],"#4b5f69",2.2)+poly(ring("z",68,252,y,1.5),"#c18a56","#7d5430",.5);});
+    s+=Q.water({x:262,y:-90,z:-34,w:218,d:90,h:36});
+    let g=Q.transformer({x:246,y:-40,z:44,w:14,d:16,h:18,fins:{n:3,off:1,pitch:4.6,lift:3,len:4,t:2.2,h:11},bushings:{x:6,y:[3,7,11],h:6,w:2.2,r:1.5,sw:.5}});
     g+=path3([[240,-30,48],[246,-30,48]],"#566a74",3)+pylon(300,-112)+path3([[252,-33,68],[286,-112,50]],"#ba7540",1.4)+path3([[252,-29,68],[300,-112,50]],"#ba7540",1.4)+path3([[252,-37,68],[314,-112,50]],"#ba7540",1.4);
     if(animated)g+=M().flow([[240,-30,48],[246,-30,48]],"energy",1.7)
       +M().flow([[252,-33,68],[286,-112,50]],"energy")+M().flow([[252,-29,68],[300,-112,50]],"energy")+M().flow([[252,-37,68],[314,-112,50]],"energy");
