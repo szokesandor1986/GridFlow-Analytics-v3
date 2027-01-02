@@ -106,7 +106,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E76 Telefonos használat (ismétlődés, húzható sorok, nagyítás ujjal, koppintós útmutatók, előnézeti jelzés) és záró ellenőrzés | kész, a gyűjtőágban | [179](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/179) |
 | E77 Tartósan hiányzó országok jelzése (kezdőlap, szél- és naptérkép), a kihasználtság nevezője, üres gázrészek | kész, a gyűjtőágban | [180](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/180) |
 | E78 Pótló gyűjtés: német (Energy-Charts) és dán (Energinet) termelés külön fájlba (`potlas.json`) | kész, a `main` ágba jóváhagyva | [181](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/181) |
-| E79 Előnézet: a hiányzó német és dán termelés pótlása a `potlas.json`-ból, forrásjelöléssel | kész, a gyűjtőágban | [PR182](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/182) |
+| E79 Előnézet: a hiányzó német és dán termelés pótlása a `potlas.json`-ból, forrásjelöléssel | kész, a gyűjtőágban | [182](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/182) |
 
 ## Visszaállás
 
