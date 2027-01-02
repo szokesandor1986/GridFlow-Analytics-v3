@@ -67,7 +67,8 @@ def page(ctx, path, countries, fill):
 def home(ctx, path, countries, fill):
     p = page(ctx, path, countries, fill)
     p.wait_for_function("()=>/\\d/.test(document.querySelector('.rs-c[data-k=gen] .v').textContent)", timeout=20000)
-    return p, p.inner_text(".rs-c[data-k=gen]") + " " + p.inner_text("#euNums .eu-num:first-child"), p.evaluate("()=>{const e=document.querySelector('#euFill');return e.hidden?'':e.textContent}")
+    p.click("[data-layer=gen]"); p.wait_for_timeout(250)                        # a panel a Termelés rétegen írja az összetételt és a hiányzókat (E83)
+    return p, p.inner_text(".rs-c[data-k=gen]") + " " + p.inner_text("#euNums"), p.evaluate("()=>{const e=document.querySelector('#euFill');return e.hidden?'':e.textContent}")
 
 
 with sync_playwright() as pw:
@@ -88,7 +89,7 @@ with sync_playwright() as pw:
     ok("a Termelés réteg forrásánál is ott van", "Német Forrás" in p.inner_text("#euUnder"), p.inner_text("#euUnder"))
     p.click("[data-layer=price]")
     ok("az Ár rétegnél nincs ott", "Német Forrás" not in p.inner_text("#euUnder"))
-    p.click("#euTab summary")
+    p.click("[data-layer=gen]"); p.click("#euTab summary")
     p.wait_for_selector("#euTabBody table", timeout=5000)
     ok("a táblázat alatt is ott van", "Dán Forrás" in p.inner_text("#euTabBody"))
     p.evaluate("()=>document.querySelector('#szel-nap').scrollIntoView()")

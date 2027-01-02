@@ -108,6 +108,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E78 Pótló gyűjtés: német (Energy-Charts) és dán (Energinet) termelés külön fájlba (`potlas.json`) | kész, a `main` ágba jóváhagyva | [181](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/181) |
 | E79 Előnézet: a hiányzó német és dán termelés pótlása a `potlas.json`-ból, forrásjelöléssel | kész, a gyűjtőágban | [182](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/182) |
 | E80 Kezdőlap: európai rendszerállapot-sáv, benne a frekvencia az utolsó 60 perc görbéjével | kész, a gyűjtőágban | [183](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/183) |
+| E83 Kezdőlap: a nyitótérkép jobb oldali panelje a réteghez és a kijelölt országhoz igazodik | kész, a gyűjtőágban | [184](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/184) |
 
 ## Visszaállás
 
@@ -1493,3 +1494,29 @@ A processzor-érték egy mag százaléka, grafikus gyorsító nélkül; valódi 
 - **Térkép:** asztali gépen alacsonyabb lett, mert a sáv fölötte áll (1440×900-on 722 helyett 610 képpont). Emiatt a rövid áramlási nyilak közelebb érnek az ország középpontjához, az árfeliratok között nagyobb a hely, a bal oldali kísérőszöveg pedig nem érhet rá a keresőre.
 
 **Teszt:** `test_gfstate.js` (számítás), `test_allapot_browser.py` (a szám és a görbe a mért érték, öt képernyőméret, hiányzó és régi adat, minden réteg). A `test_fooldal_browser.py` „a térkép az ablak magasságának 80 %-át tölti ki” ellenőrzése most a sávval együtt számol, mert a megbízás a sávot a térkép fölé teszi; a térképre külön alsó határ is került (66 %). A többi igazított teszt ugyanazt ellenőrzi, csak a termelést és a frekvenciát az új helyén keresi.
+
+## E83: a nyitótérkép információs panelje (2027. január 2.)
+
+**PR:** [184](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/184)
+
+Eddig a térkép jobb oldalán minden rétegen ugyanaz a három szám állt (nap- és szélarány, legdrágább, legolcsóbb ár). Most a panel arra válaszol, amit a réteg mutat (`assets/gfeupanel.js`):
+
+| Réteg | Európa | Kijelölt ország vagy elem |
+|---|---|---|
+| Erőművek | darab, ismert kapacitás, megoszlás, három legnagyobb, mi nincs benne | az ország erőművei ugyanígy |
+| Hálózat | nyomvonal feszültségszintenként, egyenáramú összeköttetések | a kiválasztott vezeték vagy összeköttetés |
+| Áramlás | legnagyobb nettó kivitel, behozatal, négy legnagyobb határ, a választott határ két napja | az ország határai irány szerint |
+| Ár | legdrágább, legolcsóbb zónák, különbség, negatív árú zónák | a nap árai, legolcsóbb és legdrágább óra, több zónánál zónánként |
+| Termelés | összetétel, megújuló arány, legnagyobb termelők, kihasználtság | összetétel és 24 óra |
+| CO₂ | súlyozott átlag, legalacsonyabb, legmagasabb, módszertan | az ország értéke és helye a sorban |
+
+Döntések:
+
+- **Az ár rétege a most érvényes órán nyílik**, nem a termelés legutóbbi óráján: a másnapi árak a nap végéig ismertek. A panelen az ár mellett a többi adat a saját, legutóbbi közös órájával áll, ezt ki is írja.
+- **A kijelölt ország rétegváltáskor és nyelvváltáskor is kijelölve marad**; vissza a panel tetején lévő „← Európa” gombbal, Esc-kel, vagy a térkép üres részére kattintva lehet.
+- A forrásrajz az **alállomások** adatait nem tartalmazza, ezért a panel ezt írja, és nem ad darabszámot.
+- A kihasználtság csak azokból az országokból számol, ahol a termelés és a beépített teljesítmény is megvan; a beépített teljesítmény fájlja csak a Termelés rétegen töltődik le.
+- Ha Európa nagyobb részének nincs adata, a panel „nincs adat”-ot ír, nem egyetlen ország számát.
+- A tíz €/MWh alatti ár egy tizedessel áll, hogy a 0 és a 0,4 ne legyen ugyanaz.
+
+**Teszt:** `test_gfeupanel.js` (számítás kézzel kiszámolható mintán, hat réteg, két nyelv), `test_fooldal_browser.py` `panel` vizsgálata. A korábbi öt fő szám ellenőrzése megmaradt, az új helyén (Termelés és Ár réteg); a négy legnagyobb áramlás listája a bal panelről a jobb panelre került, a teszt ott nézi.
