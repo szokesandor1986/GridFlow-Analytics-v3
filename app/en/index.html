@@ -44,6 +44,7 @@
 <link rel="stylesheet" href="../assets/gfpulse.css">
 <link rel="stylesheet" href="../assets/gfpages.css">
 <link rel="stylesheet" href="../assets/gfeuropa.css">
+<link rel="stylesheet" href="../assets/gfstate.css">
 <link rel="stylesheet" href="../assets/gfatlas.css">
 <link rel="stylesheet" href="../assets/gfscene.css">
 <script src="../assets/gf.js"></script>
@@ -80,6 +81,7 @@
   <nav class="tp" id="tpNav" data-topic="rendszerkep" data-side="0" aria-label="Tasks in this topic" data-orig="[[&quot;aria-label&quot;,&quot;Tasks in this topic&quot;,&quot;A téma feladatai&quot;]]"><span class="tp-area" role="group" aria-label="Area" data-orig="[[&quot;aria-label&quot;,&quot;Area&quot;,&quot;Terület&quot;]]"><a class="ar on" href="index.html" aria-current="page" data-en="Europe" data-hu="Európa">Europe</a><a class="ar" href="magyarorszag.html" data-en="Hungary" data-hu="Magyarország">Hungary</a></span><a class="ta" href="orszagok.html" data-en="Countries and comparison" data-hu="Országok és összehasonlítás">Countries and comparison</a><a class="ta" href="egynap.html" data-en="Play back a day" data-hu="Egy nap lejátszása">Play back a day</a><a class="ta" href="magyar-idojaras.html" data-en="Weather in Hungary" data-hu="Magyar időjárás">Weather in Hungary</a></nav>
 
   <section id="europa-most" class="spa-sec eu-now" aria-labelledby="h-europa-most">
+    <div class="rs" id="rsHost" role="group" aria-label="European system state" data-gf-nocap data-i18n-ignore data-orig="[[&quot;aria-label&quot;,&quot;European system state&quot;,&quot;Európai rendszerállapot&quot;]]"><a class="rs-f" href="frekvencia.html"><span class="k">&nbsp;</span><span class="v">&nbsp;</span><span class="d">&nbsp;</span><span class="w">&nbsp;</span><span class="g"></span></a><a class="rs-c" data-k="load" href="index.html"><span class="k">&nbsp;</span><span class="v">&nbsp;</span><span class="g"></span><span class="w">&nbsp;</span></a><a class="rs-c" data-k="gen" href="index.html"><span class="k">&nbsp;</span><span class="v">&nbsp;</span><span class="g"></span><span class="w">&nbsp;</span></a><a class="rs-c" data-k="wind" href="index.html"><span class="k">&nbsp;</span><span class="v">&nbsp;</span><span class="g"></span><span class="w">&nbsp;</span></a><a class="rs-c" data-k="solar" href="index.html"><span class="k">&nbsp;</span><span class="v">&nbsp;</span><span class="g"></span><span class="w">&nbsp;</span></a><a class="rs-c" data-k="price" href="index.html"><span class="k">&nbsp;</span><span class="v">&nbsp;</span><span class="g"></span><span class="w">&nbsp;</span></a><a class="rs-c" data-k="co2" href="index.html"><span class="k">&nbsp;</span><span class="v">&nbsp;</span><span class="g"></span><span class="w">&nbsp;</span></a></div>
     <div class="eu-fig">
       <header class="sec-head"><p class="eu-when" id="euWhen" data-i18n-ignore>&nbsp;</p><h1 id="h-europa-most" data-en="Europe now" data-hu="Európa most">Europe now</h1>
         <form class="eu-find" id="euFind" role="search" data-gf-nocap><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L22 22"/></svg><input id="euQ" list="euList" autocomplete="off" placeholder="Search for a country" aria-label="Search for a country" data-orig="[[&quot;aria-label&quot;,&quot;Search for a country&quot;,&quot;Ország keresése&quot;],[&quot;placeholder&quot;,&quot;Search for a country&quot;,&quot;Ország keresése&quot;]]"><datalist id="euList"></datalist></form>
@@ -87,7 +89,7 @@
       <div class="eu-map" id="euMap" data-i18n-ignore></div>
       <div class="eu-zoom" id="euZoom" role="group" aria-label="Map zoom" data-gf-nocap data-orig="[[&quot;aria-label&quot;,&quot;Map zoom&quot;,&quot;A térkép nagyítása&quot;]]"><button type="button" data-zoom="in" aria-label="Zoom in" data-orig="[[&quot;aria-label&quot;,&quot;Zoom in&quot;,&quot;Nagyítás&quot;]]">+</button><button type="button" data-zoom="out" aria-label="Zoom out" disabled data-orig="[[&quot;aria-label&quot;,&quot;Zoom out&quot;,&quot;Kicsinyítés&quot;]]">−</button><button type="button" data-zoom="all" aria-label="All of Europe" disabled data-orig="[[&quot;aria-label&quot;,&quot;All of Europe&quot;,&quot;Egész Európa&quot;]]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
       <div class="eu-under" id="euUnder" data-i18n-ignore><p>&nbsp;</p></div>
-      <dl class="eu-nums" id="euNums" data-i18n-ignore><div class="eu-num big"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div><div class="eu-num"><dt>&nbsp;</dt><dd>&nbsp;</dd><dd class="n">&nbsp;</dd></div></dl>
+      <section class="eu-nums" id="euNums" tabindex="-1" aria-label="Data for this map layer" data-i18n-ignore data-orig="[[&quot;aria-label&quot;,&quot;Data for this map layer&quot;,&quot;A térkép rétegének adatai&quot;]]"></section>
     </div>
     <div class="eu-bar">
       <div class="eu-seg" id="euSeg" role="group" aria-label="Map layer" data-orig="[[&quot;aria-label&quot;,&quot;Map layer&quot;,&quot;Térképréteg&quot;]]"><button type="button" data-layer="plants" aria-pressed="true" data-en="Plants" data-hu="Erőművek">Plants</button><button type="button" data-layer="grid" data-en="Grid" data-hu="Hálózat">Grid</button><button type="button" data-layer="flow" data-en="Flows" data-hu="Áramlás">Flows</button><button type="button" data-layer="price" data-en="Price" data-hu="Ár">Price</button><button type="button" data-layer="gen" data-en="Generation" data-hu="Termelés">Generation</button><button type="button" data-layer="co2">CO₂</button></div>
@@ -95,7 +97,10 @@
       <a class="eu-day" href="egynap.html" data-en="A day in Europe →" data-gf-nocap data-hu="Európa egy napja →">A day in Europe →</a>
     </div>
     <p class="hint eu-fill" id="euFill" data-i18n-ignore hidden></p>
+    <div class="eu-folds">
+    <details class="mod-fold eu-tab rs-more" id="rsMore" data-gf-nocap data-i18n-ignore><summary>&nbsp;</summary><div class="rs-in"></div></details>
     <details class="mod-fold eu-tab" id="euTab"><summary data-en="Every country in a table" data-hu="Minden ország táblázatban">Every country in a table</summary><div id="euTabBody" data-i18n-ignore></div></details>
+    </div>
   </section>
 
   <section id="kerdesek" class="spa-sec eu-sec" aria-labelledby="h-kerdesek">
@@ -179,6 +184,8 @@
 <script src="../assets/gfmotion.js"></script>
 <script src="../assets/gfeumap.js"></script>
 <script src="../assets/gfeuropa.js"></script>
+<script src="../assets/gfeupanel.js"></script>
+<script src="../assets/gfstate.js"></script>
 <script src="../assets/gfspa.js"></script>
 <script src="../assets/gfreading.js"></script>
 <script src="../assets/gfpage.js"></script>

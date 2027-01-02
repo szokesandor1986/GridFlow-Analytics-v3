@@ -1552,6 +1552,8 @@
     "A szél mozgási energiát hordoz": "Wind carries kinetic energy",
     "A termelés szerkezete, teljes évek (%)": "Generation mix, full years (%)",
     "A térkép rétegei": "Map layers",
+    "Európai rendszerállapot": "European system state",
+    "A térkép rétegének adatai": "Data for this map layer",
     "A villamosenergia-rendszer összetevői": "Components of the electricity system",
     "A „kacsagörbe\"": "The “duck curve”",
     "A „kacsagörbe\": déli és esti ár, esti rámpa": "The “duck curve”: midday and evening price, evening ramp",
