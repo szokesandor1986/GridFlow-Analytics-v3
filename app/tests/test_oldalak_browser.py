@@ -172,7 +172,7 @@ def behaviour(base):
             ok(before == 0 and every == 40, "%d px: az országlista a „Minden ország” gombbal nyílik (%d, %d)" % (w, before, every))
         page = b.new_context(viewport={"width": 1440, "height": 900}, java_script_enabled=False).new_page()
         page.goto(base + "/piac.html", wait_until="load")
-        ok(page.locator("nav.nsnav a").count() == 28 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
+        ok(page.locator("nav.nsnav a").count() == 30 and page.locator("h1").is_visible(), "JavaScript nélkül is van cím és menü")
         b.close()
     return out
 

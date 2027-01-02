@@ -243,7 +243,7 @@ details.mod-fold>summary::before{content:none}
 
 /* világos téma: a (sötét alapú) fejléc színei a világos hátteren olvashatók */
 :root[data-theme="light"] header.site.spa-head{--hdr-ink:#0b0b0b;--hdr-ink2:#52514e}
-:root[data-theme="light"] header.site.spa-head .themebtn{border-color:var(--grid)}
+:root[data-theme="light"] header.site.spa-head :is(.themebtn,.findbtn){border-color:var(--grid)}
 
 /* Erőműsémák az erőműnézetben (GFPlant): a kijelölt erőmű működési sémája a térkép alatt, teljes szélességben */
 .pv-scenebox{margin:30px 0 0;padding-top:18px;border-top:1px solid var(--grid);min-width:0}

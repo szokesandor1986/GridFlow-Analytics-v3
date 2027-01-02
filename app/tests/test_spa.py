@@ -17,13 +17,13 @@ FAIL = []
 KNOWN_FAIL = []
 SECS = ["most", "halozat", "eromuvek", "piac", "europa", "forgotomeg", "idojaras", "gaz", "elemzesek", "adattar", "modszertan"]   # a korábbi egyoldalas felület fejezetei
 # oldal -> szakaszai, sorrendben
-PAGES = {"index.html": ["europa-most", "kulonos", "kerdesek", "szamokban", "energia", "valtozas", "nap", "szel-nap", "gaz-tarolok", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "napi", "magyar-oldalak"], "magyar-rendszerallapot.html": ["reszletes", "energiamerleg", "tipusonkent"], "magyar-kiesesek.html": ["kiesesek"],
+PAGES = {"index.html": ["europa-most", "kulonos", "kerdesek", "szamokban", "nap", "szel-nap", "gaz-tarolok", "energia", "valtozas", "tovabb"], "orszagok.html": ["orszaglapok", "orszagtabla"], "magyarorszag.html": ["most", "napi", "magyar-oldalak"], "magyar-rendszerallapot.html": ["reszletes", "energiamerleg", "tipusonkent"], "magyar-kiesesek.html": ["kiesesek"],
          "magyar-halozat.html": ["halozat", "hatar-kiesesek", "hatarok", "fizikai"], "magyar-idojaras.html": ["idojaras", "idojaras-termeles"],
          "magyar-aszaly.html": ["aszaly"], "magyar-evek.html": ["magyar-evek"], "frekvencia.html": ["frekvencia"], "kiegyenlites.html": ["kiegyenlites", "tartalekok", "rendszeregyensuly", "ajanlatok"], "rampak.html": ["rampak", "fedezet", "nettoterheles", "oraparok"], "magyar-foldgaz.html": ["gaz"], "gaz-halozat.html": ["gaz-halozat", "gaz-pontok", "gaz-halozat-olvas"], "gaz.html": ["gaz-terkep", "gaz-telek", "gaz-lng", "gaz-szamok", "gaz-aram"],
          "magyar-eromuvek.html": ["eromuvek"], "magyar-piac.html": ["magyar-piac", "olcso-orak", "elore"], "eromuvek.html": ["eromuterkep", "hogyan"], "piac.html": ["piac", "europa"], "stabilitas.html": ["forgotomeg", "nem-szinkron"], "elemzesek.html": ["ar-film", "europai-kerdesek"], "tarolas.html": ["akku", "nowBattery", "kerdes-tarozo", "tarozo", "tarolok-belulrol"], "magyar-elemzesek.html": ["elemzesek"],
          "tudasbazis.html": ["katalogus", "polc-tar", "polc-hal", "magyarazatok"], "egyensuly.html": ["magyarazo"], "kerdesek.html": ["osszes-kerdes"], "orszagok-tablazat.html": ["allapot"], "adatok.html": ["lefedettseg", "modszertan"], "adattar.html": ["adattar"]}
 # rövid oldalak, vagy ahol a második sor feladatai ugyanazok a szakaszok: nincs külön ugrósor (E55)
-NO_NAV = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-elemzesek.html", "magyar-kiesesek.html", "piac.html", "gaz.html", "gaz-halozat.html", "elemzesek.html", "adatok.html", "adattar.html")
+NO_NAV = ("index.html", "orszagok.html", "magyarorszag.html", "magyar-elemzesek.html", "magyar-kiesesek.html", "piac.html", "gaz.html", "gaz-halozat.html", "elemzesek.html", "adatok.html", "adattar.html", "kerdesek.html", "orszagok-tablazat.html")
 
 # Ismert, indokolt eltérések (kulcs: az ellenőrzés szövegének eleje). Új elemet csak tulajdonosi döntéssel vagy mérés alapján veszünk fel.
 # Jelenleg üres: a 10/J (2026-12-19, tulajdonosi döntés: rövidebb oldal, fő vizualizációk látszanak) a hat nyitott lenyílót összecsukta.
@@ -101,6 +101,8 @@ def main():
             check(len(links) > 30 and links == (menu or links), "%s: a menü mindenhol ugyanaz, ugyanabban a sorrendben" % name)
             menu = links
             foot = {h.split("#")[0].split("?")[0] for h in pg.evaluate("[...document.querySelectorAll('footer a')].map(a=>a.getAttribute('href')||'')")}
+            if name == "index.html":                                           # a menü alatti sor (Országok egy táblázatban, E84)
+                strip = {h.split("#")[0].split("?")[0] for h in pg.evaluate("[...document.querySelectorAll('#tpNav a')].map(a=>a.getAttribute('href'))")}
             if name == "magyarorszag.html":
                 cards = {h.split("#")[0].split("?")[0] for h in pg.evaluate("[...document.querySelectorAll('#magyar-oldalak a')].map(a=>a.getAttribute('href'))")}
             check(pg.evaluate("document.querySelectorAll('.sec-head .num').length") == 0, "%s: nincs számozott fejezetjelölő" % name)
@@ -108,7 +110,7 @@ def main():
             check(pg.evaluate("document.querySelectorAll('details.mod-fold[open]').length") == 0, "%s: minden részletes modul alapból összecsukva" % name)
             folds += pg.evaluate("document.querySelectorAll('main [role=tab],main [role=tabpanel]').length")
         reach = {h.split("#")[0].split("?")[0] for h in menu}
-        check(set(PAGES) <= reach | foot | cards and set(PAGES) - reach <= {"adatok.html", "magyar-aszaly.html", "magyar-evek.html"}, "minden oldal elérhető: a menüből, a láblécből (Adatok) vagy a magyar oldalak kártyáiról (Aszály, Évek) %s" % sorted(set(PAGES) - reach))
+        check(set(PAGES) <= reach | foot | cards | strip and set(PAGES) - reach <= {"adatok.html", "magyar-aszaly.html", "magyar-evek.html", "orszagok-tablazat.html"}, "minden oldal elérhető: a menüből, a láblécből (Adatok), a menü alatti sorból (országtáblázat) vagy a magyar oldalak kártyáiról (Aszály, Évek) %s" % sorted(set(PAGES) - reach))
         check(sorted(x for v in PAGES.values() for x in v if x in SECS) == sorted(SECS), "a korábbi tizenegy fejezet mindegyike pontosan egy oldalon van")
         check(folds == 0, "egyik oldalon sincs fül: ami nyitva látszott, nyitva van (E54; a tételes listát a test_nyitva_browser.py nézi)")
         go(pg, base, "magyarorszag.html")

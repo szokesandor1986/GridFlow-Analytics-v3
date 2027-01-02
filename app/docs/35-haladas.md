@@ -112,6 +112,10 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E82 Kezdőlap: „Mi a különös ma?” a térkép alatt, tizenöt figyelt jelenségből a három legnagyobb eltérés | kész, a gyűjtőágban | [185](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/185) |
 | E81 Kezdőlap: változó „Kezdd egy kérdéssel”, 66 kérdés, „Összes kérdés” oldal témaszűrővel és kereséssel | kész, a gyűjtőágban | [186](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/186) |
 | E84 Országok egy táblázatban: legfrissebb értékek és összehasonlítható állapot; közös jelzések és küszöbök | kész, a gyűjtőágban | [187](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/187) |
+| E85 A kezdőlap új tartalmi sorrendje, rövidebb források, további elemzések | kész, a gyűjtőágban | [188](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/188) |
+| E86 Kereső az egész oldalhoz: erőművek, országok, fogalmak, rajzok, ábrák, kérdések | kész, a gyűjtőágban | [189](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/189) |
+| E87 Vizuális és mobilos finomhangolás: egységes fejlécgombok, átfedések megszüntetése, telefonos első képernyő | kész, a gyűjtőágban | [190](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/190) |
+| E88 Tesztelés és teljesítmény: E80–E88 zárása, gyorsabb kezdőlap, előtte–utána összevetés | kész, a gyűjtőágban | [191](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/191) |
 
 ## Visszaállás
 
@@ -1584,3 +1588,102 @@ A kezdőlap eddig mindig ugyanazt a három kérdést mutatta. Most egy 66 kérd�
 **Kezdőlap:** a rendszerállapot lenyitható táblázata jelzi, melyik mutató becsült, illetve melyikben van pótló forrásból származó termelés, és ide vezet tovább. A német és a dán pótlás (E78–E79) változatlan, a pótolt értékek mellett P áll, a forrás a táblázat alatt.
 
 **Teszt:** `test_gffriss.js` (időpontok, összegek, hiány, nulla, hibás közlés, pótlás, lefedettség, közös küszöbök), `test_friss_browser.py` (két nézet, léptetés, rendezés, angol, telefon, hiányzó adatfájl).
+
+## E85: A kezdőlap tartalmi sorrendje (2027. január 2.)
+
+**PR:** [188](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/188)
+
+**Sorrend:** rendszerállapot és frekvencia → erőművi nyitótérkép → Mi a különös ma? → Kezdd egy kérdéssel → Az elmúlt 24 óra számokban → Európa egy nap mozgásban → szél és nap → gáztárolók → mennyi villamos energiát termel Európa → mi változott 2017 óta → további elemzések. Előbb a mostani állapot, utána a hosszú távú adatok. A szakaszok címe (`#nap`, `#energia`, …) nem változott, a régi hivatkozások működnek.
+
+**Kevesebb ismétlés:** a német és a dán pótlás hosszú magyarázata eddig négy helyen állt teljes terjedelmében. Most a lenyitható „Mutatók, források, a frekvencia 24 órája” rész tartalmazza, a többi helyen rövid sor nevezi meg a forrásokat, hivatkozással. Az „Európa egy nap mozgásban” jelenet számítási magyarázata az óránkénti táblázat lenyíló részébe került.
+
+**További elemzések:** a két élő kártya (ki ad el és ki vásárol; 24 órás átlagár) tömörebb lett, mellettük hat hivatkozás. A szerző és a teljes forráslista közvetlenül alatta, a láblécben áll.
+
+**Telefonon:** az elmúlt 24 óra nyolc mutatója keret nélküli sorokban, a lenyitható részek egymás alatt, egy-egy sorban.
+
+**Javított hiba:** a „Kezdd egy kérdéssel” fejlécében a képmentés gombja 1440 képponton eltakarta az „Összes kérdés” hivatkozást.
+
+**Teszt:** `test_spa.py` (sorrend), `test_fooldal_browser.py order` (sorrend, takarás, hivatkozások), `test_potlas_browser.py` (a hosszú magyarázat egy helyen, a források mindenütt megnevezve), `test_oldalak_browser.py` (oldalhossz, változatlan határral).
+
+## E86: Kereső az egész oldalhoz (2027. január 2.)
+
+**PR:** [189](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/189)
+
+Nagyító minden oldal fejlécében, asztali gépen és telefonon is. A „/” és a Ctrl+K is megnyitja. Telefonon teljes képernyős. A korábbi országkereső a térképen változatlan.
+
+**Mit talál meg:** 33 fogalom rövid, kétnyelvű meghatározással, mind a 31 oldal, az oldalak ábrái és elemzései, 36 ország, 33 technológia és a rövid adatlapok, mind a 66 kérdés, és kb. 1900 erőmű a térkép két adatfájljából. A találatok fajtánként csoportosítva állnak, a legjobb fajta elöl; mindegyik közvetlenül a tartalomhoz visz (erőmű lapja, ország lapja, az oldal szakasza, a technológia rajza).
+
+**Hogyan keres:** magyarul és angolul, ékezet nélkül, rövidítéssel (CCGT, PHS, BESS, aFRR), rokon szóval (inercia, kacsagörbe, tőzsdei ár), toldalékkal, egy betű elgépeléssel. Minden beírt szónak egyeznie kell. Találat nélkül az „Összes kérdés” oldalt ajánlja.
+
+**Helyben működik:** külső szolgáltatás nincs, a beírt szó nem hagyja el a böngészőt. A tárgymutató (`assets/gfkeresolista.js`, 60 KB) és az erőműlista csak az első megnyitáskor töltődik le, egy keresés néhány ezredmásodperc. A tárgymutatót a `scripts/build_kereso.js` építi a kész oldalakból; a fogalmak és a rokon szavak a `scripts/kereso.json` fájlban vannak. Az oldalak építése magától frissíti.
+
+**Telefonos fejléc:** a kereső gombja mellett a márkanév, a nyelvváltó és a menü 320 képponttól egy sorban elfér.
+
+**Teszt:** `test_gfkereso.js` (friss tárgymutató, minden cél létezik, a megbízás tizenhárom példája, ékezet, rövidítés, rokon szó, elgépelés, sebesség), `test_kereso_browser.py` (gomb minden oldalon, billentyűk, telefon, angol, hiányzó fájl, országkereső).
+
+## E87: Vizuális és mobilos finomhangolás (2027. január 2.)
+
+**PR:** [190](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/190)
+
+A kezdőlap átnézve hat méretben (360, 390, 768, 1366, 1440, 1920 képpont), magyarul és angolul, világosban és sötétben. Ami változott:
+
+- **Fejléc:** a kereső, a mozgás, a téma és a nyelv gombja egyforma; a két apró betűjel helyén éles rajzolt ikon. Az angol menüsor 1366 képponton és a legszélesebb betűvel is egy sorban marad.
+- **Átfedések:** angolul a termelési szakasz címe a kapcsolóra csúszott, a gáztároló táblázat két oszlopfeje egymásra. A cím és a kapcsoló most közös sorban áll, és ha nem fér el, a kapcsoló a cím alá kerül; az angol cím rövidebb.
+- **Térképpanel:** a legnagyobb erőművek mellett országkód áll, így egy sorban marad; alacsony kijelzőn is a teljes szöveg látszik, görgetés nélkül.
+- **Telefon, első képernyő:** a dátum legfeljebb két sor, a frekvencia, a térkép és a rétegváltó egyszerre látszik; az utasítás rövidebb („Koppints országra vagy erőműre”).
+- **Egységek:** az állapotsáv ideje magyarul „03–04 óra”; a táblázatban az egység csak a sorfejben áll; az angol egyes szám („1 price zone”) javítva.
+- **Szövegek:** a termelési szakasz megjegyzése a kiválasztott időszak hiányait írja ki, egy mondatban.
+
+**Teszt:** `test_fooldal_browser.py polish` (fejlécgombok, panel, telefonos első képernyő; a címek, kapcsolók és táblafejek átfedése négy szélességen, két nyelven).
+
+## E88: Tesztelés és teljesítmény (2027. január 2.)
+
+**PR:** [191](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/191)
+
+### Mérések (kezdőlap, ugyanaz a gép, ugyanazok az adatok, három futás középértéke)
+
+| | telefon, előtte (E79) | telefon, utána | asztal, előtte (E79) | asztal, utána |
+|---|---|---|---|---|
+| a frekvencia száma látszik | 13,0 mp | 8,9 mp | 0,34 mp | 0,33 mp |
+| első tartalom | 4,1 mp | 4,0 mp | 0,09 mp | 0,08 mp |
+| elrendezés-ugrás | 0 | 0 | 0,008 | 0,006 |
+| letöltés az első képernyőhöz | 2401 kB, 40 kérés | 2322 kB, 33 kérés | 2709 kB, 45 kérés | 2497 kB, 37 kérés |
+| a lap hossza (valós adat) | 11 073 képpont | 10 678 képpont | 6540 képpont | 6373 képpont |
+
+Telefon: 390 × 844, négyszer lassított processzor, 1,6 Mbit/s, tömörítés nélküli helyi kiszolgáló; az élő oldal tömörítve küld, ott gyorsabb. A lapon a legnagyobb elem most maga a frekvencia számértéke, ezért a „legnagyobb tartalom” mérőszám a frekvencia megjelenésével esik egybe; előtte az oldal címe volt az. A processzor lefoglaltsága betöltéskor telefonon mérésenként 0,1–0,35 mp között szór, ebben nincs kimutatható javulás.
+
+### Amit a mérés és a tesztek hoztak elő, és javítva van
+
+- **A kezdőlap nyolc közös stíluslapot (92 kB) fölöslegesen töltött le.** Egyetlen szabályuk sem illett semmire; a kezdőlap kihagyja őket. Teszt őrzi: ha egyszer mégis kellenének, jelez.
+- **Közvetlen címről a termelési szakasz üres maradt** (`index.html#energia`): az új sorrend óta a betöltése a tőle távol került „elmúlt 24 óra” szakaszhoz volt kötve. Most bármelyik szakasz elindítja.
+- **Az „Országok egy táblázatban” oldal betöltéskor ugrott** (0,63 → 0,01): a táblázat helye előre foglalt.
+- **A „Mi a különös ma?” kártyái a pótolt német és dán termelésből számolt megállapításokra is „ENTSO-E”-t írtak.** Most a valódi forrás áll ott (például Energy-Charts), és a cím is azt a területet nevezi meg, amelyre a szám szól (Németország, Luxemburg nélkül). Egy ország a saját hetével csak azonos forrású órákban mérhető össze, így a forrásváltás nem látszhat eltérésnek vagy egyórás ugrásnak.
+- **A fejléc 320 képponton kilógott** a kereső gombjával (E86): javítva.
+
+### Animációk
+
+A kezdőlap tetején állva nem fut képkocka-számítás. A „nap mozgásban” jelenet csak a képernyőn mozog, az áramlási nyilak csak az Áramlás rétegen, és elgörgetve megállnak. Csökkentett mozgásnál semmi sem mozog.
+
+### A megbízás kötelező tesztjei
+
+| Mit kell igazolni | Hol |
+|---|---|
+| frekvencia értéke, láthatósága, görbéje; hiányzó és elavult adat; az állapotsáv számításai | `test_gfstate.js`, `test_allapot_browser.py` |
+| kérdések változatossága, ismétlés, hivatkozások, nyelv- és témaváltás, visszalépés | `test_gfkerdes.js`, `test_fooldal_browser.py questions`, `test_hivatkozasok.py` |
+| „Mi a különös ma?” küszöbei, visszavezethetősége, sok lehetséges téma | `test_gfodd.js`, `test_fooldal_browser.py odd` |
+| térképrétegek, panel, országválasztás | `test_gfeupanel.js`, `test_fooldal_browser.py layers, panel` |
+| két nézet, állapotjelzések, hiány és valódi nulla | `test_gffriss.js`, `test_friss_browser.py` |
+| német és dán pótlás | `test_potlas.py`, `test_potlas_browser.py` |
+| kereső, billentyűzet, telefon | `test_gfkereso.js`, `test_kereso_browser.py` |
+| meglévő animációk és videómentés | `browser_*.py`, `test_video_browser.py`, `test_rajzvideo_browser.py` |
+| első képernyő hat méretben, átfedések, fölösleges letöltés | `test_fooldal_browser.py polish, styles`, `test_allapot_browser.py` |
+| sebesség, elrendezés-ugrás | `test_perf_browser.py` |
+| Safari motorja (WebKit) | a távoli tesztsor `safari-engine` lépése |
+
+Firefox ebben a környezetben nem volt elérhető. Két régi teszt megbízhatóbb lett, az állításuk nem változott. Az ábrák táblázatnézetét vizsgáló teszt végiggörget a lapon, mert a lejjebb álló ábrák csak ekkor töltődnek be; a Piac oldal kártyasorrendjét a kész lapon méri, nem betöltés közben.
+
+### Később fejleszthető, mert ma nincs hozzá adat vagy tartalom
+
+- LNG-visszagázosítás folyamata; terminálonkénti LNG-adat.
+- Részletes magyarázat arra, miért tér el két szomszédos zóna ára (határkapacitás, határmenti árképzés).
+- Dánia és a skandináv országok saját frekvenciája: nyilvános, folyamatos forrás kell hozzá.

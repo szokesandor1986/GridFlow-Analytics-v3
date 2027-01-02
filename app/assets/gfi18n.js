@@ -600,6 +600,7 @@
     "Terület": "Area",
     "Téma": "Topic",
     "Összes kérdés": "All questions",
+    "Keresés az oldalon": "Search the site",
     "Országok egy táblázatban": "Countries in one table",
     "Betáplálás és kivétel, magyar tározók": "Injection and withdrawal at Hungarian storage sites",
     "A napi nettó mozgás GWh/nap egységben: felfelé a kivétel, lefelé a betáplálás. A szaggatott vonalak a technikai kapacitás, vagyis az a határ, amelyet a rendszer egy nap alatt legfeljebb teljesíteni tud.": "Daily volumes in GWh/day. Withdrawals are positive and injections are negative. Dashed lines show reported technical capacity.",
