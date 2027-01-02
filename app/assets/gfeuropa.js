@@ -119,9 +119,9 @@
   }
   function model(C, E, X, nowMs) {
     const ts = C && C.hourly_ts || X && X.hourly_ts || E && E.ts || [];
-    const m = { ts, g: {}, l: {}, price: {}, flows: [], odd: {}, factors: C && C.co2 && C.co2.factors || X && X.co2 && X.co2.factors || FACTORS, now: -1, from: 0, to: 0, got: { gen: (C || X || {}).generated_utc || null, flow: E && E.generated_utc || null }, whole: !!(C && C.zones) };   // whole: megvan az európai termelés; enélkül csak Magyarországé ismert, és az nem Európa összege
+    const m = { ts, g: {}, l: {}, price: {}, flows: [], odd: {}, asked: {}, factors: C && C.co2 && C.co2.factors || X && X.co2 && X.co2.factors || FACTORS, now: -1, from: 0, to: 0, got: { gen: (C || X || {}).generated_utc || null, flow: E && E.generated_utc || null }, whole: !!(C && C.zones) };   // whole: megvan az európai termelés; enélkül csak Magyarországé ismert, és az nem Európa összege
     const add = (z, src, gen, load, plan) => {
-      const g = {}; Object.keys(gen || {}).forEach((f) => {
+      m.asked[z] = true; const g = {}; Object.keys(gen || {}).forEach((f) => {
         const a = align(ts, src, gen[f]); if (!a || !a.some(num)) return;
         const b = f === "solar" ? doubt(m, z, a) : f === "wind" ? calm(m, z, a, plan && align(ts, src, plan.wind)) : a; if (!b) return;
         g[f] = f !== "solar" && f !== "wind" ? a : b.map((v) => (num(v) ? Math.max(0, v) : null));       // az éjszakai önfogyasztás nem termelés
@@ -232,19 +232,35 @@
     if (all) for (let i = m.now; i >= m.from; i--) { const c = m.flows.reduce((s, p, j) => s + (num(p.mw[i]) ? W[j] : 0), 0) / all; if (c >= 0.8) return i; if (c > cov + 0.001) { cov = c; best = i; } }
     return best;
   }
-  /** Európai összeg egy órára: melyik ország van benne, és ki hiányzik a szokásosak közül. */
+  /** Egy ország szokásos termelése, MW: a betöltött napok átlaga; ha nincs, a fogyasztásé; ha az sincs, közismert nagyságrend (éves termelés / 8760 óra).
+      Csak arra való, hogy a hiányzók sorrendje és súlya megállapítható legyen; a lapon nem jelenik meg. */
+  const ROUGH = { GB: 30000, UA: 11000, DE_LU: 55000, DK: 4000 };
+  function usual(m, z) {
+    const U = m.usual || (m.usual = {}); if (U[z] != null) return U[z];
+    const mean = (f) => { let s = 0, k = 0; for (let i = 0; i < m.ts.length; i++) { const v = f(m, z, i); if (v != null) { s += v; k++; } } return k ? s / k : null; };
+    return (U[z] = mean(gen) || mean(load) || ROUGH[z] || 0);
+  }
+  /** Európai összeg egy órára: melyik ország van benne, és ki nincs. Az is hiányzik, aki napok óta nem közöl: a hiány attól nem szűnik meg, hogy régi.
+      low: a közlők a szokásos termelés 80 %-át sem adják, ezért az összeg csak alsó becslés (ugyanaz a határ, mint a szél- és naptérképen). */
   function totals(m, i) {
-    const out = { gen: 0, inv: 0, base: 0, n: 0, missing: [], share: null };
+    const out = { gen: 0, inv: 0, base: 0, n: 0, missing: [], share: null, low: false };
     COUNTRIES.forEach((z) => {
       const v = gen(m, z, i);
-      if (v == null) { for (let k = Math.max(0, m.now - 47); k <= m.now; k++) { const w = gen(m, z, k); if (w != null) { out.missing.push([z, w]); break; } } return; }
+      if (v == null) { if (m.asked[z] || (SPLIT[z] || []).some((p) => m.asked[p])) out.missing.push([z, usual(m, z)]); return; }
       out.gen += v; out.n++;
       const p = part(m, z, i, ["solar", "wind"]); if (p != null) { out.inv += p; out.base += made(m, z, i); }
     });
+    const gone = out.missing.reduce((s, x) => s + x[1], 0), here = COUNTRIES.reduce((s, z) => s + (gen(m, z, i) == null ? 0 : usual(m, z)), 0);
+    out.low = gone > 0 && here / (here + gone) < 0.8;
     out.missing = out.missing.sort((a, b) => b[1] - a[1]).map((x) => x[0]);     // a legnagyobb hiányzó áll elöl
     if (out.base) out.share = 100 * out.inv / out.base;
     if (!out.n || !m.whole) out.gen = out.share = null;
     return out;
+  }
+  /** A hiányzók felsorolása: a nagyok (szokásosan legalább 4000 MW, legfeljebb öt) névvel, a többi darabszámmal. */
+  function absent(m, T, en) {
+    const n = Math.min(5, Math.max(1, T.missing.filter((z) => usual(m, z) >= 4000).length)), rest = T.missing.length - n, a = T.missing.slice(0, rest === 1 ? n + 1 : n).map((z) => name(z, en)), last = rest > 1 ? rest + (en ? " more" : "") : a.length > 1 ? a.pop() : null;
+    return a.join(", ") + (last == null ? "" : (rest > 1 ? (en ? " and " : " és még ") : en ? " and " : " és ") + last);
   }
   function extremes(m, i) {
     const list = Object.keys(m.price).filter((z) => NAMES[z] && !SPLIT[z] && price(m, z, i) != null);
@@ -325,7 +341,8 @@
     // --- termelés: heti szélsőérték Európában, különben a legnagyobb nap- és szélarányú ország
     const best = COUNTRIES.map((z) => ({ z, v: share(m, z, i), g: gen(m, z, i) })).filter((x) => x.v != null && x.g >= 1000).sort((a, b) => b.v - a.v)[0];
     if (T.share != null && best && best.v >= 1) {
-      const week = []; for (let k = Math.max(0, i - 167); k <= i; k++) { const w = totals(m, k); if (w.share != null && w.gen > 0.8 * T.gen && w.missing.length <= T.missing.length + 2) week.push(w.share); }
+      const large = (q) => q.missing.filter((z) => usual(m, z) >= 10000).join();        // a hét csak olyan órákból vethető össze, amelyekből ugyanazok a nagy termelők hiányoznak: Németországgal és nélküle más az arány
+      const week = []; for (let k = Math.max(0, i - 167); k <= i; k++) { const w = totals(m, k); if (w.share != null && w.gen > 0.8 * T.gen && w.missing.length <= T.missing.length + 2 && large(w) === large(T)) week.push(w.share); }
       const avg = week.reduce((s, v) => s + v, 0) / week.length, max = Math.max(...week), min = Math.min(...week), top = T.share >= max - 1e-9 && max - avg >= 5, low = T.share <= min + 1e-9 && avg - min >= 5;
       const lead = t("A legnagyobb arány: " + nm(best.z) + ", " + pct(best.v) + ".", "The highest share: " + nm(best.z) + ", " + pct(best.v, 1) + ".");
       if (week.length >= 96 && (top || low)) out.push({ id: "gen:record", title: top ? t("A hét legnagyobb nap- és szélaránya Európában: " + pct(T.share), "This week's highest solar and wind share in Europe: " + pct(T.share, 1)) : t("A hét legkisebb nap- és szélaránya Európában: " + pct(T.share), "This week's lowest solar and wind share in Europe: " + pct(T.share, 1)),
@@ -333,7 +350,7 @@
       else {
         const w = part(m, best.z, i, ["wind"]), all = part(m, best.z, i, ["wind", "solar"]), only = w != null && w >= 0.95 * all ? t("Ez szinte teljes egészében szélenergia. ", "Almost all of it is wind. ") : "";
         out.push({ id: "gen:top", title: t(nm(best.z) + " termelésének " + pct(best.v) + "-a nap- és szélenergia", nm(best.z) + ": " + pct(best.v, 1) + " of generation from solar and wind"),
-          text: t(at + "-kor ez volt a legnagyobb arány Európában. ", "This was the highest share in Europe at " + at + ". ") + only + t("Az európai arány " + pct(T.share) + ".", "The European share is " + pct(T.share, 1) + ".") });
+          text: t(at + "-kor ez volt a legnagyobb arány a közlő országok között. ", "This was the highest share among the reporting countries at " + at + ". ") + only + t(T.n + " ország együttes aránya " + pct(T.share) + ".", "The share of " + T.n + " countries together is " + pct(T.share, 1) + ".") });
       }
     }
     // --- ár: negatív ár az elmúlt 24 órában, különben a legdrágább és a legolcsóbb árzóna
@@ -387,7 +404,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, EU27, name, model, sun, elev, unproject, CENTER, doubtNote, once, gen, made, share, load, co2, price, of, part, totals, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
+  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, EU27, name, model, sun, elev, unproject, CENTER, doubtNote, once, gen, made, share, load, co2, price, of, part, usual, totals, absent, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
@@ -604,11 +621,11 @@
     function number(cls, k, v, u, note) { return '<div class="eu-num' + cls + '"><dt>' + k + "</dt><dd>" + v + (u ? " <small>" + u + "</small>" : "") + '</dd><dd class="n">' + note + "</dd></div>"; }
     function numbers() {
       const no = (k, note) => number(" no", k, t("nincs adat", "no data"), "", note || "&nbsp;"), m = st.m, T = m && st.i >= 0 ? totals(m, st.i) : null, P = m && st.i >= 0 ? extremes(m, st.i) : null, at = m && st.i >= 0 ? clock(m.ts[st.i]) : "";
-      const miss = T && T.missing.length ? t("; hiányzik: ", "; missing: ") + (T.missing.length > 2 ? nm(T.missing[0]) + t(" és még ", " and ") + (T.missing.length - 1) + t("", " more") : T.missing.map(nm).join(", ")) : "";
+      const miss = T && T.missing.length ? t("; nincs benne: ", "; not included: ") + esc(absent(m, T, en())) : "";
       let F = no(t("Frekvencia", "Frequency"));
       if (st.F) { const a = st.F.minute.mean; let j = a.length - 1; while (j >= 0 && !num(a[j])) j--; if (j >= 0) F = number("", t("Frekvencia", "Frequency"), N(a[j], 3), "Hz", clock(Date.parse(st.F.minute.t0) + j * st.F.minute.step * 1000) + t(", percátlag (Energy-Charts)", ", minute average (Energy-Charts)")); }
-      $("euNums").innerHTML = (T && T.gen != null ? number(" big", t("Termelés", "Generation"), N(T.gen / 1000), "GW", T.n + t(" ország összege", " countries in total") + miss) : no(t("Termelés", "Generation")).replace("eu-num no", "eu-num big no")) +
-        (T && T.share != null ? number("", t("Nap és szél", "Solar and wind"), N(T.share), "%", t("a termelésben, ", "of generation, ") + at) : no(t("Nap és szél", "Solar and wind"))) +
+      $("euNums").innerHTML = (T && T.gen != null ? number(" big", t("Termelés", "Generation"), (T.low ? "<small>" + t("legalább", "at least") + "</small> " : "") + N(T.gen / 1000), "GW", T.n + t(" ország összege", " countries in total") + miss) : no(t("Termelés", "Generation")).replace("eu-num no", "eu-num big no")) +
+        (T && T.share != null ? number("", t("Nap és szél", "Solar and wind"), N(T.share), "%", t("a közölt termelésben, ", "of reported generation, ") + at) : no(t("Nap és szél", "Solar and wind"))) +
         (P ? number("", t("Legdrágább", "Highest price"), N(P.hi.v), "€/MWh", esc(list(P.hi.zones, en()))) + number("", t("Legolcsóbb", "Lowest price"), N(P.lo.v), "€/MWh", esc(list(P.lo.zones, en()))) : no(t("Legdrágább", "Highest price")) + no(t("Legolcsóbb", "Lowest price"))) + F;
     }
     function head() {
@@ -725,6 +742,7 @@
       const m = st.m, i = st.i, cell = (v, d) => (v == null ? '<td class="no">' + t("nincs", "none") + "</td>" : "<td>" + N(v, d) + "</td>"), rows = Object.keys(paths).sort((a, b) => nm(a).localeCompare(nm(b), en() ? "en" : "hu"));
       $("euTabBody").innerHTML = '<table><thead><tr><th scope="col">' + t("Ország, árzóna", "Country, zone") + "</th>" + [[t("Ár", "Price"), "€/MWh"], [t("Nap és szél", "Solar and wind"), "%"], [t("CO₂", "CO₂"), "g/kWh"], [t("Termelés", "Generation"), "MW"]].map((c) => '<th scope="col">' + c[0] + "<small>" + c[1] + "</small></th>").join("") + "</tr></thead><tbody>" +
         rows.map((z) => '<tr><th scope="row">' + esc(nm(z)) + "</th>" + cell(price(m, z, i)) + cell(of(share, m, z, i)) + cell(of(co2, m, z, i)) + cell(gen(m, z, i)) + "</tr>").join("") + "</tbody></table>";
+      const T = totals(m, i); if (T.missing.length) $("euTabBody").insertAdjacentHTML("beforeend", '<p class="hint" id="euGone">' + t(clock(m.ts[i]) + "-ra nincs közölt vagy hihető termelési adat: ", "No reported or credible generation data for " + clock(m.ts[i]) + ": ") + T.missing.map((z) => esc(nm(z))).join(", ") + ".</p>");
     }
     $("euTab").addEventListener("toggle", table);
 

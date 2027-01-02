@@ -104,6 +104,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E74 Európai gázhálózat: vezetékek, határpontok, magyar kapcsolatok, mért áramlás, rendezhető táblázat (a kapacitásréteg csak helyben) | kész, a gyűjtőágban | [177](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/177) |
 | E75 Adatminőség az audit szerint: kihasználtság, EU-27 / Európa területválasztó, naphullám képlete, egységes adatfrissesség | kész, a gyűjtőágban | [178](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/178) |
 | E76 Telefonos használat (ismétlődés, húzható sorok, nagyítás ujjal, koppintós útmutatók, előnézeti jelzés) és záró ellenőrzés | kész, a gyűjtőágban | [179](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/179) |
+| E77 Tartósan hiányzó országok jelzése (kezdőlap, szél- és naptérkép), a kihasználtság nevezője, üres gázrészek | kész, a gyűjtőágban | [180](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/180) |
 
 ## Visszaállás
 
@@ -1437,3 +1438,17 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 | Processzor: a térkép a képernyőn kívül | 0 % | 0 % | 0 % | 0 % |
 
 A processzor-érték egy mag százaléka, grafikus gyorsító nélkül; valódi gépen kisebb. A lejátszás másodpercenként legfeljebb 30 képet rajzol, a számformázók és a téma értéke gyorsítótárban van. A gázhálózat adatát (`gfgasnet.js`, 352 KB) a kezdőlap nem tölti le, ezt teszt rögzíti. Firefox és WebKit ebben a környezetben nem érhető el, ezért minden böngészős teszt Chromiummal futott.
+
+## E77: aki régóta nem közöl, az is hiányzik (2027. január 2.)
+
+**Kérés (tulajdonos):** „Mehet a kezdőlap, a kihasználtság és a Földgáz oldal javítása.” Csak az előnézet változik; a gyűjtő, az adatág és a `main` nem.
+
+- **Kezdőlap, fő szám:** az összeg eddig csak azt nevezte hiányzónak, aki az utolsó 48 órában még közölt. Németország (a hihetetlen nullák miatt) és Dánia (a forrás november óta nem adja) ezért észrevétlenül maradt ki. Most mindenki hiányzónak számít, akit lekérdezünk, és abban az órában nincs termelése; a nagyok névvel állnak (`EU.absent`), a teljes lista a táblázat alatt van. Ha a közlők a szokásos termelés 80 %-át sem adják, a szám „legalább” jelzést kap, ugyanazzal a határral, mint a szél- és naptérképen.
+- **Megállapítások:** az arány mellett az áll, hány országra szól. A heti szélsőérték csak olyan órákat vet össze, amelyekből ugyanazok a nagy termelők hiányoznak.
+- **Az elmúlt 24 óra:** a megtermelt energia csempéje megnevezi, ki nem közölt egyetlen órát sem.
+- **Szél- és naptérkép:** akinek legalább 100 MW beépített teljesítménye van, de a betöltött napokban egyszer sem közölt, üres sorral szerepel: választható, a kapacitása látszik, és a hiányzók között áll. A hiányzók sora a beépített teljesítmény szerint rendezett.
+- **Kihasználtság:** összesítésnél a százalék mellett ott a két szám, amelyből készült (közölt termelés / a közlő országok beépített teljesítménye), mert a nevező kisebb a fölötte álló összes kapacitásnál.
+- **Földgáz:** ha a forrás nem ad terminálonkénti LNG-adatot, a terminálok térképének és táblázatának a címe és helye sem látszik; az országos táblázat jegyzete egy mondatban elmondja. Amint az adat visszajön, a két rész magától megjelenik. A `gaz.html#lngHost` cím addig is működik.
+- **Nem változott:** az értékek kiszámítása. A 212 GW és a 41 % eddig is a közlő országoké volt, csak ez nem derült ki.
+
+**Teszt:** `test_gfeuropa.js` (régóta hiányzó ország, sorrend, alsó becslés, felsorolás), `test_gfeuwx.js` (sosem közlő ország, a nevező), `test_szelnap_browser.py` (a két szám és a felsorolás magyarul, angolul, befér a panelbe), `test_eugaz_browser.py` (nincs üres doboz).

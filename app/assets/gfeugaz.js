@@ -126,6 +126,7 @@
     $("egLngTab").parentNode.addEventListener("toggle", lng);
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null), all = () => { if (!st.m) return; said(); winters(); lng(); hungary(); };
     get("gas.json").then((G) => {
+      if (G && G.lng && G.lng.series && $("lngHost") && root.GFGas3 && !root.GFGas3.hasTerminals(G)) root.GFGas3.noTerminals($("lngHost"));     // már betöltéskor eltűnik, hogy görgetés közben ne mozduljon el a lap
       st.m = model(G); if (!st.m) { sec.classList.add("off"); box.innerHTML = '<p class="nodata">' + t("A gázadatok most nem érhetők el; a következő gyűjtés újra megpróbálja.", "Gas data is not available right now; the next collection run will try again.") + "</p>"; return; }
       // a térkép, az elemzőpanel és az idővonal: gfgazmap.js; a kiválasztott ország a telek ábráját is váltja
       sec.atlas = root.GFGazMap.mount(sec, { m: st.m, win: "all", sites: root.GFGasSites, pick(z) { st.z = z; winters(); } }); all(); box.setAttribute("data-ready", "1");
