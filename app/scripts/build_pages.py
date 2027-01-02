@@ -51,7 +51,7 @@ PAGES = [
          title=("Európa országai egy táblázatban | EuroPhase", "European countries in one table | EuroPhase"),
          desc=("Fogyasztás, termelés, szél- és napenergia, határáramlás, ár és CO₂-intenzitás minden európai országra: a legfrissebb értékek, vagy ugyanarra az órára szólók.",
                "Demand, generation, wind, solar, cross-border flow, price and CO₂ intensity for every European country: the latest values, or the values for one hour."),
-         image="orszagok", css=["gfeuropa.css", "gfstate.css"]),
+         image="orszagok-tablazat", css=["gfeuropa.css", "gfstate.css"]),
     dict(file="magyarorszag.html", h1=("Mi történik itthon, részletesen?", "What is happening in Hungary, in detail?"),
          title=("Magyarország – a villamosenergia-rendszer most | EuroPhase", "Hungary – the electricity system now | EuroPhase"),
          desc=("A magyar villamosenergia-rendszer most: termelés, fogyasztás, határáramlás és ár térképen, görbéken és óráról órára.",

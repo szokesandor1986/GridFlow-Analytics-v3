@@ -73,9 +73,9 @@ fs.readdirSync(path.join(ROOT, "scripts/pages")).filter(f => /^[^_].*\.html$/.te
   const m = /<nav class="mainnav" id="gf-menu"[^>]*>(.*?)<\/nav>/.exec(fs.readFileSync(path.join(ROOT, f), "utf8"));
   ok(m && m[1] === GF.menuHTML(f, ""), f + ": a kész oldal menüje azonos a gf.js menüjével");
   const on = m ? [...m[1].matchAll(/<a class="(\w+)[^"]*" href="([^"]*)"[^>]*? aria-current="(\w+)"/g)].map(x => x.slice(1)) : [];
-  // a téma és a menüpont van kijelölve; az Adatok nem téma, a technológiai lapoknak nincs saját pontjuk (a katalógus van kijelölve). Az aszály és az
+  // a téma és a menüpont van kijelölve; az Adatok nem téma, a technológiai lapoknak nincs saját pontjuk (a katalógus van kijelölve). Az aszály, az országtáblázat és az
   // éves elemzés a második sorban van, a panelben nem; a két nyitónézet a telefonos menü tetején is.
-  const start = ["index.html", "magyarorszag.html"].includes(f) ? [["mq", f, "page"]] : [], row = ["magyar-aszaly.html", "magyar-evek.html"].includes(f);
+  const start = ["index.html", "magyarorszag.html"].includes(f) ? [["mq", f, "page"]] : [], row = ["magyar-aszaly.html", "magyar-evek.html", "orszagok-tablazat.html"].includes(f);
   const want = f === "adatok.html" ? [] : f === "adattar.html" ? [["ma", f, "page"]] : f === "technologia.html" ? [["mt", "tudasbazis.html", "true"], ["mi", "tudasbazis.html", "true"]] : [...start, ["mt", TOPIC[f], "true"], ...(row ? [] : [["mi", f, "page"]])];
   same(on, want, f + ": a téma és az oldal menüpontja van kijelölve");
   // a második sor: a kész oldalé azonos a gf.js soraival, és az oldal a saját sorában is ki van jelölve
