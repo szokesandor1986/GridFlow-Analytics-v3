@@ -414,7 +414,7 @@
       '<g mask="url(#euMask)"><g transform="scale(.1)">' + Object.keys(M.ctx).map((z) => p10(M.ctx[z], "")).join("") + '</g></g><g transform="scale(.1)" id="euZ">' + Object.keys(M.shapes).map((z) => p10(M.shapes[z], "", z)).join("") + '</g><g class="eu-inc" id="euInc" transform="scale(.1)"></g><g mask="url(#euMask)"><g class="eu-net" id="euG" transform="scale(.1)"></g></g><g id="euP"></g></svg>' +
       '<svg class="eu-over" aria-hidden="true"><g class="eu-hi" id="euHi" transform="scale(.1)"></g><g id="euFl"></g><g id="euLb"></g></svg><div class="eu-tip" role="status"></div>';
     box.append($("euZoom"));
-    if (root.GF.tapNote) root.GF.tapNote(box, "Koppints egy országra vagy erőműre", "Tap a country or a plant");
+    if (root.GF.tapNote) root.GF.tapNote(box, "Koppints országra vagy erőműre", "Tap a country or a plant");
     const base = box.querySelector(".eu-base"), over = box.querySelector(".eu-over"), tip = box.querySelector(".eu-tip"), paths = {};
     [].forEach.call(box.querySelectorAll("[data-z]"), (p) => { paths[p.getAttribute("data-z")] = p; });
     let vb = NARROW, whole = NARROW;                                             // a látható rész és az egész Európa kivágása
@@ -598,7 +598,7 @@
     function head() {
       const late = !demo && st.m && st.m.now >= 0 && Date.now() - Date.parse(st.m.ts[st.m.now]) > 9 * 36e5;
       if (st.i >= 0 && LAYERS[st.layer].still && !late) { $("euWhen").textContent = new Date(demo ? st.m.ts[st.m.now] : Date.now()).toLocaleDateString(en() ? "en-GB" : "hu-HU", { dateStyle: "long", timeZone: "Europe/Budapest" }); return; }      // az erőművek és a hálózat rétege nem egy óra képe
-      $("euWhen").textContent = st.i >= 0 ? when(st.i) + (late ? t(" – az adatok késnek", " – data are delayed") : "") : st.failed ? t("Az adatok most nem érhetők el.", "Data are not available right now.") : "\u00a0";
+      $("euWhen").innerHTML = st.i >= 0 ? esc(when(st.i)).replace(/^\d{4}\. | \d{4}(?=,)/, '<span class="y">$&</span>') + (late ? t(" – az adatok késnek", " – data are delayed") : "") : st.failed ? t("Az adatok most nem érhetők el.", "Data are not available right now.") : "\u00a0";
     }
 
     // ---- egy ország adatai: rámutatáskor és kijelöléskor
@@ -800,9 +800,9 @@
       new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; box.classList.toggle("on", on); if (!on) stop(); }, { threshold: 0.05 }).observe(box);
       const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); oddNear = true; odd(); } }, { rootMargin: "300px" }); io.observe($("kulonos"));
       const ia = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ia.disconnect(); askNear = true; ask(); } }, { rootMargin: "300px" }); ia.observe($("kerdesek"));
-      const ie = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ie.disconnect(); energyNear = true; power(); } }, { rootMargin: "700px" }); ie.observe($("szamokban"));
+      const ie = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ie.disconnect(); energyNear = true; power(); } }, { rootMargin: "700px" }); ["szamokban", "energia", "valtozas"].forEach((s) => ie.observe($(s)));      // közvetlen címről bármelyik lehet az első
       const ip = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ip.disconnect(); sceneNear = true; day24(); } }, { rootMargin: "500px" }); ip.observe($("euScene"));
-      const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); iq.observe($("szel-nap"));
+      const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); ["szel-nap", "gaz-tarolok"].forEach((s) => iq.observe($(s)));
     } else { box.classList.add("on"); oddNear = askNear = energyNear = sceneNear = duoNear = true; odd(); ask(); power(); day24(); maps(); }
   }
   Object.assign(api, { mount, plants, FUEL, view });

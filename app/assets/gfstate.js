@@ -118,7 +118,7 @@
     const EU = o.EU, doc = host.ownerDocument, en = () => !!(root.GFI18n && root.GFI18n.language === "en"), t = (hu, e) => (en() ? e : hu), two = (a) => a[en() ? 1 : 0], N = (v, d) => EU.nf(v, d, en()), esc = root.GF.esc, clock = EU.clock;
     const st = { F: null, m: null, f: undefined, M: undefined, at: {} }, $ = (q) => host.querySelector(q), now = (k) => (o.demo && st.at[k] || Date.now()), link = (h) => root.GF.carry(h, root.location.search);
     const day = (ms) => new Date(ms).toLocaleDateString(en() ? "en-GB" : "hu-HU", { month: "short", day: "numeric", timeZone: "Europe/Budapest" }), iso = (ms) => new Date(ms).toLocaleDateString("en-CA", { timeZone: "Europe/Budapest" }), today = (ms, k) => iso(ms) === iso(now(k || "m"));
-    const hour = (ms) => clock(ms).slice(0, 2), when = (q, brief) => (today(q.from) ? "" : day(q.from) + " ") + hour(q.from) + "–" + hour(q.end) + (brief ? "\u00a0h" : t(" óra", " h"));
+    const hour = (ms) => clock(ms).slice(0, 2), when = (q, brief) => (today(q.from) ? "" : day(q.from) + " ") + hour(q.from) + "–" + hour(q.end) + (brief ? t("\u00a0óra", "\u00a0h") : t(" óra", " h"));
     const sign = (v, d) => (v > 0 ? "+" : "") + N(v, d), word = (s) => two(STATES[s]), chip = (s) => '<i class="rs-st ' + s + '" title="' + word(s) + '"></i>';
     const nb = (s) => s.replace(/ /g, "\u00a0");
 
@@ -165,7 +165,7 @@
 
     /** A részletek: a frekvencia 24 órája, és mutatónként az időszak, az állapot, a lefedettség, a számítás és a forrás. Csak kinyitva készül el. */
     function more() {
-      const box = host.parentNode.querySelector("#rsMore"); if (!box) return; box.querySelector("summary").textContent = t("Mutatók, források, a frekvencia 24 órája", "Figures, sources, 24 hours of frequency"); if (!box.open) return;
+      const box = host.parentNode.querySelector("#rsMore"); if (!box) return; box.querySelector("summary").textContent = t("Források, mutatók, a frekvencia 24 órája", "Sources, figures, 24 hours of frequency"); if (!box.open) return;
       const f = st.f, M = st.M || {}, ext = (q) => '<b>' + N(q.v, 3) + " Hz</b> <span>" + (today(q.t, "f") ? "" : day(q.t) + " ") + clock(q.t) + "</span>", no = '<span class="nodata">' + t("nincs adat", "no data") + "</span>";
       const how = {
         load: [t("A közlő országok mért fogyasztásának összege.", "Sum of the measured demand of the reporting countries."), "ENTSO-E"], gen: [t("A közlő országok nettó termelésének összege.", "Sum of the net generation of the reporting countries."), "ENTSO-E"],

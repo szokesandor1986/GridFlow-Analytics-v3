@@ -87,8 +87,8 @@
       if (!c.list) return head(t("Erőművek", "Power plants"), "&nbsp;"); const Q = plants(c.list);
       return head(t("Erőművek", "Power plants"), t("100 MW-tól", "100 MW or more")) + big([[t("Erőmű", "Plants"), N(Q.n)], [t("Ismert kapacitás", "Known capacity"), gw(Q.mw), "GW"]]) +
         rows(t("Megoszlás", "By type"), Q.by.slice(0, 6).map((r) => [two(PLANT[r.g]), gw(r.mw), "GW", Math.max(1, 100 * r.mw / Q.by[0].mw), "var(--f-" + { n: "nuclear", f: "gas", r: "wind" }[r.k] + ")"]), "bar") +
-        rows(t("Legnagyobbak", "Largest"), Q.top.map((p) => [esc(p.n) + ", " + nm(home(p)) + (p.s === "offline" ? t(" (nem termel)", " (not producing)") : ""), N(p.mw), "MW"])) +
-        note(Q.countries + t(" ország. Nincsenek benne a 100 MW-nál kisebbek, köztük a legtöbb nap- és szélpark, és a tartósan álló erőművek.", " countries. Plants below 100 MW, including most solar and wind farms, and plants out of service are not included."));
+        rows(t("Legnagyobbak", "Largest"), Q.top.map((p) => [esc(p.n) + ' <abbr title="' + esc(nm(home(p))) + '">' + esc(String(home(p)).slice(0, 2)) + "</abbr>" + (p.s === "offline" ? t(" (nem termel)", " (not producing)") : ""), N(p.mw), "MW"])) +
+        note(Q.countries + t(" ország, a 100 MW alattiak (a legtöbb nap- és szélpark) és a tartósan állók nélkül.", " countries, without plants below 100 MW (most solar and wind farms) or out of service."));
     }
     if (layer === "grid") {
       const KV = [["750", "500–750 kV"], ["400", "380–400 kV"], ["330", "300–330 kV"], ["220", "220 kV"], ["110", "132–150 kV"]], K = c.net && c.grid ? km(EU, c.grid) : null, W = c.wire, dc = c.net ? c.net.dc : [], top = K ? Math.max(...KV.map((x) => K[x[0]] || 0)) : 1;
