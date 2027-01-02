@@ -800,9 +800,9 @@
       new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; box.classList.toggle("on", on); if (!on) stop(); }, { threshold: 0.05 }).observe(box);
       const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); oddNear = true; odd(); } }, { rootMargin: "300px" }); io.observe($("kulonos"));
       const ia = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ia.disconnect(); askNear = true; ask(); } }, { rootMargin: "300px" }); ia.observe($("kerdesek"));
-      const ie = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ie.disconnect(); energyNear = true; power(); } }, { rootMargin: "700px" }); ie.observe($("szamokban"));
+      const ie = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ie.disconnect(); energyNear = true; power(); } }, { rootMargin: "700px" }); ["szamokban", "energia", "valtozas"].forEach((s) => ie.observe($(s)));      // közvetlen címről bármelyik lehet az első
       const ip = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ip.disconnect(); sceneNear = true; day24(); } }, { rootMargin: "500px" }); ip.observe($("euScene"));
-      const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); iq.observe($("szel-nap"));
+      const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); ["szel-nap", "gaz-tarolok"].forEach((s) => iq.observe($(s)));
     } else { box.classList.add("on"); oddNear = askNear = energyNear = sceneNear = duoNear = true; odd(); ask(); power(); day24(); maps(); }
   }
   Object.assign(api, { mount, plants, FUEL, view });

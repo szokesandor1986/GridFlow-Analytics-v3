@@ -37,7 +37,8 @@ PAGES = [
          title=("EuroPhase – az európai villamosenergia-rendszer most", "EuroPhase – the European electricity system now"),
          desc=("Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, országonként is.",
                "Independent, unofficial analyses from public data: electricity prices, cross-border flows, generation and power plants in Europe and by country."),
-         image="europa", own_h1=True, css=["gfeuropa.css", "gfstate.css", "gfatlas.css", "gfscene.css"]),
+         image="europa", own_h1=True, css=["gfeuropa.css", "gfstate.css", "gfatlas.css", "gfscene.css"],
+         nocss=["gftour.css", "gfflex.css", "gfreg.css", "gfnetwork-inspector.css", "gfsolarday.css", "gfrendszer.css", "gfhero.css", "gfoutlook.css"]),   # E88: a kezdőlapon egyetlen szabályuk sem illik semmire (test_fooldal_browser.py styles)
     # 24 óra lejátszva
     dict(file="egynap.html", h1=("Európa egy napja", "A day in Europe"),
          title=("Európa egy napja – napkelte, naptermelés, ár | EuroPhase", "A day in Europe – sunrise, solar output, price | EuroPhase"),
@@ -590,6 +591,10 @@ def render(p, parts, graph, template, en=0):
         "menu": fomenu.menu_html(p["file"]), "foot": foot_links(), "noscript": noscript_nav("", en), "nsmsg": noscript_message(p, en), "h1": esc(p["h1"][0]), "page_head": page_head(p), "body": body,
         "skip": p["nav"][0][0] if p.get("nav") else "main",
     }
+    for n in p.get("nocss", ()):                                                     # a közös stíluslapok közül az oldal nem használja: le sem töltődik
+        line = f'<link rel="stylesheet" href="assets/{n}">\n'
+        assert template.count(line) == 1, n
+        template = template.replace(line, "")
     out = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], template)
     assert "{{" not in out, p["file"]
     return out
