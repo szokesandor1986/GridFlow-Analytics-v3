@@ -172,24 +172,32 @@
   /** host: a szakasz .at doboza. Felépíti a részeket; vissza: { bar, map, key, side, time, play, full } */
   function shell(host, o) {
     const doc = host.ownerDocument, t = (hu, e) => (o.en() ? e : hu), q = (s) => host.querySelector(s);
-    host.innerHTML = '<div class="at-bar" data-gf-nocap></div><div class="at-stage"><div class="at-map"></div><div class="at-key"></div></div><aside class="at-side"></aside><div class="at-time"><div class="at-play" data-gf-nocap><button type="button" class="run"></button><button type="button" class="spd"></button></div><output></output><div class="at-line"></div></div>';
+    host.innerHTML = '<div class="at-bar" data-gf-nocap></div><div class="at-now" aria-hidden="true" data-gf-nocap></div><div class="at-stage"><div class="at-map"></div><div class="at-key"></div></div><aside class="at-side"></aside><div class="at-time"><div class="at-play" data-gf-nocap><button type="button" class="run"></button><button type="button" class="spd"></button></div><output></output><div class="at-line"></div></div>';
     const full = doc.createElement("button"); full.type = "button"; full.className = "at-full"; full.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="c" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
     const say = () => { const on = host.classList.contains("full"), s = on ? t("Kilépés a teljes képernyőből", "Exit full screen") : t("Teljes képernyő", "Full screen"); full.title = s; full.setAttribute("aria-label", s); full.setAttribute("aria-pressed", String(on)); };
     const turn = (on) => { host.classList.toggle("full", on); doc.documentElement.classList.toggle("at-lock", on && !doc.fullscreenElement); say(); if (o.resized) o.resized(); };
     // ahol a böngésző nem ad teljes képernyőt egy lapelemnek (iPhone), ott az ablakot tölti ki
     full.addEventListener("click", () => { const on = !host.classList.contains("full"); if (on && host.requestFullscreen) host.requestFullscreen().then(() => turn(true), () => turn(true)); else if (!on && doc.fullscreenElement) doc.exitFullscreen(); else turn(on); });
     doc.addEventListener("fullscreenchange", () => { if (doc.fullscreenElement === host) turn(true); else if (host.classList.contains("full")) turn(false); }); host.addEventListener("keydown", (e) => { if (e.key === "Escape" && host.classList.contains("full") && !doc.fullscreenElement) { turn(false); full.focus(); } }); doc.addEventListener("gf-language", say); say();
-    return { host, full, bar: q(".at-bar"), map: q(".at-map"), key: q(".at-key"), side: q(".at-side"), when: q(".at-time output"), play: q(".at-play .run"), speed: q(".at-play .spd"), line: q(".at-line"), timebox: q(".at-time") };
+    if (root.GF.tapNote) root.GF.tapNote(q(".at-stage"), "Koppints a részletekért", "Tap for details");
+    /** Telefonon a panel a térkép alatt van: a fő értéke a térkép fölött is látszik. A panel minden frissítése után hívandó. */
+    const now = () => { const big = q(".at-side .at-big"), sel = q(".at-side .at-area select"), n = q(".at-now"); n.innerHTML = big ? "<span></span><b>" + big.querySelector("b").innerHTML + "</b>" : ""; if (big) n.firstChild.textContent = sel && big.hasAttribute("data-k") ? sel.options[sel.selectedIndex].text : big.querySelector("span").textContent; };
+    return { now, host, full, bar: q(".at-bar"), map: q(".at-map"), key: q(".at-key"), side: q(".at-side"), when: q(".at-time output"), play: q(".at-play .run"), speed: q(".at-play .spd"), line: q(".at-line"), timebox: q(".at-time") };
   }
   /** Gombsor: egy kérdés, több válasz. list: [[id, hu, en, tiltott?]] */
   function seg(host, name, list, now, en) { return '<div class="at-seg" role="group" aria-label="' + root.GF.esc(name) + '" data-k="' + host + '">' + list.map((q) => '<button type="button" data-v="' + q[0] + '" aria-pressed="' + (q[0] === now) + '"' + (q[3] ? " disabled" : "") + ">" + root.GF.esc(q[en ? 2 : 1]) + "</button>").join("") + "</div>"; }
+  /** Az eszköztár gombsorai: telefonon, ahol nem férnek ki, oldalra húzhatók (GF.edges); az egyválasztós sorban a kijelölt gomb látszik. */
+  function rows(bar) { if (!root.GF || !root.GF.edges) return; [].forEach.call(bar.querySelectorAll(".at-seg"), (r) => { const on = r.querySelectorAll('[aria-pressed="true"]'); if (on.length === 1 && r.scrollWidth > r.clientWidth) { const a = on[0].getBoundingClientRect(), b = r.getBoundingClientRect(); r.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } root.GF.edges(r); }); }
   /** Országválasztó: legördülő lista, csoportokkal. groups: [[cím|null, [[id, név], …]], …] */
   function areas(label, groups, now) { const e = root.GF.esc, op = (q) => '<option value="' + q[0] + '"' + (q[0] === now ? " selected" : "") + ">" + e(q[1]) + "</option>"; return '<label class="at-area"><span>' + e(label) + "</span><select>" + groups.map((g) => (g[0] ? '<optgroup label="' + e(g[0]) + '">' + g[1].map(op).join("") + "</optgroup>" : g[1].map(op).join(""))).join("") + "</select></label>"; }
+  /** Sötét-e a téma a dobozban: dark(). A választ megjegyzi, mert rajzoláskor országonként kell; témaváltáskor azonnal újraolvassa. */
+  function dark(box) { let v = false, at = -1e9; const read = () => { const n = root.performance.now(); if (n - at > 1000) { at = n; v = root.getComputedStyle(box).getPropertyValue("--at-dark").trim() === "1"; } return v; }; box.ownerDocument.addEventListener("gf-theme", () => { at = -1e9; }, true); return read; }
   /** A lejátszás órája: start, stop, sebesség. o: { from(), to(), rate() (lépés másodpercenként 1×-en), at(), go(p), ctl() } */
   function player(o) {
     const SP = [0.5, 1, 2, 4], s = { run: false, speed: 1 }; let id = 0, last = 0;
-    const tick = (ts) => { if (!s.run) return; id = root.requestAnimationFrame(tick); const dt = Math.min(0.1, (ts - (last || ts)) / 1000); last = ts; const p = Math.min(o.to(), o.at() + dt * o.rate() * s.speed); o.go(p); if (p >= o.to()) s.stop(); };
+    // másodpercenként legfeljebb 30 kép, mint a térkép mozgásánál
+    const tick = (ts) => { if (!s.run) return; id = root.requestAnimationFrame(tick); if (last && ts - last < 32) return; const dt = Math.min(0.1, (ts - (last || ts)) / 1000); last = ts; const p = Math.min(o.to(), o.at() + dt * o.rate() * s.speed); o.go(p); if (p >= o.to()) s.stop(); };
     s.stop = () => { if (!s.run) return; s.run = false; root.cancelAnimationFrame(id); o.go(Math.round(o.at())); o.ctl(); }; s.start = () => { if (o.at() >= o.to() - 0.01) o.go(o.from()); s.run = true; last = 0; o.ctl(); id = root.requestAnimationFrame(tick); }; s.toggle = () => (s.run ? s.stop() : s.start()); s.next = () => { s.speed = SP[(SP.indexOf(s.speed) + 1) % SP.length]; o.ctl(); }; return s;
   }
-  return { ramp, scale, nice, place, between, map, legend, mark, time, shell, seg, areas, player, num, clamp, keys };
+  return { ramp, scale, nice, place, between, map, legend, mark, time, shell, seg, rows, areas, player, dark, num, clamp, keys };
 });

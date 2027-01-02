@@ -190,6 +190,7 @@
     }
 
     // ---- események
+    if (root.GF.edges) [$("emG"), $("emElT")].forEach(root.GF.edges);
     $("emG").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (!b) return; f.g = b.getAttribute("data-g") || null; f.t = null; keep($("emG"), "data-g", f.g || "", () => apply()); });
     $("emT").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (!b) return; f.t = b.getAttribute("data-t") || null; keep($("emT"), "data-t", f.t || "", () => apply()); });
     function keep(box, attr, v, fn) { fn(); const b = box.querySelector("[" + attr + '="' + v + '"]'); if (b) b.focus({ preventScroll: true }); }

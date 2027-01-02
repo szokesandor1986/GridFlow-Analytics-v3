@@ -85,8 +85,7 @@ def main():
         g = flat(shape(f["geometry"]))
         if g is not None and not g.is_empty:
             land.setdefault(z, []).append(g)
-    # A Krím az Ukrajnához tartozó, nemzetközileg elismert határ szerint (ENSZ-közgyűlés 68/262.); a Natural Earth alapkészlete a tényleges ellenőrzést rajzolja
-    kr = flat(Polygon([(32.2, 45.2), (33.5, 46.12), (34.45, 46.12), (34.9, 45.95), (35.35, 45.4), (36.62, 45.47), (36.62, 44.2), (32.2, 44.2)]))
+    kr = flat(Polygon(B.CRIMEA))
     moved = [g.intersection(kr) for g in land["RU"]]
     land["RU"], land["UA"] = [g.difference(kr) for g in land["RU"]], land["UA"] + moved
     keys = sorted(land)

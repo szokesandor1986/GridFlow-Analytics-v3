@@ -27,9 +27,11 @@
   //      brief: az adat idejét a modul címe már mondja; ref: rögzített (nem időben változó) adat referenciaideje; every: a letöltések szokásos távolsága órában; now }
   // Késés = letöltés − az adat vége, ugyanúgy, mint a GF.timeMeta-nál. Amit a forrás nem közöl, az kimarad: kitalált időpont nem kerülhet ide. Ha a letöltés a szokásosnál háromszor régebbi, a sor jelzi.
   var EN = { measured: "MEASURED", calculated: "CALCULATED", estimated: "ESTIMATED", forecast: "FORECAST", missing: "NO DATA" };
+  var forms = {};   // a dátumformázó előállítása drága, a frissességi sor pedig sok helyen áll
+  function form(en, o) { var k = (en ? "en" : "hu") + o.timeZone; return forms[k] || (forms[k] = new Intl.DateTimeFormat(en ? "en-GB" : "hu-HU", o)); }
   function stampOf(x, en) {
-    if (/^\d{4}-\d\d-\d\d$/.test(x)) return new Date(x + "T12:00:00Z").toLocaleDateString(en ? "en-GB" : "hu-HU", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
-    return new Date(x).toLocaleString(en ? "en-GB" : "hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Budapest" }).replace(",", "");
+    if (/^\d{4}-\d\d-\d\d$/.test(x)) return form(en, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(x + "T12:00:00Z"));
+    return form(en, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Budapest" }).format(new Date(x)).replace(",", "");
   }
   function span(h, en) { var m = Math.round(h * 60), d = Math.round(h / 24), H = Math.floor(m / 60); return h >= 48 ? d + (en ? " days" : " nap") : m < 60 ? m + (en ? " min" : " perc") : H + (en ? " h" : " óra") + (m % 60 && h < 10 ? " " + m % 60 + (en ? " min" : " perc") : ""); }
   // a gáznap vége: a következő nap 6:00 közép-európai idő szerint

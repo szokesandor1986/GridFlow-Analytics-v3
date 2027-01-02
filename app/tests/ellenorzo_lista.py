@@ -136,9 +136,10 @@ def layout(width, height, theme):
         c.ok(page.locator("main [role=tab]").count() == 0, f"{tag}: nincs fül, minden szakasz egymás alatt van")
         page.evaluate("scrollTo(0,document.documentElement.scrollHeight/2)")
         page.wait_for_timeout(200)
+        # E76: telefonon az ugrósor nem ismétli a fölötte lévő sor pontját (dup); az ilyen pontnak ott kell látszania
         # E55: két állandó sor van, a témáké és a feladatoké; az oldalon belüli ugrósor a tartalommal együtt görög
         nav = page.evaluate("""()=>{const n=document.getElementById('pgNav'),t=document.getElementById('tpNav').getBoundingClientRect(),h=document.querySelector('header.site').getBoundingClientRect(),a=n?[...n.querySelectorAll('a')]:[];
-          return {top:Math.round(h.top),gap:Math.round(t.top-h.bottom),rows:Math.round(t.bottom),stuck:!!n&&n.getBoundingClientRect().bottom>0,low:a.filter(a=>a.getBoundingClientRect().height<(innerWidth<601?40:32)).length,
+          return {top:Math.round(h.top),gap:Math.round(t.top-h.bottom),rows:Math.round(t.bottom),stuck:!!n&&n.getBoundingClientRect().bottom>0,low:a.filter(a=>innerWidth<821&&a.matches('.dup')?![...document.querySelectorAll('#tpNav a')].some(b=>b.pathname===a.pathname&&b.hash===a.hash&&b.getClientRects().length):a.getBoundingClientRect().height<(innerWidth<601?40:32)).length,
             lost:a.map(a=>a.hash.slice(1)).filter(i=>{const e=document.getElementById(i);return !e||!e.getClientRects().length})}}""")
         c.ok(nav["top"] == 0 and -2 <= nav["gap"] <= 2 and nav["rows"] <= 120 and not nav["stuck"], f"{tag}: görgetéskor pontosan két sor marad fent, a témáké és a feladatoké ({nav})")
         c.ok(not nav["low"] and not nav["lost"], f"{tag}: az ugrósor minden pontja megvan és elég magas ({nav})")

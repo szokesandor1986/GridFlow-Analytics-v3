@@ -131,7 +131,14 @@ def visit(args):
                 if index < 0:
                     out.append((False, label, "nincs ilyen pont itt"))
                     continue
-                page.locator(box + " a").nth(index).click(timeout=5000)
+                link, twin = page.locator(box + " a").nth(index), False
+                if where == "feladatsor" and phone and not link.is_visible():
+                    # E76: telefonon a sor és az ugrósor közül csak az egyik mutatja ugyanazt a pontot; itt az ugrósor látható párja visz oda
+                    link, twin = page.locator("#pgNav a[href='#%s']" % anchor), True
+                    if start != path or not anchor or link.count() != 1:
+                        out.append((False, label, "telefonon rejtve van, és nincs látható párja"))
+                        continue
+                link.click(timeout=5000)
                 page.wait_for_url(lambda u: u.split("#")[0].split("?")[0].endswith(("/en/" if phone else "/") + path) and u.partition("#")[2] == anchor, timeout=15000)
                 if anchor:
                     page.wait_for_function(IN_VIEW, arg=anchor, timeout=20000)
@@ -139,6 +146,8 @@ def visit(args):
                     page.wait_for_function(IN_VIEW, arg=anchor, timeout=8000)
                 else:
                     page.wait_for_function("scrollY < 5 && document.querySelector('main h1') && document.querySelector('main h1').getClientRects().length", timeout=15000)
+                if twin and query:
+                    page.locator("#villamos [data-view='schematic']").click(timeout=5000)        # a Rajzok gomb a villamos rajzot nyitja; a működési rajz onnan egy gomb
                 if query:
                     page.wait_for_function("document.querySelector('#villamos [aria-pressed=\"true\"]') !== null && location.search.includes('%s')" % query, timeout=15000)
                 bad = marked(page, code if code in fomenu.HOME else fomenu.PAGES[path])       # ami csak kártyán vagy a láblécben áll, ott az oldal saját pontja van kijelölve

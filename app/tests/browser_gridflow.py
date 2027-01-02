@@ -18,6 +18,12 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+
+def guide(scene, text):
+    """Érintőképernyőn az útmutató koppintásról szól (GF.tap, E76)."""
+    return scene.page.evaluate("s => GF.touch() ? GF.tap(s) : s", text)
+
+
 def check_blocked_language_storage(browser, url, width):
     """The actual button must work when only the language preference is denied."""
     p = browser.new_page(viewport={"width": width, "height": 900}, has_touch=True, reduced_motion="reduce")
@@ -928,12 +934,12 @@ def check(browser, url, width, theme):
     p.wait_for_selector("#pvSide .pv-state",state="attached")
     assert "Last reported" in loc("#pvSide .pv-state").text_content()
     scene = loc("#pvScene .pl")
-    expect(scene.locator(".pl-dh")).to_have_text("Click an element")
+    expect(scene.locator(".pl-dh")).to_have_text(guide(scene, "Click an element"))
     assert "detailed diagram" in scene.locator(".pl-head h3").inner_text()
     scene_id = scene.get_attribute("id")
     loc("#gfLangBtn").click()
     assert "Utolsó közlés" in loc("#pvSide .pv-state").text_content()
-    expect(scene.locator(".pl-dh")).to_have_text("Kattints egy elemre")
+    expect(scene.locator(".pl-dh")).to_have_text(guide(scene, "Kattints egy elemre"))
     assert "részletes séma" in scene.locator(".pl-head h3").inner_text()
     verify_source_types("hu", False)
 
@@ -993,11 +999,11 @@ def check(browser, url, width, theme):
     verify_source_types("en", False).click()
     verify_source_types("en", True)
     scene.locator(".pl-tend").click()
-    expect(scene.locator(".pl-dh")).to_have_text("Click an element")
+    expect(scene.locator(".pl-dh")).to_have_text(guide(scene, "Click an element"))
     loc("#gfLangBtn").click()
-    expect(scene.locator(".pl-dh")).to_have_text("Kattints egy elemre")
+    expect(scene.locator(".pl-dh")).to_have_text(guide(scene, "Kattints egy elemre"))
     loc("#gfLangBtn").click()
-    expect(scene.locator(".pl-dh")).to_have_text("Click an element")
+    expect(scene.locator(".pl-dh")).to_have_text(guide(scene, "Click an element"))
     settle()
 
     # 10/F.1 + E02: a fejezetek a főoldalakon, a „Működés közben” rajz erőműtípus-gombokkal is váltható (térképre kattintás nélkül),

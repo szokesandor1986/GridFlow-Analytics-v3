@@ -275,7 +275,7 @@ OPTIONAL = {
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
     # az európai nap jelenete: a sáv közelébe görgetve tölti be a gfeuropa.js
-    "gfeuropa.js": {"GFEuDay", "GFEuWx", "GFAtlas", "GFEuCap", "GFEuGaz", "GFGazMap", "GFGasSites", "GFEuGrid", "GFHvdc", "GFEuEnergy", "GFFlowFilm", "GFScene"},
+    "gfeuropa.js": {"GFEuDay", "GFEuWx", "GFAtlas", "GFEuCap", "GFEuGaz", "GFGazMap", "GFGasSites", "GFEuGrid", "GFHvdc", "GFEuEnergy", "GFFlowFilm", "GFScene", "GFEuAn"},
 }
 OPTIONAL["gfeuwx.js"] = {"GFAtlas", "GFEuCap"}                              # a gfeuropa.js sorrendben tölti be őket
 OPTIONAL["gfatlas.js"] = {"GFEuMap10"}                                     # a részletes alaptérkép csak nagyításkor töltődik
@@ -504,11 +504,14 @@ def gf_block(parts):
 # ------------------------------------------------------------------------------------------------ oldal
 def page_head(p):
     top = fomenu.strip(p["file"])              # a második menüsor: területváltó és a téma feladatai
-    nav = "".join(f'<a href="#{i}" data-en="{esc(en)}">{esc(hu)}</a>' for i, hu, en in p.get("nav", ()))
+    # ami a második sorban is megvan, azt telefonon az ugrósor nem ismétli (.dup, gfpages.css); kivétel az Erőművek Rajzok gombja
+    above = set(re.findall(r'class="ta" href="([^"]*)"', fomenu.row(*fomenu.where(p["file"])[2:])))
+    dup = lambda href: ' class="dup"' if href in above and href != "eromuvek.html#villamos" else ""
+    nav = "".join(f'<a{dup(p["file"] + "#" + i)} href="#{i}" data-en="{esc(en)}">{esc(hu)}</a>' for i, hu, en in p.get("nav", ()))
     nav = f'  <nav class="pg-nav" id="pgNav" aria-label="Ezen az oldalon">{nav}</nav>\n' if nav else ""      # tartalomjegyzék az oldal elején
     if p.get("own_h1"):                        # az oldal főcímét az első szakasza adja
         # a magyar oldal teteje: közvetlen ugrások a rendszer mérlegétől, mellettük a rendkívüli jelzés egysoros sávja (szövegét a gfnow.js írja bele)
-        go = "".join(f'<a href="{href}" data-en="{esc(en)}">{esc(hu)}</a>' for href, hu, en in p.get("go", ()))
+        go = "".join(f'<a{dup(href)} href="{href}" data-en="{esc(en)}">{esc(hu)}</a>' for href, hu, en in p.get("go", ()))
         strip = f'  <div class="pg-top"><a class="watch-strip" id="nowStrip" href="#most" data-state="pending">…</a><nav class="pg-nav" aria-label="Ezen az oldalon">{go}</nav></div>\n' if go else ""
         return top + strip + nav
     return top + f'  <header class="pg-head">\n    {both("h1", p["h1"])}{fomenu.area(p["file"])}\n  </header>\n{nav}'

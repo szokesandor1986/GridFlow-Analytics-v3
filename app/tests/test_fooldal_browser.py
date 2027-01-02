@@ -263,7 +263,8 @@ def zoom(c):
     page.click('#euZoom [data-zoom="all"]'); c.ok(vb() == whole and page.locator('#euZoom [data-zoom="out"]').is_disabled(), "az Egész Európa gomb visszaáll")
     page.mouse.dblclick(620, 480); c.ok(vb()[2] < whole[2], "dupla kattintásra is nagyít"); page.fill("#euQ", "Ausztria"); page.press("#euQ", "Enter"); c.ok(vb() == whole and "Ausztria" in page.inner_text(".eu-tip.pin"), "keresésre az egész térkép és a kijelölt ország látszik")
     page.set_viewport_size({"width": 1100, "height": 800}); page.wait_for_timeout(300); c.ok(page.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0 and vb() != whole, "átméretezéskor a kivágás követi az ablakot, túlcsordulás nélkül")
-    page.set_viewport_size({"width": 390, "height": 844}); page.wait_for_timeout(300); c.ok(not page.locator("#euZoom").is_visible() and vb() == [206, 92, 556, 572], "telefonon a teljes térkép látszik, nagyítógombok nélkül")
+    page.set_viewport_size({"width": 390, "height": 844}); page.wait_for_timeout(300); seen = lambda: page.evaluate("[...document.querySelectorAll('#euZoom button')].filter(b => b.offsetParent).map(b => b.dataset.zoom)")
+    c.ok(seen() == ["in"] and vb() == [206, 92, 556, 572], "telefonon a teljes térkép látszik, csak a nagyítás gombjával"); page.click('.eu-tip.pin button'); page.click('#euZoom [data-zoom="in"]'); c.ok(vb()[2] < 556 and seen() == ["in", "out", "all"], "nagyítva megjelenik a kicsinyítés és az Egész Európa gomb")
     page.context.close()
 
 

@@ -24,6 +24,24 @@ SPLIT = ("NO", "SE", "DK", "IT")
 CONTEXT = ("RU", "BY", "TR", "IS", "MT")          # csak háttér: nincs róluk adatunk
 SKIP = ("AZ", "AM", "GE")                         # a térkép kivágásán kívül
 TOL, MIN_AREA, HALF = 0.35, 1.2, 13.0
+PROJ = (55.1485, 13.9083, 857.9, 492.4336, 382.9486)   # területtartó vetület: középpont (szélesség, hosszúság), lépték, eltolás
+# A Krím az Ukrajnához tartozó, nemzetközileg elismert határ szerint (ENSZ-közgyűlés 68/262.); a Natural Earth alapkészlete a tényleges ellenőrzést rajzolja
+CRIMEA = [(32.2, 45.2), (33.5, 46.12), (34.45, 46.12), (34.9, 45.95), (35.35, 45.4), (36.62, 45.47), (36.62, 44.2), (32.2, 44.2)]
+
+
+def flat(lon, lat):
+    f0, l0, k, x0, y0 = PROJ
+    f, d, f0 = math.radians(lat), math.radians(lon - l0), math.radians(f0)
+    q = k * math.sqrt(2 / (1 + math.sin(f0) * math.sin(f) + math.cos(f0) * math.cos(f) * math.cos(d)))
+    return x0 + q * math.cos(f) * math.sin(d), y0 - q * (math.cos(f0) * math.sin(f) - math.sin(f0) * math.cos(f) * math.cos(d))
+
+
+def with_crimea(zones):
+    """Az európai alakok (zóna -> sokszögek) úgy, hogy a Krím Ukrajnáé; a közös határvonal eltűnik belőle."""
+    box = Polygon([flat(*p) for p in CRIMEA])
+    ua = unary_union(zones["UA"] + [p.intersection(box) for p in zones["RU"]]).buffer(0.25, join_style=2).buffer(-0.25, join_style=2)
+    ru = unary_union(zones["RU"]).difference(box)
+    return {**zones, "UA": sorted(getattr(ua, "geoms", [ua]), key=lambda p: -p.area), "RU": sorted(getattr(ru, "geoms", [ru]), key=lambda p: -p.area)}
 
 
 def polygons(d):
@@ -73,10 +91,9 @@ def main():
     geo = json.load(open(os.path.join(ROOT, "europe-geo.json"), encoding="utf-8"))
     parent = {s: ("IT" if s.startswith("IT_") else p) for s, p in geo["subParent"].items()}
     shapes, labels, ctx, whole = {}, {}, {}, {}
-    for z, d in geo["zones"].items():
+    for z, polys in with_crimea({z: polygons(d) for z, d in geo["zones"].items()}).items():
         if z in SKIP:
             continue
-        polys = polygons(d)
         whole[z] = unary_union([p for i, p in enumerate(polys) if i == 0 or p.area > MIN_AREA])
         if z in CONTEXT:
             ctx[z] = path(polys)
@@ -93,7 +110,7 @@ def main():
         if a2 in whole and b2 in whole:
             links["%s-%s" % (a, b)] = crossing(whole[a2], whole[b2], at[a2], at[b2])
     data = {"shapes": shapes, "outline": {z: path(polygons(geo["zones"][z])) for z in SPLIT}, "ctx": ctx, "labels": labels, "parent": {s: p for s, p in parent.items() if s in shapes}, "links": links,
-            "proj": [55.1485, 13.9083, 857.9, 492.4336, 382.9486]}
+            "proj": list(PROJ)}
     text = ("/* EuroPhase – a főoldal Európa-térképének alapja. A scripts/build_europe_map.py írja, kézzel ne szerkeszd.\n"
             "   Forrás: Natural Earth (közkincs). shapes, ctx: útvonalak tizedképpontban (scale(.1)); outline: a zónákra bontott országok egyben; labels: [x, y, szabad sugár];\n"
             "   links: a határt keresztező szakasz [x1, y1, x2, y2]; proj: a területtartó vetület középpontja, léptéke és eltolása. */\n"
