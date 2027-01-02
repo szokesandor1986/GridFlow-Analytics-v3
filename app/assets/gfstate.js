@@ -118,7 +118,7 @@
     const EU = o.EU, doc = host.ownerDocument, en = () => !!(root.GFI18n && root.GFI18n.language === "en"), t = (hu, e) => (en() ? e : hu), two = (a) => a[en() ? 1 : 0], N = (v, d) => EU.nf(v, d, en()), esc = root.GF.esc, clock = EU.clock;
     const st = { F: null, m: null, f: undefined, M: undefined, at: {} }, $ = (q) => host.querySelector(q), now = (k) => (o.demo && st.at[k] || Date.now()), link = (h) => root.GF.carry(h, root.location.search);
     const day = (ms) => new Date(ms).toLocaleDateString(en() ? "en-GB" : "hu-HU", { month: "short", day: "numeric", timeZone: "Europe/Budapest" }), iso = (ms) => new Date(ms).toLocaleDateString("en-CA", { timeZone: "Europe/Budapest" }), today = (ms, k) => iso(ms) === iso(now(k || "m"));
-    const hour = (ms) => clock(ms).slice(0, 2), when = (q, brief) => (today(q.from) ? "" : day(q.from) + " ") + hour(q.from) + "–" + hour(q.end) + (brief ? "\u00a0h" : t(" óra", " h"));
+    const hour = (ms) => clock(ms).slice(0, 2), when = (q, brief) => (today(q.from) ? "" : day(q.from) + " ") + hour(q.from) + "–" + hour(q.end) + (brief ? t("\u00a0óra", "\u00a0h") : t(" óra", " h"));
     const sign = (v, d) => (v > 0 ? "+" : "") + N(v, d), word = (s) => two(STATES[s]), chip = (s) => '<i class="rs-st ' + s + '" title="' + word(s) + '"></i>';
     const nb = (s) => s.replace(/ /g, "\u00a0");
 

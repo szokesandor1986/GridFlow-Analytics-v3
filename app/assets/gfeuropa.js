@@ -414,7 +414,7 @@
       '<g mask="url(#euMask)"><g transform="scale(.1)">' + Object.keys(M.ctx).map((z) => p10(M.ctx[z], "")).join("") + '</g></g><g transform="scale(.1)" id="euZ">' + Object.keys(M.shapes).map((z) => p10(M.shapes[z], "", z)).join("") + '</g><g class="eu-inc" id="euInc" transform="scale(.1)"></g><g mask="url(#euMask)"><g class="eu-net" id="euG" transform="scale(.1)"></g></g><g id="euP"></g></svg>' +
       '<svg class="eu-over" aria-hidden="true"><g class="eu-hi" id="euHi" transform="scale(.1)"></g><g id="euFl"></g><g id="euLb"></g></svg><div class="eu-tip" role="status"></div>';
     box.append($("euZoom"));
-    if (root.GF.tapNote) root.GF.tapNote(box, "Koppints egy országra vagy erőműre", "Tap a country or a plant");
+    if (root.GF.tapNote) root.GF.tapNote(box, "Koppints országra vagy erőműre", "Tap a country or a plant");
     const base = box.querySelector(".eu-base"), over = box.querySelector(".eu-over"), tip = box.querySelector(".eu-tip"), paths = {};
     [].forEach.call(box.querySelectorAll("[data-z]"), (p) => { paths[p.getAttribute("data-z")] = p; });
     let vb = NARROW, whole = NARROW;                                             // a látható rész és az egész Európa kivágása
@@ -598,7 +598,7 @@
     function head() {
       const late = !demo && st.m && st.m.now >= 0 && Date.now() - Date.parse(st.m.ts[st.m.now]) > 9 * 36e5;
       if (st.i >= 0 && LAYERS[st.layer].still && !late) { $("euWhen").textContent = new Date(demo ? st.m.ts[st.m.now] : Date.now()).toLocaleDateString(en() ? "en-GB" : "hu-HU", { dateStyle: "long", timeZone: "Europe/Budapest" }); return; }      // az erőművek és a hálózat rétege nem egy óra képe
-      $("euWhen").textContent = st.i >= 0 ? when(st.i) + (late ? t(" – az adatok késnek", " – data are delayed") : "") : st.failed ? t("Az adatok most nem érhetők el.", "Data are not available right now.") : "\u00a0";
+      $("euWhen").innerHTML = st.i >= 0 ? esc(when(st.i)).replace(/^\d{4}\. | \d{4}(?=,)/, '<span class="y">$&</span>') + (late ? t(" – az adatok késnek", " – data are delayed") : "") : st.failed ? t("Az adatok most nem érhetők el.", "Data are not available right now.") : "\u00a0";
     }
 
     // ---- egy ország adatai: rámutatáskor és kijelöléskor

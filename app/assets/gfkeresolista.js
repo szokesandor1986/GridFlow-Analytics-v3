@@ -86,7 +86,7 @@
 ["a","Európa egy nap mozgásban","A day in motion across Europe","index.html#nap","Európa most","Europe now","animáció videó termelés fogyasztás"],
 ["a","Hol fúj a szél, hol süt a nap?","Where is it windy, where is it sunny?","index.html#szel-nap","Európa most","Europe now","szélenergia napenergia szélerőmű naperőmű időjárás széltérkép naptérkép"],
 ["a","Mennyi gáz van a tárolókban?","How much gas is in storage?","index.html#gaz-tarolok","Európa most","Europe now","gáztároló földgáztároló töltöttség gas storage"],
-["a","Mennyi villamos energiát termel Európa?","How much electricity does Europe generate?","index.html#energia","Európa most","Europe now","energiatermelés villamosenergia-termelés twh"],
+["a","Mennyi villamos energiát termel Európa?","Europe’s electricity generation","index.html#energia","Európa most","Europe now","energiatermelés villamosenergia-termelés twh"],
 ["a","Mi változott 2017 óta?","What has changed since 2017?","index.html#valtozas","Európa most","Europe now","energiatermelés trend hosszú távú"],
 ["a","Stresszradar: mennyire szokatlan a mostani helyzet?","Stress radar: how unusual is the situation now?","kiegyenlites.html#kiegyenlites","Kiegyenlítő és szabályozási energia","Balancing and regulating energy",""],
 ["a","Szabályozási energia és eltérési ár","Regulating energy and imbalance price","kiegyenlites.html#rendszeregyensuly","Kiegyenlítő és szabályozási energia","Balancing and regulating energy",""],

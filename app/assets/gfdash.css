@@ -200,7 +200,7 @@ html:not(.gf-compact) header.site.spa-head .gfbar{gap:10px 14px}
 html:not(.gf-compact) header.site.spa-head .gftools{white-space:nowrap}
 html:not(.gf-compact) header.site.spa-head .gftools .themebtn{padding-inline:7px}
 header.site.spa-head .bs{font-size:12px}
-header.site.spa-head[data-nav-fit] .gfbar{gap:10px 8px}
+html:not(.gf-compact) header.site.spa-head[data-nav-fit] .gfbar{gap:10px 8px}
 header.site.spa-head :is(a,button):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .spa .sec-head h2{line-height:1.16;letter-spacing:-.02em}
 .spa .sec-head .sec-sub{line-height:1.6}

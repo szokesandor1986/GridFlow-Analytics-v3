@@ -318,6 +318,29 @@ def order(c):
     page.context.close()
 
 
+def polish(c):
+    """Apróbb olvashatósági szabályok (E87): egységes fejlécgombok, a panel egy sorban és vágás nélkül, a telefon első képernyője."""
+    for lang in ("hu", "en"):
+        page = c.page("&lang=" + lang, 1366, 768); page.wait_for_selector("#euNums .pn-b abbr")
+        tools = page.evaluate("[...document.querySelectorAll('header .gftools > *')].filter(e=>e.offsetWidth).map(e=>[e.id,e.offsetWidth,e.offsetHeight])")
+        c.ok(len(tools) == 4 and len({h for _, _, h in tools}) == 1 and all(h >= 34 and w >= 32 for _, w, h in tools), "%s, 1366 px: a fejléc négy gombja egyforma magas %s" % (lang, tools))
+        x = page.evaluate("(()=>{const p=document.querySelector('#euNums');return [p.scrollHeight-p.clientHeight,[...p.querySelectorAll('.pn-b')].pop().querySelectorAll('li').length,Math.max(...[...[...p.querySelectorAll('.pn-b')].pop().querySelectorAll('li')].map(l=>l.offsetHeight))]})()")
+        c.ok(x[0] <= 1 and x[1] == 3 and x[2] <= 24, "%s, 1366 px: a panel teljes szövege látszik, a legnagyobb erőművek egy-egy sorban %s" % (lang, x)); page.context.close()
+        for width in (1310, 1366, 1440, 1920):                                  # a szakaszok címe, kapcsolói és táblafejei egymást sem takarják
+            page = c.page("&lang=" + lang, width, 900)
+            page.evaluate("async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight/2){scrollTo(0,y);await new Promise(r=>setTimeout(r,80))}}"); page.wait_for_selector("#gaz-tarolok .at-tab.g thead th")
+            hit = page.evaluate("""()=>{const box=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()},out=[];
+              for(const s of document.querySelectorAll('main .spa-sec')){const L=[...s.querySelectorAll('.sec-head h2,.sec-head a,.sec-head p,.sec-head button,.en-bar button,thead th')].filter(e=>e.checkVisibility()).map(e=>[e.textContent.trim().slice(0,24)||e.className,e.matches('button')?e.getBoundingClientRect():box(e),e]);
+                L.forEach(([a,r,x],i)=>L.slice(i+1).forEach(([b,q,y])=>{if(!x.contains(y)&&r.width&&q.width&&r.left<q.right-1&&q.left<r.right-1&&r.top<q.bottom-1&&q.top<r.bottom-1)out.push(s.id+': '+a+' × '+b)}))}return out}""")
+            c.ok(not hit, "%s, %d px: a címek, a kapcsolók és a táblafejek nem takarják egymást %s" % (lang, width, hit[:4])); page.context.close()
+    for width, height in ((360, 800), (390, 844)):
+        for lang in ("hu", "en"):
+            page = c.page("&lang=" + lang, width, height, has_touch=True); page.wait_for_function("document.querySelector('#euWhen').textContent.trim().length>4")
+            x = page.evaluate("""(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),w=document.querySelector('#euWhen');return {when:Math.round(r('#euWhen').height/parseFloat(getComputedStyle(w).lineHeight)),freq:r('.rs-f .v').bottom,map:r('#euMap').top,seg:r('#euSeg').top,
+              tools:[...document.querySelectorAll('header .gftools > *,.menu-toggle')].filter(e=>e.offsetWidth).map(e=>e.offsetHeight)}})()""")
+            c.ok(x["when"] <= 2 and x["freq"] < height / 2 and x["map"] < height and x["seg"] < height and len(x["tools"]) == 3 and min(x["tools"]) >= 40, "%s, %d px: az első képernyőn a dátum legfeljebb két sor, a frekvencia, a térkép és a rétegváltó látszik %s" % (lang, width, x)); page.context.close()
+
+
 def collection(c):
     """Összes kérdés (kerdesek.html): minden kérdés egy helyen, témaszűrővel és kereséssel; a szűrés a címben is benne van."""
     page = c.page(ready=False); page.goto(page.url.replace("index.html", "kerdesek.html"), wait_until="load"); page.wait_for_selector("#kqList[data-ready]")
@@ -507,7 +530,7 @@ def run(fn):
     return case.out
 
 
-FN = [f for f in (views, layers, controls, panel, odd, questions, order, collection, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
+FN = [f for f in (views, layers, controls, panel, odd, questions, order, polish, collection, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
 with ThreadPoolExecutor(4) as pool:
     results = [r for out in pool.map(run, FN) for r in out]
 server.shutdown()

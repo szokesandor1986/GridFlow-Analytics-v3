@@ -114,6 +114,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E84 Országok egy táblázatban: legfrissebb értékek és összehasonlítható állapot; közös jelzések és küszöbök | kész, a gyűjtőágban | [187](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/187) |
 | E85 A kezdőlap új tartalmi sorrendje, rövidebb források, további elemzések | kész, a gyűjtőágban | [188](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/188) |
 | E86 Kereső az egész oldalhoz: erőművek, országok, fogalmak, rajzok, ábrák, kérdések | kész, a gyűjtőágban | [189](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/189) |
+| E87 Vizuális és mobilos finomhangolás: egységes fejlécgombok, átfedések megszüntetése, telefonos első képernyő | kész, a gyűjtőágban | [190](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/190) |
 
 ## Visszaállás
 
@@ -1618,3 +1619,18 @@ Nagyító minden oldal fejlécében, asztali gépen és telefonon is. A „/” 
 **Telefonos fejléc:** a kereső gombja mellett a márkanév, a nyelvváltó és a menü 320 képponttól egy sorban elfér.
 
 **Teszt:** `test_gfkereso.js` (friss tárgymutató, minden cél létezik, a megbízás tizenhárom példája, ékezet, rövidítés, rokon szó, elgépelés, sebesség), `test_kereso_browser.py` (gomb minden oldalon, billentyűk, telefon, angol, hiányzó fájl, országkereső).
+
+## E87: Vizuális és mobilos finomhangolás (2027. január 2.)
+
+**PR:** [190](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/190)
+
+A kezdőlap átnézve hat méretben (360, 390, 768, 1366, 1440, 1920 képpont), magyarul és angolul, világosban és sötétben. Ami változott:
+
+- **Fejléc:** a kereső, a mozgás, a téma és a nyelv gombja egyforma; a két apró betűjel helyén éles rajzolt ikon. Az angol menüsor 1366 képponton és a legszélesebb betűvel is egy sorban marad.
+- **Átfedések:** angolul a termelési szakasz címe a kapcsolóra csúszott, a gáztároló táblázat két oszlopfeje egymásra. A cím és a kapcsoló most közös sorban áll, és ha nem fér el, a kapcsoló a cím alá kerül; az angol cím rövidebb.
+- **Térképpanel:** a legnagyobb erőművek mellett országkód áll, így egy sorban marad; alacsony kijelzőn is a teljes szöveg látszik, görgetés nélkül.
+- **Telefon, első képernyő:** a dátum legfeljebb két sor, a frekvencia, a térkép és a rétegváltó egyszerre látszik; az utasítás rövidebb („Koppints országra vagy erőműre”).
+- **Egységek:** az állapotsáv ideje magyarul „03–04 óra”; a táblázatban az egység csak a sorfejben áll; az angol egyes szám („1 price zone”) javítva.
+- **Szövegek:** a termelési szakasz megjegyzése a kiválasztott időszak hiányait írja ki, egy mondatban.
+
+**Teszt:** `test_fooldal_browser.py polish` (fejlécgombok, panel, telefonos első képernyő; a címek, kapcsolók és táblafejek átfedése négy szélességen, két nyelven).
