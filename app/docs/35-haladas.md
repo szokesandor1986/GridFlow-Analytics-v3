@@ -1411,12 +1411,14 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 
 - **Ismétlődés:** az ugrósor telefonon nem ismétli a fölötte lévő második sor pontjait; az Erőművek oldalon a „Rajzok” gomb marad.
 - **Húzható sor:** minden oldalra görgethető sor széle elhalványul és nyilat kap, amerre még van tovább (`GF.edges`).
-- **Térképek:** a kezdőlapi térkép telefonon gombbal és két ujjal nagyítható. A feliratok között nagyobb a hézag, a nyílhegy nem ér az országkódba. Az árkép kivágása közel négyzetes, a jelmagyarázata a térkép alatt áll.
+- **Térképek:** a kezdőlapi térkép telefonon gombbal és két ujjal nagyítható. A feliratok között nagyobb a hézag, a vonal az országkód széléig tart, így a nyíl hegye nem takar betűt. Az árkép kivágása közel négyzetes, a jelmagyarázata a térkép alatt áll.
 - **Útmutatók:** érintőképernyőn koppintásról szólnak, és kimarad belőlük, ami ott nem működik. Egy helyen történik (`GF.tap`), a szövegeket nem kell kétszer megírni.
 - **Előnézeti jelzés:** keskeny sáv a fejléc fölött, a lappal elgördül. Az oldal saját kódja helyezi át, ezért a közzétevő programot nem kellett módosítani.
 - **Krím:** az áttekintő alaptérkép (`gfeumap.js`) is Ukrajnához rajzolja, ugyanúgy, mint a nagyított (ENSZ 68/262. határozat); eddig a két nézet eltért. A régi, betöltött modulok térképe (`europe-geo.json`) még a Natural Earth alapkészlete.
 - **Kevesebb kód:** nyolc oldal nem tölti be a tározós és az elemző modult, ha nem mutatja.
 - **Nem változott:** adatforrás, gyűjtés, adatág, `main`.
+
+**Végigjárás:** mind a 29 oldal hat szélességen (360, 390, 768, 1366, 1440, 1920 képpont), magyarul világos és angolul sötét témában: 348 betöltés, programhiba, oldalirányú túlcsordulás, rossz nyelv vagy téma nem volt.
 
 **Teszt:** új a `test_mobil_browser.py` (minden oldal 360 képponton; kezdőlap és árkép 360 és 390 képponton; előnézet 360, 390 és 1440 képponton). Szabályok: [43](43-terkepek-modszertana.md).
 

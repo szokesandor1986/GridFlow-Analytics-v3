@@ -60,6 +60,11 @@ def menu(browser, ok):
     p = opened(browser, "magyar-foldgaz.html", 1366, False); ok(p.locator("#pgNav a[href='#pGzOut']").is_visible(), "asztali gépen az ugrósor teljes"); p.context.close()
 
 
+# a nyíl csúcsa (az útvonal első pontja) egyetlen országkód betűin sincs rajta
+HEADS = """() => { const L = [...document.querySelectorAll('#euLb text.c')].map(t => [t.textContent, t.getBoundingClientRect()]), H = [...document.querySelectorAll('#euFl .eu-ar')].map(a => { const m = a.getAttribute('d').match(/M([-\\d.]+) 0/), q = new DOMPoint(+m[1], 0).matrixTransform(a.getScreenCTM()); return [a.closest('[data-f]').dataset.f, q.x, q.y]; });
+  return { n: H.length, out: H.flatMap(([f, x, y]) => L.filter(([, b]) => x > b.left + 1.5 && x < b.right - 1.5 && y > b.top + 3 && y < b.bottom - 3).map(([c]) => f + ' → ' + c)) }; }"""
+
+
 def home(browser, ok):
     """A kezdőlap térképe: feliratok minden rétegen, nagyítás gombbal és két ujjal, húzás, kijelölés."""
     for width in (360, 390):
@@ -69,6 +74,8 @@ def home(browser, ok):
             p.locator("#euSeg button", has_text=re.compile("^%s$" % layer)).tap(); p.wait_for_timeout(500)
             for z in (1, 2):
                 r = p.evaluate(CROSS, "#euLb text"); ok(r["n"] > 5 and not r["out"], "%d %s, %d. nagyítás: %d felirat, egyik sem ér a másikba %s" % (width, layer, z, r["n"], r["out"][:4]))
+                if layer == "Áramlás" and z == 1:
+                    r = p.evaluate(HEADS); ok(r["n"] > 5 and not r["out"], "%d: %d nyílhegy, egyik sem takar országkódot %s" % (width, r["n"], r["out"][:4]))
                 if z == 1:
                     p.tap("#euZoom [data-zoom='in']"); p.tap("#euZoom [data-zoom='in']"); p.wait_for_timeout(350)
             p.tap("#euZoom button:last-child"); p.wait_for_timeout(200)

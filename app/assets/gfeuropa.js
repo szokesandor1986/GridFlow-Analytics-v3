@@ -488,7 +488,7 @@
           const f = balColor(L.fill(st.m, node(c), st.i), dark());
           out += '<text class="eu-lab c" x="' + p[0] + '" y="' + (p[1] + 0.36 * fs).toFixed(1) + '" style="font-size:' + fs.toFixed(2) + "px;stroke-width:" + (3 * k).toFixed(2) + (f ? ";stroke:" + f : "") + '">' + code + "</text>";
         });
-        if (st.vals) flows(st.m, st.i).filter((f) => f.mw >= floor()).map((f) => ({ f, p: line(f), o: f.to === foc ? 1 : f.from === foc ? 2 : 0 })).filter((x) => x.p && x.p.len > (x.o ? 16 : 44) * k).sort((a, b) => !!b.o - !!a.o || b.f.mw - a.f.mw).forEach(({ f, p, o }) => {
+        if (st.vals) flows(st.m, st.i).filter((f) => f.mw >= floor()).map((f) => ({ f, p: line(f), o: f.to === foc ? 1 : f.from === foc ? 2 : 0 })).filter((x) => x.p && x.p.len > (x.o ? 16 : narrow() ? 30 : 44) * k).sort((a, b) => !!b.o - !!a.o || b.f.mw - a.f.mw).forEach(({ f, p, o }) => {
           const s = (o === 1 ? "import " : o === 2 ? "export " : "") + N(f.mw), w = s.length * 0.58 * fs + 8 * k, h = 1.34 * fs, at = (u, all) => { const x = p.x1 + (p.hx - p.x1) * u, y = p.y1 + (p.hy - p.y1) * u; return hit(taken, x, y, w, h) || all && hit(codes, x, y, w, h) ? null : [x, y]; };
           let q = null; for (const u of [0.46, 0.36, 0.56, 0.28, 0.64, 0.2, 0.72]) if ((q = at(u, true))) break; if (!q && o) for (const u of [0.46, 0.36, 0.56, 0.28, 0.64]) if ((q = at(u, false))) break; if (!q) return; put(taken, q[0], q[1], w, h);
           out += '<g class="eu-mw' + ["", " in", " out"][o] + '"><rect x="' + (q[0] - w / 2).toFixed(1) + '" y="' + (q[1] - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + (h / 2).toFixed(1) + '" style="stroke-width:' + (1.3 * k).toFixed(2) + '"/><text class="eu-lab f" x="' + q[0].toFixed(1) + '" y="' + (q[1] + 0.36 * fs).toFixed(1) + '" style="font-size:' + fs.toFixed(2) + 'px">' + s + "</text></g>";
@@ -500,8 +500,11 @@
     /** Egy áramlás vonala: x1, y1 a kiinduló ország közepe, hx, hy a fogadóé; a nyíl hegye (x2, y2) kicsivel előtte áll meg. */
     function line(f) {
       const a = hub(f.from), b = hub(f.to); if (!a || !b) return null;
-      const k = unit(), len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, end = len - (narrow() ? Math.min(13 * k, 0.34 * len) : Math.max(Math.min(9 * k, 0.25 * len), Math.min(0.16 * len, 22 * k)));
-      return { x1: a[0], y1: a[1], x2: a[0] + ux * end, y2: a[1] + uy * end, hx: b[0], hy: b[1], len: end, ux, uy };
+      const k = unit(), len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len; let from = 0, end = len - Math.max(Math.min(9 * k, 0.25 * len), Math.min(0.16 * len, 22 * k));
+      if (narrow()) {                                                            // telefonon a vonal az országkódok szélétől a széléig tart, így a nyílhegy nem takar betűt
+        const edge = Math.min(10.5 * k / (Math.abs(ux) || 1e-6), 8 * k / (Math.abs(uy) || 1e-6)), room = Math.max(len - 2 * edge, Math.min(6 * k, 0.5 * len)); end = Math.max(len - edge, 0.5 * len); from = Math.max(0, end - room);
+      }
+      return { x1: a[0] + ux * from, y1: a[1] + uy * from, x2: a[0] + ux * end, y2: a[1] + uy * end, hx: b[0], hy: b[1], len: end - from, ux, uy };
     }
     let kept = {}; const floor = () => (narrow() ? 200 : MIN_MW);                 // telefonon a kisebb áramlások vonalai összeérnének
     /** Áramlás: halványabb pálya, rajta a teljesítménnyel sűrűbben és gyorsabban futó nyílhegyek, a végén álló nyíl. A kijelölt országnál narancs a behozatal, kék a kivitel. */
@@ -514,7 +517,7 @@
         const sig = [f.from, Math.round(f.mw / 50), o].join(); live[f.key] = 1;
         if (kept[f.key] && kept[f.key].sig === sig) return;                     // ami nem változott, az folyamatosan fut tovább
         const w = thick(f.mw) * (narrow() ? 0.62 : 1) * k, h = Math.max(0.95 * w, (narrow() ? 3.4 : 4.6) * k), tip = Math.min(1.7 * h, 0.5 * p.len), T = p.len - tip, sp = (narrow() ? 24 : 32) * k, id = "euC" + f.key, x = (v) => v.toFixed(2);
-        let run = ""; for (let q = -0.5 * sp; q < T + sp; q += sp) run += "M" + x(q + 0.9 * h) + " 0L" + x(q - 0.75 * h) + " " + x(0.9 * h) + "L" + x(q - 0.25 * h) + " 0L" + x(q - 0.75 * h) + " " + x(-0.9 * h) + "Z";
+        let run = ""; if (!narrow() || T > 20 * k) for (let q = -0.5 * sp; q < T + sp; q += sp) run += "M" + x(q + 0.9 * h) + " 0L" + x(q - 0.75 * h) + " " + x(0.9 * h) + "L" + x(q - 0.25 * h) + " 0L" + x(q - 0.75 * h) + " " + x(-0.9 * h) + "Z";
         const el = kept[f.key] ? kept[f.key].el : g.appendChild(doc.createElementNS(NS, "g"));
         el.setAttribute("class", "eu-fw" + (foc ? [" dim", " in", " out"][o] : ""));
         el.innerHTML = '<g transform="translate(' + x(p.x1) + " " + x(p.y1) + ") rotate(" + x(Math.atan2(p.uy, p.ux) / rad) + ')"><clipPath id="' + id + '"><rect y="' + x(-h - k) + '" width="' + x(T) + '" height="' + x(2 * h + 2 * k) + '"/></clipPath><path class="eu-tr b" d="M0 0H' + x(T) + '" style="stroke-width:' + x(w + 2 * k) + '"/><path class="eu-tr" d="M0 0H' + x(T) + '" style="stroke-width:' + x(w) + '"/>' +
