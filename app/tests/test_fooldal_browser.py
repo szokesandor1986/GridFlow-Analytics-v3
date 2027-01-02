@@ -117,7 +117,8 @@ def views(c):
         c.ok(not s["clip"], "%s: egyetlen szám vagy cím sincs levágva %s" % (tag, s["clip"]))
         c.ok(len(nums) == 5 and number(nums[0]) == round(m["gen"] / 1000) and number(nums[1]) == round(m["share"]) and number(nums[2]) == euro(m["hi"]) and number(nums[3]) == euro(m["lo"]) and 49 < number(nums[4]) < 51,
              "%s: az öt fő szám az adatfájlból számolt érték (%s)" % (tag, [n.replace("\n", " ") for n in nums]))
-        c.ok(page.locator("#euOdd li b").count() == 3 and all(len(t) > 20 for t in page.locator("#euOdd li p").all_inner_texts()), tag + ": három megállapítás, mindegyik indoklással")
+        page.locator("#kulonos").scroll_into_view_if_needed(); page.wait_for_selector("#euOdd[data-ready]", timeout=10000)
+        c.ok(page.locator("#euOdd li b").count() == 3 and all(len(t) > 20 for t in page.locator("#euOdd li > p:not(.od-k,.od-f)").all_inner_texts()) and page.locator("#euOdd li > p:not(.od-k,.od-f)").count() == 3, tag + ": három megállapítás, mindegyik indoklással")
         page.locator("#euScene").scroll_into_view_if_needed()     # Európa egy nap mozgásban (E39): betölt, mozog, a számai az adatfájlból jönnek
         page.wait_for_selector("#euScene[data-ready] canvas", timeout=10000); page.wait_for_timeout(500)
         d = page.evaluate(SCENE)
@@ -279,6 +280,26 @@ def panel(c):
         c.ok(not q["cut"] and q["right"] <= width and not q["wide"] and q["below"] == (width <= 1000), "%d px: a panel teljes, nem lóg ki, kis kijelzőn a térkép alatt áll %s" % (width, q)); page.context.close()
 
 
+def odd(c):
+    """Mi a különös ma? (E82): közvetlenül a térkép alatt, három különböző téma, mindegyik értékkel, idővel, forrással és élő hivatkozással; nyelvváltáskor ugyanazok maradnak."""
+    page = c.page(); page.locator("#kulonos").scroll_into_view_if_needed(); page.wait_for_selector("#euOdd[data-ready]", timeout=10000)
+    c.ok(page.evaluate("document.querySelector('#europa-most').nextElementSibling.id") == "kulonos", "közvetlenül a nyitótérkép alatt áll")
+    READ = """()=>[...document.querySelectorAll('#euOdd>li')].map(l=>({id:l.dataset.r,k:l.querySelector('.od-k').innerText,t:l.querySelector('b').textContent,href:l.querySelector('a').getAttribute('href'),src:l.querySelector('small').textContent,dot:l.querySelector('.od-r .n')?parseFloat(l.querySelector('.od-r .n').style.left):null,cut:[...l.querySelectorAll('b,p,span,a,small')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').length}))"""
+    L = page.evaluate(READ); c.ok(len({x["id"].split(":")[0] for x in L}) == 3, "három különböző téma (%s)" % ", ".join(x["id"] for x in L))
+    c.ok(all(len(x["k"].split("\n")) == 2 and x["src"] for x in L) and all(x["dot"] is None or 0 <= x["dot"] <= 100 for x in L) and not any(x["cut"] for x in L), "mindegyiken ott a téma, az időszak és a forrás, a jelölő a vonalon áll, nincs levágott szöveg")
+    want = page.evaluate("""async()=>{const g=f=>fetch(GF.at(f)).then(r=>r.json()),a=await Promise.all(['demo-countries.json','demo-europe.json','demo-engineer.json','demo-frequency.json'].map(g)),m=GFEuropa.model(a[0],a[1],a[2]),now=Date.parse(m.ts[m.now])+36e5;m.priceNow=m.now;return GFOdd.pick(GFOdd.candidates(GFEuropa,m,{X:a[2],F:a[3],E:await g('eu-energy.json')},false,now),3).map(x=>x.title)}""")
+    c.ok([x["t"] for x in L] == want, "a három legnagyobb pontszámú megállapítás látszik, az adatfájlból újraszámolva (%s / %s)" % ([x["t"] for x in L], want))
+    for x in L:
+        file, _, mark = x["href"].partition("#"); file = file.split("?")[0]
+        c.ok((ROOT / file).exists() and "demo" in x["href"] and (not mark or file == "index.html" and page.locator("#" + mark).count() == 1 or 'id="%s"' % mark in (ROOT / file).read_text(encoding="utf-8") or any('"%s"' % mark in p.read_text(encoding="utf-8") for p in (ROOT / "assets").glob("gf*.js"))), "a hivatkozás élő helyre visz (%s)" % x["href"])
+    page.click("#gfLangBtn"); page.wait_for_timeout(300); E = page.evaluate(READ)
+    c.ok([x["id"] for x in E] == [x["id"] for x in L] and not re.search("[őűáéíóú]", "".join(x["t"] + x["k"] for x in E)) and "Phenomena" in page.inner_text("#euOddNote"), "nyelvváltáskor ugyanaz a három marad, angolul")
+    page.context.close()
+    page = c.page(block=("demo-countries.json", "demo-europe.json", "demo-engineer.json")); page.locator("#kulonos").scroll_into_view_if_needed(); page.wait_for_selector("#euOdd[data-ready]", timeout=10000)
+    c.ok(all(x in ("year:month",) for x in page.evaluate("[...document.querySelectorAll('#euOdd>li[data-r]')].map(l=>l.dataset.r)")) and "nincs elég friss adat" in page.inner_text("#euOdd"), "adat nélkül ezt írja, nem talál ki megállapítást")
+    page.context.close()
+
+
 def zoom(c):
     """Nagyítás gombbal, görgővel, dupla kattintással; húzás; vissza az egész térképre. A görgő önmagában az oldalt görgeti."""
     page = c.page("&r=flow"); vb = lambda: [float(x) for x in page.get_attribute(".eu-base", "viewBox").split()]; whole = vb()
@@ -436,7 +457,7 @@ def run(fn):
     return case.out
 
 
-FN = [f for f in (views, layers, controls, panel, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
+FN = [f for f in (views, layers, controls, panel, odd, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
 with ThreadPoolExecutor(4) as pool:
     results = [r for out in pool.map(run, FN) for r in out]
 server.shutdown()

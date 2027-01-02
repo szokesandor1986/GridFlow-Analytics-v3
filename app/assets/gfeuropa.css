@@ -122,6 +122,12 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
 .eu-odd li{padding:14px 0 0;border-top:2px solid var(--ink2)}
 .eu-odd b{display:block;margin-bottom:4px;font-size:18px;font-weight:650;line-height:1.3;color:var(--ink);text-wrap:balance}
 .eu-odd p{margin:0;font-size:15px;line-height:1.5;color:var(--ink2)}
+/* Mi a különös ma? (gfodd.js): téma és időszak, megállapítás, tartomány-vonal (legkisebb – átlag – legnagyobb, és a mostani érték), indoklás, hivatkozás */
+.od{min-height:236px}.od li{display:flex;flex-direction:column;border-top-width:1px}.od b{margin:0 0 10px;font-size:19px}
+.od .od-k{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:13px;color:var(--ink2)}.od .od-k span:first-child{color:var(--ink);font-weight:600}.od .od-k span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.od-s{margin:0 0 10px}.od-r{position:relative;height:14px;margin:0 6px}.od-r::before{content:"";position:absolute;left:-6px;right:-6px;top:6px;height:2px;border-radius:1px;background:var(--axis,var(--ink2));opacity:.55}.od-r i{position:absolute;display:block}.od-r .a{top:2px;width:2px;height:10px;margin-left:-1px;background:var(--ink2)}.od-r .n{top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c1);box-shadow:0 0 0 2px var(--page,var(--surface))}.od .od-s p{position:relative;display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:1.3;color:var(--ink2);font-variant-numeric:tabular-nums}.od-s p span:nth-child(2){position:absolute;left:var(--x);transform:translateX(-50%);white-space:nowrap}
+.od .od-f{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin-top:auto;padding-top:8px;font-size:14px}.od .od-f a{display:inline-block;padding:4px 0;font-weight:600}.od .od-f small{font-size:12px;color:var(--ink2)}
+.od-n{margin:12px 0 0;font-size:13px;color:var(--ink2)}
 
 /* a nagy adattérképek alatti sor: forrás és továbbvezető hivatkozás */
 .eh-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;margin:6px 0 0;font-size:13px;color:var(--ink2)}.eh-foot a{font-size:15px;font-weight:600;color:var(--link)}
@@ -180,7 +186,7 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
   .eu-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;box-sizing:border-box}.eu-seg button{min-height:44px;padding:0 4px}:is(.eu-key.kv,.eu-opt) button{min-height:40px}.eu-big{flex-basis:100%;max-width:none}
   .eu-play{flex-basis:100%}
   .eu-num dd{font-size:26px}.eu-num.big dd:not(.n){font-size:36px}
-  .eu-odd{grid-template-columns:minmax(0,1fr);min-height:420px}.eu-odd li{margin-bottom:14px;padding-top:10px}
+  .eu-odd{grid-template-columns:minmax(0,1fr);min-height:420px}.eu-odd li{margin-bottom:14px;padding-top:10px}.od{min-height:700px}.od .od-f{padding-top:2px}.od li{margin-bottom:12px}
   .eu-go{gap:12px}.eu-go>a{padding:14px 18px}.eu-go .t{font-size:20px;line-height:1.22;margin-bottom:10px}.eu-go .f{margin-top:8px}.eu-go .pic{min-height:140px}.eu-go :is(#euAn,#euBal){min-height:276px}
   .eu-tip.pin{left:8px!important;right:8px;top:auto!important;bottom:8px;max-width:none}.eu-tip.pin.up{top:8px!important;bottom:auto}
   .eu-tab :is(th,td){padding:7px 3px;font-size:13px}#euTabBody{padding:0 10px 12px}

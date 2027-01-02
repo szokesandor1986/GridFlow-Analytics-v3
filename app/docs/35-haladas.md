@@ -109,6 +109,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E79 Előnézet: a hiányzó német és dán termelés pótlása a `potlas.json`-ból, forrásjelöléssel | kész, a gyűjtőágban | [182](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/182) |
 | E80 Kezdőlap: európai rendszerállapot-sáv, benne a frekvencia az utolsó 60 perc görbéjével | kész, a gyűjtőágban | [183](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/183) |
 | E83 Kezdőlap: a nyitótérkép jobb oldali panelje a réteghez és a kijelölt országhoz igazodik | kész, a gyűjtőágban | [184](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/184) |
+| E82 Kezdőlap: „Mi a különös ma?” a térkép alatt, tizenöt figyelt jelenségből a három legnagyobb eltérés | kész, a gyűjtőágban | [185](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/185) |
 
 ## Visszaállás
 
@@ -1520,3 +1521,24 @@ Döntések:
 - A tíz €/MWh alatti ár egy tizedessel áll, hogy a 0 és a 0,4 ne legyen ugyanaz.
 
 **Teszt:** `test_gfeupanel.js` (számítás kézzel kiszámolható mintán, hat réteg, két nyelv), `test_fooldal_browser.py` `panel` vizsgálata. A korábbi öt fő szám ellenőrzése megmaradt, az új helyén (Termelés és Ár réteg); a négy legnagyobb áramlás listája a bal panelről a jobb panelre került, a teszt ott nézi.
+
+## E82: „Mi a különös ma?” (2027. január 2.)
+
+**PR:** [185](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/185)
+
+A sáv eddig a lap alján állt, és mindig ugyanabból a három témából írt egyet-egyet. Most közvetlenül a nyitótérkép alatt van, és minden figyelt jelenségből a három legnagyobb eltérést mutatja (`assets/gfodd.js`).
+
+**Mit figyel:** nap- és szélarány, erős vagy gyenge szél, negatív ár, árkülönbség, a mai és a tegnapi átlagár, megfordult vagy erős határáramlás, egyetlen határon beáramló nagy rész, szokatlan nettó behozatal, CO₂-intenzitás, nagy órás változás egy ország termelésében, esti rámpa, fogyasztási csúcs, frekvenciakilengés, nem tervezett magyar kiesés, gáztárolók, az EU havi termelése egy évvel korábban.
+
+**Hogyan választ:**
+
+- Minden értéket a **saját közelmúltjához** mér: a legtöbbet az elmúlt hét nap óráihoz, a határáramlást két naphoz (ennyi van betöltve), a frekvenciát az elmúlt egy év napjaihoz. 48 (áramlásnál 36) érték alatt nincs összevetés.
+- A pont az eltérés mértéke szórásban, a kisebb országoké kisebb súllyal. Témánként egy jelenhet meg. Ami a legutóbbi látogatáson már szerepelt, az hátrébb kerül, hacsak nem kiugró.
+- Ami a következő órában visszaugrik, az adathiba gyanús, és kimarad. Hiányos sorú ország kimarad az összevetésből, nem nullával számol.
+- „Rekord” szó nincs, mert egy hét óráiból ez nem derül ki. Egy óra behozatala mellett ott áll, hogy ez nem importfüggőség.
+
+**Kártya:** téma, időszak, megállapítás, vonal a legkisebb, az átlagos és a legnagyobb értékkel és a mostani helyével, indoklás, hivatkozás a részletes ábrára, forrás. Ha nincs elég friss adat, ezt írja ki.
+
+**Gáz:** a 1,6 MB-os gázfájlt a kezdőlap csak a gáztárolói térképhez tölti le. Onnan egy rövid kivonat a böngészőben marad, ebből a következő látogatáson lehet megállapítás, ha négy napnál nem régebbi. Így nincs külön letöltés.
+
+**Teszt:** `test_gfodd.js` (nyugodt hét, tizenkét mesterségesen előidézett eltérés, adathiba, hiányos adat, választás, két nyelv); `test_fooldal_browser.py` `odd` vizsgálata. A korábbi megállapítások ellenőrzései megmaradtak a `test_gfeuropa.js`-ben, az új modulon.

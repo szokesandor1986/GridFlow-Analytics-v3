@@ -1,7 +1,9 @@
 // A főoldal számai (assets/gfeuropa.js) böngésző nélkül: melyik óra a „most”, mi hiány és mi nulla, összegek, CO₂, áramlási irány, megállapítások.
 "use strict";
 const fs = require("fs"), path = require("path");
-const M = require("../assets/gfeumap.js"), G = require("../assets/gfeuropa.js");
+const M = require("../assets/gfeumap.js"), G = require("../assets/gfeuropa.js"), O = require("../assets/gfodd.js");
+// a megállapítások az E82 óta a gfodd.js-ben készülnek; a három megjelenő, a minta órájára
+const findings = (m, en) => O.pick(O.candidates(G, m, {}, en, m.now >= 0 ? Date.parse(m.ts[m.now]) + 36e5 : 0), 3);
 let n = 0;
 const check = (c, m) => { n++; if (!c) { console.error("HIBA:", m); process.exitCode = 1; } };
 const near = (a, b, m) => check(typeof a === "number" && Math.abs(a - b) < 1e-6, m + " (" + a + " / " + b + ")");
@@ -61,7 +63,7 @@ check(t.n === 4 && t.missing.join() === "XK,AL", "hány ország, és ki hiányzi
   check(G.absent(g, T, false) === "Németország–Luxemburg, Egyesült Királyság, Dánia és még 2" && G.absent(g, T, true) === "Germany–Luxembourg, United Kingdom, Denmark and 2 more", "a nagyok névvel, a többi darabra: " + G.absent(g, T, false));
   const T1 = G.totals(g, 20); check(T1.missing.join() === "GB,DK" && !T1.low && G.absent(g, T1, false) === "Egyesült Királyság és Dánia", "ha Németország közöl, az összeg nem alsó becslés (" + T1.missing + ")");
   check(G.absent(g, { missing: ["MK"] }, false) === "Észak-Macedónia" && G.absent(g, { missing: ["AL", "MK"] }, true) === "Albania and North Macedonia", "egy-két kicsi név szerint");
-  const F = G.findings(g, false).map((x) => x.title + " " + x.text).join(" "); check(!/Európában|európai arány/i.test(F) && /\d ország együttes aránya \d/.test(F), "a megállapítás megmondja, hány országra szól: " + F.slice(0, 200));
+  const F = findings(g, false).map((x) => x.title + " " + x.text).join(" "); check(!/Európában|európai arány/i.test(F) && /\d ország együttes aránya \d/.test(F), "a megállapítás megmondja, hány országra szól: " + F.slice(0, 200));
 }
 {
   const c3 = JSON.parse(JSON.stringify(C)); delete c3.zones.NO;
@@ -85,22 +87,22 @@ check(G.gap(0) === null && G.gap(null) === null && G.gap(20) === null, "nulla, h
 near(G.dur(2000) * G.SPEED, G.gap(2000), "a pontok sebessége állandó");
 // ---- megállapítások
 for (const en of [false, true]) {
-  const f = G.findings(m, en);
+  const f = findings(m, en);
   check(f.length === 3 && new Set(f.map((x) => x.id.split(":")[0])).size === 3, "három különböző téma (" + f.map((x) => x.id) + ")");
   check(f.every((x) => x.title && x.text && !/undefined|NaN|null/.test(x.title + x.text)), "kész mondatok: " + JSON.stringify(f));
   check(en ? !/[őűáéíóú]/i.test(f.map((x) => x.title + x.text).join("").replace(/Németország–Luxemburg|Litvánia|Szlovákia/g, "")) : true, "angolul nincs magyar szöveg: " + JSON.stringify(f));
 }
 {
-  const f = G.findings(m, false), by = Object.fromEntries(f.map((x) => [x.id.split(":")[0], x]));
-  check(/Litvánia termelésének 75/.test(by.gen.title), "a legnagyobb arányú ország: " + by.gen.title);
+  const f = findings(m, false), by = Object.fromEntries(f.map((x) => [x.id.split(":")[0], x]));
+  check(/Litvánia termelésének 75/.test(by.ren.title), "a legnagyobb arányú ország: " + by.ren.title);
   check(/Magyarország/.test(by.flow.title) && /60/.test(by.flow.title) && /3000 MW/.test(by.flow.text.replace(/\s/g, " ")) && /500 MW/.test(by.flow.text.replace(/\s/g, " ")), "egy határ a fogyasztáshoz mérve: " + by.flow.title + " " + by.flow.text);
   check(by.price.id === "price:negative" && /−5/.test(by.price.text), "negatív ár: " + by.price.title + " " + by.price.text);
   const e2 = JSON.parse(JSON.stringify(E)); delete e2.zones.NO_1;
-  check(/5-szörös|5,0-szeres/.test(G.findings(G.model(C, e2, X), false).find((x) => x.id === "price:spread").title), "árkülönbség aránya");
+  check(/5-szörös|5,0-szeres/.test(findings(G.model(C, e2, X), false).find((x) => x.id === "price:spread").title), "árkülönbség aránya");
   const e3 = JSON.parse(JSON.stringify(E)); e3.zones = {};
-  const f3 = G.findings(G.model(C, e3, X), false);
+  const f3 = findings(G.model(C, e3, X), false);
   check(!f3.some((x) => /^price/.test(x.id)) && f3.length === 3, "ár nélkül más téma lép a helyére: " + f3.map((x) => x.id));
-  check(G.findings(G.model(null, e3, null), false).length === 0, "adat nélkül nincs megállapítás");
+  check(findings(G.model(null, Object.assign({}, e3, { flows: [] }), null), false).length === 0, "adat nélkül nincs megállapítás"); check(findings(G.model(null, e3, null), false).every((x) => x.topic === "flow"), "ha csak határadat van, csak arról van megállapítás");
 }
 // ---- részleges adatfájlok
 check(G.model(null, E, null).now >= 0 && G.gen(G.model(null, E, null), "DE_LU", 5) === null, "csak árral is van időtengely");
@@ -199,6 +201,6 @@ check(G.view(1440, 766, 336)[2] < 1180, "nagyobb, mint a korábbi 1180 egységes
 for (const pre of ["demo-"]) {
   const rd = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "..", pre + f), "utf8"));
   const d = G.model(rd("countries.json"), rd("europe.json"), rd("engineer.json"));
-  check(d.now >= 23 && G.totals(d, d.now).n >= 25 && G.flows(d, d.now).length > 40 && G.findings(d, false).length === 3, "demó adat: " + G.totals(d, d.now).n + " ország, " + G.flows(d, d.now).length + " határ");
+  check(d.now >= 23 && G.totals(d, d.now).n >= 25 && G.flows(d, d.now).length > 40 && findings(d, false).length === 3, "demó adat: " + G.totals(d, d.now).n + " ország, " + G.flows(d, d.now).length + " határ");
 }
 if (!process.exitCode) console.log("OK · főoldal számai:", n, "ellenőrzés");
