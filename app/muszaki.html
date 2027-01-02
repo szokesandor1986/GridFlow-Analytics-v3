@@ -697,7 +697,7 @@ function meta(){
   const mod = E.modules || {}, gaps = Object.keys(mod).filter(k => mod[k] === false).length + (E.errors || []).length;
   const st = GF.state({demo:E.demo, generatedUtc:E.generated_utc, now:NOW, partial:gaps ? ["Néhány adatkör nem érkezett meg az ENTSO-E-től; részletek az oldal alján."] : []});
   $("meta").className = "status";
-  $("meta").innerHTML = GF.stateTag(st) + '<span><b>Adatgyűjtés:</b> ' + fFull.format(new Date(E.generated_utc)) + ' (helyi idő)</span><span>Forrás: ' + esc(E.source) + ' (nem valós idejű)</span>';
+  $("meta").innerHTML = GF.stateTag(st) + '<span><b>Adatgyűjtés:</b> ' + fFull.format(new Date(E.generated_utc)) + ' (helyi idő)</span><span>Forrás: ' + esc(E.source) + ' (nem valós idejű)</span>' + (SEL.zone !== "HU" && C0 ? '<span data-i18n-ignore>' + GF.filledNote(C0.filled, [SEL.zone], GF.lang && GF.lang() === "en", null, null, true) + '</span>' : '');
 }
 
 function tile(k, n, s){ return '<div class="tile"><div class="k">' + k + '</div><div class="n num">' + n + '</div><div class="s">' + s + '</div></div>'; }
@@ -825,6 +825,8 @@ function co2Rank(){
   el("line", {x1:labW, x2:labW, y1:2, y2:H - 4, stroke:grid}, svg);
   const un = el("text", {x:W - 4, y:H - 2, "text-anchor":"end", "font-size":11, fill:css("--muted")}, svg); un.textContent = "g/kWh";
   note.textContent = (shown.length >= 5 && hiddenN > 0 ? "A rangsor Magyarországot, a szomszédokat és a nagy rendszereket mutatja (" + hiddenN + " további zóna az országválasztóval nézhető meg). " : "") + "Az átlag a kiválasztott időablak azon óráiból készül, amelyekre az adott országnál a termelés minden közölt típusa megvan, a termelés szerint súlyozva (a kisebb szolgáltatói lefedettségű országoknál pontatlanabb lehet). A tényezők mindenhol ugyanazok, az országok közti különbség csak a termelési mixből ered; a villamosenergia-kereskedelem (import) hatása nincs benne.";
+  const other = GF.filledNote(C0 && C0.filled, items.map(x => x.z), GF.lang() === "en", null, null, true);
+  if (other) note.insertAdjacentHTML("beforeend", ' <span data-i18n-ignore>' + other + '</span>');
 }
 
 // ---- fogyasztás

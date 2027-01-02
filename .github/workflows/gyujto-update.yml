@@ -67,7 +67,7 @@ jobs:
       # A hist/ mappa a historikus adattár (óránkénti és összesített); nélküle a Historikus adatok oldal a havi history.json-ra esik vissza.
       - name: Tárolt adatok betöltése (data ág)
         run: |
-          bash scripts/load_data.sh history.json gas.json wxgrid.json hist wx aszaly.json aszaly-oras.json aszaly-hist.json outlook.json gazmerleg.json
+          bash scripts/load_data.sh history.json gas.json wxgrid.json wxeu.json hist wx aszaly.json aszaly-oras.json aszaly-hist.json outlook.json gazmerleg.json
           echo "DATA_SHA=$(git rev-parse --verify -q FETCH_HEAD || true)" >> "$GITHUB_ENV"
 
       # Néhány zóna (UA, régebben PL, RO, BG) nem euróban közölte a day-ahead árat: a tárolt értékek nem kerülhetnek ki €/MWh-ként.
@@ -98,10 +98,11 @@ jobs:
             --exclude='tests/' --exclude='scripts/' --exclude='data-src/' --exclude='deploy/' --exclude='docs/' \
             --exclude='*.py' --exclude='*.sh' --exclude='requirements.txt' \
             --exclude='README.md' --exclude='AGENTS.md' --exclude='HANDOFF-PARALLEL.md' --exclude='PROGRESS.md' \
-            --exclude='/history.json' --exclude='/gas.json' --exclude='/gazmerleg.json' --exclude='/wxgrid.json' --exclude='/outlook.json' \
+            --exclude='/history.json' --exclude='/gas.json' --exclude='/gazmerleg.json' --exclude='/wxgrid.json' --exclude='/wxeu.json' --exclude='/outlook.json' \
             --exclude='/aszaly*.json' --exclude='/hist/' --exclude='/wx/'
           cp history.json gas.json wxgrid.json dist/ 2>/dev/null || true
           cp outlook.json dist/ 2>/dev/null || true
+          cp wxeu.json dist/ 2>/dev/null || true
           cp gazmerleg.json dist/ 2>/dev/null || true
           cp aszaly.json aszaly-oras.json aszaly-hist.json dist/ 2>/dev/null || true
           cp -r hist dist/hist 2>/dev/null || true
@@ -176,6 +177,16 @@ jobs:
           curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/installed-hu.json" -o dist/installed-hu.json || rm -f dist/installed-hu.json
           # a beépített teljesítmény ritkán változik: naponta egyszer elég, sikertelen lekérés után 6 óra szünet
           if python energycharts.py --due --out dist/installed-hu.json; then sleep 60; python energycharts.py --out dist/installed-hu.json; fi
+
+      # Pótló termelés az ENTSO-E-ről hiányzó országokra: Németország (Energy-Charts) és Dánia (Energinet), kulcs nélkül.
+      # Külön fájl, a többi adatfájlhoz nem nyúl; futásonként rendszerint két kérés, 25 percen belül egy sem. Hiba esetén az előző marad.
+      - name: Pótló termelés (Energy-Charts, Energinet)
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          mkdir -p dist
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/potlas.json" -o dist/potlas.json || rm -f dist/potlas.json
+          python freshness.py dist/potlas.json 25 || python potlas.py --out dist/potlas.json
 
       # Időjárás (Open-Meteo, kulcs nélkül, nem kereskedelmi használat, CC BY 4.0). Hiba esetén az előző fájl marad az élő oldalról.
       - name: Időjárás (Open-Meteo)

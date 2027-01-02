@@ -15,6 +15,7 @@
 offline   tests/test_collector.py
 offline   tests/test_freq.py
 offline   tests/test_energycharts.py
+offline   tests/test_potlas.py
 offline   tests/test_seo.py
 offline   tests/test_due_workflows.py
 offline   tests/test_publish_guard.py
@@ -32,6 +33,7 @@ offline   tests/test_jao.py
 offline   tests/test_jao_core.py
 offline   tests/test_weather.py
 offline   tests/test_wxgrid.py
+offline   tests/test_wxeu.py
 offline   tests/test_publish.py
 offline   tests/test_site.py
 offline   tests/test_spa_ids.py
@@ -153,6 +155,7 @@ browser   tests/test_funkciok_browser.py   # a navigációs felmérés 270 téte
 browser   tests/test_nyitva_browser.py    # ami a régi oldalon nyitva látszott, itt is kattintás nélkül látszik; nincs fül, nincs új zárt lenyíló (E54)
 browser   tests/test_kit_browser.py
 browser   tests/test_fooldal_browser.py   # élő Európa-térkép, rétegek, visszajátszás, keresés, hiányzó adat (E09)
+browser   tests/test_potlas_browser.py   # pótló termelés: a fő szám az ép adatéval egyezik, a forrás mindenhol ott áll (E79)
 browser   tests/test_orszag_browser.py   # országoldal: energiaút, hiányos országok, országváltás (E10)
 browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrző lista (docs/38), régi hivatkozások, elrendezés (E11)
 browser   tests/test_piac_browser.py           # Piac és Stabilitás oldal: ellenőrző lista (docs/39), árnaptár, régi hivatkozások, elrendezés (E12)

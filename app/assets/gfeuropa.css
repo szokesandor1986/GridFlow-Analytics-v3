@@ -61,6 +61,7 @@ main.spa .eu-now{padding-top:0;border-top:0}
 
 /* fő számok */
 .eu-nums{margin:0}
+.eu-fill{margin:10px 0 0}
 .eu-num{min-width:0;padding:12px 0;border-bottom:1px solid var(--grid)}
 .eu-num:last-child{border-bottom:0}
 .eu-num dt{font-size:14px;line-height:1.35;color:var(--ink2)}
@@ -162,7 +163,7 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
   .eu-now .sec-head{order:0;padding:14px 0 6px}
   .eu-map{order:1;aspect-ratio:556/572;touch-action:pan-y}.eu-map.zoomed{touch-action:none}
   .eu-zoom{right:8px;top:8px;bottom:auto}.eu-zoom button{width:42px;height:42px}.eu-zoom button:disabled{display:none}.eu-zoom button:first-child:has(+button:disabled){border-radius:10px}
-  .eu-bar{order:2;margin-top:4px;padding-top:4px;border-top:0}.eu-under{order:3;min-height:112px;align-content:flex-start}.eu-nums{order:4}.eu-tab{order:5}
+  .eu-bar{order:2;margin-top:4px;padding-top:4px;border-top:0}.eu-under{order:3;min-height:112px;align-content:flex-start}.eu-nums,.eu-fill{order:4}.eu-tab{order:5}
   .eu-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;box-sizing:border-box}.eu-seg button{min-height:44px;padding:0 4px}:is(.eu-key.kv,.eu-opt) button{min-height:40px}.eu-big{flex-basis:100%;max-width:none}
   .eu-play{flex-basis:100%}
   .eu-num dd{font-size:26px}.eu-num.big dd:not(.n){font-size:36px}
