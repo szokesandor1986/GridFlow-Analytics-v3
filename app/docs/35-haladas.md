@@ -121,7 +121,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 ## Visszaállás
 
 **2027. január 2. óta az új oldal van a főcímen.** Az átállás előtti `main`: `c44dbacf`, külön ágon is megvan: `backup/pre-foldal-atallas-2027-01-02-v3-main`.
-Az átállás egyetlen összeolvasztás (`18f6e581`), a visszavonása (`git revert -m 1 18f6e581`, majd küldés a `main`-re) a régi oldalt teszi vissza; gyűjtött adat nem vész el vele.
+Az átállás egyetlen összeolvasztás (`18f6e581`; a közzététel javítása, `fe8a1a0f`, maradhat), a visszavonása (`git revert -m 1 18f6e581`, majd küldés a `main`-re) a régi oldalt teszi vissza; gyűjtött adat nem vész el vele.
 
 Korábbi élesítések:
 
@@ -1700,5 +1700,6 @@ Firefox ebben a környezetben nem volt elérhető. Két régi teszt megbízható
 
 - A tulajdonos kérésére az új oldal (E01–E88) a https://europhase.eu/ címre került. Az összeolvasztott tartalom bájtra azonos azzal, amelyen a teljes távoli tesztsor 25/25 zöld volt.
 - Előtte a közzététel minden lépése lefutott helyben is, az élő adatfájlokkal: 97 oldal, egy hiba sem; a régi oldalak címei az új megfelelőjükre visznek.
+- Az első közzététel megállt a saját tesztjeinél, a régi oldal addig érintetlen maradt: a hálózati réteg tesztje a `shapely` csomagot használja, amely a PR-ek tesztgépén megvan, a közzétevő gépen nem volt. A közzététel most a tesztek előtt telepíti ([194](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/194)). Tanulság: élesítés előtt az offline tesztsort olyan környezetben is le kell futtatni, ahol csak a `requirements.txt` csomagjai vannak.
 - Új adatgyűjtés nem indult. Egy új lépés van: az országonkénti lefedettség (`coverage.json`) a már meglévő fájlokból készül. A `data` ág nem változott.
 - Az `/uj/` előnézet megmaradt: a gyűjtőág következő csomagjai továbbra is ott látszanak először. A főcímre a `main` ágból kerül ki minden, ehhez továbbra is a tulajdonos jóváhagyása kell.
