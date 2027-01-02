@@ -52,7 +52,17 @@ const t = G.totals(m, m.now);
 check(G.totals(G.model(null, E, X), NOW).gen === null && G.totals(G.model(null, E, X), NOW).share === null, "az európai fájl nélkül a magyar termelés nem lehet európai összeg");
 near(t.gen, 50000 + 1200 + 8000 + 3100, "összes termelés: Norvégia egyszer");
 near(t.share, 100 * (30000 + 900 + 1000 + 100) / (50000 + 1200 + 8000 + 3100), "európai arány");
-check(t.n === 4 && t.missing.join() === "XK", "hány ország, és ki hiányzik (" + t.n + ", " + t.missing + ")");
+check(t.n === 4 && t.missing.join() === "XK,AL", "hány ország, és ki hiányzik; az is, aki sosem közölt (" + t.n + ", " + t.missing + ")");
+{ // E77: aki napok óta nem közöl, az is hiányzik, és a nagyság szerint elöl áll (2027. január 2-án Németország és Dánia kimaradt a kezdőlap felsorolásából)
+  const H2 = 120, ts2 = Array.from({ length: H2 }, (_, k) => new Date(Date.UTC(2026, 11, 28) + k * 36e5).toISOString().replace(".000", "")), flat = (v, until) => ts2.map((_, k) => (until == null || k < until ? v : null));
+  const z = { DE_LU: { generation: { gas: flat(50000, 30) } }, DK: { generation: {}, load: { actual: flat(4700) } }, GB: { generation: {} }, FR: { generation: { nuclear: flat(60000), wind: flat(20000) } }, ES: { generation: { gas: flat(30000) } }, MK: { generation: { coal: flat(500, 40) } }, AL: { generation: { hydro: flat(600, 40) } } };
+  const g = G.model({ hourly_ts: ts2, zones: z }, null, null), T = G.totals(g, 119);
+  check(T.missing.join() === "DE_LU,GB,DK,AL,MK" && T.n === 2, "a régóta hiányzó ország is hiányzik (" + T.missing + ")"); check(T.low && T.gen === 110000, "a közlők a szokásos termelés kevesebb mint 80 %-át adják: alsó becslés");
+  check(G.absent(g, T, false) === "Németország–Luxemburg, Egyesült Királyság, Dánia és még 2" && G.absent(g, T, true) === "Germany–Luxembourg, United Kingdom, Denmark and 2 more", "a nagyok névvel, a többi darabra: " + G.absent(g, T, false));
+  const T1 = G.totals(g, 20); check(T1.missing.join() === "GB,DK" && !T1.low && G.absent(g, T1, false) === "Egyesült Királyság és Dánia", "ha Németország közöl, az összeg nem alsó becslés (" + T1.missing + ")");
+  check(G.absent(g, { missing: ["MK"] }, false) === "Észak-Macedónia" && G.absent(g, { missing: ["AL", "MK"] }, true) === "Albania and North Macedonia", "egy-két kicsi név szerint");
+  const F = G.findings(g, false).map((x) => x.title + " " + x.text).join(" "); check(!/Európában|európai arány/i.test(F) && /\d ország együttes aránya \d/.test(F), "a megállapítás megmondja, hány országra szól: " + F.slice(0, 200));
+}
 {
   const c3 = JSON.parse(JSON.stringify(C)); delete c3.zones.NO;
   near(G.totals(G.model(c3, E, X), NOW).gen, t.gen, "országösszeg nélkül az árzónák összege számít");

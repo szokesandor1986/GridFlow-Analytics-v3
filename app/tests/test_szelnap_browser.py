@@ -135,7 +135,7 @@ def missing(browser, ok):
             if z == "SK" and "wind" in g:
                 g["wind"] = [0 if i >= len(g["wind"]) - 72 else 20 for i in range(len(g["wind"]))]
         route.fulfill(body=json.dumps(d), content_type="application/json")
-    t = Page(browser, reduced=True, routes=[("**/demo-countries.json*", cut)]); t.area("SK"); ok(t.cell("gen", "wind") == "0 MW" and t.cell("use", "wind") == "0 %", "a valódi nulla 0 MW: " + t.cell("gen", "wind")); t.area("FR"); ok(t.cell("gen", "wind") == "–" and "MW" in t.cell("gen", "solar") + t.cell("gen", "solar").replace("GW", "MW"), "aki nem közöl szelet, annál nincs szám"); close(t, ok, "hiány")
+    t = Page(browser, reduced=True, routes=[("**/demo-countries.json*", cut)]); t.area("SK"); ok(t.cell("gen", "wind") == "0 MW" and t.cell("use", "wind") == "0 %", "a valódi nulla 0 MW: " + t.cell("gen", "wind")); t.area("FR"); ok(t.cell("gen", "wind") == "nincs adat" and "MW" in t.cell("gen", "solar") + t.cell("gen", "solar").replace("GW", "MW"), "aki nem közöl szelet, annál nincs szám"); close(t, ok, "hiány")
     def last(route):
         d = json.loads(RAW)
         for z in ("FR", "ES", "PL", "DE", "DE_LU", "SE", "NO", "NL", "IT", "GR"):
@@ -149,6 +149,14 @@ def missing(browser, ok):
     else:
         ok(True, "a térkép a teljes órán nyílik")
     close(t, ok, "hiányos összeg")
+    # E77: ha egy nagy ország nem közöl, a kihasználtság nevezője kisebb a teljes beépített teljesítménynél; a két szám a százalék mellett áll, és belefér a panelbe
+    def germany(route):
+        d = json.loads(RAW); g = d["zones"]["DE_LU"]["generation"]; g["wind"] = [None] * len(g["wind"]); g["solar"] = [None] * len(g["solar"]); [d["zones"][z].update(generation={}) for z in ("DK", "DK_1", "DK_2")]; route.fulfill(body=json.dumps(d), content_type="application/json")
+    for lang in ("hu", "en"):
+        t = Page(browser, reduced=True, query="&lang=" + lang, routes=[("**/demo-countries.json*", germany)]); q = t.js("const D = A.D || A.data, i = D.m.ts.indexOf(h.dataset.at), r = D.row('EUR', 'wind'); return { use: r.use[i], ug: r.ug[i], uc: r.uc[i], cap: D.capacity('EUR', 'wind').mw };")
+        cell, side = t.cell("use", "wind"), t.p.evaluate("(s) => { const e = document.querySelector(s + ' .at-side'); return [e.scrollWidth, e.clientWidth]; }", S); n = [float(x.replace(",", ".")) for x in re.findall(r"\d+(?:[.,]\d+)?", cell)]
+        ok(q["uc"] < 0.9 * q["cap"] and abs(q["use"] - 100 * q["ug"] / q["uc"]) < 1e-6, "%s: a nevező csak a közlő országoké (%d / %d MW)" % (lang, q["uc"], q["cap"])); ok(len(n) == 3 and abs(n[1] - q["ug"] / 1000) <= 0.51 and abs(n[2] - q["uc"] / 1000) <= 0.51, "%s: a számláló és a nevező is látszik: %s" % (lang, cell))
+        ok(side[0] <= side[1], "%s: a táblázat belefér a panelbe (%s)" % (lang, side)); ok(re.search(r"(Hiányzik|Missing): (Németország–Luxemburg, Dánia|Germany–Luxembourg, Denmark)\b", t.p.inner_text(S + " .at-cov")), lang + ": a két nagy hiányzó elöl, névvel"); t.area("DK"); ok(t.cell("gen", "wind") == ("nincs adat" if lang == "hu" else "no data") and "GW" in t.cell("cap", "wind"), lang + ": a nem közlő ország is választható, a kapacitása látszik"); t.area("FR"); ok("/" not in t.cell("use", "wind"), lang + ": egy országnál nincs rá szükség"); t.area("EUR"); t.layer("src", "wind"); t.layer("q", "use"); ok(("a közlő országok: " if lang == "hu" else "reporting countries: ") in flat(t.p.inner_text(S + " .at-big")), lang + ": a Kihasználtság rétegen a fő szám alatt is"); close(t, ok, "kihasználtság, " + lang)
     t = Page(browser, reduced=True, go=False, routes=[("**/gfeuwx.js*", lambda r: r.abort())]); t.p.locator(S).scroll_into_view_if_needed(); t.p.wait_for_selector(S + '[data-ready="0"]', timeout=15000); ok("nem érhető el" in t.p.inner_text(S), "betöltési hibánál ezt kimondja"); close(t, ok, "betöltési hiba")
 
 

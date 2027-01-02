@@ -802,6 +802,7 @@ function proxySection(){
       const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", String(lngNear === v)); b.textContent = l;
       b.addEventListener("click", () => { lngNear = v; lngSection(); }); fh.appendChild(b);
     });
+    [fh.previousElementSibling, fh, $("gz_lngFac")].forEach(x => { if (x) x.style.display = terminals.length ? "" : "none"; });     // terminálonkénti adat nélkül nincs üres doboz; a jegyzet egy mondata szól róla
     const facs = terminals.filter(f => !lngNear || LNG_NEAR.includes(f.country));
     let th = '<table><thead><tr><th>' + tr("Terminál", "Terminal") + '</th><th class="hide-sm">' + tr("Típus", "Type") + '</th><th class="r">' + tr("Készlet, GWh", "Inventory, GWh") + '</th><th>' + tr("Töltöttség", "Fullness") + '</th><th class="r">' + tr("Kiadás, GWh/nap", "Send-out, GWh/day") + '</th><th class="r">' + tr("Kihasználtság", "Utilisation") + '</th></tr></thead><tbody>';
     facs.forEach(f => {
@@ -811,9 +812,8 @@ function proxySection(){
         (has(p) ? '<span class="mbar"><i style="width:' + Math.max(1, Math.min(100, p)).toFixed(0) + '%"></i></span>' + nf0.format(p) + " %" : "–") + '</td><td class="r num">' + (has(x.send) ? nf0.format(x.send) : "–") +
         '</td><td class="r num">' + (has(u) ? nf0.format(u) + " %" : "–") + '</td></tr>';
     });
-    $("gz_lngFac").innerHTML = facs.length ? th + '</tbody></table>' : '<div class="nodata">' + (terminals.length ? tr("Erre a szűrésre nincs terminál az adatban.", "No terminals match this filter.") :
-      tr("Terminálonkénti adat most nem érkezik a forrásból (GIE ALSI). Az országos adatok a fenti táblázatban vannak.", "The source (GIE ALSI) is not supplying data by terminal at the moment. The national figures are in the table above.")) + '</div>';
-    $("gz_lngNote").textContent = tr("Utolsó gáznap: ", "Latest gas day: ") + dayLabel(d) + (!terminals.length ? tr(" Az országos kiadás 7 napos átlag.", ". National send-out figures are 7-day averages.") : tr(" A terminálok táblája a legutóbbi közölt napot mutatja, a kiadás itt napi érték (az országos sorok 7 napos átlag).", ". The terminal table shows the latest reported day. National send-out figures are 7-day averages.")) + tr(" A kihasználtság a DTRS-hez (deklarált referencia-kiadás) viszonyít, nem műszaki határérték. Az ALSI adatait a terminálüzemeltetők közlik, az utolsó nap adata gyakran becsült, és utólag módosulhat.", " Utilisation uses declared reference send-out (DTRS). Terminal operators report the ALSI data and may revise the latest day.");
+    $("gz_lngFac").innerHTML = facs.length ? th + '</tbody></table>' : terminals.length ? '<div class="nodata">' + tr("Erre a szűrésre nincs terminál az adatban.", "No terminals match this filter.") + '</div>' : "";
+    $("gz_lngNote").textContent = tr("Utolsó gáznap: ", "Latest gas day: ") + dayLabel(d) + (!terminals.length ? tr(" Az országos kiadás 7 napos átlag. Terminálonkénti adatot a forrás (GIE ALSI) most nem ad; amint újra közli, itt megjelenik.", ". National send-out figures are 7-day averages. The source (GIE ALSI) is not supplying data by terminal at the moment; it will appear here once it does.") : tr(" A terminálok táblája a legutóbbi közölt napot mutatja, a kiadás itt napi érték (az országos sorok 7 napos átlag).", ". The terminal table shows the latest reported day. National send-out figures are 7-day averages.")) + tr(" A kihasználtság a DTRS-hez (deklarált referencia-kiadás) viszonyít, nem műszaki határérték. Az ALSI adatait a terminálüzemeltetők közlik, az utolsó nap adata gyakran becsült, és utólag módosulhat.", " Utilisation uses declared reference send-out (DTRS). Terminal operators report the ALSI data and may revise the latest day.");
   }
 
   function render(){
