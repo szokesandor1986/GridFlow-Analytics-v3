@@ -44,7 +44,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("Sitemap: https://europhase.eu/sitemap.xml" in robots and "Disallow" not in robots, "robots.txt a sitemap helyével")
 
     english = [u for u in urls if u.startswith(seo.BASE + "en/")]
-    check(len(english) == 30 and seo.BASE + "en/" in urls and not any(u.endswith("index.html") for u in urls), "mind a harminc angol cím a sitemapban, az angol főoldal fájlnév nélkül")
+    check(len(english) == 31 and seo.BASE + "en/" in urls and not any(u.endswith("index.html") for u in urls), "mind a harmincegy angol cím a sitemapban, az angol főoldal fájlnév nélkül")
     check(all(seo.BASE + u[len(seo.BASE) + 3:] in urls for u in english), "minden angol címnek ott van a magyar párja")
     check('href="/en/"' in (dist / "404.html").read_text(encoding="utf-8"), "a hibaoldalról az angol főoldal is elérhető")
 
@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     fooldal = (dist / "fooldal.html").read_text(encoding="utf-8")
     check('rel="canonical" href="https://europhase.eu/magyarorszag.html"' in fooldal, "a régi főoldal tartalma a Magyarország oldalon él tovább")
-    main_pages = ["", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "gaz.html", "gaz-halozat.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "egyensuly.html", "kerdesek.html", "adatok.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "frekvencia.html", "kiegyenlites.html", "rampak.html", "tarolas.html"]
+    main_pages = ["", "orszagok.html", "magyarorszag.html", "eromuvek.html", "piac.html", "gaz.html", "gaz-halozat.html", "stabilitas.html", "elemzesek.html", "tudasbazis.html", "egyensuly.html", "kerdesek.html", "orszagok-tablazat.html", "adatok.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "frekvencia.html", "kiegyenlites.html", "rampak.html", "tarolas.html"]
     check(all(seo.BASE + m in urls for m in main_pages + ["technologia.html", "egynap.html", "magyar-eromuvek.html", "magyar-piac.html", "magyar-foldgaz.html", "magyar-elemzesek.html", "magyar-halozat.html", "magyar-idojaras.html", "magyar-aszaly.html", "magyar-evek.html", "frekvencia.html", "kiegyenlites.html", "rampak.html"]), "minden oldal a sitemapban van")
     images = [seo._find(r'property="og:image"\s+content="([^"]*)"', (dist / (m or "index.html")).read_text(encoding="utf-8")) for m in main_pages]
     check(len(set(images)) == len(main_pages), "minden főoldalnak saját megosztóképe van")

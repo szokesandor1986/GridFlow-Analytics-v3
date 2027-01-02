@@ -35,7 +35,7 @@ LEGACY = {
     "stabilitas.html": ["forgotomeg"],
     "elemzesek.html": ["ar-film", "europai-kerdesek", "eaHost"], "tarolas.html": ["akku", "nowBattery", "kerdes-tarozo", "tarozo"],
     "magyar-elemzesek.html": ["elemzesek", "anReader"], "rampak.html": ["flexHost"], "kiegyenlites.html": ["regHost"],
-    "tudasbazis.html": ["katalogus", "polc-tar", "polc-hal"], "egyensuly.html": ["magyarazo"], "kerdesek.html": ["osszes-kerdes"],
+    "tudasbazis.html": ["katalogus", "polc-tar", "polc-hal"], "egyensuly.html": ["magyarazo"], "kerdesek.html": ["osszes-kerdes"], "orszagok-tablazat.html": ["allapot"],
     "adattar.html": ["adattar", "historikus", "archive-browser", "gfHistoryCompare"],
     "adatok.html": ["modszertan"],
 }

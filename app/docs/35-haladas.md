@@ -111,6 +111,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E83 Kezdőlap: a nyitótérkép jobb oldali panelje a réteghez és a kijelölt országhoz igazodik | kész, a gyűjtőágban | [184](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/184) |
 | E82 Kezdőlap: „Mi a különös ma?” a térkép alatt, tizenöt figyelt jelenségből a három legnagyobb eltérés | kész, a gyűjtőágban | [185](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/185) |
 | E81 Kezdőlap: változó „Kezdd egy kérdéssel”, 66 kérdés, „Összes kérdés” oldal témaszűrővel és kereséssel | kész, a gyűjtőágban | [186](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/186) |
+| E84 Országok egy táblázatban: legfrissebb értékek és összehasonlítható állapot; közös jelzések és küszöbök | kész, a gyűjtőágban | [187](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/187) |
 
 ## Visszaállás
 
@@ -1566,3 +1567,20 @@ A kezdőlap eddig mindig ugyanazt a három kérdést mutatta. Most egy 66 kérd�
 **Későbbre maradt témák (nincs hozzájuk tartalom):** az LNG visszagázosításának műszaki folyamata (a mostani kérdés a betáplált mennyiségről szól), és részletes magyarázat arra, hogyan alakul ki az áreltérés két szomszédos zóna között (most rövid válasz és térkép van).
 
 **Teszt:** `test_gfkerdes.js` (lista, hivatkozások, képek, választás, ismétlés, hiányzó adat); `test_fooldal_browser.py` `questions` és `collection` vizsgálata. Az oldalakat felsoroló tesztekbe bekerült a harmincadik oldal.
+
+## E84: Adatfrissesség és összehasonlíthatóság (2027. január 2.)
+
+**PR:** [187](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/187)
+
+Új oldal: `orszagok-tablazat.html`, „Országok egy táblázatban” (Rendszerkép menü). Minden európai ország egymás alatt: fogyasztás, termelés, szél, nap, határáramlás egyenlege, másnapi ár, CO₂-intenzitás. Két nézete van (`assets/gffriss.js`):
+
+- **Legfrissebb elérhető értékek:** minden mezőben a legutóbbi érvényes érték, a saját időpontjával és állapotával. Összeg itt nincs, mert az időpontok eltérnek.
+- **Összehasonlítható állapot:** minden érték ugyanarra az órára szól. Az oszlopok alatt ott a közlők összege és a lefedettség („31/36 ország”). Óránként visszafelé és előre léptethető.
+
+**Három különböző dolog, három különböző jel:** a közölt nulla „0”, a hiány „nincs adat”, a nem hihető közlés (például nappali 0 MW napenergia) „hibás közlés”. Határáramlás-egyenleg csak akkor áll ott, ha az ország minden határáról van mérés. Több árzónájú országnál a legkisebb és a legnagyobb ár látszik.
+
+**Egységes jelzések:** Friss, Késleltetett, Hiányos, Elavult, Nincs adat, Becsült, Pótló forrásból. A szavak és a forrásonként eltérő küszöbök egy helyen vannak (`assets/gfquality.js`, `GFQ.STATES`, `GFQ.LIMIT`), innen olvassa a kezdőlapi sáv, a táblázat és az Adatok oldal lefedettségi táblázata. Az oldalon lenyitható magyarázat ugyanebből a táblából készül. A termelés és a fogyasztás 12 óra után számít elavultnak (a sávban eddig 9 volt), így azonos a `coverage.py` határával.
+
+**Kezdőlap:** a rendszerállapot lenyitható táblázata jelzi, melyik mutató becsült, illetve melyikben van pótló forrásból származó termelés, és ide vezet tovább. A német és a dán pótlás (E78–E79) változatlan, a pótolt értékek mellett P áll, a forrás a táblázat alatt.
+
+**Teszt:** `test_gffriss.js` (időpontok, összegek, hiány, nulla, hibás közlés, pótlás, lefedettség, közös küszöbök), `test_friss_browser.py` (két nézet, léptetés, rendezés, angol, telefon, hiányzó adatfájl).

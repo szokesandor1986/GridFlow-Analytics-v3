@@ -26,6 +26,7 @@ ITEMS = {
     "R2": item("magyarorszag.html", "Magyarország most", "Hungary now", HU, small=False),
     "R7": item("magyar-rendszerallapot.html", "Részletes rendszerállapot", "Detailed system state", HU, ask=("Mennyi a termelés, a fogyasztás és az import, technológiánként és óránként?", "How much is generated, used and imported, by technology and by hour?")),
     "R3": item("orszagok.html", "Országok és összehasonlítás", "Countries and comparison", ("ország, ajánlattételi zóna", "country, bidding zone")),
+    "R8": item("orszagok-tablazat.html", "Országok egy táblázatban", "Countries in one table", EU),
     "R4": item("egynap.html", "Egy nap lejátszása", "Play back a day", EU),
     "R5": item("magyar-idojaras.html", "Időjárás és aszály", "Weather and drought", HU, short=("Időjárás", "Weather"), far=("Magyar időjárás", "Weather in Hungary"), ask=("Mit okoz ma az időjárás a termelésben?", "What does today's weather do to generation?")),
     "R6": item("magyar-aszaly.html", "Aszály és talajnedvesség", "Drought and soil moisture", HU, short=("Aszály", "Drought"), ask=("Mennyire száraz a talaj, és mit jelent ez a rendszernek?", "How dry is the soil, and what does it mean for the system?")),
@@ -92,7 +93,7 @@ ITEMS = {
 # A hét téma: név, első oldal (a témanév ide visz), a panel céljai fontossági sorrendben, és a második sor: eu/hu = az európai és a magyar oldal
 # feladatai (a területváltó mellett), row = egyetlen sor ott, ahol nincs valódi európai–magyar pár. A területváltó két célja a pair.
 TOPICS = [
-    dict(id="rendszerkep", t=("Rendszerkép", "Overview"), first="R1", panel="R1 R2 R7 R3 R4 R5", pair=("R1", "R2"), eu="R3 R4 R5", hu="R7 ~P4 R5 R6"),
+    dict(id="rendszerkep", t=("Rendszerkép", "Overview"), first="R1", panel="R1 R2 R7 R3 R4 R5", pair=("R1", "R2"), eu="R3 R8 R4 R5", hu="R7 ~P4 R5 R6"),
     dict(id="eromuvek", t=("Erőművek", "Power plants"), first="E1", panel="E1 E2 E3 E4 E5", pair=("E1", "E2"), eu="E5 E4", hu="E3 E4 E5"),
     dict(id="piac", t=("Piac és hálózat", "Market and grid"), first="P1", panel="P1 P3 MP-11 P2 P4 P6", pair=("P1", "P3"), eu="P2 P4", hu="MP-11 P7 P4 P6"),
     dict(id="stabilitas", t=("Stabilitás", "Stability"), first="S1", panel="S1 S2 S3 S4 S5 ST-01", row="S1 S2 S3 S4 S5 ST-01"),
@@ -105,7 +106,7 @@ ARCHIVE = "A0"
 FOOT = "HU-00 A0 A1 A2 A3 A4 A5".split()
 # oldal -> a rá mutató pont; a téma és a terület ebből következik. A technológiai lapoknak nincs saját pontjuk: a katalógusé van kijelölve.
 PAGES = {
-    "index.html": "R1", "magyarorszag.html": "R2", "magyar-rendszerallapot.html": "R7", "orszagok.html": "R3", "egynap.html": "R4", "magyar-idojaras.html": "R5", "magyar-aszaly.html": "R6",
+    "index.html": "R1", "magyarorszag.html": "R2", "magyar-rendszerallapot.html": "R7", "orszagok.html": "R3", "orszagok-tablazat.html": "R8", "egynap.html": "R4", "magyar-idojaras.html": "R5", "magyar-aszaly.html": "R6",
     "eromuvek.html": "E1", "magyar-eromuvek.html": "E2", "magyar-kiesesek.html": "E4", "piac.html": "P1", "magyar-piac.html": "P3", "magyar-halozat.html": "P4",
     "stabilitas.html": "S1", "frekvencia.html": "S2", "kiegyenlites.html": "S3", "rampak.html": "S4", "tarolas.html": "S5", "gaz.html": "G1", "gaz-halozat.html": "G4", "magyar-foldgaz.html": "G5",
     "elemzesek.html": "L1", "magyar-elemzesek.html": "L2", "magyar-evek.html": "L3", "tudasbazis.html": "T1", "technologia.html": "T1", "egyensuly.html": "T4", "kerdesek.html": "T5", "adattar.html": "A0", "adatok.html": "A3",
