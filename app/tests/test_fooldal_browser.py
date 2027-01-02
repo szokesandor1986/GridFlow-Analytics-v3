@@ -94,7 +94,7 @@ def views(c):
     screens = {}
     for width, height, theme, lang in ((1440, 900, "dark", "hu"), (1440, 900, "light", "en"), (390, 844, "light", "hu"), (320, 700, "dark", "en")):
         page = c.page("&lang=" + lang, width, height, theme)
-        page.wait_for_function("/\\d/.test([...document.querySelectorAll('#euNums .eu-num dd:not(.n)')].pop().textContent)", timeout=8000)   # a frekvencia külön fájlból jön
+        page.wait_for_function("/\\d/.test(document.querySelector('.rs-f .v').textContent)", timeout=8000)   # a frekvencia külön fájlból jön
         tag, s, m = "%d px, %s, %s" % (width, theme, lang), page.evaluate(LAYOUT), page.evaluate(MODEL)
         for layer in ("grid", "flow", "price"):                                  # a feliratos rétegek; a végén újra az alapértelmezett
             page.click('#euSeg [data-layer="%s"]' % layer); page.wait_for_timeout(250); q = page.evaluate(LAYOUT)
@@ -103,7 +103,7 @@ def views(c):
                 c.ok(q["n"] >= 5 and q["px"] >= 11 and not q["hit"], "%s, %s réteg: %d felirat, a legkisebb %.1f px, egyik sem takar másikat %s" % (tag, layer, q["n"], q["px"], q["hit"]))
         page.click('#euSeg [data-layer="plants"]'); page.wait_for_timeout(250)
         screens[width, lang] = s["screens"]
-        nums = page.locator("#euNums .eu-num dd:not(.n)").all_inner_texts()
+        nums = [page.inner_text('.rs-c[data-k="gen"] .v')] + page.locator("#euNums .eu-num dd:not(.n)").all_inner_texts() + [page.inner_text(".rs-f .v")]      # a termelés és a frekvencia a rendszerállapot-sávban áll (E80)
         c.ok(s["zones"] == 50 and s["over"] <= 0, "%s: 50 árzóna a térképen, nincs vízszintes túlcsordulás (%s, %s px)" % (tag, s["zones"], s["over"]))
         c.ok(not s["clip"], "%s: egyetlen szám vagy cím sincs levágva %s" % (tag, s["clip"]))
         c.ok(len(nums) == 5 and number(nums[0]) == round(m["gen"] / 1000) and number(nums[1]) == round(m["share"]) and number(nums[2]) == round(m["hi"]) and number(nums[3]) == round(m["lo"]) and 49 < number(nums[4]) < 51,
@@ -141,8 +141,8 @@ def layers(c):
     c.ok(page.locator(".eu-tip.pin").is_visible() and number(page.inner_text(".eu-tip .v")) > 2000, "kattintásra az erőmű neve és teljesítménye olvasható (%s)" % page.inner_text(".eu-tip").replace("\n", " "))
     page.fill("#euQ", "Ausztria"); page.press("#euQ", "Enter"); tip = page.inner_text(".eu-tip.pin")
     c.ok("Ausztria" in tip and re.search(r"beépítve, \d+ erőműben", tip) and "GW" in page.inner_text(".eu-tip .v") and page.locator('#euSeg [aria-pressed="true"]').get_attribute("data-layer") == "plants", "a kereső az erőművek rétegén marad, a kártya a beépített teljesítménnyel kezdődik"); page.keyboard.press("Escape")
-    big = page.evaluate("()=>{const r=document.querySelector('#euMap').getBoundingClientRect();return [r.width,document.documentElement.clientWidth,r.height/innerHeight,r.bottom]}")
-    c.ok(big[0] == big[1] and big[2] >= 0.8 and big[3] <= 900, "asztali gépen a térkép az ablak teljes szélességét és magasságának %d %%-át tölti ki" % (100 * big[2]))
+    big = page.evaluate("()=>{const r=document.querySelector('#euMap').getBoundingClientRect();const s=document.querySelector('#rsHost').getBoundingClientRect();return [r.width,document.documentElement.clientWidth,(r.bottom-s.top)/innerHeight,r.bottom,r.height/innerHeight]}")
+    c.ok(big[0] == big[1] and big[2] >= 0.8 and big[3] <= 900 and big[4] >= 0.66, "asztali gépen a térkép az ablak teljes szélességét, a rendszerállapot-sávval együtt (E80) magasságának %d %%-át tölti ki görgetés nélkül, maga a térkép %d %%-át" % (100 * big[2], 100 * big[4]))
     over = page.evaluate("()=>{const q=['#euFind','#h-europa-most','#euNums','#euUnder','#euZoom','.eu-now .gf-cam'].map(s=>[s,document.querySelector(s).getBoundingClientRect()]),h=[];q.forEach((a,i)=>q.slice(0,i).forEach(b=>{if(a[1].left<b[1].right&&b[1].left<a[1].right&&a[1].top<b[1].bottom&&b[1].top<a[1].bottom)h.push(a[0]+'/'+b[0])}));return h}")
     c.ok(not over, "a térképre tett dobozok nem takarják egymást %s" % over)
     # hálózat: feszültségszintek és egyenáramú összeköttetések, kapcsolható jelmagyarázattal
@@ -164,7 +164,7 @@ def layers(c):
     c.ok(len(known) >= 3 and all((rgb(z)[0] > rgb(z)[2]) == (v > 0) for z, v in known.items()), "az ország színe a mért egyenleg: kék a kivitel, narancs a behozatal %s" % {z: round(v) for z, v in known.items()})
     a = page.evaluate(ARROWS); a.sort(key=lambda x: m["mw"][x["f"]])
     c.ok(sorted(x["f"] for x in a) == m["fl"] and len(a) >= 5, "minden 50 MW feletti határon vonal köti össze a két ország közepét, a mért irányban (%d)" % len(a))
-    c.ok(all(p["w"] <= q["w"] + .01 and p["dur"] >= q["dur"] - .01 for p, q in zip(a, a[1:])) and a[-1]["w"] > 1.5 * a[0]["w"] and a[-1]["dur"] < .6 * a[0]["dur"] and sorted(x["len"] for x in a)[len(a) // 10] > 15, "a nagyobb áramlás vonala vastagabb (%.1f–%.1f px), a nyilai gyorsabbak" % (a[0]["w"], a[-1]["w"]))
+    c.ok(all(p["w"] <= q["w"] + .01 and p["dur"] >= q["dur"] - .01 for p, q in zip(a, a[1:])) and a[-1]["w"] > 1.5 * a[0]["w"] and a[-1]["dur"] < .6 * a[0]["dur"] and sorted(x["len"] for x in a)[len(a) // 10] > 15, "a nagyobb áramlás vonala vastagabb (%.1f–%.1f px), a nyilai gyorsabbak; a rövidek is láthatók (%.1f px)" % (a[0]["w"], a[-1]["w"], sorted(x["len"] for x in a)[len(a) // 10]))
     vals = [number(x) for x in page.locator(".eu-mw text").all_text_contents()]
     c.ok(len(vals) >= 0.5 * len(a) and set(vals) <= {round(v) for v in m["mw"].values()}, "a vonalakon a mért MW-értékek olvashatók (%d a %d vonalból; a többinek nem jutna hely)" % (len(vals), len(a)))
     run = "()=>{const e=document.querySelector('.eu-ch');return getComputedStyle(e).animationName+' '+getComputedStyle(e).animationPlayState}"
@@ -232,9 +232,9 @@ def controls(c):
     page.click("#euTab summary"); page.wait_for_selector("#euTabBody tbody tr")
     c.ok(page.locator("#euTabBody tbody tr").count() == 50, "a táblázatban mind az 50 árzóna szerepel")
     page.click("#gfLangBtn"); page.wait_for_timeout(300)
-    c.ok(page.inner_text("h1") == "Europe now" and "Generation" in page.inner_text("#euNums") and "Hungary" in page.inner_text("#euTabBody") and "Countries" in page.inner_text("#euBal"), "nyelvváltáskor a számok, a táblázat és a kártyák is angolul állnak")
+    c.ok(page.inner_text("h1") == "Europe now" and "Generation" in page.inner_text("#rsHost") and "Highest" in page.inner_text("#euNums") and "Hungary" in page.inner_text("#euTabBody") and "Countries" in page.inner_text("#euBal"), "nyelvváltáskor a számok, a táblázat és a kártyák is angolul állnak")
     page.click("#gfLangBtn"); page.wait_for_timeout(300)
-    c.ok("Termelés" in page.inner_text("#euNums"), "visszaváltva magyar")
+    c.ok("Termelés" in page.inner_text("#rsHost") and "Legdrágább" in page.inner_text("#euNums"), "visszaváltva magyar")
     # megosztott kép: a feliratok és a sávozás is rajta van
     page.click("#europa-most .gf-cam"); page.wait_for_selector(".gfsh [data-act=svg]:not([disabled])", timeout=15000)
     with page.expect_download() as d:
@@ -311,7 +311,7 @@ def gaps(c):
     page = c.page("&lang=hu", block=("demo-countries.json",))
     page.locator("#euScene").scroll_into_view_if_needed(); page.wait_for_function("/Most nincs elég/.test(document.querySelector('#euScene').textContent)", timeout=10000)
     c.ok(not page.locator("#euScene canvas").count(), "termelési adat nélkül a jelenet helyén szöveges jelzés áll")
-    nums = page.locator("#euNums .eu-num").all_inner_texts()
+    nums = [page.inner_text('.rs-c[data-k="gen"]')] + page.locator("#euNums .eu-num").all_inner_texts()
     c.ok("nincs adat" in nums[0] and "nincs adat" in nums[1] and not re.search(r"\b0\b", nums[0] + nums[1]), "termelési adat nélkül „nincs adat” áll, nem 0 (%s)" % nums[0].replace("\n", " "))
     page.context.close()
     page = c.page("&lang=hu", block=("demo-countries.json", "demo-europe.json", "demo-engineer.json", "demo-frequency.json"))

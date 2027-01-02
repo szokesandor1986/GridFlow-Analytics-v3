@@ -443,7 +443,7 @@
     const mq = root.matchMedia("(max-width:760px)"), narrow = () => mq.matches, wanted = new URLSearchParams(root.location.search).get("r");
     // a két kapcsoló állását a böngésző megjegyzi, közösen a Piac oldal áramlási térképével (europa.html)
     function pref(k) { try { return root.localStorage.getItem("gf-fm-" + k) !== "0"; } catch (e) { return true; } }
-    const st = { layer: LAYERS[wanted] ? wanted : "plants", m: null, i: -1, zoom: 1, at: null, scale: null, F: undefined, sel: null, pin: false, timer: 0, plants: null, failed: false, moved: false, vals: pref("vals"), move: pref("move"), off: {} };       // moved: a látogató már választott órát; vals, move: az áramlás két kapcsolója; off: a hálózat kikapcsolt szintjei
+    const st = { layer: LAYERS[wanted] ? wanted : "plants", m: null, i: -1, zoom: 1, at: null, scale: null, sel: null, pin: false, timer: 0, plants: null, failed: false, moved: false, vals: pref("vals"), move: pref("move"), off: {} };       // moved: a látogató már választott órát; vals, move: az áramlás két kapcsolója; off: a hálózat kikapcsolt szintjei
     const NS = "http://www.w3.org/2000/svg", GEN = ["nuclear", "hydro", "wind", "solar", "bio", "gas", "coal", "other"];
 
     // ---- rajz: az országok egyszer készülnek el, később csak a kitöltésük változik
@@ -489,7 +489,7 @@
     }
     // feliratok: nagyság szerint, csak ahol elfér és nem takar másikat
     function labels() {
-      const g = box.querySelector("#euLb"), L = LAYERS[st.layer], k = unit(), fs = (narrow() ? 11.5 : 12.5) * k, taken = [], gap = narrow() ? 7 : 2; let out = "";                       // telefonon nagyobb hely marad a feliratok között
+      const g = box.querySelector("#euLb"), L = LAYERS[st.layer], k = unit(), fs = (narrow() ? 11.5 : 12.5) * k, taken = [], gap = narrow() ? 7 : 4; let out = "";                       // telefonon nagyobb hely marad a feliratok között
       const free = (x, y, w, h) => { const b = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]; if (taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return false; taken.push(b); return true; };
       if (L.get && st.m) {
         const seen = {};
@@ -519,7 +519,7 @@
     /** Egy áramlás vonala: x1, y1 a kiinduló ország közepe, hx, hy a fogadóé; a nyíl hegye (x2, y2) kicsivel előtte áll meg. */
     function line(f) {
       const a = hub(f.from), b = hub(f.to); if (!a || !b) return null;
-      const k = unit(), len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len; let from = 0, end = len - Math.max(Math.min(9 * k, 0.25 * len), Math.min(0.16 * len, 22 * k));
+      const k = unit(), len = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len; let from = 0, end = len - (len < 36 * k ? Math.max(0.1 * len, 9 * k - 0.6 * (36 * k - len)) : Math.max(9 * k, Math.min(0.16 * len, 22 * k)));      // rövid határon a hegy közelebb áll meg, hogy maga a vonal is látsszon
       if (narrow()) {                                                            // telefonon a vonal az országkódok szélétől a széléig tart, így a nyílhegy nem takar betűt
         const edge = Math.min(10.5 * k / (Math.abs(ux) || 1e-6), 8 * k / (Math.abs(uy) || 1e-6)), room = Math.max(len - 2 * edge, 6 * k); end = len - edge; from = end - room;
       }
@@ -624,11 +624,8 @@
     function numbers() {
       const no = (k, note) => number(" no", k, t("nincs adat", "no data"), "", note || "&nbsp;"), m = st.m, T = m && st.i >= 0 ? totals(m, st.i) : null, P = m && st.i >= 0 ? extremes(m, st.i) : null, at = m && st.i >= 0 ? clock(m.ts[st.i]) : "";
       const miss = T && T.missing.length ? t("; nincs benne: ", "; not included: ") + esc(absent(m, T, en())) : "";
-      let F = no(t("Frekvencia", "Frequency"));
-      if (st.F) { const a = st.F.minute.mean; let j = a.length - 1; while (j >= 0 && !num(a[j])) j--; if (j >= 0) F = number("", t("Frekvencia", "Frequency"), N(a[j], 3), "Hz", clock(Date.parse(st.F.minute.t0) + j * st.F.minute.step * 1000) + t(", percátlag (Energy-Charts)", ", minute average (Energy-Charts)")); }
-      $("euNums").innerHTML = (T && T.gen != null ? number(" big", t("Termelés", "Generation"), (T.low ? "<small>" + t("legalább", "at least") + "</small> " : "") + N(T.gen / 1000), "GW", T.n + t(" ország összege", " countries in total") + miss) : no(t("Termelés", "Generation")).replace("eu-num no", "eu-num big no")) +
-        (T && T.share != null ? number("", t("Nap és szél", "Solar and wind"), N(T.share), "%", t("a közölt termelésben, ", "of reported generation, ") + at) : no(t("Nap és szél", "Solar and wind"))) +
-        (P ? number("", t("Legdrágább", "Highest price"), N(P.hi.v), "€/MWh", esc(list(P.hi.zones, en()))) + number("", t("Legolcsóbb", "Lowest price"), N(P.lo.v), "€/MWh", esc(list(P.lo.zones, en()))) : no(t("Legdrágább", "Highest price")) + no(t("Legolcsóbb", "Lowest price"))) + F;
+      $("euNums").innerHTML = (T && T.share != null ? number("", t("Nap és szél együtt", "Solar and wind together"), N(T.share), "%", t("a közölt termelésben, ", "of reported generation, ") + at + miss) : no(t("Nap és szél együtt", "Solar and wind together"))) +
+        (P ? number("", t("Legdrágább", "Highest price"), N(P.hi.v), "€/MWh", esc(list(P.hi.zones, en())) + ", " + at) + number("", t("Legolcsóbb", "Lowest price"), N(P.lo.v), "€/MWh", esc(list(P.lo.zones, en())) + ", " + at) : no(t("Legdrágább", "Highest price")) + no(t("Legolcsóbb", "Lowest price")));
       const more = source(m, null, en(), st.i, st.i, true).trim(), p = $("euFill"); p.innerHTML = more; p.hidden = !more;
     }
     function head() {
@@ -813,11 +810,12 @@
     const words = () => { const z = $("euZoom"), b = z.children; z.setAttribute("aria-label", t("A térkép nagyítása", "Map zoom")); [t("Nagyítás", "Zoom in"), t("Kicsinyítés", "Zoom out"), t("Egész Európa", "All of Europe")].forEach((x, j) => { b[j].setAttribute("aria-label", x); b[j].title = x; }); };
     words(); frame(); options(); fill(); under(); ctl(); cards(); plantsDraw(); gridDraw();      // az erőművek és a hálózat nem függ az óránkénti adattól
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
+    const strip = root.GFState && $("rsHost") ? root.GFState.mount($("rsHost"), { EU: api, demo }) : null;      // a rendszerállapot-sáv: a frekvencia nem vár az órás adatokra
+    if (strip) get("frequency.json").then(strip.freq);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
-      st.m = model(a[0], a[1], a[2]); st.cap = a[2] && a[2].installed_mw; st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); hour(); odd(); cards(); ask(); power(); day24(); maps();
+      st.m = model(a[0], a[1], a[2]); st.cap = a[2] && a[2].installed_mw; st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); if (strip) strip.model(st.m); hour(); odd(); cards(); ask(); power(); day24(); maps();
       box.setAttribute("data-ready", "1");
     });
-    get("frequency.json").then((F) => { st.F = F && F.minute && F.minute.mean ? F : null; if (st.m) numbers(); });
     doc.addEventListener("gf-language", () => { words(); options(); hour(); odd(); cards(); ask(); if (st.pin && !st.sel) unpin(); });
     doc.addEventListener("gf-theme", () => { fill(); labels(); under(); });
     let size = ""; const resize = () => { const now = box.clientWidth + "x" + box.clientHeight; if (now === size) return; size = now; frame(); redraw(); if (!st.sel) unpin(); };

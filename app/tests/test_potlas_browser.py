@@ -66,8 +66,8 @@ def page(ctx, path, countries, fill):
 
 def home(ctx, path, countries, fill):
     p = page(ctx, path, countries, fill)
-    p.wait_for_function("()=>/\\d/.test(document.querySelector('#euNums .big dd').textContent)", timeout=20000)
-    return p, p.inner_text("#euNums .big"), p.evaluate("()=>{const e=document.querySelector('#euFill');return e.hidden?'':e.textContent}")
+    p.wait_for_function("()=>/\\d/.test(document.querySelector('.rs-c[data-k=gen] .v').textContent)", timeout=20000)
+    return p, p.inner_text(".rs-c[data-k=gen]") + " " + p.inner_text("#euNums .eu-num:first-child"), p.evaluate("()=>{const e=document.querySelector('#euFill');return e.hidden?'':e.textContent}")
 
 
 with sync_playwright() as pw:

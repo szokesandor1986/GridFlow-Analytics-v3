@@ -134,7 +134,7 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
   body[data-page="index.html"] main.spa>*,.eu-now>:not(.eu-fig){width:min(1240px,100% - 40px);margin-left:auto;margin-right:auto}
   body[data-page="index.html"] main.spa>.eu-now{width:auto}
   .eu-fig{--side:max(20px,calc((100% - 1240px)/2))}
-  .eu-map{aspect-ratio:auto;height:clamp(540px,100vh - 178px,1100px)}
+  .eu-map{aspect-ratio:auto;height:clamp(480px,100vh - 290px,1000px)}
   .eu-now .sec-head{position:absolute;z-index:2;left:var(--side);right:var(--side);top:0;padding:22px 0 0;pointer-events:none}.eu-now .sec-head>*{pointer-events:auto}.eu-now h1{display:table}.eu-now .eu-when{display:table}
   .eu-find{width:clamp(190px,19vw,250px)}
   .eu-now .gf-cam{top:18px}
@@ -144,7 +144,7 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
   .eu-fig .eu-under{margin-left:var(--side);margin-right:var(--side)}
 }
 @media (min-width:1200px){
-  .eu-fig .eu-under{position:absolute;z-index:2;left:var(--side);bottom:18px;width:236px;min-height:0;margin:0;padding:12px 14px;box-sizing:border-box;border:1px solid var(--grid);border-radius:14px;background:color-mix(in srgb,var(--surface) 88%,transparent)}
+  .eu-fig .eu-under{position:absolute;z-index:2;left:var(--side);bottom:18px;width:236px;min-height:0;margin:0;padding:12px 14px;box-sizing:border-box;border:1px solid var(--grid);border-radius:14px;background:color-mix(in srgb,var(--surface) 88%,transparent);max-height:calc(100% - 190px);overflow:auto;scrollbar-width:thin}
   .eu-big{flex-basis:100%}:is(.eu-key.kv,.eu-opt) button{min-height:27px;padding:2px 8px;font-size:12.5px}.eu-under .eu-key.kv{gap:5px}.eu-key.kv .l{width:14px;margin-right:5px}.eu-fig:has(.eu-tip.dock) .eu-big{display:none}.eu-tip.pin.dock{left:var(--side)!important;top:160px!important;width:236px;max-height:calc(100% - 180px);overflow:auto;z-index:4}
   .eu-under p{font-size:13px;line-height:1.45}.eu-under .eu-key{gap:4px 8px;font-size:12.5px}.eu-under .eu-key .r{width:auto;flex:1 1 60px}.eu-under .eu-key:not(.kv) span:nth-child(n+4){flex-basis:100%}
 }
@@ -156,14 +156,15 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
   .eu-num.big{grid-column:1/-1}.eu-num.big dd.n{min-height:1.35em}
   .eu-go{grid-template-columns:minmax(0,1fr)}.eu-go>a{min-height:0}.eu-go #euAn,.eu-go #euBal{min-height:330px}
 }
-/* telefonon: cím → térkép → rétegváltó → fő számok → a többi */
+/* telefonon: cím → frekvencia → fogyasztás és termelés → térkép → rétegváltó → a többi mutató → keresés, magyarázat, további számok */
 @media (max-width:760px){
-  .eu-now{display:flex;flex-direction:column}
-  .eu-fig{display:contents}
-  .eu-now .sec-head{order:0;padding:14px 0 6px}
-  .eu-map{order:1;aspect-ratio:556/572;touch-action:pan-y}.eu-map.zoomed{touch-action:none}
+  .eu-now{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.eu-now>*,.eu-fig>*{grid-column:1/-1}
+  .eu-fig,.eu-now .rs,.eu-now .sec-head{display:contents}
+  .eu-now h1{order:0;grid-area:1/1;align-self:center;margin:8px 0 2px;font-size:25px;line-height:32px;white-space:nowrap}.eu-now .eu-when{order:0;grid-area:1/2;align-self:center;margin:8px 50px 2px 0;font-size:13px;line-height:17px;text-align:right}
+  .rs-f{order:1}.eu-now .rs-c{order:30;grid-column:auto}.eu-now .rs-c:is([data-k=load],[data-k=gen]){order:2}.rs-more{order:31}.eu-find{order:32;grid-column:1/-1;margin:6px 0 4px}
+  .eu-map{order:10;aspect-ratio:556/572;touch-action:pan-y}.eu-map.zoomed{touch-action:none}
   .eu-zoom{right:8px;top:8px;bottom:auto}.eu-zoom button{width:42px;height:42px}.eu-zoom button:disabled{display:none}.eu-zoom button:first-child:has(+button:disabled){border-radius:10px}
-  .eu-bar{order:2;margin-top:4px;padding-top:4px;border-top:0}.eu-under{order:3;min-height:112px;align-content:flex-start}.eu-nums,.eu-fill{order:4}.eu-tab{order:5}
+  .eu-bar{order:20;margin-top:4px;padding-top:4px;border-top:0}.eu-under{order:33;min-height:112px;align-content:flex-start}.eu-nums,.eu-fill{order:40}.eu-tab{order:50}
   .eu-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;box-sizing:border-box}.eu-seg button{min-height:44px;padding:0 4px}:is(.eu-key.kv,.eu-opt) button{min-height:40px}.eu-big{flex-basis:100%;max-width:none}
   .eu-play{flex-basis:100%}
   .eu-num dd{font-size:26px}.eu-num.big dd:not(.n){font-size:36px}

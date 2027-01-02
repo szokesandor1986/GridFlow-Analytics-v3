@@ -35,7 +35,7 @@ PAGES = [
          title=("EuroPhase – az európai villamosenergia-rendszer most", "EuroPhase – the European electricity system now"),
          desc=("Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, országonként is.",
                "Independent, unofficial analyses from public data: electricity prices, cross-border flows, generation and power plants in Europe and by country."),
-         image="europa", own_h1=True, css=["gfeuropa.css", "gfatlas.css", "gfscene.css"]),
+         image="europa", own_h1=True, css=["gfeuropa.css", "gfstate.css", "gfatlas.css", "gfscene.css"]),
     # 24 óra lejátszva
     dict(file="egynap.html", h1=("Európa egy napja", "A day in Europe"),
          title=("Európa egy napja – napkelte, naptermelés, ár | EuroPhase", "A day in Europe – sunrise, solar output, price | EuroPhase"),
@@ -240,14 +240,14 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfplant-el gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfatlas gfgassites gfgasnet gfeugaz gfgazmap gfgazhalo gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gframpa gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfeumap gfeuropa gfstate gfatlas gfgassites gfgasnet gfeugaz gfgazmap gfgazhalo gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gframpa gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="nowDetailHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="lngHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="txHost"': "gfoutage.js", 'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js", 'id="gfReserves"': "gfoutlook.js", 'id="rpHost"': "gframpa.js",
-    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="gnTable"': "gfgazhalo.js", 'id="arMap"': "gfarak.js", 'id="akChart"': "gfarak.js", 'id="tlBattery"': "gftarolas.js", 'id="tlPumped"': "gfeuan.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="euMap"': "gfeuropa.js", 'id="rsHost"': "gfstate.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="gnTable"': "gfgazhalo.js", 'id="arMap"': "gfarak.js", 'id="akChart"': "gfarak.js", 'id="tlBattery"': "gftarolas.js", 'id="tlPumped"': "gfeuan.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="rampak"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }
@@ -275,7 +275,7 @@ OPTIONAL = {
     "gfspa.js": {"GFPub"},                                                   # az elemzés-olvasó ábrái
     "gfi18n.js": {"GFOutage"},
     # az európai nap jelenete: a sáv közelébe görgetve tölti be a gfeuropa.js
-    "gfeuropa.js": {"GFEuDay", "GFEuWx", "GFAtlas", "GFEuCap", "GFEuGaz", "GFGazMap", "GFGasSites", "GFEuGrid", "GFHvdc", "GFEuEnergy", "GFFlowFilm", "GFScene", "GFEuAn"},
+    "gfeuropa.js": {"GFState", "GFEuDay", "GFEuWx", "GFAtlas", "GFEuCap", "GFEuGaz", "GFGazMap", "GFGasSites", "GFEuGrid", "GFHvdc", "GFEuEnergy", "GFFlowFilm", "GFScene", "GFEuAn"},
 }
 OPTIONAL["gfeuwx.js"] = {"GFAtlas", "GFEuCap"}                              # a gfeuropa.js sorrendben tölti be őket
 OPTIONAL["gfatlas.js"] = {"GFEuMap10"}                                     # a részletes alaptérkép csak nagyításkor töltődik

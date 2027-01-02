@@ -107,6 +107,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E77 Tartósan hiányzó országok jelzése (kezdőlap, szél- és naptérkép), a kihasználtság nevezője, üres gázrészek | kész, a gyűjtőágban | [180](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/180) |
 | E78 Pótló gyűjtés: német (Energy-Charts) és dán (Energinet) termelés külön fájlba (`potlas.json`) | kész, a `main` ágba jóváhagyva | [181](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/181) |
 | E79 Előnézet: a hiányzó német és dán termelés pótlása a `potlas.json`-ból, forrásjelöléssel | kész, a gyűjtőágban | [182](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/182) |
+| E80 Kezdőlap: európai rendszerállapot-sáv, benne a frekvencia az utolsó 60 perc görbéjével | kész, a gyűjtőágban | [183](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/183) |
 
 ## Visszaállás
 
@@ -1474,3 +1475,21 @@ A processzor-érték egy mag százaléka, grafikus gyorsító nélkül; valódi 
 **Ellenőrzés:** 38 közös, ép órán (december 26–27.) a német forrás összege 1,4 %-kal tér el az ENTSO-E-étől; a szél 0,3, a nap 0,5, a földgáz 0,2 %-on belül egyezik. A német fogyasztással és határáramlással összevetve 36 órán át az eltérés átlaga −0,3 GW (a fogyasztás 47 GW). A dán mérlegben 0,7 GW marad; az oka nem ismert.
 
 **Teszt:** `test_gfjson.js` (az óránkénti szabály, a hiba vége, a hiányzó ország, a forrás szövege), `test_potlas_browser.py` (kivett német szél és nap, kivett dán termelés: a pótolt fő szám az ép adatéval egyezik; a forrás minden helyen ott áll, ép adatnál nincs felirat).
+
+## E80: európai rendszerállapot és frekvencia a kezdőlap tetején (2027. január 2.)
+
+**PR:** [183](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/183)
+
+**Kérés (tulajdonos, E80–E88 megbízás):** a látogató az első képernyőn értse meg, milyen állapotban van az európai villamosenergia-rendszer; a frekvencia legyen hangsúlyos.
+
+- **Új sáv a térkép fölött (`gfstate.js`, `gfstate.css`):** balra a frekvencia, mellette hat mutató: fogyasztás, termelés, szél, nap, piaci ár, CO₂-intenzitás. Mindegyik hivatkozás a saját részletes nézetére.
+- **Frekvencia:** a legutóbbi mért percátlag három tizedessel, az eltérés mHz-ben, az utolsó 60 perc görbéje az 50 Hz-es vonallal, a mérés ideje és frissessége. A görbe halvány sávja a percen belüli másodperces szélső értékeket mutatja. Kimaradásnál a vonal megszakad. A szinkronterület neve ki van írva. A szám csak új adatfájllal változik, mozgó elem nincs a sávban.
+- **Hat mutató:** mindegyiken ott a saját órája és lefedettsége (a fogyasztást és a termelést nem ugyanazok az országok közlik). A ▲ és a ▼ az előző órához mért változás, csak azokból az országokból, amelyek mindkét órára közöltek; ha ők a mostani összeg 90 %-át sem adják, nincs kiírva. A kis vonal az elmúlt 24 óra, csak a végig közlő országokból.
+- **Ár:** a most érvényes óra másnapi (day-ahead) ára, az árzónák szokásos fogyasztásával súlyozva; az árzónák száma és az időszak ki van írva.
+- **Nyitható részletek a térkép alatt:** a frekvencia 24 órás szélső értékei, a ±50 mHz-es normál sáv és a ±200 mHz-es határ külön, a többi szinkronterület neve; táblázat minden mutató időszakával, állapotával, lefedettségével, számításával és forrásával.
+- **Állapotszavak:** friss, késleltetett, hiányos, elavult, nincs adat, becsült, pótló forrásból; a küszöb forrásonként más (`GFState.LIMIT`). Az E84 ezekre épül.
+- **Elhelyezés:** telefonon (390×844 és 360×800) a frekvencia, a fogyasztás, a termelés, a teljes térkép és a rétegváltó görgetés nélkül látszik; a másik négy mutató a térkép alatt van. A frekvencia korábban 1184 képpont mélyen kezdődött, most 169 képponton.
+- **A frekvencia nem vár a többi adatra:** eddig az országok nagy adatfájlja után töltődött be.
+- **Térkép:** asztali gépen alacsonyabb lett, mert a sáv fölötte áll (1440×900-on 722 helyett 610 képpont). Emiatt a rövid áramlási nyilak közelebb érnek az ország középpontjához, az árfeliratok között nagyobb a hely, a bal oldali kísérőszöveg pedig nem érhet rá a keresőre.
+
+**Teszt:** `test_gfstate.js` (számítás), `test_allapot_browser.py` (a szám és a görbe a mért érték, öt képernyőméret, hiányzó és régi adat, minden réteg). A `test_fooldal_browser.py` „a térkép az ablak magasságának 80 %-át tölti ki” ellenőrzése most a sávval együtt számol, mert a megbízás a sávot a térkép fölé teszi; a térképre külön alsó határ is került (66 %). A többi igazított teszt ugyanazt ellenőrzi, csak a termelést és a frekvenciát az új helyén keresi.

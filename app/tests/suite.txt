@@ -106,6 +106,7 @@ offline   tests/test_gfiso_ccgt_flow.js
 offline   tests/test_gfiso_ccgt_detailed.js
 offline   tests/test_gfiso_motion.js
 offline   tests/test_gfiso_kit.js
+offline   tests/test_gfstate.js   # rendszerállapot-sáv: frekvencia, hat mutató, változás, lefedettség, ár súlyozása (E80)
 offline   tests/test_gfeuropa.js   # a főoldal számai, skálái és megállapításai (E09)
 offline   tests/test_gforszag.js   # az országoldal számai hiányos országoknál is (E10)
 offline   tests/test_gfiso_parameters.js
@@ -155,6 +156,7 @@ browser   tests/test_funkciok_browser.py   # a navigációs felmérés 270 téte
 browser   tests/test_nyitva_browser.py    # ami a régi oldalon nyitva látszott, itt is kattintás nélkül látszik; nincs fül, nincs új zárt lenyíló (E54)
 browser   tests/test_kit_browser.py
 browser   tests/test_fooldal_browser.py   # élő Európa-térkép, rétegek, visszajátszás, keresés, hiányzó adat (E09)
+browser   tests/test_allapot_browser.py   # rendszerállapot-sáv: a szám és a görbe a mért érték, telefonon görgetés nélkül látszik, hiány és régi adat (E80)
 browser   tests/test_potlas_browser.py   # pótló termelés: a fő szám az ép adatéval egyezik, a forrás mindenhol ott áll (E79)
 browser   tests/test_orszag_browser.py   # országoldal: energiaút, hiányos országok, országváltás (E10)
 browser   tests/test_magyarorszag_browser.py   # Magyarország oldal: ellenőrző lista (docs/38), régi hivatkozások, elrendezés (E11)
