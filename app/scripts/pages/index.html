@@ -28,39 +28,15 @@
   </section>
 
   <section id="kerdesek" class="spa-sec eu-sec" aria-labelledby="h-kerdesek">
-    <header class="sec-head"><h2 id="h-kerdesek" data-en="Start with a question">Kezdd egy kérdéssel</h2></header>
-    <div class="eu-ask" data-gf-nocap>
-      <a href="stabilitas.html#cTour"><span class="pic"><img src="assets/elonezet/kieses-dark.jpg" width="760" height="428" alt="" loading="lazy" decoding="async"></span><b data-en="What happens when a generating unit trips?">Mi történik, ha kiesik egy blokk?</b><span data-en="Step by step, from the first second. You set the size of the outage.">Lépésről lépésre, az első másodperctől. A kiesés nagyságát te állítod.</span></a>
-      <a href="technologia.html?t=ccgt"><span class="pic"><img class="d" src="assets/elonezet/ccgt-dark.jpg" width="760" height="428" alt="" loading="lazy" decoding="async"><img class="l" src="assets/elonezet/ccgt-light.jpg" width="760" height="428" alt="" loading="lazy" decoding="async"></span><b data-en="How does a combined-cycle gas plant work?">Hogyan működik egy kombinált ciklusú gázerőmű?</b><span data-en="Working drawing, guided tour and single-line diagram.">Működési rajz, végigvezetés és villamos egyvonalas rajz.</span></a>
-      <a href="elemzesek.html#kerdes-naphullam"><span class="pic" id="euWave" data-i18n-ignore></span><b data-en="How does solar power move across Europe?">Hogyan vonul végig a napenergia Európán?</b><span id="euWaveNote" data-i18n-ignore>&nbsp;</span></a>
-    </div>
+    <header class="sec-head ka-head"><h2 id="h-kerdesek" data-en="Start with a question">Kezdd egy kérdéssel</h2><p class="ka-ctl" data-gf-nocap><button type="button" id="kaNext" data-en="Show another three">Mutass másik hármat</button><a href="kerdesek.html" data-en="All questions">Összes kérdés</a></p></header>
+    <div class="eu-ask" id="euAsk" data-gf-nocap data-i18n-ignore></div>
+    <p class="vh" id="kaSay" role="status" data-i18n-ignore></p>
   </section>
 
   <section id="szamokban" class="spa-sec eu-sec" aria-labelledby="h-szamokban">
     <header class="sec-head eu-hu"><h2 id="h-szamokban" data-en="The past 24 hours in numbers">Az elmúlt 24 óra számokban</h2><div class="eu-seg en-area" data-area-seg role="group" aria-label="Terület" data-gf-nocap><button type="button" data-a="EU" aria-pressed="true" data-en="EU‑27">EU‑27</button><button type="button" data-a="EUR" aria-pressed="false" data-en="Europe">Európa</button></div></header>
     <dl class="en-tiles" id="enTiles" data-i18n-ignore></dl>
     <p class="en-note" id="enWhen" data-i18n-ignore>&nbsp;</p>
-  </section>
-
-  <section id="energia" class="spa-sec eu-sec" aria-labelledby="h-energia">
-    <header class="sec-head"><h2 id="h-energia" data-en="How much electricity does Europe generate?">Mennyi villamos energiát termel Európa?</h2></header>
-    <div class="en-bar" data-gf-nocap>
-      <div class="eu-seg en-area" data-area-seg role="group" aria-label="Terület"><button type="button" data-a="EU" aria-pressed="true" data-en="EU‑27">EU‑27</button><button type="button" data-a="EUR" aria-pressed="false" data-en="Europe">Európa</button></div>
-      <div class="eu-seg" id="enSeg" role="group" aria-label="Időszak"><button type="button" data-p="day" data-en="24 hours">24 óra</button><button type="button" data-p="week" data-en="7 days">7 nap</button><button type="button" data-p="month" data-en="Month">Hónap</button><button type="button" data-p="roll" aria-pressed="true" data-en="12 months">12 hónap</button><button type="button" data-p="year" data-en="Year">Év</button></div>
-      <div class="en-step none" id="enStep" data-i18n-ignore><button type="button" data-d="prev">‹</button><output></output><button type="button" data-d="next">›</button></div>
-    </div>
-    <div class="en-two"><div class="en-sum" id="enSum" data-i18n-ignore></div><div class="en-where" id="enWhere" data-i18n-ignore></div></div>
-    <div class="en-chart" id="enChart" data-i18n-ignore></div>
-    <p class="en-note" id="enNote" data-i18n-ignore>&nbsp;</p>
-    <details class="mod-fold eu-tab" id="enTab"><summary data-en="Every country and source in a table">Minden ország és forrás táblázatban</summary><div class="en-tb" id="enTabBody" data-i18n-ignore></div></details>
-  </section>
-
-  <section id="valtozas" class="spa-sec eu-sec" aria-labelledby="h-valtozas">
-    <header class="sec-head eu-hu"><h2 id="h-valtozas" data-en="What has changed since 2017?">Mi változott 2017 óta?</h2><div class="eu-seg en-area" data-area-seg role="group" aria-label="Terület" data-gf-nocap><button type="button" data-a="EU" aria-pressed="true" data-en="EU‑27">EU‑27</button><button type="button" data-a="EUR" aria-pressed="false" data-en="Europe">Európa</button></div></header>
-    <ul class="eu-odd en-facts" id="enFacts" data-i18n-ignore></ul>
-    <div class="en-trend" id="enTrend" data-i18n-ignore></div>
-    <p class="en-note" id="enTrendNote" data-i18n-ignore>&nbsp;</p>
-    <details class="mod-fold eu-tab" id="enYears"><summary data-en="Year by year in a table">Évek táblázatban</summary><div class="en-tb" id="enYearsBody" data-i18n-ignore></div></details>
   </section>
 
   <section id="nap" class="spa-sec eu-sec" aria-labelledby="h-nap">
@@ -80,9 +56,39 @@
     <p class="eh-foot"><span class="eh-src" data-i18n-ignore></span> <a href="gaz-halozat.html" data-en="Gas network →" data-gf-nocap>Gázhálózat →</a> <a href="gaz.html" data-en="Natural gas in Europe →" data-gf-nocap>Földgáz Európában →</a></p>
   </section>
 
-  <section id="tovabb" class="spa-sec eu-sec" aria-label="Tovább" data-i18n-ignore>
+  <section id="energia" class="spa-sec eu-sec" aria-labelledby="h-energia">
+    <header class="sec-head"><h2 id="h-energia" data-en="Europe’s electricity generation">Mennyi villamos energiát termel Európa?</h2></header>
+    <div class="en-bar" data-gf-nocap>
+      <div class="eu-seg en-area" data-area-seg role="group" aria-label="Terület"><button type="button" data-a="EU" aria-pressed="true" data-en="EU‑27">EU‑27</button><button type="button" data-a="EUR" aria-pressed="false" data-en="Europe">Európa</button></div>
+      <div class="eu-seg" id="enSeg" role="group" aria-label="Időszak"><button type="button" data-p="day" data-en="24 hours">24 óra</button><button type="button" data-p="week" data-en="7 days">7 nap</button><button type="button" data-p="month" data-en="Month">Hónap</button><button type="button" data-p="roll" aria-pressed="true" data-en="12 months">12 hónap</button><button type="button" data-p="year" data-en="Year">Év</button></div>
+      <div class="en-step none" id="enStep" data-i18n-ignore><button type="button" data-d="prev">‹</button><output></output><button type="button" data-d="next">›</button></div>
+    </div>
+    <div class="en-two"><div class="en-sum" id="enSum" data-i18n-ignore></div><div class="en-where" id="enWhere" data-i18n-ignore></div></div>
+    <div class="en-chart" id="enChart" data-i18n-ignore></div>
+    <p class="en-note" id="enNote" data-i18n-ignore>&nbsp;</p>
+    <details class="mod-fold eu-tab" id="enTab"><summary data-en="Every country and source in a table">Minden ország és forrás táblázatban</summary><div class="en-tb" id="enTabBody" data-i18n-ignore></div></details>
+  </section>
+
+  <section id="valtozas" class="spa-sec eu-sec" aria-labelledby="h-valtozas">
+    <header class="sec-head eu-hu"><h2 id="h-valtozas" data-en="What has changed since 2017?">Mi változott 2017 óta?</h2><div class="eu-seg en-area" data-area-seg role="group" aria-label="Terület" data-gf-nocap><button type="button" data-a="EU" aria-pressed="true" data-en="EU‑27">EU‑27</button><button type="button" data-a="EUR" aria-pressed="false" data-en="Europe">Európa</button></div></header>
+    <ul class="eu-odd en-facts" id="enFacts" data-i18n-ignore></ul>
+    <div class="en-trend" id="enTrend" data-i18n-ignore></div>
+    <p class="en-note" id="enTrendNote" data-i18n-ignore>&nbsp;</p>
+    <details class="mod-fold eu-tab" id="enYears"><summary data-en="Year by year in a table">Évek táblázatban</summary><div class="en-tb" id="enYearsBody" data-i18n-ignore></div></details>
+  </section>
+
+  <section id="tovabb" class="spa-sec eu-sec" aria-labelledby="h-tovabb">
+    <header class="sec-head"><h2 id="h-tovabb" data-en="More analyses">További elemzések</h2></header>
     <div class="eu-go">
-      <a href="orszagok.html" id="euBal"></a>
-      <a href="elemzesek.html" id="euAn"></a>
+      <a href="orszagok.html" id="euBal" data-i18n-ignore></a>
+      <a href="elemzesek.html" id="euAn" data-i18n-ignore></a>
+      <ul class="eu-more" data-gf-nocap>
+        <li><a href="elemzesek.html#ar-film" data-en="Prices over time, since 2019">Árak időben, 2019 óta</a></li>
+        <li><a href="elemzesek.html#kerdes-import" data-en="Who depends on imports?">Ki függ az importtól?</a></li>
+        <li><a href="elemzesek.html#kerdes-naphullam" data-en="Solar power crossing Europe">Napenergia Európában, óráról órára</a></li>
+        <li><a href="tarolas.html" data-en="Energy storage">Energiatárolás</a></li>
+        <li><a href="orszagok-tablazat.html" data-en="Every country in one table">Minden ország egy táblázatban</a></li>
+        <li><a href="elemzesek.html" data-en="All European analyses">Minden európai elemzés</a></li>
+      </ul>
     </div>
   </section>

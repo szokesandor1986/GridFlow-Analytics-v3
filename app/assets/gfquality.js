@@ -49,6 +49,13 @@
     return '<span class="gq-fresh" title="' + t("A késés a közölt időszak vége és a letöltés között eltelt idő. Az időpontok budapesti idő szerint.", "Delay is the time between the end of the reported period and our download. Times are in Budapest time.") + '">' + (o.q ? '<span class="gq gq-' + describe(o.q).id + '"><span class="sw" aria-hidden="true"></span>' + (en ? EN[o.q] : Q[o.q].label) + "</span>" : "") + R.join("") + "</span>";
   }
 
+  // Az adat állapota, mindenhol ugyanezekkel a szavakkal (rendszerállapot-sáv, országtáblázat, lefedettség; E80, E84).
+  var STATES = { fresh: ["Friss", "Fresh"], late: ["Késleltetett", "Delayed"], part: ["Hiányos", "Incomplete"], old: ["Elavult", "Outdated"], none: ["Nincs adat", "No data"], est: ["Becsült", "Estimated"], fill: ["Pótló forrásból", "Substitute source"] };
+  // Mennyi idős adat még friss, illetve csak késleltetett (óra, az adat időszakának végétől). A küszöb forrásonként más, mert a közlés ritmusa is más:
+  // a frekvencia percenként, a termelés és a fogyasztás órákkal később, a határáramlás még később, a gáztárolók naponta egyszer jön. A 12 óra a coverage.py LATE_H értéke.
+  var LIMIT = { freq: [1, 3], gen: [3, 12], flow: [4, 24], price: [0, 2], gas: [48, 96] };
+  function state(kind, end, now) { if (typeof end !== "number" || !isFinite(end)) return "none"; var h = (now - end) / 36e5, L = LIMIT[kind]; return h <= L[0] ? "fresh" : h <= L[1] ? "late" : "old"; }
+
   // Vonalstílus: a szaggatásmintát és a vonalvéget a kirajzoló SVG-attribútumként használja.
   // A kerek végű „0.1 4” minta pontsorozatot ad (becsült); a „7 5” hosszú szaggatás az előrejelzett.
   var LINES = {
@@ -243,7 +250,7 @@
   }
 
   root.GFQ = {
-    Q: Q, describe: describe, fresh: fresh, when: stampOf, gasEnd: gasEnd, lineStyle: lineStyle, patternDefs: patternDefs, areaStyle: areaStyle,
+    Q: Q, STATES: STATES, LIMIT: LIMIT, state: state, describe: describe, fresh: fresh, when: stampOf, gasEnd: gasEnd, lineStyle: lineStyle, patternDefs: patternDefs, areaStyle: areaStyle,
     segments: segments, linePath: linePath, sumNullable: sumNullable, localTime: localTime,
     label: label, chipHTML: chipHTML, easeOutBack: easeOutBack, easeOutCubic: easeOutCubic,
     reducedMotion: reducedMotion, pauseOffscreen: pauseOffscreen, countUp: countUp,

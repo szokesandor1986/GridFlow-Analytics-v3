@@ -545,6 +545,12 @@ def test_table_views(browser, base):
     for name in ("magyarorszag", "magyar-rendszerallapot", "historikus", "nemzetkozi", "hatarok", "muszaki", "europa", "foldgaz", "idojaras"):
         errs = []
         pg = open_page(browser, base, name, {"width": 1200, "height": 900}, "light", errs, wait=4500)
+        # a lejjebb álló modulok görgetéskor töltődnek be: végig kell menni a lapon, mint a látogatónak (enélkül a betöltés sorrendjén múlt, mi készült el)
+        pg.evaluate("async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 120)); } }")
+        for _ in range(60):
+            if pg.evaluate("document.querySelectorAll('details.tview').length") >= (1 if name == "magyarorszag" else 2):
+                break
+            pg.wait_for_timeout(250)
         n = pg.evaluate("document.querySelectorAll('details.tview').length")
         lab = pg.evaluate("[...document.querySelectorAll('[data-gf-title]')].filter(e=>!(e.getAttribute('aria-label')||'').includes('legkisebb')).length")
         check(n >= (1 if name == "magyarorszag" else 2), "%s: az ábrák alatt táblázatnézet van (%d)" % (name, n))      # a Magyarország most több ábrája a részletes rendszerállapot oldalára került (E55)

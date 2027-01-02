@@ -96,6 +96,8 @@ with sync_playwright() as pw:
     p.wait_for_selector("#szel-nap .at-tab", timeout=20000, state="attached")
     p.wait_for_function("()=>/Német Forrás/.test(document.querySelector('#szel-nap .eh-src').textContent)", timeout=10000)
     ok("a szél- és naptérkép is megnevezi", True)
+    p.click("#rsMore summary"); p.wait_for_timeout(200); text = p.inner_text("main")
+    ok("a pótlás hosszú magyarázata a lenyitott részletekben áll, máshol a források rövid felsorolása", "más nyilvános forrás pótolja" in p.inner_text("#rsMore") and "más nyilvános forrás pótolja" not in text.replace(p.inner_text("#rsMore"), "").replace(p.inner_text("#euTabBody"), "") and text.count("Pótló forrásból: ") >= 2, text.count("más nyilvános forrás pótolja"))
     ok("az elmúlt 24 óra kártyái is megnevezik", "Német Forrás" in p.text_content("#enWhen"), p.text_content("#enWhen"))
     p.close()
     for path, want, other in (("orszagok.html?orszag=DK", "Dán Forrás", "Német Forrás"), ("orszagok.html?orszag=DE_LU", "Német Forrás", "Dán Forrás"), ("orszagok.html?orszag=FR", "", "Forrás")):
