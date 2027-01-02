@@ -16,6 +16,8 @@ import html
 import json
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
 from html.parser import HTMLParser
 
@@ -35,7 +37,8 @@ PAGES = [
          title=("EuroPhase – az európai villamosenergia-rendszer most", "EuroPhase – the European electricity system now"),
          desc=("Független, nem hivatalos elemzések nyilvános adatokból: villamosenergia-árak, határáramlás, termelés és erőművek Európában, országonként is.",
                "Independent, unofficial analyses from public data: electricity prices, cross-border flows, generation and power plants in Europe and by country."),
-         image="europa", own_h1=True, css=["gfeuropa.css", "gfstate.css", "gfatlas.css", "gfscene.css"]),
+         image="europa", own_h1=True, css=["gfeuropa.css", "gfstate.css", "gfatlas.css", "gfscene.css"],
+         nocss=["gftour.css", "gfflex.css", "gfreg.css", "gfnetwork-inspector.css", "gfsolarday.css", "gfrendszer.css", "gfhero.css", "gfoutlook.css"]),   # E88: a kezdőlapon egyetlen szabályuk sem illik semmire (test_fooldal_browser.py styles)
     # 24 óra lejátszva
     dict(file="egynap.html", h1=("Európa egy napja", "A day in Europe"),
          title=("Európa egy napja – napkelte, naptermelés, ár | EuroPhase", "A day in Europe – sunrise, solar output, price | EuroPhase"),
@@ -47,6 +50,11 @@ PAGES = [
          desc=("Európai országok villamosenergia-rendszere egyenként és egymás mellett: termelés, fogyasztás, import, ár, CO₂-intenzitás és a legnagyobb erőművek.",
                "European electricity systems one by one and side by side: generation, demand, imports, price, CO₂ intensity and the largest power plants."),
          image="orszagok", own_h1=True, css=["gfeuropa.css", "gforszag.css"]),
+    dict(file="orszagok-tablazat.html", h1=("Mennyit termelnek és fogyasztanak most az országok?", "How much does each country generate and use now?"),
+         title=("Európa országai egy táblázatban | EuroPhase", "European countries in one table | EuroPhase"),
+         desc=("Fogyasztás, termelés, szél- és napenergia, határáramlás, ár és CO₂-intenzitás minden európai országra: a legfrissebb értékek, vagy ugyanarra az órára szólók.",
+               "Demand, generation, wind, solar, cross-border flow, price and CO₂ intensity for every European country: the latest values, or the values for one hour."),
+         image="orszagok-tablazat", css=["gfeuropa.css", "gfstate.css"]),
     dict(file="magyarorszag.html", h1=("Mi történik itthon, részletesen?", "What is happening in Hungary, in detail?"),
          title=("Magyarország – a villamosenergia-rendszer most | EuroPhase", "Hungary – the electricity system now | EuroPhase"),
          desc=("A magyar villamosenergia-rendszer most: termelés, fogyasztás, határáramlás és ár térképen, görbéken és óráról órára.",
@@ -245,14 +253,14 @@ gfwx gfwxchart gfovf gfscheme gfexplain gfexplain-scenes gfplant-en gfplant-i18n
 gftour-solar gftour-substation gftour-battery gftour-inertia gffreq gfplant-scenes gfplant-scenes2 gfplant-scenes3 gfplant-ke gfplant-el gfstress
 gfinertia gfmap-hu gfmap gffield gfwxmap gfwx3 gfgrid-gas gfgaslink gfgas3 gfmarket3 gfplants3 gfpano gfoutage gfcnec gfnetwork-inspector
 gfnetwork-modes gfiso-substation gfiso-core gfiso-motion gfiso-kit gfiso-ccgt gfiso-ccgt-detailed gfiso-ccgt-flow gfiso-pwr gfiso-wind gfiso-solar
-gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gfkerdeslista gfkerdes gfeumap gfeuropa gfeupanel gfstate gfatlas gfgassites gfgasnet gfeugaz gfgazmap gfgazhalo gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gframpa gfspa gfreading gfpage""".split()
+gfiso-bess gfiso-reactors gfiso-hydro gfiso-hydrores gfiso-tidal gfiso-geo gfiso-phs gfiso-caes gfiso-h2 gfiso-syn gfiso-pst gfiso-agr gfiso-laes gfiso-fly gfiso-heat gfiso-flow gfiso-smr gfiso-ccs gfiso-dual gfiso-inv gfiso-offshore gfiso-csp gfiso-ocgt gfiso-coal gfiso-wte gfiso-bio gfiso-chp gfiso-hvdc gfhvdc gfsolarday gfrendszer gfhero gfengineering gfmap-replay gfscene gfnow gfpulse gfcoverage gffriss gfkerdeslista gfkerdes gfeumap gfeuropa gfeupanel gfstate gfatlas gfgassites gfgasnet gfeugaz gfgazmap gfgazhalo gfegynap gforszag gftech gfplantmap gferomuvek gfkatalogus gftechpage gftarozo gfeuan gfeuan2 gfarak gftarolas gframpa gfspa gfreading gfpage""".split()
 ALWAYS = ["gfi18n.js", "gfcreator.js", "gfshare.js", "gfmotion.js", "gfspa.js", "gfreading.js", "gfpage.js"]
 # Doboz vagy jelölő az oldal tartalmában -> a szkript, amely megtölti (a többit a hivatkozások húzzák be).
 HOSTS = {
     'id="nowHost"': "gfnow.js", 'id="nowDetailHost"': "gfnow.js", 'id="flexHost"': "gfflex.js", 'id="regHost"': "gfreg.js", 'id="pvHost"': "gfplants3.js", 'id="wxHost"': "gfwx3.js",
     'id="chpHost"': "gfchp.js", 'id="gzHost"': "gfgas3.js", 'id="lngHost"': "gfgas3.js", 'id="gzOutHost"': "gfoutage.js", 'id="outHost"': "gfoutage.js", 'id="netMap"': "gfmap.js",
     'id="txHost"': "gfoutage.js", 'id="cnHost"': "gfcnec.js", 'id="prHost"': "gfmarket3.js", 'id="prHuHost"': "gfmarket3.js", 'id="gfPriceCal"': "gfpulse.js", 'id="gfOutlook"': "gfoutlook.js", 'id="gfReserves"': "gfoutlook.js", 'id="rpHost"': "gframpa.js",
-    'id="covHost"': "gfcoverage.js", 'id="kqList"': "gfkerdes.js", 'id="euMap"': "gfeuropa.js", 'id="rsHost"': "gfstate.js", 'id="euNums"': "gfeupanel.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="gnTable"': "gfgazhalo.js", 'id="arMap"': "gfarak.js", 'id="akChart"': "gfarak.js", 'id="tlBattery"': "gftarolas.js", 'id="tlPumped"': "gfeuan.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
+    'id="covHost"': "gfcoverage.js", 'id="kqList"': "gfkerdes.js", 'id="frHost"': "gffriss.js", 'id="euMap"': "gfeuropa.js", 'id="rsHost"': "gfstate.js", 'id="euNums"': "gfeupanel.js", 'id="nnPlay"': "gfegynap.js", 'id="egMap"': "gfeugaz.js", 'id="gnTable"': "gfgazhalo.js", 'id="arMap"': "gfarak.js", 'id="akChart"': "gfarak.js", 'id="tlBattery"': "gftarolas.js", 'id="tlPumped"': "gfeuan.js", 'id="cxPath"': "gforszag.js", 'id="emMap"': "gferomuvek.js", 'id="polc-ter"': "gfkatalogus.js", 'id="tcPic"': "gftechpage.js", 'id="tzHost"': "gftarozo.js", 'id="eaHost"': "gfeuan.js", 'id="gfHistoryCompare"': "gfhistory-compare.js", "data-gf-engineering": "gfengineering.js",
     # a szakaszok fejlécábrái (GFHero.SPECS)
     'id="eromuvek"': "gfhero.js", 'id="rampak"': "gfhero.js", 'id="idojaras"': "gfhero.js", 'id="gaz"': "gfhero.js", 'id="modszertan"': "gfhero.js",
 }
@@ -583,6 +591,10 @@ def render(p, parts, graph, template, en=0):
         "menu": fomenu.menu_html(p["file"]), "foot": foot_links(), "noscript": noscript_nav("", en), "nsmsg": noscript_message(p, en), "h1": esc(p["h1"][0]), "page_head": page_head(p), "body": body,
         "skip": p["nav"][0][0] if p.get("nav") else "main",
     }
+    for n in p.get("nocss", ()):                                                     # a közös stíluslapok közül az oldal nem használja: le sem töltődik
+        line = f'<link rel="stylesheet" href="assets/{n}">\n'
+        assert template.count(line) == 1, n
+        template = template.replace(line, "")
     out = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], template)
     assert "{{" not in out, p["file"]
     return out
@@ -652,6 +664,9 @@ def main(argv=None):
         p.parent.mkdir(exist_ok=True)
         p.write_text(t, encoding="utf-8", newline="\n")
     print(f"Oldalak: {len(PAGES)}, frissített fájlok: {len(stale)}")
+    if shutil.which("node"):                                                 # a kereső tárgymutatója a kész oldalakból épül
+        return subprocess.run(["node", str(ROOT / "scripts" / "build_kereso.js")]).returncode
+    print("A kereső tárgymutatója nem frissült (nincs node): node scripts/build_kereso.js")
     return 0
 
 

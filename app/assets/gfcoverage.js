@@ -6,17 +6,22 @@
   if (typeof module === "object" && module.exports) module.exports = api; else root.GFCoverage = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
   "use strict";
+  // a közös szavak és küszöbök: gfquality.js (GFQ.STATES, GFQ.LIMIT)
+  const Q = root.GFQ || require("./gfquality.js").GFQ, low = (s) => Q.STATES[s].map((w) => w.toLowerCase());
   const STATES = {
-    ok: ["friss", "fresh"], part: ["hiányos", "incomplete"], old: ["késik", "late"], none: ["nincs adat", "no data"],
+    ok: low("fresh"), late: low("late"), part: low("part"), old: low("old"), none: low("none"),
     miss: ["most kimaradt", "missed this time"],
     off: ["még nem gyűjtjük", "not collected yet"], na: ["nem értelmezhető", "not applicable"]
   };
-  // alakok: teli kör, fél kör, óra, vonal, visszatérő nyíl, szaggatott kör, üres
+  // alakok: teli kör, fél kör, óra, homokóra, vonal, visszatérő nyíl, szaggatott kör, üres
   const SHAPE = {
     ok: '<circle class="f" cx="8" cy="8" r="6"/>', part: '<circle cx="8" cy="8" r="5.6"/><path class="f" d="M8 2.4a5.6 5.6 0 0 0 0 11.2z"/>',
-    old: '<circle cx="8" cy="8" r="5.6"/><path d="M8 4.8V8l2.2 1.6"/>', none: '<path d="M4 8h8"/>',
+    late: '<circle cx="8" cy="8" r="5.6"/><path d="M8 4.8V8l2.2 1.6"/>', old: '<path d="M4 2.6h8M4 13.4h8M5 2.6c0 3.4 6 7.4 6 10.8M11 2.6c0 3.4-6 7.4-6 10.8"/>', none: '<path d="M4 8h8"/>',
     miss: '<path d="M12.6 6.2A5 5 0 1 0 13 8.6M12.9 3v3.3H9.6"/>', off: '<circle cx="8" cy="8" r="5.4"/>', na: ""
   };
+  /** Az óránkénti tényadatok állapota a közös küszöbökkel, a táblázat készültének idejéhez mérve: a coverage.py csak a 12 óránál régebbit jelöli, a három–tizenkét órásat itt választjuk le. */
+  const HOURLY = { load: "gen", gen: "gen", flow: "flow" };
+  function grade(D) { const now = Date.parse(D.generated_utc); D.countries.forEach((c) => Object.keys(HOURLY).forEach((k) => { const x = c.d[k]; if (x && (x.s === "ok" || x.s === "old") && /T/.test(x.l || "")) x.s = { fresh: "ok", late: "late", old: "old" }[Q.state(HOURLY[k], Date.parse(x.l) + 36e5, now)]; })); return D; }
   const STALE_MS = 6 * 36e5;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const icon = (s) => '<svg class="cov-i ' + s + '" viewBox="0 0 16 16" aria-hidden="true">' + SHAPE[s] + "</svg>";
@@ -97,11 +102,11 @@
       draw();
     });
     document.addEventListener("gf-language", draw);
-    return root.GF.getJson(demo ? "demo-coverage.json" : "coverage.json").then((d) => { D = d; draw(); }).catch(() => {
+    return root.GF.getJson(demo ? "demo-coverage.json" : "coverage.json").then((d) => { D = grade(d); draw(); }).catch(() => {
       const say = () => { box.innerHTML = '<p class="nodata" role="alert">' + (isEn() ? "The coverage table is not available at the moment." : "A lefedettségi táblázat most nem érhető el.") + "</p>"; };
       say(); document.addEventListener("gf-language", say);
     });
   }
 
-  return { mount, describe, when, totals, rows, html, STATES };
+  return { mount, grade, describe, when, totals, rows, html, STATES };
 });

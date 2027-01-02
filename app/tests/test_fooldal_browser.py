@@ -125,7 +125,7 @@ def views(c):
         c.ok(d["hours"] == 24 and d["load"] == d["want"] and d["load"] > 0, "%s: a jelenet 24 órát mutat, a kiírt fogyasztás az adatfájl összege (%s GW, %d ország)" % (tag, d["load"], d["n"]))
         c.ok(not d["hit"] and not d["out"], "%s: a jelenet feliratai nem takarják egymást, és nem lógnak ki %s" % (tag, d["hit"] or d["out"]))
         c.ok(moves(page), tag + ": a jelenet mozog")
-        c.ok(page.eval_on_selector_all(".eu-go a", "a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["orszagok.html", "elemzesek.html"] and all(len(x) > 60 for x in page.locator(".eu-go a").all_inner_texts()), tag + ": két továbbvezető kártya, mindkettő tartalommal")
+        c.ok(page.eval_on_selector_all(".eu-go>a", "a=>a.map(x=>x.getAttribute('href').split('?')[0])") == ["orszagok.html", "elemzesek.html"] and all(len(x) > 60 for x in page.locator(".eu-go>a").all_inner_texts()), tag + ": két továbbvezető kártya, mindkettő tartalommal")
         # a főoldalon az erőművek csak a térkép rétegén látszanak (E43); működő erőmű és a nap technológiája nincs (E42)
         c.ok(page.locator("main :is(.tr, .pl, #euPlant, #euKinds, #euTech)").count() == 0 and page.eval_on_selector_all("#euSeg [data-layer]", "a=>a.map(x=>x.dataset.layer)") == ["plants", "grid", "flow", "price", "gen", "co2"] and page.locator('main > :not(#kerdesek):not(.tp) a:is([href*="eromuvek"], [href*="technologia"])').count() == 0 and page.locator("#kerdesek :is(svg.tr-svg, canvas.tr)").count() == 0, tag + ": a főoldalon az erőművek csak térképrétegként szerepelnek, működő erőmű nincs")
         text = page.locator("main").inner_text()
@@ -304,6 +304,59 @@ def questions(c):
     R = page.evaluate("""async()=>{const G=GFQuestions,d=document.createElement('div');d.innerHTML=Object.keys(G.DRAW).map(n=>'<span class="kx" data-elo="'+n+'"></span>').join('');await G.fill(d,G.loader(f=>GF.getJson('demo-'+f),true));
       return [...d.children].map(e=>[e.dataset.elo,e.dataset.ready,e.textContent])}"""); miss = {k: t for k, r, t in R if r == "0"}
     c.ok({"freq", "swing", "years", "reserve", "gasMap", "gasYears", "gasHu", "gasHuFull", "lng"} <= set(miss) and set(miss.values()) == {"nincs adat"} and not any("NaN" in t or "undefined" in t for _, _, t in R), "hiányzó adatfájlnál „nincs adat” áll a kép helyén, nem nulla (%s)" % sorted(miss)); page.context.close()
+
+
+def order(c):
+    """A kezdőlap tartalmi sorrendje (E85), a további elemzések sávja, és hogy a fejlécek gombjai nem takarják egymást."""
+    page = c.page("&lang=hu"); want = ["europa-most", "kulonos", "kerdesek", "szamokban", "nap", "szel-nap", "gaz-tarolok", "energia", "valtozas", "tovabb"]
+    page.evaluate("async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight){scrollTo(0,y);await new Promise(r=>setTimeout(r,120))}}"); page.wait_for_timeout(500)
+    got = page.evaluate("[...document.querySelectorAll('main section.spa-sec')].map(e=>[e.id,e.getBoundingClientRect().top]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])"); c.ok(got == want, "a szakaszok a megrendelt sorrendben állnak: " + " → ".join(got))
+    hit = page.evaluate("""()=>[...document.querySelectorAll('main .spa-sec .sec-head')].flatMap(h=>{const s=h.parentElement,cam=s.querySelector('.gf-cam');if(!cam)return [];const a=cam.getBoundingClientRect();
+      return [...h.querySelectorAll('a,button,h2')].filter(e=>e!==cam&&!cam.contains(e)).filter(e=>{const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return b.width&&b.right>a.left&&b.left<a.right&&b.bottom>a.top&&b.top<a.bottom}).map(e=>s.id+': '+e.textContent)})""")
+    c.ok(not hit, "a képmentés gombja egyik fejléc feliratát vagy gombját sem takarja %s" % hit)
+    links = page.eval_on_selector_all("#tovabb a", "a=>a.map(e=>e.getAttribute('href'))"); c.ok(len(links) == 8 and len(set(links[2:])) == 6 and "?" in links[0] and page.locator("#tovabb .eu-bars").count() == 2, "a további elemzések: két élő kártya és hat hivatkozás")
+    page.context.close()
+
+
+def polish(c):
+    """Apróbb olvashatósági szabályok (E87): egységes fejlécgombok, a panel egy sorban és vágás nélkül, a telefon első képernyője."""
+    for lang in ("hu", "en"):
+        page = c.page("&lang=" + lang, 1366, 768); page.wait_for_selector("#euNums .pn-b abbr")
+        tools = page.evaluate("[...document.querySelectorAll('header .gftools > *')].filter(e=>e.offsetWidth).map(e=>[e.id,e.offsetWidth,e.offsetHeight])")
+        c.ok(len(tools) == 4 and len({h for _, _, h in tools}) == 1 and all(h >= 34 and w >= 32 for _, w, h in tools), "%s, 1366 px: a fejléc négy gombja egyforma magas %s" % (lang, tools))
+        x = page.evaluate("(()=>{const p=document.querySelector('#euNums');return [p.scrollHeight-p.clientHeight,[...p.querySelectorAll('.pn-b')].pop().querySelectorAll('li').length,Math.max(...[...[...p.querySelectorAll('.pn-b')].pop().querySelectorAll('li')].map(l=>l.offsetHeight))]})()")
+        c.ok(x[0] <= 1 and x[1] == 3 and x[2] <= 24, "%s, 1366 px: a panel teljes szövege látszik, a legnagyobb erőművek egy-egy sorban %s" % (lang, x)); page.context.close()
+        for width in (1310, 1366, 1440, 1920):                                  # a szakaszok címe, kapcsolói és táblafejei egymást sem takarják
+            page = c.page("&lang=" + lang, width, 900)
+            page.evaluate("async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight/2){scrollTo(0,y);await new Promise(r=>setTimeout(r,80))}}"); page.wait_for_selector("#gaz-tarolok .at-tab.g thead th")
+            hit = page.evaluate("""()=>{const box=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()},out=[];
+              for(const s of document.querySelectorAll('main .spa-sec')){const L=[...s.querySelectorAll('.sec-head h2,.sec-head a,.sec-head p,.sec-head button,.en-bar button,thead th')].filter(e=>e.checkVisibility()).map(e=>[e.textContent.trim().slice(0,24)||e.className,e.matches('button')?e.getBoundingClientRect():box(e),e]);
+                L.forEach(([a,r,x],i)=>L.slice(i+1).forEach(([b,q,y])=>{if(!x.contains(y)&&r.width&&q.width&&r.left<q.right-1&&q.left<r.right-1&&r.top<q.bottom-1&&q.top<r.bottom-1)out.push(s.id+': '+a+' × '+b)}))}return out}""")
+            c.ok(not hit, "%s, %d px: a címek, a kapcsolók és a táblafejek nem takarják egymást %s" % (lang, width, hit[:4])); page.context.close()
+    for width, height in ((360, 800), (390, 844)):
+        for lang in ("hu", "en"):
+            page = c.page("&lang=" + lang, width, height, has_touch=True); page.wait_for_function("document.querySelector('#euWhen').textContent.trim().length>4")
+            x = page.evaluate("""(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),w=document.querySelector('#euWhen');return {when:Math.round(r('#euWhen').height/parseFloat(getComputedStyle(w).lineHeight)),freq:r('.rs-f .v').bottom,map:r('#euMap').top,seg:r('#euSeg').top,
+              tools:[...document.querySelectorAll('header .gftools > *,.menu-toggle')].filter(e=>e.offsetWidth).map(e=>e.offsetHeight)}})()""")
+            c.ok(x["when"] <= 2 and x["freq"] < height / 2 and x["map"] < height and x["seg"] < height and len(x["tools"]) == 3 and min(x["tools"]) >= 40, "%s, %d px: az első képernyőn a dátum legfeljebb két sor, a frekvencia, a térkép és a rétegváltó látszik %s" % (lang, width, x)); page.context.close()
+
+
+def styles(c):
+    """A kezdőlap nem tölti le azokat a stíluslapokat, amelyekből semmit sem használ (E88). Ha egy szabályuk mégis illene valamire, a lapnak vissza kell kerülnie."""
+    app = Path(__file__).resolve().parent.parent; files = lambda n: re.findall(r'<link rel="stylesheet" href="assets/([\w-]+\.css)', (app / n).read_text(encoding="utf-8"))
+    home = files("index.html"); gone = [f for f in files("egynap.html") if f not in home and f != "gfegynap.css"]; c.ok(len(gone) == 8 and "gf.css" in home, "a kezdőlap %d stíluslapot tölt, %d közöset kihagy" % (len(home), len(gone)))
+    scan = """async F=>{const out=[];for(const f of F){const t=await(await fetch('assets/'+f)).text(),s=new CSSStyleSheet();s.replaceSync(t);const walk=L=>{for(const r of L){if(r.selectorText){const q=r.selectorText;{try{
+      const m=document.querySelector(q.replace(/::?(before|after|hover|focus-visible|focus|active|placeholder|marker|-webkit-[\\w-]+|-moz-[\\w-]+)/g,'').trim());if(m)out.push(f+' '+q.slice(0,90))}catch(e){out.push('hibás szabály: '+q)}}}else if(r.cssRules)walk(r.cssRules)}};walk(s.cssRules)}return [...new Set(out)]}"""
+    for width, height in ((1440, 900), (390, 844)):
+        page = c.page("&lang=hu", width, height); hit = set(); opened = []
+        page.evaluate("async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight/2){scrollTo(0,y);await new Promise(r=>setTimeout(r,80))}document.querySelectorAll('main details').forEach(d=>{d.open=true})}"); page.wait_for_timeout(300)
+        for _ in range(8):                                                      # a kérdéskártyák képei
+            hit.update(page.evaluate(scan, gone)); page.evaluate("[...document.querySelectorAll('#kerdesek button')].find(b=>/másik/.test(b.textContent)).click()"); page.wait_for_timeout(250)
+        for layer in ("grid", "flow", "price", "gen", "co2", "plants"):
+            page.evaluate("l=>document.querySelector(`#euSeg [data-layer='${l}']`).click()", layer); page.wait_for_timeout(250); hit.update(page.evaluate(scan, gone))
+        for name, sel in (("kép", "#nap .gf-cam"), ("videó", "#nap button:text-is('Videó mentése')"), ("kereső", "#gfFindBtn")):
+            page.locator(sel).first.click(); page.wait_for_selector("dialog[open],[role=dialog]", timeout=8000); page.wait_for_timeout(250); hit.update(page.evaluate(scan, gone)); opened.append(name); page.keyboard.press("Escape"); page.wait_for_timeout(150)
+        c.ok(not hit and len(opened) == 3, "%d px: a kihagyott stíluslapok egyik szabálya sem illik semmire (rétegek, kártyák, %s) %s" % (width, ", ".join(opened), sorted(hit)[:5])); page.context.close()
 
 
 def collection(c):
@@ -495,7 +548,7 @@ def run(fn):
     return case.out
 
 
-FN = [f for f in (views, layers, controls, panel, odd, questions, collection, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
+FN = [f for f in (views, layers, controls, panel, odd, questions, order, polish, styles, collection, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
 with ThreadPoolExecutor(4) as pool:
     results = [r for out in pool.map(run, FN) for r in out]
 server.shutdown()
