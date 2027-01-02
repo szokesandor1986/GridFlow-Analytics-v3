@@ -312,7 +312,8 @@
   }
 
   // ================================================================ szöveg
-  const nf = (v, d, en) => (v == null ? "–" : new Intl.NumberFormat(en ? "en-GB" : "hu-HU", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }).format(v === 0 ? 0 : v).replace(/^-(?=[0.,]+$)/, "").replace("-", "−"));
+  const forms = {}, form = (d, en) => forms[d + (en ? "e" : "h")] || (forms[d + (en ? "e" : "h")] = new Intl.NumberFormat(en ? "en-GB" : "hu-HU", { minimumFractionDigits: d, maximumFractionDigits: d }));   // lejátszás közben képkockánként kell, az előállítása drága
+  const nf = (v, d, en) => (v == null ? "–" : form(d || 0, en).format(v === 0 ? 0 : v).replace(/^-(?=[0.,]+$)/, "").replace("-", "−"));
   const clock = (t) => new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Budapest" });
   const pct = (v, en) => nf(v, 0, en) + (en ? "%" : "\u00a0%");
   const list = (zones, en) => { const a = zones.slice(0, 2).map((z) => name(z, en)); return zones.length > 2 ? name(zones[0], en) + (en ? " and " + (zones.length - 1) + " more zones" : " és még " + (zones.length - 1) + " árzóna") : a.join(en ? " and " : " és "); };

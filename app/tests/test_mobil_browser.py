@@ -121,6 +121,23 @@ def words(browser, ok):
     p = opened(browser, "index.html", 1440, False); ok(p.evaluate("['Kattints egy pontra; a névre kattintva. Click it, click.', 'Óránként. Egérrel húzd végig a szakaszt, dupla kattintással vissza. Vége.', 'Nagyítás: +/− gombok, Ctrl + görgő, dupla kattintás vagy két ujjas csippentés; húzással mozgatás.', 'Zalaegerszegi naperőmű'].map(GF.tap)") == ["Koppints egy pontra; a névre koppintva. Tap it, tap.", "Óránként. Vége.", "Nagyítás: +/− gombok vagy két ujjas csippentés; húzással mozgatás.", "Zalaegerszegi naperőmű"], "GF.tap: koppintás kattintás helyett, az érintéssel nem működő mozdulat kimarad"); p.context.close()
 
 
+def load(browser, ok):
+    """A kezdőlap nem tölti le a gázhálózat adatát, a két elemzőtérképet is csak a közelükben; a lejátszás másodpercenként legfeljebb 30 képet rajzol, kigörgetve leáll."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True); p = ctx.new_page(); p.set_default_timeout(10000); asked = []; p.on("request", lambda r: asked.append(r.url.split("?")[0].rsplit("/", 1)[-1]))
+    p.goto(URL + "index.html?demo", wait_until="load"); p.wait_for_timeout(1500); early = {"gfatlas.js", "gfeuwx.js", "gfgazmap.js", "gfgassites.js", "gfeumap10.js"} & set(asked)
+    ok(not early, "görgetés nélkül a két térkép kódja nem töltődik be %s" % sorted(early))
+    for _ in range(3):
+        p.evaluate("document.getElementById('gaz-tarolok').scrollIntoView()"); p.wait_for_timeout(600)
+    p.wait_for_selector("#gaz-tarolok .at-map canvas")
+    # a térkép egy kirajzolása két réteget másol: az alaptérképet és a határvonalakat
+    p.evaluate("() => { const q = CanvasRenderingContext2D.prototype, f = q.drawImage; window.__n = 0; q.drawImage = function () { if (this.canvas.closest && this.canvas.closest('#gaz-tarolok .at-map')) window.__n++; return f.apply(this, arguments); }; }")
+    frames = lambda ms: p.evaluate("(ms) => new Promise(r => { const a = window.__n, t = performance.now(); setTimeout(() => r((window.__n - a) / (performance.now() - t) * 1000), ms); })", ms)
+    p.click("#gaz-tarolok button[aria-label='Lejátszás']"); n = frames(1500) / 2; ok(3 < n < 34, "lejátszás: másodpercenként %.0f kép" % n)
+    p.evaluate("scrollTo(0, 0)"); p.wait_for_timeout(500); ok(frames(800) == 0 and p.locator("#gaz-tarolok button[aria-label='Lejátszás']").count() == 1, "kigörgetve leáll")
+    p.evaluate("async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 700) { scrollTo(0, y); await new Promise(r => setTimeout(r, 90)); } }"); p.wait_for_timeout(500)
+    ok(not {"gfgasnet.js", "gfgazhalo.js"} & set(asked), "végiggörgetve sem kéri le a gázhálózat adatát"); ctx.close()
+
+
 def badge(browser, ok):
     """Az előnézet (/uj/) jelzése: keskeny sáv a fejléc fölött, a lappal elgördül; görgetés közben semmi nem lebeg a gombok fölött."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -136,7 +153,7 @@ def badge(browser, ok):
         srv.shutdown()
 
 
-CASES = {"badge": badge, "menu": menu, "home": home, "market": market, "words": words}
+CASES = {"badge": badge, "load": load, "menu": menu, "home": home, "market": market, "words": words}
 
 
 def run(name):

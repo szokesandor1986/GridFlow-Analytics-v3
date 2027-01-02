@@ -188,11 +188,14 @@
   function rows(bar) { if (!root.GF || !root.GF.edges) return; [].forEach.call(bar.querySelectorAll(".at-seg"), (r) => { const on = r.querySelectorAll('[aria-pressed="true"]'); if (on.length === 1 && r.scrollWidth > r.clientWidth) { const a = on[0].getBoundingClientRect(), b = r.getBoundingClientRect(); r.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } root.GF.edges(r); }); }
   /** Országválasztó: legördülő lista, csoportokkal. groups: [[cím|null, [[id, név], …]], …] */
   function areas(label, groups, now) { const e = root.GF.esc, op = (q) => '<option value="' + q[0] + '"' + (q[0] === now ? " selected" : "") + ">" + e(q[1]) + "</option>"; return '<label class="at-area"><span>' + e(label) + "</span><select>" + groups.map((g) => (g[0] ? '<optgroup label="' + e(g[0]) + '">' + g[1].map(op).join("") + "</optgroup>" : g[1].map(op).join(""))).join("") + "</select></label>"; }
+  /** Sötét-e a téma a dobozban: dark(). A választ megjegyzi, mert rajzoláskor országonként kell; témaváltáskor azonnal újraolvassa. */
+  function dark(box) { let v = false, at = -1e9; const read = () => { const n = root.performance.now(); if (n - at > 1000) { at = n; v = root.getComputedStyle(box).getPropertyValue("--at-dark").trim() === "1"; } return v; }; box.ownerDocument.addEventListener("gf-theme", () => { at = -1e9; }, true); return read; }
   /** A lejátszás órája: start, stop, sebesség. o: { from(), to(), rate() (lépés másodpercenként 1×-en), at(), go(p), ctl() } */
   function player(o) {
     const SP = [0.5, 1, 2, 4], s = { run: false, speed: 1 }; let id = 0, last = 0;
-    const tick = (ts) => { if (!s.run) return; id = root.requestAnimationFrame(tick); const dt = Math.min(0.1, (ts - (last || ts)) / 1000); last = ts; const p = Math.min(o.to(), o.at() + dt * o.rate() * s.speed); o.go(p); if (p >= o.to()) s.stop(); };
+    // másodpercenként legfeljebb 30 kép, mint a térkép mozgásánál
+    const tick = (ts) => { if (!s.run) return; id = root.requestAnimationFrame(tick); if (last && ts - last < 32) return; const dt = Math.min(0.1, (ts - (last || ts)) / 1000); last = ts; const p = Math.min(o.to(), o.at() + dt * o.rate() * s.speed); o.go(p); if (p >= o.to()) s.stop(); };
     s.stop = () => { if (!s.run) return; s.run = false; root.cancelAnimationFrame(id); o.go(Math.round(o.at())); o.ctl(); }; s.start = () => { if (o.at() >= o.to() - 0.01) o.go(o.from()); s.run = true; last = 0; o.ctl(); id = root.requestAnimationFrame(tick); }; s.toggle = () => (s.run ? s.stop() : s.start()); s.next = () => { s.speed = SP[(SP.indexOf(s.speed) + 1) % SP.length]; o.ctl(); }; return s;
   }
-  return { ramp, scale, nice, place, between, map, legend, mark, time, shell, seg, rows, areas, player, num, clamp, keys };
+  return { ramp, scale, nice, place, between, map, legend, mark, time, shell, seg, rows, areas, player, dark, num, clamp, keys };
 });

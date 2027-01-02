@@ -103,6 +103,7 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E73 Gáztárolói térkép újratervezve: hat réteg, egy évvel korábbi érték, valódi helyű tárolók és LNG-terminálok | kész, a gyűjtőágban | [176](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/176) |
 | E74 Európai gázhálózat: vezetékek, határpontok, magyar kapcsolatok, mért áramlás, rendezhető táblázat (a kapacitásréteg csak helyben) | kész, a gyűjtőágban | [177](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/177) |
 | E75 Adatminőség az audit szerint: kihasználtság, EU-27 / Európa területválasztó, naphullám képlete, egységes adatfrissesség | kész, a gyűjtőágban | [178](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/178) |
+| E76 Telefonos használat (ismétlődés, húzható sorok, nagyítás ujjal, koppintós útmutatók, előnézeti jelzés) és záró ellenőrzés | kész, a gyűjtőágban | [179](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/179) |
 
 ## Visszaállás
 
@@ -1358,7 +1359,7 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 - **Időjárás külön rétegen:** az Open-Meteo modell szélsebessége, széliránya és napsugárzása a meglévő `wxeu.json` rácsából (1,5° × 2,5°, 3 óránként). A termelésből nem számolunk szelet vagy besugárzást; a réteg modellnek nevezi magát.
 - **Hiány:** csíkozott terület és „nincs adat”. Ha a szokásos termelés ötödénél több hiányzik az összegből, a szám elé „legalább” kerül. Dánia és az Egyesült Királyság most egyáltalán nem szerepel az adatban.
 - **Beépített teljesítmény:** Eurostat `nrg_inf_epc`, országonként a legfrissebb év (2023–2025), az évszám kiírva; Magyarországnál az ENTSO-E értéke. 100 % fölött figyelmeztetés a két számmal.
-- **Részletes alaptérkép:** `gfeumap10.js` (Natural Earth 1:10 millió, 173 KB tömörítve), csak nagyításkor töltődik. A Krímet Ukrajnához rajzolja (ENSZ 68/262. határozat); a többi, korábbi térkép még a Natural Earth alapbeállítását követi.
+- **Részletes alaptérkép:** `gfeumap10.js` (Natural Earth 1:10 millió, 173 KB tömörítve), csak nagyításkor töltődik. A Krímet Ukrajnához rajzolja (ENSZ 68/262. határozat); a többi térkép akkor még a Natural Earth alapbeállítását követte (az áttekintő alaptérkép az E76-ban váltott).
 - **Megszűnt:** a forgó rotorok és a sárga kitöltés.
 - **A kezdőlap hossza:** a két teljes szélességű térkép miatt 8,0 képernyő lett volna; maradt a 7,5-ös határ (1440×900). A térkép, az idővonal és a panel együtt egy képernyőre fér; a „Mi változott 2017 óta?” tényei az ábra mellé, a „Mennyi villamos energiát termel Európa?” időszakváltója a cím sorába került.
 
@@ -1403,3 +1404,33 @@ lejárt). A kezdőlap szabálya is csak addig működött volna, amíg a nullaso
 - **Nem változott:** adatforrás, gyűjtés, adatág.
 
 **Teszt:** bővült a `test_gfeuenergy.js`, `test_gfquality.js`, `test_gfeuan.js`, `test_gfcap.js`, `test_gfhero.js`, `test_gfday.js` és a kezdőlap böngészős tesztje. Módszertan: [43](43-terkepek-modszertana.md).
+
+### E76 – Telefonos használat és záró ellenőrzés (2027-01-01)
+
+**Kérés (tulajdonos):** a tulajdonosi audit 10.5 pontja: ismétlődő navigáció megszüntetése, felismerhetően húzható almenük, ütköző közép-európai térképfeliratok, gombot nem takaró előnézeti jelzés, érintésre vonatkozó útmutató. Utána teljes ellenőrzés és átadás.
+
+- **Ismétlődés:** az ugrósor telefonon nem ismétli a fölötte lévő második sor pontjait; az Erőművek oldalon a „Rajzok” gomb marad.
+- **Húzható sor:** minden oldalra görgethető sor széle elhalványul és nyilat kap, amerre még van tovább (`GF.edges`).
+- **Térképek:** a kezdőlapi térkép telefonon gombbal és két ujjal nagyítható. A feliratok között nagyobb a hézag, a nyílhegy nem ér az országkódba. Az árkép kivágása közel négyzetes, a jelmagyarázata a térkép alatt áll.
+- **Útmutatók:** érintőképernyőn koppintásról szólnak, és kimarad belőlük, ami ott nem működik. Egy helyen történik (`GF.tap`), a szövegeket nem kell kétszer megírni.
+- **Előnézeti jelzés:** keskeny sáv a fejléc fölött, a lappal elgördül. Az oldal saját kódja helyezi át, ezért a közzétevő programot nem kellett módosítani.
+- **Krím:** az áttekintő alaptérkép (`gfeumap.js`) is Ukrajnához rajzolja, ugyanúgy, mint a nagyított (ENSZ 68/262. határozat); eddig a két nézet eltért. A régi, betöltött modulok térképe (`europe-geo.json`) még a Natural Earth alapkészlete.
+- **Kevesebb kód:** nyolc oldal nem tölti be a tározós és az elemző modult, ha nem mutatja.
+- **Nem változott:** adatforrás, gyűjtés, adatág, `main`.
+
+**Teszt:** új a `test_mobil_browser.py` (minden oldal 360 képponton; kezdőlap és árkép 360 és 390 képponton; előnézet 360, 390 és 1440 képponton). Szabályok: [43](43-terkepek-modszertana.md).
+
+**Teljesítmény** (kezdőlap, valódi adattal, három futás középértéke, tömörítés nélküli helyi kiszolgáló; előtte: `c82cd976`, az E72 előtti állapot; a telefonos mérés négyszeresen lassított processzorral és 1,6 Mbit/s hálózattal készült):
+
+| | Telefon előtte | Telefon utána | Asztal előtte | Asztal utána |
+|---|---|---|---|---|
+| Első tartalom (FCP) | 4,42 s | 4,08 s | 0,11 s | 0,10 s |
+| Legnagyobb elem (LCP) | 4,79 s | 4,48 s | 0,44 s | 0,41 s |
+| Elrendezés elmozdulása (CLS) | 0,000 | 0,000 | 0,005 | 0,007 |
+| Hosszú feladatok többlete (TBT) | 341 ms | 394 ms | 84 ms | 64 ms |
+| Letöltés görgetés nélkül | 2406 KB | 2339 KB | 2630 KB | 2646 KB |
+| Processzor: szél- és naptérkép állva / lejátszva | folyamatos mozgás, 60–100 % | 0 / 67 % | 60 % | 0 / 57 % |
+| Processzor: gáztárolói térkép állva / lejátszva | 48 / 96 % | 0 / 54 % | 45 / 76 % | 0 / 52 % |
+| Processzor: a térkép a képernyőn kívül | 0 % | 0 % | 0 % | 0 % |
+
+A processzor-érték egy mag százaléka, grafikus gyorsító nélkül; valódi gépen kisebb. A lejátszás másodpercenként legfeljebb 30 képet rajzol, a számformázók és a téma értéke gyorsítótárban van. A gázhálózat adatát (`gfgasnet.js`, 352 KB) a kezdőlap nem tölti le, ezt teszt rögzíti. Firefox és WebKit ebben a környezetben nem érhető el, ezért minden böngészős teszt Chromiummal futott.

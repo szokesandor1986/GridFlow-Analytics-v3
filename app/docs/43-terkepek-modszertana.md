@@ -7,6 +7,7 @@ A főoldal és a Földgáz oldal térképei (`gfatlas.js` motor) ezek szerint sz
 - **Hiány:** ahol nincs közölt érték, a terület csíkozott, a szám helyén „nincs adat” áll. A valódi nulla 0. Hiányból nem lesz nulla.
 - **Skála:** egy réteg skálája a teljes betöltött adatsorhoz igazodik, ezért lejátszás közben ugyanaz a szín ugyanazt az értéket jelenti.
 - **Egy évvel korábban:** ugyanaz a naptári nap egy évvel előbb; február 29-hez február 28.
+- **Határok:** Natural Earth; a Krím az áttekintő és a nagyított alaptérképen is Ukrajna része (ENSZ 68/262. határozat).
 - **Lefedettség:** a panel alján látszik, hány ország közölt adatot az adott napra.
 
 ## Gáztárolók (GIE AGSI+)

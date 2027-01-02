@@ -14,7 +14,7 @@
   }
 
   // Az előnézet (/uj/) jelzése keskeny sáv a fejléc fölött, nem lebeg a gombokon: a helyét az osztály már az első kirajzolás előtt lefoglalja (gfpages.css).
-  if (/\/uj(\/|$)/.test(location.pathname)) root.classList.add("gf-elonezet");
+  if (/\/uj(\/|$)/.test((window.location || {}).pathname || "")) root.classList.add("gf-elonezet");
 
   // ---------------------------------------------------------------- téma
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
