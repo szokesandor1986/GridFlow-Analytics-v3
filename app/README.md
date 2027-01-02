@@ -387,6 +387,13 @@ Hat lépésenként magyarázó, animált ábra, új adatforrás és új gyűjté
 - **Megjelenítés:** az Erőművek oldal „Beépített teljesítmény két független forrásból” kártyája: típusonként az Energy-Charts értéke (a közölt egységből MW-ra váltva), az ENTSO-E országos értékével csak az egyértelműen megfeleltethető típusokra (atom, gáz, szén, nap, szél). Az eltérés nem mondja meg, melyik forrás pontosabb.
 - **Ellenőrzendő az első éles futáson:** a v2 válasz szerkezete (`series`, `data`, `unit`) és a típusnevek; ismeretlen egységnél az oldal nem vált át és nem vet össze.
 
+## Pótló termelés: Németország és Dánia (`potlas.py`)
+
+- **Ok:** az ENTSO-E-ről 2026-12-27 18:00 UTC óta hiányzik a német szél- és naptermelés, 2026-11-04 óta a teljes dán termelés.
+- **Adat:** Németország (Luxemburg nélkül): Energy-Charts API `/v2/public_power` (CC BY 4.0), hiba esetén a termelési diagram heti JSON-fájlja (nem kereskedelmi és újságírói célra, forrásmegjelöléssel); a fájlban lévő tőzsdei árat nem olvassuk be. Dánia: Energinet `GenerationProdTypeExchange` (CC BY 4.0). Kimenet: `potlas.json`, 216 óra, a `countries.json` csoportjaival. Más adatfájlhoz nem nyúl.
+- **Ellenőrzés (2026-12-26 – 27., 38 közös óra):** szél, nap, szén és gáz az ENTSO-E-vel 0,5 %-on belül egyezik, az összes német termelés 1,4 %-kal nagyobb; az eltérés a biomassza–hulladék (+0,56 GW) és a vízerőmű (+0,32 GW) soron van, az oka nem ismert.
+- **Becsült rész:** ha a szolgáltató egy mellékes sorozatot az utolsó ismert értékkel tölt ki (2026-12-30 óta a biomasszát), a `held` mező megadja, mikortól. Ugyanez fő sorozatnál (szél, nap, szén, gáz, folyóvíz) hiánynak számít.
+
 
 ## Egyoldalas felület (index.html)
 

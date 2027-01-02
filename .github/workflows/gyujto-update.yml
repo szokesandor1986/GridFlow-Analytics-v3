@@ -178,6 +178,16 @@ jobs:
           # a beépített teljesítmény ritkán változik: naponta egyszer elég, sikertelen lekérés után 6 óra szünet
           if python energycharts.py --due --out dist/installed-hu.json; then sleep 60; python energycharts.py --out dist/installed-hu.json; fi
 
+      # Pótló termelés az ENTSO-E-ről hiányzó országokra: Németország (Energy-Charts) és Dánia (Energinet), kulcs nélkül.
+      # Külön fájl, a többi adatfájlhoz nem nyúl; futásonként rendszerint két kérés, 25 percen belül egy sem. Hiba esetén az előző marad.
+      - name: Pótló termelés (Energy-Charts, Energinet)
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          mkdir -p dist
+          curl -fsSL --retry 2 --retry-delay 3 --max-time 30 "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/potlas.json" -o dist/potlas.json || rm -f dist/potlas.json
+          python freshness.py dist/potlas.json 25 || python potlas.py --out dist/potlas.json
+
       # Időjárás (Open-Meteo, kulcs nélkül, nem kereskedelmi használat, CC BY 4.0). Hiba esetén az előző fájl marad az élő oldalról.
       - name: Időjárás (Open-Meteo)
         continue-on-error: true
