@@ -108,6 +108,10 @@ offline   tests/test_gfiso_motion.js
 offline   tests/test_gfiso_kit.js
 offline   tests/test_gfstate.js   # rendszerállapot-sáv: frekvencia, hat mutató, változás, lefedettség, ár súlyozása (E80)
 offline   tests/test_gfeupanel.js   # a nyitótérkép panelje: megoszlás, árak, áramlás, kihasználtság, hiány és nulla, két nyelv (E83)
+offline   tests/test_gffriss.js   # Országok egy táblázatban: legfrissebb és összehasonlítható értékek, hiány, nulla, hibás közlés, közös küszöbök (E84)
+offline   tests/test_gfkereso.js   # Kereső: friss tárgymutató, minden cél létezik, a megbízás példái, ékezet, rövidítés, rokon szó, elgépelés (E86)
+offline   tests/test_gfkerdes.js   # „Kezdd egy kérdéssel”: a kérdések listája és hivatkozásai, a választás szabályai, hiányzó adat (E81)
+offline   tests/test_gfodd.js   # „Mi a különös ma?”: eltérés a saját közelmúlttól, adathiba, hiány, választás, két nyelv (E82)
 offline   tests/test_gfeuropa.js   # a főoldal számai, skálái és megállapításai (E09)
 offline   tests/test_gforszag.js   # az országoldal számai hiányos országoknál is (E10)
 offline   tests/test_gfiso_parameters.js
@@ -156,6 +160,8 @@ browser   tests/test_oldalak_browser.py   # régi linkek, oldalhossz, túlcsordu
 browser   tests/test_funkciok_browser.py   # a navigációs felmérés 270 tétele és minden ábra saját címről nyílik, az elköltözött és a régi címek is odavisznek (E52, E54)
 browser   tests/test_nyitva_browser.py    # ami a régi oldalon nyitva látszott, itt is kattintás nélkül látszik; nincs fül, nincs új zárt lenyíló (E54)
 browser   tests/test_kit_browser.py
+browser   tests/test_friss_browser.py   # Országok egy táblázatban: két nézet, óraléptetés, rendezés, telefon (E84)
+browser   tests/test_kereso_browser.py   # Kereső: gomb minden oldalon, billentyűk, telefon, angol, hiányzó fájl, országkereső (E86)
 browser   tests/test_fooldal_browser.py   # élő Európa-térkép, rétegek, visszajátszás, keresés, hiányzó adat (E09)
 browser   tests/test_allapot_browser.py   # rendszerállapot-sáv: a szám és a görbe a mért érték, telefonon görgetés nélkül látszik, hiány és régi adat (E80)
 browser   tests/test_potlas_browser.py   # pótló termelés: a fő szám az ép adatéval egyezik, a forrás mindenhol ott áll (E79)

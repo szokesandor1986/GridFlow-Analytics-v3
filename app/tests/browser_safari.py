@@ -16,7 +16,7 @@ FAIL, COUNT = [], [0]
 LAST = {"index.html": "#euScene canvas", "egynap.html": "main svg", "orszagok.html": "#orszaglapok[data-ready] svg", "magyarorszag.html": "#nowMap svg", "magyar-eromuvek.html": "#pvScene svg", "magyar-piac.html": "#cHuPrice svg", "magyar-halozat.html": "#hatarok svg", "magyar-idojaras.html": "#wxMap svg", "magyar-aszaly.html": "#aszaly svg", "magyar-evek.html": "#cMix svg",
         "frekvencia.html": "#fq_cMin svg", "kiegyenlites.html": "#kiegyenlites svg", "rampak.html": "#cRes svg", "magyar-foldgaz.html": "#gzMap svg", "gaz.html": "#egMap canvas", "gaz-halozat.html": "#gaz-halozat canvas", "eromuvek.html": "main canvas",
         "technologia.html": ".tr svg", "piac.html": "#pmMap svg", "stabilitas.html": "#forgotomeg #tourHost .tr", "elemzesek.html": "#arMap canvas", "tarolas.html": "#tzHost[data-ready] .tz-plot svg", "magyar-elemzesek.html": "#elemzesek svg", "tudasbazis.html": ".em-card .pic svg", "egyensuly.html": "main svg", "adatok.html": "#lefedettseg table", "adattar.html": "#adattar svg",
-        "magyar-rendszerallapot.html": "#cGen svg", "magyar-kiesesek.html": "#outHost .ou-sum"}
+        "magyar-rendszerallapot.html": "#cGen svg", "magyar-kiesesek.html": "#outHost .ou-sum", "kerdesek.html": "#kqList .pic > *", "orszagok-tablazat.html": "#frHost table tbody tr"}
 
 # ahol a lap a betöltés után saját főcímet ír ki
 SHOWN = {"index.html": ("Európa most", "Europe now"), "magyarorszag.html": ("A magyar villamosenergia-rendszer állapota", "Hungarian electricity system status"),

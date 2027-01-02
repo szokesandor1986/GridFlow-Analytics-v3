@@ -96,7 +96,7 @@
     }
   }
   /** A más forrásból pótolt termelés megjelölése (GF.filledNote) az i–k. órákra; zones: null = minden pótolt ország. Szóközzel kezdődik, vagy üres. */
-  function source(m, zones, en, i, k, html) { const s = m && m.filled && root.GF && root.GF.filledNote ? root.GF.filledNote(m.filled, zones, en, i, k, html) : ""; return s ? " " + s : ""; }
+  function source(m, zones, en, i, k, html, short) { const s = m && m.filled && root.GF && root.GF.filledNote ? root.GF.filledNote(m.filled, zones, en, i, k, html, short) : ""; return s ? " " + s : ""; }
   /** Ha egy magyarázatban többször állna a „nem hihető” mondat, csak a végén marad meg. */
   function once(s, en) { const P = en ? " That is not credible, so it counts as missing." : " Ez nem hihető, ezért hiánynak számít.", a = s.split(P), z = a.pop(); return a.length < 2 ? s : a.join("") + P + z; }
   /** Magyarázat a kihagyott nullákhoz egy vagy több országra, a [from, to] órákra; ha nincs ilyen, üres. Több országnál egy forrásról szól: kind „at” (nap) vagy „wind” (szél); ilyenkor az ország neve egyetlen országnál is benne van. */
@@ -342,52 +342,6 @@
   const pct = (v, en) => nf(v, 0, en) + (en ? "%" : "\u00a0%");
   const list = (zones, en) => { const a = zones.slice(0, 2).map((z) => name(z, en)); return zones.length > 2 ? name(zones[0], en) + (en ? " and " + (zones.length - 1) + " more zones" : " és még " + (zones.length - 1) + " árzóna") : a.join(en ? " and " : " és "); };
 
-  /** Három megállapítás a „most” órájáról, mindegyik más témából. Szabály írja, kézi szöveg nincs benne; ha egy témához nincs adat, a CO₂ lép be. */
-  function findings(m, en) {
-    const i = m.now, out = [], t = (hu, e) => (en ? e : hu); if (i < 0) return out;
-    const at = clock(m.ts[i]), T = totals(m, i), nm = (z) => name(z, en);
-    // --- termelés: heti szélsőérték Európában, különben a legnagyobb nap- és szélarányú ország
-    const best = COUNTRIES.map((z) => ({ z, v: share(m, z, i), g: gen(m, z, i) })).filter((x) => x.v != null && x.g >= 1000).sort((a, b) => b.v - a.v)[0];
-    if (T.share != null && best && best.v >= 1) {
-      const large = (q) => q.missing.filter((z) => usual(m, z) >= 10000).join();        // a hét csak olyan órákból vethető össze, amelyekből ugyanazok a nagy termelők hiányoznak: Németországgal és nélküle más az arány
-      const week = []; for (let k = Math.max(0, i - 167); k <= i; k++) { const w = totals(m, k); if (w.share != null && w.gen > 0.8 * T.gen && w.missing.length <= T.missing.length + 2 && large(w) === large(T)) week.push(w.share); }
-      const avg = week.reduce((s, v) => s + v, 0) / week.length, max = Math.max(...week), min = Math.min(...week), top = T.share >= max - 1e-9 && max - avg >= 5, low = T.share <= min + 1e-9 && avg - min >= 5;
-      const lead = t("A legnagyobb arány: " + nm(best.z) + ", " + pct(best.v) + ".", "The highest share: " + nm(best.z) + ", " + pct(best.v, 1) + ".");
-      if (week.length >= 96 && (top || low)) out.push({ id: "gen:record", title: top ? t("A hét legnagyobb nap- és szélaránya Európában: " + pct(T.share), "This week's highest solar and wind share in Europe: " + pct(T.share, 1)) : t("A hét legkisebb nap- és szélaránya Európában: " + pct(T.share), "This week's lowest solar and wind share in Europe: " + pct(T.share, 1)),
-        text: t("Az elmúlt hét nap átlaga " + pct(avg) + ". ", "The average of the past seven days is " + pct(avg, 1) + ". ") + lead });
-      else {
-        const w = part(m, best.z, i, ["wind"]), all = part(m, best.z, i, ["wind", "solar"]), only = w != null && w >= 0.95 * all ? t("Ez szinte teljes egészében szélenergia. ", "Almost all of it is wind. ") : "";
-        out.push({ id: "gen:top", title: t(nm(best.z) + " termelésének " + pct(best.v) + "-a nap- és szélenergia", nm(best.z) + ": " + pct(best.v, 1) + " of generation from solar and wind"),
-          text: t(at + "-kor ez volt a legnagyobb arány a közlő országok között. ", "This was the highest share among the reporting countries at " + at + ". ") + only + t(T.n + " ország együttes aránya " + pct(T.share) + ".", "The share of " + T.n + " countries together is " + pct(T.share, 1) + ".") });
-      }
-    }
-    // --- ár: negatív ár az elmúlt 24 órában, különben a legdrágább és a legolcsóbb árzóna
-    const neg = {}; let low = null;
-    Object.keys(m.price).forEach((z) => { if (!NAMES[z] || SPLIT[z]) return; for (let k = m.from; k <= i; k++) { const v = price(m, z, k); if (v != null && v < 0) { neg[z] = 1; if (!low || v < low.v) low = { v, z, k }; } } });
-    const p = extremes(m, i), cnt = Object.keys(neg).length;
-    if (low) out.push({ id: "price:negative", title: t("Negatív ár " + cnt + " árzónában az elmúlt 24 órában", "Negative prices in " + cnt + (cnt === 1 ? " bidding zone" : " bidding zones") + " in the past 24 hours"),
-      text: t("A legalacsonyabb: " + nm(low.z) + ", " + clock(m.ts[low.k]) + ", " + nf(low.v, 0) + " €/MWh. Ilyenkor a termelő fizet azért, hogy átvegyék a villamos energiát.", "The lowest: " + nm(low.z) + ", " + clock(m.ts[low.k]) + ", " + nf(low.v, 0, 1) + " €/MWh. At such times generators pay to have their electricity taken.") });
-    else if (p && p.hi.v - p.lo.v >= 1) {
-      const r = p.hi.v / p.lo.v, big = p.lo.v >= 5 && r >= 1.5;
-      out.push({ id: "price:spread", title: big ? t(nf(r, 1) + "-szeres árkülönbség Európán belül", "Prices differ by a factor of " + nf(r, 1, 1) + " across Europe") : t("Az árkülönbség Európán belül " + nf(p.hi.v - p.lo.v, 0) + " €/MWh", "The price difference across Europe is " + nf(p.hi.v - p.lo.v, 0, 1) + " €/MWh"),
-        text: t(at + "-kor a legdrágább: ", "At " + at + " the highest: ") + list(p.hi.zones, en) + ", " + nf(p.hi.v, 0, en) + t(" €/MWh; a legolcsóbb: ", " €/MWh; the lowest: ") + list(p.lo.zones, en) + ", " + nf(p.lo.v, 0, en) + " €/MWh." });
-    }
-    // --- áramlás: ahol egyetlen határ a fogyasztás nagy részével ér fel, különben a legnagyobb áramlás
-    const F = flows(m, i); let one = null;
-    F.forEach((f) => { const l = load(m, f.to, i); if (l >= 1000 && f.mw / l >= 0.4 && (!one || f.mw / l > one.r)) one = { f, l, r: f.mw / l }; });
-    if (one) {
-      const back = partners(m, one.f.to, i).out.reduce((s, x) => s + x.mw, 0);
-      out.push({ id: "flow:single", title: t(nm(one.f.to) + " fogyasztásának " + pct(100 * one.r) + "-a egyetlen határon áramlott be", nm(one.f.to) + ": inflow over one border equals " + pct(100 * one.r, 1) + " of demand"),
-        text: t(nm(one.f.from) + " felől " + nf(one.f.mw) + " MW érkezett, a fogyasztás " + nf(one.l) + " MW volt.", nf(one.f.mw, 0, 1) + " MW arrived from " + nm(one.f.from) + "; demand was " + nf(one.l, 0, 1) + " MW.") +
-          (back >= 100 ? t(" Közben más határokon " + nf(back) + " MW ki is áramlott.", " Meanwhile " + nf(back, 0, 1) + " MW flowed out over other borders.") : "") });
-    } else if (F.length && F[0].mw >= 100) out.push({ id: "flow:largest", title: t("A legnagyobb határáramlás: ", "The largest cross-border flow: ") + nm(F[0].from) + " → " + nm(F[0].to), text: t(nf(F[0].mw) + " MW, " + at + "-kor.", nf(F[0].mw, 0, 1) + " MW at " + at + ".") + (F[1] ? t(" A második: ", " The second: ") + nm(F[1].from) + " → " + nm(F[1].to) + ", " + nf(F[1].mw, 0, en) + " MW." : "") });
-    if (out.length < 3) {
-      const c = COUNTRIES.map((z) => ({ z, v: co2(m, z, i), g: gen(m, z, i) })).filter((x) => x.v != null && x.g >= 1000).sort((a, b) => a.v - b.v);
-      if (c.length > 1) out.push({ id: "co2:range", title: t("A legkisebb CO₂-intenzitás: ", "The lowest CO₂ intensity: ") + nm(c[0].z) + ", " + nf(c[0].v, 0, en) + " g/kWh", text: t("A legnagyobb: ", "The highest: ") + nm(c[c.length - 1].z) + ", " + nf(c[c.length - 1].v, 0, en) + " g/kWh. " + t("Becslés a termelés összetételéből.", "Estimated from the generation mix.") });
-    }
-    const glue = (x) => x.replace(/ (?=(MW|GW|€\/MWh)(?![a-z]))/g, "\u00a0"); return out.map((x) => ({ id: x.id, title: glue(x.title), text: glue(x.text) }));   // a szám és a mértékegysége egy sorban marad
-  }
-
   /** Szélesség–hosszúság a térkép koordinátáira (területtartó azimutális vetület, a gfeumap.js proj sorával azonos állandókkal). */
   const PROJ = [55.1485, 13.9083, 857.9, 492.4336, 382.9486];
   function project(lat, lon) {
@@ -412,7 +366,7 @@
     if (W / H < ratio) { x -= (H * ratio - W) / 2; W = H * ratio; } else { y -= (W / ratio - H) / 2; H = W / ratio; }
     return [x / 10, y / 10, W / 10, H / 10];
   }
-  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, EU27, name, model, sun, elev, unproject, CENTER, doubtNote, source, once, gen, made, share, load, co2, price, of, part, usual, totals, absent, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, findings, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
+  const api = { BIG, NAMES, SPLIT, PARENT, COUNTRIES, EU27, name, model, sun, elev, unproject, CENTER, doubtNote, source, once, gen, made, share, load, co2, price, of, part, usual, totals, absent, extremes, flows, partners, balance, known, balColor, thick, pace, flowHour, gap, dur, SPEED, RAMP, mix, color, ink, priceScale, nf, clock, pct, list, project, short, frame, align, addStorage, store, oneWay, node, hub, CODE };
   // ================================================================ erőművek: közös lista Európára és Magyarországra (kérésre töltődik)
   const FUEL = { nuclear: ["Atomenergia", "Nuclear"], hydro: ["Vízenergia", "Hydro"], wind: ["Szél", "Wind"], solar: ["Nap", "Solar"], bio: ["Biomassza", "Biomass"], gas: ["Földgáz", "Natural gas"], coal: ["Szén", "Coal"], other: ["Egyéb", "Other"] };
   const CLASS = { nuclear: "n", gas: "f", coal: "f", other: "f", hydro: "r", wind: "r", solar: "r", bio: "r", storage: "r" };
@@ -460,7 +414,7 @@
       '<g mask="url(#euMask)"><g transform="scale(.1)">' + Object.keys(M.ctx).map((z) => p10(M.ctx[z], "")).join("") + '</g></g><g transform="scale(.1)" id="euZ">' + Object.keys(M.shapes).map((z) => p10(M.shapes[z], "", z)).join("") + '</g><g class="eu-inc" id="euInc" transform="scale(.1)"></g><g mask="url(#euMask)"><g class="eu-net" id="euG" transform="scale(.1)"></g></g><g id="euP"></g></svg>' +
       '<svg class="eu-over" aria-hidden="true"><g class="eu-hi" id="euHi" transform="scale(.1)"></g><g id="euFl"></g><g id="euLb"></g></svg><div class="eu-tip" role="status"></div>';
     box.append($("euZoom"));
-    if (root.GF.tapNote) root.GF.tapNote(box, "Koppints egy országra vagy erőműre", "Tap a country or a plant");
+    if (root.GF.tapNote) root.GF.tapNote(box, "Koppints országra vagy erőműre", "Tap a country or a plant");
     const base = box.querySelector(".eu-base"), over = box.querySelector(".eu-over"), tip = box.querySelector(".eu-tip"), paths = {};
     [].forEach.call(box.querySelectorAll("[data-z]"), (p) => { paths[p.getAttribute("data-z")] = p; });
     let vb = NARROW, whole = NARROW;                                             // a látható rész és az egész Európa kivágása
@@ -610,7 +564,7 @@
       // az áramláshoz: a két kapcsoló
       const more = L.fill ? '<div class="eu-opt" role="group" aria-label="' + t("Megjelenítés", "Display") + '">' + [["vals", t("Értékek (MW)", "Values (MW)")], ["move", t("Mozgó nyilak", "Moving arrows")]].map((x) => '<button type="button" data-opt="' + x[0] + '" aria-pressed="' + (st[x[0]] && !(x[0] === "move" && still)) + '"' + (x[0] === "move" && still ? " disabled" : "") + ">" + x[1] + "</button>").join("") + "</div>" : "";
       const late = !L.fill || !st.m || st.i < 0 || st.i < st.m.flowNow ? "" : st.i > st.m.flowNow ? t(" Erre az órára még nem érkezett meg minden határ adata.", " Not every border has reported for this hour yet.") : st.m.flowNow < st.m.now ? t(" A határadatok órákkal később érkeznek: ez a legfrissebb óra, amelyre a zömük megvan.", " Border data arrive hours late: this is the latest hour with most of them in.") : "";
-      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + esc(two(L.src)) + (st.layer === "gen" || st.layer === "co2" ? source(st.m, null, en(), st.i, st.i, true) : "") + dots + late + " " + fresh(L) + "</p>" + (key ? '<div class="eu-key' + (st.layer === "grid" ? " kv" : "") + '">' + key + "</div>" : "") + more;
+      $("euUnder").innerHTML = "<p><b>" + esc(two(L.t)) + (timed && st.m && st.i >= 0 ? ", " + clock(st.m.ts[st.i]) : "") + ".</b> " + esc(two(L.src)) + (st.layer === "gen" || st.layer === "co2" ? source(st.m, null, en(), st.i, st.i, true, true) : "") + dots + late + " " + fresh(L) + "</p>" + (key ? '<div class="eu-key' + (st.layer === "grid" ? " kv" : "") + '">' + key + "</div>" : "") + more;
       const row = $("euUnder").querySelector(".eu-opt"); if (row && st.m && st.i >= 0) row.append(clip());
     }
     // az áramlás 24 órája videóban (gfflowfilm.js); a gomb egyszer készül el, a sor újraírásakor is ugyanaz marad
@@ -633,7 +587,7 @@
       el.setAttribute("aria-label", t("A térkép rétegének adatai", "Data for this map layer"));
       if (had) (el.querySelector('[data-link="' + had + '"]') || el).focus({ preventScroll: true });        // újraíráskor a billentyűzet helye megmarad
       if (st.layer === "gen" && !root.GFEuCap && !st.capAsk) { st.capAsk = true; lib("gfeucap.js").then(numbers, () => { st.capAsk = false; }); }      // a kihasználtsághoz a beépített teljesítmény; csak ezen a rétegen töltődik
-      const more = source(m, null, en(), st.i, st.i, true).trim(), p = $("euFill"); p.innerHTML = more; p.hidden = !more;
+      const more = source(m, null, en(), st.i, st.i, true, true).trim(), p = $("euFill"); p.innerHTML = more; p.hidden = !more;
     }
     $("euNums").addEventListener("click", (e) => {
       if (e.target.closest("[data-back]")) { unpin(); $("euNums").focus({ preventScroll: true }); return; }
@@ -644,7 +598,7 @@
     function head() {
       const late = !demo && st.m && st.m.now >= 0 && Date.now() - Date.parse(st.m.ts[st.m.now]) > 9 * 36e5;
       if (st.i >= 0 && LAYERS[st.layer].still && !late) { $("euWhen").textContent = new Date(demo ? st.m.ts[st.m.now] : Date.now()).toLocaleDateString(en() ? "en-GB" : "hu-HU", { dateStyle: "long", timeZone: "Europe/Budapest" }); return; }      // az erőművek és a hálózat rétege nem egy óra képe
-      $("euWhen").textContent = st.i >= 0 ? when(st.i) + (late ? t(" – az adatok késnek", " – data are delayed") : "") : st.failed ? t("Az adatok most nem érhetők el.", "Data are not available right now.") : "\u00a0";
+      $("euWhen").innerHTML = st.i >= 0 ? esc(when(st.i)).replace(/^\d{4}\. | \d{4}(?=,)/, '<span class="y">$&</span>') + (late ? t(" – az adatok késnek", " – data are delayed") : "") : st.failed ? t("Az adatok most nem érhetők el.", "Data are not available right now.") : "\u00a0";
     }
 
     // ---- egy ország adatai: rámutatáskor és kijelöléskor
@@ -765,9 +719,12 @@
     $("euTab").addEventListener("toggle", table);
 
     // ---- megállapítások és kártyák
+    // Mi a különös ma? (gfodd.js): a megállapítások akkor készülnek el, amikor a sáv a képernyő közelébe ér; az Eurostat-fájlt a termelési sáv is ezt használja
+    let oddNear = false, findings = null;
     function odd() {
-      const f = st.m ? findings(st.m, en()) : [];
-      $("euOdd").innerHTML = f.length ? f.map((x) => '<li data-r="' + x.id + '"><b>' + esc(x.title) + "</b><p>" + esc(x.text) + "</p></li>").join("") : "<li><p>" + t("Most nincs elég friss adat a megállapításokhoz.", "There are not enough recent data for findings right now.") + "</p></li>";
+      if (!oddNear || !st.ready || findings) return;
+      findings = Promise.all([strip ? freqFile : null, root.GF.getJson("eu-energy.json", { static: true }).catch(() => null), lib("gfodd.js")]).then((a) => { const O = root.GFOdd; $("euOdd").odd = O.mount($("euOdd"), { EU: api, m: st.m, X: st.x, F: a[0], E: a[1], gas: demo ? null : O.store(O.GAS), demo, now: demo ? Date.parse(st.m.ts[Math.max(0, st.m.now)]) + H : Date.now(), link: (h) => root.GF.carry(h, root.location.search) }); $("euOdd").setAttribute("data-ready", "1"); },
+        () => { findings = null; $("euOdd").innerHTML = '<li><p class="nodata">' + t("A megállapítások most nem tölthetők be.", "The findings cannot be loaded right now.") + "</p></li>"; });
     }
     const card = (k, h, pic, f) => '<span class="k">' + k + '</span><span class="t">' + h + "</span>" + pic + '<span class="f">' + f + "</span>";
     /** A legnagyobb nettó exportőrök és importőrök a határáramlásokból; csak az az ország, amelynek minden határáról van adat. */
@@ -775,26 +732,28 @@
       const m = st.m, i = m ? m.flowNow : -1, all = m && i >= 0 ? COUNTRIES.map((z) => ({ z, p: partners(m, z, i) })).filter((x) => x.p && x.p.net != null && Math.abs(x.p.net) >= 1).map((x) => ({ z: x.z, v: -x.p.net })).sort((a, b) => b.v - a.v) : [];
       const pick = all.length > 6 ? all.filter((x) => x.v > 0).slice(0, 3).concat(all.filter((x) => x.v < 0).slice(-3)) : all, top = Math.max(1, ...pick.map((x) => Math.abs(x.v)));
       $("euBal").setAttribute("href", root.GF.carry("orszagok.html", root.location.search));
-      $("euBal").innerHTML = card(t("Országok", "Countries") + (i >= 0 ? ", " + clock(m.ts[i]) : ""), t("Ki ad el, és ki vesz villamos energiát?", "Who is selling and who is buying electricity?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i class="' + (x.v > 0 ? "sell" : "buy") + '" style="width:' + (100 * Math.abs(x.v) / top).toFixed(1) + '%"></i><b>' + (x.v > 0 ? "+" : "") + N(x.v / 1000, 1) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("A határáramlások most nem érhetők el.", "Cross-border flows are not available right now.") + "</span></div>",
-        t("A határokon mért egyenleg, GW: + kivitel, − behozatal.", "Balance measured at the borders, GW: + export, − import."));
+      $("euBal").innerHTML = card(t("Országok", "Countries") + (i >= 0 ? ", " + clock(m.ts[i]) : ""), t("Ki ad el, és ki vásárol?", "Who sells and who buys?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i class="' + (x.v > 0 ? "sell" : "buy") + '" style="width:' + (100 * Math.abs(x.v) / top).toFixed(1) + '%"></i><b>' + (x.v > 0 ? "+" : "") + N(x.v / 1000, 1) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("A határáramlások most nem érhetők el.", "Cross-border flows are not available right now.") + "</span></div>",
+        t("Határokon mért egyenleg, GW; + kivitel, − behozatal", "Measured at borders, GW; + export, − import"));
     }
     function cards() {
       const m = st.m, i = m ? m.now : -1; balance();
       // elemzés: az elmúlt 24 óra átlagára
-      const pick = ["RO", "HU", "AT", "CZ", "DE_LU", "FR", "ES", "FI"].map((z) => { const v = []; if (m && i >= 0) for (let k = m.from; k <= m.to; k++) if (price(m, z, k) != null) v.push(price(m, z, k)); return { z, v: v.length >= 20 ? v.reduce((a, b) => a + b, 0) / v.length : null }; }).filter((x) => x.v != null).sort((a, b) => b.v - a.v), top = Math.max(1, ...pick.map((x) => x.v));
-      $("euAn").innerHTML = card(t("Elemzés", "Analysis"), t("Mennyibe kerül a villamos energia Európában?", "What does electricity cost in Europe?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i style="width:' + Math.max(0, 100 * x.v / top).toFixed(1) + '%"></i><b>' + N(x.v) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("nincs adat", "no data") + "</span></div>",
-        t("A másnapi ár átlaga az elmúlt 24 órában, €/MWh.", "Average day-ahead price over the past 24 hours, €/MWh."));
+      const pick = ["RO", "AT", "DE_LU", "FR", "ES", "FI"].map((z) => { const v = []; if (m && i >= 0) for (let k = m.from; k <= m.to; k++) if (price(m, z, k) != null) v.push(price(m, z, k)); return { z, v: v.length >= 20 ? v.reduce((a, b) => a + b, 0) / v.length : null }; }).filter((x) => x.v != null).sort((a, b) => b.v - a.v), top = Math.max(1, ...pick.map((x) => x.v));
+      $("euAn").innerHTML = card(t("Elemzés", "Analysis"), t("Mennyibe kerül a villamos energia?", "What does electricity cost?"), pick.length ? '<div class="eu-bars">' + pick.map((x) => "<span>" + esc(nm(x.z)) + '</span><i style="width:' + Math.max(0, 100 * x.v / top).toFixed(1) + '%"></i><b>' + N(x.v) + "</b>").join("") + "</div>" : '<div class="pic"><span class="nodata">' + t("nincs adat", "no data") + "</span></div>",
+        t("Másnapi ár, az elmúlt 24 óra átlaga, €/MWh", "Day-ahead price, 24-hour average, €/MWh"));
     }
-    // A harmadik kérdés előnézete (E55): soronként egy ország, keletről nyugatra; ugyanaz a számítás, mint az elemzésben (gfeuan.js)
-    let askNear = false, wave = null;
+    // Kezdd egy kérdéssel (gfkerdes.js): a három kérdés akkor készül el, amikor a sáv a képernyő közelébe ér; ugyanazokat az adatfájlokat használja, mint a többi sáv
+    let askNear = false, asked = null;
     function ask() {
-      const h = $("euWave"); if (!h || !askNear || !st.ready) return;
-      const draw = (A) => {
-        const Q = A && A.wave(st.m), a = Q && A.answer("wave", Q, en()), R = a ? Q.rows : [], n = Math.min(8, R.length), L = Array.from({ length: n }, (_, i) => R[Math.round(i * (R.length - 1) / Math.max(1, n - 1))]);
-        h.innerHTML = n ? L.map((r) => "<i>" + esc(nm(r.z)) + '</i><svg viewBox="0 0 24 10" preserveAspectRatio="none" aria-hidden="true">' + r.avg.map((v, x) => (num(v) ? '<rect x="' + (x + 0.04) + '" width=".92" height="10" opacity="' + (0.08 + 0.92 * Math.min(1, Math.max(0, v) / r.top)).toFixed(2) + '"/>' : "")).join("") + "</svg>").join("") + "<i></i><small><span>0</span><span>6</span><span>12</span><span>18</span><span>24 " + t("óra", "h") + "</span></small>" : '<span class="nodata">' + t("nincs adat", "no data") + "</span>";
-        $("euWaveNote").textContent = a ? a.a + t(" Mért termelés, ", " Measured generation, ") + a.meta[0][1].replace(/\.$/, "") + "." : t("Az európai naptermelés keletről nyugatra, óránként.", "Solar generation across Europe from east to west, hour by hour."); h.setAttribute("data-ready", n ? "1" : "0");
-      };
-      wave = wave || (root.GFEuAn ? Promise.resolve() : script("gftarozo.js").then(() => script("gfeuan.js"))); wave.then(() => draw(root.GFEuAn), () => draw(null));
+      if (!askNear || !st.ready || asked) return;
+      const memo = {}, once = (k, f) => (memo[k] = memo[k] || f().catch(() => null)), now = demo ? Date.parse(st.m.ts[Math.max(0, st.m.now)]) + H : Date.now();
+      const parts = { m: () => Promise.resolve(st.m.now >= 0 ? st.m : null), X: () => Promise.resolve(st.x), F: () => Promise.resolve(freqFile), E: () => once("E", () => root.GF.getJson("eu-energy.json", { static: true })), G: () => (duo.gasFile = duo.gasFile || get("gas.json")), O: () => once("O", () => get("outlook.json")),
+        A: () => once("A", () => (root.GFEuAn ? Promise.resolve() : lib("gftarozo.js").then(() => lib("gfeuan.js"))).then(() => root.GFEuAn)) };
+      const load = (need) => Promise.all([...need].map((k) => parts[k]())).then((r) => { const c = { EU: api, MAP: M, now }; [...need].forEach((k, i) => { c[k] = r[i]; if (c[k] == null) throw new Error(k); }); return c; });
+      asked = lib("gfkerdeslista.js").then(() => lib("gfkerdes.js")).then(() => root.GFQuestions.mount($("euAsk"), { load, now, demo, link: (h) => root.GF.carry(h, root.location.search), next: $("kaNext"), say: $("kaSay"),
+        avoid: Promise.resolve(findings).then(() => { const o = $("euOdd").odd; return o ? o.topics.map((x) => x.split(":")[0]) : []; }),
+        // kérdés csak akkor kerül elő, ha az órás adat, amelyhez kötődik, most megvan
+        ok: (q) => !/^elo:(map(?!Price)|hu|load|ramp|sunset|wind7|wave|gasPower)/.test(q.pic) || st.m.now >= 0 })).catch(() => { asked = null; });
     }
     // Európa egy nap mozgásban (gfeuday.js): a jelenet és a tárolók adata csak akkor töltődik, ha a sáv közel van a képernyőhöz
     let sceneNear = false, scene = null;
@@ -811,7 +770,7 @@
     function maps() {
       if (!duoNear) return; const a = $("szel-nap"), b = $("gaz-tarolok"), up = (h, x) => { if (x) h.setAttribute("data-ready", "1"); else lost(h); };
       if (st.ready && !duo.wx) duo.wx = Promise.all([lib("gfatlas.js"), lib("gfeucap.js"), lib("gfeuwx.js")]).then(() => up(a, a.atlas = root.GFEuWx.mount(a, { m: st.m, hu: st.cap, get })), () => lost(a));
-      if (!duo.gas) duo.gas = Promise.all([get("gas.json"), lib("gfatlas.js"), lib("gfgassites.js"), lib("gfeugaz.js").then(() => lib("gfgazmap.js"))]).then((x) => { const m = root.GFEuGaz.model(x[0]); up(b, b.atlas = m && root.GFGazMap.mount(b, { m, sites: root.GFGasSites })); }, () => lost(b));
+      if (!duo.gas) duo.gas = Promise.all([duo.gasFile = duo.gasFile || get("gas.json"), lib("gfatlas.js"), lib("gfgassites.js"), lib("gfeugaz.js").then(() => lib("gfgazmap.js"))]).then((x) => { const m = root.GFEuGaz.model(x[0]); if (m && !demo) lib("gfodd.js").then(() => { const O = root.GFOdd, g = O.gas(m); if (g) O.store(O.GAS, g); }, () => {}); up(b, b.atlas = m && root.GFGazMap.mount(b, { m, sites: root.GFGasSites })); }, () => lost(b));
     }
     // Megtermelt energia (gfeuenergy.js): a fő számok, az időszakok és a hosszú távú változás; a havi adat csak akkor töltődik, ha a sáv közel van
     let energyNear = false, energy = null;
@@ -828,22 +787,23 @@
     words(); frame(); options(); fill(); under(); numbers(); ctl(); cards(); plantsDraw(); gridDraw();      // az erőművek és a hálózat nem függ az óránkénti adattól
     const get = (f) => root.GF.getJson((demo ? "demo-" : "") + f).catch(() => null);
     const strip = root.GFState && $("rsHost") ? root.GFState.mount($("rsHost"), { EU: api, demo }) : null;      // a rendszerállapot-sáv: a frekvencia nem vár az órás adatokra
-    if (strip) get("frequency.json").then(strip.freq);
+    const freqFile = strip ? get("frequency.json") : null; if (strip) freqFile.then(strip.freq);
     Promise.all([get("countries.json"), get("europe.json"), get("engineer.json")]).then((a) => {
-      st.m = model(a[0], a[1], a[2]); if (demo && st.m.now >= 0) st.m.priceNow = priceHour(st.m, Date.parse(st.m.ts[st.m.now]) + 1); st.cap = a[2] && a[2].installed_mw; st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); if (strip) strip.model(st.m); hour(); odd(); cards(); ask(); power(); day24(); maps();
+      st.m = model(a[0], a[1], a[2]); if (demo && st.m.now >= 0) st.m.priceNow = priceHour(st.m, Date.parse(st.m.ts[st.m.now]) + 1); st.cap = a[2] && a[2].installed_mw; st.x = a[2]; st.i = start(); st.ready = true; st.failed = st.i < 0; st.scale = priceScale(st.m); if (strip) strip.model(st.m); hour(); odd(); cards(); ask(); power(); day24(); maps();
       box.setAttribute("data-ready", "1");
     });
-    doc.addEventListener("gf-language", () => { words(); options(); hour(); odd(); cards(); ask(); if (st.pin && !st.sel) unpin(); });
+    doc.addEventListener("gf-language", () => { words(); options(); hour(); cards(); if (st.pin && !st.sel) unpin(); });
     doc.addEventListener("gf-theme", () => { fill(); labels(); under(); });
     let size = ""; const resize = () => { const now = box.clientWidth + "x" + box.clientHeight; if (now === size) return; size = now; frame(); redraw(); if (!st.sel) unpin(); };
     if (root.ResizeObserver) new ResizeObserver(resize).observe(box); else root.addEventListener("resize", resize);
     if (root.IntersectionObserver) {
       new IntersectionObserver((es) => { const on = es[es.length - 1].isIntersecting; box.classList.toggle("on", on); if (!on) stop(); }, { threshold: 0.05 }).observe(box);
-      const ia = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ia.disconnect(); askNear = true; ask(); } }, { rootMargin: "300px" }); ia.observe($("euWave"));
-      const ie = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ie.disconnect(); energyNear = true; power(); } }, { rootMargin: "700px" }); ie.observe($("szamokban"));
+      const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); oddNear = true; odd(); } }, { rootMargin: "300px" }); io.observe($("kulonos"));
+      const ia = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ia.disconnect(); askNear = true; ask(); } }, { rootMargin: "300px" }); ia.observe($("kerdesek"));
+      const ie = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ie.disconnect(); energyNear = true; power(); } }, { rootMargin: "700px" }); ["szamokban", "energia", "valtozas"].forEach((s) => ie.observe($(s)));      // közvetlen címről bármelyik lehet az első
       const ip = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { ip.disconnect(); sceneNear = true; day24(); } }, { rootMargin: "500px" }); ip.observe($("euScene"));
-      const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); iq.observe($("szel-nap"));
-    } else { box.classList.add("on"); askNear = energyNear = sceneNear = duoNear = true; ask(); power(); day24(); maps(); }
+      const iq = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { iq.disconnect(); duoNear = true; maps(); } }, { rootMargin: "500px" }); ["szel-nap", "gaz-tarolok"].forEach((s) => iq.observe($(s)));
+    } else { box.classList.add("on"); oddNear = askNear = energyNear = sceneNear = duoNear = true; odd(); ask(); power(); day24(); maps(); }
   }
   Object.assign(api, { mount, plants, FUEL, view });
   return api;

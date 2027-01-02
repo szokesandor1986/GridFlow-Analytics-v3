@@ -63,7 +63,7 @@ check(missing == {"Ismeretlen szöveg", "Másik"}, "a hiányzó fordítás kider
 
 print("[a kész lapok]")
 twins, titles, used = {p["file"] for p in bp.PAGES}, set(), set()
-check(len(twins) == 29 and {p.name for p in (ROOT / "en").iterdir()} == twins, "huszonkilenc angol lap, más nincs a mappában")
+check(len(twins) == 31 and {p.name for p in (ROOT / "en").iterdir()} == twins, "harmincegy angol lap, más nincs a mappában")
 for p in bp.PAGES:
     name = p["file"]
     hu, en = (ROOT / name).read_text(encoding="utf-8"), (ROOT / "en" / name).read_text(encoding="utf-8")
@@ -103,7 +103,7 @@ for p in bp.PAGES:
             check(path.name in twins and "lang=" not in url, "%s: főoldal az /en/ alatt: %s" % (name, url))
         elif path.suffix == ".html":
             check("lang=en" in url and path.name not in twins, "%s: gyökérbeli lap angolul nyílik: %s" % (name, url))
-check(len(titles) == 29, "minden angol cím egyedi")
+check(len(titles) == 31, "minden angol cím egyedi")
 
 print("[forrássorok]")
 sources = 0                                                                   # a modulok kártyái alatt álló forrássor angolul is megvan (gf.css: attr(data-src-en))
