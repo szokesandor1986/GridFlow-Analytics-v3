@@ -308,6 +308,7 @@
       if (!sel.value) sel.selectedIndex = days.length-1;
       function drawDay() {
         var tr=function(a,b){return root.GFI18n && root.GFI18n.language==='en'?b:a;};
+        [].forEach.call(sel.options,function(o){o.textContent=o.value+(root.GFDay.onlyForecast(E,o.value)?tr(" (előrejelzés)"," (forecast)"):"");});
         var day = root.GFDay.build(E,D,sel.value);
         var labels = day.ts.map(function(t) { return hm.format(new Date(t)); });
         var longLabel = function(i) { return dhm.format(new Date(day.ts[i])) + " / " + day.ts[i]; };

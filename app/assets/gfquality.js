@@ -22,6 +22,31 @@
     return d;
   }
 
+  // Adatfrissesség egy sorban, minden modulnál ugyanazokkal a nevekkel és sorrendben: jelleg, adat ideje, a forrás közlése, letöltés, késés, lefedettség, referenciaidő.
+  // o: { q: minőség; data: az adat ideje szövegként, vagy to: az utolsó közölt időszak VÉGE (ISO vagy ms); pub: mikor közölte a forrás; got: mikor töltöttük le; cov: lefedettség;
+  //      brief: az adat idejét a modul címe már mondja; ref: rögzített (nem időben változó) adat referenciaideje; every: a letöltések szokásos távolsága órában; now }
+  // Késés = letöltés − az adat vége, ugyanúgy, mint a GF.timeMeta-nál. Amit a forrás nem közöl, az kimarad: kitalált időpont nem kerülhet ide. Ha a letöltés a szokásosnál háromszor régebbi, a sor jelzi.
+  var EN = { measured: "MEASURED", calculated: "CALCULATED", estimated: "ESTIMATED", forecast: "FORECAST", missing: "NO DATA" };
+  function stampOf(x, en) {
+    if (/^\d{4}-\d\d-\d\d$/.test(x)) return new Date(x + "T12:00:00Z").toLocaleDateString(en ? "en-GB" : "hu-HU", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+    return new Date(x).toLocaleString(en ? "en-GB" : "hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Budapest" }).replace(",", "");
+  }
+  function span(h, en) { var m = Math.round(h * 60), d = Math.round(h / 24), H = Math.floor(m / 60); return h >= 48 ? d + (en ? " days" : " nap") : m < 60 ? m + (en ? " min" : " perc") : H + (en ? " h" : " óra") + (m % 60 && h < 10 ? " " + m % 60 + (en ? " min" : " perc") : ""); }
+  // a gáznap vége: a következő nap 6:00 közép-európai idő szerint
+  function gasEnd(day) { var a = Date.parse(day + "T00:00:00Z") + 864e5; return [4, 5].map(function (h) { return a + h * 36e5; }).filter(function (t) { return new Date(t).toLocaleString("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Budapest" }) === "06"; })[0]; }
+  function fresh(o, en) {
+    var t = function (hu, e) { return en ? e : hu; }, end = o.to == null ? NaN : +new Date(o.to), got = o.got ? Date.parse(/^\d{4}-\d\d-\d\d$/.test(o.got) ? o.got + "T12:00:00Z" : o.got) : NaN, now = o.now == null ? Date.now() : +new Date(o.now), R = [];
+    var put = function (k, v, c) { if (v) R.push('<span' + (c ? ' class="' + c + '"' : "") + "><i>" + k + "</i> " + String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>"); };
+    if (!o.brief) put(t("Adat:", "Data:"), o.data || (isFinite(end) ? t(stampOf(end) + "-ig", "to " + stampOf(end, true)) : ""));
+    put(t("Referenciaidő:", "Reference date:"), o.ref && /^\d{4}-\d\d-\d\d$/.test(o.ref) ? stampOf(o.ref, en) : o.ref);
+    put(t("A forrás közlése:", "Published:"), o.pub && stampOf(o.pub, en));
+    put(t("Letöltve:", "Downloaded:"), isFinite(got) ? stampOf(o.got, en) : "");
+    put(t("Késés:", "Delay:"), isFinite(end) && isFinite(got) && got >= end ? span((got - end) / 36e5, en) : "");
+    put(t("Lefedettség:", "Coverage:"), o.cov);
+    if (o.every && isFinite(got) && now - got > 3 * o.every * 36e5) put(t("Nem frissült:", "Not updated for:"), span((now - got) / 36e5, en), "w");
+    return '<span class="gq-fresh" title="' + t("A késés a közölt időszak vége és a letöltés között eltelt idő. Az időpontok budapesti idő szerint.", "Delay is the time between the end of the reported period and our download. Times are in Budapest time.") + '">' + (o.q ? '<span class="gq gq-' + describe(o.q).id + '"><span class="sw" aria-hidden="true"></span>' + (en ? EN[o.q] : Q[o.q].label) + "</span>" : "") + R.join("") + "</span>";
+  }
+
   // Vonalstílus: a szaggatásmintát és a vonalvéget a kirajzoló SVG-attribútumként használja.
   // A kerek végű „0.1 4” minta pontsorozatot ad (becsült); a „7 5” hosszú szaggatás az előrejelzett.
   var LINES = {
@@ -216,7 +241,7 @@
   }
 
   root.GFQ = {
-    Q: Q, describe: describe, lineStyle: lineStyle, patternDefs: patternDefs, areaStyle: areaStyle,
+    Q: Q, describe: describe, fresh: fresh, when: stampOf, gasEnd: gasEnd, lineStyle: lineStyle, patternDefs: patternDefs, areaStyle: areaStyle,
     segments: segments, linePath: linePath, sumNullable: sumNullable, localTime: localTime,
     label: label, chipHTML: chipHTML, easeOutBack: easeOutBack, easeOutCubic: easeOutCubic,
     reducedMotion: reducedMotion, pauseOffscreen: pauseOffscreen, countUp: countUp,

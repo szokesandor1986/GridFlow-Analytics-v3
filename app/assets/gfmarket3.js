@@ -406,7 +406,10 @@
         "Source: ENTSO-E Transparency Platform (europe.json, hourly prices). The feed does not report underlying quarter-hour coverage; the overview’s 15-minute price may differ. For multi-zone countries, colours show the simple mean of available zones. Arrow positions are schematic.") +
         (E.price_excluded?.UA ? tr(" Az ukrán árat hrivnyában közlik.", " Ukrainian prices are published in hryvnia.") : "") +
         (E.fx?.UA ? tr(" Az ukrán ár hrivnyából, MNB-középárfolyamon átváltva.", " The Ukrainian price is converted from hryvnia at the MNB (Hungarian National Bank) mid rate.") : "") +
-        (E.generated_utc ? tr(" Letöltve: "," Downloaded: ") + E.generated_utc + "." : "");
+        "";
+      const eng = root.GFI18n?.language === "en", lastOf = (ts, rows) => (ts || []).reduce((b, x, i) => (rows.some((r) => r && r[i] != null) ? Date.parse(x) + 36e5 : b), null);
+      const priced = lastOf(E.ts, Object.values(E.zones || {})), flowed = lastOf(E.flow_ts, (E.flows || []).map((p) => p.mw)), upTo = (x) => (eng ? "to " + GFQ.when(x, true) : GFQ.when(x) + "-ig");
+      $("#pmSrc").insertAdjacentHTML("afterbegin", GFQ.fresh({ q: "measured", data: [priced && tr("ár ", "prices ") + upTo(priced), flowed && tr("áramlás ", "flows ") + upTo(flowed)].filter(Boolean).join(", "), to: flowed, got: E.generated_utc, every: 2 }, eng));
     }
     function onLanguage() {
       if (!host.isConnected || !$("#pmRange")) {

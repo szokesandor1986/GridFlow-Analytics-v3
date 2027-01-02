@@ -325,6 +325,7 @@ svg.pmap.grab{cursor:grabbing}
 /* Adatminőség-címke (.gq; a GF.q is ezt rajzolja – egyetlen nyelv): szó + glifa + a keret stílusa is a jelölést idézi, tehát nem csak színnel/mintával jelöl. */
 .gq{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.05em;text-transform:uppercase;
    line-height:1.2;color:var(--ink);background:transparent;border:1.5px solid var(--ink2);border-radius:var(--r-pill);padding:2px 9px;white-space:nowrap}
+.gq-fresh{display:flex;flex-wrap:wrap;align-items:center;gap:3px 16px;font-size:13.5px;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums}.gq-fresh>.gq{margin:0}.gq-fresh i{font-style:normal;color:var(--ink2)}.gq-fresh .w{font-weight:650;color:var(--warn-ink,var(--ink))}.gq-fresh .w::before{content:"⚠ "}
 .gq .sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid currentColor;flex:none}
 .gq-measured .sw{background:currentColor}
 .gq-calculated{border-style:solid}

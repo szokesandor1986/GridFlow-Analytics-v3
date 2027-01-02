@@ -12,6 +12,18 @@
   C.label = function (g) { for (var i = 0; i < C.GROUPS.length; i++) if (C.GROUPS[i][0] === g) return C.GROUPS[i][1]; return g; };
 
   function num(v) { return v != null && isFinite(v); }
+  /** A kihasználtság egységes kiírása (%), minden oldalon ugyanígy: 0 csak a valódi nulla; 10 % alatt egy tizedes (0,5 %); 0,05 % alatt „<0,1 %”;
+      a 100 % közelében is tizedes, hogy a 100,3 % ne látsszon 100-nak. Hiányzó érték: null. Ugyanez a szabály: GFEuWx.pct. */
+  C.pct = function (v, en) {
+    if (!num(v)) return null;
+    var a = Math.abs(v), d = a === 0 || a === 100 || (a >= 9.95 && Math.abs(a - 100) >= 0.5) ? 0 : 1, tiny = a > 0 && a < 0.05;
+    var s = new Intl.NumberFormat(en ? "en-GB" : "hu-HU", { minimumFractionDigits: d, maximumFractionDigits: d }).format(tiny ? 0.1 : v).replace(/^-/, "\u2212");
+    return (tiny ? "<" : "") + s + (en ? "%" : "\u00a0%");
+  };
+  /** 100 % fölött a közölt termelés nagyobb a közölt beépített teljesítménynél: ezt az első nézetben jelezzük, a számot nem javítjuk. */
+  C.over = function (v) { return num(v) && v > 100; };
+  C.OVER = ["A közölt termelés nagyobb a közölt beépített teljesítménynél. A két szám köre eltérhet (bruttó vagy nettó érték, más egységek); a forrás az okot nem közli.",
+    "Reported generation exceeds the reported installed capacity. The two figures may cover different things (gross or net values, different units); the source does not give the reason."];
   function norm(s) { return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
   // Gyűjtő (szabályozási központ) és kódnevű tétel: nem egyedi erőmű (ugyanaz a szabály, mint a GFPlants.unitKind-ban).
   C.kind = function (name) {
@@ -71,7 +83,7 @@
       }
       var util = gen != null && ic ? 100 * gen / ic : null;
       rows.push({
-        group: g, label: gl[1], installed: ic, gen: gen, util: util, over: util != null && util > 100.5,
+        group: g, label: gl[1], installed: ic, gen: gen, util: util, over: util != null && util > 100,
         avg24: avg, avg24n: n, util24: avg != null && ic ? 100 * avg / ic : null,
         unavailable: un, available: un != null && ic ? Math.max(0, ic - un) : null, availKnown: known, outages: list
       });
