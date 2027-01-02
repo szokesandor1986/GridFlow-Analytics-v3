@@ -221,6 +221,7 @@ def preview(_):
         for f in ROOT.glob("demo-*.json"):
             text = f.read_text(encoding="utf-8")
             (dist / {"installed.json": "installed-hu.json", "jao-core.json": "jao_core.json"}.get(f.name[5:], f.name[5:])).write_text(re.sub(r'"demo":\s*true', '"demo":false', text), encoding="utf-8")
+        (dist / "potlas.json").write_text('{"schema": 1, "demo": false, "hourly_ts": [], "zones": {}}', encoding="utf-8")      # a gyűjtő ezt is a főoldal mappájába írja
         (dist / "index.html").write_text("<!doctype html><title>most</title>", encoding="utf-8")
         build_preview.build(ROOT, dist, "0" * 40)
 
@@ -240,7 +241,7 @@ def preview(_):
                 w = Watch(b, base, start + name); p = w.page; p.wait_for_selector("#gfLangBtn"); w.switch(); w.all()
                 to = "/uj/en/" if start == "/uj/" else "/uj/"
                 ok(p.url.split("?")[0] == base + to + name, "előnézet: %s → %s" % (start + name, p.url[len(base):]))
-                data = [u for u in w.asked if re.search(r"/(data|engineer|europe|countries|history)\.json", u)]
+                data = [u for u in w.asked if re.search(r"/(data|engineer|europe|countries|history|potlas)\.json", u)]
                 # az Erőművek oldal listája a lappal együtt jön; élő adatot csak a kiválasztott erőműhöz kér
                 ok((data or name == "eromuvek.html") and not [u for u in data if "/uj/" in u], "előnézet %s: az adat a főoldalról jön %s" % (start + name, [u for u in data if "/uj/" in u][:3]))
                 # ami a mintában nincs meg, az a főoldalon hiányzik; az előnézetben semmi nem hiányozhat
