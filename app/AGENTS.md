@@ -11,7 +11,7 @@
 | D3 | European plant map from 100 MW; in Hungary every plant shown today stays. |
 | D4 | One owner approval per wave. Finished packages go into the collection branch `epites/europa`; the next package starts without waiting. |
 | D5 | On mobile the watch box (“Figyelő”) stays in place and is only highlighted when it raises an alert. |
-| D6 | Same repository, separate branch. The new site is previewed at `/uj/` and replaces the current one at the end of wave 2, after one approval. |
+| D6 | Same repository, separate branch. The new site replaced the old one at https://europhase.eu/ on 2 January 2027 (E89). Further packages still go to `epites/europa`, are previewed at `/uj/`, and reach `main` only with the owner's approval. |
 
 Until that switch, `main` is the live single-page site and only gets fixes. New work goes to `epites/<package>` branches and is merged into `epites/europa` by pull request when the tests are green. Merging into `main`, writing the `data` branch and starting a new collector still need explicit owner approval.
 ## Mission

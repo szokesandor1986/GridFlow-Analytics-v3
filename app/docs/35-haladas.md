@@ -116,12 +116,18 @@ pontja. Ami itt „ellenőrizve”, azt lefuttattuk vagy megnéztük; ami nem, a
 | E86 Kereső az egész oldalhoz: erőművek, országok, fogalmak, rajzok, ábrák, kérdések | kész, a gyűjtőágban | [189](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/189) |
 | E87 Vizuális és mobilos finomhangolás: egységes fejlécgombok, átfedések megszüntetése, telefonos első képernyő | kész, a gyűjtőágban | [190](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/190) |
 | E88 Tesztelés és teljesítmény: E80–E88 zárása, gyorsabb kezdőlap, előtte–utána összevetés | kész, a gyűjtőágban | [191](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/191) |
+| E89 Átállás: az új oldal a főcímen | élesítve 2027. január 2-án, a tulajdonos kérésére | [192](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/192) |
 
 ## Visszaállás
 
+**2027. január 2. óta az új oldal van a főcímen.** Az átállás előtti `main`: `c44dbacf`, külön ágon is megvan: `backup/pre-foldal-atallas-2027-01-02-v3-main`.
+Az átállás egyetlen összeolvasztás (`18f6e581`), a visszavonása (`git revert -m 1 18f6e581`, majd küldés a `main`-re) a régi oldalt teszi vissza; gyűjtött adat nem vész el vele.
+
+Korábbi élesítések:
+
 Az élesítés előtti `main`: `eaa6bcb` (2026-12-26). Minden élesített csomag külön összeolvasztás, ezért külön is visszavonható:
 E00 = `84fdf2e`, E01a = `1a8b68e`, E05b (tározógyűjtés) = `f7416ff`. A visszavonás egy új commit (`git revert -m 1 <azonosító>`), adat nem vész el vele, és a `main`-re küldése
-azonnal közzétesz. Az új oldal a gyűjtőágban készül, a mostani főoldalt az átállásig nem írja felül.
+azonnal közzétesz. Az új oldal a gyűjtőágban készült, a régi főoldalt az átállásig nem írta felül.
 
 ## Napló
 
@@ -1687,3 +1693,12 @@ Firefox ebben a környezetben nem volt elérhető. Két régi teszt megbízható
 - LNG-visszagázosítás folyamata; terminálonkénti LNG-adat.
 - Részletes magyarázat arra, miért tér el két szomszédos zóna ára (határkapacitás, határmenti árképzés).
 - Dánia és a skandináv országok saját frekvenciája: nyilvános, folyamatos forrás kell hozzá.
+
+## E89: Átállás a főcímre (2027. január 2.)
+
+**PR:** [192](https://github.com/szokesandor1986/GridFlow-Analytics-v3/pull/192)
+
+- A tulajdonos kérésére az új oldal (E01–E88) a https://europhase.eu/ címre került. Az összeolvasztott tartalom bájtra azonos azzal, amelyen a teljes távoli tesztsor 25/25 zöld volt.
+- Előtte a közzététel minden lépése lefutott helyben is, az élő adatfájlokkal: 97 oldal, egy hiba sem; a régi oldalak címei az új megfelelőjükre visznek.
+- Új adatgyűjtés nem indult. Egy új lépés van: az országonkénti lefedettség (`coverage.json`) a már meglévő fájlokból készül. A `data` ág nem változott.
+- Az `/uj/` előnézet megmaradt: a gyűjtőág következő csomagjai továbbra is ott látszanak először. A főcímre a `main` ágból kerül ki minden, ehhez továbbra is a tulajdonos jóváhagyása kell.
