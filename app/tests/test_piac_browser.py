@@ -24,7 +24,12 @@ def market(c):
     size = page.evaluate("()=>[document.querySelector('#zAvg svg').viewBox.baseVal.width,document.querySelector('#zAvg').clientWidth]")
     c.ok(abs(size[0] - size[1]) < 2 and size[1] > 900, f"az árösszevetés ábrája teljes szélességben készül ({size})")
     c.ok(not page.locator("#zSame").is_visible() and page.locator("#zNeg").is_visible(), "a magyar zónával való összevetés nem itt van, a negatív árak igen")
-    tops = page.evaluate("['cFmap','cEu','cMap','cZone'].map(i=>Math.round(document.getElementById(i).getBoundingClientRect().top+scrollY))")
+    order = "['cFmap','cEu','cMap','cZone'].map(i=>Math.round(document.getElementById(i).getBoundingClientRect().top+scrollY))"
+    for _ in range(40):                                                     # a modul kártyái betöltés után állnak a helyükre (data-sorted): a kész sorrendet mérjük
+        tops = page.evaluate(order)
+        if tops == sorted(tops):
+            break
+        page.wait_for_timeout(250)
     c.ok(tops == sorted(tops), f"a kártyák az oldal rendjében állnak: áramlás, árak, térkép, összevetés ({tops})")
 
 

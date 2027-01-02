@@ -341,6 +341,24 @@ def polish(c):
             c.ok(x["when"] <= 2 and x["freq"] < height / 2 and x["map"] < height and x["seg"] < height and len(x["tools"]) == 3 and min(x["tools"]) >= 40, "%s, %d px: az első képernyőn a dátum legfeljebb két sor, a frekvencia, a térkép és a rétegváltó látszik %s" % (lang, width, x)); page.context.close()
 
 
+def styles(c):
+    """A kezdőlap nem tölti le azokat a stíluslapokat, amelyekből semmit sem használ (E88). Ha egy szabályuk mégis illene valamire, a lapnak vissza kell kerülnie."""
+    app = Path(__file__).resolve().parent.parent; files = lambda n: re.findall(r'<link rel="stylesheet" href="assets/([\w-]+\.css)', (app / n).read_text(encoding="utf-8"))
+    home = files("index.html"); gone = [f for f in files("egynap.html") if f not in home and f != "gfegynap.css"]; c.ok(len(gone) == 8 and "gf.css" in home, "a kezdőlap %d stíluslapot tölt, %d közöset kihagy" % (len(home), len(gone)))
+    scan = """async F=>{const out=[];for(const f of F){const t=await(await fetch('assets/'+f)).text(),s=new CSSStyleSheet();s.replaceSync(t);const walk=L=>{for(const r of L){if(r.selectorText){const q=r.selectorText;{try{
+      const m=document.querySelector(q.replace(/::?(before|after|hover|focus-visible|focus|active|placeholder|marker|-webkit-[\\w-]+|-moz-[\\w-]+)/g,'').trim());if(m)out.push(f+' '+q.slice(0,90))}catch(e){out.push('hibás szabály: '+q)}}}else if(r.cssRules)walk(r.cssRules)}};walk(s.cssRules)}return [...new Set(out)]}"""
+    for width, height in ((1440, 900), (390, 844)):
+        page = c.page("&lang=hu", width, height); hit = set(); opened = []
+        page.evaluate("async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=innerHeight/2){scrollTo(0,y);await new Promise(r=>setTimeout(r,80))}document.querySelectorAll('main details').forEach(d=>{d.open=true})}"); page.wait_for_timeout(300)
+        for _ in range(8):                                                      # a kérdéskártyák képei
+            hit.update(page.evaluate(scan, gone)); page.evaluate("[...document.querySelectorAll('#kerdesek button')].find(b=>/másik/.test(b.textContent)).click()"); page.wait_for_timeout(250)
+        for layer in ("grid", "flow", "price", "gen", "co2", "plants"):
+            page.evaluate("l=>document.querySelector(`#euSeg [data-layer='${l}']`).click()", layer); page.wait_for_timeout(250); hit.update(page.evaluate(scan, gone))
+        for name, sel in (("kép", "#nap .gf-cam"), ("videó", "#nap button:text-is('Videó mentése')"), ("kereső", "#gfFindBtn")):
+            page.locator(sel).first.click(); page.wait_for_selector("dialog[open],[role=dialog]", timeout=8000); page.wait_for_timeout(250); hit.update(page.evaluate(scan, gone)); opened.append(name); page.keyboard.press("Escape"); page.wait_for_timeout(150)
+        c.ok(not hit and len(opened) == 3, "%d px: a kihagyott stíluslapok egyik szabálya sem illik semmire (rétegek, kártyák, %s) %s" % (width, ", ".join(opened), sorted(hit)[:5])); page.context.close()
+
+
 def collection(c):
     """Összes kérdés (kerdesek.html): minden kérdés egy helyen, témaszűrővel és kereséssel; a szűrés a címben is benne van."""
     page = c.page(ready=False); page.goto(page.url.replace("index.html", "kerdesek.html"), wait_until="load"); page.wait_for_selector("#kqList[data-ready]")
@@ -530,7 +548,7 @@ def run(fn):
     return case.out
 
 
-FN = [f for f in (views, layers, controls, panel, odd, questions, order, polish, collection, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
+FN = [f for f in (views, layers, controls, panel, odd, questions, order, polish, styles, collection, zoom, late, gaps, energy) if not sys.argv[1:] or f.__name__ in sys.argv[1:]]       # egy-egy vizsgálat külön is futtatható
 with ThreadPoolExecutor(4) as pool:
     results = [r for out in pool.map(run, FN) for r in out]
 server.shutdown()

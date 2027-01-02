@@ -148,7 +148,7 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
 
 @media (min-width:1001px){
   /* a térkép az ablak teljes szélességét kitölti, a többi tartalom marad az 1240 képpontos hasábban */
-  body[data-page="index.html"] main.spa{max-width:none;padding:0 0 24px}.eu-tab{margin-top:8px}body[data-page="index.html"] main.spa>:is(.eu-sec,.atlas){padding:15px 0 3px}:is(#energia,#valtozas) .mod-fold>summary{padding:10px 16px}
+  body[data-page="index.html"] main.spa{max-width:none;padding:0 0 12px}.eu-tab{margin-top:8px}body[data-page="index.html"] main.spa>:is(.eu-sec,.atlas){padding:14px 0 3px}:is(#energia,#valtozas) .mod-fold>summary{padding:10px 16px}
   body[data-page="index.html"] main.spa>*,.eu-now>:not(.eu-fig){width:min(1240px,100% - 40px);margin-left:auto;margin-right:auto}
   body[data-page="index.html"] main.spa>.eu-now{width:auto}
   .eu-fig{--side:max(20px,calc((100% - 1240px)/2))}
@@ -177,7 +177,7 @@ main.spa .eu-sec{padding-top:26px;border-top:0}
   .eu-num.big{grid-column:1/-1}.eu-num.big dd.n{min-height:1.35em}
   .eu-go{grid-template-columns:repeat(2,minmax(0,1fr))}.eu-more{grid-column:1/-1;columns:2;column-gap:20px;border-top:0}.eu-more li{break-inside:avoid}
 }
-@media (max-width:760px){main.spa .eu-sec,main.spa .atlas{padding-top:18px}#nap .sec-head{margin-bottom:4px}.eu-scene .ed-lead{margin-bottom:8px;font-size:14px}}
+@media (max-width:760px){main.spa .eu-sec,main.spa .atlas{padding-top:16px}#nap .sec-head{margin-bottom:4px}.eu-scene .ed-lead{margin-bottom:8px;font-size:14px}}
 /* telefonon: cím → frekvencia → fogyasztás és termelés → térkép → rétegváltó → a többi mutató → keresés, magyarázat, további számok */
 @media (max-width:760px){
   .eu-now{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.eu-now>*,.eu-fig>*{grid-column:1/-1}
@@ -273,7 +273,7 @@ html[data-theme=light] :is(.eu-ask,.ka-rows) .d,html:not([data-theme=light]) :is
 .en-trend .l{fill:none;stroke-width:2;stroke-linejoin:round}.en-trend .part{stroke-dasharray:5 4}.en-trend .eu-tip .s{color:var(--ink2)}.en-trend circle{stroke:var(--page);stroke-width:2}.en-trend .e{fill:var(--ink)}.en-trend .x{stroke:var(--ink2);stroke-width:1}.en-trend .p{fill:transparent}
 .en-facts{min-height:112px}
 @media (min-width:1101px){.en-src button{min-height:34px}}
-@media (min-width:1300px){#energia{position:relative;display:flex;flex-wrap:wrap;align-items:center}#energia>*{flex:0 0 100%;min-width:0;max-width:100%}#energia>.sec-head{position:static;flex:0 0 auto;margin:0 18px 14px 0}#energia>.sec-head h2{padding-right:0}#energia>.sec-head .gf-cam{top:17px}#energia>.en-bar{flex:0 1 auto;min-height:44px;margin:0 60px 14px auto;gap:10px}#energia>.en-bar #enStep{position:absolute;top:84px;right:calc(39.216% + 24px)}}
+@media (min-width:1300px){#energia{position:relative;display:flex;flex-wrap:wrap;align-items:center}#energia>*{flex:0 0 100%;min-width:0;max-width:100%}#energia>.sec-head{position:static;flex:0 0 auto;margin:0 18px 6px 0}#energia>.sec-head h2{padding-right:0}#energia>.sec-head .gf-cam{top:17px}#energia>.en-bar{flex:0 1 auto;min-height:44px;margin:0 60px 10px auto;gap:10px}#energia>.en-bar #enStep{position:absolute;top:84px;right:calc(39.216% + 24px)}}
 @media (min-width:1001px){  #valtozas{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);column-gap:44px}#valtozas>:is(.sec-head,.en-note,details){grid-column:1/-1}#valtozas .eu-odd{grid-template-columns:minmax(0,1fr);align-content:space-between;min-height:0}#valtozas .eu-odd li{padding:8px 0 9px}#valtozas .eu-odd b{margin-bottom:2px;font-size:16.5px}#valtozas .eu-odd p{font-size:14px;line-height:1.4}#valtozas .en-trend{margin-top:0}}.en-tb{overflow-x:auto;padding:0 16px 14px}.en-tb table{min-width:720px}.en-tb caption{padding:8px 0;text-align:left;font-size:13.5px;color:var(--ink2)}.en-tb .t :is(th,td){font-weight:650}
 @media (max-width:1000px){.en-tiles{grid-template-columns:repeat(2,minmax(0,1fr));min-height:560px}.en-two{grid-template-columns:minmax(0,1fr);min-height:900px}}
 @media (max-width:640px){

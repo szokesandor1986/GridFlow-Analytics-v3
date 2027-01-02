@@ -165,7 +165,7 @@
 
     /** A részletek: a frekvencia 24 órája, és mutatónként az időszak, az állapot, a lefedettség, a számítás és a forrás. Csak kinyitva készül el. */
     function more() {
-      const box = host.parentNode.querySelector("#rsMore"); if (!box) return; box.querySelector("summary").textContent = t("Mutatók, források, a frekvencia 24 órája", "Figures, sources, 24 hours of frequency"); if (!box.open) return;
+      const box = host.parentNode.querySelector("#rsMore"); if (!box) return; box.querySelector("summary").textContent = t("Források, mutatók, a frekvencia 24 órája", "Sources, figures, 24 hours of frequency"); if (!box.open) return;
       const f = st.f, M = st.M || {}, ext = (q) => '<b>' + N(q.v, 3) + " Hz</b> <span>" + (today(q.t, "f") ? "" : day(q.t) + " ") + clock(q.t) + "</span>", no = '<span class="nodata">' + t("nincs adat", "no data") + "</span>";
       const how = {
         load: [t("A közlő országok mért fogyasztásának összege.", "Sum of the measured demand of the reporting countries."), "ENTSO-E"], gen: [t("A közlő országok nettó termelésének összege.", "Sum of the net generation of the reporting countries."), "ENTSO-E"],
