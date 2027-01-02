@@ -182,7 +182,7 @@ PAGES = [
          title=("Összes kérdés az energiarendszerről | EuroPhase", "All questions about the energy system | EuroPhase"),
          desc=("Több mint hatvan kérdés az európai villamosenergia- és gázrendszerről, témák szerint. Mindegyik egy ábrára, térképre vagy szimulációra visz, amely megválaszolja.",
                "More than sixty questions about Europe's electricity and gas systems, by topic. Each leads to a chart, map or simulation that answers it."),
-         image="tudasbazis", css=["gfeuropa.css"]),
+         image="kerdesek", css=["gfeuropa.css"]),
     dict(file="egyensuly.html", h1=("Miért kell minden pillanatban egyensúly?", "Why must the grid balance at every moment?"),
          title=("Egyensúly és frekvencia, lépésenként | EuroPhase", "Balance and frequency, step by step | EuroPhase"),
          desc=("Lépésenként: mi történik a frekvenciával, ha hiányzik a termelés, és mi hozza vissza. Utána röviden az atom-, gáz-, víz-, szél- és naperőmű működése.",
